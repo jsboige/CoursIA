@@ -26462,3 +26462,2762 @@ MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-31-Synthese-Croi
 - **[MGS-30 — Scatter Search MGS contre son ombre](MGS-30-ScatterSearch-Decomposition.ipynb)** — la neuvième et dernière paire, celle dont la décomposition en axes ferme la campagne.
 - **[README de la sous-série](README.md)** — la question directrice, le protocole commun et la navigation de la sous-série.
 ",,,,,,,,e138edf01bd97184,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-000,markdown,fr,2c0c32aab3c4d747,"# MGS-23 : évolution différentielle sur Sudoku — deux moteurs Rust, quatre graines
+
+**Navigation** : [<< MGS-22 (PSO vs mealpy)](MGS-22-MGS-vs-Mealpy.ipynb) | [Index](README.md)
+
+**Kernel** : Rust (evcxr) — noyau et contrôle dans la même exécution, sans pont PythonNet
+
+***
+
+## Introduction
+
+MGS-22 a mesuré, sur le Sudoku en représentation continue R1 et à budget d'évaluations égalisé,
+un écart net de qualité : MGS `ParticleSwarmOptimization` domine mealpy `OriginalPSO`
+(17,0 [12-22] contre 28,5 [26-31] conflits médians, séparation totale des gammes après réactivation par défaut de la mutation de l'hôte), alors que
+la fitness C# isolée est 5,7× plus rapide et le coût par évaluation identique. L'hypothèse
+ouverte : **cet écart est-il une propriété systématique des composés géométriques MGS, ou un
+accident du portage PSO ?**
+
+Ce notebook confronte deux implémentations Rust de **Differential Evolution**, à la place de la
+paire MGS–mealpy du carnet de référence. Les deux implémentations suivent la même récurrence de base — mutation
+`v = x_r1 + F·(x_r2 − x_r3)`, croisement binomial au taux CR — mais diffèrent dans la sélection :
+réinsertion élitiste parmi parents et enfants pour le noyau, duel parent-enfant pour le contrôle.",,,,,,,,2c0c32aab3c4d747,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-001,markdown,fr,261a831b2635ef07,"***
+
+## 1. Le protocole apparié, pré-enregistré — hérité de MGS-22
+
+Le protocole est celui de MGS-22, repris pour que les paires soient comparables entre elles :
+
+- **même substrat** : grille Easy[0] de Sudoku_Easy51.txt, représentation R1 (continu + arrondi), fonction de coût = conflits totaux d'une grille pleine ;
+- **budget d'évaluations mesuré, pas supposé** : les compteurs des deux moteurs sont rapportés tels quels, soit 8 000 pour le noyau et 8 050 pour le contrôle à population 50 et budget de 160 générations ;
+- **4 graines nommées {0, 1, 7, 42}**, médiane + min/max, jamais un run isolé ;
+- **contre-vérification croisée du coût** : le vainqueur du contrôle est décodé et coûté par le noyau — sans elle on risque de comparer deux fonctions de coût, pas deux moteurs ;
+- **ms/éval séparé du temps total** ;
+- **graines passées explicitement aux deux moteurs** : `StdRng::seed_from_u64(seed)` avant de créer chaque population ;
+- **déterminisme vérifié** (conflits et checkpoints identiques sur trois répétitions par paire graine-moteur).
+
+**Paramètres par défaut des deux implémentations Rust, déclarés** :
+
+| moteur | F (facteur d'échelle) | CR (croisement) |
+|---|---|---|
+| noyau, variante MGS de `DE/rand/1/bin` | **0,5** | **0,9** |
+| contrôle, `DE/rand/1/bin` | **0,1** | **0,9** |
+
+Le facteur F diffère par défaut (0,5 contre 0,1) : ce confond est déclaré ici, mesuré dans les
+sorties, puis neutralisé au §3 en alignant `F`. La question « mécanique ou paramètre » reçoit
+ainsi un verdict causal apparié, séparé du classement aux paramètres par défaut.",,,,,,,,261a831b2635ef07,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-002,code,fr,23e51619e8005835,":dep ndarray = ""=0.16.1""
+:dep rand = ""=0.9.2""
+// === MGS-23 : socle commun — grille de référence et coût R1 ===
+// Même socle que MGS-22 : la représentation R1 (continu + arrondi) est le substrat du bench.
+// Références .NET du carnet d'origine, non chargées en Rust :
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/GeneticSharp.Infrastructure.Framework.dll""
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/MetaGeneticSharp.Infrastructure.dll""
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/MetaGeneticSharp.Domain.dll""
+{
+    use ndarray::Array2;
+    use std::collections::HashSet;
+
+    // Grille facile Easy[0] de Sudoku_Easy51.txt — la MÊME que MGS-21/22.
+    const PUZZLE_LINE_23: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+
+    fn parse_puzzle_23() -> Array2<i64> {
+        let bytes = PUZZLE_LINE_23.as_bytes();
+        assert_eq!(bytes.len(), 81);
+        assert!(bytes.iter().all(|b| b.is_ascii_digit()));
+        Array2::from_shape_fn((9, 9), |(r, c)| i64::from(bytes[9 * r + c] - b'0'))
+    }
+
+    // Conflits totaux (lignes + colonnes + blocs) sur grille PLEINE.
+    // Renvoie 0 ssi la grille décodée est résolue ; le contrôle réimplémente ce comptage.
+    fn count_conflicts_23(grid: &Array2<i64>) -> usize {
+        let mut conflicts = 0;
+        let (mut row, mut col, mut block) = (
+            HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9),
+        );
+        for i in 0..9 {
+            row.clear();
+            col.clear();
+            block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                let (br, bc) = (3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3);
+                if !block.insert(grid[[br, bc]]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    fn count_empty_23(puzzle: &Array2<i64>) -> usize {
+        puzzle.iter().filter(|&&digit| digit == 0).count()
+    }
+
+    fn empty_cells_23(puzzle: &Array2<i64>) -> Vec<(usize, usize)> {
+        puzzle.indexed_iter().filter_map(|(rc, &digit)| (digit == 0).then_some(rc)).collect()
+    }
+
+    // Décodage R1 : arrondi au pair comme Math.Round, puis clamp vers 1..9, en ordre de lecture.
+    fn decode_r1_23(genes: &[f64]) -> Array2<i64> {
+        let mut grid = parse_puzzle_23();
+        let empties = empty_cells_23(&grid);
+        assert_eq!(genes.len(), empties.len());
+        for ((r, c), &gene) in empties.into_iter().zip(genes) {
+            grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        grid
+    }
+
+    let puzzle = parse_puzzle_23();
+    let empty = count_empty_23(&puzzle);
+    let fixed = puzzle.len() - empty;
+    let positions = empty_cells_23(&puzzle);
+    let dimension = positions.len();
+    assert_eq!((empty, fixed, dimension), (36, 45, 36));
+
+    // Cas limites du décodage : demi-entiers, valeurs hors domaine et indices fixes préservés.
+    let mut genes = vec![4.5; dimension];
+    genes[..4].copy_from_slice(&[4.5, 5.5, -2.0, 10.5]);
+    let decoded = decode_r1_23(&genes);
+    let sample: Vec<_> = positions[..4].iter().map(|&(r, c)| decoded[[r, c]]).collect();
+    assert_eq!(sample, vec![4, 6, 1, 9]);
+    assert!(puzzle.indexed_iter().all(|((r, c), &digit)| digit == 0 || decoded[[r, c]] == digit));
+
+    // Une grille de 1 donne huit doublons dans chacune des 27 unités.
+    assert_eq!(count_conflicts_23(&Array2::from_elem((9, 9), 1)), 27 * 8);
+    println!(""Grille de référence : {empty} cellules vides, {fixed} indices fixes, {dimension} gènes R1."");
+};",,,,,,,,23e51619e8005835,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-003,markdown,fr,60071c5a2ca73638,"**Lecture.** Le socle est posé, identique à MGS-22 : les deux moteurs travaillent sur exactement
+le même substrat. 36 cases vides = 36 gènes continus, initialisés dans [1, 10) et associés
+aux cases en ordre de lecture. La fonction de coût compte les doublons ligne/colonne/bloc
+d'une grille pleine et vaut 0 ssi elle est résolue.",,,,,,,,60071c5a2ca73638,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-004,code,fr,e23c678f832da39e,"// === Moteur noyau : évolution différentielle et fitness instrumentée ===
+// Variante du DE/rand/1/bin de Storn & Price (1997), d'après le composé géométrique MGS.
+// Mutant v = x_r1 + F*(x_r2 - x_r3), croisement binomial CR, réinsertion élitiste.
+{
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    const PUZZLE_LINE_23: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const LO: f64 = 1.0;
+    const HI: f64 = 10.0;
+
+    struct SudokuR1Chromosome23 {
+        genes: Vec<f64>,
+    }
+
+    // Fitness instrumentée : budget réel + trajectoire best-so-far aux quarts du budget.
+    struct Fitness23 {
+        puzzle: Array2<i64>,
+        empties: Vec<(usize, usize)>,
+        evals: usize,
+        best: usize,
+        checkpoints: [Option<usize>; 4],
+        thresholds: [usize; 4],
+    }
+
+    impl Fitness23 {
+        fn new(expected: usize) -> Self {
+            let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| {
+                i64::from(PUZZLE_LINE_23.as_bytes()[9 * r + c] - b'0')
+            });
+            let empties: Vec<_> = puzzle.indexed_iter()
+                .filter_map(|(rc, &digit)| (digit == 0).then_some(rc)).collect();
+            Self {
+                puzzle, empties, evals: 0, best: usize::MAX, checkpoints: [None; 4],
+                thresholds: std::array::from_fn(|k| (expected * (k + 1)).div_ceil(4)),
+            }
+        }
+
+        fn cost(&self, chromosome: &SudokuR1Chromosome23) -> usize {
+            let mut grid = self.puzzle.clone();
+            for (&(r, c), &gene) in self.empties.iter().zip(&chromosome.genes) {
+                grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+            }
+            let (mut row, mut col, mut block) = (
+                HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9),
+            );
+            let mut conflicts = 0;
+            for i in 0..9 {
+                row.clear();
+                col.clear();
+                block.clear();
+                for j in 0..9 {
+                    if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                    if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                    if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) {
+                        conflicts += 1;
+                    }
+                }
+            }
+            conflicts
+        }
+
+        fn evaluate(&mut self, chromosome: &SudokuR1Chromosome23) -> usize {
+            let conflicts = self.cost(chromosome);
+            self.evals += 1;
+            self.best = self.best.min(conflicts);
+            for (checkpoint, &threshold) in self.checkpoints.iter_mut().zip(&self.thresholds) {
+                // None signifie « pas encore mesuré » ; Some(0) est un checkpoint valide.
+                if checkpoint.is_none() && self.evals >= threshold {
+                    *checkpoint = Some(self.best);
+                }
+            }
+            conflicts
+        }
+    }
+
+    struct De {
+        conflicts: usize,
+        evals: usize,
+        ms: f64,
+        cp: [usize; 4],
+    }
+
+    fn scale_factor_at(f0: f64, f1: f64, generation: usize, max_gens: usize) -> f64 {
+        f0 + (f1 - f0) * (generation as f64 / max_gens as f64)
+    }
+
+    fn de_rand_1_bin(
+        seed: u64, gens: usize, pop: usize, f: f64, cr: f64,
+        f_initial: Option<f64>, clamp: bool, monitor: bool,
+    ) -> De {
+        assert!(pop >= 2 && gens >= 1);
+        // Semer AVANT la population : l'initialisation consomme déjà le flux de tirages.
+        let mut rng = StdRng::seed_from_u64(seed);
+        let mut fitness = Fitness23::new(pop * gens);
+        let dim = fitness.empties.len();
+        let mut proposals = 0;
+        let mut outside = 0;
+        let upper = f64::from_bits(HI.to_bits() - 1);
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..pop).map(|_| {
+            let chromosome = SudokuR1Chromosome23 {
+                genes: (0..dim).map(|_| rng.random_range(LO..HI)).collect(),
+            };
+            let conflicts = fitness.evaluate(&chromosome);
+            (conflicts, chromosome)
+        }).collect();
+
+        // L'initialisation est le premier lot évalué ; les lots suivants sont des enfants.
+        for generation in 1..gens {
+            let scale = f_initial.map_or(f, |f0| scale_factor_at(f0, f, generation, gens));
+            let mut children = Vec::with_capacity(pop);
+            for target in 0..pop {
+                // Chaque donneur exclut la cible, mais les trois tirages sont indépendants.
+                let [r1, r2, r3]: [usize; 3] = std::array::from_fn(|_| {
+                    let index = rng.random_range(0..pop - 1);
+                    if index >= target { index + 1 } else { index }
+                });
+                let mut genes = Vec::with_capacity(dim);
+                for j in 0..dim {
+                    let mutant = parents[r1].1.genes[j]
+                        + scale * (parents[r2].1.genes[j] - parents[r3].1.genes[j]);
+                    // Croisement gène par gène, sans locus mutant obligatoire (j_rand).
+                    let value = if rng.random::<f64>() < cr { mutant } else { parents[target].1.genes[j] };
+                    if monitor || clamp {
+                        proposals += 1;
+                        if !(LO..HI).contains(&value) { outside += 1; }
+                    }
+                    genes.push(if clamp { value.clamp(LO, upper) } else { value });
+                }
+                let chromosome = SudokuR1Chromosome23 { genes };
+                children.push((fitness.evaluate(&chromosome), chromosome));
+            }
+            // Best-N parmi parents et enfants : tri stable, parents avant enfants à coût égal.
+            parents.extend(children);
+            parents.sort_by_key(|candidate| candidate.0);
+            parents.truncate(pop);
+        }
+        let ms = start.elapsed().as_secs_f64() * 1000.0;
+        let (conflicts, winner) = parents.iter().min_by_key(|candidate| candidate.0).unwrap();
+        let cp = fitness.checkpoints.map(|value| value.expect(""checkpoint non atteint""));
+        assert_eq!(fitness.evals, pop * gens);
+        assert_eq!(*conflicts, fitness.cost(winner));
+        assert_eq!(*conflicts, cp[3]);
+        assert!(cp.windows(2).all(|pair| pair[0] >= pair[1]));
+        if monitor || clamp {
+            assert_eq!(proposals, (gens - 1) * pop * dim);
+            assert!(outside <= proposals);
+        }
+        De { conflicts: *conflicts, evals: fitness.evals, ms, cp }
+    }
+
+    let _warmup = de_rand_1_bin(123, 10, 50, 0.5, 0.9, None, false, false);
+    let demo = de_rand_1_bin(7, 160, 50, 0.5, 0.9, None, false, false);
+    assert_eq!(demo.evals, 8_000);
+    let [a, b, c, d] = demo.cp;
+    println!(""Noyau DE (graine 7, témoin) : {} conflits, {} évaluations, {:.0} ms, cp25/50/75/100={a}/{b}/{c}/{d}."",
+        demo.conflicts, demo.evals, demo.ms);
+};",,,,,,,,e23c678f832da39e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-005,markdown,fr,f4cfd01fe308afa5,"**Lecture.** Le noyau Rust (variante MGS de DE/rand/1/bin, F = 0,5, CR = 0,9 par
+défaut) reprend le protocole du PSO de MGS-22 : chromosome R1, fitness comptée,
+semis avant création de la population. Les donneurs sont tirés indépendamment hors de la cible,
+le croisement n'impose pas de gène mutant et la réinsertion retient les meilleurs parmi les parents
+et les enfants, au lieu de les départager en duels. La course témoin graine 7 affiche ses conflits
+pour 8 000 évaluations, population initiale comprise ; son temps reste dans la sortie car il dépend
+de la machine. Une course d'échauffement la précède et n'entre pas dans la mesure.",,,,,,,,f4cfd01fe308afa5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-006,code,fr,6d0c32e12f8a2bca,"// === Deux écritures Rust du coût : contrôle sur trois vecteurs LCG ===
+// Dans la référence, le pont PythonNet exécute mealpy dans le même noyau.
+// Il choisit CPython via PYTHONNET_PYDLL ou le premier interpréteur qui importe mealpy
+// (Config/PythonNetLoader.cs : Windows, Linux, macOS) ; aucun interpréteur n'est chargé ici.
+// Le problème Python réimplémente décodage et coût avec un compteur d'évaluations.
+// OriginalDE reçoit sa graine explicitement dans solve() et désactive le journal.
+// Ici, la seconde écriture du coût est en Rust ; chaque moteur reçoit sa graine à l'appel.
+{
+    use ndarray::Array2;
+    use std::collections::HashSet;
+
+    const PUZZLE_LINE_23: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const CONTROL_F: f64 = 0.1;
+    const CONTROL_CR: f64 = 0.9;
+    const CONTROL_STRATEGY: &str = ""rand/1/bin"";
+    const EXPECTED_COSTS: [usize; 3] = [67, 71, 60];
+
+    // Noyau : grille 2D et ensembles pour les trois unités d'un même indice.
+    fn cost_a_23(genes: &[f64]) -> usize {
+        let mut grid = Array2::from_shape_fn((9, 9), |(r, c)| {
+            i64::from(PUZZLE_LINE_23.as_bytes()[9 * r + c] - b'0')
+        });
+        let empties: Vec<_> = grid.indexed_iter()
+            .filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(genes.len(), empties.len());
+        for ((r, c), &gene) in empties.into_iter().zip(genes) {
+            grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (
+            HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9),
+        );
+        let mut conflicts = 0;
+        for i in 0..9 {
+            row.clear();
+            col.clear();
+            block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) {
+                    conflicts += 1;
+                }
+            }
+        }
+        conflicts
+    }
+
+    // Contrôle : décodeur sur grille plate, puis marquage par tableau de neuf booléens.
+    fn cost_b_23(genes: &[f64]) -> usize {
+        let mut grid = [0_usize; 81];
+        let mut next = genes.iter();
+        for (slot, digit) in grid.iter_mut().zip(PUZZLE_LINE_23.bytes()) {
+            *slot = if digit == b'0' {
+                let value = *next.next().expect(""gène manquant"");
+                (value.round_ties_even() as i64).clamp(1, 9) as usize
+            } else {
+                usize::from(digit - b'0')
+            };
+        }
+        assert!(next.next().is_none());
+
+        fn duplicates(grid: &[usize; 81], indices: impl Iterator<Item = usize>) -> usize {
+            let mut seen = [false; 9];
+            for k in indices { seen[grid[k] - 1] = true; }
+            9 - seen.into_iter().filter(|&present| present).count()
+        }
+
+        let mut conflicts = 0;
+        for start in (0..81).step_by(9) {
+            conflicts += duplicates(&grid, start..start + 9);
+        }
+        for col in 0..9 {
+            conflicts += duplicates(&grid, (col..81).step_by(9));
+        }
+        for top in [0, 27, 54] {
+            for left in [0, 3, 6] {
+                conflicts += duplicates(&grid, [0, 1, 2, 9, 10, 11, 18, 19, 20]
+                    .into_iter().map(|offset| top + left + offset));
+            }
+        }
+        conflicts
+    }
+
+    // --- Sanity check : la fonction de coût est-elle la MÊME des deux côtés ? ---
+    // Trois vecteurs témoins DÉTERMINISTES (LCG écrit à la main), décodés et coûtés des deux côtés.
+    // On génère les 36 composantes lues par le décodeur ; le suffixe du vecteur source est inutilisé.
+    fn lcg_vector_23(seed: u32, n: usize) -> Vec<f64> {
+        let mut state = seed;
+        (0..n).map(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            1.0 + (f64::from(state) / 4_294_967_296.0) * 9.0
+        }).collect()
+    }
+
+    let witnesses = [1, 2, 3].map(|seed| lcg_vector_23(seed, 36));
+    let costs_a = std::array::from_fn(|k| cost_a_23(&witnesses[k]));
+    let costs_b = std::array::from_fn(|k| cost_b_23(&witnesses[k]));
+    let identical = costs_a == costs_b;
+    let joined = |costs: &[usize; 3]| costs.iter().map(|c| c.to_string()).collect::<Vec<_>>().join("","");
+    println!(""Parametres defaut controle : f={CONTROL_F:.1}, cr={CONTROL_CR:.1}, strategie={CONTROL_STRATEGY}"");
+    println!(""Sanity check cout : Rust A {} | Rust B {} -> {}"",
+        joined(&costs_a), joined(&costs_b), if identical { ""IDENTIQUE"" } else { ""DIFFERENT"" });
+    assert!(identical, ""désaccord entre les deux coûts"");
+    assert_eq!(costs_a, EXPECTED_COSTS, ""coûts des témoins LCG différents de la référence"");
+};",,,,,,,,6d0c32e12f8a2bca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-007,markdown,fr,1da3ddfd1d1f273f,"**Lecture.** La **sanity check porte tout le bench** : les
+trois vecteurs témoins LCG, décodés et coûtés indépendamment des deux côtés, donnent exactement
+les mêmes conflits (67, 71, 60 des deux côtés — `IDENTIQUE`). Sans cette égalité prouvée sur les témoins, une différence mesurée entre moteurs pourrait
+n'être qu'une différence entre les deux fonctions de coût. Ici, les deux écritures sont en Rust :
+ce contrôle ne vérifie pas l'accord entre deux écosystèmes. Les paramètres du contrôle (`f`, `cr`,
+stratégie) sont déclarés, pas mesurés sur une instance de mealpy — c'est la ligne
+« Parametres defaut controle » ci-dessus qui fait foi pour le confond F déclaré au §1.",,,,,,,,1da3ddfd1d1f273f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-008,code,fr,5f0d8426a5fc800a,"// === Moteur de contrôle : course témoin et contre-vérification croisée ===
+{
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    // Grille Easy[0] complète, identique à celle du socle commun.
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const POP: usize = 50;
+    const DIM: usize = 36;
+    const F: f64 = 0.1;
+    const CR: f64 = 0.9;
+    type Genes = [f64; DIM];
+
+    // Le contrôle décode sur une grille plate et compte les chiffres distincts de chaque unité.
+    fn control_cost(genes: &Genes) -> usize {
+        let mut grid = [0_usize; 81];
+        let mut values = genes.iter();
+        for (slot, digit) in grid.iter_mut().zip(PUZZLE.bytes()) {
+            *slot = if digit == b'0' {
+                (values.next().unwrap().round_ties_even() as i64).clamp(1, 9) as usize
+            } else { usize::from(digit - b'0') };
+        }
+        assert!(values.next().is_none());
+        fn duplicates(grid: &[usize; 81], indices: impl Iterator<Item = usize>) -> usize {
+            let mut seen = [false; 9];
+            for i in indices { seen[grid[i] - 1] = true; }
+            9 - seen.into_iter().filter(|&present| present).count()
+        }
+        let mut conflicts = 0;
+        for k in 0..9 {
+            conflicts += duplicates(&grid, 9 * k..9 * k + 9);
+            conflicts += duplicates(&grid, (k..81).step_by(9));
+            let top = 27 * (k / 3) + 3 * (k % 3);
+            conflicts += duplicates(&grid, [0, 1, 2, 9, 10, 11, 18, 19, 20].into_iter().map(|d| top + d));
+        }
+        conflicts
+    }
+
+    // Le budget du contrôle inclut l'évaluation initiale : pop × (itérations + 1) = 8 050.
+    fn run_control(seed: u64, iters: usize) -> (usize, usize, f64, [usize; 4], Genes) {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let expected = POP * (iters + 1);
+        let mut best = usize::MAX;
+        let mut evals = 0;
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let cost = control_cost(genes);
+            evals += 1;
+            best = best.min(cost);
+            for (k, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (k + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            cost
+        };
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(1.0..10.0));
+            (evaluate(&genes), genes)
+        }).collect();
+        let upper = f64::from_bits(10.0_f64.to_bits() - 1);
+        for _ in 0..iters {
+            let mut next = Vec::with_capacity(POP);
+            for target in 0..POP {
+                // Contrôle rand/1/bin : donneurs distincts, locus mutant forcé, clamp et duel.
+                let mut donors = [target; 3];
+                for k in 0..3 {
+                    loop {
+                        let candidate = rng.random_range(0..POP);
+                        if candidate != target && !donors[..k].contains(&candidate) {
+                            donors[k] = candidate;
+                            break;
+                        }
+                    }
+                }
+                let [a, b, c] = donors;
+                let forced = rng.random_range(0..DIM);
+                let child = std::array::from_fn(|j| {
+                    let cross = rng.random::<f64>() < CR;
+                    if cross || j == forced {
+                        (parents[a].1[j] + F * (parents[b].1[j] - parents[c].1[j])).clamp(1.0, upper)
+                    } else { parents[target].1[j] }
+                });
+                let cost = evaluate(&child);
+                // Le candidat remplace son parent à coût égal ; tous lisent la génération précédente.
+                next.push(if cost <= parents[target].0 { (cost, child) } else { parents[target] });
+            }
+            parents = next;
+        }
+        let ms = start.elapsed().as_secs_f64() * 1000.0;
+        drop(evaluate);
+        let (cost, winner) = parents.into_iter().min_by_key(|p| p.0).unwrap();
+        let cp = checkpoints.map(Option::unwrap);
+        assert_eq!((evals, cost), (expected, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        (cost, evals, ms, cp, winner)
+    }
+
+    // Contre-vérification : décodeur du noyau et ensembles, sans appeler control_cost.
+    fn kernel_recheck(genes: &Genes) -> usize {
+        let mut grid = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = grid.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), genes.len());
+        for ((r, c), &value) in empties.into_iter().zip(genes) {
+            grid[[r, c]] = value.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::new(), HashSet::new(), HashSet::new());
+        let mut conflicts = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    // Chaque case vide consomme exactement un gène : contrôler la grille avant l'échauffement.
+    assert_eq!(PUZZLE.len(), 81);
+    assert_eq!(PUZZLE.bytes().filter(|&digit| digit == b'0').count(), DIM);
+    let _warmup = run_control(123, 10);
+    let (reported, evals, ms, [a, b, c, d], winner) = run_control(7, 160);
+    let checked = kernel_recheck(&winner);
+    assert_eq!(evals, 8_050);
+    println!(""Contrôle DE (graine 7, témoin) : {reported} conflits, {evals} évaluations, {ms:.0} ms, cp25/50/75/100={a}/{b}/{c}/{d}."");
+    println!(""Contre-vérif croisée : coût noyau du meilleur contrôle = {checked} (le contrôle rapporte {reported}) -> {}"",
+        if checked == reported { ""IDENTIQUE"" } else { ""DIFFERENT"" });
+    assert_eq!(checked, reported);
+};",,,,,,,,5f0d8426a5fc800a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-009,markdown,fr,14ec9436673edb0e,"***
+
+## 2. Le croisement — 2 moteurs × 4 graines à budget proche
+
+Le plan est maintenant le même que MGS-22 : population 50, 160 générations (noyau) / 160 itérations
+(contrôle), graines {0, 1, 7, 42}, trois répétitions par graine des deux côtés pour la médiane de temps,
+déterminisme exigé partout. Le noyau inclut son initialisation dans les 160 lots évalués ; le contrôle
+l'ajoute à ses 160 itérations. Les compteurs donnent donc 8 000 et 8 050 évaluations, respectivement.",,,,,,,,14ec9436673edb0e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-010,code,fr,2d7cf3b6a3c3b2f6,"// === Banc apparié : noyau et contrôle sur les graines 0, 1, 7 et 42 ===
+// Deux moteurs, population 50 et 160 générations ou itérations.
+let (comparaison_mgs23, signatures_banc_mgs23) = {
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const SEEDS: [u64; 4] = [0, 1, 7, 42];
+    const POP: usize = 50;
+    const GENS: usize = 160;
+    const DIM: usize = 36;
+    const CR: f64 = 0.9;
+    const EARLY_GAP_FRACTION: f64 = 0.75;
+    const LATE_STAGNATION_THRESHOLD: f64 = 2.0;
+    // Bande déclarée pour MGS-23 : moteurs et générateurs différents de la référence.
+    const TOLERANCE: f64 = 12.0;
+    // CITÉ — sortie de la cellule 10 du carnet C#.
+    const REFERENCE_CP: [[[usize; 4]; 4]; 2] = [
+        [[37, 20, 20, 20], [41, 28, 25, 25], [42, 29, 29, 29], [33, 26, 26, 26]],
+        [[31, 27, 27, 27], [31, 23, 23, 23], [30, 20, 20, 20], [24, 20, 20, 20]],
+    ];
+    type Genes = [f64; DIM];
+
+    fn kernel_cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &value) in empties.iter().zip(genes) {
+            grid[[r, c]] = value.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut cost = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { cost += 1; }
+                if !col.insert(grid[[j, i]]) { cost += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { cost += 1; }
+            }
+        }
+        cost
+    }
+
+    fn control_cost(genes: &Genes) -> usize {
+        let mut grid = [0_usize; 81];
+        let mut values = genes.iter();
+        for (slot, digit) in grid.iter_mut().zip(PUZZLE.bytes()) {
+            *slot = if digit == b'0' {
+                (values.next().unwrap().round_ties_even() as i64).clamp(1, 9) as usize
+            } else { usize::from(digit - b'0') };
+        }
+        assert!(values.next().is_none());
+        fn duplicates(grid: &[usize; 81], indices: impl Iterator<Item = usize>) -> usize {
+            let mut seen = [false; 9];
+            for i in indices { seen[grid[i] - 1] = true; }
+            9 - seen.into_iter().filter(|&present| present).count()
+        }
+        let mut cost = 0;
+        for k in 0..9 {
+            cost += duplicates(&grid, 9 * k..9 * k + 9);
+            cost += duplicates(&grid, (k..81).step_by(9));
+            let top = 27 * (k / 3) + 3 * (k % 3);
+            cost += duplicates(&grid, [0, 1, 2, 9, 10, 11, 18, 19, 20].into_iter().map(|d| top + d));
+        }
+        cost
+    }
+
+    struct Run { conflicts: usize, evals: usize, ms: f64, cp: [usize; 4] }
+
+    fn run(seed: u64, control: bool, f: f64, initial: Option<f64>) -> Run {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), DIM);
+        let lots = GENS + usize::from(control);
+        let expected = POP * lots;
+        let (mut evals, mut best) = (0, usize::MAX);
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let cost = if control { control_cost(genes) } else { kernel_cost(genes, &puzzle, &empties) };
+            evals += 1;
+            best = best.min(cost);
+            for (k, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (k + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            cost
+        };
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(1.0..10.0));
+            (evaluate(&genes), genes)
+        }).collect();
+        let upper = f64::from_bits(10.0_f64.to_bits() - 1);
+        for generation in 1..lots {
+            let scale = initial.map_or(f, |f0| f0 + (f - f0) * (generation as f64 / GENS as f64));
+            let mut next = Vec::with_capacity(POP);
+            for target in 0..POP {
+                let child = if control {
+                    // Contrôle : donneurs distincts, un locus mutant forcé et clamp.
+                    let mut donors = [target; 3];
+                    for k in 0..3 {
+                        loop {
+                            let r = rng.random_range(0..POP);
+                            if r != target && !donors[..k].contains(&r) { donors[k] = r; break; }
+                        }
+                    }
+                    let [a, b, c] = donors;
+                    let forced = rng.random_range(0..DIM);
+                    std::array::from_fn(|j| {
+                        let cross = rng.random::<f64>() < CR;
+                        if cross || j == forced {
+                            (parents[a].1[j] + scale * (parents[b].1[j] - parents[c].1[j])).clamp(1.0, upper)
+                        } else { parents[target].1[j] }
+                    })
+                } else {
+                    // Noyau : tirages indépendants hors cible et croisement sans locus forcé.
+                    let [a, b, c]: [usize; 3] = std::array::from_fn(|_| {
+                        let r = rng.random_range(0..POP - 1);
+                        if r >= target { r + 1 } else { r }
+                    });
+                    std::array::from_fn(|j| {
+                        let mutant = parents[a].1[j] + scale * (parents[b].1[j] - parents[c].1[j]);
+                        if rng.random::<f64>() < CR { mutant } else { parents[target].1[j] }
+                    })
+                };
+                let cost = evaluate(&child);
+                next.push(if control && cost > parents[target].0 { parents[target] } else { (cost, child) });
+            }
+            if control {
+                // Duel contre la cible ; à égalité le candidat gagne.
+                parents = next;
+            } else {
+                // Réinsertion best-N, tri stable : parents d'abord à égalité.
+                parents.extend(next);
+                parents.sort_by_key(|p| p.0);
+                parents.truncate(POP);
+            }
+        }
+        let ms = start.elapsed().as_secs_f64() * 1000.0;
+        drop(evaluate);
+        let conflicts = parents.iter().map(|p| p.0).min().unwrap();
+        let cp = checkpoints.map(Option::unwrap);
+        assert_eq!((evals, conflicts), (expected, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        Run { conflicts, evals, ms, cp }
+    }
+
+    fn median(mut xs: [usize; 4]) -> f64 {
+        xs.sort_unstable();
+        (xs[1] + xs[2]) as f64 / 2.0
+    }
+    fn shape_23(a: [f64; 4], b: [f64; 4]) -> String {
+        let delta: [f64; 4] = std::array::from_fn(|k| a[k] - b[k]);
+        if delta.iter().any(|&x| x < 0.0) && delta.iter().any(|&x| x > 0.0) {
+            return ""croisement"".into();
+        }
+        let mut labels = Vec::new();
+        if delta[3] != 0.0 && delta[0].abs() >= EARLY_GAP_FRACTION * delta[3].abs() { labels.push(""précipitation précoce""); }
+        let (late_a, late_b) = (a[1] - a[3], b[1] - b[3]);
+        if late_b - late_a >= LATE_STAGNATION_THRESHOLD { labels.push(""stagnation tardive noyau""); }
+        else if late_a - late_b >= LATE_STAGNATION_THRESHOLD { labels.push(""stagnation tardive contrôle""); }
+        if labels.is_empty() { ""écart progressif/mixte"".into() } else { labels.join("" + "") }
+    }
+    fn cp_text(cp: [usize; 4]) -> String {
+        let [a, b, c, d] = cp;
+        format!(""{a}/{b}/{c}/{d}"")
+    }
+
+    let mut deterministic = 0;
+    let mut parity = 0;
+    let rows = [false, true].map(|control| SEEDS.map(|seed| {
+        let f = if control { 0.1 } else { 0.5 };
+        let runs = [run(seed, control, f, None), run(seed, control, f, None), run(seed, control, f, None)];
+        let first = &runs[0];
+        let expected = if control { 8_050 } else { 8_000 };
+        assert!(runs.iter().all(|r| r.evals == expected));
+        deterministic += usize::from(runs[1..].iter().all(|r| (r.conflicts, r.cp) == (first.conflicts, first.cp)));
+        if !control {
+            // Un calendrier constant est une autre construction du témoin, sans oracle .NET.
+            let fixed = run(seed, false, f, Some(f));
+            parity += usize::from((fixed.evals, fixed.conflicts, fixed.cp) == (first.evals, first.conflicts, first.cp));
+        }
+        let mut times = runs.each_ref().map(|r| r.ms);
+        times.sort_by(f64::total_cmp);
+        Run { conflicts: first.conflicts, evals: first.evals, ms: times[1], cp: first.cp }
+    }));
+
+    let labels = [""noyau"", ""contrôle""];
+    let scores = rows.each_ref().map(|arm| arm.each_ref().map(|r| r.conflicts));
+    let ms_eval = rows.each_ref().map(|arm| arm.iter().map(|r| r.ms / r.evals as f64).sum::<f64>() / SEEDS.len() as f64);
+    println!(""{:<9} {:>6} {:>9} {:>7} {:>8} {:>8} {:<18}"", ""moteur"", ""graine"", ""conflits"", ""evals"", ""ms"", ""ms/eval"", ""cp25/50/75/100"");
+    for (label, arm) in labels.into_iter().zip(&rows) {
+        for (seed, r) in SEEDS.into_iter().zip(arm) {
+            println!(""{label:<9} {seed:>6} {:>9} {:>7} {:>8.0} {:>8.3} {:<18}"", r.conflicts, r.evals, r.ms, r.ms / r.evals as f64, cp_text(r.cp));
+        }
+    }
+    println!();
+    for k in 0..2 {
+        println!(""{:<8} : médiane conflits {:.1} (min {}, max {}), ms/éval moyen {:.3}"",
+            labels[k], median(scores[k]), scores[k].iter().min().unwrap(), scores[k].iter().max().unwrap(), ms_eval[k]);
+    }
+    println!(""Rapport ms/éval contrôle/noyau : {:.2}x"", ms_eval[1] / ms_eval[0]);
+
+    let quartiles: [[[usize; 4]; 4]; 2] = rows.each_ref().map(|arm| {
+        std::array::from_fn(|q| arm.each_ref().map(|r| r.cp[q]))
+    });
+    let [a, b] = quartiles.map(|arm| arm.map(median));
+    println!(""\nTrajectoires best-so-far agrégées (médiane [min-max]) :"");
+    for q in 0..4 {
+        let [m, c] = quartiles.map(|arm| arm[q]);
+        println!(""  cp{:>3}% : noyau {:.1} [{}-{}] | contrôle {:.1} [{}-{}] | delta noyau-contrôle {:+.1}"",
+            25 * (q + 1), a[q], m.iter().min().unwrap(), m.iter().max().unwrap(),
+            b[q], c.iter().min().unwrap(), c.iter().max().unwrap(), a[q] - b[q]);
+    }
+    println!(""Forme de l'écart qualité : {}."", shape_23(a, b));
+    let (fast, slow) = if ms_eval[0] <= ms_eval[1] { (0, 1) } else { (1, 0) };
+    println!(""Axe coût par étape : {} ({:.2}x le coût {})"", labels[fast], ms_eval[fast] / ms_eval[slow], labels[slow]);
+    println!(""Déterminisme : conflits ET checkpoints identiques sur les 3 répétitions pour {deterministic}/8 paires graine-moteur."");
+    assert_eq!(deterministic, 8);
+    assert_eq!(parity, SEEDS.len());
+
+    // Les valeurs publiées de la source servent de référence, jamais de résultat Rust.
+    let mut max_final = 0.0_f64;
+    let mut max_median = 0.0_f64;
+    let mut max_cp = 0.0_f64;
+    let mut failures = Vec::new();
+    for arm in 0..2 {
+        let refs = REFERENCE_CP[arm].map(|cp| cp[3]);
+        for ((seed, actual), reference) in SEEDS.into_iter().zip(scores[arm]).zip(refs) {
+            let gap = actual.abs_diff(reference) as f64;
+            max_final = max_final.max(gap);
+            if gap > TOLERANCE {
+                failures.push(format!(""{} graine {seed} : Rust {actual}, source {reference}, écart {gap}"", labels[arm]));
+            }
+        }
+        let (actual, reference) = (median(scores[arm]), median(refs));
+        let gap = (actual - reference).abs();
+        max_median = max_median.max(gap);
+        if gap > TOLERANCE {
+            failures.push(format!(""{} médiane finale : Rust {actual:.1}, source {reference:.1}, écart {gap:.1}"", labels[arm]));
+        }
+        if arm == 1 { for q in 0..4 {
+            let actual = median(quartiles[arm][q]);
+            let reference = median(REFERENCE_CP[arm].map(|cp| cp[q]));
+            let gap = (actual - reference).abs();
+            max_cp = max_cp.max(gap);
+            if gap > TOLERANCE {
+                failures.push(format!(""{} cp{} % : médiane Rust {actual:.1}, source {reference:.1}, écart {gap:.1}"", labels[arm], 25 * (q + 1)));
+            }
+        } }
+    }
+    // La bande porte sur les scores finaux et les checkpoints du contrôle.
+    // Le seuil est distinct de l'écart observé : les trois maxima sont affichés.
+    println!(""Écarts maximaux contre la source : finale par graine {max_final:.0}, médiane finale {max_median:.1}, médiane de checkpoint du contrôle {max_cp:.1}, bande {TOLERANCE}"");
+    let within_band = failures.is_empty();
+    if within_band {
+        println!(""Bande de {TOLERANCE} conflits : CONFORME"");
+    } else {
+        println!(""Bande de {TOLERANCE} conflits : NON CONFORME — {}"", failures.join("" ; ""));
+    }
+    println!(""Les médianes de checkpoint du noyau sont propres à ce carnet et non comparables en valeur à celles de la source."");
+    assert!(within_band, ""écart hors bande sur les comparaisons retenues"");
+    let signatures = rows[0].each_ref().map(|r| (r.evals, r.conflicts, r.cp));
+    ((max_final, max_median, max_cp, TOLERANCE, within_band, parity), signatures)
+};",,,,,,,,2d7cf3b6a3c3b2f6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-011,markdown,fr,ca5d83da2c6d6780,"### Lecture des trajectoires : quand l'écart se forme-t-il ?
+
+Dans l'exécution affichée, la médiane finale est de **34,0 conflits pour le noyau** contre **23,0 pour le contrôle**. Leurs gammes, respectivement [31–38] et [23–26], ne se chevauchent pas.
+
+L'écart médian noyau − contrôle passe de +20,5 au premier quart à +11,0 en fin de budget. Le classifieur décrit une **précipitation précoce et une stagnation tardive du contrôle**. Les conflits et les quatre checkpoints sont identiques sur les trois répétitions des huit couples graine-moteur.
+
+La bande de 12 conflits porte sur les conflits finaux par graine, leurs médianes et les médianes de checkpoints du contrôle. Les médianes de checkpoints du noyau sont propres à ce carnet et non comparables en valeur à celles de la source. Le témoin à facteur fixe est comparé aux signatures calculées par le banc ; les anciens scores .NET ne servent pas de témoin d'exécution Rust.",,,,,,,,ca5d83da2c6d6780,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-012,code,fr,86ef7aa6b9c1b125,"// === Coût par évaluation : la fitness seule, hors moteur, 500 vecteurs identiques ===
+// Les deux voies du banc chronomètrent le décodage R1 et le comptage des conflits.
+{
+    use ndarray::Array2;
+    use std::{collections::HashSet, hint::black_box, time::Instant};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const K: usize = 500;
+    const DIM: usize = 36;
+    type Genes = [f64; DIM];
+
+    fn lcg_vector_23(mut state: u32) -> Genes {
+        std::array::from_fn(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            1.0 + (f64::from(state) / 4_294_967_296.0) * 9.0
+        })
+    }
+
+    // Même décodage ndarray et même comptage HashSet que kernel_cost au banc.
+    fn kernel_cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &value) in empties.iter().zip(genes) {
+            grid[[r, c]] = value.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut cost = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { cost += 1; }
+                if !col.insert(grid[[j, i]]) { cost += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { cost += 1; }
+            }
+        }
+        cost
+    }
+
+    // Même grille plate et même comptage par booléens que control_cost au banc.
+    fn control_cost(genes: &Genes) -> usize {
+        let mut grid = [0_usize; 81];
+        let mut values = genes.iter();
+        for (slot, digit) in grid.iter_mut().zip(PUZZLE.bytes()) {
+            *slot = if digit == b'0' {
+                (values.next().unwrap().round_ties_even() as i64).clamp(1, 9) as usize
+            } else { usize::from(digit - b'0') };
+        }
+        assert!(values.next().is_none());
+        fn duplicates(grid: &[usize; 81], indices: impl Iterator<Item = usize>) -> usize {
+            let mut seen = [false; 9];
+            for i in indices { seen[grid[i] - 1] = true; }
+            9 - seen.into_iter().filter(|&present| present).count()
+        }
+        let mut cost = 0;
+        for k in 0..9 {
+            cost += duplicates(&grid, 9 * k..9 * k + 9);
+            cost += duplicates(&grid, (k..81).step_by(9));
+            let top = 27 * (k / 3) + 3 * (k % 3);
+            cost += duplicates(&grid, [0, 1, 2, 9, 10, 11, 18, 19, 20].into_iter().map(|d| top + d));
+        }
+        cost
+    }
+
+    let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+    let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+    assert_eq!(empties.len(), DIM);
+    let vectors: Vec<_> = (42..=541).map(lcg_vector_23).collect();
+    assert_eq!(vectors.len(), K);
+    for (i, genes) in vectors.iter().enumerate() {
+        assert_eq!(kernel_cost(genes, &puzzle, &empties), control_cost(genes), ""désaccord pour la graine LCG {}"", 42 + i);
+    }
+    let measure_kernel = || {
+        let start = Instant::now();
+        for genes in &vectors { black_box(kernel_cost(black_box(genes), &puzzle, &empties)); }
+        start.elapsed().as_secs_f64() * 1000.0
+    };
+    let measure_control = || {
+        let start = Instant::now();
+        for genes in &vectors { black_box(control_cost(black_box(genes))); }
+        start.elapsed().as_secs_f64() * 1000.0
+    };
+    let (mut ta, mut tb) = ([0.0_f64; 5], [0.0_f64; 5]);
+    for r in 0..5 {
+        if r % 2 == 0 { ta[r] = measure_kernel(); tb[r] = measure_control(); }
+        else { tb[r] = measure_control(); ta[r] = measure_kernel(); }
+    }
+    ta.sort_by(f64::total_cmp);
+    tb.sort_by(f64::total_cmp);
+    let (a, b) = (ta[2], tb[2]);
+    assert!(a > 0.0 && b > 0.0);
+    println!(""Fitness seule, {K} vecteurs identiques (médiane de 5 répétitions par côté) :"");
+    println!(""  Rust A (noyau) : {a:.1} ms total -> {:.3} ms/éval"", a / K as f64);
+    println!(""  Rust B (contrôle) : {b:.1} ms total -> {:.3} ms/éval"", b / K as f64);
+    println!(""  rapport Rust B/Rust A : {:.2}x"", b / a);
+    println!(""  ordre observé : {}"", if a < b { ""noyau moins coûteux"" } else if b < a { ""contrôle moins coûteux"" } else { ""durées égales"" });
+};",,,,,,,,86ef7aa6b9c1b125,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-013,markdown,fr,a2352cf29e67a113,"### Lecture du coût isolé et conclusion de la paire
+
+La fitness isolée est mesurée sur les 500 mêmes vecteurs, hors moteur. Le rapport Rust B/Rust A porte sur le décodage et le comptage ; le rapport contrôle/noyau du banc complet inclut aussi la mécanique du moteur.
+
+Dans les sorties affichées, l'ordre de coût est **inverse** de celui de la source : le contrôle Rust est moins coûteux par évaluation que le noyau, aussi bien dans le banc complet (rapport contrôle/noyau affiché au banc) que pour la fitness isolée (rapport Rust B/Rust A affiché pour la fitness). Ces rapports dépendent de la machine ; les deux écritures peuvent compter exactement les mêmes conflits sans avoir le même coût d'exécution.
+
+La comparaison porte sur trois axes : **qualité finale** (médianes et chevauchement des gammes), **forme temporelle** (évolution du delta aux checkpoints) et **coût par évaluation** (mesuré séparément dans le banc complet et hors moteur).
+
+Le facteur différentiel diffère par défaut (`F = 0,5` côté noyau, `F = 0,1` côté contrôle). Le banc principal conserve ces réglages ; l'expérience résolue du §3 isole l'effet de leur alignement.",,,,,,,,a2352cf29e67a113,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-014,markdown,fr,54fa6f6d4cc25c6e,"***
+
+## 3. Expérience causale : neutraliser le confond du facteur différentiel
+
+Le benchmark par défaut compare le noyau avec `F = 0,5` au contrôle avec `F = 0,1`. Cette différence empêche d'attribuer l'écart observé au moteur plutôt qu'au paramétrage. L'expérience suivante ne change qu'un facteur : le contrôle est relancé avec `F = 0,5`, tandis que les graines `{0, 1, 7, 42}`, la population 50, le budget 160 itérations, la fonction de coût, la représentation R1 et les checkpoints restent strictement identiques.
+
+Le critère est pré-enregistré avant la mesure :
+
+- `CONFOND_SUPPORTED` si l'écart final absolu est réduit d'au moins 50 % ;
+- `CONFOND_PARTIAL` s'il diminue sans atteindre 50 % ;
+- `CONFOND_REJECTED` s'il reste identique ou s'aggrave.
+
+Ce verdict porte sur la cause de l'écart observé, pas sur un classement général des moteurs.",,,,,,,,54fa6f6d4cc25c6e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-015,code,fr,02273fe229f4791a,"// === Expérience résolue : contrôle à F = 0,5 ===
+// Une seule variable change par rapport au benchmark par défaut : F 0,1 -> 0,5.
+{
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const SEEDS: [u64; 4] = [0, 1, 7, 42];
+    const POP: usize = 50;
+    const GENS: usize = 160;
+    const DIM: usize = 36;
+    const CR: f64 = 0.9;
+    const SUPPORT_THRESHOLD: f64 = 0.50;
+    type Genes = [f64; DIM];
+
+    fn kernel_cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &value) in empties.iter().zip(genes) {
+            grid[[r, c]] = value.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut cost = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { cost += 1; }
+                if !col.insert(grid[[j, i]]) { cost += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { cost += 1; }
+            }
+        }
+        cost
+    }
+
+    fn control_cost(genes: &Genes) -> usize {
+        let mut grid = [0_usize; 81];
+        let mut values = genes.iter();
+        for (slot, digit) in grid.iter_mut().zip(PUZZLE.bytes()) {
+            *slot = if digit == b'0' {
+                (values.next().unwrap().round_ties_even() as i64).clamp(1, 9) as usize
+            } else { usize::from(digit - b'0') };
+        }
+        assert!(values.next().is_none());
+        fn duplicates(grid: &[usize; 81], indices: impl Iterator<Item = usize>) -> usize {
+            let mut seen = [false; 9];
+            for i in indices { seen[grid[i] - 1] = true; }
+            9 - seen.into_iter().filter(|&present| present).count()
+        }
+        let mut cost = 0;
+        for k in 0..9 {
+            cost += duplicates(&grid, 9 * k..9 * k + 9);
+            cost += duplicates(&grid, (k..81).step_by(9));
+            let top = 27 * (k / 3) + 3 * (k % 3);
+            cost += duplicates(&grid, [0, 1, 2, 9, 10, 11, 18, 19, 20].into_iter().map(|d| top + d));
+        }
+        cost
+    }
+
+    struct Run { conflicts: usize, evals: usize, ms: f64, cp: [usize; 4] }
+
+    fn run(seed: u64, control: bool, f: f64) -> Run {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), DIM);
+        let lots = GENS + usize::from(control);
+        let expected = POP * lots;
+        let (mut evals, mut best) = (0, usize::MAX);
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let cost = if control { control_cost(genes) } else { kernel_cost(genes, &puzzle, &empties) };
+            evals += 1;
+            best = best.min(cost);
+            for (k, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (k + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            cost
+        };
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(1.0..10.0));
+            (evaluate(&genes), genes)
+        }).collect();
+        let upper = f64::from_bits(10.0_f64.to_bits() - 1);
+        for _ in 1..lots {
+            let mut next = Vec::with_capacity(POP);
+            for target in 0..POP {
+                let child = if control {
+                    // Même tirage des donneurs, même croisement forcé et même clamp qu'au banc.
+                    let mut donors = [target; 3];
+                    for k in 0..3 {
+                        loop {
+                            let r = rng.random_range(0..POP);
+                            if r != target && !donors[..k].contains(&r) { donors[k] = r; break; }
+                        }
+                    }
+                    let [a, b, c] = donors;
+                    let forced = rng.random_range(0..DIM);
+                    std::array::from_fn(|j| {
+                        let cross = rng.random::<f64>() < CR;
+                        if cross || j == forced {
+                            (parents[a].1[j] + f * (parents[b].1[j] - parents[c].1[j])).clamp(1.0, upper)
+                        } else { parents[target].1[j] }
+                    })
+                } else {
+                    let [a, b, c]: [usize; 3] = std::array::from_fn(|_| {
+                        let r = rng.random_range(0..POP - 1);
+                        if r >= target { r + 1 } else { r }
+                    });
+                    std::array::from_fn(|j| {
+                        let mutant = parents[a].1[j] + f * (parents[b].1[j] - parents[c].1[j]);
+                        if rng.random::<f64>() < CR { mutant } else { parents[target].1[j] }
+                    })
+                };
+                let cost = evaluate(&child);
+                next.push(if control && cost > parents[target].0 { parents[target] } else { (cost, child) });
+            }
+            if control { parents = next; }
+            else {
+                parents.extend(next);
+                parents.sort_by_key(|p| p.0);
+                parents.truncate(POP);
+            }
+        }
+        let ms = start.elapsed().as_secs_f64() * 1000.0;
+        drop(evaluate);
+        let conflicts = parents.iter().map(|p| p.0).min().unwrap();
+        let cp = checkpoints.map(Option::unwrap);
+        assert_eq!((evals, conflicts), (expected, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        Run { conflicts, evals, ms, cp }
+    }
+
+    fn median(mut xs: [usize; 4]) -> f64 {
+        xs.sort_unstable();
+        (xs[1] + xs[2]) as f64 / 2.0
+    }
+
+    // Refaire les deux témoins rend cette expérience autonome, sans injecter les scores .NET.
+    let kernel = SEEDS.map(|seed| run(seed, false, 0.5).conflicts);
+    let default = SEEDS.map(|seed| run(seed, true, 0.1).conflicts);
+    let mut deterministic = 0;
+    let aligned = SEEDS.map(|seed| {
+        let runs = [run(seed, true, 0.5), run(seed, true, 0.5), run(seed, true, 0.5)];
+        let first = &runs[0];
+        assert!(runs.iter().all(|r| r.evals == 8_050));
+        deterministic += usize::from(runs[1..].iter().all(|r| (r.conflicts, r.cp) == (first.conflicts, first.cp)));
+        let mut times = runs.each_ref().map(|r| r.ms);
+        times.sort_by(f64::total_cmp);
+        Run { conflicts: first.conflicts, evals: first.evals, ms: times[1], cp: first.cp }
+    });
+    let scores = aligned.each_ref().map(|r| r.conflicts);
+    let default_gap = (median(kernel) - median(default)).abs();
+    let aligned_gap = (median(kernel) - median(scores)).abs();
+    let reduction = if default_gap == 0.0 { 0.0 } else { (default_gap - aligned_gap) / default_gap };
+    let verdict = if aligned_gap >= default_gap { ""CONFOND_REJECTED"" }
+        else if reduction >= SUPPORT_THRESHOLD { ""CONFOND_SUPPORTED"" }
+        else { ""CONFOND_PARTIAL"" };
+
+    println!(""{:<15} {:>6} {:>9} {:>7} {:>8} {:<18}"", ""contrôle F=0,5"", ""graine"", ""conflits"", ""evals"", ""ms/eval"", ""cp25/50/75/100"");
+    for (seed, r) in SEEDS.into_iter().zip(&aligned) {
+        let [a, b, c, d] = r.cp;
+        println!(""{:<15} {seed:>6} {:>9} {:>7} {:>8.3} {a}/{b}/{c}/{d}"", ""aligné"", r.conflicts, r.evals, r.ms / r.evals as f64);
+    }
+    println!(""\nContrôle F=0,5 : médiane conflits {:.1} (min {}, max {})"", median(scores), scores.iter().min().unwrap(), scores.iter().max().unwrap());
+    println!(""Trajectoire alignée agrégée (médiane [min-max]) :"");
+    for q in 0..4 {
+        let values = aligned.each_ref().map(|r| r.cp[q]);
+        println!(""  cp{:>3}% : {:.1} [{}-{}]"", 25 * (q + 1), median(values), values.iter().min().unwrap(), values.iter().max().unwrap());
+    }
+    println!(""Écart final absolu par défaut : {default_gap:.1}"");
+    println!(""Écart final absolu après alignement : {aligned_gap:.1}"");
+    println!(""Réduction relative de l'écart : {:.1} %"", 100.0 * reduction);
+    println!(""Verdict causal pré-enregistré : {verdict}"");
+    println!(""Déterminisme aligné : {deterministic}/4 graines avec conflits et checkpoints identiques sur les 3 répétitions."");
+    assert_eq!(deterministic, SEEDS.len());
+};",,,,,,,,02273fe229f4791a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-016,markdown,fr,4d540f923e0cc07a,"### Lecture de l'expérience alignée
+
+Dans l'exécution affichée, l'alignement du contrôle à `F = 0,5` réduit l'écart final absolu avec le noyau de **11,0 à 6,0 conflits**, soit **45,5 %**. Le verdict pré-enregistré est donc **`CONFOND_PARTIAL`** : la réduction est positive mais n'atteint pas le seuil de 50 %. La médiane finale du contrôle aligné est de 40,0 conflits et les quatre graines reproduisent leurs conflits et checkpoints sur trois répétitions.
+
+Le réglage `F = 0,1` du contrôle fait partie de sa dynamique sur cette représentation R1 quantifiée. Ce résultat ne départage pas les autres différences entre les moteurs. La prochaine expérience teste le changement symétrique : baisser le facteur du noyau sans modifier simultanément sa réinsertion ou son croisement.",,,,,,,,4d540f923e0cc07a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-017,markdown,fr,2579f494781787b4,"***
+
+## 4. Correction candidate : abaisser le facteur du noyau à mécanique constante
+
+L'expérience précédente a testé l'alignement du contrôle vers `F = 0,5`. Elle suggère le test symétrique : abaisser le facteur du noyau de `F = 0,5` à `F = 0,1`, valeur par défaut du contrôle, sans modifier simultanément un autre mécanisme.
+
+Les invariants restent les mêmes : graines `{0, 1, 7, 42}`, population 50, 160 générations, représentation R1, fonction de coût, checkpoints 25/50/75/100 %, `CR = 0,9`, absence de mutation externe et réinsertion élitiste parmi parents et enfants. L'appel au moteur ne change que le facteur d'échelle ; le réglage par défaut reste le témoin.
+
+Le verdict correctif est pré-enregistré avant la mesure :
+
+- `IMPROVES` si la médiane finale baisse et si aucune graine ne se dégrade de plus de 2 conflits ;
+- `NO IMPROVEMENT` si la médiane ne baisse pas ;
+- `TRADE-OFF` si la médiane baisse mais qu'au moins une graine se dégrade de plus de 2 conflits.
+
+Ce critère distingue un gain reproductible d'un simple déplacement de performance entre graines.",,,,,,,,2579f494781787b4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-018,code,fr,2461dd25a205bc50,"// === Expérience résolue : noyau à F = 0,1 ===
+// Une seule variable change : F 0,5 -> 0,1. CR, mutation et réinsertion restent constants.
+{
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const SEEDS: [u64; 4] = [0, 1, 7, 42];
+    const POP: usize = 50;
+    const GENS: usize = 160;
+    const DIM: usize = 36;
+    const CR: f64 = 0.9;
+    const F_DEFAULT: f64 = 0.5;
+    const F_REDUCED: f64 = 0.1;
+    const MAX_DEGRADATION: i32 = 2;
+    type Genes = [f64; DIM];
+
+    struct Run { conflicts: usize, evals: usize, ms: f64, cp: [usize; 4] }
+
+    // Décodage R1 au pair et comptage des doublons, identiques à la voie noyau du banc.
+    fn cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &gene) in empties.iter().zip(genes) {
+            grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut conflicts = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    fn run(seed: u64, f: f64) -> Run {
+        let mut rng = StdRng::seed_from_u64(seed);
+        assert_eq!(PUZZLE.len(), 81);
+        let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), DIM);
+        let expected = POP * GENS;
+        let (mut evals, mut best) = (0_usize, usize::MAX);
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let conflicts = cost(genes, &puzzle, &empties);
+            evals += 1;
+            best = best.min(conflicts);
+            for (q, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (q + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            conflicts
+        };
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(1.0..10.0));
+            (evaluate(&genes), genes)
+        }).collect();
+        // La population initiale compte comme premier lot ; les donneurs sont indépendants hors cible.
+        for _ in 1..GENS {
+            let mut children = Vec::with_capacity(POP);
+            for target in 0..POP {
+                let [a, b, c]: [usize; 3] = std::array::from_fn(|_| {
+                    let r = rng.random_range(0..POP - 1);
+                    if r >= target { r + 1 } else { r }
+                });
+                // Pas de locus mutant forcé ; le facteur est le seul paramètre modifié.
+                let genes = std::array::from_fn(|j| {
+                    let mutant = parents[a].1[j] + f * (parents[b].1[j] - parents[c].1[j]);
+                    if rng.random::<f64>() < CR { mutant } else { parents[target].1[j] }
+                });
+                children.push((evaluate(&genes), genes));
+            }
+            // Réinsertion best-N : le tri stable conserve la priorité des parents à égalité.
+            parents.extend(children);
+            parents.sort_by_key(|p| p.0);
+            parents.truncate(POP);
+        }
+        let ms = start.elapsed().as_secs_f64() * 1_000.0;
+        drop(evaluate);
+        let cp = checkpoints.map(Option::unwrap);
+        let conflicts = parents.iter().map(|p| p.0).min().unwrap();
+        assert_eq!((evals, conflicts), (8_000, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        Run { conflicts, evals, ms, cp }
+    }
+
+    fn summary(mut scores: [usize; 4]) -> (f64, usize, usize) {
+        scores.sort_unstable();
+        ((scores[1] + scores[2]) as f64 / 2.0, scores[0], scores[3])
+    }
+
+    // Rejouer le témoin avec les mêmes graines plutôt que d'importer les résultats .NET.
+    let baseline = SEEDS.map(|seed| run(seed, F_DEFAULT));
+    let mut deterministic = 0;
+    let reduced = SEEDS.map(|seed| {
+        let runs = [run(seed, F_REDUCED), run(seed, F_REDUCED), run(seed, F_REDUCED)];
+        let first = &runs[0];
+        deterministic += usize::from(runs[1..].iter().all(|r| (r.evals, r.conflicts, r.cp) == (first.evals, first.conflicts, first.cp)));
+        let mut times = runs.each_ref().map(|r| r.ms);
+        times.sort_by(f64::total_cmp);
+        Run { conflicts: first.conflicts, evals: first.evals, ms: times[1], cp: first.cp }
+    });
+    let original = baseline.each_ref().map(|r| r.conflicts);
+    let candidate = reduced.each_ref().map(|r| r.conflicts);
+    let (base_med, base_min, base_max) = summary(original);
+    let (new_med, new_min, new_max) = summary(candidate);
+    let deltas: [i32; 4] = std::array::from_fn(|k| candidate[k] as i32 - original[k] as i32);
+    let worst = *deltas.iter().max().unwrap();
+    let verdict = if new_med >= base_med { ""NO IMPROVEMENT"" }
+        else if worst > MAX_DEGRADATION { ""TRADE-OFF"" }
+        else { ""IMPROVES"" };
+
+    println!(""{:<11} {:>6} {:>9} {:>7} {:>8} {:<18}"", ""Noyau F=0,1"", ""graine"", ""conflits"", ""evals"", ""ms/eval"", ""cp25/50/75/100"");
+    for (seed, r) in SEEDS.into_iter().zip(&reduced) {
+        let [a, b, c, d] = r.cp;
+        println!(""{:<11} {seed:>6} {:>9} {:>7} {:>8.3} {a}/{b}/{c}/{d}"", ""réduit"", r.conflicts, r.evals, r.ms / r.evals as f64);
+    }
+    println!(""\nNoyau F=0,5 : médiane finale {base_med:.1} [{base_min}-{base_max}]"");
+    println!(""Noyau F=0,1 : médiane finale {new_med:.1} [{new_min}-{new_max}]"");
+    println!(""Trajectoire agrégée (médiane [min-max]) :"");
+    for q in 0..4 {
+        let (a, lo_a, hi_a) = summary(baseline.each_ref().map(|r| r.cp[q]));
+        let (b, lo_b, hi_b) = summary(reduced.each_ref().map(|r| r.cp[q]));
+        println!(""  cp{:>3}% : F=0,5 {a:.1} [{lo_a}-{hi_a}] | F=0,1 {b:.1} [{lo_b}-{hi_b}]"", 25 * (q + 1));
+    }
+    let paired = SEEDS.into_iter().zip(deltas).map(|(seed, delta)| format!(""{seed}:{delta:+}"")).collect::<Vec<_>>().join("", "");
+    println!(""Écarts finaux F=0,1 - F=0,5 par graine : {paired}"");
+    println!(""Pire dégradation par graine : {worst:+} conflit(s)"");
+    println!(""Verdict correctif pré-enregistré : {verdict}"");
+    println!(""Déterminisme F=0,1 : {deterministic}/4 graines avec conflits et checkpoints identiques sur les 3 répétitions."");
+    assert_eq!(deterministic, SEEDS.len());
+};",,,,,,,,2461dd25a205bc50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-019,markdown,fr,cd4aa3440bbed0cb,"### Lecture de la correction candidate : départ et plateau
+
+Dans l'exécution affichée, la médiane finale du noyau passe de **34,0** à **23,5 conflits** lorsque `F` passe de 0,5 à 0,1. Les deltas finaux par graine sont respectivement −4, −10, −11 et −20 : aucune graine ne se dégrade. Le verdict pré-enregistré est donc **`IMPROVES`**.
+
+La médiane au premier checkpoint passe de 47,5 à 29,5 conflits. Les quatre trajectoires réduites sont déterministes sur trois répétitions ; les écarts entre graines ne sont donc pas dus à des variations d'une répétition à l'autre.
+
+Ce verdict concerne le protocole et les graines de cette exécution. Un facteur adaptatif ou intermédiaire reste une piste à tester, toujours à `CR` et réinsertion constants.",,,,,,,,cd4aa3440bbed0cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-020,markdown,fr,ff2add9bfbfeb248,"***
+
+## 5. Diagnostic causal : les propositions DE sortent-elles du domaine R1 ?
+
+Le chromosome R1 est initialisé dans l'intervalle semi-ouvert `[1, 10)`, mais le convertisseur identité du noyau ne borne pas les propositions `v = x_r1 + F·(x_r2 − x_r3)`. Le décodeur les ramène ensuite vers les chiffres 1 à 9 par arrondi et clamp. Cette étape peut donc concentrer plusieurs propositions continues différentes sur les mêmes valeurs de bord.
+
+L'expérience mesure d'abord ce mécanisme sans modifier les propositions et exige la parité exacte avec le témoin : mêmes conflits et mêmes checkpoints pour chaque graine. Elle relance ensuite le même moteur avec un unique changement, le clamp du convertisseur vers `[1, 10)`. `F = 0,5`, `CR = 0,9`, mutation, réinsertion, graines, population, budget, représentation, fonction de coût et checkpoints restent constants.
+
+Le verdict est pré-enregistré avant la mesure :
+
+- `IMPROVES` si la médiane finale baisse, sans dégradation supérieure à 2 conflits sur une graine ;
+- `NO IMPROVEMENT` si la médiane ne baisse pas ;
+- `TRADE-OFF` si la médiane baisse mais qu'une graine se dégrade de plus de 2 conflits ;
+- `INVALID MONITOR` si l'observation identité ne reproduit pas exactement le témoin.
+
+Le taux hors bornes mesure la fréquence du mécanisme ; la comparaison appariée mesure l'effet du clamp sur la qualité.",,,,,,,,ff2add9bfbfeb248,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-021,code,fr,6168d19203fa076b,"// === Expérience résolue : observation identité puis clamp de [1, 10) ===
+let parite_bornes_mgs23 = {
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::collections::HashSet;
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const SEEDS: [u64; 4] = [0, 1, 7, 42];
+    const POP: usize = 50;
+    const GENS: usize = 160;
+    const DIM: usize = 36;
+    const F: f64 = 0.5;
+    const CR: f64 = 0.9;
+    const LO: f64 = 1.0;
+    const HI: f64 = 10.0;
+    const MAX_DEGRADATION: i32 = 2;
+    type Genes = [f64; DIM];
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Mode { Baseline, Observe, Clamp }
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    struct Run { conflicts: usize, evals: usize, cp: [usize; 4], proposals: usize, outside: usize }
+
+    // Le décodeur est le même dans les trois bras, même lorsque la proposition est déjà bornée.
+    fn cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &gene) in empties.iter().zip(genes) {
+            grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut conflicts = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    fn run(seed: u64, mode: Mode) -> Run {
+        let mut rng = StdRng::seed_from_u64(seed);
+        assert_eq!(PUZZLE.len(), 81);
+        let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), DIM);
+        let expected = POP * GENS;
+        let (mut evals, mut best) = (0_usize, usize::MAX);
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let conflicts = cost(genes, &puzzle, &empties);
+            evals += 1;
+            best = best.min(conflicts);
+            for (q, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (q + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            conflicts
+        };
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(LO..HI));
+            (evaluate(&genes), genes)
+        }).collect();
+        let (mut proposals, mut outside) = (0, 0);
+        // Le plus grand flottant strictement inférieur à 10 respecte la borne haute ouverte.
+        let upper = f64::from_bits(HI.to_bits() - 1);
+        assert!((LO..HI).contains(&upper));
+        for _ in 1..GENS {
+            let mut children = Vec::with_capacity(POP);
+            for target in 0..POP {
+                let [a, b, c]: [usize; 3] = std::array::from_fn(|_| {
+                    let r = rng.random_range(0..POP - 1);
+                    if r >= target { r + 1 } else { r }
+                });
+                let genes = std::array::from_fn(|j| {
+                    let mutant = parents[a].1[j] + F * (parents[b].1[j] - parents[c].1[j]);
+                    let proposal = if rng.random::<f64>() < CR { mutant } else { parents[target].1[j] };
+                    // Compter le gène après croisement, avant toute réparation, sans tirage supplémentaire.
+                    if mode != Mode::Baseline {
+                        proposals += 1;
+                        outside += usize::from(!(LO..HI).contains(&proposal));
+                    }
+                    if mode == Mode::Clamp { proposal.clamp(LO, upper) } else { proposal }
+                });
+                if mode == Mode::Clamp { assert!(genes.iter().all(|g| (LO..HI).contains(g))); }
+                children.push((evaluate(&genes), genes));
+            }
+            // Best-N parmi parents et enfants, avec priorité aux parents à coût égal.
+            parents.extend(children);
+            parents.sort_by_key(|p| p.0);
+            parents.truncate(POP);
+        }
+        drop(evaluate);
+        let cp = checkpoints.map(Option::unwrap);
+        let conflicts = parents.iter().map(|p| p.0).min().unwrap();
+        assert_eq!((evals, conflicts), (8_000, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        let expected_proposals = if mode == Mode::Baseline { 0 } else { (GENS - 1) * POP * DIM };
+        assert_eq!(proposals, expected_proposals);
+        assert!(outside <= proposals);
+        Run { conflicts, evals, cp, proposals, outside }
+    }
+
+    fn summary(mut scores: [usize; 4]) -> (f64, usize, usize) {
+        scores.sort_unstable();
+        ((scores[1] + scores[2]) as f64 / 2.0, scores[0], scores[3])
+    }
+
+    let baseline = SEEDS.map(|seed| run(seed, Mode::Baseline));
+    let observed = SEEDS.map(|seed| run(seed, Mode::Observe));
+    let clamp_runs = SEEDS.map(|seed| [run(seed, Mode::Clamp), run(seed, Mode::Clamp), run(seed, Mode::Clamp)]);
+    let clamped = clamp_runs.map(|runs| runs[0]);
+    let deterministic = clamp_runs.iter().filter(|runs| runs[1..].iter().all(|r| *r == runs[0])).count();
+    // La parité porte sur le banc de la cellule 10, comme en cellule 24 :
+    // un écart entre l'observation et le banc déclenche INVALID MONITOR.
+    let parity = observed.iter().zip(&signatures_banc_mgs23).filter(|(o, b)| (o.evals, o.conflicts, o.cp) == **b).count();
+    let total_proposals: usize = observed.iter().map(|r| r.proposals).sum();
+    let total_outside: usize = observed.iter().map(|r| r.outside).sum();
+    assert_eq!(total_proposals, 1_144_800);
+    let rate = |outside: usize, proposals: usize| 100.0 * outside as f64 / proposals as f64;
+    let (base_med, base_min, base_max) = summary(baseline.map(|r| r.conflicts));
+    let (clamp_med, clamp_min, clamp_max) = summary(clamped.map(|r| r.conflicts));
+    let deltas: [i32; 4] = std::array::from_fn(|k| clamped[k].conflicts as i32 - baseline[k].conflicts as i32);
+    let worst = *deltas.iter().max().unwrap();
+    let verdict = if parity != SEEDS.len() { ""INVALID MONITOR"" }
+        else if clamp_med >= base_med { ""NO IMPROVEMENT"" }
+        else if worst > MAX_DEGRADATION { ""TRADE-OFF"" }
+        else { ""IMPROVES"" };
+
+    println!(""{:<10} {:>6} {:>7} {:>8} {:>6} {:>12} {:>8} {:<22}"", ""borne"", ""graine"", ""témoin"", ""observé"", ""clamp"", ""hors bornes"", ""taux"", ""cp clamp 25/50/75/100"");
+    for (k, seed) in SEEDS.into_iter().enumerate() {
+        let watch = observed[k];
+        let [a, b, c, d] = clamped[k].cp;
+        println!(""{:<10} {seed:>6} {:>7} {:>8} {:>6} {:>12} {:>7.2}% {a}/{b}/{c}/{d}"",
+            ""[1,10)"", baseline[k].conflicts, watch.conflicts, clamped[k].conflicts,
+            watch.outside, rate(watch.outside, watch.proposals));
+    }
+    println!(""\nParité observation identité vs banc de la cellule 10 : {parity}/4"");
+    println!(""Propositions observées : {total_proposals}, hors [1,10) : {total_outside} ({:.2} %)"", rate(total_outside, total_proposals));
+    println!(""Noyau identité : médiane finale {base_med:.1} [{base_min}-{base_max}]"");
+    println!(""Noyau clampé : médiane finale {clamp_med:.1} [{clamp_min}-{clamp_max}]"");
+    let paired = SEEDS.into_iter().zip(deltas).map(|(seed, delta)| format!(""{seed}:{delta:+}"")).collect::<Vec<_>>().join("", "");
+    println!(""Écarts finaux clamp - identité par graine : {paired}"");
+    println!(""Pire dégradation par graine : {worst:+} conflit(s)"");
+    println!(""Verdict bornes pré-enregistré : {verdict}"");
+    println!(""Déterminisme clamp : {deterministic}/4 graines avec conflits et checkpoints identiques sur les 3 répétitions."");
+    assert_eq!(parity, SEEDS.len());
+    assert_eq!(deterministic, SEEDS.len());
+    (parity, deterministic, total_proposals, total_outside)
+};",,,,,,,,6168d19203fa076b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-022,markdown,fr,0eecb7f54fa230fa,"### Lecture du diagnostic de bornes : fréquence des excursions et effet du clamp
+
+L'observation est transparente : elle reproduit exactement les conflits et checkpoints du témoin pour les quatre graines, soit une parité de **4/4**. Sur **1 144 800 propositions**, **372 006** sortent de `[1, 10)`, soit **32,50 %**. Le tableau montre la variation de ce taux selon la graine.
+
+Dans cette exécution, la médiane finale passe de **34,0** conflits sans clamp à **31,5** avec clamp. Les écarts finaux `clamp − identité` sont négatifs pour les quatre graines ; le verdict pré-enregistré est donc **`IMPROVES`**. Les courses clampées reproduisent leurs conflits et checkpoints sur trois répétitions.
+
+Un clamp global change la dynamique de recherche, même si le décodeur borne déjà les chiffres de la grille. Ce résultat porte sur les graines et le protocole étudiés : une stratégie de réparation différente ou un facteur adaptatif resterait à tester avec le même protocole apparié.",,,,,,,,0eecb7f54fa230fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-023,markdown,fr,e34e8bf0eacda84c,"***
+
+## 6. Calendrier linéaire du facteur différentiel
+
+Les deux corrections candidates testées plus haut séparent l'effet de `F = 0,1` (section 4) de celui du clamp global des bornes (section 5). L'hypothèse suivante est de combiner un départ à `F = 0,1` avec l'exploration à `F = 0,5` en fin de course. Le moteur utilise un facteur initial optionnel, `f_initial` : quand il est renseigné, F évolue linéairement de cette valeur vers le facteur final selon `generation / max_gens` ; quand il vaut `None`, F reste fixe.
+
+L'expérience appariée isole le calendrier, les deux bras passant par le même convertisseur identité :
+
+- **témoin à facteur fixe** : `F = 0,5`, `f_initial = None` ;
+- **calendrier** : `f_initial = Some(0.1)` pour rejoindre linéairement `F = 0,5` à la frontière de la génération 160.
+
+Les invariants sont inchangés : graines `{0, 1, 7, 42}`, population 50, 160 générations (8 000 évaluations), grille, fonction de coût, représentation R1, `CR = 0,9`, absence de mutation externe, réinsertion élitiste parmi parents et enfants, checkpoints 25/50/75/100 %.
+
+Le verdict est pré-enregistré avant la mesure :
+
+- `INCONCLUSIVE` si le témoin à F fixe ne reproduit pas la référence de la section 2 — la paire ne mesurerait plus le calendrier seul, et la non-régression de la voie à F fixe ne serait pas établie ;
+- `NO IMPROVEMENT` si la médiane du calendrier ne baisse pas celle du témoin ;
+- `TRADE-OFF` si la médiane baisse mais qu'au moins une graine se dégrade de plus de 2 conflits ;
+- `IMPROVES` si la médiane baisse sans dégradation par graine au-delà de 2 conflits.",,,,,,,,e34e8bf0eacda84c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-024,code,fr,785656a98598bcfb,"// === Expérience résolue : calendrier linéaire contre F fixe ===
+// Une seule variable change entre les deux bras : f_initial = None (F fixe) ou Some(0.1) (calendrier).
+let parite_calendrier_mgs23 = {
+    use ndarray::Array2;
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+    use std::{collections::HashSet, time::Instant};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const SEEDS: [u64; 4] = [0, 1, 7, 42];
+    const POP: usize = 50;
+    const GENS: usize = 160;
+    const DIM: usize = 36;
+    const F_INITIAL: f64 = 0.1;
+    const F_FINAL: f64 = 0.5;
+    const CR: f64 = 0.9;
+    const MAX_DEGRADATION: i32 = 2;
+    // Marge de représentation binaire uniquement, bien inférieure au centième affiché.
+    const ROUNDING_EPS: f64 = 2.0 * f64::EPSILON;
+    type Genes = [f64; DIM];
+
+    struct Run { conflicts: usize, evals: usize, ms: f64, cp: [usize; 4] }
+
+    fn scale_factor_at(f0: f64, f1: f64, generation: usize, max_gens: usize) -> f64 {
+        f0 + (f1 - f0) * (generation as f64 / max_gens as f64)
+    }
+
+    fn cost(genes: &Genes, puzzle: &Array2<i64>, empties: &[(usize, usize)]) -> usize {
+        let mut grid = puzzle.clone();
+        for (&(r, c), &gene) in empties.iter().zip(genes) {
+            grid[[r, c]] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        let (mut row, mut col, mut block) = (HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9));
+        let mut conflicts = 0;
+        for i in 0..9 {
+            row.clear(); col.clear(); block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[[i, j]]) { conflicts += 1; }
+                if !col.insert(grid[[j, i]]) { conflicts += 1; }
+                if !block.insert(grid[[3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3]]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    // Même convertisseur identité qu'au banc : aucune observation, aucun clamp des propositions.
+    fn run(seed: u64, factor: impl Fn(usize) -> f64) -> Run {
+        let mut rng = StdRng::seed_from_u64(seed);
+        assert_eq!(PUZZLE.len(), 81);
+        let puzzle = Array2::from_shape_fn((9, 9), |(r, c)| i64::from(PUZZLE.as_bytes()[9 * r + c] - b'0'));
+        let empties: Vec<_> = puzzle.indexed_iter().filter_map(|(rc, &v)| (v == 0).then_some(rc)).collect();
+        assert_eq!(empties.len(), DIM);
+        let expected = POP * GENS;
+        let (mut evals, mut best) = (0_usize, usize::MAX);
+        let mut checkpoints = [None; 4];
+        let mut evaluate = |genes: &Genes| {
+            let conflicts = cost(genes, &puzzle, &empties);
+            evals += 1;
+            best = best.min(conflicts);
+            for (q, cp) in checkpoints.iter_mut().enumerate() {
+                if cp.is_none() && evals >= (expected * (q + 1)).div_ceil(4) { *cp = Some(best); }
+            }
+            conflicts
+        };
+        let start = Instant::now();
+        let mut parents: Vec<_> = (0..POP).map(|_| {
+            let genes = std::array::from_fn(|_| rng.random_range(1.0..10.0));
+            (evaluate(&genes), genes)
+        }).collect();
+        // L'initialisation occupe le lot 0 ; la frontière 160 n'ajoute aucun lot évalué.
+        for generation in 1..GENS {
+            let f = factor(generation);
+            let mut children = Vec::with_capacity(POP);
+            for target in 0..POP {
+                let [a, b, c]: [usize; 3] = std::array::from_fn(|_| {
+                    let r = rng.random_range(0..POP - 1);
+                    if r >= target { r + 1 } else { r }
+                });
+                let genes = std::array::from_fn(|j| {
+                    let mutant = parents[a].1[j] + f * (parents[b].1[j] - parents[c].1[j]);
+                    if rng.random::<f64>() < CR { mutant } else { parents[target].1[j] }
+                });
+                children.push((evaluate(&genes), genes));
+            }
+            // Tri stable best-N : parents avant enfants en cas d'égalité de coût.
+            parents.extend(children);
+            parents.sort_by_key(|p| p.0);
+            parents.truncate(POP);
+        }
+        let ms = start.elapsed().as_secs_f64() * 1_000.0;
+        drop(evaluate);
+        let cp = checkpoints.map(Option::unwrap);
+        let conflicts = parents.iter().map(|p| p.0).min().unwrap();
+        assert_eq!((evals, conflicts), (8_000, cp[3]));
+        assert!(cp.windows(2).all(|p| p[0] >= p[1]));
+        Run { conflicts, evals, ms, cp }
+    }
+
+    fn run_leg(seed: u64, f_initial: Option<f64>) -> Run {
+        run(seed, |g| f_initial.map_or(F_FINAL, |f0| scale_factor_at(f0, F_FINAL, g, GENS)))
+    }
+
+    fn signature(r: &Run) -> (usize, usize, [usize; 4]) {
+        (r.evals, r.conflicts, r.cp)
+    }
+
+    fn bench_leg(f_initial: Option<f64>) -> ([Run; 4], usize) {
+        let mut deterministic = 0;
+        let rows = SEEDS.map(|seed| {
+            let runs = std::array::from_fn::<_, 3, _>(|_| run_leg(seed, f_initial));
+            let first = &runs[0];
+            deterministic += usize::from(runs[1..].iter().all(|r| signature(r) == signature(first)));
+            let mut times = runs.each_ref().map(|r| r.ms);
+            times.sort_by(f64::total_cmp);
+            Run { conflicts: first.conflicts, evals: first.evals, ms: times[1], cp: first.cp }
+        });
+        (rows, deterministic)
+    }
+
+    fn summary(mut scores: [usize; 4]) -> (f64, usize, usize) {
+        scores.sort_unstable();
+        ((scores[1] + scores[2]) as f64 / 2.0, scores[0], scores[3])
+    }
+
+    // Lire les frontières depuis la fonction utilisée par le moteur, pas depuis les valeurs attendues.
+    let generations = [0, 40, 80, 120, 160];
+    let factors = generations.map(|g| scale_factor_at(F_INITIAL, F_FINAL, g, GENS));
+    for (actual, expected) in factors.into_iter().zip([0.10, 0.20, 0.30, 0.40, 0.50]) {
+        assert!((actual - expected).abs() <= ROUNDING_EPS);
+        assert_eq!((100.0 * actual).round() as i32, (100.0 * expected).round() as i32);
+    }
+    let schedule = generations.into_iter().zip(factors).map(|(g, f)| format!(""gén {g:>3} : F = {f:.2}"")).collect::<Vec<_>>().join("", "");
+    println!(""Calendrier F (scale_factor_at, {GENS} générations) : {schedule}"");
+
+    let (fixed, fixed_determinism) = bench_leg(None);
+    let (scheduled, scheduled_determinism) = bench_leg(Some(F_INITIAL));
+    // Comparer aux signatures effectivement enregistrées par le banc de la cellule 10.
+    let parity = fixed.iter().zip(&signatures_banc_mgs23).filter(|(a, b)| signature(a) == **b).count();
+    let (fixed_med, fixed_min, fixed_max) = summary(fixed.each_ref().map(|r| r.conflicts));
+    let (sched_med, sched_min, sched_max) = summary(scheduled.each_ref().map(|r| r.conflicts));
+    let deltas: [i32; 4] = std::array::from_fn(|k| scheduled[k].conflicts as i32 - fixed[k].conflicts as i32);
+    let worst = *deltas.iter().max().unwrap();
+    let verdict = if parity != SEEDS.len() { ""INCONCLUSIVE"" }
+        else if sched_med >= fixed_med { ""NO IMPROVEMENT"" }
+        else if worst > MAX_DEGRADATION { ""TRADE-OFF"" }
+        else { ""IMPROVES"" };
+
+    println!(""\n{:<21} {:>6} {:>9} {:>7} {:>8} {:<18}"", ""bras"", ""graine"", ""conflits"", ""evals"", ""ms/eval"", ""cp25/50/75/100"");
+    for (label, rows) in [(""témoin F=0,5 fixe"", &fixed), (""calendrier 0,1->0,5"", &scheduled)] {
+        for (seed, r) in SEEDS.into_iter().zip(rows) {
+            let [a, b, c, d] = r.cp;
+            println!(""{label:<21} {seed:>6} {:>9} {:>7} {:>8.3} {a}/{b}/{c}/{d}"", r.conflicts, r.evals, r.ms / r.evals as f64);
+        }
+    }
+    println!(""\nTémoin F fixe       : médiane finale {fixed_med:.1} [{fixed_min}-{fixed_max}]"");
+    println!(""Calendrier 0,1->0,5 : médiane finale {sched_med:.1} [{sched_min}-{sched_max}]"");
+    println!(""Trajectoires médianes par checkpoint :"");
+    for q in 0..4 {
+        let (a, _, _) = summary(fixed.each_ref().map(|r| r.cp[q]));
+        let (b, _, _) = summary(scheduled.each_ref().map(|r| r.cp[q]));
+        println!(""  cp{:>3}% : témoin {a:.1} -> calendrier {b:.1} (delta {:+.1})"", 25 * (q + 1), b - a);
+    }
+    let paired = SEEDS.into_iter().zip(deltas).map(|(seed, delta)| format!(""{seed}:{delta:+}"")).collect::<Vec<_>>().join("", "");
+    println!(""Écarts finaux calendrier - témoin par graine : {paired}"");
+    println!(""Pire dégradation par graine : {worst:+} conflit(s)"");
+    println!(""Parité témoin F fixe vs banc du §2 : {parity}/4"");
+    println!(""Verdict du correctif pré-enregistré : {verdict}"");
+    println!(""Déterminisme : témoin {fixed_determinism}/4, calendrier {scheduled_determinism}/4 graines avec conflits et checkpoints identiques sur les 3 répétitions."");
+    assert_eq!(parity, SEEDS.len());
+    assert_eq!((fixed_determinism, scheduled_determinism), (SEEDS.len(), SEEDS.len()));
+    (parity, fixed_determinism, scheduled_determinism, factors)
+};",,,,,,,,785656a98598bcfb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-025,markdown,fr,45a9d8717f8d531d,"### Lecture du calendrier : gain précoce ou gain final ?
+
+La jambe témoin (F = 0,5 fixe, quand `f_initial` vaut `None`) doit reproduire la référence de la section 2, rejouée sans calendrier, de sorte que la paire mesure bien l'effet du calendrier seul. La jambe avec calendrier part de F = 0,10 à la génération 0, monte linéairement à 0,20 / 0,30 / 0,40 et atteint 0,50 à la frontière de la génération 160. Ces valeurs sont vérifiées par la fonction utilisée dans le moteur.
+
+Dans l'exécution affichée, le calendrier réduit la médiane de **15,5 conflits au premier quart** et de **14,5 conflits en fin de budget**, où elle passe de **34,0 à 19,5**. Les quatre graines s'améliorent : le verdict pré-enregistré est **`IMPROVES`**. Ce bilan concerne les graines et le protocole étudiés.
+
+Trois contrôles closent l'expérience : le déterminisme de chaque bras sur les trois répétitions, le budget de 8 000 évaluations et la parité du témoin sur les conflits et les checkpoints. Cette dernière vérifie que `None` conserve le comportement à F fixe. Les temps par évaluation restent dans la sortie ; grandeurs dépendantes de la machine, ils ne fondent pas le verdict.",,,,,,,,45a9d8717f8d531d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-026,markdown,fr,0e862588783e535c,"## Exercice 1 : cartographier la sensibilité locale à `F`
+
+L'expérience résolue n'observe que deux valeurs, 0,1 et 0,5. Complétez une petite courbe de sensibilité avec `F ∈ {0,3 ; 0,5 ; 0,7}` en conservant la graine exploratoire 7, la population 50 et le budget 160. Comparez les conflits finaux et le checkpoint à 25 % pour repérer une zone robuste plutôt qu'un optimum ponctuel.
+
+**Indice :** reprenez le moteur de contrôle de la section 3, puis stockez les résultats avant de les afficher.",,,,,,,,0e862588783e535c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-027,code,fr,4ef8880dfd375ae4,"// Exercice 1 — Sensibilité locale du moteur de contrôle à F
+// TODO étudiant : remplir la liste des résultats et comparer les valeurs.
+{
+    let _f_values = [0.3_f64, 0.5, 0.7];
+    let _sensitivity_rows: Vec<(f64, usize, usize)> = Vec::new();
+
+    // Indice : reprendre le moteur de contrôle de la section 3.
+    // Garder graine 7, population 50 et budget 160 pour les trois facteurs.
+    // Chaque résultat a la forme (F, conflits finaux, checkpoint à 25 %).
+    println!(""Exercice a completer : comparer f=0,3, 0,5 et 0,7."");
+};",,,,,,,,4ef8880dfd375ae4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-028,markdown,fr,5a473b9fe9f2f8e2,"## Exercice 2 : budget ×4 — l'écart de qualité se referme-t-il ?
+
+MGS-22 posait la même question pour le PSO. Un écart qui se referme à budget accru suggère que le moteur en retrait converge plus lentement vers un niveau comparable ; un écart stable suggère des plateaux différents au budget observé.
+
+Comparez les deux bras à population 50, sur les graines `{0, 1, 7, 42}`, à 640 générations pour le noyau et 640 itérations pour le contrôle.",,,,,,,,5a473b9fe9f2f8e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-029,code,fr,f87360157058e3dc,"// Exercice 2 — Budget multiplié par quatre : 640 générations ou itérations, deux bras
+// Décommentez le cadre, complétez-le, puis exécutez-le.
+// {
+//     let _seeds = [0_u64, 1, 7, 42];
+//     let _population = 50_usize;
+//     let _budget = 640_usize;
+//     let _rows: Vec<(&str, u64, usize, usize, f64)> = Vec::new();
+//     // TODO étudiant : relever moteur, graine, conflits, évaluations et ms pour le noyau.
+//     // TODO étudiant : relever les mêmes grandeurs pour le contrôle, sans pont PythonNet.
+//     // TODO étudiant : comparer l'écart de qualité à celui du budget 160.
+// };
+println!(""Exercice a completer (decommentez le bloc ci-dessus)."");",,,,,,,,f87360157058e3dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-030,markdown,fr,d861be16814c8f5b,"## Exercice 3 : profiler la fitness — où va la milliseconde ?
+
+La cellule du coût par évaluation compare déjà le total décodage + coût. Pour localiser la différence, séparez les deux étapes dans chacune des écritures Rust : décodez les 500 mêmes vecteurs une fois, puis mesurez le coût sur les grilles déjà décodées. Comparez les deux profils.",,,,,,,,d861be16814c8f5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-031,code,fr,270164aeb86ff3be,"// Exercice 3 — Profil du décodage et du coût sur 500 vecteurs, deux côtés
+// Décommentez le cadre, complétez-le, puis exécutez-le (adapté de MGS-22, exercice 3).
+// {
+//     let _lcg_seeds = 42_u32..=541_u32;
+//     let _rows: Vec<(&str, f64, f64)> = Vec::new();
+//     // TODO étudiant : reprendre les mêmes vecteurs LCG pour les deux voies Rust.
+//     // TODO étudiant : mesurer le décodage seul pour Rust A, puis le coût sur ses grilles.
+//     // TODO étudiant : mesurer séparément les deux phases équivalentes pour Rust B.
+//     // TODO étudiant : comparer les durées par vecteur, sans déduire le coût par soustraction.
+// };
+println!(""Exercice a completer (decommentez le bloc ci-dessus)."");",,,,,,,,270164aeb86ff3be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-032,markdown,fr,c6e39c9592335005,"## Conclusion
+
+Sur cette grille de Sudoku, les deux implémentations Rust reproduisent chacune leurs propres conflits et checkpoints à graine fixée. Dans le banc principal, le contrôle termine à 23 conflits médians, contre 34 pour le noyau. Aligner les deux facteurs à `F = 0,5` réduit l’écart absolu de 11 à 6 conflits, soit 45,5 % : le facteur explique une partie de l’écart, sans suffire à lui seul.
+
+Les graines explicites permettent de rejouer les expériences et de comparer les variantes graine par graine. Elles ne garantissent pas les mêmes trajectoires entre générateurs ou entre implémentations. La contre-vérification du coût et les checkpoints permettent de distinguer un désaccord sur l’évaluation d’une différence dans la recherche.
+
+### Références et provenance
+
+Ce carnet porte en Rust l'étude comparative MGS-23 consacrée à l'évolution différentielle sur Sudoku. Le protocole apparié reprend celui de MGS-22, indiqué dans les liens de fin de carnet.",,,,,,,,c6e39c9592335005,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-033,markdown,fr,d9988c43f021a198,"## À retenir
+
+- **Qualité finale** : le banc compare les médianes et les gammes sur les mêmes quatre graines, avec 8 000 évaluations pour le noyau et 8 050 pour le contrôle. Une médiane plus basse n'implique pas un meilleur résultat sur chaque graine.
+- **Coût par évaluation** : le banc complet inclut la mécanique du moteur. La fitness seule, mesurée hors moteur sur les 500 mêmes vecteurs, isole le décodage et le comptage des conflits. Les deux rapports de temps ne mesurent donc pas la même chose.
+- **Forme de l'écart** : les deltas aux quatre quarts du budget montrent quand l'écart apparaît et s'il se réduit, se creuse ou change de signe avant la fin.
+- **Facteur différentiel** : aligner le contrôle sur `F = 0,5` teste si l'écart absolu diminue ; abaisser le noyau à `F = 0,1` teste séparément le gain médian et la pire dégradation par graine.
+- **Bornes et calendrier** : l'observation identité vérifie que le comptage des excursions ne change pas la recherche ; le témoin fixe vérifie que `None` ne change pas la trajectoire. Le clamp et le calendrier sont jugés sur leurs propres mesures, avec le même seuil de deux conflits par graine.
+
+Une graine explicite permet de répéter une course avec le même moteur, le même générateur et le même ordre de tirage. Elle ne garantit ni la même trajectoire dans un autre langage ni un résultat représentatif à elle seule.",,,,,,,,d9988c43f021a198,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-034,markdown,fr,0b0328a1091b1b51,"## Vérifiez votre compréhension
+
+1. Qui gagne en qualité à budget proche, et de combien ?
+   <details><summary>Réponse</summary>
+
+   Dans l'exécution affichée, le contrôle gagne en qualité médiane : **23,0 conflits** contre **34,0 pour le noyau**, soit **11,0 conflits d'écart**. Les gammes [23–26] et [31–38] ne se chevauchent pas. Le noyau a consommé 8 000 évaluations par graine et le contrôle 8 050. Plus généralement, un delta noyau − contrôle positif favorise le contrôle, un delta négatif favorise le noyau et un delta nul indique une égalité des médianes.
+
+   </details>
+
+2. L'écart de coût vient-il du moteur, ou de la fonction de coût ?
+   <details><summary>Réponse</summary>
+
+   Dans l'exécution affichée, le contrôle est moins coûteux : les rapports Rust B/Rust A pour la fitness isolée et contrôle/noyau pour le banc complet sont ceux affichés par leurs mesures respectives. Le premier mesure décodage et comptage sur les 500 mêmes vecteurs ; le second inclut aussi mutation, croisement et sélection. Leur différence ne mesure pas à elle seule le coût du moteur ; ces durées dépendent de la machine.
+
+   </details>
+
+3. Le facteur différentiel explique-t-il l'écart de qualité ?
+   <details><summary>Réponse</summary>
+
+   Dans l'exécution affichée, l'alignement du contrôle à F = 0,5 réduit l'écart absolu de **11,0 à 6,0 conflits**, soit **45,5 %** : le verdict est **`CONFOND_PARTIAL`**. Une réduction d'au moins 50 % donnerait `CONFOND_SUPPORTED` ; une absence de baisse donnerait `CONFOND_REJECTED`. Le test change uniquement le facteur du contrôle et n'isole pas les autres différences entre les moteurs.
+
+   </details>
+
+4. Le calendrier linéaire améliore-t-il le noyau ?
+   <details><summary>Réponse</summary>
+
+   Dans l'exécution affichée, le calendrier réduit la médiane de **15,5 conflits au premier quart** et de **14,5 conflits en fin de budget**, où elle passe de **34,0 à 19,5**. Le verdict est **`IMPROVES`**.
+
+   En général, le delta à 25 % indique un gain précoce s'il est négatif ; le delta à 100 % indique si le gain subsiste à la fin. Après vérification de la parité du témoin fixe, une médiane finale plus basse ne donne `IMPROVES` que si aucune graine ne perd plus de deux conflits. Au-delà de ce seuil, la baisse de médiane donne `TRADE-OFF`.
+
+   </details>",,,,,,,,0b0328a1091b1b51,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb,cell-035,markdown,fr,df92be4192984609,"## Pour aller plus loin
+
+**Carnet suivant.** [MGS-24 — SimulatedAnnealing MGS contre mealpy](MGS-24-SimulatedAnnealing-vs-Mealpy.ipynb) — la paire suivante du même protocole apparié : deux recuits, mais deux architectures de température, donc un alignement à faire avant toute comparaison.
+
+**Lectures.**
+
+- **Le protocole apparié** : hérité de [MGS-22](MGS-22-MGS-vs-Mealpy.ipynb) — même grille, budget mesuré, mêmes graines, déterminisme vérifié. Comparer deux paires sans appariement ne mesurerait que le hasard.
+- **Les deux axes de la campagne** : le **coût d'évaluation** et la **qualité de solution**. La cellule « fitness seule » isole la fonction de coût du moteur.
+
+**Carnets voisins.**
+
+- **[MGS-22 — MGS contre mealpy](MGS-22-MGS-vs-Mealpy.ipynb)** — la paire socle.
+- **[MGS-31 — Synthèse croisée MGS contre mealpy](MGS-31-Synthese-Croisee.ipynb)** — la synthèse de la campagne.
+- **[README de la sous-série](README.md)** — la navigation de la sous-série.
+
+### Attestation des mesures affichées
+
+- **Substrat et coût** : 36 cases vides, 45 indices fixes et 36 gènes ; les deux coûts concordent sur les trois témoins LCG, à 67, 71 et 60. Le meilleur contrôle de la graine 7 est re-coûté à 26 des deux côtés.
+- **Banc** : budgets de 8 000 et 8 050 évaluations ; déterminisme des conflits et checkpoints pour 8 couples sur 8. Les écarts maximaux mesurés contre la source sont de **12** conflits sur les finales par graine (la borne elle-même), **8,5** sur les médianes finales et **3,5** sur les médianes de checkpoints du contrôle, pour une bande de **12** conflits. Les médianes de checkpoints du noyau sont propres au carnet et non comparables en valeur à celles de la source.
+- **Coût** : les sorties mesurent l'ordre inverse de la source, avec un contrôle moins coûteux que le noyau ; les durées et rapports dépendent de la machine.
+- **Alignement de F** : la réduction mesurée de l'écart est de 45,5 %, soit `CONFOND_PARTIAL`. La baisse de F du noyau donne `IMPROVES` pour les graines de cette exécution ; ces verdicts sont propres au port.
+- **Bornes** : l'observation identité reproduit les signatures du banc de la cellule 10 pour 4 graines sur 4. Sur 1 144 800 propositions, 372 006 sont hors bornes, soit 32,50 %. La médiane passe de 34,0 à 31,5 conflits avec le clamp ; le verdict est `IMPROVES`.
+- **Calendrier** : les valeurs aux frontières affichées sont 0,10, 0,20, 0,30, 0,40 et 0,50. La jambe fixe de la cellule 24 et le noyau du banc de la cellule 10 affichent, pour les graines 0, 1, 7 et 42, les mêmes signatures `(conflits, évaluations, checkpoints)` : `(31, 8000, 45/43/36/31)`, `(34, 8000, 46/43/39/34)`, `(34, 8000, 49/43/38/34)` et `(38, 8000, 49/45/41/38)`. La cellule 24 compare effectivement ces signatures à celles conservées par la cellule 10 ; cette parité alimente son verdict et est contrôlée pour les 4 graines. Le calendrier donne ici `IMPROVES`.
+
+> Carnet de référence : [MGS-23 — DifferentialEvolution MGS contre mealpy](MGS-23-DifferentialEvolution-vs-Mealpy.ipynb), en C# avec PythonNet. Référence algorithmique : Storn & Price (1997), *Differential Evolution — A Simple and Efficient Heuristic for Global Optimization over Continuous Spaces*.",,,,,,,,df92be4192984609,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-00,markdown,fr,cc50fefc5d2739ae,"# MGS-27 : ForensicBasedInvestigation — le portage Rust qui reproduit le .NET au chiffre près
+
+**Navigation** : [<< MGS-26 (EO vs mealpy)](MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb) | [Index](README.md)
+
+**Kernel** : Rust (`evcxr_jupyter`) — deux écritures du même algorithme, une table d'ablation
+
+***
+
+## Introduction
+
+Le carnet C# [MGS-27](MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb) mesure le composé
+`ForensicBasedInvestigation` de MetaGeneticSharp contre `mealpy.OriginalFBIO`, et le verdict y est
+net : médiane 37,0 conflits contre 43,5, séparation totale des deux étendues. Ce carnet-ci pose une
+autre question, plus dure : **peut-on réécrire ce moteur en Rust et retrouver exactement les mêmes
+chiffres ?**
+
+La réponse mesurée est oui — `37, 37, 39, 25` conflits pour `7 988, 8 138, 7 962, 8 172`
+évaluations sur les graines `0, 1, 7, 42`, **identiques au chiffre près** aux sorties du carnet C#.
+Mais cette égalité n'est pas gratuite : elle tient à cinq détails de sémantique que la prose décrit
+mal, et que ce carnet isole un par un. Une seconde écriture, volontairement « naturelle », montre
+l'écart que chacun de ces détails creuse.",,,,,,,,cc50fefc5d2739ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-01,markdown,fr,c9db60715684eaac,"***
+
+## 1. Le protocole apparié, pré-enregistré, hérité de MGS-22 — non renégocié
+
+Le protocole est celui de MGS-22 (#12302), repris intégralement pour que les paires de l'Epic
+soient comparables entre elles :
+
+- **même substrat** : grille `Easy[0]` de `Sudoku_Easy51.txt`, représentation R1 (continu + arrondi),
+  fonction de coût = conflits totaux d'une grille pleine ;
+- **budget d'évaluations égal** : population 50, 200 générations côté MGS — les compteurs rendent
+  leur mesure, ils ne la supposent pas ;
+- **graines** `{0, 1, 7, 42}`, trois répétitions par graine pour la médiane de temps (amendement §2) ;
+- **référence** : les sorties du carnet C# **lui-même**, pas une reconstruction.
+
+Ce que ce carnet ajoute, et qui n'était pas dans les paires précédentes : le portage Rust est
+comparé **au chiffre** et non à une bande. Une bande de 12 conflits aurait accepté un moteur
+différent ; ici l'égalité est exigée, et les cinq détails qui la rendent possible sont nommés,
+mesurés, puis retirés un à un (table d'ablation du §3).",,,,,,,,c9db60715684eaac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-02,code,fr,3bb5bfe1976873b7,":dep rand = ""=0.9.2""
+// === MGS-27 : socle commun — grille de référence et coût R1 ===
+// Même socle que MGS-22/23/24/25/26 : la représentation R1 (continu + arrondi) est le
+// substrat de toutes les paires de l'Epic. Références .NET du carnet d'origine, non
+// chargées en Rust (ce portage ne dépend d'aucune DLL) :
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/GeneticSharp.Infrastructure.Framework.dll""
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/MetaGeneticSharp.Infrastructure.dll""
+// r ""../../MetaGeneticSharp/src/MetaGeneticSharp.Domain/bin/Debug/net9.0/MetaGeneticSharp.Domain.dll""
+{
+    use std::collections::HashSet;
+
+    // Grille facile Easy[0] de Sudoku_Easy51.txt — la MÊME que MGS-21/22/23/24/25/26.
+    const PUZZLE_LINE_27: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+
+    fn parse_puzzle_27() -> Vec<Vec<i64>> {
+        let bytes = PUZZLE_LINE_27.as_bytes();
+        assert_eq!(bytes.len(), 81);
+        assert!(bytes.iter().all(|b| b.is_ascii_digit()));
+        (0..9).map(|r| (0..9).map(|c| i64::from(bytes[9 * r + c] - b'0')).collect()).collect()
+    }
+
+    // Conflits totaux (lignes + colonnes + blocs) sur grille PLEINE.
+    // Renvoie 0 ssi la grille décodée est résolue ; le contrôle réimplémente ce comptage.
+    fn count_conflicts_27(grid: &[Vec<i64>]) -> usize {
+        let mut conflicts = 0;
+        let (mut row, mut col, mut block) = (
+            HashSet::with_capacity(9), HashSet::with_capacity(9), HashSet::with_capacity(9),
+        );
+        for i in 0..9 {
+            row.clear();
+            col.clear();
+            block.clear();
+            for j in 0..9 {
+                if !row.insert(grid[i][j]) { conflicts += 1; }
+                if !col.insert(grid[j][i]) { conflicts += 1; }
+                let (br, bc) = (3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3);
+                if !block.insert(grid[br][bc]) { conflicts += 1; }
+            }
+        }
+        conflicts
+    }
+
+    fn empty_cells_27(puzzle: &[Vec<i64>]) -> Vec<(usize, usize)> {
+        let mut v = Vec::new();
+        for r in 0..9 {
+            for c in 0..9 {
+                if puzzle[r][c] == 0 { v.push((r, c)); }
+            }
+        }
+        v
+    }
+
+    // Décodage R1 : arrondi au pair comme Math.Round, puis clamp vers 1..9, en ordre de lecture.
+    fn decode_r1_27(genes: &[f64]) -> Vec<Vec<i64>> {
+        let mut grid = parse_puzzle_27();
+        let empties = empty_cells_27(&grid);
+        assert_eq!(genes.len(), empties.len());
+        for ((r, c), &gene) in empties.into_iter().zip(genes) {
+            grid[r][c] = gene.round_ties_even().clamp(1.0, 9.0) as i64;
+        }
+        grid
+    }
+
+    let puzzle = parse_puzzle_27();
+    let positions = empty_cells_27(&puzzle);
+    let empty = positions.len();
+    let fixed = 81 - empty;
+    assert_eq!((empty, fixed), (36, 45));
+
+    // Cas limites du décodage : demi-entiers, valeurs hors domaine et indices fixes préservés.
+    let mut genes = vec![4.5; empty];
+    genes[..4].copy_from_slice(&[4.5, 5.5, -2.0, 10.5]);
+    let decoded = decode_r1_27(&genes);
+    let sample: Vec<_> = positions[..4].iter().map(|&(r, c)| decoded[r][c]).collect();
+    assert_eq!(sample, vec![4, 6, 1, 9]);
+    assert!((0..9).all(|r| (0..9).all(|c| puzzle[r][c] == 0 || decoded[r][c] == puzzle[r][c])));
+
+    // Une grille de 1 donne huit doublons dans chacune des 27 unités.
+    assert_eq!(count_conflicts_27(&vec![vec![1i64; 9]; 9]), 27 * 8);
+    println!(""Grille de référence : {empty} cellules vides, {fixed} indices fixes, {empty} gènes R1."");
+};",,,,,,,,3bb5bfe1976873b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-03,markdown,fr,f7723a783f3be7e6,"**Lecture.** Le socle est posé, identique à MGS-22/23/24/25/26 au nom près — c'est voulu : la
+comparabilité de l'Epic #12373 tient à ce que chaque paire courre sur exactement le même substrat.
+36 cases vides = 36 gènes continus dans `[1, 10)`, la fonction de coût compte les doublons
+ligne/colonne/bloc d'une grille pleine et vaut 0 ssi la grille est résolue — la sortie du programme
+parle de « cellules vides » : ce sont ces mêmes cases. La sortie ci-dessus est **le même texte**
+que celui de la cellule 2 du carnet C#, et la conformité différentielle l'épingle à l'égalité
+stricte.",,,,,,,,f7723a783f3be7e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-04,code,fr,84773b9eb5a65d08,"// === Moteur noyau : port EXACT du composé ForensicBasedInvestigation ===
+// Quatre phases A1/A2/B1/B2, une par génération ; réinsertion PAIRWISE ; aucune
+// mutation ; RNG FastRandom identique au .NET. Le type `Switches` isole chaque
+// détail sémantique pour la table d'ablation du §3 : ses valeurs par défaut SONT
+// le moteur de référence, celui qui reproduit le carnet C# au chiffre près.
+mod fbi27 {
+    pub const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+    const REAL_UNIT_INT: f64 = 1.0 / 2_147_483_648.0;
+
+    /// FastRandom (SharpNeatLib, Colin Green 2005) : xorshift à quatre mots, y/z/w fixés,
+    /// x = graine. Un pas d'état par appel — c'est ce qui rend les flux comparables.
+    pub struct FastRandom { x: u32, y: u32, z: u32, w: u32 }
+    impl FastRandom {
+        pub fn new(seed: u32) -> Self {
+            FastRandom { x: seed, y: 842_502_087, z: 3_579_807_591, w: 273_326_509 }
+        }
+        fn advance(&mut self) -> u32 {
+            let t = self.x ^ (self.x << 11);
+            self.x = self.y;
+            self.y = self.z;
+            self.z = self.w;
+            self.w = (self.w ^ (self.w >> 19)) ^ (t ^ (t >> 8));
+            self.w
+        }
+        /// GetDouble() = (1/2^31) * (int)(w & 0x7FFFFFFF)
+        pub fn next_double(&mut self) -> f64 {
+            REAL_UNIT_INT * (((self.advance() & 0x7FFF_FFFF) as i32) as f64)
+        }
+        /// GetInt(lower, upper) — borne supérieure EXCLUE, comme RandomizationBase.
+        pub fn next_int(&mut self, lower: i64, upper: i64) -> usize {
+            let val = REAL_UNIT_INT * (((self.advance() & 0x7FFF_FFFF) as i32) as f64)
+                * (upper - lower) as f64;
+            (lower + val.trunc() as i64) as usize
+        }
+        /// GetDouble(min, max) = min + (max - min) * GetDouble()
+        pub fn get_double(&mut self, min: f64, max: f64) -> f64 {
+            min + (max - min) * self.next_double()
+        }
+    }
+
+    #[derive(Clone)]
+    pub struct Ind { pub genes: Vec<f64>, pub fit: f64 }
+
+    #[derive(Clone, Copy)]
+    enum Off { Child(usize), Parent(usize) }
+
+    pub fn puzzle() -> Vec<Vec<i32>> {
+        (0..9)
+            .map(|r| (0..9).map(|c| i32::from(PUZZLE.as_bytes()[9 * r + c] - b'0')).collect())
+            .collect()
+    }
+
+    pub fn empties(p: &[Vec<i32>]) -> Vec<(usize, usize)> {
+        let mut v = Vec::new();
+        for r in 0..9 {
+            for c in 0..9 { if p[r][c] == 0 { v.push((r, c)); } }
+        }
+        v
+    }
+
+    pub fn decode(genes: &[f64], p: &[Vec<i32>], emp: &[(usize, usize)]) -> Vec<Vec<i32>> {
+        let mut g = p.to_vec();
+        for (k, &(r, c)) in emp.iter().enumerate() {
+            g[r][c] = (genes[k].round_ties_even() as i32).clamp(1, 9);
+        }
+        g
+    }
+
+    pub fn conflicts(g: &[Vec<i32>]) -> i32 {
+        let mut k = 0;
+        for i in 0..9 {
+            let mut row = [false; 10];
+            let mut col = [false; 10];
+            let mut blk = [false; 10];
+            for j in 0..9 {
+                let r = g[i][j] as usize;
+                if row[r] { k += 1; } else { row[r] = true; }
+                let r2 = g[j][i] as usize;
+                if col[r2] { k += 1; } else { col[r2] = true; }
+                let (br, bc) = (3 * (i / 3) + j / 3, 3 * (i % 3) + j % 3);
+                let r3 = g[br][bc] as usize;
+                if blk[r3] { k += 1; } else { blk[r3] = true; }
+            }
+        }
+        k
+    }
+
+    /// MatchingKind.Random avec RandomIncludesCurrent = false :
+    /// tirage dans [0, m-2], la position de référence étant repliée sur le dernier rang.
+    fn pick_random(rng: &mut FastRandom, m: usize, ref_pos: usize) -> usize {
+        let mut t = rng.next_int(0, (m - 1) as i64);
+        if t == ref_pos { t = m - 1; }
+        t
+    }
+
+    /// UniformMutation(true) à 10 % par gène — la phase que le composé DÉSACTIVE
+    /// (`NoMutation = true`). Présente ici pour l'ablation du §3 seulement.
+    fn mutate_genes(genes: &mut [f64], rng: &mut FastRandom) {
+        for g in 0..genes.len() {
+            if rng.next_double() <= 0.1 { genes[g] = rng.get_double(1.0, 10.0); }
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    pub struct Switches { pub pairwise: bool, pub per_step: bool, pub first_max: bool, pub mutation: bool }
+    impl Default for Switches {
+        fn default() -> Self {
+            Switches { pairwise: true, per_step: true, first_max: true, mutation: false }
+        }
+    }
+
+    pub struct Res { pub conflicts: i32, pub evals: usize, pub by_phase: [usize; 4] }
+
+    pub fn run(sw: Switches, seed: u32, pop: usize, gens: usize) -> Res {
+        let pz = puzzle();
+        let emp = empties(&pz);
+        let n = emp.len();
+        let mut rng = FastRandom::new(seed);
+        // Le harnais construit un chromosome « adam » AVANT la population : ses n
+        // tirages sont consommés avant le premier individu (leçon MGS-21).
+        for _ in 0..n { rng.get_double(1.0, 10.0); }
+
+        let mut evals = 0usize;
+        let mut by_phase = [0usize; 4];
+        let mut population: Vec<Ind> = (0..pop)
+            .map(|_| {
+                let genes: Vec<f64> = (0..n).map(|_| rng.get_double(1.0, 10.0)).collect();
+                let fit = -(conflicts(&decode(&genes, &pz, &emp)) as f64);
+                Ind { genes, fit }
+            })
+            .collect();
+        evals += pop;
+
+        // BestChromosome = chromosomes.MaxBy(fitness) : le PREMIER maximum sur ex aequo.
+        let mut best = population[0].clone();
+        let mut update_best = |cand: &Ind, best: &mut Ind| {
+            let take = if sw.first_max { cand.fit > best.fit } else { cand.fit >= best.fit };
+            if take { *best = cand.clone(); }
+        };
+        for ind in population.iter() { update_best(ind, &mut best); }
+
+        let mut prev_elite: Option<Ind> = None;
+        let steps = gens.saturating_sub(1);
+        for step in 0..steps {
+            let phase = step % 4;
+
+            // EliteSelection : [meilleur de la sélection PRÉCÉDENTE] + population courante,
+            // tri stable par fitness décroissante, Take(MinSize). L'élite est un OBJET :
+            // la garder par indice la re-pointerait sur un autre individu au tour suivant.
+            let mut parents: Vec<Ind> = Vec::with_capacity(pop + 1);
+            if let Some(e) = &prev_elite { parents.push(e.clone()); }
+            parents.extend(population.iter().cloned());
+            parents.sort_by(|a, b| b.fit.partial_cmp(&a.fit).unwrap());
+            parents.truncate(pop);
+            prev_elite = Some(parents[0].clone());
+
+            let pbest = population.iter().map(|i| i.fit).fold(f64::NEG_INFINITY, f64::max);
+            let pworst = population.iter().map(|i| i.fit).fold(f64::INFINITY, f64::min);
+            let best_genes = best.genes.clone();
+
+            let mut offspring: Vec<Off> = Vec::with_capacity(pop);
+            let mut children: Vec<Ind> = Vec::new();
+            let mut step_idx = 0usize;
+            while step_idx < pop {
+                let mut a1_nc = 0usize;
+                // GetA2Prob lit CurrentGeneration.Chromosomes[LocalIndex] — la case de la
+                // POPULATION au rang du pas, pas parents[i].
+                let prob_a2 = if pbest > pworst {
+                    (population[step_idx].fit - pworst) / (pbest - pworst)
+                } else { 1.0 };
+                let mut a2_open = false;
+                let mut b2_rb = false;
+                for k in 0..2 {
+                    let ref_pos = step_idx + k;
+                    if ref_pos >= parents.len() { continue; }
+                    let cur = &parents[ref_pos];
+                    match phase {
+                        0 => {
+                            // A1 : (Current, Random, Random) ; un seul gène `nchange` bouge.
+                            let r1 = pick_random(&mut rng, parents.len(), ref_pos);
+                            let r2 = pick_random(&mut rng, parents.len(), ref_pos);
+                            // Ordre mesuré : tirages des parents, sonde de probabilité du
+                            // DefaultMetaHeuristic, PUIS nChange — nChange une fois par pas.
+                            let _probe = rng.next_double();
+                            if k == 0 || !sw.per_step { a1_nc = rng.next_int(0, n as i64); }
+                            let nc = a1_nc;
+                            let mut genes = cur.genes.clone();
+                            let x = genes[nc];
+                            let y1 = parents[r1].genes[nc];
+                            let y2 = parents[r2].genes[nc];
+                            let u1 = rng.next_double().max(1e-10);
+                            let u2 = rng.next_double();
+                            let normal = (-2.0 * u1.ln()).sqrt()
+                                * (2.0 * std::f64::consts::PI * u2).cos();
+                            genes[nc] = x + normal * (x - (y1 + y2) / 2.0);
+                            // IdentityMapFromGeometry appelle CreateNew() : n tirages JETÉS,
+                            // les gènes étant ensuite tous écrasés (36 tirages par enfant).
+                            for _ in 0..n { rng.get_double(1.0, 10.0); }
+                            children.push(Ind { genes, fit: 0.0 });
+                            offspring.push(Off::Child(children.len() - 1));
+                        }
+                        1 => {
+                            // A2 : IfElse. L'interrupteur est ParamScope.None : un tirage
+                            // par PAS, partagé par la paire.
+                            if k == 0 || !sw.per_step {
+                                let probe = rng.next_double();
+                                a2_open = probe > prob_a2;
+                            }
+                            if a2_open {
+                                // Branche vraie : (Current, Best, Random, Random, Random).
+                                let r1 = pick_random(&mut rng, parents.len(), ref_pos);
+                                let r2 = pick_random(&mut rng, parents.len(), ref_pos);
+                                let r3 = pick_random(&mut rng, parents.len(), ref_pos);
+                                let _probe = rng.next_double();
+                                let mut genes = vec![0.0f64; n];
+                                for g in 0..n {
+                                    if rng.next_double() < 0.5 {
+                                        genes[g] = cur.genes[g];
+                                    } else {
+                                        let r = rng.next_double();
+                                        genes[g] = best_genes[g] + parents[r1].genes[g]
+                                            + r * (parents[r2].genes[g] - parents[r3].genes[g]);
+                                    }
+                                }
+                                for _ in 0..n { rng.get_double(1.0, 10.0); }
+                                children.push(Ind { genes, fit: 0.0 });
+                                offspring.push(Off::Child(children.len() - 1));
+                            } else if k == 0 || !sw.per_step {
+                                // Branche fausse : NoOp rend les PARENTS eux-mêmes (déjà évalués).
+                                for kk in 0..2 {
+                                    if step_idx + kk < parents.len() {
+                                        offspring.push(Off::Parent(step_idx + kk));
+                                    }
+                                }
+                            }
+                        }
+                        2 => {
+                            // B1 : (Current, Best), Eq. 6 ; le meilleur est relu, non tiré.
+                            let _probe = rng.next_double();
+                            let mut genes = vec![0.0f64; n];
+                            for g in 0..n {
+                                let x = cur.genes[g];
+                                let bx = best_genes[g];
+                                let r1 = rng.next_double();
+                                let r2 = rng.next_double();
+                                genes[g] = r1 * x + r2 * (bx - x);
+                            }
+                            for _ in 0..n { rng.get_double(1.0, 10.0); }
+                            children.push(Ind { genes, fit: 0.0 });
+                            offspring.push(Off::Child(children.len() - 1));
+                        }
+                        _ => {
+                            // B2 : (Current, Random, Best), Eq. 7 ou 8 selon `randomBetter`.
+                            // randomBetter est Individual-scoped : calculé au PREMIER enfant
+                            // du pas, sur ses parents sélectionnés, puis réutilisé par la paire.
+                            let ridx = pick_random(&mut rng, parents.len(), ref_pos);
+                            if k == 0 || !sw.per_step { b2_rb = cur.fit > parents[ridx].fit; }
+                            let random_better = b2_rb;
+                            let _probe = rng.next_double();
+                            let mut genes = vec![0.0f64; n];
+                            for g in 0..n {
+                                let x = cur.genes[g];
+                                let y1 = parents[ridx].genes[g];
+                                let y2 = best_genes[g];
+                                let r1 = rng.next_double();
+                                let r2 = rng.next_double();
+                                genes[g] = if random_better {
+                                    x + r1 * (y1 - x) + r2 * (y2 - y1)
+                                } else {
+                                    x + r1 * (x - y1) + r2 * (y2 - x)
+                                };
+                            }
+                            for _ in 0..n { rng.get_double(1.0, 10.0); }
+                            children.push(Ind { genes, fit: 0.0 });
+                            offspring.push(Off::Child(children.len() - 1));
+                        }
+                    }
+                }
+                step_idx += 2;
+            }
+
+            if sw.mutation {
+                for c in children.iter_mut() { mutate_genes(&mut c.genes, &mut rng); }
+            }
+            for c in children.iter_mut() {
+                c.fit = -(conflicts(&decode(&c.genes, &pz, &emp)) as f64);
+            }
+            evals += children.len();
+            by_phase[phase] += children.len();
+
+            // Réinsertion : FitnessBasedPairwiseReinsertion — on part des PARENTS dans
+            // l'ordre et, à chaque indice partagé, on garde l'enfant SEULEMENT s'il est
+            // strictement meilleur. Rien n'est trié : l'ordre de la génération est un état.
+            let offs: Vec<Ind> = offspring
+                .iter()
+                .map(|o| match *o {
+                    Off::Child(ci) => children[ci].clone(),
+                    Off::Parent(p) => parents[p].clone(),
+                })
+                .collect();
+            let mut pool: Vec<Ind> = parents.clone();
+            let max_cross = pool.len().min(offs.len());
+            if sw.pairwise {
+                for i in 0..max_cross {
+                    if pool[i].fit < offs[i].fit { pool[i] = offs[i].clone(); }
+                }
+            } else {
+                pool.extend(offs.iter().cloned());
+                pool.sort_by(|a, b| b.fit.partial_cmp(&a.fit).unwrap());
+                pool.truncate(pop);
+            }
+            let missing = pop.saturating_sub(pool.len());
+            if missing > 0 && offs.len() > max_cross {
+                for c in offs[max_cross..].iter().take(missing) { pool.push(c.clone()); }
+            }
+            population = pool;
+
+            for ind in population.iter() { update_best(ind, &mut best); }
+        }
+
+        Res { conflicts: -(best.fit) as i32, evals, by_phase }
+    }
+}
+
+// Échauffement (course jetée), puis course témoin graine 7 — même protocole que le carnet C#.
+let _ = fbi27::run(Default::default(), 123, 50, 10);
+let t0 = std::time::Instant::now();
+let demo = fbi27::run(Default::default(), 7, 50, 200);
+let ms = t0.elapsed().as_secs_f64() * 1000.0;
+println!(""Portage Rust FBI (graine 7, témoin) : {} conflits, {} évaluations, {:.0} ms."",
+         demo.conflicts, demo.evals, ms);
+println!(""Carnet C#  FBI (graine 7, témoin) : 39 conflits, 7962 évaluations."");",,,,,,,,84773b9eb5a65d08,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-05,markdown,fr,bd6e673b86d3a6b5,"**Lecture.** La course témoin rend `39 conflits, 7962 évaluations` — **les deux chiffres du carnet
+C#**, obtenus ici sans appeler une seule DLL. Ce qui les rend possibles n'est pas une astuce de
+performance : c'est le RNG. `FastRandom` est un xorshift à quatre mots (`y`, `z`, `w` fixes, `x` =
+graine) qui consomme **exactement un état par appel** ; le réécrire à l'identique donne le même
+flux de tirages qu'en .NET, donc les mêmes décisions, donc la même trajectoire.
+
+Trois autres détails comptent, et chacun a coûté une mesure pour être établi : la réinsertion est
+**pairwise** (l'ordre de génération est un état, pas un tri), la mutation est **désactivée**
+(`NoMutation = true` par défaut sur la base des composés géométriques), et `IdentityEmbedding`
+appelle `CreateNew()` à chaque enfant — **36 tirages jetés** dont aucun gène ne survit.",,,,,,,,bd6e673b86d3a6b5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-06,code,fr,df23cf4482e4deb5,"// === Contrôle : une SECONDE écriture Rust, indépendante, de la MÊME spécification ===
+// Même protocole, mêmes quatre phases — mais les lectures « naturelles » d'un portage
+// y diffèrent sur cinq points : StdRng au lieu de FastRandom, paramètres tirés PAR ENFANT,
+// réinsertion élitiste triée, meilleur = dernier maximum, mutation laissée active.
+// C'est le portage naïf : il sert de TÉMOIN D'ÉCART, jamais de référence.
+mod naif27 {
+    use rand::{rngs::StdRng, Rng, SeedableRng};
+
+    const PUZZLE: &str = ""902005403100063025508407060026309001057010290090670530240530600705200304080041950"";
+
+    fn puzzle() -> Vec<Vec<i32>> {
+        (0..9)
+            .map(|r| (0..9).map(|c| i32::from(PUZZLE.as_bytes()[9 * r + c] - b'0')).collect())
+            .collect()
+    }
+
+    fn decode(genes: &[f64], p: &[Vec<i32>], emp: &[(usize, usize)]) -> Vec<Vec<i32>> {
+        let mut g = p.to_vec();
+        for (k, &(r, c)) in emp.iter().enumerate() {
+            g[r][c] = (genes[k].round_ties_even() as i32).clamp(1, 9);
+        }
+        g
+    }
+
+    // Comptage réécrit indépendamment du socle : trois balayages séparés.
+    fn conflicts(g: &[Vec<i32>]) -> i32 {
+        let mut k = 0;
+        for i in 0..9 {
+            for j in 0..9 {
+                for jj in (j + 1)..9 {
+                    if g[i][j] == g[i][jj] { k += 1; }
+                    if g[j][i] == g[jj][i] { k += 1; }
+                }
+            }
+        }
+        for b in 0..9 {
+            let (r0, c0) = (3 * (b / 3), 3 * (b % 3));
+            for a in 0..9 {
+                for c in (a + 1)..9 {
+                    if g[r0 + a / 3][c0 + a % 3] == g[r0 + c / 3][c0 + c % 3] { k += 1; }
+                }
+            }
+        }
+        k
+    }
+
+    pub fn run(seed: u64, pop: usize, gens: usize) -> (i32, usize) {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let p = puzzle();
+        let emp: Vec<(usize, usize)> = (0..9)
+            .flat_map(|r| (0..9).map(move |c| (r, c)))
+            .filter(|&(r, c)| p[r][c] == 0)
+            .collect();
+        let n = emp.len();
+        let mut evals = 0usize;
+        let fit = |genes: &Vec<f64>| -(conflicts(&decode(genes, &p, &emp)) as f64);
+        let mut population: Vec<Vec<f64>> = (0..pop)
+            .map(|_| (0..n).map(|_| rng.random_range(1.0..10.0)).collect())
+            .collect();
+        evals += pop;
+        let mut best = f64::NEG_INFINITY;
+        let mut best_conf = i32::MAX;
+
+        for step in 0..gens.saturating_sub(1) {
+            let phase = step % 4;
+            let mut order: Vec<usize> = (0..pop).collect();
+            order.sort_by(|&a, &b| fit(&population[b]).partial_cmp(&fit(&population[a])).unwrap());
+            let parents: Vec<Vec<f64>> = order.iter().map(|&i| population[i].clone()).collect();
+            let pbest = order.iter().map(|&i| fit(&population[i])).fold(f64::NEG_INFINITY, f64::max);
+            let pworst = order.iter().map(|&i| fit(&population[i])).fold(f64::INFINITY, f64::min);
+
+            let mut children: Vec<Vec<f64>> = Vec::new();
+            let mut i = 0;
+            while i < pop {
+                let pick = |rng: &mut StdRng, i: usize| -> usize {
+                    let mut t = rng.random_range(0..pop - 1);
+                    if t == i { t = pop - 1; }
+                    t
+                };
+                for k in 0..2 {
+                    let pos = i + k;
+                    if pos >= pop { continue; }
+                    let cur = &parents[pos];
+                    let mut genes = cur.clone();
+                    match phase {
+                        0 => {
+                            let r1 = pick(&mut rng, pos);
+                            let r2 = pick(&mut rng, pos);
+                            let nc = rng.random_range(0..n);           // par ENFANT
+                            let u1: f64 = rng.random::<f64>().max(1e-10);
+                            let u2: f64 = rng.random();
+                            let normal = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
+                            genes[nc] = genes[nc]
+                                + normal * (genes[nc] - (parents[r1][nc] + parents[r2][nc]) / 2.0);
+                        }
+                        1 => {
+                            let prob = if pbest > pworst {
+                                (fit(&parents[pos]) - pworst) / (pbest - pworst)
+                            } else { 1.0 };
+                            if rng.random::<f64>() > prob {              // par ENFANT
+                                let r1 = pick(&mut rng, pos);
+                                let r2 = pick(&mut rng, pos);
+                                let r3 = pick(&mut rng, pos);
+                                for g in 0..n {
+                                    if rng.random::<f64>() >= 0.5 {
+                                        genes[g] = best + parents[r1][g]
+                                            + rng.random::<f64>() * (parents[r2][g] - parents[r3][g]);
+                                    }
+                                }
+                            }
+                        }
+                        2 => {
+                            for g in 0..n {
+                                let x = genes[g];
+                                genes[g] = rng.random::<f64>() * x
+                                    + rng.random::<f64>() * (best - x);
+                            }
+                        }
+                        _ => {
+                            let ridx = pick(&mut rng, pos);
+                            let random_better = fit(&parents[pos]) > fit(&parents[ridx]); // par ENFANT
+                            for g in 0..n {
+                                let (x, y1, y2) = (genes[g], parents[ridx][g], best);
+                                genes[g] = if random_better {
+                                    x + rng.random::<f64>() * (y1 - x) + rng.random::<f64>() * (y2 - y1)
+                                } else {
+                                    x + rng.random::<f64>() * (x - y1) + rng.random::<f64>() * (y2 - x)
+                                };
+                            }
+                        }
+                    }
+                    // Mutation active, 10 % par gène (la phase que le composé désactive).
+                    for g in 0..n {
+                        if rng.random::<f64>() <= 0.1 { genes[g] = rng.random_range(1.0..10.0); }
+                    }
+                    children.push(genes);
+                }
+                i += 2;
+            }
+            evals += children.len();
+            for c in &children {
+                let f = fit(c);
+                if f >= best { best = f; best_conf = -(f as i32); }   // DERNIER maximum
+            }
+            // Réinsertion élitiste triée : les `pop` meilleurs de parents ∪ enfants.
+            let mut pooled: Vec<Vec<f64>> = parents.iter().cloned().chain(children).collect();
+            pooled.sort_by(|a, b| fit(b).partial_cmp(&fit(a)).unwrap());
+            pooled.truncate(pop);
+            population = pooled;
+        }
+        (best_conf, evals)
+    }
+}
+
+let _ = naif27::run(123, 50, 10);
+let t1 = std::time::Instant::now();
+let (nc, ne) = naif27::run(7, 50, 200);
+let nms = t1.elapsed().as_secs_f64() * 1000.0;
+println!(""Contrôle Rust FBI (graine 7, témoin) : {} conflits, {} évaluations, {:.0} ms."", nc, ne, nms);",,,,,,,,df23cf4482e4deb5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-07,markdown,fr,f7a2ef3044695338,"**Lecture.** Le contrôle tourne du premier coup — et il ne tombe pas sur le même point : `28`
+conflits pour `10 000` évaluations sur la graine 7, là où le noyau rend `39 / 7962`. Les deux
+chiffres bougent, et c'est ce qui compte : le budget d'abord, puisque le contrôle évalue **50
+enfants à chaque génération sans jamais prendre la branche `NoOp`** (`50 × 200 = 10 000`), ensuite
+les conflits.
+
+Il ne « rate » pas parce qu'il serait mal écrit, mais parce qu'il prend cinq libertés que la
+spécification ne donne pas — un RNG différent, des paramètres tirés par enfant, une réinsertion
+triée, le dernier maximum, la mutation active. Le §3 en chiffre quatre une à une ; la cinquième —
+le générateur — ne se mesure qu'à travers le contrôle, qui les cumule.
+
+La **sanity check** de cette paire n'est pas une égalité de coût entre deux langages (le socle du
+§1 le prouve déjà, assertion comprise) : c'est que le noyau, écrit selon les cinq détails, tombe
+sur les chiffres du .NET **sans les connaître**. Le contrôle, lui, montre qu'une seconde écriture
+plausible de la même spec est un *autre* algorithme.",,,,,,,,f7a2ef3044695338,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-08,markdown,fr,25106ace1e31090b,"***
+
+## 2. Le croisement : deux écritures Rust, quatre graines
+
+Les deux moteurs courrent 50 × 200 sur les graines `{0, 1, 7, 42}`, trois répétitions par graine
+pour la médiane de temps. Population 50, une phase par génération ; **les compteurs rendent leur
+mesure** — et c'est là que les deux moteurs se séparent : le noyau économise les générations où A2
+se ferme, le contrôle paie toujours 50 évaluations.",,,,,,,,25106ace1e31090b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-09,code,fr,37d7df85fcbb0e2f,"// === LE BENCH : noyau et contrôle, 2 x 4 graines {0,1,7,42}, pop 50 x 200 générations ===
+let seeds27: [u32; 4] = [0, 1, 7, 42];
+
+fn median27(xs: &mut Vec<f64>) -> f64 {
+    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    xs[xs.len() / 2]
+}
+
+println!(""{:<10} {:>6} {:>9} {:>7} {:>8} {:>8}"", ""moteur"", ""graine"", ""conflits"", ""evals"", ""ms"", ""ms/eval"");
+let mut noyau_c: Vec<i32> = Vec::new();
+let mut noyau_e: Vec<usize> = Vec::new();
+let mut noyau_det = 0;
+let mut naif_c: Vec<i32> = Vec::new();
+let mut naif_e: Vec<usize> = Vec::new();
+let mut naif_det = 0;
+
+for &sd in &seeds27 {
+    let mut times = Vec::new();
+    let (mut c, mut e) = (0, 0);
+    let mut same = true;
+    let mut seen_noyau: Vec<i32> = Vec::new();
+    for _ in 0..3 {
+        let t = std::time::Instant::now();
+        let r = fbi27::run(Default::default(), sd, 50, 200);
+        times.push(t.elapsed().as_secs_f64() * 1000.0);
+        if c != 0 && r.conflicts != c { same = false; }
+        seen_noyau.push(r.conflicts);
+        c = r.conflicts;
+        e = r.evals;
+    }
+    if same && seen_noyau.iter().all(|&x| x == seen_noyau[0]) { noyau_det += 1; }
+    let med = median27(&mut times);
+    println!(""{:<10} {:>6} {:>9} {:>7} {:>8.0} {:>8.3}"", ""noyau"", sd, c, e, med, med / e as f64);
+    noyau_c.push(c);
+    noyau_e.push(e);
+}
+for &sd in &seeds27 {
+    let mut times = Vec::new();
+    let (mut c, mut e) = (0, 0);
+    let mut same = true;
+    let mut seen_noyau: Vec<i32> = Vec::new();
+    for _ in 0..3 {
+        let t = std::time::Instant::now();
+        let (cc, ee) = naif27::run(sd as u64, 50, 200);
+        times.push(t.elapsed().as_secs_f64() * 1000.0);
+        if c != 0 && cc != c { same = false; }
+        seen_noyau.push(cc);
+        c = cc;
+        e = ee;
+    }
+    if same && seen_noyau.iter().all(|&x| x == seen_noyau[0]) { naif_det += 1; }
+    let med = median27(&mut times);
+    println!(""{:<10} {:>6} {:>9} {:>7} {:>8.0} {:>8.3}"", ""contrôle"", sd, c, e, med, med / e as f64);
+    naif_c.push(c);
+    naif_e.push(e);
+}
+
+fn med_int27(xs: &Vec<i32>) -> f64 {
+    let mut s = xs.clone();
+    s.sort();
+    if s.len() % 2 == 0 {
+        (f64::from(s[s.len() / 2 - 1]) + f64::from(s[s.len() / 2])) / 2.0
+    } else { f64::from(s[s.len() / 2]) }
+}
+
+println!();
+println!(""noyau    : médiane conflits {:.1} (min {}, max {}), évaluations {}-{}"",
+         med_int27(&noyau_c), noyau_c.iter().min().unwrap(), noyau_c.iter().max().unwrap(),
+         noyau_e.iter().min().unwrap(), noyau_e.iter().max().unwrap());
+println!(""contrôle : médiane conflits {:.1} (min {}, max {}), évaluations {}-{}"",
+         med_int27(&naif_c), naif_c.iter().min().unwrap(), naif_c.iter().max().unwrap(),
+         naif_e.iter().min().unwrap(), naif_e.iter().max().unwrap());
+println!(""Déterminisme : conflits identiques sur les 3 répétitions pour {}/8 paires graine-moteur."",
+         noyau_det + naif_det);
+println!(""Carnet C# (noyau attendu) : 37, 37, 39, 25 conflits pour 7988, 8138, 7962, 8172 évaluations."");",,,,,,,,37d7df85fcbb0e2f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-10,markdown,fr,d5c4174d82074b16,"**Lecture.** Le noyau rend les quatre couples du carnet C# **au chiffre** : `37 / 7988`,
+`37 / 8138`, `39 / 7962`, `25 / 8172`. Ce n'est pas « dans la bande de 12 conflits », c'est la
+même trajectoire — et c'est la première fois dans l'Epic qu'un portage Rust est comparé ainsi.
+
+Le contrôle, lui, rend `31 / 28 / 28 / 29` conflits pour **10 000 évaluations** à chaque graine.
+Deux écarts, de sens opposés : il paie **+22 à +26 % de budget** compté aux enfants seuls, comme
+dans les deux carnets (il n'a pas de branche `NoOp`), et il trouve **moins** de conflits. Ce n'est
+pas une contre-performance : c'est un autre algorithme. La mutation qu'il garde active (voir §3,
+`avec_mutation` : 19-25 conflits) est la différence la plus lourde du lot, et la réinsertion triée
+qu'il pratique le paie en partie ; le contrôle cumule les cinq libertés, il ne les décompose pas —
+l'attribution exacte du gain reste une hypothèse. Les deux moteurs sont déterministes sur les trois
+répétitions : 8/8 paires graine-moteur, comme dans le carnet C#.
+
+Son temps par évaluation (colonne `ms/eval` de la table : plus de dix fois celui du noyau) ne dit
+rien de l'algorithme : sa fonction de coût est recalculée à **chaque comparaison** du tri, une
+écriture naïve que l'exercice 3 permet de mesurer séparément. Comparer les deux ms/eval comme deux
+vitesses d'implémentation serait une erreur de lecture.
+
+Ce que la paire démontre n'est donc pas « Rust va plus vite » — la question du temps est posée à
+l'exercice 3 — mais que **le moteur est reproductible hors de son implémentation d'origine**, à
+condition de nommer ce qui, dans la prose, reste tacite.
+",,,,,,,,d5c4174d82074b16,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-11,markdown,fr,69af082cc348c42d,"***
+
+## 3. Les cinq détails qui décident — une ablation, un détail à la fois
+
+Un portage qui « ressemble » à la spec ne suffit pas : il faut savoir **lequel** des détails tacites
+porte les chiffres. On part du noyau exact et on retire un détail à la fois, sur les quatre graines.
+Chaque ligne isole une sémantique ; la dernière est celle que la spec du lot ne mentionne pas.",,,,,,,,69af082cc348c42d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-12,code,fr,36c0c01e5a8fca8f,"// === Ablation : le noyau exact, puis chaque détail retiré seul ===
+let variants: [(&str, fbi27::Switches); 5] = [
+    (""noyau"", fbi27::Switches::default()),
+    (""sans_pairwise"", fbi27::Switches { pairwise: false, ..fbi27::Switches::default() }),
+    (""sans_per_step"", fbi27::Switches { per_step: false, ..fbi27::Switches::default() }),
+    (""dernier_max"", fbi27::Switches { first_max: false, ..fbi27::Switches::default() }),
+    (""avec_mutation"", fbi27::Switches { mutation: true, ..fbi27::Switches::default() }),
+];
+println!(""{:<16} {:>6} {:>9} {:>7}"", ""variante"", ""graine"", ""conflits"", ""evals"");
+for (name, sw) in &variants {
+    for &sd in &seeds27 {
+        let r = fbi27::run(*sw, sd, 50, 200);
+        println!(""{:<16} {:>6} {:>9} {:>7}"", name, sd, r.conflicts, r.evals);
+    }
+};",,,,,,,,36c0c01e5a8fca8f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-13,markdown,fr,f647255c9a731d29,"**Lecture.** Cinq lectures ; quatre effets mesurés un à un sur les quatre graines, le cinquième (le
+générateur) seulement à travers le contrôle, qui les cumule :
+
+| détail retiré | conflits (graines 0/1/7/42) | Δ budget vs noyau |
+|---|---|---|
+| **réinsertion pairwise** → élitiste triée | 45 / 53 / 51 / 43 (au lieu de 37 / 37 / 39 / 25) | −304 / −540 / −310 / −440 |
+| **paramètres par pas** → par enfant | 41 / 42 / 43 / 39 | −160 / −313 / −239 / −297 |
+| **premier** maximum → dernier | 39 / 40 / 40 / 30 | +144 / −142 / +52 / −52 |
+| **mutation désactivée** → active | 22 / 25 / 20 / 19 | +732 / +522 / +696 / +530 |
+| noyau (référence) | 37 / 37 / 39 / 25 | 7 988 / 8 138 / 7 962 / 8 172 |
+
+Trois enseignements. **La réinsertion est le détail le plus lourd** : trier la génération au lieu de
+la conserver rend le moteur franchement moins bon — l'ordre de génération *est* un état, et le
+détruire à chaque tour coûte de **8 à 18 conflits** (médiane des écarts 14, moyenne 13,5). **Les
+paramètres Individual sont partagés par la paire** : les tirer deux fois change les enfants et le
+résultat de **4 à 14 conflits**. **Le maximum « premier ou dernier » ne change presque pas le budget
+(−142 à +144) mais change les gènes** réinjectés par `Best`, donc la trajectoire : 1 à 5 conflits.
+
+La mutation, elle, **améliore** les conflits ici (19-25) tout en coûtant **~620 évaluations** (+520 à
++730) : c'est une alternative légitime, que le composé MGS n'offre pas — `NoMutation = true` est son
+défaut, mesuré. C'est aussi une explication possible du score du contrôle du §2.",,,,,,,,f647255c9a731d29,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-14,markdown,fr,0df7ecd901bc4f31,"***
+
+## 4. Où va le budget : la décomposition mesurée (graine 7, 7 962 évaluations)
+
+Le compteur d'évaluations n'est pas une constante : il dépend du nombre de pas où l'interrupteur A2
+s'ouvre. Le moteur accumule les évaluations **par phase**, ce qui rend la décomposition opposable.
+",,,,,,,,0df7ecd901bc4f31,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-15,code,fr,e91c26c41b6bb503,"// === Décomposition du budget par phase (graine 7, pop 50, 200 générations) ===
+let r = fbi27::run(Default::default(), 7, 50, 200);
+println!(""init={} A1={} A2={} B1={} B2={} total={}"",
+         50, r.by_phase[0], r.by_phase[1], r.by_phase[2], r.by_phase[3], r.evals);
+println!(""attendu (sonde instrumentée sur le moteur C#) : init=50 A1=2500 A2=462 B1=2500 B2=2450 total=7962"");
+println!(""A2, branche ouverte : {} évaluations, soit {:.0} % du budget total"",
+         r.by_phase[1], 100.0 * r.by_phase[1] as f64 / r.evals as f64);
+",,,,,,,,e91c26c41b6bb503,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-16,markdown,fr,d9404f44b9e37dd6,"**Lecture.** `50 + 2500 + 462 + 2500 + 2450 = 7 962` — la décomposition relevée sur le moteur C#
+instrumenté (mêmes 4 graines, même protocole) est retrouvée terme à terme. **A2 est la seule phase
+variable** : sa branche fausse rend les parents eux-mêmes (déjà évalués), et son interrupteur
+`rnd > (f_i − f_pire) / (f_meilleur − f_pire)` se ferme à mesure que la population converge. Les
+autres phases coûtent exactement `50 × 50` ou `49 × 50`. Trois termes sont donc des constantes de
+structure et `A2 = total − 7 500` : l'accord terme à terme suit du total, il ne le contrôle pas
+indépendamment.
+
+Les `462` évaluations de la ligne « A2, branche ouverte » sont celles des enfants nés dans la
+branche **ouverte** de l'interrupteur (`a2_open = probe > prob_a2`, un tirage par pas, partagé par
+la paire) ; la branche fermée rend les parents eux-mêmes, déjà évalués, et n'ajoute rien au budget.
+
+Conséquence pratique : le budget théorique est `50 + 199 × 50 = 10 000` (A2 jamais fermée) et le
+plancher `7 500` (A2 toujours fermée) ; le noyau rend `7 500 + 2 × (paires A2 ouvertes)`. Un portage
+qui affiche « 8 050 évaluations » — soit 11 générations A2 entièrement ouvertes sur 50 — a donc
+changé l'algorithme, même si ses conflits restent plausibles.
+",,,,,,,,d9404f44b9e37dd6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-17,markdown,fr,75c7ac23046caee7,"***
+
+## Exercice 1 : budget ×4 — les deux moteurs convergent-ils vers le même plateau ?
+
+Le protocole pré-enregistré pose la même question pour chaque paire de l'Epic. Deux plateaux qui se
+rejoignent à budget accru disent « même optimum, vitesses différentes » ; deux plateaux qui restent
+séparés disent « deux algorithmes ». Côté noyau, le budget ×4 se règle en générations (800) ;
+attention, le budget d'évaluations n'est pas exactement ×4 puisque A2 se ferme plus ou moins vite.
+Côté contrôle, il vaut exactement `50 × 800 = 40 000`.
+
+```rust
+// EXERCICE 1 — budget x4 : 800 générations, quatre graines, les deux moteurs.
+// Décommentez et exécutez :
+// for &sd in &seeds27 {
+//     let r = fbi27::run(Default::default(), sd, 50, 800);
+//     println!(""noyau   x4 (graine {sd}) : {} conflits, {} évaluations"", r.conflicts, r.evals);
+//     let (c, e) = naif27::run(sd as u64, 50, 800);
+//     println!(""contrôle x4 (graine {sd}) : {} conflits, {} évaluations"", c, e);
+// }
+```
+
+**Question** : à 800 générations, l'écart de conflits entre les deux moteurs se referme-t-il, ou
+les deux plateaux restent-ils séparés ? Et le budget d'évaluations du noyau reste-t-il **sous**
+4 × 7 962 — pourquoi ?",,,,,,,,75c7ac23046caee7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-18,code,fr,e57f70d4d522151e,"// EXERCICE 1 — budget x4 : 800 générations, quatre graines, les deux moteurs.
+// Décommentez et exécutez :
+// for &sd in &seeds27 {
+//     let r = fbi27::run(Default::default(), sd, 50, 800);
+//     println!(""noyau   x4 (graine {sd}) : {} conflits, {} évaluations"", r.conflicts, r.evals);
+//     let (c, e) = naif27::run(sd as u64, 50, 800);
+//     println!(""contrôle x4 (graine {sd}) : {} conflits, {} évaluations"", c, e);
+// }",,,,,,,,e57f70d4d522151e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-19,markdown,fr,9e57cf18909d493b,"## Exercice 2 : population ×2 — à budget égal, la diversité paie-t-elle ?
+
+FBI est un algorithme *de population* : ses phases A2/B2 tirent des partenaires aléatoires, et leur
+efficacité dépend du réservoir de diversité disponible. Doubler la population (100) en dépensant le
+même budget d'évaluations divise les générations par deux.
+
+```rust
+// EXERCICE 2 — population x2 à budget égal : 100 individus, 100 générations.
+// Décommentez et exécutez :
+// for &sd in &seeds27 {
+//     let r = fbi27::run(Default::default(), sd, 100, 100);
+//     println!(""noyau   pop100 (graine {sd}) : {} conflits, {} évaluations"", r.conflicts, r.evals);
+//     let (c, e) = naif27::run(sd as u64, 100, 100);
+//     println!(""contrôle pop100 (graine {sd}) : {} conflits, {} évaluations"", c, e);
+// }
+```
+
+**Question** : les conflits baissent-ils ? Et que devient la décomposition par phase — A2 coûte-t-il
+plus ou moins cher à population doublée ?",,,,,,,,9e57cf18909d493b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-20,code,fr,abb3eb9b2ded0f12,"// EXERCICE 2 — population x2 à budget égal : 100 individus, 100 générations.
+// Décommentez et exécutez :
+// for &sd in &seeds27 {
+//     let r = fbi27::run(Default::default(), sd, 100, 100);
+//     println!(""noyau   pop100 (graine {sd}) : {} conflits, {} évaluations"", r.conflicts, r.evals);
+//     let (c, e) = naif27::run(sd as u64, 100, 100);
+//     println!(""contrôle pop100 (graine {sd}) : {} conflits, {} évaluations"", c, e);
+// }",,,,,,,,abb3eb9b2ded0f12,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-21,markdown,fr,2d7f9ccf612b9037,"## Exercice 3 : profiler le coût — où va la milliseconde ?
+
+Le temps d'une course se lit en ms/évaluation, pas en millisecondes brutes : c'est la seule grandeur
+comparable entre deux moteurs qui ne font pas le même nombre d'évaluations. Le noyau .NET du carnet
+C# mesurait 0,081 ms/évaluation ; le portage Rust devrait être nettement en dessous.
+
+```rust
+// EXERCICE 3 — profil du décodage et du coût, hors moteur, sur 500 vecteurs identiques.
+// Décommentez et exécutez :
+// let pz = fbi27::puzzle();
+// let emp = fbi27::empties(&pz);
+// let mut lcg = 42u64;
+// let mut vecs: Vec<Vec<f64>> = Vec::new();
+// for _ in 0..500 {
+//     let mut v = Vec::new();
+//     for _ in 0..36 {
+//         lcg = lcg.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+//         v.push(1.0 + 9.0 * ((lcg >> 11) as f64) / ((1u64 << 53) as f64));
+//     }
+//     vecs.push(v);
+// }
+// let t = std::time::Instant::now();
+// let mut acc = 0i64;
+// for v in &vecs { acc += fbi27::conflicts(&fbi27::decode(v, &pz, &emp)) as i64; }
+// let dt = t.elapsed().as_secs_f64() * 1000.0;
+// println!(""500 vecteurs : {:.2} ms, {:.4} ms/vecteur, somme des conflits = {acc}"", dt, dt / 500.0);
+```
+
+**Question** : quelle part d'une course de ~20 ms le coût pur représente-t-il ? Le rapport avec les
+0,081 ms/évaluation du carnet C# vous paraît-il cohérent avec un langage compilé sans JIT — et
+qu'est-ce qui, dans l'écriture du contrôle, explique son coût par évaluation, plus de dix fois
+celui du noyau ?
+",,,,,,,,2d7f9ccf612b9037,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-code-22,code,fr,9a6580ecb7e6aebc,"// EXERCICE 3 — profil du décodage et du coût, hors moteur, sur 500 vecteurs identiques.
+// Décommentez et exécutez :
+// let pz = fbi27::puzzle();
+// let emp = fbi27::empties(&pz);
+// let mut lcg = 42u64;
+// let mut vecs: Vec<Vec<f64>> = Vec::new();
+// for _ in 0..500 {
+//     let mut v = Vec::new();
+//     for _ in 0..36 {
+//         lcg = lcg.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+//         v.push(1.0 + 9.0 * ((lcg >> 11) as f64) / ((1u64 << 53) as f64));
+//     }
+//     vecs.push(v);
+// }
+// let t = std::time::Instant::now();
+// let mut acc = 0i64;
+// for v in &vecs { acc += fbi27::conflicts(&fbi27::decode(v, &pz, &emp)) as i64; }
+// let dt = t.elapsed().as_secs_f64() * 1000.0;
+// println!(""500 vecteurs : {:.2} ms, {:.4} ms/vecteur, somme des conflits = {acc}"", dt, dt / 500.0);",,,,,,,,9a6580ecb7e6aebc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb,mgs27-md-23,markdown,fr,ee49ed7c7f41db86,"## Conclusion
+
+Le composé `ForensicBasedInvestigation` est **reproductible hors de son implémentation d'origine**.
+Le portage Rust retrouve les quatre couples du carnet C# — `37 / 7988`, `37 / 8138`, `39 / 7962`,
+`25 / 8172` — sans appeler une DLL, et sa décomposition de budget est identique terme à terme
+(`50 + 2500 + 462 + 2500 + 2450`).
+
+Ce résultat n'a de valeur que parce qu'il est **falsifiable** : la table d'ablation montre que
+retirer un seul des détails tacites déplace les conflits de 1 à 19 et le budget de −540 à +732
+évaluations. Un portage « plausible » aurait été accepté par une bande de 12 conflits ; il aurait
+mesuré un autre moteur.
+
+## À retenir
+
+1. **Un RNG réécrit à l'identique est la condition d'une comparaison au chiffre.** `FastRandom` est
+   un xorshift à quatre mots, un état par appel : c'est ce qui rend les deux moteurs comparables.
+2. **L'ordre d'une génération est un état, pas un détail de présentation.** La réinsertion pairwise
+   conserve cet ordre ; la trier coûte ~14 conflits.
+3. **Les paramètres `Individual` sont calculés une fois par pas**, pas par enfant : `nChange`,
+   l'interrupteur A2 et `randomBetter` sont partagés par la paire.
+4. **Le meilleur est un chromosome, pas un indice** — et `MaxBy` rend le *premier* maximum sur
+   ex aequo. Le garder par indice, ou prendre le dernier, change les gènes réinjectés.
+5. **Aucune mutation** : `NoMutation = true` est le défaut des composés géométriques. L'activer est
+   une variante légitime (meilleurs conflits ici, +520 à +730 évaluations selon la graine), jamais
+   le comportement mesuré.
+6. **Un budget rond est un indice, pas une preuve.** Le noyau rend `7 500 + 2 × (paires A2
+   ouvertes)`, le plancher vaut `7 500` et le théorique `10 000` : c'est l'égalité au chiffre,
+   graine par graine, qui tranche.
+
+## Vérifiez votre compréhension
+
+1. Pourquoi le noyau retrouve-t-il **exactement** 7 962 évaluations là où une réimplémentation
+   « fidèle mais avec StdRng » en trouve un autre nombre ? (Deux réponses : les tirages changent les
+   décisions ; et surtout le nombre de pas où l'interrupteur A2 s'ouvre dépend de la trajectoire.)
+2. La réinsertion pairwise rend les 50 meilleurs « par paires d'indices ». Comment se fait-il que
+   le résultat ne soit **pas** trié, et pourquoi le carnet C# insiste-t-il sur ce point ?
+3. `CreateNew()` consomme 36 tirages dont aucun gène ne survit. Pourquoi ces tirages invisibles
+   changent-ils la trajectoire ? (Indice : ils sont consommés avant les tirages de l'enfant suivant.)
+4. Le meilleur chromosome est-il celui de la génération courante ou de toutes les générations ?
+   Pourquoi la distinction est-elle invisible sur les conflits mais visible sur les gènes ?
+5. Un portage affiche 8 050 évaluations et 30 conflits sur la graine 7. Que pouvez-vous affirmer
+   sans exécuter quoi que ce soit ? (La décomposition du §4 suffit.)
+
+## Pour aller plus loin
+
+- [MGS-23 (DE vs mealpy)](MGS-23-DifferentialEvolution-vs-Mealpy.ipynb) et sa version Rust
+  (`MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb`, même dossier, apportée par la PR #31350) :
+  la même méthode de portage, sur un moteur dont la réinsertion est, elle, élitiste triée.
+- [MGS-22 (MGS vs mealpy)](MGS-22-MGS-vs-Mealpy.ipynb) : le protocole apparié d'origine.
+- `ForensicBasedInvestigation.cs`, `FitnessBasedPairwiseReinsertion.cs`, `MetaPopulation.cs` et
+  `FastRandom.cs` dans `Search/MetaGeneticSharp` : les quatre fichiers qui portent les cinq
+  détails. Le commentaire de `GeometricMetaHeuristicBase.GetDefaultReinsertion()` dit pourquoi la
+  réinsertion est forcée ; celui de `EndCurrentGeneration` dit pourquoi l'ordre est préservé.
+- L'étude d'ablation complète (20 graines, prototype local de la passe de portage) n'est pas versée
+  dans le dépôt : les chiffres publiés ici sont ceux des quatre graines du carnet C#.
+",,,,,,,,ee49ed7c7f41db86,,,,,,,,,,,,,,,
