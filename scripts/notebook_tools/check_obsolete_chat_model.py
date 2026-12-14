@@ -69,7 +69,7 @@ passe par ``MusicSession(llm_model, ...)`` puis
 Un marqueur ``# obsolescence: DOC`` N'EXONERE JAMAIS un appel chat reel :
 il n'est consulte que pour le tier advisory des mentions non consommees.
 Les temoins negatifs calibres sur le triage : la ``test_model`` du carnet
-``00-3-API-Endpoints-Configuration`` (configuration seulement imprimee et
+``GenAIEnv-00-3-API-Endpoints-Configuration-Python`` (configuration seulement imprimee et
 sondee via ``/models``) reste silencieuse, le ``dspy.LM`` propose en
 markdown du ``Texte-22c-DSPy_Prompt_Compile-Python`` n'est pas vu (markdown), et les
 modeles TTS ``gpt-4o-mini-tts`` ne sont jamais accuses.

@@ -1367,7 +1367,7 @@ class TestCorpusScope:
             assert threshold == 0, f"{stem}: rule exempts this kind, floor must be 0"
 
     def test_environment_directory_scopes_its_notebooks_as_setup(self, tmp_path):
-        """`GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb`
+        """`GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb`
         carries no setup marker in its own stem -- the directory supplies it."""
         nb = tmp_path / "00-GenAI-Environment" / "00-2-Docker-Services-Management.ipynb"
         assert _classify(nb, standard_threshold=3, root=tmp_path) == ("setup", 0)
