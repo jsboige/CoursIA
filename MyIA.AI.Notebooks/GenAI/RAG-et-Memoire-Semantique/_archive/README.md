@@ -42,7 +42,7 @@ archivage, la disposition équivalente vit ici : chaque bloc de contenu est reli
 
 ## Vérifications faites à la mise au standard (2026-10-30)
 
-- **Préservation byte-exacte** — `sha256(05c-Moteurs-Vectoriels-Compares.ipynb)` =
+- **Préservation byte-exacte** — empreinte `sha256` du carnet archivé (nommé alors `05c-Moteurs-Vectoriels-Compares`) =
   `caae8ad9ebf3400af45d675d9cb4df31ac07687aa0bd5276451777265b8915fd`, identique au blob de `main`
   au moment du déplacement ; le fichier n'a reçu ni en-tête, ni réécriture, ni réexécution.
 - **Successeur nommé et présent** — le carnet fusionné, nommé aujourd'hui
