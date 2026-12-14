@@ -251,35 +251,35 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [PT-01 — Introduction et vue d'ensemble](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_01_intro_post_training.ipynb) | BETA | Non |
-| 2 | [PT-02 — Supervised Fine-Tuning baseline (SFT)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_02_sft_baseline.ipynb) | BETA | Non |
-| 3 | [PT-03 — Direct Préférence Optimization (DPO)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) | ALPHA | Non |
-| 4 | [PT-04 — Group Relative Policy Optimization (GRPO)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo.ipynb) | ALPHA | Non |
-| 5 | [PT-05 — Reinforcement Learning with Verifiable Rewards…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb) | BETA | Non |
-| 6 | [PT-06 — Evaluation Comparative du Post-Training](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb) | BETA | Non |
-| 7 | [PT-07 — Détecter le reward hacking avec rewardspy](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb) | BETA | Oui |
-| 8 | [PT-08 — GRPO from scratch : signal de récompense dans…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
-| 9 | [PT-08 — GRPO from scratch : la mécanique du signal de…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb) | BETA | Non |
-| 10 | [PT-09 C# — RLOO (REINFORCE Leave-One-Out) from scratch…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
-| 11 | [PT-09 — RLOO (REINFORCE Leave-One-Out) from scratch :…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb) | BETA | Oui |
-| 12 | [PT-10 C# — GAE from scratch : pourquoi un mini-critic ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
-| 13 | [PT-10 — GAE from scratch : pourquoi un mini-critic ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb) | BETA | Non |
-| 14 | [PT-11a — GRPO + RLVR sur Qwen3.5-0.8B : la série…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb) | BETA | Non |
-| 15 | [PT-11b — RLVR sur VRAI LLM (Qwen3.5-0.8B) +…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb) | BETA | Non |
-| 16 | [PT-11c — RLVR sur Qwen3-1.7B/2B (cran au-dessus de…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb) | ALPHA | Non |
-| 17 | [PT-11d — RLVR multi-seed sur Qwen3.5-0.8B](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb) | ALPHA | Non |
-| 18 | [PT-12 — Crédit différé multi-step : GAE-λ sur un…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_12_multistep_delayed_credit.ipynb) | BETA | Oui |
-| 19 | [PT-13 — Les trois biais du loss GRPO et leurs…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb) | ALPHA | Oui |
-| 20 | [PT-14 — Lois thermodynamiques de l'entraînement :…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_14_neural_thermodynamic_laws.ipynb) | BETA | Oui |
-| 21 | [PT-15 — Contrôle par interprétabilité : refusal…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_15_controle_interpretabilite.ipynb) | BETA | Non |
-| 22 | [PT-15b — Géométrie des features SAE : galaxy, atome,…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb) | BETA | Oui |
-| 23 | [PT-15c — Crosscoder : diffuser deux modèles, distilled…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_15c_crosscoder_distillation.ipynb) | BETA | Non |
-| 24 | [PT-16 — Vericoding : la preuve formelle comme…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_16_vericoding_formal_verification.ipynb) | BETA | Non |
-| 25 | [PT-17 — laya : la règle de score propre comme…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb) | BETA | Non |
-| 26 | [PT-18 — laya étage 2 : l'ablation à trois bras — ce que…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb) | BETA | Oui |
-| 27 | [PT-19 — Stratification inter-tailles des expériences…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb) | BETA | Oui |
-| 28 | [PT-20 — L'instrument change-t-il la géométrie ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb) | BETA | Non |
-| 29 | [PT-21 — Onset/SAE Qwen3.5-9B-Base, agrégat de quatre…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT_21_onset_9b_agregat.ipynb) | BETA | Oui |
+| 1 | [PT-01 — Introduction et vue d'ensemble](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb) | BETA | Non |
+| 2 | [PT-02 — Supervised Fine-Tuning baseline (SFT)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb) | BETA | Non |
+| 3 | [PT-03 — Direct Préférence Optimization (DPO)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) | ALPHA | Non |
+| 4 | [PT-04 — Group Relative Policy Optimization (GRPO)](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-04-grpo-Python.ipynb) | ALPHA | Non |
+| 5 | [PT-05 — Reinforcement Learning with Verifiable Rewards…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb) | BETA | Non |
+| 6 | [PT-06 — Evaluation Comparative du Post-Training](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb) | BETA | Non |
+| 7 | [PT-07 — Détecter le reward hacking avec rewardspy](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) | BETA | Oui |
+| 8 | [PT-08 — GRPO from scratch : signal de récompense dans…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
+| 9 | [PT-08 — GRPO from scratch : la mécanique du signal de…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb) | BETA | Non |
+| 10 | [PT-09 C# — RLOO (REINFORCE Leave-One-Out) from scratch…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
+| 11 | [PT-09 — RLOO (REINFORCE Leave-One-Out) from scratch :…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-Python.ipynb) | BETA | Oui |
+| 12 | [PT-10 C# — GAE from scratch : pourquoi un mini-critic ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb) | BETA | Oui |
+| 13 | [PT-10 — GAE from scratch : pourquoi un mini-critic ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-Python.ipynb) | BETA | Non |
+| 14 | [PT-11a — GRPO + RLVR sur Qwen3.5-0.8B : la série…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb) | BETA | Non |
+| 15 | [PT-11b — RLVR sur VRAI LLM (Qwen3.5-0.8B) +…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) | BETA | Non |
+| 16 | [PT-11c — RLVR sur Qwen3-1.7B/2B (cran au-dessus de…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-11c-rlvr_model_scale-Python.ipynb) | ALPHA | Non |
+| 17 | [PT-11d — RLVR multi-seed sur Qwen3.5-0.8B](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb) | ALPHA | Non |
+| 18 | [PT-12 — Crédit différé multi-step : GAE-λ sur un…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb) | BETA | Oui |
+| 19 | [PT-13 — Les trois biais du loss GRPO et leurs…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-13-dapo_drgrpo_corrections-Python.ipynb) | ALPHA | Oui |
+| 20 | [PT-14 — Lois thermodynamiques de l'entraînement :…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-14-neural_thermodynamic_laws-Python.ipynb) | BETA | Oui |
+| 21 | [PT-15 — Contrôle par interprétabilité : refusal…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb) | BETA | Non |
+| 22 | [PT-15b — Géométrie des features SAE : galaxy, atome,…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb) | BETA | Oui |
+| 23 | [PT-15c — Crosscoder : diffuser deux modèles, distilled…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-15c-crosscoder_distillation-Python.ipynb) | BETA | Non |
+| 24 | [PT-16 — Vericoding : la preuve formelle comme…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb) | BETA | Non |
+| 25 | [PT-17 — laya : la règle de score propre comme…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb) | BETA | Non |
+| 26 | [PT-18 — laya étage 2 : l'ablation à trois bras — ce que…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-18-laya_ablation_distillation-Python.ipynb) | BETA | Oui |
+| 27 | [PT-19 — Stratification inter-tailles des expériences…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-19-stratification_inter_tailles-Python.ipynb) | BETA | Oui |
+| 28 | [PT-20 — L'instrument change-t-il la géométrie ?…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-20-instrument_axe_douleur-Python.ipynb) | BETA | Non |
+| 29 | [PT-21 — Onset/SAE Qwen3.5-9B-Base, agrégat de quatre…](../../MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb) | BETA | Oui |
 
 ## GenAI/RAG-et-Memoire-Semantique (18 notebooks)
 

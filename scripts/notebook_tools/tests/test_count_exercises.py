@@ -2893,14 +2893,14 @@ class TestDeclaredStatuses:
 
     def test_declared_mono_exercise_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb")
         )
         assert kind == "declared-mono-exercise"
         assert threshold == 0
 
     def test_declared_ablation_companion_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-18-laya_ablation_distillation-Python.ipynb")
         )
         assert kind == "declared-ablation-companion"
         assert threshold == 0
