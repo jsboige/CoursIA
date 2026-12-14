@@ -38,6 +38,7 @@ def test_extract_off_canon_count_from_strict_inventory() -> None:
     [
         None,
         {},
+        {"strict": {}},
         {"strict": {"off_canon": True}},
         {"strict": {"off_canon": -1}},
         {"strict": {"off_canon": "1039"}},

@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'MyIA.AI.Notebooks/**'
+      - 'docker-configurations/notebook-runner/witness/**'
       - 'scripts/notebook_tools/**'
     types: [opened, reopened, synchronize]
 
