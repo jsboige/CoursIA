@@ -258,6 +258,84 @@ _ERROR_MARKER_RE = re.compile(r"(?:^|:\s*)" + _ERROR_TOKEN + r":")
 AXIOM_PROBE_BEGIN = "AXIOM-PROBE-BEGIN"
 
 
+def _extract_axiom_names(output: str) -> list:
+    """Extract axiom names from ``#print axioms`` output.
+
+    Lean emits one declaration per line in the form
+    ``'Foo.bar' depends on axioms: [A, B, C]`` (or ``'Foo.bar' does not
+    depend on any axioms`` when none). When the bracketed list is longer
+    than Lean's pretty-print column (~100 chars), Lean **wraps** the list
+    onto continuation lines without re-emitting the ``'Foo.bar' depends
+    on axioms:`` prefix -- the long axiom names (e.g.
+    ``Foo._native.native_decide.ax_1_1``) are exactly the ones that
+    trigger this wrap, so iterating line-by-line silently dropped them
+    (#8738, found on ``knot_lean/Knots.Invariant:1054`` post-#8731).
+    ``re.finditer`` on the full output lets ``[^\\]]*`` span newlines, and
+    the per-name ``.strip()`` absorbs the continuation indentation.
+
+    The match stays anchored on the literal colon (``axioms:``) -- the
+    previous no-colon regex ``r"depends on axioms \\[([^\\]]*)\\]"``
+    matched only the test fixture and never real Lean output, so the gate
+    silently returned ``[]`` on every healthy build (#8677). Fixed in
+    PR #8681, anchored by ai-01's rebuild of ``knot_lean``
+    (msg-20260728T165702).
+
+    Module-level primitive since T2's P2 fix (#29828, Hermes review on
+    #32060): the prover gate re-derives the axiom lists from the probe's
+    window, so the extraction must be callable without a ``LeanVerifier``
+    instance. ``LeanVerifier._extract_axioms`` is a thin delegate that
+    keeps the historical call surface (class and instance) intact.
+    """
+    axioms = []
+    for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", output):
+        inner = m.group(1)
+        if not inner.strip():
+            continue
+        for name in inner.split(","):
+            name = name.strip().rstrip(".")
+            if name:
+                axioms.append(name)
+    return list(set(axioms))
+
+
+def forbidden_axioms(axioms, whitelist) -> list:
+    """Names of ``axioms`` outside ``whitelist``, ``sorryAx`` excluded.
+
+    This is the predicate ``check_axioms`` applies to the extracted names,
+    offered as a pure function so a consumer can judge a REPORTED list with
+    the organ's own rule instead of a re-implementation of it (#21947: the
+    comparison is normalized on BOTH sides, so a decorated name is not a
+    fresh axiom). ``sorryAx`` is not an axiom to whitelist: it is the
+    transitive-sorry witness, reported separately as ``has_sorry``.
+    """
+    normalized_whitelist = {normalize_axiom_name(a) for a in (whitelist or [])}
+    return [
+        a for a in (axioms or [])
+        if normalize_axiom_name(a) not in normalized_whitelist and a != "sorryAx"
+    ]
+
+
+def read_axiom_verdicts(read_window: str, whitelist) -> dict:
+    """The axiom lists a ``#print axioms`` capture carries, organ-derived.
+
+    ``read_window`` is the text AFTER ``AXIOM_PROBE_BEGIN`` in stdin mode,
+    or the whole capture in witness-file mode -- exactly the text
+    ``check_axioms`` parses. Returns ``axioms`` (as Lean printed them),
+    ``forbidden`` (``forbidden_axioms``) and ``has_sorry``.
+
+    An empty window carries no verdict at all: the three lists are empty.
+    That is not a clean bill -- absence of evidence is the caller's
+    business (the prover gate refuses on resolution, and ``check_axioms``
+    fails closed on a markerless or verdict-free stdin run).
+    """
+    axioms = _extract_axiom_names(read_window or "")
+    return {
+        "axioms": axioms,
+        "forbidden": forbidden_axioms(axioms, whitelist),
+        "has_sorry": "sorryAx" in axioms,
+    }
+
+
 def _module_source_path(project: Path, module_name: str) -> Optional[Path]:
     """Resolve the ``.lean`` file for a dotted ``module_name`` under ``project``."""
     rel = Path(module_name.replace(".", "/") + ".lean")
@@ -987,6 +1065,11 @@ class LeanVerifier:
         ``error='axiom_probe_marker_absent'``: the snippet never ran as
         written, so no verdict exists. The witness-file mode executes a
         caller-written file as-is and keeps the whole output as its window.
+        A stdin run whose window carries no verdict line returns
+        ``success=False`` with ``error='axiom_probe_no_verdict_line'``
+        (P3 of the Hermes review on #32060): ``success=True`` with empty
+        lists would be indistinguishable from a clean axiom-free proof,
+        while nothing shows Lean reached the ``#print axioms`` commands.
         """
         if whitelist is None:
             whitelist = [
@@ -1194,6 +1277,7 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                "read_window": "",
                 "witness_declarations": witness_carried,
                 "witness_probe_file": (
                     str(witness_probe_file) if witness_probe_file else None),
@@ -1259,16 +1343,36 @@ class LeanVerifier:
         if marker_seen:
             read_window = output.rsplit(AXIOM_PROBE_BEGIN, 1)[-1]
 
-        axioms = self._extract_axioms(read_window)
-        # #21947 : comparer l'ancre NORMALISEE — `#print axioms` peut rendre une
-        # forme decoree (`propext`, `Classical.choice.{u}`) qu'une comparaison
-        # brute au nom ecrit dans la whitelist laisserait passer pour interdite.
-        normalized_whitelist = {normalize_axiom_name(a) for a in whitelist}
-        forbidden = [
-            a for a in axioms
-            if normalize_axiom_name(a) not in normalized_whitelist and a != "sorryAx"
-        ]
-        has_sorry = "sorryAx" in axioms
+        if witness_probe_file is None and not axiom_verdict_names(read_window):
+            # P3 of the Hermes review on #32060: a stdin run that exits 0,
+            # prints the marker and then NO verdict line returned
+            # ``success=True, axioms=[], forbidden=[]`` -- byte-identical to a
+            # clean axiom-free proof. Nothing proves the snippet ran to the
+            # end (Lean interrupts on ``#exit`` without failing the process),
+            # so the lists describe a verdict nobody measured. Fail closed.
+            # In FILE mode the shape is a separate concern, measured per pin
+            # by the ``witness_unmeasured`` guard below (#29546).
+            return {
+                "success": False,
+                "axioms": [],
+                "forbidden": [],
+                "whitelist": whitelist,
+                "has_sorry": False,
+                "fail_on_sorry": fail_on_sorry,
+                "declarations": declarations,
+                "enumerated": True,
+                "raw_output": output,
+                "read_window": read_window,
+                "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
+                "error": "axiom_probe_no_verdict_line",
+            }
+
+        lists = read_axiom_verdicts(read_window, whitelist)
+        axioms = lists["axioms"]
+        forbidden = lists["forbidden"]
+        has_sorry = lists["has_sorry"]
 
         # Garde R1 (#29546, reserve P3 de la revue NanoClaw) : en mode fichier,
         # une pin portee n'est pas une pin mesuree. La sonde import injecte
@@ -1452,37 +1556,15 @@ class LeanVerifier:
 
     @staticmethod
     def _extract_axioms(output: str) -> list:
-        """Extract axiom names from ``#print axioms`` output.
+        """Historical entry point: delegate to ``_extract_axiom_names``.
 
-        Lean emits one declaration per line in the form
-        ``'Foo.bar' depends on axioms: [A, B, C]`` (or ``'Foo.bar' does not
-        depend on any axioms`` when none). When the bracketed list is longer
-        than Lean's pretty-print column (~100 chars), Lean **wraps** the list
-        onto continuation lines without re-emitting the ``'Foo.bar' depends
-        on axioms:`` prefix -- the long axiom names (e.g.
-        ``Foo._native.native_decide.ax_1_1``) are exactly the ones that
-        trigger this wrap, so iterating line-by-line silently dropped them
-        (#8738, found on ``knot_lean/Knots.Invariant:1054`` post-#8731).
-        ``re.finditer`` on the full output lets ``[^\\]]*`` span newlines, and
-        the per-name ``.strip()`` absorbs the continuation indentation.
-
-        The match stays anchored on the literal colon (``axioms:``) -- the
-        previous no-colon regex ``r"depends on axioms \\[([^\\]]*)\\]"``
-        matched only the test fixture and never real Lean output, so the gate
-        silently returned ``[]`` on every healthy build (#8677). Fixed in
-        PR #8681, anchored by ai-01's rebuild of ``knot_lean``
-        (msg-20260728T165702).
+        The extraction itself is the module-level primitive since T2's P2
+        fix (#29828): the prover gate re-derives the lists from the probe
+        window, and a ``LeanVerifier`` instance is not needed to parse text.
+        Keeping this one-line facade preserves the class and instance call
+        surfaces the tests exercise.
         """
-        axioms = []
-        for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", output):
-            inner = m.group(1)
-            if not inner.strip():
-                continue
-            for name in inner.split(","):
-                name = name.strip().rstrip(".")
-                if name:
-                    axioms.append(name)
-        return list(set(axioms))
+        return _extract_axiom_names(output)
 
     @staticmethod
     def _extract_errors(output: str) -> list:
