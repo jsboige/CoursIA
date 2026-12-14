@@ -90,7 +90,7 @@ L'environnement Forge, dédié à la génération ultra-rapide (SD XL Turbo), es
 Ces notebooks sont validés et opérationnels sur l'infrastructure stable v1.0.
 
 *   `01-Images-Foundation/01-5-Qwen-Image-Edit.ipynb` : Édition d'images avec Qwen-VL et ComfyUI.
-*   `00-GenAI-Environment/00-4-Environment-Validation.ipynb` : Validation de l'environnement.
+*   `00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb` : Validation de l'environnement.
 
 ### 🚧 Notebooks à Consolider (Forge)
 Ces notebooks nécessitent une attention particulière en attendant la finalisation du chantier Forge.

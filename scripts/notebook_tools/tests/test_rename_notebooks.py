@@ -298,6 +298,71 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         self.assertIsNotNone(viol)
         self.assertIn("hors grammaire", viol)
 
+    def test_dash_prefixed_series_target_raises_no_warning(self):
+        """#31973 : une serie a prefixe a tiret (`QC-Py`, `QC-Py-Cloud`) est au
+        canon. `STEM_RE` lit le prefixe du canon partage, pas un token unique :
+        le token unique annoncait les 70 cibles QC-Py « hors grammaire »."""
+        for name in ("QC-Py-01-Setup-Python.ipynb",
+                     "QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb",
+                     "QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb",
+                     "QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb",
+                     "QC-Py-Outils-01-Dataset-Workflow-Python.ipynb"):
+            self.assertIsNone(rn.target_violation(name), name)
+
+    def test_dash_prefixed_series_is_one_prefix(self):
+        """Le prefixe entier est capture : l'ordinal de serie est le numero qui
+        suit, pas un fragment de titre."""
+        m = rn.STEM_RE.match("QC-Py-Cloud-10-RL-DQN-Trading-Python")
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group("prefix"), "QC-Py-Cloud")
+        self.assertEqual(m.group("num"), "10")
+        self.assertEqual(m.group("title"), "RL-DQN-Trading-Python")
+
+    def test_stem_and_series_num_read_the_same_prefix_fragment(self):
+        """#31973 : UN seul organe porte la grammaire du prefixe. Les deux motifs
+        compiles incorporent le fragment partage et jugent pareil un nom de
+        serie -- jamais une copie, qui avait diverge (`QC-Py` accepte par
+        l'un, refuse par l'autre)."""
+        import naming_canon as nc  # noqa: E402
+        fragment = "(?P<prefix>" + nc.SERIES_PREFIX_PATTERN + ")"
+        self.assertIn(fragment, nc.SERIES_NUM_RE.pattern)
+        self.assertIn(fragment, rn.STEM_RE.pattern)
+        for name in ("QC-Py-Cloud-10-RL-DQN-Trading-Python",
+                     "QC-Py-01-Setup-Python", "ML-07-Intro-Python",
+                     "Audio-04-01-Titre-Python"):
+            a, b = nc.SERIES_NUM_RE.match(name), rn.STEM_RE.match(name)
+            self.assertEqual((a.group("prefix"), a.group("num")),
+                             (b.group("prefix"), b.group("num")), name)
+
+    def test_digit_opening_token_stays_out_of_the_prefix(self):
+        """Controle negatif : un token qui ouvre par un chiffre est un niveau
+        d'index, jamais un token de serie -- la forme d'accretion est inchangee."""
+        m = rn.STEM_RE.match("Audio-04-01-Titre-Python")
+        self.assertEqual((m.group("prefix"), m.group("num")),
+                         ("Audio", "04"))
+        self.assertEqual(m.group("title"), "01-Titre-Python")
+
+    def test_dash_prefixed_target_keeps_a_real_violation(self):
+        """L'elargissement ne masque pas une vraie violation : un separateur `_`
+        entre le prefixe et le numero garde sa raison (forme de
+        `test_target_violation_full_path_still_flags_real_violation`)."""
+        viol = rn.target_violation("QC-Py_01_Setup_Python.ipynb")
+        self.assertIsNotNone(viol)
+        self.assertIn("hors grammaire", viol)
+
+    def test_kernel_word_inside_a_multi_token_prefix_stays_arbitrated(self):
+        """#31973, controle de non-regression : l'elargissement du prefixe lit
+        desormais `Z3-Python-13-UnsatCores` comme une serie (`Z3-Python`), alors
+        que la grammaire a un token le refusait. Le verdict doit rester A
+        TRANCHER (mot de noyau en infixe, review #17801 point 3), jamais une
+        cible proposee."""
+        viol = rn.target_violation("Z3-Python-13-UnsatCores-Python.ipynb")
+        self.assertIsNotNone(viol)
+        self.assertIn("mot de noyau en infixe", viol)
+        # Un prefixe a tiret SANS mot de noyau reste canonique.
+        self.assertIsNone(
+            rn.target_violation("QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb"))
+
 
 class TestDeclaredFixturesExist(unittest.TestCase):
     """Une declaration perimee (fichier deplace ou supprime) protegerait un
@@ -1692,6 +1757,59 @@ class TestPropose(unittest.TestCase):
             self.assertIn("cell 1", table)          # preuve lean-python citee
             self.assertIn("EXCLU", table)           # research.ipynb
             self.assertIn("S-03-Gamma-Lean-Python", table)
+
+
+class TestDashPrefixedSeriesReferents(unittest.TestCase):
+    """#31973, second constat : les formes NUE et RELATIVE d'une serie a prefixe
+    a tiret n'etaient pas reecrites (980 substitutions a la main sur la tranche
+    QuantConnect #31813). `build_patterns` ne juge l'identifiant de serie que
+    par `STEM_RE` : la grammaire a un token laissait ces series hors des formes
+    courtes, donc seule la forme complete (chemin de depot) etait reecrite."""
+
+    QC_OLD = "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup.ipynb"
+    QC_NEW = "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup-Python.ipynb"
+    CLOUD_OLD = ("MyIA.AI.Notebooks/QuantConnect/Python/"
+                 "QC-Py-Cloud-10-RL-DQN-Trading.ipynb")
+    CLOUD_NEW = ("MyIA.AI.Notebooks/QuantConnect/Python/"
+                 "QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.QC_OLD, self.QC_NEW),
+                rn.ref_forms(self.CLOUD_OLD, self.CLOUD_NEW)]
+
+    def test_bare_stem_and_relative_link_are_rewritten(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [QC-Py-01](QC-Py-01-Setup.ipynb) "
+                          "et QC-Py-01-Setup."),
+                      _md("Cloud : [voisin](QC-Py-Cloud-10-RL-DQN-Trading.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-X.ipynb",
+                          nb)
+            rn.rewrite_file(p, self._forms())
+            cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
+        text = "".join("".join(c["source"]) for c in cells)
+        self.assertIn("[QC-Py-01](QC-Py-01-Setup-Python.ipynb)", text)
+        self.assertIn("et QC-Py-01-Setup-Python.", text)
+        self.assertIn("[voisin](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb)", text)
+
+    def test_abbrev_keeps_the_whole_prefix(self):
+        """L'abregee d'une serie a tiret est `Prefixe-NN`, prefixe entier : le
+        numero qui suit est l'ordinal de serie, pas un fragment de titre."""
+        f = rn.ref_forms(self.CLOUD_OLD, self.CLOUD_NEW)
+        self.assertEqual(f.abbrev, "QC-Py-Cloud-10")
+
+    def test_a_longer_name_is_not_recoiffed_by_a_shorter_series(self):
+        """`QC-Py-01` ne reecrit pas `QC-Py-01-Setup-Extra` : l'abregee n'est
+        portante qu'avec une queue de suffixe, et le stem exige sa frontiere."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [autre](QC-Py-01-Setup-Extra.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-X.ipynb",
+                          nb)
+            rn.rewrite_file(p, self._forms())
+            cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
+        self.assertIn("[autre](QC-Py-01-Setup-Extra.ipynb)",
+                      "".join("".join(c["source"]) for c in cells))
 
 
 class TestProposePrefixFilter(unittest.TestCase):

@@ -1,6 +1,6 @@
 # Politique d'accès GitHub — comptes, Apps et quotas
 
-> REFERENCE — vivante — dernière révision 2026-12-04
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Source :** #27124 (conception, arbitrage user 17/11) · parent #17315 (saturation du quota GraphQL, incident du 21/09).
 **Statut :** PROPOSITION. Ce document conçoit la politique ; il n'accomplit aucun geste d'administration. Les points qui engagent le mainteneur sont listés en §6 et restent au registre des questions user jusqu'à tranchage.
@@ -35,7 +35,7 @@ Piège d'instrument (rappel #17315) : `gh api rate_limit` rendait 5000/5000 **au
 | Usage | Aujourd'hui | **Cible recommandée** | Raison de quota |
 |---|---|---|---|
 | Lecture / navigation (tapis, folds, `gh issue view`) | compte du siège | **compte du siège** — inchangé | coût unitaire 1 appel REST ; 13 appels/tirage très en dessous du plafond ; aucune écriture → aucun risque d'attribution |
-| Écriture courante (PR, commentaires, reviews, push) | **état observé** : `jsboige` partagé pour l'écriture des workers ; le coordinateur review et fusionne sous `myia-ai-01` | **`jsboige` partagé** — inchangé (arbitrage (a) du registre) ; l'exception coordinateur reste : reviews et fusions sous identité propre | les gardes d'auteur (B.0, dossiers, mémoire `gh-auth-race-pin-token`) épingle `jsboige` ; une bascule fabrique des mésattributions (un artefact écrit sous un compte que les gardes n'attendent pas = dossier refusé sans cause visible) ; le quota d'écriture n'est **pas** le goulot mesuré |
+| Écriture courante (PR, commentaires, reviews, push) | **état observé** (13/12, 48 h) : 173 PR taguées sur 236 encore ouvertes sous `jsboige` | **identité du siège** — décision du mainteneur du 09/12 (#31403, règle 10 de `git-workflow.md`) : compte du siège s'il est sain, sinon App du siège ; exemption écrite `myia-ai-01:CoursIA-2` (§3.2) | le seau GraphQL de `jsboige` a été mesuré à sec le 13/12 entre 20:59Z et 21:59Z, lanes en `[DEGRADED]` ; la recommandation antérieure (« statu quo `jsboige` ») est caduque depuis la décision du 09/12 |
 | **Passes de masse** (sweeps de PRs, census, audits 100+ issues) | `jsboige` partagé pour les lectures unitaires ; le **mode lecture** existe (§3.1) et alimente la couche de lecture partagée | **GitHub App lecture-seule dédiée** | la seule classe d'usage **mesurée** ayant tué le gate flotte-entière (110 `rc=2`) ; une App = quota installation **séparé** + permissions bornées lecture ; un second compte humain ajouterait une identité d'écriture à gouverner pour un usage qui n'écrit pas |
 | CI / workflows | Apps bots existantes | **inchangé** | quotas par App déjà séparés ; rien à gagner à y toucher |
 | Gates (B.0, prévalidation) | `jsboige` | **`jsboige` + plafond organisationnel** | le goulot mesuré = péremption (469/24), pas l'identité ; #19966 a réduit le coût unitaire, le dossier-à-la-demande a supprimé la production en masse ; changer d'identité ici déplacerait le problème sans le réduire |
@@ -58,6 +58,19 @@ Le point d'entrée est **unique** : `scripts/ci/gh_identity.py`.
 **Mesure** (24/11, `myia-ai-01`) : une passe de lecture faite à travers la couche partagée fait baisser **le compteur de l'App d'exactement une unité** (`core` 4998 → 4997) et laisse le seau `jsboige` inchangé par cette passe. La lecture est donc bien facturée à l'installation, et non au compte partagé.
 
 **Limite connue** : un jeton d'installation ne peut pas appeler `/user` (GitHub répond `Resource not accessible by integration`). Un organe qui a besoin de l'identité du porteur **ne doit pas** tourner en mode lecture.
+
+### 3.2 L'identité par défaut d'une lane — `scripts/ci/gh_seat_config.py`
+
+`gh_identity` épingle le compte du siège **organe par organe**. Les appels `gh` tapés à la main, `gh pr create` et le `git push` (assistant d'identification `gh auth git-credential`) suivent eux le **compte actif** du trousseau, état global de la machine : sans geste, ils sortent sous `jsboige`.
+
+| Siège (mesure du 13/12) | Geste | Effet |
+|---|---|---|
+| compte public sain : `myia-ai-01`, `myia-po-2023`, `MyIA-Web1` | `gh_seat_config.py setup --workspace-settings .claude/settings.local.json --apply` | dossier `GH_CONFIG_DIR` propre à la lane (`~/.config/coursia-gh/<workspace>`), compte actif = compte du siège ; `env.GH_CONFIG_DIR` posé dans les réglages locaux de la lane. **Tous** les appels de la session sortent sous le compte du siège, sans toucher au compte actif de la machine ni écrire de secret (le jeton reste dans le trousseau du système) |
+| compte collaborateur invisible publiquement (404 anonyme) : `myia-po-2024`, `myia-po-2025`, `myia-po-2026` ; pas de compte visible : `myia-po-2027`, `myia-po-2028` | `gh_seat_config.py run -- gh …` | la commande sort sous l'App du siège (`coursia-lane-<siège>[bot]`, seau d'installation séparé) ; jeton forgé par `gh_identity.lecture_token`, posé dans l'environnement de l'enfant seul |
+
+`setup` mesure avant d'écrire : login attendu, seau GraphQL d'au moins 5 000 points (un compte bridé au tarif anonyme est refusé et renvoyé vers `run`), droit de push sur le dépôt. `gh_seat_config.py check` dit sous quel compte sort la session courante (rc 1 sous le login partagé).
+
+Exemption maintenue : `myia-ai-01:CoursIA-2` (décision #19308, table `EXEMPT_LANES` de `scripts/ci/check_lane_pr_identity.py`). Le coordinateur `myia-ai-01:CoursIA` sort sous `myia-ai-01` pour ses lectures, reviews et fusions, mais ouvre ses rares PR sous `GH_TOKEN=$(gh auth token -u jsboige)` : GitHub interdit à un compte d'approuver sa propre PR.
 
 ## 4. Qui révoque quoi
 

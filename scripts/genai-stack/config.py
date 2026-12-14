@@ -192,11 +192,11 @@ REQUIRED_NATIVE_NODES = [
 NOTEBOOK_SERVICE_MAP = {
     # --- Image (existant) ---
     "cloud": [
-        "00-1-Environment-Setup.ipynb",
-        "00-2-Docker-Services-Management.ipynb",
-        "00-3-API-Endpoints-Configuration.ipynb",
-        "00-4-Environment-Validation.ipynb",
-        "00-5-ComfyUI-Local-Test.ipynb",
+        "GenAIEnv-00-1-Environment-Setup-Python.ipynb",
+        "GenAIEnv-00-2-Docker-Services-Management-Python.ipynb",
+        "GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
+        "GenAIEnv-00-4-Environment-Validation-Python.ipynb",
+        "GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb",
         "01-1-Generation-Image-Texte-API.ipynb",
         "01-2-Generation-Image-API.ipynb",
         "01-3-Basic-Image-Operations.ipynb",

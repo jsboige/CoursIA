@@ -22,6 +22,7 @@ edite (meme markdown-only) deplace son blob et doit etre re-audite via
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -850,6 +851,155 @@ def test_audit_shas_exist_in_file_history():
             "blob(s) orphelins par squash mais contenu atteste identique a HEAD "
             "(un --update re-baseline le git blob SHA) : " + "; ".join(orphaned)
         )
+
+
+# --- #31988 : apres une frappe d'identifiants, `main` reste vert -----------------
+#
+# La frappe (`metadata.coursia.id`, #31836) re-hashe les jumeaux sur `main` sans
+# toucher une cellule. Une PR qui attestait le blob d'avant est fusionnee en
+# squash : son attestation cite un blob que l'historique de `main` ne contient
+# plus. Ce qui suit rejoue cet etat sur un depot synthetique et appelle le VRAI
+# test -- pas une copie de sa logique : il doit reconciler (avertissement), et
+# rester rouge sur la forme legacy, que rien ne reconcilie.
+
+#: Chemins du depot synthetique : une paire, deux jumeaux.
+_SQ_REGISTRY = "scripts/notebook_tools/twin_pairs.d"
+_SQ_PY = "MyIA.AI.Notebooks/X/Pair-X-Python.ipynb"
+_SQ_CS = "MyIA.AI.Notebooks/X/Pair-X-CSharp.ipynb"
+
+
+def _carnet_json(cellules: list[str], identifiant: str | None = None) -> str:
+    """Un carnet JSON : ses cellules, puis sa `metadata` de niveau carnet."""
+    metadata: dict = {"coursia": {"id": identifiant}} if identifiant else {}
+    return json.dumps(
+        {"cells": [{"cell_type": "markdown", "source": [texte]}
+                   for texte in cellules],
+         "nbformat": 4, "nbformat_minor": 5, "metadata": metadata},
+        indent=1, ensure_ascii=False,
+    ) + "\n"
+
+
+def _depot_apres_squash_meta_only(tmp_path: Path, avec_contenu: bool = True) -> tuple[Path, Path]:
+    """Depot qui modele `main` APRES le squash d'une PR frappee par #31988.
+
+    Trois commits sur `main`, AUCUN commit de branche (un squash n'en garde
+    pas) : la base ; la frappe d'identifiants ; le squash de la PR, qui porte
+    le jumeau C# enrichi par la branche et l'attestation de la branche. Cette
+    attestation cite le blob que la branche avait sous la main, d'AVANT la
+    frappe : objet ecrit dans le depot, joignable d'aucun commit -- c'est
+    l'orphelin. Son contenu est pourtant celui de HEAD. `avec_contenu=False`
+    omet les empreintes de contenu : la forme legacy, que rien ne reconcilie.
+    Rend (racine du depot, repertoire du registre).
+    """
+    import subprocess
+
+    repo = tmp_path / "apres-squash"
+    repo.mkdir()
+
+    def _git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=True,
+        ).stdout.strip()
+
+    def _ecrire(path: str, texte: str) -> None:
+        cible = repo / path
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        # `newline` force les LF : le sha d'un blob ne depend pas de la machine.
+        with open(cible, "w", encoding="utf-8", newline="\n") as flux:
+            flux.write(texte)
+
+    def _commit(message: str) -> None:
+        _git("add", "-A")
+        _git("commit", "-q", "-m", message)
+
+    _git("init", "-q", "-b", "main")
+    _git("config", "user.name", "Test")
+    _git("config", "user.email", "test@example.invalid")
+    _git("config", "core.autocrlf", "false")
+    _ecrire(_SQ_PY, _carnet_json(["# Titre", "Cellule python"]))
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp"]))
+    _ecrire(f"{_SQ_REGISTRY}/_schema.yaml", "# schema du registre\n")
+    _ecrire(f"{_SQ_REGISTRY}/pair-x.yaml",
+            "name: \"Pair X\"\nfamily: Test\n"
+            f"python: {_SQ_PY}\ncsharp: {_SQ_CS}\nparity_level: native-both\n")
+    _commit("base")
+
+    # Ce que la branche avait sous la main quand elle a atteste : son jumeau C#
+    # y porte une cellule de plus. Les empreintes viennent du canon de
+    # l'organe de parite (`_content_sha`), pas d'une imitation.
+    _git("checkout", "-q", "-b", "branche")
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp", "Cellule ajoutee"]))
+    _commit("la branche enrichit son jumeau C#")
+    shas_branche = {cote: _git("rev-parse", f"branche:{path}")
+                    for cote, path in (("python", _SQ_PY), ("csharp", _SQ_CS))}
+    empreintes_branche = {cote: _content_sha(repo, path, "branche")
+                          for cote, path in (("python", _SQ_PY), ("csharp", _SQ_CS))}
+    _git("checkout", "-q", "main")
+
+    # `main` frappe les identifiants, puis squashe la PR.
+    _ecrire(_SQ_PY, _carnet_json(["# Titre", "Cellule python"], "nb-pair-x-python"))
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp"], "nb-pair-x-csharp"))
+    _commit("frappe d'identifiants sur main")
+    _ecrire(_SQ_CS, _carnet_json(
+        ["# Titre", "Cellule csharp", "Cellule ajoutee"], "nb-pair-x-csharp"))
+    attestation = ["date: '2026-12-12'", "by: lane",
+                   f"python_sha: {shas_branche['python']}",
+                   f"csharp_sha: {shas_branche['csharp']}"]
+    if avec_contenu:
+        attestation += [
+            f"content_python_sha: {empreintes_branche['python']}",
+            f"content_csharp_sha: {empreintes_branche['csharp']}",
+        ]
+    _ecrire(f"{_SQ_REGISTRY}/pair-x/0001-2026-12-12-lane.yaml",
+            "\n".join(attestation) + "\n")
+    _commit("squash de la PR")
+    # Un squash ne garde AUCUN commit de branche : les blobs attestes restent
+    # des objets du depot, joignables d'aucun commit -- c'est l'orphelin.
+    _git("branch", "-q", "-D", "branche")
+    return repo, repo / _SQ_REGISTRY
+
+
+def test_apres_un_squash_meta_only_l_attestation_est_orpheline_pas_fabriquee(
+    tmp_path, monkeypatch
+):
+    """Critere de sortie de #31988 : apres une frappe d'identifiants, `main`
+    reste vert. Le sha atteste n'est dans l'historique d'aucun commit, mais
+    l'empreinte de contenu attestee est celle de HEAD : le VRAI test previent,
+    il ne tombe pas en echec."""
+    repo, registre = _depot_apres_squash_meta_only(tmp_path)
+    # La forme du cas, mesuree et non supposee : le blob C# atteste existe,
+    # mais l'historique de `main` ne l'a jamais porte.
+    dernier = _latest_audit(load_registry(registre)[0])
+    orphelin = dernier["csharp_sha"]
+    path_blobs, _ = _build_blob_history(repo)
+    assert orphelin not in path_blobs.get(_SQ_CS, set())
+    assert _content_sha(repo, _SQ_CS) == dernier["content_csharp_sha"]
+
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+    with pytest.warns(UserWarning, match="orphelins par squash") as releve:
+        test_audit_shas_exist_in_file_history()
+    (message,) = [str(w.message) for w in releve if "orphelins" in str(w.message)]
+    assert "csharp_sha" in message, message
+    assert "python_sha" not in message, message
+
+
+def test_apres_un_squash_sans_empreinte_l_attestation_reste_fabriquee(
+    tmp_path, monkeypatch
+):
+    """Temoin negatif du critere : sans empreinte de contenu, rien ne prouve
+    que l'attestation decrit ce que `main` porte. Le test reste rouge, exactement
+    comme avant #31988."""
+    repo, registre = _depot_apres_squash_meta_only(tmp_path, avec_contenu=False)
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+    with pytest.raises(AssertionError, match="jamais apparu.*csharp_sha"):
+        test_audit_shas_exist_in_file_history()
 
 
 def test_classify_attested_sha_ok_fabricated_crossfile_renamed():
