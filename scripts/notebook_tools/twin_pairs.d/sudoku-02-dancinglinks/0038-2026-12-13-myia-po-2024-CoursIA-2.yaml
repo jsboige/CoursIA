@@ -1,0 +1,12 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: fa1981269d0eea7bfcc95c9a4d4818836a7a76a5
+csharp_sha: 66aec3dfa76fbd39f2f490eae93bf78f6182af06
+content_python_sha: 3181bfda59d9387821512b096eda666887680c0253541be0317ddaf640406eb0
+content_csharp_sha: 9b439d5350006a2c14266816da74e0903b7254c8cd58770a4803c56840231c63
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Tranche 2 #26452 : tableau d''inventaire etendu (16 -> 26 entrees) dans la
+  seule cellule markdown 6.1 du carnet C# ; markdown pur, 0 cellule de code / 0 sortie
+  / 0 execution_count touche. Jumeaux Python et Rust inchanges.'
+audit_kind: manual

@@ -56,7 +56,7 @@ l'arret du run est **anterieur** a l'echantillonnage des activations.
 | 2 | Les activations sont en **bfloat16** ; `numpy` ne sait pas lire ce `ScalarType` | `TypeError: Got unsupported ScalarType BFloat16` | `_vers_numpy` convertit en `float32` **avant** le passage a numpy (et seulement en cas d'echec de la conversion directe) |
 
 Les deux correctifs sont **couverts par des tests de regression**
-(`scripts/tests/test_ict25a_probe_battery.py` : deplacement des entrees sur le
+(`MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests/test_ict25a_probe_battery.py` : deplacement des entrees sur le
 peripherique, non-deplacement d'un modele sans `device`, lecture d'un tenseur
 bfloat16). Apres correction, le run **va au bout** sur le device 2 : 2 pas
 d'entrainement + echantillonnage + `.npz` + manifeste + checkpoints

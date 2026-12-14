@@ -101,6 +101,30 @@ def _guard_real_service_envs():
     )
 
 
+# --------------------------------------------------------------------------- #
+# Hermeticite du COFFRE (#17558) -- jumeau de la garde #10085 ci-dessus
+#
+# Le fichier de test ajoute ``scripts/secrets`` au ``sys.path`` : l'import
+# ``import agent_keyring`` REUSSIT donc, et l'organe ouvrait le coffre
+# MyIA-Keys REEL du poste -- 60 entrees vivantes lues, une empreinte PBKDF2
+# par cle (d'ou les 4 minutes de suite). Le verdict devenait alors celui du
+# coffre de la machine : sur un poste equipe, la cle commune ``HF_TOKEN``
+# diverge du ``master.env`` tmp du test et sortait ``--check`` en 1, donc
+# 7 tests echouaient ; en CI (pas de coffre) ils passaient. Le meme test
+# portait deux verdicts selon la machine -- la definition d'un test non
+# hermetique.
+#
+# La garde rend le coffre INJOIGNABLE (``None`` dans ``sys.modules`` fait
+# echouer l'import) : l'organe rend alors UNKNOWN, ce que sa propre regle
+# prevoit ("un coffre injoignable ne fait jamais echouer --check"). La
+# comparaison coffre <-> master.env reste couverte ailleurs, avec un coffre
+# FAITAGE : ``scripts/tests/test_render_envs_keyring_check.py``.
+# --------------------------------------------------------------------------- #
+@pytest.fixture(autouse=True)
+def _guard_real_vault(monkeypatch):
+    monkeypatch.setitem(sys.modules, "agent_keyring", None)
+
+
 # ---------------------------------------------------------------------------
 # parse_kv
 # ---------------------------------------------------------------------------
@@ -336,7 +360,7 @@ class TestConstants:
     def test_known_secret_keys_present(self):
         for k in ("HF_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GITHUB_TOKEN",
                   # #10265: Qwen / ComfyUI-Login bearer, consumed by GenAI
-                  # notebooks (00-5-ComfyUI-Local-Test.ipynb), auth_manager.py,
+                  # notebooks (GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb), auth_manager.py,
                   # and the legacy reconstruct_env.py sync path.
                   "QWEN_API_TOKEN"):
             assert k in render_envs.SECRET_KEYS

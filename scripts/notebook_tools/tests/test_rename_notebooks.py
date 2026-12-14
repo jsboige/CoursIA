@@ -294,6 +294,71 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         self.assertIsNotNone(viol)
         self.assertIn("hors grammaire", viol)
 
+    def test_dash_prefixed_series_target_raises_no_warning(self):
+        """#31973 : une serie a prefixe a tiret (`QC-Py`, `QC-Py-Cloud`) est au
+        canon. `STEM_RE` lit le prefixe du canon partage, pas un token unique :
+        le token unique annoncait les 70 cibles QC-Py « hors grammaire »."""
+        for name in ("QC-Py-01-Setup-Python.ipynb",
+                     "QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb",
+                     "QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb",
+                     "QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb",
+                     "QC-Py-Outils-01-Dataset-Workflow-Python.ipynb"):
+            self.assertIsNone(rn.target_violation(name), name)
+
+    def test_dash_prefixed_series_is_one_prefix(self):
+        """Le prefixe entier est capture : l'ordinal de serie est le numero qui
+        suit, pas un fragment de titre."""
+        m = rn.STEM_RE.match("QC-Py-Cloud-10-RL-DQN-Trading-Python")
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group("prefix"), "QC-Py-Cloud")
+        self.assertEqual(m.group("num"), "10")
+        self.assertEqual(m.group("title"), "RL-DQN-Trading-Python")
+
+    def test_stem_and_series_num_read_the_same_prefix_fragment(self):
+        """#31973 : UN seul organe porte la grammaire du prefixe. Les deux motifs
+        compiles incorporent le fragment partage et jugent pareil un nom de
+        serie -- jamais une copie, qui avait diverge (`QC-Py` accepte par
+        l'un, refuse par l'autre)."""
+        import naming_canon as nc  # noqa: E402
+        fragment = "(?P<prefix>" + nc.SERIES_PREFIX_PATTERN + ")"
+        self.assertIn(fragment, nc.SERIES_NUM_RE.pattern)
+        self.assertIn(fragment, rn.STEM_RE.pattern)
+        for name in ("QC-Py-Cloud-10-RL-DQN-Trading-Python",
+                     "QC-Py-01-Setup-Python", "ML-07-Intro-Python",
+                     "Audio-04-01-Titre-Python"):
+            a, b = nc.SERIES_NUM_RE.match(name), rn.STEM_RE.match(name)
+            self.assertEqual((a.group("prefix"), a.group("num")),
+                             (b.group("prefix"), b.group("num")), name)
+
+    def test_digit_opening_token_stays_out_of_the_prefix(self):
+        """Controle negatif : un token qui ouvre par un chiffre est un niveau
+        d'index, jamais un token de serie -- la forme d'accretion est inchangee."""
+        m = rn.STEM_RE.match("Audio-04-01-Titre-Python")
+        self.assertEqual((m.group("prefix"), m.group("num")),
+                         ("Audio", "04"))
+        self.assertEqual(m.group("title"), "01-Titre-Python")
+
+    def test_dash_prefixed_target_keeps_a_real_violation(self):
+        """L'elargissement ne masque pas une vraie violation : un separateur `_`
+        entre le prefixe et le numero garde sa raison (forme de
+        `test_target_violation_full_path_still_flags_real_violation`)."""
+        viol = rn.target_violation("QC-Py_01_Setup_Python.ipynb")
+        self.assertIsNotNone(viol)
+        self.assertIn("hors grammaire", viol)
+
+    def test_kernel_word_inside_a_multi_token_prefix_stays_arbitrated(self):
+        """#31973, controle de non-regression : l'elargissement du prefixe lit
+        desormais `Z3-Python-13-UnsatCores` comme une serie (`Z3-Python`), alors
+        que la grammaire a un token le refusait. Le verdict doit rester A
+        TRANCHER (mot de noyau en infixe, review #17801 point 3), jamais une
+        cible proposee."""
+        viol = rn.target_violation("Z3-Python-13-UnsatCores-Python.ipynb")
+        self.assertIsNotNone(viol)
+        self.assertIn("mot de noyau en infixe", viol)
+        # Un prefixe a tiret SANS mot de noyau reste canonique.
+        self.assertIsNone(
+            rn.target_violation("QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb"))
+
 
 class TestDeclaredFixturesExist(unittest.TestCase):
     """Une declaration perimee (fichier deplace ou supprime) protegerait un
@@ -391,6 +456,172 @@ class TestStemIsNotADirectoryComponent(unittest.TestCase):
             rn.rewrite_file(p, _forms())
             after = p.read_text(encoding="utf-8")
             self.assertIn("(sub/S-01-Alpha-Python.ipynb)", after)
+
+
+class TestLegacyPrefixShortForms(unittest.TestCase):
+    """#31805 : un stem a PREFIXE DE SERIE LEGACY a initiale chiffre
+    (`3D-01-NeRF-Depuis-Zero-Python`) est hors `STEM_RE` (initiale chiffre)
+    comme d'`INDEXED_RE` (des lettres suivent le chiffre) -- l'outil ne
+    reecrivait que sa forme complete. Mesure du 13/12 sur l'arbre d'avant le
+    renommage de `GenAI/3D` (10 carnets) : organe de #27170 seul, 23 fichiers /
+    110 occurrences reecrits ; formes du prefixe legacy admises, 32 fichiers /
+    396 occurrences. L'unicite est mesuree par le meme organe que #27170
+    (`unique_name`, dans le scan ET dans le rebase-helper) ; elle seule
+    n'ouvre rien (defaut 1 de #28490) : un nom generique unique reste en
+    forme complete seule (temoin : TestIndexedStemShortForms)."""
+
+    # Chemins et noms de FIXTURE, tous FICTIFS : cette PR renomme la serie
+    # `GenAI/3D`, et la garde extraction-orphelins (#13902) lit, dans un
+    # fichier restant, un chemin complet ou une cible de lien `](nom)`
+    # designant un fichier deplace comme un consommateur orphelin. Les
+    # fixtures gardent la FORME du prefixe legacy (`LEGACY_PREFIX_RE`, ce que
+    # ces cas mettent a l'epreuve) ; les dix vrais noms, eux, sont dans
+    # `LEGACY_3D` ci-dessous, sans extension.
+    DIR = "MyIA.AI.Notebooks/Fixture/Serie"
+    OLD = f"{DIR}/3D-01-Notion-De-Base-Python.ipynb"
+    NEW = f"{DIR}/Gen3D-01-Notion-De-Base-Python.ipynb"
+
+    #: Les dix anciens noms de la serie (arbre d'avant renommage).
+    LEGACY_3D = (
+        "10-SIG-3D-Tiles-Python",
+        "3D-01-NeRF-Depuis-Zero-Python",
+        "3D-02-NeRF-Critique-Python",
+        "3D-03-Gaussian-Splats-Concepts",
+        "3D-04-3DGS-From-Scratch-with-gsplat",
+        "3D-05-3DGS-Optimization-Tradeoffs",
+        "3D-07-Flow-Matching-Voxel-Joint-Python",
+        "3D-08-Rendu-Analytique-vs-Radiance-Field-Python",
+        "3D-09-Photogrammetrie-MNT-Python",
+        "3D-11-Qualifier-un-MNT-SIG-Python",
+    )
+
+    def _repo(self, repo: Path, files: list) -> None:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, body in files:
+            if isinstance(body, dict):
+                _write_nb(repo, rel, body)
+            else:
+                _write(repo, rel, body)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.OLD, self.NEW)]
+
+    def test_the_ten_old_3d_names_carry_an_identifier(self):
+        """Chaque ancien nom de la serie tombe sous une des formes admises --
+        la mesure 32 fichiers / 396 occurrences repose la-dessus. Neuf par le
+        prefixe legacy, un par l'index de tete."""
+        for stem in self.LEGACY_3D:
+            self.assertTrue(rn.STEM_RE.match(stem)
+                            or rn.INDEXED_RE.match(stem)
+                            or rn.LEGACY_PREFIX_RE.match(stem), stem)
+        self.assertEqual(sum(1 for s in self.LEGACY_3D
+                             if rn.LEGACY_PREFIX_RE.match(s)), 9)
+        self.assertEqual(sum(1 for s in self.LEGACY_3D
+                             if rn.INDEXED_RE.match(s)), 1)
+
+    def test_generic_names_are_not_legacy_prefixes(self):
+        """Un nom sans identifiant de serie ne rentre pas dans la forme du
+        prefixe legacy : son unicite ne lui ouvrira pas les formes courtes."""
+        for stem in ("Introduction", "Tutoriel-ComfyUI", "Bakeoff-large"):
+            self.assertIsNone(rn.STEM_RE.match(stem), stem)
+            self.assertIsNone(rn.INDEXED_RE.match(stem), stem)
+            self.assertIsNone(rn.LEGACY_PREFIX_RE.match(stem), stem)
+        # Deux formes deja prises en charge ailleurs : le prefixe legacy ne
+        # les recouvre pas.
+        self.assertIsNone(rn.LEGACY_PREFIX_RE.match("10-SIG-3D-Tiles-Python"))
+        self.assertIsNone(rn.LEGACY_PREFIX_RE.match("01-1-Video-Operations-Basics"))
+
+    def test_neighbor_links_rewritten_when_legacy_name_is_unique(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            neighbor = f"{self.DIR}/3D-02-Notion-Suivante-Python.ipynb"
+            self._repo(repo, [
+                (self.OLD, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("**Navigation** : [<< precedent](3D-01-Notion-De-Base-Python.ipynb)"
+                        " | [Version C#](3D-01-Notion-De-Base-CSharp.ipynb)"),
+                    _md("Le carnet 3D-01-Notion-De-Base-Python introduit le modele."),
+                ])),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(neighbor, plan.rewrites)
+            self.assertEqual(plan.mixed_refused, [])
+            rn.rewrite_file(repo / neighbor, forms)
+            after = (repo / neighbor).read_text(encoding="utf-8")
+            self.assertIn("](Gen3D-01-Notion-De-Base-Python.ipynb)", after)
+            self.assertIn("Gen3D-01-Notion-De-Base-Python introduit", after)
+            # Le jumeau C# n'est pas dans la table : sa mention survit entiere.
+            self.assertIn("3D-01-Notion-De-Base-CSharp.ipynb", after)
+
+    def test_legacy_name_shared_by_two_files_keeps_full_path_only(self):
+        """Deux carnets de series differentes portent le meme basename : le nom
+        nu est AMBIGUE -- seule la forme complete se reecrit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            other = "MyIA.AI.Notebooks/Fixture/Autre/3D-01-Notion-De-Base-Python.ipynb"
+            carrier = "MyIA.AI.Notebooks/GenAI/notes.md"
+            self._repo(repo, [
+                (self.OLD, _nb([_md("Base.")])),
+                (other, _nb([_md("Homonyme.")])),
+                (carrier, "nu : (3D-01-Notion-De-Base-Python.ipynb)\n"
+                          f"complet : {self.OLD}\n"),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(carrier, plan.rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : (3D-01-Notion-De-Base-Python.ipynb)", after)
+            self.assertIn(f"complet : {self.NEW}", after)
+
+    def test_without_uniqueness_only_the_full_path_is_rewritten(self):
+        """Une forme construite hors scan ignore l'unicite (FAUX) : elle reste
+        en forme complete seule (fail-closed)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [le voisin](3D-01-Notion-De-Base-Python.ipynb).")])
+            p = _write_nb(repo, f"{self.DIR}/Voisin.ipynb", nb)
+            rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW)])
+            after = p.read_text(encoding="utf-8")
+            self.assertIn("(3D-01-Notion-De-Base-Python.ipynb)", after)
+            self.assertNotIn("Gen3D-01-Notion-De-Base-Python.ipynb", after)
+
+    def test_rebase_helper_sees_bare_old_name_after_the_move(self):
+        """Apres le git mv l'ancien nom a disparu de l'arbre : l'unicite se
+        mesure alors sur le nom NOUVEAU. Une ligne AJOUTEE par une branche qui
+        cite l'ancien nom nu d'un stem a prefixe legacy est vue, puis
+        reecrite."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, self.NEW, _nb([_md("Base.")]))
+            _write(repo, rn.LEDGER_RELPATH,
+                   "ancien\tnouveau\tdate\tlane\n"
+                   f"{self.OLD}\t{self.NEW}\t2026-12-12\ttest\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "apres le renommage")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            p = _write(repo, "docs/notes.md",
+                       f"a voir : {self.OLD.rsplit('/', 1)[-1]}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "branche : ligne ajoutee, ancien nom nu")
+            _git(repo, "update-ref", "refs/remotes/origin/main", base)
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(rn.rebase_helper(apply=False, repo=repo), 0)
+            self.assertIn("docs/notes.md", out.getvalue())
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
+            self.assertIn(f"a voir : {self.NEW.rsplit('/', 1)[-1]}",
+                          p.read_text(encoding="utf-8"))
 
 
 class TestRenameDocumentationLine(unittest.TestCase):
@@ -674,6 +905,58 @@ class TestNoyauDiaTts(unittest.TestCase):
             self.assertNotIn("noyau hors table", table)
             self.assertIn("RENOMMAGE", table)
             self.assertIn("Audio-02-08-Expressive-TTS-Python.ipynb", table)
+
+
+class TestNoyauGsplat310(unittest.TestCase):
+    """#31805 : `gsplat310` etait un NOYAU HORS TABLE, comme `dia-tts` l'etait
+    (#31009). Les deux carnets de `GenAI/3D` qui le portent tombaient en
+    « A TRANCHER - noyau hors table » : le suffixe `-Python` ne se decidait
+    pas. Le kernelspec mesure dans l'arbre :
+    `{"display_name": "Python 3.10 (gsplat)", "language": "python",
+    "name": "gsplat310"}`."""
+
+    def test_le_noyau_gsplat310_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("gsplat310"), "python")
+        self.assertEqual(rn.kernel_to_suffix("GSPLAT310"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le prefixe a initiale lettre (`Gen3D`) vient de la table explicite de
+        # l'issue, jamais de l'organe : on mesure ici que le SUFFIXE se decide
+        # et que la cible complete satisfait la grammaire.
+        self.assertEqual(
+            rn.canonical_target("Gen3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                                "python", pad_ordinal=True),
+            "Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation(
+                "Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                            "Gen3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                      _nb([_md("Base.")], kernelspec="gsplat310"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/3D", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb",
+                          table)
+
+    def test_le_nom_reel_de_l_arbre_reste_a_trancher_sur_le_prefixe(self):
+        """Temoin du partage des roles : `3D-04-...` (initiale chiffre) est
+        hors `STEM_RE`. L'entree du noyau dans la table ne leve PAS ce motif --
+        la ligne reste A TRANCHER, pour le prefixe cette fois, et la cible
+        lettre porte par la table explicite de l'issue."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                            "3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                      _nb([_md("Base.")], kernelspec="gsplat310"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/3D", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("A TRANCHER", table)
+            self.assertIn("cible non canonique", table)
 
 
 class TestCodeCellNeverRewritten(unittest.TestCase):
@@ -1470,6 +1753,98 @@ class TestPropose(unittest.TestCase):
             self.assertIn("cell 1", table)          # preuve lean-python citee
             self.assertIn("EXCLU", table)           # research.ipynb
             self.assertIn("S-03-Gamma-Lean-Python", table)
+
+
+class TestDashPrefixedSeriesReferents(unittest.TestCase):
+    """#31973, second constat : les formes NUE et RELATIVE d'une serie a prefixe
+    a tiret n'etaient pas reecrites (980 substitutions a la main sur la tranche
+    QuantConnect #31813). `build_patterns` ne juge l'identifiant de serie que
+    par `STEM_RE` : la grammaire a un token laissait ces series hors des formes
+    courtes, donc seule la forme complete (chemin de depot) etait reecrite."""
+
+    QC_OLD = "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup.ipynb"
+    QC_NEW = "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup-Python.ipynb"
+    CLOUD_OLD = ("MyIA.AI.Notebooks/QuantConnect/Python/"
+                 "QC-Py-Cloud-10-RL-DQN-Trading.ipynb")
+    CLOUD_NEW = ("MyIA.AI.Notebooks/QuantConnect/Python/"
+                 "QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.QC_OLD, self.QC_NEW),
+                rn.ref_forms(self.CLOUD_OLD, self.CLOUD_NEW)]
+
+    def test_bare_stem_and_relative_link_are_rewritten(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [QC-Py-01](QC-Py-01-Setup.ipynb) "
+                          "et QC-Py-01-Setup."),
+                      _md("Cloud : [voisin](QC-Py-Cloud-10-RL-DQN-Trading.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-X.ipynb",
+                          nb)
+            rn.rewrite_file(p, self._forms())
+            cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
+        text = "".join("".join(c["source"]) for c in cells)
+        self.assertIn("[QC-Py-01](QC-Py-01-Setup-Python.ipynb)", text)
+        self.assertIn("et QC-Py-01-Setup-Python.", text)
+        self.assertIn("[voisin](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb)", text)
+
+    def test_abbrev_keeps_the_whole_prefix(self):
+        """L'abregee d'une serie a tiret est `Prefixe-NN`, prefixe entier : le
+        numero qui suit est l'ordinal de serie, pas un fragment de titre."""
+        f = rn.ref_forms(self.CLOUD_OLD, self.CLOUD_NEW)
+        self.assertEqual(f.abbrev, "QC-Py-Cloud-10")
+
+    def test_a_longer_name_is_not_recoiffed_by_a_shorter_series(self):
+        """`QC-Py-01` ne reecrit pas `QC-Py-01-Setup-Extra` : l'abregee n'est
+        portante qu'avec une queue de suffixe, et le stem exige sa frontiere."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [autre](QC-Py-01-Setup-Extra.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-X.ipynb",
+                          nb)
+            rn.rewrite_file(p, self._forms())
+            cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
+        self.assertIn("[autre](QC-Py-01-Setup-Extra.ipynb)",
+                      "".join("".join(c["source"]) for c in cells))
+
+
+class TestProposePrefixFilter(unittest.TestCase):
+    """--propose --prefix : ne proposer que les carnets d'une serie (c0337).
+
+    Le filtre lit le prefixe de serie par `naming_canon.SERIES_NUM_RE` --
+    donc il sait lire les prefixees a tiret (QC-Py, Argumentation-Obs) que
+    le filtre de repertoire seul ne pouvait pas separer dans un dossier
+    multi-series (#31801 : 79 carnets)."""
+
+    def test_prefix_selects_matching_series_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, "MyIA.AI.Notebooks/S/QC-Py-05-Foo-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/S/Other-01-Bar-Python.ipynb",
+                      _nb([_md("y")]))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "serie")
+
+            table = rn.propose("MyIA.AI.Notebooks/S", repo, prefix="QC-Py")
+        self.assertIn("QC-Py-05-Foo-Python", table)
+        self.assertNotIn("Other-01-Bar-Python", table)
+
+    def test_no_prefix_includes_all_series(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, "MyIA.AI.Notebooks/S/QC-Py-05-Foo-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/S/Other-01-Bar-Python.ipynb",
+                      _nb([_md("y")]))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "serie")
+
+            table = rn.propose("MyIA.AI.Notebooks/S", repo)
+        self.assertIn("QC-Py-05-Foo-Python", table)
+        self.assertIn("Other-01-Bar-Python", table)
 
 
 class TestReview17801Guards(unittest.TestCase):
@@ -2349,6 +2724,154 @@ class TestFormeAccretion(unittest.TestCase):
             self.assertIn("Audio-02-01-Foo-Lean-Python.ipynb", table)
             self.assertIn("lake build", table)
             self.assertIn("padding d'ordinal", table)
+
+
+class TestIndexedStemShortForms(unittest.TestCase):
+    """#27170 : un stem INDEXE EN TETE (`2.3b-Naive-Bayes-Generatif`) est hors
+    `STEM_RE` -- l'outil ne reecrivait que sa forme complete. Mesure du 09/12
+    sur `02-ML-Cours` (53 carnets) : 440 liens de navigation voisins restaient
+    pendants (`](2.3b-Naive-Bayes-Generatif.ipynb)`). Les formes courtes y
+    sont admises ssi le basename ancien est UNIQUE dans l'arbre, mesure AVANT
+    le git mv ; l'unicite seule n'ouvre rien (defaut 1 de #28490, garde ferme).
+    """
+
+    OLD_I = "MyIA.AI.Notebooks/S/02-Cours/2.3b-Naive-Bayes-Generatif.ipynb"
+    NEW_I = "MyIA.AI.Notebooks/S/02-Cours/2-03b-Naive-Bayes-Generatif.ipynb"
+
+    def _repo(self, repo: Path, files: list) -> None:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, body in files:
+            if isinstance(body, dict):
+                _write_nb(repo, rel, body)
+            else:
+                _write(repo, rel, body)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.OLD_I, self.NEW_I)]
+
+    def test_neighbor_links_rewritten_when_indexed_stem_is_unique(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            neighbor = "MyIA.AI.Notebooks/S/02-Cours/2.3c-Regression.ipynb"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("**Navigation** : [<< precedent](2.3b-Naive-Bayes-Generatif.ipynb)"
+                        " | [Version C#](2.3b-Naive-Bayes-Generatif-CSharp.ipynb)"),
+                    _md("Le carnet 2.3b-Naive-Bayes-Generatif introduit la generation."),
+                ])),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(neighbor, plan.rewrites)
+            self.assertEqual(plan.mixed_refused, [])
+            rn.rewrite_file(repo / neighbor, forms)
+            after = (repo / neighbor).read_text(encoding="utf-8")
+            self.assertIn("](2-03b-Naive-Bayes-Generatif.ipynb)", after)
+            self.assertIn("2-03b-Naive-Bayes-Generatif introduit", after)
+            # Le jumeau C# n'est pas dans la table : sa mention survit entiere.
+            self.assertIn("2.3b-Naive-Bayes-Generatif-CSharp.ipynb", after)
+
+    def test_indexed_stem_shared_by_two_files_keeps_full_path_only(self):
+        """Deux carnets de series differentes portent le meme basename : le nom
+        nu est AMBIGUE -- seule la forme complete se reecrit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            other = "MyIA.AI.Notebooks/S/Autre/2.3b-Naive-Bayes-Generatif.ipynb"
+            carrier = "MyIA.AI.Notebooks/S/notes.md"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (other, _nb([_md("Homonyme.")])),
+                (carrier, "nu : (2.3b-Naive-Bayes-Generatif.ipynb)\n"
+                          f"complet : {self.OLD_I}\n"),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(carrier, plan.rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : (2.3b-Naive-Bayes-Generatif.ipynb)", after)
+            self.assertIn(f"complet : {self.NEW_I}", after)
+
+    def test_unique_generic_name_still_gets_full_path_only(self):
+        """Defaut 1 de #28490 : un basename generique UNIQUE
+        (`Introduction.ipynb`) ne gagne pas les formes courtes pour autant."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            old = "MyIA.AI.Notebooks/S/Introduction.ipynb"
+            new = "MyIA.AI.Notebooks/S/S-00-Introduction.ipynb"
+            carrier = "MyIA.AI.Notebooks/S/notes.md"
+            self._repo(repo, [
+                (old, _nb([_md("Base.")])),
+                (carrier, f"nu : [intro](Introduction.ipynb)\ncomplet : {old}\n"),
+            ])
+            forms = [rn.ref_forms(old, new)]
+            self.assertIn(carrier, rn.scan_referents(forms, repo).rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : [intro](Introduction.ipynb)", after)
+            self.assertIn(f"complet : {new}", after)
+
+    def test_forms_built_outside_a_scan_stay_fail_closed(self):
+        """Sans passe de scan, `unique_name` est inconnu (FAUX) : un stem
+        indexe ne produit que le motif du chemin complet."""
+        olds = [old for _, _, old, _ in rn.build_patterns(self._forms())]
+        self.assertEqual(olds, [self.OLD_I])
+
+    def test_code_cell_reference_is_never_rewritten(self):
+        """I2 : une reference en cellule de code est LISTEE, jamais reecrite --
+        l'ouverture des formes courtes ne desserre pas l'invariant."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            neighbor = "MyIA.AI.Notebooks/S/02-Cours/2.3c-Regression.ipynb"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("[precedent](2.3b-Naive-Bayes-Generatif.ipynb)"),
+                    _code('nb = nbformat.read("2.3b-Naive-Bayes-Generatif.ipynb",'
+                          ' as_version=4)\n'),
+                ])),
+            ])
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertIn(neighbor, plan.mixed_refused)
+            self.assertNotIn(neighbor, plan.rewrites)
+            self.assertEqual([c[0] for c in plan.code_cells], [neighbor])
+
+    def test_rebase_helper_sees_bare_old_name_after_the_move(self):
+        """Apres le git mv l'ancien nom a disparu de l'arbre : l'unicite se
+        mesure alors sur le nom NOUVEAU. Une ligne AJOUTEE par une branche qui
+        cite l'ancien nom nu est vue, puis reecrite."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, self.NEW_I, _nb([_md("Base.")]))
+            _write(repo, rn.LEDGER_RELPATH,
+                   "ancien\tnouveau\tdate\tlane\n"
+                   f"{self.OLD_I}\t{self.NEW_I}\t2026-12-09\ttest\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "apres le renommage")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            p = _write(repo, "docs/notes.md",
+                       f"a voir : {self.OLD_I.rsplit('/', 1)[-1]}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "branche : ligne ajoutee, ancien nom nu")
+            _git(repo, "update-ref", "refs/remotes/origin/main", base)
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(rn.rebase_helper(apply=False, repo=repo), 0)
+            self.assertIn("docs/notes.md", out.getvalue())
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
+            self.assertIn(f"a voir : {self.NEW_I.rsplit('/', 1)[-1]}",
+                          p.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -6662,7 +6662,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb,6c104624,markdo
 - Lei, Y., Li, N., Guo, L., Li, N., Yan, T., & Lin, J. (2018). *Machinery health prognostics: A systematic review from data acquisition to RUL prediction*. Mechanical Systems and Signal Processing, 104. — les capteurs industriels (température, pression, vibration) comme signaux de défaillance.",,,,,,,,c6aa6c7aa5b41542,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-1,markdown,fr,7166e91400d75ecb,"# ML-09 : Detection d'anomalies avec Randomized PCA
 
-**Navigation** : [Index](README.md) | [<< Précédent](ML-08-Clustering-CSharp.ipynb) | [TP capstone](TP-Prevision-Ventes-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< Précédent](ML-08-Clustering-CSharp.ipynb) | [TP capstone](ML-10-Prevision-Ventes-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 

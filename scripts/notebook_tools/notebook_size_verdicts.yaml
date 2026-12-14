@@ -6,7 +6,7 @@ verdicts:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
-  MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb:
+  MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb:
     garde: "Introduction de la série HumorDetection."
   MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
