@@ -1467,6 +1467,85 @@
     "--self-test"
    ],
    "commenters": []
+  },
+  {
+   "name": "Density-anchor ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "scripts/notebook_tools/tests/test_check_density_anchor.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "Duplicate-sections ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "--fail-on-findings",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "scripts/notebook_tools/tests/test_check_duplicate_sections.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--self-test"
+   ],
+   "commenters": []
   }
  ],
  "TRANCHE12": [
