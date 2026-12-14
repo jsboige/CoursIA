@@ -46,7 +46,7 @@
 | `Sudoku-18b-Statistical-Comparison-Python.ipynb` | 0 | 0 | 3 | 0 |
 | `Lean-07b-Examples-Python.ipynb` | 3 | 0 | 0 | 0 |
 | `Planners-08-Temporal-Python.ipynb` | 0 | 0 | 3 | 0 |
-| `00-3-API-Endpoints-Configuration.ipynb` | 0 | 2 | 0 | 0 |
+| `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb` | 0 | 2 | 0 | 0 |
 | `Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb` | 0 | 0 | 2 | 1 |
 | `Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 1 | 1 | 0 | 4 |
 | `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb` | 2 | 0 | 0 | 0 |

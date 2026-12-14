@@ -242,7 +242,7 @@ REAL = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks" / "Probas"
 
 
 @pytest.mark.parametrize("rel", [
-    "DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+    "DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
     "DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
 ])
 def test_baseline_hdi_reelle_est_coherente(rel: str):
@@ -377,23 +377,37 @@ def test_json_expose_la_dette_et_la_peremption(tmp_path: Path,
     payload = json.loads(capsys.readouterr().out)
     assert payload["totals"]["hdi_summary"] == 1
     assert payload["issues"][0]["rule"] == "hdi-non-prouve"
-    # La dette d'Actuariat-03 est aussi perimee dans cet arbre temporaire :
-    # on verifie l'appartenance, pas l'egalite de la liste.
+    # On verifie l'appartenance, pas l'egalite de la liste : `DEBT` peut porter
+    # d'autres dettes, perimees dans cet arbre temporaire.
     assert ["disparu.ipynb", 3] in payload["stale_debt"]
 
 
-# --- verrou : la dette d'Actuariat-03 est reelle et declaree ---------------
+def test_resume_hdi_non_prouve_affiche_la_remede_de_la_regle(tmp_path: Path,
+                                                              capsys):
+    """Le remede imprime est celui qui tient sous `arviz_stats` 1.1.0 (#31207) :
+    nommer `eti` ce que rend le resume, et calculer le HDI cite par `az.hdi`."""
+    _summary_hdi_nb(tmp_path)
+    assert main(["--root", str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "cellule 0" in out
+    assert "Demander \"eti\" a `az.summary`" in out and "az.hdi" in out
 
-def test_dette_actuariat_03_correspond_au_carnet_reel():
-    """Si la cellule 13 disparait ou se corrige, ce test le dit : la dette est
-    alors perimee et doit etre retiree. S'il apparait une SECONDE cellule
-    fautive dans ce carnet, elle n'est pas couverte -- et le garde rougira."""
-    nb = REAL / "DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb"
-    if not nb.exists():
+
+# --- verrou : la dette d'Actuariat-03 est payee ------------------------------
+
+ACTUARIAT_03 = (REAL / "DecisionTheory" / "Actuariat"
+                / "Actuariat-03-Actuarial-Credibility.ipynb")
+
+
+def test_actuariat_03_ne_porte_plus_de_resume_hdi_sans_preuve():
+    """Jusqu'a sa correction (#31207), la cellule 13 d'Actuariat-03 demandait un
+    HDI a `az.summary` sous arviz_stats 1.1.0 : la dette nommee la couvrait, et
+    ce verrou exigeait qu'elle y corresponde. Elle demande depuis "eti". Le
+    verrou est inverse : un resume HDI sans preuve qui reapparait dans ce carnet
+    est NU -- il ne doit plus trouver de dette a son nom."""
+    if not ACTUARIAT_03.exists():
         pytest.skip("notebook absent de cet arbre")
-    shown = nb.relative_to(REAL.parents[1]).as_posix()
-    hits = unproven_summary_hdi(_doc(nb), shown)
-    assert [h["cell"] for h in hits] == [13], (
-        "la dette declaree ne correspond plus au carnet : %r" % hits)
-    assert (shown, 13) in DEBT
+    shown = ACTUARIAT_03.relative_to(REAL.parents[1]).as_posix()
+    assert unproven_summary_hdi(_doc(ACTUARIAT_03), shown) == []
+    assert not [k for k in DEBT if k[0] == shown]
 

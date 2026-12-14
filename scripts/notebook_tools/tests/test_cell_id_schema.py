@@ -192,3 +192,61 @@ def test_ratchet_cli_compares_each_changed_notebook_to_its_git_base(tmp_path, mo
     git("add", "nb.ipynb")
     git("commit", "-q", "-m", "retour au format ancien")
     assert ratchet_main([broken_base]) == 1
+
+
+def test_ratchet_cli_compares_a_renamed_notebook_to_its_old_path(tmp_path, monkeypatch, capsys):
+    """#31970 : un renommage pur ne passe pas pour un retour au format ancien."""
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                       capture_output=True, text=True, encoding="utf-8")
+
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+    monkeypatch.chdir(tmp_path)
+    git("init", "-q")
+    git("config", "user.email", "cell-id@example.invalid")
+    git("config", "user.name", "cell-id test")
+    legacy = json.loads(_notebook([_cell(id_line=None)]))
+    legacy["nbformat_minor"] = 2
+    (tmp_path / "ancien.ipynb").write_text(json.dumps(legacy, indent=1), encoding="utf-8")
+    (tmp_path / "moderne.ipynb").write_text(
+        _notebook([_cell(id_line='"valid001"')]), encoding="utf-8")
+    git("add", "ancien.ipynb", "moderne.ipynb")
+    git("commit", "-q", "-m", "base")
+    base = head()
+
+    # Renommage pur d'un carnet legacy : None -> None, pas 0 -> None.
+    git("mv", "ancien.ipynb", "ancien-Python.ipynb")
+    git("commit", "-q", "-m", "renommage au canon")
+    assert ratchet_main([base]) == 0
+    assert "renommé depuis ancien.ipynb" in capsys.readouterr().out
+
+    # Le renommage ne masque pas une corruption introduite dans le même geste.
+    git("mv", "moderne.ipynb", "moderne-Python.ipynb")
+    (tmp_path / "moderne-Python.ipynb").write_text(
+        _notebook([_cell(id_line=None)]), encoding="utf-8")
+    git("add", "moderne-Python.ipynb")
+    git("commit", "-q", "-m", "renommage et corruption")
+    assert ratchet_main([base]) == 1
+
+
+def test_ratchet_counts_a_copy_as_a_new_notebook(tmp_path, monkeypatch):
+    """Une copie garde sa source : ses défauts s'ajoutent, la base vaut 0."""
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                       capture_output=True, text=True, encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    git("init", "-q")
+    git("config", "user.email", "cell-id@example.invalid")
+    git("config", "user.name", "cell-id test")
+    broken = _notebook([_cell(id_line=None)])
+    (tmp_path / "source.ipynb").write_text(broken, encoding="utf-8")
+    git("add", "source.ipynb")
+    git("commit", "-q", "-m", "base")
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    (tmp_path / "copie.ipynb").write_text(broken, encoding="utf-8")
+    git("add", "copie.ipynb")
+    git("commit", "-q", "-m", "copie")
+    assert ratchet_main([base]) == 1
