@@ -2918,7 +2918,7 @@ class TestDeclaredStatuses:
 
     def test_generated_artifact_notebook_is_out_of_corpus(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb")
         )
         assert kind == "artifact"
         assert threshold is None

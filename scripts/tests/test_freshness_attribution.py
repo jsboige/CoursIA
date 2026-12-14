@@ -160,7 +160,7 @@ def test_controle_negatif_une_pr_qui_ajoute_un_carnet_est_causee(depot):
 @pytest.mark.parametrize("quote_path", ["true", "false"])
 def test_carnet_accentue_attribue_dans_ordre_des_commits(depot, quote_path):
     _git(depot, "config", "core.quotePath", quote_path)
-    carnet = "MyIA.AI.Notebooks/GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb"
+    carnet = "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb"
     _commit(depot, carnet, "v1", "ajout du carnet")
     _commit(depot, "notes.md", "notes", "autre fichier")
     _commit(depot, carnet, "v2", "mise à jour du carnet")

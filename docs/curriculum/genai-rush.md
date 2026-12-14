@@ -169,21 +169,21 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Orchestration et grounding
 
-10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb)**
+10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb)**
     (30 min)
     - **Apporte** : le Kernel comme orchestrateur — services LLM, plugins,
       fonctions sémantiques, chat avec historique.
     - **Suppose** : Python 3.10+, la clé, le `.env` (déclarés) ; le
       vocabulaire LLM des étapes 2-5.
 
-11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb)**
+11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb)**
     (30 min)
     - **Apporte** : le function calling automatique
       (`FunctionChoiceBehavior`), la mémoire vectorielle (API moderne), le
       contrôle de groundedness.
     - **Suppose** : le notebook SK-1 complet (déclaré).
 
-12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb)**
+12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb)**
     (15 min)
     - **Apporte** : `ChatCompletionAgent`, l'orchestration multi-agents
       `AgentGroupChat`, les stratégies de terminaison.
