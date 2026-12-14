@@ -12,9 +12,12 @@ est préservé comme provenance historique, et son registre de disposition vit i
 | `RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb` | OBSOLETE (fusion **#23588**) — comparatif de trois architectures de stockage vectoriel sur un corpus **propre à ce carnet** ; archivé pour que la comparaison et le corpus ne fasse plus qu'un, dans le carnet fusionné | [`../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`](../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) (carnet canonique, sections 3 à 8) | Issue #23588 (corps + critères d'acceptation) ; la PR de fusion qui la livre ; ce registre |
 
 **Renommage au canon (2026-12-14, #31804).** Les deux carnets que nomme la ligne ci-dessus ont
-été renommés au format de série par `git mv` pur : `05c-Moteurs-Vectoriels-Compares.ipynb` devient
-`RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb`, et `05b-Stockage-Vectoriel-Serveur.ipynb`
-devient `RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`. Le renommage n'a pas touché le contenu
+été renommés au format de série par `git mv` pur, le préfixe `RAG-` et le suffixe `-Python` ajoutés
+à leur nom d'alors : le carnet archivé (alors `05c-Moteurs-Vectoriels-Compares`) devient
+`RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb`, et son successeur (alors
+`05b-Stockage-Vectoriel-Serveur`) devient `RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`. La
+table complète ancien → nouveau est le registre de renommage
+`docs/reference/rename-ledger.d/2026-12-14-31804-rag-canon.tsv`. Le renommage n'a pas touché le contenu
 du carnet archivé (même blob `211d9226b58c` avant et après). La préservation byte pour byte
 annoncée pour ce fichier était toutefois **déjà caduque avant le renommage** : la frappe
 d'identifiants stables de la série (`cbdb859ad92`) y a ajouté `metadata.coursia.id`, et le fichier
