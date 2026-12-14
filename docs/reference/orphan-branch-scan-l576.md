@@ -84,8 +84,8 @@ aux ancres 2 **et** 3, toutes en avance de 1 à 5 commits — et **toutes déjà
 
 | Branche | Ancre 3 | Contenu réellement sur `main` |
 |---|---|---|
-| `uniontest` | `none` | paire twin GT-13 → `twin_pairs.d/gametheory-13-imperfectinfo-cfr.yaml` |
-| `m8526` | `none` | paire twin App-2-GraphColoring → `twin_pairs.d/app-2-graphcoloring.yaml` |
+| `uniontest` | `none` | paire twin GT-13 → `twin_pairs.d/GameTheory/gametheory-13-imperfectinfo-cfr.yaml` |
+| `m8526` | `none` | paire twin App-2-GraphColoring → `twin_pairs.d/Search/Part3-Cas-pratiques/app-2-graphcoloring.yaml` |
 | `c17-8525-reexec` | `none` | `bfda2bb1e` (PR #8525) |
 | `tmp8549` | `none` | `5bb5d0194` (PR #8549) |
 | `tmp8556` | `none` | `c826a9c48` (PR #8556) |

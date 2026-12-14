@@ -539,7 +539,7 @@ def test_integration_profil_marathon_delegation_mesuree():
         "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langage-CSharp.ipynb",
         "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langage.ipynb",
         "MyIA.AI.Notebooks/NLP/README.md",
-        "scripts/notebook_tools/twin_pairs.d/nlp-02-ngrammes.yaml",
+        "scripts/notebook_tools/twin_pairs.d/NLP/nlp-02-ngrammes.yaml",
     ]
     mode, selected, reason = mod.scope(
         "pull_request", suites,
@@ -570,7 +570,7 @@ def test_integration_profil_temoin_pin_exclu():
     suites = mod.parse_collected_paths(mod.DEFAULT_WORKFLOW)
     temoin = [
         "MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb",
-        "scripts/notebook_tools/twin_pairs.d/sudoku-01-backtracking.yaml",
+        "scripts/notebook_tools/twin_pairs.d/Sudoku/sudoku-01-backtracking.yaml",
     ]
     mode, selected, reason = mod.scope(
         "pull_request", suites,

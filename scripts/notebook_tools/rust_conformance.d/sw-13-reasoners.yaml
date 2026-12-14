@@ -22,7 +22,7 @@
 #   test, 5188 sur la Pizza Ontology, refus d'un graphe incoherent) : le
 #   jumeau Python ne peut pas les produire, sa cellule Growl declare le moteur
 #   « non disponible » et saute le test. Elles sont mesurees et lues dans le
-#   carnet Rust, declarees dans `twin_pairs.d/sw-13-reasoners.yaml`.
+#   carnet Rust, declarees dans `twin_pairs.d/SymbolicAI/SemanticWeb/sw-13-reasoners.yaml`.
 # - `rustdl` (raisonneur OWL 2 DL) : mobilise sur un seul cas, sans
 #   equivalent cote Python mesurable sur le meme graphe (HermiT y repond par
 #   une exception du pont Java, pas par une valeur comparable).

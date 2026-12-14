@@ -188,7 +188,7 @@ Infer ⇄ PyMC, cf fichiers `probas-1-setup.yaml` à `probas-19-survival-analysi
 détecter le décalage DecisionTheory tant que les paires ne sont pas ajoutées au registre.
 
 **Recommandation (proposition, **non livrée**)** : ouvrir une tranche **#12933-P0bis-ajout-registre**
-pour créer `scripts/notebook_tools/twin_pairs.d/dt-1-utility-foundations.yaml` à
+pour créer `scripts/notebook_tools/twin_pairs.d/Probas/DecisionTheory/DecPyMC/dt-1-utility-foundations.yaml` à
 `dt-7-sequential.yaml` (7 paires communes) + 2 fichiers `dt-ext-{8,9}-*.yaml` pour marquer
 explicitement les extensions unilatérales. Chaque fichier suit le format `_schema.yaml`.
 

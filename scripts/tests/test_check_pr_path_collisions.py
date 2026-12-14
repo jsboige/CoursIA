@@ -226,7 +226,7 @@ class TestExclusions(unittest.TestCase):
     def test_twin_registry_excluded(self):
         """twin_pairs.d/ rebaselines overlap structurally, permanently."""
         result = detect_path_collisions([
-            _pr(1, ["scripts/notebook_tools/twin_pairs.d/app-1-nqueens.yaml"],
+            _pr(1, ["scripts/notebook_tools/twin_pairs.d/Search/Part3-Cas-pratiques/app-1-nqueens.yaml"],
                 title="a"),
             _pr(2, ["scripts/notebook_tools/twin_pairs.d/app-2-pct.yaml"],
                 title="b"),
