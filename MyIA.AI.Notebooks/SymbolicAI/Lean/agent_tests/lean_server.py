@@ -1202,32 +1202,6 @@ class LeanVerifier:
             }
         output = out + "\n" + err
 
-        # T2 (#29828) : la lecture de la sortie ne commence qu'apres le marqueur
-        # imprime par la sonde. En mode stdin le snippet genere le porte
-        # toujours ; son absence veut dire que le snippet n'a pas tourne tel
-        # qu'ecrit — pas de verdict, fail-closed (meme famille que le garde
-        # ``rc`` ci-dessous : une sortie sans marqueur ne valide rien). En mode
-        # fichier le fichier est execute TEL QUEL : aucun marqueur ne peut y
-        # etre injecte sans le reecrire, la fenetre reste la sortie entiere.
-        read_window = output
-        marker_seen = AXIOM_PROBE_BEGIN in output
-        if witness_probe_file is None and not marker_seen:
-            return {
-                "success": False,
-                "axioms": [],
-                "forbidden": [],
-                "whitelist": whitelist,
-                "has_sorry": False,
-                "fail_on_sorry": fail_on_sorry,
-                "declarations": declarations,
-                "enumerated": True,
-                "raw_output": output,
-                "read_window": "",
-                "error": "axiom_probe_marker_absent",
-            }
-        if marker_seen:
-            read_window = output.rsplit(AXIOM_PROBE_BEGIN, 1)[-1]
-
         # Gate de build (trou #8681, ai-01 c.32) : si ``lean --stdin``
         # termine en echec (returncode != 0), la sortie ne contient pas
         # de lignes ``depends on axioms:`` -- ``_extract_axioms`` renvoie
@@ -1237,6 +1211,9 @@ class LeanVerifier:
         # donc elle compte 37 declarations pendant que l'elaboration est
         # morte). On lit ``rc`` AVANT le parsing : un process
         # sortie-en-non-zero ne peut JAMAIS valider l'integrite.
+        # T2 (#29828) : ce gate passe AVANT le gate de marqueur -- un build
+        # mort doit rendre sa cause reelle (`build_failed_returncode_N`), pas
+        # l'absence de marqueur qu'il entraine mecaniquement.
         if rc != 0:
             return {
                 "success": False,
@@ -1253,6 +1230,34 @@ class LeanVerifier:
                     str(witness_probe_file) if witness_probe_file else None),
                 "error": f"build_failed_returncode_{rc}",
             }
+
+        # T2 (#29828) : la lecture de la sortie ne commence qu'apres le marqueur
+        # imprime par la sonde. En mode stdin le snippet genere le porte
+        # toujours ; son absence veut dire que le snippet n'a pas tourne tel
+        # qu'ecrit — pas de verdict, fail-closed. En mode fichier le fichier
+        # est execute TEL QUEL : aucun marqueur ne peut y etre injecte sans le
+        # reecrire, la fenetre reste la sortie entiere.
+        read_window = output
+        marker_seen = AXIOM_PROBE_BEGIN in output
+        if witness_probe_file is None and not marker_seen:
+            return {
+                "success": False,
+                "axioms": [],
+                "forbidden": [],
+                "whitelist": whitelist,
+                "has_sorry": False,
+                "fail_on_sorry": fail_on_sorry,
+                "declarations": declarations,
+                "enumerated": True,
+                "raw_output": output,
+                "read_window": "",
+                "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
+                "error": "axiom_probe_marker_absent",
+            }
+        if marker_seen:
+            read_window = output.rsplit(AXIOM_PROBE_BEGIN, 1)[-1]
 
         axioms = self._extract_axioms(read_window)
         # #21947 : comparer l'ancre NORMALISEE — `#print axioms` peut rendre une
