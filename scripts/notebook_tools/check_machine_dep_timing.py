@@ -78,7 +78,7 @@ Acceptance (tranche GenAI/Audio #9434, 2026-08-19 -- 04-6/04-11/04-12)
 - [x] Borne inferieure stricte « > N unit » exemptee comme borne superieure
       (symetrique oublie de #10162 ; 04-12 c22 « narration longs (> 10
       secondes) » = seuil d'exercice) -- SAUF le « > » de blockquote en
-      debut de ligne (research_m12_har_rv_j_minute c0 « > 25 s... » =
+      debut de ligne (QCResearch-16-M12-HAR-RV-J-Minute-Python c0 « > 25 s... » =
       duree mesuree d'un run, reste wallclock).
 - [x] ``PARAM_DURATION_RE`` : parametres de DESIGN d'un pipeline audio
       (silence/fade/crossfade/pause/break SSML/extrait/seuil/rate-limit +
@@ -352,7 +352,7 @@ def _is_range_bound(line: str, match_start: int, match_end: int) -> bool:
     # secondes) » = seuil de classification d'exercice, pas une mesure).
     # NB : un '>' en DEBUT de ligne est un BLOCKQUOTE markdown, pas une
     # borne mathematique -- « > 25 s, zero barre minute chargee »
-    # (research_m12_har_rv_j_minute c0, duree mesuree d'un run) reste
+    # (QCResearch-16-M12-HAR-RV-J-Minute-Python c0, duree mesuree d'un run) reste
     # wallclock. On exige donc du contenu non-blanc AVANT la borne.
     m2 = re.search(r"([<>])\s*=?\s*\d\s*$", window)
     if m2:

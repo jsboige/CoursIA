@@ -442,6 +442,8 @@ class TestSourceListMissingNewlines:
 #
 #   - MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb c#21
 #   - MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb c#67
+#     (that cell left the notebook with the accretion cut of #29163, PR #31822; its
+#     content is carried by Search-05d — the pin below is corpus-level, not index-based)
 #   - MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb c#28
 #
 # PR #10423 + #10446 fixed the detector (multi-element and single-element
@@ -461,9 +463,31 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def _real_cell(path: str, cell_idx: int):
     """Load a single cell from a real notebook; raises if missing."""
+    return _real_notebook(path)["cells"][cell_idx]
+
+
+def _real_notebook(path: str) -> dict:
+    """Load a real notebook from the repository; raises if missing."""
     nb_path = _REPO_ROOT / path
-    nb = json.loads(nb_path.read_text(encoding="utf-8"))
-    return nb["cells"][cell_idx]
+    return json.loads(nb_path.read_text(encoding="utf-8"))
+
+
+def _flagged_markdown_cells(path: str, rule: str) -> tuple[int, list[int]]:
+    """Scan every markdown cell of a real notebook for one detector rule.
+
+    Returns ``(markdown_cells, flagged_indices)``. Index-free for the caller:
+    an accretion cut that moves cells around cannot make the pin miss, and a
+    notebook stripped of its markdown cannot pass it vacuously.
+    """
+    md_cells = [
+        (idx, cell)
+        for idx, cell in enumerate(_real_notebook(path)["cells"])
+        if cell.get("cell_type") == "markdown"
+    ]
+    flagged = [
+        idx for idx, cell in md_cells if rule in {f["rule"] for f in scan_cell(cell)}
+    ]
+    return len(md_cells), flagged
 
 
 class TestRealCorpusRegressionGuards:
@@ -471,6 +495,11 @@ class TestRealCorpusRegressionGuards:
     issue body. Each test loads the cell on current `main` and either asserts
     clean nbformat (cell was edited into shape after the fix) OR asserts the
     detector catches the shape (defensive guard against any future re-intro).
+
+    A cell index is not stable across an accretion cut: when the cited cell
+    leaves its notebook, the pin is taken on the whole markdown corpus of the
+    notebook (and of the carrier that received the content) instead of
+    dropping the guard.
     """
 
     def _rules_for_real_cell(self, path: str, cell_idx: int):
@@ -490,17 +519,31 @@ class TestRealCorpusRegressionGuards:
             "verify the source list still carries element-terminating '\\n'."
         )
 
-    def test_regression_clear_search5_c67(self):
-        # Search-05-GeneticAlgorithms c#67 is markdown on main with 21 source
-        # elements and 20 newlines (each non-final element terminates with
-        # '\\n'). The detector must NOT flag it.
-        rules = self._rules_for_real_cell(
+    def test_regression_clear_search5_corpus(self):
+        # #10397 cites Search-05-GeneticAlgorithms c#67 (21 source elements,
+        # 20 newlines on main when the fix landed). The accretion cut of
+        # #29163 (PR #31822) removed that cell from the notebook; its content
+        # is carried by Search-05d. Cell indices are not stable across such a
+        # cut, so the pin is taken on the whole markdown corpus of both
+        # notebooks: the detector must flag none of their cells.
+        paths = (
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
             "Search-05-GeneticAlgorithms.ipynb",
-            67,
+            "MyIA.AI.Notebooks/Search/Part1-Foundations/"
+            "Search-05d-TSP-Solveurs-Exacts-Python.ipynb",
         )
-        assert "source_list_missing_newlines" not in rules, (
-            f"Search-5 c#67 regressed into the #10397 shape: {rules}"
+        scanned = {
+            path: _flagged_markdown_cells(path, "source_list_missing_newlines")
+            for path in paths
+        }
+        stripped = [path for path, (n_md, _) in scanned.items() if n_md == 0]
+        assert not stripped, (
+            f"notebook without markdown cells, the pin would be vacuous: {stripped}"
+        )
+        flagged = {path: idxs for path, (_, idxs) in scanned.items() if idxs}
+        assert not flagged, (
+            f"Search-05 regressed into the #10397 shape (cell indices per "
+            f"notebook): {flagged}"
         )
 
     def test_regression_clear_sudoku16_c28(self):
@@ -514,12 +557,27 @@ class TestRealCorpusRegressionGuards:
             f"Sudoku-16 c#28 regressed into the #10397 shape: {rules}"
         )
 
+    def test_corpus_pin_reports_a_malformed_cell(self, tmp_path, monkeypatch):
+        # Negative witness for the corpus-level pin: a notebook carrying the
+        # #10397 shape is reported by cell index (code cells stay out of the
+        # scan), so the pin cannot pass vacuously.
+        bad = _md(["## Titre ", "paragraphe un ", "paragraphe deux ",
+                   "paragraphe trois ", "paragraphe quatre fin du bloc"])
+        good = _md(["## Propre\n", "paragraphe\n"])
+        code = {"cell_type": "code", "source": ["a ", "b ", "c"]}
+        (tmp_path / "nb.ipynb").write_text(
+            json.dumps({"cells": [good, code, bad]}), encoding="utf-8"
+        )
+        monkeypatch.setattr(sys.modules[__name__], "_REPO_ROOT", tmp_path)
+        scanned = _flagged_markdown_cells("nb.ipynb", "source_list_missing_newlines")
+        assert scanned == (2, [2])
+
 
 class TestYamlBlockOpenNoClose:
     """Pin the new ``yaml_block_open_no_close`` rule (#11630).
 
     Reproduces the 2026-08-17 main breakage on
-    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb``
+    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb``
     (was ``MyIA.AI.Notebooks/FallacyDetection/`` before tranche 1 of #13581):
     8 of 20 cells started with ``---\\n### Dataset N -- ...`` (no closing
     ``---``), and Pandoc extended the YAML block through every following cell
@@ -692,7 +750,7 @@ class TestQuartoClosure:
     """Pin the ``--closure`` mode of detect_markdown_rendering.
 
     The 2026-08-17 main breakage on
-    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb``
+    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb``
     (formerly ``MyIA.AI.Notebooks/FallacyDetection/``, pre-#13581 tranche 1)
     was NOT detectable by a repo-wide scan + filter on the PR's touched
     paths: the PR that broke main (#11480) didn't touch the broken notebook

@@ -587,6 +587,9 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/text_cache/
 GeneratedSource/
 **/GeneratedSource/
 
+# Attribution marker created by lane_worktree.py for each new worktree.
+/.lane-owner
+
 # Notebook test outputs
 **/test_outputs/
 
@@ -1093,7 +1096,7 @@ scripts/ci/snapshots/
 # pour risquer un ignore non-intentionnel.
 MyIA.AI.Notebooks/GenAI/PostTraining/_measurements/pt11c_multiseed_output/
 
-# PT-11d RLVR training scratch (issue #23290) : `PT_11d_multiseed_qwen35_4x100.ipynb`
+# PT-11d RLVR training scratch (issue #23290) : `PT_11d_rlvr_multiseed.ipynb`
 # ecrit `pt11b_multiseed_output/` (checkpoints LoRA + trainer state, ~Mo/seed),
 # `pt11_grpo_output/` et `pt11_reward_log.jsonl` dans son repertoire courant a chaque
 # run. Le `pt11b_per_seed_metrics.jsonl` re-generable est tracke dans `_measurements/`.
@@ -1199,3 +1202,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
 
 # Base de travail JupyterLite (construction du lot, pli 2.2 -- #27550)
 .jupyterlite.doit.db
+
+# Quarto : repertoire de travail a la racine et carnets intermediaires
+# ecrits par `quarto render` (regenerables, jamais commites) -- #31610
+/.quarto/
+**/*.quarto_ipynb

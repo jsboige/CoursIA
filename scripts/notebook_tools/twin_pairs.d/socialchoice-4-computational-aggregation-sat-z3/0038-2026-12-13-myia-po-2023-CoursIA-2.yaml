@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: b74ac95e0fae125ce6b969e6b7783905e889ece1
+csharp_sha: 2b440ac419f0428d44afef4f8f0db59074bba545
+content_python_sha: dd88b460a0ca3d6bfe940e6c0b7b46f74e18dea604380ea1bf5a4dfea7277e92
+content_csharp_sha: c5a506e2c3761d990b9b61819eda6aba2302e2e27427c0f255f7879b37e2c9a9
+reason: 'Migration Python vers le canon 3.13 : budget de construction portable (echeance
+  verifiee dans la boucle) en remplacement de signal.alarm, qui n''existe que sur
+  Unix et rendait le carnet inexecutable sur le canon Windows. Lecture humaine des
+  deux cotes : le jumeau C# borne deja la construction par un CancellationToken (section
+  7.2, ABANDON a 15 022 ms) ; le changement Python aligne les deux jumeaux sur le
+  meme partage construction/resolution. C# inchange.'
+audit_kind: manual

@@ -3626,8 +3626,12 @@ def twin_attestation_reason(
     lire » n'est jamais « c'est propre » -- c'est la regle que 5bis applique
     deja pour les collisions d'index.
 
-    Codes de l'organe : 0 = conforme, 1 = defaut trouve (MISMATCH, NODESC,
-    CONFLICT), 2 = mesure impossible.
+    Codes de l'organe : 0 = conforme, y compris ``META-ONLY`` (#31988 : le
+    blob atteste differe de celui de l'arbre de fusion, mais le contenu
+    atteste est identique -- seules les metadonnees de niveau carnet ont
+    bouge sur ``main`` ; aucun geste de la lane n'est du, donc aucun motif
+    n'est publie) ; 1 = defaut trouve (MISMATCH, NODESC, CONFLICT) ;
+    2 = mesure impossible.
 
     Le motif porte le geste qui debloque (#28892) : sur un sha atteste qui
     differe du blob de l'arbre de fusion, l'organe joint un ``remedy`` -- la

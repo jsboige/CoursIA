@@ -1,0 +1,29 @@
+{
+  "_role": "Exemptions DECLAREES et motivees du mode strict du canon de nommage (#31801). Le mode strict exige prefixe de serie + padding >= 2 chiffres + suffixe de noyau a la casse canonique ; ces familles ne sont pas jugees, et le motif de chaque exemption est publie avec le chemin (jamais un skip silencieux).",
+  "_canon": "Une exemption porte TOUJOURS son `path_glob` ET sa `note`. Une entree sans l'un des deux fait echouer l'organe : une exemption non motivee ne passe pas. Le glob se lit sur le chemin RELATIF au depot, separateurs `/`, et `*` traverse les `/` (comme dans kernel_suffix_canon.json). La comparaison est case-SENSITIVE et identique sur toutes les machines (fnmatchcase).",
+  "_heritee": "Les familles deja declarees par l'inventaire lui-meme (classe `exception` : plateforme, temoin du notebook-runner, vendored, externe) sont HERITEES, pas re-declarees ici -- une seule source par famille. Voir `scripts/notebook_tools/inventory_names_classify.py` (PLATFORM_HINTS / WITNESS_HINTS / VENDORED_HINTS / EXTERNAL_HINTS). Le temoin du notebook-runner (`docker-configurations/notebook-runner/witness/`) est donc deja hors corpus, par la regle explicite de l'organe.",
+  "_how_to_extend": "Ajouter une entree `{\"path_glob\": ..., \"note\": ...}` dans `exceptions`. La note doit dire POURQUOI la famille echappe au canon strict (outil qui impose le nom, plateforme qui l'impose, corpus qui n'est pas pedagogique) et porter la preuve (chemin du code qui impose le nom). Les issues filles de #31801 completent cette liste. Une famille retiree du depot sans etre retiree du registre ne rompt rien : le registre ne declare que des exemptions, jamais des obligations.",
+  "_mesure_2026_12_13": "Sur origin/main (2589 carnets) : 1357 hors canon strict, 1232 conformes, avant exemptions. Les exemptions ci-dessous couvrent 95 carnets ; les familles heritees de l'inventaire en couvrent 151.",
+  "exceptions": [
+    {
+      "path_glob": "scripts/notebook_tools/probes/*",
+      "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/Python/*",
+      "note": "Nom IMPOSE par QuantConnect Cloud : le nom du carnet est le nom du projet/algorithme QC Cloud, repris tel quel par la chaine QC (paths codees en dur, ex scripts/notebook_tools/_archive/_fix_leaks_batch4_remaining.py:32 ; catalogue genere COURSE_CATALOG.generated.*). Renommer casserait le lien avec le projet QC."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/CSharp/*",
+      "note": "Nom IMPOSE par QuantConnect Cloud : meme contrainte que la famille Python/ (le nom du carnet est le nom du projet/algorithme QC Cloud)."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/*",
+      "note": "Nom IMPOSE par l'outillage du pipeline ML : les chemins de ces carnets sont codes en dur dans les scripts qui les executent et les facturent (scripts/notebook_tools/scan_d2_window_openness.py:125, scripts/audit/populate_quantconnect_cost.py:115). Le nom est une cle de lookup, pas un titre de cours."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+      "note": "Carnet de VALIDATION OPERATIONNELLE, hors corpus pedagogique : il interroge trois services GPU auto-heberges (vLLM Z-Image 8001, ComfyUI Qwen Image Edit 8188, ComfyUI Wan 2.1 8189) et se termine par un etat GPU ; les ports sont codes en dur dans les cellules et le nom est celui du script de validation. Le depot le declare deja hors publication pedagogique (scripts/ci/regen_quarto_render.py, NOTEBOOKS_HORS_PERIMETRE). Il porte en outre un appel subprocess.run(..., text=True) sans encoding= (defaut #12811) : le corriger imposerait de re-executer le carnet sur une machine qui heberge ces trois services GPU, absente de ce siege ; le carnet n'est donc pas touche par la campagne de renommage #31807."
+    }
+  ]
+}

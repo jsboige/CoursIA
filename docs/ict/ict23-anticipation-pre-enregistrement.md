@@ -150,6 +150,6 @@ Deux verdicts **séparés**, jamais agrégés au précédent : **HYSTERESIS REFU
 | Résidu, fenêtres, taus, lead time, garde de faisabilité | `ict/persona_cusp.py::ramp_ews_segment` |
 | Surrogates AAFT | `ict/persona_cusp.py::aaft_surrogate` |
 | Points de bascule du lacet | `ict/persona_cusp.py::loop_tipping_points` |
-| Tests unitaires du banc (branche exacte, rampe reproductible, tau d'une hausse construite, AAFT conserve distribution et spectre, `t_cut` respecte le lead time, `persona_sde` inchangée) | `tests/test_persona_cusp.py` |
+| Tests unitaires du banc (branche exacte, rampe reproductible, tau d'une hausse construite, AAFT conserve distribution et spectre, `t_cut` respecte le lead time, `persona_sde` inchangée) | `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_persona_cusp.py` |
 | Section du carnet, cellules neuves (§4bis) + prose réécrite depuis les résultats, négatifs compris | `ICT-23-PersonaCatastrophe-Python.ipynb` |
 | Résultats | `ict/results/` (JSON), hors carnet |
