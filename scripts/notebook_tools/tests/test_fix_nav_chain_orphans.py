@@ -99,11 +99,11 @@ class TestNotionKey:
     """La cle de notion = nom sans le suffixe de noyau final."""
 
     def test_suffix_is_stripped(self):
-        assert keys.notion_key("Search-01-StateSpace-CSharp") == "Search-01-StateSpace-Python"
+        assert keys.notion_key("Search-01-StateSpace-CSharp") == "Search-01-StateSpace"
         assert keys.notion_key("SL-09-LLM-SymbolicLearning-Python") == "SL-09-LLM-SymbolicLearning"
 
     def test_suffixless_name_is_its_own_key(self):
-        assert keys.notion_key("Search-01-StateSpace-Python") == "Search-01-StateSpace-Python"
+        assert keys.notion_key("Search-01-StateSpace") == "Search-01-StateSpace"
 
     def test_english_twin_shares_the_notion(self):
         # `_en` designe une langue, pas un noyau : c'est la MEME notion, donc

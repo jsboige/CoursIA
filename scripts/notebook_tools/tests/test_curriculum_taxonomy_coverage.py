@@ -44,9 +44,9 @@ def _catalogue(*entries: tuple[str, str, str]) -> list[dict]:
 
 
 def test_notebook_base_drops_the_language_suffix():
-    assert notebook_base(ROOT + "Search/Part1/Search-01-StateSpace-CSharp.ipynb") == "Search-01-StateSpace-Python"
-    assert notebook_base(ROOT + "Search/Part1/Search-01-StateSpace-Python.ipynb") == "Search-01-StateSpace-Python"
-    assert notebook_base(ROOT + "Search/Part1/Search-02b-NetworkX-Python.ipynb") == "Search-02b-NetworkX-Python"
+    assert notebook_base(ROOT + "Search/Part1/Search-01-StateSpace-CSharp.ipynb") == "Search-01-StateSpace"
+    assert notebook_base(ROOT + "Search/Part1/Search-01-StateSpace-Python.ipynb") == "Search-01-StateSpace"
+    assert notebook_base(ROOT + "Search/Part1/Search-02b-NetworkX-Python.ipynb") == "Search-02b-NetworkX"
 
 
 def test_coverage_separates_twins_from_primaries_and_reports_the_three_gaps():
