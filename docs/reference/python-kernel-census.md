@@ -163,7 +163,7 @@ dans le dossier du 28/11).
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_en.ipynb` | 3.10.18 | API externe | idem |
 | `GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | 3.10.20 | GPU | `torch` cuda |
 | `GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
-| `GenAI/Image/examples/science-diagrams.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
+| `GenAI/Image/examples/Image-science-diagrams-Python.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |
 | `GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb` | 3.12.3 | sans barrière | client MCP, sans appel LLM dans le code |
 | `GenAI/Texte/06_PDF_Web_Search.ipynb` | 3.12.11 | API externe | recherche web + LLM |

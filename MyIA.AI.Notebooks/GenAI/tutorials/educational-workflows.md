@@ -1439,9 +1439,9 @@ Si image complexe (diagramme/graphique), fournis aussi:
 
 ### Templates
 Tous templates disponibles dans `examples/`:
-- `science-diagrams.ipynb`
-- `history-geography.ipynb`
-- `literature-visual.ipynb`
+- `Image-science-diagrams-Python.ipynb`
+- `Image-history-geography-Python.ipynb`
+- `Image-literature-visual-Python.ipynb`
 
 ---
 

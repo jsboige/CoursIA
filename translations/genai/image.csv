@@ -18506,7 +18506,7 @@ MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Ma
     return result
 
 print(""Exercice a completer"")",,,,,,,,07170e6b9f5d5b1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb,27724da7,markdown,fr,39798ffa70271865,"**Navigation** : [Index](../README.md) | [Suivant >>](literature-visual.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb,27724da7,markdown,fr,9f9b4d7e629bebab,"**Navigation** : [Index](../README.md) | [Suivant >>](Image-literature-visual-Python.ipynb)
 
 # Histoire-Géographie avec GenAI
 
@@ -18526,7 +18526,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb,2772
 ## 📚 Prérequis
 
 - Notebooks Foundation (01-1, 01-2) complétés
-- Connaissances historiques et géographiques de base",,,,,,,,39798ffa70271865,,,,,,,,,,,,,,,
+- Connaissances historiques et géographiques de base",,,,,,,,9f9b4d7e629bebab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb,8624c6e8,code,fr,c9e081ceb6c14891,"# Paramètres Papermill - JAMAIS modifier ce commentaire
 
 notebook_mode = ""interactive""
@@ -19260,7 +19260,7 @@ def display_before_after(hist_image, modern_image, site_name: str, annotations: 
 comparison = build_before_after_prompts(""Parthenon"", ""Antiquite grecque"")
 print(f""Exercice a completer : comparaison avant/apres ({type(comparison)})"")
 ",,,,,,,,c8bbf1cca2654271,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb,4398d615,markdown,fr,6aafdf5b679689e4,"**Navigation** : [Index](../README.md) | [<< Précédent](history-geography.ipynb) | [Suivant >>](science-diagrams.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb,4398d615,markdown,fr,87d68a900fd25a4b,"**Navigation** : [Index](../README.md) | [<< Précédent](Image-history-geography-Python.ipynb) | [Suivant >>](Image-science-diagrams-Python.ipynb)
 
 # Littérature Visuelle avec GenAI
 
@@ -19280,7 +19280,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb,4398
 ## 📚 Prérequis
 
 - Notebooks Foundation (01-1, 01-2) complétés
-- Connaissance des œuvres littéraires étudiées",,,,,,,,6aafdf5b679689e4,,,,,,,,,,,,,,,
+- Connaissance des œuvres littéraires étudiées",,,,,,,,87d68a900fd25a4b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb,d0ea4fb5,code,fr,132b5d58a6e743f2,"# Paramètres Papermill - JAMAIS modifier ce commentaire
 
 notebook_mode = ""interactive""
@@ -20149,7 +20149,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb,c3ff
 report = build_literary_report([])
 print(""Exercice a completer : rapport visuel d'analyse litteraire"")
 ",,,,,,,,0d55d9b6e0d15859,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb,c90ada09,markdown,fr,5e184adaf9118de5,"**Navigation** : [Index](../README.md) | [<< Précédent](literature-visual.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb,c90ada09,markdown,fr,9601821874a9c0fd,"**Navigation** : [Index](../README.md) | [<< Précédent](Image-literature-visual-Python.ipynb)
 
 # Diagrammes scientifiques avec GenAI
 
@@ -20171,7 +20171,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb,c90ad
 
 - Notebooks Foundation (01-1, 01-2) complétés
 - Compréhension des concepts scientifiques de base
-- Familiarité avec le prompt engineering",,,,,,,,5e184adaf9118de5,,,,,,,,,,,,,,,
+- Familiarité avec le prompt engineering",,,,,,,,9601821874a9c0fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb,26f6505b,code,fr,e7d58910981b2a04,"# Paramètres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook

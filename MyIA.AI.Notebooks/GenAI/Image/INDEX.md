@@ -149,9 +149,9 @@ MyIA.AI.Notebooks/GenAI/
     │   └── README.md                 # Parcours principal et approfondissements
     │
     ├── examples/                     # 🎯 Exemples Sectoriels
-    │   ├── science-diagrams.ipynb
-    │   ├── history-geography.ipynb
-    │   └── literature-visual.ipynb
+    │   ├── Image-science-diagrams-Python.ipynb
+    │   ├── Image-history-geography-Python.ipynb
+    │   └── Image-literature-visual-Python.ipynb
     │
     ├── INDEX.md                      # 📑 Ce document
     ├── DEPLOYMENT.md                 # 🚀 Guide production
@@ -349,7 +349,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 ### Exemples Prêts-à-l'Emploi
 
 #### 1. **Science Diagrams** 🔬
-**Fichier** : [`Image/examples/science-diagrams.ipynb`](examples/science-diagrams.ipynb)
+**Fichier** : [`Image/examples/Image-science-diagrams-Python.ipynb`](examples/Image-science-diagrams-Python.ipynb)
 
 **Applications** :
 - Diagrammes cellule végétale/animale
@@ -363,7 +363,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 ---
 
 #### 2. **History & Geography** 🗺️
-**Fichier** : [`Image/examples/history-geography.ipynb`](examples/history-geography.ipynb)
+**Fichier** : [`Image/examples/Image-history-geography-Python.ipynb`](examples/Image-history-geography-Python.ipynb)
 
 **Applications** :
 - Reconstitutions événements historiques
@@ -377,7 +377,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 ---
 
 #### 3. **Literature & Visual Arts** 📖
-**Fichier** : [`Image/examples/literature-visual.ipynb`](examples/literature-visual.ipynb)
+**Fichier** : [`Image/examples/Image-literature-visual-Python.ipynb`](examples/Image-literature-visual-Python.ipynb)
 
 **Applications** :
 - Illustrations scènes littéraires
@@ -455,7 +455,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 8. `Image-01-3-Basic-Image-Operations-Python` (1h30)
 
 **Semaine 5-6 : Premier Projet**
-9. Exemple : `science-diagrams.ipynb` (1h)
+9. Exemple : `Image-science-diagrams-Python.ipynb` (1h)
 10. Projet pratique guidé (4h)
 
 **Compétences Acquises** :
@@ -542,9 +542,9 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 3. `Image-04-1-Educational-Content-Generation-Python`
 
 **Module 2 : Applications Matières (6h)**
-4. `examples/science-diagrams.ipynb`
-5. `examples/history-geography.ipynb`
-6. `examples/literature-visual.ipynb`
+4. `examples/Image-science-diagrams-Python.ipynb`
+5. `examples/Image-history-geography-Python.ipynb`
+6. `examples/Image-literature-visual-Python.ipynb`
 
 **Module 3 : Production Cours (4h)**
 7. Templates réutilisables par discipline
@@ -963,7 +963,7 @@ img.save('optimized.png')
 1. **Configuration** : Suivre [Quick Start](#quick-start)
 2. **Premier Notebook** : `Image-01-1-Generation-Image-Texte-API-Python.ipynb`
 3. **Tutorial** : Lire [`dalle3-complete-guide.md`](../tutorials/dalle3-complete-guide.md)
-4. **Exemple** : Exécuter [`Image/examples/science-diagrams.ipynb`](examples/science-diagrams.ipynb)
+4. **Exemple** : Exécuter [`Image/examples/Image-science-diagrams-Python.ipynb`](examples/Image-science-diagrams-Python.ipynb)
 
 ### Parcours Recommandé
 

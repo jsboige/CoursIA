@@ -1150,9 +1150,9 @@ print(f"Coût total session: ${report['total_cost']:.4f}")
 - `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows avancés
 
 ### Templates Réutilisables
-- `examples/science-diagrams.ipynb` : Analyses scientifiques
-- `examples/history-geography.ipynb` : Documents historiques
-- `examples/literature-visual.ipynb` : Illustrations littéraires
+- `examples/Image-science-diagrams-Python.ipynb` : Analyses scientifiques
+- `examples/Image-history-geography-Python.ipynb` : Documents historiques
+- `examples/Image-literature-visual-Python.ipynb` : Illustrations littéraires
 
 ---
 

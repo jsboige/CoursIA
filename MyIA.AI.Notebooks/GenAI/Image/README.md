@@ -152,9 +152,9 @@ Applications directes par domaine : histoire-géographie (cartes, reconstitution
 
 | Notebook | Domaine |
 |----------|---------|
-| [history-geography](examples/history-geography.ipynb) | Histoire-Géographie |
-| [literature-visual](examples/literature-visual.ipynb) | Littérature |
-| [science-diagrams](examples/science-diagrams.ipynb) | Diagrammes scientifiques |
+| [history-geography](examples/Image-history-geography-Python.ipynb) | Histoire-Géographie |
+| [literature-visual](examples/Image-literature-visual-Python.ipynb) | Littérature |
+| [science-diagrams](examples/Image-science-diagrams-Python.ipynb) | Diagrammes scientifiques |
 
 ### Tutorials — guides de référence
 

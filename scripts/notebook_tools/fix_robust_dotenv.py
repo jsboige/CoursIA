@@ -116,9 +116,9 @@ def main():
             'Image/04-Applications/Image-04-2-Creative-Workflows-Python.ipynb',
             'Image/04-Applications/Image-04-3-Production-Integration-Python.ipynb',
             'Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb',
-            'Image/examples/history-geography.ipynb',
-            'Image/examples/literature-visual.ipynb',
-            'Image/examples/science-diagrams.ipynb',
+            'Image/examples/Image-history-geography-Python.ipynb',
+            'Image/examples/Image-literature-visual-Python.ipynb',
+            'Image/examples/Image-science-diagrams-Python.ipynb',
         ],
         'Video': [
             'Video/01-Foundation/01-1-Video-Operations-Basics.ipynb',
