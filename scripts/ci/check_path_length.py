@@ -20,6 +20,12 @@ La mesure porte sur le chemin **relatif a la racine du depot**, en caracteres
 (la forme que `git ls-tree` rend). La borne de 160 laisse la marge du prefixe
 de worktree Windows : `D:/CoursIA-2-wt/<nom-court>/` + 160 reste sous 260.
 
+Des bornes par prefixe cohabitent avec la borne par defaut (#31742) : le
+registre des jumeaux `scripts/notebook_tools/twin_pairs.d/` porte sa propre
+borne de 200 (arborescence miroir, mesuré 195 au plus long), les autres
+trajectoires restent a 160. Le knob `--limit` ne deplace que la borne par
+defaut, pas les bornes de prefixe.
+
 Verdict :
   exit 0 = aucun chemin ajoute au-dessus de la borne
   exit 1 = au moins un chemin ajoute au-dessus de la borne (la PR le repare)
@@ -43,6 +49,17 @@ from pathlib import Path
 # faisait 203 caracteres ; la borne de 160 laisse le prefixe de worktree sous
 # la limite Windows de 260 caracteres.
 DEFAULT_LIMIT = 160
+
+# Bornes par prefixe (#31742, decision coordinateur c0344). Le registre des
+# jumeaux vit desormais dans une arborescence miroir de l'arborescence des
+# carnets : chaque fiche y porte le chemin de ses carnets, ce qui allonge les
+# noms de dossiers d'audits. Mesure du 14/12 sur la branche de migration :
+# chemin le plus long 195 caracteres ; la borne de 200 laisse ~60 caracteres
+# au prefixe du worktree sous la limite Windows de 260. Toute autre
+# trajectoire reste a la borne par defaut.
+PREFIX_LIMITS: tuple[tuple[str, int], ...] = (
+    ("scripts/notebook_tools/twin_pairs.d/", 200),
+)
 
 # Statuts git qui introduisent un chemin NOUVEL dans l'arbre de la tete.
 # `A` = ajout, `R` = renommage (le chemin nouveau est juge), `C` = copie.
@@ -93,23 +110,46 @@ def added_paths(base: str, head: str) -> tuple[list[str], str | None]:
     return paths, None
 
 
-def find_overlong(paths: list[str], limit: int) -> list[dict]:
-    """Chemins dont la longueur depasse la borne, du plus long au plus court."""
-    findings = [
-        {"path": p, "length": len(p), "limit": limit}
-        for p in paths
-        if len(p) > limit
-    ]
+def limit_for(path: str, default: int = DEFAULT_LIMIT) -> int:
+    """Borne de longueur appliquee a un chemin (#31742).
+
+    Les prefixes de `PREFIX_LIMITS` portent leur propre borne (politique,
+    independante du knob `--limit`) ; toute autre trajectoire prend `default`.
+    """
+    for prefix, bounded in PREFIX_LIMITS:
+        if path.startswith(prefix):
+            return bounded
+    return default
+
+
+def find_overlong(paths: list[str], limit: int = DEFAULT_LIMIT) -> list[dict]:
+    """Chemins dont la longueur depasse leur borne, du plus long au plus court.
+
+    La borne d'un chemin est politique pour les prefixes de `PREFIX_LIMITS`
+    (#31742) et vaut `limit` ailleurs.
+    """
+    findings = []
+    for p in paths:
+        path_limit = limit_for(p, limit)
+        if len(p) > path_limit:
+            findings.append({"path": p, "length": len(p), "limit": path_limit})
     findings.sort(key=lambda f: (-f["length"], f["path"]))
     return findings
 
 
 def self_test() -> int:
     """Cas de controle de l'organe, sans depot ni reseau."""
+    # Borne registre (#31742) : 200 passe, 201 depasse ; hors registre, la
+    # borne par defaut (160) s'applique toujours.
+    registry = "scripts/notebook_tools/twin_pairs.d/"
+    p200 = registry + "x" * (200 - len(registry))
+    p201 = registry + "x" * (201 - len(registry))
     cases = [
         (["a/b.md"], 160, []),
         (["a" * 161], 160, [{"path": "a" * 161, "length": 161, "limit": 160}]),
         (["x" * 160], 160, []),
+        ([p200], 160, []),
+        ([p201], 160, [{"path": p201, "length": 201, "limit": 200}]),
     ]
     for paths, limit, expected in cases:
         got = find_overlong(paths, limit)
@@ -117,7 +157,7 @@ def self_test() -> int:
             sys.stderr.write(
                 f"ECHEC : find_overlong({paths!r}, {limit}) -> {got!r}\n")
             return 1
-    sys.stdout.write("OK : 3 cas de controle\n")
+    sys.stdout.write("OK : 5 cas de controle\n")
     return 0
 
 
