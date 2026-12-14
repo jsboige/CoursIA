@@ -4012,7 +4012,7 @@
    "paths": [
     "**.ipynb",
     "scripts/notebook_tools/check_duplicate_sections.py",
-    "scripts/notebook_tools/tests/test_check_duplicate_sections.py",
+    "scripts/notebook_tools/tests/test_check_duplicate_sections_cliquet.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"

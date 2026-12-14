@@ -77,7 +77,7 @@ guards:
     name: "Duplicate-sections ratchet (base vs PR, advisory)"
     argv: ["python", "scripts/notebook_tools/check_duplicate_sections.py", "--base", "{base_ref}", "--json", "--fail-on-findings", "{changed_paths}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_duplicate_sections.py", "scripts/notebook_tools/tests/test_check_duplicate_sections.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_duplicate_sections.py", "scripts/notebook_tools/tests/test_check_duplicate_sections_cliquet.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     needs_base: true
     diff_bounded: true
