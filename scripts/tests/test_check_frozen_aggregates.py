@@ -202,3 +202,202 @@ def test_renommage_non_atteste_toujours_rouge(tmp_path):
     _commit_pr(tmp_path)
     text, rc = w.verdict("main", "pr", tmp_path)
     assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+# ---------------------------------------------------------------------------
+# FORMES de la baseline de navigation : entree et cle de dossier, relatives a
+# la racine des carnets (faux positifs mesures sur #31902 et 6dc3b89d6b5)
+# ---------------------------------------------------------------------------
+
+NAV_BASELINE = "scripts/tests/baseline_nb_nav_coverage.json"
+NAV_CARNETS = ("Foo/Foo-01-Python.ipynb", "Foo/Foo-07-POMDP.ipynb")
+
+
+def _make_nav_rename_repo(tmp_path: Path) -> Path:
+    """Depot factice : baseline de navigation -- entrees et cle de dossier
+    RELATIVES a la racine des carnets, comme ``check_notebook_nav_coverage.py``
+    les ecrit -- et les deux carnets qu'elle nomme.
+
+    Renvoie la racine des carnets. Forme reelle mesuree sur #31902 : cle
+    ``Probas/DecisionTheory/DecPyMC``, entree
+    ``Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb``.
+    """
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "temoin@test")
+    _git(tmp_path, "config", "user.name", "temoin")
+    racine = tmp_path / "MyIA.AI.Notebooks"
+    for i, rel in enumerate(NAV_CARNETS):
+        nb = racine / rel
+        nb.parent.mkdir(parents=True, exist_ok=True)
+        # contenu suffisant pour que la detection -M de git reconnaisse le renommage
+        nb.write_text(f"cellule-{i}-de-contenu-pour-la-similarite " * 20,
+                      encoding="utf-8")
+    agg = tmp_path / NAV_BASELINE
+    agg.parent.mkdir(parents=True)
+    agg.write_text(json.dumps({"deficit": {"Foo": list(NAV_CARNETS)},
+                               "instrument": "temoin"}, indent=2),
+                   encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "checkout", "-q", "-b", "pr")  # la PR s'ecrit sur `pr`, pas `main`
+    return racine
+
+
+def _write_nav_deficit(tmp_path: Path, deficit: dict[str, list[str]]) -> None:
+    """Reecrit la partie ``deficit`` de la baseline de navigation."""
+    agg = tmp_path / NAV_BASELINE
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["deficit"] = deficit
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+
+
+def test_entree_relative_d_un_renommage_atteste_est_excusee(tmp_path):
+    """Un renommage de carnet qui deplace l'entree RELATIVE de la baseline de
+    navigation est un deplacement atteste : le temoin est vert.
+
+    Faux positif mesure sur #31902 : la paire attestee est un chemin complet
+    depuis la racine du depot, l'entree un chemin relatif a la racine des
+    carnets -- l'inversion ne la remappait pas.
+    """
+    racine = _make_nav_rename_repo(tmp_path)
+    _git(tmp_path, "mv", str(racine / NAV_CARNETS[0]),
+         str(racine / "Foo" / "Foo-01.ipynb"))
+    _write_nav_deficit(tmp_path, {"Foo": ["Foo/Foo-01.ipynb", NAV_CARNETS[1]]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_cle_de_dossier_d_un_deplacement_atteste_est_excusee(tmp_path):
+    """Un deplacement de dossier ENTIER reecrit la cle de dossier de la
+    baseline de navigation comme ses entrees : deplacement atteste, temoin
+    vert (cas reel rejoue plus bas sur le depot : 6dc3b89d6b5, #31289)."""
+    racine = _make_nav_rename_repo(tmp_path)
+    _git(tmp_path, "mv", str(racine / "Foo"), str(racine / "Bar"))
+    _write_nav_deficit(tmp_path, {"Bar": [f"Bar/{Path(c).name}" for c in NAV_CARNETS]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_rejoue_deplacement_dossier_reel_6dc3b89d6b5():
+    """Le deplacement de dossier reel 6dc3b89d6b5 (InformationCalcul sous
+    SciencesCalcul/Informatique, #31289) reecrivant les TROIS agregats geles
+    est EXCUSE : cles de dossier et entrees de la baseline de navigation,
+    cles de la baseline de densite et du registre de lecture."""
+    text, rc = w.verdict("6dc3b89d6b5^", "6dc3b89d6b5", REPO_ROOT)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_entree_relative_ajoutee_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : un renommage atteste ne couvre pas une ENTREE AJOUTEE
+    de la baseline de navigation -- l'entree ancienne y reste, l'inversion ne
+    retablit pas la base, le temoin est rouge."""
+    racine = _make_nav_rename_repo(tmp_path)
+    _git(tmp_path, "mv", str(racine / NAV_CARNETS[0]),
+         str(racine / "Foo" / "Foo-01.ipynb"))
+    _write_nav_deficit(tmp_path, {"Foo": [NAV_CARNETS[0], "Foo/Foo-01.ipynb",
+                                          NAV_CARNETS[1]]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_entree_relative_reecrite_sans_renommage_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : reecrire une entree relative SANS renommer le carnet
+    (aucun renommage atteste par git ni par le registre) reste rouge."""
+    _make_nav_rename_repo(tmp_path)
+    _write_nav_deficit(tmp_path, {"Foo": ["Foo/Foo-99.ipynb", NAV_CARNETS[1]]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_ajout_sous_cle_de_dossier_neuf_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : un carnet deplace dont l'entree ancienne RESTE dans la
+    baseline, une entree nouvelle s'ajoutant sous la cle du dossier neuf.
+
+    Une fois retablies, les entrees de la tete portent le carnet deux fois :
+    c'est un AJOUT, pas un deplacement -- le temoin est rouge."""
+    racine = _make_nav_rename_repo(tmp_path)
+    (racine / "Bar").mkdir()
+    _git(tmp_path, "mv", str(racine / NAV_CARNETS[0]),
+         str(racine / "Bar" / Path(NAV_CARNETS[0]).name))
+    _write_nav_deficit(tmp_path, {"Foo": list(NAV_CARNETS),
+                                  "Bar": [f"Bar/{Path(NAV_CARNETS[0]).name}"]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_deplacement_partiel_recale_est_excuse(tmp_path):
+    """Un carnet deplace dans un dossier voisin, son entree rangee sous la cle
+    de son nouveau dossier (l'ecriture correcte de la baseline) : deplacement
+    atteste, temoin vert -- la carte de dossiers se lit par ses entrees."""
+    racine = _make_nav_rename_repo(tmp_path)
+    (racine / "Bar").mkdir()
+    _git(tmp_path, "mv", str(racine / NAV_CARNETS[0]),
+         str(racine / "Bar" / Path(NAV_CARNETS[0]).name))
+    _write_nav_deficit(tmp_path, {"Foo": [NAV_CARNETS[1]],
+                                  "Bar": [f"Bar/{Path(NAV_CARNETS[0]).name}"]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_cle_de_dossier_renommee_sans_deplacement_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : une cle de dossier reecrite alors que ses entrees
+    restent sous l'ancien dossier (carte mal formee) n'a pas droit a la
+    preuve par les entrees : rouge, meme si un renommage atteste existe par
+    ailleurs."""
+    racine = _make_nav_rename_repo(tmp_path)
+    _git(tmp_path, "mv", str(racine / NAV_CARNETS[0]),
+         str(racine / "Foo" / "Foo-01.ipynb"))
+    _write_nav_deficit(tmp_path, {"Bar": ["Foo/Foo-01.ipynb", NAV_CARNETS[1]]})
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_formes_relatives_limitees_a_la_racine_des_carnets():
+    """Aucune forme relative ne derive d'un renommage hors de la racine des
+    carnets."""
+    ancien, nouveau = "docs/reference/ancien.md", "docs/reference/nouveau.md"
+    assert w.attested_new_to_old({(ancien, nouveau)}) == {nouveau: ancien}
+
+
+def test_cle_ajoutee_a_cote_de_la_carte_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : sur un deplacement de dossier (carte excusable), une
+    cle AJOUTEE a cote de la carte n'est pas couverte par la preuve par les
+    entrees -- le reste de l'objet reste soumis a l'inversion stricte."""
+    racine = _make_nav_rename_repo(tmp_path)
+    _git(tmp_path, "mv", str(racine / "Foo"), str(racine / "Bar"))
+    _write_nav_deficit(tmp_path, {"Bar": [f"Bar/{Path(c).name}" for c in NAV_CARNETS]})
+    agg = tmp_path / NAV_BASELINE
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["note"] = "cle ajoutee par la PR"  # a cote de la carte
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_cle_ajoutee_par_double_attestation_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : deux renommages attestes qui partagent le meme ancien
+    chemin (git : ``Foo/Foo-01`` -> ``Foo-01`` ; registre : ``Foo/Foo-01`` ->
+    ``Foo-77``) font retomber deux cles de la tete sur la meme ancienne.
+
+    En garder une seule masquait l'autre : la cle AJOUTEE ``Foo-77`` passait
+    pour le deplacement. L'inversion refuse, l'ecrit reste rouge."""
+    nb_old = _make_rename_repo(tmp_path)
+    nb_new = nb_old.parent.parent / "Foo-01-Python.ipynb"
+    _git(tmp_path, "mv", str(nb_old), str(nb_new))
+    registre = tmp_path / "docs" / "reference" / "rename-ledger.d" / "pr.tsv"
+    registre.parent.mkdir(parents=True)
+    registre.write_text(
+        f"{nb_old.relative_to(tmp_path).as_posix()}\t"
+        "MyIA.AI.Notebooks/Foo/Foo-77-Python.ipynb\t2026-12-13\ttemoin\n",
+        encoding="utf-8")
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data[nb_new.relative_to(tmp_path).as_posix()] = (
+        data.pop(nb_old.relative_to(tmp_path).as_posix()))
+    data["MyIA.AI.Notebooks/Foo/Foo-77-Python.ipynb"] = 100.0  # cle ajoutee
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text

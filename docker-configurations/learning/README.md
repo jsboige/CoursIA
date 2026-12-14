@@ -73,7 +73,7 @@ Les consommateurs sont mesurés par `grep -rlE "localhost:PORT"` sur
 | [planners-fast-downward](../services/planners-fast-downward/) | 8200 | **CPU** | Planners-01-Introduction-Csharp, Planners-04-Fast-Downward-Python, Planners-13-Mesure-Qualite-Plans-Python (via `fast_downward_backend.py`) |
 | orchestrator (passerelle) | 8090 | CPU (ses services modèles sont GPU) | aucun carnet direct mesuré |
 | tts-gateway ([tts-multi](../services/tts-multi/)) | 8196 | CPU (ses backends kokoro/tada/qwen sont GPU) | GenAI Audio Audio-02-05-Multi-Model-TTS-Gateway-Python, Audio-04-07-TTS-Voice-Benchmark-Python |
-| [comfyui-qwen](../services/comfyui-qwen/) | 8188 | GPU | GenAI 00-1-Environment-Setup, 00-5-ComfyUI-Local-Test |
+| [comfyui-qwen](../services/comfyui-qwen/) | 8188 | GPU | GenAI GenAIEnv-00-1-Environment-Setup-Python, GenAIEnv-00-5-ComfyUI-Local-Test-Python |
 | [comfyui-video](../services/comfyui-video/) | 8189 | GPU | GenAI 00-1, Video 02-3-Wan-Video-Generation |
 | orchestrator : flux-1-dev / stable-diffusion-35 / comfyui-workflows | 8189 / 8190 / 8191 | GPU | via la passerelle orchestrator |
 | [whisper-api](../services/whisper-api/) | 8190 | GPU | GenAI 00-1, Audio Audio-04-13-Audiobook-FishAudio-S2Pro-Python |
@@ -87,7 +87,7 @@ Les consommateurs sont mesurés par `grep -rlE "localhost:PORT"` sur
 | [sd-forge](../services/sd-forge/) | 7860 | GPU | Image 01-4-Generation-Image-Locale-Forge, Aspire 02-Aspire-GenAiStack-Reel |
 | [sdnext](../services/sdnext/) | 7861 | GPU | aucun consommateur mesuré |
 | [sd-forge-main](../services/sd-forge-main/) | 7862 | GPU | aucun consommateur mesuré |
-| [vllm-zimage](../services/vllm-zimage/) | 8001 | GPU | GenAI 00-6-Local-Docker-Deployment, MCP-Server consommer-vs-exposer-le-mcp |
+| [vllm-zimage](../services/vllm-zimage/) | 8001 | GPU | GenAI GenAIEnv-00-6-Local-Docker-Deployment-Python, MCP-Server consommer-vs-exposer-le-mcp |
 | [whisper-webui](../services/whisper-webui/) | 36540 | GPU | aucun consommateur mesuré |
 
 Les variantes `-hybrid` (whisper-api, tts-api, musicgen-api, demucs-api)
