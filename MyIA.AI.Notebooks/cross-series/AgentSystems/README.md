@@ -45,12 +45,17 @@ permet de choisir sa profondeur de lecture.
 | --- | --- | --- | --- | --- |
 | 01 | [Perception → Action](AgentSystems-01-Perception-Vers-Action-Python.ipynb) · [jumeau C#](AgentSystems-01-Perception-Vers-Action-CSharp.ipynb) · [portage Rust](AgentSystems-01-Perception-Vers-Action-Rust.ipynb) | La perception ramenée à une représentation commune, l'inférence isolée derrière une interface, un invariant de couverture qui rejette tout plan incomplet avant exécution, une safety bound qui arrête une découverte divergente, puis le rejeu d'une politique découverte sans nouvelle consultation du cerveau. | Découverte ; Python 3.10 ou plus et la programmation orientée objet (classes, polymorphisme). Durée annoncée par le carnet : environ 1 h 30. | Les exercices du carnet : étendre la perception, écrire une opération inversible, brancher un autre point de composition. |
 | 02 | [Perception active et valeur d'information](AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb) · [jumeau C#](AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb) · [portage Rust](AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb) | La valeur d'information d'un capteur calculée comme baisse du risque bayésien, le critère `EVOI > coût`, et la boucle qui s'arrête dès qu'aucune observation n'a de valeur nette positive — la politique *observer ce qui compte* opposée à *lire tous les capteurs*. | Découverte ; après le carnet 01. | Les exercices du carnet et la bibliographie qu'il cite. |
+| 03 | [Trois cerveaux sur le même banc](AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb) | Un même banc, un même corpus et un même catalogue pour trois cerveaux derrière l'interface `Cerveau` — règle déterministe, cascade hybride, cerveau LLM de Compression-07b invoqué pour de vrai : quatre nombres par cerveau (coût total, appels au modèle, taux de rejeu, couverture) et le verdict qui nomme le gagnant et son coût. | Découverte ; après le carnet 01. Le cerveau LLM exige `semantic-kernel`, `openai` et l'endpoint vLLM local du fichier GenAI `.env`. Durée annoncée par le carnet : environ 2 h. | Les exercices du carnet : clé de catalogue plus fine, routage par forme. |
 
 ## Jumeaux C# et Rust
 
 Chaque carnet existe en Python, en C# et en Rust. Les jumeaux suivent le même plan et portent
 les mêmes exercices ; le portage Rust du carnet 01 ajoute une section « Ce qui change en
 Rust ». Les portages Rust n'utilisent que la bibliothèque standard du langage.
+
+Le carnet 03 n'a pas encore de jumeau C# ni Rust : il appelle l'endpoint vLLM local via le
+harnais Semantic Kernel de Compression-07b (Python), et son jumeau viendra quand un harnais
+équivalent existera dans ces langues.
 
 Leurs sorties sont comparées à la référence Python par le registre de conformité
 différentielle (`scripts/notebook_tools/rust_conformance.d/`). Le portage Rust du carnet 01 y
@@ -78,8 +83,10 @@ prolongements passent par les exercices de fin de carnet et par le pas suivant q
 
 ## Progression
 
-Le carnet 02 suppose la boucle posée par le carnet 01. Dans une autre langue, lire les deux
-carnets dans cette langue : chaque version porte l'intégralité du contenu.
+Le carnet 02 suppose la boucle posée par le carnet 01 ; le carnet 03 reprend l'interface
+`Cerveau` et le catalogue amorti du carnet 01 pour y brancher un cerveau LLM. Dans une autre
+langue, lire les carnets 01 et 02 dans cette langue : chaque version porte l'intégralité du
+contenu.
 
 ## Liens avec les séries existantes
 
@@ -96,7 +103,10 @@ symbolique, la recherche et le rejeu d'une politique amortie.
 
 ## Installation
 
-- **Python** : version 3.10 ou plus, bibliothèque standard seule ; noyau `python3`.
+- **Python** : version 3.10 ou plus ; noyau `python3`. Les carnets 01 et 02 n'utilisent que la
+  bibliothèque standard. Le carnet 03 ajoute `semantic-kernel` et `openai`, et lit l'endpoint
+  vLLM local dans `MyIA.AI.Notebooks/GenAI/.env` : sans endpoint joignable, il s'arrête dès
+  la section 2 au lieu de simuler le cerveau LLM.
 - **C#** : jumeaux à ouvrir sous .NET Interactive ; noyau `.net-csharp`.
 - **Rust** : noyau `rust`.
 
