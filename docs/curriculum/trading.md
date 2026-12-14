@@ -274,7 +274,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 16 | [DecInfer-07-Sequential : MDPs, Bandits et POMDPs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb) | BETA | Oui |
 | 17 | [DecInfer-07b-Preuves formelles — Indice de Gittins](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) | BETA | Oui |
 | 18 | [DecInfer-08-Thompson-Sampling : Bandits bayesiens par…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | BETA | Oui |
-| 19 | [DecInfer 09 — Théories de la décision face à un…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
+| 19 | [ReglesDeDecision-01b — Théories de la décision face à un…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
 | 20 | [DecPyMC-01-Utility-Foundations-Python : Axiomes et Fondements](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | BETA | Oui |
 | 21 | [DecPyMC-02-Utility-Money-Python : Utilite de l'Argent et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | BETA | Oui |
 | 22 | [DecPyMC-03-Multi-Attribute-Python : Utilite Multi-Attributs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | BETA | Oui |

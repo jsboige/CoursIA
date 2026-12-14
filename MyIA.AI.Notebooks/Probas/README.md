@@ -130,7 +130,7 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 | 06 | [DecInfer 06](DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [DecPyMC 06](DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | Décider à partir d’informations imparfaites dans un système expert. | Master | — |
 | 07 | [DecInfer 07](DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb) · [DecPyMC 07](DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Choisir une politique plutôt qu’une action isolée ; comparer exploration et exploitation quand les récompenses changent. | Master | [DecInfer 07b — Gittins](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) · [DecPyMC 07b — Bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC 07c — POMDP](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
 | 08 | [DecInfer 08](DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) · [DecPyMC 08](DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | En C#, mesurer le regret d’une politique de bandit ; en Python, passer de la perte attendue à la prime d’assurance. | Master | — |
-| 09 | [DecInfer 09](DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | Comparer les prescriptions des règles de décision face à un prédicteur. | Master | — |
+| 09 | [ReglesDeDecision-01b](DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | Comparer les prescriptions des règles de décision face à un prédicteur. | Master | — |
 
 ![Utilité de la richesse : racine carrée, logarithme et droite neutre au risque](assets/readme/probas-utility-functions.png)
 
