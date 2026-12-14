@@ -725,13 +725,16 @@ class TestSelfTestTable(unittest.TestCase):
 # SHA est celui du commit qui AJOUTE le carnet : la base est son parent, donc le
 # temoin ne depend pas de l'etat courant de `main` (un `main` qui avance ne peut
 # pas lui faire perdre son sens -- seulement un clone superficiel, qui se DIT).
+# Le chemin attendu est le NOM HISTORIQUE au commit du temoin, jamais le nom
+# courant apres renommage : aligner un temoin sur un renommage casse le temoin
+# (incident #32015, commit 9ba947d3cc).
 _HISTORY_CASES = [
     ("520539d70f05a824bed946ec46d6ce5ae5aab1ce", "DEPTH",
      "GameTheory-06g-Simulation-Based-Program-Equilibria.ipynb"),
     ("44f7bb55f792e6998bc0db380a5e2734e7fe989a", "NO_BASE",
-     "Search-12a-Composer-Regards-Python.ipynb"),
+     "Search-12a-Composer-Regards.ipynb"),
     ("ad17a578365b68eafbda7aa8c374b28af9c1b940", "NO_BASE",
-     "Search-13a-Traverser-Murs-Certifies-Python.ipynb"),
+     "Search-13a-Traverser-Murs-Certifies.ipynb"),
 ]
 
 
