@@ -2117,7 +2117,7 @@ def test_versioned_fallback_is_advisory_in_changed_mode(tmp_path, capsys, monkey
 
 SEAT_SERIES = "ML/Demo"
 SERIES_DIR = f"MyIA.AI.Notebooks/{SEAT_SERIES}"
-CSHARP_NB = f"{SERIES_DIR}/MLC-02-Descente-de-gradient-CSharp.ipynb"
+CSHARP_NB = f"{SERIES_DIR}/2.2-Descente-de-gradient-CSharp.ipynb"
 PYTHON_NB = f"{SERIES_DIR}/2.14-Explicabilite-SHAP-LIME.ipynb"
 BANNER = ".NET 10.0.14 | CPython 3.13.16 | NumPy 2.4.4 | Python.NET 3.1.0.0"
 PYTHONNET_LIBRARY = {"id": "pythonnet", "ecosystem": "nuget", "canonical": "3.1.0"}

@@ -73,16 +73,16 @@ def _load_strict_module():
 def test_le_mode_strict_refuse_les_deux_exemples_de_l_issue():
     """#31801 — les deux exemples NOMMES par l'issue.
 
-    `MLC-01-Workflow-ML-Python.ipynb` sort non conforme (ni prefixe de serie, ni
+    `2.1-Workflow-ML.ipynb` sort non conforme (ni prefixe de serie, ni
     suffixe de noyau) ; `PyDS-01-Python_pour_la_Data_Science-Python.ipynb`
     sort conforme (prefixe + numero paddé + suffixe a la casse canonique).
     """
     strict = _load_strict_module()
-    ecarts = strict.strict_gaps("MLC-01-Workflow-ML-Python.ipynb")
+    ecarts = strict.strict_gaps("2.1-Workflow-ML.ipynb")
     assert strict.GAP_PREFIX in ecarts, \
-        "MLC-01-Workflow-ML-Python.ipynb doit manquer de prefixe de serie : %r" % (ecarts,)
+        "2.1-Workflow-ML.ipynb doit manquer de prefixe de serie : %r" % (ecarts,)
     assert strict.GAP_SUFFIX in ecarts, \
-        "MLC-01-Workflow-ML-Python.ipynb doit manquer de suffixe de noyau : %r" % (ecarts,)
+        "2.1-Workflow-ML.ipynb doit manquer de suffixe de noyau : %r" % (ecarts,)
     conformes = strict.strict_gaps("PyDS-01-Python_pour_la_Data_Science-Python.ipynb")
     assert conformes == [], \
         "PyDS-01-Python_pour_la_Data_Science-Python.ipynb doit etre conforme : %r" % (conformes,)
@@ -160,7 +160,7 @@ _CARNETS_STRICT = {
         _notebook_json("python3"),
     "MyIA.AI.Notebooks/GameTheory/GameTheory-5-Mixed-Python.ipynb":
         _notebook_json("python3"),
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb":
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb":
         _notebook_json("python3"),
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-Foo-Csharp.ipynb":
         _notebook_json("python3"),
@@ -199,7 +199,7 @@ def test_le_mode_strict_compte_par_ecart_et_publie_par_serie():
         # Chaque non conforme nomme SES ecarts.
         ecarts = {e["path"]: e["gaps"]
                   for e in strict["off_canon_entries"]}
-        assert ecarts["MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb"] \
+        assert ecarts["MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb"] \
             == ["prefix", "suffix"], "ecarts nommes : %r" % (ecarts,)
     finally:
         shutil.rmtree(repo, ignore_errors=True)
