@@ -241,7 +241,7 @@
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "surface": "notebook",
       "target": "../decision_theory_lean/Discount.lean"
     },
@@ -1199,6 +1199,26 @@
       "source": "docs/reference/probas-history.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Probas/PORT_PYTHON_PLAN.md"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_01_intro_post_training.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
@@ -2306,6 +2326,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 25051,
-  "fichiers": 10111
+  "occurrences": 25113,
+  "fichiers": 10124
 }
