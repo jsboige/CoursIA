@@ -45,6 +45,10 @@ HUB_ACTIVITY_THRESHOLD = 0
 HUB_CUTOVERS = (datetime(2026, 12, 13, 18, 4, tzinfo=timezone.utc),)
 MAX_GRAPHQL_CALLS = 3
 MAX_MARKDOWN_LANES = 49
+#: `gh` est un binaire console. Sous `pythonw.exe` (tache planifiee, sans
+#: console), chaque appel ouvre sa propre fenetre clignotante : le drapeau
+#: `CREATE_NO_WINDOW` la supprime. Valeur neutre hors Windows (0).
+CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 PR_SEARCH_QUERY = """
 query($q: String!, $after: String) {
@@ -80,7 +84,13 @@ def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[st
         command = ["gh", "api", "graphql", "-f", f"query={PR_SEARCH_QUERY}", "-f", f"q={search}"]
         if after:
             command.extend(["-F", f"after={after}"])
-        result = runner(command, capture_output=True, text=True, encoding="utf-8")
+        result = runner(
+            command,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            creationflags=CREATE_NO_WINDOW,
+        )
         calls += 1
         if result.returncode != 0:
             raise RuntimeError(f"gh GraphQL a echoue (code {result.returncode}) : {result.stderr.strip()[:300]}")
