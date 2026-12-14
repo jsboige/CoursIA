@@ -108,7 +108,7 @@ except Exception as exc:  # pragma: no cover
 import yaml  # noqa: E402
 
 REGISTRY_REL = "scripts/notebook_tools/twin_pairs.d"
-SHA_KEYS = ("python_sha", "csharp_sha")
+SHA_KEYS = ("python_sha", "csharp_sha", "rust_sha")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -202,11 +202,14 @@ def read_attestation(repo: Path, ref: str, rel_path: str) -> dict:
 
 
 def pair_notebooks(repo: Path, ref: str, pair: str) -> dict:
-    """Chemins des deux jumeaux declares par le registre de la paire.
+    """Chemins des jumeaux declares par le registre de la paire.
 
     Le registre (`<paire>.yaml` a la racine du registre) est une LISTE ; la
     premiere entree porte les chemins. Si le registre est absent a la revision
-    examinee, on le lit a la base.
+    examinee, on le lit a la base. Le cote `rust` n'est declare que par les
+    paires triplement attestationnees (#27098) : quand le registre ne le porte
+    pas, il vaut `None` et la cle `rust_sha` n'est pas classee (regle « cote
+    declare seul », alignee sur `check_twin_parity.py` et l'organe de squash).
     """
     rel = f"{REGISTRY_REL}/{pair}.yaml"
     for candidat in (ref,):
@@ -217,9 +220,11 @@ def pair_notebooks(repo: Path, ref: str, pair: str) -> dict:
         data = yaml.safe_load(raw)
         if isinstance(data, list) and data and isinstance(data[0], dict):
             entree = data[0]
-            return {"python": entree.get("python"), "csharp": entree.get("csharp")}
+            return {"python": entree.get("python"), "csharp": entree.get("csharp"),
+                    "rust": entree.get("rust")}
         if isinstance(data, dict):
-            return {"python": data.get("python"), "csharp": data.get("csharp")}
+            return {"python": data.get("python"), "csharp": data.get("csharp"),
+                    "rust": data.get("rust")}
     raise Incident(f"registre de la paire introuvable : {rel}")
 
 
@@ -364,7 +369,7 @@ def examine(repo: Path, base: str, head: str) -> dict:
                 sha = data.get(cle)
                 if not isinstance(sha, str) or len(sha) != 40:
                     continue
-                notebook = jumeaux.get("python" if cle.startswith("python") else "csharp")
+                notebook = jumeaux.get(cle.removesuffix("_sha"))
                 if not notebook:
                     continue
                 # L'empreinte de contenu attestee n'est une preuve que si elle

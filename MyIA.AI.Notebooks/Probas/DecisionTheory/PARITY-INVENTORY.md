@@ -27,8 +27,8 @@
 >
 > **État mesuré au 2026-11-05** (tranche « re-flow voie (a) », lane `myia-po-2024:CoursIA`) : la divergence
 > de slot est **résolue** — les compagnons Lean deviennent des accrétions (`DecInfer-02-Lean-ExpectedUtility`
-> → `DecInfer-01b-Lean-ExpectedUtility`, `DecInfer-02b-Lean-Coherence` → `DecInfer-01c-Lean-Coherence`,
-> `DecInfer-08b-Lean-Gittins` → `DecInfer-07b-Lean-Gittins`) et le compteur principal DecInfer est re-flowé
+> → `DecInfer-01b-ExpectedUtility-Lean`, `DecInfer-02b-Lean-Coherence` → `DecInfer-01c-Coherence-Lean`,
+> `DecInfer-08b-Lean-Gittins` → `DecInfer-07b-Gittins-Lean`) et le compteur principal DecInfer est re-flowé
 > (`DecInfer-03..08` → `DecInfer-02..07`) : les 6 paires communes `DT-2..DT-7` portent désormais le **même
 > identifiant** des deux côtés ; leurs `numbering_exception` sont réécrites en « décalage historique résolu
 > le 2026-11-05 » et le registre `twin_pairs.d` pointe les chemins renommés (cf §5). Le carnet
@@ -90,7 +90,7 @@ DecPyMC/   (9+ notebooks : NUTS/ADVI Python)
 
 | # | Concept partagé | DecInfer | DecPyMC | Verdict numérique | Paire commune ? |
 |---|---|---|---|---|---|
-| 1 | Fondations de l'utilité (axiomes VNM, utilité espérée) | `DecInfer-01-Utility-Foundations` | `DecPyMC-1-Utility-Foundations` | **aligné** (1 ↔ 1) | ✅ |
+| 1 | Fondations de l'utilité (axiomes VNM, utilité espérée) | `DecInfer-01-Utility-Foundations-CSharp` | `DecPyMC-1-Utility-Foundations` | **aligné** (1 ↔ 1) | ✅ |
 | 2 | Utilité et monnaie (St-Petersbourg, CARA/CRRA) | `DecInfer-03-Utility-Money` | `DecPyMC-2-Utility-Money` | **décalé** (3 ↔ 2) | ✅ |
 | 3 | Décision multi-attributs (MAUT, SMART, swing weights) | `DecInfer-04-Multi-Attribute` | `DecPyMC-3-Multi-Attribute` | **décalé** (4 ↔ 3) | ✅ |
 | 4 | Réseaux de décision (diagrammes d'influence) | `DecInfer-05-Decision-Networks` | `DecPyMC-4-Decision-Networks` | **décalé** (5 ↔ 4) | ✅ |
@@ -126,7 +126,7 @@ Trois voies possibles (à arbitrer en EPIC, pas dans cette tranche) :
 
 | Voie | Description | Effet sur les notebooks | Risque |
 |---|---|---|---|
-| **(a) Suffixe compagnon** (recommandée par le principle directeur) | Renommer `DecInfer-02-Lean-ExpectedUtility` → `DecInfer-01b-Lean-ExpectedUtility` (companion de #1, suffixe `b`). Idem `DecInfer-09-Lean-Gittins` → `DecInfer-08b-Lean-Gittins` (G4c). Les DecInfer-03..08 restent alignés avec DecPyMC-2..7. | 2 `git mv` + réparations de liens entrants (REVIEW, datasets, manifestes) ; pas de renommage côté PyMC. | Faible (companions explicites, déjà conventionnés `App-Nb` / `SW-Nb`). |
+| **(a) Suffixe compagnon** (recommandée par le principle directeur) | Renommer `DecInfer-02-Lean-ExpectedUtility` → `DecInfer-01b-ExpectedUtility-Lean` (companion de #1, suffixe `b`). Idem `DecInfer-09-Lean-Gittins` → `DecInfer-08b-Lean-Gittins` (G4c). Les DecInfer-03..08 restent alignés avec DecPyMC-2..7. | 2 `git mv` + réparations de liens entrants (REVIEW, datasets, manifestes) ; pas de renommage côté PyMC. | Faible (companions explicites, déjà conventionnés `App-Nb` / `SW-Nb`). |
 | **(b) Re-numérotation totale PyMC** | Renommer `DecPyMC-2..7` → `DecPyMC-3..8` pour s'aligner à DecInfer. Coûteux en références entrantes. | 6 renommages + réparations systématiques des liens Python (catalogue, baselines, tests). | Élevé (les notebooks PyMC sont les plus référencés par les notebooks Causalité et autres arcs). |
 | **(c) Slot compagnon vide PyMC** | Ajouter `DecPyMC-1b` et `DecPyMC-8b` vides (companion slot non rempli) pour préserver la parité des nombres, sans toucher au contenu PyMC. | 2 fichiers stubs vides, déclaration d'absence. | Faible techniquement, fort symboliquement (pourquoi des fichiers vides ?). |
 
@@ -196,7 +196,7 @@ explicitement les extensions unilatérales. Chaque fichier suit le format `_sche
 
 | Fichier | SHA-256[:12] |
 |---|---|
-| `DecInfer-01-Utility-Foundations.ipynb` | `95e3f0de1967` |
+| `DecInfer-01-Utility-Foundations-CSharp.ipynb` | `95e3f0de1967` |
 | `DecInfer-02-Lean-ExpectedUtility.ipynb` | `fc68d29f5607` |
 | `DecInfer-03-Utility-Money.ipynb` | `5d9730fcdfca` |
 | `DecInfer-04-Multi-Attribute.ipynb` | `43c7a0f7e033` |
