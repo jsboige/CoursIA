@@ -135,6 +135,17 @@ BINARY_SUFFIXES = {
 
 MAX_CONSUMER_BYTES = 10 * 1024 * 1024
 
+#: Budget de ligne de commande par lot d'aiguilles `git grep` (#31742). Sous
+#: Windows, CreateProcess limite la ligne de commande a 32 767 caracteres ; un
+#: appel unique portant ~7 900 `-e <basename>` (registre des jumeaux en
+#: arborescence miroir) debordait -- WinError 206. On decoupe les basenames en
+#: lots dont la somme des arguments `-e` reste sous cette marge (le reste de la
+#: commande -- `git -C <racine> grep -l -I -F <ref> -- .` -- tient dans les
+#: ~8 000 caracteres restants). L'UNION des fichiers candidats rendus par les
+#: lots est identique a un appel unique : chaque lot cherche un sous-ensemble
+#: des memes aiguilles, le tri et la denonbration ne dependent pas du lot.
+GREP_ARG_BUDGET = 24000
+
 
 def is_historical_record(path: str) -> bool:
     """Vrai pour un registre d'HISTORIQUE (la regle est dans le module pur).
@@ -572,20 +583,42 @@ def _run(argv: list[str] | None = None) -> int:
     # des basenames. `git grep -F` scanne l'arbre a la vitesse C et ne rend
     # que les fichiers candidats -- la lecture fine (formes, resolution) ne
     # porte plus que sur cette poignee.
-    grep_args = ["grep", "-l", "-I", "-F"]
-    for b in sorted(basenames):
-        grep_args += ["-e", b]
-    r = subprocess.run(
-        ["git", "-C", REPO_ROOT, *grep_args, head, "--", "."],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    if r.returncode not in (0, 1):
-        raise InstrumentFailure(f"git grep -> rc={r.returncode}: {r.stderr.strip()}")
-    # git grep prefixe chaque chemin du rev (forme `<rev>:<path>`) ; -l rend
-    # un chemin par ligne.
+    #
+    # Decoupe en lots (#31742) : sous Windows, un appel unique portant tous
+    # les `-e` debordait la limite CreateProcess de 32 767 caracteres
+    # (WinError 206, ~7 900 basenames du registre miroir). Chaque lot reste
+    # sous GREP_ARG_BUDGET ; l'union des candidats est identique a un appel
+    # unique (chaque lot cherche un sous-ensemble des memes aiguilles).
     prefix = f"{head}:"
-    candidates = [ln[len(prefix):] for ln in r.stdout.splitlines()
-                  if ln.startswith(prefix)]
+    candidates: list[str] = []
+
+    def run_batch(names: list[str]) -> None:
+        grep_args = ["grep", "-l", "-I", "-F"]
+        for b in names:
+            grep_args += ["-e", b]
+        r = subprocess.run(
+            ["git", "-C", REPO_ROOT, *grep_args, head, "--", "."],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r.returncode not in (0, 1):
+            raise InstrumentFailure(
+                f"git grep -> rc={r.returncode}: {r.stderr.strip()}")
+        # git grep prefixe chaque chemin du rev (forme `<rev>:<path>`) ; -l
+        # rend un chemin par ligne.
+        candidates.extend(ln[len(prefix):] for ln in r.stdout.splitlines()
+                          if ln.startswith(prefix))
+
+    batch: list[str] = []
+    batch_len = 0
+    for b in sorted(basenames):
+        cost = len(b) + 4  # "-e " + basename + separateur
+        if batch and batch_len + cost > GREP_ARG_BUDGET:
+            run_batch(batch)
+            batch, batch_len = [], 0
+        batch.append(b)
+        batch_len += cost
+    if batch:
+        run_batch(batch)
     consumers = [p for p in candidates
                  if p not in new_sides and p not in removed and not is_derived(p)
                  and not is_historical_record(p)
