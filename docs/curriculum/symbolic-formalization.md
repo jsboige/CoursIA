@@ -38,7 +38,7 @@ formalisation dont la correction est vérifiée par une machine.
 ## Lean pour le choix social — trois parcours
 
 Cette rampe synthétise et réorganise les parcours autrefois documentés dans
-`social_choice_lean/LEAN_PREREQUISITES.md` (coquille retirée le 2026-12-14, #24183 résidu T3) ;
+`LEAN_PREREQUISITES.md` (coquille retirée le 2026-12-14, #24183 résidu T3) ;
 elle n'en reproduit pas intégralement le texte.
 Elle complète les 29 étapes de la colonne vertébrale ; seul le NNG (3–4 h) est un prérequis
 recommandé au bloc Lean, tandis que le parcours débutant complet reste une extension possible.
@@ -122,7 +122,7 @@ adjacents dans les classements.
   paires se chevauchent ou sont disjointes.
 
 La progression, les durées et les détails de prérequis proviennent de l'ancien guide
-`social_choice_lean/LEAN_PREREQUISITES.md` (retiré le 2026-12-14, #24183 résidu T3 — son
+`LEAN_PREREQUISITES.md` (retiré le 2026-12-14, #24183 résidu T3 — son
 contenu est préservé ici) ; cette synthèse n'en reproduit pas intégralement le contenu
 pédagogique et cette section est désormais le point d'entrée maintenu.
 
