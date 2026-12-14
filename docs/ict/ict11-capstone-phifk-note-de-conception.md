@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-12
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Note de conception — capstone ICT-11 : convergence Φ/F/K, obstruction et recollement
 
@@ -19,7 +19,7 @@ Le carnet consigne les règles de crédit avant la mesure : Φ reprend le boolé
 
 ## Résultats reproduits dans le notebook
 
-La ré-exécution Papermill du 12/12/2026 avec le kernel `pyphi39` a réussi : cinq cellules de code exécutées, cinq réussies, aucune erreur.
+La ré-exécution Papermill du 14/12/2026 avec le kernel `python3` (Python 3.13.13) a réussi : huit cellules de code exécutées, huit réussies, aucune erreur.
 
 - Gate 4 sur le quartet : τ moyen `+0.378`, 100 % des τ pairwise positifs, verdict **PARTIEL** (et non convergence générale). À la graine 99, Axelrod n'est crédité sur aucune des trois grandeurs ; Gray–Scott et May sont crédités sur Φ/F/K ; grokking n'est pas crédité en F, mais l'est en Φ et K.
 - Čech : Gray–Scott, grokking et May sont `NON_TRIVIAL`; Axelrod est `TRIVIAL` avec cocycle nul, malgré `s2/s1 = 1`.
@@ -32,6 +32,6 @@ Ces sorties ne sont pas agrégées en score unique : elles répondent à des que
 
 Le notebook invoque les implémentations de la série (`ict.synthesis`, `ict.cech_obstruction`, `ict.nerve_discriminant`, `ict.boundary_recollement`) et ne crée pas de nouvel organe. Il reprend les recettes de génération du quartet d'ICT-15d pour Φ/F/K et Čech ; le nerf suit son protocole ICT-15j propre, et le recollement utilise les cas et témoins de son organe.
 
-La lecture négative Axelrod est centrale : un rang spectral maximal ne suffit pas à conclure à une obstruction lorsque le cocycle est nul. Le résultat du nerf ne renverse pas ce constat : sa persistance dépend du nuage de signatures et n'est pas une preuve de l'obstruction de Čech. De même, le résultat de frontière n'est pas une mesure de Φ/F/K.
+La lecture négative Axelrod est centrale : le ratio `s2/s1` maximal du quartet (`1.0000`) ne suffit pas à conclure à une obstruction lorsque le cocycle est nul. Le résultat du nerf ne renverse pas ce constat : sa persistance dépend du nuage de signatures et n'est pas une preuve de l'obstruction de Čech. De même, le résultat de frontière n'est pas une mesure de Φ/F/K.
 
 La portée est limitée aux trajectoires, graines, seuils et versions des organes exécutés. Une autre graine, un autre protocole de fenêtrage ou une autre population peut changer le résultat ; le carnet rend ces choix visibles plutôt que de revendiquer leur universalité.
