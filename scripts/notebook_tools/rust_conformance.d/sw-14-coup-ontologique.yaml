@@ -20,7 +20,7 @@
 #   contre 32 et 43 cote `reasonable` (delta 11), sur le meme etat initial.
 #   Les deux moteurs n'appliquent pas le meme ensemble de regles : l'ecart
 #   est une difference de MOTEUR, pas de graphe. Il est declare dans
-#   `twin_pairs.d/sw-14-coup-ontologique.yaml`.
+#   `twin_pairs.d/SymbolicAI/SemanticWeb/sw-14-coup-ontologique.yaml`.
 # - le triplet du coup nul : le jumeau Python affirme
 #   `ex:Book rdfs:subClassOf owl:Thing`, que `reasonable` ne derive pas
 #   (mesure dans le carnet Rust). Le carnet Rust affirme un autre triplet
