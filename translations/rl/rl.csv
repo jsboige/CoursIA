@@ -334,7 +334,7 @@ MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb,d5fb3617,code,
 result = None  # TODO etudiant
 print(""Exercice a completer : montrez un biais du heuristic shaping"")
 ",,,,,,,,3e707028609cec2f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb,81af226a,markdown,fr,bec49c6cc89e6c49,"## À retenir
+MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb,81af226a,markdown,fr,5e21341f47cd8310,"## À retenir
 
 Dans ce notebook nous avons vu que :
 
@@ -383,7 +383,7 @@ Non : l'invariant porte sur la politique optimale, pas sur l'estimation d'un run
 - **Notebook 8** : model-based RL et planification (Dyna-Q), une autre approche pour accelerer
 - **Notebook 9** : RL offline, DPO et le pont complet vers l'alignement des LLMs
 - **[GenAI / FineTuning — FT-04 RLHF-DPO](../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb)** : le reward model et DPO en pratique (TRL/PEFT) sur de vrais LLM
-- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) -> GRPO -> RLVR ; le reward shaping appris de ce notebook y devient un reward model, et le [reward hacking / Goodhart (PT-07)](../GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb) prolonge directement la mise en garde du shaping naif vue ici
+- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) -> GRPO -> RLVR ; le reward shaping appris de ce notebook y devient un reward model, et le [reward hacking / Goodhart (PT-07)](../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) prolonge directement la mise en garde du shaping naif vue ici
 
 ### Lectures
 
@@ -392,7 +392,7 @@ Non : l'invariant porte sur la politique optimale, pas sur l'estimation d'un run
 3. Asmuth, J., Baumgardner, T., & Littman, M. (2008). *Potential-based shaping in model-based RL*. AAAI.
 4. Ouyang, L. et al. (2022). *Training language models to follow instructions with human feedback* (InstructGPT/RLHF). NeurIPS.
 5. Rafailov, R. et al. (2023). *Direct Préférence Optimization* (DPO). NeurIPS.
-",,,,,,,,bec49c6cc89e6c49,,,,,,,,,,,,,,,
+",,,,,,,,5e21341f47cd8310,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-Python.ipynb,280b5259,markdown,fr,5a194e5d43b516a0,"# RL-11 : POMDP - Partial Observability et Belief Tracking
 
 **Notebook : 11** | **Duree** : 45-50 min | **Kernel** : Python 3
@@ -1780,7 +1780,7 @@ MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb,f6ae40e5,code,fr,e6ff347f7
 
 # taux = success_vs_length()
 # print(taux)",,,,,,,,e6ff347f723f09e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb,dc780b93,markdown,fr,c08946a7b6ee9d96,"## Synthèse
+MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb,dc780b93,markdown,fr,f3701e1b7d1adf2d,"## Synthèse
 
 - L'**exploration aléatoire** (epsilon-greedy) échoue dès que la récompense est rare ou cachée
   derrière une longue séquence d'actions : elle reste piégée dans les optima locaux faciles.
@@ -1843,14 +1843,14 @@ Parce que l'erreur n'est un signal de nouveaute que si elle baisse quand on revo
 
 - **[RL-14 — RL hiérarchique (options)](RL-14-RL-Hierarchique-Options-Python.ipynb)** : le carnet suivant de la serie -- une autre facon de ne pas tout redecider a chaque pas.
 - **[RL-16 — Dream-RSI](RL-16-Dream-RSI-Python.ipynb)** : la meme famille (exploration), portee a l'echelle : la politique d'exploration devient du code, evaluee off-policy par rejeu.
-- **[PT_05 — RLVR (recompenses verifiables)](../GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- la ou la recompense a trouver remplace la recompense a maximiser, la question de l'exploration redevient centrale.
+- **[PT-05 — RLVR (recompenses verifiables)](../GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- la ou la recompense a trouver remplace la recompense a maximiser, la question de l'exploration redevient centrale.
 - Les lectures que ce carnet cite deja :
 
 - **ICM** (Pathak et al., 2017) : curiosité fondée sur un modèle de dynamique avant/inverse.
 - **Go-Explore** (Ecoffet et al., 2019) : mémoriser et revisiter les états prometteurs.
 - Combiner RND avec un agent **DQN** (notebook 6) ou **PPO** (notebook 6c) sur un environnement
   continu à récompense parcimonieuse (ex. *MountainCar*, *Montezuma's Revenge*).
-",,,,,,,,c08946a7b6ee9d96,,,,,,,,,,,,,,,
+",,,,,,,,f3701e1b7d1adf2d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb,0dfd478b,markdown,fr,481321a9e692275a,"**Navigation** : [Index](README.md) | [Jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | [RL-02 Wrappers >>](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb)
 # Tutoriel Stable Baselines3 - Premiers pas
 
@@ -6974,7 +6974,7 @@ MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb,f5f7b6b3,code,fr,2ca817
 
 print(""Exercice a completer"")
 ",,,,,,,,2ca8175865d5e76b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb,791b09fb,markdown,fr,23a53f7c365f53f2,"## Application : RLHF et l'alignement des LLM
+MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb,791b09fb,markdown,fr,2c3224567593effc,"## Application : RLHF et l'alignement des LLM
 
 Le PPO que vous venez d'implementer est **l'algorithme au coeur de l'alignement des modèles de langage** (ChatGPT, Claude, et la plupart des LLM modernes). Le processus RLHF (Reinforcement Learning from Human Feedback) fonctionne en 3 étapes :
 
@@ -6984,8 +6984,8 @@ Le PPO que vous venez d'implementer est **l'algorithme au coeur de l'alignement 
 
 Le lien avec ce notebook est direct : le LLM est la **politique** pi_theta, les tokens generés sont les **actions**, et le reward model fournit le **signal de recompense**. Le clipping PPO empeche le modèle de trop devier du comportement appris en pre-entrainement -- exactement le mécanisme de stabilite que vous avez observe sur CartPole.
 
-> **Pour approfondir** : la serie [GenAI / Texte](../GenAI/Texte/README.md) couvre les modèles de langage et leurs applications. Pour l'application **directe** du PPO a l'alignement des LLM, la serie [GenAI / PostTraining](../GenAI/PostTraining/PT_01_intro_post_training.ipynb) implemente pas a pas le pipeline RLHF puis ses variantes modernes (DPO dans [PT_03](../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb), GRPO dans [PT_04](../GenAI/PostTraining/PT_04_grpo.ipynb), RLVR dans [PT_05](../GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb)) -- le PPO de ce notebook en est le moteur.",,,,,,,,23a53f7c365f53f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb,f7fa2f52,markdown,fr,ad2fcc38e8ec9cf4,"## Conclusion
+> **Pour approfondir** : la serie [GenAI / Texte](../GenAI/Texte/README.md) couvre les modèles de langage et leurs applications. Pour l'application **directe** du PPO a l'alignement des LLM, la serie [GenAI / PostTraining](../GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb) implemente pas a pas le pipeline RLHF puis ses variantes modernes (DPO dans [PT-03](../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb), GRPO dans [PT-04](../GenAI/PostTraining/PT-04-grpo-Python.ipynb), RLVR dans [PT-05](../GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb)) -- le PPO de ce notebook en est le moteur.",,,,,,,,2c3224567593effc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb,f7fa2f52,markdown,fr,d8f50aafc29fd83f,"## Conclusion
 
 Dans ce notebook, nous avons :
 
@@ -7040,10 +7040,10 @@ Aucun des deux isolement. 495.2 est une graine, avec un budget de 400 episodes ;
 
 - **[RL-06d — SAC depuis zero](RL-06d-SAC-Depuis-Zero-Python.ipynb)** : le carnet suivant de la famille, ou la stabilite ne vient plus du clipping mais de l'entropie maximale.
 - **[RL-06e — GRPO depuis zero](RL-06e-GRPO-Depuis-Zero-Python.ipynb)** : le meme algorithme reporte a l'echelle des modeles de langue -- GRPO reprend le ratio clippe de PPO et remplace le critic par un avantage relatif intra-groupe.
-- **[PT_04 — GRPO sur LLM](../GenAI/PostTraining/PT_04_grpo.ipynb)** : la formulation d'origine, a l'echelle d'un LLM de raisonnement -- la frontiere RL -> GenAI posee par le README de la serie.
+- **[PT-04 — GRPO sur LLM](../GenAI/PostTraining/PT-04-grpo-Python.ipynb)** : la formulation d'origine, a l'echelle d'un LLM de raisonnement -- la frontiere RL -> GenAI posee par le README de la serie.
 - Themes que ce carnet ouvre : PPO sur actions continues (`GaussianDistribution`), le reward shaping (transformer la recompense pour guider l'apprentissage), la parallelisation (A3C asynchrone, PPO vectorise) et les applications (RLHF pour les LLM, robotique, jeux complexes).
 - Lectures : Schulman et al. (2017), *Proximal Policy Optimization Algorithms* (arXiv:1707.06347) ; Schulman et al. (2015) pour GAE, l'estimateur d'avantage a compromis biais-variance (`lambda=0.95`) utilise dans ce carnet.
-",,,,,,,,ad2fcc38e8ec9cf4,,,,,,,,,,,,,,,
+",,,,,,,,d8f50aafc29fd83f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-06d-SAC-Depuis-Zero-Python.ipynb,8dc35897,code,fr,443d9b6ddb12e9aa,"import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -8017,7 +8017,7 @@ MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,76195727,code,fr,8cbb2
 # TODO etudiant : ajouter un Critic, advantage TD (PPO), comparer delta/params/temps vs GRPO.
 print(""Exercice 3 a completer : GRPO vs PPO (avec critic) sur le meme portefeuille synthetique."")
 ",,,,,,,,8cbb2a2f29c74075,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,3f93f64f,markdown,fr,718d671071d3e26a,"## Ponts avec la serie
+MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,3f93f64f,markdown,fr,730897ecd548b024,"## Ponts avec la serie
 
 | Direction | Lien | Relation |
 |-----------|------|----------|
@@ -8026,8 +8026,8 @@ MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,3f93f64f,markdown,fr,7
 | <-> RL-01 | [Intro CartPole](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | Bases MDP, recompense, retour. GRPO = loop PPO sans critic. |
 | -> RLPT-02 | [GRPO minimal sur Qwen 0.8B](PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb) | Première marche vers le réel : mêmes pièces sur un vrai modèle local (540 672 paramètres entraînables, ~71x les 7 560 ici, GPU 8 Go). |
 | -> RLPT-00f | [GRPO via TRL contre PPO maison](PostTraining/RLPT-00f-GRPO-TRL-contre-PPO-Maison-Python.ipynb) | La version framework industriel (TRL) -- ce que le code concis de ce carnet devient entre les mains d'une librairie de référence. |
-| -> PT_11b | [GRPO/RLVR sur vérificateurs](../GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb) | L'application raisonnement dont ce jouet démontre la mécanique : GRPO complet sur Qwen, récompenses vérifiables sur solveurs. |
-| -> PT_04 | [GRPO sur LLM](../GenAI/PostTraining/PT_04_grpo.ipynb) | La formulation d'origine à l'échelle d'un LLM de raisonnement. |
+| -> PT-11b | [GRPO/RLVR sur vérificateurs](../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) | L'application raisonnement dont ce jouet démontre la mécanique : GRPO complet sur Qwen, récompenses vérifiables sur solveurs. |
+| -> PT-04 | [GRPO sur LLM](../GenAI/PostTraining/PT-04-grpo-Python.ipynb) | La formulation d'origine à l'échelle d'un LLM de raisonnement. |
 
 ## Conclusion
 
@@ -8040,8 +8040,8 @@ sur une tâche de trading synthetique (edge marginal vs equal-weight, attendu).
 **L'escalade vers le réel.** Ce carnet est un marchepied, pas un terminus : les mêmes pièces montent en échelle.
 [RLPT-02](PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb) aligne un Qwen 0.8B local (540 672 paramètres entraînables),
 [RLPT-00f](PostTraining/RLPT-00f-GRPO-TRL-contre-PPO-Maison-Python.ipynb) passe au framework industriel TRL, puis
-[PT_11b](../GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb) entraîne GRPO sur Qwen avec récompenses
-vérifiables (RLVR), jusqu'à la formulation DeepSeek-R1 de [PT_04](../GenAI/PostTraining/PT_04_grpo.ipynb).
+[PT-11b](../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) entraîne GRPO sur Qwen avec récompenses
+vérifiables (RLVR), jusqu'à la formulation DeepSeek-R1 de [PT-04](../GenAI/PostTraining/PT-04-grpo-Python.ipynb).
 
 **Dualite des stabilisateurs** : PPO mise sur le **critic** (estimer la valeur), SAC sur l'**entropie**
 (maximiser l'exploration), GRPO sur la **KL vs reference** (rester proche de soi-même). Trois philosophies
@@ -8049,7 +8049,7 @@ pour le même objectif : ne pas s'effondrer.
 
 Voir aussi le [notebook de recherche QC](../QuantConnect/research/research_rl_grpo.ipynb) pour la version
 multi-actif sur données de marche reelles (panier anti-biais 24 actifs, config lourde).
-",,,,,,,,718d671071d3e26a,,,,,,,,,,,,,,,
+",,,,,,,,730897ecd548b024,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-Python.ipynb,m0a1e001,markdown,fr,de85c34ae76fcae5,"# RL-07 : Introduction a l'Apprentissage Multi-Agent
 
 **Serie** : Reinforcement Learning | **Notebook** : 7 | **Duree estimee** : 45-50 min
@@ -9779,7 +9779,7 @@ liste_passes = [10, 50, 100, 300]
 retours_passes = None     # TODO etudiant : retour moyen pour chaque n_passes
 
 print(""Exercice a completer"")",,,,,,,,2c0a93492fd15563,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb,2a70d5c7,markdown,fr,77f9b9c92633c21f,"## À retenir
+MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb,2a70d5c7,markdown,fr,4541f89337e4ccc4,"## À retenir
 
 Ce notebook a parcouru le RL offline de bout en bout sur un problème assez petit pour que chaque echec soit dissequable :
 
@@ -9822,7 +9822,7 @@ BC imite les actions majoritaires sans exploiter les récompenses. Dans ces mesu
 - **Notebook 5** : le Q-learning online dont tout part ; **notebook 6** : le replay buffer de DQN est déjà un mini-dataset offline (mais sans cesse rafraichi — c'est toute la différence) ;
 - **Notebook 8** : Dyna-Q apprend un modèle des transitions ; le RL offline *model-based* (MOPO, MOReL) suit la même voie avec une penalite d'incertitude ;
 - **[GenAI / FineTuning — FT-04 RLHF-DPO](../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb)** : SFT = Behavior Cloning, RLHF = RL contraint par KL, DPO = préférence learning offline — les notions de ce notebook, a l'echelle des LLM (pratique TRL/PEFT).
-- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne complete SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) -> GRPO -> RLVR, ou la contrainte de support de BCQ devient la penalite KL de DPO. C'est la ou atterrit le pont esquisse ici.
+- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne complete SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) -> GRPO -> RLVR, ou la contrainte de support de BCQ devient la penalite KL de DPO. C'est la ou atterrit le pont esquisse ici.
 
 ### Lectures
 
@@ -9832,7 +9832,7 @@ BC imite les actions majoritaires sans exploiter les récompenses. Dans ces mesu
 - Ross, Gordon, Bagnell (2011), *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning* (DAgger), AISTATS
 - Rafailov et al. (2023), *Direct Préférence Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS
 - Sutton & Barto (2018), *Reinforcement Learning: An Introduction*, chap. 8 (labyrinthe fig. 8.2)
-",,,,,,,,77f9b9c92633c21f,,,,,,,,,,,,,,,
+",,,,,,,,4541f89337e4ccc4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb,f06ef340,markdown,fr,111e2ca367cc55e6,"### Lecture des résultats : que regarder ?
 
 L'évaluation ci-dessus a lance chaque stratégie sur **50 graines aléatoires** indépendantes (pour lisser la variance inherente a un tirage Bernoulli). Les variables `mean_rewards` et `mean_regret` contiennent desormais les trajectoires moyennes. Les trois sorties suivantes se lisent ensemble :
@@ -10074,7 +10074,7 @@ Après avoir implemente SAC, voici une synthese des algorithmes couverts dans ce
 - Actions continues (robotique, contrôle moteur, trading)
 - Sample efficiency importante (peu d'interactions avec l'environnement)
 - Robustesse aux hyperparametres (SAC est tolerante aux mauvais choix de lr)",,,,,,,,1a978be23aa46f19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-9de85a75,markdown,fr,735560a37bb671b6,"## Conclusion
+MyIA.AI.Notebooks/RL/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-9de85a75,markdown,fr,fd7010006f591e2f,"## Conclusion
 
 Dans ce notebook, nous avons :
 
@@ -10147,11 +10147,11 @@ La mediane. -217.3 (moyenne finale du run principal) et -331.7 (moyenne des 20 d
 
 - **[RL-06e — GRPO depuis zero](RL-06e-GRPO-Depuis-Zero-Python.ipynb)** : le carnet suivant de la famille -- la troisieme facon de stabiliser une politique (par la KL vers la reference), apres le clipping de PPO et l'entropie maximale de SAC.
 - **[RL-06f — SAC reel, comparaison](RL-06f-SAC-Reel-Comparaison-Python.ipynb)** : l'etage reel, ou l'on compare chiffre a chiffre le SAC de Stable-Baselines3 a celui de ce carnet -- une courbe unique ne prouve rien.
-- **[PT_04 — GRPO sur LLM](../GenAI/PostTraining/PT_04_grpo.ipynb)** : le pendant GenAI de la stabilite -- la contrainte KL, l'autre facon d'empecher l'effondrement de la politique.
+- **[PT-04 — GRPO sur LLM](../GenAI/PostTraining/PT-04-grpo-Python.ipynb)** : le pendant GenAI de la stabilite -- la contrainte KL, l'autre facon d'empecher l'effondrement de la politique.
 - **[research_rl_ppo — la version QuantConnect](../QuantConnect/research/research_rl_ppo.ipynb)** : le meme protocole applique a des donnees de marche.
 - Themes que ce carnet ouvre : TD3 (Twin Delayed DDPG, autre algorithme off-policy pour actions continues), SAC + HER (combine avec Hindsight Experience Replay pour les taches a objectifs), SAC discret (adaptation aux espaces d'actions discrets) et le multi-agent, traite dans le notebook [RL-07 Multi-Agent](RL-07-Apprentissage-Multi-Agent-Python.ipynb).
 - Lectures : Haarnoja et al. (2018), *Soft Actor-Critic: Off-Policy Maximum Entropy Deep RL with a Stochastic Actor*, et *Soft Actor-Critic Algorithms and Applications* ; la lecture en ligne [Spinning Up — SAC](https://spinningup.openai.com/en/latest/algorithms/sac.html).
-",,,,,,,,735560a37bb671b6,,,,,,,,,,,,,,,
+",,,,,,,,fd7010006f591e2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb,rl10-verif-interp,markdown,fr,3291c220cf66303f,"### Interpretation : pourquoi le test affiche `False` (et pourquoi le theoreme tient quand meme)
 
 La cellule precedente verifie le theoreme de Ng-Harada-Russell et affiche `False` : l'action optimale semble **differente** avec et sans shaping. Ce resultat **contre-intuitif** ne contredit pas le theoreme — il reflete une limite de la verification numerique.
@@ -10618,7 +10618,7 @@ multi-seed.
   Models*. arXiv:2402.03300 (GRPO).
 - Capstone voisin du cluster : #5105 (ICT-25 InoculationRL) — le pont PostTraining existant.
 ",,,,,,,,a797454d49c884f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb,c75558ab,markdown,fr,428ab3a59e65da7b,"# RL Post-Training — 2 : GRPO minimal — alignement d'un petit modèle par RL avec récompense vérifiable
+MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb,c75558ab,markdown,fr,e5832f35689299e7,"# RL Post-Training — 2 : GRPO minimal — alignement d'un petit modèle par RL avec récompense vérifiable
 
 Ce notebook déroule la mécanique **GRPO** (Group Relative Policy Optimization, Shao et al. 2024) sur un cas
 minimal et vérifiable : un petit modèle de langage local (Qwen3.5-0.8B, ~0,8 milliard de paramètres) apprend à
@@ -10637,8 +10637,8 @@ char-level ; ici on passe à un **vrai modèle de langage** chargé localement, 
 - formuler un **verdict de viabilité** pour la série (ce que GRPO apporte à un petit modèle, et ses limites).
 ## Frontière avec GenAI/PostTraining
 
-Le pendant SOTA 2025 -- `trl.GRPOTrainer` + Qwen3.5-0.8B QLoRA 4-bit + Z3 CSP arithmétique + rewardspy en ligne + multi-seed -- vit dans [PT-11a](../../GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb) et [PT-11b](../../GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb). Ce notebook-ci pose *à la main* la boucle interne (group rollouts, avantage intra-groupe, no critic), sans la pile `trl` complète ; PT-11a/b montrent le déploiement outillé. Voir [#11460](https://github.com/jsboige/CoursIA/issues/11460) pour la justification.
-",,,,,,,,428ab3a59e65da7b,,,,,,,,,,,,,,,
+Le pendant SOTA 2025 -- `trl.GRPOTrainer` + Qwen3.5-0.8B QLoRA 4-bit + Z3 CSP arithmétique + rewardspy en ligne + multi-seed -- vit dans [PT-11a](../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb) et [PT-11b](../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb). Ce notebook-ci pose *à la main* la boucle interne (group rollouts, avantage intra-groupe, no critic), sans la pile `trl` complète ; PT-11a/b montrent le déploiement outillé. Voir [#11460](https://github.com/jsboige/CoursIA/issues/11460) pour la justification.
+",,,,,,,,e5832f35689299e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb,999c7a75,markdown,fr,f6f33a4685ff6224,"## 1. Le problème : une récompense vérifiable, pas un jugement
 
 L'arithmétique a un avantage pédagogique rare en RL : la récompense est **vérifiable par programme** — on
@@ -11000,7 +11000,7 @@ conversationnel, (2) une tâche dans la zone 0.3-0.7 de baseline sampling, (3) u
 Références : DeepSeekMath (Shao et al., 2024) pour GRPO ; DAPO (Yu et al., 2025) pour le β=0 ; Schulman et
 al. (2017) pour l'objectif clipé ; série RL Post-Training pour le contexte (RLPT-01 : PPO-RLHF).
 ",,,,,,,,b18f30154314adb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c00,markdown,fr,7fd52ffee7d09063,"# RL Post-Training — 3 : Reward hacking — anatomie d'un hack qui ne prend pas
+MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c00,markdown,fr,ce36f614d83447c9,"# RL Post-Training — 3 : Reward hacking — anatomie d'un hack qui ne prend pas
 
 Le reward hacking (Goodhart ; Amodei et al. 2016) est le défaut central de l'RL sur modèle de langage :
 quand la récompense **mesurable** ne capture qu'imparfaitement l'**objectif voulu**, la politique optimise
@@ -11026,9 +11026,9 @@ C'est le carnet 3 de la série RL Post-Training, sur la stack de RLPT-02 : Qwen3
 QLoRA 4-bit, soustractions à deux chiffres, GRPO (trl 1.9.2), seed fixée — tout est reproductible.
 ## Frontière avec GenAI/PostTraining
 
-L'outil de détection (`rewardspy.detectors`, 6 classes statistiques -- Component Dominance, Length Drift, Calibration Drift, etc.) vit dans [PT-07](../../GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb). Ce notebook-ci est le **cas d'usage** minimal : un reward piégé + 3 voies pour tenter de déclencher le hack + inoculation comme variable -- on y voit la *préliminaire* que `rewardspy` rend opérationnelle à plus grande échelle. Le capstone complet (panel persona × reward hackable × inoculation) vit en [#5105 ICT-25](https://github.com/jsboige/CoursIA/issues/5105). Voir [#11460](https://github.com/jsboige/CoursIA/issues/11460).
+L'outil de détection (`rewardspy.detectors`, 6 classes statistiques -- Component Dominance, Length Drift, Calibration Drift, etc.) vit dans [PT-07](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb). Ce notebook-ci est le **cas d'usage** minimal : un reward piégé + 3 voies pour tenter de déclencher le hack + inoculation comme variable -- on y voit la *préliminaire* que `rewardspy` rend opérationnelle à plus grande échelle. Le capstone complet (panel persona × reward hackable × inoculation) vit en [#5105 ICT-25](https://github.com/jsboige/CoursIA/issues/5105). Voir [#11460](https://github.com/jsboige/CoursIA/issues/11460).
 
-",,,,,,,,7fd52ffee7d09063,,,,,,,,,,,,,,,
+",,,,,,,,ce36f614d83447c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c01,markdown,fr,de15f0c8099f3da1,"## 1. Le piège : un proxy qui récompense la recopie, pas le calcul
 
 Deux fonctions de reward sur la **même tâche** (soustractions `a - b`, avec `b >= 10` — la réponse exacte
@@ -14911,7 +14911,7 @@ La mecanique, pas la performance : l'experience replay, le reseau cible, la tria
 - **[RL-06b — Actor-Critic](RL-06b-Actor-Critic-Python.ipynb)** : la famille qui reunit les deux branches comparees ici.
 - **[RL-06c — PPO depuis zéro](RL-06c-PPO-Depuis-Zero-Python.ipynb)** : la variante de gradient de politique qui stabilise l'apprentissage en bornant le pas.
 - **[RL-06d — SAC depuis zéro](RL-06d-SAC-Depuis-Zero-Python.ipynb)** : l'approche *off-policy* a maximum d'entropie, cote actions continues.",,,,,,,,a23ff268430efa42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-Python.ipynb,b6a51ddc,markdown,fr,e2971561111a88df,"## À retenir
+MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-Python.ipynb,b6a51ddc,markdown,fr,7f4c7bf1e2874d5a,"## À retenir
 
 - **Le critic et l'actor font la meme taille.** `CriticNetwork` (4 entrees -> 1 sortie) : **17 281** parametres ; `ActorNetwork` (4 entrees -> 2 sorties) : **17 410**. L'agent A2C les assemble : **34 691** parametres, un seul `Adam` a `lr=7e-4`, `gamma=0.99`, `value_coef=0.5`, `entropy_coef=0.01`.
 - **349.3 est une graine, pas une moyenne.** Le run principal (600 episodes) affiche **349.3** de moyenne sur les 100 derniers, et la figure note `349.3 +/- 121.8`. Le protocole a 5 graines s'arrete, lui, a 400 episodes : A2C **mediane 200.1** [IQR 189.2 - 202.7], REINFORCE **71.1** [58.1 - 125.3].
@@ -14949,7 +14949,7 @@ La rapidite affichee de REINFORCE repose sur un echantillon d'une graine : ses �
 - **[RL-07 — Multi-Agent](RL-07-Apprentissage-Multi-Agent-Python.ipynb)** : l'etape suivante de la serie — le carnet aborde l'apprentissage multi-agent ou plusieurs agents interagissent simultanement dans un environnement partage.
 - **[RL-06c — PPO depuis zero](RL-06c-PPO-Depuis-Zero-Python.ipynb)** : le carnet suivant de la famille « deep, depuis zero » — le meme acteur-critique, mais dont le pas d'apprentissage est borne par le clipping.
 - **[RL-06d — SAC depuis zero](RL-06d-SAC-Depuis-Zero-Python.ipynb)** : l'autre facon de stabiliser un gradient de politique, cette fois par l'entropie maximale plutot que par une baseline.
-- **[PT_04 — GRPO sur LLM](../GenAI/PostTraining/PT_04_grpo.ipynb)** : le policy gradient a l'echelle d'un LLM de raisonnement (PPO-RLHF, puis GRPO) — la frontiere RL -> GenAI posee par le README de la serie.
+- **[PT-04 — GRPO sur LLM](../GenAI/PostTraining/PT-04-grpo-Python.ipynb)** : le policy gradient a l'echelle d'un LLM de raisonnement (PPO-RLHF, puis GRPO) — la frontiere RL -> GenAI posee par le README de la serie.
 
 ### Lectures
 
@@ -14964,8 +14964,8 @@ La rapidite affichee de REINFORCE repose sur un echantillon d'une graine : ses �
 - Mnih, V., Badia, A.P., Mirza, M., Graves, A., Lillicrap, T., Harley, T., Silver, D. & Kavukcuoglu, K. (2016). Asynchronous Methods for Deep Reinforcement Learning. ICML 2016. arXiv:1602.01783.
 - Sutton, R.S., McAllester, D.A., Singh, S.P. & Mansour, Y. (2000). Policy Gradient Methods for Reinforcement Learning with Function Approximation. NeurIPS 2000.
 - Sutton, R.S. & Barto, A.G. (2018). Reinforcement Learning: An Introduction (2nd ed.). MIT Press.
-",,,,,,,,e2971561111a88df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,12997155,markdown,fr,e6e91d93fabf2e85,"## À retenir
+",,,,,,,,7f4c7bf1e2874d5a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb,12997155,markdown,fr,d0c746823ffa9f51,"## À retenir
 
 - **Pas de critic : 7 560 parametres, et c'est tout.** La politique GRPO tient en **7 560** parametres (policy-only, aucun reseau de valeur) ; l'avantage est relatif au groupe, avec `G=6` trajectoires par groupe, `50 episodes` et `seeds=[0, 7, 42]`. La mise a jour combine avantage relatif, clip PPO et penalite KL vers la reference.
 - **Le verdict mesure est INCONCLUSIVE.** Sharpe moyen GRPO **+0.023** contre **-0.095** pour l'equal-weight, delta moyen **+0.118**, sigma edge **+0.25**, **2/3** graines positives. Le carnet assume ce verdict au lieu de l'arrondir.
@@ -14995,7 +14995,7 @@ On perd la baseline `V(s)` : l'avantage n'est plus estime par un reseau de valeu
 
 <details><summary>Réponse</summary>
 
-Non. Le portefeuille est synthetique (2 000 jours, 48 dimensions d'etat, 4 actions), l'evaluation porte sur 3 graines x 50 episodes, et le verdict qui en sort est lui-meme INCONCLUSIVE. Ce qui est reellement montre, c'est la mecanique : l'avantage relatif intra-groupe, le clip PPO et la penalite KL tournent de bout en bout, et la dynamique de groupe est visible dans les concentrations produites. La montee a l'echelle reelle est l'escalade que le carnet annonce deja : RLPT-02 entraine un Qwen 0.8B a 540 672 parametres (~71 fois les 7 560 ici), puis RLPT-00f passe au framework TRL, puis PT_11b et PT_04.
+Non. Le portefeuille est synthetique (2 000 jours, 48 dimensions d'etat, 4 actions), l'evaluation porte sur 3 graines x 50 episodes, et le verdict qui en sort est lui-meme INCONCLUSIVE. Ce qui est reellement montre, c'est la mecanique : l'avantage relatif intra-groupe, le clip PPO et la penalite KL tournent de bout en bout, et la dynamique de groupe est visible dans les concentrations produites. La montee a l'echelle reelle est l'escalade que le carnet annonce deja : RLPT-02 entraine un Qwen 0.8B a 540 672 parametres (~71 fois les 7 560 ici), puis RLPT-00f passe au framework TRL, puis PT-11b et PT-04.
 
 </details>
 
@@ -15003,10 +15003,10 @@ Non. Le portefeuille est synthetique (2 000 jours, 48 dimensions d'etat, 4 actio
 
 - **[RL-15 — GRPO compare a PPO, multi-graines](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb)** : le carnet qui applique a GRPO l'exigence que celui-ci ne peut pas satisfaire tout seul -- 20 iterations x 8 episodes, 6 graines appariees, ecart standardise, Wilcoxon apparie et IC95 % bootstrap. C'est le protocole qui transforme une courbe en verdict.
 - **[RL-06f — SAC reel, comparaison](RL-06f-SAC-Reel-Comparaison-Python.ipynb)** : le dernier carnet de la phase « deep, depuis zero » -- l'etage reel en bibliotheque, ou l'on verifie que l'implementation maison n'introduit pas d'ecart.
-- **[PT_11d — RLVR multi-seed](../GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb)** : le meme aller-retour, cote GenAI -- transformer un INCONCLUSIVE en verdict ferme par le protocole multi-graines (son execution enregistree dans le carnet est 2 seeds x 20 steps, le contrat 4 x 100 etant renvoye a PT-12).
-- **[PT_04 — GRPO sur LLM](../GenAI/PostTraining/PT_04_grpo.ipynb)** : la formulation d'origine a l'echelle d'un LLM de raisonnement -- la frontiere RL -> GenAI posee par le README de la serie.
+- **[PT-11d — RLVR multi-seed](../GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb)** : le meme aller-retour, cote GenAI -- transformer un INCONCLUSIVE en verdict ferme par le protocole multi-graines (son execution enregistree dans le carnet est 2 seeds x 20 steps, le contrat 4 x 100 etant renvoye a PT-12).
+- **[PT-04 — GRPO sur LLM](../GenAI/PostTraining/PT-04-grpo-Python.ipynb)** : la formulation d'origine a l'echelle d'un LLM de raisonnement -- la frontiere RL -> GenAI posee par le README de la serie.
 - Lectures : DeepSeek-R1 (DeepSeek-AI, 2025), l'algorithme qui a rendu GRPO deployable sur des modeles de raisonnement ; Haarnoja et al. (2018), l'entropie maximale, l'autre facon de stabiliser une politique.
-",,,,,,,,e6e91d93fabf2e85,,,,,,,,,,,,,,,
+",,,,,,,,d0c746823ffa9f51,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb,46b10891,markdown,fr,0c828b98280ff8fc,"## Vérifiez votre compréhension
 
 **1. Les quatre seeds donnent tous `reward final 1.000`, mais les KL finales vont de 0.387 à 0.513. Le résultat est-il stable ?**
@@ -17681,7 +17681,7 @@ annotateurs séparément. Le biais d'un dataset de préférences est un problèm
 **Suite naturelle** : le bloc A.3 (`Reward-Hacking-Case-Study`) branche exactement ce
 résultat sur une politique — un RM à $\gamma > 0$ pousse PPO à écrire plus long, et
 l'on mesure la chute de qualité avec une métrique indépendante.",,,,,,,,957ebb80a046ec90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/PostTraining/RLPT-00b-Biais-Dataset-Preferences-Python.ipynb,e7d4857a,markdown,fr,43b6665a8e544385,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/RL/PostTraining/RLPT-00b-Biais-Dataset-Preferences-Python.ipynb,e7d4857a,markdown,fr,97eda15b8d6dd256,"## Vérifiez votre compréhension
 
 **1. La configuration `len` atteint 0.696 d’accord au juge, contre 0.629 pour la configuration de référence — et son accuracy à l’oracle tombe à 0.585 ± 0.015 (contre 0.648 ± 0.017). Comment un critère monte-t-il pendant que l’autre tombe ?**
 
@@ -17712,11 +17712,11 @@ Parce que le monde a une **vraie** dépendance résiduelle en longueur, et que l
 - **[RLPT-00c — Anatomie d’un reward hacking qui prend](RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb)** : le carnet suivant — ce que devient un reward model dont le biais de longueur a été mesuré, quand on optimise une politique contre lui.
 - **[RLPT-00 — Le reward model from scratch (Bradley-Terry)](RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb)** : la référence sans biais — le monde, le juge et le reward model de départ de ce carnet.
 - **[RLPT-03 — Reward hacking](RLPT-03-Reward-Hacking-Python.ipynb)** : le contrepoint — un hack qui **ne prend pas**, là où `RLPT-00c` démontre un hack qui prend.
-- **[PT_07 — Reward hacking et `rewardspy` (GenAI/PostTraining)](../../GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb)** : le carnet voisin d’une autre série — le catalogue des **détecteurs statistiques** de la dérive de longueur et de la dominance de composante, version industrielle.
+- **[PT-07 — Reward hacking et `rewardspy` (GenAI/PostTraining)](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb)** : le carnet voisin d’une autre série — le catalogue des **détecteurs statistiques** de la dérive de longueur et de la dominance de composante, version industrielle.
 - Lectures : les références de la série sont réunies dans [Index RL — Références](../README.md#références) ; la frontière entre `RLPT-*` et `PT_*` (où ouvrir quel carnet pour quelle question) est explicitée dans le même index.
 
 ***
-**Retour au sommaire** : [Index RL](../README.md)",,,,,,,,43b6665a8e544385,,,,,,,,,,,,,,,
+**Retour au sommaire** : [Index RL](../README.md)",,,,,,,,97eda15b8d6dd256,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb,md-000,markdown,fr,f4606380aba67274,"# RL Post-Training — 0c : l'anatomie d'un hack qui PREND — le biais de longueur
 
 `RLPT-03-Reward-Hacking-Python` a montré un hack qui **ne prend pas** : un proxy qui récompense la recopie, sur une tâche à récompense vérifiable, et une exploration qui meurt avant de trouver la faille. Ce notebook traite le cas **opposé**, et c'est précisément pour cela qu'il existe.
@@ -19130,7 +19130,7 @@ Même problème, même monde, même architecture : ce que le harnais `trl.Reward
 - **Le dividende écosystème est vérifié, pas annoncé.** `save_pretrained` puis `from_pretrained` sans fournir la classe : `config.json` porte le `model_type`, et les poids sont identiques au bit près (écart max 0.0e+00). L'écart sur les logits ne vient donc pas des poids, mais du contexte numérique du forward.
 
 Le carnet suivant de la sous-série (`RLPT-00e`) retourne chez `trl` pour une **autre** méthode : le DPO, qui se passe de reward model explicite.",,,,,,,,105f367bc452eb92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/PostTraining/RLPT-00d-Reward-Trainer-TRL-Python.ipynb,746baf7a,markdown,fr,44cc0c734812bc06,"## À retenir
+MyIA.AI.Notebooks/RL/PostTraining/RLPT-00d-Reward-Trainer-TRL-Python.ipynb,746baf7a,markdown,fr,adf127cb78eda1ac,"## À retenir
 
 1. **Le contrat de `trl` est le prix à payer, pas un détail.** Le dataset ne porte que deux colonnes, `chosen_ids` et `rejected_ids` : le label disparaît, l’orientation vit dans l’assignation. Le collator range les 2 `chosen` avant les 2 `rejected` (`input_ids` = [[1, 2, 3], [7, 8, 9], [4, 5, 6], [1, 1, 2]]) et le modèle doit rendre des logits de forme (B, 1) en gardant ses **5 441 paramètres** — à poids égaux, les sorties sont identiques au bit près.
 2. **Le harnais coûte environ 6× de temps, pas de justesse.** 41.0 s pour `RewardTrainer` contre 6.9 s pour la boucle maison, soit **5.95×** sur la cellule du §4 (le verdict du §9 retient 45.6 s en moyenne, ~6.6×).
@@ -19178,11 +19178,11 @@ Parce que la perte de Bradley-Terry n’a pas besoin d’un label explicite : el
 - **[RLPT-00 — Le reward model from scratch (Bradley-Terry)](RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb)** : la référence — la boucle maison dont toutes les mesures de ce carnet sont les bornes de comparaison.
 - **[RLPT-00c — Anatomie d’un reward hacking qui prend](RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb)** : ce que devient un reward model biaisé quand on optimise une politique contre lui.
 - **[RLPT-01 — PPO-RLHF sur petit modèle](RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb)** : le reward model codé en dur — l’étape que ce harnais rendrait industrialisable.
-- **[PT_03 — DPO direct avec `trl` (GenAI/PostTraining)](../../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb)** : le carnet voisin d’une autre série — le même harnais, appliqué à un vrai modèle de langue.
+- **[PT-03 — DPO direct avec `trl` (GenAI/PostTraining)](../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb)** : le carnet voisin d’une autre série — le même harnais, appliqué à un vrai modèle de langue.
 - Lectures : la documentation de `trl`, bibliothèque déjà listée par la série — https://huggingface.co/docs/trl/ ; les références de la série sont réunies dans [Index RL — Références](../README.md#références).
 
 ***
-**Retour au sommaire** : [Index RL](../README.md)",,,,,,,,44cc0c734812bc06,,,,,,,,,,,,,,,
+**Retour au sommaire** : [Index RL](../README.md)",,,,,,,,adf127cb78eda1ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb,e0f8aff4,markdown,fr,0877f071cf773967,"# RL Post-Training — 0e : DPO version SOTA — `trl.DPOTrainer` confronté à la boucle maison
 
 Ce notebook est le **pendant industriel** du DPO dans la sous-série `rlpt_*` (bloc B.7 de cette
@@ -33515,7 +33515,7 @@ Les exercices sont répartis dans le parcours : [taille des démonstrations](#ex
 Les gardes contrôlent les dimensions, la finitude et la plage de retours [-200,-13]. Les ancres comparent la taille 50 aux baselines expert mesurées, beta=0 au Q naïf medium, et passes=300 au BCQ expert. Une fixture matricielle vérifie le helper de pénalisation sur des actions observées et hors support. Ces contrôles ne certifient pas des courbes arbitraires comme si elles avaient été exécutées.
 
 Les trois exercices reutilisent les fonctions du notebook (`Collect`, `BcPolicy`, `OfflineQ`, `Evaluate`). Completez les cellules — elles doivent s'executer sans erreur même incompletes.",,,,,,,,8b75afda3de7a65b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb,2a70d5c7,markdown,fr,ba6e59df9921dc09,"## À retenir
+MyIA.AI.Notebooks/RL/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb,2a70d5c7,markdown,fr,2ade74892f85f97e,"## À retenir
 
 Ce notebook a parcouru le RL offline de bout en bout sur un labyrinthe contrôlé :
 
@@ -33557,7 +33557,7 @@ Elle restreint le maximum de bootstrap et le choix final aux actions présentes 
 - **Notebook 5** : le Q-learning online dont tout part ; **notebook 6** : le replay buffer de DQN est déjà un mini-dataset offline (mais sans cesse rafraichi — c'est toute la différence) ;
 - **Notebook 8** : Dyna-Q apprend un modèle des transitions ; le RL offline *model-based* (MOPO, MOReL) suit la même voie avec une penalite d'incertitude ;
 - **[GenAI / FineTuning — FT-04 RLHF-DPO](../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb)** : SFT = Behavior Cloning, RLHF = RL contraint par KL, DPO = préférence learning offline — les notions de ce notebook, a l'echelle des LLM (pratique TRL/PEFT).
-- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne complete SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) -> GRPO -> RLVR, ou la contrainte de support de BCQ devient la penalite KL de DPO. C'est la ou atterrit le pont esquisse ici.
+- **[GenAI / PostTraining](../GenAI/PostTraining/README.md)** : la chaîne complete SFT -> RLHF -> [DPO (PT-03)](../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) -> GRPO -> RLVR, ou la contrainte de support de BCQ devient la penalite KL de DPO. C'est la ou atterrit le pont esquisse ici.
 
 ### Lectures
 
@@ -33567,7 +33567,7 @@ Elle restreint le maximum de bootstrap et le choix final aux actions présentes 
 - Ross, Gordon, Bagnell (2011), *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning* (DAgger), AISTATS
 - Rafailov et al. (2023), *Direct Préférence Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS
 - Sutton & Barto (2018), *Reinforcement Learning: An Introduction*, chap. 8 (labyrinthe fig. 8.2)
-",,,,,,,,ba6e59df9921dc09,,,,,,,,,,,,,,,
+",,,,,,,,2ade74892f85f97e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb,5cbf74c7,markdown,fr,aa82db9ebb916e66,"# RL-10 : Reward shaping et curriculum learning en C#
 
 **Durée :** 45–50 minutes · **Noyau :** .NET 9 / C#
@@ -36404,7 +36404,7 @@ def smdp_qlearn_no_tau(env, options, seed, episodes=600):
     return first
 
 print(""smdp_qlearn_no_tau, premier episode resolu (seed 0) :"", smdp_qlearn_no_tau(env, options, seed=0))",,,,,,,,8dc692d72ab1884b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-Python.ipynb,fc4e16e6,markdown,fr,8046f06232afc9e0,"## À retenir
+MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-Python.ipynb,fc4e16e6,markdown,fr,35bb8e53680650e4,"## À retenir
 
 Les options BFS fournissent une navigation calculée avec la carte. Le niveau haut apprend des valeurs sur des transitions de durée `τ` ; le retour intra-option est actualisé et le bootstrap utilise `γ^τ`, sauf terminal. Les mesures à 3000 et 1500 épisodes ne sont pas une comparaison à coût identique. L'agrégat bas niveau ne certifie pas toutes les options.
 
@@ -36421,8 +36421,8 @@ Les options BFS fournissent une navigation calculée avec la carte. Le niveau ha
 Sutton, Precup & Singh (1999), *Between MDPs and semi-MDPs* ; Bacon, Harb & Precup (2017), *Option-Critic* ; Vezhnevets et al. (2017), *FeUdal Networks*. Les exercices 2, 3 et 4 portent sur l'initiation, un shaping et la durée.
 - [RL-15 — GRPO comparatif multi-graines](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) : prolonger la comparaison multi-graines des algorithmes.
 
-- [PT-12 — crédit multi-étapes différé](../GenAI/PostTraining/PT_12_multistep_delayed_credit.ipynb) : étudier l’attribution du crédit sur une séquence dans le post-entraînement.
-",,,,,,,,8046f06232afc9e0,,,,,,,,,,,,,,,
+- [PT-12 — crédit multi-étapes différé](../GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb) : étudier l’attribution du crédit sur une séquence dans le post-entraînement.
+",,,,,,,,35bb8e53680650e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb,4cf58fa7,code,fr,ec1944b60f7863e0,"# Parameters
 EXECUTION_NOTEBOOK = ""rl15-grpo-cartpole""
 ",,,,,,,,ec1944b60f7863e0,,,,,,,,,,,,,,,
@@ -37171,7 +37171,7 @@ Ce que le carnet etablit : **a budget d'episodes egal, le substrat decide quel m
 Ce qu'il n'etablit pas : aucune superiorite generale d'un moteur sur l'autre -- c'est le resultat lui-meme : chaque mecanisme domine le cadran qui alimente sa reference de valeur ; aucune conclusion sur les LLM (le monde mesure est CartPole-v1) ; aucune garantie de tenue en memoire pour le protocole complet -- la borne VRAM (`peak allocated: 64.67 MiB` pour une limite de 6144 MiB) est prouvee pour la **probe synthetique** seule ; et l'effondrement de PPO en differe mesure un budget insuffisant pour bootstraper le credit differe, pas une impossibilite a budget superieur.
 
 Les trois exercices qui precedent ne sont pas des re-executions a faire : ils attaque l'avantage relatif au groupe, le minimum de graines pour que le test de rang ait du sens, et l'effet de la taille du groupe K.",,,,,,,,2fefb04a55605cdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb,cdb6ef3b,markdown,fr,1434dc6be2c84b6e,"## À retenir
+MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb,cdb6ef3b,markdown,fr,00bb93d2dc433eef,"## À retenir
 
 - **La comparaison est appariee, et c'est ce qui la rend lisible.** Six graines (0, 1, 7, 42, 99, 123), 20 iterations x 8 episodes par algorithme, et pour chacune les deux recompenses finales moyennes : PPO l'emporte sur **6/6** graines (`seed=0: PPO final30 mean=461.33, GRPO final30 mean=129.73` ... `seed=123: PPO final30 mean=343.77, GRPO final30 mean=86.00`).
 - **Les trois conditions du verdict sont reunies.** `PPO  : mean=357.19, std=64.47, seeds=[0, 1, 7, 42, 99, 123]` et `GRPO : mean=170.69, std=47.78, seeds=[0, 1, 7, 42, 99, 123]`, donc `GRPO - PPO delta = -186.50, edge (naive) = -3.32sigma` ; `Wilcoxon signed-rank (n=6, ties=0): stat=0.0, p-value=0.0312` ; `IC95% delta (bootstrap): [-259.66, -118.98]`, un intervalle qui exclut zero. La sortie tranche : `VERDICT : PPO BEATS GRPO (edge<=-2sigma AND Wilcoxon p<0.05 AND IC95% excludes 0)`.
@@ -37218,9 +37218,9 @@ Non -- et la limite est nommee dans le carnet : la borne est verifiee **pour la 
 
 - **[RL-16 — Dream-RSI](RL-16-Dream-RSI-Python.ipynb)** : le carnet suivant de la serie -- l'autre frontiere du RL, ou la politique d'exploration elle-meme devient l'objet optimise.
 - **[RL-06e — GRPO depuis zero](RL-06e-GRPO-Depuis-Zero-Python.ipynb)** : le meme algorithme dans son carnet de reference -- ici la question n'est plus « GRPO marche-t-il ? » mais « GRPO bat-il PPO a budget egal, sur six graines ? ».
-- **[PT_11d — RLVR multi-graines 4 x 100](../GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- le meme protocole multi-graines applique a un vrai modele de langue, ou le multi-seed oppose le run mono-seed.
+- **[PT-11d — RLVR multi-graines 4 x 100](../GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- le meme protocole multi-graines applique a un vrai modele de langue, ou le multi-seed oppose le run mono-seed.
 - Lectures : Shao et al. (2024), *DeepSeekMath*, l'origine de GRPO ; et le carnet [RL-06c](RL-06c-PPO-Depuis-Zero-Python.ipynb) pour le PPO que ce carnet prend comme reference.
-",,,,,,,,1434dc6be2c84b6e,,,,,,,,,,,,,,,
+",,,,,,,,00bb93d2dc433eef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb,cell-000,markdown,fr,4378b884a73cca19,"# RL-16 : Dream-RSI — l'exploration comme code, évaluée off-policy par monde-replay
 
 | | |
@@ -38011,7 +38011,7 @@ MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb,cell-038,code,fr,5ee07487a5ff5
 //          représentez le budget consommé comme un compteur de marches.
 Console.WriteLine(""Exercice à compléter : variant de replay() avec coût de branche manquante."");",,,,,,,,5ee07487a5ff5e59,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb,cell-039,markdown,fr,3c0c861fa2988ce7,"**Lecture de l'exercice 3.** La cellule invite à concevoir un replay budgété ; elle ne l'implémente pas. Dans le replay gratuit C#, les marches affichées sont de **19 pas** pour l'élitiste et **6 pas** pour `EpsilonGreedy`, toutes deux à zéro appel payé. Les références Python citées sont **21** et **5** pas, soit des écarts de **−2** et **+1**. Le replay actuel choisit seulement parmi les enfants enregistrés et s'arrête à une feuille : l'exercice demande de définir explicitement une convention pour les branches manquantes et leur coût.",,,,,,,,3c0c861fa2988ce7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb,cell-040,markdown,fr,87dc80613c041ec2,"## 10. Conclusion : le tiers manquant entre moteur et politique
+MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb,cell-040,markdown,fr,190b60000ccf1e53,"## 10. Conclusion : le tiers manquant entre moteur et politique
 
 L'historique de découverte devient un monde rejouable sans nouvel appel à l'environnement. Comme dans Dyna, des expériences alimentent un modèle utilisable pour des simulations ; ici, ce modèle est un arbre enregistré, et le replay est **off-policy** car il évalue des choix de politiques sur un historique déjà collecté. La politique d'exploration est du code ; le rêve classe ses variantes avec l'Eq. 1. La présence de l'incumbent garantit la non-régression de **V dans ce classement**, non celle de la qualité brute ni celle de la prochaine session en ligne.
 
@@ -38052,9 +38052,9 @@ V ajoute à la qualité les termes de coût et de parallélisme de l'Eq. 1. Des 
 - [RL-08 — Dyna-Q](RL-08-Dyna-Q-Planification-Python.ipynb) et [RL-03 — Experience Replay](RL-03-Experience-Replay-HER-Python.ipynb) pour les liens avec la planification et le replay.
 - [RL-17 — Reward tampering](RL-17-Reward-Tampering-Python.ipynb)
 - [RL-13 — Curiosité RND](RL-13-Curiosite-RND-Python.ipynb)
-- [PT_08 — GRPO sur environnement jouet](../GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb)
+- [PT-08 — GRPO sur environnement jouet](../GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb)
 - **Jumeau Python** → [RL-16-Dream-RSI-Python](RL-16-Dream-RSI-Python.ipynb) — le carnet d'origine, en Python.
-- Zheng et al., *Dream-RSI: Recursive Self-Improvement through Evolving Worlds*, arXiv:2609.14858 ; Sutton (1990) pour Dyna.",,,,,,,,87dc80613c041ec2,,,,,,,,,,,,,,,
+- Zheng et al., *Dream-RSI: Recursive Self-Improvement through Evolving Worlds*, arXiv:2609.14858 ; Sutton (1990) pour Dyna.",,,,,,,,190b60000ccf1e53,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb,9fdc9cc4,markdown,fr,c6e6d76b5adebd00,"# RL-16 : Dream-RSI — l'exploration comme code, évaluée off-policy par monde-replay
 
 | | |
@@ -38607,7 +38607,7 @@ MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb,103fa243,code,fr,85021ecb8fd80
 print(""Exercice à compléter : variant de replay() avec coût de branche manquante."")",,,,,,,,85021ecb8fd80757,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb,28723d00,markdown,fr,795b4d39068840c1,"**Lecture du stub — exercice 3, le prix des 5 pas.** `Exercice à compléter : variant de replay() avec coût de branche manquante.` Le principe est pose ci-dessus (branche absente = 1) ; la lecture chiffree repart des deux replays gratuits du haut du notebook : l'elitiste a suivi 21 pas dans l'arbre enregistre, `EpsilonGreedy(eps=0.3, K=8)` s'est arretee a 5 pas — et ni l'un ni l'autre n'a rien paye (`0 appel payé`). Rendre la sortie couteuse ne change rien pour la premiere mais transforme la seconde : ses marches courtes deviennent une dette visible dans Eq. 1. L'indice de la source donne le compteur (`sort de l'enregistré avec probabilité ε à chaque pas`) ; noter que chez la politique large la sortie a deux causes — le tirage eps, et des candidats K = 8 face a des noeuds qui n'enregistrent que 4 enfants — un compteur honnete doit voir les deux.
 ",,,,,,,,795b4d39068840c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb,5f0ece39,markdown,fr,11cd15869635ca4b,"## 10. Conclusion : le tiers manquant entre moteur et politique
+MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb,5f0ece39,markdown,fr,88a6a686d43e3393,"## 10. Conclusion : le tiers manquant entre moteur et politique
 
 Ce notebook relie trois fils du cours qui ne se touchaient pas :
 
@@ -38677,9 +38677,9 @@ Parce que la politique d'exploration est du **code** : la rejouer sur l'arbre en
 - **[RL-17 — Reward tampering](RL-17-Reward-Tampering-Python.ipynb)** : le carnet suivant de la serie -- ce qu'un signal de recompense peut etre manipule.
 - **Jumeau C#** → [RL-16-Dream-RSI-CSharp](RL-16-Dream-RSI-CSharp.ipynb) — le même carnet, porté en C#.
 - **[RL-13 — Curiosite RND](RL-13-Curiosite-RND-Python.ipynb)** : la meme famille (exploration), traitee par un bonus de nouveaute appris plutot que par un arbre de decouverte.
-- **[PT_08 — GRPO from scratch sur env jouet](../GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- la meme exigence pedagogique, ecrire la mecanique pour la voir.
+- **[PT-08 — GRPO from scratch sur env jouet](../GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb)** : la frontiere RL -> GenAI posee par le README de la serie -- la meme exigence pedagogique, ecrire la mecanique pour la voir.
 - Lectures : Zheng et al., *Dream-RSI: Recursive Self-Improvement through Evolving Worlds*, arXiv:2609.14858 (la source du carnet) ; Sutton (1990) pour Dyna, dont le transpose est [RL-08](RL-08-Dyna-Q-Planification-Python.ipynb).
-",,,,,,,,11cd15869635ca4b,,,,,,,,,,,,,,,
+",,,,,,,,88a6a686d43e3393,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-CSharp.ipynb,399f826f,markdown,fr,adb4fd3a696a6086,"# RL-17 : Manipulation de la récompense en C#
 
 **Durée :** 35–40 minutes · **Noyau :** .NET 9 / C#
