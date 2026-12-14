@@ -282,7 +282,7 @@ Le champ admet **deux natures** : un chemin repo-relatif, ou un **sentinel séma
 | **service payant** (`openai`, `anthropic`, `replicate`, …) | **erreur** | C'est précisément le service dont on cherche à s'affranchir. Flaggé `free_alternative_is_paid_service` (MAJOR). |
 | autre valeur non-chemin | **erreur** | Ne résout vers rien que le lecteur puisse suivre. Flaggé `free_alternative_unresolvable` (MINOR). |
 
-Un **basename nu** (`10_LocalLlama.ipynb`) est un chemin imprécis, pas un sentinel : le lecteur ne peut pas le suivre et la dual-base ne le résout pas. Le checker ne le résout **pas** par `glob` sur l'arbre — ça ferait taire le finding sans corriger la référence, et deviendrait ambigu au premier basename partagé. **On répare la donnée, pas le détecteur.**
+Un **basename nu** (`Texte-10-LocalLlama-Python.ipynb`) est un chemin imprécis, pas un sentinel : le lecteur ne peut pas le suivre et la dual-base ne le résout pas. Le checker ne le résout **pas** par `glob` sur l'arbre — ça ferait taire le finding sans corriger la référence, et deviendrait ambigu au premier basename partagé. **On répare la donnée, pas le détecteur.**
 
 Implémentation : `scripts/audit/check_cost_metadata.py`, litmus 4.
 

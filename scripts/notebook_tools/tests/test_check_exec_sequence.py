@@ -47,7 +47,7 @@ class TestVerdict:
         assert ces.sequence_verdict([]) == "EMPTY"
 
     def test_restarted_kernel_tail_one(self):
-        # the 10_LocalLlama signature: [..., 1] at the end = re-run cell
+        # the Texte-10-LocalLlama-Python signature: [..., 1] at the end = re-run cell
         assert ces.sequence_verdict([2, 3, 4, 5, 4, 5, 6, 7, 8, 9, 10, 1]) \
             == "NOT_FROM_1"
 

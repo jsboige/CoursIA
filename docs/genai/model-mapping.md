@@ -116,7 +116,7 @@ Liste à finaliser en tranche 2 par lecture cellule par cellule.
 - Découpage proposé : `GenAI/Texte + SemanticKernel` (tranche 2), `GenAI/Audio` (tranche 3), `ML + SymbolicAI` (tranche 4), `Config + scripts + QC` (tranche 5)
 - PRs connexes observées :
   - #14851 MERGED 2026-09-06 : `fix(genai,#14838): prepare_for_api garantit max_size_kb` — gel des substitutions de modèle tant que la table canonique n'est pas publiée.
-  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/10_LocalLlama.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
+  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
 
 ## 8. Validation API — tranche 2, 2026-09-09 (gel levé)
 
@@ -160,12 +160,12 @@ Compte strict des identifiants OBS (hors conservations §4) par fichier, `origin
 | `SemanticKernel/03-SemanticKernel-Agents.ipynb` | 4 |
 | `SemanticKernel/01-SemanticKernel-Intro.ipynb` | 4 |
 | `Texte/6_PDF_Web_Search.ipynb` | 3 |
-| `Texte/19_OWUI_Orchestration.ipynb` | 2 |
+| `Texte/Texte-19-OWUI_Orchestration-Python.ipynb` | 2 |
 | `SemanticKernel/02-SemanticKernel-Advanced.ipynb` | 2 |
-| `Texte/22_Evaluating_Generated_Text.ipynb` | 1 |
+| `Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb` | 1 |
 | `Texte/1_OpenAI_Intro.ipynb` | 1 |
 
-Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/10_LocalLlama.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
+Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-LocalLlama-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
 
 ### 8.6 Substitution d'endpoint exécutée — SK/04 §6 (issue #15431)
 

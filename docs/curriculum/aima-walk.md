@@ -156,10 +156,10 @@ sont nommés en **Angles morts** en fin de page.
 
 ### Phase 11 — Langage et LLM (AIMA ch. 23-24, actualisés) — GenAI/Texte, ~2 h 30
 
-23. **[`01_OpenAI_Intro.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)** (30 min) + **[`02_PromptEngineering.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb)**
+23. **[`Texte-01-OpenAI_Intro-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)** (30 min) + **[`Texte-02-PromptEngineering-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb)**
     (45 min) — API, prompting. *Suppose : prérequis 4 (clé API).*
-24. **[`05_RAG_Modern.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb)** (45 min) — retrieval-augmented generation.
-25. **[`08_Reasoning_Models.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/08_Reasoning_Models.ipynb)** (30 min) — modèles de raisonnement — ce qu'AIMA
+24. **[`Texte-05-RAG_Modern-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-05-RAG_Modern-Python.ipynb)** (45 min) — retrieval-augmented generation.
+25. **[`Texte-08-Reasoning_Models-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-08-Reasoning_Models-Python.ipynb)** (30 min) — modèles de raisonnement — ce qu'AIMA
     appelait « agents logiques », relu en 2026.
 
 ### Épilogue — Où le corpus dépasse AIMA, ~45 min

@@ -16,12 +16,12 @@
         "fondations-texte"
       ],
       "notebooks": [
-        "GenAI/Texte/01_OpenAI_Intro.ipynb",
-        "GenAI/Texte/02_PromptEngineering.ipynb",
-        "GenAI/Texte/03_Structured_Outputs.ipynb",
-        "GenAI/Texte/03b_Typed_Decisions_System1.ipynb",
-        "GenAI/Texte/03c_Constrained_Decoding_Python.ipynb",
-        "GenAI/Texte/04_Function_Calling.ipynb"
+        "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
+        "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
+        "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
+        "GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb",
+        "GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb",
+        "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb"
       ]
     },
     {
@@ -45,10 +45,10 @@
         "appel-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/10_LocalLlama.ipynb",
-        "GenAI/Texte/10b_Inference_Mechanics.ipynb",
-        "GenAI/Texte/10c_Long_Context_Strategies.ipynb",
-        "GenAI/Texte/11_Quantization.ipynb"
+        "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
+        "GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
+        "GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb",
+        "GenAI/Texte/Texte-11-Quantization-Python.ipynb"
       ]
     },
     {
@@ -59,9 +59,9 @@
         "stockage-rag"
       ],
       "notebooks": [
-        "GenAI/Texte/13_Agentic_Orchestration.ipynb",
-        "GenAI/Texte/14_Persistent_Memory.ipynb",
-        "GenAI/Texte/14b_Paginated_Memory-Python.ipynb",
+        "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
+        "GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb",
+        "GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-06-KernelMemory-InProcess-CSharp.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb"
       ]
@@ -94,8 +94,8 @@
         "appel-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
-        "GenAI/Texte/13b_Agent_Evaluation.ipynb"
+        "GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb",
+        "GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb"
       ]
     },
     {
@@ -117,8 +117,8 @@
       "description": "Detours .NET (TensorSharp, LLamaSharp, ORTGenAI) : montrer que la meme inference tient sur plusieurs runtimes. Jamais une branche principale : si l'apprenant est en Python, il passe ; s'il vient du .NET, il a un point d'entree.",
       "branch": "inference-service",
       "notebooks": [
-        "GenAI/Texte/10d_TensorSharp_DotNet_Inference.ipynb",
-        "GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb"
+        "GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb",
+        "GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb"
       ]
     },
     {
@@ -126,9 +126,9 @@
       "description": "Detour cross-cutting : caches de production, routage et repli, exploitation (observabilite, couts, quotas). La branche principale n'integre pas ces carnets ; un ingenieur qui les prend en detour comprend pourquoi la latence n'est pas un seul chiffre.",
       "branch": "inference-service",
       "notebooks": [
-        "GenAI/Texte/09d_Production_Caches.ipynb",
-        "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
-        "GenAI/Texte/09e_Production_Exploitation.ipynb"
+        "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
+        "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
+        "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb"
       ]
     },
     {

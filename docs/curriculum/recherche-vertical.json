@@ -11,8 +11,8 @@
       "notebooks": [
         "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
-        "GenAI/Texte/10b_Inference_Mechanics.ipynb",
-        "GenAI/Texte/22_Evaluating_Generated_Text.ipynb"
+        "GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
+        "GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb"
       ]
     },
     {
@@ -54,10 +54,10 @@
       "id": "mesurer-un-systeme",
       "description": "Mesurer ce qu'un systeme coute reellement : decoding speculatif (acceleration reelle contre cout), modele roofline et bande passante memoire, quantization etudee bit a bit, debit-memoire-cout par materiel. Les benchmarks sont reproductibles sur notre propre station : un chiffre de performance sans protocole de mesure n'est pas de la recherche, c'est de la communication.",
       "notebooks": [
-        "GenAI/Texte/10g_Speculative_Decoding.ipynb",
-        "GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb",
-        "GenAI/Texte/11_Quantization.ipynb",
-        "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb"
+        "GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb",
+        "GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb",
+        "GenAI/Texte/Texte-11-Quantization-Python.ipynb",
+        "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb"
       ]
     },
     {

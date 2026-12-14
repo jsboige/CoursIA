@@ -110,7 +110,7 @@ HINT_RE = re.compile(
 # header with prose body, same pattern as `### Step 4: Save Configuration`).
 # `Piste N : Titre` joins the same class (2026-10-11, #16472): the four
 # `### Piste 1..4 : ... (intermediaire/avance)` headings of
-# GenAI/Texte/11_Quantization.ipynb cell 46 open REAL numbered exercise
+# GenAI/Texte/Texte-11-Quantization-Python.ipynb cell 46 open REAL numbered exercise
 # sections (prose body with numbered instructions, GPU-scope preamble), and
 # were re-confirmed false positives 22 consecutive feeder wakes in a row
 # (worktree g1-residu-petits-domaines). Corpus-bounded by measurement: these

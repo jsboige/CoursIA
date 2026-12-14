@@ -1737,7 +1737,7 @@ extract_with_gazetteer(TEST[0])
 # P, R, F1, *_ = entity_prf1(TEST, preds)
 # print(f""avec gazetteer : P={P:.3f} R={R:.3f} F1={F1:.3f}"")
 # print(f""sans gazetteer : P={resultats['complet'][0]:.3f} R={resultats['complet'][1]:.3f} F1={resultats['complet'][2]:.3f}"")",,,,,,,,48acefb41b25c1cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b36a5af0ca83,"## À retenir
+MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,c9b9e714440535a6,"## À retenir
 **La structure comme hypothèse, la mesure comme preuve.**
 
 
@@ -1751,15 +1751,15 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b3
 6. **Une ablation mesurée** qui identifie la casse/forme comme signal dominant sur ce split, le contexte ±1 comme redondant et le bigramme comme légèrement nuisible à cette échelle ;
 7. **Une analyse d'erreurs croisée** sur trois systèmes, séparant les difficultés qui viennent des données de celles qui viennent du modèle ou de l'optimiseur.
 
-**Ce que le CRF enseigne au-delà du NER.** La prédiction structurée repose sur une idée unique, et ce notebook la rend tangible : **les sorties d'un modèle portent entre elles des contraintes que les entrées seules ne fournissent pas**. Un classifieur qui les ignore produit des réponses localement plausibles et globalement impossibles — un `I-ORG` sans organisation ouverte, une frontière d'entité coupée en deux. Cette idée irrigue tout le TAL moderne : le décodage contraint des grands modèles de langue (grammaires, JSON Schema du notebook `03_Structured_Outputs`, sorties structurées) en est le descendant direct sur un espace d'étiquettes bien plus vaste.
+**Ce que le CRF enseigne au-delà du NER.** La prédiction structurée repose sur une idée unique, et ce notebook la rend tangible : **les sorties d'un modèle portent entre elles des contraintes que les entrées seules ne fournissent pas**. Un classifieur qui les ignore produit des réponses localement plausibles et globalement impossibles — un `I-ORG` sans organisation ouverte, une frontière d'entité coupée en deux. Cette idée irrigue tout le TAL moderne : le décodage contraint des grands modèles de langue (grammaires, JSON Schema du notebook `Texte-03-Structured_Outputs-Python`, sorties structurées) en est le descendant direct sur un espace d'étiquettes bien plus vaste.
 
 **Limites honnêtes.** Le corpus est minuscule : les ordres de grandeur ne se transfèrent pas à l'échelle industrielle, et une entité vaut environ 10 points de F1. Les écarts fins de l'ablation sont donc à lire comme des **ordres**, pas des décimales. L'implémentation est un linear-chain : elle ne couvre ni les CRF semi-markoviens (segments), ni les CRF d'ordre supérieur, ni l'inférence approchée sur des structures générales — ces extensions existent, et le cadre forward/backward de ce notebook en est le point de départ.
 
 **Références** : Lafferty, McCallum & Pereira 2001, « Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data » (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* (Foundations and Trends in Machine Learning) — source des équations des sections 3 et 4 ; Okazaki 2007, **CRFsuite** (l'implémentation témoin) ; Tjong Kim Sang & De Meulder 2003, évaluation CoNLL-2003 — la convention des métriques strictes de la section 6.
 
-**Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `23_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `03_Structured_Outputs`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (23) vers l'étiquetage structuré construit from scratch (25).
+**Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `23_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `Texte-03-Structured_Outputs-Python`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (23) vers l'étiquetage structuré construit from scratch (25).
 
-**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,8c86b36a5af0ca83,,,,,,,,,,,,,,,
+**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,c9b9e714440535a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,13393e23,markdown,fr,1f9298e2afa659e6,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](03_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](05-HMM-Viterbi.ipynb)
@@ -3763,13 +3763,13 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdow
 
 </details>
 ",,,,,,,,ba113d083fa1838e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,62895e0bb03cd5f6,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,b1f77087833233ac,"## Pour aller plus loin
 
 **Carnet suivant** : [04_PCFG_CYK_Parsing.ipynb](04_PCFG_CYK_Parsing.ipynb) — une autre prédiction structurée : la structure de sortie est un arbre, et la programmation dynamique (CYK) y joue le rôle de Viterbi.
 
 - **Lectures** : Lafferty, McCallum & Pereira 2001 (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* — la référence des équations des sections 3 et 4.
-- **Dans le dépôt** : [05-HMM-Viterbi.ipynb](05-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `03_Structured_Outputs`), descendantes directes de la contrainte de sortie.
-",,,,,,,,62895e0bb03cd5f6,,,,,,,,,,,,,,,
+- **Dans le dépôt** : [05-HMM-Viterbi.ipynb](05-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `Texte-03-Structured_Outputs-Python`), descendantes directes de la contrainte de sortie.
+",,,,,,,,b1f77087833233ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,630ab4d35ce87a91,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](03_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](05-HMM-Viterbi.ipynb)

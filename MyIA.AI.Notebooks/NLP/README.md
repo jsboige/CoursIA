@@ -76,7 +76,7 @@ De même, le rappel `Recall@3` de 06 mesure les documents pertinents retrouvés 
 
 Le carnet 09 ([Python](09-FastText-Subword-Vectors.ipynb) · [C#](09-FastText-Subword-Vectors-CSharp.ipynb)) illustre une somme pédagogique de sous-mots sans hachage. La comparaison des unités textuelles de 01 se prolonge dans [RAG-04 — Tokenisation](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb). La recherche lexicale de 06 prépare [RAG-02 — Recherche avancée](../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb), tandis que les vecteurs de 07–09 donnent des repères pour [RAG-03 — Embeddings](../GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb).
 
-La série [GenAI/Texte](../GenAI/Texte/README.md) étudie ensuite l'usage des LLM : prompts, génération, outils et évaluation. [Texte-22 — Évaluer le texte généré](../GenAI/Texte/22_Evaluating_Generated_Text.ipynb) prolonge la question commune de ce parcours : quelle observation autorise réellement la conclusion annoncée ?
+La série [GenAI/Texte](../GenAI/Texte/README.md) étudie ensuite l'usage des LLM : prompts, génération, outils et évaluation. [Texte-22 — Évaluer le texte généré](../GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) prolonge la question commune de ce parcours : quelle observation autorise réellement la conclusion annoncée ?
 
 ## Ressources — tous niveaux
 

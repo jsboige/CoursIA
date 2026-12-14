@@ -139,17 +139,17 @@ def main():
             'Video/04-Applications/04-4-Production-Video-Pipeline.ipynb',
         ],
         'Texte': [
-            'Texte/01_OpenAI_Intro.ipynb',
-            'Texte/02_PromptEngineering.ipynb',
-            'Texte/03_Structured_Outputs.ipynb',
-            'Texte/04_Function_Calling.ipynb',
-            'Texte/05_RAG_Modern.ipynb',
-            'Texte/06_PDF_Web_Search.ipynb',
-            'Texte/07_Code_Interpreter.ipynb',
-            'Texte/08_Reasoning_Models.ipynb',
-            'Texte/09_Production_Patterns.ipynb',
-            'Texte/10_LocalLlama.ipynb',
-            'Texte/11_Quantization.ipynb',
+            'Texte/Texte-01-OpenAI_Intro-Python.ipynb',
+            'Texte/Texte-02-PromptEngineering-Python.ipynb',
+            'Texte/Texte-03-Structured_Outputs-Python.ipynb',
+            'Texte/Texte-04-Function_Calling-Python.ipynb',
+            'Texte/Texte-05-RAG_Modern-Python.ipynb',
+            'Texte/Texte-06-PDF_Web_Search-Python.ipynb',
+            'Texte/Texte-07-Code_Interpreter-Python.ipynb',
+            'Texte/Texte-08-Reasoning_Models-Python.ipynb',
+            'Texte/Texte-09-Production_Patterns-Python.ipynb',
+            'Texte/Texte-10-LocalLlama-Python.ipynb',
+            'Texte/Texte-11-Quantization-Python.ipynb',
         ]
     }
 

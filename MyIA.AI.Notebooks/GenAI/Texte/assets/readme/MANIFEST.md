@@ -14,20 +14,20 @@ Provenance de chaque figure (convention d'indexation **all-cells** du module `ex
 
 ```bash
 SR=MyIA.AI.Notebooks/GenAI/Texte
-python scripts/notebook_tools/notebook_tools.py figures-extract "GenAI/Texte/16_Scaling_Test_Time_Compute.ipynb" \
+python scripts/notebook_tools/notebook_tools.py figures-extract "GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb" \
   --cell 11 --output "$SR/assets/readme/texte-scaling-passk.png" \
   --alt "<alt-text FR>" --description-visuelle "<ce que la figure montre>" \
   --serie-root "$SR" --no-manifest
-# idem --cell 16 sur 16_Scaling... et --cell 18 sur 17_Native_Reasoning_vs_Scaling.ipynb
+# idem --cell 16 sur 16_Scaling... et --cell 18 sur Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb
 ```
 
 **`--no-manifest` est obligatoire sur cette série** : les sections ci-dessous sont en `## <fichier>.png` (canonical c.767) et l'append par défaut de l'outil **remplace le bloc de même nom** — il détruirait les champs mesurés `Description visuelle` / `Contenu réel vérifié` et leurs blocs d'audit datés. Mesuré : sans le drapeau, `Contenu réel vérifié` passe de 6 à 5 occurrences sur ce fichier (l'option a été ajoutée par cette PR, avec un test de contrôle positif qui épingle ce comportement). **Aucun organe ne détecte aujourd'hui la dérive PNG ↔ sortie de cellule** — c'est le résidu de #16275, hors de ce correctif.
 
 | Figure | Fichier | Dimensions | Poids | Source (notebook · cellule · output) | Sujet |
 |--------|---------|------------|-------|--------------------------------------|-------|
-| Scaling pass@k | `texte-scaling-passk.png` | 715×462 | 31,2 Ko | `16_Scaling_Test_Time_Compute.ipynb` · cellule 11 · output 0 | Courbes de scaling pass@k par bucket de difficulté (Snell 2024) |
-| BoN vs Réflexion | `texte-bon-vs-reflex.png` | 715×462 | 23,1 Ko | `16_Scaling_Test_Time_Compute.ipynb` · cellule 16 · output 0 | Best-of-N parallèle vs Réflexion séquentielle — frontière compute-optimal |
-| Raisonnement vs Scaling | `texte-reason-vs-scale.png` | 770×505 | 47,0 Ko | `17_Native_Reasoning_vs_Scaling.ipynb` · cellule 18 · output 0 | Raisonnement natif vs scaling hand-rolled, comparaison cost-normalisée |
+| Scaling pass@k | `texte-scaling-passk.png` | 715×462 | 31,2 Ko | `Texte-16-Scaling_Test_Time_Compute-Python.ipynb` · cellule 11 · output 0 | Courbes de scaling pass@k par bucket de difficulté (Snell 2024) |
+| BoN vs Réflexion | `texte-bon-vs-reflex.png` | 715×462 | 23,1 Ko | `Texte-16-Scaling_Test_Time_Compute-Python.ipynb` · cellule 16 · output 0 | Best-of-N parallèle vs Réflexion séquentielle — frontière compute-optimal |
+| Raisonnement vs Scaling | `texte-reason-vs-scale.png` | 770×505 | 47,0 Ko | `Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb` · cellule 18 · output 0 | Raisonnement natif vs scaling hand-rolled, comparaison cost-normalisée |
 
 **Total** : 3 figures, 101,3 Ko. **Politique** (#5654) : ≤200 Ko/fichier, downscale ≤1200 px max. Ces sorties sont des **courbes matplotlib** (line-art + étiquettes de texte) : **PNG lossless natif** préféré à WebP pour préserver la netteté du texte (plots déjà petits, 23–47 Ko natifs). 3 figures = toutes les sorties PNG du module (pas de padding). Arc narratif : (1) scaling du test-time compute — combien d'échantillons pour quelle difficulté ; (2) compute-optimal — parallèle vs séquentiel à budget égal ; (3) cost-normalisé Snell — le raisonnement natif d'un gros modèle vaut-il un scaling hand-rolled ?
 
@@ -37,7 +37,7 @@ python scripts/notebook_tools/notebook_tools.py figures-extract "GenAI/Texte/16_
 
 ## texte-scaling-passk.png
 
-- **Source** : notebook `16_Scaling_Test_Time_Compute.ipynb` (cellule 11, output 0)
+- **Source** : notebook `Texte-16-Scaling_Test_Time_Compute-Python.ipynb` (cellule 11, output 0)
 - **Description visuelle** : Line plot matplotlib 715×462 sur fond majoritairement **blanc cassé** (RGB 80×80 mean R247/G246/B246 std 21/22/21 — variance très basse, signature canonique d'un plot blanc avec peu de pixels colorés : les courbes + axes + grille occupent une fraction minoritaire de la surface), titre intégré en haut « Scaling du test-time compute (BoN) par difficulte ». **3 courbes de marqueurs cercles** : une **verte** (facile) et une **bleue** (moyen) qui forment un plateau horizontal à y=1.0 de x=1 à x=6 (ces deux courbes se superposent quasi exactement — le vert ne se distingue qu'en légende) ; une **rouge** (difficile) en montée monotone de y=0.50 (x=1) → y=0.58 (x=2) → y=0.67 (x=4) → y=0.75 (x=6), **encore croissante à k=6** (pas de plateau dans la plage observée). **Grille pâle horizontale** (lignes pointillées à 0.2/0.4/0.6/0.8/1.0). **Légende en bas-gauche** listant les 3 codes couleur. Lecture pédagogique = le scaling BoN **sature dès k=1** sur les buckets faciles/moyens et **continue de payer** sur le bucket difficile jusqu'au bout de la plage, sans converger vers 1.0.
 - **Contenu réel vérifié** : Figure 715×462, titre centré en haut « Scaling du test-time compute (BoN) par difficulte ». **Axes annotés explicitement** : axe X = « Budget d'echantillons k (test-time compute) » avec valeurs discrètes 1, 2, 4, 6 ; axe Y = « pass@k (taux de succes estime) » de 0.0 à 1.0. **3 courbes de marqueurs** (lignes simples avec cercles) :
   - **Facile (vert)** : plateau à 1.0 sur tout le budget k=1→6 (le modèle résout déjà dès k=1)
@@ -51,7 +51,7 @@ python scripts/notebook_tools/notebook_tools.py figures-extract "GenAI/Texte/16_
 
 ## texte-bon-vs-reflex.png
 
-- **Source** : notebook `16_Scaling_Test_Time_Compute.ipynb` (cellule 16, output 0)
+- **Source** : notebook `Texte-16-Scaling_Test_Time_Compute-Python.ipynb` (cellule 16, output 0)
 - **Description visuelle** : Bar plot matplotlib 715×462 (grouped bars) sur fond blanc cassé avec la palette **la plus saturée** des 3 figures (RGB 80×80 mean R227/G191/B186 std 43/65/89 — B plus étalé que R/G car le violet Réflexion tire B vers le haut, std B=89 le plus élevé des 3 figures), titre intégré « Compute-optimal : strategie gagnante selon la difficulte ». **6 barres groupées par 2** sur 3 clusters de l'axe X (facile / moyen / difficile) : **orange vif** = BoN parallèle (pass@4), **violet-mauve** = Réflexion séquentielle (K=4). Lecture des hauteurs : **facile** = BoN 1.00 ≈ Réflexion 1.00 (barres jumelles au plafond, indiscernables) ; **moyen** = BoN 1.00 ≈ Réflexion 1.00 (idem) ; **difficile** = BoN 0.67 vs Réflexion 0.75 (**le violet domine**, la discrimination compute-optimale apparaît exactement là où Snell la prédit). **Légende en haut-droite** avec carré orange × carré violet (recouvre légèrement le sommet des barres « moyen »). Axes sans label explicite sur X (catégoriel), Y = 0.0 à 1.0. **Précision de mesure** : ce verdict décrit **une réalisation, pas une loi** — le bucket décisif compte **4 énoncés** (Réflexion en résout 3), l'écart 0.67/0.75 tient dans la marge d'un seul énoncé, et le décodage est échantillonné (`temperature=0.7`) sans graine ; six appels vides côté Réflexion sont comptés comme échecs, le 0.75 est donc une borne inférieure (section 4 du notebook, limites honnêtes G.2). Ce document décrit le run committé ; il ne tranche pas statistiquement la frontière compute-optimale.
 - **Contenu réel vérifié** : Figure 715×462, titre centré en haut « Compute-optimal : strategie gagnante selon la difficulte ». **Axe Y** = « Taux de succes » de 0.0 à 1.0 ; **axe X** = 3 buckets discrets (facile / moyen / difficile) sans label d'axe explicite. **6 barres groupées par 2** (BoN orange + Réflexion violet) :
   - **Facile** : BoN = 1.00, Réflexion = 1.00 → **egal**
@@ -65,7 +65,7 @@ python scripts/notebook_tools/notebook_tools.py figures-extract "GenAI/Texte/16_
 
 ## texte-reason-vs-scale.png
 
-- **Source** : notebook `17_Native_Reasoning_vs_Scaling.ipynb` (cellule 11, output 0)
+- **Source** : notebook `Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb` (cellule 11, output 0)
 - **Description visuelle** : Line plot + scatter matplotlib 770×505 sur fond blanc cassé (RGB 80×80 mean R245/G245/B245 std 23/22/23 — variance basse, même signature que scaling-passk.png car line-art éparse sur fond blanc), titre intégré « Raisonnement natif vs scaling hand-rolled (cost-normalise) ». **6 séries** distinguées par couleur (vert facile / bleu moyen / rouge difficile) ET par marqueur (cercle pour BoN, X pour r1 single-shot), organisées en 2 strates : **3 courbes BoN** (vert/bleu/rouge cercles, lignes simples) qui montrent la montée du pass@k vs tokens dépensés — les courbes verte/bleue s'écrasent à 1.0 dès x=30-386 (plateau), la courbe rouge monte de y=0.25 (x=73) → y=0.40 (x=146) → y=0.50 (x=292) → y=0.50 (x=438) puis plafonne ; **3 points isolés r1** (croix) à y=1.0 single-shot : vert facile à x=232, bleu moyen à x=553, rouge difficile à x=1213. **Légende en bas-droite** listant les 6 séries. Lecture pédagogique = le point **rouge r1 difficile** (x=1213, y=1.0) se situe **au-dessus** de l'extrapolation de la courbe BoN difficile (qui plafonne à 0.50) → le raisonnement natif (deepseek-r1) **gagne au coût-égal** sur le bucket difficile, là où BoN llama-3.3-70b-instruct investit 438 tokens pour 50%.
 - **Contenu réel vérifié** : Figure 770×505, titre centré en haut « Raisonnement natif vs scaling hand-rolled (cost-normalise) ». **Axes annotés explicitement** : axe X = « Tokens depenses (cout test-time compute) » de 0 à ~1250 (ticks jusqu'à 1200) ; axe Y = « Taux de succes (pass@k / single-shot) » de 0.0 à 1.0. **6 séries** (3 buckets × 2 stratégies), toutes à pass-rate = 1.0 sauf la courbe rouge :
   - **BoN facile (vert cercles)** : plateau 1.0 de x=30 à x=281

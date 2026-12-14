@@ -156,7 +156,7 @@ regexes = [
 # are non-secrets, so no rotation applies. Kept as stopwords (substring match on
 # the finding) rather than paths, so a REAL secret in the same file still fails.
 #   abcd1234           sample .env block in a MARKDOWN cell of
-#                      GenAI/Texte/10_LocalLlama.ipynb ("sk-abcd1234ABCD1423")
+#                      GenAI/Texte/Texte-10-LocalLlama-Python.ipynb ("sk-abcd1234ABCD1423")
 #   SECRET-KEY         same cell: "sk-MINI-SECRET-KEY", "sk-MEDIUM-SECRET-KEY"
 #   dummy_key          "dummy_key_for_validation" in
 #                      GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb

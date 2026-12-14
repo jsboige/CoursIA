@@ -207,7 +207,7 @@ def family(path: str) -> str:
 def subseries(path: str) -> tuple[str, str]:
     """(famille, sous-serie) = 2 premiers segments apres `MyIA.AI.Notebooks/`.
 
-    Pour `MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb` :
+    Pour `MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` :
         famille = `GenAI`, sous-serie = `Texte`.
     Pour les fichiers a la racine de la famille (`MyIA.AI.Notebooks/GenAI/x.ipynb`) :
         sous-serie = '' (racine de famille).
@@ -280,8 +280,8 @@ def index_zero_padded(stem: str) -> bool | None:
     La LETTRE D'ACCRETION fait partie de l'index (`03b_`, `09e_`, `01b-`) :
     la tete reste zero-padee. L'ancien motif exigeait un separateur
     immediatement apres les chiffres et rendait donc `None` -- classe
-    `ambigu` -- sur 14 carnets reels de `main` (`03b_Typed_Decisions_System1`,
-    `09e_Production_Exploitation`, ...).
+    `ambigu` -- sur 14 carnets reels de `main` (`Texte-03b-Typed_Decisions_System1-Python`,
+    `Texte-09e-Production_Exploitation-Python`, ...).
     Mesure du 2026-11-05 (#24678) : le bucket `ambigu` passe de 40 a 26,
     sans qu'un seul nom du depot change.
 
@@ -557,7 +557,7 @@ def build_entries(paths: list[str], specs: dict[str, str | None],
 #
 # (filename, classification_attendue, kernelspec_attendu, index_attendu)
 CASES = (
-    ("01_OpenAI_Intro.ipynb", CLASSIF_CONFORME, "python3", "1"),
+    ("Texte-01-OpenAI_Intro-Python.ipynb", CLASSIF_CONFORME, "python3", "1"),
     ("00_Introduction.ipynb", CLASSIF_CONFORME, "python3", "0"),
     # Base implicite `a` : « Foo.ipynb » sans index = conforme, pas ambigu
     # (le garde voisin ne le classe pas comme collision car pas d'index).
@@ -565,10 +565,10 @@ CASES = (
     # Variante b/c : « 2.3b-... » est conforme (lettre accolee, cf convention §1).
     ("2.3b-Naive-Bayes.ipynb", CLASSIF_CONFORME, "python3", "2.3b"),
     ("2.8c-Borne-Temoin.ipynb", CLASSIF_CONFORME, "python3", "2.8c"),
-    # Sous-serie : `Texte/03_Structured_Outputs.ipynb` (idx=3, sous-serie `Texte`).
+    # Sous-serie : `Texte/Texte-03-Structured_Outputs-Python.ipynb` (idx=3, sous-serie `Texte`).
     # La classification regarde l'idx + le kernelspec -- pas la sous-serie.
     # Le test verifie donc juste que le filename sous-serie est bien parse.
-    ("03_Structured_Outputs.ipynb", CLASSIF_CONFORME, "python3", "3"),
+    ("Texte-03-Structured_Outputs-Python.ipynb", CLASSIF_CONFORME, "python3", "3"),
     # Variant multi-kernel : suffix Csharp (.NET Interactive).
     # le kernelspec simule doit etre un nom CONNU de
     # `KERNEL_FAMILIES` (`dotnet-interactive`, `python`, etc.) --
@@ -611,7 +611,7 @@ CASES = (
     ("MGS-26-Equilibrium.ipynb", CLASSIF_AMBIGU, None, None),
     # Ambigu : kernel LU et explicitement hors liste connue (signal
     # exige par body #15488 -- distinct du kernel None).
-    ("22_Evaluating_Generated_Text.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
+    ("Texte-22-Evaluating_Generated_Text-Python.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
     # Ambigu : suffixe de langue non reconnu ET kernel LU inconnu.
     # la conjonction est necessaire -- un suffixe non
     # pair (`-Rust`) seul peut signaler un single-rendering sans twin.
@@ -628,8 +628,8 @@ CASES = (
     ("Freeform-Notes.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", None),
     # Lettre d'accretion : la tete `03` / `09` EST zero-padee. L'ancien motif
     # rendait None => ambigu sur 14 carnets reels (#24678).
-    ("03b_Typed_Decisions_System1.ipynb", CLASSIF_CONFORME, "python3", "3b"),
-    ("09e_Production_Exploitation.ipynb", CLASSIF_CONFORME, "python3", "9e"),
+    ("Texte-03b-Typed_Decisions_System1-Python.ipynb", CLASSIF_CONFORME, "python3", "3b"),
+    ("Texte-09e-Production_Exploitation-Python.ipynb", CLASSIF_CONFORME, "python3", "9e"),
     # Serie a prefixe + lettre d'accretion : le numero+lettre EST l'index
     # (#20316) -- suffixe de noyau `-Lean` / `-Lean-Python` en derniere
     # position, zero-pad lu sur le numero ecrit. idx appris, conforme.

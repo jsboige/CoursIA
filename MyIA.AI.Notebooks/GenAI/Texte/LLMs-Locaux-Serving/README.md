@@ -25,7 +25,7 @@ Ce backend est le **fournisseur de modèles locaux** du cluster. Il complète le
 
 | Brique | Rôle | Lien |
 |--------|------|------|
-| Notebooks Texte (LocalLlama, Quantization, Production Patterns) | *Démontrent* l'usage d'un LLM local | [9](../09_Production_Patterns.ipynb) · [10](../10_LocalLlama.ipynb) · [11](../11_Quantization.ipynb) |
+| Notebooks Texte (LocalLlama, Quantization, Production Patterns) | *Démontrent* l'usage d'un LLM local | [9](../Texte-09-Production_Patterns-Python.ipynb) · [10](../Texte-10-LocalLlama-Python.ipynb) · [11](../Texte-11-Quantization-Python.ipynb) |
 | [Claudish](../../Vibe-Coding/Claudish/README.md) | Route le tier « Haiku » des assistants de code vers… ce backend vLLM | wire Anthropic → OpenAI |
 | [Open WebUI](../../Plateformes-Conversationnelles/Open-WebUI/README.md) | Expose le modèle aux utilisateurs finaux (multi-tenant) | UI + RAG |
 | Ce backend (cette section) | **Sert le modèle qui alimente les trois précédents** | endpoints OpenAI-compat |

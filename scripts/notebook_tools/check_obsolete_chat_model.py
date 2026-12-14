@@ -71,7 +71,7 @@ il n'est consulte que pour le tier advisory des mentions non consommees.
 Les temoins negatifs calibres sur le triage : la ``test_model`` du carnet
 ``00-3-API-Endpoints-Configuration`` (configuration seulement imprimee et
 sondee via ``/models``) reste silencieuse, le ``dspy.LM`` propose en
-markdown du ``22c_DSPy_Prompt_Compile`` n'est pas vu (markdown), et les
+markdown du ``Texte-22c-DSPy_Prompt_Compile-Python`` n'est pas vu (markdown), et les
 modeles TTS ``gpt-4o-mini-tts`` ne sont jamais accuses.
 
 LIMITES DECLAREES (pas de pretention d'analyse dynamique exhaustive) :
@@ -1176,7 +1176,7 @@ class NotebookScanner:
         ``max_tokens`` qui est un parametre de fonction, une cle de
         configuration ou une charge utile de TTS n'est PAS un parametre de
         l'API -- l'accuser serait faux (temoins mesures : le carnet
-        ``22b_Profil_Cognitif_CHC`` dont le ``max_tokens`` est un argument
+        ``Texte-22b-Profil_Cognitif_CHC-Python`` dont le ``max_tokens`` est un argument
         de fonction, ``providers.py`` dont le ``max_tokens`` configure le
         provider Qwen, ``p5_tts.py`` dont la ``temperature`` est une
         charge utile de synthese vocale).

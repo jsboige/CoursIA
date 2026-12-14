@@ -45,7 +45,7 @@ Le scope #14526 demande de distinguer **workspace, sous-thème, consommateur et 
 - **Claudish** consommé par Claude-Code, Roo-Code, Claw-Systems (route les requêtes Anthropic vers le provider choisi)
 - **SemanticKernel** consommé par les MCP agents
 - **docker-configurations/vllm-zimage** consommé par Open-WebUI (LLM backend)
-- **vLLM** cité dans `Texte/19_OWUI_Orchestration.ipynb` (déploiement local)
+- **vLLM** cité dans `Texte/Texte-19-OWUI_Orchestration-Python.ipynb` (déploiement local)
 
 ### Documents transverses
 
@@ -112,7 +112,7 @@ find MyIA.AI.Notebooks/GenAI/SemanticKernel -type f | wc -l
 # → 143
 
 find MyIA.AI.Notebooks/GenAI/Texte -name "*.ipynb" | wc -l
-# → 30 (dont 19_OWUI_Orchestration.ipynb + 20_OWUI_Native_API.ipynb)
+# → 30 (dont Texte-19-OWUI_Orchestration-Python.ipynb + Texte-20-OWUI_Native_API-Python.ipynb)
 
 find docker-configurations/services/vllm-zimage -type f | wc -l
 # → 3

@@ -992,7 +992,7 @@ class TestPedagogicalRolesRegistry:
             "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
             "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
             "GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb",
-            "GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb",
+            "GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",
         ]
         for path in cites:
             role = reg.get(path)

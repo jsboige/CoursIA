@@ -755,7 +755,7 @@ Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`) couvre les familles listee
 - **Probabilités** (chapitre 4) : `Probas/Infer/` (inférence bayésienne, réseaux de décision, Infer.NET). Entrée : [Infer-01b-Premiers-Modeles](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb)
 - **Jeux** (chapitre 5) : `GameTheory/` (équilibres de Nash, jeux bayésiens, MARL, OpenSpiel). Entrée : [GameTheory-02-NormalForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb)
 - **Apprentissage** (chapitre 6) : `ML/` (classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb)
-- **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)
+- **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)
 - **Trading** : `QuantConnect/` (cours partenaire `partner-course-quant-trading/` + pipelines de recherche `ML-Training-Pipeline/`, stratégies backtestées via QC Cloud). Entrée : [research-ML-RandomForest](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb)
 
 ---

@@ -253,7 +253,7 @@ def _build_count_patterns(units: str) -> tuple[re.Pattern, re.Pattern]:
     `\\s*` absorbe le saut de ligne et lit le premier digit d'une
     liste numerotee comme un compte -- ex. `Etapes:\\n  1. Preparer`
     devient `etapes = 1` (faux positif, Hermes 2026-10-15 sur
-    `GenAI/Texte/03_Structured_Outputs.ipynb` cellule md 19).
+    `GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb` cellule md 19).
     `[ \t]*` preserve les separateurs en espace/tabulation sur la
     meme ligne et tue la classe FP sur les listes numerotees.
 

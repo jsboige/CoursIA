@@ -4,7 +4,7 @@ le meme fournisseur.
 Contexte
 --------
 
-`MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb` porte un **repli
+`MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb` porte un **repli
 autonome** de resolution de la cle, pour le cas ou le carnet est telecharge
 seul dans Colab et que l'organe de la serie
 (`GenAI/shared/helpers/genai_helpers.py`, fonction `resolve_openai_config`)
@@ -67,7 +67,7 @@ CARNET = (
     / "MyIA.AI.Notebooks"
     / "GenAI"
     / "Texte"
-    / "02_PromptEngineering.ipynb"
+    / "Texte-02-PromptEngineering-Python.ipynb"
 )
 
 VARIABLES = (

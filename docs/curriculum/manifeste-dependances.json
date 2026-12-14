@@ -7220,15 +7220,15 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03c_Constrained_Decoding_Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03d_JEPA_PredictionLatente_System1.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/10d_TensorSharp_DotNet_Inference.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/11_Quantization.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/21_LoRA_FineTuning.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03d-JEPA_PredictionLatente_System1-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03e-DecisionAutoregressive-Comparaison-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb"
         ],
         "api_key_count": 8,
         "network_services": [

@@ -20,10 +20,10 @@
         "environnement-stack"
       ],
       "notebooks": [
-        "GenAI/Texte/01_OpenAI_Intro.ipynb",
-        "GenAI/Texte/02_PromptEngineering.ipynb",
-        "GenAI/Texte/03_Structured_Outputs.ipynb",
-        "GenAI/Texte/04_Function_Calling.ipynb"
+        "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
+        "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
+        "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
+        "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb"
       ]
     },
     {
@@ -67,9 +67,9 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/13_Agentic_Orchestration.ipynb",
-        "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
-        "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+        "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
+        "GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb",
+        "GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
         "GenAI/SemanticKernel/fort-boyard-python.ipynb",
         "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
         "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
@@ -97,11 +97,11 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/09_Production_Patterns.ipynb",
-        "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
-        "GenAI/Texte/09d_Production_Caches.ipynb",
-        "GenAI/Texte/09e_Production_Exploitation.ipynb",
-        "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb"
+        "GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
+        "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
+        "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
+        "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb",
+        "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb"
       ]
     },
     {

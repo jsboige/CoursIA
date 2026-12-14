@@ -1,8 +1,8 @@
 # Decision Index — palier `4-9B` : autorégressif local sur le banc typé
 
 > **Statut** : volet A de #28972, Pli 2 de #18204. Mesure faite le **2026-11-30** sur `myia-po-2023`, RTX 3090 24 Go (`cuda:0`, 22,8 Go libres), avec `PelaAI/KnowLine-4B-Gen5.5` (4,21 milliards de paramètres servis par `AutoModelForCausalLM`, BF16).
-> **Comparaison** : même banc typé que [03b_Typed_Decisions_System1.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb) : 48 tickets, split déterministe train/cal/test = 24/12/12. Le banc et les métriques Brier/ECE sont importés des organes existants, pas réimplémentés.
-> **Agrégat** : [`decision_local_2026-11-30.json`](../../scripts/results/decision_local_2026-11-30.json). **Carnet exécuté** : [03e-DecisionAutoregressive-Comparaison-Python.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb).
+> **Comparaison** : même banc typé que [Texte-03b-Typed_Decisions_System1-Python.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb) : 48 tickets, split déterministe train/cal/test = 24/12/12. Le banc et les métriques Brier/ECE sont importés des organes existants, pas réimplémentés.
+> **Agrégat** : [`decision_local_2026-11-30.json`](../../scripts/results/decision_local_2026-11-30.json). **Carnet exécuté** : [Texte-03e-DecisionAutoregressive-Comparaison-Python.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-03e-DecisionAutoregressive-Comparaison-Python.ipynb).
 
 ## Verdict en une phrase
 
@@ -63,7 +63,7 @@ Depuis la racine du dépôt, avec le noyau Python canonique, CUDA et les dépend
 
 ```bash
 python -m papermill \
-  MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb \
+  MyIA.AI.Notebooks/GenAI/Texte/Texte-03e-DecisionAutoregressive-Comparaison-Python.ipynb \
   /tmp/03e-executed.ipynb \
   --cwd . -k python3
 ```
@@ -87,4 +87,4 @@ L'identifiant du commit du banc tiers et le digest canonique vérifié par le ca
 - [decision-models-4b-local-verification.md](decision-models-4b-local-verification.md) — service de `eljiwo/jiwo-4b`, mesure séparée sur 900 items d'une tranche reconstruite.
 - [decision-models-local-verification.md](decision-models-local-verification.md) — palier 0.8B.
 - [decision-models.md](decision-models.md) — relevé de l'index et licences.
-- [03b_Typed_Decisions_System1.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb) — banc typé de référence.
+- [Texte-03b-Typed_Decisions_System1-Python.ipynb](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb) — banc typé de référence.

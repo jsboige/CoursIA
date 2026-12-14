@@ -166,9 +166,9 @@ dans le dossier du 28/11).
 | `GenAI/Image/examples/science-diagrams.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |
 | `GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb` | 3.12.3 | sans barrière | client MCP, sans appel LLM dans le code |
-| `GenAI/Texte/06_PDF_Web_Search.ipynb` | 3.12.11 | API externe | recherche web + LLM |
-| `GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
-| `GenAI/Texte/11_Quantization.ipynb` | 3.11.15 | API externe | quantification par LLM |
+| `GenAI/Texte/Texte-06-PDF_Web_Search-Python.ipynb` | 3.12.11 | API externe | recherche web + LLM |
+| `GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
+| `GenAI/Texte/Texte-11-Quantization-Python.ipynb` | 3.11.15 | API externe | quantification par LLM |
 | `GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb` | 3.12.13 | GPU | OLMoE sur cuda (12,89 Gio lus dans la sortie) |
 | `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
 | `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
@@ -278,7 +278,7 @@ la version **juste**, pas une dette.
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | carnet ajouté par #30963, corrigé en markdown par #31115 (C.3 : pas de ré-exécution) |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv…` | 3.8.0 | hors du dossier du 28/11 |
 | `GenAI/SemanticKernel/08-SemanticKernel-MCP…` | 3.12.3 | hors du dossier du 28/11 |
-| `GenAI/Texte/06_PDF_Web_Search…` | 3.12.11 | hors du dossier du 28/11 |
+| `GenAI/Texte/Texte-06-PDF_Web_Search-Python…` | 3.12.11 | hors du dossier du 28/11 |
 
 **Le cas des neuf carnets « sous PR ouverte » du dossier du 28/11** : leurs PR sont fusionnées,
 mais ces fusions étaient des **renommages** — les carnets restent hors canon (ils figurent toujours

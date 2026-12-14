@@ -7403,10 +7403,10 @@ total = sum(len(v) for v in FICHIERS.values())
 for nom, data in FICHIERS.items():
     print(f""{nom:14s} {len(data):7d} o  entropie {entropie(data):4.2f} bits/octet"")
 print(f""{'total':14s} {total:7d} o"")",,,,,,,,9d7bd23628fae99b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb,89e88ae0,markdown,fr,fe42b85e6c3e4193,"## 5. Le harnais : function calling sur le Swift local
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb,89e88ae0,markdown,fr,1286d98ee89ae59b,"## 5. Le harnais : function calling sur le Swift local
 
 Le LLM n'écrit pas de code : il **appelle deux fonctions** déclarées en JSON Schema, exactement
-comme dans `GenAI/Texte/04_Function_Calling.ipynb` et `18_Semantic_Kernel_Plugins.ipynb`, mais
+comme dans `GenAI/Texte/Texte-04-Function_Calling-Python.ipynb` et `Texte-18-Semantic_Kernel_Plugins-Python.ipynb`, mais
 ici par l'API `tools` d'un endpoint OpenAI-compatible servi localement.
 
 Deux détails mesurés sur ce modèle, et qui comptent :
@@ -7415,7 +7415,7 @@ Deux détails mesurés sur ce modèle, et qui comptent :
   suffisant, sinon la réponse revient vide (le raisonnement a consommé le budget) ;
 - il arrive qu'il recopie la vue entière dans le champ `segment` au lieu de l'identifiant : le
   harnais normalise en relisant l'identifiant qu'il a recopié, et **compte** ces normalisations,
-  parce que c'est un défaut du harnais, pas du triage.",,,,,,,,fe42b85e6c3e4193,,,,,,,,,,,,,,,
+  parce que c'est un défaut du harnais, pas du triage.",,,,,,,,1286d98ee89ae59b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb,a320f5ee,code,fr,571ac02467e110af,"OUTILS = [
     {
         ""type"": ""function"",
@@ -9285,15 +9285,15 @@ print(""controle positif : recette complete acceptee"")",,,,,,,,87a255f61f59a914
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb,cffde7c4,markdown,fr,dee9d801d307a208,"### Lecture du résultat
 
 L'invariant a nommé les colonnes oubliées, puis a accepté la même recette une fois toutes les colonnes traitées. Le contrôle positif compte autant que le négatif : un invariant qui refuserait **tout** serait aussi inutile qu'un invariant qui accepte tout, et le carnet ne saurait pas distinguer les deux sans l'avoir éprouvé dans les deux sens.",,,,,,,,dee9d801d307a208,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb,3d69119e,markdown,fr,a61981cf381ebef5,"## Le harnais Semantic Kernel
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb,3d69119e,markdown,fr,5cb4541d09411edd,"## Le harnais Semantic Kernel
 
-Le carnet 07 écrivait ses schémas d'outils à la main en JSON et postait ses requêtes avec `urllib`. Le dépôt documente déjà le harnais qui fait cela proprement — `Kernel`, plugins `@kernel_function`, `FunctionChoiceBehavior.Auto()` — dans la série GenAI (voir `GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb` et le cas d'étude Medical-Chatbot). Ce carnet **réutilise** ce harnais plutôt que d'en écrire un second.
+Le carnet 07 écrivait ses schémas d'outils à la main en JSON et postait ses requêtes avec `urllib`. Le dépôt documente déjà le harnais qui fait cela proprement — `Kernel`, plugins `@kernel_function`, `FunctionChoiceBehavior.Auto()` — dans la série GenAI (voir `GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb` et le cas d'étude Medical-Chatbot). Ce carnet **réutilise** ce harnais plutôt que d'en écrire un second.
 
 Le plugin expose deux fonctions, exactement les deux familles d'opérations. Le modèle les voit comme des outils ; quand il en choisit une, **la fonction Python s'exécute en processus** et son résultat lui est renvoyé. Ce n'est pas une simulation : le compteur d'appels et la trace des décisions plus bas sont la preuve que la fonction a réellement tourné.
 
 Un piège mesuré sur cette pile : le modèle servi est un modèle de **raisonnement**, et il consomme des jetons de raisonnement avant de choisir. Avec `max_tokens` trop bas, il ne rend ni texte ni appel d'outil — la réponse est vide. La cellule fixe donc un budget large ; c'est un fait mesuré, pas une marge de confort.
 
-Un second comportement, mesuré lors de la première exécution : sur le segment d'octets pseudo-aléatoires, le modèle a répondu en prose — jugeant, à raison, que rien n'y est compressible — **sans appeler la fonction**. `demander_decision` traite ce cas par une **relance unique** : elle cite la réponse en texte libre au modèle et redemande l'appel d'outil. La relance est un appel réel, compté dans `COMPTEUR` ; si le modèle persiste, la passe devient rouge — elle ne choisit pas à sa place.",,,,,,,,a61981cf381ebef5,,,,,,,,,,,,,,,
+Un second comportement, mesuré lors de la première exécution : sur le segment d'octets pseudo-aléatoires, le modèle a répondu en prose — jugeant, à raison, que rien n'y est compressible — **sans appeler la fonction**. `demander_decision` traite ce cas par une **relance unique** : elle cite la réponse en texte libre au modèle et redemande l'appel d'outil. La relance est un appel réel, compté dans `COMPTEUR` ; si le modèle persiste, la passe devient rouge — elle ne choisit pas à sa place.",,,,,,,,5cb4541d09411edd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb,a9a64c0b,code,fr,8aa35e4a1bc3f2e0,"class PluginSegments:
     """"""Plugin Semantic Kernel : les deux operations inversibles, exposees au modele.
 
@@ -13657,10 +13657,10 @@ int total = FICHIERS.Values.Sum(v => v.Length);
 foreach (var (nom, donnees) in FICHIERS)
     Console.WriteLine($""{nom,-14} {donnees.Length,7} o  entropie {Entropie(donnees).ToString(""F2"", CultureInfo.InvariantCulture)} bits/octet"");
 Console.WriteLine($""{""total"",-14} {total,7} o"");",,,,,,,,30869a7726aa525e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,16fe2057,markdown,fr,fe42b85e6c3e4193,"## 5. Le harnais : function calling sur le Swift local
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,16fe2057,markdown,fr,1286d98ee89ae59b,"## 5. Le harnais : function calling sur le Swift local
 
 Le LLM n'écrit pas de code : il **appelle deux fonctions** déclarées en JSON Schema, exactement
-comme dans `GenAI/Texte/04_Function_Calling.ipynb` et `18_Semantic_Kernel_Plugins.ipynb`, mais
+comme dans `GenAI/Texte/Texte-04-Function_Calling-Python.ipynb` et `Texte-18-Semantic_Kernel_Plugins-Python.ipynb`, mais
 ici par l'API `tools` d'un endpoint OpenAI-compatible servi localement.
 
 Deux détails mesurés sur ce modèle, et qui comptent :
@@ -13669,7 +13669,7 @@ Deux détails mesurés sur ce modèle, et qui comptent :
   suffisant, sinon la réponse revient vide (le raisonnement a consommé le budget) ;
 - il arrive qu'il recopie la vue entière dans le champ `segment` au lieu de l'identifiant : le
   harnais normalise en relisant l'identifiant qu'il a recopié, et **compte** ces normalisations,
-  parce que c'est un défaut du harnais, pas du triage.",,,,,,,,fe42b85e6c3e4193,,,,,,,,,,,,,,,
+  parce que c'est un défaut du harnais, pas du triage.",,,,,,,,1286d98ee89ae59b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,34ef787e,code,fr,1773b7ffd64b5d68,"// Harnais LLM : les deux outils declares en JSON Schema (compresser un segment, decouper
 // un segment selon sa structure), le prompt systeme qui arbitre entre eux, et le client
 // HTTP qui poste chaque appel en mesurant sa latence et son usage de jetons.

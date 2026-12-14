@@ -9,9 +9,9 @@
 # sont ancrees sur des fragments identiques, les autres ont un pattern par cote.
 - name: "GenAI 14b Memoire paginee"
   family: "GenAI (Texte)"
-  python: MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-Rust.ipynb
+  python: MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Rust.ipynb
   measures:
     - id: imports_ok
       description: "Banniere d'imports de la cellule d'entete (sans API, memoire pure)"

@@ -342,7 +342,7 @@ def check_notebook(notebook_path: Path, repo_root: Path) -> dict:
     #
     # On ne verifie l'existence QUE des valeurs path-shaped : un sentinel n'est
     # pas un fichier, le flagger = faux positif. Avant #8588 le litmus produisait
-    # 101 FP fleet-wide (55x 'self', 18x '10_LocalLlama.ipynb' base fausse,
+    # 101 FP fleet-wide (55x 'self', 18x 'Texte-10-LocalLlama-Python.ipynb' base fausse,
     # 13x 'ollama', 5x 'N/A'...). Les valeurs path-shaped sont cherchees en
     # dual-base (repo root OU MyIA.AI.Notebooks/, convention majoritaire).
     #

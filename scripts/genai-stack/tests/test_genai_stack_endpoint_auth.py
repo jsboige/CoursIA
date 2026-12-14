@@ -70,7 +70,7 @@ def arbre(tmp_path):
         racine / "Texte" / "H.ipynb",
         ['base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")\n'],
     )
-    # La forme reelle de `10b_Inference_Mechanics` : une cle generique dont la valeur
+    # La forme reelle de `Texte-10b-Inference_Mechanics-Python` : une cle generique dont la valeur
     # mentionne la base vLLM et porte son repli.
     _ecrire_carnet(
         racine / "Texte" / "I.ipynb",
@@ -132,7 +132,7 @@ class TestDecouverte:
         assert "https://api.openai.com/v1" not in trouves
 
     def test_un_repli_mentionne_par_son_expression_vllm_est_decouvert(self, arbre):
-        # Témoin : la forme reelle de 10b_Inference_Mechanics.
+        # Témoin : la forme reelle de Texte-10b-Inference_Mechanics-Python.
         trouves = endpoint_auth.declarer_endpoints(arbre)
         assert "http://repli.example:5002/v1" in trouves
 

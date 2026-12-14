@@ -19,8 +19,8 @@ Deux PR reelles ont passe tous les gardes en detruisant du contenu
   | PR    | Notebook                              | Cell | Avant | Apres | Contenu perdu                    |
   |-------|---------------------------------------|------|-------|-------|----------------------------------|
   | #8654 | Sudoku/Sudoku-01-...Python.ipynb       | 9    | 941 c | 16 c  | enonce + 4 contraintes + 3 indices|
-  | #8630 | GenAI/Texte/11_Quantization.ipynb     | 3    | 998 c | 28 c  | Navigation + duree + prerequis   |
-  | #8630 | GenAI/Texte/12_Test_Time_Scaling.ipynb| 2    | 1655c | 61 c  | Navigation + ref Snell 2024      |
+  | #8630 | GenAI/Texte/Texte-11-Quantization-Python.ipynb     | 3    | 998 c | 28 c  | Navigation + duree + prerequis   |
+  | #8630 | GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb| 2    | 1655c | 61 c  | Navigation + ref Snell 2024      |
 
 Comment ca marche
 -----------------
@@ -805,7 +805,7 @@ def _compare_cells(base_md: list[tuple[int, str | None, str]],
     Ne descend au niveau cellule QUE quand le nombre de cellules markdown est
     inchange entre base et head ; sinon une fusion/scission decale les index et
     produirait des faux positifs position-par-position (26 FP observes sur
-    10_LocalLlama.ipynb, cite dans l'issue). Retourne les cellules tronquees.
+    Texte-10-LocalLlama-Python.ipynb, cite dans l'issue). Retourne les cellules tronquees.
 
     **c.8254 (reorder-safe matching)** : l'appariement par ``cell_id``
     (attribut nbformat 4.5+ ``id``) porte sur le **sous-ensemble id-e stable** :

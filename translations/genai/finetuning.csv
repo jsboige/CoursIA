@@ -6924,7 +6924,7 @@ result"" and ""this hyperparameter seems to change the result, within the seed n
 The cost of the protocol is assumed: each configuration reloads its own quantized base and
 frees the memory at the end. This is what makes it possible to replay the same code on
 different seeds, without the state of one training contaminating the next.",,,,,,,5ade4f1bc75dfaf9,4e63e5e609f0492f,,,,,,,5ade4f1bc75dfaf9,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-00,markdown,fr,ceada9b42cebebd2,"# FT-00c : LoRA SOTA — la même adaptation, cette fois avec `peft`
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-00,markdown,fr,35e01079748a5e12,"# FT-00c : LoRA SOTA — la même adaptation, cette fois avec `peft`
 **Navigation** : [Index](README.md) | [00b — Hyperparams](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) | [00d — QLoRA SOTA](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb)
 
 **Version anglaise** : [FT-00c — LoRA SOTA (en)](FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb)
@@ -6935,7 +6935,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 
 **Durée** : ~20 min · **Niveau** : intermédiaire · **Matériel** : CPU suffit.
 
-**Position dans la série** : FT-00a démonte le mécanisme ; ce notebook branche la même mini-tâche sur `peft`, l'implémentation SOTA maintenue par HuggingFace, et complète la couverture LLM de [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) par une comparaison mesurée from scratch vs lib sur tâche contrôlée. La suite reste [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA 4-bit) et [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-langage).","# FT-00c: LoRA SOTA — the same adaptation, this time with `peft`
+**Position dans la série** : FT-00a démonte le mécanisme ; ce notebook branche la même mini-tâche sur `peft`, l'implémentation SOTA maintenue par HuggingFace, et complète la couverture LLM de [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) par une comparaison mesurée from scratch vs lib sur tâche contrôlée. La suite reste [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA 4-bit) et [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-langage).","# FT-00c: LoRA SOTA — the same adaptation, this time with `peft`
 **Navigation**: [Index](README.md) | [00b — Hyperparams](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) | [00d — QLoRA SOTA](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb)
 
 **French version**: [FT-00c — LoRA SOTA](FT-00c-LoRA-SOTA-Comparison-Python.ipynb)
@@ -6946,7 +6946,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 
 **Duration**: ~20 min · **Level**: intermediate · **Hardware**: CPU is enough.
 
-**Position in the series**: FT-00a dissects the mechanism; this notebook plugs the same mini-task into `peft`, the SOTA implementation maintained by HuggingFace, and completes the LLM coverage of [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) with a measured from-scratch vs library comparison on a controlled task. What follows remains [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (4-bit QLoRA) and [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-language).",,,,,,,ceada9b42cebebd2,98fae9f5ad6e5312,,,,,,,,,,,,,,
+**Position in the series**: FT-00a dissects the mechanism; this notebook plugs the same mini-task into `peft`, the SOTA implementation maintained by HuggingFace, and completes the LLM coverage of [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) with a measured from-scratch vs library comparison on a controlled task. What follows remains [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (4-bit QLoRA) and [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-language).",,,,,,,35e01079748a5e12,ef2ce5cf15dc9a89,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-01,markdown,fr,7ff699d59506d606,"### Vérification de l'environnement
 
 Avant tout calcul, on vérifie le moteur effectif : version de PyTorch, de `peft`, device disponible. La mini-tâche (section 1) tient sur CPU en quelques dizaines de secondes par epoch — aucune ressource GPU n'est requise.","### Checking the environment
@@ -7353,7 +7353,7 @@ def derive_fusion_peft(peft_model, n_echantillons=64):
 
 print(""Exercice 3 a completer -- derive_fusion_peft() retourne"",
       derive_fusion_peft(peft_model))",,,,,,,,f1bc1068d29872b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-27,markdown,fr,326cedee133d2a22,"## Résumé
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-27,markdown,fr,49f80171c690be65,"## Résumé
 
 | notion | ce qu'il faut retenir |
 |---|---|
@@ -7364,7 +7364,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 | `merge_and_unload` | la fusion `W + (alpha/r) * B @ A` côté lib, avec la même dérive epsilon float32 démontrée à la main dans FT-00a |
 | quand quoi utiliser | from scratch pour comprendre et déboguer (FT-00a) ; `peft` pour produire — écosystème HuggingFace, `Trainer`, `accelerate`, export |
 
-**Pour aller plus loin** : [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) applique ce même `peft` à un LLM HuggingFace ; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) y ajoute la quantification 4-bit (QLoRA) ; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) l'étend au vision-langage.","## Summary
+**Pour aller plus loin** : [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) applique ce même `peft` à un LLM HuggingFace ; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) y ajoute la quantification 4-bit (QLoRA) ; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) l'étend au vision-langage.","## Summary
 
 | notion | what to remember |
 |---|---|
@@ -7375,7 +7375,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 | `merge_and_unload` | the `W + (alpha/r) * B @ A` merge on the library side, with the same float32 epsilon drift demonstrated by hand in FT-00a |
 | when to use what | from scratch to understand and debug (FT-00a); `peft` to produce — HuggingFace ecosystem, `Trainer`, `accelerate`, export |
 
-**To go further**: [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) applies this same `peft` to a HuggingFace LLM; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) adds 4-bit quantization (QLoRA) to it; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) extends it to vision-language.",,,,,,,326cedee133d2a22,48304c3bb00aff03,,,,,,,,,,,,,,
+**To go further**: [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) applies this same `peft` to a HuggingFace LLM; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) adds 4-bit quantization (QLoRA) to it; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) extends it to vision-language.",,,,,,,49f80171c690be65,a672bbb8715c0f9d,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,981a7ee1,markdown,fr,353f49a542dae9d3,"### Balayage multi-graines étendu : le rang, le rapport alpha/r, les modules et les époques
 
 L'exemple guidé 2 a mesuré le rang sur **une seule graine**, et sur la perte d'entraînement. Une variation sur une graine ne dit rien : le bruit d'entraînement peut produire l'écart à lui seul. Ce qui suit rejoue chaque configuration sur les trois graines `0`, `7` et `42`, et mesure la **perplexité retenue** — celle qui distingue mémoriser de généraliser.

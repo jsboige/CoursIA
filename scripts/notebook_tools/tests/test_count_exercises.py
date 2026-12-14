@@ -1686,7 +1686,7 @@ class TestD01CompletedSolutionWithTodo:
             # the body). Now generalized to ``^\s*<name>\s*=\s*None\b`` for
             # any identifier, so a 6-cell stub with these shapes is
             # recognized as a stub without further reduction.
-            # AEV 13b_Agent_Evaluation cell 18 -- ``resultat = None`` form:
+            # AEV Texte-13b-Agent_Evaluation-Python cell 18 -- ``resultat = None`` form:
             "# Exercice 1 : verificateur deterministe.\n"
             "# TODO etudiant : complete verificateur\n"
             "def verificateur(code, probleme):\n"

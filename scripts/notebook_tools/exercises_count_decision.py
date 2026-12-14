@@ -383,7 +383,7 @@ STUB_PATTERNS = [
     re.compile(r'(?:Console\.WriteLine|display)\(\$?["\']Exercice', re.IGNORECASE),
     # Generic ``<name> = None`` placeholder. Was previously ``result = None``
     # ONLY (the original C.1 idiome), which under-counted 3 notebook audits:
-    # AEV (13b_Agent_Evaluation) ``resultat = None``, Claudish
+    # AEV (Texte-13b-Agent_Evaluation-Python) ``resultat = None``, Claudish
     # ``response_json = None``, OWUI uses ``return -1`` (covered by the next
     # pattern). The assignment ALONE over-fired on demo cells that merely
     # INITIALIZE a variable to None before computing (#15713, Hermes demand 1:

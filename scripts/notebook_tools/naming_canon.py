@@ -16,7 +16,7 @@ organes les traitent aujourd'hui :
     GameTheory-04c-NashExistence-CSharp.ipynb   serie + numero + accretion + langue
     Audio-04-01-Educational-Audio-Content-Python.ipynb        index a deux niveaux (categorie.item)
     2.3b-Naive-Bayes-Generatif.ipynb            index decimal + lettre de variante
-    22_Evaluating_Generated_Text.ipynb          index nu, separateur underscore
+    Texte-22-Evaluating_Generated_Text-Python.ipynb          index nu, separateur underscore
     MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb serie a prefixe alphabetique
     07-Shapley_en.ipynb                         sibling i18n
 

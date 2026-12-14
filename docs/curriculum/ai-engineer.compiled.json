@@ -80,7 +80,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/01_OpenAI_Intro.ipynb",
+          "path": "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
           "title": "1. Introduction a l'IA generative avec l'API OpenAI",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -93,7 +93,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/02_PromptEngineering.ipynb",
+          "path": "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
           "title": "2. Prompt Engineering : Techniques Avancées",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -106,7 +106,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/03_Structured_Outputs.ipynb",
+          "path": "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
           "title": "3. Structured Outputs : Sorties JSON Garanties",
           "duration_minutes": 45,
           "kernel": "base",
@@ -119,7 +119,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/04_Function_Calling.ipynb",
+          "path": "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb",
           "title": "Function Calling : Connecter les LLMs au Monde Réel",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -367,7 +367,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/13_Agentic_Orchestration.ipynb",
+          "path": "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
           "title": "13. Orchestration agentique du test-time scaling",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -380,7 +380,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
+          "path": "GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb",
           "title": "23. Du notebook a l'application - servir le RAG de la serie",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -393,7 +393,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+          "path": "GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
           "title": "24 — Agents génératifs : mémoire, réflexion et planification d'un mini-monde",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -541,7 +541,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/09_Production_Patterns.ipynb",
+          "path": "GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
           "title": "9. Production Patterns",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -554,7 +554,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
+          "path": "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
           "title": "9c. Routage et Repli : choisir le bon modèle, au bon moment",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -567,7 +567,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09d_Production_Caches.ipynb",
+          "path": "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
           "title": "9d. Production Caches : payer une fois, servir mille fois",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -580,7 +580,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09e_Production_Exploitation.ipynb",
+          "path": "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb",
           "title": "9e — Production : l'exploitation (coût, budget, déploiement, SLO)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -593,7 +593,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
+          "path": "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
           "title": "11b. Matériel, coût, débit : ce que paie réellement un token",
           "duration_minutes": 45,
           "kernel": "Python 3",

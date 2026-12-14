@@ -1,6 +1,6 @@
 """Detect a verdict asserted on an INVALID measurement in a committed output.
 
-Issue #21750. Measured instance: ``MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb``
+Issue #21750. Measured instance: ``MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb``
 (cell 25, ``test_logit_bias_consistency``), at the head of PR #21162.
 
 The cell measures one endpoint, then prints a conclusion:

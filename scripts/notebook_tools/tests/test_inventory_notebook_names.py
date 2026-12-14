@@ -48,7 +48,7 @@ def test_self_test_covers_7_required_cases():
         "00_Introduction",            # 00
         "Foo.ipynb",                  # base implicite `a` (pas d'index)
         "2.3b-Naive-Bayes",           # b/c (accretion lettre)
-        "03_Structured_Outputs",      # sous-série (idx=3)
+        "Texte-03-Structured_Outputs-Python",      # sous-série (idx=3)
         "-Csharp",                    # variant multi-kernel
         "QuantConnect/projects",      # exception plateforme
         "-Rust",                      # suffix ambigu
