@@ -10,7 +10,7 @@
         "Search/Part1-Foundations/Search-02-Uninformed.ipynb",
         "Sudoku/Sudoku-01-Backtracking-Python.ipynb",
         "Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
         "GenAI/Texte/01_OpenAI_Intro.ipynb"
       ]
     },
@@ -21,8 +21,8 @@
         "decouverte"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",

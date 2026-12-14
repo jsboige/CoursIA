@@ -296,7 +296,7 @@ _CASES = [
     ("3D-02-NeRF-Critic.ipynb", None),
     # Variantes a suffixe de lettre (serie 02-ML-Cours). Trouvees par le balayage
     # repo-wide, pas par ce jeu de cas : c'est pourquoi le balayage existe.
-    ("2.3b-Naive-Bayes-Generatif.ipynb", "2.3b"),
+    ("MLC-03b-Naive-Bayes-Generatif-Python.ipynb", "2.3b"),
     ("2.8b-Theorie-PAC-Lean.ipynb", "2.8b"),
     ("2.8c-Borne-Temoin-Concentration.ipynb", "2.8c"),
     ("MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb", None),
@@ -327,7 +327,7 @@ _SCENARIOS = [
      ["m/02-ML/2.8b-Theorie-PAC-Lean.ipynb"], 0),
     ("FAUX POSITIF  variante a lettre vs numerique nu 2.3b vs 2.5b",
      ["m/02-ML/2.5b-Calibration-Probabilites.ipynb"],
-     ["m/02-ML/2.3b-Naive-Bayes-Generatif.ipynb"], 0),
+     ["m/02-ML/MLC-03b-Naive-Bayes-Generatif-Python.ipynb"], 0),
     ("VRAI POSITIF  meme lettre, meme index 2.8b",
      ["m/02-ML/2.8b-Autre-Sujet.ipynb"],
      ["m/02-ML/2.8b-Theorie-PAC-Lean.ipynb"], 1),
