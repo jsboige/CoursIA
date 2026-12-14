@@ -292,10 +292,18 @@ def _load_diff_files(path: str):
         return set()
 
 
-def _changed_since(base: str):
-    rc, out = _git(base, "diff", "--name-only", f"{base}...HEAD")
+def _changed_since(base: str, ref: str = "HEAD"):
+    """Les chemins changes par la PR, mesures depuis la ref MESUREE.
+
+    Le perimetre se calcule sur `base...ref`, jamais sur `base...HEAD` : en CI
+    le checkout materialise le commit de MERGE (`refs/pull/N/merge`), dont le
+    diff avec la base contient les changements de `main` intervenus depuis —
+    ils ne sont pas imputables a la PR. Mesurer sur la ref donnee (`--ref`,
+    tete de la PR en CI) ne retient que ce que la PR introduit (#32095).
+    """
+    rc, out = _git(base, "diff", "--name-only", f"{base}...{ref}")
     if rc != 0:
-        print(f"WARN: git diff {base}...HEAD en echec, diff inconnu (fail-closed).",
+        print(f"WARN: git diff {base}...{ref} en echec, diff inconnu (fail-closed).",
               file=sys.stderr)
         return set()
     return {l.strip() for l in out.splitlines() if l.strip()}
@@ -325,7 +333,7 @@ def main(argv=None) -> int:
                        help="Avec --check : fichier des chemins changes par la PR "
                             "(un par ligne). Seuls les NEW imputables au diff bloquent.")
     scope.add_argument("--diff-base", metavar="REF", dest="diff_base",
-                       help="Avec --check : diff calcule ici (git diff REF...HEAD).")
+                       help="Avec --check : diff calcule ici (git diff REF...<ref mesure>).")
     parser.add_argument("--json", action="store_true", help="Sortie JSON machine.")
     parser.add_argument("--quiet", action="store_true", help="Sortie minimale (CI).")
     args = parser.parse_args(argv)
@@ -355,7 +363,7 @@ def main(argv=None) -> int:
         fixed = sorted(known - current)
         if args.diff_files or args.diff_base:
             diff = (_load_diff_files(args.diff_files) if args.diff_files
-                    else _changed_since(args.diff_base))
+                    else _changed_since(args.diff_base, args.ref))
             blocking = [k for k in new if _imputable_to_diff(k, diff)]
             warning = [k for k in new if not _imputable_to_diff(k, diff)]
             if warning and not args.quiet:
