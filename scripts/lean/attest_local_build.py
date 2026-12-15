@@ -75,14 +75,27 @@ racine qui les porte est surchargeable par `COURSIA_LEAN_PIVOT_ROOT` ou par
 `pivot_root()`).
 
 La surcharge n'est pas un caprice : sur Windows, `lean.exe` (elan) n'est pas
-`longPathAware` -- son executable reste plafonne a 260 caracteres (mesure du
-2026-12-15 : aucune occurrence de `longPathAware` en ASCII ni en UTF-16LE
-dans les toolchains v4.11.0 et v4.25.0 ; `LongPathsEnabled=1` et
-`core.longpaths=true` ne changent rien). Un artefact dont le chemin absolu
-depasse ce plafond echoue en `failed to write` -- un message qui ne dit rien
-du chemin. Sur une racine longue (`D:\coursia-lean-pivots\...`), le chemin le
-plus profond du cache mesure 249 caracteres, donc **260 est franchi** ; sur
-une racine courte (`D:\lp`), il tombe a 232.
+`longPathAware` -- son executable reste plafonne (mesure du 2026-12-15 :
+aucune occurrence de `longPathAware` en ASCII ni en UTF-16LE dans les
+toolchains v4.11.0 et v4.25.0 ; `LongPathsEnabled=1` et
+`core.longpaths=true` ne changent rien). Le plafond **reel** est plus bas que
+`MAX_PATH` : sur ce siege (toolchain v4.33.1), un artefact dont le chemin
+absolu fait 249 caracteres s'ecrit, **250 echoue** en `failed to write` --
+alors que la meme chaine est creee sans erreur par `CreateFileW` (267
+caracteres et plus). Le seuil est donc celui de la **couche d'ecriture de
+Lean**, pas celui du systeme de fichiers ; la lecture, elle, tolere 258
+caracteres (echec a 265). Un message qui ne dit rien du chemin.
+
+Deux consequences, mesurees :
+- le chemin le plus long **deja present** dans le cache n'est pas le bon
+  temoin (des `.patch` sans rapport le dominent) ; c'est le chemin du
+  `.olean` que Lean doit ecrire qui compte -- `measure_artifact_depth` le
+  **predit** a partir des sources, avant le build ;
+- sur la racine par defaut, l'artefact le plus long predit mesure 297
+  caracteres : le build ne peut pas ecrire ses modules les plus profonds,
+  quelle que soit la racine courte choisie. Le remede qui passe est un
+  lecteur de substitution pointant sur le **lac** (`subst L: <dossier-du-
+  lac>` : l'artefact le plus long tombe a 212) ou le backend WSL.
 
 `--pivots-root` permet donc de rejouer un build sur une racine courte sans
 deplacer le depot ni modifier le cache chaud.
@@ -165,10 +178,17 @@ PIVOT_ROOT_ENV = "COURSIA_LEAN_PIVOT_ROOT"
 #: Plafond de fichiers parcourus par `measure_pivot_depth` (borne de temps).
 MAX_SCANNED_FILES = 400_000
 
-#: Plafond de chemin sur Windows pour un executable qui n'est pas
-#: `longPathAware` (mesure du 2026-12-15 sur `lean.exe`, toolchains elan
-#: v4.11.0 et v4.25.0). Au-dela, l'ecriture echoue en `failed to write`.
+#: Plafond de chemin DOS sur Windows (`MAX_PATH`) : contexte, pas le seuil
+#: operatoire. Un executable qui n'est pas `longPathAware` s'y heurte.
 WINDOWS_MAX_PATH = 260
+
+#: Plafond **reel d'ecriture** de `lean.exe`, mesure le 2026-12-15 sur ce
+#: siege (toolchain elan v4.33.1) : un chemin absolu de 249 caracteres
+#: s'ecrit, un chemin de 250 echoue en `failed to write` — alors que la
+#: meme chaine est creee sans erreur par `CreateFileW` (267 caracteres et
+#: plus, sondes dans le repertoire du module fautif). Le seuil est donc celui
+#: de la couche d'ecriture de Lean, pas celui du systeme de fichiers.
+LEAN_WRITE_MAX_PATH = 249
 
 #: Nom du manifeste des lakes, DANS un depot (il sert aussi a decrire les
 #: lakes d'un pivot : un worktree detache est un depot, donc il porte le
@@ -511,6 +531,10 @@ def measure_pivot_depth(root: Path | None = None) -> dict:
     `root`, `longest` (longueur du chemin le plus long), `path` (le chemin
     lui-meme) et `files` (fichiers parcourus). Le parcours est borne : il
     s'arrete au bout de `MAX_SCANNED_FILES` entrees et ignore `.git`.
+
+    Cette grandeur decrit le contenu **deja present** ; elle ne dit pas ce que
+    Lean devra ecrire. C'est `measure_artifact_depth` qui repond a la
+    question utile (le build reussira-t-il a ecrire ses artefacts ?).
     """
     base = root if root is not None else pivot_root()
     result = {"root": str(base), "longest": 0, "path": "", "files": 0, "truncated": False}
@@ -535,6 +559,89 @@ def measure_pivot_depth(root: Path | None = None) -> dict:
     result["longest"] = longest
     result["path"] = longest_path
     result["files"] = min(scanned, MAX_SCANNED_FILES)
+    return result
+
+
+def _lake_package_roots(base: Path) -> list[Path]:
+    """Racines des packages lake sous `base` (dossier portant un `lakefile`).
+
+    Les dependances d'un lake vivent sous `<lake>/.lake/packages/<dep>` :
+    chacune est un package a part entiere, avec ses propres artefacts.
+    """
+    roots: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name != ".git" and not (name == "build" and os.path.basename(dirpath) == ".lake")
+        ]
+        if "lakefile.lean" in filenames or "lakefile.toml" in filenames:
+            roots.append(Path(dirpath))
+    return roots
+
+
+def measure_artifact_depth(root: Path | None = None) -> dict:
+    """Chemin **le plus long que Lean devra ecrire** sous la racine des pivots.
+
+    Chaque source `X.lean` d'un package lake produit un artefact `.olean`
+    place dans `<package>/.lake/build/lib/lean/<relatif>.olean`. C'est ce
+    chemin — et lui seul — que Lean doit creer : au-dela de
+    `LEAN_WRITE_MAX_PATH` caracteres, l'ecriture echoue en `failed to write`
+    alors meme que le systeme de fichiers accepte la chaine.
+
+    La mesure porte sur les **sources**, donc elle est predictive : elle
+    annonce l'echec avant le build au lieu de le constater apres. Elle rend
+    `root`, `longest`, `path` (l'artefact predicts), `source` (la source qui
+    le produit), `packages`, `files`, `limit` et `headroom` (characters
+    disponibles avant le plafond).
+    """
+    base = root if root is not None else pivot_root()
+    result = {
+        "root": str(base),
+        "longest": 0,
+        "path": "",
+        "source": "",
+        "packages": 0,
+        "files": 0,
+        "truncated": False,
+        "limit": LEAN_WRITE_MAX_PATH,
+        "headroom": LEAN_WRITE_MAX_PATH,
+    }
+    if not base.is_dir():
+        return result
+    packages = _lake_package_roots(base)
+    result["packages"] = len(packages)
+    longest = 0
+    longest_path = ""
+    longest_source = ""
+    scanned = 0
+    for package in packages:
+        build_root = package / ".lake" / "build" / "lib" / "lean"
+        for dirpath, dirnames, filenames in os.walk(package):
+            dirnames[:] = [name for name in dirnames if name not in (".git", ".lake")]
+            for name in filenames:
+                if not name.endswith(".lean"):
+                    continue
+                scanned += 1
+                if scanned > MAX_SCANNED_FILES:
+                    result["truncated"] = True
+                    break
+                source = Path(dirpath) / name
+                artifact = build_root / source.relative_to(package).with_suffix(".olean")
+                length = len(str(artifact))
+                if length > longest:
+                    longest = length
+                    longest_path = str(artifact)
+                    longest_source = str(source)
+            if result["truncated"]:
+                break
+        if result["truncated"]:
+            break
+    result["longest"] = longest
+    result["path"] = longest_path
+    result["source"] = longest_source
+    result["files"] = scanned
+    result["headroom"] = LEAN_WRITE_MAX_PATH - longest
     return result
 
 
@@ -2164,8 +2271,10 @@ def main(argv: list[str] | None = None) -> int:
         help=(
             "racine des pivots prechauffes (defaut : a cote du depot, "
             "surchargeable aussi par {}). Une racine COURTE est le recours "
-            "au plafond de 260 caracteres de Windows : `lean.exe` n'est pas "
-            "`longPathAware`.".format(PIVOT_ROOT_ENV)
+            "au plafond d'ecriture de `lean.exe` ({} caracteres mesures) : "
+            "`lean.exe` n'est pas `longPathAware`.".format(
+                PIVOT_ROOT_ENV, LEAN_WRITE_MAX_PATH
+            )
         ),
     )
     ap.add_argument(
@@ -2173,7 +2282,10 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help=(
             "mesure la profondeur des chemins du cache chaud sous la racine "
-            "des pivots (diagnostic du plafond Windows 260)"
+            "des pivots et predit le chemin d'artefact le plus long que Lean "
+            "devra ecrire (plafond mesure : {} caracteres)".format(
+                LEAN_WRITE_MAX_PATH
+            )
         ),
     )
     args = ap.parse_args(argv)
@@ -2198,6 +2310,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
         if args.measure_paths:
             payload["pivot_depth"] = measure_pivot_depth()
+            payload["artifact_depth"] = measure_artifact_depth()
         if args.json:
             json.dump(payload, sys.stdout, ensure_ascii=False)
             sys.stdout.write("\n")
@@ -2207,7 +2320,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.measure_paths:
         depth = measure_pivot_depth()
         result["pivot_depth"] = depth
-        if depth.get("longest", 0) > WINDOWS_MAX_PATH:
+        artifacts = measure_artifact_depth()
+        result["artifact_depth"] = artifacts
+        if artifacts.get("longest", 0) > LEAN_WRITE_MAX_PATH:
+            sys.stderr.write(
+                "[ATTEST] ATTENTION : artefact le plus long = {} caracteres "
+                "(> {}). `lean.exe` echoue en `failed to write` au-dela de "
+                "{} : relancer sur une racine courte (--pivots-root), "
+                "il manque {} caracteres.\n  {}\n".format(
+                    artifacts.get("longest"),
+                    LEAN_WRITE_MAX_PATH,
+                    LEAN_WRITE_MAX_PATH,
+                    -artifacts.get("headroom", 0),
+                    artifacts.get("path", ""),
+                )
+            )
+        elif depth.get("longest", 0) > WINDOWS_MAX_PATH:
             sys.stderr.write(
                 "[ATTEST] ATTENTION : chemin le plus long du cache chaud = "
                 "{} caracteres (> {}). `lean.exe` n'est pas `longPathAware` : "
