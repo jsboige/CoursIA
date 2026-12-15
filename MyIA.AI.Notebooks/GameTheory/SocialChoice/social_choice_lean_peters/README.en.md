@@ -106,9 +106,24 @@ cover the same theory through **different frameworks**: Peters uses Mathlib's st
 tradition) carries Arrow / Sen / the median voter. Reading both shows how the framework choice
 shapes the definitions and proofs.
 
-The former `social_choice_lean/` folder now only keeps a documentary shell: its Lean files were
-absorbed into `game_theory_lean/SocialChoice/` (#6058), then descended into the autonomous
-lake `social_choice_core_lean/` (#24183, T3).
+| Aspect | `social_choice_core_lean` | `social_choice_lean_peters` (this project) |
+|--------|---------------------------|---------------------------------------------|
+| Preference type | `PrefOrder α` (reflexive, total, transitive) | `LinearOrder A` (strict, Mathlib) |
+| Voting rule | `SCC ι σ` (fixed types) | `VotingRule` (polymorphic) |
+| Arrow proofs | Geanakoplos 2005 (manipulated profiles) | Geanakoplos 2005 (variants) |
+| Sen proofs | Bidirectional decisiveness | Not present |
+| `Voting.lean` coverage | Margins, Condorcet, Split Cycle, clones | 15+ rules with axioms |
+
+The two projects are complementary: the `PrefOrder` framework offers a more gradual
+introduction with accessible proofs, while Peters covers more results with advanced
+techniques.
+
+The former `social_choice_lean/` folder was **removed** on 2026-12-14 (#24183, T3 residue):
+its Lean files had been absorbed into `game_theory_lean/SocialChoice/` (#6058), then
+descended into the autonomous lake `social_choice_core_lean/` (#24183, T3); its three
+documents (`README`, `STATUS`, `LEAN_PREREQUISITES`) were consolidated into their targets —
+this README, the [canonical lake README](../social_choice_core_lean/README.md) and
+[LEAN_INVENTORY §3](../../LEAN_INVENTORY.md).
 
 ### Where to go next
 

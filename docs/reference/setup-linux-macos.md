@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -71,6 +71,8 @@ Les variables `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAPPER_PATH
 ```bash
 python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --cwd <lake>
 ```
+
+Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake (n'importe quel lake convenant alors comme racine) et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
 
 > **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
 

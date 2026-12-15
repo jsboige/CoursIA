@@ -187,37 +187,50 @@ def _touched_pairs(repo: Path, base: str, head: str) -> list[str]:
     merge_base = _git(repo, ["merge-base", base, head]).strip()
     if not merge_base:
         raise Unreadable(f"merge-base vide entre {base} et {head}")
-    out = _git(repo, ["diff", "--name-only", merge_base, head, "--", REGISTRY])
+    out = _git(repo, [
+        "diff", "--name-status", "--find-renames=20%", merge_base, head,
+        "--", REGISTRY,
+    ])
     pairs = set()
     prefix = REGISTRY.split("/")
-    for path in out.split():
+
+    def slug_of(path: str) -> str | None:
         parts = path.split("/")
         if parts[:3] != prefix:
-            continue
+            return None
         # Dispositions (#31742) : plat `<REGISTRY>/<slug>.yaml` +
         # `<REGISTRY>/<slug>/<fichier>.yaml` ; miroir
         # `<REGISTRY>/<fam>/<slug>.yaml` +
-        # `<REGISTRY>/<fam>/<slug>/<fichier>.yaml`. A 5 segments, un nom de
-        # fichier `NNNN-...` est un journal PLAT (le slug est le 4e segment),
-        # un nom sans ordinal est une fiche MIROIR (le slug est le 5e, sans
-        # extension) -- les deux finiraient en `.yaml` sinon.
-        if len(parts) >= 6:
-            # <REGISTRY>/<fam>/<slug>/<fichier>.yaml  ->  <slug>
-            slug = parts[4]
-        elif len(parts) == 5:
-            if _JOURNAL_NAME_RE.match(parts[4]):
-                # <REGISTRY>/<slug>/<fichier>.yaml  ->  <slug>
-                slug = parts[3]
-            elif parts[4].endswith(".yaml"):
-                # <REGISTRY>/<fam>/<slug>.yaml  ->  <slug>
-                slug = parts[4][: -len(".yaml")]
-            else:
-                continue
-        elif len(parts) == 4 and parts[3].endswith(".yaml"):
-            # <REGISTRY>/<slug>.yaml  ->  <slug>  (le descripteur de la paire ;
-            # son nom porte l'extension, il n'est PAS le nom de la paire).
-            slug = parts[3][: -len(".yaml")]
-        else:
+        # `<REGISTRY>/<fam>/<slug>/<fichier>.yaml`, `fam` pouvant porter
+        # plusieurs niveaux. Le slug se lit depuis la FIN du chemin,
+        # independamment de la profondeur : un fichier `NNNN-...` est un
+        # journal (le slug est le dossier qui le contient), un `.yaml` sans
+        # ordinal est un descripteur de paire (le slug est son nom sans
+        # extension).
+        last = parts[-1]
+        if _JOURNAL_NAME_RE.match(last):
+            return parts[-2]
+        if last.endswith(".yaml"):
+            return last[: -len(".yaml")]
+        return None
+
+    for row in out.splitlines():
+        fields = row.split("\t")
+        status = fields[0]
+        path = fields[-1]
+        if status.startswith("R") and len(fields) == 3:
+            old_slug = slug_of(fields[1])
+            new_slug = slug_of(fields[2])
+            if old_slug and new_slug:
+                # Un descripteur renomme ne vit plus sous son ancien nom dans
+                # l'arbre de fusion. Ne garder que sa destination : sans ce
+                # filtre, l'ancien nom produisait un NODESC fantome (#32003).
+                # Un renommage HORS du registre garde son ancien nom, donc
+                # continue d'echouer ferme comme une suppression.
+                pairs.discard(old_slug)
+                path = fields[2]
+        slug = slug_of(path)
+        if slug is None:
             continue
         if twin_parity_base.est_documentation_registre(slug):
             # `_schema.yaml` est la DOCUMENTATION du format, pas le

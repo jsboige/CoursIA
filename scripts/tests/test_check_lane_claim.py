@@ -3888,11 +3888,11 @@ def test_13129_suggest_path_correction_unique_basename():
     tracked = [
         "scripts/check_lane_claim.py",
         "scripts/check_unaddressed_nits.py",
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb",
     ]
-    dead = "MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb"
+    dead = "MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     assert clc._suggest_path_correction(dead, tracked) == (
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb"
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     )
 
 
@@ -3963,7 +3963,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
-            "paths: MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb",
+            "paths: MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb",
             "2026-08-27T10:00:00Z",
         ),
     )
@@ -3972,7 +3972,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     clc._run_check(p, "myia-po-2024:CoursIA-2")
     captured = capsys.readouterr()
     assert "did you mean" in captured.err
-    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb" in captured.err
+    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb" in captured.err
 
 
 def test_13129_lint_emits_missing_comma_hint(capsys):

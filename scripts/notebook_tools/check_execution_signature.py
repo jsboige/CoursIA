@@ -4,7 +4,7 @@ Usage :
 
     python scripts/notebook_tools/check_execution_signature.py --all
     python scripts/notebook_tools/check_execution_signature.py --notebook <chemin> [--notebook <chemin>]
-    python scripts/notebook_tools/check_execution_signature.py --stamp <chemin>
+    python scripts/notebook_tools/check_execution_signature.py --stamp <chemin> --reason "raison de l'attestation"
     python scripts/notebook_tools/check_execution_signature.py --self-test
 
 `--all` parcourt le depot et verifie **les seuls carnets qui portent une signature**
@@ -22,6 +22,16 @@ cf :func:`changed_notebooks` et la lecon #8819).
 
 `--stamp` ecrit la signature dans le carnet (apres une execution) : c'est le geste
 d'outillage qui remplace, cote .NET Interactive, le tampon `metadata.papermill`.
+Le tampon exige une raison explicite et reprend `metadata.custom_metadata.papermill.end_time`
+(ou `metadata.papermill.end_time`) quand elle existe ; sinon, `--executed-at` doit
+nommer l'instant de l'execution. L'horodatage est normalise en UTC
+`YYYY-MM-DDTHH:MM:SSZ` (fractions de seconde et decalages acceptes) ; un
+horodatage illisible ou **sans fuseau** est rejete plutot que devine.
+
+Les versions d'outillage consignees sont celles de l'outillage **.NET** de la
+machine de tamponnage (`dotnet_tool_versions`). Elles ne sont mesurees que pour
+un carnet a noyau .NET : un carnet Python porte `dotnet_tool_versions: {}`, car
+cet outillage n'a pas produit ses sorties.
 
 `--self-test` prouve le temoin negatif de l'organe : une source editee apres
 l'execution doit etre detectee.
@@ -41,7 +51,7 @@ from execution_signature import (  # noqa: E402
     SIGNATURE_KEY,
     compute_signature,
     load_notebook,
-    measure_tool_versions,
+    measure_dotnet_tool_versions,
     save_notebook,
     stamp,
     verify,
@@ -152,10 +162,37 @@ def signed_notebooks(root: Path) -> list[Path]:
     return signed
 
 
-def stamp_notebook(path: Path, executed_at: str | None = None) -> dict:
-    """Ecrit la signature d'execution dans un carnet et renvoie la signature."""
+def is_dotnet_notebook(notebook: dict) -> bool:
+    """Vrai si le noyau demande par le carnet est un noyau .NET Interactive."""
+    name = ((notebook.get("metadata") or {}).get("kernelspec") or {}).get("name") or ""
+    normalized = str(name).strip().lower()
+    return normalized.startswith((".net", "dotnet"))
+
+
+def stamp_notebook(
+    path: Path,
+    executed_at: str | None = None,
+    reason: str | None = None,
+) -> dict:
+    """Ecrit la signature d'execution dans un carnet et renvoie la signature.
+
+    L'horodatage (``executed_at`` ou `metadata.papermill.end_time`) est normalise
+    en UTC ``YYYY-MM-DDTHH:MM:SSZ`` ; un horodatage illisible ou sans fuseau leve
+    ``ValueError``. Les versions d'outillage .NET ne sont mesurees que pour un
+    carnet a noyau .NET : un carnet Python porte ``dotnet_tool_versions: {}``.
+    """
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("une raison non vide est requise pour tamponner un carnet")
     notebook = load_notebook(path)
-    signature = stamp(notebook, measure_tool_versions(), executed_at)
+    if executed_at is None:
+        metadata = notebook.get("metadata") or {}
+        papermill = (metadata.get("custom_metadata") or {}).get("papermill")
+        papermill = papermill or metadata.get("papermill") or {}
+        executed_at = papermill.get("end_time")
+        if not executed_at:
+            raise ValueError("fournir --executed-at ou une metadata.papermill.end_time")
+    dotnet_versions = measure_dotnet_tool_versions() if is_dotnet_notebook(notebook) else {}
+    signature = stamp(notebook, dotnet_versions, executed_at, reason)
     save_notebook(path, notebook)
     return signature
 
@@ -179,14 +216,36 @@ def self_test() -> int:
     checks: list[tuple[str, bool]] = []
 
     notebook = _synthetic_notebook()
-    stamp(notebook, {"dotnet_sdk": "self-test"})
+    stamp(notebook, {"dotnet_sdk": "self-test"}, reason="auto-test du schema 2")
     findings = verify(notebook)
     checks.append(("carnet signe et intact : aucun constat", not findings))
+
+    signed = notebook["metadata"][SIGNATURE_KEY]
+    checks.append((
+        "versions d'outillage .NET nommees explicitement",
+        "dotnet_tool_versions" in signed and "tool_versions" not in signed,
+    ))
 
     edited = json.loads(json.dumps(notebook))
     edited["cells"][1]["source"] = ["var a = 2;\n"]
     codes = [f["code"] for f in verify(edited)]
     checks.append(("source editee apres execution : SIGNATURE_PERIMEE", "SIGNATURE_PERIMEE" in codes))
+
+    with_draft = _synthetic_notebook()
+    with_draft["cells"].append({
+        "cell_type": "code",
+        "source": ["var c = 2;\n"],
+        "execution_count": None,
+        "outputs": [],
+    })
+    stamp(with_draft, {"dotnet_sdk": "self-test"}, reason="auto-test cellule non executee")
+    edited_draft = json.loads(json.dumps(with_draft))
+    edited_draft["cells"][3]["source"] = ["var c = 3;\n"]
+    codes = [f["code"] for f in verify(edited_draft)]
+    checks.append((
+        "source d'une cellule non executee editee : SIGNATURE_PERIMEE",
+        "SIGNATURE_PERIMEE" in codes,
+    ))
 
     unexecuted = json.loads(json.dumps(notebook))
     unexecuted["cells"][2]["execution_count"] = None
@@ -198,9 +257,45 @@ def self_test() -> int:
     codes = [f["code"] for f in verify(moved)]
     checks.append(("cellule deplacee : SIGNATURE_PERIMEE", "SIGNATURE_PERIMEE" in codes))
 
+    output_changed = json.loads(json.dumps(notebook))
+    output_changed["cells"][1]["outputs"] = [{
+        "output_type": "stream", "name": "stdout", "text": ["changed\\n"],
+    }]
+    codes = [f["code"] for f in verify(output_changed)]
+    checks.append(("sortie modifiee : OUTPUTS_PERIMEES", "OUTPUTS_PERIMEES" in codes))
+
+    legacy = _synthetic_notebook()
+    stamp(legacy, {"dotnet_sdk": "legacy-test"})
+    checks.append(("ancienne signature schema 1 acceptee", not verify(legacy)))
+
+    malformed = json.loads(json.dumps(notebook))
+    malformed["metadata"][SIGNATURE_KEY].pop("reason")
+    codes = [f["code"] for f in verify(malformed)]
+    checks.append(("raison absente : SIGNATURE_ILLISIBLE", "SIGNATURE_ILLISIBLE" in codes))
+
     absent = verify(_synthetic_notebook())
     codes = [f["code"] for f in absent]
     checks.append(("carnet non signe : SIGNATURE_ABSENTE", "SIGNATURE_ABSENTE" in codes))
+
+    normalized = compute_signature(
+        _synthetic_notebook(),
+        reason="auto-test horodatage",
+        executed_at="2026-12-14T11:19:56.761811+00:00",
+    )
+    checks.append((
+        "horodatage Papermill normalise en UTC",
+        normalized["executed_at"] == "2026-12-14T11:19:56Z",
+    ))
+
+    try:
+        compute_signature(
+            _synthetic_notebook(),
+            reason="auto-test rejet",
+            executed_at="2026-12-14T11:19:56",
+        )
+        checks.append(("horodatage sans fuseau rejete", False))
+    except ValueError:
+        checks.append(("horodatage sans fuseau rejete", True))
 
     try:
         changed_notebooks(REPO_ROOT, "refs/heads/inexistant-auto-test-23391")
@@ -232,8 +327,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--stamp", help="ecrire la signature d'execution dans ce carnet")
     parser.add_argument(
+        "--reason",
+        help="raison obligatoire de l'attestation (requis avec --stamp)",
+    )
+    parser.add_argument(
         "--executed-at",
-        help="instant reel de l'execution attestee (YYYY-MM-DDTHH:MM:SSZ) ; par defaut, l'heure du tampon",
+        help=(
+            "instant reel de l'execution attestee (ISO-8601 avec fuseau, normalise "
+            "en UTC YYYY-MM-DDTHH:MM:SSZ ; un horodatage sans fuseau est rejete) ; "
+            "par defaut, metadata Papermill"
+        ),
     )
     parser.add_argument("--json", action="store_true", help="sortie structuree")
     parser.add_argument("--self-test", action="store_true", help="executer l'auto-test de l'organe")
@@ -243,7 +346,12 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
 
     if args.stamp:
-        signature = stamp_notebook(Path(args.stamp), args.executed_at)
+        if not args.reason or not args.reason.strip():
+            parser.error("--stamp requiert --reason non vide")
+        try:
+            signature = stamp_notebook(Path(args.stamp), args.executed_at, args.reason)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
         print(json.dumps(signature, ensure_ascii=False, indent=2) if args.json else
               f"signature ecrite : {signature['source_digest']} "
               f"({signature['executed_cells']} cellules executees, noyau {signature['kernel']['name']})")

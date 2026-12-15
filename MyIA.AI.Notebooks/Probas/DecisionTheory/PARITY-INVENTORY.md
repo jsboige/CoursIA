@@ -138,7 +138,7 @@ tranche de mapping dédiée.
 ## 4. Extensions unilatérales (ni décalées, ni alignées — à documenter tel quel)
 
 > **État mesuré au 2026-10-26** (tranche P0bis, lane `myia-po-2023:CoursIA`) : la branche actuarielle
-> PyMC a été **consolidée** — le dépôt porte désormais un unique `DecPyMC-08-Actuariat-Capstone.ipynb`
+> PyMC a été **consolidée** — le dépôt porte désormais un unique `DecPyMC-08-Actuariat-Capstone-Python.ipynb`
 > qui remplace les carnets `DecPyMC-8`, `DecPyMC-9` et `DecPyMC-12` du tableau ci-dessous (les lignes
 > restent comme état historique du snapshot P0). Le capstone reste une **extension unilatérale** :
 > sans jumeau DecInfer, hors arc commun, non enregistrée au registre twin_pairs.d (les extensions
