@@ -121,7 +121,7 @@ Deux constats expliquent l'écart avec les références :
 
 - **Paper** : « Are Transformers Effective for Time Series Forecasting? » (AAAI 2023)
 - **Livre** : Hands-On AI Trading (chapitre Deep Learning)
-- **Notebook associé** : QC-Py-22-Deep-Learning-LSTM.ipynb
+- **Notebook associé** : QC-Py-22-Deep-Learning-LSTM-Python.ipynb
 
 ## Statut
 

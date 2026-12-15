@@ -74,7 +74,7 @@
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
-        "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
+        "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb"
       ]
     }
   ]
