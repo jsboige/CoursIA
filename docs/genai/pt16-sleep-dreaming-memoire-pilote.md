@@ -1,6 +1,6 @@
 <!-- Les tableaux de mesure de ce document sont rendus par script depuis
      `scripts/results/pt16-memoire-pilote-2026-11-28/report.json` (voir
-     `scripts/coordination/memory_consolidation_report.py`). La prose est
+     `scripts/coordination/memory_consolidation/memory_consolidation_report.py`). La prose est
      écrite à la main ; toute valeur chiffrée vient du script et se corrige
      dans l'artefact, jamais dans un tableau. -->
 
@@ -12,10 +12,15 @@ l'instrument ne sépare pas « perdu » de « reformulé ». **Aucune promotion
 n'est revendiquée.**
 
 - Protocole : [pré-enregistrement scellé v1](pt16-sleep-dreaming-memoire-pre-enregistrement.md)
-- Instrument : `scripts/coordination/memory_consolidation_pilot.py`
-- Lanceur de production : `scripts/coordination/memory_consolidation_arm.py`
-- Rendu et collecte : `scripts/coordination/memory_consolidation_report.py`
+- Instrument : `scripts/coordination/memory_consolidation/memory_consolidation_pilot.py`
+- Lanceur de production : `scripts/coordination/memory_consolidation/memory_consolidation_arm.py`
+- Rendu et collecte : `scripts/coordination/memory_consolidation/memory_consolidation_report.py`
 - Artefacts : `scripts/results/pt16-memoire-pilote-2026-11-28/`
+- Chemins : les modules du pilote vivent sous `scripts/coordination/memory_consolidation/`
+  depuis la partition du répertoire (#30186, tranche T3). Le pré-enregistrement
+  scellé et l'artefact `sorties.json` citent encore l'ancien emplacement
+  `scripts/coordination/memory_consolidation_pilot.py` : le premier ne se retouche
+  pas sans re-scellement, le second consigne la provenance de la passe de référence.
 - Mandat : See #27376
 
 Le rapport `report.json` a été généré le 29/11 à 00:33Z (`genere_le`, l'heure de
@@ -321,27 +326,27 @@ sens » (section 3).
 
 ```bash
 # 1. prompts rendus (G0 vérifié hors ligne, depuis le cache du corpus)
-python scripts/coordination/memory_consolidation_pilot.py --print-prompt C \
+python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --print-prompt C \
     --run-dir <rep> --doc docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md
 
 # 2. un bras = une complétion, aucun outil ; moteur épinglé, budget large
-python scripts/coordination/memory_consolidation_arm.py --bras C \
+python scripts/coordination/memory_consolidation/memory_consolidation_arm.py --bras C \
     --run-dir <rep> --prompt <rep>/prompt_C.md \
     --modele <id_epingle> --max-tokens 16384
 
 # 3. notation hors ligne ; rc 0 valide, 1 G0, 2 refus, 3 passe invalide
-python scripts/coordination/memory_consolidation_pilot.py --score --offline \
+python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --score --offline \
     --run-dir <rep> \
     --doc docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md
 
 # 4. collecte des sorties, rendu des tableaux, injection, vérification
-python scripts/coordination/memory_consolidation_report.py collecter \
+python scripts/coordination/memory_consolidation/memory_consolidation_report.py collecter \
     --run-dir <rep> --sorties <sorties.json> --doc <scelle.md> \
-    --instrument scripts/coordination/memory_consolidation_pilot.py
-python scripts/coordination/memory_consolidation_report.py rendre \
+    --instrument scripts/coordination/memory_consolidation/memory_consolidation_pilot.py
+python scripts/coordination/memory_consolidation/memory_consolidation_report.py rendre \
     --report <report.json> --doc <scelle.md> --sorties <sorties.json> \
     --injecter docs/genai/pt16-sleep-dreaming-memoire-pilote.md
-python scripts/coordination/memory_consolidation_report.py rendre \
+python scripts/coordination/memory_consolidation/memory_consolidation_report.py rendre \
     --report <report.json> --doc <scelle.md> --sorties <sorties.json> \
     --verifier docs/genai/pt16-sleep-dreaming-memoire-pilote.md
 ```
@@ -357,5 +362,5 @@ affichée.
 - [pt16-sleep-dreaming-pre-enregistrement.md](pt16-sleep-dreaming-pre-enregistrement.md)
   — volet A, jumeau
 - Issue #27376 — le mandat du volet B
-- `scripts/coordination/memory_consolidation_pilot.py` — l'instrument qui
+- `scripts/coordination/memory_consolidation/memory_consolidation_pilot.py` — l'instrument qui
   applique le protocole

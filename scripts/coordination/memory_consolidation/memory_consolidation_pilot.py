@@ -48,12 +48,12 @@ notation ; 3 passe invalide (temoin, plafond, conservation).
 
 Usage :
 
-    python scripts/coordination/memory_consolidation_pilot.py --self-check
-    python scripts/coordination/memory_consolidation_pilot.py --check \
+    python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --self-check
+    python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --check \
         --run-dir .tmp/pilote
-    python scripts/coordination/memory_consolidation_pilot.py --print-prompt C \
+    python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --print-prompt C \
         --run-dir .tmp/pilote
-    python scripts/coordination/memory_consolidation_pilot.py --score --offline \
+    python scripts/coordination/memory_consolidation/memory_consolidation_pilot.py --score --offline \
         --run-dir .tmp/pilote
 """
 

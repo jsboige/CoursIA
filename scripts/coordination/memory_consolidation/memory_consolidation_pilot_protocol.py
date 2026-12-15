@@ -17,7 +17,7 @@ import re
 import subprocess
 import unicodedata
 
-RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
+RACINE = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 DOC_PAR_DEFAUT = (
     RACINE / "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md")
 REPO = "jsboige/CoursIA"
