@@ -199,6 +199,12 @@ Mesure du 2026-08-20 sur les 140 ouvertes : **91 avaient bougé dans les 24 h**,
 
 Déporté depuis la règle (tranche 3 du compactage #11554, 2026-11-19 ; source : ligne 34 de `.claude/rules/proactive-coordination.md` à la base `243c178019`). La règle garde le filtre à trois urnes et l'obligation « piocher un sous-grain ouvert ou en créer un seul par visite, jamais claimer l'EPIC entier » ; la cadence complète des visites vit ici.
 
+Commande du tirage (ligne d'origine, **verbatim**, indentation comprise) :
+
+```bash
+python scripts/coordination/tapis_rapide.py --lane <machine:workspace>
+```
+
 Deux barèmes encadrent l'urne **umbrella** (un EPIC), verbatim de la règle d'origine :
 
 - « une lane n'enchaîne pas un second sous-grain du même EPIC **avant la visite suivante** » ;
@@ -223,6 +229,12 @@ Déporté depuis la règle (tranche #15204, 2026-10-06 ; source : lignes 36, 40,
 1. **un numéro de contenu** (`#N`) → l'organe résout son type et son état. Une EPIC dont **tous** les enfants cités sont CLOSED n'a plus rien à piocher : le picker a offert un **conteneur**, pas un grain ;
 2. **un chemin de fichier** → vérifié contre l'arbre de travail (`find`, **jamais** `ls` : un `ls` sur un chemin périmé rend vide, et « rien trouvé » y est indiscernable de « pas regardé ») ;
 3. **une demande de décision** → **non automatisable** : `gh issue view N --json comments`, la réponse est souvent le premier commentaire.
+
+Commande de l'organe (ligne d'origine, **verbatim**, indentation comprise) :
+
+```bash
+python scripts/ci/check_umbrella_freshness.py <N> [<N>...]   # exit 1 = SATURATED, ne pas piocher ici
+```
 
 **Sémantique complète de `check_umbrella_freshness.py`.** `SATURATED` (tous les enfants cités sont fermés) est le **seul** verdict qui prend la sortie **1** — c'est la seule lecture non ambiguë. Un chemin cité introuvable sort en **avertissement**, jamais en rouge : il a pu légitimement déménager. `UNRESOLVED` (aucun enfant cité) reste **advisory** et renvoie à la surface 3 (la demande de décision, non automatisable).
 

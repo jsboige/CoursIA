@@ -5,14 +5,20 @@ L'amincissement d'un skill de role (`.claude/skills/<skill>/SKILL.md`) deplace s
 detail vers `docs/reference/<skill>-detail.md`. Cet organe verifie deux choses :
 
 1. **Aucune ligne perdue** : toute ligne non vide du `SKILL.md` de base (la version
-   d'avant l'amincissement, `HEAD` par defaut) se retrouve, mot pour mot, soit
-   dans le `SKILL.md` allege, soit dans le document de detail. Une ligne absente
-   des deux est une prescription qui a disparu : verdict `PERTE`, exit 1.
+   d'avant l'amincissement) se retrouve, mot pour mot, soit dans le `SKILL.md`
+   allege, soit dans le document de detail. Une ligne absente des deux est une
+   prescription qui a disparu : verdict `PERTE`, exit 1.
 
 2. **Couche decision intacte** : chaque decision listee dans le manifeste
    `slim-29600-decisions.txt` (a cote de ce script) doit etre presente, telle
    quelle, dans le `SKILL.md` allege. Une decision deplacee hors de la tete du
    skill est un signal d'alerte : verdict `DECISION ABSENTE`, exit 1.
+
+**La reference par defaut** est le `merge-base(HEAD, origin/main)` -- l'ancetre
+commun, c'est-a-dire la version d'avant l'amincissement. `HEAD` ne veut rien
+dire : comparer la tete a elle-meme rend `0 %` et « aucune ligne perdue » par
+construction ; `origin/main` seul peut avoir derive depuis le point de depart de
+la branche. `--base` reste disponible pour une autre reference.
 
 Usage :
     python .claude/skills/proactive-coordination/check_slim_preservation.py
@@ -39,6 +45,26 @@ MANIFEST_NAME = "slim-29600-decisions.txt"
 def norm(line: str) -> str:
     """Normalisation de comparaison : espaces internes reduits, bordures retirees."""
     return " ".join(line.split())
+
+
+def default_base(worktree: pathlib.Path) -> str:
+    """Reference par defaut : le `merge-base(HEAD, origin/main)`.
+
+    `HEAD` ne prouve rien (la tete comparee a elle-meme rend `0 %` et aucune
+    ligne perdue par construction) ; `origin/main` peut avoir derive depuis le
+    point de depart de la branche. L'ancetre commun est la version d'avant
+    l'amincissement -- c'est la seule reference qui rende la preuve rejouable.
+    """
+    for args in (["merge-base", "HEAD", "origin/main"], ["rev-parse", "origin/main"]):
+        proc = subprocess.run(
+            ["git", "-C", str(worktree), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.strip()
+    raise SystemExit("reference introuvable : ni merge-base(HEAD, origin/main) ni origin/main")
 
 
 def read_base(worktree: pathlib.Path, base: str, rel: str) -> list[str]:
@@ -71,11 +97,20 @@ def check_skill(worktree: pathlib.Path, base: str, skill: str, detail_rel: str) 
 
     new_norm = {norm(line) for line in new_text.splitlines() if line.strip()}
     detail_norm = {norm(line) for line in detail_text.splitlines() if line.strip()}
+    # Lignes **octet pour octet** (indentation comprise) : l'organe annonce
+    # « mot pour mot ». Une ligne re-indentee n'est plus la meme ligne : elle
+    # est signalee a part, pour que la preuve dise ce qu'elle prouve.
+    exact_lines = set(new_text.splitlines()) | set(detail_text.splitlines())
 
     lost = [
         line
         for line in base_lines
         if line.strip() and norm(line) not in new_norm and norm(line) not in detail_norm
+    ]
+    lost_exact = [
+        line
+        for line in base_lines
+        if line.strip() and line not in exact_lines
     ]
 
     manifest_path = worktree / ".claude" / "skills" / skill / MANIFEST_NAME
@@ -97,6 +132,7 @@ def check_skill(worktree: pathlib.Path, base: str, skill: str, detail_rel: str) 
         "slim_chars": len(new_text),
         "base_lines": len([line for line in base_lines if line.strip()]),
         "lines_lost": lost,
+        "lines_lost_exact": lost_exact,
         "decisions_checked": checked_decisions,
         "decisions_missing": missing_decisions,
     }
@@ -104,15 +140,23 @@ def check_skill(worktree: pathlib.Path, base: str, skill: str, detail_rel: str) 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", default="HEAD", help="reference de la version d'origine")
+    parser.add_argument(
+        "--base",
+        default="",
+        help="reference de la version d'origine ; par defaut : merge-base(HEAD, origin/main)",
+    )
     parser.add_argument("--json", action="store_true", help="verdict machine")
     args = parser.parse_args()
 
     worktree = pathlib.Path(__file__).resolve().parents[3]
-    results = [check_skill(worktree, args.base, skill, detail) for skill, detail in SKILLS.items()]
+    base = args.base or default_base(worktree)
+    results = [check_skill(worktree, base, skill, detail) for skill, detail in SKILLS.items()]
 
     verdict = "OK" if all(
-        not item["lines_lost"] and not item["decisions_missing"] for item in results
+        not item["lines_lost"]
+        and not item["lines_lost_exact"]
+        and not item["decisions_missing"]
+        for item in results
     ) else "PERTE"
 
     if args.json:
@@ -120,15 +164,18 @@ def main() -> int:
     else:
         for item in results:
             print(
-                f"[{item['skill']}] base {item['base_chars']} car -> slim {item['slim_chars']} car "
+                f"[{item['skill']}] base {item['base']} ({item['base_chars']} car) -> slim {item['slim_chars']} car "
                 f"(-{100 * (1 - item['slim_chars'] / max(item['base_chars'], 1)):.1f} %) | "
                 f"lignes de base non vides : {item['base_lines']} | "
                 f"lignes perdues : {len(item['lines_lost'])} | "
+                f"lignes non verbatim (indentation) : {len(item['lines_lost_exact'])} | "
                 f"decisions verifiees : {item['decisions_checked']} | "
                 f"decisions absentes : {len(item['decisions_missing'])}"
             )
             for line in item["lines_lost"]:
                 print(f"  PERTE : {line[:160]}")
+            for line in item["lines_lost_exact"]:
+                print(f"  NON VERBATIM : {line[:160]}")
             for decision in item["decisions_missing"]:
                 print(f"  DECISION ABSENTE : {decision[:160]}")
         print(f"VERDICT: {verdict}")
