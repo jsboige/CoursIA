@@ -178,6 +178,22 @@ def _git(args):
 PREFETCH_ENV = "COURSIA_INVENTORY_PREFETCH"
 
 
+def _texte(brut) -> str:
+    """La sortie d'un sous-process comme texte, octets ou texte.
+
+    `capture_output=True` rend des octets, mais un `subprocess.run` remplace
+    ou un harnais de test peut rendre du texte : lire les octets comme du
+    texte casse sur une sortie deja decodee (mesure du 2026-12-15 : le refus
+    du prefetch leve `AttributeError: 'str' object has no attribute
+    'decode'`).
+    """
+    if brut is None:
+        return ""
+    if isinstance(brut, bytes):
+        return brut.decode("utf-8", "replace")
+    return str(brut)
+
+
 def _partial_clone_remote() -> str:
     """Distant promisor du depot si c'est un clone PARTIEL, sinon ``""``.
 
@@ -272,7 +288,7 @@ def _prefetch_objects(oids: list[str]) -> int:
         sys.stderr.write("note: prefetch groupe impossible (%s)\n" % error)
         return 0
     if r.returncode != 0:
-        detail = (r.stderr or b"").decode("utf-8", "replace").strip()[:200]
+        detail = _texte(r.stderr).strip()[:200]
         sys.stderr.write("note: prefetch groupe refuse (%s)\n" % detail)
         return 0
     return len(oids)
