@@ -4,8 +4,9 @@ name: Lean derived pages gate
 # -------
 # DETECTEUR de derive des pages derivees de l'arbre Lean, porte par le garde
 # `scripts/lean/check_lean_derived_pages.py` : `docs/reference/lean-theorem-duplicates.md`,
-# `docs/reference/lean-material-map.md` et la table « Statut de maturite » du
-# README de la serie Lean. Elles sont **regenerees**, jamais ecrites a la main
+# `docs/reference/lean-material-map.md`, la table « Statut de maturite » du
+# README de la serie Lean et `docs/reference/lean-notebook-lake-map.md` (#24913).
+# Elles sont **regenerees**, jamais ecrites a la main
 # -- et depuis #30822 elles ne sont plus regenerees par les PR de feature.
 #
 # **Qui possede les pages.** Le bot de regeneration (`derived-pages-cron.yml`,

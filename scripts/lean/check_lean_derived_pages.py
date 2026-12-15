@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Garde des pages derivees de l'arbre Lean (pages regenerees, jamais ecrites a la main).
 
-Parent : #24183 (page `lean-theorem-duplicates.md`) et #23097 (page
-`lean-material-map.md`).
+Parent : #24183 (page `lean-theorem-duplicates.md`), #23097 (page
+`lean-material-map.md`) et #24913 (page `lean-notebook-lake-map.md`).
 
 **Pourquoi ce garde existe** (mesure du 2026-11-03) : le job `Scripts Tests
 (CPU)` execute tous les tests de `scripts/`, donc le test de derive de
