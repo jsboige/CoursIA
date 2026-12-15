@@ -2971,7 +2971,7 @@ reach(X, Y) :- reach(X, Z), edge(Z, Y).
 **Théorie sociale du choix** :
 - Theoreme d'Arrow (1951) : impossibilite
 - Règles : Plurality, Borda, Condorcet, Copeland, STV
-- Lien serie GameTheory : port Lean d'Arrow dans `social_choice_lean/`
+- Lien serie GameTheory : port Lean d'Arrow dans `GameTheory/SocialChoice/social_choice_core_lean/`
 
 ---
 layout: section
@@ -3224,7 +3224,7 @@ layout: section
 | Serie | Connection avec Tweety + Lean |
 |-------|--------------------------------|
 | **ArgumentAnalysis** | Tweety = backend Java pour l'analyse de textes argumentatifs |
-| **GameTheory** | Notebook 9 Tweety (vote) + `social_choice_lean/` (Arrow, Sen) |
+| **GameTheory** | Notebook 9 Tweety (vote) + `social_choice_core_lean/` (Arrow, Sen) |
 | **SmartContracts** | Verification Solidity (Certora, SMTChecker) — même stack SAT/SMT |
 | **ML** | TorchLean (Lean 11/11a) : verification de NN entraines |
 | **Search** | CSP : preuves de correction via Lean |

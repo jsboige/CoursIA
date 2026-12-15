@@ -159,7 +159,23 @@ ARCHIVE_REL = Path("docs") / "archive"
 # left out, together with the other generated pages of the same directory
 # (`lean-material-map`, `pyodide-eligibilite`, `slides-image-provenance`). A
 # header on such a page has to be written by the generator itself.
-DEFAULT_BASELINE = 170  # mesure de l'arbre apres la vague 10 (167 + 3)
+# Vague 11 (2026-12-15): 170 -> 197. The living references of the theme
+# directories carry the header: `docs/lean/` 12 (ab-methodology,
+# coordinator-workflow, decidable_instance_propagation,
+# discrepancy-as-negative-control, i18n-sibling-patterns,
+# l750-pivot-scope-discipline, l902_tactic_pitfalls, lean-anchor-naming,
+# lean4game-entree, life-components-schema, llm-endpoints, migration-4.35),
+# `docs/qc/` 2 (qc-pieges-mesures, qc-ligue-substrats), and one each in
+# `docs/genai/` (parametres-par-modele), `docs/ml/` (tsad-benchmark-flaws),
+# `docs/cadrage/` (data-policy), `docs/i18n/` (CSV-by-series-design),
+# `docs/harness/` (backup-plan) and `docs/reference/` (exercise-key). The
+# tree measured 177 covered before this wave and 197 after. Left out on
+# purpose: the dated reports (pre-enregistrements, campaign results, build
+# journals), the pages a script rewrites, and the references under another
+# lane's open PR (`python-kernel-census`, `qc-strategies-status`,
+# `series-environment`, `claudish-consumer-perimeter`,
+# `vibe-coding-workspace-map`, `vllm-endpoint-auth`).
+DEFAULT_BASELINE = 197  # mesure de l'arbre apres la vague 11 (177 + 20)
 
 # "> REFERENCE — vivante — dernière révision 2026-10-31"
 # (marker, then "vivante", then "derniere revision" with its trailing date --
@@ -507,7 +523,8 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_BASELINE,
         help=(
             "plancher de couverture : nombre minimal de docs perennes balises "
-            "(defaut {} = couverture mesuree sur l'arbre, vague 8 comprise)"
+            "(defaut {} = couverture mesuree sur l'arbre apres la derniere "
+            "vague)"
         ).format(DEFAULT_BASELINE),
     )
     parser.add_argument(

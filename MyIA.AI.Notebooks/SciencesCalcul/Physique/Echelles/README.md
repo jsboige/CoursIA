@@ -31,7 +31,7 @@ Les carnets 02 à 10 constituent le parcours prévu ; leurs questions et dépend
 
 [Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
-[Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelles-Temps-Physique-Python.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+[Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelles-Temps-Physique-Python.ipynb) · [jumeau Rust](Echelles-02-Echelles-Temps-Physique-Rust.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
 [Échelles-03 — Les masses et les énergies](Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb) passe de l'électron aux masses stellaires. Il distingue trois natures de masse — une mesure, une masse de modèle, une masse effective —, confronte chaque reconstitution au chiffre publié et se termine par un témoin négatif : une fonction qui refuse de confronter une masse à une énergie, ou une masse mesurée à une masse de modèle. Il comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 

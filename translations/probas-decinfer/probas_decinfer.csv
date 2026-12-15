@@ -10946,7 +10946,7 @@ la mesure qu'il vous fait payer. Le `coherent_iff_probability` complet (livrets 
 taille arbitraire, reconstruction `q A = Σ_{ω∈A} q {ω}`) reste un jalon ouvert du lake,
 documenté dans le module — le même honnête « une direction prouvée + réciproque
 ouverte » que la lib `Utility` de DecInfer-01b (sound prouvé, Herstein–Milnor ouvert).",,,,,,,,49b38d88fa57d4ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb,2327b272,markdown,fr,9377c6fe93913186,"## 4. La lecture actuarielle — du Dutch Book au barème de primes
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb,2327b272,markdown,fr,5bac199fff55730d,"## 4. La lecture actuarielle — du Dutch Book au barème de primes
 
 Les sections précédentes lisent la cohérence **côté client** : un prix, un livret de tickets, un Dutch Book. Le lake `decision_theory_lean` porte un second module, `Coherence/Premium.lean` (namespace `Coherence`), qui rejoue les mêmes théorèmes **de l'autre côté du comptoir** : le ticket payant 1 € si `A` se réalise devient un contrat de couverture, la fonction de prix devient un **barème de primes**, et le Dutch Book devient un **arbitrage de tarification** — un portefeuille de contrats à profit sûr pour le client, donc à perte sûre pour l'assureur.
 
@@ -10982,7 +10982,7 @@ La section 3 a établi qu'un prix cohérent est borné par une probabilité. `Pr
 
 La face numérique — prime pure, chargement de sécurité, partial pooling — vit dans la sous-série PyMC `DecisionTheory/` (EPIC #12904, tranches T1 à T5) ; ce carnet-ci en donne le socle formel.
 
-La tarification assureur elle-même est développée dans la série jumelle [Actuariat](../Actuariat/README.md) : [Actuariat-01 — Prime pure et chargement](../Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb) construit en PyMC le barème que ce socle formel garantit sans arbitrage, et [Actuariat-03 — Actuarial Credibility](../Actuariat/Actuariat-03-Actuarial-Credibility.ipynb) relie ce barème à l'expérience sinistre.",,,,,,,,9377c6fe93913186,,,,,,,,,,,,,,,
+La tarification assureur elle-même est développée dans la série jumelle [Actuariat](../Actuariat/README.md) : [Actuariat-01 — Prime pure et chargement](../Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb) construit en PyMC le barème que ce socle formel garantit sans arbitrage, et [Actuariat-03 — Actuarial Credibility](../Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb) relie ce barème à l'expérience sinistre.",,,,,,,,5bac199fff55730d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb,decinfer02b-synthese,markdown,fr,b1097d9434f649fb,"## Synthèse
 
 Ce companion expose la **cohérence de de Finetti** (1937) telle que prouvée dans la lib `Coherence` du lake [`decision_theory_lean`](../decision_theory_lean/) : un système de prix arbitrage-incohérent est exploitable par un **Dutch Book** à quatre tickets (`non_additive_implies_dutch_book`, witness constructif), et dans le cadre mono-livret la cohérence coïncide exactement avec les **bornes de probabilité** (`single_coherent_iff_prob_bounds`, quatre témoins explicites). **0 sorry** — `#print axioms` ne liste que les axiomes standard de Mathlib.
@@ -11324,7 +11324,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7
 - La conclusion de la course statique — « le regret cumule est plus faible pour ε-greedy **dans ce cas simple** » — est maintenant **demontree** au lieu d'assertee : le meme duel, rejoue sur un substrat qui bascule, inverse le classement
 
 **Reproductibilite :** seeds 0, 1, 7, 42, 99 ; a seed fixe, les deux strategies affrontent la meme sequence de bruit (bandit re-cree par strategie avec le meme generateur) — les differences mesurees viennent des politiques, pas du hasard du tirage.",,,,,,,,dd8532f771c5d935,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,fdb57963,markdown,fr,4cf770406cd2e329,"# DecInfer-07b-Preuves formelles — Indice de Gittins
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,fdb57963,markdown,fr,fbe1fe5a011e8a9f,"# DecInfer-07b-Preuves formelles — Indice de Gittins
 **Companion notebook** — [DecInfer-07 : Decision séquentielle](DecInfer-07-Sequential.ipynb)
 
 **Navigation** : [<< DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Index](README.md)
@@ -11377,10 +11377,10 @@ Ce notebook formalise les concepts clés en Lean 4 :
 
 | Notebook | Contenu |
 |----------|---------|
-| [**DecPyMC-07b (Python)**](../DecPyMC/DecPyMC-07b-Bandits.ipynb) | Implementation : bandits, Gittins, UCB, Thompson Sampling |
+| [**DecPyMC-07b (Python)**](../DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) | Implementation : bandits, Gittins, UCB, Thompson Sampling |
 | **DecInfer-07b (Lean)** (ce notebook) | Formalisation : types, lemmes, théorème d'optimalité |
 
-### Durée estimee : 60 minutes",,,,,,,,4cf770406cd2e329,,,,,,,,,,,,,,,
+### Durée estimee : 60 minutes",,,,,,,,fbe1fe5a011e8a9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,4dc004ad,markdown,fr,2aca656e6a8b36f5,"***
 
 ## 1. Types de base — Bandits manchots
