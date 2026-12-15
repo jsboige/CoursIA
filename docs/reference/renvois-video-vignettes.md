@@ -81,7 +81,7 @@ Relevé du 2026-12-09 sur `main` (`f2b6dc1b35`) — les renvois qui mentionnent 
 - `slides/06-apprentissage/slides.md` — une mention en prose, sans horodatage ; un renvoi horodaté s'y écrit avant d'y poser une vignette ;
 - `slides/06-apprentissage/extracted/inventory.json` — l'inventaire d'extraction du même deck, qui reprend la mention : un écho, pas un site ;
 - `translations/search-applications/search-applications.csv` — la même référence dans un fichier de traduction de la série Search : un écho, pas un site ;
-- les trois `scripts/notebook_tools/twin_pairs.d/compression-0*.yaml` — l'indexation des jumeaux des carnets Compression : des échos, pas des sites ;
+- les fiches `scripts/notebook_tools/twin_pairs.d/SciencesCalcul/Informatique/Compression/compression-0*.yaml` — l'indexation des jumeaux des carnets Compression (chemin miroir depuis #31742) : des échos, pas des sites ;
 - la présente page et `docs/transients/2026-12-07-18220-zero-to-ai.md` — la convention et un doc transients qui citent l'exemple : des échos.
 
 **Sur `main`, les renvois horodatés de `Compression/` portent désormais leur vignette** (livrée par #29770, fusionnée le 2026-12-04). Le relevé qu'on rejoue ne trouve plus rien à y poser ; les sites restants sont des références non encore horodatées (Wordle, InformationTheory-01, slides/06) ou des échos — une vignette s'y posera quand le renvoi sera horodaté, pas avant. C'est le résultat, pas un défaut de la recherche.

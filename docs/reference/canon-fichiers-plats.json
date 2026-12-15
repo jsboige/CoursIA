@@ -61,11 +61,11 @@
     },
     {
       "path": "scripts/notebook_tools/twin_pairs.d",
-      "exception": "flat_by_design",
-      "measured_direct_files": 491,
-      "rule": "Registre append-only : un fichier par attestation, un sous-dossier par paire (#8542, #9399). Plat par conception, jamais une dette.",
-      "measured_note": "484 à la première mesure, 491 à la relecture : registre append-only, le compte ne fait que croître.",
-      "measured_direct_files_at": "2026-12-04"
+      "exception": "structure",
+      "measured_direct_files": 4,
+      "rule": "Registre append-only : une fiche d'intention par paire et un dossier d'audits par paire (#8542, #9399). Depuis #31742 le registre est le miroir de l'arborescence des carnets : il n'est plus plat, la classe est « structure ».",
+      "measured_note": "4 fichiers directs restés à plat (_schema.yaml et 3 fiches) et 18 sous-dossiers de premier niveau après la migration (#31742) ; 606 fiches et 7387 audits répartis sur 5 niveaux de profondeur.",
+      "measured_direct_files_at": "2026-12-15"
     }
   ],
   "workflow_prefix_register": {
