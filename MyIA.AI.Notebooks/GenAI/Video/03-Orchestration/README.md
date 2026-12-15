@@ -2,7 +2,7 @@
 
 [← Video Advanced](../02-Advanced/) | [↑ Video](../README.md) | [→ Video Applications](../04-Applications/)
 
-Cette sous-série orchestre plusieurs modèles vidéo : on les compare sur un même prompt, on assemble des pipelines text → image → vidéo et text → vidéo → post-traitement, puis on pilote ComfyUI par son API pour des workflows natifs. Elle s'adresse à un public à l'aise avec Python et un GPU serveur ; les briques de base viennent de la [série Video](../README.md). Dans le fil rouge pipeline vidéo pédagogique, c'est ici que les briques existantes sont assemblées : [03-1](03-1-Multi-Model-Video-Comparison.ipynb) compare les modèles pour choisir, [03-2](03-2-Video-Workflow-Orchestration.ipynb) construit le cœur du générateur, [03-3](03-3-ComfyUI-Video-Workflows.ipynb) passe par ComfyUI.
+Cette sous-série orchestre plusieurs modèles vidéo : on les compare sur un même prompt, on assemble des pipelines text → image → vidéo et text → vidéo → post-traitement, puis on pilote ComfyUI par son API pour des workflows natifs. Elle s'adresse à un public à l'aise avec Python et un GPU serveur ; les briques de base viennent de la [série Video](../README.md). Dans le fil rouge pipeline vidéo pédagogique, c'est ici que les briques existantes sont assemblées : [03-1](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) compare les modèles pour choisir, [03-2](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) construit le cœur du générateur, [03-3](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) passe par ComfyUI.
 
 ## Comment lire ce README — Découverte
 
@@ -12,19 +12,19 @@ Le dépôt propose plusieurs vitesses de lecture : [choisir sa vitesse de lectur
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|-------------------|--------|------------------|
-| 1 | [03-1-Multi-Model-Video-Comparison](03-1-Multi-Model-Video-Comparison.ipynb) | Benchmarker HunyuanVideo et Wan 2.1 sur un même prompt via l'API ComfyUI : temps, qualité, grille comparative et compromis coût/qualité. | Avancé | [Modèles](#comparaison-multi-modeles) |
-| 2 | [03-2-Video-Workflow-Orchestration](03-2-Video-Workflow-Orchestration.ipynb) | Construire les pipelines text → image → vidéo (gpt-image-1/SDXL → SVD) et text → vidéo → upscale → interpolation, en batch, avec gestion du VRAM. | Avancé | [Pipelines](#orchestration-de-pipelines) |
-| 3 | [03-3-ComfyUI-Video-Workflows](03-3-ComfyUI-Video-Workflows.ipynb) | Piloter ComfyUI par son API : soumettre un workflow AnimateDiff, utiliser les nodes VideoHelperSuite, suivre la progression et afficher la vidéo. | Avancé | [ComfyUI](#integration-comfyui) |
+| 1 | [Video-03-1-Multi-Model-Video-Comparison-Python](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | Benchmarker HunyuanVideo et Wan 2.1 sur un même prompt via l'API ComfyUI : temps, qualité, grille comparative et compromis coût/qualité. | Avancé | [Modèles](#comparaison-multi-modeles) |
+| 2 | [Video-03-2-Video-Workflow-Orchestration-Python](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | Construire les pipelines text → image → vidéo (gpt-image-1/SDXL → SVD) et text → vidéo → upscale → interpolation, en batch, avec gestion du VRAM. | Avancé | [Pipelines](#orchestration-de-pipelines) |
+| 3 | [Video-03-3-ComfyUI-Video-Workflows-Python](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | Piloter ComfyUI par son API : soumettre un workflow AnimateDiff, utiliser les nodes VideoHelperSuite, suivre la progression et afficher la vidéo. | Avancé | [ComfyUI](#integration-comfyui) |
 
 ## Approfondissements — Pratique
 
 ### Comparaison multi-modèles
 
-[03-1](03-1-Multi-Model-Video-Comparison.ipynb) met en place un framework de benchmark et orchestre la génération de plusieurs modèles via l'API ComfyUI. Le même prompt est soumis à chaque moteur (HunyuanVideo, LTX, Wan, SVD), et les métriques — temps de génération, cohérence temporelle, FPS, résolution, artefacts — sont lues dans une grille de frames côte à côte. Les critères comparés sont la qualité, le temps, les ressources et le contrôle ; la grille donne le compromis coût/qualité entre modèles.
+[03-1](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) met en place un framework de benchmark et orchestre la génération de plusieurs modèles via l'API ComfyUI. Le même prompt est soumis à chaque moteur (HunyuanVideo, LTX, Wan, SVD), et les métriques — temps de génération, cohérence temporelle, FPS, résolution, artefacts — sont lues dans une grille de frames côte à côte. Les critères comparés sont la qualité, le temps, les ressources et le contrôle ; la grille donne le compromis coût/qualité entre modèles.
 
 ### Orchestration de pipelines
 
-[03-2](03-2-Video-Workflow-Orchestration.ipynb) construit réellement trois workflows ; les figures ci-dessous sont ses sorties, réduites en WebP pour l'affichage (provenance et poids natifs dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md)). L'orchestration repose sur Python asyncio et le multiprocessing, avec caching et parallélisation pour exploiter un VRAM limité en charge séquentielle des modèles.
+[03-2](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) construit réellement trois workflows ; les figures ci-dessous sont ses sorties, réduites en WebP pour l'affichage (provenance et poids natifs dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md)). L'orchestration repose sur Python asyncio et le multiprocessing, avec caching et parallélisation pour exploiter un VRAM limité en charge séquentielle des modèles.
 
 Le **pipeline 1 (text → image → vidéo)** découple la composition de l'animation : **gpt-image-1** génère d'abord une image source fidèle au prompt, puis Stable Video Diffusion (SVD) l'anime. L'image ci-dessous est cette source — un phare dressé sur une falaise rocheuse au coucher de soleil, sous un ciel nuageux, la mer calme au premier plan (prompt `pipeline1_prompt` du notebook : « a majestic lighthouse on a rocky cliff at sunset, dramatic clouds, golden light »).
 
@@ -56,7 +56,7 @@ Enfin, la **génération batch** charge le pipeline LTX-Video une seule fois pou
 
 ### Intégration ComfyUI
 
-[03-3](03-3-ComfyUI-Video-Workflows.ipynb) pilote ComfyUI par son API (soumission sur `/prompt`, puis polling de `/history`) pour exécuter un workflow AnimateDiff de bout en bout, en s'appuyant sur les nodes VideoHelperSuite pour l'entrée/sortie de frames. Ci-dessous, les huit premières frames (sur 16) générées pour le prompt « a serene lake at sunset, soft ripples on water » : les reflets dorés du couchant ondulent sur l'eau d'une frame à l'autre.
+[03-3](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) pilote ComfyUI par son API (soumission sur `/prompt`, puis polling de `/history`) pour exécuter un workflow AnimateDiff de bout en bout, en s'appuyant sur les nodes VideoHelperSuite pour l'entrée/sortie de frames. Ci-dessous, les huit premières frames (sur 16) générées pour le prompt « a serene lake at sunset, soft ripples on water » : les reflets dorés du couchant ondulent sur l'eau d'une frame à l'autre.
 
 <p align="center">
 <img src="assets/readme/vid3-comfyui.webp" alt="Grille 2x4 des frames 1 à 8 sur 16 d'une animation AnimateDiff : reflets dorés d'un coucher de soleil ondulant sur un lac bleu" width="640"/><br/>
