@@ -29,7 +29,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -239,3 +241,86 @@ def test_le_motif_de_verrou_est_propre_a_chaque_site(
     finally:
         proc.kill()
         proc.wait(timeout=30)
+
+
+# --- la serialisation, au niveau de la fenetre de fetch ------------------------
+
+
+class _RunnerChronometre:
+    """Runner qui mesure la FENETRE du fetch et la ralentit."""
+
+    def __init__(self, duree: float = 0.4) -> None:
+        self.duree = duree
+        self.fenetres: list[tuple[float, float]] = []
+
+    def run(self, cmd: list[str], env: dict | None = None) -> mr.RunResult:
+        depart = time.monotonic()
+        time.sleep(self.duree)
+        self.fenetres.append((depart, time.monotonic()))
+        raise _StopAfterFetch()
+
+    def sleep(self, seconds: float) -> None:
+        return None
+
+
+def _deux_instances_concurrentes(runner: _RunnerChronometre) -> None:
+    """Lance deux appels concurrents du site de fetch."""
+    erreurs: list[BaseException] = []
+
+    def _appel() -> None:
+        try:
+            mr.twin_collision_reason(
+                runner, 42, "deadbeef" * 5, _fichiers_twin())
+        except BaseException as exc:  # noqa: BLE001 -- le témoin est capture
+            erreurs.append(exc)
+
+    fils = [threading.Thread(target=_appel) for _ in range(2)]
+    for fil in fils:
+        fil.start()
+    for fil in fils:
+        fil.join(timeout=60)
+    assert len(erreurs) == 2, f"les deux appels doivent aboutir au fetch : {erreurs}"
+
+
+def _chevauchement(fenetres: list[tuple[float, float]]) -> bool:
+    """Vrai si deux fenetres de fetch se recouvrent."""
+    triees = sorted(fenetres)
+    for un, deux in zip(triees, triees[1:]):
+        if deux[0] < un[1]:
+            return True
+    return False
+
+
+def test_deux_instances_n_ecrivent_pas_la_ref_en_meme_temps() -> None:
+    """Avec le verrou, les deux fetches ne se CHEVAUCHENT pas.
+
+    Temoin du defaut : la course sur `refs/remotes/origin/main` est une
+    course d'OPTIMISTIC REF UPDATE (`cannot lock ref ... is at X but
+    expected Y`), non reproductible de facon deterministe -- ce que la
+    fenetre de fetch mesure, elle, l'est.
+    """
+    runner = _RunnerChronometre()
+    _deux_instances_concurrentes(runner)
+    assert len(runner.fenetres) == 2, runner.fenetres
+    assert not _chevauchement(runner.fenetres), (
+        f"les deux fetches se sont chevauches : {runner.fenetres}")
+
+
+def test_sans_le_verrou_les_deux_fetches_se_chevauchent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Temooin negatif : sans verrou, les deux fetches se chevauchent.
+
+    Le controle prouve que le harnais SAIT detecter un chevauchement : le
+    test precedent ne passe pas par une mesure qui ne mesurerait rien.
+    """
+    @contextmanager
+    def _sans_verrou(*args, **kwargs):
+        yield
+
+    monkeypatch.setattr(mr, "fetch_lock", _sans_verrou)
+    runner = _RunnerChronometre()
+    _deux_instances_concurrentes(runner)
+    assert len(runner.fenetres) == 2, runner.fenetres
+    assert _chevauchement(runner.fenetres), (
+        f"le controle doit voir un chevauchement : {runner.fenetres}")
