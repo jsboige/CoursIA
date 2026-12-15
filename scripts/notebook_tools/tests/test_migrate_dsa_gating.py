@@ -404,20 +404,28 @@ def test_apply_procede_quand_la_fermeture_est_libre(monkeypatch, capsys):
 
 
 def test_nom_nu_d_un_carnet_renomme_est_reecrit():
-    """`[WS-00a](WS-00a-...ipynb)` est relatif au dossier : le renommage le cassait."""
-    plan = [(f"{migration.HUB_OLD}/{NB_WS}",
+    """`[WS-00a](WS-00a-...ipynb)` est relatif au dossier : le renommage le cassait.
+
+    Le renommage in-place #32210 a deja pose le suffixe -Python sur les carnets
+    WS : le deplacement T3 les deplace sans changer leur nom de base, donc la
+    regle NOM NU -- qui n'est emise que quand ``base_old != base_new`` -- ne se
+    declenche plus pour eux. Ce temoin couvre la regle avec un renommage de base
+    explicite (nom sans suffixe -> nom -Python), le seul cas ou elle s'applique.
+    """
+    old_nb = "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb"
+    plan = [(f"{migration.HUB_OLD}/{old_nb}",
              f"{migration.HUB_NEW}/05-Scattering-par-Ondelettes/"
              "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb")]
 
     reps = migration.build_replacements(plan, SUB_WS)
     rules = dict(reps)
 
-    assert rules["WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"] == \
+    assert rules["WS-00a-Ondelettes-1D-from-scratch.ipynb"] == \
         "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"
     # le chemin complet passe AVANT le nom nu (anti remplacement partiel)
     cles = [a for a, _ in reps]
-    assert cles.index(f"{migration.HUB_OLD}/{NB_WS}") < \
-        cles.index("WS-00a-Ondelettes-1D-from-scratch-Python.ipynb")
+    assert cles.index(f"{migration.HUB_OLD}/{old_nb}") < \
+        cles.index("WS-00a-Ondelettes-1D-from-scratch.ipynb")
 
 
 def test_nom_nu_ambigu_n_est_pas_reecrit():
