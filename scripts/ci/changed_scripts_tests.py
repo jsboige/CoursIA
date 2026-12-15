@@ -158,7 +158,22 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py": (
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
     "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": (
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
+        "MyIA.AI.Notebooks/SMT/Z3-API/",),
+    # #25366 T4 : quatre cibles-FICHIER cables dans le bloc pytest partage
+    # (le ratchet de l'inventaire : des fichiers de test qu'aucune jambe ne
+    # collectait). Une cible-fichier n'a pas d'aire de veille par derivation
+    # parent-dir (`<suite>/` ne matche aucun fichier) : l'aire posee est le
+    # dossier du module que le test relit. Sans elle, une PR qui ne touche
+    # que la SOURCE (pas le test) ne selectionnerait pas le fichier de test
+    # en portee restreinte -- le test ne tournerait pas.
+    "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py": (
+        "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/",),
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py": (
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/",),
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py": (
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/",),
+    "scripts/tts_verification/test_mos_protocol.py": (
+        "scripts/tts_verification/",),
 }
 
 # Selecteurs additionnels : chemins relus par une suite sans en etre le
