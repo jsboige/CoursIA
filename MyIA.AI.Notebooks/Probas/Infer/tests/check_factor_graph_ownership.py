@@ -55,7 +55,7 @@ DEFAULT_NOTEBOOKS = (
     "Infer-02-Gaussian-Mixtures.ipynb",
     "Infer-05-Causal-Inference.ipynb",
     "Infer-10-Topic-Models.ipynb",
-    "Infer-14-Recommenders.ipynb",
+    "Infer-14-Recommenders-CSharp.ipynb",
     "Infer-15-Sparse-Gaussian-Process.ipynb",
 )
 

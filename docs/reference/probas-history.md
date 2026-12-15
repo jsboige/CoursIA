@@ -53,7 +53,7 @@ L'objectif du portage (intent original, 2024) : **rendre la série accessible au
 | 12 | Modèles Hiérarchiques | Partial pooling | PyMC | **Absorbé** (`PyMC-11-Modeles-Hierarchiques.ipynb`) |
 | 13 | Crowdsourcing | Worker reliability, Dawid-Skene | PyMC | **Absorbé** (`PyMC-12-Crowdsourcing.ipynb`) |
 | 14 | Sequences (HMM) | Hidden Markov Models | **NumPyro ou hmmlearn** | **Absorbé** (`PyMC-13-Sequences.ipynb`) |
-| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-14-Recommenders.ipynb`) |
+| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-14-Recommenders-Python.ipynb`) |
 | 16 | Sparse Gaussian Process | Kernel sparse, inducing points | PyMC | **Absorbé** (`PyMC-15-Sparse-Gaussian-Process.ipynb`) |
 | 17 | Kalman Filter | Filtre de Kalman, état-espace | PyMC | **Absorbé** (`PyMC-16-Kalman-Filter.ipynb`) |
 | 18 | Change Point Detection | Détection de ruptures | PyMC | **Absorbé** (`PyMC-17-Change-Point.ipynb`) |
