@@ -1,0 +1,106 @@
+# Le job porte « advisory » dans son nom : scripts/pr_gate.py l'exclut
+# explicitement des checks bloquants, tout en laissant son verdict visible.
+name: Naming canon advisory
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/**'
+      - 'docker-configurations/notebook-runner/witness/**'
+      - 'scripts/notebook_tools/**'
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: naming-canon-advisory-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  naming-canon-advisory:
+    name: "Naming canon advisory (#31801, non-blocking)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 60
+    steps:
+      - id: checkout
+        name: Checkout sparse et blobless du pull ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Persistent runners can retain a repository in GITHUB_WORKSPACE.
+          # Use a unique RUNNER_TEMP directory instead of reinitializing it.
+          checkout_dir="$(mktemp -d "$RUNNER_TEMP/naming-canon-${PR_NUMBER}.XXXXXX")"
+          echo "path=$checkout_dir" >> "$GITHUB_OUTPUT"
+          git -C "$checkout_dir" init
+          git -C "$checkout_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$checkout_dir" config http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -C "$checkout_dir" config remote.origin.promisor true
+          git -C "$checkout_dir" config remote.origin.partialclonefilter blob:none
+          git -C "$checkout_dir" fetch --no-tags --depth=1 --filter=blob:none origin \
+            "refs/pull/${PR_NUMBER}/head"
+          git -C "$checkout_dir" config core.sparseCheckout true
+          git -C "$checkout_dir" config core.sparseCheckoutCone true
+          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n' \
+            > "$checkout_dir/.git/info/sparse-checkout"
+          git -C "$checkout_dir" checkout --detach FETCH_HEAD
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # L'outil de ratchet et son fichier de test sont arrives avec #32040
+      # (commit 93dc392c). Une PR dont la tete precede ce commit ne les
+      # contient pas : sans cette garde, `pytest` sortait en code 4
+      # ("file or directory not found") et le check virait au ROUGE sur des
+      # PR sans rapport avec le nommage. Le controle est advisory : quand il
+      # n'est pas applicable, il doit se declarer tel et conclure sans rouge.
+      - name: Applicabilite du controle (l'outil peut preter de la base)
+        id: applicability
+        working-directory: ${{ steps.checkout.outputs.path }}
+        run: |
+          tool="scripts/notebook_tools/check_naming_canon_ratchet.py"
+          test_file="scripts/notebook_tools/tests/test_naming_canon_ratchet.py"
+          if [ ! -f "$tool" ]; then
+            echo "::notice::L'outil de ratchet naming-canon est absent de la tete de la PR (introduit par #32040) : le controle advisory n'est pas applicable."
+            echo "applicable=false" >> "$GITHUB_OUTPUT"
+            echo "test=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "applicable=true" >> "$GITHUB_OUTPUT"
+          if [ -f "$test_file" ]; then
+            echo "test=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Le fichier de test du cliquet est absent de la tete de la PR : l'etape de test est sautee."
+            echo "test=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test du cliquet
+        if: steps.applicability.outputs.test == 'true'
+        working-directory: ${{ steps.checkout.outputs.path }}
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/notebook_tools/tests/test_naming_canon_ratchet.py -q
+
+      - name: Recuperer le commit de base de la PR
+        if: steps.applicability.outputs.applicable == 'true'
+        env:
+          CHECKOUT_DIR: ${{ steps.checkout.outputs.path }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          git -C "$CHECKOUT_DIR" fetch --no-tags --depth=1 --filter=blob:none
+          origin "$BASE_SHA"
+
+      - name: Comparer le canon strict a la base de la PR
+        if: steps.applicability.outputs.applicable == 'true'
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          python scripts/notebook_tools/check_naming_canon_ratchet.py
+          --base "$BASE_SHA"
+          --head "$(git rev-parse HEAD)"

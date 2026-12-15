@@ -50,6 +50,23 @@ excuse chaque jeton, de sorte que la politique est lisible et auditable.
                    (``--out``, ``>``, ``savefig(...)``, ...) : c'est une
                    ecriture, pas une reference.
 ``sortie-prefixe`` le chemin commence par un repertoire de sortie connu.
+``inventaire-externe`` le document declare un inventaire de depot tiers
+                   (en-tete ``inventaire externe #<campagne>`` + ``Source :``) :
+                   ses jetons sont **relatifs au repertoire d'execution du
+                   depot externe** (les commandes qu'il decrit tournent la-bas),
+                   pas a notre arbre. L'organe resout depuis le document qui
+                   cite ; ces jetons ne peuvent donc pas resoudre, et les
+                   « corriger » fabriquerait une citation vers notre arbre.
+``gabarit-illustratif`` le nom du fichier est un **nom generique**
+                   (``foo.py``, ``new_topic.ipynb``, ``notebook.ipynb`` cite
+                   en colonne « Exemple ») : c'est un gabarit, pas une
+                   citation. Recensement #26793 : classe « gabarit
+                   illustratif », exclusion.
+``local-non-versionne`` la cible est un chemin de **machine**, gitignore par
+                   construction (``.claude/local/...``, ``.claude/settings.
+                   local.json``, mesure ``.gitignore:1086``) : propre a une
+                   machine, pas verifiable en CI. Recensement #26793 :
+                   classe « chemin local non versionne », exclusion.
 
 Controle positif
 ----------------
@@ -71,6 +88,8 @@ import argparse
 import ast
 from bisect import bisect_right
 import contextlib
+import functools
+from itertools import islice
 import json
 import pathlib
 import re
@@ -235,6 +254,9 @@ EXCL_ARBRE_DE_TEST = "arbre-de-test"
 EXCL_PAGE_GENEREE = "page-generee"
 EXCL_SORTIE = "sortie"
 EXCL_SORTIE_PREFIXE = "sortie-prefixe"
+EXCL_INVENTAIRE_EXTERNE = "inventaire-externe"
+EXCL_GABARIT_ILLUSTRATIF = "gabarit-illustratif"
+EXCL_LOCAL_NON_VERSIONNE = "local-non-versionne"
 
 # Arbres de la documentation d'un outil tiers livre dans le depot : leurs
 # chemins sont ceux de l'outil, pas les notres.
@@ -252,12 +274,75 @@ SORTIE_PREFIXES = (
     ".tmp/",
 )
 
+# Inventaire externe : les documents transients qui declarent l'inventaire
+# d'un depot tiers portent en en-tete le marqueur `inventaire externe
+# #<campagne>` (campagne #18220 du 2026-12-07 : `docs/transients/
+# 2026-12-07-18220-*`). Leurs jetons sont **relatifs au repertoire
+# d'execution du depot externe** — les commandes qu'ils decrivent tournent
+# la-bas — et l'organe resout depuis le document qui cite : ces jetons ne
+# peuvent pas resoudre contre notre arbre, et les « corriger » fabriquerait
+# une citation vers chez nous.
+_INVENTAIRE_EXTERNE_MARQUEUR = re.compile(r"inventaire externe #\d+")
+
+
+@functools.lru_cache(maxsize=4096)
+def _entete_est_inventaire_externe(root: str, rel: str) -> bool:
+    """Le document declare-t-il un inventaire de depot tiers (en-tete) ?
+
+    Seules les 12 premieres lignes sont lues : le marqueur vit dans le bloc
+    d'en-tete (`> RAPPORT -- ... -- inventaire externe #<campagne> -- fige`),
+    jamais dans le corps. Une mention hors en-tete n'est pas une declaration.
+    """
+    try:
+        with (Path(root) / rel).open(encoding="utf-8", errors="replace") as f:
+            entete = "".join(islice(f, 12))
+    except OSError:
+        return False
+    return bool(_INVENTAIRE_EXTERNE_MARQUEUR.search(entete))
+
+
+# Gabarit illustratif : noms de fichiers generiques. Le recensement de
+# #26793 classe « nom generique : foo.py, new_topic.ipynb » en exclusion —
+# « corriger » fabriquerait une citation. La tige est la partie du nom de
+# base avant le premier point, comparee sans casse. `notebook` y est parce
+# que l'exemple canonique de la documentation de l'organe est
+# `notebook.ipynb` cite en colonne « Exemple » de
+# `.claude/agents/notebook-validator.md` ; dans ce depot les carnets portent
+# un prefixe de serie, donc un nom nu est un gabarit par convention.
+GABARIT_STEMS = frozenset({
+    "foo", "bar", "baz", "new_topic", "placeholder", "template",
+    "sample", "notebook",
+})
+
+
+def _est_gabarit_illustratif(target: str) -> bool:
+    nom = pathlib.PurePosixPath(target).name
+    return nom.split(".", 1)[0].lower() in GABARIT_STEMS
+
+
+# Chemin local non versionne : cibles propres a une machine, gitignorees par
+# construction. Mesure : `.gitignore:1086` couvre
+# `.claude/settings.local.json` ; la classe du recensement de #26793 couvre
+# `.claude/local/...`. Liste nommee, pas regexp large : chaque entree est
+# une regle gitignore mesuree.
+LOCAL_NON_VERSIONNE_PREFIXES = (".claude/local/",)
+LOCAL_NON_VERSIONNE_CIBLES = (".claude/settings.local.json",)
+
+
+def _est_local_non_versionne(target: str) -> bool:
+    return (target.startswith(LOCAL_NON_VERSIONNE_PREFIXES)
+            or target in LOCAL_NON_VERSIONNE_CIBLES)
+
+
 # Familles d'exclusion, dans l'ordre d'application. L'ordre compte : une
 # exclusion plus specifique passe avant une plus generale.
 FAMILLES_EXCLUSION = (
     EXCL_ARBRE_DE_TEST,
     EXCL_OUTIL_EMBARQUE,
     EXCL_PAGE_GENEREE,
+    EXCL_INVENTAIRE_EXTERNE,
+    EXCL_GABARIT_ILLUSTRATIF,
+    EXCL_LOCAL_NON_VERSIONNE,
     EXCL_SORTIE,
     EXCL_SORTIE_PREFIXE,
     EXCL_ARBRE_TIERS,
@@ -429,6 +514,13 @@ def famille_exclusion(jeton: CitedToken, prefixe: str, root: Path,
         return EXCL_OUTIL_EMBARQUE
     if rel.lower().endswith((".md", ".qmd")) and _est_page_generee(rel, root):
         return EXCL_PAGE_GENEREE
+    if rel.lower().endswith((".md", ".qmd")) and _entete_est_inventaire_externe(
+            str(root), rel):
+        return EXCL_INVENTAIRE_EXTERNE
+    if _est_gabarit_illustratif(target):
+        return EXCL_GABARIT_ILLUSTRATIF
+    if _est_local_non_versionne(target):
+        return EXCL_LOCAL_NON_VERSIONNE
     if DOCS._is_output_position(prefixe):
         return EXCL_SORTIE
     if target.startswith(SORTIE_PREFIXES):

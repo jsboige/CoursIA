@@ -123,6 +123,21 @@ Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, 
 
 Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
 
+### Les candidates retirées du plan — `shadow/retired.json`
+
+« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
+
+```bash
+# Exclure une candidate du plan (le motif et la référence d'issue sont exigés)
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
+  retire --id <identifiant> --reason "<motif>" --issue <#issue> --date <AAAA-MM-JJ>
+
+# Le plan mensuel exclut les retirées et les nomme à part, avec leur motif
+python scripts/shadow_schedule.py plan --on 2027-01-04
+```
+
+Une entrée dont l'identifiant est absent du registre est refusée (une exclusion qui planquerait une faute de frappe n'est pas une exclusion), de même qu'un identifiant déjà retiré, un champ manquant ou une date illisible. La liste est lue par défaut à l'emplacement du registre (`<registre>/retired.json`), et `--retired` permet d'en lire une autre.
+
 ```bash
 # Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
@@ -317,7 +332,7 @@ Un passage par mois, à la première séance du mois. Les lignes d'un passage vo
 ## Ce qui n'est pas encore là
 
 - **Les candidates dues** : `btc-voltarget-v2` a eu son premier passage accepté le 2026-11-15 (`passes.csv`). `short-intl-v2` a eu le sien le 2026-11-22 (`passes.csv`, fin de période 2026-11-20, 6 séances). Un premier essai, daté du 2026-11-20, avait été retiré de #27480 : les barres journalières des dernières séances n'étaient pas encore publiées et le backtest mesurait des séances plates. La garde est posée côté candidate (règle 2, #27482) et côté harnais (`ingest-qc` refuse un passage dont les barres du benchmark n'étaient pas publiées). `drk-kernel` et `halloween`, gelées le 2026-11-08, sont hors contrat (dates lues par défaut, ni `fees` ni `turnover`, projet de la mesure publiée au point d'entrée) : la correction est livrée sur `main` (#27482), leur gel en `drk-kernel-v2` et `halloween-v2` sur un projet dédié est fait (2026-11-22, SHA `fc56eec4cc09`) ; leur projet vit dans l'espace QC sponsorisé, qui ramène la fin du backtest à J-90 : leurs passages seront refusés (#28997). `halloween-v3` est re-gelée le 2026-11-28 sur un projet du compte perso, contrôle passé ; `drk-kernel-v3` a reçu la garde de la règle 2 dans `DeterministicRiskKernel-QC` (#29001) et est gelée le 2026-12-01 sur un projet du compte perso ; gelée avant la date du passage de décembre, `due` la liste à ce passage. `btc-gate-settled` est gelée le 2026-11-28, directement sur un projet du compte perso. Un passage QC demande le MCP QuantConnect, absent de plusieurs sièges : sur un siège sans MCP, les candidates QC restent dues.
-- **Les passages QC du 2026-12-04** : `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés le 2026-12-04 à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Ces passages restent dus et se rejouent une fois la séance publiée ; `btc-voltarget-base` et `drk-kernel-v3` n'ont pas été tentées à ce passage. Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont leur ligne dans `passes.csv`.
+- **Les passages QC de décembre** : le 2026-12-04, `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés ce jour-là à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont alors leur ligne dans `passes.csv`. Le 2026-12-13, les deux passages refusés sont rejoués et acceptés, et `drk-kernel-v3` reçoit son premier passage (trois lignes de `passes.csv`, fin de période 2026-12-11, 9, 9 et 8 séances). `btc-voltarget-base` n'est pas tentée : son code gelé le 2026-10-17 lit `start` et `end` avec une valeur par défaut, contrairement à la règle 1.
 - **Le rythme automatique** (étape 3 de #18923) : le décideur existe (`scripts/shadow_schedule.py`), aucun déclencheur planifié ne l'appelle — la cadence est encore tenue à la main.
 
 Un passage pris en cours de mois plutôt qu'à la première séance ne fausse pas la lecture : la fenêtre hors échantillon ne fait que s'allonger de D à la date du passage, et `due` ne l'ouvre qu'une fois par mois et par candidate.

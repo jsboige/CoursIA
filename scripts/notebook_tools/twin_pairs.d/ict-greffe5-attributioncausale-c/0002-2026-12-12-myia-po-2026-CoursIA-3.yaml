@@ -1,0 +1,10 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-3
+python_sha: 2281ae6b945cf1a2328affbfdbe80ea9f7340017
+csharp_sha: dcab25f033fe9aab9726a89866ac87e8349cc62f
+content_python_sha: 55523e6307e6f99ef49c44580ed5d144a6b7eb0d3706e58f9a6db06d90106a81
+content_csharp_sha: 821b73698e377890df1f608caba9d7a61e89c398100cfe676ece1250ce35c30a
+reason: Firsthand review of both notebooks confirmed that the only paired edits replace
+  the stale ICT-12e reference with ICT-08e in explanatory prose; source, calculations,
+  and outputs are unchanged.
+audit_kind: manual

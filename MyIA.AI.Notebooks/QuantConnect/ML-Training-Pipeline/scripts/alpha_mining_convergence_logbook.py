@@ -2,7 +2,7 @@
 
 Issue #26430 (tranche 1 de l'EPIC #19306) exige une **demonstration de convergence** :
 le fitness doit monter sur les generations. Le carnet qui porte l'organe --
-`QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb` -- publie le champion
+`QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb` -- publie le champion
 final de chaque graine et son IC d'entrainement, mais **pas la trajectoire** : on ne
 peut pas lire si le fitness monte generation apres generation, ni a quelle generation
 il plafonne.
@@ -63,7 +63,7 @@ from pathlib import Path
 import numpy as np
 
 NOTEBOOK_REL = ("MyIA.AI.Notebooks", "QuantConnect", "Python",
-                "QC-Py-42-Alpha-Mining-Evolution.ipynb")
+                "QC-Py-42-Alpha-Mining-Evolution-Python.ipynb")
 RESULTS_REL = ("scripts", "results")
 
 # Cellule du carnet qui porte la boucle deap : on execute le carnet jusqu'a elle

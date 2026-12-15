@@ -75,6 +75,53 @@ def test_fleet_membership_covers_every_lane_login():
     assert not rd.is_fleet("association-bibliotheques-sonores")
 
 
+def test_lane_app_identity_is_a_fleet_login():
+    # Les identites d'App de lane postent POUR la flotte. L'organe lit les
+    # commentaires par GraphQL, ou l'identite d'App est rendue SANS le suffixe
+    # `[bot]` (la forme REST le porte) : le suffixe seul ne couvrait rien.
+    # Mesure du 2026-12-14 : `coursia-lane-po-2027` et `coursia-lane-po-2028`.
+    assert rd.is_fleet("coursia-lane-po-2027")
+    assert rd.is_fleet("coursia-lane-po-2028")
+    assert rd.is_fleet("coursia-lane-po-2028[bot]")
+    assert not rd.is_fleet("coursia-laneur-du-destinataire")
+
+
+def test_lane_app_message_is_not_a_validator_message():
+    # #26242 et #26967 (2026-12-14) : le dernier « message destinataire » etait
+    # en realite un message signe d'une identite d'App de lane. Lu comme une
+    # reponse du validateur, il faisait annoncer « REPONSE DUE PAR LA FLOTTE »
+    # alors que c'etait la flotte qui venait de parler.
+    st = rd.assess_issue(
+        _issue(26242, [_c("jsboige", "2026-09-09T09:52:55Z"),
+                       _c("coursia-lane-po-2028", "2026-09-14T13:08:49Z",
+                          "[RELEASED] lane myia-po-2028:CoursIA -- PR #30482 MERGED")],
+               body="Recette.\n\nDestinataires : recetteur Sudoku (MOA externe)\n"
+                    "Transmission : 2026-09-02\n"),
+        LANE, NOW)
+    assert st["validator"] is None
+    assert st["last_validator_comment"] is None
+    assert st["last_fleet_comment"] == "2026-09-14T13:08:49Z"
+    assert st["ball_in_fleet_court"] is False
+    assert st["ball_with_validator"] is True
+    alerts = rd.board_alerts(st, NOW)
+    assert not any(a.startswith("REPONSE DUE PAR LA FLOTTE") for a in alerts)
+
+
+def test_lane_app_claim_only_comment_is_not_a_communication():
+    # Un claim seul ne rend pas la balle au validateur (#21988, voie b) :
+    # l'identite d'App change le statut de l'auteur, pas la grammaire.
+    st = rd.assess_issue(
+        _issue(26967, [_c("jsboige", "2026-09-06T02:11:57Z"),
+                       _c("coursia-lane-po-2028", "2026-09-14T13:47:47Z",
+                          "[CLAIMED] lane myia-po-2028:CoursIA-2 -- tour de recette")],
+               body="Recette.\n\nDestinataires : Frederic (MOA externe)\n"
+                    "Transmission : 2026-09-16\n"),
+        LANE, NOW)
+    assert st["last_validator_comment"] is None
+    assert st["last_fleet_comment"] == "2026-09-06T02:11:57Z"
+    assert st["ball_in_fleet_court"] is False
+
+
 def test_lane_login_message_is_not_a_validator_message():
     # Cas #17586 (02/12) : l'issue ne declare PAS de validateur, donc tout
     # commentaire hors flotte passe pour le validateur. Le message de la lane
