@@ -395,7 +395,7 @@ class TestSourceListMissingNewlines:
     join (``_as_text`` concatenates verbatim) -> every downstream line-based
     rule sees a single line and reports nothing. The structural loss must be
     caught BEFORE normalization. Founding defect: #10305
-    ``02-7-Text-to-Video-Poids-Ouverts.ipynb`` cell 21 (23 elements, 0 ``\\n``,
+    ``Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb`` cell 21 (23 elements, 0 ``\\n``,
     1509 chars) passed the guard with 0 violations."""
 
     def _rules(self, cell):
@@ -440,7 +440,7 @@ class TestSourceListMissingNewlines:
 # the time of the report (multi-element markdown source, 0 '\n' inside the
 # joined text, length > 200 chars):
 #
-#   - MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb c#21
+#   - MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb c#21
 #   - MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb c#67
 #     (that cell left the notebook with the accretion cut of #29163, PR #31822; its
 #     content is carried by Search-05d — the pin below is corpus-level, not index-based)
@@ -511,7 +511,7 @@ class TestRealCorpusRegressionGuards:
         # so the bug shape cannot re-emerge in that cell.
         cell = _real_cell(
             "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/"
-            "02-7-Text-to-Video-Poids-Ouverts.ipynb",
+            "Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb",
             21,
         )
         assert cell["cell_type"] == "code", (
