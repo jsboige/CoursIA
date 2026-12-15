@@ -17,10 +17,11 @@ n'est revendiquée.**
 - Rendu et collecte : `scripts/coordination/memory_consolidation/memory_consolidation_report.py`
 - Artefacts : `scripts/results/pt16-memoire-pilote-2026-11-28/`
 - Chemins : les modules du pilote vivent sous `scripts/coordination/memory_consolidation/`
-  depuis la partition du répertoire (#30186, tranche T3). Le pré-enregistrement
-  scellé et l'artefact `sorties.json` citent encore l'ancien emplacement
-  `scripts/coordination/memory_consolidation_pilot.py` : le premier ne se retouche
-  pas sans re-scellement, le second consigne la provenance de la passe de référence.
+  depuis la partition du répertoire (#30186, tranche T3). L'ancien chemin
+  `scripts/coordination/memory_consolidation_pilot.py` reste un point d'entrée
+  compatible : le pré-enregistrement scellé le cite (il ne se retouche pas sans
+  re-scellement), et l'artefact `sorties.json` aussi (il consigne la provenance
+  de la passe de référence).
 - Mandat : See #27376
 
 Le rapport `report.json` a été généré le 29/11 à 00:33Z (`genere_le`, l'heure de
