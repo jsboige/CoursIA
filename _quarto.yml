@@ -2112,7 +2112,7 @@ project:
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb"
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb"
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb"
-    - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb"
+    - "MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb"
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb"
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb"
     - "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb"
