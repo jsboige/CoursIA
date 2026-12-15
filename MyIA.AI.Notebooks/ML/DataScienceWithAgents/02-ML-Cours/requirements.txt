@@ -8,7 +8,7 @@ pandas
 scipy==1.14.1
 scikit-learn==1.5.2
 matplotlib
-statsmodels              # 2.3-Regression-lineaire-logistique
+statsmodels              # MLC-03-Regression-lineaire-logistique-Python
 
 # 2.6-Clustering-KMeans-PCA
 umap-learn
