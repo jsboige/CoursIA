@@ -245,7 +245,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-1-Video-Operations-Basics.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb",
           "title": "Opérations de Base sur les Videos",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -258,7 +258,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb",
           "title": "AnimateDiff - Introduction a la Generation Text-to-Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -332,7 +332,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-1-Multi-Model-Video-Comparison.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles de Generation Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb",
           "title": "Orchestration de Pipelines Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -946,7 +946,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb",
           "title": "LTX-Video - Generation Video Rapide et Legere",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -959,7 +959,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
           "title": "SVD - Stable Video Diffusion (Image-to-Video)",
           "duration_minutes": 45,
           "kernel": "Python 3",

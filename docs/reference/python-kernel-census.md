@@ -170,9 +170,9 @@ dans le dossier du 28/11).
 | `GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
 | `GenAI/Texte/Texte-11-Quantization-Python.ipynb` | 3.11.15 | API externe | quantification par LLM |
 | `GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb` | 3.12.13 | GPU | OLMoE sur cuda (12,89 Gio lus dans la sortie) |
-| `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
-| `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
-| `GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
+| `GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb` | 3.12.13 | GPU | `torch` cuda |
+| `GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb` | 3.12.13 | API externe | orchestration + LLM |
+| `GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
 | `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |

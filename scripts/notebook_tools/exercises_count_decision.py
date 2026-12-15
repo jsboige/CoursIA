@@ -138,7 +138,7 @@ SETUP_DIR_RE = re.compile(r"environment", re.IGNORECASE)
 
 #: Purely-Lean notebooks -- rule threshold 0-2.
 #: `Lean-03-Propositions-Proofs-Lean`, `GameTheory-11b-Lean-BayesianGamesExt-Lean`,
-#: `DecInfer-07b-Lean-Gittins`.
+#: `DecInfer-07b-Gittins-Lean`.
 LEAN_STEM_RE = re.compile(r"(?:^|[-_])lean(?:$|[-_])", re.IGNORECASE)
 
 #: Legacy material -- rule "Archive / Legacy" row. Matched on DIRECTORY parts

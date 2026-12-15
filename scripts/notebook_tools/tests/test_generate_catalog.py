@@ -274,7 +274,7 @@ class TestDetermineStatus:
         # #15080 D01 acceptance 1: a markdown-only notebook (code_cells == [])
         # must NOT be labeled READY -- `all([])` is True by vacuous truth, so the
         # old code returned READY for a notebook that had nothing to execute
-        # (01-1b-Video-Slideshow-Bonus: `forensic_category: NO_CODE`). Reuse the
+        # (Video-01-1b-Video-Slideshow-Bonus-Python: `forensic_category: NO_CODE`). Reuse the
         # existing NO_CODE vocabulary (the buggy-READY behavior is now asserted
         # as the regression this fixes).
         nb = _nb([_md("# Title")])
@@ -991,7 +991,7 @@ class TestPedagogicalRolesRegistry:
             "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
             "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
-            "GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb",
+            "GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb",
             "GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",
         ]
         for path in cites:
