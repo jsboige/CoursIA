@@ -86,6 +86,7 @@ def test_normalise_redundant_le_slash_final_et_le_point():
     "home/jesse/lake",
     "./lake",
     "/home/jesse/../etc",
+    "//serveur/partage/lake",
     "/",
 ])
 def test_refuse_les_formes_non_posix(brut):
@@ -112,10 +113,31 @@ def test_la_cle_conserve_la_casse():
 
 
 def test_la_cle_ne_tombe_sur_aucune_cle_native():
+    """La cle d'une racine invite n'est jamais la cle d'un lac natif.
+
+    L'invariant qui tient sur TOUT hote : la cle invite est la forme
+    POSIX **verbatim** (casse preservee, non resolue), la cle native est
+    resolue **et** abaissee.
+
+    Le disjoint par PREFIXE (lettre de lecteur contre `/`) est une
+    propriete de l'hote **Windows** -- le seul ou une racine invite
+    existe, le backend etant `wsl.exe`. Sur un hote POSIX (runner CI),
+    une cle native commence aussi par `/` : l'affirmation du prefixe
+    n'y a pas de sens, elle ne s'y teste donc pas.
+    """
     native = le._lake_key(Path("D:/CoursIA-2/lake"))
-    assert native.startswith("d:")
-    assert guest.guest_lake_key(INVITE_ROOT) != native
+    invite = guest.guest_lake_key(INVITE_ROOT)
+    assert invite != native
+    # La cle invite est VERBATIM : ni resolue, ni abaissee.
+    assert invite == INVITE_ROOT
     assert le._lake_key(le.GuestRoot(INVITE_ROOT)) == INVITE_ROOT
+    if os.name == "nt":
+        # Hote Windows : les deux espaces de cles sont disjoints par
+        # leur forme (lettre de lecteur contre `/`).
+        assert native.startswith("d:")
+        assert invite.startswith("/")
+    # La cle native, elle, est toujours resolue et abaissee.
+    assert native == native.lower()
 
 
 def test_le_premier_ecrivain_admet_sans_repin_ni_purge(tmp_path, monkeypatch):

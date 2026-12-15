@@ -16,15 +16,19 @@ Le contrat, en cinq points :
 
 1. **FORME POSIX** : la racine est un chemin de l'invite
    (`/home/<user>/<dir>`), jamais un chemin hote. `normalize_guest_root`
-   refuse toute forme Windows, toute forme relative et toute remontee.
+   refuse toute forme Windows, toute forme relative, toute remontee et
+   la forme UNC (`//serveur/partage`).
 
 2. **CLE D'EPINGLAGE SUR LA FORME POSIX** : la cle du registre
-   `backends.json` est la forme POSIX de la racine. Une cle native
-   commence par une lettre de lecteur (`d:/...`) : la cle POSIX ne peut
-   donc pas tomber sur un epinglage existant. **Aucune bascule n'est
-   demandee** -- ni `--repin`, ni purge de cache -- et les pivots natifs
-   restent intouches (le cache chaud natif n'est ni lu ni ecrit par ce
-   chemin).
+   `backends.json` est la forme POSIX de la racine, **verbatim** (ni
+   resolue, ni abaissee : POSIX distingue la casse). Les deux espaces de
+   cles sont disjoints **par la forme** : la cle invite commence par un
+   `/` simple, une cle native de l'hote ou vit l'invite commence par une
+   lettre de lecteur (`d:/...`), et la forme UNC est refusee des deux
+   cotes. La cle POSIX ne peut donc pas tomber sur un epinglage
+   existant. **Aucune bascule n'est demandee** -- ni `--repin`, ni purge
+   de cache -- et les pivots natifs restent intouches (le cache chaud
+   natif n'est ni lu ni ecrit par ce chemin).
 
 3. **LE CODE ATTESTE EST CELUI DE LA TETE** : l'organe materialise les
    sources *trackees* de la tete dans la racine invite (`git archive` de la
@@ -128,6 +132,15 @@ def normalize_guest_root(raw: str) -> str:
             "racine invite relative : {} -- une racine invite est un chemin "
             "POSIX ABSOLU de l'invite (/home/<user>/<dir>)".format(text)
         )
+    if text.startswith("//"):
+        # `//serveur/partage` : POSIX laisse la forme UNC telle quelle, et
+        # c'est exactement la forme d'une cle native UNC sur l'hote
+        # (`\\serveur\partage` -> `//serveur/partage`). La refuser garde les
+        # deux espaces de cles disjoints par la FORME, sur tout hote.
+        raise GuestRootError(
+            "racine invite en forme UNC : {} -- une racine invite est un "
+            "chemin POSIX de l'invite (/home/<user>/<dir>)".format(text)
+        )
     if ".." in text.split("/"):
         # La remontee est refusee AVANT normalisation : `/home/jesse/../etc`
         # se normalise en `/etc`, qui est absolu mais n'est pas la racine
@@ -147,10 +160,13 @@ def normalize_guest_root(raw: str) -> str:
 def guest_lake_key(root: str) -> str:
     """La CLE d'epinglage d'une racine invite : sa forme POSIX normalisee.
 
-    Elle ne peut pas tomber sur une cle native (celles-ci commencent par
-    une lettre de lecteur) : une racine invite n'est donc jamais en
-    conflit d'epinglage avec un lac natif -- d'ou l'absence de `--repin` et
-    de purge (le point 2 du contrat).
+    Elle ne peut pas tomber sur une cle native : les deux espaces sont
+    disjoints **par la forme** -- la cle invite commence par un `/`
+    simple (la forme UNC est refusee a la normalisation) et une cle
+    native de l'hote ou vit l'invite commence par une lettre de lecteur.
+    Une racine invite n'est donc jamais en conflit d'epinglage avec un
+    lac natif -- d'ou l'absence de `--repin` et de purge (le point 2 du
+    contrat).
 
     Fonction **pure**.
     """

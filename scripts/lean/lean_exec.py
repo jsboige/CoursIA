@@ -877,10 +877,11 @@ def _lake_key(lake_root) -> str:
     (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage).
 
     Une racine RESIDENTE dans l'invite (un `GuestRoot`) n'a pas de forme
-    hote : sa cle est sa forme POSIX, **casse preservee** (POSIX distingue
-    la casse, contrairement au chemin hote). Une cle POSIX commence par
-    `/` et une cle native par une lettre de lecteur : les deux espaces de
-    cles sont disjoints, donc une racine invite n'est jamais en conflit
+    hote : sa cle est sa forme POSIX, **casse preservee** et non resolue
+    (POSIX distingue la casse, contrairement au chemin hote). Sur l'hote
+    ou vit l'invite (Windows), une cle native commence par une lettre de
+    lecteur et une cle POSIX par `/` : les deux espaces de cles sont
+    disjoints, donc une racine invite n'est jamais en conflit
     d'epinglage avec un lac natif (#32283)."""
     if isinstance(lake_root, GuestRoot):
         return guest_lake_key(lake_root.posix)
