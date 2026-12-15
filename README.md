@@ -32,11 +32,13 @@ Une série ne se lit pas comme une liste de fichiers à parcourir en entier. La 
 |---|---|---|
 | **Parcours principal** | les notebooks à **numéro nu** (`01`, `02`, `03`…), dans l'ordre | chacun porte un concept et ne suppose que ce qui le précède ; mis bout à bout, ils couvrent l'essentiel de la série |
 | **Approfondissement** | les notebooks à **lettre** d'un palier (`02b`, `02c`…) | une lettre creuse le palier dont elle porte le numéro : formalisation, variante, résultat plus récent. On l'ouvre pour aller plus loin sur ce palier, pas pour avancer dans la série |
-| **Recherche** | les **sous-séries** et les sections « Pour aller plus loin » des READMEs | une sous-série a son propre préfixe, son propre arc et un notebook pont depuis sa série mère |
+| **Recherche** | les sections « Pour aller plus loin » des READMEs | une piste en extension du parcours, à ouvrir après lui |
 
 Pour un premier passage, lisez les numéros nus d'une série sans ouvrir une seule lettre. Revenez ensuite aux lettres des paliers qui vous ont retenu. Les jumeaux Python, C# et Lean d'un même notebook partagent son numéro : choisissez l'implémentation, pas le contenu.
 
-Les READMEs de série adoptent progressivement cette organisation. D'abord la table du parcours principal, où chaque palier renvoie à ses approfondissements ; puis les approfondissements, décrits palier par palier ; enfin la matière de recherche. Chaque section y annonce son public : Découverte, Licence ou Recherche.
+Les **sous-séries** ne sont pas une vitesse de lecture : chacune est un espace à part entière. Deux formes se distinguent. Une sous-série de **sous-domaine** est aussi accessible que la série mère : son escalier monte tôt, au palier où son sujet entre, et son parcours se suit au même niveau que le parcours principal. Un **banc de recherche** s'ouvre en extension du parcours principal : son capstone se situe à la fin de la série. Le README de chaque sous-série annonce sa forme.
+
+Les READMEs de série adoptent progressivement cette organisation. D'abord la table du parcours principal, où chaque palier renvoie à ses approfondissements ; puis les approfondissements, décrits palier par palier ; enfin les sections « Pour aller plus loin » ; les sous-séries, elles, sont présentées à part, chacune annoncée par sa forme. Chaque section y annonce son public : Découverte, Licence ou Recherche.
 
 ### Choisir son principe de navigation
 
