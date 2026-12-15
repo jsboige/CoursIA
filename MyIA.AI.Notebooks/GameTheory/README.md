@@ -676,7 +676,7 @@ La série aligne simulation numérique et preuve formelle : les notebooks motive
 | `asymmetric_information_lean` | Akerlof (seuil de pooling exact), Spence, Rothschild-Stiglitz, Wilson-Miyazaki | 17b, 17c, 17d | sans Mathlib ; consomme `lean_game_defs_ext` |
 | `SocialChoice/social_choice_lean_peters` | Lake de référence externe (D. Peters, MIT) : Gibbard-Satterthwaite, Split Cycle et d'autres règles | SocialChoice 01b, 07 | toolchain divergente (`v4.32.1`) et amont externe — INTRINSIC (#7081) |
 
-Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage stable et des jeux répétés ont été absorbés dans `game_theory_lean` (#4365). `repeated_games_lean/` a été retirée du disque (coquille sans module, #4362) ; `social_choice_lean/` ne reste que comme coquille documentaire. Au niveau du dépôt, voir le [hub SymbolicAI/Lean](../SymbolicAI/Lean/README.md) et la feuille de route Lean ([#4038](https://github.com/jsboige/CoursIA/issues/4038)).
+Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage stable et des jeux répétés ont été absorbés dans `game_theory_lean` (#4365). `repeated_games_lean/` a été retirée du disque (coquille sans module, #4362) ; `social_choice_lean/` a été retirée du disque le 2026-12-14 (#24183, résidu T3) après consolidation de ses trois documents dans leurs cibles (README canonique, README peters, curriculum, instantané historique dans [LEAN_INVENTORY §3](LEAN_INVENTORY.md)). Au niveau du dépôt, voir le [hub SymbolicAI/Lean](../SymbolicAI/Lean/README.md) et la feuille de route Lean ([#4038](https://github.com/jsboige/CoursIA/issues/4038)).
 
 ### Liens avec les autres séries
 
@@ -705,7 +705,6 @@ GameTheory/
 ├── game_theory_lean/              # lake multi-module (voir Formalisations Lean)
 ├── minimax_lean/  assignment_lean/  asymmetric_information_lean/  conway_cgt_lean/
 ├── lean_game_defs/  lean_game_defs_ext/
-├── social_choice_lean/                          # coquille documentaire (absorbée ; peters vit sous SocialChoice/)
 ├── LEAN_INVENTORY.md              # inventaire des lakes
 ├── install_wsl_kernel.md          # installation des kernels WSL
 └── requirements.txt

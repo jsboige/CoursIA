@@ -101749,7 +101749,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,64cb375607a64a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,c719e4734e2245eb,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,a46cafcbd70e5bd7,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -101759,7 +101759,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -101767,7 +101767,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
-- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,c719e4734e2245eb,,,,,,,,,,,,,,,
+- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,a46cafcbd70e5bd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-039,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?
@@ -102731,7 +102731,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,304c46477d15f7b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,82151e495b4aa984,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,ebc2f31193af6846,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -102741,7 +102741,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -102750,7 +102750,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
 - **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.
-",,,,,,,,82151e495b4aa984,,,,,,,,,,,,,,,
+",,,,,,,,ebc2f31193af6846,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,6cd706bf,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?

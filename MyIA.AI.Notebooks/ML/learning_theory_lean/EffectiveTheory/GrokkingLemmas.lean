@@ -35,6 +35,12 @@ Contenu :
    tuée), `eq_of_hasDerivAt_zero` (dérivée nulle ⟹ constante) et
    `Z0_conserved` (conservation de la norme le long du flot `−∇f` d'une
    fonction 0-homogène).
+4. **`linearODE_closed_form`** — la forme close de l'équation différentielle
+   linéaire du premier ordre : `y'(t) = κ(t) · y(t)` (`κ` continu) ⟹
+   `y(t) = y(0) · exp(∫₀ᵗ κ)`. C'est la formule du facteur intégrant
+   `exp(−∫κ)` utilisée dans la preuve de `meanZero_invariant`, énoncée
+   explicitement ; elle certifie la forme close que SymPy-05 calcule
+   numériquement (question de recherche formelle du README SymPy).
 
 Sources : *Liu, Michaud, Tegmark — Towards Understanding Grokking: An
 Effective Theory of Representation Learning* (arXiv:2205.10343, 2022 ;
@@ -256,5 +262,45 @@ theorem meanZero_invariant (P : Finset ((Fin p × Fin p) × (Fin p × Fin p)))
   · exact absurd h (Real.exp_ne_zero _)
 
 end MeanZero
+
+/-! ### Forme close de l'équation différentielle linéaire du premier ordre -/
+
+section LinearODE
+
+/-- **Forme close de l'équation différentielle linéaire du premier ordre.** Si
+`y` est dérivable et satisfait `y'(t) = κ(t) · y(t)` pour un `κ` continu,
+alors `y(t) = y(0) · exp(∫₀ᵗ κ)`. C'est la formule du facteur intégrant
+`exp(−∫κ)` utilisée implicitement dans la preuve de `meanZero_invariant`,
+énoncée ici explicitement : la forme close calculée numériquement dans
+SymPy-05 (`dsolve` puis `simplify`) est certifiée dans l'assistant de preuve.
+Répond à la question de recherche formelle du README SymPy (« écrire cette
+dérivation — ou montrer qu'elle n'apporte rien ») par la branche « écrire ». -/
+theorem linearODE_closed_form {y κ : ℝ → ℝ} (hκ : Continuous κ)
+    (hy : ∀ t, HasDerivAt y (κ t * y t) t) (t : ℝ) :
+    y t = y 0 * Real.exp (∫ r in 0..t, κ r) := by
+  obtain ⟨K, hKdef⟩ : ∃ K : ℝ → ℝ, ∀ u, K u = ∫ r in 0..u, κ r := ⟨_, fun _ => rfl⟩
+  have hKd : ∀ u, HasDerivAt K (κ u) u := by
+    intro u
+    rw [show K = fun u => ∫ r in 0..u, κ r from funext hKdef]
+    exact intervalIntegral.integral_hasDerivAt_right (hκ.intervalIntegrable (0 : ℝ) u)
+      (hκ.stronglyMeasurableAtFilter MeasureTheory.volume (𝓝 u)) hκ.continuousAt
+  have hFd : ∀ u, HasDerivAt (fun u => y u * Real.exp (-(K u))) 0 u := by
+    intro u
+    have h := (hy u).mul ((hKd u).neg.exp)
+    have hz : κ u * y u * Real.exp ((-K) u) + y u * (Real.exp ((-K) u) * -κ u) = (0 : ℝ) := by ring
+    rw [hz] at h
+    exact h
+  have hK0 : K 0 = 0 := by rw [hKdef 0, intervalIntegral.integral_same]
+  have hF : y t * Real.exp (-(K t)) = y 0 * Real.exp (-(K 0)) :=
+    eq_of_hasDerivAt_zero hFd t 0
+  calc y t = y t * 1 := (mul_one _).symm
+    _ = y t * (Real.exp (-(K t)) * Real.exp (K t)) := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+    _ = (y t * Real.exp (-(K t))) * Real.exp (K t) := (mul_assoc _ _ _).symm
+    _ = (y 0 * Real.exp (-(K 0))) * Real.exp (K t) := by rw [hF]
+    _ = y 0 * Real.exp (K t) := by rw [hK0, neg_zero, Real.exp_zero, mul_one]
+    _ = y 0 * Real.exp (∫ r in 0..t, κ r) := by rw [hKdef t]
+
+end LinearODE
 
 end LearningTheory.EffectiveTheory
