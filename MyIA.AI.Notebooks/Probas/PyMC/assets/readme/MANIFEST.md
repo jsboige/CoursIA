@@ -34,7 +34,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## pymc12-recommenders.png
 
-- **Source** : notebook `PyMC-14-Recommenders.ipynb` (cellule 48, output 0)
+- **Source** : notebook `PyMC-14-Recommenders-Python.ipynb` (cellule 48, output 0)
 - **Description visuelle** : Figure matplotlib 2 panneaux côte à côte (1200×423, fond blanc). Gauche « Sources vs Score latent » : **barplot grouped** par Document (0-5, axe X), axe Y « Score » (0-5), avec **3 barres groupées par document** : bleu « Jugements », orange « Score latent », vert « Clics (rescaled) ». Hauteur quasi identique des 3 barres par document (le score latent suit les sources observées). Légende interne haut-droit. Droite « Distributions posterieures des scores » : **6 histogrammes ArviZ superposés** colorés par Document (0-5, palette 6 couleurs pastel : Doc 0 bleu, Doc 1 orange, Doc 2 vert, Doc 3 rouge, Doc 4 violet, Doc 5 marron), axe X « Score latent » (1-6), axe Y « Frequence » (0-500), un histogramme par document avec des distributions gaussiennes-like empilées en couches. Légende interne droite (6 entrées). Stats RGB PIL : moyenne (221.20, 222.74, 213.69), std (63.19, 48.11, 66.40) — std modéré sur les 3 canaux, signature de barres groupées 3-couleurs à gauche + histogrammes 6-couleurs à droite. Cohérent avec un **système de recommandation bayésien à facteurs latents** (estimations ponctuelles à gauche, posteriors d'incertitude à droite).
 - **Alt-text (FR)** : Système de recommandation bayésien : facteurs latents par document (estimations ponctuelles vs distributions postérieures d'incertitude).
 - **Poids** : 58.4 KB (PIL optimisé, downscale manuel 1389→1200 px — voir note PR)

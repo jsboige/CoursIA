@@ -36,7 +36,7 @@ NOTEBOOKS_CORE = [
     "Infer-11-Modeles-Hierarchiques-CSharp.ipynb",
     "Infer-12-Crowdsourcing-CSharp.ipynb",
     "Infer-05-Causal-Inference-CSharp.ipynb",
-    "Infer-14-Recommenders.ipynb",
+    "Infer-14-Recommenders-CSharp.ipynb",
     "Infer-15-Sparse-Gaussian-Process.ipynb",
     "Infer-16-Kalman-Filter-CSharp.ipynb",
 ]
