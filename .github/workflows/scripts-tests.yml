@@ -1231,9 +1231,10 @@ jobs:
       # retenant les fusions). L'organe mesure la classe entiere ; la
       # baseline tolere les angles morts CONNUS, un angle mort NEUF est rouge
       # (cliquet, meme forme que le ratchet d'inventaire de #25366).
-      # Mesure 2026-12-15 sur origin/main : 282 angles morts connus, 106 tests
-      # concernes. Le pas est dans CE job : il entre donc dans les
-      # constituants du `PR gate` sans job supplementaire.
+      # Mesure 2026-12-15 sur la tete de ce PR : 286 angles morts connus,
+      # 110 tests concernes, 693 lectures mesurees. Le pas est dans CE job :
+      # il entre donc dans les constituants du `PR gate` sans job
+      # supplementaire.
       - name: Recensement des lectures hors filtre (#31204)
         if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
         run: |

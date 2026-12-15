@@ -5,7 +5,9 @@ plages de chemins lues hors filtre), pas dans un simple code de sortie.
 """
 from __future__ import annotations
 
+import fnmatch
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -73,6 +75,45 @@ def test_un_motif_recouvre_les_fichiers_de_son_dossier():
     assert organ.covered("docs/reference/registre.yaml", motifs)
     assert not organ.covered("docs/reference/autre.yaml", motifs)
     assert not organ.covered("MyIA.AI.Notebooks/x.ipynb", motifs)
+
+
+def test_la_semantique_est_celle_de_github_pas_celle_de_fnmatch():
+    """Le matcher imite la fiche officielle des motifs de filtre.
+
+    `fnmatch` traduit `*` en `.*` : `*` y traverse `/`, la ou GitHub
+    s'arrete au separateur. Un motif trop large **masque** un angle mort
+    (faux negatif), c'est le sens de l'erreur le plus dangereux ici : la
+    dette qu'on ne voit pas est celle qu'on laisse grossir.
+
+    Les cas ci-dessous sont les regles de la fiche officielle
+    (verifiees le 2026-12-15) ; chacun est oppose a `fnmatch` pour que la
+    difference reste lisible.
+    """
+    # `*` ne traverse PAS `/`
+    assert not organ.covered("scripts/x/a.py", ["scripts/*"])
+    assert fnmatch.fnmatch("scripts/x/a.py", "scripts/*")  # le piege
+
+    # `**` traverse `/`
+    assert organ.covered("scripts/x/a.py", ["scripts/**"])
+
+    # `**/` : zero ou plus repertoires
+    assert organ.covered("a.yml", ["**/*.yml"])
+    assert organ.covered("x/y/a.yml", ["**/*.yml"])
+
+    # un motif SANS `/` porte sur le NOM du fichier, a tout niveau
+    assert organ.covered("pytest.ini", ["pytest.ini"])
+    assert organ.covered("scripts/pytest.ini", ["pytest.ini"])
+
+    # la casse compte (GitHub est sensible a la casse ; `fnmatch` sous
+    # Windows ne l'est pas)
+    assert not organ.covered("Scripts/a.py", ["scripts/**"])
+
+
+def test_un_motif_negatif_annule_le_motif_positif():
+    """Un motif prefixe par `!` annule les motifs positifs qui le precedent."""
+    motifs = ["scripts/**", "!scripts/tests/**"]
+    assert organ.covered("scripts/ci/x.py", motifs)
+    assert not organ.covered("scripts/tests/x.py", motifs)
 
 
 def test_le_litteral_se_resout_par_racine_et_par_dossier():
@@ -143,3 +184,80 @@ def test_la_baseline_tolere_le_connu_et_signale_le_neuf(tmp_path):
     tranche = {"test": "scripts/tests/test_fictif.py", "path": "docs/fictif.md",
                "resolution": "racine"}
     assert (tranche["test"], tranche["path"], tranche["resolution"]) not in connus
+
+
+def test_le_cliquet_mord_quand_un_angle_mort_neuf_apparait(tmp_path):
+    """Le mutant du cliquet : une lecture hors filtre nouvelle fait rougir.
+
+    Hermes n'a pas rejoue ce chemin (« la branche `return 1` est lue dans
+    le code, pas exerce ») ; il est exerce ici, sur un depot temporaire
+    ou la seule difference avec l'arbre reel est le fichier de test qui
+    lit un chemin que le filtre ne couvre pas.
+    """
+    depot = tmp_path / "depot"
+    depot.mkdir()
+    (depot / ".github" / "workflows").mkdir(parents=True)
+    (depot / "scripts" / "tests").mkdir(parents=True)
+    (depot / "docs").mkdir(parents=True)
+    (depot / "docs" / "lu-par-le-test.md").write_text("x\n", encoding="utf-8")
+
+    (depot / ".github" / "workflows" / "scripts-tests.yml").write_text(
+        "name: t\n"
+        "on:\n"
+        "  pull_request:\n"
+        "    paths:\n"
+        "      - 'scripts/**'\n"
+        "jobs:\n"
+        "  t:\n"
+        "    steps:\n"
+        "      - run: |\n"
+        "          pytest \\\n"
+        "            scripts/tests \\\n",
+        encoding="utf-8",
+    )
+    (depot / "scripts" / "tests" / "test_lecteur.py").write_text(
+        'CHEMIN = "docs/lu-par-le-test.md"\n', encoding="utf-8")
+
+    def _git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(depot), *args], check=True,
+                       capture_output=True, text=True, encoding="utf-8")
+
+    _git("init", "-q")
+    _git("config", "user.email", "t@t.t")
+    _git("config", "user.name", "t")
+    _git("add", "-A")
+    _git("commit", "-q", "-m", "init")
+
+    organ_file = REPO_ROOT / "scripts" / "ci" / "census_test_reads_outside_filter.py"
+    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "scripts" / "ci")}
+
+    # 1. sans baseline : l'angle mort est signale, mais le pas est vert
+    #    (une baseline est ce qui rend le neuf ROUGE).
+    r0 = subprocess.run(
+        [sys.executable, str(organ_file), "--repo-root", str(depot), "--ref", "HEAD"],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert r0.returncode == 0
+    assert "docs/lu-par-le-test.md" in r0.stdout
+
+    # 2. avec une baseline qui ne contient pas cette lecture : rc=1
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"ref": "HEAD", "blind_spots": []},
+                               ensure_ascii=False), encoding="utf-8")
+    r1 = subprocess.run(
+        [sys.executable, str(organ_file), "--repo-root", str(depot), "--ref", "HEAD",
+         "--baseline", str(base)],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert r1.returncode == 1, r1.stdout + r1.stderr
+    assert "NOUVEAU" in r1.stdout
+
+    # 3. avec la baseline complete : rc=0
+    r2 = subprocess.run(
+        [sys.executable, str(organ_file), "--repo-root", str(depot), "--ref", "HEAD",
+         "--write-baseline", str(base)],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert r2.returncode == 0
+    r3 = subprocess.run(
+        [sys.executable, str(organ_file), "--repo-root", str(depot), "--ref", "HEAD",
+         "--baseline", str(base)],
+        capture_output=True, text=True, encoding="utf-8", env=env)
+    assert r3.returncode == 0, r3.stdout + r3.stderr

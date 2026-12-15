@@ -17,6 +17,14 @@ Sortie :
     de #25366) ;
   - `--write-baseline <fichier>` : ecrit la baseline mesuree.
 
+Limite assumee : `census()` ne releve que les **litteraux** de chemin (une
+regex sur le source du test). Les lectures **construites** (`Path(x) /
+"data.yaml"`, f-strings, `os.path.join`) sont invisibles pour la regex :
+le recensement est un **plancher**, pas une borne. Un angle mort neuf
+construit dynamiquement passe donc sous le cliquet -- l'angle mort le plus
+silencieux reste donc celui que la CI laisse passer. Le ratchet garantit
+que la dette **mesuree** ne grossit pas, pas que la dette est nulle.
+
 Mesure sans checkout : `git ls-tree` + `git grep` sur un tree-ish (le ref
 par defaut est `HEAD`).
 
@@ -28,7 +36,6 @@ Usage :
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import json
 import re
 import subprocess
@@ -118,16 +125,86 @@ def parse_pytest_targets(text: str) -> list[str]:
     return targets
 
 
+def _glob_regex(pattern: str) -> str:
+    """Traduit un motif `paths:` GitHub en expression reguliere.
+
+    Les regles sont celles de la fiche officielle des motifs de filtre
+    (verifiees le 2026-12-15) :
+      - `*` : zero ou plus caracteres, **sans** `/` ;
+      - `**` : zero ou plus caracteres, `/` compris ;
+      - `**/` : zero ou plus repertoires ;
+      - `?` : zero ou un du caractere precedent ;
+      - `[...]` : un caractere alphanumerique de la liste ou d'un intervalle.
+
+    `fnmatch` ne convient pas : il traduit `*` en `.*` (donc `*` TRAVERSE
+    `/`, la ou GitHub ne le fait pas) et il est insensible a la casse sous
+    Windows. Les deux ecarts sont dans le meme sens que l'angle mort qu'on
+    cherche a voir : une couverture trop large **masque** un angle mort.
+    """
+    out: list[str] = []
+    i = 0
+    n = len(pattern)
+    while i < n:
+        if pattern.startswith("**/", i):
+            out.append(r"(?:[^/]+/)*")
+            i += 3
+            continue
+        if pattern.startswith("**", i):
+            out.append(r".*")
+            i += 2
+            continue
+        ch = pattern[i]
+        if ch == "*":
+            out.append(r"[^/]*")
+            i += 1
+            continue
+        if ch == "?":
+            # « zero or one of the preceding character » : le caractere
+            # precedent devient optionnel.
+            if out:
+                out[-1] = f"(?:{out[-1]})?"
+            i += 1
+            continue
+        if ch == "[":
+            end = pattern.find("]", i + 1)
+            if end != -1:
+                classe = pattern[i + 1:end]
+                if classe.startswith("!"):
+                    classe = "^" + classe[1:]
+                out.append(f"[{classe}]")
+                i = end + 1
+                continue
+            out.append(re.escape(ch))
+            i += 1
+            continue
+        out.append(re.escape(ch))
+        i += 1
+    return "".join(out)
+
+
 def covered(path: str, patterns: list[str]) -> bool:
-    """Un motif du filtre couvre-t-il ce chemin ?"""
+    """Un motif du filtre couvre-t-il ce chemin ?
+
+    Semantique GitHub :
+      - un motif **avec** `/` est relatif a la racine du depot ;
+      - un motif **sans** `/` (« `pytest.ini` ») porte sur le NOM du
+        fichier, a **tout** niveau ;
+      - un motif prefixe par `!` **annule** les motifs positifs qui le
+        precedent (le dernier motif qui porte sur le chemin decide).
+    """
+    result = False
     for pat in patterns:
-        if fnmatch.fnmatch(path, pat):
-            return True
-        if pat.endswith("/**") and path.startswith(pat[:-3].rstrip("/") + "/"):
-            return True
-        if not pat.endswith("/**") and "/" not in pat and path == pat:
-            return True
-    return False
+        negation = pat.startswith("!")
+        motif = pat[1:] if negation else pat
+        if not motif:
+            continue
+        if "/" not in motif:
+            cible = path.rsplit("/", 1)[-1]
+        else:
+            cible = path
+        if re.fullmatch(_glob_regex(motif), cible):
+            result = not negation
+    return result
 
 
 def _resolve(literal: str, test_path: str, known: set[str]) -> list[tuple[str, str]]:

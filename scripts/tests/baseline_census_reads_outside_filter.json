@@ -1007,6 +1007,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_curriculum_qualification.py",
+      "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_dependency_manifest_build.py",
       "path": "MyIA.AI.Notebooks/Search/requirements.txt",
       "resolution": "racine"
