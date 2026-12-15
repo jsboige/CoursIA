@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-14T01:19:33.957729Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-14T16:22:00.184051Z",
    "runners": {
     "myia-ai-01-wsl-waiterb-8": {
@@ -46,6 +42,23 @@
        "duration_minutes": 2.92,
        "pool_median_minutes": 0.52,
        "ratio": 5.65,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-15T13:47:09.688644Z",
+   "runners": {
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.83,
+       "pool_median_minutes": 0.57,
+       "ratio": 5.0,
        "conclusion": "success"
       }
      ]
