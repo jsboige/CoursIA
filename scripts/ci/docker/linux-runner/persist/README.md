@@ -28,7 +28,8 @@ n'a pas ete remplacee. Un `git pull` ne deploie pas `persist/`.
 | `ai-01/coursia-runner.service.d/10-sizing.conf` | **ai-01** | `/etc/systemd/system/coursia-runner.service.d/10-sizing.conf` | **deploye et vivant** -- necessaire mais **pas suffisant** : il borne la memoire et laisse le CPU au defaut (cf. corrections 4 et 5) |
 | `ai-01/coursia-runner-start.sh` | **ai-01** | `/usr/local/bin/coursia-runner-start.sh` | **a deployer** (corrige, cf. correction 3) |
 | `ai-01/coursia-waiters.service` | **ai-01** | `/etc/systemd/system/coursia-waiters.service` | **deploye et vivant** (2026-10-28) -- unite PERSISTANTE du pool d'attente PR-gate (label `coursia-waiter`), famille B : 10 slots, prefixe `myia-ai-01-wsl-waiterb`, state dir `/var/lib/coursia-waiters-b`, `enable`d. Remplace l'unite TRANSITOIRE `coursia-waiters-b.service` (memes parametres, releves a l'identique), qui disparaitait au reboot. **Depuis le 2026-10-28**, `ExecStart`/`ExecStop` pointent vers le wrapper PINLE `/usr/local/bin/coursia-waiters-start.sh` (arbitrage `ai01-c2721-23037-budget` point 3) et non plus vers le wrapper du clone de travail partage. Le bandeau « DEPRECATED » qui figurait ici (2026-10-15, #20835) est REFUTE : `pr-gate.yml` l.172 consomme le label depuis #21063 (2026-10-16) |
-| `ai-01/coursia-runner.service.d/40-scale-14.conf` | **ai-01** | `/etc/systemd/system/coursia-runner.service.d/40-scale-14.conf` | **deploye et vivant** (2026-10-28) -- drop-in de SCALAGE et de BUDGET (le `10-sizing.conf` porte le dimensionnement : memoire, cap par slot, nombre de slots). `ExecStart` du runner a 14 slots, `COURSIA_RUNNER_BUDGET_GB=80`, et **`COURSIA_RUNNER_CPU_BUDGET=40`** (arbitrage `ai01-c2721-23037-budget` : 32 -> 40, sans couper aucune famille). La mesure qui fonde la decision -- 38 vCPU de demande declaree (14 x 2 + 10 x 1), slice a 32 coeurs, `cpu.stat` a 7 evenements / 2,4 s sur ~25 h -- est ecrite dans le fichier meme et dans la section « Le budget CPU : 32 -> 40 » ci-dessous |
+| `ai-01/coursia-runner.service.d/40-scale-14.conf` | **ai-01** | `/etc/systemd/system/coursia-runner.service.d/40-scale-14.conf` | **deploye et vivant** (2026-10-28) -- drop-in de SCALAGE et de BUDGET (le `10-sizing.conf` porte le dimensionnement : memoire, cap par slot, nombre de slots). `ExecStart` du runner a 14 slots, `COURSIA_RUNNER_BUDGET_GB=80`, et **`COURSIA_RUNNER_CPU_BUDGET=40`** (arbitrage `ai01-c2721-23037-budget` : 32 -> 40, sans couper aucune famille). La mesure qui fonde la decision -- 38 vCPU de demande declaree (14 x 2 + 10 x 1), slice a 32 coeurs, `cpu.stat` a 7 evenements / 2,4 s sur ~25 h -- est ecrite dans le fichier meme et dans la section « Le budget CPU : 32 -> 40 » ci-dessous. **Depuis le 2026-12-11, son `ExecStart` a 14 slots n'est PLUS la valeur effective** : le drop-in `50-cap-10.conf` la plafonne a 10. Ce fichier reste le porteur des BUDGETS (`COURSIA_RUNNER_CPU_BUDGET=40`, `COURSIA_RUNNER_BUDGET_GB=80`), que la composition a 10 slots exige (30 vCPU > 24 du `10-sizing.conf`) |
+| `ai-01/coursia-runner.service.d/50-cap-10.conf` | **ai-01** | `/etc/systemd/system/coursia-runner.service.d/50-cap-10.conf` | **deploye et vivant** (2026-12-11) -- drop-in de PLAFOND de jobs concurrents pour la famille `start` : il redefinit `ExecStart` a **10 slots** et ne touche ni la memoire par slot, ni le cap CPU par slot, ni les budgets (portes par `40-scale-14.conf`), ni la famille `waiters`. Il est la source du nombre de slots depuis le 2026-12-11 : avant lui, la valeur effective venait de `40-scale-14.conf` (14 slots), ce que l'instrument `dryrun-sizing-control.sh` refuse d'ignorer (regle 3 : « surcharge MESUREE sur ExecStart ») -- d'ou le choix d'un drop-in qui **declare** la valeur plutot que d'ecrire la cible `10-sizing.conf`, que la surcharge aurait recouverte. Mesures fondees dans le fichier meme : caps reels releves par `docker inspect` (4 Gio, 2 vCPU, 512 pids par slot), demande nominale 61 Gio (92 % du `MemoryMax=66G` de la slice) et 38 vCPU pour 32 coeurs, 6 slots satures a 180-220 % de CPU, load average 72,4, swap 29/32 Gio (releve du 2026-12-11T22:46Z). A 10 slots : 45 Gio (68 %) et 30 vCPU. Apres le geste (releve du 2026-12-11T23:18:45Z, apres la fin du build Lean local) : 10 conteneurs, 10 runners en ligne, 0 slot sature, load WSL 1 min 10,08 ; la charge de commit de l'hote reste a 93-99 % avant comme apres (elle ne mesure donc pas le pool). Geste : dispatch c0330 du coordinateur ai-01:CoursIA — dispatch complementaire `c0330-dispatch-cicap-21978` (2026-12-11T21:37Z, accord Maintenance « OUI, plafonner ») et dispatch `msg-20261211T211701-hvy8rt` (2026-12-11T21:17:01Z) pour le symptome — issue #21978. Retrait : supprimer ce fichier, `daemon-reload`, `restart coursia-runner.service` |
 | `ai-01/coursia-waiters.service.d/10-sizing.conf` | **ai-01** | `/etc/systemd/system/coursia-waiters.service.d/10-sizing.conf` | **deploye et vivant** (2026-10-28 ; **corrige dans l'arbre le 30/10** -- la copie vivante pose encore 10) -- caps des slots waiters (1 vCPU, 512m, 128 pids, mesures sur le pool transitoire) + budget CPU **inter-familles a 40 vCPU** (celui de l'arbitrage 2026-10-28, aligne sur `40-scale-14.conf`). Le « 10 » du depot initial lisait la variable comme une taille de famille : elle plafonne la somme des familles de calcul (waiters exclus, #15574), donc chaque demarrage des waiters refusait sur la seule famille start (28 vCPU > 10) -- **panne du 30/10** (echec du boot 12:04Z au repair 16:52Z, drop-in live `20-cpu-budget.conf` = 40). Deployer cette copie rend le drop-in de depannage redondant |
 | `ai-01/create-main-slot.sh` | **ai-01** | **PAS depose** : le script est **execute depuis le clone de travail** (`/mnt/d/CoursIA/scripts/ci/docker/linux-runner/persist/ai-01/create-main-slot.sh`) -- mesure du 2026-11-16 : `/usr/local/bin/create-main-slot.sh` **ABSENT** (le `/usr/local/bin` vivant de cette machine ne porte que `coursia-runner-start.sh` et `coursia-waiters-start.sh`) | **execute depuis le clone** (crie le 2026-11-14) -- contrairement aux autres lignes de cette table, ce fichier vit **dans** le depot et se lit dans le clone : une correction du depot ne vaut qu'apres un `git pull` du clone vise, et le slot n'est recreate que par un `--apply` explicite. **POLITIQUE DE REDEMARRAGE** (2026-11-16, #25510) : le `--apply` pose `--restart unless-stopped` dans le `docker run`, et le `--check` lit `HostConfig.RestartPolicy.Name` -- un slot `no` est une DERIVE (il ne revient pas tout seul apres un redemarrage de la machine). Un slot deja vivant est repare par `docker update --restart=...` (le conteneur n'est pas recree). Mesure du 2026-11-16 : le slot `myia-ai-01-linux-main-1` VIVANT porte `unless-stopped` et le `--check` rend OK -- mais le script du clone ne le posait pas : la creation suivante l'aurait perdu. decrit le slot runner **reserve a la verification de `main`** : labels `self-hosted,coursia-main,coursia-linux`, **sans** `coursia-ephemeral` (le script REFUSE un label ephemere : un slot reserve qui le porterait redeviendrait un client du pool PR, et la file de `main` recommencerait a attendre derriere les PRs -- mesure du 2026-11-12 : plus de 27 min en file, 31 runners sur 31 occupes). Trois modes : `--dry-run` (defaut, sans docker ni token, et SANS laisser de trace sur le disque), `--check` (etat VIVANT, fail-closed : labels, image, cgroup-parent, caps, etat de marche), `--apply` (mint du token via `gh`, passe par `--env-file` en mode 600 -- pas par `-e KEY=<valeur>`, qui le lirait dans l'argv de `docker run`). **DAEMON EPINGLE** (2026-11-13, #25510 T-L) : `COURSIA_MAIN_DOCKER_HOST` (defaut `unix:///var/run/docker-ce.sock`) -- le socket du **pool**, mesure sur `coursia-runner-start.sh` l. 67 (`export DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker-ce.sock}"`). Le `DOCKER_HOST` **ambiant** est **affiche et IGNORE** : sans cet epinglage, un `--apply` vise l'autre daemon, qui ne porte pas l'image du pool (`error from registry: denied`) -- et l'echec etait **muet** (slot non cree, sans dire pourquoi). **STOCKAGE** : `COURSIA_MAIN_STORAGE=volume` (defaut) = **volumes nommes** `coursia-main-work-<slot>`, `coursia-main-config-<slot>` et `coursia-runner-toolcache` (la forme du pool, mesure du 13/11) ; `bind` = `${COURSIA_MAIN_BASE}/...` avec `COURSIA_MAIN_BASE` **absolu** (defaut `/var/lib/coursia-runners-main`) -- jamais `$HOME`, qui rendait le slot dependant de l'operateur. **TOKEN HORS STOCKAGE** : le fichier mode 600 vit dans `COURSIA_MAIN_TOKEN_DIR` (defaut `/tmp`) et est supprime en sortie -- il n'atteint plus `$BASE`. **`--check` verifie l'IDENTITE des montages** : `.Mounts[].Name` pour un volume, `.Mounts[].Source` pour un bind -- comparer la source brute confond les deux formes. Modele : `po-2024/create-persist-slots.sh`. Le REPLI ecrit (slot tombe -> rejeu de la verification de `main`) est dans l'entete du script : `gh workflow run scripts-tests.yml --ref main` -- il ne change PAS de runner (le workflow ne declare aucune entree `workflow_dispatch`), il rend donc la main a la file ; le routage du job CPU vers ce slot n'est PAS encore pose (la politique des runners n'admet pas encore la forme requise -- cf. `scripts/ci/check_self_hosted_runner_policy.py`) **Repare le 2026-11-14** : apres le merge de #26386, le job CPU du push de `main` a echoue en 4 s sur `myia-ai-01-linux-main-1` (`UnauthorizedAccessException '/home/runner/_work/_tool'`) -- les bind mounts sous `/home/jesse/CoursIA-runners-main` appartenaient a root. Conteneur retire puis recree par `create-main-slot.sh --apply` (version de `main`, volumes nommes) ; `--check` rend OK et le runner est connecte. Les anciens dossiers bind restent sur le disque, non supprimes |
 | `po-2026/pool.sh` | **po-2026** | `/home/jesse/CoursIA-runners-p0/pool.sh` (WSL Ubuntu) | **deploye et vivant** -- superviseur du pool, **8 slots** et **borne depuis le 2026-09-22** (cf. `po-2026/README.md`) |
@@ -40,6 +41,83 @@ n'a pas ete remplacee. Un `git pull` ne deploie pas `persist/`.
 | `po-2028/coursia-socket.conf` | **po-2028** | `/etc/systemd/system/docker.service.d/coursia-socket.conf` | **deploye et vivant** (2026-10-20) -- PREMIERE copie depotiee du drop-in socket (la doc citait `coursia-socket.conf` sans que persist/ le porte). Differe des deploiements historiques : il VIDE aussi `Requires=docker.socket` -- piege mesure sur po-2028, l'unite stock porte `Requires=docker.socket`, qui recreerait `/var/run/docker.sock` (socket du proxy Docker Desktop) a chaque boot ; et l'arret de docker.socket CASCADE l'arret du service via son `Service=` |
 | `po-2028/coursia-runner-start.sh` | **po-2028** | `/usr/local/bin/coursia-runner-start.sh` | **deploye et vivant** (2026-10-20) -- wrapper, 3 slots x (cpus=3, memory=4g, pids=512), BUDGET_GB=12, CPU_BUDGET=9, device bps 40M/80M. DELTA token : pas de master.env sur cette machine -- le token est relu a chaque invocation depuis `gh.exe auth token` cote Windows via interop |
 | `po-2028/coursia-runner.service` | **po-2028** | `/etc/systemd/system/coursia-runner.service` | **deploye et vivant** (2026-10-20) -- unite, `start 3`, structure conforme au modele po-2024 (#15095 fail-closed, IOWeight, sentinel) |
+| `hold-runner.ps1` | **tous les sieges** (hote Windows) | `%USERPROFILE%\.coursia-runner\hold-myia-<siege>.ps1` | **reference** -- le holder CORRIGE (il consulte le verdict de lien **et** le verdict de lieu) est ici ; les holders VIVANTS mesures le 04/12 (#28916) sont anterieurs (0 occurrence de `Get-LinkVerdict`) et doivent etre remplaces par `install-holder-guard.ps1` |
+| `install-holder-guard.ps1` | **tous les sieges** | a executer par le proprietaire du siege | **outil de deploiement** -- DRY-RUN par defaut ; il pose le holder corrige + les lecteurs + la racine de la sonde, sauvegarde l'existant et REFUSE une pose dont le holder source ne consulte pas le verdict |
+| `link-verdict.ps1` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-verdict.ps1` | **reference** -- lecteur Windows du verdict publie ; il lit la racine de la sonde dans l'environnement, puis dans `link-probe-root.txt` (pose a cote de lui) |
+| `link-verdict.sh` | **tous les sieges** (cote WSL) | `/usr/local/bin/link-verdict.sh` | **reference** -- le meme contrat, lu depuis la distro (le lanceur `link-guard.sh` et la veille `link-watch.sh` l'appellent) |
+| `link-site.ps1` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-site.ps1` | **reference** -- lecteur du verdict de LIEU (site courant) : `UNLIMITED` / `LIMITED` / `UNKNOWN` |
+| `link-site-policy.json` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-site-policy.json` | **reference** -- table des sites : un site non liste est autorise ; la table se remplit des sites a limiter |
+
+## Le chemin de deploiement du garde de lien facture (#28916)
+
+Le premier paragraphe de ce fichier est la lecon qui rend le reste necessaire :
+`modifier un fichier ici ne change rien sur une machine tant que la copie
+vivante n'a pas ete remplacee`. Pour le garde de lien facture, cette
+consequence a un piege en plus, mesure le 04/12 sur #28916 : les holders
+vivants des sieges (po-2027, po-2028, po-2023) sont anterieurs au correctif et
+ne consultent pas le verdict ; le lecteur `link-verdict.ps1` n'est pas depose a
+cote d'eux ; et `ROO_EXTENSIONS_ROOT` y est vide. **Un holder corrige depose
+sans la racine de la sonde rend `UNKNOWN` a la lecture, et `UNKNOWN` refuse le
+demarrage** -- le runner resterait arrete, pour une raison invisible (deja
+observe en service sur po-2023). C'est ce que ferme `install-holder-guard.ps1`.
+
+Le geste, cote proprietaire du siege (c'est son infra ; cette lane ne pose
+rien sur une machine tierce) :
+
+```powershell
+# 1. le plan, sans rien ecrire (DRY-RUN par defaut)
+powershell -NoProfile -ExecutionPolicy Bypass -File install-holder-guard.ps1 `
+    -Seat po-2027 -HolderName hold-myia-po-2027.ps1 -ProbeRoot D:\roo-extensions
+
+# 2. la pose
+powershell -NoProfile -ExecutionPolicy Bypass -File install-holder-guard.ps1 `
+    -Seat po-2027 -HolderName hold-myia-po-2027.ps1 -ProbeRoot D:\roo-extensions -Apply
+```
+
+Ce que la pose ecrit dans `%USERPROFILE%\.coursia-runner\` : le holder corrige
+(nom propre au siege), `link-verdict.ps1`, `link-site.ps1`,
+`link-site-policy.json` et `link-probe-root.txt` (la racine de la sonde).
+L'existant est sauvegarde en `<nom>.bak-<horodatage>`. La pose est **refusee**
+(rc 2) si le holder source ne consulte pas le verdict : une pose sans garde est
+un echec, pas un succes muet. Apres la pose, l'installateur relit ce qu'il a
+ecrit et rend le verdict que le lecteur installe obtient -- c'est la preuve que
+la chaine est complete, pas une declaration.
+
+**Reponse a la question de po-2023 (04/12 04:53Z) -- ou la racine de la sonde
+est-elle posee ?** Par defaut : **dans l'environnement du processus qui lance
+le holder**, et, a defaut, **dans `link-probe-root.txt`, a cote du lecteur**.
+Les trois canaux sont, dans cet ordre : `COURSIA_LINK_BILLED_SCRIPT` (chemin
+du contrat lui-meme), `COURSIA_LINK_PROBE_ROOT`, `ROO_EXTENSIONS_ROOT`,
+`ROO_EXTENSIONS_PATH`, puis le fichier pose sur disque. Le fichier est le canal
+qui manquait sur les sieges : un `Environment=` d'unite systeme ne porte pas la
+racine d'un depot clone a l'autre bout de la machine, alors qu'un fichier pose
+a cote du holder, lui, suit le holder.
+
+**La detection du lieu (demande de l'owner du 06/12, relayee par po-2027).**
+Le garde de lien repond a une question de COUT ; `link-site.ps1` repond a une
+question de LIEU : sur quel site tourne le runner ? Deux signaux, dans cet
+ordre : l'**adresse IP publique** du poste -- le signal demande -- et le nom du
+profil reseau du poste. L'IP n'est pas obtenue par un appel a un service tiers
+fait par le script : la commande de lecture est **injectee**
+(`COURSIA_LINK_PUBLIC_IP_CMD`), pour qu'une politique de site ne depende pas
+d'un appel reseau non maitrise. La table `link-site-policy.json` associe a
+chaque site une action (`allow` ou `limit`), des prefixes d'IP et des motifs
+de profil ; un site **non liste est autorise**, la table se remplit des sites a
+limiter.
+
+Le signal de lieu ne peut que **durcir** la decision : un site `limit` fait
+refuser le demarrage ; un site `unknown` n'interdit rien. Cette asymetrie est
+volontaire : le verdict du LIEN reste fail-closed (`UNKNOWN` -> refus) parce
+qu'il protege un budget, tandis qu'une panne d'un service externe de
+geolocalisation ne doit pas arreter la CI d'un siege qui n'est pas, lui, sur un
+site limite. Les deux harnais qui la verifient sont
+`test_link_site_guard.sh` (10 cas) et `test_install_holder_guard.sh` (6 cas).
+
+**Ce qui reste hors de ce depot.** Le contrat publie
+(`scripts/monitoring/test-link-billed.ps1`) et `ROO_METERED_PROFILES` vivent
+dans roo-extensions : cette lane n'y ecrit pas. Si le contrat doit exposer
+l'adresse IP publique du poste (plutot que de la laisser au lecteur de site),
+c'est une demande a porter la-bas, pas une edition a faire ici.
 
 Le sous-repertoire `ai-01/` existe parce que les deux machines ont des fichiers
 **homonymes et incompatibles**. Les melanger a plat, comme c'etait le cas, revient

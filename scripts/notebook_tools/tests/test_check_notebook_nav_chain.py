@@ -215,6 +215,7 @@ class TestAnalyse:
         r = cnc.analyse(inbound, outbound, series)
         assert r["findings"] == []
         assert r["series"][0]["entries"] == ["MyIA.AI.Notebooks/Serie/01.ipynb"]
+        assert r["series"][0]["entry_predecessors"] == []
 
     def test_inserted_notebook_is_flagged(self, tmp_path):
         # LA CLASSE FONDATRICE (#17093 / QC-Py-12b) : 02b insere entre 02 et 03,
@@ -225,6 +226,7 @@ class TestAnalyse:
         r = cnc.analyse(inbound, outbound, series)
         flagged = [f["notebook"] for f in r["findings"] if f["kind"] == "orphan_entry"]
         assert "MyIA.AI.Notebooks/Serie/02b.ipynb" in flagged
+        assert r["series"][0]["entry_predecessors"] == []
         assert "MyIA.AI.Notebooks/Serie/01.ipynb" in flagged  # 2 entrees -> les deux
 
     def test_inserted_notebook_absent_once_linked_in(self, tmp_path):
@@ -299,6 +301,7 @@ class TestAnalyse:
         assert r["findings"] == []
         assert len(r["wrapped"]) == 1
         assert r["series"][0]["wrapped"] is True
+        assert r["series"][0]["entry_predecessors"] == []
 
     def test_directory_without_internal_edge_is_not_judged(self, tmp_path):
         # Dossier de recherche : aucun lien de nav interne -> hors scope, COMPTE.
@@ -490,6 +493,41 @@ class TestMainModes:
     def test_unknown_notebook_is_exit_2(self, tmp_path, monkeypatch):
         self._patch_iter(monkeypatch, [])
         assert cnc.main([str(tmp_path / "nope.ipynb")]) == 2
+
+    @pytest.mark.parametrize("barre", [
+        "Précédente : [Deux](02.ipynb)", "[Previous: Two](02.ipynb)",
+        "PREV. [Two](02.ipynb)", "[← Deux](02.ipynb)",
+    ])
+    def test_unique_entry_with_predecessor_is_advisory(self, tmp_path, monkeypatch, capsys, barre):
+        directory, paths = _chain(tmp_path, ["01", "02", "03"], {"01": ["02"], "02": ["01"]})
+        other = _write(directory.parent / "Autre" / "04.ipynb", [])
+        self._patch_iter(monkeypatch, [*paths.values(), other])
+        _write(paths["03"], [("markdown", f"{barre}\n{barre}\n"
+                                          "[Voir aussi](01.ipynb)\n"
+                                          "[Précédent](../Autre/04.ipynb)")])
+        assert cnc.main(["--json"]) == 0
+        report = json.loads(capsys.readouterr().out)
+        entry = "MyIA.AI.Notebooks/Serie/03.ipynb"
+        previous = "MyIA.AI.Notebooks/Serie/02.ipynb"
+        assert report["series"][0]["entries"] == [entry]
+        assert report["series"][0]["entry_predecessors"] == [previous]
+        assert report["total_findings"] == 0
+        assert cnc.main([]) == 0
+        assert any(entry in line and previous in line for line in capsys.readouterr().out.splitlines())
+        assert cnc.main(["--check", "--quiet"]) == 0
+
+    @pytest.mark.parametrize("reference", [
+        "[Voir aussi](02.ipynb)", "[Version C#](02.ipynb)", "[Précédent](../Autre/04.ipynb)",
+        "[Preview the example](02.ipynb)", "Preview: [Two](02.ipynb)",
+        "[Previously measured result](02.ipynb)",
+    ])
+    def test_unique_entry_requires_a_directional_internal_link(self, tmp_path, reference):
+        directory, paths = _chain(tmp_path, ["01", "02", "03"], {"01": ["02"], "02": ["01"]})
+        other = _write(directory.parent / "Autre" / "04.ipynb", [])
+        _write(paths["03"], [("markdown", reference)])
+        report = cnc.analyse(*cnc.build_graph([*paths.values(), other]))
+        assert report["series"][0]["entries"] == ["MyIA.AI.Notebooks/Serie/03.ipynb"]
+        assert report["series"][0]["entry_predecessors"] == []
 
     def test_json_output_shape(self, tmp_path, monkeypatch, capsys):
         _, p = _chain(tmp_path, ["01", "02", "02b", "03"],

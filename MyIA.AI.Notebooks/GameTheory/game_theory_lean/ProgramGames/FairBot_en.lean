@@ -117,7 +117,8 @@ FairBot as "certified". This module proceeds differently, in four steps:
     cited (2nd incompleteness — T4 vacuity measured), bounded theorem
     cited (organ-first: ColombanD/TorchLean prove it);
   - `PrudentBotDuel`: the Payorian PrudentBot `P ↔ □(□P → Q) ∧ □(□¬P →
-    ¬Q)`, a direct bridge to Payor's lemma in the `Dynamics-04c`
+    ¬Q)`, a direct bridge to the Payorian FairBot and to Payor's lemma,
+    both proved in `ProgramGames.Payor` and quoted by the `Dynamics-04c`
     notebook (Dynamics series, issue #26985 tranche T-2).
 
 ## Contrast with level L1
@@ -579,10 +580,10 @@ theorem prudent_not_sucker (d : PrudentBotDuel box)
   exact hNotCol (soundCol (dist (d.rowClause.1 hRow).1 (posIntros (nec hRow))))
 
 /-- The Payorian PrudentBot's first clause **is** the Payorian FairBot
-clause `P ↔ □(□P → Q)` — Payor's lemma, which the `Dynamics-04c`
-notebook refutes on Kripke frames. This bridge connects L2 to the Python
-notebook: cooperating as PrudentBot is cooperating as Payorian FairBot
-**plus** the prudence test. -/
+clause `P ↔ □(□P → Q)` — a bot's clause, not to be confused with Payor's
+lemma, a one-variable rule proved in `ProgramGames.Payor`. This bridge
+connects L2 to the Python notebook: cooperating as PrudentBot is
+cooperating as Payorian FairBot **plus** the prudence test. -/
 theorem prudent_implies_payorian (d : PrudentBotDuel box)
     (hRow : d.rowCooperates) :
     box (box d.rowCooperates → d.colCooperates) :=

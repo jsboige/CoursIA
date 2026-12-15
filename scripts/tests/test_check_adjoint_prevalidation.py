@@ -1934,13 +1934,26 @@ def test_fingerprint_refusal_names_the_live_surface_landscape():
 
 # Titres reels (2026-09-23/24) : le second repare les degats d'une campagne
 # gelee et cite le parapluie dans son body -- l'exemption se lit sur le
-# titre seul (module partage frozen_campaigns). #13410 ROUVERT le 2026-10-07 :
-# le gel se mesure sur #11601, seul parapluie gele en vie.
-FROZEN_TITLE = "enrich(qc,#11601): densite QC-Py-06b"
+# titre seul (module partage frozen_campaigns). Plus aucun parapluie n'est
+# gele en production (#13410 rouvert le 2026-10-07, #11601 degele par decision
+# user relevee le 2026-12-11) : le gel se mesure sur un parapluie FICTIF,
+# injecte dans le module meme que le gate lit (fixture ``parapluie_fictif``).
+PARAPLUIE_FICTIF = "90001"
+RAISON_FICTIVE = f"frozen:#{PARAPLUIE_FICTIF}(veto #17040)"
+FROZEN_TITLE = f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive"
+UNFROZEN_11601_TITLE = "enrich(qc,#11601): densite QC-Py-06b"
 REDRESSEMENT_TITLE = (
     "fix(semanticweb,#17066): redressement critique de SW-04-SPARQL-CSharp "
     "-- reference de campagne"
 )
+
+
+@pytest.fixture
+def parapluie_fictif(monkeypatch):
+    """Gele le parapluie fictif dans le module que le gate lit EFFECTIVEMENT
+    (celui de sa ``frozen_umbrella_exclusion``), le temps du test."""
+    organe = sys.modules[mod.frozen_umbrella_exclusion.__module__]
+    monkeypatch.setattr(organe, "FROZEN_UMBRELLAS", {PARAPLUIE_FICTIF: "17040"})
 
 
 def _snapshot_with(
@@ -1980,7 +1993,9 @@ def _run_main(monkeypatch, snapshot: dict, *extra_args: str) -> int:
     return mod.main()
 
 
-def test_ready_dossier_on_frozen_campaign_returns_rc3(monkeypatch, capsys):
+def test_ready_dossier_on_frozen_campaign_returns_rc3(
+    monkeypatch, capsys, parapluie_fictif
+):
     """Un dossier READY n'autorise pas a merger une PR gelee (#17021).
 
     Le veto ne vit sur aucune surface que le dossier couvre : le gate le lit
@@ -1993,11 +2008,22 @@ def test_ready_dossier_on_frozen_campaign_returns_rc3(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert out.startswith(
         "FROZEN -- PR #123 belongs to a frozen campaign "
-        "(frozen:#11601(veto #17040)); do not merge, dispatch to the lane author."
+        f"({RAISON_FICTIVE}); do not merge, dispatch to the lane author."
     )
 
 
-def test_ready_dossier_frozen_json_payload(monkeypatch, capsys):
+def test_ready_dossier_on_unfrozen_11601_returns_ready(monkeypatch, capsys):
+    """Degel de #11601 (decision user relevee le 2026-12-11) : un dossier
+    READY sur une PR qui s'en reclame redevient READY, sans mention de gel."""
+    snapshot = _snapshot_with(title=UNFROZEN_11601_TITLE, head_ref="feature/densite-13")
+    rc = _run_main(monkeypatch, snapshot)
+    assert rc == mod.EXIT_READY
+    out = capsys.readouterr().out
+    assert out.startswith("READY -- PR #123")
+    assert "frozen" not in out
+
+
+def test_ready_dossier_frozen_json_payload(monkeypatch, capsys, parapluie_fictif):
     """Mode --json : ready faux, verdict FROZEN, raison nommee -- et le
     dossier reste publie (le gate refuse le MERGE, pas la lecture)."""
     snapshot = _snapshot_with(title=FROZEN_TITLE)
@@ -2006,16 +2032,19 @@ def test_ready_dossier_frozen_json_payload(monkeypatch, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["ready"] is False
     assert payload["verdict"] == "FROZEN"
-    assert payload["frozen"] == "frozen:#11601(veto #17040)"
+    assert payload["frozen"] == RAISON_FICTIVE
     assert payload["dossier"]["verdict"] == "READY"
 
 
-def test_ready_redressement_citing_the_umbrella_stays_rc0(monkeypatch, capsys):
-    """Redressement : le titre exempte du gel, meme quand le body cite
-    #11601 -- sinon la PR qui REPARE les degats ne serait plus mergeable."""
+def test_ready_redressement_citing_the_umbrella_stays_rc0(
+    monkeypatch, capsys, parapluie_fictif
+):
+    """Redressement : le titre exempte du gel, meme quand le body cite le
+    parapluie gele -- sinon la PR qui REPARE les degats ne serait plus
+    mergeable."""
     snapshot = _snapshot_with(
         title=REDRESSEMENT_TITLE,
-        pr_body=_base_snapshot()["body"] + "\n\nSee #11601 (densite QC).",
+        pr_body=_base_snapshot()["body"] + f"\n\nSee #{PARAPLUIE_FICTIF} (densite fictive).",
     )
     rc = _run_main(monkeypatch, snapshot)
     assert rc == mod.EXIT_READY
@@ -2034,7 +2063,7 @@ def test_ready_dossier_on_wt_vibe_branch_after_reopening(monkeypatch, capsys):
 
 
 def test_blocked_dossier_on_frozen_campaign_keeps_its_own_message(
-    monkeypatch, capsys
+    monkeypatch, capsys, parapluie_fictif
 ):
     """Le gel ne re-ecrit pas un verdict BLOCKED : deja non mergeable, il
     garde son message propre (l'exemption READY-only du check). Le dossier
@@ -2051,7 +2080,7 @@ def test_blocked_dossier_on_frozen_campaign_keeps_its_own_message(
     assert capsys.readouterr().out.startswith("BLOCKED-WITH-SUBSTANCE")
 
 
-def test_no_dossier_on_frozen_campaign_keeps_rc1(monkeypatch, capsys):
+def test_no_dossier_on_frozen_campaign_keeps_rc1(monkeypatch, capsys, parapluie_fictif):
     """#19630 (revise c.1428) : sans dossier, le gel doit etre nomine dans
     la sortie mais le code de retour reste `EXIT_NO_DOSSIER` (rc=1).
     L'acceptance 1 de #19630 dit « sans changer le code de sortie » : un
@@ -2066,10 +2095,9 @@ def test_no_dossier_on_frozen_campaign_keeps_rc1(monkeypatch, capsys):
     assert rc == mod.EXIT_NO_DOSSIER
     out = capsys.readouterr().out
     assert out.startswith("NO-DOSSIER")
-    # FROZEN_TITLE cite le parapluie encore gele au monde rouvert
-    # (#11601 depuis la reouverture user de #13410, 2026-10-07) : la
+    # FROZEN_TITLE cite le parapluie fictif gele par la fixture : la
     # campagne nommee suit le fixture, pas l'historique de la branche.
-    assert "frozen:#11601(veto #17040)" in out
+    assert RAISON_FICTIVE in out
     assert "do not merge even if a dossier is added later" in out
 
 

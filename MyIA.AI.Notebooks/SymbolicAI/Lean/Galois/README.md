@@ -4,7 +4,7 @@ Sous-série de la série [Lean](../README.md) — **îlot à une entrée** de la
 
 L'ancien identifiant de série (`Lean-22` → `GALOIS-01`) est consigné dans `docs/reference/rename-ledger.tsv`.
 
-**Escalier depuis la série principale** : l'entrée se fait depuis [MIMO-04 — Capstone](../MIMO/MIMO-04-Capstone-Digestion-Python.ipynb), sortie de la sous-série MIMO ; le parcours entre par [GALOIS-00 — l'escalier d'accès](GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb), passe par le [palier P0 — polynômes, racines et automorphismes](GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb), puis le [palier P1 — la correspondance de Galois](GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb), rejoint le capstone GALOIS-03, et l'îlot se referme sur lui — le parcours principal reprend à [Lean-23 (ERC-20)](../VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb).
+**Escalier depuis la série principale** : l'entrée se fait depuis [MIMO-04 — Capstone](../MIMO/MIMO-04-Capstone-Digestion-Python.ipynb), sortie de la sous-série MIMO ; le parcours entre par [GALOIS-00 — l'escalier d'accès](GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb), passe par le [palier P0 — polynômes, racines et automorphismes](GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb), puis le [palier P1 — la correspondance de Galois](GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb), rejoint le capstone GALOIS-03, et l'îlot se referme sur lui — le parcours principal reprend à [Lean-23 (ERC-20)](../VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb).
 
 | Carnet | Contenu | Durée |
 |---|---|---|

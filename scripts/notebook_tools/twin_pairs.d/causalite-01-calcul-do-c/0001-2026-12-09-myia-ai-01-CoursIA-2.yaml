@@ -1,0 +1,23 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 8c5882b879492286626bd393e6f8ef701ce6898d
+csharp_sha: 6307fbe3acecb1a2c22c7cb23bfa73f5a81a87c0
+content_python_sha: 6c2c9102534f40d09d5d8faf301b1a15cd8e186b7dcf6615da81f92230330632
+content_csharp_sha: bbb2a7132f19fa6301e2338f28e8b2e854da9c8f2de83fa22f402311197d5510
+reason: 'Premiere attestation de la paire (#30791). Le carnet C# est ajoute par la
+  PR (16 cellules de code, executees sur kernel .net-csharp, 0 erreur) et le carnet
+  Python a change d''une seule ligne de navigation (lien [Version C#]). Les sorties
+  du jumeau ont ete confrontees aux valeurs de la source : naif 3,496 contre 3,494
+  ; backdoor ajuste 2,006 contre 1,981 pour un effet vrai de 2,0 ; placebo 0,013 ;
+  front-door 0,911 contre 0,934 ; ponderation inverse 0,797 contre un naif a 1,029
+  avec E[Z|S=1] = +0,578 ; transport stratifie 0,749 contre +0,750 pour un RCT source
+  de +0,396 ; theorieme de la hierarchie causale, ecart de covariance +0,800 et +0,798
+  avec des verdicts d intervention opposes (+0,800 contre +0,000) ; attribution attr_do
+  +0,4986 contre attr_see +0,8415, soit +0,3429 contre +0,34 ; Shapley L3, efficience
+  0,6829 contre 0,6802 et 0,1944 contre 0,1918. Ce que cette attestation n etablit
+  pas : la reproduction bit a bit des tirages, le generateur du jumeau (xorshift64*
+  seede) differe du PCG64 de numpy, les cellules aleatoires sont donc jugees sur leurs
+  invariants declares et non sur une egalite des chiffres publies. Divergence de socle
+  declaree dans le registre : la source invoque dowhy, le jumeau reimplemente identification
+  et estimation en BCL (parity_level semantic, pas native-both).'
+audit_kind: measured

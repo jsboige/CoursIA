@@ -1,0 +1,12 @@
+- name: "Frontieres-04 Combinatorial Auctions WDP VCG"
+  family: Search/Part5-Frontieres
+  python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-04-CombinatorialAuctions-WDP-VCG-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-04-CombinatorialAuctions-WDP-VCG-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux carnets résolvent le WDP en set packing avec le CP-SAT natif d'OR-Tools (paquet NuGet Google.OrTools côté C#) : au plus une offre gagnante par objet, budget global et groupes XOR en contraintes linéaires, revenu maximisé sur des prix entiers en milli-unités. Le C# recoupe chaque optimum du jouet par l'énumération brute et calcule les paiements VCG par les sous-WDP sans chaque gagnant ; l'audit des garanties est rejoué hors solveur."
+  known_differences:
+    - "Le C# restitue les tirages MT19937 de random.Random(42) pour le mur d'énumération : les six optima sont ceux du carnet Python. Les temps sont mesurés dans l'environnement .NET, dont la durée totale du VCG, affichée seulement en C#, et ne se comparent pas d'un langage à l'autre."
+    - "Les tableaux pandas deviennent des tables de texte alignées, sans index de ligne, et la figure Matplotlib un SVG autonome. Les moyennes agrégées sont arrondies comme en Python, les demi-pairs vers le pair."
+    - "Le balayage du rapport de l'enchérisseur est affiché en lignes, non transposé ; un paiement absent se lit None là où Python affiche NaN. À optimum égal, la liste des offres gagnantes dépend du solveur."
+    - "Une phrase de lecture du tableau CATS dit « sur la majorité de ces lignes » là où la source écrit « 10 lignes sur 18 » : la prose du jumeau ne porte pas de compteur, la ligne de synthèse affichée par la cellule précédente donne le compte, identique à celui de la source."

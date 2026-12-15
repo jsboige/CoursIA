@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: 88e3aff4f16c643afeb48a07747e7fb114c743db
+csharp_sha: 818904e67f47b0b76949b59b1a58c21c3fec728e
+content_python_sha: a6e3dc7778fc5b7095cb81f27624271563295d258edd795215dd7e4fe312fb04
+content_csharp_sha: 024b4a57439b8d71c0882baf4b1b5cce4f95e0f95e9a65b06231c7d99fae9f60
+reason: 'PR 31408 retire la ligne de credit de prose (''Resolution redigee par la
+  lane ... PR/issue'') des DEUX cotes symetriquement (py q1324 / cs cell-041, meme
+  ligne retiree). Sujet meme de la PR (issue 31362 : le recit de process sort de la
+  prose). Aucune modification de contenu pedagogique.'
+audit_kind: manual

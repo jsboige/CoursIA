@@ -1,6 +1,6 @@
 # Posting gh — incidents de référence
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Détail déporté de [.claude/rules/gh-posting-hygiene.md](../../.claude/rules/gh-posting-hygiene.md).
 La règle garde la prescription (formes sûres + garde post-POST) ; ce fichier porte le
@@ -51,3 +51,20 @@ chemins, remédiation, le trompe-l'œil du rouge `tag_required` sur #17270/#1732
 [docs/reference/gh-posting-hygiene-detail.md](../../docs/reference/gh-posting-hygiene-detail.md).
 ```
 
+
+### slim-29600-garde-tranche4b
+
+Déporté de `.claude/rules/gh-posting-hygiene.md` — amincissement #29600, tranche 4b (2026-12-09). Les deux prédicats et leurs commandes, telles que la règle les portait :
+
+```bash
+gh api repos/jsboige/CoursIA/issues/comments/<id> --jq '.body | length'
+# predicat structurel (membre 2) — PAYLOAD-TRAP si le corps entier est l'objet payload :
+gh api repos/jsboige/CoursIA/issues/comments/<id> --jq .body | python -c "import json,sys
+try:
+    p = json.loads(sys.stdin.read()); trap = isinstance(p, dict) and isinstance(p.get('body'), str)
+except Exception:
+    trap = False
+print('PAYLOAD-TRAP' if trap else 'OK')"
+```
+
+Périmètre exact de l'organe : le littéral `@<path>` (commentaires + bodies de PRs) et le payload-JSON-comme-corps (commentaires + bodies de PRs ouvertes — l'endpoint commentaires ne voit jamais un body de PR) ; verdict `TRAPPED` accompagné de la liste et de la commande PATCH, avec le corps extrait pour le membre 2.

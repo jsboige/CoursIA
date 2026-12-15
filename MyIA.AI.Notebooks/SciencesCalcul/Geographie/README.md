@@ -21,8 +21,8 @@ Chaque carnet suit le même contrat que les autres séries du hub :
 | Carnet | Sujet | Outils |
 |---|---|---|
 | [SIG-01 — Projections et systèmes de référence](SIG-01-Projections-Systemes-Reference-Python.ipynb) | WGS 84 (géographique, degrés) face à Lambert-93 (projectée, mètres) : transformer des coordonnées, mesurer l'étirement des surfaces (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, l'effet de la simplification du contour. | pyproj, GeoPandas |
-| SIG-02 — Vecteur, jointure et cartographie | À venir : charger une couche vectorielle, la transformer, la joindre à une table d'attributs, la cartographier. | GeoPandas, folium |
-| SIG-03 — Analyse spatiale et accessibilité | À venir : buffer, proximité, mesure d'accessibilité à partir de données vectorielles. | GeoPandas |
+| [SIG-02 — Vecteur, jointure et cartographie](SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb) | Clé, classe, niveau : la jointure des contours 2026 aux populations de référence 2023 (combien de clés ne se joignent pas), l'effectif contre la densité, trois classifications d'une même variable, et le problème de l'unité spatiale modifiable (commune, EPCI, département). | GeoPandas, mapclassify, Matplotlib |
+| [SIG-03 — Analyse spatiale et accessibilité](SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb) | Accessibilité aux maternités en Corse : la distance à vol d'oiseau recalculée depuis la base permanente des équipements, face à la distance routière publiée par l'INSEE ; ce qu'un tampon ou un diagramme de Voronoï laisse croire ; puis la localisation optimale de maternités nouvelles, confrontée au réseau réel. | GeoPandas, SciPy, OR-Tools, PyArrow |
 | SIG-04 — Raster et relief | À venir : lecture d'un MNT (RGE ALTI, IGN), extraction de profils, calculs de pente. | rasterio, GeoPandas |
 | SIG-05 — Diffusion | À venir : cartographie web, services WMS/WMTS. | folium, GeoPandas |
 
@@ -32,7 +32,8 @@ Le jumeau C# (NetTopologySuite, issue [#27240](https://github.com/jsboige/CoursI
 
 | Source | Contenu consulté | Licence | Fraîcheur retenue |
 |---|---|---|---|
-| [Contours administratifs — data.gouv.fr](https://www.data.gouv.fr/fr/datasets/r/683424e996857155175d4f68/) | contours des départements français, simplifiés 1000 m et 100 m (GeoJSON) | Open Database License (ODbL) — attribution requise | jeu épinglé `2026/` (identifiant stable du dépôt S3) |
+| [Contours administratifs — data.gouv.fr](https://www.data.gouv.fr/fr/datasets/683424e996857155175d4f68/) | contours des départements et des communes français, simplifiés 1000 m et 100 m (GeoJSON) | Open Database License (ODbL) — attribution requise | jeu épinglé `2026/` (identifiant stable du dépôt S3) ; dernière mise à jour des données au 4 mai 2026 |
+| [Populations de référence — INSEE, via data.gouv.fr](https://www.data.gouv.fr/fr/datasets/67e34386efc54deb6b388bac/) | trois mesures de population par niveau géographique (commune, arrondissement, département, région), millésime 2023 | Licence Ouverte 2.0 | jeu épinglé `67e34386efc54deb6b388bac` ; récupéré au plus tard le 5 décembre 2026 (SIG-02) |
 
 Les données sont téléchargées par URL stable et mises en cache **hors du dépôt** ; aucune géométrie n'est committée. L'attribution ODbL est écrite dans chaque carnet qui consomme ces données.
 

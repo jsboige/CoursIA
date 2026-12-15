@@ -1,7 +1,7 @@
 - name: "Complexity-03k Part2 Decision, alpha et filtre"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part2-DecisionAlphaFiltre-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part2-DecisionAlphaFiltre-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Aucun moteur externe des deux cotes : le sujet du volet est la COMPLEXITE DE DECISION T*(H), la fonction alpha et le filtre, calcules par minimax et par Union-Find ecrits a la main ; une bibliotheque de graphes masquerait le comptage qui fait l'objet du carnet."

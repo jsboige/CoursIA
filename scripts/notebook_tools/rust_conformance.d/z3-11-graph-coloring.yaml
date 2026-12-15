@@ -1,0 +1,274 @@
+# Conformite differentielle du triplet Z3-11 (coloration de graphe). Entree
+# ajoutee le 10/12/2026 : le carnet Rust etait suivi par git et n'etait declare
+# par AUCUNE entree (mesure du garde de couverture, #27933).
+#
+# Les trois cotes pilotent le MEME solveur SMT (z3-solver cote Python,
+# Microsoft.Z3 cote C#, la crate `z3` cote Rust) sur le meme graphe de
+# Petersen : les sorties sont identiques phrase pour phrase, si bien que les
+# grandeurs declarees portent sur les verdicts et les comptes, pas sur les
+# messages de bibliotheque.
+#
+# Ecarts de FORME declares, mesures sur les sorties commitees :
+#   - la cellule d'import annonce trois jeux de versions differents
+#     (`z3-solver`, `Microsoft.Z3 4.12.2.0`, `z3` cote Rust) : ce n'est pas une
+#     grandeur comparable, elle n'est pas declaree ;
+#   - la cellule de figure graphique n'a PAS de sortie cote Python, publie
+#     `Figure SVG generee : 10 sommets, 15 aretes, 3 couleurs.` cote C# et la
+#     table des positions cote Rust : trois objets differents, aucun declare ;
+#   - Rust ajoute une ligne `()` (valeur de la derniere expression de la
+#     cellule sous evcxr), et la cellule 25 qui enumere les 3-colorations n'a
+#     pas d'equivalent execute cote Python ni C# -- declaree ABSENTE de ces
+#     deux cotes, mesuree cote Rust.
+- name: "Z3-11 Coloration de graphe"
+  family: Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb
+  measures:
+    # --- le graphe charge ---------------------------------------------------
+    - id: petersen_sommets
+      description: "Nombre de sommets du graphe de Petersen charge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: 'charge : (\d+) sommets'
+          transform: int
+        csharp:
+          cell: 3
+          pattern: 'charge : (\d+) sommets'
+          transform: int
+        rust:
+          cell: 3
+          pattern: 'charge : (\d+) sommets'
+          transform: int
+    - id: petersen_aretes
+      description: "Nombre d'aretes du graphe de Petersen charge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: ', (\d+) aretes'
+          transform: int
+        csharp:
+          cell: 3
+          pattern: ', (\d+) aretes'
+          transform: int
+        rust:
+          cell: 3
+          pattern: ', (\d+) aretes'
+          transform: int
+    # --- glouton : l'ordre change le resultat ------------------------------
+    - id: first_fit_couleurs
+      description: "Couleurs du first-fit dans l'ordre naturel (3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Couleurs utilisees : (\d+)'
+          transform: int
+        csharp:
+          cell: 6
+          pattern: 'Couleurs utilisees : (\d+)'
+          transform: int
+        rust:
+          cell: 6
+          pattern: 'Couleurs utilisees : (\d+)'
+          transform: int
+    - id: first_fit_valide
+      description: "La coloration first-fit est valide (aucune arete monochrome)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Coloration valide \(aucune arete monochrome\) : (True)'
+          transform: text
+        csharp:
+          cell: 6
+          pattern: 'Coloration valide \(aucune arete monochrome\) : (True)'
+          transform: text
+        rust:
+          cell: 6
+          pattern: 'Coloration valide \(aucune arete monochrome\) : (True)'
+          transform: text
+    # --- le modele SMT ------------------------------------------------------
+    - id: variables_couleur
+      description: "Nombre de variables de couleur du modele"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: 'Modele defini : (\d+) variables'
+          transform: int
+        csharp:
+          cell: 9
+          pattern: 'Modele defini : (\d+) variables'
+          transform: int
+        rust:
+          cell: 9
+          pattern: 'Modele defini : (\d+) variables'
+          transform: int
+    # --- la preuve d'optimalite --------------------------------------------
+    - id: k2_unsat
+      description: "2 couleurs : UNSAT (chi > 2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'k = 2 -> (UNSAT)'
+          transform: text
+        csharp:
+          cell: 11
+          pattern: 'k = 2 -> (UNSAT)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'k = 2 -> (UNSAT)'
+          transform: text
+    - id: k3_sat
+      description: "3 couleurs : SAT (une 3-coloration existe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'k = 3 -> (SAT)'
+          transform: text
+        csharp:
+          cell: 11
+          pattern: 'k = 3 -> (SAT)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'k = 3 -> (SAT)'
+          transform: text
+    - id: chi_petersen
+      description: "Nombre chromatique prouve de Petersen (3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Nombre chromatique chi\(Petersen\) = (\d+)'
+          transform: int
+        csharp:
+          cell: 11
+          pattern: 'Nombre chromatique chi\(Petersen\) = (\d+)'
+          transform: int
+        rust:
+          cell: 11
+          pattern: 'Nombre chromatique chi\(Petersen\) = (\d+)'
+          transform: int
+    - id: z3_couleurs_optimales
+      description: "Couleurs de la coloration optimale publiee par Z3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Z3 \(optimum PROUVE\)\s+: (\d+) couleurs'
+          transform: int
+        csharp:
+          cell: 13
+          pattern: 'Z3 \(optimum PROUVE\)\s+: (\d+) couleurs'
+          transform: int
+        rust:
+          cell: 13
+          pattern: 'Z3 \(optimum PROUVE\)\s+: (\d+) couleurs'
+          transform: int
+    # --- enumeration : Rust seulement --------------------------------------
+    - id: trois_colorations
+      description: "Nombre de 3-colorations de Petersen (120)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: >-
+            Le cote Python n'execute pas l'enumeration : la cellule 24 n'en
+            publie que l'enonce d'exercice (`attendu : 120 total`), sans
+            resultat. La grandeur n'existe pas comme sortie de ce cote.
+        csharp:
+          absent: >-
+            Meme raison que cote Python : le jumeau C# publie l'enonce de
+            l'exercice, pas l'enumeration executee.
+        rust:
+          cell: 25
+          pattern: 'Nombre de 3-colorations : (\d+)'
+          transform: int
+    - id: classes_permutation
+      description: "3-colorations a permutation pres (20 classes)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: >-
+            Enonce d'exercice seulement cote Python : aucune classe calculee.
+        csharp:
+          absent: >-
+            Enonce d'exercice seulement cote C# : aucune classe calculee.
+        rust:
+          cell: 25
+          pattern: 'A permutation pres \(3! = 6\) : (\d+) classes'
+          transform: int
+    # --- les exercices restent des exercices -------------------------------
+    # Gel DELIBERE : ces entrees attestent que la cellule d'exercice imprime son
+    # repli au lieu de lever (regle C.1, aucune erreur volontaire). Remplir
+    # l'exercice met a jour ces entrees dans le meme geste (Python d'abord) --
+    # le rouge dit alors « le triplet a bouge », pas « regression ».
+    - id: exercice_1_stub
+      description: "L'Exercice 1 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '(Exercice 1 a completer)'
+          transform: text
+        csharp:
+          cell: 20
+          pattern: '(Exercice 1 a completer)'
+          transform: text
+        rust:
+          cell: 20
+          pattern: '(Exercice 1 a completer)'
+          transform: text
+    - id: exercice_2_stub
+      description: "L'Exercice 2 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(Exercice 2 a completer)'
+          transform: text
+        csharp:
+          cell: 22
+          pattern: '(Exercice 2 a completer)'
+          transform: text
+        rust:
+          cell: 22
+          pattern: '(Exercice 2 a completer)'
+          transform: text
+    - id: exercice_3_stub
+      description: "L'Exercice 3 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(Exercice 3 a completer)'
+          transform: text
+        csharp:
+          cell: 24
+          pattern: '(Exercice 3 a completer)'
+          transform: text
+        rust:
+          cell: 24
+          pattern: '(Exercice 3 a completer)'
+          transform: text

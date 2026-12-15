@@ -2,7 +2,7 @@
 
 Ce serveur expose trois capacites audio reelles de la serie Audio comme
 outils du Model Context Protocol (FastMCP, SDK officiel). Il est lance en
-**stdio** par le carnet `03-5-MCP-Audio.ipynb`, qui l'interroge avec un
+**stdio** par le carnet `Audio-03-05-MCP-Audio-Python.ipynb`, qui l'interroge avec un
 client MCP reel, puis qui fait choisir les outils par un modele.
 
 Chaque outil appelle un moteur reel de la serie, jamais une fonction

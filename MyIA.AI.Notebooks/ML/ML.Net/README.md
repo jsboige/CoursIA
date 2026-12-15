@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: ML-ML.Net
-pedagogical_count: 30
-breakdown: ML.Net=30
-maturity: BETA=29, DRAFT=1
+pedagogical_count: 31
+breakdown: ML.Net=31
+maturity: BETA=29, DRAFT=2
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
@@ -21,7 +21,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pour tout le dépôt dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez ML.NET** : suivez les deux tables du parcours — [fondamentaux](#fondamentaux-ml-01-à-ml-04) (ML-01 à ML-04), puis [fonctionnalités avancées](#fonctionnalités-avancées-ml-05-à-ml-09) (ML-05 à ML-09) — sans ouvrir les approfondissements.
+- **Vous découvrez ML.NET** : suivez la table des [fondamentaux](#fondamentaux-ml-01-à-ml-04) (ML-01 à ML-04), puis celle des [fonctionnalités avancées](#fonctionnalités-avancées-ml-05-à-ml-09) (ML-05 à ML-09). Pour le parcours avancé, lisez d’abord le socle statistique 05b avant ML-05 ; les autres approfondissements restent facultatifs.
 - **Vous creusez un palier** : ouvrez la section [Approfondissements](#approfondissements) de la marche qui vous intéresse — `04b`, `05b`, `07b`, `07c`, `09b`, `09c`.
 - **Vous cherchez un contrepoint Python** : la colonne des jumeaux signale le carnet scikit-learn ou statsmodels qui traite le même concept, et les carnets Python seuls vivent dans les approfondissements.
 
@@ -50,9 +50,9 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 
 | # | Notebook | Ce qu'on y apprend | Jumeau Python (scikit-learn / statsmodels) | Durée | Pour approfondir |
 |---|----------|---------|---------------------------------------------|-------|------------------|
-| 05 | [ML-05-TimeSeries-CSharp](ML-05-TimeSeries-CSharp.ipynb) | **Time Series Forecasting** avec ForecastBySsa (SSA) | [ML-05-Python](ML-05-TimeSeries-Python.ipynb) — STL + SARIMA | 45-60 min | [05b](#approfondissement-05-series-temporelles) |
+| 05 | [ML-05-TimeSeries-CSharp](ML-05-TimeSeries-CSharp.ipynb) | **Time Series Forecasting** avec ForecastBySsa (SSA) | [ML-05-Python](ML-05-TimeSeries-Python.ipynb) — STL + SARIMA | 45-60 min | [Socle 05b](#approfondissement-05-series-temporelles) à lire avant |
 | 06 | [ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb) | **ONNX Integration** : modèles Python/PyTorch dans .NET | [ML-06-Python](ML-06-ONNX-Python.ipynb) — skl2onnx + onnxruntime (export côté Python du pont inter-langage) | 45-60 min | — |
-| 07 | [ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb) | **Recommandation** : Matrix Factorization, collaborative filtering | [ML-07-Python](ML-07-Recommendation-Python.ipynb) — NMF | 45-60 min | [07b](#approfondissement-07-recommandation) · [07c](#approfondissement-07-recommandation) |
+| 07 | [ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb) | **Recommandation** : Matrix Factorization, collaborative filtering | [ML-07-Python](ML-07-Recommendation-Python.ipynb) — NMF | 45-60 min | [07b](#approfondissement-07-recommandation) (optionnel) |
 | 08 | [ML-08-Clustering-CSharp](ML-08-Clustering-CSharp.ipynb) | **Clustering non-supervisé** : K-Means, segmentation RFM, méthode du coude | [ML-08-Python](ML-08-Clustering-Python.ipynb) — KMeans scikit-learn + méthode du coude | 45-60 min | — |
 | 09 | [ML-09-Anomaly-Detection-CSharp](ML-09-Anomaly-Detection-CSharp.ipynb) | **Détection d'anomalies** : Randomized PCA, AUC, seuil de décision | [ML-09-Python](ML-09-Anomaly-Detection-Python.ipynb) — PCA + erreur de reconstruction | 45-60 min | [09b](#approfondissement-09-detection-anomalies) · [09c](#approfondissement-09-detection-anomalies) |
 
@@ -70,9 +70,11 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 
 #### Autour de 05 — Séries temporelles
 
+Le socle 05b est un **prérequis du parcours avancé** avant ML-05, et non un approfondissement facultatif.
+
 | # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
-| 05b | [ML-05b-Series-Temporelles-Classiques](ML-05b-Series-Temporelles-Classiques-Python.ipynb) | **Socle statistique des séries temporelles** : ADF (stationnarité), ACF/PACF (ordres p/q), ARIMA/SARIMA, lissage exponentiel, backtest glissant | *standalone Python (statsmodels — le socle que ML-05 suppose)* | 60-75 min |
+| 05b | [ML-05b-Series-Temporelles-Classiques-CSharp](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb) · [Python](ML-05b-Series-Temporelles-Classiques-Python.ipynb) | **Socle statistique des séries temporelles** : ADF (stationnarité), ACF/PACF (ordres p/q), ARIMA/SARIMA, lissage exponentiel, backtest glissant | C# (MathNet) / Python (statsmodels) — le socle préalable que ML-05 suppose | 60-75 min |
 
 <a id="approfondissement-07-recommandation"></a>
 
@@ -81,7 +83,7 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 | # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 07b | [ML-07b-SemanticIDs-Recommandation](ML-07b-SemanticIDs-Recommandation-Python.ipynb) | **Identifiants sémantiques** : tokeniser un item en codes quantifiés (le dispositif des recommandateurs génératifs), mesurer ce que cela vaut au démarrage à froid contre populaires, collaboratif et contenu, et tester les écarts au bruit (McNemar, bootstrap) | *standalone Python (scikit-learn, scipy — la limite froide de la factorisation matricielle, mesurée)* | 45-60 min |
-| 07c | [ML-07c-Sona-Recommandeur-Generatif](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | **Recommandeur génératif mono-modèle** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-14, RAG-02, stack Qwen-Omni) | *standalone Python (numpy — le paradigme et le vocabulaire, aucune valeur du papier)* | 45-60 min |
+| 07c | [ML-07c-Sona-Recommandeur-Generatif-Python](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) · [C#](ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb) | **Approfondissement optionnel de 07b** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-14, RAG-02, stack Qwen-Omni) ; ne constitue pas un prérequis de ML-08 | Python (numpy) ; C# (BCL, mêmes invariants de tirage et sorties exactes du pipeline déterministe) | 45-60 min |
 
 <a id="approfondissement-09-detection-anomalies"></a>
 
@@ -417,14 +419,20 @@ TP-Prevision-Ventes-CSharp (application)
 
 ### Parcours avancé (ML.NET moderne)
 
+Le **socle statistique 05b est à lire avant ML-05** : il enseigne les prérequis que les notebooks de forecasting appliquent. ML-07b et ML-07c sont des approfondissements optionnels ; ML-08 suit directement ML-07.
+
 ```text
-ML-05-TimeSeries-CSharp (forecasting)
+ML-05b-Series-Temporelles-Classiques-CSharp / Python (socle statistique préalable : stationnarité, ACF/PACF, ARIMA et lissage)
     |
-ML-05b-Series-Temporelles-Classiques-Python (socle statistique des séries temporelles)
+ML-05-TimeSeries-CSharp / Python (forecasting : SSA côté ML.NET, STL + SARIMA côté Python)
     |
 ML-06-ONNX-CSharp (interopérabilité)
     |
 ML-07-Recommendation-CSharp (systèmes de recommandation)
+    |\
+    +-- approfondissement optionnel : ML-07b (identifiants sémantiques)
+            |
+            +-- approfondissement conceptuel : ML-07c (digestion de Sona)
     |
 ML-08-Clustering-CSharp (clustering non-supervisé)
     |

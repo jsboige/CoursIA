@@ -230,6 +230,24 @@ def run(paths: list[Path], base_ref: str | None = None,
     import subprocess
 
     wd = cwd or Path.cwd()
+    # Resolve base_ref to merge-base(base_ref, HEAD), like the siblings
+    # (check_source_collapse.py resolves via resolve_base, "same as the
+    # siblings"). On a branch behind main, `git show <tip of origin/main>:<file>`
+    # would attribute to the PR figures that main changed since the divergence;
+    # the merge-base is the common ancestor, so only the PR's own added/changed
+    # cells are judged. Unresolvable ref keeps base_ref as-is (fail-open to the
+    # prior behaviour, never a false green).
+    if base_ref is not None:
+        try:
+            resolved = subprocess.run(
+                ["git", "merge-base", base_ref, "HEAD"], cwd=wd,
+                capture_output=True, text=True, check=True,
+                encoding="utf-8", errors="replace",
+            ).stdout.strip()
+            if resolved:
+                base_ref = resolved
+        except subprocess.CalledProcessError:
+            pass
     report: dict[str, Any] = {
         "base": base_ref, "notebooks": {}, "counts": {}, "total": 0,
     }

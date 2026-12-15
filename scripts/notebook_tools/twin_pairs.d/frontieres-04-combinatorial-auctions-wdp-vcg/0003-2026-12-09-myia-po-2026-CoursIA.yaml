@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 697cfc85d2460a92d7f1deec2874a58b2dbda767
+csharp_sha: 6e1c32b0291de2b4b19896cba0108cad18addfc4
+content_python_sha: e95f1c63fe6a063530bf79fc7157582bfd565cffb5ef47714ccc6d130e769410
+content_csharp_sha: fdb4dacbbae54ecde5a03a796b82eff220f49e5b2e07989cd46bf6431344c99f
+reason: 'Erratum mesure ajoute a la cellule de controle de l''exercice 1 des deux
+  jumes (fixture mini-CATS inconvertible, variante convertible donnee) ; markdown
+  seul, sorties mesurees inchangees. Rescelle en derniere operation (revue NanoClaw
+  6252240377, #26078).'
+audit_kind: manual

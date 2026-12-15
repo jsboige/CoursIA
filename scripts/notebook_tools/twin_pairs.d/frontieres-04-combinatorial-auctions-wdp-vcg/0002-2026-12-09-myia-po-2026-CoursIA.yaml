@@ -1,0 +1,16 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 3fecddb8419e00e3e3971ce2013b758c590add2e
+csharp_sha: af18183626ec76d3b1bd48b575cb80855e0b7543
+content_python_sha: bf64b5db1d38f0b720269c8b26a5c7f0a3707cf490468b574b90320c2ba214b5
+content_csharp_sha: 6497b76a918c5be1626db889c4f5266bedb76604eb7571b61d984d7ca1a6497c
+reason: 'Audit firsthand par la lane : 59 cellules dans chaque carnet, dont 18 de
+  code, memes intertitres, quatre exercices ouverts des deux cotes. Sorties comparees
+  cellule par cellule, en ensemble de nombres ; les ecarts restants sont des versions,
+  des durees mesurees et des index de lignes pandas. Figure du mur controlee visuellement
+  sur capture. Le carnet Python ne differe de main que par le lien Version C# de sa
+  ligne de navigation. Attestation rescellee le 09/12 apres la frappe de l''identifiant
+  stable du carnet C# (metadata.coursia.id, nb-fd0ac703a6) : insertion au texte de
+  46 octets dans le bloc metadata de racine, aucune cellule ni sortie touchee ; les
+  empreintes de contenu des deux cotes sont celles de l''audit du 08/12.'
+audit_kind: manual

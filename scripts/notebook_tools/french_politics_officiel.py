@@ -161,10 +161,14 @@ REPLICATIONS_BOOTSTRAP = 200
 #: de vote soit apparie (filtre d'ecart de participation).
 SEUIL_PARTICIPATION = 0.8
 
-#: Departements corses. La liste du NFP y est codee ``REG`` au premier tour
-#: (alliance avec les nationalistes corses) : le bloc NFP n'y est donc pas
-#: identifiable dans les marges du premier tour. Une variante de robustesse
-#: du transfert est calculee hors Corse.
+#: Departements corses. Le bloc NFP y est identifiable au **premier** tour --
+#: chaque parti y conserve sa propre nuance (``COM``, ``SOC``, ``FI``,
+#: ``VEC``) -- mais **aucune liste du NFP n'est presente au second tour** :
+#: les duels opposent une liste regionaliste (``REG``) ou la droite a ``RN``,
+#: ``ENS`` ou ``DVD``, si bien que les voix du bloc au second tour sont nulles
+#: dans la grille officielle (``t2_gauche = 0``). La comparaison des marges
+#: T1 -> T2 y est donc inexploitable : une variante de robustesse du transfert
+#: est calculee hors Corse.
 DEPARTEMENTS_CORSE = ("2A", "2B")
 
 

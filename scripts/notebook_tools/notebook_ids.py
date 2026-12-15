@@ -208,17 +208,21 @@ def _top_level_metadata_brace(raw: str) -> int:
 
     Chaque cellule porte son propre `metadata: {}` ; une recherche naive de
     `"metadata": {` tomberait sur la premiere cellule, pas sur le carnet.  On
-    ancre l'indentation sur `nbformat` (cle scalaire toujours au niveau racine)
-    et on ne prend que le `metadata` a cette indentation exacte.
+    ancre l'indentation sur la premiere cle du document, car des metadonnees
+    Papermill peuvent elles-memes contenir une cle `nbformat` imbriquee.
     """
-    m_nb = re.search(r"^(\s*)\"nbformat\"\s*:", raw, re.M)
-    if m_nb:
-        pad = m_nb.group(1)
-    else:  # repli : indentation de la premiere cle du fichier
-        first_nl = raw.find("\n")
-        line = raw[first_nl + 1:] if first_nl != -1 else ""
-        pad = line[: len(line) - len(line.lstrip())]
+    first_nl = raw.find("\n")
+    line = raw[first_nl + 1:] if first_nl != -1 else ""
+    pad = line[: len(line) - len(line.lstrip(" \t"))]
     for m in re.finditer(r"^" + re.escape(pad) + r'"metadata"\s*:\s*\{', raw, re.M):
+        return raw.index("{", m.end() - 1)
+    # Repli : l'ancrage ne trouve rien si la premiere cle du document n'a pas
+    # l'indentation du bloc `metadata` racine. Le bloc racine est alors celui de
+    # plus faible indentation parmi les candidats -- les blocs de cellule sont
+    # toujours plus profonds.
+    candidates = list(re.finditer(r"^([ \t]*)\"metadata\"\s*:\s*\{", raw, re.M))
+    if candidates:
+        m = min(candidates, key=lambda mm: len(mm.group(1)))
         return raw.index("{", m.end() - 1)
     raise ValueError("bloc metadata de niveau racine introuvable")
 
@@ -401,6 +405,10 @@ def _check_conservation(root: Path, ids: dict[Path, str | None]) -> tuple[list[s
         if not target.is_file():
             target = (repo / nouveau).resolve()
         if not target.is_file():
+            continue
+        # le registre porte aussi les deplacements de fichiers compagnons
+        # (.py, .png, .md) : seuls les carnets portent un identifiant.
+        if target.suffix != ".ipynb":
             continue
         ident = ids.get(target)
         if ident is None:

@@ -148,6 +148,41 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_why_alive
 
+# #26364, tranche T7 (second passage) -- la DECISION de recevaillite d'une
+# levee de reserve est extraite dans `scripts/ci/nit_lift_eligible.py` :
+# module NEUF et PUR (ni reseau, ni disque, ni horloge, ni journal), qui
+# n'importe JAMAIS l'organe. L'organe ne garde que les collaborateurs purs
+# qu'il lui passe (le `Contexte`) et l'appel -- cible T5 : separer la
+# grammaire des marqueurs, l'evaluation et le rapport.
+try:
+    import nit_lift_eligible
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_lift_eligible
+
+# #26364, tranche T7 (troisieme passage) -- la DECISION d'analyse des
+# reserves (quelles restent non traitees) est extraite dans
+# `scripts/ci/nit_analyse.py` : module NEUF et PUR (ni reseau, ni disque, ni
+# horloge, ni journal), qui n'importe JAMAIS l'organe. L'organe ne garde
+# que les EFFETS (lecture des surfaces, crible SHA, diagnostic, journal,
+# codes de sortie) et l'appel.
+try:
+    import nit_analyse
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_analyse
+
+# #26364, tranche T7 (quatrieme passage) -- la COUCHE DE CLASSIFICATION des
+# nits (la NATURE d'un commentaire, le SCOPE d'une levee coordinatrice) est
+# extraite dans "scripts/ci/nit_classify.py" : module NEUF et PUR (ni reseau,
+# ni disque, ni horloge, ni journal), qui n'importe JAMAIS l'organe. L'organe
+# ne garde que l'appel et le CONTEXTE des collaborateurs purs.
+try:
+    import nit_classify
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_classify
+
 # #30594 -- la detection STRUCTURELLE des rubriques de reserves (rubrique
 # `## Reserves`, items `R1`/`Reserve n`) est extraite dans
 # `scripts/ci/nit_reserve_rubric.py` : l'organe ne doit pas grossir (cliquet
@@ -327,6 +362,131 @@ def _typed_author_surfaces(pr: int) -> dict[str, object]:
             for r in reviews
         ]
     return out
+
+
+# --- Porte REST de l'overlay type (#17315) -----------------------------------
+#
+# L'overlay type de B.0 (`_typed_author_surfaces`) paie le BUCKET GRAPHQL
+# partage : UNE requete par PR analysee. Mesures du fil (2026-11-13) : 0,51 s
+# sur une surface vide, 0,62 s sur 6 commentaires + 4 reviews. La meme
+# information se lit en REST (bucket core) : `issues/N/comments` +
+# `pulls/N/reviews` + `pulls/N`, avec `user.type` par ligne -- c'est deja la
+# porte employee par `merge_ready._typed_reviews`.
+#
+# Le DEFAUT NE CHANGE PAS : la voie GraphQL reste le comportement par defaut
+# tant que le coordinateur n'a pas arbitre la politique du defaut. Une option
+# qui couperait par defaut la detection des reserves portees par
+# `reviews[].body` serait une regression silencieuse de B.0, et cette
+# decision de gate n'appartient pas au worker.
+
+TYPED_SURFACES_ENV = "COURSIA_B0_TYPED_SURFACES"
+
+
+def _typed_surfaces_mode() -> str:
+    """Voie de l'overlay type : ``graphql`` (defaut) ou ``rest`` (opt-in)."""
+    raw = (os.environ.get(TYPED_SURFACES_ENV) or "").strip().lower()
+    return raw if raw in ("graphql", "rest") else "graphql"
+
+
+def _rest_author(user: object) -> dict:
+    """Auteur REST (`user`) vers la forme canonique typee.
+
+    REST rend `user.type` (``User``/``Bot``/``Organization``) ; GraphQL rend
+    `author.__typename`. `gh_identity.author_is_bot` accepte les deux
+    formes ; on les porte TOUTES LES DEUX pour que la ligne reste lisible par
+    les deux lecteurs, comme le fait `check_adjoint_prevalidation.py`
+    (forme canonique `{"__typename", "type", "login"}`).
+    """
+    if not isinstance(user, dict):
+        return {}
+    atype = str(user.get("type") or "").strip()
+    return {"login": str(user.get("login") or ""), "type": atype,
+            "__typename": atype}
+
+
+def _flatten_rest_pages(payload: object) -> list[dict]:
+    """Aplatit la sortie `--paginate --slurp` de `gh api` (liste de pages)."""
+    pages = payload if isinstance(payload, list) else [payload]
+    flat: list[dict] = []
+    for page in pages:
+        if isinstance(page, list):
+            flat.extend(row for row in page if isinstance(row, dict))
+        elif isinstance(page, dict):
+            flat.append(page)
+    return flat
+
+
+def _rest_sort_key(row: dict) -> tuple:
+    """Cle de tri REST : l'identifiant est CROISSANT avec la creation.
+
+    L'ordre de GraphQL est celui de la creation ; le `id` REST est
+    monotone, donc il en est le meilleur proxy. La date ne sert que de
+    departage a id egal.
+    """
+    try:
+        row_id = int(row.get("id") or 0)
+    except (TypeError, ValueError):
+        row_id = 0
+    return (row_id, str(row.get("created_at") or row.get("submitted_at") or ""))
+
+
+def _typed_author_surfaces_rest(pr: int) -> dict[str, object]:
+    """Meme contrat que `_typed_author_surfaces`, par la porte REST (#17315).
+
+    Les trois surfaces lues sont les memes qu'en GraphQL : les commentaires de
+    conversation (`issues/N/comments`), les reviews (`pulls/N/reviews`) et
+    l'auteur de la PR (`pulls/N`). L'ordre rendu est celui de GraphQL
+    (chronologique) : les comparaisons « dernier auteur gagne » en dependent.
+
+    Echec de lecture (gh muet, payload inattendu) : dict vide — les surfaces
+    CLI non typees restent alors lues telles quelles, ou toute forme nue App
+    echoue les bornes d'auteur : fail-closed, jamais un rc=0 fabrique.
+    """
+    try:
+        comment_rows = _flatten_rest_pages(gh_json(
+            ["api", f"repos/{REPO}/issues/{pr}/comments", "--paginate",
+             "--slurp"]))
+        review_rows = _flatten_rest_pages(gh_json(
+            ["api", f"repos/{REPO}/pulls/{pr}/reviews", "--paginate",
+             "--slurp"]))
+        pr_row = gh_json(["api", f"repos/{REPO}/pulls/{pr}"])
+    except Exception:
+        return {}
+    if not isinstance(pr_row, dict):
+        return {}
+    out: dict[str, object] = {}
+    author = _rest_author(pr_row.get("user"))
+    if author:
+        # L'auteur de la PR, type a la source : ecrase la forme CLI non
+        # typee, qui rend une App SANS suffixe (borne #13495 aveugle sinon).
+        out["author"] = author
+    comments = [
+        {"author": _rest_author(row.get("user")), "body": row.get("body") or "",
+         "createdAt": row.get("created_at") or ""}
+        for row in sorted(comment_rows, key=_rest_sort_key)
+    ]
+    if comments:
+        out["comments"] = comments
+    reviews = [
+        {"author": _rest_author(row.get("user")), "body": row.get("body") or "",
+         "submittedAt": row.get("submitted_at") or "",
+         "state": row.get("state") or ""}
+        for row in sorted(review_rows, key=_rest_sort_key)
+    ]
+    if reviews:
+        out["reviews"] = reviews
+    return out
+
+
+def _typed_surfaces(pr: int) -> dict[str, object]:
+    """Overlay type de la PR, par la voie choisie (#17315).
+
+    La voie GraphQL est le DEFAUT : le comportement de B.0 ne change pas
+    tant que le coordinateur n'a pas arbitre la politique du defaut.
+    """
+    if _typed_surfaces_mode() == "rest":
+        return _typed_author_surfaces_rest(pr)
+    return _typed_author_surfaces(pr)
 
 # Prefixes de tags utilises par les agents du cluster (protocole dashboard/PR).
 # Consommee par classify (exemption) ET can_lift (voie 3 de B.0) : la
@@ -5057,175 +5217,73 @@ def _looks_like_ui_web_nit(body: str) -> bool:
     return False
 
 
+# #26364, tranche T7 (quatrieme passage) -- la COUCHE DE CLASSIFICATION des
+# nits (la NATURE d'un commentaire, le SCOPE d'une levee coordinatrice) sort
+# dans le module NEUF et PUR "scripts/ci/nit_classify.py" : ni reseau, ni
+# disque, ni horloge, ni journal, et JAMAIS d'import de l'organe. L'organe
+# ne garde que l'appel et le CONTEXTE des collaborateurs purs.
+def _contexte_classify() -> nit_classify.Contexte:
+    """Le contexte pur de la classification, relu a CHAQUE appel.
+
+    Il est CONSTRUIT a chaque appel (et non une fois pour toutes) : les
+    collaborateurs sont relus dans les globales de l'organe AU MOMENT de la
+    construction, donc les monkeypatchs des tests (mod.classify,
+    mod._override_scopes_reserve) sont honors, et deux instances de l'organe
+    chargees dans un meme processus ne se croisent pas.
+
+    Les PRIMITIVES restent a l'organe : la grammaire des marqueurs, la
+    neutralisation des citations et des verdicts mentionnes, la detection
+    structurelle du blocage et de l'ouverture de levee, et les patrons de
+    scope. Les REIMPLEMENTER dans le module ouvrirait une deuxieme source
+    de verite pour une grammaire qui ne doit pas deriver : le module porte
+    la DECISION, pas la grammaire.
+    """
+    return nit_classify.Contexte(
+        bot_logins=BOT_LOGINS,
+        persona_alias_logins=PERSONA_ALIAS_LOGINS,
+        lift_override_logins=LIFT_OVERRIDE_LOGINS,
+        persona_markers=_PERSONA_MARKERS_RE,
+        human_verdict=_HUMAN_VERDICT_RE,
+        scope_lift=_SCOPE_LIFT_RE,
+        scope_negation=_SCOPE_NEGATION_RE,
+        severity_glyphs=SEVERITY_GLYPHS,
+        verdict_positive=VERDICT_POSITIVE,
+        concern_markers=CONCERN_MARKERS,
+        formal_concern_markers=FORMAL_CONCERN_MARKERS,
+        positive_markers=POSITIVE_MARKERS,
+        classify_agent_prefixes=CLASSIFY_AGENT_PREFIXES,
+        strip_adjoint_dossier=_strip_adjoint_dossier,
+        strip_quoted=_strip_quoted,
+        strip_mentioned_verdicts=_strip_mentioned_verdicts,
+        lift_cancelled=_lift_cancelled,
+        has_live_lift=has_live_lift,
+        has_live_marker=has_live_marker,
+        formal_concern_precedes_lift=_formal_concern_precedes_lift,
+        block_emitted=_block_emitted,
+        opens_on_lift=_opens_on_lift,
+        coordinator_emission_informal=_coordinator_emission_informal,
+        comment_only_prefix=_comment_only_prefix,
+        review_explicit_non_blocking=_review_explicit_non_blocking,
+        sole_live_concern_is_comment_prefix=(
+            _sole_live_concern_is_comment_prefix),
+        looks_like_ui_web_nit=_looks_like_ui_web_nit,
+        unaccent=_unaccent,
+        enumerates_reserves=nit_reserve_rubric.enumerates_reserves,
+        signal_live_concern=nit_markers.signal_live_concern,
+    )
+
+
 def classify(author: str, body: str) -> str | None:
-    """'HUMAN' (nit user, UI web) | 'BOT-CONCERN' (reviewer avec reserves) | None."""
-    if author in BOT_LOGINS or not body:
-        return None
-    body = _strip_adjoint_dossier(body)
-    if not body.strip():
-        return None  # attestation pure : le gate en lit le verdict, pas l'organe
-    stripped = body.lstrip()
-    # #30594 -- la detection des rubriques de reserves ne vise que les REVUES
-    # de persona (Hermes / NanoClaw) : une enumeration dans le commentaire
-    # d'une lane reste un compte-rendu de travail, pas une reserve (une lane
-    # ne doit pas pouvoir se bloquer elle-meme par ses propres constats), et
-    # la revue du COORDINATEUR qui leve les reserves R1..R4 en les nommant
-    # (mesure : PR #30350, `[OVERRIDE] lane myia-ai-01:CoursIA`) n'est pas
-    # une enumeration de reserves.
-    persona = (author in PERSONA_ALIAS_LOGINS
-               or (author == "jsboige"
-                   and bool(_PERSONA_MARKERS_RE.search(_strip_quoted(body)))))
-    # #12143 — Hermes severity glyphes (subordonne LIFT_MARKERS, fix concomitant
-    # du PR #12148 fondateur) : un glyphe est une EMISSION, et une emission
-    # ne se laisse pas eteindre par un mot de levee (LGTM, Merged, etc.) pose
-    # ailleurs dans la meme prose. Sans cette subordination, 3 des 4 cas reels
-    # mesures par ai-01 sur PR #12148 — #12083 (🟡 SPY 6/8 contredit),
-    # #12059 (🟡 hyperparametres GRPO contredits), #12077 (🟡 claim img_020
-    # contredite) — etaient absorbes par le LGTM en tete avant evaluation de
-    # CONCERN_MARKERS. Mesure corpus 80 PRs (2026-08-20T16:27Z →
-    # 2026-08-21T12:46Z) : avant = 0 flagged, apres = 3 flagged.
-    # Principe borne : un LGTM *scopé* sur une partie du diff (« LGTM
-    # structural / 🟡 ... ») ne leve pas la partie non-LGTM. `has_live_marker`
-    # preserve l'hygiene `_is_cited`, donc un glyphe cite (« Re 🟡 : leve »)
-    # reste muet — la sous-accusation coute un merge, la sur-accusation coute
-    # une relecture. Aucun body sans glyphe ne change de classement : la
-    # table de distribution d'ai-01 reste exacte.
-    # #13083 (2e instance) — SYMETRIE de l'etage lift : le concern est evalue
-    # mention-aware (`_strip_mentioned_verdicts`), le lift etait un substring
-    # brut sur le body ENTIER. Consequence mesuree (#12896) : « une formule de
-    # levee conditionnelle », « une levee reelle », « ses conditions de levee »
-    # (mentions nominales — la prose NOMME le concept, elle ne l'emets pas)
-    # eteignaient une reserve vivante — nommer une resolution valait la
-    # prononcer, alors que nommer une reserve ne vaut pas l'emettre (#11636
-    # symetrique). Fusion au rebase 2026-08-29 : le miroir LIFT #12908 deja
-    # sur main (cb95b65020, `_lift_is_narrated` + `LIFT_NARRATION_CITERS`)
-    # couvre les mentions nominales par sa fenetre de determinants (de/une,
-    # la/son, apres/avant/sans, obtenir/exige...) — il est utilise TEL QUEL ;
-    # la presente instance y ajoute (a) la SURFACE : l'etage concern lit
-    # `_strip_mentioned_verdicts(_strip_quoted(body))` (L. ci-dessous), le
-    # lift lit la meme surface stripee — un marqueur de levee DANS une quote
-    # ou un verdict mentionne ne peut pas lever ; (b) la regle FLECHE : « ->
-    # je merge » est une derivation conditionnelle (si sign-off alors merge,
-    # #12896 c.5422307622), syntaxiquement prouvee par la fleche, pliee dans
-    # `_live_lift_positions`. Importer `_is_cited` ENTIER casserait des
-    # annonces reelles trans-sentence (« n'est pas une levee. **Mergée.** » —
-    # le « pas » de la phrase precedente tuerait le Mergé de la suivante,
-    # 4 tests du corpus) : seule la fleche est reprise.
-    if (has_live_lift(_strip_mentioned_verdicts(_strip_quoted(body)))
-            and not _lift_cancelled(_strip_quoted(body))
-            and not has_live_marker(_strip_quoted(body), SEVERITY_GLYPHS)
-            # #30594 -- une revue qui ENUMERE une reserve vivante ne se leve
-            # pas elle-meme : l'etage lift est deja refuse par
-            # `_formal_concern_precedes_lift` quand un verdict formel precede
-            # la levee ; l'enumeration est l'equivalent structurel (mesure :
-            # #30478, dont la levee narrative absorbait R1 « a nommer »).
-            and not (persona and nit_reserve_rubric.enumerates_reserves(body))
-            # #12836 / #12798 : une revalidation COMMENT_WITH_CONCERNS peut
-            # narrer la levee anterieure qu'elle REFUTE. Seul un verdict Hermes
-            # formel place AVANT le mot de levee garde la reserve vivante ; les
-            # #12908 : le verdict B.0 (« **BLOCKED** ») est un verdict de
-            # concern a part entiere pour cette comparaison positionnelle.
-            # levees explicites historiques (« je leve ma CHANGES_REQUESTED »)
-            # restent admissibles parce que leur ordre est inverse.
-            and not _formal_concern_precedes_lift(body)):
-        return None  # annonce de levee / de merge : resolution, pas reserve
-    # (construction conditionnelle « et je merge » : voir _lift_cancelled —
-    # l'annonce conditionnee n'est pas une levee, SAUF levee explicite d'auteur
-    # en amont (#12074) ; le commentaire continue sinon)
-    # #13083 — un BLOCAGE coordinateur, le symetrique non traite de #11639 :
-    # l'organe modelisait un coordinateur qui LEVE (trappe [OVERRIDE] lane),
-    # pas un coordinateur qui BLOQUE. Traite a part de CONCERN_MARKERS : le
-    # blocage ne se leve PAS par les regles des nits ordinaires (cf `analyse`,
-    # lieu de la borne stricte) — le mettre dans la liste le downgraderait en
-    # reserve levable trop facilement. La detection est structurelle, pas une
-    # sous-chaine (cf `_block_emitted`).
-    if _block_emitted(body):
-        return "BLOCK"
-    # #16700 — LEVÉE EN OUVERTURE, par contenu et quel que soit l'auteur.
-    # Défaut fondateur (#16381, 2026-09-18T13:47:46Z sous `jsboige`) : la
-    # levée ouvrait sur un heading (« ## Levée de la réserve NanoClaw »)
-    # mais portait un glyphe cité (🔴) et un résidu mineur — l'étage lift
-    # complet du dessus ne l'absorbait pas, la prose sans CRLF tombait dans
-    # BOT-CONCERN : le geste qui DÉBLOQUAIT la PR créait un nit de plus à
-    # son propre nom, régime absorbant. `LIFT_OVERRIDE_LOGINS` ne rattrapait
-    # rien — l'identité est le mauvais discriminant quand le trousseau gh
-    # bascule sans geste délibéré (le coordinateur poste sous `jsboige`
-    # aussi). Placé APRÈS `_block_emitted` (fail-closed) : un blocage
-    # coordinateur émis dans le corps reste BLOCK même sous une ouverture
-    # de levée. Risque assumé et mesuré (audit 25 PRs mergées, avant/après) :
-    # le commentaire mixte qui lève X et soulève Y en corps — Y sort du
-    # recensement ; le coût du double comptage absorbant dépassait celui du
-    # résidu mineur perdu.
-    if _opens_on_lift(body):
-        return None
-    # #13598 — EMISSION informelle d'un LIFT_OVERRIDE_LOGINS : le
-    # coordinateur tient un hold en francais courant (« ne pas merger sur
-    # les verts », « j'attends le run GPU », etc.). Avant : None. Apres :
-    # BOT-CONCERN. Bornee a 1 auteur (cout whack-a-mole minimal) et a un
-    # predicat structurel (verbe d'injonction + pas de levee ni d'override).
-    # Les commentaires anodins (« merci », « vu », « ok ») ne portent aucun
-    # verbe d'injonction et restent muets (acceptance #13598 point 2).
-    if author in LIFT_OVERRIDE_LOGINS and _coordinator_emission_informal(body):
-        return "BOT-CONCERN"
-    if has_live_marker(body, (VERDICT_POSITIVE,)):
-        return None  # verdict structurel positif rendu : il decide, la prose ne compte plus
-    # #11636 : la recherche porte le body nettoye de ses verdicts MENTIONNES —
-    # un rapport de correction qui nomme le verdict qu'il corrige n'emet pas
-    # de reserve. Uniquement pour CONCERN_MARKERS et l'etage lift (symetrie
-    # #13083 ci-dessus) : VERDICT_POSITIVE garde le body brut.
-    live_concern = has_live_marker(_strip_mentioned_verdicts(_strip_quoted(body)), CONCERN_MARKERS)
-    # #30594 -- une revue qui ENUMERE ses reserves (rubrique `## Reserves`,
-    # items `R1`/`Reserve n`) est une reserve, quelle que soit sa
-    # formulation : le filet de marqueurs ne voit pas une enumeration.
-    live_concern = live_concern or (
-        persona and nit_reserve_rubric.enumerates_reserves(body))
-    # #13938 — exemption de « comment-only Hermes » : quand un reviewer pose
-    # `[Hermes] COMMENT_WITH_CONCERNS` (verdict de pure emission, force a
-    # state:COMMENTED par #12311) ET que le corps declare explicitement
-    # que rien n'est bloquant, la review n'est PAS une reserve. Convention
-    # assimile un tel commentaire a une APPROVED
-    # pour le merge-gate. Garde stricte : l'exemption ne s'applique PAS
-    # aux verdiicts de blocage strict (CHANGES_REQUESTED, REQUEST_CHANGES,
-    # NEEDS_CHANGES, BLOCKED, SUSPECT_*, STRUCTURAL_ONLY) — verifie par
-    # `_comment_only_prefix`. Fuite classee ★★★ sustained.
-    if (
-        live_concern
-        and _comment_only_prefix(body)
-        and _review_explicit_non_blocking(body)
-        # #13951 Concern 1 : la phrase de non-blocage ne peut pas effacer un
-        # marqueur de prose (« avant merge ») ni un glyphe (🟡) emis dans la
-        # MEME review. L'exemption ne tient que si le prefixe CWC est le SEUL
-        # concern vivant du corps.
-        and _sole_live_concern_is_comment_prefix(body, persona)
-    ):
-        return None
-    if not live_concern and _HUMAN_VERDICT_RE.search(body):
-        return None  # verdict humain positif (APPROVE / APPROVED / LGTM) SANS reserve vivante : equivalent state:APPROVED
-    if not live_concern and has_live_marker(body, POSITIVE_MARKERS):
-        return None  # approbation sans reserve vivante : la review conclut, ne reserve pas
-    if stripped.startswith(CLASSIFY_AGENT_PREFIXES):
-        # Tag de protocole agent : informatif, pas un nit — sauf s'il porte une reserve.
-        # #27881 — dans un commentaire de SIGNALEMENT, la PROSE seule ne fait
-        # pas une reserve : seule la famille FORMELLE reste un nit. Un VERDICT
-        # formel (CHANGES_REQUESTED, glyphe, refus d approbation) l emporte.
-        live_concern = nit_markers.signal_live_concern(
-            live_concern, stripped, _strip_mentioned_verdicts(_strip_quoted(body)),
-            FORMAL_CONCERN_MARKERS, has_live_marker)
-        return "BOT-CONCERN" if live_concern else None
-    # #19810 — proxy CRLF serre : un corps CRLF ne tient HUMAN que s'il porte
-    # une reserve claire (live_concern) OU une structure de plainte UI web
-    # (bullet list, phrase-repere plainte). Sans ca, c'est un artefact de
-    # transport (post CLI Windows via Path.write_text, Out-File, redirection
-    # PowerShell) et le commentaire reste muet. Cas fondateur #19704 :
-    # po-2026 s'auto-bloquait au merge-gate sur son propre commentaire, 0.1 h
-    # apres l'avoir poste, gap = CRLF seul. USER_NIT (l.50, attention+bullets)
-    # et test_controle_positif_vrai_nit_user_crlf (#16700 l.150, "souci")
-    # restent preserves (live_concern False mais _looks_like_ui_web_nit True).
-    if "\r\n" in body and (live_concern or _looks_like_ui_web_nit(body)):
-        return "HUMAN"
-    if live_concern:
-        return "BOT-CONCERN"
-    return None
+    """'HUMAN' (nit user, UI web) | 'BOT-CONCERN' (reviewer avec reserves) | None.
+
+    La DECISION est dans le module NEUF et PUR
+    "scripts/ci/nit_classify.py" ; l'organe ne garde que l'appel et le
+    contexte des collaborateurs purs. La regle elle-meme (l'etage de levee,
+    le blocage, l'ouverture de levee, l'exemption comment-only, le verdict
+    humain positif, le proxy CRLF, la reserve enumeree par une revue de
+    persona) est documentee dans le module.
+    """
+    return nit_classify.classify(_contexte_classify(), author, body)
 
 
 # #27319 — funnel B.0 extrait dans `scripts/ci/b0_funnel.py` (propre plafond
@@ -5381,97 +5439,18 @@ _SCOPE_NEGATION_RE = re.compile(
     r"|\b(?:remains\s+open|out\s+of\s+scope)\b")
 
 
-def _scope_lifted_sentence(body: str, needle_re) -> bool:
-    """Une PHRASE porte-t-elle le nom ET une levee affirmative de la reserve ?
-
-    Phrase = segment entre [.!?\\n]. Pour chaque occurrence du nom (login ou
-    persona), la phrase qui la contient doit porter un mot de levee SANS
-    negation d'exclusion — « je leve aussi la reserve de <login> » scope,
-    « la reserve de <login> n'est pas concernee par cette levee » non.
-    """
-    for m in needle_re.finditer(body):
-        s0 = max(body.rfind(c, 0, m.start()) for c in ".!?\n") + 1
-        ends = [j for j in (body.find(c, m.end()) for c in ".!?\n")
-                if j != -1]
-        s1 = min(ends) if ends else len(body)
-        sent = _unaccent(body[s0:s1]).lower()
-        if _SCOPE_LIFT_RE.search(sent) and not _SCOPE_NEGATION_RE.search(sent):
-            return True
-    return False
-
-
 def _override_scopes_reserve(lift_body: str, nit_author: str,
                               nit_body: str | None = None) -> bool:
-    """#14216 — un OVERRIDE coordinateur nomme-t-il LA reserve qu'il leve ?
+    """#14216 -- un OVERRIDE coordinateur nomme-t-il LA reserve qu'il leve ?
 
-    La trappe #11639 agissait par PR, jamais par reserve : un seul
-    commentaire portant le marqueur eteignait TOUTES les reserves ouvertes,
-    y compris celle d'un tiers que le coordinateur n'a ni legitimite ni
-    intention de lever (#14166 : la levee legitime de sa reserve de
-    collision a emporte la reserve structurelle Hermes, et la PR serait
-    apparue mergeable si l'organe n'avait pas ete relance APRES le post).
-    Un override ne leve desormais une reserve d'AUTRUI que s'il la nomme
-    dans une phrase de levee AFFIRMATIVE — le corps fondateur portait le
-    login dans une phrase d'exclusion (« n'est pas concernee par cette
-    levee ») : le nom seul n'est pas un scope.
-
-    Deux formes reconnues, toutes deux presentes dans l'historique reel :
-
-    1. le login de l'auteur de la reserve — frontiere d'identite de
-       ``_names_author`` (« Levee des reserves : la mienne et celle de
-       clusterManager-Myia aussi ») ;
-    2. le nom de persona — « Levée de la réserve Hermes » (#11639, forme
-       canonique historique) quand l'auteur de la reserve est la persona
-       Hermes/NanoClaw ou le self-bot jsboige qui la porte.
-
-    Les reserves de l'auteur de la levee restent couvertes sans nomination
-    (branche self de ``_lift_eligible``). Un nit d'auteur inconnu (compte
-    supprime) reste levable : un scope ne peut pas nommer ce qui n'a pas
-    de nom.
-
-    #27873 — la forme 2 discriminait sur le SEUL LOGIN : toute reserve
-    postee sous `jsboige` (login de poussee partage, cf #13316) etait
-    traitee comme une reserve de persona. C'est faux pour une reserve USER
-    (voix nue du mainteneur, meme login) : un override qui ne nomme qu'une
-    reserve de persona éteignait aussi le Concern du mainteneur. Mesure
-    sur PR #27153 : l'override `myia-ai-01` du 21/11 20:54Z (« Je leve la
-    reserve de clusterManager-Myia (review NanoClaw ...) … ; Le Concern du
-    mainteneur … attend son arbitrage ») rendait `rc=0` en eteignant le
-    `Concern:` du 17/11 18:53Z — contre l'intention explicite de l'override.
-    La discrimination passe donc par la NATURE de la reserve : la mention
-    de persona ne la scope que si la reserve ELLE-MEME porte le marqueur
-    de persona (le self-bot qui la porte). Une reserve user sans marqueur
-    n'est plus scopee par une mention « Hermes/NanoClaw » qui qualifie une
-    AUTRE reserve nommee dans la meme phrase.
+    La DECISION est dans le module NEUF et PUR
+    "scripts/ci/nit_classify.py" ; l'organe ne garde que l'appel et le
+    contexte des collaborateurs purs. La regle elle-meme (les deux formes
+    reconnues, la discrimination persona/user de #27873) est documentee
+    dans le module.
     """
-    if not nit_author:
-        return True
-    body = lift_body or ""
-    # #15193: le `.` est exclu des frontieres (lookbehind ET lookahead) --
-    # un login suivi d'un point (fin de phrase) est une frontiere d'identite
-    # legitime : "la reserve de <login>." doit MATCHER. Seul un caractere de
-    # MOT (alnum/_) continue le token (anti "jsboige2" / "jsboige_x") ; `-`
-    # reste en classe pour proteger la sous-chaine ("Myia" dans
-    # "clusterManager-Myia").
-    author_re = re.compile(r"(?<![A-Za-z0-9_-])" + re.escape(nit_author)
-                           + r"(?![A-Za-z0-9_-])")
-    if _scope_lifted_sentence(body, author_re):
-        return True
-    if nit_author in PERSONA_ALIAS_LOGINS:
-        return _scope_lifted_sentence(
-            body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
-    if nit_author == "jsboige":
-        # #27873 — la mention de persona ne vaut QUE pour une reserve de
-        # persona (self-bot qui la porte : marqueur dans le corps). Une
-        # reserve user (voix nue) sous le meme login n'est pas scopee par
-        # elle. `nit_body is None` = appelant historique sans le corps :
-        # comportement d'avant preserve (fail-open sur l'absence d'info).
-        if nit_body is not None and not _PERSONA_MARKERS_RE.search(
-                _strip_quoted(nit_body)):
-            return False
-        return _scope_lifted_sentence(
-            body, re.compile(r"(?i)\b(?:hermes|nanoclaw)\b"))
-    return False
+    return nit_classify.override_scopes_reserve(
+        _contexte_classify(), lift_body, nit_author, nit_body)
 
 
 def _adjoint_liftable_reserve(nit_author: str, nit_body: str) -> bool:
@@ -5554,6 +5533,86 @@ def _diag_loop(pr_data: dict, cutoff: datetime) -> dict:
     }
 
 
+# #26364 (tranche T7) -- le CONTEXTE de la decision de levee : les faits de
+# la PR (auteur, corps) et les collaborateurs PUR dont la decision a besoin
+# (patrons des marqueurs, bornes d'auteur, predicats de portee, libelles des
+# refus). Il est CONSTRUIT A CHAQUE ANALYSE : les collaborateurs sont relus
+# dans les globales de l'organe AU MOMENT de la construction, donc les
+# monkeypatchs des tests (`mod._override_scopes_reserve`) sont honores,
+# et deux instances de l'organe chargees dans un meme processus ne se
+# croisent pas.
+def _contexte_lift(pr_author: str, pr_body: str):
+    """Le contexte pur de la decision de levee, pour la PR analysee."""
+    return nit_lift_eligible.Contexte(
+        pr_author=pr_author,
+        pr_body=pr_body,
+        override_lane=OVERRIDE_LANE,
+        persona_markers=_PERSONA_MARKERS_RE,
+        role_prefix=_ROLE_PREFIX_RE,
+        cross_lane_lift=_CROSS_LANE_LIFT_RE,
+        qualifying_seat_body=_QUALIFYING_SEAT_BODY_RE,
+        qualifying_seat_head=_QUALIFYING_SEAT_HEAD_RE,
+        role_lane_aliases=_ROLE_LANE_ALIASES,
+        persona_alias_logins=PERSONA_ALIAS_LOGINS,
+        lift_override_logins=LIFT_OVERRIDE_LOGINS,
+        adjoint_lift_logins=ADJOINT_LIFT_LOGINS,
+        strip_quoted=_strip_quoted,
+        neutralize_blockquotes=_neutralize_blockquotes,
+        bracket_token=_bracket_token,
+        has_live_lift=has_live_lift,
+        lift_signed_by_pr_lane=_lift_signed_by_pr_lane,
+        adjoint_liftable_reserve=_adjoint_liftable_reserve,
+        override_scopes_reserve=_override_scopes_reserve,
+        refusal=nit_why_alive.refusal,
+        shown_prefix=nit_why_alive.shown_prefix,
+    )
+
+
+# #26364 (T7, troisieme passage) -- le CONTEXTE de la DECISION d'analyse :
+# les faits de la PR, les surfaces deja mesurees (phrases de levee apres le
+# crible SHA, renvois a une issue de suivi) et les collaborateurs PUR dont la
+# decision a besoin (patrons, bornes d'auteur, predicats de portee). Il est
+# CONSTRUIT A CHAQUE ANALYSE : les collaborateurs sont relus dans les
+# globales de l'organe AU MOMENT de la construction, donc les monkeypatchs
+# des tests (mod._override_scopes_reserve, mod.classify, ...) sont
+# honores, et deux instances de l'organe chargees dans un meme processus ne se
+# croisent pas.
+def _contexte_analyse(pr_author: str, pr_number, cutoff, last_commit,
+                      pr_data: dict, explicit_lifts: list[tuple],
+                      followup_lifts: list[tuple], dismissed_improperly,
+                      lift_eligible):
+    """Le contexte pur de la decision d'analyse, pour la PR analysee."""
+    return nit_analyse.Contexte(
+        pr_author=pr_author,
+        pr_number=pr_number,
+        cutoff=cutoff,
+        last_commit=last_commit,
+        comments=pr_data.get("comments") or [],
+        reviews=pr_data.get("reviews") or [],
+        explicit_lifts=explicit_lifts,
+        followup_lifts=followup_lifts,
+        dismissed_improperly=tuple(dismissed_improperly or ()),
+        bot_logins=BOT_LOGINS,
+        lift_override_logins=LIFT_OVERRIDE_LOGINS,
+        adjoint_lift_logins=ADJOINT_LIFT_LOGINS,
+        persona_markers=_PERSONA_MARKERS_RE,
+        prose_concern=_PROSE_CONCERN_RE,
+        approve_reservation=_APPROVE_RESERVATION_RE,
+        override_lane=OVERRIDE_LANE,
+        author_login=_author_login,
+        ts=ts,
+        classify=classify,
+        strip_quoted=_strip_quoted,
+        has_live_lift=has_live_lift,
+        names_author=_names_author,
+        issue_references_pr=_issue_references_pr,
+        lift_eligible=lift_eligible,
+        excerpt=_excerpt,
+        diff_payload_files=nit_rapport.diff_payload_files,
+        override_scopes_reserve=_override_scopes_reserve,
+    )
+
+
 def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             issue_info=None, dismissed_improperly=None) -> dict:
     """cutoff = mergedAt (audit retro) ou now (gate pre-merge)."""
@@ -5571,410 +5630,28 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
     # pas la re-review du tiers. L'arbitrage coordinateur nomme [OVERRIDE]
     # ci-dessous reste le seul echappement tiers.
 
-    # Fenetre 05-29..06-04 (#1958) : la RE-REVIEW APPROVED. Le reviewer qui
-    # revient approuver apres sa demande de changements A dit que la reserve
-    # est levee — le state GitHub natif porte plus de sens que le body (une
-    # re-review Hermes narre l'ancien verdict en le citant, sans mot de
-    # levee). Seul APPROVED compte : une re-review COMMENTED qui re-emet une
-    # reserve (« NOT FIXED », #2298) ne doit rien eteindre, et l'agent
-    # d'exclusion can_lift ne s'applique pas — un state APPROVED n'est pas du
-    # bruit de protocole, meme depuis un reviewer bot.
-    approved_rereviews = [
-        (ts(r.get("submittedAt")), _author_login(r),
-         r.get("body", ""))
-        for r in (pr_data.get("reviews") or [])
-        if r.get("state") == "APPROVED"
-        and _author_login(r) not in BOT_LOGINS
-    ]
-    approved_rereviews = [x for x in approved_rereviews if x[0] is not None]
+    # #26364 (T7, troisieme passage) -- la RE-REVIEW APPROVED (fenetre
+    # 05-29..06-04, #1958) et la decision qu'elle porte sont dans le module
+    # NEUF et PUR `scripts/ci/nit_analyse.py` : l'organe ne garde que
+    # l'appel, plus le contexte des collaborateurs purs (cf _contexte_analyse
+    # plus bas).
 
-    def _approved_lifts_reserve(reserve_author: str, reserve_when: datetime,
-                                pr_author: str) -> bool:
-        """Une re-review APPROVED leve-t-elle la reserve de ``reserve_author`` ?
+    # #26364 (T7) -- le contexte de la decision de levee, fige pour CETTE PR
+    # (le corps de la PR n'est jamais mute par l'organe : il est donc lu une
+    # fois, ici).
+    _ctx_lift = _contexte_lift(pr_author, pr_data.get("body") or "")
 
-        #13399 — le defaut constate sur #13299 n'etait pas l'absence de re-review,
-        mais le fait que ``approved_rereviews`` ne levait que la reserve dont
-        l'auteur de l'APPROVED etait l'auteur (auto-approbation). Un reviewer
-        TIERS (ai-01) qui approuve en nommant la reserve d'une lane la leve
-        aussi. Le garde-fou #12798 reste : seule l'identite de l'auteur tranche,
-        jamais un commit ni un SAR. Deux voies, toutes posterieures a la reserve :
-
-        1. **Re-review de l'auteur** (``auteur_approved == reserve_author``) :
-           legitime uniquement si l'auteur de la reserve n'est pas l'auteur de la
-           PR. Sous le self-review cap (#12319) l'auteur de la reserve == l'auteur
-           de la PR == jsboige, et une APPROVED de ce compte est une
-           auto-approbation qui demontre rien — refuse.
-        2. **Approbation d'un tiers nommant la reserve** (auteur different de la
-           reserve ET de l'auteur de la PR, corps mentionnant le login de la
-           reserve) : le coordinateur confirme par ecrit que le point de la lane
-           est traite. Un APPROVED completement generique (qui n'identifie pas
-           la reserve) ne leve rien — sinon tout approval d'un coordinateur
-           eteindrait toutes les reserves de la PR.
-        """
-        for (t, app_author, app_body) in approved_rereviews:
-            if t is None or t <= reserve_when:
-                continue
-            if app_author == reserve_author:
-                if reserve_author != pr_author:
-                    return True
-                continue  # auto-approbation self-review : refusee, voir ci-dessous
-            if app_author != pr_author and _names_author(app_body, reserve_author):
-                return True
-        return False
-
-    # #28924 -- `_why` : canal de DIAGNOSTIC, jamais de verdict. Les sorties
-    # negociees de cette fonction etaient muettes (« BLOCKED -- 1 nit non
-    # leve » sans dire quelle condition avait echoue : mesure sur #28876,
-    # ou la lane a du lire le code pour comprendre que le prefixe `[ACTION]`
-    # de sa reponse etait lu comme un prefixe de role). Quand l'appelant
-    # fournit une liste, chaque refus y ajoute le couple `(tag, detail)` que
-    # `nit_why_alive.refusal` construit, et rend `False` comme avant ; sans
-    # liste, `_refuse` rend `False` et rien d'autre -- le libelle n'est meme
-    # pas evalue. Aucun booleen de cette fonction ne lit `_why`.
     def _lift_eligible(lift_author: str, nit_author: str,
                        lift_body: str = "", nit_body: str = "",
                        _why: list | None = None) -> bool:
-        def _refuse(key: str, *args) -> bool:
-            if _why is not None:
-                _why.append(nit_why_alive.refusal(key, *args))
-            return False
+        """Une levee leve-t-elle la reserve ?
 
-        if lift_author == nit_author:
-            # #14947 ET #14850 -- meme login n'est pas meme voix. `jsboige`
-            # est A LA FOIS le compte du user, l'identite de poussee partagee
-            # des personas (#13316), ET le login sous lequel les lanes
-            # cross-poussent. Le discriminateur de B.0 -- « une levee
-            # emise sous un prefixe de role ne doit pas eteindre une reserve
-            # user » (acceptance 1 de #14850) -- impose que la levee soit
-            # SCOPEE A L'EMETTEUR (acceptance 2) : un LGTM `[Hermes]` leve
-            # les reserves `[Hermes]`, pas les reserves user voix nue ;
-            # un commentaire `[myia-po-2024:CoursIA-2]` leve les reserves de
-            # CETTE lane, pas les reserves user voix nue.
-            #
-            # Le discriminant par ROLE du lift determine a quelles reserves
-            # il peut s'appliquer. Sans discriminant de role, la levee est
-            # voix nue -- elle ne leve que les reserves VOIX NUE de meme
-            # auteur (le self-lift nominatif de B.0).
-            #
-            # Incident fondateur #14937 (persona leve sa propre voix) :
-            # nit user 19:20:05Z (« Concern: ... »), review `[Hermes]` a
-            # 19:26:40Z terminee par un « RAS » -- le RAS eteignait le nit
-            # user voix nue. Defaut fondateur de la voie PERSONA levee en
-            # voix nue.
-            #
-            # Incident fondateur #14850 (voie nue par meme login eteint
-            # reserve user, mesure sur #14795 head `2510e3a4`) : la review
-            # Hermes de 18:29:00Z terminee par « Verdict : LGTM » eteignait
-            # la reserve user voix nue posee a 18:09:49Z. PR #14949 a cru
-            # fermer ce cas en verifiant que le lift porte `[Hermes]` mais
-            # que le nit ne le porte pas -- mais le filet ne discriminait
-            # pas le SCOPE complet : un LGTM `[Hermes]` etait compte
-            # comme lift PR-wide. Le present fix ferme la discrimination
-            # par ROLE du lift :
-            #
-            #   * Lift voix nue par `jsboige` ne leve que les reserves
-            #     voix nue du MEME auteur. Sur le cas fondateur #14850,
-            #     le LGTM `[Hermes]` 18:29:00Z de `jsboige` ne leve PAS
-            #     la reserve `Concern:` voix nue 18:09:49Z de `jsboige` :
-            #     les roles sont distincts (Hermes vs user).
-            #
-            #   * Lift `[Hermes]` / `[NanoClaw]` par `jsboige` ne leve que
-            #     les reserves `[Hermes]` / `[NanoClaw]` (par SCOPE EMETTEUR).
-            #     Si la reserve est voix nue (`Concern:`), elle est HORS
-            #     scope persona -- le LGTM persona ne l'eteint pas.
-            #
-            #   * Lift `[machine:workspace]` (cross-lane) par `jsboige`
-            #     ne leve que les reserves `[machine:workspace]` (meme
-            #     lane). Si la reserve est voix nue user, elle est HORS
-            #     scope de la lane tierce -- cf. mesure #14850 sur le
-            #     commentaire 18:28:07Z `[myia-po-2024:CoursIA-2]` qui
-            #     etait compte comme levee alors qu'il eteignait la
-            #     reserve user voix nue.
-            #
-            #   * Lift `[OVERRIDE] lane <machine>` par coordinateur leve
-            #     tout (autorite coordinateur). La voie
-            #     override reste ouverte comme echappatoire nommee.
-            # #29890 — la SURFACE DE PORTEE du lift ignore les lignes de
-            # citation Markdown : un prefixe de role cite (`> [ACTION] ...`)
-            # ne porte plus la portee. La phrase de levee citee ne leve plus
-            # rien non plus (`_live_lift_positions` neutralise les memes
-            # lignes). La regle est unique : le texte cite n'est pas la voix
-            # de celui qui cite.
-            #
-            # UNE exception, et une seule : un bloc cite qui porte un
-            # ARBITRAGE NOMME (`[OVERRIDE] lane <machine>`) est un DECOR —
-            # l'acte est pose par celui qui ecrit (#10906, non-regression
-            # `test_override_pose_apres_decor_leve`). Ce qui distingue les
-            # deux cas n'est pas le `>` : c'est le TEXTE CITE.
-            stripped_lift = _strip_quoted(_neutralize_blockquotes(lift_body or ""))
-            lift_role_surface = stripped_lift
-            stripped_nit = _strip_quoted(nit_body or "")
-            # Voie 0 -- override coordinateur. Meme login
-            # ou pas, l'arbitre tiers nomme par `[OVERRIDE] lane <machine>`
-            # leve. Fail-CLOSED sur la pose en tete (#13030). Premier
-            # discriminant verifie pour ne pas etre bloque par les voies
-            # 1-3 : un override par coordinateur sur sa propre reserve
-            # voix nue doit lever (autorite coordinateur).
-            if OVERRIDE_LANE.search(stripped_lift):
-                return True
-            # Voie 1 -- lift PERSONA scope aux reserves PERSONA.
-            # Si la reserve est voix nue (pas de marqueur persona), elle
-            # est HORS scope persona -- bloque. Si elle porte persona,
-            # elle est dans le scope persona -- leve. Discriminant
-            # symetrique de #14947 (persona leve sa propre voix) ETENDU
-            # au scope par role de #14850 : la persona peut lever SA
-            # reserve posee en persona, mais pas la reserve user voix nue
-            # posee sous meme login partage.
-            lift_has_persona = bool(_PERSONA_MARKERS_RE.search(stripped_lift))
-            nit_has_persona = bool(_PERSONA_MARKERS_RE.search(stripped_nit))
-            if lift_has_persona and nit_has_persona:
-                return True
-            if lift_has_persona and not nit_has_persona:
-                # #14850 scope : lift persona ne leve pas user
-                return _refuse("PERSONA-SCOPE", nit_why_alive.shown_prefix(
-                    _PERSONA_MARKERS_RE.search(stripped_lift)))
-            # Voie 1b -- lift ROLE leve la reserve du MEME role ; la
-            # lane d'attache du role leve la reserve de ce role
-            # (#18937). Cas fondateur PR #18849 : l'adjoint (lane
-            # myia-po-2025:CoursIA-2, coordinator-discipline R6) pose une
-            # reserve `[ADJOINT] CONCERNS` puis la leve lui-meme -- ses
-            # deux formes SIGNEES (`[ADJOINT] ...` et
-            # `[myia-po-2025:CoursIA-2] ...`) restaient bloquees (voie 2 :
-            # un prefixe de lane ne leve qu'une reserve de lane ; voie 3 :
-            # exclut tout lift a prefixe de role) tandis que la forme NON
-            # signee passait -- organe inverse. Un role se leve par sa
-            # signature de role ou par sa lane d'attache ; role tiers,
-            # lane tierce et reserve user voix nue restent hors scope
-            # (pas de return False ici : la chute vers les voies 2/3
-            # garde leur fail-closed).
-            lift_role_m = _ROLE_PREFIX_RE.search(lift_role_surface)
-            nit_role_m = _ROLE_PREFIX_RE.search(stripped_nit)
-            if lift_role_m and nit_role_m:
-                if (_bracket_token(lift_role_m)
-                        == _bracket_token(nit_role_m)):
-                    return True  # piste 1 : role <-> role
-            if nit_role_m:
-                nit_role = _bracket_token(nit_role_m)
-                for lane_m in _CROSS_LANE_LIFT_RE.finditer(stripped_lift):
-                    if (_ROLE_LANE_ALIASES.get(nit_role, "").upper()
-                            == _bracket_token(lane_m)):
-                        return True  # piste 2 : lane d'attache du role
-            
-            # Voie 2 -- lift CROSS-LANE scope aux reserves CROSS-LANE.
-            # Un commentaire preface d'une lane tierce `[owner:workspace]`
-            # ne leve que les reserves de CETTE lane. Si la reserve est
-            # voix nue user ou persona, elle est HORS scope de la lane
-            # tierce -- bloque. Accepte le prefixe en debut de ligne
-            # (body PR HORS worktree), refuse la citation
-            # ulterieure (` > [lane]`) par l'ancre `^`.
-            lift_has_lane = bool(_CROSS_LANE_LIFT_RE.search(stripped_lift))
-            nit_has_lane = bool(_CROSS_LANE_LIFT_RE.search(stripped_nit))
-            if lift_has_lane and nit_has_lane:
-                return True
-            if lift_has_lane and not nit_has_lane:
-                # #14850 scope : lift lane tierce ne leve pas user
-                return _refuse("LANE-SCOPE", nit_why_alive.shown_prefix(
-                    _CROSS_LANE_LIFT_RE.search(stripped_lift)))
-            # Voie 3 -- self-lift voix nue par l'auteur de SA reserve voix nue.
-            # L'auteur leve SA PROPRE reserve voix nue par une phrase de
-            # levee NOMINATIVE (`EXPLICIT_LIFT_MARKERS` : « Je leve »,
-            # « Levee de », « Lève la »). C'est la voie legitime que B.0
-            # preserve (« ce qui leve une remarque est une phrase ») et
-            # que la borne d'auteur #11145 preservait. Sans phrase
-            # nominative, c'est une declaration de verdict globale qui
-            # n'eteint pas la reserve voix nue specifique -- le cas
-            # fondateur #14850 LGTM voix nue de Hermes vs user.
-            #
-            # Anti-regression couverte : la self-levee explicite
-            # (« Levée de ma reserve : cellule 12 corrigee »,
-            # test_13316_self_lift_jsboige_sur_sa_propre_reserve_leve) et
-            # le self-lift par meme persona (`clusterManager-Myia` levant
-            # SA reserve `[Hermes]` par un « RAS sur le fond »,
-            # test_ras_francais_leve_dans_une_reponse) doivent rester
-            # valides. Les deux sont portes par `EXPLICIT_LIFT_MARKERS`
-            # ou un LIFT_MARKER faible DANS LE CONTEXTE d'une reserve
-            # deja persona-membre (couvert par voie 1 ci-dessus).
-            #
-            # #14850 -- defense en profondeur : un prefixe de ROLE generique
-            # (`[ai-01]`, `[po-2026]`, etc.) dans le lift, meme accompagne
-            # d'un LIFT_MARKER, ne leve PAS une reserve voix nue du meme
-            # login partage. Le lift `[ai-01] Je leve ma propre reserve`
-            # par `jsboige` n'a pas voix sur la reserve user voix nue de
-            # `jsboige` (incident fondateur #14795 21:11:29Z). Le reserve
-            # voix nue exige une levee voix nue -- la discrimination de voie
-            # par ROLE tient par symetrie : persona, lane, override ET
-            # role-prefix sont HORS scope de la voie nue.
-            #
-            # Note -- un LIFT_MARKER (broad, pas seulement EXPLICIT) suffit
-            # ici : le test de discrimination est sur le PREFIXE du lift,
-            # pas sur la force du marqueur. Une levee voie nue par l'auteur
-            # de la reserve voie nue peut employer « sont adresses »,
-            # « RAS », « LGTM » -- c'est l'ancien comportement preserve
-            # (#12319). La discrimination #14850 ajoute : un lift avec
-            # PREFIXE de role ne leve PAS une reserve voie nue du meme
-            # login partage, meme avec un LIFT_MARKER fort.
-            #
-            # Anti-regression couverte : `test_auteur_du_nit_leve_son_nit`
-            # (clusterManager-Myia leve SA reserve `[Hermes]` par un
-            # « reserve levee » voix nue). Le discriminant est sur le
-            # PREFIXE du LIFT, pas sur celui de la reserve -- une reserve
-            # `[Hermes]` n'est pas une reserve « user voix nue » au sens
-            # strict, mais elle est levee par la voie nue de l'auteur de
-            # la persona (clusterManager-Myia, voie nue, LIFT_MARKER).
-            # Voie 3 leve donc si le lift est voie nue (pas de prefixe
-            # distinct), independamment du scope du nit (la garde
-            # persona-vs-user est deja portee par voie 1).
-            #
-            # #17507 -- exception : sous `jsboige` (login partage), une
-            # levee voix nue NE leve PAS une reserve portant un marqueur
-            # persona. Voie 1 suppose lift_has_persona=True pour traiter
-            # le scope persona, mais un lift voie nue par une lane cross-
-            # poussee sous `jsboige` n'a pas voix sur la reserve `[Hermes]`
-            # d'une autre lane. La levee d'une reserve persona sous
-            # `jsboige` exige alors voie 1 (lift persona), override
-            # coordinateur nomme, ou re-review. Le discriminant reste sur
-            # le LOGIN : sous `clusterManager-Myia` (persona authentique),
-            # la voie 3 preserve son ancien comportement -- cf.
-            # `test_auteur_du_nit_leve_son_nit` (clusterManager-Myia leve
-            # SA reserve `[Hermes]` en voix nue, voie nue OK).
-            #
-            # Exception preservee : si le lift voie nue sous `jsboige`
-            # MENTIONNE explicitement sa propre reserve par un objet de
-            # close-the-loop (`mon concern`, `ma reserve`, `ma review`,
-            # `mon review`), c'est le self-close-the-loop legitime de
-            # l'auteur de la reserve persona sur sa propre review (cf.
-            # `test_12944_close_the_loop_leve_la_review_precedente` :
-            # Hermes self-bot `jsboige` ferme sa review REQUEST_CHANGES
-            # `[Hermes]` en voix nue "Mon concern est traite et ferme").
-            # Sans cette exception, voie 3 deviendrait incapable de
-            # fermer une review persona posee par le self-bot lui-meme.
-            stripped_lift_role = lift_role_surface
-            lift_has_role = bool(_ROLE_PREFIX_RE.search(stripped_lift_role))
-            lift_self_closes_persona = bool(
-                re.search(r"(?i)\b(?:mon concern|ma reserve|ma review|mon review)\b",
-                          stripped_lift_role))
-            if (lift_has_persona is False
-                    and lift_has_lane is False
-                    and lift_has_role is False
-                    and (lift_author != "jsboige"
-                         or nit_has_persona is False
-                         or lift_self_closes_persona)
-                    and has_live_lift(lift_body or "")):
-                return True
-            # Voie nue par meme login, sans discriminant de ROLE ni
-            # phrase de levee EXPLICITE : voie NUE par l'auteur de la
-            # reserve, sans signature distincte. C'est l'auto-reponse
-            # de l'auteur de la reserve sur sa propre remarque -- le cas
-            # fondateur #14850 LGTM voix nue de Hermes sur reserve user.
-            # #28924 -- la chute nomme la premiere condition qui a echoue,
-            # dans l'ordre ou le `if` ci-dessus les evalue : prefixe de role,
-            # puis voix nue sous `jsboige` sur une reserve de persona, puis
-            # l'absence de phrase de levee. C'est le cas mesure sur #28876 :
-            # une reponse `[ACTION] …` est refusee par la premiere.
-            if lift_has_role:
-                if nit_role_m:
-                    return _refuse(
-                        "ROLE-DIFFERENT",
-                        nit_why_alive.shown_prefix(lift_role_m),
-                        nit_why_alive.shown_prefix(nit_role_m))
-                return _refuse("ROLE-SCOPE",
-                               nit_why_alive.shown_prefix(lift_role_m),
-                               nit_has_persona, nit_has_lane)
-            if lift_author == "jsboige" and nit_has_persona:
-                return _refuse("NU-SUR-PERSONA")
-            return _refuse("AUCUNE-LEVEE")
-        # #13609 -- alias de persona Hermes/NanoClaw cross-login. La persona
-        # parle sous clusterManager-Myia ET jsboige. Quand elle leve SA
-        # propre reserve sous l'autre login, c'est sa levee. Le marqueur
-        # `[Hermes]` / `[NanoClaw]` / `[Hermes self-bot]` dans le corps
-        # identifie la source ; l'autre cote de l'alias est dans
-        # `PERSONA_ALIAS_LOGINS` (= clusterManager-Myia) pour eviter qu'une
-        # lane (qui pousse sous jsboige) s'auto-promeuve en collant le
-        # marqueur dans un commentaire ordinaire. Les deux conditions sont
-        # obligatoires : sans marqueur, jsboige reste l'identite de poussee
-        # partagee des lanes (#13316), rien n'est leve.
-        if (lift_author == "jsboige"
-                and nit_author in PERSONA_ALIAS_LOGINS
-                and _PERSONA_MARKERS_RE.search(lift_body or "")):
-            # #18149 -- garde anti-usurpation : le marqueur persona sur un
-            # lift EMIS PAR LA LANE de la PR ne leve rien. La voie persona
-            # est reservee au dialogue `clusterManager-Myia` <-> self-bot
-            # `jsboige` ; une lane qui pousse sous `jsboige` et signe son
-            # commentaire (`[machine:workspace]`, ou `-- lane
-            # <machine:workspace>` en bas de corps) n'a pas voix sur la
-            # reserve persona posee sur SA PROPRE PR. Instance mesuree
-            # 2026-09-27 : PR #18072, lift `jsboige` prefixe `[NanoClaw]`
-            # et signe `lane myia-po-2024:CoursIA` -- l'organe rendait
-            # `rc=0` avant levee tierce, le pre-lecteur l'avait classee
-            # « auto-reponse de l'auteur ». Meme regle qu'en #13609 :
-            # « sans marqueur, jsboige reste l'identite de poussee
-            # partagee des lanes » -- etendue au cas OU le marqueur EST
-            # pose mais sur un lift identifie par sa signature de lane
-            # comme emis par la lane. Refuser le lift n'eteint PAS la
-            # levee par voie nue de l'auteur de la reserve (clusterManager-
-            # Myia sur elle-meme, voie nue voie 3) ni l'override
-            # coordinateur (#11639).
-            if _lift_signed_by_pr_lane(lift_body or "", pr_data.get("body") or ""):
-                return _refuse("PERSONA-LANE")
-            return True
-        # #13495 — la trappe coordinateur ci-dessous ne s'ouvre pas pour
-        # l'auteur de la PR : sinon la voie 3 (report par issue nommee) serait
-        # contournable par la porte de service qu'elle vient d'ouvrir — la
-        # forme d'auto-levee pour laquelle #13316 a deja retire jsboige des
-        # comptes de levee.
-        if lift_author == pr_author:
-            return _refuse("AUTEUR-PR")
-        # #11639 : l'override NOMME du coordinateur — l'arbitre tiers de B.0.
-        # La restriction d'auteur reste la regle pour tout le monde (elle
-        # bloque l'auto-levee d'un bystander, #11145) ; seule la trappe ecrite
-        # s'ajoute. Un OVERRIDE sans phrase de levee n'entre meme pas ici :
-        # can_lift l'a ecarte (tag de protocole nu), et explicit_lifts exige
-        # un LIFT_MARKER.
-        # #13030 -- search sur le corps ENTIER retire : une citation du
-        # marqueur (documentation, dispatch, post-mortem, DM recopie)
-        # posait l'override. Seule la forme POSEE en tete de ligne compte.
-        # #13316 -- jsboige n'entre plus : identite de poussee partagee des
-        # lanes (self-review cap #12319), un override jsboige est
-        # indiscernable d'une auto-levee de lane (replay #12737).
-        m = OVERRIDE_LANE.search(lift_body or "")
-        # #16764 classe 2 -- siege qualifiant (contrat #15511) : le NIT
-        # declare le relais, la LEVEE revendique le siege en tete de ligne.
-        siege = (_QUALIFYING_SEAT_BODY_RE.search(_strip_quoted(nit_body or ""))
-                 and _QUALIFYING_SEAT_HEAD_RE.search(_strip_quoted(lift_body or "")))
-        if lift_author in ADJOINT_LIFT_LOGINS:
-            # Q185 (sign-off user 2026-11-13) : la voix adjointe. Meme
-            # grammaire que le coordinateur -- ``[OVERRIDE] lane`` pose en
-            # tete (#13030), scope par reserve juge ci-dessous par
-            # ``_override_scopes_reserve`` (#14216) -- mais NI la voie siege
-            # qualifiant (#16764 : le siege est l'arbitre tiers, role
-            # coordinateur) NI un perimetre autre que BOT
-            # (``_adjoint_liftable_reserve``) : reserve du coordinateur,
-            # nit user, reserve d'une autre lane ou d'un humain ->
-            # fail-closed, pas levee.
-            if m is None:
-                return _refuse("OVERRIDE-ADJOINT-TETE")
-            if not _adjoint_liftable_reserve(nit_author, nit_body):
-                return _refuse("OVERRIDE-ADJOINT-PERIMETRE", nit_author)
-        elif not (lift_author in LIFT_OVERRIDE_LOGINS
-                  and (m is not None or siege)):
-            return _refuse("AUTEUR-TIERS", lift_author, nit_author)
-        if siege and m is None:
-            # Le scope #14216 est porte par la DECLARATION du nit
-            # lui-meme : le reviewer designe son siege, le siege designe
-            # la review qu'il siege (« la review Hermes du ... », « les
-            # deux reserves »). La co-phrase nom+levee n'est pas exigee
-            # -- l'instance fondatrice wrappe « la review Hermes » et
-            # « Je leve » sur des lignes distinctes.
-            return True
-        # #14216 — l'override est scope PAR RESERVE, plus par PR : sans
-        # nomination de la reserve d'autrui (login ou persona Hermes), il ne
-        # leve que les siennes. La trappe reste fermee a l'auteur de la PR
-        # (garde ci-dessus) : le scope n'ouvre pas la porte d'auto-levee.
-        # #27873 — le corps de la reserve est transmis : la discrimination
-        # persona/user se fait sur sa NATURE, pas sur le seul login.
-        if _override_scopes_reserve(lift_body or "", nit_author, nit_body):
-            return True
-        return _refuse("OVERRIDE-SANS-NOM")
+        La DECISION est dans le module NEUF et PUR
+        `scripts/ci/nit_lift_eligible.py` ; l'organe ne garde que l'appel
+        et le contexte des collaborateurs purs.
+        """
+        return nit_lift_eligible.lift_eligible(
+            _ctx_lift, lift_author, nit_author, lift_body, nit_body, _why)
 
     # Fenetre 2026-08-16 (#11222) : les temps plats ne suffisent pas pour un
     # CHANGES_REQUESTED. Une PHRASE explicite de levee (LIFT_MARKER non
@@ -6139,109 +5816,17 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
                         {"author": lifter, "at": t.isoformat(), "sha": warned})
         explicit_lifts = kept_lifts
 
-    signals: list[tuple] = []
-    for c in pr_data.get("comments") or []:
-        login = _author_login(c)
-        kind = classify(login, c.get("body", ""))
-        if kind:
-            signals.append((ts(c["createdAt"]), kind, login, c.get("body", ""), "comment"))
-    for r in pr_data.get("reviews") or []:
-        login = _author_login(r)
-        body = r.get("body", "")
-        state = r.get("state")
-        if state == "DISMISSED":
-            # #13685 — la premisse precedente (« une dismissal n'est possible
-            # que par l'auteur de la review ou un admin ») est FAUSSE : tout
-            # compte disposant du droit d'ecriture peut dismisser la review d'un
-            # tiers, l'auteur de la PR compris. Le `continue` inconditionnel
-            # faisait donc de `PUT /pulls/N/reviews/ID/dismissals` une trappe :
-            # sur #13685, la CHANGES_REQUESTED de clusterManager-Myia (« 1 defect
-            # bloquant trouve ») est dismissee a 18:14:56Z, et `check-navlinks`
-            # passe FAILURE a 18:16:11Z — 75 secondes plus tard. La reserve etait
-            # declaree levee pendant que la propriete qu'elle protege etait encore
-            # cassee. C'est #12798 mecanise : se lever soi-meme la reserve d'un
-            # tiers ne repond pas a la remarque, ca la declare repondue.
-            #
-            # Une dismissal n'eteint donc la reserve que si elle vient de son
-            # EMETTEUR (retrait volontaire, #11222 levee (b)) ou d'un login
-            # d'override nomme. Dismissee par quiconque d'autre, elle SURVIT.
-            if login not in (dismissed_improperly or ()):
-                continue
-            # La reserve survivante reprend son etat D'ORIGINE : la timeline
-            # rend `dismissed_review.state == "changes_requested"`. Sans cette
-            # ligne le signal existe mais retombe en `review:DISMISSED` — hors
-            # de la branche qui force BOT-CONCERN, et hors du durcissement
-            # `src == "review:CHANGES_REQUESTED"` en aval. Mesure sur #13685 :
-            # `improper_dismissals` rendait bien {clusterManager-Myia} et le
-            # gate restait vert. Un signal hors de sa branche ne bloque rien.
-            state = "CHANGES_REQUESTED"
-        kind = classify(login, body)
-        if state == "CHANGES_REQUESTED":
-            kind = "BOT-CONCERN" if kind is None else kind
-        # #14503 — reserve de persona enoncee en PROSE, invisible au scanner
-        # de verdicts. Mesure fondatrice #14486 : review `[Hermes]` COMMENTED
-        # posterieure au dernier commit, reserves en prose ordinaire (« 3
-        # defauts constates en execution reelle ») SANS prefixe de verdict
-        # ni glyphe -> CONCERN_MARKERS muet -> classify None -> rc=0. Une
-        # persona sous contrainte de tokens abrege, et le verdict formel est
-        # precisement ce qui saute : le mecanisme se degrade exactement dans
-        # le sens ou il ne faut pas.
-        #
-        # Calibrage (controle 3 de l'issue, 200 dernieres PRs mergees) : le
-        # fail-CLOSED pur (« persona + post-commit + pas de levee »)
-        # attraperait 70 reviews quasi toutes APPROBATIVES (« Verdict :
-        # solide ») = un mur. La reserve n'est donc declaree que si la prose
-        # PORTE un motif de reserve (_PROSE_CONCERN_RE). Bornes :
-        #   * marque persona POSEE dans le body (gras compris, citation
-        #     backtick exclue) — un login sans marque reste l'identite de
-        #     poussee partagee ;
-        #   * motif de reserve en prose — vocabulaire serre MESURE : les 2
-        #     cas fondateurs attrapes, 0 des 70 approbations du corpus ;
-        #   * POSTERIEURE au dernier commit : une review d'avant le push est
-        #     presumee adressee par celui-ci ;
-        #   * PAS de levee vivante dans le corps : classify sort aussi None
-        #     pour une annonce de LEVEE — c'est une resolution, pas une
-        #     reserve, et la transformer en blocage serait l'exact inverse
-        #     de ce que le gate doit faire.
-        elif (state == "COMMENTED" and kind is None
-              and _PERSONA_MARKERS_RE.search(_strip_quoted(body))
-              and _PROSE_CONCERN_RE.search(_strip_quoted(body))
-              and not has_live_lift(_strip_quoted(body))
-              and last_commit is not None
-              and ts(r.get("submittedAt")) > last_commit):
-            kind = "BOT-CONCERN"
-        # #11677 — symetrique APPROVED : l'etat natif GitHub `APPROVED` temoigne
-        # qu'aucune reserve n'est posee. Si classify() a deja retourne un kind
-        # (HUMAN ou BOT-CONCERN), c'est qu'une reserve VIVANTE survit dans la
-        # prose (« j'approuve mais le point 2 reste ouvert ») — on respecte.
-        # Sinon (None) : on CONFIRME l'extinction par l'etat, kind reste None
-        # et la review APPROVED ne devient jamais un signal bloquant. Sans
-        # cette branche, le verdict positif est calcule sur la prose seule,
-        # alors que la preuve la plus dure (l'etat natif) est disponible
-        # deux lignes plus haut. Meme symetrie que CHANGES_REQUESTED ci-dessus.
-        elif state == "APPROVED":
-            if kind is None:
-                pass  # kind reste None (l'etat natif confirme l'extinction)
-            # Le test porte sur le corps DEPOUILLE, jamais sur le brut : une
-            # review qui *cite* une formule de reserve (tableau de sondes,
-            # explication du garde, fixture entre backticks ou guillemets) la
-            # MENTIONNE au lieu de l'EMETTRE. Mesure du 30/08 sur la review
-            # Hermes de cette PR meme : 6 matches sur le corps brut, dont 5
-            # sont ses propres fixtures -- le garde bloquait la PR sur les
-            # chaines que la review citait pour demontrer qu'il fonctionne.
-            # Troisieme occurrence de la confusion usage/mention apres #11246
-            # (CONDITIONAL_LIFT) et #13261 (marqueur d'override G-VAR-3) : le
-            # depouillement `_strip_quoted` existait deja et est applique
-            # partout ailleurs (l.803, l.1040) -- cette branche etait la seule
-            # a s'en passer.
-            elif not _APPROVE_RESERVATION_RE.search(_strip_quoted(body)):
-                # #13559 : marqueur residuel SANS langage de reserve — la
-                # review NOMME une reserve (le plus souvent celle qu'elle
-                # leve) au lieu d'en emettre une. L'etat natif decide.
-                kind = None
-        if kind:
-            signals.append((ts(r.get("submittedAt")), kind, login, body,
-                            f"review:{state}"))
+    # #26364 (T7, troisieme passage) -- la DECISION d'analyse sort dans le
+    # module NEUF et PUR `scripts/ci/nit_analyse.py`. L'organe construit le
+    # CONTEXTE (les faits de la PR, les surfaces deja mesurees, les
+    # collaborateurs purs) et appelle le module ; il ne garde que les
+    # EFFETS (diagnostic, journal, codes de sortie).
+    _ctx_analyse = _contexte_analyse(
+        pr_author, pr_number, cutoff, last_commit, pr_data,
+        explicit_lifts, followup_lifts, dismissed_improperly,
+        _lift_eligible)
+    signals = nit_analyse.collect_signals(_ctx_analyse)
+    approved_rereviews = nit_analyse.collect_approved_rereviews(_ctx_analyse)
 
     blocking = []
     # #28924 -- les surfaces que le diagnostic `nit_why_alive` relit, figees
@@ -6255,117 +5840,16 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         "approved_rereviews": approved_rereviews,
         "lift_eligible": _lift_eligible,
     }
-    # #27873 — corps des réserves qui SURVIVENT (auteur -> corps). Sert à la
-    # discrimination persona/user du scope d'override : la nature de la
-    # réserve se lit dans son corps, pas dans son seul login.
-    surviving_reserve_bodies: dict[str, str] = {}
-    for (when, kind, login, body, src) in signals:
-        if when is None or when >= cutoff:
-            continue
-        # Un commentaire posté APRÈS le merge ne peut pas avoir levé le nit :
-        # c'est l'annonce de merge, pas une réponse. Sans cette borne, le gate
-        # rate son propre incident fondateur (#10761, où mon commentaire de
-        # merge « éteignait » rétroactivement le nit user posté 17 h plus tôt).
-        if src == "review:CHANGES_REQUESTED":
-            # Fenetre 2026-08-16 (#11222) : un CHANGES_REQUESTED est un ETAT
-            # GitHub natif, pas une remarque en prose — un commentaire
-            # posterieur quelconque ne l'eteint pas. Sur #11215, la review de
-            # 08:34:39 etait eteinte par le commentaire 08:36:23 de son
-            # PROPRE auteur (« Ma remarque de review sur le fond est
-            # inchangee ») : le gate rendait EXIT=0. Le principe du state
-            # natif (deja applique a la LEVEE par la re-review APPROVED
-            # ci-dessus) est honore dans l'autre sens : l'etat ne se retire
-            # que par son AUTEUR (re-review APPROVED ; la dismissal est
-            # eliminee des la collecte), ou par une PHRASE explicite de levee
-            # (B.0 : ce qui leve une remarque est une phrase). Les nits portes
-            # par un COMMENTAIRE gardent le regime general ci-dessous — limite
-            # NLP documentee dans can_lift.
-            lifted = (_approved_lifts_reserve(login, when, pr_author)
-                      or any(when < t < cutoff
-                             and _lift_eligible(lifter, login, lift_body, body)
-                             for (t, lifter, lift_body) in explicit_lifts)
-                      # #14218 conditions 5+6 — voir commentaire `followup_lifts`
-                      # #14705 — le coordinateur est un nommeur credite : la
-                      # voie 3 REPORT (elle n'affirme pas la reserve traitee),
-                      # et B.0 est le gate du coordinateur.
-                      or any(when < t < cutoff
-                             and (namer in (login, pr_author)
-                                  or namer in LIFT_OVERRIDE_LOGINS)
-                             and when < info.created_at
-                             and _issue_references_pr(info, pr_number)
-                             for (t, namer, info) in followup_lifts))
-            if lifted:
-                continue
-        # #13083 — les bornes strictes du blocage. Un blocage ne se leve ni
-        # par l'auteur de la PR, ni par une phrase de levee d'un compte qui est
-        # a la fois auteur de la PR et emetteur du blocage : sous le self-review
-        # cap (#12319) nit_author == pr_author == "jsboige" rendait la borne
-        # d'auteur #11145 vacue — la PR se debloquait elle-meme en repondant
-        # une phrase de levee. Seuls ouverts : l'arbitrage ECRIT `[OVERRIDE]
-        # lane` d'un coordinateur (mecanique #11639) et la re-review APPROVED
-        # de l'emetteur (etat natif), plus l'emetteur reel quand son compte est
-        # DISTINCT de l'auteur de la PR.
-        elif kind == "BLOCK":
-            if (any(
-                    when < t < cutoff
-                    and _lift_eligible(lift_author, login, lift_body, body)
-                    and (lift_author != pr_author
-                         or bool(OVERRIDE_LANE.search(lift_body)))
-                    for (t, lift_author, lift_body) in explicit_lifts)
-                    or _approved_lifts_reserve(login, when, pr_author)
-                    # #13495 — voie 3 : le report par issue nommee leve aussi
-                    # un blocage. La garde d'auteur ci-dessus est celle des
-                    # PHRASES de levee (#13083) ; la voie 3 porte sa propre
-                    # garantie — l'issue existe et fut creee AVANT le cutoff —
-                    # et reste ouverte a l'auteur : un report nomme avant
-                    # merge est un geste delibere que B.0 credite. Borne
-                    # nommeur (c.705) : {auteur du blocage, auteur de la PR}
-                    # ; #14705 y ajoute le coordinateur (LIFT_OVERRIDE_LOGINS)
-                    # — B.0 est son gate, et un report se falsifie en n'ouvrant
-                    # pas l'issue, ce que les conditions 1-6 verifient deja.
-                    or any(when < t < cutoff
-                           and (namer in (login, pr_author)
-                                or namer in LIFT_OVERRIDE_LOGINS)
-                           and when < info.created_at
-                           and _issue_references_pr(info, pr_number)
-                           for (t, namer, info) in followup_lifts)):
-                continue
-        # #12319 : meme regime pour un nit porte par un commentaire ou une
-        # review COMMENTED (dont chaque reserve Hermes, self-review cap).
-        # Avant : n'importe quel commentaire posterieur de la lane levait
-        # (nit_author == pr_author == "jsboige" flotte-wide rendait la borne
-        # #11145 vacue — un [READY-FOR-MERGE SELF attestation] qui ne nomme
-        # pas la reserve l'eteignait). Apres : une PHRASE de levee
-        # (LIFT_MARKER, borne d'auteur #11145 preservee via _lift_eligible)
-        # OU une re-review APPROVED de l'auteur de la reserve (etat natif
-        # GitHub, phrase de levee au sens fort).
-        elif (any(
-                  when < t < cutoff and _lift_eligible(lift_author, login, lift_body, body)
-                  for (t, lift_author, lift_body) in explicit_lifts
-              ) or _approved_lifts_reserve(login, when, pr_author)
-              # #14705 — meme elargissement nommeur que les deux surfaces
-              # voie 3 ci-dessus (reserve Hermes, blocage).
-              or any(when < t < cutoff
-                     and (namer in (login, pr_author)
-                          or namer in LIFT_OVERRIDE_LOGINS)
-                     and when < info.created_at
-                     and _issue_references_pr(info, pr_number)
-                     for (t, namer, info) in followup_lifts)):
-            continue
-        # Un commit poussé après le nit ne le lève PAS à lui seul : sur #10761,
-        # le « traitement » était un rebase à 19:41 qui n'adressait aucun des
-        # deux nits de 11:07. Le push est reporté comme contexte, pas comme levée
-        # — seule une réponse écrite (ou un thread résolu) lève une remarque.
-        pushed_after = last_commit is not None and last_commit > when
-        surviving_reserve_bodies.setdefault(login, body)
-        entry = {
-            "kind": kind, "author": login, "src": src,
-            "channel": "review" if src.startswith("review") else "comment",
-            "at": when.isoformat(),
-            "gap_hours": round((cutoff - when).total_seconds() / 3600.0, 1),
-            "code_pushed_after": pushed_after,
-            "excerpt": _excerpt(body),
-        }
+    # #26364 (T7, troisieme passage) -- la DECISION : quelles réserves
+    # SURVIVENT aux trois surfaces de levee (phrase, re-review APPROVED,
+    # renvoi a une issue de suivi). La decision est dans le module NEUF et
+    # PUR `scripts/ci/nit_analyse.py` ; l'organe ne garde que le relai du
+    # DIAGNOSTIC (les deux cles additives de #28924).
+    (_survivants, surviving_reserve_bodies) = nit_analyse.decide_reserves(
+        _ctx_analyse, signals, approved_rereviews)
+    for (when, kind, login, body, src) in _survivants:
+        entry = nit_analyse.entree_reserve(
+            _ctx_analyse, when, kind, login, body, src)
         # #28924 -- la CAUSE de survie : cles additives, posees APRES le
         # verdict de cette branche. Aucun booleen de l'organe ne les lit.
         entry.update(nit_why_alive.explain(_HOST, _why_ctx,
@@ -6386,162 +5870,19 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             **nit_why_alive.explain_inline(),
         })
 
-    # #13316 — un override ECARTE pour cause d'auteur doit etre NOMME. Avant,
-    # un gate rouge « malgre notre override » etait indistinguable d'un bug du
-    # detecteur (#13030, #12096) : le commentaire existait, la borne l'avait
-    # rejete, personne ne le disait. Ce n'est PAS bloquant (la reserve qui
-    # survit reste le signal) — c'est l'explication visible du rouge. Un
-    # override de l'auteur de la reserve (self-lift legitime) n'est pas liste.
-    nit_authors = {login for (_, _, login, _, _) in signals}
-    ignored_overrides = [
-        {"author": author, "at": t.isoformat(),
-         "why": (f"override ignoré — auteur « {author} » n'est pas un compte "
-                 "de levée (#13316 : identité de poussée partagée des lanes)")}
-        for (t, author, body) in explicit_lifts
-        if t is not None
-        and OVERRIDE_LANE.search(body or "") is not None
-        and author not in LIFT_OVERRIDE_LOGINS
-        and author not in ADJOINT_LIFT_LOGINS
-        and author not in nit_authors
-    ] + [
-        # #13495 — meme exigence de nomination pour la trappe fermee a
-        # l'auteur de la PR : un override coordinateur pose PAR l'auteur ne
-        # doit pas disparaitre en silence.
-        {"author": author, "at": t.isoformat(),
-         "why": (f"override ignoré — auteur « {author} » est l'auteur de la "
-                 "PR : la trappe coordinateur ne s'ouvre pas pour lui "
-                 "(#13495)")}
-        for (t, author, body) in explicit_lifts
-        if t is not None
-        and OVERRIDE_LANE.search(body or "") is not None
-        and author in LIFT_OVERRIDE_LOGINS
-        and author == pr_author
-    ] + [
-        # #14216 — un override legitime qui ne NOMME pas affirmativement la
-        # reserve qu'il laisse survivre doit etre explique : sans cette ligne,
-        # un gate rouge « malgre notre override » redeviendrait
-        # indistinguable d'un bug du detecteur. La levee n'etait pas refusee,
-        # elle etait trop large — le rouge le dit maintenant.
-        {"author": author, "at": t.isoformat(),
-         "why": (f"override ignoré pour la réserve de « {login} » — il ne la "
-                 "lève pas nommément (#14216 : une levée coordinatrice est "
-                 "scopée par réserve ; la nommer dans une phrase de levée "
-                 "affirmative — « je lève aussi la réserve de <login> » — une "
-                 "mention d'exclusion ne compte pas)")}
-        for (t, author, body) in explicit_lifts
-        if t is not None
-        and OVERRIDE_LANE.search(body or "") is not None
-        and author in LIFT_OVERRIDE_LOGINS
-        and author != pr_author
-        for login in sorted({b.get("author") for b in blocking
-                             if b.get("author") not in ("", author)
-                             and not _override_scopes_reserve(
-                                 body or "", b.get("author") or "",
-                                 surviving_reserve_bodies.get(
-                                     b.get("author") or ""))})
-    ] + [
-        # Q185 — meme exigence de nomination pour la voix adjointe : un
-        # override adjoint qui laisse survivre une reserve est nomme avec sa
-        # cause (reserve hors perimetre bot, reserve non nommee nommement,
-        # ou PR portee par l'App elle-meme, #13495). Sans cette ligne, un
-        # gate rouge « malgre notre override adjoint » serait indistinguable
-        # d'un bug du detecteur (meme contrat que #13316/#14216 ci-dessus) ;
-        # et une levee adjointe REUSSIE ne produit aucune note.
-        {"author": author, "at": t.isoformat(),
-         "why": (f"override ignoré pour la réserve de « {b.get('author')} » — "
-                 f"la voix adjointe de « {author} » ne lève par phrase que "
-                 "les réserves de bot (Q185, sign-off 2026-11-13 : persona "
-                 "Hermes, clusterManager-Myia, bots automatisés), hors PR "
-                 "portée par l'App elle-même (#13495), et nommées "
-                 "nommément (#14216)")}
-        for (t, author, body) in explicit_lifts
-        if t is not None
-        and author in ADJOINT_LIFT_LOGINS
-        and OVERRIDE_LANE.search(body or "") is not None
-        for b in blocking
-        if b.get("author") not in ("", author)
-    ]
+    # #13316 -- un override ECARTE pour cause d'auteur doit etre NOMME, et
+    # la raison de l'ignore doit etre dite : les trois motifs et leur libelle
+    # vivent dans le module NEUF et PUR scripts/ci/nit_analyse.py.
+    ignored_overrides = nit_analyse.ignored_overrides(
+        _ctx_analyse, signals, explicit_lifts, blocking,
+        surviving_reserve_bodies)
 
-    # #13512 -- CE QUE L'ORGANE N'A PAS EVALUE.
-    #
-    # `classify` reconnait un commentaire humain a ses retours CRLF de l'UI
-    # web (test sur la sequence CR-LF dans le corps). Un commentaire d'UNE
-    # SEULE LIGNE n'en porte aucun : il tombe en `None` et devient invisible.
-    # Mesure du 2026-08-29 sur quatre remarques user reelles : les trois
-    # one-liners (#13476 tika/qwen, #13397 exercices pre-resolus, #13403
-    # prose confuse) rendent `None` ; seule celle de deux lignes (#13472
-    # graphviz) rend "HUMAN". #13476 a ete mergee 2 h 13 apres la remarque,
-    # sous un `OK -- aucun nit non leve` qui ne l'avait jamais lue.
-    #
-    # Aucun detecteur ne repare ca : `jsboige` est a la fois le compte user,
-    # l'identite de poussee des lanes et le login coordinateur, et l'API ne
-    # les distingue par AUCUN champ (author_association, performed_via_github_app,
-    # user.type : identiques, verifie firsthand). Un classifieur candidat
-    # mesure le meme jour attrapait 3/3 des remarques user mais accusait 3/5
-    # des commentaires de lane -- trop bruyant pour bloquer.
-    #
-    # D'ou le parti : ne pas classer, mais CESSER DE CERTIFIER LE SILENCE.
-    # Ce que l'organe n'a pas evalue, il l'imprime. Lancer le gate devient
-    # l'acte de relire la queue -- la regle user HARD (« on ne merge pas sans
-    # avoir relu tous les commentaires au dernier moment ») cesse de dependre
-    # de la vigilance et devient mecanique.
-    lift_keys = {(t_, a) for (t_, a, _b) in explicit_lifts if t_}
-    unevaluated: list[dict] = []
-    for c in pr_data.get("comments") or []:
-        login = _author_login(c)
-        if login in BOT_LOGINS:
-            continue
-        body = (c.get("body") or "").strip()
-        when = ts(c.get("createdAt"))
-        if not body or when is None or when > cutoff:
-            continue
-        if classify(login, body) is not None:
-            continue  # deja porte par `blocking`, ou explicitement neutralise
-        if (when, login) in lift_keys:
-            continue  # compte comme levee : deja lu par l'etage lift
-        unevaluated.append({
-            "author": login,
-            "at": c.get("createdAt"),
-            "after_last_commit": bool(last_commit and when > last_commit),
-            "body": body,
-            "diff_files": nit_rapport.diff_payload_files(body),
-        })
-    # Ce qui suit le dernier commit est le plus a risque (rien ne peut
-    # pretendre l'avoir traite) ; s'y ajoute la queue -- exactement les
-    # `comments[-3:]` que la regle demande de relire avant `gh pr merge`.
-    #
-    # #13779 -- le repli etait EXCLUSIF (`after_lc or queue`) : des qu'UN
-    # commentaire suivait le dernier commit, toute la queue anterieure
-    # sortait de l'affichage, et l'en-tete imprimait le compte du
-    # SOUS-ENSEMBLE en le presentant comme le total. Mesure sur #13712 :
-    # 5 non evalues, 3 affiches -- et parmi les 2 masques, le
-    # `[ADJOINT PREFLIGHT]` de 19:30:49Z dont le point non traite motivait
-    # le HOLD du coordinateur sur cette PR meme. Masque parce qu'un commit
-    # etait passe apres lui, alors que « un commit pousse apres la remarque
-    # ne la leve PAS a lui seul » (B.0) : sur la seule PR ou l'echappatoire
-    # a servi, elle a cache le commentaire qui justifiait le blocage.
-    #
-    # Les deux mecanismes COMPOSENT au lieu de s'exclure : tout le
-    # post-dernier-commit, PLUS la queue des anterieurs -- que l'existence
-    # du premier n'annule plus. Strict sur-ensemble de l'ancien affichage :
-    # cette borne ne peut que montrer davantage, jamais moins, et ne touche
-    # aucun verdict (`unevaluated` ne participe pas a `blocked`).
-    after_lc = [u for u in unevaluated if u["after_last_commit"]]
-    before_lc = [u for u in unevaluated if not u["after_last_commit"]]
-    to_read = sorted(after_lc + before_lc[-3:], key=lambda u: u["at"] or "")
-
-    # #30341/#30346 -- un diff colle n'est pas une phrase de levee. L'organe
-    # ne l'evalue pas (`classify` lit des marqueurs) et rendait rc=0 ; le
-    # coordinateur ne fusionne pas une phrase que la sortie commitee contredit.
-    # Avertissement SEUL : ni `blocked`, ni le rc. Il porte sur TOUS les non
-    # evalues, pas seulement sur `to_read` -- un diff colle dans un commentaire
-    # omis de l'affichage doit quand meme etre signale (`unevaluated_total`
-    # compte deja le total ; ceci en nomme le sous-ensemble le plus dangereux).
-    diff_payload_warnings = [
-        {"author": u["author"], "at": u["at"],
-         "after_last_commit": u["after_last_commit"], "files": u["diff_files"]}
-        for u in unevaluated if u["diff_files"]
-    ]
+    # #13512 -- CE QUE L'ORGANE N'A PAS EVALUE. Le detail (le one-liner
+    # invisible du classifieur, l'ordre d'affichage, l'avertissement de diff
+    # colle) vit dans le module NEUF et PUR `scripts/ci/nit_analyse.py`.
+    (to_read, unevaluated_total,
+     diff_payload_warnings) = nit_analyse.non_evalues(
+        _ctx_analyse, explicit_lifts)
 
     # #15511 (P1) -- boucle de diagnostic sans action : > 3 [DIAG]
     # consecutifs sans [ACTION] intercale. Ne lit QUE les commentaires
@@ -6569,7 +5910,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         "absent_sha_warnings": absent_sha_warnings,
         "rewind_artifacts": rewind_artifacts,
         "unevaluated": to_read,
-        "unevaluated_total": len(unevaluated),
+        "unevaluated_total": unevaluated_total,
         "diff_payload_warnings": diff_payload_warnings,
         "diag_loop": diag_loop,
     }
@@ -6749,7 +6090,9 @@ def audit(limit: int, search: str | None = None) -> int:
         # les candidates (le pre-filtre ci-dessus lit la surface non typee
         # de ``pr list`` : une levee sous App y est invisible — sur-approx
         # conservatrice, l'overlay la reconnait avant le verdict rendu).
-        p.update(_typed_author_surfaces(p["number"]))
+        # #17315 : la voie de lecture de l'overlay est choisie par
+        # `_typed_surfaces` (GraphQL par defaut, REST en opt-in).
+        p.update(_typed_surfaces(p["number"]))
         # Ce 2e passage rend le MEME verdict `blocked` que le pre-filtre — un
         # commit ne leve rien (c'est le principe de B.0). Il n'est pas pour le
         # verdict : il renseigne `code_pushed_after`, dont la Phase 2 de #11044

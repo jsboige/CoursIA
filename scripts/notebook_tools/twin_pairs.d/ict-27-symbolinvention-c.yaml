@@ -1,0 +1,8 @@
+- name: "ICT-27-SymbolInvention C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de ICT-27-SymbolInvention-Python.ipynb. Execution reelle sur kernel .net-csharp : 8 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "Assertions supplementaires du cote C# : les cellules 5, 7, 9 et 11 verifient des invariants du protocole alors que le Python ne pose pas ces assert/raise. Cellule 5 : taux <= 1/4 + 0,04 (environ 2 ecarts-types d'une moyenne de 500 tirages) ; cellule 7 : succes > 0,6 ; cellule 9 : decroissance observee sur au moins un palier. Le port en ligne utilise System.Random plutot que numpy.default_rng : les sorties ne reproduisent pas les valeurs numeriques du Python, et les SVG C# formatent aussi les labels de ticks en culture invariante."

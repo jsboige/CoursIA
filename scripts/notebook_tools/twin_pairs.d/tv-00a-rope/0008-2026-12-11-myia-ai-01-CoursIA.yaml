@@ -1,0 +1,9 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: 4e43f30f0c0f5ccff45c04bf7949060184923826
+csharp_sha: eb7de49cef0927288f790d2f9d9dbb23cd676885
+content_python_sha: fdeaef158c767ac6cf8912abded29595b037dbd950e7735f57e8244d739c46b7
+content_csharp_sha: 4a7f1d80ffc1c8f8871a8fba96c4921af189ee3a6341a55f4e1978bfc5f767c0
+reason: Analyses étudiantes restaurées en Python et adaptées aux sorties C sharp ;
+  lectures et sorties des deux carnets vérifiées.
+audit_kind: manual

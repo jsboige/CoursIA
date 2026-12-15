@@ -176,21 +176,19 @@ code le 2026-11-02 (#24193) ; il en reste trois ici.
 |----------|----------------|------------------------------|---------------------|
 | `NOTICE.md` | attribution : licences, sources (Geanakoplos 2005, Sen 1970), mesure de reprise depuis Lean 3 | — | **déjà préservé** — déplacé le 2026-11-02, vit depuis T3 (2026-11-08) au home canonique : [`NOTICE.md`](../SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md) |
 | `STATUS.md` | instantané historique du lake (toolchain, table des sources, historique des commits) | aucune | **absorbable** — l'état actif est tenu par le lake autonome `social_choice_core_lean/` (README du lake, et §3 de [`LEAN_INVENTORY.md`](../LEAN_INVENTORY.md)) |
-| `LEAN_PREREQUISITES.md` | trois parcours progressifs Lean 4 / Mathlib (débutant, intermédiaire, avancé), durées et prérequis par module | [`docs/curriculum/symbolic-formalization.md`](../../../docs/curriculum/symbolic-formalization.md) (liens de parcours) | **non absorbable en l'état** — destination déjà désignée par l'inventaire du 2026-09-02 ([entrée #8](../../../docs/transients/2026-09-02-curriculum-inventory.md), mention « RELOCATE », vers `docs/curriculum/symbolic-formalization.md`) |
-| `README.md` | choix de design, sources académiques, tableau de reprise depuis Lean 3, structure historique | [`game_theory_lean/README.md`](../game_theory_lean/README.md) §« Voir aussi » et entrée de navigation du site (`_quarto.yml`) | **non absorbable en l'état** — contenu unique, et deux liens vivants pointent vers ce fichier |
-| `scripts/validate_lean_setup.py` (`check_social_choice_lean()`) | un check de setup qui vérifie l'existence de `social_choice_lean/lakefile.lean` | appelé par l'entrée du validateur de setup | **dépendance code** — cherche encore `social_choice_lean/lakefile.lean`, retiré depuis #4365 (le check échoue déjà sur main) ; à corriger avant le retrait de la coquille |
+| `LEAN_PREREQUISITES.md` | trois parcours progressifs Lean 4 / Mathlib (débutant, intermédiaire, avancé), durées et prérequis par module | [`docs/curriculum/symbolic-formalization.md`](../../../docs/curriculum/symbolic-formalization.md), section « Lean pour le choix social — trois parcours » (lignes 38–126) | **préservé** — les trois parcours, durées, ressources, prérequis Mathlib par module, ordre de lecture et glossaire sont intégrés au curriculum ; les renvois du parcours symbolique pointent sur cette section |
+| `README.md` | choix de design (lignes 232–244), sources académiques (246–253), reprise Lean 3→4 (255–262), structure et historique | [`game_theory_lean/README.md`](../game_theory_lean/README.md) §« Voir aussi » et navigation du site (`_quarto.yml`) | **contenu préservé** — choix `PrefOrder`, preuves directionnelle/bidirectionnelle et sources : README canonique du lake, section « Choix de conception » (lignes 25–39) ; reprise Lean 3→4 (README canonique, lignes 41–53) ; historique d'absorption, mesure et licence : [`NOTICE.md`](../SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md) (lignes 9–18, 100–166) ; structure active : §3 de [`LEAN_INVENTORY.md`](../LEAN_INVENTORY.md) (lignes 135–156) |
+| `GameTheory/scripts/validate_lean_setup.py` (`check_social_choice_lean()`) | accepte un dossier absent ou sans `lakefile*`, refuse la résurrection du lake | [`tests/test_validate_lean_setup.py`](../tests/test_validate_lean_setup.py), tests `test_directory_absent_ok`, `test_tombstone_doc_only_ok` et `test_lakefile_resurrected_fails` | **dépendance code déjà conforme** — le retrait ultérieur du dossier est couvert; un `lakefile*` réapparu échoue |
 
-**Conséquence pour T3.** La coquille **ne peut pas être retirée aujourd'hui** : deux des trois
-documents restants portent un contenu qui n'existe nulle part ailleurs et sont atteints par des
-liens actifs. Le retrait suppose, dans l'ordre : (a) la relocation de `LEAN_PREREQUISITES.md`
-vers le curriculum symbolique (destination déjà nommée par l'inventaire du 2026-09-02) ; (b)
-l'absorption du contenu propre de ce `README.md` — sections « Choix de design » et « Sources
-académiques » ; (c) la reprise des liens entrants (README du lake, navigation du site) ;
-(d) la correction de la dépendance code — `check_social_choice_lean()` cherche encore
-`social_choice_lean/lakefile.lean`, retiré depuis #4365.
-`STATUS.md` peut partir seul : son contenu est un instantané déjà tenu ailleurs. Jusque-là, les
-trois documents sont **conservés à titre de tombstone** — la
-[NOTICE canonique](../SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md) porte la date du déplacement.
+**Conséquence pour T3.** Les contenus pédagogiques distinctifs du guide et du README ont été
+préservés dans le curriculum et le README canonique ; le validateur
+[`check_social_choice_lean()`](../scripts/validate_lean_setup.py) accepte déjà l'absence du
+répertoire et refuse la résurrection du lakefile. Le retrait des trois Markdown et du répertoire
+reste différé jusqu'à la reprise des liens entrants du README de l'ancien hub, de la navigation du
+site et des autres références vérifiées au dépôt. `STATUS.md` est un instantané historique, son
+état actif étant tenu dans l'inventaire et le lake canonique. La coquille reste donc conservée à ce
+stade — la [NOTICE canonique](../SocialChoice/social_choice_core_lean/SocialChoice/NOTICE.md)
+porte la date du déplacement.
 
 ## Structure des fichiers
 

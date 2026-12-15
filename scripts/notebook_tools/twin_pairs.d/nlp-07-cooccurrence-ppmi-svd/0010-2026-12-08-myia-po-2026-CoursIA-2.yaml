@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA-2
+python_sha: 760779279091482194f367b5a513ceb46cd06f58
+csharp_sha: 60a9aeb6ae525695f4c80a392efc87bfce29607d
+content_python_sha: 0e9d3dc7bb927d571057ddb560b832d72633ed5298cb9a685abe14c13165ba13
+content_csharp_sha: 174d38fa0721254b3b1e8244ec532288cc25243fd47a3fbe59ec69e95ee5d329
+reason: 'Relecture firsthand des introductions Python et C# et des cellules de cosinus/PPMI
+  : formule du produit scalaire et cosinus présente dans les deux; introduction C#
+  complétée par une formulation équivalente. Aucun code, sortie ou calcul modifié.'
+audit_kind: manual

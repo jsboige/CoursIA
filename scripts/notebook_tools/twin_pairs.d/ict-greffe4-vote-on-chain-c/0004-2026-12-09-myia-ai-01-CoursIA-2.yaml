@@ -1,0 +1,16 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: d5e625382f0121ac41e449b3b912b945da76bf41
+csharp_sha: 92bfb4a6bf518818f742da6110a37b19ae47541d
+content_python_sha: 0dbfc8f138defafead97853a1f8535ecce70511ad04452a59b2afe68c7ba54ab
+content_csharp_sha: 91b167d0ee422e2b545a0ce5ff501991798c0bc5dfd63401119ad78af326a69c
+reason: 'Re-attestation apres les corrections de relecture du 2026-12-09 : cote Python
+  inchange hors le lien [Version C#] en cellule 0 ; cote C# : cellule 3 (chemin Foundry
+  reel MyIA.AI.Notebooks/SymbolicAI/SmartContracts/greffe4-vote/), cellules 8 et 21
+  (la validation porte sur le port BCL declare, plus sur l''organe Python), cellule
+  20 (decodage de la sortie propre du carnet : 19 > 18 sur la sequence d''origine
+  de 6 appels, contre-exemple retreci a cast(0, 4, 27, 238) soit un bulletin [x, x]),
+  cellule 16 et metadonnees (version de forge mesuree : 1.9.0), metadata.papermill.output_path
+  au basename. Aucune cellule de code touchee : aucune re-execution due (C.2), sorties
+  conservees a l''octet pres.'
+audit_kind: manual

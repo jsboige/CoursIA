@@ -1,6 +1,6 @@
 # Harness hygiene — info à 3 tiers, harnais succinct
 
-S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Source : mandat user 2026-06-01 — « une bonne discipline de consolidation de l'information dans des dispatchs qui n'encombrent pas en permanence le harnais ; le répertoire docs est là pour accueillir la doc pérenne référencée succinctement par les fichiers du harnais ».
+S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur ai-01). Source : mandat user 2026-06-01 — citation verbatim et renvois dans [le détail](../../docs/reference/harness-rules-detail.md#harness-hygiene).
 
 ## Règle HARD — 3 tiers d'information
 
@@ -19,14 +19,4 @@ S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinat
 
 ## Discipline de consolidation (avant d'ajouter au harnais)
 
-1. **Est-ce durable ?** Non → dashboard. Oui → étape 2.
-2. **Est-ce du détail ?** Oui → `docs/<theme>.md` + 1 ligne pointeur dans le harnais. Non (règle / pointeur bref) → harnais directement.
-3. **Le changement est-il normatif et substantiel ?** Si oui → PR + sign-off user avant merge, conformément à CLAUDE.md §A. Un mandat user direct vaut sign-off ; une correction non normative n'en exige pas de supplémentaire, mais passe toujours par PR + review.
-4. **Préserver avant de réduire** (cf CLAUDE.md global « Consolider != Archiver ») : merger le contenu durable dans sa cible AVANT de trimmer la source. Citer la cible comme preuve.
-
-## Voir aussi
-
-- CLAUDE.md global — « Knowledge Preservation » + « Consolider != Archiver »
-- [proactive-coordination.md](proactive-coordination.md) — reporting dashboard
-- [coordinator-discipline.md](coordinator-discipline.md) — rapports coord = dashboard, pas repo
-- [../../docs/reference/procedures-recurrentes.md](../../docs/reference/procedures-recurrentes.md) — procédures + leçons cycle merge consolidées
+Quatre étapes, dans [le détail](../../docs/reference/harness-rules-detail.md#harness-hygiene) : durable ou éphémère ; détail ou règle ; changement normatif et substantiel (PR + sign-off user, CLAUDE.md §A) ; **préserver avant de réduire** (CLAUDE.md global « Consolider != Archiver »).

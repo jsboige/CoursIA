@@ -17,7 +17,7 @@ les « Parcours alternatifs » de GameTheory
 ([README](../../MyIA.AI.Notebooks/GameTheory/README.md) : durée annoncée,
 liste numérotée, clause de prérequis explicite) et sa rampe Lean reprend le
 modèle le plus progressif du dépôt
-([LEAN_PREREQUISITES.md](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/LEAN_PREREQUISITES.md),
+([rampe Lean ci-dessous](#lean-pour-le-choix-social--trois-parcours),
 trois niveaux nommés). La page catalogue
 ([ia-symbolique.md](ia-symbolique.md)) reste en place comme filet
 alphabétique : elle dit *ce qui existe* (27 + 49 + 25 + … notebooks) ; ce
@@ -34,6 +34,95 @@ l'arc pédagogique du parcours, pas une collection de séries indépendantes.
 **Public visé** — l'étudiant·e ou l'ingénieur·e qui connaît Python et un peu de
 logique classique, et veut passer du symbolique « qui marche » à la
 formalisation dont la correction est vérifiée par une machine.
+
+## Lean pour le choix social — trois parcours
+
+Cette rampe synthétise et réorganise les parcours autrefois documentés dans
+`social_choice_lean/LEAN_PREREQUISITES.md` ; elle n'en reproduit pas intégralement le texte.
+Elle complète les 29 étapes de la colonne vertébrale ; seul le NNG (3–4 h) est un prérequis
+recommandé au bloc Lean, tandis que le parcours débutant complet reste une extension possible.
+
+### Parcours 1 — Débutant : découverte de Lean 4 (18–22 h, lecture seule)
+
+**Public et objectif.** Aucune expérience Lean ou de vérification formelle ; logique
+classique de première année. Objectif : lire les définitions de `Basic.lean` et comprendre
+la structure d'un énoncé Lean. La reproduction des preuves de `Basic.lean` n'est pas
+réaliste à ce niveau : elles utilisent des tactiques Mathlib avancées.
+
+Ressources indicatives : *Theorem Proving in Lean 4* (8–10 h), *Natural Number Game*
+(3–4 h, tactiques `rw`, `apply`, `exact`, `intro`) et *Mathematics in Lean* (6–8 h).
+À l'issue, savoir lire `def`, `theorem`, `lemma`, `example`, signatures fonctionnelles,
+typeclasses (`Fintype`, `DecidableEq`) et tactiques de base (`intro`, `exact`, `apply`,
+`rw`, `simp`, `obtain`). Module d'entrée : `Basic.lean` — `P`, `I`, `PrefOrder`,
+`Profile`, `SWF` en lecture partielle.
+
+### Parcours 2 — Intermédiaire : Mathlib pour le choix social (30–38 h)
+
+**Public et objectif.** Parcours 1 achevé (ou expérience équivalente), avec maîtrise
+des mathématiques discrètes, relations d'ordre et ensembles finis. Lire les définitions et
+la majorité des preuves de `Basic.lean` et `Voting.lean`, ainsi que les
+énoncés d'Arrow et de Sen. Pour reproduire les preuves existantes, prévoir 45–55 h
+supplémentaires, principalement pour Arrow.
+
+| Module | Notions Mathlib et concepts à maîtriser |
+|---|---|
+| `Basic.lean` | `Finset`, cardinalité, `Reflexive`, `Transitive`, `Total`, `Relation.TransGen`, `DecidableEq`, `CoeFun`, `Classical.dec` ; `P` (préférence stricte), `I` (indifférence), `PrefOrder`, `Profile` |
+| `Voting.lean` | `Fintype`, `Finset.filter/image/sort`, `List.mergeSort`, `LinearOrder`, `List.IsChain`, `Odd`, `Inhabited` ; marge pairwise, `SCC`, critères de Condorcet/Pareto/monotonicité, single-peaked et Split Cycle |
+| `Arrow.lean` | concepts de `Basic`, `Nat.strongRecOn`, `Nonempty`, `Classical.dec`, `ite` ; preuve de Geanakoplos en quatre étapes : lemme extremal, existence du pivot, extension, dictature complète |
+| `Sen.lean` | concepts de `Basic` et `Arrow`, `ite`/`dite`, comparaisons de cardinalités ; décisivité bidirectionnelle, libéralisme minimal, preuve par cas |
+
+### Parcours 3 — Avancé : reproduction et extension (50–70 h)
+
+**Public et objectif.** Parcours 2 terminé ou équivalent, avec expérience de preuve
+formelle (Lean, Coq, Agda ou Isabelle). Reproduire les preuves d'Arrow et de Sen depuis
+les énoncés, puis étendre le framework.
+
+Compétences ciblées : tactiques avancées (`split_ifs`, `ext`, `constructor`, `rcases`,
+4–6 h) ; manipulation de `Finset` (3–4 h) ; induction bien fondée et `Nat.strongRecOn`
+(2–3 h) ; construction de profils manipulés et lecture détaillée d'Arrow (4–6 h) ;
+distinction entre typeclasses et structures explicites (1–2 h). Extensions possibles :
+nouvelles règles de vote (Borda, Copeland, Schulze), axiomes d'anonymat/neutralité,
+propriétés de résolutivité et portage de résultats depuis SocialChoiceLean. Le théorème
+strict de l'électeur médian est déjà prouvé : il ne reste pas de `sorry` à compléter dans
+`Voting.lean`.
+
+Ordre conseillé : `Basic.lean` → `Voting.lean` → `Arrow.lean` → `Sen.lean`. `Voting` est
+une entrée plus intuitive et ses preuves sont plus courtes ; Arrow est la partie la plus
+exigeante. La carte de dépendances : `Basic` est indépendant ; `Voting` dépend de `Basic` ;
+`Arrow` dépend de `Basic` ; `Sen` réutilise `Basic` et les notions d'Arrow. Pour explorer
+un énoncé, ouvrir d'abord les définitions, puis l'énoncé du théorème ; pour une preuve,
+lire les lemmes auxiliaires avant le théorème principal.
+
+Glossaire : `PrefOrder` est une préférence réflexive, totale et transitive ; `Profile`
+associe un ordre à chaque individu ; `SWF` transforme un profil en préférence sociale ;
+`SCC` associe profil et ensemble à un ensemble choisi ; `P` est la préférence stricte,
+`I` l'indifférence ; `weak_pareto` exprime l'unanimité ; `ind_of_irr_alts` est IIA ;
+`margin` est la marge pairwise ; `condorcet_winner` bat chaque alternative ; `single_peaked`
+exprime une préférence unimodale ; `split_cycle_defeats` désigne une défaite conservée
+après élimination des cycles plus forts ; `clone_set` un ensemble de candidats toujours
+adjacents dans les classements.
+
+### Étude de module : prérequis précis
+
+- **`Basic.lean`** : `Finset`, relations réflexives/totales/transitives, fermeture
+  transitive, décision d'égalité, coercition de fonction et décision classique. `P` et
+  `I` sont des conjonctions logiques ; `PrefOrder` est un enregistrement explicite, non
+  une typeclass ; `Profile` est une fonction individus → préférences.
+- **`Voting.lean`** : comptage fini, filtrage et tri de `Finset`, ordre linéaire et chaînes
+  de liste. `margin` est une différence entière de comptes pairwise ; `SCC` est une
+  correspondance de choix social ; `single_peaked` porte sur un ensemble linéairement
+  ordonné ; `split_cycle_defeats` implémente la règle de Holliday–Pacuit (2023).
+- **`Arrow.lean`** : réutilise le socle `Basic`, l'induction forte sur `Nat` et les profils
+  manipulés (`maketop_rel`, `makebot_rel`, `makeabove_rel`). Geanakoplos (2005) organise
+  la preuve en lemme extremal, pivot, extension, puis dictature complète.
+- **`Sen.lean`** : réutilise le socle Arrow/Basic ; `is_decisive_over` impose la
+  décisivité dans les deux sens ; `minimal_liberal` exige au moins deux individus
+  décisifs, chacun sur une paire ; la contradiction se construit par cas selon que les
+  paires se chevauchent ou sont disjointes.
+
+La progression, les durées et les détails de prérequis proviennent de l'ancien guide
+`social_choice_lean/LEAN_PREREQUISITES.md` ; cette synthèse n'en reproduit pas intégralement le
+contenu pédagogique et cette section est désormais le point d'entrée maintenu.
 
 ## Prérequis vérifiables (~10 minutes)
 
@@ -75,8 +164,8 @@ Chaque étape porte la `duree_estimee` du catalogue
 
 Deux comptes plutôt qu'un chiffre flottant : (a) la colonne vertébrale totalise
 **16 h 15** au catalogue ; (b) le bloc 4 suppose la rampe d'entrée du
-« Parcours 1 — Débutant » de LEAN_PREREQUISITES, dont le
-[Descriptif](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/LEAN_PREREQUISITES.md)
+« Parcours 1 — Débutant » de la rampe ci-dessus, dont le
+[descriptif](#lean-pour-le-choix-social--trois-parcours)
 chiffre le minimum jouable — le *Natural Number Game* — à **3-4 h** (le parcours
 débutant complet, lecture seule, est chiffré 18-22 h et reste une extension,
 pas un prérequis). Colonne vertébrale + rampe NNG : **19 h 15 – 20 h 15**,
@@ -162,7 +251,7 @@ OR-Tools. L'étape 22 (heuristiques) est celle que le bloc 4 certifiera.
 Le bloc le plus court en heures est le plus dense : trois companions Lean
 rejouent en preuve formelle ce que les blocs 1-3 ont *calculé*. La rampe
 d'entrée recommandée est le *Natural Number Game* (3-4 h,
-[LEAN_PREREQUISITES.md](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/LEAN_PREREQUISITES.md)
+[parcours Lean progressifs](#lean-pour-le-choix-social--trois-parcours)
 « Parcours 1 — Débutant ») : tactiques `rw`, `apply`, `exact`, `intro`.
 
 | # | Notebook | Durée | Apporte → Suppose |
@@ -200,9 +289,9 @@ comme suite naturelle, sans être comptée dans les ~20 h.
 - **Choix social** — [SocialChoice](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/README.md)
   (inventaire #35, cinq angles du même résultat dont preuve Lean et SAT-Z3) :
   la suite « recherche » de l'étape 10, dans GameTheory. Sa rampe d'entrée
-  Lean est précisément LEAN_PREREQUISITES.
-- **Pour aller plus loin en Lean** — les niveaux 2 (Intermédiaire) et 3
-  (Avancé) de LEAN_PREREQUISITES, puis la
+  Lean est la rampe « Parcours 1 — Débutant » ci-dessus, complétée par les parcours intermédiaire et avancé.
+- **Pour aller plus loin en Lean** — les parcours 2 (Intermédiaire) et 3
+  (Avancé) ci-dessus, puis la
   [série Lean](../../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) (49
   notebooks, inventaire #7) : Mathlib, intégration LLM, théorèmes 2026.
 
@@ -212,8 +301,8 @@ Sources citées, rien réécrit ex nihilo (critère d'acceptation #13844) : le
 découpage du bloc 1 vient du README Tweety (phases 1-5) ; l'ordre d'entrée
 « Tweety → SMT → Planners → Lean » est la lecture recommandée du
 [README SymbolicAI](../../MyIA.AI.Notebooks/SymbolicAI/README.md) ; la rampe
-et les companions du bloc 4 viennent de LEAN_PREREQUISITES et des fiches des
-séries concernées ; les durées sont les `duree_estimee` du catalogue, la
+et les companions du bloc 4 viennent du guide Lean pour le choix social intégré
+ci-dessus et des fiches des séries concernées ; les durées sont les `duree_estimee` du catalogue, la
 fenêtre ~20 h est le compte double colonne vertébrale (16 h 15) + rampe NNG
 (3-4 h). Les mêmes embryons sont recensés dans [2026-09-02-curriculum-inventory.md](../transients/2026-09-02-curriculum-inventory.md)
 entrées #8-14, #35.

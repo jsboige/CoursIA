@@ -785,6 +785,37 @@ def _structural_proof_eligible(final_sorry: int, original_sorry_count: int,
     )
 
 
+# Trusted axiom list of a PROVER verdict (T2, #29828). Anything else that
+# ``#print axioms`` reports -- a fresh axiom, or ``sorryAx`` transitively --
+# refuses the verdict. Deliberately narrower than ``LeanVerifier.check_axioms``'s
+# default CI whitelist (which also carries ``funext``, ``Quot.lift`` and
+# ``Quot.mk``): the prover claims a proof of a stated theorem, and a proof that
+# needs an axiom nobody declared is not that proof. A target that genuinely
+# needs a fourth axiom is the PR's job to measure, not the gate's to assume.
+# ``sorryAx`` is refused before this list is consulted, with its own reason.
+_TRUSTED_PROVER_AXIOMS = ("Classical.choice", "propext", "Quot.sound")
+
+
+def _window_axiom_lists(resolved: dict) -> dict:
+    """The organ's own lists, re-derived from the window the probe read.
+
+    ``window`` is the text the resolution was read from (``read_window``, the
+    text after the probe marker -- T2 #29828 -- or ``raw_output`` for a probe
+    that predates the marker). The derivation is the organ's function, not a
+    copy of it: the gate re-runs ``lean_server.read_axiom_verdicts`` with the
+    prover's trusted list, so the lists it judges and the lists the organ
+    reports can only disagree when the probe is incoherent. The import is
+    late for the reason given in ``_native_axiom_probe``: this module is
+    also loaded by file path, and stays stdlib-only at import.
+    """
+    from lean_server import read_axiom_verdicts
+
+    window = resolved.get("window")
+    if window is None:
+        window = resolved.get("raw_output")
+    return read_axiom_verdicts(window or "", _TRUSTED_PROVER_AXIOMS)
+
+
 def _axiom_resolution(raw_output: str, decl_name: str) -> bool:
     """True when a ``#print axioms`` output resolves ``decl_name``.
 
@@ -838,6 +869,7 @@ def _native_axiom_probe(filepath: str, timeout: int = 300):
         return get_verifier(lake_root).check_axioms(
             module_name, fail_on_sorry=True, timeout=timeout,
             declarations=[decl_name],
+            whitelist=list(_TRUSTED_PROVER_AXIOMS),
         )
 
     return probe
@@ -864,12 +896,97 @@ def _demo_target_name(demo) -> Optional[str]:
     return None
 
 
+def _probe_declaration_candidates(candidates, probe) -> list:
+    """Ask ``probe`` each candidate name until one resolves; keep every try.
+
+    The qualification can be wrong (a bare ``end`` or a commented
+    ``namespace`` fools the source scan), and an unresolved name must cost
+    one more probe, never the proof. Resolution is read from the probe's
+    marker-windowed text (``read_window``, T2 #29828) so import-time noise
+    cannot vouch for a declaration Lean never resolved. The same text is
+    kept as ``window``: the verdict re-derives the axiom lists from it
+    (``_axiom_verdict``) instead of trusting the probe's summary fields.
+    """
+    attempts = []
+    for candidate in candidates:
+        try:
+            result = probe(candidate)
+        except Exception as exc:
+            # A dead organ is a refusal, never a pass.
+            attempts.append({"name": candidate,
+                             "error": f"probe raised {type(exc).__name__}: {exc}"})
+            continue
+        if not isinstance(result, dict):
+            attempts.append({"name": candidate, "error": "probe returned no dict"})
+            continue
+        resolved_text = result.get("read_window")
+        if resolved_text is None:
+            resolved_text = result.get("raw_output")
+        attempts.append({
+            "name": candidate,
+            "resolved": _axiom_resolution(resolved_text, candidate),
+            "has_sorry": bool(result.get("has_sorry")),
+            "axioms": list(result.get("axioms") or []),
+            "forbidden": list(result.get("forbidden") or []),
+            "window": resolved_text or "",
+            **({"error": result["error"]} if result.get("error") else {}),
+        })
+        if attempts[-1]["resolved"]:
+            break
+    return attempts
+
+
+def _axiom_verdict(verdict: dict, attempts: list) -> dict:
+    """The shared T2 verdict: no verdict, ``sorryAx`` and fresh axioms refuse.
+
+    A declaration that did not resolve (or was never probed) is
+    ``axiom_probe_no_verdict``: an empty axiom list is not a clean bill.
+    ``fresh_axioms`` carries the measured offenders so the caller's report
+    can name them instead of saying "refused".
+
+    The verdict is re-derived from the window the probe read, and never
+    from ``forbidden`` / ``has_sorry`` alone (P2 of the Hermes review on
+    #32060). Those two fields and ``axioms`` are three derivations of ONE
+    text; reading only the first two let two incoherent probes through: a
+    window listing ``funext`` next to ``forbidden=[]``, and a window
+    listing ``sorryAx`` next to ``has_sorry=False``. Both refuse now. The
+    names the probe reports are judged as well as the window's, so the
+    gate refuses whichever side of an incoherent probe is the offending
+    one. The reported fields stay in the PROVED result for the consumers
+    that log them.
+    """
+    from lean_server import forbidden_axioms
+
+    resolved = attempts[-1] if attempts else None
+    if not resolved or not resolved.get("resolved"):
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_no_verdict"}
+    lists = _window_axiom_lists(resolved)
+    reported_axioms = list(resolved.get("axioms") or [])
+    if (lists["has_sorry"] or resolved.get("has_sorry")
+            or "sorryAx" in reported_axioms):
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_sorry_axiom"}
+    fresh = sorted({*lists["forbidden"],
+                    *forbidden_axioms(reported_axioms, _TRUSTED_PROVER_AXIOMS),
+                    *(resolved.get("forbidden") or [])})
+    if fresh:
+        return {**verdict, "status": "REFUSED",
+                "reason": "axiom_probe_fresh_axiom",
+                "fresh_axioms": fresh}
+    return {**verdict, "status": "PROVED", "reason": None,
+            "axioms": reported_axioms,
+            "forbidden": list(resolved.get("forbidden") or [])}
+
+
 def _structural_proof_decision(filepath: str, original_content: str,
                                sorry_line: int, demo: dict,
                                axiom_probe=None) -> dict:
     """FX-13 (#24581): text control, then the native axiom probe.
 
-    ``PROVED`` only when both halves pass. ``axiom_probe(decl_name) -> dict``
+    ``PROVED`` only when both halves pass -- and, since T2 (#29828), only
+    when the probed declaration's transitive axioms all sit in
+    ``_TRUSTED_PROVER_AXIOMS``. ``axiom_probe(decl_name) -> dict``
     is injected so the gate is unit-testable without a toolchain; the
     default is the harness's own ``#print axioms`` organ. The probe is asked
     the candidate names of the text decision in order (section-aware
@@ -893,38 +1010,8 @@ def _structural_proof_decision(filepath: str, original_content: str,
         return decision
     probe = axiom_probe if callable(axiom_probe) else _native_axiom_probe(filepath)
     candidates = list(decision.get("probe_names") or [decision["decl"]])
-    attempts = []
-    for candidate in candidates:
-        try:
-            result = probe(candidate)
-        except Exception as exc:
-            # A dead organ is a refusal, never a pass.
-            attempts.append({"name": candidate,
-                             "error": f"probe raised {type(exc).__name__}: {exc}"})
-            continue
-        if not isinstance(result, dict):
-            attempts.append({"name": candidate, "error": "probe returned no dict"})
-            continue
-        attempts.append({
-            "name": candidate,
-            "resolved": _axiom_resolution(result.get("raw_output"), candidate),
-            "has_sorry": bool(result.get("has_sorry")),
-            "axioms": list(result.get("axioms") or []),
-            "forbidden": list(result.get("forbidden") or []),
-            **({"error": result["error"]} if result.get("error") else {}),
-        })
-        if attempts[-1]["resolved"]:
-            break
-    verdict = {**decision, "axiom_probe": attempts}
-    resolved = attempts[-1] if attempts else None
-    if not resolved or not resolved.get("resolved"):
-        return {**verdict, "status": "REFUSED",
-                "reason": "axiom_probe_no_verdict"}
-    if resolved["has_sorry"]:
-        return {**verdict, "status": "REFUSED",
-                "reason": "axiom_probe_sorry_axiom"}
-    return {**verdict, "status": "PROVED", "reason": None,
-            "axioms": resolved["axioms"], "forbidden": resolved["forbidden"]}
+    attempts = _probe_declaration_candidates(candidates, probe)
+    return _axiom_verdict({**decision, "axiom_probe": attempts}, attempts)
 
 
 def _structural_proof_verdict(tactic_tools, filepath: str,
@@ -1921,4 +2008,94 @@ def _verdict_integrity_gate(filepath: str, original_content: str,
     print(f"  {message}")
     if trace is not None:
         trace.log("guard-verdict", "verdict", message)
+    return decision
+
+
+def _proved_axiom_decision(filepath: str, original_content: str,
+                           sorry_line: int, demo: dict,
+                           axiom_probe=None) -> dict:
+    """T2 (#29828): the axiom probe on a PROVED verdict's target.
+
+    FX-13's text control is deliberately NOT reused: it answers a different
+    question (did a zero-tactic sorry drop mutate the statement?) and
+    refuses shapes T2 must still measure -- a ``def``/``instance`` hole, a
+    statement binder, a declaration the prover legitimately renamed. The
+    target here is bound by the sorry line as the session recorded it
+    (``original_content``), with the demo-declared name as a second
+    candidate: the declaration NAME survives the proof's line edits, the
+    line number may not.
+
+    Refusals are all fail-closed: no enclosing declaration, a markerless
+    probe (``axiom_probe_marker_absent``), a declaration Lean never
+    resolved, ``sorryAx`` transitively, or any axiom outside
+    ``_TRUSTED_PROVER_AXIOMS``. A clean verdict carries the measured list.
+    """
+    markers = {
+        "status": "REFUSED",
+        "decl": None,
+        "kind": None,
+        "target_line": sorry_line,
+        "reason": None,
+    }
+    if isinstance(sorry_line, bool) or not isinstance(sorry_line, int):
+        return {**markers, "reason": "target_line_not_an_int"}
+    lines = (original_content or "").split("\n")
+    if not 1 <= sorry_line <= len(lines):
+        return {**markers, "reason": "target_line_out_of_range"}
+
+    from prover.lean_utils import find_enclosing_declaration
+
+    name, kind, header_line, _signature = find_enclosing_declaration(
+        lines, sorry_line)
+    candidates = [name] if name else []
+    declared = _demo_target_name(demo)
+    if declared:
+        bare_seen = {c.rsplit(".", 1)[-1] for c in candidates}
+        if declared.rsplit(".", 1)[-1] not in bare_seen:
+            candidates.append(declared)
+
+    decision = {**markers, "decl": name or declared, "kind": kind,
+                "header_line": header_line}
+    if not candidates:
+        return {**decision, "reason": "no_enclosing_declaration"}
+    probe = axiom_probe if callable(axiom_probe) else _native_axiom_probe(filepath)
+    attempts = _probe_declaration_candidates(candidates, probe)
+    return _axiom_verdict({**decision, "axiom_probe": attempts}, attempts)
+
+
+def _proved_axiom_verdict(filepath: str, original_content: str,
+                          sorry_line: int, demo: dict, proved: bool,
+                          trace=None) -> dict:
+    """Run the T2 gate on a PROVED verdict, and only on one.
+
+    ``proved`` says the caller's success verdict asserts the TARGET was
+    proved (a ``proof_found``, or a sorry drop authored by build-verified
+    tactics) -- not a structural decomposition, whose sorries are still
+    open. Callers pass ``False`` for FX-13 structural verdicts: those
+    already carry their measured axiom list.
+
+    Returns the decision dict (``NOT_EVALUATED`` when no proof was
+    claimed) and logs ``guard-t2`` whenever the gate actually ran, so an
+    artefact audit can tell "not asked" from "asked and refused" from
+    "accepted". A gate that crashes refuses: it never takes the session
+    down with it.
+    """
+    decision = {"status": "NOT_EVALUATED", "reason": None}
+    if not proved:
+        return decision
+    try:
+        decision = _proved_axiom_decision(
+            filepath, original_content, sorry_line, demo)
+    except Exception as exc:
+        decision = {"status": "REFUSED", "reason": "gate_error",
+                    "detail": f"{type(exc).__name__}: {exc}"}
+    message = (
+        f"PROVED_AXIOMS_{decision['status']}: axioms="
+        f"{decision.get('axioms') or decision.get('fresh_axioms') or []}; "
+        f"reason={decision.get('reason')}, decl={decision.get('decl')} "
+        f"(#29828)."
+    )
+    print(f"  {message}")
+    if trace is not None:
+        trace.log("guard-t2", "verdict", message)
     return decision

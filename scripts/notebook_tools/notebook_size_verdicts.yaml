@@ -6,33 +6,33 @@ verdicts:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
-  MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb:
+  MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb:
     garde: "Introduction de la série HumorDetection."
   MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
   MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
-  MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
-  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
-  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
   MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."

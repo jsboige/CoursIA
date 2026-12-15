@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SymbolicLearning
-pedagogical_count: 28
-breakdown: SymbolicLearning=28
-maturity: BETA=26, ALPHA=2
+pedagogical_count: 29
+breakdown: SymbolicLearning=29
+maturity: BETA=27, ALPHA=2
 -->
 
 ## Découverte — apprendre à partir de connaissances, pas seulement de données

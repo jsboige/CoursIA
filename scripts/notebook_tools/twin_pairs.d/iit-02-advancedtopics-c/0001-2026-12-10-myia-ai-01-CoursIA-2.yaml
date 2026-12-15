@@ -1,0 +1,18 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: ab2486fd8f5f9f93717f5f646e01ada2be9a6403
+csharp_sha: dea65588890702f1185240abc0198c61815fbad4
+content_python_sha: 55d7211ebbe7d641acf555b78f2796c4aab647bb041bf921bba0c869d72fe326
+content_csharp_sha: a46f68bd48e4b98f1e821afd7f0043c11923b5e41d4be61a7b2a77fa42c35b88
+reason: 'Portage livre le 2026-12-10 : le jumeau C# a ete relu cellule par cellule
+  contre le jumeau Python (51 cellules, meme plan). Les 15 valeurs affichees par la
+  source (Big Phi 1.874999, 6 coupes MIP ex aequo, 4 bipartitions, Bell 1 1 2 5 15
+  52 203, repertoires [0.5 0.5] de somme 1.0000, EMD 0.0000, MICE cause (0, 1, 2)
+  et effect (2,), 3 concepts CES, Phi SIA 1.8750, somme des small phi 1.5000, anneau
+  4 noeuds 4 concepts et Big Phi 0.2569, macro 12 membres, combinatoire 16129/65025,
+  concept-style 0.6250 contre 1.8750 ecart 1.2500) ont ete relues dans les SOURCES
+  et recalculees par le jumeau, puis confrontees a l''instrument de reference pyphi
+  1.2.0 execute sur ce siege : 0 ecart. Seule difference de forme : la coupe MIP retenue
+  (tie-break deterministe du jumeau contre reduction parallele de pyphi, meme valeur)
+  et le formatage des tuples/listes, declares en known_differences.'
+audit_kind: manual

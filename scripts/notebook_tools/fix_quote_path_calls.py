@@ -46,6 +46,7 @@ INVARIANT_DIRS = [
     SCRIPTS_ROOT / "ci",
     SCRIPTS_ROOT / "lean",
     SCRIPTS_ROOT / "coordination",
+    SCRIPTS_ROOT / "audit",
 ]
 SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
 

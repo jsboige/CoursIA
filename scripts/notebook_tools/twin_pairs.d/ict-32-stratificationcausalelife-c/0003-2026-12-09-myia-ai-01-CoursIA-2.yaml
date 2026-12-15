@@ -1,0 +1,17 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: b72d551b3a0f855a3cace160dbe44201df0f9f06
+csharp_sha: 9344076ef2268a66f3fa222e18f864999ff478e8
+content_python_sha: 90e7371aed508b8019f1e7d5c75ea81be41c584826267c7b7133dad627910542
+content_csharp_sha: 2c79ffc6137cd9dcf3bc17b4fc4f064a715b733776cb0850e35106fb9daf4b1f
+reason: 'Realignement de prose des deux cotes, mesure et relu : le cote Python a ete
+  ramene a la forme de main pour la cellule 0 (''la regle jette de l''information''),
+  le cote C# a ete normalise sur ''phase-zero'' (forme du depot, 10 occurrences sur
+  main, 0 occurrence accentuee) dans les cellules 0, 3 et 24. Les deux cotes portaient
+  donc des divergences de prose que la premiere attestation ne declarait pas ; ils
+  sont desormais alignes sur la forme de reference du depot. Aucune cellule de code,
+  aucune sortie et aucune valeur mesuree n''a bouge : les 12 cellules de code de chaque
+  cote sont inchangees, les 63 assertions C# restent executables, et 11 des 12 sorties
+  texte restent identiques a la reference Python (la 12e, le bandeau d''environnement,
+  differe par design). Aucune re-execution n''est due (C.2 : edition de markdown seul).'
+audit_kind: manual

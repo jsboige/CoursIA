@@ -4,4 +4,5 @@
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb
   parity_level: native-both
   known_differences:
+    - "Edition du 2026-12-09 (myia-ai-01:CoursIA-2, PR #31271 -- de-chronologisation, tranche D-1 de #20844) : le cote Python a recu le retrait de « (PR #20371, mergee) » (cellule 0) et de « (PR #20371) » (cellule 17) -- deux renvois de livraison que le jumeau C# ne portait pas : les deux cotes convergent vers la meme formulation. La parite native-both declaree est inchangee. Re-audit firsthand : aucune cellule code, aucune sortie, aucun compteur d'execution touche ; l'attestation 0002-2026-12-09 atteste les blobs de l'etat livree."
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de Lean-19-Detection-MIMO-Index-Python.ipynb. Execution reelle sur kernel .net-csharp : 7 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."

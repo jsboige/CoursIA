@@ -533,3 +533,83 @@ class TestBaselineProvenance:
             "head": "bbb222", "origin_main": "aaa111", "dirty": False,
             "written_at": "2026-10-23T00:00:00Z"})
         assert nav_chain.main(["--check"]) == 1
+
+
+class TestArtifactExclusion:
+    """#29329 : un carnet GENERE n'a pas de place dans le fil pedagogique.
+
+    La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
+    mesure du 2026-11-29) : un motif de NOM, jamais une liste de noms.
+
+    Controle POSITIF : l'artefact sans lien entrant n'est PAS rapporte comme
+    orpheline (c'etait un faux positif du garde).
+    Controle NEGATIF : l'orpheline PEDAGOGIQUE de la meme serie reste
+    rapportee -- l'exclusion ne desarme pas le garde.
+    """
+
+    @staticmethod
+    def _serie(tmp_path, monkeypatch):
+        """Serie de 3 carnets pedagogiques + 1 artefact, poses sous tmp_path."""
+        monkeypatch.setattr(nav_chain, "REPO_ROOT", tmp_path)
+        d = tmp_path / "Serie"
+        d.mkdir(exist_ok=True)
+        a1 = _write_nb(d, "A-1.ipynb", "[A-2 Suivant >>](A-2.ipynb)")
+        a2 = _write_nb(d, "A-2.ipynb", "contenu")
+        b1 = _write_nb(d, "B-1.ipynb", "contenu")
+        art = _write_nb(d, "Notebook-Generated.ipynb", "contenu")
+        return d, [a1, a2, b1, art]
+
+    @staticmethod
+    def _judge(notebooks):
+        """Le chemin REEL de l'organe : exclusion, graphe, jugement."""
+        judged, artifacts = nav_chain.split_artifacts(notebooks)
+        inbound, outbound, series = nav_chain.build_graph(judged)
+        return nav_chain.analyse(inbound, outbound, series), artifacts
+
+    def test_rule_is_shared_with_the_fixer(self):
+        """La regle est IMPORTEE, pas recopiee : deux organes qui recopient la
+        meme regle finissent par diverger."""
+        import nav_chain_keys
+        assert nav_chain.ARTIFACT_RE is nav_chain_keys.ARTIFACT_RE
+
+    def test_artifact_is_excluded_and_published(self, tmp_path, monkeypatch):
+        """Positif : l'artefact est retire du graphe et PUBLIE, pas perdu."""
+        _, nbs = self._serie(tmp_path, monkeypatch)
+        report, artifacts = self._judge(nbs)
+        assert [p.name for p in artifacts] == ["Notebook-Generated.ipynb"]
+        judged_names = {p.name for p in nbs if p not in artifacts}
+        assert "Notebook-Generated.ipynb" not in judged_names
+
+    def test_artifact_is_not_reported_as_orphan(self, tmp_path, monkeypatch):
+        """Positif (le garde) : l'artefact sans lien entrant ne produit
+        AUCUN finding -- il n'etait qu'un faux positif."""
+        _, nbs = self._serie(tmp_path, monkeypatch)
+        report, _ = self._judge(nbs)
+        orphans = [f["notebook"] for f in report["findings"] if f["kind"] == "orphan_entry"]
+        assert not any(o.endswith("Notebook-Generated.ipynb") for o in orphans)
+
+    def test_pedagogical_orphan_still_reported(self, tmp_path, monkeypatch):
+        """Negatif (le garde) : le carnet pedagogique sans lien entrant reste
+        signale -- l'exclusion ne desarme pas le garde.
+
+        La serie porte deux entrees (A-1, depart de chaine, et B-1, carnet
+        isole) : l'organe signale les deux. Sans l'exclusion de l'artefact, il
+        y en aurait TROIS.
+        """
+        _, nbs = self._serie(tmp_path, monkeypatch)
+        report, _ = self._judge(nbs)
+        orphans = sorted(f["notebook"] for f in report["findings"]
+                         if f["kind"] == "orphan_entry")
+        assert "Serie/B-1.ipynb" in orphans
+        assert len(orphans) == 2
+
+    def test_output_suffix_is_an_artifact_too(self, tmp_path, monkeypatch):
+        """La regle couvre les deux formes mesurees : gabarit ET sortie."""
+        monkeypatch.setattr(nav_chain, "REPO_ROOT", tmp_path)
+        d = tmp_path / "Serie"
+        d.mkdir(exist_ok=True)
+        out = _write_nb(d, "SL-13-Discover-TPR-output-Python.ipynb", "contenu")
+        course = _write_nb(d, "03_Structured_Outputs.ipynb", "contenu")
+        judged, artifacts = nav_chain.split_artifacts([out, course])
+        assert [p.name for p in artifacts] == ["SL-13-Discover-TPR-output-Python.ipynb"]
+        assert [p.name for p in judged] == ["03_Structured_Outputs.ipynb"]

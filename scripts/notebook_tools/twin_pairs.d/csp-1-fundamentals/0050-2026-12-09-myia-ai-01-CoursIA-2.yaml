@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 703910ba77280f4735255650d4954229abb9d858
+csharp_sha: c9b6ac2c723e96b24972139defe500b6e46ed298
+content_python_sha: 5fd5ecd8659d043a2511a621bf91463c48ba64adf3f45d70773aa05d05a4cfd3
+content_csharp_sha: e0515b031d11fd12128bab3d1471fd5e5327a2814433bea5ee8f73ef8353aa41
+reason: 'Rebaseline apres precision markdown-only de la cellule 6 (renvoi cryptarithme
+  : TWO+TWO=FOUR est l''enonce du deck, pose comme exercice dans Z3-10 ; SEND+MORE=MONEY
+  est l''enonce que Z3-10 resout et dont il prouve l''unicite). Aucun changement de
+  code ni de sortie : les 18/102 et 6/34 mesures par la section 5ter sont inchangees.'
+audit_kind: manual

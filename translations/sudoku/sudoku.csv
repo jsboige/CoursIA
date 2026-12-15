@@ -18757,7 +18757,7 @@ foreach (var result in results)
 }
 
 SudokuHelper.DisplayResults(results);",,,,,,,,6359156ca539d564,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,677ae20a,markdown,fr,2ffadc46710bf9e4,"### Interprétation des résultats
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,677ae20a,markdown,fr,bde52a96fd2d85af,"### Interprétation des résultats
 
 Les résultats de la comparaison de performance montrent les différences entre l'approche DLXLib (bibliothèque) et l'implémentation personnalisée.
 
@@ -18768,11 +18768,11 @@ Les résultats de la comparaison de performance montrent les différences entre 
 
 **Points clés** :
 1. Les deux solveurs utilisent le même algorithme de base (Algorithm X avec Dancing Links)
-2. Bien que les deux solveurs partagent le même algorithme, les temps mesurés différent d'un a deux ordres de grandeur (cf. tableau ci-dessus : l'implémentation personnalisée est ~25x a ~58x plus rapide). L'écart ne vient pas de l'algorithmique mais du coût de construction de la matrice : DancingLinkSolver matérialise pour chaque ligne un tableau dense de 324 entrées (new int[4*9*9]) converti en ImmutableList avant que DlxLib ne rebatisse sa propre structure, la ou DlxCustomized construit directement la matrice creuse (4 noeuds par placement)
+2. Bien que les deux solveurs partagent le même algorithme, les temps mesurés différent d'un a deux ordres de grandeur (cf. tableau ci-dessus : dans cette exécution, l'implémentation personnalisée est ~29x a ~75x plus rapide). Ce temps est cumulé sur les dix grilles de chaque difficulté, sans échauffement ; la mesure décomposée de la section 6.3 chronomètre, elle, une grille à la fois, à chaud. L'écart ne vient pas de l'algorithmique mais du coût de construction de la matrice : DancingLinkSolver matérialise pour chaque ligne un tableau dense de 324 entrées (new int[4*9*9]) converti en ImmutableList avant que DlxLib ne rebatisse sa propre structure, la ou DlxCustomized construit directement la matrice creuse (4 noeuds par placement)
 3. L'implémentation customisee permet d'adapter le code a des besoins spécifiques
 
 > **Note technique** : Dancing Links est particulièrement efficace pour les problèmes de couverture exacte comme le Sudoku car il minimise les opérations inutiles lors du backtracking.
-",,,,,,,,2ffadc46710bf9e4,,,,,,,,,,,,,,,
+",,,,,,,,bde52a96fd2d85af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,20cb76bd,markdown,fr,cfe0776b4bcebf5b,"***
 
 **Voir aussi** :
@@ -18843,12 +18843,13 @@ var nQueens = new NQueensDLX(N);
 // Console.WriteLine($""Nombre de solutions pour {N}-Reines : {count}"");
 // Console.WriteLine($""Attendu pour 8-Reines : 92"");
 Console.WriteLine(""TODO: Implementez NQueensDLX.CountSolutions()"");",,,,,,,,a0fdb9b3455446cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,bf1418a8,markdown,fr,b575e8a9c771b5b3,"## À retenir
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,bf1418a8,markdown,fr,bef5ec7029ae781c,"## À retenir
 
 1. **La reformulation précède l'algorithme** : la matrice de couverture exacte porte 729 lignes (une par couple cellule-valeur) et 324 colonnes (contraintes de case, ligne, colonne et bloc), réduisant le Sudoku à un problème de couverture exacte qu'Algorithm X explore.
-2. **DlxLib résout tout, plus lentement** : 283,99 ms (Easy), 284,52 ms (Medium) et 366,02 ms (Hard), statut Success sur les trois corpus.
-3. **L'implémentation personnalisée est ~25x à ~58x plus rapide** : 7,77 ms (Easy), 4,87 ms (Medium) et 14,44 ms (Hard) — l'écart vient de la construction de la matrice (tableau dense de 324 entrées par ligne contre une structure creuse de 4 noeuds par placement), pas de l'algorithme.
-4. **Le retour arrière coûte O(1) par étape** : les opérations cover/uncover détachent et recousent des maillons de listes doublement chaînées circulaires, sans jamais copier la matrice.",,,,,,,,b575e8a9c771b5b3,,,,,,,,,,,,,,,
+2. **DlxLib résout tout, plus lentement** : 150,5403 ms (Easy), 158,3121 ms (Medium) et 118,4878 ms (Hard), statut Success sur les trois corpus.
+3. **L'implémentation personnalisée est ~29x à ~75x plus rapide** : 4,8021 ms (Easy), 2,108 ms (Medium) et 4,1177 ms (Hard) — l'écart vient de la construction de la matrice (tableau dense de 324 entrées par ligne contre une structure creuse de 4 noeuds par placement), pas de l'algorithme.
+4. **Le retour arrière coûte O(1) par étape** : les opérations cover/uncover détachent et recousent des maillons de listes doublement chaînées circulaires, sans jamais copier la matrice.
+5. **Le gain se trouve avant la recherche** : dans un moteur bâti sur DlxLib, l'arrêt à la première solution n'économise que la part de recherche (5,2 %, 8,8 % et 16,0 % du total) et la représentation de la ligne est le levier dominant ; la réduction avant l'appel est un levier générique, qui transfère tel quel à un moteur de couverture exacte quelconque (section 6).",,,,,,,,bef5ec7029ae781c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-0,markdown,fr,a1c35f5fc774b0ba,"# Sudoku-Python-DancingLinks : Dancing Links / Algorithm X (Python)
 
 **Navigation** : [<< Sudoku-01 Backtracking Python](Sudoku-01-Backtracking-Python.ipynb) | [Index](README.md) | [Sudoku-03 Genetic Python >>](Sudoku-03-Genetic-Python.ipynb) | [jumeau Rust](Sudoku-02-DancingLinks-Rust.ipynb)
@@ -19130,7 +19131,7 @@ Cette classe implemente l'algorithme complet:
 1. **Construction** de la matrice a partir des contraintes
 2. **Cover/Uncover** pour la suppression/restauration efficace
 3. **Search** (Algorithm X) avec backtracking",,,,,,,,011f69d7427b3806,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-9,code,fr,de3968643e1453e9,"class DancingLinks:
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-9,code,fr,2d0a828b62741de6,"class DancingLinks:
     """"""Implementation complete de l'algorithme Dancing Links.
     
     Cette classe construit une matrice creuse et implemente l'Algorithm X
@@ -19277,72 +19278,71 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-9,code,fr,de39
         
         return best_col
     
-    def search(self, find_all: bool = True, max_count=10) -> bool:
+    def search(self, find_all: bool = True, max_count: int = 10) -> int:
         """"""Algorithme X recursif.
-        
+
         Args:
-            find_all: Si True, trouve toutes les solutions
-        
+            find_all: Si True, continue apres la premiere solution
+            max_count: Nombre maximal de solutions a collecter (0 = aucune)
+
         Returns:
-            True si une solution est trouvee
+            Nombre de solutions collectees par cet appel
         """"""
-        output = 0
-        
+        # Plafond reel : arret des que le nombre demande est atteint. Le
+        # compteur porte sur les SOLUTIONS trouvees, jamais sur les lignes
+        # essayees -- decrementer par ligne faisait dependre le plafond de la
+        # profondeur de l'arbre et laissait la recherche s'echapper (cf #31148).
+        if len(self.solutions_found) >= max_count:
+            return 0
+
         # Cas de base: toutes les colonnes couvertes
         if self.root.right == self.root:
             self.solutions_found.append(self.solution.copy())
-            return not find_all  # Continuer si on cherche toutes les solutions
+            return 1
 
-        if len(self.solutions_found) == max_count:
-            return max_count
-
-        if max_count == 0:
-            return 0
-        
         # Choisir la colonne avec le moins de 1s
         col = self.choose_column()
-        
+
         # Si une colonne est vide, impasse
         if col is None or col.size == 0:
             return 0
-        
+
         # Couvrir cette colonne
         self.cover(col)
-        
+
         # Essayer chaque ligne ayant un 1 dans cette colonne
+        total = 0
         row = col.down
         while row != col:
             # Ajouter cette ligne a la solution
             self.solution.append(row.row_id)
-            
+
             # Couvrir toutes les colonnes de cette ligne
             j = row.right
             while j != row:
                 self.cover(j.column)
                 j = j.right
-            
+
             # Recursion
-            output += self.search(find_all, max_count)
-            if output != 0:
-                if not find_all:
-                    return output
-            
+            found = self.search(find_all, max_count)
+            total += found
+            if found and not find_all:
+                return total
+
             # Backtrack
             self.solution.pop()
 
-            max_count -= 1
-            
             # Decouvrir les colonnes dans l'ordre inverse
             j = row.left
             while j != row:
                 self.uncover(j.column)
                 j = j.left
-            
+
             row = row.down
-        
+
         # Decouvrir la colonne choisie
         self.uncover(col)
-        return len(self.solutions_found)
+        return total
 
     def search2(self, find_all: bool = True, limit: int = 10) -> bool:
         """"""Algorithme X avec support pour solutions multiples et limite.""""""
@@ -19387,19 +19387,21 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-9,code,fr,de39
         self.uncover(col)
         return len(self.solutions_found) >= limit
 
-print(""Classe DancingLinks definie"")",,,,,,,,de3968643e1453e9,,,,,,,,,,,,,,,
+print(""Classe DancingLinks definie"")",,,,,,,,2d0a828b62741de6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-10,markdown,fr,2c91f09041fb0e47,"### 5.3 Solveur de Sudoku avec DLX
 
 Cette classe traduit un puzzle Sudoku en problème de couverture exacte,
 puis utilise DancingLinks pour le résoudre.",,,,,,,,2c91f09041fb0e47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-11,code,fr,450175b53e55dc83,"class SudokuGrid:
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-11,code,fr,7109c7d7a520615f,"from numbers import Integral
+
+class SudokuGrid:
     """"""Representation d'une grille de Sudoku 9x9.""""""
     
     def __init__(self, cells: Optional[List[List[int]]] = None):
         if cells is None:
             self.cells = [[0] * 9 for _ in range(9)]
         else:
-            self.cells = [row[:] for row in cells]
+            self.cells = [list(row) for row in cells]
     
     @classmethod
     def from_string(cls, s: str) -> 'SudokuGrid':
@@ -19416,36 +19418,28 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-11,code,fr,450
     def clone(self) -> 'SudokuGrid':
         return SudokuGrid(self.cells)
     
-    def is_valid(self) -> bool:
-        """"""Verifie si la grille est une solution valide.""""""
-        # Verifier que toutes les cellules sont remplies
-        for r in range(9):
-            for c in range(9):
-                if self.cells[r][c] == 0:
-                    return False
-        
-        # Verifier lignes
-        for r in range(9):
-            if len(set(self.cells[r])) != 9:
+    def is_consistent(self) -> bool:
+        """"""Verifie une grille partielle : 0 vide, chiffres 1 a 9 sans conflit.""""""
+        if len(self.cells) != 9 or any(len(row) != 9 for row in self.cells):
+            return False
+        for row in self.cells:
+            if any(not isinstance(v, Integral) or isinstance(v, bool) or not 0 <= v <= 9
+                   for v in row):
                 return False
-        
-        # Verifier colonnes
-        for c in range(9):
-            if len(set(self.cells[r][c] for r in range(9))) != 9:
+        units = list(self.cells)
+        units += [[self.cells[r][c] for r in range(9)] for c in range(9)]
+        units += [[self.cells[br + r][bc + c] for r in range(3) for c in range(3)]
+                  for br in (0, 3, 6) for bc in (0, 3, 6)]
+        for unit in units:
+            filled = [v for v in unit if v != 0]
+            if len(filled) != len(set(filled)):
                 return False
-        
-        # Verifier blocs
-        for br in range(3):
-            for bc in range(3):
-                block = []
-                for r in range(3):
-                    for c in range(3):
-                        block.append(self.cells[br*3+r][bc*3+c])
-                if len(set(block)) != 9:
-                    return False
-        
         return True
-    
+
+    def is_valid(self) -> bool:
+        """"""Une solution est coherente et complete : aucun zero ne subsiste.""""""
+        return self.is_consistent() and all(v != 0 for row in self.cells for v in row)
+
     def __str__(self) -> str:
         lines = []
         for r in range(9):
@@ -19482,8 +19476,15 @@ class DLXSudokuSolver:
             puzzle: Grille de depart (0 = case vide)
         
         Returns:
-            Grille resolue ou None si pas de solution
+            Grille resolue, ou None dans deux cas distincts : la grille
+            de depart est refusee (forme, domaine 1..9, conflits -- voir
+            `is_consistent`), ou la grille est bien formee mais n'a pas de
+            solution.
         """"""
+        # Les contraintes DLX n'acceptent que des chiffres 1..9 ; une entree
+        # mal formee ou contradictoire ne doit pas devenir un indice de colonne.
+        if not puzzle.is_consistent():
+            return None
         dlx = DancingLinks(self.NUM_COLUMNS)
         row_info = {}  # row_id -> (r, c, v)
         row_id = 0
@@ -19496,7 +19497,7 @@ class DLXSudokuSolver:
                 # Determiner les valeurs possibles
                 if cell_value != 0:
                     # Cellule deja remplie: une seule possibilite
-                    values = [cell_value]
+                    values = [int(cell_value)]  # entier Python : pas de debordement numpy int8/uint8
                 else:
                     # Cellule vide: toutes les valeurs 1-9
                     values = range(1, 10)
@@ -19542,8 +19543,8 @@ class DLXSudokuSolver:
         ]
 
 
-print(""Classes SudokuGrid et DLXSudokuSolver definies"")",,,,,,,,450175b53e55dc83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,18a74f95,markdown,fr,54e1176417338672,"### Interprétation : Structure de l'implementation DLX
+print(""Classes SudokuGrid et DLXSudokuSolver definies"")",,,,,,,,7109c7d7a520615f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,18a74f95,markdown,fr,3f365c5bd5bae46a,"### Interprétation : Structure de l'implementation DLX
 
 L'implementation de Dancing Links pour Sudoku comprend 3 classes principales avec des responsabilites clairement separees.
 
@@ -19552,7 +19553,7 @@ L'implementation de Dancing Links pour Sudoku comprend 3 classes principales ave
 | **DancingLinksNode** | Noeud de base avec 4 pointeurs | left, right, up, down, column, row_id |
 | **ColumnHeader** | Header de colonne avec compteur | size, name |
 | **DancingLinks** | Structure DLX complete + Algorithm X | add_row(), cover(), uncover(), search() |
-| **SudokuGrid** | Représentation grille 9x9 | from_string(), is_valid(), __str__() |
+| **SudokuGrid** | Représentation grille 9x9 | from_string(), is_consistent(), is_valid(), __str__() |
 | **DLXSudokuSolver** | Traduction Sudoku -> Couverture exacte | solve(), _get_columns() |
 
 **Points clés de l'architecture** :
@@ -19566,11 +19567,11 @@ L'implementation de Dancing Links pour Sudoku comprend 3 classes principales ave
 - 729 lignes maximum = 9 positions x 9 valeurs possibles par case
 - Chaque ligne a exactement 4 bits a 1 (une contrainte de chaque type)
 
-> **Note technique** : L'utilisation de `__slots__` dans les classes noeuds réduit la mémoire utilisee en evitant la création de dictionnaires `__dict__`. Pour une grille Sudoku, cela represente des milliers de noeuds, donc l'optimisation est significative.",,,,,,,,54e1176417338672,,,,,,,,,,,,,,,
+> **Note technique** : L'utilisation de `__slots__` dans les classes noeuds réduit la mémoire utilisee en evitant la création de dictionnaires `__dict__`. Pour une grille Sudoku, cela represente des milliers de noeuds, donc l'optimisation est significative.",,,,,,,,3f365c5bd5bae46a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-12,markdown,fr,e4ae7dc4c72ab866,"## 6. Tests et benchmarks
 
 ### 6.1 Test basique",,,,,,,,e4ae7dc4c72ab866,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-13,code,fr,a6e00b05f5b11e4d,"# Puzzle de test
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-13,code,fr,0e9ad8a3416bb055,"# Puzzle de test
 test_puzzle = ""530070000600195000098000060800060003400803001700020006060000280000419005000080079""
 
 puzzle = SudokuGrid.from_string(test_puzzle)
@@ -19589,30 +19590,47 @@ if solution:
     print(solution)
     print(f""\nSolution valide: {solution.is_valid()}"")
 else:
-    print(""Pas de solution!"")",,,,,,,,a6e00b05f5b11e4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,0279b00f,markdown,fr,fe6a8c58ceddd2d7,"### Interprétation : Résolution du puzzle de test
+    print(""Pas de solution!"")
 
-Le solveur DLX a resolu le puzzle en (ms live -- règle #9434), ce qui est excellent.
+# Controle de domaine : 0 est permis seulement dans une entree partielle.
+grille_complete = [[(3*r + r//3 + c) % 9 + 1 for c in range(9)] for r in range(9)]
+assert SudokuGrid(grille_complete).is_valid()
+for valeur in (10, -1):
+    hors_domaine = [[valeur if v == 9 else v for v in ligne] for ligne in grille_complete]
+    assert not SudokuGrid(hors_domaine).is_valid()
+    assert solver.solve(SudokuGrid(hors_domaine)) is None
+partielle = [ligne[:] for ligne in grille_complete]
+partielle[8][8] = 0
+assert SudokuGrid(partielle).is_consistent() and not SudokuGrid(partielle).is_valid()
+reparee = solver.solve(SudokuGrid(partielle))
+assert reparee is not None and reparee.is_valid() and reparee.cells == grille_complete
+print(""Domaine 1..9 : grilles invalides refusees ; zero partiel resolu"")
+",,,,,,,,0e9ad8a3416bb055,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,0279b00f,markdown,fr,749944b8b9cb70ae,"### Interprétation : Résolution du puzzle de test
+
+Le solveur DLX a resolu le puzzle en un temps mesure a l'execution (voir la sortie ci-dessus), ce qui est excellent.
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
-| **Temps de résolution** | (ms live -- règle #9434) | Très rapide, même pour un puzzle de difficulté moyenne |
+| **Temps de résolution** | voir la sortie ci-dessus (dépend de la machine) | Très rapide, même pour un puzzle de difficulté moyenne |
 | **Solution valide** | True | L'algorithme a trouve une solution correcte |
 | **Cases vides initiales** | 51 | Puzzle relativement difficile (presque la moitie de la grille) |
 
 **Points clés** :
 1. **Performance immediatement optimale** : DLX n'a pas besoin d'heuristiques additionnelles
 2. **Résolution correcte** : La solution respecte toutes les contraintes Sudoku
-3. **Comparaison favorable** : (ms live -- règle #9434) est largement plus rapide que le backtracking simple sur des puzzles similaires
+3. **Comparaison favorable** : le temps mesuré dans la sortie ci-dessus se compare favorablement aux ordres de grandeur du backtracking simple (voir le carnet Sudoku-01)
 
-> **Note technique** : Le temps de résolution inclut la construction de la matrice de couverture exacte (324 colonnes x 729 lignes maximum) et l'exécution de l'algorithme X. Malgre cette surcharge initiale, DLX reste extremement rapide car la structure de données est optimisee pour ce type de problème.",,,,,,,,fe6a8c58ceddd2d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,ex-dlx-verify,markdown,fr,bde2349fd41f9178,"## Exercice : Vérifier une solution DLX
+> **Note technique** : Le temps de résolution inclut la construction de la matrice de couverture exacte (324 colonnes x 729 lignes maximum) et l'exécution de l'algorithme X. Malgre cette surcharge initiale, DLX reste extremement rapide car la structure de données est optimisee pour ce type de problème.
+
+> **Ce que mesure ce temps** : `DLXSudokuSolver.solve` appelle `search()` avec ses valeurs par défaut, `find_all=True` et `max_count=10` — la recherche collecte donc **au plus dix solutions**. Sur un puzzle à solution unique, l'arbre est épuisé : le temps affiché inclut la preuve de l'unicité, pas seulement la découverte de la première solution. Sur une grille à plusieurs solutions, la recherche s'arrête à la dixième, et le temps affiché ne vaut que pour ces dix-là.",,,,,,,,749944b8b9cb70ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,ex-dlx-verify,markdown,fr,669874c7ec615135,"## Exercice : Vérifier une solution DLX
 
 ### Contexte
 Le solveur DLX trouve une solution au Sudoku en construisant une matrice de couverture exacte. Mais comment être sur que la solution est correcte ? Il faut vérifier que **toutes les contraintes** sont couvertes exactement une fois.
 
 ### Objectif
-Implementez la fonction  qui verifie qu'une solution Dancing Links est une couverture exacte valide pour un Sudoku 9x9.
+Implementez la fonction `verify_dlx_solution` qui verifie qu'une solution Dancing Links est une couverture exacte valide pour un Sudoku 9x9.
 
 ### Ce que la fonction doit vérifier
 1. Le nombre de lignes selectionnees est 81 (une par case du Sudoku)
@@ -19620,9 +19638,9 @@ Implementez la fonction  qui verifie qu'une solution Dancing Links est une couve
 3. Aucune contrainte n'est couverte zero fois ni plusieurs fois
 
 > **Indices :**
-- Pour chaque ligne sélectionnée, utilisez  pour obtenir les 4 colonnes couvertes
-- Utilisez un tableau  de taille 324 pour compter les occurrences
-- La couverture exacte signifie : chaque colonne a un compte de exactement 1",,,,,,,,bde2349fd41f9178,,,,,,,,,,,,,,,
+- Pour chaque ligne sélectionnée, utilisez `solver._get_columns(r, c, v)` pour obtenir les 4 colonnes couvertes
+- Utilisez un tableau d'entiers de taille 324 pour compter les occurrences
+- La couverture exacte signifie : chaque colonne a un compte exactement égal à `1`",,,,,,,,669874c7ec615135,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,ex-dlx-verify-code,code,fr,0ecba37d55540d3f,"def verify_dlx_solution(solution_rows: list, row_info: dict,
                          solver: DLXSudokuSolver) -> bool:
     """"""Verifie qu'une solution DLX est une couverture exacte valide.
@@ -19749,14 +19767,14 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-17,code,fr,ae2
 # Benchmarks
 benchmark_dlx(easy_puzzles, ""Puzzles Faciles"")
 benchmark_dlx(hard_puzzles, ""Puzzles Difficiles (Top 11)"")",,,,,,,,ae2024315ce0813a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,1f9378c6,markdown,fr,aca4a29552eb6ee1,"### Interprétation : Benchmark Dancing Links
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,1f9378c6,markdown,fr,fe6c47ecd3ea0497,"### Interprétation : Benchmark Dancing Links
 
 Les benchmarks ont ete executes sur les puzzles charges. DLX resout 21/21 puzzles (10 faciles + 11 difficiles) :
 
 | Jeu de puzzles | Resolus | Temps moyen | Temps min / max |
 |----------------|---------|-------------|------------------|
-| Faciles (10) | 10/10 | (ms live -- règle #9434) | (ms live) |
-| Difficiles Top 11 (11) | 11/11 | (ms live) | (ms live) |
+| Faciles (10) | 10/10 | voir la sortie du benchmark ci-dessus | voir la sortie (min / max) |
+| Difficiles Top 11 (11) | 11/11 | voir la sortie du benchmark ci-dessus | voir la sortie (min / max) |
 
 **Points clés** :
 1. **Efficacite exceptionnelle** : DLX est optimise pour les problèmes de couverture exacte
@@ -19764,7 +19782,9 @@ Les benchmarks ont ete executes sur les puzzles charges. DLX resout 21/21 puzzle
 3. **Heuristique MRV integree** : Le choix de la colonne avec le moins de 1s est naturel dans DLX
 4. **Backtracking instantane** : La restauration des noeuds est immediate (pointeurs déjà memorises)
 
-> **Note technique** : La performance de DLX vient de la structure de données elle-même. Contrairement au backtracking qui doit copier des grilles, DLX manipule uniquement des pointeurs dans une liste doublement chainee circulaire. Les opérations de suppression et restauration sont donc O(1).",,,,,,,,aca4a29552eb6ee1,,,,,,,,,,,,,,,
+> **Note technique** : La performance de DLX vient de la structure de données elle-même. Contrairement au backtracking qui doit copier des grilles, DLX manipule uniquement des pointeurs dans une liste doublement chainee circulaire. Les opérations de suppression et restauration sont donc O(1).
+
+> **Portée de la mesure** : `benchmark_dlx` chronomètre `solver.solve`, qui appelle `search(find_all=True, max_count=10)` et collecte donc au plus dix solutions. Les puzzles de ce benchmark ont tous une solution unique : la ligne « Dancing Links (mesure) » du bilan compare donc une exploration de l'arbre jusqu'à son épuisement — preuve d'unicité incluse — et non la seule découverte de la première solution ; les autres lignes de ce tableau sont des ordres de grandeur indicatifs, non des mesures.",,,,,,,,fe6c47ecd3ea0497,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,jnysngyinz,markdown,fr,e26e6691002300c0,"## Exercice : Comptage du nombre de solutions avec Dancing Links
 
 ### Enonce
@@ -19898,7 +19918,7 @@ print()
 # Exemple guide: Test N=4 (attendu : 2 solutions)
 # Exemple guide: Test N=8 (attendu : 92 solutions)
 # Exemple guide: Afficher quelques solutions sous forme d'echiquier",,,,,,,,6995e557a3b3e917,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-18,markdown,fr,c456b189aa7bd473,"## Bilan comparatif
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-18,markdown,fr,6ffd40e70dd95ff5,"## Bilan comparatif
 
 ### Performances attendues
 
@@ -19906,7 +19926,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-18,markdown,fr
 |------------|---------------|------------------|
 | Backtracking simple | 1-10 ms | 100-1000 ms |
 | Backtracking + MRV | 0.5-5 ms | 10-100 ms |
-| **Dancing Links** (mesure) | ~3.6 ms | ~9.6 ms |
+| **Dancing Links** (mesure) | voir benchmark ci-dessus | voir benchmark ci-dessus |
 | OR-Tools CP-SAT | 1-5 ms | 5-20 ms |
 | Z3 SMT | 5-20 ms | 20-100 ms |
 
@@ -19926,7 +19946,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,cell-18,markdown,fr
 3. **Mémoire** utilisee pour les pointeurs
 
 ***
-**Navigation** : [<< Sudoku-01 Backtracking Python](Sudoku-01-Backtracking-Python.ipynb) | [Index](README.md) | [Sudoku-03 Genetic Python >>](Sudoku-03-Genetic-Python.ipynb)",,,,,,,,c456b189aa7bd473,,,,,,,,,,,,,,,
+**Navigation** : [<< Sudoku-01 Backtracking Python](Sudoku-01-Backtracking-Python.ipynb) | [Index](README.md) | [Sudoku-03 Genetic Python >>](Sudoku-03-Genetic-Python.ipynb)",,,,,,,,6ffd40e70dd95ff5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-03-Genetic-CSharp.ipynb,68915230,markdown,fr,89371a438c74489a,"# Sudoku-03 : Résolution par Algorithme Génétique (C#)
 
 **Navigation** : [<< Sudoku-02 DancingLinks C#](Sudoku-02-DancingLinks-CSharp.ipynb) | [Index](README.md) | [Sudoku-04 Simulated Annealing C# >>](Sudoku-04-SimulatedAnnealing-CSharp.ipynb)
@@ -34774,7 +34794,10 @@ print(""  Comparer moyenne et médiane aide à lire le mélange de temps observ�
 MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb,cell-fa845acc,markdown,fr,fa8a1f40cbabae6b,"## 3. Bootstrap du mélange observé
 
 On rééchantillonne avec remise les 120 chronos observés et on calcule 5 000 moyennes. Cet intervalle percentile du pool observé rééchantillonne les 120 temps comme s’ils étaient indépendants et fait varier les poids des puzzles malgré les 15 répétitions fixes. Il illustre la pseudo-réplication et ne certifie pas un intervalle de population de puzzles. En comparaison, on rééchantillonne aussi les huit médianes par puzzle : leur moyenne est un estimand distinct, dont l’interprétation dépend du plan de sélection des puzzles.",,,,,,,,fa8a1f40cbabae6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb,cell-2909d88c,code,fr,8130685ca28aa988,"def bootstrap_ci(data, n_boot=5000, ci=95, seed=42):
+MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb,cell-2909d88c,code,fr,ab32dee1f8bfb9aa,"# kernel-drift: machine -- valeurs issues de chronos time.perf_counter() : chaque
+# re-execution decale l'intervalle bootstrap (grandeur non reproductible). Le garde
+# ne compare plus que la forme de la signature de cette cellule.
+def bootstrap_ci(data, n_boot=5000, ci=95, seed=42):
     rng = np.random.default_rng(seed)
     boots = np.empty(n_boot)
     n = len(data)
@@ -34819,7 +34842,7 @@ axes[1].set_title(""Largeur observée selon la taille"")
 plt.tight_layout()
 plt.show()
 
-print(""Lecture : intervalle conditionnel au mélange observé ; les largeurs ne sont pas garanties monotones."")",,,,,,,,8130685ca28aa988,,,,,,,,,,,,,,,
+print(""Lecture : intervalle conditionnel au mélange observé ; les largeurs ne sont pas garanties monotones."")",,,,,,,,ab32dee1f8bfb9aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb,cell-e3c8e58e,markdown,fr,6d228380339f5e5a,"## 4. Le backtracking naïf bat-il MRV ? Test (apparié) de signification
 
 Question piège : tout étudiant suppose que **MRV** (Minimum Remaining Values — choisir la case la plus contrainte) accélère le backtracking. Mesurons-le.
@@ -39671,25 +39694,26 @@ C'est la signature de l'explosion combinatoire du backtracking : plus le puzzle 
 
 - Russell & Norvig, *Artificial Intelligence: A Modern Approach* — le backtracking et les heuristiques d'ordonnancement (approfondis dans le carnet [Sudoku-06](Sudoku-06-AIMA-CSP-Python.ipynb)).
 ",,,,,,,,f54a208accecc75c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,95dea5f7,markdown,fr,a390c762f3c64ba1,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,95dea5f7,markdown,fr,abb80854b4ec766d,"## Vérifiez votre compréhension
 
 1. Pourquoi la matrice de couverture du Sudoku compte-t-elle précisément 729 lignes (une par couple cellule-valeur) et 324 colonnes ?
 2. Les deux implémentations exécutent le même Algorithm X : d'où vient l'écart de temps d'un à deux ordres de grandeur mesuré dans la comparaison ?
 3. Que garantissent les opérations cover et uncover exécutées en O(1) pendant le retour arrière ?
-4. Pourquoi choisir d'abord la colonne contenant le moins de 1, et quelle heuristique du carnet 01 retrouve-t-on ainsi ?",,,,,,,,a390c762f3c64ba1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,4fef8c0f,markdown,fr,05e769d6221e3d7c,"## Pour aller plus loin
+4. Pourquoi choisir d'abord la colonne contenant le moins de 1, et quelle heuristique du carnet 01 retrouve-t-on ainsi ?
+5. Pourquoi la réduction avant la recherche est-elle correcte pour n'importe quel problème de couverture exacte, et pourquoi son gain diminue-t-il quand la grille devient plus difficile ?",,,,,,,,abb80854b4ec766d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,4fef8c0f,markdown,fr,3d51502d3b7fc33b,"## Pour aller plus loin
 
 - **Carnet suivant** : [Sudoku-03 — Genetic C#](Sudoku-03-Genetic-CSharp.ipynb) — changer de famille : faire évoluer une population de grilles candidates sans garantie d'exactitude.
+- [Search-08 — Dancing Links C#](../Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb) — le moteur généraliste de couverture exacte, auquel la section 6 propose de transférer la réduction avant la recherche.
 - [Search-App-11-Picross](../Search/Part3-Cas-pratiques/App-11-Picross-Python.ipynb) — la couverture exacte appliquée au problème du Picross, une autre application spectaculaire de DLX.
 - [Sudoku-02 — Dancing Links Python](Sudoku-02-DancingLinks-Python.ipynb) — le jumeau Python et son benchmark sur les 21 puzzles du corpus.
-- L'exercice N-Reines du carnet illustre la généralité de l'approche : tout problème de couverture exacte peut être résolu par DLX, des pentominos au Picross.
-",,,,,,,,05e769d6221e3d7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,6f7aa89a,markdown,fr,48286cd19593d4e6,"## À retenir
+- L'exercice N-Reines du carnet illustre la généralité de l'approche : tout problème de couverture exacte peut être résolu par DLX, des pentominos au Picross.",,,,,,,,3d51502d3b7fc33b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb,6f7aa89a,markdown,fr,d6b6779d28e6a76e,"## À retenir
 
-Le Dancing Links (DLX) de Donald Knuth transforme le Sudoku en **problème de couverture exacte** et le résout avec l'Algorithme X, accéléré par des listes liées « dansantes » qui effacent et restaurent des lignes/colonnes en O(1). Sur la grille témoin, il trouve une solution **valide en 2.83 ms**.
+Le Dancing Links (DLX) de Donald Knuth transforme le Sudoku en **problème de couverture exacte** et le résout avec l'Algorithme X, accéléré par des listes liées « dansantes » qui effacent et restaurent des lignes/colonnes en O(1). Sur la grille témoin, il trouve une solution **valide** ; le temps affiché dépend de la machine.
 
 - La matrice de couverture a **324 contraintes** (colonnes) et **729 lignes** = 9 lignes × 9 colonnes × 9 valeurs ; chaque ligne porte exactement **4 bits à 1** (une case, une ligne, une colonne, un bloc).
-- Les 10 puzzles faciles sont résolus avec un temps moyen de **2.7 ms** (min 1.79, max 5.27) ; les 11 puzzles difficiles en **5.67 ms** de moyenne (max 14.17).
+- Les 10 puzzles faciles et les 11 puzzles difficiles sont résolus ; leurs temps sont mesurés dans la sortie du benchmark.
 - La puissance de DLX vient de la **décomposition** : chaque placement de chiffre satisfait simultanément 4 contraintes, et l'effacement « dansant » explore l'arbre sans recopier la matrice.
 
 ## Vérifiez votre compréhension
@@ -39706,7 +39730,7 @@ Chaque case du Sudoku 9×9 doit satisfaire **4 contraintes** : une valeur dans l
 
 <details><summary>Réponse</summary>
 
-Le solveur trouve la solution en **2.83 ms** et la vérification confirme **Solution valide: True**. C'est du même ordre de grandeur que le solveur de Norvig (carnet [Sudoku-07](Sudoku-07-Norvig-Python.ipynb)) et nettement plus rapide que le backtracking naïf sur les puzzles durs.
+Le solveur trouve une solution et la vérification confirme **Solution valide: True**. Le temps mesuré figure dans la sortie et varie selon la machine. Pour comparer une autre approche de résolution, consultez le carnet [Sudoku-07 — Norvig](Sudoku-07-Norvig-Python.ipynb).
 
 </details>
 
@@ -39726,7 +39750,7 @@ Quand l'Algorithme X choisit une colonne puis une ligne, chaque nœud qui vaut 1
 
 ### Lectures
 
-- Knuth, *Dancing Links* (2000) — l'Algorithme X et sa mise en œuvre par listes liées dansantes.",,,,,,,,48286cd19593d4e6,,,,,,,,,,,,,,,
+- Knuth, *Dancing Links* (2000) — l'Algorithme X et sa mise en œuvre par listes liées dansantes.",,,,,,,,d6b6779d28e6a76e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb,75891758,markdown,fr,28bb9389a4852436,"# Sudoku-Rust-DancingLinks : Dancing Links / Algorithm X (Rust)
 
 **Navigation** : [<< Sudoku-01 Backtracking Python](Sudoku-01-Backtracking-Python.ipynb) | [Index](README.md) | [Sudoku-03 Genetic Python >>](Sudoku-03-Genetic-Python.ipynb)
@@ -59076,29 +59100,29 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,791281f1,markdown,fr,daeca
    Une fois la DLL posée, le **rechargement se mesure en millisecondes** (71 ms mesurés) sans repasser par la chaîne Infer.NET — la compilation Roslyn n'a lieu qu'une fois. Sur les 15 grilles les plus dures de top95, la DLL v4 en résout **9/15** (la plus dure résolue : grille #7, avec 14 redémarrages).
    </details>
 ",,,,,,,,daecabbb09ea4484,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,2ffa55f1,markdown,fr,3c854ed1a5d42473,"## Pour aller plus loin
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,2ffa55f1,markdown,fr,32ffd429e1090dd4,"## Pour aller plus loin
 
 - [Série Probas](../Probas/README.md) — la programmation probabiliste sous Infer.NET au complet : les distributions, l'inférence exacte et approximée, dont EP est un maillon.
 - [Sudoku-10 OR-Tools](Sudoku-10-ORTools-CSharp.ipynb) et [Sudoku-12 Z3](Sudoku-12-Z3-CSharp.ipynb) — les solveurs déterministes du contraste : là où EP échoue stochastiquement, CP-SAT et SMT **garantissent** la solution. La lecture croisée des deux carnets est la meilleure façon de situer ce que l'approche probabiliste achète (modélisation, incertitude quantifiée) et ce qu'elle coûte (garantie).
 - [App-03 NurseScheduling](../Search/Part3-Cas-pratiques/App-03-NurseScheduling-Python.ipynb) — une application réelle où la même famille d'approches probabilistes est confrontée à un planning sous contraintes.
 - [Sudoku-15 — Solveurs probabilistes (Python)](Sudoku-15-Infer-Python.ipynb) — le jumeau Python (NumPyro, BP), dont la **v4** (`Arity9MaxProductSolver`) que ce carnet porte fidèlement côté Infer.NET : mêmes taux sur les trois corpus.
-- [Complexity-05 — Compter est plus dur que vérifier (C#)](../InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b (C#)](../InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — la formule de Ryser et la frontière quantique du BosonSampling ; [Complexity-05c](../InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme (carnet Python, sans jumeau C#).
+- [Complexity-05 — Compter est plus dur que vérifier (C#)](../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b (C#)](../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — la formule de Ryser et la frontière quantique du BosonSampling ; [Complexity-05c](../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme (carnet Python, sans jumeau C#).
 - [Coalitions-04 — Kuhn-Munkres](../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) — le problème d'affectation résolu par le Kuhn-Munkres natif de la v4, avec sa lecture par dualité ; sa formalisation Lean dans le lake [`assignment_lean`](../GameTheory/assignment_lean/README.md), parcourue par [Coalitions-05](../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb).
 - [ANALYSE-12 — Compter les couplages parfaits](../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le pont entre les deux : trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
 - [App-21 — Voice leading minimal par affectation (C#)](../Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) — le même problème d'affectation, au service du mouvement des voix.
 - Les exercices de ce carnet — l'instrumentation de la v3 (compter les replis, relever les marges) et le critère d'**entropie minimale** sont la porte d'entrée naturelle vers l'hybride probabiliste + contraintes.
-",,,,,,,,3c854ed1a5d42473,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,15291c93,markdown,fr,361d0584e5f1c844,"## Pour aller plus loin
+",,,,,,,,32ffd429e1090dd4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,15291c93,markdown,fr,528b0528cb81500d,"## Pour aller plus loin
 
 - **Suite de la série** : [Sudoku-16 — Résolution par réseaux de neurones](Sudoku-16-NeuralNetwork-Python.ipynb).
 - **Jumeau C#** : [Sudoku-15-Infer-CSharp.ipynb](Sudoku-15-Infer-CSharp.ipynb) — les solveurs Infer.NET, dont la **v3** (décimation EP + propagation + repli borné) et la **v4**, portage fidèle de ce carnet (Kuhn-Munkres + permanente de Ryser).
 - **Série** : [Probas](../Probas/README.md) — programmation probabiliste (NumPyro, PyMC).
 - **Alternative recommandée** : [Sudoku-10 — OR-Tools CP-SAT](Sudoku-10-ORTools-Python.ipynb) pour la production.
-- **La permanente derrière le sum-product** : [Complexity-05 — Compter est plus dur que vérifier](../InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b](../InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la formule de Ryser, qui calcule exactement le message sum-product d'un facteur AllDiff d'arité 9, puis la frontière quantique du BosonSampling ; [Complexity-05c](../InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente replacée dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme.
+- **La permanente derrière le sum-product** : [Complexity-05 — Compter est plus dur que vérifier](../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b](../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la formule de Ryser, qui calcule exactement le message sum-product d'un facteur AllDiff d'arité 9, puis la frontière quantique du BosonSampling ; [Complexity-05c](../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente replacée dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme.
 - **Le max-product est une affectation** : [Coalitions-04 — Kuhn-Munkres](../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) — le problème d'affectation résolu par le hongrois de la v4, avec sa lecture par dualité ; sa formalisation Lean dans le lake [`assignment_lean`](../GameTheory/assignment_lean/README.md), parcourue par [Coalitions-05](../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb).
 - **Le pont entre les deux** : [ANALYSE-12 — Compter les couplages parfaits](../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
 - **Une application musicale de l'affectation** : [App-21 — Voice leading minimal](../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) — la même primitive, `scipy.optimize.linear_sum_assignment`, pour conduire les voix d'un accord à l'autre.
-",,,,,,,,361d0584e5f1c844,,,,,,,,,,,,,,,
+",,,,,,,,528b0528cb81500d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb,3b5de99d,markdown,fr,1c84dbf586c9d308,"## Vérifiez votre compréhension
 
 1. Pourquoi le RRN (~350K paramètres) atteint-il 83,5 % de grilles correctes alors que les baselines CNN/MLP du même ordre de paramètres stagnent à 0 % ?
@@ -64808,3 +64832,1214 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb,e24be393,ma
 4. **Une mesure se rejoue par une voie indépendante.** L'empreinte `sha256` des lignes brutes confirme l'organe sans partager une ligne de son code : l'accord de deux mécanismes distincts vaut bien plus qu'un résultat unique.
 
 **Suite de la série** : son jumeau .NET, [22 — Distribution symétrique (C#)](Sudoku-22-SymmetryDistribution-CSharp.ipynb), rejoue la mesure en C# BCL et **retrouve les mêmes nombres** — 50 classes sur `Easy51` (plus grande classe de 2), un seul doublon exact, aucune grille invariante sur les 187 grilles mesurées. Le doublon y est établi par une voie qui ne touche **aucune matrice** (l'empreinte `sha256` de la ligne brute), et les deux voies y concordent sur `[[10, 42]]`.",,,,,,,,f2edcd75a4edc2cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,0855fdfd,markdown,fr,c2d52086ecd347ca,"## 6. Ce que font les autres implémentations de Dancing Links
+
+Avant de comparer deux moteurs, il faut savoir ce que chacun **fait réellement**, et
+où s'arrête son domaine de validité. Plusieurs projets publics d'autres dépôts résolvent
+le même problème de couverture exacte avec des variantes de l'algorithme X. Cet
+inventaire distingue les optimisations **génériques** — celles qui restent vraies pour
+n'importe quel problème de couverture exacte — des optimisations **spécifiques au
+Sudoku**, et la mesure qui suit établit ce que chacune apporte réellement.
+
+### 6.1 Inventaire des implémentations
+
+Chaque ligne cite un dépôt, un chemin et la révision du dépôt au moment de
+l'inventaire. Certains projets regroupent leurs fichiers dans un répertoire portant le
+nom de leur équipe : ces répertoires sont neutralisés ici — le chemin indiqué est
+relatif au répertoire d'équipe, et le fichier reste identifiable par son nom et par
+la révision épinglée.
+
+| Dépôt | Chemin | Révision | Licence | Nature |
+| --- | --- | --- | --- | --- |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinksAlgorithm/DancingLinkSolver.cs` | `0a40ad35` | MIT | DlxLib, matrice dense, première solution |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinksAlgorithm/DancingLinkSolverOptimizedCreationForMatrix.cs` | `0a40ad35` | MIT | DlxLib, matrice dense de 729 × 324 |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinksAlgorithm/DlxCustomized/DlxCustomized.cs` | `0a40ad35` | MIT | Algorithme X écrit à la main, structure creuse |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinks/CustomDlx/CustomDlx.cs` | `0a40ad35` | MIT | Algorithme X écrit à la main, colonnes dénombrées |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinks/CustomDlx/OptimizedDlx.cs` | `0a40ad35` | MIT | Algorithme X écrit à la main, taille de colonne sur 16 bits |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinks/CustomDlx/OptimizedDlxLL.cs` | `0a40ad35` | MIT | Algorithme X écrit à la main, élagage des valeurs déjà placées |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinks/DancingLinksSolverBaseline.cs` | `0a40ad35` | MIT | DlxLib, tableau d'octets, première solution |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-NLP` | `Sudoku.DancingLinks/Sudoku.DancingLinks.csproj` | `0a40ad35` | MIT | Dépendances : version de DlxLib et cible .NET |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-CV` | `Sudoku.DancingLinks/DancingLinksDotNetBase.cs` | `29b78dcb` | MIT | Construction de la matrice en `Parallel.For` |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-CV` | `Sudoku.DancingLinks/DancingLinksDotNetSolver.cs` | `29b78dcb` | MIT | Algorithme X écrit à la main, recherche séquentielle |
+| `jsboigeEpita/2024-EPITA-SCIA-PPC-Sudoku-CV` | `Sudoku.DancingLinks/DancingLinksDotNetSolverParallel.cs` | `29b78dcb` | MIT | Algorithme X écrit à la main, recherche parallèle |
+| `jsboigeEpita/2023-EPITA-SCIA-PPC-Sudoku-NLP` | `DancingLinksSolver.cs` (sous un répertoire d'équipe) | `093fe9b8` | MIT | DlxLib, matrice de 729 × 324, première solution |
+| `jsboigeEPF/Sudoku-MSMIN5IN43-Min2` | `Sudoku.AlgorithmX/AlgorithmXSolver.cs` | `8e9c1a77` | MIT | DlxLib, une ligne par case déjà remplie, première solution |
+| `jsboigeEPF/Sudoku-MSMIN5IN43-Min2` | `Sudoku.AlgorithmX/MatrixList.cs` | `8e9c1a77` | MIT | Squelette de listes chaînées, non fonctionnel |
+| `jsboigeEpita/2025-Epita-Programmation-par-Contraintes` | `sudoku_ppc/implems/dlx.py` | `c0d603b9` | aucune | Algorithme X en Python, arrêt à la première solution |
+| `jsboigeECE/2025-ECE-Ing4-Fin-Sudoku-Gr03` | `dlxsudoku/dancing_links.py` (paquet embarqué, deux copies identiques) | `0e32b61a` | MIT pour le dépôt, GPLv2 pour le code embarqué | Algorithme X en Python, adaptation partielle d'un paquet existant |
+
+Le dernier cas mérite un mot : le paquet `dlxsudoku` embarqué dans le projet ECE n'est
+pas un travail d'étudiant, mais une copie de `hbldh/dlxsudoku` (version 0.10.3, licence
+GNU GPLv2), dont le fichier `dancing_links.py` reprend l'algorithme d'Ali Assaf. La
+preuve en est matérielle : le fichier embarqué et le fichier amont portent le même
+identifiant de contenu Git (`3616491b`), ce qui n'est possible que s'ils sont
+identiques octet pour octet, et le fichier cite lui-même Ali Assaf dans la docstring
+de sa classe principale. Le dépôt qui l'héberge est sous licence MIT, mais le code
+embarqué relève de la GPLv2 : on le **cite**, on ne le recopie pas. C'est exactement ce
+que l'inventaire doit rendre visible avant toute réutilisation.
+
+Trois constats se dégagent déjà du tableau. La plupart des projets utilisent la
+bibliothèque DlxLib en mode **dense** : ils construisent la matrice entière, ce qui est
+simple à écrire et coûteux à monter. Les projets qui écrivent l'algorithme à la main
+sont aussi ceux qui portent les variantes **creuses** et **parallèles**. Enfin, un
+projet n'écrit qu'une seule ligne par case déjà remplie, au lieu des neuf candidats
+possibles : c'est l'élagage des candidats incompatibles avec les données, fait dès
+l'encodage.",,,,,,,,c2d52086ecd347ca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,233f0fcd,markdown,fr,624ff66afd716d06,"### 6.2 Classer les optimisations
+
+Un levier est **générique** s'il ne dépend que de la définition de la couverture exacte
+— des colonnes à couvrir, des lignes qui en couvrent certaines — et **spécifique au
+Sudoku** s'il exploite la grille 9 × 9 ou les règles du jeu. Le tableau suivant classe
+chaque levier rencontré dans l'inventaire, rappelle la condition qui le rend correct,
+indique s'il est déjà à l'œuvre dans ce carnet et s'il peut passer dans un moteur
+généraliste, c'est-à-dire un moteur qui reçoit n'importe quelle matrice de couverture
+exacte.
+
+| Levier | Portée | Condition de correction | Dans ce carnet | Transférable au moteur généraliste |
+| --- | --- | --- | --- | --- |
+| Structure creuse : un nœud par 1, au lieu d'une ligne dense | générique | chaque ligne couvre exactement une fois les colonnes qu'elle touche | oui, `DlxCustomized` (section 4) | oui |
+| Taille de colonne maintenue, et colonne la plus contrainte choisie | générique | la taille est décrémentée à la couverture, réincrémentée à la découverte | oui, dans les deux moteurs | oui |
+| Arrêt à la première solution | générique | valable quand on cherche une solution, faux quand on les compte | oui | oui |
+| Énumération paresseuse | générique | la structure reste valide d'une solution à l'autre | oui, `Solve` est un itérateur | oui |
+| Réduction avant la recherche : une colonne qui n'a plus qu'une ligne candidate impose cette ligne | générique | les solutions du problème réduit, complétées par les lignes imposées, sont celles du problème initial | non, mesurée en 6.3 | oui, proposé |
+| Construction de la matrice en parallèle | générique | l'ordre des lignes est libre, à condition de garder la provenance de chacune | non | oui |
+| Recherche en parallèle | générique | chaque branche explorée travaille sur sa propre copie de la structure | non | avec prudence : le projet qui l'a tentée l'a désactivée pour les grilles difficiles |
+| Une seule ligne par case remplie, au lieu de neuf | Sudoku | une case remplie impose sa ligne | oui, à l'encodage | non, mais c'est un cas particulier de la réduction |
+| Élagage des candidats déjà placés dans la ligne, la colonne ou le bloc | Sudoku | une valeur déjà présente ne peut plus y être rejouée | non | non, même remarque |
+| Colonnes et indexation figées pour la grille 9 × 9 | Sudoku | aucune, c'est une convention d'écriture | oui | non, le moteur généraliste reçoit sa matrice en argument |
+
+La lecture du tableau donne le verdict de transfert. Les leviers **spécifiques au
+Sudoku** n'ont pas à être transférés : ce sont des instanciations d'un seul levier
+générique — la réduction avant la recherche — appliquées à une grille que l'on connaît
+par avance. Les leviers **génériques** se répartissent, eux, en deux familles.
+
+- Ceux qui ne demandent que l'**usage** de la bibliothèque — arrêt à la première
+  solution, énumération paresseuse, réduction avant l'appel — passent tels quels au
+  moteur généraliste de [Search-08](../Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb).
+- Ceux qui demandent la **structure creuse** ne passent pas dans un moteur bâti sur
+  l'appel générique de DlxLib : cet appel déduit le numéro de colonne de la position de
+  l'élément dans la ligne, donc exige une ligne dense. Le levier creux passe au moteur
+  écrit à la main, comme `DlxCustomized` — à condition de lui faire recevoir une
+  matrice quelconque au lieu d'une grille de Sudoku.
+
+Un levier ne se propose pas sur une intuition d'optimisation : sa correction doit être
+établie et son gain mesuré. C'est l'objet de la section suivante.",,,,,,,,624ff66afd716d06,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,b8b8fa55,markdown,fr,5fc2d6a01af0638f,"### 6.3 Mesure décomposée
+
+Comparer deux moteurs sur un temps total ne dit pas *où* le temps passe. Pour décider
+qu'un levier mérite d'être transféré, il faut mesurer chaque phase séparément, et
+mesurer le levier tout seul.
+
+La mesure qui suit décompose le travail en quatre phases :
+
+- **encodage** : la grille devient les lignes de la matrice de couverture exacte ;
+- **réduction** : le cas échéant, les lignes imposées sont sélectionnées et le
+  problème réduit est extrait ;
+- **construction** : la structure toroidale est montée ;
+- **recherche** : l'algorithme X parcourt la structure.
+
+Cinq variantes sont mesurées, chacune isolant **un seul** levier :
+
+| Variante | Moteur | Lignes de la matrice | Levier isolé |
+| --- | --- | --- | --- |
+| A | DlxLib | denses, en liste immuable | référence : énumération complète |
+| B | DlxLib | denses, en liste immuable | arrêt à la première solution |
+| C | DlxLib | denses, en tableau | lignes en tableau plutôt qu'en liste immuable |
+| D | `DlxCustomized` | creuses | structure construite directement, sans matrice dense à rebâtir |
+| E | DlxLib | denses, en tableau | matrice réduite avant l'appel |
+
+Trois précautions rendent la comparaison exploitable.
+
+1. **Un oracle indépendant.** Le comptage des solutions est fait par un retour arrière à
+   masques de bits qui ne partage aucun code avec les deux moteurs DLX. Il sert
+   d'arbitre : chaque grille résolue est vérifiée contre lui, et le nombre de solutions
+   annoncé par DlxLib est comparé au sien.
+2. **Un protocole identique pour tous.** Les mêmes instances servent à toutes les
+   variantes ; chaque mesure est précédée de quelques répétitions d'échauffement, et le
+   chiffre retenu est la **médiane** des répétitions mesurées, par difficulté. Les
+   durées affichées par la cellule dépendent de la machine et de sa charge : seule la
+   comparaison entre variantes, dans une même exécution, a du sens.
+3. **Des cas limites.** Une grille insoluble, obtenue en injectant une donnée qui ne
+   crée aucun conflit local mais rend la grille impossible, et une grille à plusieurs
+   solutions, obtenue en retirant des données jusqu'à ce qu'une seconde solution
+   apparaisse. Les variantes « première solution » doivent alors annoncer zéro et une
+   solution respectivement, et le comptage complet doit s'accorder avec l'oracle.
+
+La cellule suivante effectue la mesure et affiche ses résultats ; l'interprétation les
+reprend ensuite.",,,,,,,,5fc2d6a01af0638f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,d4650f2a,code,fr,3d33e737dc08e606,"using System.Diagnostics;
+using System.Collections.Immutable;
+using System.Numerics;
+using DlxLib;
+
+// ===========================================================================
+// 6.3  Mesure décomposée : encodage / construction / recherche
+//
+// Chaque variante est chronométrée en trois phases séparées :
+//   - encodage     : grille -> lignes de la matrice de couverture exacte
+//   - construction : la structure toroidale (DlxLib ou DlxCustomized) est montée
+//   - recherche    : Algorithm X lui-même
+//
+// L'oracle (backtracking à masques de bits, indépendant de DLX) sert d'arbitre :
+// il compte les solutions, et chaque grille résolue est vérifiée contre lui.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// Oracle indépendant : comptage des solutions par retour arrière à masques
+// ---------------------------------------------------------------------------
+public static class OracleExact
+{
+    // Nombre de solutions de la grille, arrêtée dès que la limite est atteinte
+    public static int CompterSolutions(int[,] grille, int limite)
+    {
+        int[] lignes = new int[9];
+        int[] colonnes = new int[9];
+        int[] blocs = new int[9];
+        var casesVides = new List<(int l, int c)>();
+
+        for (int l = 0; l < 9; l++)
+        {
+            for (int c = 0; c < 9; c++)
+            {
+                int valeur = grille[l, c];
+                if (valeur == 0)
+                {
+                    casesVides.Add((l, c));
+                    continue;
+                }
+                int bit = 1 << valeur;
+                int bloc = (l / 3) * 3 + c / 3;
+                // Une donnée en conflit rend la grille insoluble
+                if (((lignes[l] | colonnes[c] | blocs[bloc]) & bit) != 0) return 0;
+                lignes[l] |= bit; colonnes[c] |= bit; blocs[bloc] |= bit;
+            }
+        }
+
+        return Explorer(casesVides.ToArray(), 0, lignes, colonnes, blocs, limite);
+    }
+
+    private static int Explorer((int l, int c)[] vides, int k, int[] lignes, int[] colonnes, int[] blocs, int limite)
+    {
+        if (k == vides.Length) return 1;
+
+        // Heuristique du minimum de candidats : on prend la case vide la plus contrainte
+        int meilleur = -1;
+        int meilleurCandidats = 10;
+        int meilleurMasque = 0;
+        for (int i = k; i < vides.Length; i++)
+        {
+            int l = vides[i].l;
+            int c = vides[i].c;
+            int bloc = (l / 3) * 3 + c / 3;
+            int masque = ~(lignes[l] | colonnes[c] | blocs[bloc]) & 0x3FE; // bits 1 a 9
+            int candidats = BitOperations.PopCount((uint)masque);
+            if (candidats == 0) return 0;
+            if (candidats < meilleurCandidats)
+            {
+                meilleurCandidats = candidats;
+                meilleur = i;
+                meilleurMasque = masque;
+            }
+        }
+
+        int lChoisie = vides[meilleur].l;
+        int cChoisie = vides[meilleur].c;
+        int blocChoisi = (lChoisie / 3) * 3 + cChoisie / 3;
+        (vides[k], vides[meilleur]) = (vides[meilleur], vides[k]);
+
+        int total = 0;
+        for (int valeur = 1; valeur <= 9; valeur++)
+        {
+            int bit = 1 << valeur;
+            if ((meilleurMasque & bit) == 0) continue;
+            lignes[lChoisie] |= bit; colonnes[cChoisie] |= bit; blocs[blocChoisi] |= bit;
+            total += Explorer(vides, k + 1, lignes, colonnes, blocs, limite - total);
+            lignes[lChoisie] &= ~bit; colonnes[cChoisie] &= ~bit; blocs[blocChoisi] &= ~bit;
+            if (total >= limite)
+            {
+                (vides[k], vides[meilleur]) = (vides[meilleur], vides[k]);
+                return total;
+            }
+        }
+
+        (vides[k], vides[meilleur]) = (vides[meilleur], vides[k]);
+        return total;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Encodage de la matrice de couverture exacte (identique à la section 3)
+// ---------------------------------------------------------------------------
+public static class EncodageExact
+{
+    // Lignes denses de 324 colonnes (4 contraintes à 1), + la provenance de chaque ligne
+    public static (List<int[]> Lignes, List<(int row, int col, int value)> Provenance) CoderMatrice(int[,] grille)
+    {
+        var (lignes, provenance, _) = CoderMatriceComplete(grille);
+        return (lignes, provenance);
+    }
+
+    // Même encodage, avec les positions des 1 de chaque ligne (4 par ligne) : c'est
+    // cette forme creuse qui rend la réduction peu coûteuse
+    public static (List<int[]> Lignes, List<(int row, int col, int value)> Provenance, List<int[]> Colonnes) CoderMatriceComplete(int[,] grille)
+    {
+        var lignes = new List<int[]>();
+        var provenance = new List<(int row, int col, int value)>();
+        var colonnes = new List<int[]>();
+
+        for (int row = 0; row < 9; row++)
+        {
+            for (int col = 0; col < 9; col++)
+            {
+                int valeur = grille[row, col];
+                if (valeur >= 1 && valeur <= 9)
+                {
+                    lignes.Add(ConstruireLigne(row, col, valeur));
+                    provenance.Add((row, col, valeur));
+                    colonnes.Add(ColonnesLigne(row, col, valeur));
+                }
+                else
+                {
+                    for (int v = 1; v <= 9; v++)
+                    {
+                        lignes.Add(ConstruireLigne(row, col, v));
+                        provenance.Add((row, col, v));
+                        colonnes.Add(ColonnesLigne(row, col, v));
+                    }
+                }
+            }
+        }
+
+        return (lignes, provenance, colonnes);
+    }
+
+    private static int[] ConstruireLigne(int row, int col, int valeur)
+    {
+        int boite = row - (row % 3) + (col / 3);
+        var resultat = new int[4 * 9 * 9];
+        resultat[row * 9 + col] = 1;
+        resultat[9 * 9 + row * 9 + valeur - 1] = 1;
+        resultat[2 * 9 * 9 + col * 9 + valeur - 1] = 1;
+        resultat[3 * 9 * 9 + boite * 9 + valeur - 1] = 1;
+        return resultat;
+    }
+
+    // Les quatre positions occupées par la ligne : case, valeur de ligne, valeur de colonne, valeur de bloc
+    private static int[] ColonnesLigne(int row, int col, int valeur)
+    {
+        int boite = row - (row % 3) + (col / 3);
+        return new[]
+        {
+            row * 9 + col,
+            9 * 9 + row * 9 + valeur - 1,
+            2 * 9 * 9 + col * 9 + valeur - 1,
+            3 * 9 * 9 + boite * 9 + valeur - 1
+        };
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Résultat d'une mesure : les trois phases, en millisecondes
+// ---------------------------------------------------------------------------
+public class Mesure
+{
+    public string Variante = """";
+    public double Encodage;
+    public double Reduction;          // sélection des lignes imposées (variante E)
+    public double Construction;
+    public double Recherche;
+    public int NombreSolutions;
+    public bool GrilleValide;
+    public int Erreurs;
+    public int CasesVides;
+    public int LignesAvant;           // lignes candidates avant réduction (variante E)
+    public int LignesApres;           // lignes candidates après réduction (variante E)
+    public int ColonnesApres;         // colonnes conservées après réduction (variante E)
+
+    public double Total => Encodage + Reduction + Construction + Recherche;
+}
+
+// ---------------------------------------------------------------------------
+// Utilitaires de chronométrage et de statistiques
+// ---------------------------------------------------------------------------
+public static class Chrono
+{
+    public static double Ecart(long debut, long fin) => (fin - debut) * 1000.0 / Stopwatch.Frequency;
+
+    public static double Mediane(List<double> valeurs)
+    {
+        var triees = valeurs.OrderBy(v => v).ToList();
+        int n = triees.Count;
+        return n % 2 == 1 ? triees[n / 2] : (triees[n / 2 - 1] + triees[n / 2]) / 2.0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Grille construite à partir des lignes retenues par DLX
+// ---------------------------------------------------------------------------
+public static class Grille
+{
+    public static SudokuGrid DepuisSolution(Solution solution, List<(int row, int col, int value)> provenance, List<(int row, int col, int value)> imposees = null)
+    {
+        var cases = new int[9, 9];
+        if (solution != null)
+        {
+            foreach (int index in solution.RowIndexes)
+            {
+                var (row, col, valeur) = provenance[index];
+                cases[row, col] = valeur;
+            }
+        }
+        if (imposees != null)
+        {
+            foreach (var (row, col, valeur) in imposees)
+                cases[row, col] = valeur;
+        }
+        return new SudokuGrid { Cells = cases };
+    }
+
+    public static SudokuGrid Copier(int[,] grille) => new SudokuGrid { Cells = (int[,])grille.Clone() };
+
+    public static int CasesVides(SudokuGrid g)
+    {
+        int vides = 0;
+        for (int l = 0; l < 9; l++)
+            for (int c = 0; c < 9; c++)
+                if (g.Cells[l, c] == 0) vides++;
+        return vides;
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// Réduction d'un problème de couverture exacte : toute colonne qui ne propose
+// qu'une seule ligne impose cette ligne
+// ---------------------------------------------------------------------------
+public static class ReductionExacte
+{
+    // Réduction d'un problème de couverture exacte, conduite sur les positions des 1 :
+    // toute colonne qui ne propose qu'une seule ligne impose cette ligne. La ligne
+    // imposée est retenue, ses colonnes sont couvertes, et les lignes qui les touchent
+    // encore ne peuvent plus figurer dans une solution : elles sortent du problème.
+    // Les solutions du sous-problème, complétées par les lignes imposées, sont
+    // exactement celles du problème initial.
+    public static (List<int[]> Lignes,
+                   List<(int row, int col, int value)> Provenance,
+                   List<(int row, int col, int value)> Imposees,
+                   bool Realisable) Appliquer(List<int[]> lignes, List<int[]> colonnes, List<(int row, int col, int value)> provenance)
+    {
+        int nombreColonnes = lignes[0].Length;
+        int nombreLignes = lignes.Count;
+
+        // index inverse : pour chaque colonne, les lignes qui la couvrent
+        var parColonne = new List<int>[nombreColonnes];
+        for (int k = 0; k < nombreColonnes; k++) parColonne[k] = new List<int>();
+        for (int r = 0; r < nombreLignes; r++)
+            foreach (int k in colonnes[r]) parColonne[k].Add(r);
+
+        var actives = Enumerable.Repeat(true, nombreLignes).ToArray();
+        var couvertes = new bool[nombreColonnes];
+        var imposees = new List<(int row, int col, int value)>();
+        bool realisable = true;
+        bool changement = true;
+
+        while (changement && realisable)
+        {
+            changement = false;
+
+            for (int k = 0; k < nombreColonnes && realisable; k++)
+            {
+                if (couvertes[k]) continue;
+
+                int candidates = 0;
+                int unique = -1;
+                foreach (int r in parColonne[k])
+                {
+                    if (!actives[r]) continue;
+                    candidates++;
+                    unique = r;
+                    if (candidates > 1) break;
+                }
+
+                if (candidates == 0) { realisable = false; break; }   // plus aucune ligne pour couvrir cette colonne
+                if (candidates != 1) continue;
+
+                // la ligne unique est imposée : ses colonnes sont couvertes
+                imposees.Add(provenance[unique]);
+                changement = true;
+                foreach (int k2 in colonnes[unique])
+                {
+                    couvertes[k2] = true;
+                    foreach (int r in parColonne[k2]) actives[r] = false;
+                }
+            }
+        }
+
+        // sous-matrice : colonnes non couvertes, lignes restées présentes
+        var gardees = new List<int>();
+        for (int k = 0; k < nombreColonnes; k++)
+            if (!couvertes[k]) gardees.Add(k);
+
+        var position = new int[nombreColonnes];
+        for (int k = 0; k < nombreColonnes; k++) position[k] = -1;
+        for (int i = 0; i < gardees.Count; i++) position[gardees[i]] = i;
+
+        var lignesReduites = new List<int[]>();
+        var provenanceReduite = new List<(int row, int col, int value)>();
+        for (int r = 0; r < nombreLignes; r++)
+        {
+            if (!actives[r]) continue;
+            var compacte = new int[gardees.Count];
+            foreach (int k in colonnes[r])
+            {
+                int p = position[k];
+                if (p >= 0) compacte[p] = 1;
+            }
+            lignesReduites.Add(compacte);
+            provenanceReduite.Add(provenance[r]);
+        }
+
+        return (lignesReduites, provenanceReduite, imposees, realisable);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Les cinq variantes mesurées
+// ---------------------------------------------------------------------------
+public static class Variantes
+{
+    // A. DlxLib, lignes denses en ImmutableList (encodage de la section 3), énumération complète
+    public static Mesure DlxLibEnumeration(int[,] grille)
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        var (brutes, provenance) = EncodageExact.CoderMatrice(grille);
+        var lignes = new List<IImmutableList<int>>();
+        foreach (var brute in brutes) lignes.Add(brute.ToImmutableList());
+        long t1 = Stopwatch.GetTimestamp();
+
+        // La structure est montee pendant l'appel ; la recherche reste paresseuse
+        var solutions = new Dlx().Solve(lignes, l => l, r => r);
+        long t2 = Stopwatch.GetTimestamp();
+
+        var toutes = solutions.ToImmutableList();
+        long t3 = Stopwatch.GetTimestamp();
+
+        var mesure = new Mesure
+        {
+            Encodage = Chrono.Ecart(t0, t1),
+            Construction = Chrono.Ecart(t1, t2),
+            Recherche = Chrono.Ecart(t2, t3),
+            NombreSolutions = toutes.Count
+        };
+        if (toutes.Count > 0) Valider(mesure, Grille.DepuisSolution(toutes[0], provenance), grille);
+        else { mesure.CasesVides = 81; mesure.Erreurs = -1; }
+        return mesure;
+    }
+
+    // B. Même encodage, mais on s'arrête à la première solution
+    public static Mesure DlxLibPremiereSolution(int[,] grille)
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        var (brutes, provenance) = EncodageExact.CoderMatrice(grille);
+        var lignes = new List<IImmutableList<int>>();
+        foreach (var brute in brutes) lignes.Add(brute.ToImmutableList());
+        long t1 = Stopwatch.GetTimestamp();
+
+        var solutions = new Dlx().Solve(lignes, l => l, r => r);
+        long t2 = Stopwatch.GetTimestamp();
+
+        var premiere = solutions.FirstOrDefault();
+        long t3 = Stopwatch.GetTimestamp();
+
+        var mesure = new Mesure
+        {
+            Encodage = Chrono.Ecart(t0, t1),
+            Construction = Chrono.Ecart(t1, t2),
+            Recherche = Chrono.Ecart(t2, t3),
+            NombreSolutions = premiere == null ? 0 : 1
+        };
+        if (premiere != null) Valider(mesure, Grille.DepuisSolution(premiere, provenance), grille);
+        else { mesure.CasesVides = 81; mesure.Erreurs = -1; }
+        return mesure;
+    }
+
+    // C. Même matrice dense, mais stockée en tableau au lieu de liste immuable
+    public static Mesure DlxLibTableauPremiereSolution(int[,] grille)
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        var (lignes, provenance) = EncodageExact.CoderMatrice(grille);
+        long t1 = Stopwatch.GetTimestamp();
+
+        var solutions = new Dlx().Solve(lignes, l => l, r => r);
+        long t2 = Stopwatch.GetTimestamp();
+
+        var premiere = solutions.FirstOrDefault();
+        long t3 = Stopwatch.GetTimestamp();
+
+        var mesure = new Mesure
+        {
+            Encodage = Chrono.Ecart(t0, t1),
+            Construction = Chrono.Ecart(t1, t2),
+            Recherche = Chrono.Ecart(t2, t3),
+            NombreSolutions = premiere == null ? 0 : 1
+        };
+        if (premiere != null) Valider(mesure, Grille.DepuisSolution(premiere, provenance), grille);
+        else { mesure.CasesVides = 81; mesure.Erreurs = -1; }
+        return mesure;
+    }
+
+    // D. Le moteur from-scratch de la section 4 (matrice creuse, 4 noeuds par placement)
+    public static Mesure DlxCustomizedPremiereSolution(int[,] grille)
+    {
+        var jetable = Grille.Copier(grille);
+        var verifie = Grille.Copier(grille);
+
+        long t0 = Stopwatch.GetTimestamp();
+        new DlxCustomized(jetable).Init();          // construction seule (instance jetee)
+        long t1 = Stopwatch.GetTimestamp();
+
+        var resolue = new DlxCustomized(verifie).Solve();  // Init + search + recopie (instance verifiee)
+        long t2 = Stopwatch.GetTimestamp();
+
+        double construction = Chrono.Ecart(t0, t1);
+        var mesure = new Mesure
+        {
+            Encodage = 0.0,                          // pas de phase d'encodage separee dans ce moteur
+            Construction = construction,
+            Recherche = Chrono.Ecart(t1, t2) - construction,
+            NombreSolutions = Grille.CasesVides(resolue) == 0 ? 1 : 0
+        };
+        Valider(mesure, resolue, grille);
+        return mesure;
+    }
+
+    // E. Même matrice dense que C, mais réduite avant l'appel : les lignes imposées sont
+    //    sélectionnées d'avance, avec leurs colonnes, et seules les lignes encore
+    //    candidates sont confiées à DlxLib
+    public static Mesure DlxLibReductionPremiereSolution(int[,] grille)
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        var (lignes, provenance, colonnes) = EncodageExact.CoderMatriceComplete(grille);
+        long t1 = Stopwatch.GetTimestamp();
+
+        var reduction = ReductionExacte.Appliquer(lignes, colonnes, provenance);
+        long t2 = Stopwatch.GetTimestamp();
+
+        var mesure = new Mesure
+        {
+            Encodage = Chrono.Ecart(t0, t1),
+            Reduction = Chrono.Ecart(t1, t2),
+            LignesAvant = lignes.Count,
+            LignesApres = reduction.Lignes.Count,
+            ColonnesApres = reduction.Lignes.Count == 0 ? 0 : reduction.Lignes[0].Length
+        };
+
+        if (!reduction.Realisable)
+        {
+            mesure.NombreSolutions = 0;
+            mesure.CasesVides = 81;
+            mesure.Erreurs = -1;
+            return mesure;
+        }
+
+        if (reduction.Lignes.Count == 0)
+        {
+            // les lignes imposées couvrent à elles seules toutes les colonnes
+            mesure.NombreSolutions = 1;
+            Valider(mesure, Grille.DepuisSolution(null, new List<(int row, int col, int value)>(), reduction.Imposees), grille);
+            return mesure;
+        }
+
+        var solutions = new Dlx().Solve(reduction.Lignes, l => l, r => r);
+        long t3 = Stopwatch.GetTimestamp();
+
+        var premiere = solutions.FirstOrDefault();
+        long t4 = Stopwatch.GetTimestamp();
+
+        mesure.Construction = Chrono.Ecart(t2, t3);
+        mesure.Recherche = Chrono.Ecart(t3, t4);
+        mesure.NombreSolutions = premiere == null ? 0 : 1;
+        if (premiere != null) Valider(mesure, Grille.DepuisSolution(premiere, reduction.Provenance, reduction.Imposees), grille);
+        else { mesure.CasesVides = 81; mesure.Erreurs = -1; }
+        return mesure;
+    }
+
+    private static void Valider(Mesure mesure, SudokuGrid resolue, int[,] original)
+    {
+        mesure.CasesVides = Grille.CasesVides(resolue);
+        mesure.Erreurs = resolue.NbErrors(Grille.Copier(original));
+        mesure.GrilleValide = mesure.CasesVides == 0 && mesure.Erreurs == 0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Protocole de mesure
+// ---------------------------------------------------------------------------
+int NombreInstances = 3;   // instances par difficulte
+int Repetitions = 9;       // repetitions mesurees (medianne)
+int Echauffement = 2;      // repetitions jetees (JIT)
+
+var instances = new List<(string Difficulte, string Nom, int[,] Grille)>();
+foreach (var difficulte in new[] { SudokuDifficulty.Easy, SudokuDifficulty.Medium, SudokuDifficulty.Hard })
+{
+    var grilles = SudokuHelper.GetSudokus(difficulte);
+    for (int i = 0; i < NombreInstances && i < grilles.Count; i++)
+    {
+        instances.Add((difficulte.ToString(), $""#{i + 1}"", (int[,])grilles[i].Cells.Clone()));
+    }
+}
+
+string[] nomsVariantes =
+{
+    ""A. DlxLib - lignes denses (ImmutableList), énumération complète"",
+    ""B. DlxLib - lignes denses (ImmutableList), première solution"",
+    ""C. DlxLib - lignes denses (int[]), première solution"",
+    ""D. DlxCustomized - matrice creuse, première solution"",
+    ""E. DlxLib - lignes denses (int[]), matrice réduite, première solution""
+};
+
+Func<int[,], Mesure>[] variantes =
+{
+    grille => Variantes.DlxLibEnumeration(grille),
+    grille => Variantes.DlxLibPremiereSolution(grille),
+    grille => Variantes.DlxLibTableauPremiereSolution(grille),
+    grille => Variantes.DlxCustomizedPremiereSolution(grille),
+    grille => Variantes.DlxLibReductionPremiereSolution(grille)
+};
+
+// Le kernel .NET emet sinon un objet de sortie par Console.WriteLine, ce qui
+// franchit le plafond de sortie par cellule (ratchet Output-flood). La cellule
+// accumule donc ses lignes et les emet en un seul bloc a la fin.
+var tamponSortie = new System.IO.StringWriter();
+var sortieOrigine = Console.Out;
+Console.SetOut(tamponSortie);
+
+Console.WriteLine(""=== Mesure décomposée : encodage / réduction / construction / recherche (ms) ==="");
+Console.WriteLine($""Système  : {System.Runtime.InteropServices.RuntimeInformation.OSDescription} | {Environment.ProcessorCount} processeur(s) logique(s)"");
+Console.WriteLine($""Runtime : {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}"");
+Console.WriteLine($""DlxLib  : {typeof(Dlx).Assembly.GetName().Version}"");
+Console.WriteLine($""Instances : {NombreInstances} par difficulté (Easy / Medium / Hard), {Repetitions} répétitions mesurées (médiane) après {Echauffement} répétition(s) d'échauffement"");
+Console.WriteLine();
+
+var resultats = new List<(string Difficulte, Mesure Mesure)>();
+
+// Médiane d'une variante sur les instances d'une difficulté
+Mesure MedianeVariante(string difficulte, string nom)
+{
+    var sousEnsemble = resultats.Where(r => r.Difficulte == difficulte && r.Mesure.Variante == nom).ToList();
+    return new Mesure
+    {
+        Encodage = Chrono.Mediane(sousEnsemble.Select(r => r.Mesure.Encodage).ToList()),
+        Reduction = Chrono.Mediane(sousEnsemble.Select(r => r.Mesure.Reduction).ToList()),
+        Construction = Chrono.Mediane(sousEnsemble.Select(r => r.Mesure.Construction).ToList()),
+        Recherche = Chrono.Mediane(sousEnsemble.Select(r => r.Mesure.Recherche).ToList())
+    };
+}
+
+foreach (var (difficulte, nom, grille) in instances)
+{
+    for (int v = 0; v < variantes.Length; v++)
+    {
+        for (int e = 0; e < Echauffement; e++) variantes[v](grille);
+
+        var encodages = new List<double>();
+        var reductions = new List<double>();
+        var constructions = new List<double>();
+        var recherches = new List<double>();
+        Mesure derniere = null;
+        for (int r = 0; r < Repetitions; r++)
+        {
+            derniere = variantes[v](grille);
+            encodages.Add(derniere.Encodage);
+            reductions.Add(derniere.Reduction);
+            constructions.Add(derniere.Construction);
+            recherches.Add(derniere.Recherche);
+        }
+
+        resultats.Add((difficulte, new Mesure
+        {
+            Variante = nomsVariantes[v],
+            Encodage = Chrono.Mediane(encodages),
+            Reduction = Chrono.Mediane(reductions),
+            Construction = Chrono.Mediane(constructions),
+            Recherche = Chrono.Mediane(recherches),
+            NombreSolutions = derniere.NombreSolutions,
+            GrilleValide = derniere.GrilleValide,
+            Erreurs = derniere.Erreurs,
+            CasesVides = derniere.CasesVides,
+            LignesAvant = derniere.LignesAvant,
+            LignesApres = derniere.LignesApres,
+            ColonnesApres = derniere.ColonnesApres
+        }));
+    }
+}
+
+int largeur = nomsVariantes.Max(n => n.Length);
+Console.WriteLine($""| {""Difficulté"",-10} | {""Variante"".PadRight(largeur)} | {""Encodage"",9} | {""Réduction"",9} | {""Construction"",12} | {""Recherche"",10} | {""Total"",9} | {""Solutions"",9} | {""Grille"",6} |"");
+Console.WriteLine($""| {new string('-', 10)} | {new string('-', largeur)} | {new string('-', 9)} | {new string('-', 9)} | {new string('-', 12)} | {new string('-', 10)} | {new string('-', 9)} | {new string('-', 9)} | {new string('-', 6)} |"");
+foreach (var difficulte in new[] { ""Easy"", ""Medium"", ""Hard"" })
+{
+    for (int v = 0; v < nomsVariantes.Length; v++)
+    {
+        var sousEnsemble = resultats.Where(r => r.Difficulte == difficulte && r.Mesure.Variante == nomsVariantes[v]).ToList();
+        if (sousEnsemble.Count == 0) continue;
+        var mediane = MedianeVariante(difficulte, nomsVariantes[v]);
+        bool toutesValides = sousEnsemble.All(r => r.Mesure.GrilleValide);
+        bool memeNombre = sousEnsemble.All(r => r.Mesure.NombreSolutions == sousEnsemble[0].Mesure.NombreSolutions);
+        Console.WriteLine($""| {difficulte,-10} | {nomsVariantes[v].PadRight(largeur)} | {mediane.Encodage,9:F3} | {mediane.Reduction,9:F3} | {mediane.Construction,12:F3} | {mediane.Recherche,10:F3} | {mediane.Total,9:F3} | {sousEnsemble[0].Mesure.NombreSolutions,9} | {(toutesValides && memeNombre ? ""valide"" : ""INVALIDE""),6} |"");
+    }
+}
+Console.WriteLine();
+
+// Part de chaque phase dans le temps total (mesurée dans la même cellule)
+Console.WriteLine(""=== Répartition du temps total (%, médiane par difficulté) ==="");
+foreach (var difficulte in new[] { ""Easy"", ""Medium"", ""Hard"" })
+{
+    foreach (var nom in nomsVariantes)
+    {
+        if (!resultats.Any(r => r.Difficulte == difficulte && r.Mesure.Variante == nom)) continue;
+        var mediane = MedianeVariante(difficulte, nom);
+        double total = mediane.Total;
+        Console.WriteLine($""{difficulte,-7} {nom.PadRight(largeur)} encodage {100 * mediane.Encodage / total,6:F1} % | réduction {100 * mediane.Reduction / total,6:F1} % | construction {100 * mediane.Construction / total,6:F1} % | recherche {100 * mediane.Recherche / total,6:F1} %"");
+    }
+}
+Console.WriteLine();
+
+// Taille du sous-problème confié à DlxLib dans la variante E
+Console.WriteLine(""=== Effet de la réduction sur la taille de la matrice (variante E) ==="");
+foreach (var difficulte in new[] { ""Easy"", ""Medium"", ""Hard"" })
+{
+    var sousEnsemble = resultats.Where(r => r.Difficulte == difficulte && r.Mesure.Variante == nomsVariantes[4]).ToList();
+    if (sousEnsemble.Count == 0) continue;
+    double avant = Chrono.Mediane(sousEnsemble.Select(r => (double)r.Mesure.LignesAvant).ToList());
+    double apres = Chrono.Mediane(sousEnsemble.Select(r => (double)r.Mesure.LignesApres).ToList());
+    double colonnes = Chrono.Mediane(sousEnsemble.Select(r => (double)r.Mesure.ColonnesApres).ToList());
+    Console.WriteLine($""{difficulte,-7} lignes candidates : {avant,4:F0} -> {apres,4:F0} | colonnes : 324 -> {colonnes,4:F0}"");
+}
+Console.WriteLine();
+
+
+// ---------------------------------------------------------------------------
+// Cas limites : une grille insoluble, une grille à plusieurs solutions
+// ---------------------------------------------------------------------------
+
+// --- Construction d'une grille insoluble (une valeur placée sans conflit local) ---
+int[,] insoluble = null;
+string descriptionInsoluble = """";
+foreach (var (difficulte, nom, grille) in instances)
+{
+    for (int l = 0; l < 9 && insoluble == null; l++)
+    {
+        for (int c = 0; c < 9 && insoluble == null; c++)
+        {
+            if (grille[l, c] != 0) continue;
+            for (int v = 1; v <= 9; v++)
+            {
+                bool conflit = false;
+                for (int k = 0; k < 9; k++)
+                {
+                    if (k != c && grille[l, k] == v) conflit = true;
+                    if (k != l && grille[k, c] == v) conflit = true;
+                }
+                for (int bl = 0; bl < 3; bl++)
+                {
+                    for (int bc = 0; bc < 3; bc++)
+                    {
+                        int al = (l / 3) * 3 + bl;
+                        int ac = (c / 3) * 3 + bc;
+                        if (al != l || ac != c)
+                        {
+                            if (grille[al, ac] == v) conflit = true;
+                        }
+                    }
+                }
+                if (conflit) continue;
+
+                var copie = (int[,])grille.Clone();
+                copie[l, c] = v;
+                if (OracleExact.CompterSolutions(copie, 1) == 0)
+                {
+                    insoluble = copie;
+                    descriptionInsoluble = $""case (ligne {l + 1}, colonne {c + 1}) = {v}"";
+                    break;
+                }
+            }
+        }
+    }
+    if (insoluble != null) break;
+}
+
+// --- Construction d'une grille à plusieurs solutions (on retire les données) ---
+int[,] multi = null;
+int compteMulti = -1;
+bool comptePlafonne = false;
+{
+    var source = instances[0].Grille;
+    var donnees = new List<(int l, int c)>();
+    for (int l = 0; l < 9; l++)
+    {
+        for (int c = 0; c < 9; c++)
+        {
+            if (source[l, c] != 0) donnees.Add((l, c));
+        }
+    }
+
+    var copie = (int[,])source.Clone();
+    foreach (var (l, c) in donnees)
+    {
+        copie[l, c] = 0;
+        if (OracleExact.CompterSolutions(copie, 2) >= 2)
+        {
+            multi = (int[,])copie.Clone();
+            compteMulti = OracleExact.CompterSolutions(copie, 100001);
+            comptePlafonne = compteMulti >= 100001;
+            break;
+        }
+    }
+}
+
+Console.WriteLine(""=== Cas limites ==="");
+if (insoluble != null)
+{
+    Console.WriteLine($""Grille insoluble (donnée introduite : {descriptionInsoluble})"");
+    Console.WriteLine($""  oracle (comptage indépendant)  : {OracleExact.CompterSolutions(insoluble, 1000)} solution(s)"");
+    foreach (var (nom, variante) in nomsVariantes.Zip(variantes, (n, v) => (n, v)))
+    {
+        var mesure = variante(insoluble);
+        Console.WriteLine($""  {nom.PadRight(largeur)} : {mesure.NombreSolutions} solution(s) | grille résolue valide : {mesure.GrilleValide} | cases vides : {mesure.CasesVides}"");
+    }
+}
+
+if (multi != null)
+{
+    Console.WriteLine($""Grille à plusieurs solutions (données retirées jusqu'à l'apparition d'une seconde solution) : {compteMulti}{(comptePlafonne ? ""+"" : """")} solution(s) selon l'oracle"");
+    foreach (var (nom, variante) in nomsVariantes.Zip(variantes, (n, v) => (n, v)))
+    {
+        var mesure = variante(multi);
+        Console.WriteLine($""  {nom.PadRight(largeur)} : {mesure.NombreSolutions} solution(s) | grille résolue valide : {mesure.GrilleValide} | cases vides : {mesure.CasesVides}"");
+    }
+    var complet = Variantes.DlxLibEnumeration(multi);
+    Console.WriteLine($""  concordance oracle / DlxLib (énumération complète) : {(complet.NombreSolutions == compteMulti ? ""OUI"" : ""NON"")} ({complet.NombreSolutions} contre {compteMulti})"");
+}
+Console.WriteLine();
+
+// ---------------------------------------------------------------------------
+// Vérification d'ensemble : complétude, conflits, données initiales préservées, accord oracle
+// ---------------------------------------------------------------------------
+int verifiees = 0;
+int accord = 0;
+int premieresValides = 0;
+foreach (var (difficulte, nom, grille) in instances)
+{
+    int oracle = OracleExact.CompterSolutions(grille, 1000);
+    var complet = Variantes.DlxLibEnumeration(grille);
+    bool completude = complet.GrilleValide;
+    bool concordance = complet.NombreSolutions == oracle;
+    if (completude && concordance) verifiees++;
+    if (concordance) accord++;
+
+    // les variantes « première solution » (B, C, D, E) doivent rendre une grille complète,
+    // sans conflit, et annoncer exactement le nombre de solutions attendu
+    var premieres = new[]
+    {
+        Variantes.DlxLibPremiereSolution(grille),
+        Variantes.DlxLibTableauPremiereSolution(grille),
+        Variantes.DlxCustomizedPremiereSolution(grille),
+        Variantes.DlxLibReductionPremiereSolution(grille)
+    };
+    bool toutesPremieresValides = premieres.All(m => m.GrilleValide && m.NombreSolutions == (oracle >= 1 ? 1 : 0));
+    if (toutesPremieresValides) premieresValides++;
+
+    Console.WriteLine($""{difficulte,-7} {nom} : oracle {oracle} solution(s) | DlxLib {complet.NombreSolutions} | complétude {(complet.CasesVides == 0 ? ""81/81"" : $""{complet.CasesVides} cases vides"")} | conflits et données initiales : {complet.Erreurs} erreur(s) | variantes à première solution : {(toutesPremieresValides ? ""valides"" : ""INVALIDES"")} | {(completude && concordance && toutesPremieresValides ? ""conforme"" : ""NON CONFORME"")}"");
+}
+Console.WriteLine();
+Console.WriteLine($""Instances vérifiées : {verifiees}/{instances.Count} (complétude, 0 conflit, données initiales préservées, solutions trouvées conformes à l'oracle)"");
+Console.WriteLine($""Concordance de comptage oracle / DlxLib : {accord}/{instances.Count}"");
+Console.WriteLine($""Grilles conformes pour les variantes à première solution (B, C, D, E) : {premieresValides}/{instances.Count}"");
+Console.WriteLine();
+
+// ---------------------------------------------------------------------------
+// Synthèse : écarts entre variantes, calculés sur les médianes de cette cellule
+// ---------------------------------------------------------------------------
+Console.WriteLine(""=== Synthèse : écarts calculés sur les médianes de cette cellule ==="");
+Console.WriteLine(""A -> B : arrêt à la première solution, au lieu de l'énumération complète ;"");
+Console.WriteLine(""B -> C : lignes de la matrice stockées en tableau, au lieu de liste immuable ;"");
+Console.WriteLine(""C -> D : structure creuse construite directement, au lieu d'une matrice dense rebâtie par DlxLib ;"");
+Console.WriteLine(""C -> E : matrice réduite avant l'appel, toujours avec DlxLib."");
+foreach (var difficulte in new[] { ""Easy"", ""Medium"", ""Hard"" })
+{
+    var a = MedianeVariante(difficulte, nomsVariantes[0]);
+    var b = MedianeVariante(difficulte, nomsVariantes[1]);
+    var c = MedianeVariante(difficulte, nomsVariantes[2]);
+    var d = MedianeVariante(difficulte, nomsVariantes[3]);
+    var e = MedianeVariante(difficulte, nomsVariantes[4]);
+
+    double partPreparationA = 100 * (a.Encodage + a.Construction) / a.Total;
+    double partPreparationC = 100 * (c.Encodage + c.Construction) / c.Total;
+    double partPreparationE = 100 * (e.Encodage + e.Reduction + e.Construction) / e.Total;
+    double partRechercheD = 100 * d.Recherche / d.Total;
+
+    Console.WriteLine($""{difficulte,-7} A / D (total) : {a.Total / d.Total,6:F1} x"");
+    Console.WriteLine($""        A -> B (première solution)     : total B / total A = {100 * b.Total / a.Total,6:F1} %"");
+    Console.WriteLine($""        B -> C (tableau int[])          : total C / total B = {100 * c.Total / b.Total,6:F1} %"");
+    Console.WriteLine($""        C -> D (structure creuse directe) : total D / total C = {100 * d.Total / c.Total,6:F1} % | construction C / construction D = {c.Construction / d.Construction,6:F1} x | recherche C / recherche D = {c.Recherche / d.Recherche,6:F2} x"");
+    Console.WriteLine($""        C -> E (matrice réduite)         : total E / total C = {100 * e.Total / c.Total,6:F1} % | construction C / construction E = {(e.Construction > 0 ? $""{c.Construction / e.Construction,6:F1} x"" : ""   n/a"")} | recherche C / recherche E = {(e.Recherche > 0 ? $""{c.Recherche / e.Recherche,6:F2} x"" : ""   n/a"")}"");
+    Console.WriteLine($""        part encodage + construction dans le total : A {partPreparationA,5:F1} % | C {partPreparationC,5:F1} % | part encodage + réduction + construction : E {partPreparationE,5:F1} % | part recherche dans le total : A {100 - partPreparationA,5:F1} % | C {100 - partPreparationC,5:F1} % | D {partRechercheD,5:F1} %"");
+}
+Console.WriteLine();
+
+// Emission unique : toutes les lignes de mesure ci-dessus forment une sortie.
+Console.SetOut(sortieOrigine);
+Console.WriteLine(tamponSortie.ToString());
+",,,,,,,,3d33e737dc08e606,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb,640c9fb4,markdown,fr,809226b1a5534bf6,"### Interprétation de la mesure décomposée
+
+Trois lectures se dégagent de la sortie.
+
+**1. La recherche n'est pas le poste dominant.** Dans la variante A, l'encodage et la
+construction pèsent ensemble 94,8 % du total sur la grille la plus facile, 91,2 % sur la
+grille intermédiaire et 84,0 % sur la plus difficile : la part de la recherche y est
+donc de 5,2 %, 8,8 % et 16,0 %. C'est pourquoi l'arrêt à la première solution (A → B)
+change peu le total — 83,4 %, 97,0 % et 89,1 % de celui de A. Un levier qui ne vise que
+la recherche reste sans effet tant que la construction reste chère.
+
+**Un écart plus grand que le gain maximal possible n'est pas un effet.** Le levier
+A → B ne peut, au mieux, économiser que la part de recherche de A : 5,2 %, 8,8 % et
+16,0 %. Or les totaux valent 83,4 %, 97,0 % et 89,1 % de ceux de A : sur la grille la
+plus facile, l'écart dépasse la part visée — il vient donc d'une phase que le levier
+ne touche pas, et, sur cette grille, c'est l'encodage qui varie le plus entre les
+deux variantes (3,293 ms contre 4,170 ms). Un écart supérieur au gain maximal possible
+ne prouve pas un effet : il signale que la mesure a bougé. C'est pourquoi chaque
+total cité ici est la médiane de 9 répétitions, et non un appel unique.
+
+**2. La représentation de la ligne est le levier dominant.** Remplacer la liste immuable
+par un tableau (B → C) ramène le total à 18,1 %, 24,8 % et 20,9 % de celui de B : c'est
+le levier qui économise le plus de temps en valeur absolue. La construction, qui
+consistait à recopier chaque ligne dense, devient alors le poste principal — 74,4 %,
+62,0 % et 51,3 % du total de C — et la recherche monte à 18,3 %, 33,0 % et 44,0 %.
+
+**3. Deux voies s'opposent ensuite, et leurs gains ne se cumulent pas.** La voie
+**creuse** (C → D) construit la structure directement, sans matrice dense à rebâtir : la
+construction est divisée par 16,2, 18,9 et 11,3, la recherche par 5,67, 8,57 et 2,98, et
+le total tombe à 7,8 %, 7,1 % et 19,3 % de celui de C. La voie **réduite** (C → E)
+conserve DlxLib mais retire du problème les placements qu'une donnée impose déjà : le
+total tombe à 11,6 %, 44,1 % et 61,8 % de celui de C. Le gain de la réduction **diminue
+quand la grille se durcit**. Sur la grille la plus facile, la réduction suffit à elle
+seule : plus aucun placement ne reste candidat (473 candidats, 324 colonnes), la
+structure n'a pas à être construite et DlxLib n'est même plus appelé. Sur la grille la
+plus difficile, la réduction ne retire qu'une partie des candidats (593 → 273 candidats,
+324 → 244 colonnes) : la construction y pèse encore 31,8 % du total et la recherche
+53,3 %, et le moteur dense reste majoritaire.
+
+Le verdict de transfert est donc mesuré, et nuancé.
+
+- Un **moteur généraliste** peut adopter la **réduction avant la recherche** sans
+  changer de bibliothèque : c'est un levier générique, sa correction a été établie sur
+  toutes les instances, et il ramène le total de 11,6 % à 61,8 % de celui de la variante
+  dense — de 1,162 ms à 0,135 ms sur la grille la plus facile, de 2,084 ms à 1,288 ms
+  sur la plus difficile.
+- Il lui faut en revanche un **moteur écrit à la main** pour y ajouter la structure
+  creuse : l'appel générique de DlxLib exige des lignes denses rectangulaires, et c'est
+  précisément là que se trouve le gain le plus fort — rapporté à la variante de référence
+  A, le total de D est 84,8, 58,4 et 27,9 fois plus court.
+- La **recherche parallèle** n'est pas retenue : le projet qui l'a tentée l'a désactivée
+  pour les grilles difficiles, et la mesure ici n'établit aucun gain qui la justifierait.
+
+**4. Les cas limites confirment les garde-fous.** La grille insoluble est reconnue comme
+telle par les cinq variantes et par l'oracle, qui annoncent tous zéro solution. La
+grille à plusieurs solutions est comptée à 2 par l'oracle comme par l'énumération
+complète de DlxLib, tandis que les variantes « première solution » s'arrêtent à une
+seule — comme il se doit, puisqu'elles ne cherchent pas à toutes les énumérer. Les neuf
+instances vérifiées sont conformes : grille complète, aucun conflit, données initiales
+préservées, et un compte de solutions identique à celui de l'oracle.
+
+Un dernier point mérite l'attention : dans la variante D, la construction n'est plus
+qu'un poste de préparation, mais une part minoritaire du travail (41,3 %, 54,0 % et
+76,6 % du total passent alors dans la recherche). Un moteur qui gagne sur la
+construction se rapproche du moment où la qualité de la **recherche** — le choix de la
+colonne la plus contrainte — redevient le seul levier qui compte.
+",,,,,,,,809226b1a5534bf6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a7c1e002,markdown,fr,6c60cc033f636314,"## Annexe S12 — Le même classement, mesuré sur un échantillon borné du corpus
+
+Le contre-point de la section 8 repose sur **une seule instance**, la grille canonique. On rejoue la
+comparaison **sans changer l'énoncé** : mêmes contraintes, mêmes deux solveurs de ce carnet
+(`ResoudreSudokuZ3` du barreau 3 et le backtracking récursif naïf du contre-point), sur quelques grilles du
+corpus local `Puzzles/`. Dans les fichiers générés, `0` marque une case vide ; dans `Sudoku_hardest.txt`,
+c'est `.`.
+
+Le backtracking est mesuré par **un seul appel** sur une copie de la grille ; Z3 par la **médiane de trois
+appels**, après son utilisation au barreau 3. La dernière colonne indique si les solutions obtenues sont
+identiques.
+
+L'échantillon comprend la grille du carnet, trois grilles de `facile`, trois de `moyen`, deux de `difficile`
+et trois de `hardest`. Les instances ont été retenues sur la mesure exploratoire du **jumeau Python**, où
+elles illustrent les deux classements dans chaque fichier ; ici, sur le runtime .NET, la mesure donne une
+autre répartition — c'est le résultat, et non un défaut d'échantillon.
+
+Cette section est le **miroir C#** de la section correspondante du jumeau Python : même corpus, même
+échantillon, même protocole. Le jumeau ne peut pas réutiliser le moteur Python (le pont est un jugement
+`SOTA-OK` sur l'axe Z3, `INTRINSIC` sur l'axe BDD), il porte donc ses deux solveurs.",,,,,,,,6c60cc033f636314,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a7c1e003,code,fr,6fd9688579eff699,"// Le meme classement, grille par grille : les deux solveurs de CE carnet appeles tels quels
+// (ResoudreSudokuZ3 : barreau 3 ; backtracking recursif naif : contre-point de la section 8), sur un
+// ECHANTILLON BORNE du corpus Puzzles/ de la serie. Backtracking : une mesure. Z3 : mediane de trois
+// appels. Les grilles ont ete choisies sur la mesure : le nom du fichier ne predit pas le gagnant.
+// Miroir de la section du jumeau Python : meme corpus, meme echantillon, meme protocole.
+// Les outils du carnet sont REUTILISES tels quels : DossierPuzzles et SudokuGrid.ReadSudoku (section 6)
+// pour le corpus, Resoudre (section 8) pour le backtracking recursif.
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Diagnostics;
+using Microsoft.Z3;
+
+// --- Corpus local de la serie : DossierPuzzles() (section 6) sait ou il se trouve.
+string dossierCorpus = DossierPuzzles();
+
+// --- Grille du carnet : la meme que le jumeau Python (30 indices).
+const string ligneCarnet = ""53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79"";
+
+// --- Le backtracking du carnet (section 8) travaille sur un tableau PLAT de 81 cases.
+int[] Aplatir(int[,] g) {
+    var f = new int[81];
+    for (int r = 0; r < 9; r++) for (int c = 0; c < 9; c++) f[r * 9 + c] = g[r, c];
+    return f;
+}
+
+// --- Une grille du corpus : ligne numero (a partir de 1) parmi les lignes de 81 caracteres.
+// Lecture par l'organe du carnet (section 6) : '.' et '0' marquent une case vide dans tous les fichiers.
+(int[,] Grille, string Nom) GrilleDuFichier(string nomFichier, int numero) {
+    var lignes = File.ReadAllLines(Path.Combine(dossierCorpus, nomFichier))
+        .Select(l => l.Trim())
+        .Where(l => l.Length == 81)
+        .ToList();
+    return (SudokuGrid.ReadSudoku(lignes[numero - 1]).Cells, $""{nomFichier} #{numero}"");
+}
+
+// --- Douze grilles : celle du carnet, puis par niveau annonce du corpus (meme selection que le jumeau Python).
+var echantillon = new List<(int[,] Grille, string Nom)> { (SudokuGrid.ReadSudoku(ligneCarnet).Cells, ""grille du carnet"") };
+foreach (var n in new[] { 4, 7, 10 }) echantillon.Add(GrilleDuFichier(""Sudoku_gen_facile.txt"", n));
+foreach (var n in new[] { 3, 4, 6 }) echantillon.Add(GrilleDuFichier(""Sudoku_gen_moyen.txt"", n));
+foreach (var n in new[] { 2, 6 }) echantillon.Add(GrilleDuFichier(""Sudoku_gen_difficile.txt"", n));
+foreach (var n in new[] { 1, 5, 8 }) echantillon.Add(GrilleDuFichier(""Sudoku_hardest.txt"", n));
+
+Console.WriteLine($""{""grille"",-30} {""indices"",7} {""naif (ms)"",11} {""Z3 (ms)"",9}  premier    meme grille"");
+Console.WriteLine(new string('-', 84));
+
+var resultats = new List<(double MsNaif, double MsZ3, string Premier, bool MemeGrille)>();
+
+foreach (var (grille, nom) in echantillon) {
+    int nIndices = 0;
+    for (int r = 0; r < 9; r++) for (int c = 0; c < 9; c++) if (grille[r, c] != 0) nIndices++;
+
+    // Backtracking : UNE mesure, sur une COPIE PLATE de la grille (le solveur la remplit en place).
+    var plat = Aplatir(grille);
+    var swNaif = Stopwatch.StartNew();
+    bool okNaif = Resoudre(plat);
+    swNaif.Stop();
+    double msBt = swNaif.Elapsed.TotalMilliseconds;
+
+    // Z3 : mediane de trois appels.
+    var dureesZ3 = new List<double>();
+    int[,] solutionZ3 = null;
+    for (int k = 0; k < 3; k++) {
+        var swz = Stopwatch.StartNew();
+        long ms;
+        solutionZ3 = ResoudreSudokuZ3(ctx, grille, out ms);
+        swz.Stop();
+        dureesZ3.Add(swz.Elapsed.TotalMilliseconds);
+    }
+    double msZ3Med = dureesZ3.OrderBy(x => x).ElementAt(1);
+
+    bool identique = okNaif && solutionZ3 != null && Aplatir(solutionZ3).SequenceEqual(plat);
+    string premier = msBt < msZ3Med ? ""naif"" : ""Z3"";
+    double facteur = Math.Max(msBt, msZ3Med) / Math.Min(msBt, msZ3Med);
+    resultats.Add((msBt, msZ3Med, premier, identique));
+
+    Console.WriteLine($""{nom,-30} {nIndices,7} {msBt,11:F1} {msZ3Med,9:F1}  {premier,-4} x{facteur,6:F1}  {(identique ? ""oui"" : ""NON"")}"");
+}
+
+int nNaifPremier = resultats.Count(r => r.Premier == ""naif"");
+int nZ3Premier = resultats.Count - nNaifPremier;
+int nMemeGrille = resultats.Count(r => r.MemeGrille);
+double naifMin = resultats.Min(r => r.MsNaif), naifMax = resultats.Max(r => r.MsNaif);
+double z3Min = resultats.Min(r => r.MsZ3), z3Max = resultats.Max(r => r.MsZ3);
+
+Console.WriteLine();
+Console.WriteLine($""Sur {echantillon.Count} grilles : le backtracking naif est premier {nNaifPremier} fois, Z3 {nZ3Premier} fois ; les deux solveurs rendent la meme grille {nMemeGrille} fois sur {echantillon.Count}."");
+Console.WriteLine($""Backtracking : de {naifMin:F1} ms a {naifMax:F1} ms. Z3 : de {z3Min:F1} ms a {z3Max:F1} ms."");",,,,,,,,6fd9688579eff699,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a7c1e004,markdown,fr,c97ab5d8fc7194d4,"### Lecture du résultat — le classement dépend de la grille, du moteur et de la machine
+
+La sortie imprimée ci-dessus est la mesure ; elle porte sur **cet échantillon sélectionné** et sur cette
+machine, et ne vaut pas classement général.
+
+Trois lectures, dans l'ordre de ce que la section établit :
+
+1. **Sur ce runtime, le backtracking naïf l'emporte sur les douze grilles.** Z3 n'est plus rapide sur
+   aucune d'elles. C'est le résultat déjà annoncé par la section 8 : le même algorithme récursif y est
+   présenté comme un ordre de grandeur plus rapide en C# qu'en Python, parce que la pile d'appels est
+   légère et que l'itération n'alloue pas par essai. Le banc d'essai de la section 8 qualifiait le naïf récursif de
+   « vainqueur discret » ; ici, il prend les douze grilles.
+2. **Le jumeau Python, sur ce même échantillon, mesure l'inverse.** Le tableau équivalent côté Python donne
+   Z3 gagnant sur cinq des douze grilles — parce que le même backtracking y est interprété, donc pénalisé,
+   alors que Z3 est la même librairie native des deux côtés. Le classement n'est donc pas une propriété de
+   la grille : il est la propriété du **couple (grille, implémentation, machine)**. Deux jumeaux qui
+   exécutent le même algorithme sur les mêmes entrées peuvent classer les solveurs différemment ; seul le
+   résultat, lui, converge.
+3. **Les deux solveurs restent d'accord sur le résultat.** Sur les douze grilles, ils rendent la même
+   grille : ce qui varie d'une grille à l'autre est le **temps**, jamais la solution. C'est le contrôle de
+   validité gratuit du carnet — deux algorithmes indépendants qui convergent.
+
+Ces observations ne concluent rien sur Z3 en général : une mesure unique d'un solveur et une médiane de
+trois de l'autre disent où se trouve l'inversion sur cet échantillon, pas pourquoi elle a lieu. Le rôle
+d'une heuristique de choix de case est mesuré ailleurs, dans
+[Sudoku-18 — Comparaison des solveurs](Sudoku-18-Comparison-Python.ipynb) et son jumeau C#.",,,,,,,,c97ab5d8fc7194d4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb,3d6fa9ff,markdown,fr,e6e5627cf07072be,"### Et sur des grilles plus difficiles ? — mesurer par niveau de difficulté
+
+La lecture de la section 4 est prudente : le test apparié y est mené sur huit puzzles d'un même niveau, et son verdict ne s'étend pas automatiquement à d'autres puzzles. Testons cette prudence au lieu de la supposer : mesurons les **deux** solveurs sur des grilles classées par niveau de difficulté.
+
+Deux familles :
+
+- **le générateur du carnet à quatre densités** — on masque 44, 50, 54 puis 58 cases de la solution de référence, soit 37, 31, 27 puis 23 indices. « Rendre un puzzle plus difficile en lui enlevant des indices » est une hypothèse à tester, pas un fait ;
+- **trois grilles nommées** — `platinum_blonde` (21 indices), `golden_nugget` (21 indices) et `norvig_hard1` (17 indices, première ligne de `Puzzles/Sudoku_top95.txt`), grilles de référence des classements de sudokus les plus durs, absentes du corpus du carnet.
+
+Mêmes solveurs C# (`Sudoku.Solve`, mode 0 pour le naïf, mode 1 pour MRV) et même protocole de médiane que la section 4 ; moins de répétitions sur les grilles lentes pour borner la durée d'exécution. Les masques viennent du même générateur NumPy que le jumeau Python — même graine, même taille — pour que les grilles comparées soient les mêmes ; les durées, elles, sont celles du C# et ne sont pas comparées à celles du carnet Python.
+",,,,,,,,e6e5627cf07072be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb,97c34178,code,fr,f899bcab222eaf67,"// Mesurer les deux solveurs par niveau de difficulté :
+// générateur du carnet à 4 densités + 3 grilles nommées de référence
+// Le noyau s'exécute dans le dossier du carnet : le corpus se lit en relatif depuis Sudoku/.
+int[] MaskOf(int seed,int size){ using(Py.GIL()){ dynamic np=Py.Import(""numpy""); dynamic rng=np.random.default_rng(seed); dynamic a=rng.choice(81,size:size,replace:false); return ((PyObject)a.tolist()).As<int[]>(); } }
+int[] Solution81(){var g=Sudoku.Puzzle(1000);Sudoku.Solve(g,0);return g;}
+int[] PuzzleAt(int seed,int size){var p=Solution81();foreach(int i in MaskOf(seed,size))p[i]=0;return p;}
+int[] ParseLine(string line){line=line.Trim();if(line.Length!=81)throw new Exception($""ligne de {line.Length} caractères (attendu 81)"");var g=new int[81];for(int i=0;i<81;i++)g[i]=(line[i]>='1'&&line[i]<='9')?line[i]-'0':0;return g;}
+var top95=System.IO.File.ReadAllLines(System.IO.Path.Combine(""Puzzles"",""Sudoku_top95.txt"")).Where(l=>l.Trim().Length>0).ToArray();
+var platinum=ParseLine(""000000012000000003002300400001800005060070800000009000008500000900040500470006000"");
+var golden=ParseLine(""000000039000001005003050800008090006070002000100400000009080050020000600400700000"");
+var norvig=ParseLine(top95[0]);
+// (médiane naïf en ms, médiane MRV en ms) d'un puzzle, sur runs exécutions
+(double naive,double mrv) Measure(int[] p,int runs){var a=new double[runs];var b=new double[runs];for(int j=0;j<runs;j++){a[j]=Sudoku.Time(p,0);b[j]=Sudoku.Time(p,1);}return (View.Q(a,.5),View.Q(b,.5));}
+// (libellé, puzzle, runs) — moins de répétitions sur les grilles lentes pour borner la durée
+var regimes=new (string label,int[] puzzle,int runs)[]{
+ (""masque 37 (générateur)"",PuzzleAt(1000,44),5),
+ (""masque 31 (générateur)"",PuzzleAt(1000,50),5),
+ (""masque 27 (générateur)"",PuzzleAt(1000,54),5),
+ (""masque 23 (générateur)"",PuzzleAt(1000,58),5),
+ (""platinum_blonde (21)"",platinum,3),
+ (""golden_nugget (21)"",golden,3),
+ (""norvig_hard1 (17)"",norvig,1),
+};
+Console.WriteLine($""{""régime"",-28} {""n"",2} {""naïf (ms)"",11} {""MRV (ms)"",11} {""MRV/naïf"",10} {""premier"",8}"");
+Console.WriteLine(new string('-',78));
+foreach(var (label,p,runs) in regimes){var (n,m)=Measure(p,runs);var ratio=m/n;Console.WriteLine($""{label,-28} {1,2} {n,11:F3} {m,11:F3} {ratio,10:F3} {(n<m?""naïf"":""MRV""),8}"");}
+",,,,,,,,f899bcab222eaf67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb,6f129a42,markdown,fr,aa1bbe97e9f718fd,"### Lire le renversement
+
+Deux lectures du tableau :
+
+1. **Le renversement n'arrive que sur les grilles réellement dures.** Les quatre grilles du générateur — 37, 31, 27 puis 23 indices — laissent le backtracking naïf en tête, avec un rapport MRV/naïf entre 2,5 et 7,3 : y enlever des indices n'inverse rien, même en descendant de 37 à 23 indices. Sur les grilles de référence, l'ordre s'inverse : `platinum_blonde` (rapport 0,105) et `norvig_hard1` (rapport 0,005) sont résolus plus vite par MRV, et `golden_nugget` est l'exception honnête du trio, où le naïf reste devant (rapport 2,407).
+2. **Le nombre d'indices est un mauvais proxy de difficulté.** La disposition des indices et le choix de l'instance décident quel solveur gagne, pas la densité : deux grilles à 21 indices y opposent un rapport de 0,105 à 2,407.
+
+La prudence de la section 4 était donc fondée : la hiérarchie des solveurs dépend du corpus. Un verdict « A bat B » ne vaut que pour le niveau de difficulté mesuré — exactement ce que le test apparié, mené sur huit puzzles d'un même niveau, ne pouvait pas voir.
+
+Les durées de ce tableau sont celles du C# sur la machine de la session ; le jumeau Python rejoue les mêmes grilles avec ses propres durées. Le verdict — quatre grilles de générateur au naïf, deux grilles de référence sur trois à MRV — est le même des deux côtés.
+",,,,,,,,aa1bbe97e9f718fd,,,,,,,,,,,,,,,

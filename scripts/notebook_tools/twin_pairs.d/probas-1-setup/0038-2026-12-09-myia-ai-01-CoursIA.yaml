@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA
+python_sha: 859d0c2c6123737f0ae465061984cea7cb6e2fce
+csharp_sha: 471e3f80c3d6439d7240ee0d19f69dd7cfee995d
+content_python_sha: cee44c367a4e3de56600edc04b1decdd0cc75daf5161de649ce09069088a7b45
+content_csharp_sha: a95aeb6ffc2fbb1f1f37f8eae2d97a9e400aae4f28df787bd13fb6d063ccd0f4
+reason: 'Relu les deux carnets : seul le cote C# bouge, et seulement la cellule markdown
+  d enonce de la section 10 (co-credit de la resolution TP3 de Marko075, PR #31064,
+  a cote de Shinigamy12, PR #31005) ; aucune cellule de code ni sortie modifiee. Le
+  jumeau PyMC-01 ne porte pas l exemple des deux des ni son credit (section propre
+  au cote C#, ajoutee par #31129), il reste byte-identique a main.'
+audit_kind: manual

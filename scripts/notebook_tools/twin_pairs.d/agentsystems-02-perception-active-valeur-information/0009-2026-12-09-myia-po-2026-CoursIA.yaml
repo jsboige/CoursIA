@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: e19de8dbf471a841aca2e5cc2ecfec3452544903
+csharp_sha: 747c4dd678e65d477def608b60f3a7624c08b9fb
+content_python_sha: cf7655a3f1aa2a2bfb1619cd50a09ef2d4c846db3fe78d905a395dc3f4b38b27
+content_csharp_sha: 687f2eca948f40174fdb00516bfea263f6b2f460e56896acd2dcd43fbefd3d1a
+rust_sha: fa00f2549a289e2f97a0d9102d1706b4caff252d
+content_rust_sha: 6c95210312633076278f801cf7d5023bc42598df2997341e1a539b1031edfb7f
+reason: 'Ajout de la section « cas limite : capteurs epuises » cote C# (trois cellules)
+  ; frappe des ids nbformat par fix_cell_ids.py, contenu mesure inchange — rescelle
+  en derniere operation (c0306, #31298).'
+audit_kind: manual

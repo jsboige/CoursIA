@@ -1,6 +1,6 @@
 # Reviews PR etudiantes — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Detail de [.claude/rules/student-pr-reviews.md](../../.claude/rules/student-pr-reviews.md). Voir aussi [exercise-example-labeling.md](../../.claude/rules/exercise-example-labeling.md), [pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md).
 
@@ -87,4 +87,26 @@ Ligne(s) 27, 28, 29 d'origine, verbatim :
 ## Incident reference
 
 2026-05-17 22:30Z, veille soutenance EPITA-PrCon. 6 reviews avec "### Questions pour la soutenance" postees sur PRs etudiantes — fuite directe des questions d'oral.
+```
+
+## Déporté de .claude/rules/student-pr-reviews.md — amincissement #29600, tranche 4c (2026-12-09)
+
+Passages retirés du fichier auto-chargé, recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde l'interdiction et le test ; ce qui part ici, c'est l'énumération des formes interdites et le détail de forme.
+
+### slim-29600-4c-fuite-jury
+
+Lignes 9-13 d'origine, verbatim :
+
+```text
+- Sections "### Questions pour la soutenance" / "Pour le jury" / "A clarifier au jury"
+- Grilles d'evaluation detaillees / criteres de notation chiffres
+- "Points methodologiques a verifier" / "Manques a justifier"
+- Briefing jury sous forme de checklist
+- Toute formulation qui donne a l'etudiant un **avantage indu** en lisant le comment avant l'oral
+```
+
+Ligne 19 d'origine, verbatim (renvois de forme, conservés ici) :
+
+```text
+Template vide + CI rouges = OK. Merge admin via `gh auth switch -u jsboige`. Format public + bypass + workflow : cf [detail](../../docs/reference/student-pr-reviews-detail.md).
 ```

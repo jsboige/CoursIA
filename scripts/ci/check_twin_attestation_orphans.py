@@ -18,6 +18,24 @@ le classe « fabrique » et rougit `main` -- au detriment de TOUTE la flotte.
 Ce test de `main` ne voit l'orphelin qu'**apres** la fusion : c'est le verrou
 en amont qui manque. Cet organe le refuse AVANT le merge.
 
+L'ECART DE METADONNEES SEUL (`META-ONLY`, #31988)
+    L'orphelin n'est pas toujours un defaut de la PR. Une frappe
+    d'identifiants sur `main` (`metadata.coursia.id`, #31836/#31843) re-hache
+    le blob git de carnets jumeaux SANS toucher a leur contenu ; une PR
+    ouverte, qui attestait le blob d'avant la frappe, cite alors un blob que
+    l'arbre de fusion ne contient plus. Mesure du 14/12 sur #31649 (attestation
+    0033, tete `7a0f0e14`, base `a95c7ea9`) : `csharp_sha` ORPHAN bloquant,
+    alors que l'empreinte de contenu attestee (`content_csharp_sha`) est
+    IDENTIQUE a celle du carnet de l'arbre de fusion -- seules les metadonnees
+    de niveau carnet different. Ce cas ne rougit pas `main` : le test
+    d'integrite le classe « orphelin par squash, contenu atteste identique »
+    et l'avertit (#13100). Le refuser ici condamnait une PR saine et forcait un
+    commit de contenu qui re-armait DWELL et invalidait les approbations.
+    L'organe rend donc `META-ONLY` quand l'attestation PORTE une empreinte de
+    contenu ET qu'elle egale celle du jumeau dans l'arbre de fusion. Une
+    attestation sans empreinte, un carnet illisible ou un contenu qui a
+    vraiment bouge restent `ORPHAN` (fail-closed).
+
 CLASSIFICATION
     FUSION : le sha cite est le blob du jumeau dans l'arbre de FUSION
              (base x tete) -> accept. C'est le critere qui dit ce que
@@ -26,6 +44,8 @@ CLASSIFICATION
              differer.
     MAIN   : le sha cite est un blob REJOIGNABLE depuis la base -> accept
              (attestation d'un etat anterieur deja sur `main`).
+    META-ONLY : ni l'un ni l'autre, mais le contenu atteste est identique a
+             celui de l'arbre de fusion -> accept (#31988, ci-dessus).
     ORPHAN : ni l'un ni l'autre -> **refus** (si c'est la derniere attestation
              de la paire ET qu'elle est introduite ou modifiee par la PR).
 
@@ -45,10 +65,13 @@ QUI PEUT ROUGIR
     **avertissement**, jamais en rouge.
 
 REUTILISATION (organ-first)
-    Ni la lecture du blob a un ref, ni la recherche de joignabilite ne sont
-    reimplementees : l'organe passe par `check_twin_parity._git_blob_sha` et
-    `check_twin_parity._blob_ancestor_in`, deja cables par l'audit de parite et
-    par `check_twin_parity --update`.
+    Ni la lecture du blob a un ref, ni la recherche de joignabilite, ni le
+    canon de l'empreinte de contenu ne sont reimplementes : l'organe passe par
+    `check_twin_parity._git_blob_sha`, `check_twin_parity._blob_ancestor_in`
+    et `check_twin_parity._content_sha`, deja cables par l'audit de parite et
+    par `check_twin_parity --update`. `_content_sha` est la fonction MEME qui
+    ecrit `content_<cote>_sha` dans une attestation : le canon (carnet sans
+    sa `metadata` de niveau carnet, JSON trie) n'a qu'une definition.
 
 SORTIE
     0 : aucune attestation orpheline
@@ -73,7 +96,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
 try:  # pragma: no cover - l'import est surveille par le test
-    from check_twin_parity import _blob_ancestor_in, _git_blob_sha
+    from check_twin_parity import (
+        _blob_ancestor_in,
+        _content_sha,
+        _git_blob_sha,
+    )
 except Exception as exc:  # pragma: no cover
     print(f"INCIDENT : import de check_twin_parity impossible : {exc}", file=sys.stderr)
     raise SystemExit(2)
@@ -81,7 +108,8 @@ except Exception as exc:  # pragma: no cover
 import yaml  # noqa: E402
 
 REGISTRY_REL = "scripts/notebook_tools/twin_pairs.d"
-SHA_KEYS = ("python_sha", "csharp_sha")
+SHA_KEYS = ("python_sha", "csharp_sha", "rust_sha")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class Incident(RuntimeError):
@@ -174,11 +202,14 @@ def read_attestation(repo: Path, ref: str, rel_path: str) -> dict:
 
 
 def pair_notebooks(repo: Path, ref: str, pair: str) -> dict:
-    """Chemins des deux jumeaux declares par le registre de la paire.
+    """Chemins des jumeaux declares par le registre de la paire.
 
     Le registre (`<paire>.yaml` a la racine du registre) est une LISTE ; la
     premiere entree porte les chemins. Si le registre est absent a la revision
-    examinee, on le lit a la base.
+    examinee, on le lit a la base. Le cote `rust` n'est declare que par les
+    paires triplement attestationnees (#27098) : quand le registre ne le porte
+    pas, il vaut `None` et la cle `rust_sha` n'est pas classee (regle « cote
+    declare seul », alignee sur `check_twin_parity.py` et l'organe de squash).
     """
     rel = f"{REGISTRY_REL}/{pair}.yaml"
     for candidat in (ref,):
@@ -189,9 +220,11 @@ def pair_notebooks(repo: Path, ref: str, pair: str) -> dict:
         data = yaml.safe_load(raw)
         if isinstance(data, list) and data and isinstance(data[0], dict):
             entree = data[0]
-            return {"python": entree.get("python"), "csharp": entree.get("csharp")}
+            return {"python": entree.get("python"), "csharp": entree.get("csharp"),
+                    "rust": entree.get("rust")}
         if isinstance(data, dict):
-            return {"python": data.get("python"), "csharp": data.get("csharp")}
+            return {"python": data.get("python"), "csharp": data.get("csharp"),
+                    "rust": data.get("rust")}
     raise Incident(f"registre de la paire introuvable : {rel}")
 
 
@@ -224,8 +257,29 @@ def merged_tree(repo: Path, base: str, head: str) -> str | None:
     return arbre
 
 
-def classify_sha(repo: Path, base: str, head: str, notebook: str, sha: str) -> str:
-    """FUSION / MAIN / ORPHAN pour un sha atteste.
+def _content_sha_merged(repo: Path, notebook: str, arbre: str) -> str | None:
+    """Empreinte de contenu du jumeau dans l'arbre de fusion ; None si illisible.
+
+    Un carnet illisible (git muet, texte qui n'est pas un carnet) ne prouve
+    RIEN : il rend None et `classify_sha` laisse l'etat `ORPHAN`. Le
+    `META-ONLY` exige une egalite constatee, jamais une mesure qui n'a pas pu
+    etre faite.
+    """
+    try:
+        return _content_sha(repo, notebook, arbre)
+    except Exception:  # fail-closed : rien de mesure, rien de promu
+        return None
+
+
+def classify_sha(
+    repo: Path,
+    base: str,
+    head: str,
+    notebook: str,
+    sha: str,
+    content_sha: str | None = None,
+) -> str:
+    """FUSION / MAIN / META-ONLY / ORPHAN pour un sha atteste.
 
     **FUSION** : le blob du jumeau dans l'arbre de FUSION (base x tete) est le
     sha cite. C'est le seul critere qui dit ce que l'attestation vaudra APRES
@@ -237,6 +291,12 @@ def classify_sha(repo: Path, base: str, head: str, notebook: str, sha: str) -> s
 
     **MAIN** : le sha est un blob joignable depuis la base (etat anterieur
     deja sur `main`).
+
+    **META-ONLY** : ni l'un ni l'autre, mais `content_sha` -- l'empreinte de
+    contenu attestee (`content_<cote>_sha`) -- est egale a celle du jumeau de
+    l'arbre de fusion. Le blob a change, le carnet non : seules ses metadonnees
+    de niveau carnet different (#31988). Le test de `main` le reconcilie de
+    la meme facon (avertissement, jamais un rouge).
 
     **ORPHAN** : ni l'un ni l'autre -> le sha ne sera dans l'historique de
     `main` ni apres la fusion : le test de `main` le classera « fabrique ».
@@ -251,6 +311,9 @@ def classify_sha(repo: Path, base: str, head: str, notebook: str, sha: str) -> s
         return "FUSION"
     if _blob_ancestor_in(repo, sha, base):
         return "MAIN"
+    empreinte = _content_sha_merged(repo, notebook, arbre)
+    if content_sha and empreinte and empreinte == content_sha:
+        return "META-ONLY"
     return "ORPHAN"
 
 
@@ -285,6 +348,7 @@ def examine(repo: Path, base: str, head: str) -> dict:
     resultats = []
     bloquantes = []
     avertissements = []
+    meta_only = []
     for pair in sorted(par_paire):
         noms_base = attestations_of_pair(repo, base, pair)
         noms_head = attestations_of_pair(repo, head, pair)
@@ -305,10 +369,16 @@ def examine(repo: Path, base: str, head: str) -> dict:
                 sha = data.get(cle)
                 if not isinstance(sha, str) or len(sha) != 40:
                     continue
-                notebook = jumeaux.get("python" if cle.startswith("python") else "csharp")
+                notebook = jumeaux.get(cle.removesuffix("_sha"))
                 if not notebook:
                     continue
-                etat = classify_sha(repo, base, head, notebook, sha)
+                # L'empreinte de contenu attestee n'est une preuve que si elle
+                # a la forme d'un sha256 : toute autre valeur est ignoree, et
+                # l'etat reste celui d'avant #31988 (fail-closed).
+                contenu = data.get(f"content_{cle}")
+                if not isinstance(contenu, str) or not _HEX64.match(contenu):
+                    contenu = None
+                etat = classify_sha(repo, base, head, notebook, sha, contenu)
                 entree["sha"][cle] = sha
                 entree["etats"][cle] = etat
             resultats.append(entree)
@@ -317,7 +387,10 @@ def examine(repo: Path, base: str, head: str) -> dict:
                     continue
                 element = {"attestation": rel_path, "cle": cle, "sha": entree["sha"][cle],
                            "active": entree["active"], "etat": etat}
-                if etat == "ORPHAN" and entree["active"]:
+                if etat == "META-ONLY":
+                    # Reconcilie (#31988) : rapporte, ni bloquant ni avertissement.
+                    meta_only.append(element)
+                elif etat == "ORPHAN" and entree["active"]:
                     bloquantes.append(element)
                 else:
                     avertissements.append(element)
@@ -328,6 +401,7 @@ def examine(repo: Path, base: str, head: str) -> dict:
         "attestations": resultats,
         "orphelines": bloquantes,
         "avertissements": avertissements,
+        "meta_only": meta_only,
         "gate_fail": bool(bloquantes),
     }
 
@@ -342,13 +416,20 @@ def render(rapport: dict) -> str:
         return "\n".join(lignes)
     for entree in rapport["attestations"]:
         details = [f"{cle}={etat}" for cle, etat in sorted(entree["etats"].items())]
-        orpheline = any(e == "ORPHAN" for e in entree["etats"].values())
+        etats = list(entree["etats"].values())
+        orpheline = "ORPHAN" in etats
         role = "derniere" if entree["active"] else "intermediaire"
-        marqueur = "ORPHAN" if orpheline else "ok"
+        if orpheline:
+            marqueur = "ORPHAN"
+        elif "META-ONLY" in etats:
+            marqueur = "META-ONLY"
+        else:
+            marqueur = "ok"
         lignes.append(f"[{marqueur}][{role}] {entree['attestation']} : " + ", ".join(details))
     lignes.append(f"Attestations examinees : {examines} ; "
                   f"orphelines bloquantes : {len(rapport['orphelines'])} ; "
-                  f"avertissements : {len(rapport['avertissements'])}")
+                  f"avertissements : {len(rapport['avertissements'])} ; "
+                  f"metadonnees seules : {len(rapport['meta_only'])}")
     if rapport["avertissements"]:
         lignes.append("")
         lignes.append("Avertissements (attestations intermediaires orphelines : "
@@ -357,6 +438,13 @@ def render(rapport: dict) -> str:
         for element in rapport["avertissements"]:
             lignes.append(f"  {element['attestation']} : {element['cle']}={element['sha']} "
                           f"({element.get('etat', 'ORPHAN')})")
+    if rapport["meta_only"]:
+        lignes.append("")
+        lignes.append("Ecart de metadonnees seul (#31988) : le blob atteste differe de "
+                      "celui de l'arbre de fusion, mais le contenu atteste est "
+                      "identique -- aucune re-attestation due :")
+        for element in rapport["meta_only"]:
+            lignes.append(f"  {element['attestation']} : {element['cle']}={element['sha']}")
     if rapport["orphelines"]:
         lignes.append("")
         lignes.append("REFUS -- attestation orpheline apres squash : retirer, ou "

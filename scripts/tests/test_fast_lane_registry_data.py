@@ -44,7 +44,15 @@ import fast_lane_registry as reg  # noqa: E402
 # chaque PR qui declare un triplet dans `rust_conformance.d/` casserait
 # l'identite. Le developpement lui-meme est teste par
 # test_fast_lane_rust_conformance_paths.py.
-_MACROS = {"$rust_conformance_twin_paths": reg.rust_conformance_guard_paths}
+#
+# La meme regle vaut pour la macro curriculum (#31419) : la liste des carnets
+# COUVERTS par une taxonomie change a chaque densification de la taxonomie.
+# Sans le pliage, le temoin embedrait 203 chemins et chaque PR qui ajoute une
+# citation casserait l'identite.
+_MACROS = {
+    "$rust_conformance_twin_paths": reg.rust_conformance_guard_paths,
+    "$curriculum_covered_notebook_paths": reg.curriculum_covered_notebook_paths,
+}
 # Developpement calcule une fois : relire le registre Rust coute ~3 s, et le
 # temoin serialise plus d'une centaine de gardes.
 _EXPANDED: dict[str, list[str]] = {}

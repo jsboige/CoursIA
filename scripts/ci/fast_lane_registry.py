@@ -186,6 +186,53 @@ def rust_conformance_guard_paths(tool: Path | None = None) -> list[str]:
               file=sys.stderr)
         return [LIVE_READ_WILDCARD]
 
+CURRICULUM_TAXONOMY_DIR = REPO_ROOT / "docs" / "curriculum" / "taxonomy"
+
+
+def curriculum_covered_notebook_paths(
+    taxonomy_dir: Path | None = None,
+) -> list[str]:
+    """`paths` du garde des trous d'introduction : les carnets COUVERTS (#31419).
+
+    Le critere de sortie de #31419 est que le check advisory tourne sur les
+    PRs qui touchent un carnet couvert par une taxonomie. La liste est donc
+    DERIVEE de la taxonomie, jamais recopiee : une taxonomie ajoutee plus
+    tard couvre ses carnets sans que le registre soit reedite, et un carnet
+    qui sort de la taxonomie cesse de declencher le garde.
+
+    Un carnet est couvert s'il est DECLARE par la taxonomie (`notebooks`) ou
+    s'il est CITE par un de ses concepts (`citations`) -- les deux listes
+    sont dans le meme fichier, et la seconde est la plus large.
+
+    Panne (dossier absent, JSON illisible) : on retombe sur le motif large
+    `MyIA.AI.Notebooks/**/*.ipynb`, SUPERSET des chemins declares -- le
+    garde reste selectionne et son propre argv rend le rouge (patron #22041).
+    """
+    path = Path(taxonomy_dir) if taxonomy_dir is not None else CURRICULUM_TAXONOMY_DIR
+    notebooks: set[str] = set()
+    try:
+        if not path.is_dir():
+            raise RuntimeError(f"dossier de taxonomie absent : {path}")
+        for fichier in sorted(path.glob("*.json")):
+            if fichier.name == "schema.json":
+                continue
+            data = json.loads(fichier.read_text(encoding="utf-8"))
+            for notebook in data.get("notebooks") or []:
+                nb = (notebook or "").replace("\\", "/")
+                if nb:
+                    notebooks.add(nb)
+            for concept in data.get("concepts") or []:
+                for citation in concept.get("citations") or []:
+                    nb = (citation.get("notebook") or "").replace("\\", "/")
+                    if nb:
+                        notebooks.add(nb)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"[fast-lane] taxonomie inexploitable ({exc}) -- garde "
+              f"selectionne sur {LIVE_READ_WILDCARD} (#31419, patron #22041).",
+              file=sys.stderr)
+        return [LIVE_READ_WILDCARD]
+    return sorted(notebooks)
+
 @dataclass(frozen=True)
 class Guard:
     """Un garde de la voie rapide.
@@ -446,6 +493,8 @@ def _resolve_paths(items, rel):
             out.extend(live_read_guard_paths())
         elif item == "$rust_conformance_twin_paths":
             out.extend(rust_conformance_guard_paths())
+        elif item == "$curriculum_covered_notebook_paths":
+            out.extend(curriculum_covered_notebook_paths())
         else:
             out.append(item)
     return out

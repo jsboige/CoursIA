@@ -309,17 +309,18 @@ def _cure_line(line: str, fr_context: bool = False) -> tuple[str, int]:
             any(c.isdigit() or c == "-" for c in w) and w.lower() in flat_target
             for w in _LABEL_WORD_RE.findall(_deaccent(label)))
         # (c) G4 (#30354) : le libelle est le TITRE d'une page anglaise
-        # (`[QCAlgorithm API Reference](https://...)`). Seul le LIBELLE est
-        # masque : la cible est masquee juste apres par `_LINK_TARGET_RE`.
+        # (`[QCAlgorithm API Reference](https://...)`).
         title = _is_name_span(label)
         if whole or filelike or title:
             masked_spans.append("[" + label + "]")
             ph_label = "\x00MS{}\x00".format(len(masked_spans) - 1)
-            if whole or filelike:
-                masked_spans.append(target)
-                ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
-            else:
-                ph_target = target
+            # La cible est masquee dans TOUS les cas (#31363). Rendre
+            # `ph_label + target` consommait le `](` que `_LINK_TARGET_RE`
+            # exige, donc la cible sortait de la protection de cette garde :
+            # `[Version C#](...-Reseau-...ipynb)` (libelle en forme de NOM,
+            # branche `title`) rendait un href accentue, qui ne resout plus.
+            masked_spans.append(target)
+            ph_target = "\x00MS{}\x00".format(len(masked_spans) - 1)
             return ph_label + ph_target
         return m.group(0)
 

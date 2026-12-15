@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: e611be26cbf224fd632df190bf21a45de4a229ed
+csharp_sha: 707781124517247b05c504f92503927d67bef4f4
+content_python_sha: ef24f6256cd243c054c05da70567b4ce5f101eaf5af8e2644147f34eccd848f7
+content_csharp_sha: 8c0e6b23a57197cf8aa5936415d4810a1790c25c07bf5d4fc38efb0ddfa11d2b
+reason: 'Rescellage apres update-branch (fusion de main dans la branche) : le jumeau
+  C# a recu une section markdown ''Prerequis'' de 5 lignes (lien vers GameTheory-06-EvolutionTrust,
+  cote main), deplacant son blob (afd72340 -> 70778112) ; le cote Python est inchange
+  (e611be26). La parite semantique reste intacte ; ce re-seal atteste l''etat merge.
+  Remplace l''attestation 0009 dont le csharp_sha etait devenu orphelin (ni sur la
+  base ni a la tete) suite a la fusion.'
+audit_kind: manual

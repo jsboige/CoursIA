@@ -34,7 +34,7 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 | `06-SemanticKernel-ProcessFramework.ipynb` | 1/5 | MISPLACED |
 | `5_RAG_Modern.ipynb` | 1/2 | MISPLACED |
 | `Do-Calculus-Bridge.ipynb` | 1/2 | MISPLACED |
-| `QC-Py-08-Multi-Asset-Strategies.ipynb` | 1/1 | MISPLACED |
+| `QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 1/1 | MISPLACED |
 | `Search-10-SymbolicAutomata.ipynb` | 1/16 | MISPLACED |
 | `Search-03-Informed.ipynb` | 1/8 | MISPLACED |
 | `Sudoku-14-BDD-Csharp.ipynb` | 1/3 | MISPLACED |
@@ -123,7 +123,7 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 - **next_code[24]** : `# Exercice 1 — ajoutez un 2e confondeur observable au modèle backdoor. / # Objectif : dowhy doit identifier l'ensemble backdoor {aptitude, motivation}. / # Indice : motivation -> college ET motivation -> `
 - reason : gap_a=5 (interp 5+ cells before next code, possibly misplaced)
 
-### `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` (1 cellules)
+### `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` (1 cellules)
 #### cell[17] gap_b=3 gap_a=3
 - **interp** : `### Interprétation de la Matrice de Corrélation /  / La heatmap révèle des patterns importants pour la construction de portefeuille : /  / **Corrélations Élevées (> 0.8)** - À éviter ensemble : / - **SPY/QQQ (0.92)** : Même classe d'actifs (equities US) / - **TL`
 - **prev_code[14]** : `# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici) / # Exemple d'utilisation dans un algorithme / class CorrelationAnalysisAlgorithm(QCAlgorithm): /      /     def Initialize(self): /      `

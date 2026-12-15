@@ -317,18 +317,23 @@ end Capstone
 /-!
 ## 5. Stacks correspondence (group #13 of #28537, surveyed 2026-11-26)
 
-Stacks reaches the acyclicity of flasque sheaves through the **Čech** route
-(`Topology/Sheaves/Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean`),
-we take the **Ext** route (`Sheaf.H`, the covariant long exact sequence). The
-statements are therefore not the same ones, and the gap is written down.
+Stacks reaches the acyclicity of flasque sheaves through **both routes**: the
+**Čech** route (`Topology/Sheaves/Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean`,
+tag 09SZ) and the **Ext** route (`Sheaf.H`, the covariant long exact sequence),
+which Stacks states in
+`Topology/Sheaves/Cohomology/CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean:141`.
+We too take the **Ext** route: the gap is therefore not a gap of route but a gap
+of **hypotheses** — **site** flasqueness on our side, **topological** at Stacks,
+and injective ⇒ flasque, which is a hypothesis for us (`hInjFlasque`) and a
+proof at Stacks.
 
 | Statement | Class | Stacks reference | What our version adds / where it diverges |
 |---|---|---|---|
-| `shortExact_of_injectivePresentation` | **absent** | none | A homological algebra constructor (`CategoryTheory.ShortComplex.exact_cokernel`): outside Stacks' scope, which does not pose an injective presentation of that shape. |
-| `subsingleton_H_one_of_flasque` | **partiel** | `CechToCohomology/DegreeOneFlasqueVanishing.lean:230` (`cls_eq_zero_of_isFlasque`) and `:167` (`exists_cechD_eq_of_isFlasque`), tag 09SZ | The same mathematical content — degree one of a flasque sheaf vanishes — but a **different route**: Čech at Stacks, Ext/`Sheaf.H` here. Our version is moreover **conditional** on the injectivity of `X₂`, a hypothesis Stacks' statement does not carry. |
+| `shortExact_of_injectivePresentation` | **absent** | no statement of that name — but Stacks **does** pose injective presentations (`EnoughInjectives.presentation G`, `CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean:94`) | A homological algebra constructor (`CategoryTheory.ShortComplex.exact_cokernel`): outside Stacks' scope, which does not build the short exact sequence out of an injective presentation. |
+| `subsingleton_H_one_of_flasque` | **partiel** | `CechToCohomology/DegreeOneFlasqueVanishing.lean:230` (`cls_eq_zero_of_isFlasque`) and `:167` (`exists_cechD_eq_of_isFlasque`), tag 09SZ ; `CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean:141` (`subsingleton_sheafH_of_isFlasque`) | The same mathematical content — degree one of a flasque sheaf vanishes — and **Stacks states it in our route**: `subsingleton_sheafH_of_isFlasque` carries the vanishing in `Sheaf.H` for every `p > 0`, under the derived category hypotheses. Our version is **conditional** on the injectivity of `X₂`, a hypothesis Stacks' statement does not carry; and its flasqueness hypothesis is **topological**, ours **site**. |
 | `subsingleton_H_one_of_flasque_presentation` | **absent** | none | A corollary of the injective presentation: no corresponding statement at Stacks. |
-| `subsingleton_H_succ_of_flasque_decalage` | **absent** | none | The shift is a step of the Ext route — one degree is paid for by one degree of the quotient; Stacks does not state it, its Čech route being global. |
-| `subsingleton_H_succ_of_flasque_all` | **partiel** | tag **09SZ** (vanishing of the strictly positive degree Čech cohomology of a flasque sheaf) | **A notable gap**: Stacks establishes the **unconditional** acyclicity of a flasque sheaf, through the Čech route; we establish it **under the hypothesis `hInjFlasque`** (Godement II.4), through the Ext route. |
+| `subsingleton_H_succ_of_flasque_decalage` | **absent** | none | The shift is a step of the Ext route — one degree is paid for by one degree of the quotient; Stacks does not state it in that form, its `subsingleton_sheafH_of_isFlasque` carrying the vanishing in one go. |
+| `subsingleton_H_succ_of_flasque_all` | **partiel** | `CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean:141` (`subsingleton_sheafH_of_isFlasque`), the `Sheaf.H` route as well ; tag **09SZ** (vanishing of the strictly positive degree Čech cohomology of a flasque sheaf) | **A notable gap, but not a gap of route**: Stacks states the vanishing in `Sheaf.H` — hence in **our** route — under the derived category hypotheses (`HasDerivedCategory`, `HasRightDerivedFunctor`), and without the hypothesis of injectivity of `X₂`. What remains on our side: **site** flasqueness (`IsFlasqueSieves`) instead of **topological** flasqueness, and injective ⇒ flasque as a **hypothesis** (`hInjFlasque`, Godement II.4) where Stacks **proves** it (`isFlasque_of_injective`). |
 
 ### The `injective ⇒ flasque` frontier: Stacks clears exactly the same obstacle
 
@@ -342,7 +347,12 @@ Stacks clears that frontier — and **by the same means**:
   ("*An injective sheaf of abelian groups is flasque*", SGA 4 V 4.6);
 - its proof goes through `CechAcyclicity/InjectiveSheavesRestrictOnto.lean:21`,
   which says that `supportedSubmodule M U` is "*the realisation, inside sheaves
-  of modules, of the extension by zero `j_!(M|_U)`*" (tag **01EA**).
+  of modules, of the extension by zero `j_!(M|_U)`*" (tag **01EA**);
+- and the **acyclicity** itself goes through it:
+  `CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean:96` makes the injective
+  `p.J` of the injective presentation flasque
+  (`AbelianVanishing.isFlasque_of_injective`) — without which the `Sheaf.H`
+  route (`:141`) would have no flasque injective to exhibit.
 
 **What this changes for us**: the obstacle we name is not a peculiarity of our
 formalisation. Stacks had to build the same extension by zero, and built it
@@ -351,12 +361,19 @@ exactly as we write it. The frontier is therefore **the one this module
 describes**, and it is now **located** (`file:line`) rather than merely stated.
 
 **What remains on our side**: the **site** version of flasqueness
-(`IsFlasqueSieves`) and the unconditional capstone on the Ext route. Stacks has
-neither: it formalizes flasqueness only at the topological level.
+(`IsFlasqueSieves`), and injective ⇒ flasque as a **hypothesis**
+(`hInjFlasque`) where Stacks **proves** it (`isFlasque_of_injective`, through
+`j_!`). Stacks does have the capstone on the Ext route
+(`FlasqueAbelianSheavesAreAcyclic.lean:141`): the gap is no longer one of
+route but one of hypotheses — its flasqueness is **topological**, ours **site**.
 
 **Scope of the reading.** Stacks files consulted: `.../CechToCohomology/DegreeOneFlasqueVanishing.lean`
 (tags 09SZ, 01EP, 01EQ), `.../CechAcyclicity/InjectiveSheavesRestrictOnto.lean`
-(tag 01EA), `.../GodementResolution/Basic.lean` (tag 0FKS: `godementComplex`,
+(tag 01EA), `.../CechAcyclicity/FlasqueAbelianSheavesAreAcyclic.lean`
+(`rightAcyclic_abSections_of_isFlasque` `:79`,
+`isZero_rightDerived_abSections_of_isFlasque` `:116`,
+`subsingleton_sheafH_of_isFlasque` `:141`),
+`.../GodementResolution/Basic.lean` (tag 0FKS: `godementComplex`,
 `godementAugmentation`, `isFlasque_godementComplex`, `isFlasque_iterate_modulePullbackPushforward`),
 `.../GodementResolution/StalkHomotopy.lean` (tag 0FKS clause 3:
 `quasiIso_godementAugmentation`, `homotopyEquivalences_stalk_godementAugmentation`).

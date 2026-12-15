@@ -214,6 +214,7 @@ ORGANES = (
     "scripts/coordination/tapis_service_secours.py",
     "scripts/coordination/tapis_tete.py",
     "scripts/coordination/tapis_tranche.py",
+    "scripts/coordination/tapis_tri_service.py",
     "scripts/coordination/tapis_universel.py",
     "scripts/coordination/tapis_universel_rapport.py",
     "scripts/coordination/tapis_verdict.py",

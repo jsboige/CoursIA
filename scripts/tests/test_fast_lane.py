@@ -195,6 +195,11 @@ def _live_read_cells() -> list[dict]:
     return load_registry(LIVE_READ_REGISTRY)["cells"]
 
 
+def test_le_garde_live_read_declenche_sur_un_fragment():
+    fragment = "scripts/notebook_tools/live_read_registry.d/2026-12-10-lane.json"
+    assert fast_lane.guard_applies(LIVE_READ_GUARD, [fragment])
+
+
 def test_le_garde_live_read_declenche_sur_la_seule_source_lue():
     """Invariant : une revision qui ne touche que la SOURCE lue selectionne le garde.
 

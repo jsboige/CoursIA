@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 916178ba0b06b6b1d56b92f549d3e6b6725f8848
+csharp_sha: 93d0388a417e30126338ef5417aab4eedc01f385
+content_python_sha: 5dcbd22cbb046511345b8f8c95f097bdde32350c0f86cc396ee04d22787021f7
+content_csharp_sha: b9ca5ac5e698c3a426f4c353c87bb6e2052795d31ffe2059b2a2078011ff0960
+reason: 'Lecture firsthand des deux carnets apres corrections de la revue ai-01 :
+  le C# conserve 13 cellules dont 6 de code contre 14/6 en Python ; les concepts du
+  portail et les ecarts structurels sont documentes. Le titre exact de Piccirillo
+  est restaure dans la conclusion C#. La sortie HTML de decouverte .NET a ete retiree
+  apres execution par strip_probe_banner.py --variant both ; le scan confirme 0 bandeau.
+  Les sorties de calcul et les mesures de la paire restent inchangees.'
+audit_kind: manual

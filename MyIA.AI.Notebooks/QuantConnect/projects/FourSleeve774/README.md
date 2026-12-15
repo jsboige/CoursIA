@@ -64,7 +64,7 @@ dimensionnement par la volatilité.
 | `adx_max` | 35 | seuil d'ADX du filtre de tendance |
 | `stress_max` | 0.45 | seuil de stress de largeur |
 | `sizing` | `invvol` | `invvol` ou `equal` |
-| `sleeve` | `all` | `all`, ou `1`, `2`, `3`, `4` : une poche seule, portée à tout le portefeuille, plafond par ligne mis à la même échelle ; avec `layout=775` : `all`, `stock` ou `etf` |
+| `sleeve` | `all` | `all`, ou `1`, `2`, `3`, `4` : une poche seule, portée à tout le portefeuille, plafond par ligne mis à la même échelle ; ou une combinaison de poches (`123` : les trois poches actions sans la poche d'ETF, parts renormalisées à 1, #31438) ; avec `layout=775` : `all`, `stock` ou `etf` |
 | `layout` | `774` | `774` (cette stratégie) ou `775` (réimplémentation déclarée de la 775, [section dédiée](#variante-775--adaptive-etf-and-stock-momentum-20168)) |
 | `lev` | `3` | avec `layout=775` seulement : `1` exécute chaque ETF ×3 par son équivalent ×1 (TQQQ → QQQ, SOXL → SMH, SQQQ → PSQ) |
 

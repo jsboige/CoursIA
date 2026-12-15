@@ -1,0 +1,92 @@
+{
+  "generated": "2026-12-09",
+  "description": "Registre des contrats de capacite du catalogue (#30992). Chaque entree est un contrat de capacite au sens de docs/curriculum/capability-contract.schema.json : attache a la CAPACITE (pas au service ni au carnet), il declare preconditions, entrees typees, cout, effets, invariants + temoins, etats d'echec, permissions/reprise/idempotence. Le generateur du catalogue (generate_catalog.py) rattache a chaque carnet les contrats complets qui l'exposent ; le validateur (scripts/notebook_tools/capability_contract.py) REFUSE toute entree incomplete. Population partielle : le pilote MGS-07-TSP est le premier contrat, choisi par la regle d'arbitrage (un carnet deja expose par un bridge, reutilise par une CLI sur le meme coeur).",
+  "note": "Chaque 'exposes' cite un chemin de carnet reel du catalogue. Le validateur est fail-close sur ce registre ; le generateur est fail-ouvert (ne renvoie que les contrats complets).",
+  "contracts": [
+    {
+      "schema": 1,
+      "id": "mgs-tsp-optimize",
+      "capability": "Optimisation du voyageur de commerce (TSP) par metaheuristiques",
+      "exposes": [
+        "Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+      ],
+      "preconditions": [
+        "Python 3 ; le driver CLI (mgs_tsp_gateway_driver.py) est autonome, stdlib uniquement. Le carnet C# consomme le sous-module Search/MetaGeneticSharp.",
+        "un jeu de 4 a 200 villes nommees, a coordonnees x/y finies"
+      ],
+      "inputs": [
+        {
+          "name": "cities",
+          "type": "list[object{name: str, x: float, y: float}]",
+          "required": true,
+          "description": "Villes du probleme (nom + coordonnees).",
+          "bounds": "4..200"
+        },
+        {
+          "name": "algorithm",
+          "type": "str",
+          "required": false,
+          "description": "ga (GA panmictique, baseline du carnet) ou islands (modele insulaire).",
+          "bounds": "enum {ga, islands}"
+        },
+        {
+          "name": "params.population",
+          "type": "int",
+          "required": false,
+          "description": "Taille de population.",
+          "bounds": "4..1000"
+        },
+        {
+          "name": "params.generations",
+          "type": "int",
+          "required": false,
+          "description": "Nombre de generations.",
+          "bounds": "1..5000"
+        },
+        {
+          "name": "params.seed",
+          "type": "int",
+          "required": false,
+          "description": "Graine du RNG (reproductibilite interne seedee).",
+          "bounds": "-2^31..2^31-1"
+        }
+      ],
+      "cost": {
+        "memory": "O(population) individus + O(cities^2) matrice des distances ; bornee par les entrees (par defaut population=100, generations=500)."
+      },
+      "effects": {
+        "expected": [
+          "best_tour : liste ordonnee des noms de villes (un tour)",
+          "distance : longueur du tour cyclique (somme euclidienne, retour a la ville de depart)",
+          "history : longueur du meilleur tour par generation (courbe de convergence)"
+        ],
+        "side_effects": []
+      },
+      "invariants": [
+        {
+          "statement": "Deux runs avec les memes entrees produisent le meme tour et la meme distance (reproductibilite seedee interne).",
+          "witness": "scripts: test_mgs_tsp_core.py ; le driver porte DRIVER_VERSION aligne sur le service."
+        },
+        {
+          "statement": "best_tour est une permutation des villes d'entree (chaque ville exactement une fois).",
+          "witness": "mgs_tsp_core.run retourne [cities[gene][0] for gene in best] sur un tour de genes 0..n-1."
+        }
+      ],
+      "failures": [
+        {
+          "code": 2,
+          "message": "entree invalide : JSON illisible, corps hors bornes (<4 ou >200 villes, coordonnees non finies, algorithme inconnu, parametre hors bornes)."
+        },
+        {
+          "code": 3,
+          "message": "echec de l'optimisation : le coeur n'a pas produit de tour."
+        }
+      ],
+      "permissions": {
+        "idempotent": true,
+        "recovery": "L'appel est stateless : un echec se re-joue tel quel. Le service FastAPI (mgs_tsp_service.py) et le driver CLI reexposent le meme coeur mgs_tsp_core.run.",
+        "permissions": []
+      }
+    }
+  ]
+}

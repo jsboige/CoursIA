@@ -12,6 +12,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/repertoires-plats-census.yml"
 DETECTOR = "scripts/ci/flat_dirs/check_flat_dirs.py"
+CANON = "docs/reference/canon-fichiers-plats.json"
 UNIT_TESTS = "scripts/ci/tests/test_check_flat_dirs.py"
 SELECT = "Selection des outils et de la base"
 SELF_TEST = "Detector self-test (positive + negative control)"
@@ -69,7 +70,7 @@ def _base_repo(tmp_path):
     _git(repo, "init", "-b", "base")
     (repo / "README.md").write_text("fixture\n", encoding="utf-8")
     _commit(repo, "base root")
-    for relative in (DETECTOR, UNIT_TESTS):
+    for relative in (DETECTOR, UNIT_TESTS, CANON):
         destination = repo / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes((ROOT / relative).read_bytes())
@@ -111,7 +112,9 @@ def test_ancienne_branche_utilise_les_outils_base_et_signale_ajout(tmp_path):
     _git(repo, "checkout", "-b", "old-pr", f"{base_sha}^")
     (repo / "scripts/ci").mkdir(parents=True)
     (repo / "scripts/ci/nouveau.py").write_text("VALUE = 1\n", encoding="utf-8")
-    _commit(repo, "add a flat file")
+    (repo / ".github/workflows").mkdir(parents=True)
+    (repo / ".github/workflows/ancien-temoin.yml").touch()
+    _commit(repo, "add a flat file and workflow")
 
     env = _workflow_env(tmp_path, base_sha)
     _select_tools(repo, env)
@@ -120,10 +123,13 @@ def test_ancienne_branche_utilise_les_outils_base_et_signale_ajout(tmp_path):
     assert env["FLAT_DIRS_BASE"] == base_sha
     _run_step(repo, SELF_TEST, env)
     _run_step(repo, UNIT_STEP, env)
-    assert "scripts/ci" in _run_step(repo, CENSUS, env).stdout
+    census = _run_step(repo, CENSUS, env)
+    assert "dette de nommage déclarée" in census.stdout
+    assert "workflows hors registre mesurés : 1" in census.stdout
     ratchet = _run_step(repo, RATCHET, env)
     assert "::warning::flat-dirs:" in ratchet.stdout
     assert "nouveau.py" in ratchet.stdout
+    assert "Nouveau workflow hors registre : .github/workflows/ancien-temoin.yml" in ratchet.stdout
     assert "scripts/ci/nouveau.py" in Path(env["GITHUB_STEP_SUMMARY"]).read_text()
 
 

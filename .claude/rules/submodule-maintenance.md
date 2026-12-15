@@ -45,6 +45,8 @@ done
 
 **Ordre obligatoire** (déjà porté par le `CLAUDE.md` global) : commiter **dedans** d'abord, pousser, **puis** bumper le pointeur parent. Jamais l'inverse.
 
+**Cadence : un bump hebdomadaire par défaut, pour les cinq sous-modules** (mandat user 2026-12-09, verbatim : « hebdo par défaut ça me parait bien pour tous nos sous-modules »). La dérive se mesure à chaque cycle ; le pointeur, lui, avance **au plus une fois par semaine et par sous-module**, le lundi, jour où Dependabot ouvre ses PRs. Les sous-modules hors Dependabot partent ensemble dans **une seule** PR d'ai-01, lane propriétaire des bumps. Un bump hors calendrier n'est légitime que si un carnet de CoursIA a besoin d'un commit amont : la PR nomme le carnet et ce qu'il lui faut. Aucune autre lane ne prend un bump de pointeur comme grain.
+
 ## Règle HARD 3 — l'absence de gate est le défaut, pas les PRs qui dorment
 
 Avant de traiter un backlog de sous-module comme de la négligence, **vérifier qu'un gate existe et se déclenche**. Trois PRs dormantes sous un dépôt sans gate ne sont pas trois oublis : c'est **un** défaut structurel, et le corriger vaut mieux que relancer les auteurs. Le manque de CI se traite en **issue de suivi nommée**, pas en reproche de lane.
@@ -95,9 +97,8 @@ Une lane sans grain peut être servie par un sous-module : son backlog fait part
 
 `Z3.Linq` et `Argumentum` pointent toujours vers la tête de leur branche, et se modifient depuis le dépôt principal.
 
-- **Suivre** : `Z3.Linq` (`branch = main`) et `Argumentum` (`branch = master`) déclarent leur branche dans `.gitmodules`. `.github/dependabot.yml` (écosystème `gitsubmodule`) ouvre chaque jour la PR de bump quand elle avance. Cette PR passe le gate et B.0 comme les autres ; pour un sous-module à l'état 3 (R3), elle cite le run vert de la branche par défaut, et elle nomme les notebooks qui lisent des fichiers du sous-module.
+- **Suivre** : `Z3.Linq` (`branch = main`) et `Argumentum` (`branch = master`) déclarent leur branche dans `.gitmodules`. `.github/dependabot.yml` (écosystème `gitsubmodule`) ouvre chaque lundi la PR de bump quand elle a avancé (cadence de R2). Cette PR passe le gate et B.0 comme les autres ; pour un sous-module à l'état 3 (R3), elle cite le run vert de la branche par défaut, et elle nomme les notebooks qui lisent des fichiers du sous-module.
 - **Modifier depuis CoursIA** : `git submodule update --remote <chemin>`, puis `git -C <chemin> switch <branche>`, commit **dedans**, push, et enfin le bump (ordre de R2). On ne commite jamais sur une tête détachée.
-- Pour ces deux sous-modules, une dérive mesurée par R2 n'est plus une veille : c'est une PR de bump qui attend son merge.
 - **Tag `Grain:`** : une PR Dependabot n'en porte pas, et le gate d'entrée la refuse sans lui. ai-01, lane propriétaire des bumps, l'ajoute au body à l'arrivée (`Grain: LIGHT/infra -- lane myia-ai-01:CoursIA`) ; l'évènement `edited` relance les gardes, et le dossier reste tiers.
 
 ## Voir aussi

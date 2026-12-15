@@ -62,7 +62,7 @@
 | 25 | `MyIA.AI.Notebooks/GenAI/FineTuning/README.md` L95 | Apprenant fine-tuning modèles | Variable | Schéma Phase 1-3 | **INTEGRATE** |
 | 26 | `MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md` L61 + L226 | Apprenant RAG / Kernel Memory | Variable | « Parcours de lecture par niveau » tabulaire (Débutant+ / Intermédiaire / Avancé / Pratique) | **RELOCATE** — table « niveau » la plus propre du dépôt, modèle à exporter |
 | 27 | `MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md` L91 | Apprenant Semantic Kernel | Variable | « Parcours recommandé » | **INTEGRATE** — branche du GenAI rush |
-| 28 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/ROO-GUIDED-PATH.md` | Apprenant Roo Code (tutor agent intégré) | Variable | « Parcours progressif » lié à un outil spécifique | **ARCHIVE** — chemin agent-tutor, hors syllabus général |
+| 28 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/docs/ROO-GUIDED-PATH.md` | Apprenant Roo Code (tutor agent intégré) | Variable | « Parcours progressif » lié à un outil spécifique | **ARCHIVE** — chemin agent-tutor, hors syllabus général |
 | 29 | `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/.../livresagites-parcours.md` | Cas d'usage industriel WordPress + LLM | 5 parcours numérotés (0-4) | Monolithique | **INTEGRATE** — modèle « N parcours numérotés » pour un cas d'usage ; à ne pas intégrer tel quel (trop long), à scinder |
 | 30 | `MyIA.AI.Notebooks/RL/README.md` L75-99 | Apprenant reinforcement learning | Variable | « Parcours d'apprentissage » | **INTEGRATE** — branche GenAI rush / ML |
 | 31 | `MyIA.AI.Notebooks/Sudoku/README.md` L40-80 + L475-496 | Débutant → Avancé IA symbolique | Débutant / Intermédiaire / Avancé + parcours C#/Python complets | « Parcours par niveau » + parcours complets par langage | **ARCHIVE** — série isolée (standalone), sans lien narratif transverse |
@@ -108,10 +108,10 @@ serve de référence à l'EPIC #13844.
 
 ## Anti-patterns détectés (à NE PAS reproduire dans PARCOURS.md Phase 3)
 
-1. **Redirections vers `MyIA.AI.Notebooks/parcours.qmd`** qui ramène à PARCOURS.md — boucle (cf. EPIC #10921 `index.qmd:L11`).
+1. **Redirections vers `docs/parcours.qmd`** qui ramène à PARCOURS.md — boucle (cf. EPIC #10921 `index.qmd:L11`).
 2. **« Parcours recommandés »** sans durée ni sortie concrète — ce qui flotte (GameTheory Phase 4 implicite).
 3. **Doublons** SmartContracts/01-06 — 6 sous-parcours RÉPÉTENT le parcours parent ; EPIC Phase 2 doit choisir : intégrer parent OU enfants, pas les deux.
-4. **`docs/ROO-GUIDED-PATH.md`** dans `GenAI/Vibe-Coding/` — c'est un parcours d'agent-tutor Roo (auto-référence), pas un parcours d'apprentissage — il ne doit **pas** être dans le curriculum général.
+4. **`MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/docs/ROO-GUIDED-PATH.md`** dans `GenAI/Vibe-Coding/` — c'est un parcours d'agent-tutor Roo (auto-référence), pas un parcours d'apprentissage — il ne doit **pas** être dans le curriculum général.
 
 ## Critère d'acceptation Phase 0 (PR #13846)
 

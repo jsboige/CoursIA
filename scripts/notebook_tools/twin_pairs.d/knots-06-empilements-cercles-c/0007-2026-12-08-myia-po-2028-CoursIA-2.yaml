@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: 9ad29cd029b645a78c7ebc577397536807f743c0
+csharp_sha: 7bd81ead1b68b8400c4081b2a4f95c0f1cb0c2c5
+content_python_sha: d1b57a7116da957209c7c9f6d9b9ff0462552c8ddb37e5002fcc5518f41aa306
+content_csharp_sha: c747da970684a755a15f7e712af3691f4db0d5e8506e36f0099b18433146fe5b
+reason: '3 figures matplotlib Python (vue d''ensemble, zoom emp8, convergence Riemann
+  mapping) visualisent des grandeurs deja calculees des deux cotes ; le jumeau C#
+  presente les memes grandeurs en tableaux et porte les memes 7 sections ; ecart de
+  medium de presentation (figure vs tableau), parite semantique preservee. Audit firsthand
+  des deux carnets : emp8, rayons, carte conforme Schwarz-Christoffel, convergence
+  presentes des deux cotes. PR 30977, issue 27245.'
+audit_kind: manual

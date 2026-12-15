@@ -77,6 +77,104 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
+    """Deux imports reels restent visibles apres une magic d'affichage."""
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+            ["%matplotlib inline\nimport premier\nfrom second import demo"])
+    for nom in ("premier", "second", "cache"):
+        _ecrire(racine, f"MyIA.AI.Notebooks/Serie/{nom}.py", "def demo(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/premier.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/second.py" in rapport["exposes"]
+    assert rapport["orphelins_non_couverts"] == ["MyIA.AI.Notebooks/Serie/cache.py"]
+
+
+@pytest.mark.parametrize("exemple", [
+    "",
+    'texte = """\n#!csharp\nimport cache\n"""\n',
+], ids=["imports-seuls", "selecteur-dans-chaine"])
+def test_preambule_autoreload_conserve_le_rapport_des_imports(tmp_path, exemple):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    carnet = f"{serie}/Carnet.ipynb"
+    imports = exemple + "import premier\nfrom second import demo"
+    for nom in ("premier", "second", "cache"):
+        _ecrire(racine, f"{serie}/{nom}.py", "def demo(): return 1")
+    _carnet(racine, carnet, [imports])
+    temoin = cpo.analyser(racine)
+
+    _carnet(racine, carnet, [
+        "# Recharger les modules locaux\n%load_ext autoreload\n%autoreload 2\n" + imports
+    ])
+    rapport = cpo.analyser(racine)
+    assert rapport == temoin
+    assert rapport["exposes"] == [f"{serie}/premier.py", f"{serie}/second.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/cache.py"]
+
+
+@pytest.mark.parametrize("source", [
+    "%load_ext autoreload\n%autoreload 1\nimport faux",
+    "%autoreload 2\nimport faux",
+    "%load_ext autoreload\nimport faux",
+    "x = 1\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "%%bash\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "#!csharp\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "%load_ext autoreload\n%autoreload 2\n#!csharp\nimport faux",
+    'texte = """\n%load_ext autoreload\n%autoreload 2\nimport faux\n"""',
+], ids=["autre-mode", "sans-extension", "sans-mode", "apres-code", "shell",
+        "selecteur-csharp-initial", "selecteur-csharp-apres", "chaine"])
+def test_directives_hors_preambule_ne_creent_pas_d_import(tmp_path, source):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", [source, "import voisin"])
+    for nom in ("faux", "voisin"):
+        _ecrire(racine, f"{serie}/{nom}.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == [f"{serie}/voisin.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
+
+
+@pytest.mark.parametrize(("kernelspec", "metadata_cellule"), [
+    ({"name": ".net-csharp", "language": "C#", "display_name": ".NET (C#)"}, {}),
+    ({"name": "python3", "language": "python", "display_name": "Python"},
+     {"polyglot_notebook": {"kernelName": "csharp"}}),
+], ids=["noyau-csharp", "cellule-polyglotte-csharp"])
+def test_preambule_des_cellules_non_python_est_ignore(tmp_path, kernelspec, metadata_cellule):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    cellule = {"cell_type": "code", "id": "temoin", "metadata": metadata_cellule,
+               "execution_count": None, "outputs": [],
+               "source": "%load_ext autoreload\n%autoreload 2\nimport faux"}
+    carnet = {"nbformat": 4, "nbformat_minor": 5,
+              "metadata": {"kernelspec": kernelspec}, "cells": [cellule]}
+    _ecrire(racine, f"{serie}/Carnet.ipynb", json.dumps(carnet))
+    _ecrire(racine, f"{serie}/faux.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == []
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
+
+
+def test_le_preambule_ipython_ne_valide_pas_un_import_transitif_dans_un_module(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["import visible"])
+    _ecrire(racine, f"{serie}/visible.py", "%load_ext autoreload\n%autoreload 2\nimport faux")
+    _ecrire(racine, f"{serie}/faux.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == [f"{serie}/visible.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
+
+
+def test_magic_dans_chaine_et_cellule_shell_ne_sont_pas_du_python():
+    """Ne jamais inventer un import dans une chaine ou une cellule shell."""
+    sources = [
+        'texte = """\n%matplotlib inline\nimport faux\n"""',
+        '%%bash\n%matplotlib inline\nimport faux_shell',
+    ]
+    assert cpo._imports_de_sources(sources) == []
+
+
 def test_un_module_non_importe_est_signale(tmp_path):
     """Le cas nominal : un module que rien n'atteint est signale."""
     racine = _arbre(tmp_path)

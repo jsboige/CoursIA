@@ -6,7 +6,7 @@ numerotee** (prefixe de serie + numero + accretion) et non le repertoire.
 Ce qui est teste ici, et pourquoi :
 
 1. **L'unite.** `Lean-13`, `Lean-13b` .. `Lean-13h` sont **une** famille ;
-   `ICT-12` et `ICT-12b` .. `ICT-12e` en sont une autre. Un carnet sans
+   `ICT-08` et `ICT-08b` .. `ICT-08e` en sont une autre. Un carnet sans
    prefixe de serie appartient a la famille du dossier qui le porte. La
    comparaison du numero est **numerique** : `Audio-04` et `Audio-4` ne
    font pas deux familles.
@@ -85,9 +85,9 @@ RECENT = "2026-11-29T08:00:00+00:00"
     ("Lean-13b-CHSH-Tsirelson-Native.ipynb", "Lean-13"),
     ("Lean-13c-CHSH-Landau-Saturation.ipynb", "Lean-13"),
     ("Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb", "Lean-13"),
-    ("ICT-12-ValenceFieldsAndAnimats-Python.ipynb", "ICT-12"),
-    ("ICT-12b-LearnedValence-Python.ipynb", "ICT-12"),
-    ("ICT-12e-Value-of-Information-Animat-Python.ipynb", "ICT-12"),
+    ("ICT-08-ValenceFieldsAndAnimats-Python.ipynb", "ICT-08"),
+    ("ICT-08b-LearnedValence-Python.ipynb", "ICT-08"),
+    ("ICT-08e-Value-of-Information-Animat-Python.ipynb", "ICT-08"),
     ("Complexity-03g-Barrieres.ipynb", "Complexity-03"),
 ])
 def test_la_famille_reunit_le_prefixe_et_le_numero(nom, attendu):
@@ -97,15 +97,15 @@ def test_la_famille_reunit_le_prefixe_et_le_numero(nom, attendu):
 
 
 def test_le_prefixe_de_serie_prime_sur_le_dossier():
-    """`ICT-12` est dans un dossier `ICT-Series` : le prefixe gagne.
+    """`ICT-08` est dans un dossier `ICT-Series` : le prefixe gagne.
 
     Le dossier ne porte pas de numero, mais le prefixe de serie est dans le
     NOM du carnet : c'est lui qui fait la famille.
     """
     famille = census.family_of(
-        Path("IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/"
-             "ICT-12b-LearnedValence-Python.ipynb"))
-    assert famille.label == "ICT-12"
+        Path("IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/"
+             "ICT-08b-LearnedValence-Python.ipynb"))
+    assert famille.label == "ICT-08"
 
 
 def test_sans_prefixe_la_famille_est_le_dossier():
@@ -191,7 +191,7 @@ def test_une_lettre_d_accretion_fait_la_forme_de_sous_serie(tmp_path):
 def test_un_sous_repertoire_propre_fait_la_forme_de_sous_serie(tmp_path):
     """Seconde forme de la descendance : le carnet est seul dans son dossier.
 
-    `ICT-12-ValenceFieldsAndAnimats/` ne porte qu'un carnet : c'est un
+    `ICT-08-ValenceFieldsAndAnimats/` ne porte qu'un carnet : c'est un
     sous-repertoire, pas un dossier de serie.
     """
     racine = _mini_depot(tmp_path)
@@ -228,8 +228,8 @@ def test_les_jumeaux_font_un_seul_concept():
 
 
 def test_les_concepts_distincts_ne_sont_pas_apparies():
-    assert (census.concept_of(Path("ICT-12-ValenceFieldsAndAnimats-Python.ipynb"))
-            != census.concept_of(Path("ICT-12b-LearnedValence-Python.ipynb")))
+    assert (census.concept_of(Path("ICT-08-ValenceFieldsAndAnimats-Python.ipynb"))
+            != census.concept_of(Path("ICT-08b-LearnedValence-Python.ipynb")))
 
 
 # --------------------------------------------------------------------------

@@ -23304,7 +23304,7 @@ else:
     print(""Le même contrat ok / invalid / error est servi par structured_outputs_service.py (FastAPI, choix mesuré au point 3 du pli 0 v2)."")",,,,,,,,f24be31f76d0ab8f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,d3b193d9,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,7cb7e45c,markdown,fr,11663ab29b81cd7b,"# 3b. Décisions typées « système 1 » : décider sans générer
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,7cb7e45c,markdown,fr,420f884dec9a5790,"# 3b. Décisions typées « système 1 » : décider sans générer
 **Navigation** : [Index](README.md) | [<< Précédent](03_Structured_Outputs.ipynb) | [Suivant >>](03c_Constrained_Decoding_Python.ipynb)
 
 `03_Structured_Outputs` obtenait une décision d'un LLM **en la générant** : on force le modèle à
@@ -23318,8 +23318,15 @@ contrat public le plus répandu définit trois types de questions : `choice` (ca
 `score` (ordinal) et `noul` (binaire). Une dizaine d'implémentations ouvertes le servent déjà.
 
 Ce notebook pose la question que le dépôt ne posait nulle part : **quand un petit modèle de
-décision suffit-il, et que perd-on hors du domaine d'entraînement ?** Pour y répondre, il compare
-sur les *mêmes questions typées* six familles, du tout-appris au tout-lu :
+décision suffit-il, et que perd-on hors du domaine d'entraînement ?** Il en garde le **fil** :
+le contrat, le banc, les deux références légères (témoin classique, LLM gelé lu sur ses logits),
+le comportement **hors domaine** (§11), les exercices et le verdict. Les **quatre moteurs de
+décision externes** (jevlike, laya, von, kev), leur **calibration** et le **témoin génératif**
+occupent l'accrétion [03b-Part1-MoteursExternes](03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb),
+sur le même contrat et le même banc.
+
+Voici le paysage des six familles comparées, du tout-appris au tout-lu, avec le coût par
+question de chacune — les quatre moteurs externes sont mesurés dans l'accrétion :
 
 | Famille | Principe | Coût par question |
 |---|---|---|
@@ -23328,39 +23335,36 @@ sur les *mêmes questions typées* six familles, du tout-appris au tout-lu :
 | **jevlike, tête d'attention fine-tunée** | un mini-modèle entraîné *pour le contrat* : chaque option est une requête d'attention sur le contexte | une passe de forward (CPU) |
 | **laya, von — moteurs de décision pré-entraînés** | un encodeur ModernBERT + tête de décision entraînés massivement au contrat (zéro-shot), affinables | une passe de forward |
 | **kev — adaptateur LoRA + tête de pointeur** | un modèle de base gelé (Qwen3.5-0.8B) affiné par LoRA, plus une tête qui note chaque option déclarée | une passe de forward |
-
-jevlike (tranche 2 de l'issue #17883), laya (tranche 5, §6), von (tranche 6, §7) et
-kev (tranche 7, §8) tournent ici avec le vrai outil. La famille « adaptateur LoRA + tête
-de pointeur », laissée de côté jusque-là, est donc mesurée elle aussi — et non substituée par
-un jouet.
-
-La tranche 3 sort de notre banc : le même contrat y est mesuré sur un **banc tiers public**
-(§11), cas épinglés et vérifiés par digest, et l'écart hors domaine y est comparé à celui des
-systèmes que ce banc rapporte.",,,,,,,,11663ab29b81cd7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,b24031dd,code,fr,07487a529bfbb0c9,"import math
+",,,,,,,,420f884dec9a5790,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,b24031dd,code,fr,8fef27bbeadef132,"# Dépendances communes a tout le carnet : math, numpy, torch et matplotlib.
+import math
 
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
 
+# Graine fixe : les decoupages et tirages sont reproductibles d'une execution a l'autre.
 SEED = 42
 np.random.seed(SEED)
 torch.manual_seed(SEED)
+# GPU si disponible, sinon CPU : le carnet tourne sur les deux sans changement de code.
 DEVICE = ""cuda"" if torch.cuda.is_available() else ""cpu""
-print(""Périphérique d'exécution :"", DEVICE)",,,,,,,,07487a529bfbb0c9,,,,,,,,,,,,,,,
+print(""Périphérique d'exécution :"", DEVICE)",,,,,,,,8fef27bbeadef132,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,b467468b,markdown,fr,10eae8aa5a11bdaa,"## 1. Le contrat : des questions typées, un espace de réponses fermé
 
 Une question typée déclare **à l'avance** l'espace des réponses possibles. Pour le type
 `choice`, on déclare les N options ; le modèle ne rend jamais autre chose qu'une distribution
 sur ces N options. Le type `noul` est le cas binaire (nommé d'après ses deux options),
 et le type `score` déclare une échelle ordinale de niveaux.",,,,,,,,10eae8aa5a11bdaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,f62311e1,code,fr,2fc3474aa955e9a1,"CHOICE, NOUL, SCORE = ""choice"", ""noul"", ""score""
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,f62311e1,code,fr,9a9d202fffed1966,"# Les trois types de question du contrat : choix multiple, binaire, echelle ordinale.
+CHOICE, NOUL, SCORE = ""choice"", ""noul"", ""score""
 
 
 class Question:
     """"""Une question typée : un état soumis au modèle + un espace de réponses déclaré.""""""
 
     def __init__(self, kind, state, options):
+        # Une question declare son type, son etat et SON ESPACE FERME de reponses.
         assert kind in (CHOICE, NOUL, SCORE)
         assert len(options) >= 2
         self.kind = kind
@@ -23373,22 +23377,25 @@ class Question:
         C'est tout le contrat : quoi que produise un moteur, la réponse vit dans
         l'espace fermé des options déclarées.
         """"""
+        # Softmax stabilise : centrer sur le max avant l'exponentielle evite le surcout numerique.
         s = np.asarray(scores, dtype=float)
         z = (s - s.max()) / temperature
         p = np.exp(z)
         return p / p.sum()
 
 
+# Demo du contrat : un vecteur de scores arbitraire est ramene a l'espace ferme declare.
 q = Question(
     CHOICE,
     ""Ma carte bleue a été refusée trois fois ce matin sur le site"",
     (""compte"", ""facturation"", ""livraison"", ""technique""),
 )
+# Scores choisis a la main (pas une vraie sortie de modele) pour montrer le mecanisme.
 p_demo = q.decide([0.05, 0.10, 0.80, 0.05])
 print(""État     :"", q.state)
 print(""Options  :"", q.options)
 print(""Distribution :"", dict(zip(q.options, p_demo.round(3))))
-print(""Décision :"", q.options[int(p_demo.argmax())], ""| confiance :"", round(float(p_demo.max()), 3))",,,,,,,,2fc3474aa955e9a1,,,,,,,,,,,,,,,
+print(""Décision :"", q.options[int(p_demo.argmax())], ""| confiance :"", round(float(p_demo.max()), 3))",,,,,,,,9a9d202fffed1966,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,c530ef65,markdown,fr,7de37db32ca8febc,"### Lecture du résultat
 
 La distribution sort **par construction** sur l'espace déclaré : une « erreur de type »
@@ -23413,8 +23420,9 @@ Ce banc est **volontairement petit** : il sert la mécanique (contrat, familles,
 la conclusion scientifique. L'écart d'exactitude zéro-shot **hors domaine** documenté dans
 l'issue (~26 points sur un banc indépendant de 49 tâches) exige un banc externe — c'est la
 tranche suivante, déclarée comme telle.",,,,,,,,5b9c3f285cec63ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,b7823eeb,code,fr,c3cc9e55a17fd658,"CLASSES = (""compte"", ""facturation"", ""livraison"", ""technique"")  # ordre alphabetique, stable
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,b7823eeb,code,fr,e370be1cc5dfa683,"CLASSES = (""compte"", ""facturation"", ""livraison"", ""technique"")  # ordre alphabetique, stable
 
+# Banc didactique embarque : 12 tickets de support par classe, rediges pour ce depot.
 TICKETS = {
     ""compte"": [
         ""Je n'arrive pas a me connecter a mon compte depuis ce matin"",
@@ -23474,8 +23482,10 @@ TICKETS = {
     ],
 }
 
+# Controle : le banc couvre bien les 4 classes, 12 tickets chacune.
 assert set(TICKETS) == set(CLASSES) and all(len(v) == 12 for v in TICKETS.values())
 
+# Decoupage deterministe : 6 tickets par classe en train, 3 en calibration, 3 en test.
 X_train, X_cal, X_test, y_train, y_cal, y_test = [], [], [], [], [], []
 for c in CLASSES:
     tickets = TICKETS[c]
@@ -23486,18 +23496,21 @@ for c in CLASSES:
     y_cal += [c] * 3
     y_test += [c] * 3
 
+# Index entiers de classe, pour comparer aux argmax des distributions.
 y_train_idx = np.array([CLASSES.index(c) for c in y_train])
 y_cal_idx = np.array([CLASSES.index(c) for c in y_cal])
 y_test_idx = np.array([CLASSES.index(c) for c in y_test])
 
+# Controle du decoupage (24 / 12 / 12) et un exemple de test affiche.
 print(f""train={len(X_train)}  calibration={len(X_cal)}  test={len(X_test)}"")
-print(""exemple test :"", X_test[0], ""->"", y_test[0])",,,,,,,,c3cc9e55a17fd658,,,,,,,,,,,,,,,
+print(""exemple test :"", X_test[0], ""->"", y_test[0])",,,,,,,,e370be1cc5dfa683,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,1e82d9fd,markdown,fr,485e4c89178f64a3,"## 3. Témoin classique : TF-IDF + régression logistique
 
 La base contre laquelle tout le reste doit se mesurer : un classifieur fine-tuné sur un jeu
 d'étiquettes fixe. C'est la famille que l'industrie utilisait avant les LLM — et sur son
 domaine d'entraînement, elle reste très difficile à battre au rapport qualité/prix.",,,,,,,,485e4c89178f64a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,633e56b6,code,fr,e602628d1ec3c8d3,"from sklearn.feature_extraction.text import TfidfVectorizer
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,633e56b6,code,fr,799ed96d9369196b,"# Le temoin classique : TF-IDF (n-grammes 1-2) + regression logistique, fine-tune sur le train.
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 
@@ -23511,11 +23524,12 @@ assert tuple(clf.classes_) == CLASSES
 P_clf_test = clf.predict_proba(X_test)          # colonnes alignees sur CLASSES
 P_clf_cal = clf.predict_proba(X_cal)
 
+# Exactitude brute sur le test : on compare l'argmax des probas a l'etiquette.
 acc_clf = float((P_clf_test.argmax(1) == y_test_idx).mean())
 print(f""Exactitude du temoin classique sur le test : {acc_clf:.3f}"")
 for state, true_c, p in zip(X_test[:4], y_test[:4], P_clf_test[:4]):
     pred = CLASSES[int(p.argmax())]
-    print(f""  {true_c:12s} predit={pred:12s} p={p.max():.2f}  | {state[:50]}"")",,,,,,,,e602628d1ec3c8d3,,,,,,,,,,,,,,,
+    print(f""  {true_c:12s} predit={pred:12s} p={p.max():.2f}  | {state[:50]}"")",,,,,,,,799ed96d9369196b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,c5789cec,markdown,fr,365210f5325fe5e1,"### Lecture du résultat
 
 Exactitude mesurée : **0,500** — la moitié du test seulement. Vingt-quatre tickets
@@ -23532,14 +23546,16 @@ prend un LLM déjà servi, on lui soumet l'état et les options déclarées, et 
 une réponse, on lit pour chaque option sa **log-probabilité totale** comme continuation de la
 question. La distribution sur les options est le softmax de ces scores. Le modèle ne génère
 rien : une seule passe de forward par option.",,,,,,,,8afda131744a63d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61e9ed86,code,fr,aadcc8244b17890e,"from transformers import AutoModelForCausalLM, AutoTokenizer
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61e9ed86,code,fr,365ea4cb3954498b,"# Le modele gele (0,5B) : aucun entraînement, on lit ses probas ; .eval() desactive le dropout.
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL_ID = ""Qwen/Qwen2.5-0.5B-Instruct""  # deja present dans le cache local, aucun telechargement
 tok = AutoTokenizer.from_pretrained(MODEL_ID)
 llm = AutoModelForCausalLM.from_pretrained(MODEL_ID).to(DEVICE).eval()
+# Nombre de parametres affiche : le marqueur chiffre de la famille « LLM gele ».
 n_params = sum(p.numel() for p in llm.parameters())
-print(f""Modele charge : {MODEL_ID} ({n_params/1e6:.0f} M parametres, {DEVICE})"")",,,,,,,,aadcc8244b17890e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61f58e2e,code,fr,0f2d1350a75384b1,"def option_scores(state, options):
+print(f""Modele charge : {MODEL_ID} ({n_params/1e6:.0f} M parametres, {DEVICE})"")",,,,,,,,365ea4cb3954498b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61f58e2e,code,fr,f75f46adcb2523de,"def option_scores(state, options):
     """"""Log-prob totale de chaque option comme reponse, sans generation.
 
     Pour chaque option, une seule passe de forward sur (question + option) :
@@ -23555,6 +23571,7 @@ MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61f58e2e,code,fr
         tokenize=False,
         add_generation_prompt=True,
     )
+    # Le prefix (question) est commun a toutes les options ; seules les options varient.
     prefix = tok(chat, return_tensors=""pt"").input_ids.to(DEVICE)
     scores = []
     for opt in options:
@@ -23564,19 +23581,22 @@ MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,61f58e2e,code,fr
             logits = llm(seq).logits
         logprobs = torch.log_softmax(logits.float(), dim=-1)
         n_pref = prefix.shape[1]
+        # Score d'une option = somme des log-probas de ses jetons, conditionnees au prefix.
         s = logprobs[0, n_pref - 1 : -1, :].gather(-1, ids[0].unsqueeze(-1)).sum().item()
         scores.append(s)
     return np.array(scores)
 
 
+# Scores zero-shot du LLM gele sur les 12 tickets du test, puis distribution via le contrat.
 S_test_llm = np.stack([option_scores(x, CLASSES) for x in X_test])
 P_llm_test = np.stack([Question(CHOICE, x, CLASSES).decide(s) for x, s in zip(X_test, S_test_llm)])
 
+# Exactitude du LLM gele sur le test, a comparer au temoin classique du §3.
 acc_llm = float((P_llm_test.argmax(1) == y_test_idx).mean())
 print(f""Exactitude du LLM gele (zero-shot, sans entrainement) sur le test : {acc_llm:.3f}"")
 for state, true_c, p in zip(X_test[:4], y_test[:4], P_llm_test[:4]):
     pred = CLASSES[int(p.argmax())]
-    print(f""  {true_c:12s} predit={pred:12s} p={p.max():.2f}  | {state[:50]}"")",,,,,,,,0f2d1350a75384b1,,,,,,,,,,,,,,,
+    print(f""  {true_c:12s} predit={pred:12s} p={p.max():.2f}  | {state[:50]}"")",,,,,,,,f75f46adcb2523de,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,3678c8ba,markdown,fr,fd7b99486c71ac8e,"### Lecture du résultat
 
 Deux lectures, et elles ne se recouvrent pas :
@@ -24976,7 +24996,7 @@ le digest publié** (`cases/hashes.json`). Ce digest ne porte pas sur les octets
 sur son contenu **canonisé** (JSON trié, séparateurs compacts) : la cellule suivante réplique leur
 canonisation, pour que le verrou couvre la sémantique du banc et non sa mise en forme.
 ",,,,,,,,4e3906047413e2ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,46685257,code,fr,7beb3d2b1d496c7d,"import collections
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,46685257,code,fr,a916817e5a72a5ad,"import collections
 import hashlib
 import json
 import os
@@ -24984,8 +25004,10 @@ import tempfile
 import tomllib
 import urllib.request
 
+# Banc tiers public (classifier-benchmark) epingle a un commit : les resultats sont reproductibles.
 BANC_SHA = ""afb83bee3b74064ae5a5d58c05b352a8d0ef7240""
 BANC_BASE = f""https://raw.githubusercontent.com/jabr/classifier-benchmark/{BANC_SHA}""
+# Cache local des fichiers du banc : telecharge une fois, puis relis depuis le disque.
 BANC_DIR = os.path.join(tempfile.gettempdir(), ""banc_system_one"")
 os.makedirs(BANC_DIR, exist_ok=True)
 
@@ -25017,6 +25039,7 @@ def charge_suite(nom):
     Le digest publie porte sur json.dumps(blob, sort_keys=True, separateurs compacts) :
     on replique cette canonisation, donc le verrou couvre le contenu, pas la mise en forme.
     """"""
+    # Les fichiers de reference ne sont re-telecharges que s'ils ne sont pas deja en cache.
     chemin_hashes = telecharge_banc(""cases/hashes.json"", os.path.join(BANC_DIR, ""hashes.json""))
     hashes = json.load(open(chemin_hashes, encoding=""utf-8""))
     chemin = telecharge_banc(f""cases/{nom}.toml"", os.path.join(BANC_DIR, f""{nom}.toml""))
@@ -25033,22 +25056,25 @@ def charge_suite(nom):
             for t in tasks
         ],
     }
+    # Canonisation identique a celle publiee : le digest couvre le contenu, pas la forme.
     canonique = json.dumps(blob, sort_keys=True, ensure_ascii=False, separators=("","", "":""))
     digest = hashlib.sha256(canonique.encode(""utf-8"")).hexdigest()
     attendu = hashes[nom][""sha256""]
+    # Verrou d'integrite : un banc modifie sous nos pieds ferait echouer ce test.
     assert digest == attendu, f""{nom} : digest {digest} != {attendu} — banc modifie sous nos pieds""
     print(f""  verrou {nom} : sha256 {digest[:16]}... conforme ({hashes[nom]['tasks']} taches, {hashes[nom]['cases']} cas)"")
     return tasks
 
 
+# Les deux versions du banc, verrouillees : v1 (petit) et v2 (grand, avec taches nouvelles).
 BANC_V1 = charge_suite(""v1"")
 BANC_V2 = charge_suite(""v2"")
+# Resume des deux suites chargees et verrouillees.
 print(
     f""banc epingle au commit {BANC_SHA[:12]} — ""
     f""v1 : {len(BANC_V1)} taches, {sum(len(t['cases']) for t in BANC_V1)} cas ; ""
     f""v2 : {len(BANC_V2)} taches, {sum(len(t['cases']) for t in BANC_V2)} cas""
-)
-",,,,,,,,7beb3d2b1d496c7d,,,,,,,,,,,,,,,
+)",,,,,,,,a916817e5a72a5ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,392456de,markdown,fr,3e492b6626858d10,"### Protocole de mesure — ce qui est déclaré, ce qui est comparé
 
 Trois choix, déclarés pour que l'écart mesuré ne soit pas un artefact :
@@ -25067,7 +25093,7 @@ Le coût est de l'ordre de 250 à 320 ms par cas selon la suite ; v2 complète f
 ~4,6 minutes. C'est le prix
 de la mesure hors domaine, et il est annoncé ici pour que la cellule suivante ne surprenne personne.
 ",,,,,,,,3e492b6626858d10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,bc8960a9,code,fr,bac954aec1d237de,"import time
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,bc8960a9,code,fr,d1de4231d36de8e8,"import time
 
 # Ecarts v1 -> v2 rapportes par results/benchmark.md du banc, au commit epingle (cites en §11).
 RAPPORTES = [
@@ -25081,9 +25107,11 @@ RAPPORTES = [
 ]
 
 
+# Espace de reponses declare par le type, adapte au format du banc tiers.
 def options_banc(task):
     """"""Espace de reponses declare par le type : cles (choice), true/false (noul), indices (score).""""""
     t = task[""type""]
+    # choice -> cles des criteres ; noul -> true/false ; score -> indices de niveau.
     if t == ""choice"":
         return tuple(task[""question""][""criteria""].keys())
     if t == ""noul"":
@@ -25094,6 +25122,7 @@ def options_banc(task):
 def prompt_banc(task, state):
     """"""Gabarit declare (cellule precedente) : enonce, criteres, entree, espace de reponses.""""""
     q, t = task[""question""], task[""type""]
+    # Montee en charge du gabarit : enonce + criteres + entree + consigne d'espace ferme.
     lignes = [q[""instructions""], """"]
     if t == ""choice"":
         lignes += [f""- {k}: {v}"" for k, v in q[""criteria""].items()]
@@ -25110,6 +25139,7 @@ def scores_banc(task, state):
         tokenize=False,
         add_generation_prompt=True,
     )
+    # Meme prefix commun que le §4 ; on variera seulement l'option.
     prefix = tok(chat, return_tensors=""pt"").input_ids.to(DEVICE)
     scores = []
     for opt in options_banc(task):
@@ -25119,6 +25149,7 @@ def scores_banc(task, state):
             logits = llm(seq).logits
         logprobs = torch.log_softmax(logits.float(), dim=-1)
         n_pref = prefix.shape[1]
+        # Log-prob totale de l'option, somme des log-probas de ses jetons.
         s = logprobs[0, n_pref - 1 : -1, :].gather(-1, ids[0].unsqueeze(-1)).sum().item()
         scores.append(s)
     return np.array(scores)
@@ -25126,6 +25157,7 @@ def scores_banc(task, state):
 
 def etiquettes_banc(task, case):
     """"""(prediction, attendu) comparables : booleens -> true/false, indices de niveau -> chaines.""""""
+    # On ramene prediction et attendu au meme format (chaine) pour la comparaison.
     pred = options_banc(task)[int(np.argmax(scores_banc(task, case[""state""])))]
     exp = case[""expected""]
     if isinstance(exp, bool):
@@ -25137,9 +25169,11 @@ def etiquettes_banc(task, case):
 
 def evalue_banc(tasks, groupe=False):
     """"""Exactitude micro + par type (+ par groupe : 'prolongees' / 'nouvelles').""""""
+    # Compteurs globaux + registres par type et par groupe.
     n_ok = n_tot = 0
     par_type, par_groupe = {}, {}
     t0 = time.time()
+    # Parcours de tous les cas, avec regie par type et (en option) par groupe.
     for task in tasks:
         for case in task[""cases""]:
             pred, exp = etiquettes_banc(task, case)
@@ -25155,6 +25189,7 @@ def evalue_banc(tasks, groupe=False):
                 dg[0] += ok
                 dg[1] += 1
     dt = time.time() - t0
+    # Ligne de resume : exactitude globale, puis par type et par groupe.
     print(f""  {n_ok}/{n_tot} = {n_ok / n_tot:.3f} en {dt:.1f}s ({dt / n_tot * 1000:.0f} ms/cas)"")
     for k, (a, b) in sorted(par_type.items()):
         print(f""    type {k:7s} : {a}/{b} = {a / b:.3f}"")
@@ -25166,6 +25201,7 @@ def evalue_banc(tasks, groupe=False):
 def plancher_majoritaire(tasks):
     """"""Classe la plus frequente de chaque tache (plancher trivial, sur les etiquettes du banc).""""""
     ok = tot = 0
+    # Plancher trivial : la classe la plus frequente de chaque tache, sans modele.
     for task in tasks:
         etiquettes = []
         for c in task[""cases""]:
@@ -25180,7 +25216,9 @@ def plancher_majoritaire(tasks):
     return ok / tot
 
 
+# Mesure : exactitude du LLM gele sur les deux versions du banc.
 print(""Banc tiers, LLM gele lu sur ses logits — meme mecanique que le §4 :"")
+# v1 d'abord, puis v2 ; l'ecart v1 -> v2 est la mesure de robustesse.
 print(f""v1 ({sum(len(t['cases']) for t in BANC_V1)} cas) :"")
 acc_v1, _ = evalue_banc(BANC_V1)
 base_v1 = plancher_majoritaire(BANC_V1)
@@ -25190,9 +25228,11 @@ print(f""v2 ({sum(len(t['cases']) for t in BANC_V2)} cas) :"")
 acc_v2, groupes_v2 = evalue_banc(BANC_V2, groupe=True)
 base_v2 = plancher_majoritaire(BANC_V2)
 print(f""    plancher trivial : {base_v2:.3f}"")
+# L'ecart que nous mesurons, a placer cote-a-cote avec ceux du banc.
 ecart = (acc_v2 - acc_v1) * 100
 print(f""ECART v1 -> v2 mesure ici : {ecart:+.1f} points"")
 
+# Graphique : ecarts rapportes (gris) et le notre (rouge), triés du plus grand au plus petit.
 noms = [n for n, _ in RAPPORTES] + [f""LLM gele ({llm.name_or_path.split('/')[-1]})""]
 vals = [v for _, v in RAPPORTES] + [ecart]
 couleurs = [""tab:gray""] * len(RAPPORTES) + [""tab:red""]
@@ -25202,35 +25242,31 @@ fig, ax = plt.subplots(figsize=(7.5, 4.2))
 ax.barh([noms[i] for i in ordre], [vals[i] for i in ordre], color=[couleurs[i] for i in ordre])
 ax.axvline(0, color=""black"", lw=0.8)
 for i, idx in enumerate(ordre):
+    # Etiquette de la valeur a l'extremite de chaque barre.
     ax.text(vals[idx] + (0.5 if vals[idx] >= 0 else -0.5), i, f""{vals[idx]:+.1f}"",
             va=""center"", ha=""left"" if vals[idx] >= 0 else ""right"")
 ax.set_xlabel(""Ecart d'exactitude v1 -> v2 (points de pourcentage)"")
 ax.set_title(""Robustesse au changement de domaine : ecarts du banc, et le notre"")
 ax.grid(alpha=0.3, axis=""x"")
 plt.tight_layout()
-plt.show()
-",,,,,,,,bac954aec1d237de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,6c031199,markdown,fr,0564ee14be1a9382,"### Lecture du résultat
+plt.show()",,,,,,,,d1de4231d36de8e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,6c031199,markdown,fr,538dbe4fe98b8bdd,"### Lecture du résultat
 
 Mesuré ici, avec le modèle gelé du §4 et le protocole déclaré ci-dessus :
 
 | Suite | Cas | Exactitude | Plancher trivial |
 |---|---|---|---|
-| v1 (en domaine *du banc*) | 78 | 0,397 | 0,333 |
-| v2 (toutes tâches) | 866 | 0,430 | 0,370 |
-| dont prolongées (mêmes questions, nouveaux cas) | 133 | 0,421 | — |
+| v1 (en domaine *du banc*) | 78 | 0,423 | 0,333 |
+| v2 (toutes tâches) | 866 | 0,431 | 0,370 |
+| dont prolongées (mêmes questions, nouveaux cas) | 133 | 0,429 | — |
 | dont nouvelles (domaines éloignés) | 733 | 0,431 | — |
 
-**L'écart v1 → v2 est de +3,2 points — une hausse, dans le bruit : aucune chute mesurable.** La précision est inégale et il
+**L'écart v1 → v2 est de 0,8 points — une hausse, dans le bruit : aucune chute mesurable.** La précision est inégale et il
 faut la lire dans le bon sens : v2 (866 cas) est précis à ±3,3 points, mais l'écart lui-même porte
-l'incertitude des 78 cas de v1, soit ±11 points à 95 %. Ce que la mesure **exclut** : une chute
-d'au moins 9 points (borne basse de l'écart : −8,1) — donc du type Von (−21,2). Ce qu'elle ne saurait **pas** trancher : le type
-jeff (−8,6), pile à la lisière de cette borne. C'est la limite honnête de cette comparaison,
-et la seconde moitié du constat ne dépend pas d'elle : **à l'intérieur de v2**, les tâches
-prolongées (0,421) et les domaines éloignés (0,431) sont au même niveau — aucune chute ne se
-concentre sur le neuf. Par type, l'ordre du §4 se retrouve : `noul` (0,479) se lit mieux que
-`score` (0,373), où l'échelle ordinale déclarée est la plus difficile à discriminer en log-probs.
-Deux exécutions du même code donnent ±2 cas d'écart sur 866 (quasi-égalités d'`argmax` sur GPU) :
+l'incertitude des 78 cas de v1, soit ±11 points à 95 %. Ce que la mesure **exclut** : une chute d'au moins 11 points (borne basse de l'écart : −10,6) — donc du type Von (−21,2). Ce qu'elle ne saurait **pas** trancher : le type jeff (−8,6), qui tombe désormais à l'intérieur de cette borne. C'est la limite honnête de cette comparaison,
+et la seconde moitié du constat ne dépend pas d'elle : **à l'intérieur de v2**, les tâches prolongées (0,429) et les domaines éloignés (0,431) sont au même niveau — aucune chute ne se
+concentre sur le neuf. Par type, l'ordre du §4 se retrouve : `noul` (0,482) se lit mieux que `score` (0,373), où l'échelle ordinale déclarée est la plus difficile à discriminer en log-probs.
+Deux exécutions du même code donnent 1 à 2 cas d'écart (78 puis 866 cas) (quasi-égalités d'`argmax` sur GPU) :
 c'est l'ordre de grandeur du bruit d'échantillonnage annoncé ci-dessus, et c'est pourquoi la
 lecture porte sur des écarts, jamais sur la dernière décimale.
 
@@ -25253,7 +25289,7 @@ Le résultat utile est celui-ci : **un modèle de 0,5 B, gelé, lit un contrat e
 866 cas, dont aucun domaine n'est le nôtre — avec une exactitude qui ne s'effondre pas, à ~0,3 s
 par cas et sans une seule étiquette d'entraînement.** C'est l'argument « entrer dans un domaine
 nouveau sans entraînement » du §4, cette fois mesuré hors de notre propre banc.
-",,,,,,,,0564ee14be1a9382,,,,,,,,,,,,,,,
+",,,,,,,,538dbe4fe98b8bdd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,1b24615e,markdown,fr,72f5550d3d0fec39,"## 12. Le temoin generatif, et la porte « système 1 » — ce qu'on evite a exactitude egale
 
 Les sections 3 a 5 ont compare trois facons de **lire** une réponse dans l'espace ferme. Il manque la voie que ce dépôt enseigne partout ailleurs (`03_Structured_Outputs`, `04_Function_Calling`) : **demander au modèle de produire la réponse**. C'est le temoin generatif — et c'est précisément lui que la promesse « système 1 » pretend remplacer. Il est donc la reference honnête de cette section, et non la moyenne de modèles fermes dont parle l'annonce.
@@ -25495,7 +25531,7 @@ MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,c345727e,code,fr
 
 
 # s = seuil_pour_couverture(P_clf_test_T.max(1), 0.6)",,,,,,,,30224768ea1b4468,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,8ddf7de9,markdown,fr,c43f18bce7202033,"## 14. Conclusion — et les familles ouvertes, en tranches suivantes
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,8ddf7de9,markdown,fr,a80d265feaec7c89,"## 14. Conclusion — et les familles ouvertes, en tranches suivantes
 
 **Ce que ces sept tranches ont établi.** Un contrat à espace fermé rend les erreurs de type
 impossibles par construction, mais reporte toute la difficulté sur la **calibration** — et la
@@ -25536,7 +25572,7 @@ tête lit le ticket, elle ne le mémorise pas.
 
 La tranche 3 sort du banc : le même contrat, lu par le même LLM gelé sur un **banc tiers
 public** (CC0, cas épinglés et vérifiés par digest), ne perd rien au changement de domaine —
-**+3,2 points** de v1 à v2, contre 1 à 26 points de chute pour les six systèmes réglés autour de
+**+0,8 points** de v1 à v2, contre 1 à 26 points de chute pour les six systèmes réglés autour de
 ce banc (§11). La chute publiée est donc une propriété de ces systèmes, pas des types de
 question — et notre marge au-dessus du plancher trivial reste mince : la stabilité mesurée
 n'est pas une victoire, c'est l'absence de chute d'un modèle qui a peu à perdre.
@@ -25575,14 +25611,12 @@ exactitude couverte. Un banc de douze tickets ne distingue pas 0,833 de 0,500 au
 confiance que ce dépôt exige — l'INCONCLUSIVE est une réponse, pas une précaution de style.
 
 **Hors domaine**, une seule comparaison est mesurable : le LLM gelé, seul système du banc dont le
-contrat traverse un second jeu annoté (§11), passe de 0,397 (78 cas) à 0,430 (866 cas), soit
-**+3,2 points** — de quoi exclure une chute de 9 points ou plus (borne basse −8,1), pas de quoi conclure une
-supériorité. Les autres familles ne sont pas mesurables hors domaine : le témoin classique exige
+contrat traverse un second jeu annoté (§11), passe de 0,423 (78 cas) à 0,431 (866 cas), soit **+0,8 points** — de quoi exclure une chute de 11 points ou plus (borne basse −10,6), pas de quoi conclure une supériorité. Les autres familles ne sont pas mesurables hors domaine : le témoin classique exige
 des étiquettes par jeu, et les trois familles affinées n'ont pas de second domaine annoté.
 
 **Références** : issue #17883 (cadre complet) · #17878 (le volet entraînement, dans
 `PostTraining`) · `03_Structured_Outputs` (la voie générative) · `13_Agentic_Orchestration` (où une
-décision typée alimente l'agent).",,,,,,,,c43f18bce7202033,,,,,,,,,,,,,,,
+décision typée alimente l'agent).",,,,,,,,a80d265feaec7c89,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,nav_bas_03b_after_rename,markdown,fr,0613a0be6291a5eb,"***
 
 **Navigation** : [<< Précédent](03_Structured_Outputs.ipynb) | [Index](README.md) | [Suivant >>](03c_Constrained_Decoding_Python.ipynb)
@@ -26941,7 +26975,7 @@ MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipyn
 - `brier` / `ece` : `scripts/genai-stack/decision_local_check.py` (organe du Pli 1)
 - `nll` : absent de l'organe du Pli 1 → défini ici, une fois.
 - le banc tiers hors domaine : `jabr/classifier-benchmark` verrouillé par digest, servi par les fonctions de 03b (copie fidèle de son adaptateur).",,,,,,,,afe9fd2d1a5ce0b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,fe2cb953,code,fr,0f45e1f45b803ae8,"import os, sys, time, json
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,fe2cb953,code,fr,ad9272f8f9778cd2,"import os, sys, time, json
 import numpy as np
 import torch
 
@@ -26961,10 +26995,11 @@ def trouver_genai_stack():
 ORGANES = trouver_genai_stack()
 if ORGANES not in sys.path:
     sys.path.insert(0, ORGANES)
-print(""organes :"", ORGANES)
+# chemin relatif : l'emplacement absolu du poste n'est pas une mesure du carnet
+print(""organes :"", os.path.join(""scripts"", ""genai-stack""))
 print(""torch"", torch.__version__, ""| cuda :"", torch.cuda.is_available())
 print(""carte :"", torch.cuda.get_device_name(0),
-      ""| libre : %.1f Go"" % (torch.cuda.mem_get_info()[0] / 2**30))",,,,,,,,0f45e1f45b803ae8,,,,,,,,,,,,,,,
+      ""| libre : %.1f Go"" % (torch.cuda.mem_get_info()[0] / 2**30))",,,,,,,,ad9272f8f9778cd2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,dbc9481a,code,fr,9f71707f3693b605,"from typed_decisions import CLASSES, TICKETS, Question, CHOICE, load_bench
 from decision_local_check import brier as brier_organe, ece as ece_organe
 
@@ -27005,11 +27040,49 @@ MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipyn
 Un candidat du palier 4-9B de la liste courte, **apache-2.0**, servi par `transformers` sur la carte locale — aucune API distante, aucun dégradeur. La voie de service du relevé (Pli 1) était une heuristique jamais testée ; c'est ici qu'elle se mesure.
 
 Le scoring suit la même discipline que 03b §4 : **un passage par option**, somme des log-probabilités des jetons de l'option — la réponse vit dans l'espace fermé des 4 classes déclarées. On conserve les **scores bruts** (log-probs) : c'est d'eux que la température rescale la distribution, pas des probabilités déjà calculées.",,,,,,,,a6c60f90640d7919,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,019e4e07,code,fr,c6134298150d2cf5,"from transformers import AutoModelForCausalLM, AutoTokenizer
-try:
-    from transformers import AutoModelForImageTextToText
-except ImportError:
-    AutoModelForImageTextToText = None
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,019e4e07,code,fr,79f7da4eeb71f4dc,"import contextlib, io
+
+# les barres de progression sont des widgets IPython : une redirection de
+# stdout/stderr ne les atteint pas, on les coupe a la source
+os.environ.setdefault(""HF_HUB_DISABLE_PROGRESS_BARS"", ""1"")
+os.environ.setdefault(""TRANSFORMERS_NO_ADVISORY_WARNINGS"", ""1"")
+
+@contextlib.contextmanager
+def sorties_muettes():
+    """"""Taire les artefacts d'environnement de `transformers`, garder les mesures.
+
+    La bibliotheque ecrit ici des artefacts qui dependent de la version installee
+    et du cache du poste, pas du banc : deux `print()` `[ERROR] ... not documented`
+    (son autocontrole de docstring sur la classe de sortie du modele), la notice du
+    chemin rapide absent, et tout ce qui passe par stdout/stderr. Les committer
+    reviendrait a presenter un etat de poste comme un resultat ; les regler au
+    niveau du journal ne suffit pas, ce sont des ecritures directes sur
+    stdout/stderr. Une exception reelle est re-elevee avec sa trace : les deux
+    tampons sont rejoues avant, pour ne rien perdre du diagnostic.
+    """"""
+    tampon_sortie, tampon_erreur = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(tampon_sortie), contextlib.redirect_stderr(tampon_erreur):
+            yield
+    except Exception:
+        print(tampon_sortie.getvalue()[-4000:])
+        print(tampon_erreur.getvalue()[-4000:])
+        raise
+
+# l'import lui-meme bavarde : la notice du chemin rapide part a l'import du modele
+with sorties_muettes():
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    try:
+        from transformers import AutoModelForImageTextToText
+    except ImportError:
+        AutoModelForImageTextToText = None
+
+# les barres de telechargement et de chargement restent des widgets IPython meme
+# sous redirection ; on les coupe explicitement pour la duree du carnet
+from transformers.utils import logging as _journal_transformers
+_journal_transformers.disable_progress_bar()
+from huggingface_hub.utils import disable_progress_bars as _couper_barres_hub
+_couper_barres_hub()
 
 # candidats 4-9B de la liste courte (apache-2.0, publics, non gated)
 CANDIDATS = {
@@ -27018,16 +27091,18 @@ CANDIDATS = {
 DEVICE = ""cuda:0""   # la carte 24 Go de la machine (index CUDA 0 = RTX 3090)
 
 def charger(depot, device):
-    tok = AutoTokenizer.from_pretrained(depot)
-    try:
-        m = AutoModelForCausalLM.from_pretrained(depot, torch_dtype=torch.bfloat16)
-        return m.to(device).eval(), tok, ""AutoModelForCausalLM""
-    except Exception as e:
-        if AutoModelForImageTextToText is None:
-            raise e
-        m = AutoModelForImageTextToText.from_pretrained(depot, torch_dtype=torch.bfloat16)
-        lm = getattr(m, ""language_model"", m)
-        return lm.to(device).eval(), tok, ""AutoModelForImageTextToText.language_model""
+    with sorties_muettes():
+        tok = AutoTokenizer.from_pretrained(depot)
+        try:
+            # `dtype=` : `torch_dtype=` est deprecie dans transformers 5.x
+            m = AutoModelForCausalLM.from_pretrained(depot, dtype=torch.bfloat16)
+            return m.to(device).eval(), tok, ""AutoModelForCausalLM""
+        except Exception as e:
+            if AutoModelForImageTextToText is None:
+                raise e
+            m = AutoModelForImageTextToText.from_pretrained(depot, dtype=torch.bfloat16)
+            lm = getattr(m, ""language_model"", m)
+            return lm.to(device).eval(), tok, ""AutoModelForImageTextToText.language_model""
 
 MODELES = {}
 CLASSE = {}
@@ -27039,7 +27114,8 @@ for nom, depot in CANDIDATS.items():
           % (nom, depot, n_par / 1e9, classe, time.perf_counter() - t0, DEVICE))
     MODELES[nom] = (model, tok)
     CLASSE[nom] = classe
-print(""chargés :"", list(MODELES))",,,,,,,,c6134298150d2cf5,,,,,,,,,,,,,,,
+print(""chargés :"", list(MODELES))
+",,,,,,,,79f7da4eeb71f4dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,16471e2d,code,fr,f711b9109da9f19a,"# Organ : decision_index_report.py — re-sonde FRESH (API HF, une requete par depot)
 # la licence, les poids et le gate des candidats du palier, au lieu de recopier le
 # relevé du Pli 1. On ne conserve que les lignes des candidats retenus par ce carnet.
@@ -27326,7 +27402,7 @@ MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipyn
     # en bornant chaque proba a 1e-12 pour eviter log(0).
     return None  # TODO etudiant
 print(""Exercice a completer — nll_manuel(P_test['KnowLine-4B'], y_test_idx)"")",,,,,,,,07a8b0f5fe305e8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,eb8ba251,code,fr,b52bcd0d9f87de68,"# Agrégat mesuré, committable (scripts/results/), falsifiable par le verrou du banc
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,eb8ba251,code,fr,4146b40e3ed0249d,"# Agrégat mesuré, committable (scripts/results/), falsifiable par le verrou du banc
 import datetime
 ROOT = os.path.dirname(os.path.dirname(ORGANES))
 RESULT = {
@@ -27351,7 +27427,9 @@ os.makedirs(os.path.join(ROOT, ""scripts"", ""results""), exist_ok=True)
 chemin = os.path.join(ROOT, ""scripts"", ""results"", ""decision_local_%s.json"" % RESULT[""date""])
 with open(chemin, ""w"", encoding=""utf-8"") as f:
     json.dump(RESULT, f, ensure_ascii=False, indent=2)
-print(""agrégat écrit :"", chemin, ""| %.0f Ko"" % (os.path.getsize(chemin) / 1024))",,,,,,,,b52bcd0d9f87de68,,,,,,,,,,,,,,,
+# chemin relatif : l'emplacement absolu du poste n'est pas une mesure du carnet
+print(""agrégat écrit :"", os.path.relpath(chemin, ROOT), ""| %.0f Ko"" % (os.path.getsize(chemin) / 1024))
+",,,,,,,,4146b40e3ed0249d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,c3fed350,markdown,fr,fab7b66e51c3211c,"## En quoi ce carnet accrédite le banc
 
 Le banc typé de 03b servait des familles jusqu'à 0.8B. Ce carnet l'étend au palier 4-9B servi localement, **avec les mêmes organes** (`typed_decisions`, `decision_local_check`) : la comparaison de familles reste honnête parce que la mesure est identique. La veine « système 1 » se prolonge d'un cran ; le verdict reste une position, pas un trophée, tant que le banc fait 12 tickets.",,,,,,,,fab7b66e51c3211c,,,,,,,,,,,,,,,
@@ -28388,7 +28466,7 @@ MyIA.AI.Notebooks/GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb,908d56c5,markdow
 
 **Série GenAI Texte** | Suivant : [9c — Production Routage et Repli](09c_Production_Routage_Repli.ipynb) | [↑ Sommaire série](README.md)
 ",,,,,,,,2b7a71eae2e46739,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,e4017c6c,markdown,fr,3f7a1e1e91fb6792,"# 9c. Routage et Repli : choisir le bon modèle, au bon moment
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,e4017c6c,markdown,fr,231c8bd4d1bc7bd9,"# 9c. Routage et Repli : choisir le bon modèle, au bon moment
 
 Ce notebook poursuit [09_Production_Patterns.ipynb](09_Production_Patterns.ipynb), qui traitait des
 patterns d'appel à une API donnée (retry, streaming, rate limiting). Ici, la question change
@@ -28405,10 +28483,11 @@ Trois briques de production :
 
 Ce sont trois réponses au même problème vu sous trois angles : décider **avant** de poser la
 question (politique), décider **après** une première réponse (cascade), décider **pendant** un
-incident (repli). Le fil du notebook les construit dans cet ordre, chacune mesurée sur le même
-étalon — une banque de cent questions à réponse exacte — pour que les trois verdicts se
-comparent. Et la mesure a une discipline constante : chaque stratégie est jugée sur les trois
-monnaies (exactitude, latence, coût), jamais sur une seule.
+incident (repli). Les baselines, le routage politique et la cascade sont mesurés sur la même
+banque de cent questions générées. La démonstration de repli, elle, se limite aux 30 premières
+questions. Les comparaisons internes au premier groupe sont donc appariées; le résultat du repli
+repose sur un échantillon plus court. Chaque mesure se lit sur ses trois monnaies — exactitude,
+latence et coût — sans confondre les dénominateurs.
 
 > **Terrain réel.** La flotte fait tourner un proxy multi-fournisseurs (OpenRouter, qui expose son
 > catalogue et ses prix via `/v1/models`) et un serveur d'inférence vLLM sur la flotte
@@ -28417,7 +28496,8 @@ monnaies (exactitude, latence, coût), jamais sur une seule.
 > appartient à un autre workspace.
 
 > **Clés API.** Les clés vivent dans `.env` (cf. `00-GenAI-Environment`), chargées par
-> `python-dotenv`. Aucune clé n'est jamais écrite ni affichée dans ce notebook.",,,,,,,,3f7a1e1e91fb6792,,,,,,,,,,,,,,,
+> `python-dotenv`. Aucune clé n'est jamais écrite ni affichée dans ce notebook.
+",,,,,,,,231c8bd4d1bc7bd9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,4d276579,markdown,fr,3b74b2c4c9c11189,"## Vérification de l'environnement
 ",,,,,,,,3b74b2c4c9c11189,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,717da74c,code,fr,a0318a83a4125680,"import os, json, time, random, re, statistics
@@ -28557,21 +28637,25 @@ offre le catalogue entier. Enfin, le local ajouté manuellement au tableau (prix
 rappelle que le coût d'un modèle ne se lit pas seulement dans un catalogue : il se calcule
 électricité, matériel et latence compris. Les prix affichés sont ceux **publiés à l'instant de
 l'exécution** ; le notebook les relit à chaque passage plutôt que de les figer.",,,,,,,,7e25097dbc94e9e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,c12dca69,markdown,fr,a6b2a41ff0487404,"## 2. Cent questions à réponse vérifiable
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,c12dca69,markdown,fr,80d10302d35d4aab,"## 2. Cent questions à réponse vérifiable
 
 Mesurer un routeur exige de **noter les réponses automatiquement** — un jury humain serait plus
-lent que les modèles qu'il juge. On génère donc une banque de questions arithmétiques en
-français, chaque question portant sa réponse exacte calculée par le générateur lui-même : la
-note est une égalité numérique stricte, sans juge ni ambiguïté. C'est ce qui rendra les
-comparaisons des sections suivantes **falsifiables** : deux stratégies sur la même banque ne
-diffèrent que par leurs décisions, pas par l'étalon.
+lent que les modèles qu'il juge. On génère une banque de questions arithmétiques en français;
+chaque réponse est notée par égalité stricte avec la clé entière calculée par le générateur.
+Pour les pourcentages, cette clé utilise `total * p // 100` : les produits fractionnaires sont
+tronqués, alors que l'énoncé ne précise pas d'arrondi. Le score mesure donc l'accord avec la clé
+générée, pas une exactitude arithmétique indépendante. Dans ce notebook, les baselines, le
+routage politique et la cascade utilisent la même banque de 100 questions; la démonstration de
+repli ne traite que les 30 premières.
 
-La graine est fixée : la même banque sert à tous les modèles du notebook, deux exécutions
-produisent les mêmes questions — et la même graine servira aux notebooks suivants (caches,
-exploitation), si bien qu'une justesse mesurée ici se compare à celle-là sans biais de tirage.
-Les cinq types couvrent une échelle de difficulté grossière, de l'addition triviale au problème
-à deux étapes qui exige de composer deux opérations : c'est **la variable expérimentale** que
-les baselines vont mesurer et que le routeur essaiera de capter.",,,,,,,,a6b2a41ff0487404,,,,,,,,,,,,,,,
+La graine fixe rend cette banque reproductible d'une exécution à l'autre. La même valeur de
+graine figure dans 09d et 09e, mais leurs générateurs et leurs tailles diffèrent : cela ne suffit
+pas à produire le même échantillon ni à rendre les comparaisons entre notebooks sans biais de
+tirage. Les intersections exactes sont précisées dans la lecture suivante. Les cinq types de
+cette banque couvrent une échelle de difficulté grossière, de l'addition triviale au problème à
+deux étapes qui exige de composer deux opérations : c'est **la variable expérimentale** que les
+baselines vont mesurer et que le routeur essaiera de capter.
+",,,,,,,,80d10302d35d4aab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,a7070f5b,code,fr,380de9c18d3f5676,"def question_addition(rnd):
     a, b = rnd.randint(120, 980), rnd.randint(120, 980)
     q = f""Un entrepôt reçoit {a} colis le matin, puis {b} colis l'après-midi. Combien de colis au total ?""
@@ -28615,24 +28699,24 @@ print(f""Banque : {len(BANQUE)} questions, {len(GENES)} types"")
 for q in BANQUE[:5] + BANQUE[-2:]:
     print(f""  [{q['id']:3d}] ({q['type']:14s}) {q['question']}  ->  {q['reponse']}"")
 ",,,,,,,,380de9c18d3f5676,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,e6ffaf59,markdown,fr,ce4b85835906fdb1,"### Lecture de la banque
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,e6ffaf59,markdown,fr,d7242a6d288242fd,"### Lecture de la banque
 
-Cent questions, cinq types, une graine fixée (**20260928** — la même que les notebooks 9d et 9e :
-les justesses mesurées ici se comparent aux leurs sans biais de tirage). L'échelle de difficulté
-est grossière mais réelle : l'addition à un chiffre (`823 + 682 -> 1505` en question 0) est
-triviale ; le produit à deux facteurs (`39 x 24 -> 936` en question 2) demande plus ; le problème
-à deux étapes (`40 pieces x 8 h + 85 -> 405`) exige de **composer** deux opérations avant de
-répondre — c'est lui qui crééra l'écart décisif entre modèles à la section suivante. Deux
-propriétés font la valeur de cette banque : chaque question **porte sa réponse exacte** calculée
-par le générateur (la note est une égalité numérique stricte — aucun juge, aucune ambiguïté, pas
-de biais de correction), et la graine rend la banque **identique à chaque exécution**. Mesurer un
-routeur exige précisément cela : un étalon fixe sur lequel comparer des stratégies, pas des
-questions qui changent entre deux mesures.
-Cette banque n'est pas un quiz : c'est un **étalon d'étalonnage partagé**. La même graine
-sert au notebook suivant (caches) et à celui d'exploitation (budget, canary) — une justesse
-mesurée ici, une économie mesurée là-bas se lisent sur le même tirage de questions, et la
-comparaison entre notebooks devient une comparaison entre mécanismes, toutes choses égales par
-ailleurs.",,,,,,,,ce4b85835906fdb1,,,,,,,,,,,,,,,
+Cent questions, cinq types, une graine fixée (**20260928**). Elle rend la banque 09c identique
+à chaque exécution, mais pas aux banques des autres notebooks : 09d génère 90 questions sur trois
+types, et 09e en génère 60 sur ces trois types. Le rejeu isolé des générateurs trouve 12 couples
+question-réponse exacts entre 09c et 09d (dont 3 au même identifiant), 6 entre 09c et 09e (dont
+3 au même identifiant), et les 60 couples de 09e parmi ceux de 09d (60/60 au même identifiant).
+La graine commune ne garantit donc pas un tirage commun; les scores entre ces notebooks ne sont
+pas une comparaison sur un échantillon entièrement partagé.
+
+L'échelle de difficulté est grossière mais réelle : l'addition de deux entiers à trois chiffres
+(`823 + 682 -> 1505` en question 0) est directe ; le produit à deux facteurs (`39 x 24 -> 936`
+en question 2) demande plus ; le problème à deux étapes (`40 pièces x 8 h + 85 -> 405`) exige de
+**composer** deux opérations avant de répondre. Chaque valeur de réponse est la clé du générateur;
+pour les pourcentages, `total * p // 100` tronque les résultats fractionnaires. Cette banque
+est un étalon reproductible pour les comparaisons internes à 09c, pas une validation indépendante
+des mesures des autres notebooks.
+",,,,,,,,d7242a6d288242fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,026f8c44,markdown,fr,4dbdcdbd40543be4,"## 3. Baselines : chaque modèle face à la banque
 
 Avant de router, il faut connaître les extrêmes : que vaut chaque modèle seul, sur toute la
@@ -28972,7 +29056,7 @@ mesuré ici (13 points) vient du prompt, pas de la cascade ; et **la cascade est
 que le premier niveau ne se trompe pas** — exactement ce que la table de calibration avait
 annoncé. Elle n'est pas réfutée pour autant : sur un modèle moins juste ou une banque plus
 dure, le même mécanisme escaladerait les vrais doutes.",,,,,,,,54e6e62ca5b57116,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,2f21ec30,markdown,fr,f8d0201deb37ff5b,"## 6. Repli fournisseur sur panne simulée
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,2f21ec30,markdown,fr,bcc55603c581fc43,"## 6. Repli fournisseur sur panne simulée
 
 Dernière brique de production : **le serveur d'inférence local tombe**. On simule la panne
 proprement — une URL valide en apparence pointant vers un **port fermé** (le port voisin du
@@ -28984,14 +29068,13 @@ On mesure les deux faces du repli, car il n'est gratuit ni dans un sens ni dans 
 qu'il **sauve** (requêtes servies malgré la panne — la disponibilité) et ce qu'il **coûte** (la
 latence des tentatives mortes payées avant chaque bascule). L'échantillon est réduit à trente
 questions : le motif — un échec, une bascule, un service — se répète à l'identique, et ce qui
-compte est sa mesure, pas son volume. La section suivante réunit toutes les stratégies sur la
-même table.
+compte est sa mesure, pas son volume. La section suivante présente séparément une table des quatre autres stratégies.
 L'ordre de la chaîne est lui-même une décision : ici le local est le maillon nominal (premier,
 rapide, sans quota) et le distant le repli — l'inverse servirait le catalogue entier par défaut
 et ne toucherait le vLLM que si le proxy tombait. Chaque maillon supplémentaire (un second
 fournisseur distant, un vLLM de réserve) achèterait de la disponibilité au prix d'un diagnostic
 plus long quand tout tombe — à arbitrer en fonction de ce que chaque maillon coûte et réussit,
-exactement comme à la section 4.",,,,,,,,f8d0201deb37ff5b,,,,,,,,,,,,,,,
+exactement comme à la section 4.",,,,,,,,bcc55603c581fc43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,dbdc2287,code,fr,a2880783e5e3931b,"VLLM_MORT = ""http://192.168.0.47:5003/v1""   # port fermé voisin du 5002 : la panne simulée
 
 def poser_avec_repli(question, chaine):
@@ -29042,22 +29125,24 @@ intercale une **sonde de santé** (découvrir la panne sans la payer à chaque r
 **circuit breaker** (arrêter d'essayer un maillon déclaré ouvert, pendant une fenêtre de
 refroidissement — c'est l'objet de l'exercice 3). Le motif démontré : le repli convertit une
 panne totale en dégradation de latence, à condition d'accepter de la mesurer.",,,,,,,,bb61799ed9f7a9ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,3dd1596b,markdown,fr,ed3644a1db8f40d2,"## 7. Synthèse : ce que chaque stratégie achète
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,3dd1596b,markdown,fr,b667749b523af734,"## 7. Synthèse : ce que chaque stratégie achète
 
-Les passes de ce notebook sont réunies ici, sur la même table et le même étalon : chaque ligne
-est une stratégie **réellement exécutée** sur la même banque de cent questions, aux colonnes
-les trois monnaies du routage — exactitude, latence, coût. Les baselines de la section 3, le
-routeur politique de la section 4 et la cascade de la section 5 s'y lisent d'un seul regard.
+La table ci-dessous réunit quatre stratégies : local seul, grand distant seul, routage
+politique et cascade. Elle affiche l'exactitude, la latence et le coût, sans colonne
+d'effectif ; les résultats de ces quatre parcours portent chacun sur les 100 questions de la
+banque. Le repli n'y figure pas : sa trace distincte, section 6, porte sur les 30 premières
+questions, dont 30 servies et 27 exactes malgré la panne simulée.
 
 La table n'est pas un classement : aucune stratégie ne domine les trois colonnes, et c'est
 précisément la leçon de conclusion. Le coût se calcule depuis les prix du catalogue relevés en
 section 1 et les volumes d'appels mesurés — escalades du routeur et de la cascade comprises,
-car une stratégie ne paie que ce qu'elle envoie réellement au payant.
-Comment lire cette table : ligne à ligne, une stratégie ; colonne par colonne, une monnaie.
-Le bon réflexe est de choisir d'abord **la colonne qui compte pour votre service** (un
-assistant temps réel arbitre sur la latence, un correcteur d'exercices sur l'exactitude), puis
-de regarder ce que cette stratégie paie sur les deux autres. C'est la lecture que fait la
-conclusion — et la raison pour laquelle aucune ligne n'est « la meilleure » dans l'absolu.",,,,,,,,ed3644a1db8f40d2,,,,,,,,,,,,,,,
+car une stratégie ne paie que ce qu'elle envoie réellement au payant. Comment lire cette table :
+ligne à ligne, une stratégie ; colonne par colonne, une monnaie. Le bon réflexe est de choisir
+d'abord **la colonne qui compte pour votre service** (un assistant temps réel arbitre sur la
+latence, un correcteur d'exercices sur l'exactitude), puis de regarder ce que cette stratégie
+paie sur les deux autres. La lecture distingue ces résultats sur 100 questions de la trace séparée du repli sur 30 :
+leurs scores ne se comparent pas sans tenir compte de cette différence d'échantillon.
+",,,,,,,,b667749b523af734,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,2a521ca7,code,fr,5b7c4b36ed966ca8,"def cout_usd(n_questions, modele_key):
     px = catalogue_prix[modele_key]
     # estimation : ~60 tokens d'entrée, ~30 de sortie par question (messages courts du notebook)
@@ -29139,7 +29224,7 @@ MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,43942432,code,f
 print(""Exercice à compléter"")
 resultat_ex3 = None  # TODO étudiant : latence moyenne avec et sans breaker
 ",,,,,,,,4b3d9546fcd4e047,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,0c616c45,markdown,fr,0b836b6046d249b6,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,0c616c45,markdown,fr,535c595b1e122139,"## Conclusion
 
 ### Récapitulatif
 
@@ -29156,22 +29241,26 @@ MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,0c616c45,markdo
 Les trois briques formaient une progression : la politique a dépassé le local et rejoint le
 distant parce qu'elle avait une information parfaite (le type déclaré) ; la cascade n'a rien
 escaladé parce que le premier niveau, discipliné par un format contraint, ne laissait aucune
-erreur à récupérer ; le repli a tout servi en payant chaque panne en secondes. Aucun de ces verdicts n'est universel — chacun dépend d'une **condition mesurée**
-(information de l'estimateur, calibration du modèle, fréquence des pannes), et c'est la
-méthode qui se transfère : mesurer la condition avant de déployer le mécanisme. Le routage
-n'est pas un classement de modèles mais un arbitrage de monnaies — exactitude, latence, coût,
-disponibilité — et ce notebook a montré comment chaque arbitrage se chiffre sur un étalon fixe.
+erreur à récupérer ; le repli a tout servi en payant chaque panne en secondes. Aucun de ces
+verdicts n'est universel — chacun dépend d'une **condition mesurée** (information de l'estimateur,
+calibration du modèle, fréquence des pannes), et c'est la méthode qui se transfère : mesurer la
+condition avant de déployer le mécanisme. Le routage n'est pas un classement de modèles mais un
+arbitrage de monnaies — exactitude, latence, coût, disponibilité — et ce notebook a montré comment
+chaque arbitrage se chiffre sur son échantillon mesuré.
 
 ### La suite
 
-Le notebook suivant (09d) garde la même banque et s'attaque aux **caches** : cache sémantique et
-son taux de faux succès mesuré, cache de préfixe et son point d'équilibre. Le notebook 09e
-referme l'arc côté exploitation : budget, alerte, shadow, canary et SLO sur le même terrain.
+Le notebook suivant (09d) utilise une banque distincte de 90 questions, générée avec la même
+graine mais trois types au lieu des cinq de 09c; il partage 12 couples question-réponse exacts
+avec 09c. Le notebook 09e reprend exactement les 60 premières questions de 09d. Cette série
+réutilise donc certaines questions, sans que les trois banques soient identiques. Le parcours
+continue côté exploitation : budget, alerte, shadow, canary et SLO.
 
 ### Sources
 
 - Catalogue et prix : `GET /v1/models` du proxy multi-fournisseurs (lectures de ce notebook)
-- Terrain local : vLLM de la flotte (`swift-1.5-27b`), `GET /v1/models`",,,,,,,,0b836b6046d249b6,,,,,,,,,,,,,,,
+- Terrain local : vLLM de la flotte (`swift-1.5-27b`), `GET /v1/models`
+",,,,,,,,535c595b1e122139,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb,1e910f12,markdown,fr,55ac51bafaf38f65,"## Navigation
 
 **Série GenAI Texte** | Suivant : [9d — Production Caches](09d_Production_Caches.ipynb) | [↑ Sommaire série](README.md)
@@ -29264,20 +29353,26 @@ MyIA.AI.Notebooks/GenAI/Texte/09d_Production_Caches.ipynb,d09-lect-01,markdown,f
 Deux terrains confirmés en lecture seule : le vLLM de la flotte répond (**HTTP 200, 2 modèles** servis, jeton requis) et le proxy multi-fournisseurs expose **463 modèles** — le notebook vivra sur ces deux jambes, le local pour remplir le cache, le catalogue pour les prix. Le prix étalon retenu pour la route mesurée : **openai/gpt-5-mini à $0,25/M entrée, $2,00/M sortie**.
 
 Ces sondages ne configurent rien (le sondage vLLM présente le jeton, en lecture seule) : ils établissent que le terrain du 9c est intact — même vLLM, même proxy — pour que les comparaisons entre les deux notebooks portent sur les caches, jamais sur une infrastructure qui aurait bougé.",,,,,,,,026c73492dedf61e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09d_Production_Caches.ipynb,6a187710,markdown,fr,a5ea81e26dca8a4b,"## 1. La banque de 9c, et ses pièges
+MyIA.AI.Notebooks/GenAI/Texte/09d_Production_Caches.ipynb,6a187710,markdown,fr,1d0d7f22aab86eb2,"## 1. Une banque distincte de 09c, et ses pièges
 
 Le cache sémantique se juge sur deux populations adverses, pas sur des répétitions bénignes :
 
-- la **banque** de questions arithmétiques (même générateur, même graine que 9c) ;
+- la **banque** de questions arithmétiques : elle utilise la graine 20260928 comme 09c, mais un
+générateur de trois types et 90 questions, contre cinq types et 100 questions dans 09c ;
 - les **pièges** : mêmes phrases, **nombres différents** — « 320 colis puis 540 » contre
   « 320 colis puis 541 ». Leurs embeddings sont quasi jumeaux, leurs réponses diffèrent.
   Un cache qui sert le piège depuis l'entrée voisine fabrique un **faux succès**.
 
+Le rejeu isolé des générateurs trouve 12 couples question-réponse exacts entre 09c et 09d, dont
+3 au même identifiant. La banque de 09e reprend exactement les 60 premières questions de 09d.
+La graine commune rend chaque banque reproductible, mais ne constitue pas à elle seule une preuve
+de comparabilité ou d'absence de biais de tirage entre notebooks.
+
 C'est la population qui manque toujours aux démos de cache sémantique — et celle qui décide
 du seuil en production.
 
-
-Pourquoi des pièges plutôt qu'un simple jeu de test : un cache ne se juge pas sur ce qu'il sert bien, mais sur ce qu'il sert **tort**. Une question piège est la jumelle exacte d'une question cachée, à un détail près qui change la réponse — le dispositif minimal qui transforme « taux de hit » en une métrique honnête.",,,,,,,,a5ea81e26dca8a4b,,,,,,,,,,,,,,,
+Pourquoi des pièges plutôt qu'un simple jeu de test : un cache ne se juge pas sur ce qu'il sert bien, mais sur ce qu'il sert **tort**. Une question piège est la jumelle exacte d'une question cachée, à un détail près qui change la réponse — le dispositif minimal qui transforme « taux de hit » en une métrique honnête.
+",,,,,,,,1d0d7f22aab86eb2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09d_Production_Caches.ipynb,ce8c7da3,code,fr,50dd24d40b73b0ef,"def q_addition(a, b):
     return f""Un entrepôt reçoit {a} colis le matin, puis {b} colis l'après-midi. Combien de colis au total ?"", a + b
 
@@ -29901,14 +29996,21 @@ for i in range(60):
 EVAL = BANQUE[:30]     # section coût/shadow
 CANARY = BANQUE[30:]   # section canary -- questions jamais vues avant
 print(f""Banque : {len(BANQUE)} questions ({len(EVAL)} évaluation + {len(CANARY)} canary, disjointes)"")",,,,,,,,5fbf3524153a7d78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,lec-banque-09e,markdown,fr,a16abddd5cc0e98f,"### Lecture — pourquoi deux moitiés disjointes
+MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,lec-banque-09e,markdown,fr,d58e944d86899b0d,"### Lecture — pourquoi deux moitiés disjointes
 
-La banque imprime **60 questions**, reproductibles à l'identique : la graine `20260928` est celle
-de 9c et 9d, si bien qu'une justesse mesurée ici se compare à celles des notebooks précédents
-sans biais de tirage. La coupure **30 évaluation + 30 canary, disjointes** n'est pas un confort
-de stockage : c'est la condition de validité de la section 4. Juger une candidate sur des
-questions qui ont servi à la mesurer en shadow, c'est noter un élève sur le corrigé qu'il vient
-de lire — la disjonction garantit que le verdict du canary porte sur du jamais-vu.",,,,,,,,a16abddd5cc0e98f,,,,,,,,,,,,,,,
+La banque imprime **60 questions**, reproductibles à l'identique avec la graine `20260928`.
+Mais les générateurs ne sont pas identiques à ceux de 09c : 09c produit 100 questions sur cinq
+types, alors que 09d et 09e utilisent trois types. La banque 09e reprend exactement les 60
+premières questions de 09d; elle partage 6 couples question-réponse exacts avec 09c (3 au même
+identifiant). La graine commune ne garantit donc pas un même échantillon entre les trois
+notebooks, et les mesures croisées ne sont pas toutes appariées.
+
+Dans 09e, la coupure **30 évaluation + 30 canary** évite le chevauchement entre les deux moitiés
+de ce notebook : le canary n'a pas servi au shadow 09e. Il n'est toutefois pas inédit dans la
+série, puisque ses 30 questions figurent dans la banque déjà parcourue par 09d. La disjonction
+permet donc de séparer l'évaluation du shadow propre à 09e, sans constituer un échantillon jamais
+vu à l'échelle des trois notebooks.
+",,,,,,,,d58e944d86899b0d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,dea89f9f,code,fr,4fea84e7df038ad0,"def extraire_nombre(texte):
     """"""Dernier entier du texte rendu (organe 9c : le modèle conclut par la valeur).""""""
     nombres = re.findall(r""-?\d+"", texte)
@@ -30123,16 +30225,20 @@ limite de l'organe est visible dans sa propre signature : le verdict est binaire
 qu'ici. La décision d'exploitation, elle, est graduelle : c'est l'ampleur du delta — et la
 confiance qu'on accorde à 30 questions — qui décide si la candidate mérite un canary. Le
 delta mesuré ici la mérite : la section 4 l'expose.",,,,,,,,30396bf92d45715c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,af50ae5a,markdown,fr,90ff71df6bb492e9,"## 4. Canary et auto-rollback : la régression détectée sur erreurs réelles
+MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,af50ae5a,markdown,fr,16333c0517da7605,"## 4. Canary et auto-rollback : la régression détectée sur erreurs réelles
 
 Le canary sert la candidate à une part croissante du trafic, par fenêtres, et compare chaque
 fenêtre à la **baseline mesurée**. Si une fenêtre passe sous la baseline moins la marge, le
 rollback est automatique — pas de comité, pas de nuit blanche.
 
-Ce notebook démontre la détection de manière honnête : la **candidate du canary est le modèle
-local** (le plus faible des deux, tel que mesuré) et la baseline est le distant. Les erreurs qui
-déclenchent le rollback sont donc de *vraies* erreurs de modèle sur des questions jamais vues —
-rien n'est simulé sur la qualité.
+Ce notebook démontre le mécanisme de détection : la **candidate du canary est le modèle local**
+(le plus faible des deux sur l'échantillon d'évaluation de 09e) et la baseline est le distant.
+Les deux erreurs de la première fenêtre sont des erreurs réelles du modèle sur des réponses de
+la clé générée; elles ne sont pas simulées. La baseline distante de 100 % vient toutefois du
+shadow sur les 30 questions `EVAL`, tandis que le 80 % du canary est mesuré sur sa première
+fenêtre de 10 parmi les 30 questions `CANARY` : ce n'est pas une comparaison appariée des deux
+modèles sur ce canary. De plus, les questions du canary ont déjà figuré dans la banque de 09d;
+elles sont nouvelles par rapport au shadow de 09e, pas à la série entière.
 
 Deux paramètres d'exploitant structurent l'organe. La **taille de fenêtre** fixe la granularité
 du verdict : dix questions, c'est assez fin pour réagir vite, assez large pour qu'une erreur
@@ -30140,7 +30246,8 @@ isolée ne condamne pas la candidate. La **marge** sous la baseline fixe la tol�
 encode combien de bruit d'échantillon on accepte avant de conclure à la régression. Une marge
 nulle condamnerait toute candidate à la première question ratée ; une marge large laisserait
 passer de vraies régressions. C'est un arbitrage explicite, posé par l'exploitant — pas une
-constante de la nature.",,,,,,,,90ff71df6bb492e9,,,,,,,,,,,,,,,
+constante de la nature.
+",,,,,,,,16333c0517da7605,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,29ac466c,code,fr,71ebd3262d5a2c3c,"BASELINE = justesse_candidate          # mesurée en shadow (le distant)
 MARGE = 0.10                           # 10 points sous la baseline -> rollback
 TAILLE_FENETRE = 10
@@ -30173,20 +30280,23 @@ while i < len(CANARY):
 
 display(pd.DataFrame(fenetres))
 print(""Canary arrêté."" if declenche_au else ""Canary terminé sans rollback : la candidate tenait la baseline."")",,,,,,,,71ebd3262d5a2c3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,e453a7fb,markdown,fr,1632f505ab7c6088,"### Lecture — rollback à la première fenêtre : le seuil était déjà condamné
+MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,e453a7fb,markdown,fr,a6d83fbafe1df63f,"### Lecture — rollback à la première fenêtre : le seuil était déjà condamné
 
 La trace porte le mécanisme complet : exposition par fenêtres de 10 questions, comparaison au
 seuil dérivé de la baseline **mesurée** en shadow, décision automatique. Le rollback tombe dès
-la **fenêtre 1** : justesse **80.0 %** sous le seuil de **90.0 %** — deux erreurs sur dix
-questions. Ce seuil de 90 % n'est pas négocié avec le terrain : baseline 100 % moins la marge de
-10 points posée par l'exploitant. Et la conclusion était quasi certaine *avant* la première
-question : l'écart réel mesuré en shadow est de 13.3 points, supérieur à la marge — la candidate
-ne pouvait tenir le seuil qu'en sur-performant sa propre mesure. Ce n'est pas un défaut de
-l'organe, c'est sa démonstration honnête : la candidate du canary est volontairement le modèle
-le plus faible, pour que le rollback se déclenche sur de **vraies erreurs** (questions jamais
-vues, moitié disjointe de la banque) et non sur un incident fabriqué. La boucle `break` après la
-première fenêtre fautive dit la politique : en production, on ne laisse pas une candidate fautive
-accumuler des fenêtres de preuve — on la retire, on analyse.",,,,,,,,1632f505ab7c6088,,,,,,,,,,,,,,,
+la **fenêtre 1** : justesse **80.0 %** sous le seuil de **90.0 %** — deux erreurs sur les dix
+questions de cette première fenêtre. Ce seuil de 90 % est la baseline de 100 % mesurée sur
+`EVAL`, moins la marge de 10 points posée par l'exploitant. Le canary ne mesure que le modèle
+local sur `CANARY`; il ne rejoue pas la baseline distante sur ces mêmes questions, donc le
+80/100 % n'est pas un résultat comparatif apparié. Le résultat antérieur de shadow, où le local
+avait 13.3 points de moins que le distant sur `EVAL`, signalait déjà un écart entre modèles mais
+ne détermine pas le score du canary : la première fenêtre distincte a produit 8/10. Les réponses
+du canary sont des résultats du modèle, non des erreurs simulées, mais ces questions avaient
+déjà été parcourues dans 09d; elles ne sont inédites que par rapport au shadow de 09e.
+
+La boucle `break` après la première fenêtre fautive dit la politique : en production, on ne
+laisse pas une candidate fautive accumuler des fenêtres de preuve — on la retire, on analyse.
+",,,,,,,,a6d83fbafe1df63f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb,e4908495,markdown,fr,4a80b3c5d6ffcf24,"## 5. SLO et error budget : ce qu'on a promis, ce qu'il reste à dépenser
 
 Un SLO de justesse transforme la qualité mesurée en contrat interne : au-dessus, tout va bien ;
@@ -42240,7 +42350,7 @@ for cand_text in (short_exact, verbose_diluted, ""strong earnings in technology 
 assert all_ok, ""divergence vs rouge_score""
 print()
 print(""Concordance exacte precision/rappel/F1 sur ROUGE-1 et ROUGE-L."")",,,,,,,,93aecc33b8f446a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,042be837,markdown,fr,9c4e6c1cdba5a4b0,"***
+MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,042be837,markdown,fr,296a073c5e3e9642,"***
 ## 3. La perplexité, à la main
 
 La perplexité d'un modèle de langage sur une séquence est **l'inverse de la
@@ -42254,7 +42364,9 @@ idée). Le lien avec l'entraînement est direct : la loss d'un LLM est
 **l'entropie croisée moyenne**, et PPL = exp(loss). Quand un notebook de
 fine-tuning rapporte une loss qui descend de 3.2 à 2.4, la perplexité passe de
 $e^{3.2} \approx 24$ à $e^{2.4} \approx 11$ — c'est la même information,
-dans une unité interprétable.",,,,,,,,9c4e6c1cdba5a4b0,,,,,,,,,,,,,,,
+dans une unité interprétable.
+
+Pourquoi le logarithme plutôt qu'une autre fonction décroissante, et ce que la même perte devient quand on l'évalue contre les sorties d'un grand modèle plutôt que contre le seul token vrai, sont développés dans la [distillation de la partie 2 de « Compression is Intelligence »](../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).",,,,,,,,296a073c5e3e9642,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,7cc79b07,code,fr,61d1a6247f01feed,"# Un petit modele bigramme jouet, appris a la main sur une mini-phrase d'entrainement.
 train_sentence = ""the cat sat on the mat the cat ate the fish""
 
@@ -50729,3 +50841,36 @@ Navigation : [TV-03](TV-03-Internalisation-CoT-Python.ipynb) ← **TV-04** — f
 série pour l'arc B.
 
 > **Provenance de la qualification.** Carnet issu du grain #20516, dans l’arc B (#17528) et sa qualification (#17540).",,,,,,,,24318d1bc59a9ff8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb,split-a451ca7da067,markdown,fr,a451ca7da067f729,"## 5–10, 12. Les moteurs externes, leur calibration et le témoin génératif — dans l'accrétion
+
+Les sections **§5** (jevlike), **§6** (laya), **§7** (von), **§8** (kev), **§8bis** (passe de sélection), **§9** (calibration des six familles), **§10** (décision sélective) et **§12** (témoin génératif) sont portées par l'accrétion [03b-Part1-MoteursExternes](03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb), sur le même contrat et le même banc ; les valeurs de ces familles dans le tableau de la conclusion (§14) en proviennent. Le fil reprend ici avec le comportement **hors domaine** du LLM gelé (§11), les exercices (§13) et le verdict (§14).",,,,,,,,a451ca7da067f729,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e01,markdown,fr,18eb63e02a2a8416,"### Lecture du résultat
+
+La pile `genai-stack` est résolue depuis le dépôt et torch voit la carte CUDA : tout ce carnet se sert **localement**, sans aucune API distante. La version de bibliothèque et la mémoire libre affichées dépendent de la machine d'exécution ; elles ne sont volontairement pas recopiées dans la prose.",,,,,,,,18eb63e02a2a8416,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e02,markdown,fr,5bef8dac50a89189,"### Lecture du résultat
+
+Le banc typé est importé : **4 classes, 48 tickets**, découpés en un split déterministe **train=24 / cal=12 / test=12**, identique à celui de 03b — ce qui rend la comparaison de familles honnête. Les métriques NLL / Brier / ECE sont validées sur un jouet fixe : les adaptateurs reproduisent bien les formules de l'organe.",,,,,,,,5bef8dac50a89189,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e03,markdown,fr,b8dc5a2824a2d51c,"### Lecture du résultat
+
+Le candidat est chargé sur la carte : **4,21 milliards de paramètres** effectifs pour KnowLine-4B, le plus petit membre du palier « 4-9B », servi par `AutoModelForCausalLM`. Le temps de chargement affiché dépend de la machine et n'est pas repris ici.",,,,,,,,b8dc5a2824a2d51c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e04,markdown,fr,7ab5c783bae6897c,"### Lecture du résultat
+
+La re-sonde de l'index public a répondu (`exit 0`), mais **le candidat retenu n'apparaît pas dans sa sortie** : la sortie ci-dessus le dit, et renvoie au chargement pour la licence et les poids.
+
+**La leçon est dans l'écart.** Le même code de sonde, exécuté sur `main` puis ici, a d'abord rendu la ligne du candidat, puis ne l'a plus rendue : l'index public change sans que le carnet change. Quand la sonde ne rend pas le candidat, le carnet le déclare au lieu de recopier l'ancienne ligne — mais il ne peut alors revérifier **ni** la licence **ni** le gate des poids par cette voie. La licence `apache-2.0` annoncée en tête du carnet reste celle du relevé du Pli 1.
+",,,,,,,,7ab5c783bae6897c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e05,markdown,fr,ce8eef2e11adcf49,"### Lecture du résultat
+
+Sur les **12 tickets test**, l'**exactitude brute** du candidat local ressort à **0,583** : chaque ticket n'a coûté qu'un passage par option (système 1, lecture de logits sans génération de jetons). La durée affichée dépend de la machine et reste dans la sortie.",,,,,,,,ce8eef2e11adcf49,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e06,markdown,fr,ba81e14a85bddd71,"### Lecture du résultat
+
+Avec la température apprise sur la calibration (**T = 2,35**), l'**ECE passe de 0,377 à 0,214** et la NLL de 1,053 à 1,032, tandis que l'exactitude brute reste à **0,583** : la température resserre la calibration des probabilités sans changer le classement.",,,,,,,,ba81e14a85bddd71,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e07,markdown,fr,4472f8a95e6242e6,"### Lecture du résultat
+
+La cellule mesure la latence locale d'un ticket complet — 4 passages, un par option, calcul seul, sans réseau. Cette valeur dépend entièrement de la machine : elle se lit dans la sortie ci-dessus et n'est volontairement pas recopiée ici.",,,,,,,,4472f8a95e6242e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e08,markdown,fr,adc034034ce65972,"### Lecture du résultat
+
+Le banc tiers v1 est d'abord **verrouillé par son digest** (8 tâches, 78 cas), puis scoré : **0,833** hors domaine contre un plancher majoritaire de **0,333**. Le candidat généralise donc au-delà des 48 tickets du banc typé.",,,,,,,,adc034034ce65972,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb,g11g5e09,markdown,fr,3e757882c8fa91f0,"### Lecture du résultat
+
+Toutes les mesures du carnet — banc, métriques du candidat, base 03b, verdict — sont agrégées dans un fichier JSON committable sous `scripts/results/`, falsifiable grâce au verrou sha256 du banc tiers. Le verdict **INCONCLUSIVE** y est consigné tel quel, avec ses métriques.",,,,,,,,3e757882c8fa91f0,,,,,,,,,,,,,,,

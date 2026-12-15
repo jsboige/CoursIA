@@ -123,6 +123,21 @@ Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, 
 
 Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
 
+### Les candidates retirées du plan — `shadow/retired.json`
+
+« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
+
+```bash
+# Exclure une candidate du plan (le motif et la référence d'issue sont exigés)
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
+  retire --id <identifiant> --reason "<motif>" --issue <#issue> --date <AAAA-MM-JJ>
+
+# Le plan mensuel exclut les retirées et les nomme à part, avec leur motif
+python scripts/shadow_schedule.py plan --on 2027-01-04
+```
+
+Une entrée dont l'identifiant est absent du registre est refusée (une exclusion qui planquerait une faute de frappe n'est pas une exclusion), de même qu'un identifiant déjà retiré, un champ manquant ou une date illisible. La liste est lue par défaut à l'emplacement du registre (`<registre>/retired.json`), et `--retired` permet d'en lire une autre.
+
 ```bash
 # Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
@@ -227,6 +242,19 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
     --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
 ```
 
+### Stabilité de la corrélation
+
+`scripts/league_corr_stability.py` demande si une corrélation lue dans le passé reste utile au trimestre suivant, sur le pool et aux décisions trimestrielles de la relégation (section suivante). Il pose deux questions séparées :
+
+- **P, persistance** : à chaque décision, les paires du quintile bas de corrélation passée (104 semaines, au moins 52 communes) restent-elles moins corrélées que l'ensemble des paires sur le trimestre suivant ? Le script rend l'écart moyen, sa rétention (la part de l'écart passé qui subsiste) et le plafond de bruit de cette rétention, c'est-à-dire la rétention attendue si les corrélations vraies ne bougeaient pas ;
+- **Q, qualité** : les poches peu corrélées au reste du pool font-elles, seules, un Sharpe plus faible au trimestre suivant ? Le script rend la corrélation de Spearman entre la corrélation passée moyenne d'une poche et son Sharpe du trimestre suivant, puis la même lecture avec le score de formation.
+
+Chaque question est testée par inversion de signe sur les valeurs par décision, avec Holm sur les deux. Une série plate sur une fenêtre (poche en liquide) n'a pas de corrélation : ses paires sortent de la décision, et le rapport donne le nombre de paires et de poches mesurables. Protocole et grille pré-inscrits dans #31325 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_corr_stability.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Relégation trimestrielle des poches
 
 `scripts/league_relegation.py` rejoue, sur les mêmes séries hebdomadaires, un panier de M poches où les plus faibles au Sharpe des 52 dernières semaines cèdent leur place à des challengers à chaque fin de trimestre. Le panier est comparé à quatre règles : détenir tout le pool, garder les meilleures choisies une fois, sortir une poche de son enveloppe historique, remplacer au hasard (témoin négatif). Le protocole, les seuils et les verdicts sont pré-inscrits dans #30403 ; la mesure et son verdict sont dans le body de la PR qui a livré le script.
@@ -283,6 +311,20 @@ python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesu
 python scripts/league_persistence.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+### Roulement par variété
+
+`scripts/league_variety.py` garde la règle `enveloppe` de la relégation (sorties au critère de risque, ancienneté minimale, frais) et ne change que le choix des entrantes : à chaque sortie, la remplaçante est prise sur le banc pour sa plus faible corrélation moyenne avec les poches présentes, lue sur les 104 dernières semaines connues à la décision. Il compare cette règle à l'entrée au score et à un témoin qui tire les entrantes au hasard, puis rend, en descriptif, la corrélation moyenne du panier, les remplacements par an, l'écart avec `tout` et `fixe`, et une variante qui construit aussi le panier initial par variété. Les crochets `entry` et `initial` de `league_relegation.simulate` portent la règle ; sans eux, la relégation reste celle de #30403. Protocole et grille pré-inscrits dans #31253 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_variety.py --traces-root <dossier des traces> --json mesure.json
+```
+
+Trois points de lecture :
+
+- **Deux fenêtres.** Le panel couvre la fenêtre commune du pool (clé `window` du JSON) ; la première décision attend les 52 semaines de formation de `league_relegation` (`FORMATION`), et l'évaluation (clé `evaluation`) commence la semaine suivante. Sur le pool de #30852 : panel du 2018-05-11 au 2026-06-26, première décision le 2019-06-28, évaluation du 2019-07-05 au 2026-06-26, 28 décisions.
+- **Paire non mesurable : arrêt, pas exclusion.** Dès qu'une candidate du banc a moins de 52 semaines communes avec une poche du panier, `greedy_entrants` lève une erreur et la mesure s'arrête ; la candidate n'est pas écartée en silence. Sur un pool dont toutes les poches couvrent la fenêtre commune, le cas ne se présente pas : la mesure de #31253 va à son terme. Un pool à entrantes récentes demanderait de choisir d'abord, dans une pré-inscription, entre exclure la candidate et arrêter.
+- **La corrélation du panier est lue dans l'échantillon.** La corrélation moyenne rendue en descriptif se lit dans la même fenêtre passée de 104 semaines que celle que la règle minimise. Sa baisse confirme le mécanisme, sans mesurer si la faible corrélation tient au trimestre suivant.
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.
@@ -290,7 +332,7 @@ Un passage par mois, à la première séance du mois. Les lignes d'un passage vo
 ## Ce qui n'est pas encore là
 
 - **Les candidates dues** : `btc-voltarget-v2` a eu son premier passage accepté le 2026-11-15 (`passes.csv`). `short-intl-v2` a eu le sien le 2026-11-22 (`passes.csv`, fin de période 2026-11-20, 6 séances). Un premier essai, daté du 2026-11-20, avait été retiré de #27480 : les barres journalières des dernières séances n'étaient pas encore publiées et le backtest mesurait des séances plates. La garde est posée côté candidate (règle 2, #27482) et côté harnais (`ingest-qc` refuse un passage dont les barres du benchmark n'étaient pas publiées). `drk-kernel` et `halloween`, gelées le 2026-11-08, sont hors contrat (dates lues par défaut, ni `fees` ni `turnover`, projet de la mesure publiée au point d'entrée) : la correction est livrée sur `main` (#27482), leur gel en `drk-kernel-v2` et `halloween-v2` sur un projet dédié est fait (2026-11-22, SHA `fc56eec4cc09`) ; leur projet vit dans l'espace QC sponsorisé, qui ramène la fin du backtest à J-90 : leurs passages seront refusés (#28997). `halloween-v3` est re-gelée le 2026-11-28 sur un projet du compte perso, contrôle passé ; `drk-kernel-v3` a reçu la garde de la règle 2 dans `DeterministicRiskKernel-QC` (#29001) et est gelée le 2026-12-01 sur un projet du compte perso ; gelée avant la date du passage de décembre, `due` la liste à ce passage. `btc-gate-settled` est gelée le 2026-11-28, directement sur un projet du compte perso. Un passage QC demande le MCP QuantConnect, absent de plusieurs sièges : sur un siège sans MCP, les candidates QC restent dues.
-- **Les passages QC du 2026-12-04** : `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés le 2026-12-04 à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Ces passages restent dus et se rejouent une fois la séance publiée ; `btc-voltarget-base` et `drk-kernel-v3` n'ont pas été tentées à ce passage. Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont leur ligne dans `passes.csv`.
+- **Les passages QC de décembre** : le 2026-12-04, `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés ce jour-là à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont alors leur ligne dans `passes.csv`. Le 2026-12-13, les deux passages refusés sont rejoués et acceptés, et `drk-kernel-v3` reçoit son premier passage (trois lignes de `passes.csv`, fin de période 2026-12-11, 9, 9 et 8 séances). `btc-voltarget-base` n'est pas tentée : son code gelé le 2026-10-17 lit `start` et `end` avec une valeur par défaut, contrairement à la règle 1.
 - **Le rythme automatique** (étape 3 de #18923) : le décideur existe (`scripts/shadow_schedule.py`), aucun déclencheur planifié ne l'appelle — la cadence est encore tenue à la main.
 
 Un passage pris en cours de mois plutôt qu'à la première séance ne fausse pas la lecture : la fenêtre hors échantillon ne fait que s'allonger de D à la date du passage, et `due` ne l'ouvre qu'une fois par mois et par candidate.

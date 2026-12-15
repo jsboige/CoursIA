@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: d5e625382f0121ac41e449b3b912b945da76bf41
+csharp_sha: d18dcce1b8c3d7ee1558a490f8cdaf851f48bd57
+content_python_sha: 0dbfc8f138defafead97853a1f8535ecce70511ad04452a59b2afe68c7ba54ab
+content_csharp_sha: 6b98c1f399d95f17dd8396b7d89cfb37a63f323b85c97a5091770ed7ffbc54ac
+reason: 'Relecture des deux cotes le 2026-12-09 apres l''ajout des assertions executables
+  : cote Python inchange hors le lien [Version C#] en cellule 0 ; cote C# reexecute
+  sur kernel .net-csharp (10 cellules de code, 0 erreur, 0 avertissement), sorties
+  des cellules 5/7/9/12/14/23/25/27 toujours identiques a celles du jumeau Python
+  (fins de ligne normalisees), ecarts documentes en known_differences (format de rapport
+  forge-std, germe aleatoire du fuzzer).'
+audit_kind: manual

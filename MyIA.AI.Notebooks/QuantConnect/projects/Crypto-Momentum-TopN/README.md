@@ -135,7 +135,7 @@ Le contrôle `bottom` reste en liquidités 72 % du temps : les actifs les plus f
 
 Le filtre de tendance seul améliore `L14N2` sur les trois sous-périodes hors échantillon. L'écart n'est pas significatif et reste descriptif.
 
-**Corrélation hebdomadaire** de `L14N2` hors échantillon : 0,41 avec BTC détenu, 0,70 avec le panier équipondéré. La corrélation avec les autres membres de la ligue sera calculée par `scripts/league_correlation.py` (#20083) une fois cet outil disponible sur `main`.
+**Corrélation hebdomadaire** de `L14N2` hors échantillon : 0,41 avec BTC détenu, 0,70 avec le panier équipondéré. La corrélation avec les autres membres de la ligue sera calculée par `ML-Training-Pipeline/scripts/league_correlation.py` (#20083) une fois cet outil disponible sur `main`.
 
 ### Ce que la mesure ne dit pas
 

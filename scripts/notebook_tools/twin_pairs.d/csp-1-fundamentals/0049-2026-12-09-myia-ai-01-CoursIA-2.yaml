@@ -1,0 +1,20 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 95a9477bc916fe3d2ef425490966ddd1cac21a53
+csharp_sha: c9b6ac2c723e96b24972139defe500b6e46ed298
+content_python_sha: 7579f5f6dc761b720a07f2acbbbfd60499dff8d4d73a1bf1b438fb9fd6ac8b00
+content_csharp_sha: e0515b031d11fd12128bab3d1471fd5e5327a2814433bea5ee8f73ef8353aa41
+reason: 'Edition UNILATERALE cote Python seul (fournee 1 des 3 jumeaux, issue #30891
+  : un jumeau a la fois). Ajout de la section 5ter (rupture de symetrie de valeurs
+  sur la coloration : 18 solutions / 102 noeuds sans rupture contre 6 solutions /
+  34 noeuds avec WA fixee), du renvoi vers le carnet Z3-10-Cryptarithmetic en section
+  3, du rappel de la section exercee dans les six enonces, et de la ligne correspondante
+  au tableau recapitulatif. Cellules de code : 1 inseree (l''enumerateur from-scratch
+  et la mesure). Cellules markdown : 2 inserees, 8 editees. Re-execution complete
+  : 40 cellules de code, 0 erreur, execution_count renseigne partout ; scan_cell_ordering
+  0 finding, check_exec_sequence CLEAN, check_link_label_agreement 0 finding sur ce
+  carnet. Le jumeau C# et le jumeau Rust ne portent pas cette section : la parite
+  semantique du socle commun (classe CSP, backtracking, MRV, LCV, structure du graphe,
+  section 6bis Choco) est inchangee. Mesure de la section 5ter relevee dans la sortie
+  commitee (valeurs citees = valeurs imprimees).'
+audit_kind: manual

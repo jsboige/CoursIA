@@ -17,6 +17,9 @@ Ce que fait l'organe
    range un fichier dans un sous-repertoire fait baisser le compte : c'est vert,
    et c'est meme la seule maniere de faire baisser le compte.
 
+3. Le canon des fichiers plats (#31554) signale les seuils dépassés et les
+   workflows neufs hors registre. Ces observations sont consultatives.
+
 Les repertoires sont classes par **politique**, parce que leur remede n'est pas
 le meme :
 
@@ -51,10 +54,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+
+CANON_PATH = "docs/reference/canon-fichiers-plats.json"
+WORKFLOWS = ".github/workflows"
 
 POLICY_STRUCTURE = "structure"
 POLICY_FLAT_BY_DESIGN = "plate-par-conception"
@@ -148,25 +156,22 @@ def git(*args: str, cwd: str | None = None) -> str:
     proc = subprocess.run(
         ["git", "-c", "core.quotePath=false", *args],
         capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
         check=False,
         cwd=cwd,
     )
-    return proc.stdout if proc.returncode == 0 else ""
+    return proc.stdout.decode("utf-8", errors="surrogateescape") if proc.returncode == 0 else ""
 
 
 def files_at(ref: str, cwd: str | None = None) -> list[str]:
     """Tous les fichiers (blobs) d'une ref, chemins POSIX."""
-    listing = git("ls-tree", "-r", "--name-only", ref, cwd=cwd)
-    return [line.strip() for line in listing.splitlines() if line.strip()]
+    listing = git("ls-tree", "-rz", "--name-only", ref, cwd=cwd)
+    return listing.split("\0")[:-1]
 
 
 def files_in_worktree(cwd: str | None = None) -> list[str]:
     """Fichiers suivis de l'arbre de travail (inclus les ajouts staged)."""
-    listing = git("ls-files", cwd=cwd)
-    return [line.strip() for line in listing.splitlines() if line.strip()]
+    listing = git("ls-files", "-z", cwd=cwd)
+    return listing.split("\0")[:-1]
 
 
 def resolve_base(base: str, cwd: str | None = None) -> str:
@@ -192,11 +197,15 @@ def collect(paths: list[str], directory: str) -> tuple[list[str], dict[str, int]
     fichier dans un sous-repertoire compte pour ce sous-repertoire, jamais
     pour le plat du parent.
     """
+    return _collect_git_paths((p.replace("\\", "/") for p in paths), directory)
+
+
+def _collect_git_paths(paths: Iterable[str], directory: str) -> tuple[list[str], dict[str, int]]:
+    """Git sépare les composants par /, même sur Windows. Les autres caractères sont littéraux."""
     prefix = directory.rstrip("/") + "/"
     direct: list[str] = []
     subdirs: dict[str, int] = {}
-    for raw in paths:
-        path = raw.replace("\\", "/")
+    for path in paths:
         if not path.startswith(prefix):
             continue
         rest = path[len(prefix):]
@@ -212,7 +221,7 @@ def census(paths: list[str]) -> list[dict]:
     """Une ligne de recensement par repertoire mesure."""
     rows = []
     for measured in MEASURED_DIRS:
-        direct, subdirs = collect(paths, measured.path)
+        direct, subdirs = _collect_git_paths(paths, measured.path)
         largest = max(subdirs.items(), key=lambda item: (item[1], item[0])) if subdirs else ("", 0)
         rows.append({
             "path": measured.path,
@@ -235,8 +244,8 @@ def findings(base_files: list[str], head_files: list[str]) -> list[dict]:
     for measured in MEASURED_DIRS:
         if measured.policy != POLICY_STRUCTURE:
             continue
-        base_direct, _ = collect(base_files, measured.path)
-        head_direct, _ = collect(head_files, measured.path)
+        base_direct, _ = _collect_git_paths(base_files, measured.path)
+        head_direct, _ = _collect_git_paths(head_files, measured.path)
         base_set = set(base_direct)
         added = [path for path in head_direct if path not in base_set]
         if not added:
@@ -249,6 +258,73 @@ def findings(base_files: list[str], head_files: list[str]) -> list[dict]:
             "added": added,
         })
     return rows
+
+
+def canon_report(head_files: list[str], base_files: list[str] | None,
+                 revision: str, base_ref: str | None) -> dict:
+    """Lit le canon dans le même arbre que la mesure (index ou HEAD)."""
+    source = f"{revision}:{CANON_PATH}"
+    if CANON_PATH not in head_files and base_ref:
+        # Sur une ancienne branche, les outils du workflow proviennent de la
+        # base actuelle. Une suppression sur la PR reste visible.
+        ancestor = resolve_base(base_ref)
+        if not any(git("ls-tree", ref, "--", CANON_PATH) for ref in (ancestor, "HEAD")):
+            source = f"{base_ref}:{CANON_PATH}"
+    raw = git("show", source)
+    if not raw:
+        return {"source": source, "error": "canon absent ou illisible"}
+
+    try:
+        canon = json.loads(raw)
+        exceeded = []
+        for entry in canon["directories"]:
+            limit = entry.get("max_direct_files")
+            exempt = entry.get("out_of_scope") or entry.get("flat_by_constraint") or entry.get("exception")
+            if limit is None or exempt:
+                continue
+            path = entry["path"]
+            direct, _ = _collect_git_paths(head_files, path)
+            if len(direct) > limit:
+                exceeded.append({"path": path, "direct": len(direct), "limit": limit})
+
+        register = canon["workflow_prefix_register"]
+        prefixes = [entry["prefix"] + "-" for entry in register["prefixes"]]
+        direct, _ = _collect_git_paths(head_files, WORKFLOWS)
+        outside = []
+        for path in direct:
+            name = path.rsplit("/", 1)[-1]
+            if not name.endswith((".yml", ".yaml")):
+                continue
+            stem, _, extension = name.rpartition(".")
+            registered = any(stem.startswith(p) and len(stem) > len(p) for p in prefixes)
+            if extension != "yml" or not registered:
+                outside.append(path)
+        return {
+            "source": source,
+            "exceeded": exceeded,
+            "declared_workflow_debt": register["renaming_debt"]["files"],
+            "workflows_outside_register": outside,
+            "new_workflows_outside_register": (
+                sorted(set(outside).difference(base_files)) if base_files is not None else None
+            ),
+        }
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        return {"source": source, "error": f"canon illisible ({exc})"}
+
+
+def _format_canon(report: dict) -> str:
+    if "error" in report:
+        return f"Canon consultatif non mesuré ({report['source']}) : {report['error']}"
+    lines = [
+        f"Canon consultatif — dette de nommage déclarée : {report['declared_workflow_debt']}",
+        f"  workflows hors registre mesurés : {len(report['workflows_outside_register'])}",
+    ]
+    for row in report["exceeded"]:
+        lines.append(f"  {row['path']} : {row['direct']} (seuil de fichiers directs : {row['limit']})")
+    for path in report["new_workflows_outside_register"] or ():
+        label = path if path.isprintable() else ascii(path)
+        lines.append(f"  Nouveau workflow hors registre : {label}")
+    return "\n".join(lines)
 
 
 def _format_census(rows: list[dict]) -> str:
@@ -356,27 +432,33 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return self_test()
 
-    if args.census_all:
-        rows = census(files_in_worktree())
-        if args.as_json:
-            print(json.dumps({"directories": rows}, ensure_ascii=False, indent=2))
-        else:
-            print("Repertoires a fichiers plats :")
-            print(_format_census(rows))
-        return 0
-
-    if not args.base:
+    if not args.census_all and not args.base:
         parser.error("ref de base requis (ou --all / --self-test)")
 
-    base = resolve_base(args.base)
-    rows = findings(files_at(base), files_at("HEAD"))
-    census_rows = census(files_at("HEAD"))
-    if args.as_json:
-        print(json.dumps({"base": base, "directories": census_rows, "findings": rows},
-                         ensure_ascii=False, indent=2))
+    if args.census_all:
+        head_files = files_in_worktree()
+        canon = canon_report(head_files, None, "", os.environ.get("FLAT_DIRS_BASE"))
+        report = {"directories": census(head_files), "canon": canon}
+        title = "Repertoires a fichiers plats :"
+        rows = []
     else:
-        print(f"Base : {base}")
-        print(_format_census(census_rows))
+        base = resolve_base(args.base)
+        base_files = files_at(base)
+        head_files = files_at("HEAD")
+        rows = findings(base_files, head_files)
+        canon = canon_report(head_files, base_files, "HEAD", args.base)
+        report = {"base": base, "directories": census(head_files), "findings": rows, "canon": canon}
+        title = f"Base : {base}"
+
+    if args.as_json:
+        # Git peut suivre des noms non UTF-8. Échapper uniquement les octets
+        # représentés par surrogateescape garde un JSON UTF-8 valide.
+        document = json.dumps(report, ensure_ascii=False, indent=2)
+        print(document.encode("utf-8", errors="backslashreplace").decode("utf-8"))
+    else:
+        print(title)
+        print(_format_census(report["directories"]))
+        print(_format_canon(canon))
         if rows:
             print(f"\n{len(rows)} repertoire(s) aplats par la PR :")
             print(_format_findings(rows))

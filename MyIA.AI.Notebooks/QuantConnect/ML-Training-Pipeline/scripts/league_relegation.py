@@ -37,6 +37,7 @@ import datetime as dt
 import json
 import math
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -245,15 +246,26 @@ class Run:
 
 def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenure_min: int = 1,
              fee: float = FEE, rng: np.random.Generator | None = None,
-             forced_swaps: list[int] | None = None) -> Run:
+             forced_swaps: list[int] | None = None,
+             entry: Callable[[int, list[str], list[str], int], list[str]] | None = None,
+             initial: Callable[[int], list[str]] | None = None) -> Run:
     """Rejoue une règle sur la fenêtre d'évaluation et rend ses rendements nets hebdomadaires.
 
     Entre deux décisions, chaque poche capitalise ses propres rendements. À chaque décision,
     le panier revient à parts égales et paie `fee × Σ|w_cible − w_dérivé|`, imputé à la
     première semaine de la période qui suit.
+
+    `entry` (règle `enveloppe` seulement) remplace le choix des entrantes au score : appelée
+    avec `(décision, présentes, banc, n)`, elle rend `n` entrantes distinctes du banc.
+    `initial` remplace le panier initial au score : appelée avec `size`, elle rend `size`
+    poches distinctes. Sans eux, la règle est celle de #30852 (#31253).
     """
     if rule not in RULES:
         raise ValueError(f"rule must be one of {RULES}, got {rule!r}")
+    if entry is not None and rule != "enveloppe":
+        raise ValueError("entry is only defined for rule 'enveloppe'")
+    if initial is not None and rule == "tout":
+        raise ValueError("initial is not defined for rule 'tout'")
     if rule == "hasard" and (rng is None or forced_swaps is None):
         raise ValueError("rule 'hasard' needs rng and forced_swaps")
     panel, decisions = ctx.panel, ctx.decisions
@@ -265,7 +277,12 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
     else:
         if size is None or not 0 < size < len(ids):
             raise ValueError(f"size must be in 1..{len(ids) - 1}, got {size}")
-        active = sorted(ids, key=lambda m: (-first[m], m))[:size]
+        if initial is None:
+            active = sorted(ids, key=lambda m: (-first[m], m))[:size]
+        else:
+            active = list(initial(size))
+            if len(set(active)) != size or not set(active) <= set(ids):
+                raise ValueError(f"initial must return {size} distinct pool members")
     tenure = {m: 0 for m in active}
     weights = np.zeros(len(ids))
     net, per_decision, events, rebalances = [], [], [], []
@@ -287,7 +304,14 @@ def simulate(ctx: Context, rule: str, size: int | None = None, k: int = 2, tenur
             elif rule == "enveloppe":
                 breached = [m for m in sorted(relegable)
                             if envelope_breach(values[:, col[m]], d)]
-                outs, ins = breached[: len(best)], best[: len(breached)]
+                if entry is None:
+                    outs, ins = breached[: len(best)], best[: len(breached)]
+                else:
+                    outs = breached[: len(bench)]
+                    present = [m for m in active if m not in outs]
+                    ins = list(entry(d, present, bench, len(outs))) if outs else []
+                    if len(set(ins)) != len(outs) or not set(ins) <= set(bench):
+                        raise ValueError(f"entry must return {len(outs)} distinct bench members")
             else:
                 n = min(forced_swaps[q], len(relegable), len(bench))
                 if n:

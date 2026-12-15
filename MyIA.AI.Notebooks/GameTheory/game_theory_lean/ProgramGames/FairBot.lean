@@ -91,8 +91,9 @@ FairBot comme « certifié ». Ce module procède autrement, en quatre temps :
     asymétrie DUPOC/CUPOD citée (2ᵉ incomplétude — vacuité T4 mesurée),
     théorème borné cité (organ-first : ColombanD/TorchLean le démontrent) ;
   - `PrudentBotDuel` : le PrudentBot payorien `P ↔ □(□P → Q) ∧ □(□¬P → ¬Q)`,
-    pont direct vers le lemme de Payor du carnet `Dynamics-04c` (série
-    Dynamics, issue #26985 tranche T-2).
+    pont direct vers le FairBot payorien et le lemme de Payor, prouvés
+    dans `ProgramGames.Payor` et cités par le carnet `Dynamics-04c`
+    (série Dynamics, issue #26985 tranche T-2).
 
 ## Contraste avec le niveau L1
 
@@ -551,10 +552,10 @@ theorem prudent_not_sucker (d : PrudentBotDuel box)
   exact hNotCol (soundCol (dist (d.rowClause.1 hRow).1 (posIntros (nec hRow))))
 
 /-- La première clause du PrudentBot payorien **est** la clause du FairBot
-payorien `P ↔ □(□P → Q)` — le lemme de Payor que le carnet `Dynamics-04c`
-réfute sur cadres de Kripke. Ce pont relie L2 au carnet Python : coopérer
-en PrudentBot, c'est coopérer en FairBot payorien **plus** le test de
-prudence. -/
+payorien `P ↔ □(□P → Q)` — la clause d'un bot, à ne pas confondre avec le
+lemme de Payor, règle à une variable prouvée dans `ProgramGames.Payor`.
+Ce pont relie L2 au carnet Python : coopérer en PrudentBot, c'est coopérer
+en FairBot payorien **plus** le test de prudence. -/
 theorem prudent_implies_payorian (d : PrudentBotDuel box)
     (hRow : d.rowCooperates) :
     box (box d.rowCooperates → d.colCooperates) :=

@@ -1,0 +1,11 @@
+- name: RL-07 Apprentissage Multi Agent
+  family: RL
+  python: MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-Python.ipynb
+  csharp: MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le cahier des charges exige la BCL. Le moteur C# reproduit les règles du morpion, le masque et l’encodage par joueur vérifiés contre PettingZoo 1.28.0 ; il exécute la mise à jour terminale de l’IQL du carnet source."
+  known_differences:
+    - "La BCL encode directement les deux plans logiques au lieu de matérialiser le tenseur PettingZoo et son espace Gymnasium."
+    - "System.Random et NumPy partent des mêmes graines mais ont des flux différents ; les parties et les fréquences sont comparées sur des invariants, pas tirage par tirage."
+    - "Le SVG natif .NET Interactive remplace Matplotlib ; il trace les quatre fenêtres et les trois issues calculées dans le carnet C#."
