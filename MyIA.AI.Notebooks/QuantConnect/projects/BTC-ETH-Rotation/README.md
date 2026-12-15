@@ -62,7 +62,7 @@ QC affiche un Sharpe de 2,01 et un PSR de 69,4 %. Ce Sharpe suit la convention d
 
 Le signal de force relative sépare nettement les deux actifs sur 2017-2022, puis presque plus sur 2023 → 2026-06. Cet écart est observé sur la fenêtre même de la mesure : il ne vaut pas règle.
 
-**Corrélation hebdomadaire** de `base` : 0,76 avec BTC et 0,88 avec ETH ; BTC et ETH entre eux : 0,66. La corrélation avec les autres membres de la ligue sera calculée par `scripts/league_correlation.py` (#20083) une fois cet outil disponible sur `main`.
+**Corrélation hebdomadaire** de `base` : 0,76 avec BTC et 0,88 avec ETH ; BTC et ETH entre eux : 0,66. La corrélation avec les autres membres de la ligue sera calculée par `ML-Training-Pipeline/scripts/league_correlation.py` (#20083) une fois cet outil disponible sur `main`.
 
 Les traces des runs (plans, empreintes, graphiques, statistiques, positions fermées, `results.json`) sont conservées hors dépôt, sous `QC-traces/20189-btc-eth-rotation/`.
 

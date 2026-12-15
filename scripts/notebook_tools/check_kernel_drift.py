@@ -679,7 +679,7 @@ CANONICAL_LANGUAGE_TRANSITIONS = {
 # hand-edit, ce que personne ne doit faire.
 CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     ("MyIA.AI.Notebooks/QuantConnect/Python/"
-     "QC-Py-16-Alternative-Data.ipynb",
+     "QC-Py-16-Alternative-Data-Python.ipynb",
      "python3", "3.8", "3.13"):
         "Python 3.8 -> 3.13 : re-execution selective du sous-ensemble local "
         "de QC-Py-16 (#19181, cas par cas)",
@@ -866,6 +866,26 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
         "serie GameTheory : convergence vers le canon 3.13 de la serie ; "
         "re-execution complete a source inchangee sous le venv canon 3.13.15 "
         "(13b, base 3.12.15, #23384)",
+    # Version de runtime ABSENTE -> 13.0, cote .NET, porte SERIE GameTheory
+    # (#23384, c0345). Mesure au 2026-12-13 sur `origin/main` : la serie
+    # porte 97 carnets `.net-csharp`, dont 93 en 13.0 et 4 SANS version
+    # enregistree (02c, 13b, 13f, 16h). La base ne declarait donc RIEN --
+    # la derive mesuree va de "version absente" a 13.0, ce qui n'est ni une
+    # transition de version ni un noyau change : c'est la convergence meme
+    # (la tete declare le canon de la serie).
+    # La portee est la SERIE, pas le depot : 32 carnets `.net-csharp` du
+    # depot entier n'enregistrent pas de version, dont 29 hors GameTheory --
+    # leur re-execution sort de ce perimetre et reste donc rouge tant
+    # qu'elle n'est pas livree. La cle exige le nom de kernel : les autres
+    # kernels de la serie (python3, coursia-ml-training, gametheory-wsl)
+    # ne sont pas couverts par cette direction.
+    ("MyIA.AI.Notebooks/GameTheory/",
+     ".net-csharp", "", "13.0"):
+        "C# version de runtime absente -> 13.0 pour tout carnet de la serie "
+        "GameTheory : la base n'enregistrait aucune version, la re-execution "
+        "enregistre le canon .NET 13.0 de la serie (93 des 97 carnets "
+        "`.net-csharp` de la serie y sont deja) ; sources et sorties "
+        "inchangees a la re-execution (#23384)",
 }
 
 
@@ -1343,6 +1363,33 @@ def _requires_python_allows(spec, version):
     return True
 
 
+def _pinned_range_starts_above_base(spec, version):
+    """Whether a supported lower bound requires a higher major.minor.
+
+    A range that excludes an older base is not automatically a downgrade:
+    ``>=3.9,<3.10`` can be followed from a Python 3.8 base by upgrading to 3.9.
+    Only an explicitly lower-only range should be described as a downgrade.
+    """
+    target = _version_tuple(version)
+    if target is None:
+        return False
+    target_mm = target[:2]
+    clauses = [c.strip() for c in str(spec or "").split(",") if c.strip()]
+    for clause in clauses:
+        match = _CLAUSE_RE.match(clause)
+        if not match:
+            return False
+        op, raw = match.group(1), match.group(2).strip()
+        bound = _version_tuple(raw)
+        if bound is None:
+            return False
+        if op in (">=", ">", "=="):
+            padded_bound, padded_target = _cmp_pad(bound[:2], target_mm)
+            if padded_bound > padded_target:
+                return True
+    return False
+
+
 def canonical_env_hint(nb_path, root=".", base_language_version=None):
     """Nomme l'environnement epingle qui couvre ce notebook, s'il existe (#17185).
 
@@ -1399,13 +1446,15 @@ def canonical_env_hint(nb_path, root=".", base_language_version=None):
             if requires_python:
                 spec = requires_python.group(1)
                 hint["requires_python"] = spec
-                # #22297 : un pointeur vers un intervalle qui ne peut pas
-                # heberger l'interpreteur de la base n'est pas un remede, c'est
-                # la panne d'a cote. On le dit dans le hint plutot que de
-                # laisser la lane decouvrir la descente au prochain passage.
+                # #22297 : une plage épinglée entièrement sous la version de
+                # base est un faux remède (suivre la plage rétrograderait le
+                # noyau). Une base plus ancienne que la borne basse peut, au
+                # contraire, suivre la plage par une montée de version.
                 if base_language_version:
                     allowed = _requires_python_allows(spec, base_language_version)
-                    if allowed is False:
+                    if (allowed is False
+                            and not _pinned_range_starts_above_base(
+                                spec, base_language_version)):
                         hint["version_conflict"] = (
                             f"the pinned range {spec} cannot host the base "
                             f"interpreter {base_language_version}: re-executing "

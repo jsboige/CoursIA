@@ -26,7 +26,7 @@ Phases (for --phase):
     2: Cryptography & ZKP (pycryptodome, py_ecc)
     3: Homomorphic Encryption (phe, tenseal)
     4: MPC (mpyc)
-    5: Alternative Chains (xrpl-py, python-bitcoinlib, vyper)
+    5: Alternative Chains (xrpl-py, python-bitcoinlib, vyper, pysui)
 
 Known limitations:
     - concrete-python: Linux only (no Windows wheels, available in WSL)
@@ -77,6 +77,7 @@ PHASES = {
         ("xrpl-py>=3.0", "xrpl"),
         ("python-bitcoinlib>=0.12", "bitcoin"),
         ("vyper>=0.4", "vyper"),
+        ("pysui>=1.5.1", "pysui"),
     ],
     6: [  # LLM Integration
         ("openai>=1.0", "openai"),

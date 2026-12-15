@@ -70,4 +70,4 @@ L'historique de la docstring de `main.py` (v2b à v5) est un journal d'itératio
 ## Références
 
 - **Livre** : *Hands-On AI Trading* (chapitre ML Classification).
-- **Carnet associé** : QC-Py-19-ML-Supervised-Classification.ipynb.
+- **Carnet associé** : QC-Py-19-ML-Supervised-Classification-Python.ipynb.

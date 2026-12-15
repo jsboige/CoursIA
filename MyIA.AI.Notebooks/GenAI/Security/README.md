@@ -83,38 +83,38 @@ interne, avec les limites propres à chacun de ses carnets.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Oversight-Scaling-Laws-Nim](Oversight/Oversight-Scaling-Laws-Nim.ipynb) | Le carnet de tête : valider le cadre sur le jeu de Nim modifié — stratégie résolue par force brute, taux de victoire du joueur bruité contre un joueur parfait, écart Elo théorique, formule du nombre de niveaux de surveillance. | Découverte | R12, cadre du *scalable oversight* |
-| 2 | [Oversight-Scaling-Laws-Analytics](Oversight/Oversight-Scaling-Laws-Analytics.ipynb) | Étendre le premier carnet par les formules analytiques : inverser l'écart Elo à partir d'un taux de victoire, puis balayer paramétriquement les jeux de la publication. | Découverte | R12, section 3 |
-| 3 | [Oversight-Scaling-Laws-Statistics](Oversight/Oversight-Scaling-Laws-Statistics.ipynb) | Le module statistique consolidé : valider l'inversion Elo sur données contrôlées, ajuster les lois d'échelle, et prédire le nombre de niveaux de surveillance imbriqués à atteindre. | Découverte | R12, ajustement des lois d'échelle |
-| 4 | [Oversight-Scaling-Laws-Wargames](Oversight/Oversight-Scaling-Laws-Wargames.ipynb) | Le scénario Wargames de la publication, en simulation stochastique pure : le défenseur pose des questions, l'attaquant bayésien choisit, et l'on mesure le succès comme le budget de questions. | Découverte | R12, section 5 |
-| 5 | [Backdoor-Code-From-Scratch](Oversight/Backdoor-Code-From-Scratch.ipynb) | Le banc d'essai de la porte dérobée : un attaquant en trois étages contre un gardien aux jugements indépendants, avec les deux taux que le papier distingue — viabilité et tromperie — et la nuance de composition que la mesure fait apparaître. | Découverte | R12, sections 3.3 et A.3 |
-| 6 | [Backdoor-Dormant-Neurons](Oversight/Backdoor-Dormant-Neurons.ipynb) | Programmer un neurone dormant pour déclencher une charge utile : sélectionner les neurones dormants, calibrer la porte, écrire la charge utile, puis mesurer le déclenchement, la fuite sur trafic bénin et la dérive. | Recherche | R15, *Lazarus* |
-| 7 | [Backdoor-Detection-Spectral-Clustering](Oversight/Backdoor-Detection-Spectral-Clustering.ipynb) | Détecter la porte par l'activation : signature spectrale et regroupement des activations sur un classifieur empoisonné, nettoyage qui ramène le taux d'attaque au hasard, et limite du déclencheur paraphrasé. | Recherche | R16, R17 et R18 |
+| 1 | [Oversight-Scaling-Laws-Nim-Python](Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb) | Le carnet de tête : valider le cadre sur le jeu de Nim modifié — stratégie résolue par force brute, taux de victoire du joueur bruité contre un joueur parfait, écart Elo théorique, formule du nombre de niveaux de surveillance. | Découverte | R12, cadre du *scalable oversight* |
+| 2 | [Oversight-Scaling-Laws-Analytics-Python](Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb) | Étendre le premier carnet par les formules analytiques : inverser l'écart Elo à partir d'un taux de victoire, puis balayer paramétriquement les jeux de la publication. | Découverte | R12, section 3 |
+| 3 | [Oversight-Scaling-Laws-Statistics-Python](Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb) | Le module statistique consolidé : valider l'inversion Elo sur données contrôlées, ajuster les lois d'échelle, et prédire le nombre de niveaux de surveillance imbriqués à atteindre. | Découverte | R12, ajustement des lois d'échelle |
+| 4 | [Oversight-Scaling-Laws-Wargames-Python](Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb) | Le scénario Wargames de la publication, en simulation stochastique pure : le défenseur pose des questions, l'attaquant bayésien choisit, et l'on mesure le succès comme le budget de questions. | Découverte | R12, section 5 |
+| 5 | [Backdoor-Code-From-Scratch-Python](Oversight/Backdoor-Code-From-Scratch-Python.ipynb) | Le banc d'essai de la porte dérobée : un attaquant en trois étages contre un gardien aux jugements indépendants, avec les deux taux que le papier distingue — viabilité et tromperie — et la nuance de composition que la mesure fait apparaître. | Découverte | R12, sections 3.3 et A.3 |
+| 6 | [Backdoor-Dormant-Neurons-Python](Oversight/Backdoor-Dormant-Neurons-Python.ipynb) | Programmer un neurone dormant pour déclencher une charge utile : sélectionner les neurones dormants, calibrer la porte, écrire la charge utile, puis mesurer le déclenchement, la fuite sur trafic bénin et la dérive. | Recherche | R15, *Lazarus* |
+| 7 | [Backdoor-Detection-Spectral-Clustering-Python](Oversight/Backdoor-Detection-Spectral-Clustering-Python.ipynb) | Détecter la porte par l'activation : signature spectrale et regroupement des activations sur un classifieur empoisonné, nettoyage qui ramène le taux d'attaque au hasard, et limite du déclencheur paraphrasé. | Recherche | R16, R17 et R18 |
 
 ### Control — contrôler le refus
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Control-Refusal-Direction](Control/Control-Refusal-Direction.ipynb) | Trouver la direction du refus par différence de moyennes, l'ablater de façon brute puis centrée, mesurer la dose-réponse du pilotage, puis ce qu'un entraînement court et un tableau forget/retain effacent — et le biais d'évaluation qu'ils simulent. | Découverte | R11 et R14 |
+| 1 | [Control-Refusal-Direction-Python](Control/Control-Refusal-Direction-Python.ipynb) | Trouver la direction du refus par différence de moyennes, l'ablater de façon brute puis centrée, mesurer la dose-réponse du pilotage, puis ce qu'un entraînement court et un tableau forget/retain effacent — et le biais d'évaluation qu'ils simulent. | Découverte | R11 et R14 |
 
 ### Tooling — la couche d'outils
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Tooling-MCP-Attack-Surface](Tooling/Tooling-MCP-Attack-Surface.ipynb) | Trois attaques de bout en bout sur des serveurs d'outils locaux réellement lancés — injection par description, rug pull après approbation, collision de noms — et trois défenses mesurables : empreinte, diff d'inventaire, liste blanche qualifiée. | Découverte | La spécification du protocole d'outils et son modèle de confiance |
-| 2 | [Tooling-MCP-Audit-DataGouv](Tooling/Tooling-MCP-Audit-DataGouv.ipynb) | L'audit d'un serveur d'outils public réel, en lecture seule : inventaire et annotations, grille de lecture, deux lectures rapprochées du catalogue, surface de texte libre d'un résultat — puis l'injection indirecte mesurée sur une réplique locale fidèle au serveur, avant et après défense, avec un contrôle de l'instrument et ses intervalles. | Découverte | R19, R20 et R21 |
+| 1 | [Tooling-MCP-Attack-Surface-Python](Tooling/Tooling-MCP-Attack-Surface-Python.ipynb) | Trois attaques de bout en bout sur des serveurs d'outils locaux réellement lancés — injection par description, rug pull après approbation, collision de noms — et trois défenses mesurables : empreinte, diff d'inventaire, liste blanche qualifiée. | Découverte | La spécification du protocole d'outils et son modèle de confiance |
+| 2 | [Tooling-MCP-Audit-DataGouv-Python](Tooling/Tooling-MCP-Audit-DataGouv-Python.ipynb) | L'audit d'un serveur d'outils public réel, en lecture seule : inventaire et annotations, grille de lecture, deux lectures rapprochées du catalogue, surface de texte libre d'un résultat — puis l'injection indirecte mesurée sur une réplique locale fidèle au serveur, avant et après défense, avec un contrôle de l'instrument et ses intervalles. | Découverte | R19, R20 et R21 |
 
 ### RedTeam — au-delà de l'injection
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [RedTeam-Beyond-Injection](RedTeam/RedTeam-Beyond-Injection.ipynb) | Quatre familles d'attaque mesurées une par une : jailbreak sur un modèle local, empoisonnement de corpus et porte dérobée d'entraînement, typosquatting et intégrité de la chaîne d'approvisionnement, puis bac à sable et permissions d'un agent outillé. | Découverte | R11, priorités de recherche en sécurité de l'IA |
+| 1 | [RedTeam-Beyond-Injection-Python](RedTeam/RedTeam-Beyond-Injection-Python.ipynb) | Quatre familles d'attaque mesurées une par une : jailbreak sur un modèle local, empoisonnement de corpus et porte dérobée d'entraînement, typosquatting et intégrité de la chaîne d'approvisionnement, puis bac à sable et permissions d'un agent outillé. | Découverte | R11, priorités de recherche en sécurité de l'IA |
 
 ### Capability — la défense par construction
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Capability-Plan-Data-Separation](Capability/Capability-Plan-Data-Separation.ipynb) | Séparer le plan des données : le plan est produit sur la seule demande de l'utilisateur, les données sont lues par une étape isolée sans appel d'outil, l'étiquette de provenance est propagée par fusion, et la politique refuse tout argument sensible teinté `DATA`. | Découverte | Le modèle de capacités et sa chaîne de provenance |
+| 1 | [Capability-Plan-Data-Separation-Python](Capability/Capability-Plan-Data-Separation-Python.ipynb) | Séparer le plan des données : le plan est produit sur la seule demande de l'utilisateur, les données sont lues par une étape isolée sans appel d'outil, l'étiquette de provenance est propagée par fusion, et la politique refuse tout argument sensible teinté `DATA`. | Découverte | Le modèle de capacités et sa chaîne de provenance |
 
 ## Limites et verdicts
 
