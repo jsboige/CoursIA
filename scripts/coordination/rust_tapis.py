@@ -256,7 +256,7 @@ class Ligne:
 def _fichiers_tracked(repo: str) -> list[str]:
     """Les fichiers suivis de l'arbre, par `git ls-files`."""
     sortie = subprocess.run(
-        ["git", "-C", repo, "ls-files"],
+        ["git", "-c", "core.quotePath=false", "-C", repo, "ls-files"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         check=True, timeout=180,
     ).stdout
