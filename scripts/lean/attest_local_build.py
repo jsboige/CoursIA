@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atteste un `lake build` **local** d'une PR qui touche du Lean (#24989).
+r"""Atteste un `lake build` **local** d'une PR qui touche du Lean (#24989).
 
 Pourquoi cet organe existe
 --------------------------
