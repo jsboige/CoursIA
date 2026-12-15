@@ -94,13 +94,22 @@ def est_documentation_registre(nom: str) -> bool:
     return nom.startswith("_")
 
 
-def resolve_pair_paths(registry_dir: Path, slug: str, family: str | None) -> PairPaths:
-    """Resout la paire et ses deux emplacements d'audits pendant la migration.
+def resolve_pair_paths(
+    registry_dir: Path,
+    slug: str,
+    family: str | None,
+    notebooks=None,
+    myia_root=None,
+) -> PairPaths:
+    """Resout la paire et ses emplacements d'audits pendant la migration.
 
     Le detail des chemins est centralise dans ``twin_pairs_layout`` afin que
-    l'organe de parite et ses lecteurs partagent le meme contrat.
+    l'organe de parite et ses lecteurs partagent le meme contrat. La regle de
+    placement (#31742) a deux etages : `family` s'il designe un repertoire
+    reel, sinon le repertoire parent du carnet -- d'ou les `notebooks` et le
+    `myia_root` en parametres optionnels.
     """
-    return _resolve_pair_paths(registry_dir, slug, family)
+    return _resolve_pair_paths(registry_dir, slug, family, notebooks, myia_root)
 
 
 def discover_fiches(registry_dir: Path):
