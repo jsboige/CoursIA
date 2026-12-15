@@ -241,6 +241,13 @@ DEFAULT_BUILD_JOBS = 3
 #: sous-compte l'occupation reelle (#26480).
 DEFAULT_BUILD_BUDGET = DEFAULT_BUILD_JOBS + 1
 
+#: Les backends d'execution confinee que `lean_exec.py` accepte. Le defaut
+#: est `native` -- **inchange**. Le backend `wsl` est un **remede mesure**
+#: (le chemin d'ecriture de l'artefact depasse la limite de 249 caracteres
+#: sur la forme physique Windows, cf. #32283) : il se pose **explicitement**,
+#: jamais par defaut.
+BACKENDS = ("native", "wsl")
+
 # --------------------------------------------------------------------------
 # #26699 -- le build CIBLE, et le cache de build du projet conserve.
 #
@@ -1033,7 +1040,8 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     }
 
 
-def prewarm_plan(lake: dict, *, head: str, timeout: float) -> dict:
+def prewarm_plan(lake: dict, *, head: str, timeout: float,
+                  backend: str = "native") -> dict:
     """Commande de prechauffage du cache chaud d'un lake (#26630).
 
     Le prechauffage se fait dans un WORKTREE DETACHE a la tete de la PR : sur
@@ -1063,6 +1071,7 @@ def prewarm_plan(lake: dict, *, head: str, timeout: float) -> dict:
             timeout=timeout,
             stdout_file=Path("<stdout>"),
             stderr_file=Path("<stderr>"),
+            backend=backend,
         )
 
     return {
@@ -1375,7 +1384,8 @@ def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
 
 def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
                     stdout_file: Path, stderr_file: Path,
-                    budget: int = DEFAULT_BUILD_BUDGET) -> list[str]:
+                    budget: int = DEFAULT_BUILD_BUDGET,
+                    backend: str = "native") -> list[str]:
     """Charge de l'organe canonique `lean_exec.py`, avec la commande en payload.
 
     Le `payload` est ce que l'ORGANE lancera sous le budget commun
@@ -1396,7 +1406,7 @@ def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
         str(LEAN_DIR / organ),
         "run",
         "--backend",
-        "native",
+        backend,
         "--timeout",
         str(timeout),
         "--budget",
@@ -1456,7 +1466,8 @@ def extract_errors(text: str, *, context_lines: int = ERROR_CONTEXT_LINES,
 def run_lake_build(lake_dir: Path, timeout: float,
                    jobs: int = DEFAULT_BUILD_JOBS,
                    budget: int = DEFAULT_BUILD_BUDGET,
-                   targets: list[str] | None = None) -> dict:
+                   targets: list[str] | None = None,
+                   backend: str = "native") -> dict:
     """`lake build` borne via `lean_exec.py` (l'organe de build existant).
 
     Le payload `lake build` est un **PAYLOAD** : il est passe a l'organe
@@ -1486,6 +1497,7 @@ def run_lake_build(lake_dir: Path, timeout: float,
             stdout_file=stdout_file,
             stderr_file=stderr_file,
             budget=budget,
+            backend=backend,
         )
         env = {**os.environ, "LEAN_EXEC_JOBS": str(jobs)}
         proc = _run(cmd, timeout=timeout + 120.0, env=env)
@@ -1627,7 +1639,8 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
                jobs: int = DEFAULT_BUILD_JOBS,
                budget: int = DEFAULT_BUILD_BUDGET,
                targets: list[str] | None = None,
-               project_cache_dir: Path | None = None) -> dict:
+               project_cache_dir: Path | None = None,
+               backend: str = "native") -> dict:
     """Prepare + build d'un lake dans le worktree. Ne leve pas : le verdict
     est rendu dans le resultat.
 
@@ -1668,7 +1681,8 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
         # re-elabore les modules herites de main et se fait tuer au minuteur.
         cache_state.update(seed_project_build_from_pivot(cache_root, lake_dir))
     try:
-        payload = run_lake_build(lake_dir, timeout, jobs=jobs, budget=budget, targets=targets)
+        payload = run_lake_build(lake_dir, timeout, jobs=jobs, budget=budget,
+                                          targets=targets, backend=backend)
     finally:
         if prepared.get("junction"):
             try:
@@ -1871,7 +1885,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             jobs: int = DEFAULT_BUILD_JOBS,
             budget: int = DEFAULT_BUILD_BUDGET,
             modules_mode: str = MODULES_AUTO,
-            cache_root: Path | None = None) -> dict:
+            cache_root: Path | None = None,
+            backend: str = "native") -> dict:
     """Certifie la PR : worktree, builds bornes, attestation postee sur
     SUCCESS."""
     started = time.time()
@@ -1992,7 +2007,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 if reason == NO_WARM_CACHE:
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 elif not lake_dir.is_dir() and "lean-toolchain absent" in reason:
                     # Lake AJOUTE par la PR : il n'existe pas dans le clone
@@ -2010,7 +2026,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                         "worktree de la tete"
                     )
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 result["cache_check"].append(entry)
                 continue
@@ -2099,6 +2116,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     jobs=jobs,
                     budget=budget,
                     targets=None,
+                    backend=backend,
                     project_cache_dir=build_cache_dir(
                         cache_root_dir, pr, lake["lake"]
                     ),
@@ -2122,7 +2140,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 if pivot.get("reason") == NO_WARM_CACHE:
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 builds.append(entry)
                 continue
@@ -2154,6 +2173,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     jobs=jobs,
                     budget=budget,
                     targets=targets,
+                    backend=backend,
                     project_cache_dir=build_cache_dir(
                         cache_root_dir, pr, lake["lake"]
                     ),
@@ -2305,6 +2325,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     ap.add_argument(
+        "--backend",
+        choices=list(BACKENDS),
+        default="native",
+        help=(
+            "backend d'execution confine du build : `native` (defaut, "
+            "inchange) ou `wsl` (build dans la VM Linux -- remede mesure "
+            "contre la longueur du chemin d'ecriture Windows, cf. #32283)"
+        ),
+    )
+    ap.add_argument(
         "--cache-root",
         default=None,
         help=(
@@ -2354,6 +2384,7 @@ def main(argv: list[str] | None = None) -> int:
             budget=args.budget,
             modules_mode=args.modules,
             cache_root=Path(args.cache_root) if args.cache_root else None,
+            backend=args.backend,
         )
     except OrganError as exc:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
