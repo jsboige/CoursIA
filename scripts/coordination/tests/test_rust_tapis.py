@@ -104,6 +104,11 @@ def test_le_pool_du_depot_est_coherent() -> None:
     ("Probas/DecisionTheory/X-CSharp.ipynb", 6),
     ("SciencesCalcul/Informatique/Cryptography/X-CSharp.ipynb", 7),
     ("SciencesCalcul/Physique/X-CSharp.ipynb", 7),
+    # trace precise le 15/12 10:00Z : les trois series qui n'etaient pas
+    # nommees sont ecrites dans leur station (7, 5, 4).
+    ("SciencesCalcul/Droit/X-CSharp.ipynb", 7),
+    ("Search/Part4-Metaheuristics/X-CSharp.ipynb", 5),
+    ("SymbolicAI/SymPy/X-CSharp.ipynb", 4),
 ])
 def test_la_station_vient_du_trace(chemin: str, station: int) -> None:
     assert rt._station_de(chemin) == station
@@ -116,10 +121,6 @@ def test_la_station_vient_du_trace(chemin: str, station: int) -> None:
     "ML/ML.Net/X-CSharp.ipynb",
     "NLP/01-X-CSharp.ipynb",
     "QuantConnect/CSharp/X-CSharp.ipynb",
-    # series non nommees au trace : hors chemin, jamais classees d'office
-    "SciencesCalcul/Droit/X-CSharp.ipynb",
-    "Search/Part4-Metaheuristics/X-CSharp.ipynb",
-    "SymbolicAI/SymPy/X-CSharp.ipynb",
 ])
 def test_une_serie_non_nommee_n_est_pas_classee(chemin: str) -> None:
     assert rt._station_de(chemin) is None
@@ -270,7 +271,26 @@ def test_la_spec_et_le_specifieur_sortent_du_corps_de_l_issue() -> None:
     assert rt._specifieur(issue) == "myia-ai-01:vllm"
     statut = rt._statut_spec(issue)
     assert "SPEC-DRAFT" in statut
-    assert "evcxr" in statut
+    assert rt._amorce(issue) == "oui"
+
+
+def test_l_amorce_executee_est_une_colonne_a_trois_valeurs() -> None:
+    """`oui` / `non` / `a qualifier` : jamais deux etats pour la meme porte."""
+    executee = {"body": "amorce compilee sous evcxr 1.100.0\n"}
+    ecrite = {"body": "amorce ecrite, pas encore executee\n"}
+    silencieuse = {"body": "**Statut : [SPEC-DRAFT]**\n"}
+    assert rt._amorce(executee) == "oui"
+    assert rt._amorce(ecrite) == "non"
+    assert rt._amorce(silencieuse) == rt.A_QUALIFIER
+
+
+def test_le_tableau_a_la_colonne_amorce_executee() -> None:
+    page = _page("Sudoku-08-HumanStrategies")
+    ligne = rt.Ligne(page=page, amorce="oui")
+    tableau = rt.table_station(1, [ligne])
+    entete = tableau.splitlines()[2]
+    assert "Amorce executee" in entete
+    assert "| oui |" in tableau
 
 
 def test_une_issue_de_spec_est_rattachee_a_sa_page() -> None:

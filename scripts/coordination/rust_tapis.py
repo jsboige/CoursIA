@@ -6,8 +6,8 @@ Ce que fait cet organe
 
 Il rend la **table de tapis** des portages Rust a prevoir : une ligne par
 jumeau Rust a creer, avec la station, la serie, la page, le carnet Python
-source, le jumeau C#, les bibliotheques, la cible Rust, l'etat de la spec et
-de l'amorce, le specifieur, le codeur, le claim (lu comme
+source, le jumeau C#, les bibliotheques, la cible Rust, l'etat de la spec,
+l'amorce executee, le specifieur, le codeur, le claim (lu comme
 ``scripts/check_lane_claim.py`` le lit, clause ``paths:`` comprise), et la PR
 avec son etat.
 
@@ -16,13 +16,17 @@ Il ne tient **aucun etat persistant** : tout est recalcule depuis
 est un-cache de *transport* (TTL par defaut 15 min), pas un etat du tapis.
 
 Le chemin des stations vient du trace du coordinateur (#26510, commentaire
-7727130907, 15/12) : sept stations, et 122 pages hors chemin par defaut.
-Les pages d'une serie **non nommee** au trace ne sont pas classees d'office :
-elles sont ressorties comme `hors chemin (serie non nommee au trace)`, avec
-leur serie, pour arbitrage. Trois pages sont dans ce cas le 15/12
-(`SciencesCalcul/Droit`, `Search/Part4-Metaheuristics`, `SymbolicAI/SymPy`) :
-le trace les compte dans les stations 7, 5 et 4, le classement par serie ne
-les y voit pas. L'ecart est **affiche**, jamais tranche en silence.
+7727130907, 15/12, precise a 10:00Z) : sept stations, et 122 pages hors
+chemin par defaut. Les pages d'une serie **non nommee** au trace ne sont pas
+classees d'office : elles sont ressorties comme
+`hors chemin (serie non nommee au trace)`, avec leur serie, pour arbitrage.
+Le 15/12 a 10:00Z, le trace a **nomme** les trois series qui ne l'etaient pas
+(`SciencesCalcul/Droit` en station 7, `Search/Part4-Metaheuristics` en 5,
+`SymbolicAI/SymPy` en 4) : elles quittent « hors chemin » et rejoignent leur
+station, **les comptes du tableau ne changent pas** (482 pages au total).
+Aucune serie non nommee ne subsiste au 15/12 10:00Z : la regle reste en
+place pour le prochain trace qui en nommerait une autre, et l'ecart y serait
+**affiche**, jamais tranche en silence.
 
 Usage
 -----
@@ -42,11 +46,15 @@ quand elle existe (#32244, #32245, #32246 pour les stations 1 a 3), sinon sur
 Garde de lecture
 ----------------
 
-Les colonnes **« bibliotheques »**, **« cible Rust »** et **« amorce »**
-valent `a qualifier` tant que #32250 n'a pas livre l'inventaire : aucune
+Les colonnes **« bibliotheques »** et **« cible Rust »** valent
+`a qualifier` tant que #32250 n'a pas livre l'inventaire : aucune
 crate n'est devinee. Quand #32250 livrera, l'organe lira son artefact et
 remplira la cible ; c'est une porte de **fail-CLOSED** sur le contenu, pas sur
 le compte de lignes.
+
+La colonne **« Amorce executee »** est une porte **avant le codeur** : « oui »
+quand l'issue de spec mentionne le noyau `evcxr`, « non » quand l'amorce est
+ecrite sans etre executee, `a qualifier` quand l'issue n'en dit rien.
 
 Signaux de claim
 ----------------
@@ -115,6 +123,7 @@ STATIONS: tuple[dict, ...] = (
             "SymbolicAI/Planners",
             "SymbolicAI/SymbolicLearning",
             "SymbolicAI/SmartContracts",
+            "SymbolicAI/SymPy",
             "SymbolicAI/Tweety",
         ),
         "issue": None,
@@ -123,7 +132,8 @@ STATIONS: tuple[dict, ...] = (
     {
         "numero": 5,
         "titre": "Search cas pratiques et frontieres",
-        "series": ("Search/Part3-Cas-pratiques", "Search/Part5-Frontieres"),
+        "series": ("Search/Part3-Cas-pratiques", "Search/Part4-Metaheuristics",
+                   "Search/Part5-Frontieres"),
         "issue": None,
         "crates": "cp_sat, highs, ndarray, plotters",
     },
@@ -142,6 +152,7 @@ STATIONS: tuple[dict, ...] = (
             "SciencesCalcul/Physique",
             "SciencesCalcul/Mathematiques",
             "SciencesCalcul/Biologie",
+            "SciencesCalcul/Droit",
         ),
         "issue": None,
         "crates": "std d'abord",
@@ -229,6 +240,7 @@ class Ligne:
     page: Page
     cible: str = A_QUALIFIER
     spec: str = "a specifier"
+    amorce: str = "a qualifier"
     specifieur: str = "-"
     codeur: str = "-"
     claim: str = "-"
@@ -607,6 +619,7 @@ def etat_de_page(page: Page, issues: list[dict], claims: dict[str, Claim],
     issue_spec = issue_par_page.get(page.chemin_rust)
     if issue_spec is not None:
         ligne.spec = _statut_spec(issue_spec)
+        ligne.amorce = _amorce(issue_spec)
         ligne.specifieur = _specifieur(issue_spec)
     else:
         ligne.spec = "a specifier"
@@ -684,17 +697,29 @@ def _statut_spec(issue: dict) -> str:
     """Le statut de la spec d'une page, lu dans le corps de son issue.
 
     L'issue porte son statut entre crochets (`[SPEC-DRAFT]`) et la mention de
-    l'amorce ; l'amorce **executee sous evcxr** est signalee par la mention du
-    noyau. Sans issue de spec, la page est « a specifier ».
+    l'amorce ; l'amorce a sa propre colonne (`_amorce`), la porte avant le
+    codeur. Sans issue de spec, la page est « a specifier ».
     """
     corps = issue.get("body") or ""
     m = re.search(r"\[(SPEC-[A-Z]+)\]", corps)
-    statut = m.group(1) if m else "spec ouverte"
-    if "evcxr" in corps.lower():
-        statut += " ; amorce executee (evcxr)"
-    elif "amorce" in corps.lower():
-        statut += " ; amorce ecrite"
-    return statut
+    return m.group(1) if m else "spec ouverte"
+
+
+def _amorce(issue: dict) -> str:
+    """L'amorce est-elle **executee** ? (colonne « Amorce executee »)
+
+    Trois valeurs, jamais deux : `oui` quand l'issue mentionne le noyau
+    `evcxr` (l'amorce a ete executee), `non` quand l'amorce est ecrite mais
+    pas executee, `a qualifier` quand l'issue n'en dit rien. La colonne est
+    la **porte avant le codeur** : un codeur ne prend une page que si
+    l'amorce est executee.
+    """
+    corps = (issue.get("body") or "").lower()
+    if "evcxr" in corps:
+        return "oui"
+    if "amorce" in corps:
+        return "non"
+    return A_QUALIFIER
 
 
 def _codeur(pr: dict) -> str:
@@ -773,7 +798,7 @@ def detecter_doubles(lines: list[Ligne], claims: dict[str, Claim]) -> list[dict]
 
 _COLONNES = (
     "Station", "Serie", "Page", "Carnet Python", "Jumeau C#",
-    "Bibliotheques", "Cible Rust", "Spec et amorce", "Specifieur",
+    "Bibliotheques", "Cible Rust", "Spec", "Amorce executee", "Specifieur",
     "Codeur", "Claim", "PR, etat",
 )
 
@@ -800,6 +825,7 @@ def table_station(numero: int | None, lignes: list[Ligne]) -> str:
             A_QUALIFIER,
             ligne.cible,
             ligne.spec,
+            ligne.amorce,
             ligne.specifieur,
             ligne.codeur,
             ligne.claim,
@@ -817,14 +843,16 @@ def corps_synthese(repartition: dict, signaux_calc: dict, lignes: list[Ligne],
            f"**Grand tapis des portages Rust** — {sum(len(v) for v in repartition.values())} "
            f"page(s) a porter (mesure du {horodatage}, `git ls-files` sur `main`).",
            ""]
-    out.append("| Station | Pages | A specifier | Amorcees | En portage | Livrees |")
-    out.append("| --- | --- | --- | --- | --- | --- |")
+    out.append("| Station | Pages | A specifier | Amorcees | Amorce executee "
+               "| En portage | Livrees |")
+    out.append("| --- | --- | --- | --- | --- | --- | --- |")
     for numero in sorted(repartition):
         lot = repartition[numero]
         etats = [ligne.etat for ligne in lot]
         out.append(
             f"| {numero} | {len(lot)} | "
             f"{etats.count('a specifier')} | {etats.count('amorcee')} | "
+            f"{sum(1 for ligne in lot if ligne.amorce == 'oui')} | "
             f"{etats.count('en portage')} | {etats.count('livre')} |"
         )
     out.append("")
@@ -845,9 +873,12 @@ def corps_synthese(repartition: dict, signaux_calc: dict, lignes: list[Ligne],
             out.append(f"  - `{cle}` — `{entree.get('page')}`")
     out.append("")
     out.append(
-        "Les colonnes « bibliotheques », « cible Rust » et « amorce » valent "
+        "Les colonnes « bibliotheques » et « cible Rust » valent "
         f"`{A_QUALIFIER}` tant que #{ISSUE_QUALIFICATION} n'a pas livre "
-        "l'inventaire : aucune crate n'est devinee."
+        "l'inventaire : aucune crate n'est devinee. La colonne "
+        "« Amorce executee » vaut « oui » quand l'issue de spec mentionne le "
+        "noyau `evcxr`, « non » quand l'amorce est ecrite sans etre executee, "
+        f"`{A_QUALIFIER}` sinon : c'est la porte avant le codeur."
     )
     out.append(FIN_SYNTHESE)
     return "\n".join(out)
