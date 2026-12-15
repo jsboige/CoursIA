@@ -586,7 +586,7 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 15 | [11. Modèles Hiérarchiques Bayésiens — Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb) | BETA | Oui |
 | 16 | [Infer-12-Crowdsourcing : Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb) | BETA | Oui |
 | 17 | [Infer-13-Sequences : Hidden Markov Models et Series…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb) | BETA | Oui |
-| 18 | [Infer-14-Recommenders : systèmes de Recommandation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb) | BETA | Oui |
+| 18 | [Infer-14-Recommenders : systèmes de Recommandation](../../MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb) | BETA | Oui |
 | 19 | [Infer-15-Sparse-Gaussian-Process : Processus Gaussiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb) | BETA | Oui |
 | 20 | [Infer-16 — Filtre de Kalman : systèmes dynamiques…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb) | BETA | Oui |
 | 21 | [Infer-17 — Détection de Rupture (Change-Point) :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb) | BETA | Oui |
@@ -610,7 +610,7 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 12 | [11. Modèles Hiérarchiques Bayesiens -- Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb) | BETA | Oui |
 | 13 | [PyMC-12 : Crowdsourcing - Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb) | BETA | Oui |
 | 14 | [PyMC-13 — Modèles de Sequences et Chaînes de Markov…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb) | BETA | Oui |
-| 15 | [PyMC-14-Recommenders : Systèmes de Recommandation…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb) | BETA | Oui |
+| 15 | [PyMC-14-Recommenders : Systèmes de Recommandation…](../../MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb) | BETA | Oui |
 | 16 | [PyMC-15 : Processus Gaussiens et frontières non…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb) | BETA | Oui |
 | 17 | [PyMC-15 : Processus Gaussiens et frontières non…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) | BETA | Oui |
 | 18 | [16. Filtre de Kalman : systèmes dynamiques lineaires…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb) | BETA | Oui |

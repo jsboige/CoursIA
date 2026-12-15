@@ -4383,7 +4383,7 @@ L'inference jointe labels + fiabilites est exactement le genre de problème a va
 
 Ce raisonnement -- inferer des variables latentes (le vrai label) a partir d'observations bruitees mediees par des paramètres de fiabilite -- prepare directement les modèles a etats caches du notebook suivant ([Infer-13-Sequences](Infer-13-Sequences.ipynb)), ou la structure latente devient temporelle.
 ",,,,,,,,e9e1be2bc9536173,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,087a352c,markdown,fr,4be251889500da8a,"# Infer-13-Sequences : Hidden Markov Models et Series Temporelles
+MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,087a352c,markdown,fr,478e0c3ddb68d332,"# Infer-13-Sequences : Hidden Markov Models et Series Temporelles
 
 **Serie** : Programmation Probabiliste avec Infer.NET (13/18)  
 **Duree estimee** : 65 minutes  
@@ -4404,9 +4404,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,087a352c,markdown,fr,4be
 
 | Précédent | Suivant |
 |-----------|--------|
-| [Infer-12-Crowdsourcing](Infer-12-Crowdsourcing.ipynb) | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) |
+| [Infer-12-Crowdsourcing](Infer-12-Crowdsourcing.ipynb) | [Infer-14-Recommenders](../Recommenders/Infer-14-Recommenders-CSharp.ipynb) |
 
-***",,,,,,,,4be251889500da8a,,,,,,,,,,,,,,,
+***",,,,,,,,478e0c3ddb68d332,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,9a17f1d2,markdown,fr,c2bfe53ca7e6a2c8,"## 1. Configuration
 
 Nous preparons l'environnement pour les modèles de sequences temporelles, notamment les Hidden Markov Models (HMM). Ces modèles capturent les dependances temporelles entre observations via des etats caches qui evoluent selon une chaîne de Markov.",,,,,,,,c2bfe53ca7e6a2c8,,,,,,,,,,,,,,,
@@ -5591,7 +5591,7 @@ double pSwitchB = 0.05;
 // | t | Obs | P(Fuite) Config A | P(Fuite) Config B | Decision A | Decision B |
 
 Console.WriteLine(""Exercice a completer : implementez Forward-Backward pour les deux configs."");",,,,,,,,985e81b3b377ce92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,e954a1ea,markdown,fr,69bb7eb5ff3d4b29,"## 7. Resume
+MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,e954a1ea,markdown,fr,3bff44c45455e35f,"## 7. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -5616,11 +5616,11 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,e954a1ea,markdown,fr,69b
 
 ## Plus loin dans la serie
 
-Dans [Infer-14-Recommenders](Infer-14-Recommenders.ipynb), nous explorerons :
+Dans [Infer-14-Recommenders](../Recommenders/Infer-14-Recommenders-CSharp.ipynb), nous explorerons :
 
 - Les systèmes de recommandation
 - La factorisation matricielle
-- Le modèle ClickModel pour sources multiples",,,,,,,,69bb7eb5ff3d4b29,,,,,,,,,,,,,,,
+- Le modèle ClickModel pour sources multiples",,,,,,,,3bff44c45455e35f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb,5ce81347,markdown,fr,537c5922f375fe8a,"## 7bis. Exercice : HMM a 3 Etats - Detection de Pannes Machine
 
 Etendez le HMM a **3 etats** pour modeliser l'etat d'une machine industrielle :
@@ -5690,7 +5690,7 @@ Ce notebook a explore les Hidden Markov Models avec Infer.NET : etats caches, em
 | Dirichlet | Priors sur transitions et PWM (pseudo-comptes = lissage laplacien) |
 
 > **A retenir** : Infer.NET sait chainer transitions et emissions (HMM, FHMM, motif finding). Les difficultes rencontrees ne sont pas des ""limitations de la librairie"" mais des problemes classiques d'**initialisation**, de **priors** et d'**identifiabilite** (*label switching*, permutation des chaînes) -- qui se resolvent par K-means, priors informatifs et appariement.",,,,,,,,e69886f0b941fc3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3e3a7357,markdown,fr,4309a2e9701725f5,"# Infer-14-Recommenders : systèmes de Recommandation
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,3e3a7357,markdown,fr,e6879f1a25a7636c,"# Infer-14-Recommenders : systèmes de Recommandation
 
 **Serie** : Programmation Probabiliste avec Infer.NET (14/18)  
 **Duree estimee** : 60 minutes  
@@ -5711,13 +5711,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3e3a7357,markdown,fr,
 
 | précédent | Suivant |
 |-----------|--------|
-| [Infer-13-Sequences](Infer-13-Sequences.ipynb) | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) |
+| [Infer-13-Sequences](../Infer/Infer-13-Sequences.ipynb) | [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb) |
 
-***",,,,,,,,4309a2e9701725f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,111e0303,markdown,fr,dbcf406453956ea1,"## 1. Configuration
+***",,,,,,,,e6879f1a25a7636c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,111e0303,markdown,fr,dbcf406453956ea1,"## 1. Configuration
 
 Nous chargeons Infer.NET pour implementer des systèmes de recommandation probabilistes. Ces modèles utilisent la factorisation matricielle bayesienne pour predire les préférences des utilisateurs a partir de données partiellement observees, tout en gerant l'incertitude inherente aux recommandations.",,,,,,,,dbcf406453956ea1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,cb4cf1f5,code,fr,fd31f5683405067d,"#r ""nuget: Microsoft.ML.Probabilistic""
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,cb4cf1f5,code,fr,fd31f5683405067d,"#r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 
 using Microsoft.ML.Probabilistic;
@@ -5729,12 +5729,12 @@ using Microsoft.ML.Probabilistic.Algorithms;
 using Microsoft.ML.Probabilistic.Compiler;
 
 Console.WriteLine(""Infer.NET pret !"");",,,,,,,,fd31f5683405067d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,61b7d25a,markdown,fr,0d35df980368841a,Chargement du helper de visualisation des graphes de facteurs.,,,,,,,,0d35df980368841a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,5e1c85830652,code,fr,a059ace6b8242f0b,"// Chargement du helper de visualisation des graphes factoriels
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,61b7d25a,markdown,fr,0d35df980368841a,Chargement du helper de visualisation des graphes de facteurs.,,,,,,,,0d35df980368841a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,5e1c85830652,code,fr,a059ace6b8242f0b,"// Chargement du helper de visualisation des graphes factoriels
 #load ""FactorGraphHelper.cs""
 
 Console.WriteLine(""FactorGraphHelper charge - visualisation des graphes factoriels disponible."");",,,,,,,,a059ace6b8242f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,r0agasglm9l,markdown,fr,5d2db509df7f52e8,"### Configuration chargee
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,r0agasglm9l,markdown,fr,5d2db509df7f52e8,"### Configuration chargee
 
 L'import des namespaces Infer.NET est reussi. Nous disposons maintenant de :
 - `Microsoft.ML.Probabilistic.Models` : Definition des modèles graphiques
@@ -5742,7 +5742,7 @@ L'import des namespaces Infer.NET est reussi. Nous disposons maintenant de :
 - `Microsoft.ML.Probabilistic.Algorithms` : Algorithmes d'inference (EP, VMP)
 
 > **Note** : Les systèmes de recommandation utilisent intensivement **Expectation Propagation (EP)** car les modèles de factorisation impliquent des produits de variables gaussiennes, non supportes par VMP.",,,,,,,,5d2db509df7f52e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,627137ed,markdown,fr,86082733b47d1b5f,"## 2. Introduction au Filtrage Collaboratif
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,627137ed,markdown,fr,86082733b47d1b5f,"## 2. Introduction au Filtrage Collaboratif
 
 ### Principe
 
@@ -5765,7 +5765,7 @@ User4     ?      ?      4      5
 | Voisinage | k-NN sur similarite | Simple |
 | Factorisation | Décomposition U x V | Scalable |
 | Bayesien | Incertitude + priors | Robuste |",,,,,,,,86082733b47d1b5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,200af10a,markdown,fr,100b33156d490d0a,"## 3. Factorisation Matricielle Bayesienne
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,200af10a,markdown,fr,100b33156d490d0a,"## 3. Factorisation Matricielle Bayesienne
 
 ### Fondements mathematiques
 
@@ -5792,7 +5792,7 @@ La note $r_{ui}$ est generee par le produit scalaire des traits, plus un bruit g
 > *Origine.* La **factorisation matricielle** pour les systèmes de recommandation a ete popularisee par le **Netflix Prize** (2006-2009) et synthetrisee par Koren, Bell & Volinsky (Koren, Y., Bell, R. & Volinsky, C., 2009, ""Matrix Factorization Techniques for Recommender Systems"", *IEEE Computer* 42(8):30-37, doi:10.1109/MC.2009.263). Ce notebook en est la reformulation **bayesienne** : on met des priors gaussiens sur les traits latents U et V (au lieu de les apprendre par SGD sur l'erreur RMSE comme dans la version originale du Netflix Prize), et on infere leur distribution a posteriori plutot qu'une estimation ponctuelle. La distinction est pedagogiquement importante : la version bayesienne fournit des **intervalles de confiance** sur les predictions, utiles pour le cold-start (cf. section 5).
 
 > *Renvoi — la succession generative (Sona, 2026).* Le paradigme bayesien de ce notebook (priors gaussiens sur les traits, **poses par item et par utilisateur**) est exactement ce que Sona (arXiv 2608.11015) **remplace** par une tokenisation sémantique des items (Semantic IDs) issue d'un encodeur multimodal fige — la factorisation se fait alors sur des **tokens** discrets, et la generation de candidats devient un decodage autoregressif sur les mêmes tokens que le ranking score.",,,,,,,,100b33156d490d0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,mvmlffi7lf,markdown,fr,3e18607b4325b873,"### Preparation des données
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,mvmlffi7lf,markdown,fr,3e18607b4325b873,"### Preparation des données
 
 Nous definissons une matrice de notes **partiellement observee** (8 notes sur 20 possibles). Le format sparse `(user, item, note)` est standard pour les systèmes de recommandation avec matrices creuses.
 
@@ -5800,7 +5800,7 @@ Nous definissons une matrice de notes **partiellement observee** (8 notes sur 20
 - **nUsers** : Nombre d'utilisateurs
 - **nItems** : Nombre d'items (films, produits, etc.)
 - **nTraits** : Nombre de facteurs latents (hyperparametre critique)",,,,,,,,3e18607b4325b873,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1f83e574,code,fr,4a7de00c89408b89,"// Donnees : notes observees
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1f83e574,code,fr,4a7de00c89408b89,"// Donnees : notes observees
 int nUsers = 4;
 int nItems = 5;
 int nTraits = 2;  // Facteurs latents
@@ -5819,7 +5819,7 @@ for (int i = 0; i < nObs; i++)
 {
     Console.WriteLine($""  User {userObs[i]} -> Item {itemObs[i]} : {noteObs[i]}"");
 }",,,,,,,,4a7de00c89408b89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6t4pu9qx6pb,markdown,fr,c901842c8a56562d,"### Interpretation des données chargees
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,6t4pu9qx6pb,markdown,fr,c901842c8a56562d,"### Interpretation des données chargees
 
 **Sortie obtenue** : 8 observations (user, item, note)
 
@@ -5841,7 +5841,7 @@ User 3      -      -      4      -      5
 ```
 
 Les cases `-` sont les notes a predire. L'objectif de la factorisation est de completer cette matrice.",,,,,,,,c901842c8a56562d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ur0jmxpqu1i,markdown,fr,466746b115883015,"### Definition des variables latentes
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ur0jmxpqu1i,markdown,fr,466746b115883015,"### Definition des variables latentes
 
 Nous definissons maintenant les **matrices de traits latents** U (utilisateurs) et V (items).
 
@@ -5853,7 +5853,7 @@ Nous definissons maintenant les **matrices de traits latents** U (utilisateurs) 
 **Prior choisi** : `Gaussian(0, 1)` pour tous les traits
 - Moyenne 0 : Pas de biais a priori
 - Precision 1 : Regularisation moderee",,,,,,,,466746b115883015,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,c6ada779,code,fr,923bb2e199f9d7e2,"// Modele de factorisation
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,c6ada779,code,fr,923bb2e199f9d7e2,"// Modele de factorisation
 
 Range userRange = new Range(nUsers).Named(""user"");
 Range itemRange = new Range(nItems).Named(""item"");
@@ -5872,7 +5872,7 @@ itemTraits[itemRange, traitRange] = Variable.GaussianFromMeanAndPrecision(0, 1).
 Variable<double> noisePrecision = Variable.GammaFromShapeAndScale(2, 0.5).Named(""noisePrecision"");
 
 Console.WriteLine(""Traits latents definis (U et V)."");",,,,,,,,923bb2e199f9d7e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,er7occkq7c,markdown,fr,45c5fd19b1bdc219,"### Structure du graphe factoriel
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,er7occkq7c,markdown,fr,45c5fd19b1bdc219,"### Structure du graphe factoriel
 
 Le modèle de factorisation peut etre visualise comme un graphe factoriel :
 
@@ -5895,7 +5895,7 @@ Prior Gaussian(0,1)     Prior Gaussian(0,1)
 ```
 
 > **Note technique** : Le produit de deux variables gaussiennes (U * V) n'est pas gaussien, ce qui rend l'inference exacte impossible. Infer.NET utilise Expectation Propagation (EP) pour approximer les posterieurs.",,,,,,,,45c5fd19b1bdc219,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,sm96ir761m,markdown,fr,12f8a09c93887c82,"### Lien entre traits et observations
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,sm96ir761m,markdown,fr,12f8a09c93887c82,"### Lien entre traits et observations
 
 Nous connectons maintenant les observations aux variables latentes via le **modèle generatif**.
 
@@ -5907,7 +5907,7 @@ Le code utilise :
 2. `userTraits[userIndex[obs], trait] * itemTraits[itemIndex[obs], trait]` : Produit élément par élément
 3. `Variable.Sum(produits)` : Produit scalaire (affinite)
 4. `GaussianFromMeanAndPrecision(affinite, noisePrecision)` : Generation de la note",,,,,,,,12f8a09c93887c82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,67801ad1,code,fr,f2bc45852d0aad8b,"// Observations indexees
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,67801ad1,code,fr,f2bc45852d0aad8b,"// Observations indexees
 VariableArray<int> userIndex = Variable.Observed(userObs, obsRange).Named(""userIndex"");
 VariableArray<int> itemIndex = Variable.Observed(itemObs, obsRange).Named(""itemIndex"");
 VariableArray<double> rating = Variable.Observed(noteObs, obsRange).Named(""rating"");
@@ -5926,7 +5926,7 @@ using (Variable.ForEach(obsRange))
 }
 
 Console.WriteLine(""Modele de notes defini : rating ~ Gaussian(U * V', precision)."");",,,,,,,,f2bc45852d0aad8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,gftckt8jac7,markdown,fr,4597f0766c399224,"### exécution de l'inference
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,gftckt8jac7,markdown,fr,4597f0766c399224,"### exécution de l'inference
 
 Nous executons l'inference avec **Expectation Propagation (EP)**, le seul algorithme capable de gerer les produits de variables gaussiennes.
 
@@ -5938,7 +5938,7 @@ Nous executons l'inference avec **Expectation Propagation (EP)**, le seul algori
 - `userTraitsPost[u, t]` : Distribution posterieure du trait t de l'utilisateur u
 - `itemTraitsPost[i, t]` : Distribution posterieure du trait t de l'item i
 - `noisePrecPost` : Precision du bruit inferee",,,,,,,,4597f0766c399224,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1c3da0f9,code,fr,a145a6734f388068,"// Inference
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1c3da0f9,code,fr,a145a6734f388068,"// Inference
 InferenceEngine moteur = new InferenceEngine();
 moteur.ShowProgress = false; // sans la barre de progression
 moteur.Compiler.CompilerChoice = CompilerChoice.Roslyn;
@@ -5964,7 +5964,7 @@ for (int u = 0; u < nUsers; u++)
     }
     Console.WriteLine(""]"");
 }",,,,,,,,a145a6734f388068,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,e6b2h61zy1n,markdown,fr,a49476e62c5e3e24,"### Analyse de l'inférence de factorisation
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,e6b2h61zy1n,markdown,fr,a49476e62c5e3e24,"### Analyse de l'inférence de factorisation
 
 **Résultats observés** :
 
@@ -5989,7 +5989,7 @@ Les traits utilisateurs proches de zéro indiquent un problème :
    - Utiliser des priors plus informatifs
 
 **Note** : En production, Matchbox (API Infer.NET) utilise des techniques d'optimisation avancées pour éviter ces problèmes.",,,,,,,,a49476e62c5e3e24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6bbe575e7c97,markdown,fr,5805cd4ad16b4b5e,"### Visualisation du graphe factoriel - Factorisation matricielle
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,6bbe575e7c97,markdown,fr,5805cd4ad16b4b5e,"### Visualisation du graphe factoriel - Factorisation matricielle
 
 Le graphe factoriel ci-dessous illustre la structure du modèle de recommandation par factorisation matricielle :
 
@@ -5999,9 +5999,9 @@ Le graphe factoriel ci-dessous illustre la structure du modèle de recommandatio
 - **Hyperparametre** : `noisePrecision` contrôle la variance des observations
 
 Ce modèle suppose que les préférences sont expliquees par un petit nombre de **traits latents** (ici 2), permettant de generaliser a des paires (user, item) non observees.",,,,,,,,5805cd4ad16b4b5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,dce24b880838,code,fr,a375e0c7855ebd23,"// Affichage du graphe factoriel de la factorisation matricielle, dans la portee de ce carnet
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,dce24b880838,code,fr,a375e0c7855ebd23,"// Affichage du graphe factoriel de la factorisation matricielle, dans la portee de ce carnet
 FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-14-Recommenders"").DisplayAs(""text/html"");",,,,,,,,a375e0c7855ebd23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3i30sjg9a0l,markdown,fr,e250014b5af6d4ad,"## 3bis. Diagnostic : pourquoi la latente EP s'effondre
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,3i30sjg9a0l,markdown,fr,e250014b5af6d4ad,"## 3bis. Diagnostic : pourquoi la latente EP s'effondre
 
 La section précédente echoue a separer des traits latents. L'intuition première — « pas assez de données » — se teste : ici nous presque doublons les observations (8 -> 15), elargissons le prior (precision 1.0 -> 0.1) et ajoutons un biais global. Si le volume de données etait la cause, la latente devrait se separer.
 
@@ -6010,15 +6010,15 @@ Elle ne se separe pas : les traits ressortent a **exactement zero** et toutes le
 1. **Constater** l'effondrement sur le modèle renforce, avec des metriques explicites (`max|U|`, ecart-type latent, RMSE).
 2. **Tester la cause** : briser la symetrie par initialisation asymetrique (Variation A), puis par contrainte de signe (Variation B).
 3. **Conclure** sur ce qu'EP peut et ne peut pas faire ici — et pourquoi le même modèle apprend sous NUTS (jumeau PyMC-14, section 3bis « OOS »).",,,,,,,,e250014b5af6d4ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ykur4bu57gs,markdown,fr,0df7594afbce8b2c,"### Un jeu de données structure — et apprenable
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ykur4bu57gs,markdown,fr,efbe789858b08fed,"### Un jeu de données structure — et apprenable
 
 Nous creons un jeu de données avec un **pattern clair** :
 - **Users 0, 1** : preferent les items 0, 1 (profil « action ») — notes 4-5
 - **Users 2, 3** : preferent les items 3, 4 (profil « romance ») — notes 4-5 ; ils notent l'item 2 (1 et 2)
 - **User 4** : profil mixte (notes 3-4)
 
-Ce pattern n'est pas une vue de l'esprit : le jumeau PyMC de ce notebook ([`PyMC-14-Recommenders`](../PyMC/PyMC-14-Recommenders.ipynb), section 3bis « OOS ») apprend une structure equivalente sur sa propre grille. La question de cette section n'est donc pas « le problème est-il apprenable ? » mais « **pourquoi EP, lui, ne l'apprend-il pas ?** ».",,,,,,,,0df7594afbce8b2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,9zx24xbim5,code,fr,11bea581a86a51bb,"// Factorisation corrigee avec plus de donnees
+Ce pattern n'est pas une vue de l'esprit : le jumeau PyMC de ce notebook ([`PyMC-14-Recommenders`](PyMC-14-Recommenders-Python.ipynb), section 3bis « OOS ») apprend une structure equivalente sur sa propre grille. La question de cette section n'est donc pas « le problème est-il apprenable ? » mais « **pourquoi EP, lui, ne l'apprend-il pas ?** ».",,,,,,,,efbe789858b08fed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,9zx24xbim5,code,fr,11bea581a86a51bb,"// Factorisation corrigee avec plus de donnees
 
 // Configuration amelioree
 int nUsers2 = 5;
@@ -6054,7 +6054,7 @@ for (int u = 0; u < nUsers2; u++)
     }
     Console.WriteLine();
 }",,,,,,,,11bea581a86a51bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,unvld23w1oh,markdown,fr,93e0d4341bcbddaf,"### Definition du modèle renforce
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,unvld23w1oh,markdown,fr,93e0d4341bcbddaf,"### Definition du modèle renforce
 
 Les modifications par rapport au modèle original :
 
@@ -6066,7 +6066,7 @@ Les modifications par rapport au modèle original :
 **Pourquoi un biais global ?** Sans biais, le modèle doit expliquer la moyenne des notes (~3.5) uniquement via les produits $U \cdot V$, ce qui est difficile. Le biais capture cette baseline, laissant les traits encoder les **deviations** par rapport a la moyenne — un reflexe standard de factorisation matricielle.
 
 Ces deux changements paraissent raisonnables. Les sorties ci-dessous montrent qu'ils ne suffisent pas : le problème n'est ni la regularisation ni l'echelle, c'est la **symetrie** du modèle.",,,,,,,,93e0d4341bcbddaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,mh2456tb4z,code,fr,8e9aa9b55032218f,"// Modele avec priors ajustes
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,mh2456tb4z,code,fr,8e9aa9b55032218f,"// Modele avec priors ajustes
 
 Range userRange2 = new Range(nUsers2).Named(""user2"");
 Range itemRange2 = new Range(nItems2).Named(""item2"");
@@ -6109,7 +6109,7 @@ Console.WriteLine(""\nModele corrige avec :"");
 Console.WriteLine($""  - Prior precision : {priorPrec} (vs 1.0 avant)"");
 Console.WriteLine($""  - Biais global : oui"");
 Console.WriteLine($""  - Ratio donnees/params : {(double)nObs2 / ((nUsers2 + nItems2) * nTraits2):F2} (vs 0.4 avant)"");",,,,,,,,8e9aa9b55032218f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,nf6qmv9l55s,markdown,fr,31bff776c0dde1f1,"### Un ground truth que le modèle devrait pouvoir apprendre
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,nf6qmv9l55s,markdown,fr,31bff776c0dde1f1,"### Un ground truth que le modèle devrait pouvoir apprendre
 
 **Sortie obtenue** : 15 observations, ratio données/paramètres 0.75, couverture 60 % de la matrice.
 
@@ -6120,10 +6120,10 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,nf6qmv9l55s,markdown,
 | croisements | 0,1 vs 3,4 | items adverses | 1-2 (user 1 -> item 3 : 1 ; users 2,3 -> item 2 : 2 et 1) |
 
 La matrice porte une structure en blocs nette : deux clusters d'utilisateurs aux gouts **opposes**. Un modèle de factorisation qui l'apprend doit predire **haut** dans les blocs et **bas** sur les croisements — ce critere structurel servira de juge dans toute la suite.",,,,,,,,31bff776c0dde1f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,jz4ci2kh7ta,markdown,fr,61f44989c7e367ea,"### Exécution de l'inference
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,jz4ci2kh7ta,markdown,fr,61f44989c7e367ea,"### Exécution de l'inference
 
 Inference EP déterministe (compilation Roslyn) : le modèle ne contient aucun alea, deux exécutions donnent exactement les mêmes valeurs. Ce determinisme est important pour le diagnostic — si les traits ressortent a zero, ce n'est pas « une mauvaise tire ».",,,,,,,,61f44989c7e367ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,24aadgud61,code,fr,06397e8ea861f314,"// Inference du modele corrige
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,24aadgud61,code,fr,06397e8ea861f314,"// Inference du modele corrige
 
 InferenceEngine moteur3 = new InferenceEngine();
 moteur3.Compiler.CompilerChoice = CompilerChoice.Roslyn;
@@ -6162,7 +6162,7 @@ for (int i = 0; i < nItems2; i++)
     }
     Console.WriteLine(""]"");
 }",,,,,,,,06397e8ea861f314,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,0542178806a7,markdown,fr,5f23322b3d2fec78,"### Visualisation du graphe factoriel - modèle corrige
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,0542178806a7,markdown,fr,5f23322b3d2fec78,"### Visualisation du graphe factoriel - modèle corrige
 
 Le graphe ci-dessous montre le modèle de factorisation **ameliore** avec :
 
@@ -6172,16 +6172,16 @@ Le graphe ci-dessous montre le modèle de factorisation **ameliore** avec :
 - **Structure identique** : Toujours `U[user,trait] * V[item,trait]` pour l'affinite
 
 Le modèle corrige devrait montrer des traits latents plus informatifs grace au ratio observations/paramètres ameliore.",,,,,,,,5f23322b3d2fec78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,01c324c1cb17,code,fr,2b62dfb4498d61d9,"// Affichage du graphe factoriel du modele corrige, dans la portee de ce carnet.
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,01c324c1cb17,code,fr,2b62dfb4498d61d9,"// Affichage du graphe factoriel du modele corrige, dans la portee de ce carnet.
 FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-14-Recommenders"").DisplayAs(""text/html"");",,,,,,,,2b62dfb4498d61d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,rvr5f1ahk4,markdown,fr,520115d7d5b91c35,"### Generation des predictions
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,rvr5f1ahk4,markdown,fr,520115d7d5b91c35,"### Generation des predictions
 
 Nous calculons maintenant les notes predites pour **toutes les paires** (user, item) :
 
 $$\hat{r}_{ui} = \text{biais} + \sum_{t} U_{u,t} \cdot V_{i,t}$$
 
 Les notes entre crochets `[X.X]` correspondent aux observations utilisees pour l'entraînement. Les autres sont des predictions pour des paires non observees.",,,,,,,,520115d7d5b91c35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,hghiozc7b0k,code,fr,533f86ce5f34c2d2,"// Predictions avec le modele corrige
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,hghiozc7b0k,code,fr,533f86ce5f34c2d2,"// Predictions avec le modele corrige
 
 Console.WriteLine(""\n=== Predictions Corrigees ===\n"");
 
@@ -6291,7 +6291,7 @@ Console.WriteLine($""max|U| = {maxAbsUser2:F4} ; max|V| = {maxAbsItem2:F4}"");
 Console.WriteLine($""Ecart-type des contributions latentes U.V = {stdContrib2:F4}"");
 Console.WriteLine($""RMSE sur les 15 observations : modele = {rmseModel2:F3} ; constante (moyenne {meanObs2:F2}) = {rmseMean2:F3}"");
 ",,,,,,,,533f86ce5f34c2d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,9bmicn9ogwa,markdown,fr,4dc5cf461c04022a,"### Analyse : diagnostic mesure, verdict honnete
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,9bmicn9ogwa,markdown,fr,879c1e407689afb3,"### Analyse : diagnostic mesure, verdict honnete
 
 | Configuration | max\|U\| | Ecart-type latent | RMSE observe | Ce qui est appris |
 |---|---|---|---|---|
@@ -6305,16 +6305,16 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,9bmicn9ogwa,markdown,
 2. **Ce n'est pas un point de depart mal choisi** (Variation A). Partis de messages initiaux non nulles et distincts, les itérations EP retombent **exactement** a zero : le point symetrique est un **attracteur**, pas un simple point de passage.
 3. **Briser la symetrie par la force est possible mais contre-productif ici** (Variation B). La contrainte de signe deplace l'inference hors du zero et ameliore même le RMSE observe — mais le modèle ne peut plus representer le dislike (un produit de termes non negatifs est non negatif), et la structure apprise **contredit** les données : les croisements entre clusters sont predits hauts.
 
-**Pourquoi NUTS, lui, apprend.** L'echantillonneur visite les deux modes en miroir au lieu de les moyenner en une seule gaussienne ; evalue par score bayesien predictif (moyenne des produits $U \cdot V$ tirage par tirage), le modèle recupere la structure. Le jumeau `PyMC-14-Recommenders.ipynb` (section 3bis « OOS ») le mesure : RMSE test 1.11 contre 1.95 pour la baseline moyenne, classement aime > non-aime parfait. La section 4bis ci-dessous mesure le même effondrement EP sur une grille 8x8 complete.
+**Pourquoi NUTS, lui, apprend.** L'echantillonneur visite les deux modes en miroir au lieu de les moyenner en une seule gaussienne ; evalue par score bayesien predictif (moyenne des produits $U \cdot V$ tirage par tirage), le modèle recupere la structure. Le jumeau `PyMC-14-Recommenders-Python.ipynb` (section 3bis « OOS ») le mesure : RMSE test 1.11 contre 1.95 pour la baseline moyenne, classement aime > non-aime parfait. La section 4bis ci-dessous mesure le même effondrement EP sur une grille 8x8 complete.
 
-**Lecon.** Sur un modèle non identifiable par symetrie de signe, l'algorithme d'inference n'est pas un detail d'implementation : EP (approximation gaussienne unimodale) moyenne les modes et efface la latente ; l'echantillonnage les traverse. Pour de vraies recommandations sans renoncer aux features explicites, la section 5 prend une route différente : le cold-start par **features** (age, genre) remplace les facteurs latents appris.",,,,,,,,4dc5cf461c04022a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,97d9f518,markdown,fr,0df6d918299cb950,"## 4. Prediction de Notes
+**Lecon.** Sur un modèle non identifiable par symetrie de signe, l'algorithme d'inference n'est pas un detail d'implementation : EP (approximation gaussienne unimodale) moyenne les modes et efface la latente ; l'echantillonnage les traverse. Pour de vraies recommandations sans renoncer aux features explicites, la section 5 prend une route différente : le cold-start par **features** (age, genre) remplace les facteurs latents appris.",,,,,,,,879c1e407689afb3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,97d9f518,markdown,fr,0df6d918299cb950,"## 4. Prediction de Notes
 
 Nous utilisons maintenant les posterieurs inferes pour predire des notes sur des paires (utilisateur, item) non observees. Cette étape permet d'evaluer la qualite du modèle et d'identifier les problemes de convergence.",,,,,,,,0df6d918299cb950,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ncqavjm2nop,markdown,fr,628b32a47517e8a3,"### Predictions du modèle original
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ncqavjm2nop,markdown,fr,628b32a47517e8a3,"### Predictions du modèle original
 
 Cette cellule utilise les posterieurs du **premier modèle** (8 observations, priors serres) pour illustrer le problème de convergence. Les predictions devraient etre proches de 0.",,,,,,,,628b32a47517e8a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,35866f47,code,fr,0ec65cf72943c3c1,"// Prediction pour des paires (user, item) non observees
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,35866f47,code,fr,0ec65cf72943c3c1,"// Prediction pour des paires (user, item) non observees
 
 Console.WriteLine(""\n=== Predictions ==="");
 Console.WriteLine(""\nNotes predites pour paires non observees :"");
@@ -6352,7 +6352,7 @@ for (int u = 0; u < nUsers; u++)
 }
 
 Console.WriteLine(""\n(Notes entre crochets = observees)"");",,,,,,,,0ec65cf72943c3c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,5rjas07dwcj,markdown,fr,b347065bdc3824f7,"### Analyse des prédictions
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,5rjas07dwcj,markdown,fr,b347065bdc3824f7,"### Analyse des prédictions
 
 **Observations** : Toutes les prédictions sont ~0.0
 
@@ -6379,7 +6379,7 @@ Le calcul $\text{rating} = \sum_t U_{u,t} \times V_{i,t}$ donne 0 car :
 | **Biais utilisateur/item** | Capture la moyenne même sans facteurs |
 | **Popularity baseline** | Recommande les items populaires par défaut |
 | **Features cold-start** | Utilise des caractéristiques explicites |",,,,,,,,b347065bdc3824f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ef7b08f6,markdown,fr,21aad9cc58e14a7d,"## 5. Cold-Start avec Features
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ef7b08f6,markdown,fr,21aad9cc58e14a7d,"## 5. Cold-Start avec Features
 
 Le problème du **cold-start** : comment recommander pour un nouvel utilisateur ou item sans historique ?
 
@@ -6389,7 +6389,7 @@ Le problème du **cold-start** : comment recommander pour un nouvel utilisateur 
 
 - **Utilisateur** : age, genre, localisation
 - **Item** : genre, annee, realisateur",,,,,,,,21aad9cc58e14a7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,z1vvgb32pnp,markdown,fr,7cf211718f3a966e,"### Taxonomie du problème cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,z1vvgb32pnp,markdown,fr,7cf211718f3a966e,"### Taxonomie du problème cold-start
 
 | Type | Description | Exemple |
 |------|-------------|---------|
@@ -6407,7 +6407,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,z1vvgb32pnp,markdown,
 | **Transfer learning** | Exploite autre domaine | Complexe a mettre en place |
 
 La solution bayesienne avec features combine les avantages : prediction immediate + incertitude explicite qui diminue avec plus de données.",,,,,,,,7cf211718f3a966e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,d2jlbclb74q,markdown,fr,8b72046c41ff7861,"### Definition des features
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,d2jlbclb74q,markdown,fr,8b72046c41ff7861,"### Definition des features
 
 Nous definissons des **meta-données** pour chaque utilisateur et item :
 
@@ -6421,7 +6421,7 @@ Nous definissons des **meta-données** pour chaque utilisateur et item :
 - Annee de sortie normalisee [0, 1]
 
 Ces features permettent de predire des affinites même sans historique de notes.",,,,,,,,8b72046c41ff7861,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,e33bd394,code,fr,f0f4451b8e98961e,"// Modele avec features utilisateur
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,e33bd394,code,fr,f0f4451b8e98961e,"// Modele avec features utilisateur
 
 Console.WriteLine(""=== Cold-Start avec Features ==="");
 
@@ -6447,7 +6447,7 @@ int nItemFeatures = 3;
 
 Console.WriteLine($""\nFeatures utilisateurs : {nUserFeatures} (age, genre)"");
 Console.WriteLine($""Features items : {nItemFeatures} (action, romance, annee)"");",,,,,,,,f0f4451b8e98961e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,mxz8l5y7ded,markdown,fr,b421a3aa7b790e49,"### Poids de regression cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,mxz8l5y7ded,markdown,fr,b421a3aa7b790e49,"### Poids de regression cold-start
 
 Nous definissons des **poids de regression** pour transformer les features en scores :
 
@@ -6458,7 +6458,7 @@ $$\text{score}_{ui} = \text{biais} + w_{user}^T \cdot x_u + w_{item}^T \cdot x_i
 - `Gaussian(3, 0.1)` pour le biais → centre sur 3 (milieu de l'echelle 1-5)
 
 > **Note** : Dans un modèle hybride complet, ces poids seraient appris conjointement avec les traits latents.",,,,,,,,b421a3aa7b790e49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,dc64fd2c,code,fr,1825a3a2fe5c7716,"// Nouveau modele avec biais bases sur features
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,dc64fd2c,code,fr,1825a3a2fe5c7716,"// Nouveau modele avec biais bases sur features
 
 Range uFeatRange = new Range(nUserFeatures).Named(""uFeat"");
 Range iFeatRange = new Range(nItemFeatures).Named(""iFeat"");
@@ -6474,7 +6474,7 @@ itemWeights[iFeatRange] = Variable.GaussianFromMeanAndPrecision(0, 1).ForEach(iF
 Variable<double> globalBias = Variable.GaussianFromMeanAndPrecision(3, 0.1).Named(""globalBias"");
 
 Console.WriteLine(""Poids de regression pour cold-start definis."");",,,,,,,,1825a3a2fe5c7716,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,e7weqfh0y3g,markdown,fr,04d797092718b347,"### modèle mathematique du cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,e7weqfh0y3g,markdown,fr,04d797092718b347,"### modèle mathematique du cold-start
 
 Le modèle hybride combine factorisation et regression sur features :
 
@@ -6483,7 +6483,7 @@ $$r_{ui} = \underbrace{\mu}_{\text{biais global}} + \underbrace{w_{user}^T \cdot
 **Avantage** : même sans historique ($U_u = 0$, $V_i = 0$), les predictions restent informatives grace aux features.
 
 > **Note** : Dans la cellule suivante, nous simulons les poids appris pour illustrer le mécanisme. Un modèle complet apprendrait ces poids conjointement avec la factorisation.",,,,,,,,04d797092718b347,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,21k2m4s6mvy,markdown,fr,cab20588d6da63da,"### Simulation cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,21k2m4s6mvy,markdown,fr,cab20588d6da63da,"### Simulation cold-start
 
 Cette cellule **simule** une prediction cold-start avec des poids pre-définis (dans un système reel, ces poids seraient appris).
 
@@ -6493,7 +6493,7 @@ Le calcul de score combine :
 1. Contribution utilisateur : $w_{user} \cdot x_{user}$
 2. Contribution item : $w_{item} \cdot x_{item}$
 3. Biais global : 3.0",,,,,,,,cab20588d6da63da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,fa58c9f7,code,fr,6b638caaed26abd4,"// Prediction cold-start simplifiee (sans factorisation complete)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,fa58c9f7,code,fr,6b638caaed26abd4,"// Prediction cold-start simplifiee (sans factorisation complete)
 
 Console.WriteLine(""\n=== Prediction Cold-Start ==="");
 Console.WriteLine(""\nSimulation : nouvel utilisateur (age=0.4, genre=1.0)"");
@@ -6522,7 +6522,7 @@ for (int i = 0; i < nItems; i++)
 }
 
 Console.WriteLine(""\n=> Recommander items avec score le plus eleve"");",,,,,,,,6b638caaed26abd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,275qi7deg4o,markdown,fr,21752a4132e98aef,"### Analyse de la prédiction cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,275qi7deg4o,markdown,fr,21752a4132e98aef,"### Analyse de la prédiction cold-start
 
 **Nouvel utilisateur** : (age=0.4, genre=1.0) → homme, relativement jeune
 
@@ -6551,7 +6551,7 @@ Même sans historique de notes, le modèle :
 1. Exploite la démographie utilisateur
 2. Utilise les caractéristiques des items
 3. Fournit des recommandations raisonnables dès le premier contact",,,,,,,,21752a4132e98aef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f78795c9,markdown,fr,ce6168cfb9f40ea6,"## 5bis. Exemple guidé — Cold-Start avec un nouvel item (contribution de `asdesasdesas`, PR #28509)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,f78795c9,markdown,fr,ce6168cfb9f40ea6,"## 5bis. Exemple guidé — Cold-Start avec un nouvel item (contribution de `asdesasdesas`, PR #28509)
 
 Dans la section 5, nous avons predit les scores pour un **nouvel utilisateur**. Le cas dual : un **nouvel item** sans aucune note.
 
@@ -6572,7 +6572,7 @@ Dans la section 5, nous avons predit les scores pour un **nouvel utilisateur**. 
 
 Le rendu écrit le score linéaire `biais + wUser·featuresUtilisateur + wItem·featuresItem` comme une boucle explicite sur les 4 utilisateurs, une première fois pour le film d'action puis une seconde pour le film romance ancien, et retient à chaque fois l'utilisateur au meilleur score. Les marqueurs `TODO` de l'énoncé sont conservés au-dessus de chaque étape résolue. Le code de la contribution est gardé tel quel.
 ",,,,,,,,ce6168cfb9f40ea6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b857098f,code,fr,656a5ec7e4acd925,"
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,b857098f,code,fr,656a5ec7e4acd925,"
  // Exercice : Cold-Start avec un nouvel item
 
 // Nouvel item : film d'action recent
@@ -6661,7 +6661,7 @@ for (int u = 0; u < 4; u++) // on passe sur les 4 utilisateurs
 } // fin de la boucle
 
 Console.WriteLine($""Meilleur utilisateur pour le film romance : {nomsUsers[meilleurRomance]}""); // affiche le gagnant",,,,,,,,656a5ec7e4acd925,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ee734922,markdown,fr,aceb67644f1ab54d,"## 6. Click Model : Sources Multiples
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ee734922,markdown,fr,aceb67644f1ab54d,"## 6. Click Model : Sources Multiples
 
 ### problème
 
@@ -6681,12 +6681,12 @@ flowchart TD
 ```
 
 > *Origine.* Le **Dynamic Bayesian Click Model** (DBCM) a ete formalise par Chapelle & Zhang (Chapelle, O. & Zhang, Y., 2009, ""A Dynamic Bayesian Network Click Model for Web Search Ranking"", *Proceedings of the 18th International World Wide Web Conference (WWW '09)*, 1-10, doi:10.1145/1526709.1526711) dans le cadre du defi **LETOR** (Microsoft Learning to Rank). Le modèle decompose la probabilite de clic en deux composantes : **perception** (le document a-t-il ete vu ?) et **attractivite** (le document a-t-il paru pertinent ?), chacune modelisee par un signal latent distinct. Notre notebook en est une **simplification pedagogique** : un seul score latent $s_d$ et des observations gaussiennes (au lieu d'une Bernoulli sur le clic + Beta sur l'attractivite), suffisantes pour illustrer le **principe de fusion bayesienne** de sources heterogenes.",,,,,,,,aceb67644f1ab54d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,k9xu8ed38t,markdown,fr,a1a4244331018747,"### Transition : Du filtrage collaboratif au Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,k9xu8ed38t,markdown,fr,a1a4244331018747,"### Transition : Du filtrage collaboratif au Click Model
 
 Les sections précédentes traitaient de la **prediction de préférences** : estimer la note qu'un utilisateur donnerait.
 
 Le Click Model aborde un problème différent : **fusionner des signaux heterogenes** pour estimer la qualite ""vraie"" d'un document. C'est un modèle de mesure avec sources multiples, pas de recommandation directe.",,,,,,,,a1a4244331018747,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,140c636a,code,fr,81acb19a4fb3582d,"// Click Model simplifie
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,140c636a,code,fr,81acb19a4fb3582d,"// Click Model simplifie
 
 int nDocs = 6;
 
@@ -6701,7 +6701,7 @@ for (int d = 0; d < nDocs; d++)
 {
     Console.WriteLine($""  Doc {d} : Juge={jugements[d]:F1}, Clics={clics[d]}"");
 }",,,,,,,,81acb19a4fb3582d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,msribrget5g,markdown,fr,958c5cb07e1a87a1,"### données multi-sources
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,msribrget5g,markdown,fr,958c5cb07e1a87a1,"### données multi-sources
 
 Nous disposons de **deux signaux** pour evaluer la qualite des documents :
 
@@ -6711,7 +6711,7 @@ Nous disposons de **deux signaux** pour evaluer la qualite des documents :
 | **Clics utilisateurs** | Abondants, gratuits | Bruites, biais position |
 
 L'objectif du Click Model est de **fusionner** ces sources pour obtenir une estimation optimale.",,,,,,,,958c5cb07e1a87a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2w4ooq3v3v2,markdown,fr,70492824d87f72fe,"### Definition du modèle Click
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,2w4ooq3v3v2,markdown,fr,70492824d87f72fe,"### Definition du modèle Click
 
 Le modèle suppose un **score latent** (qualite vraie) qui genere les deux observations :
 
@@ -6726,7 +6726,7 @@ Le modèle suppose un **score latent** (qualite vraie) qui genere les deux obser
 - Precision juges : `Gamma(5, 1)` → elevee (experts fiables)
 - Precision clics : `Gamma(2, 0.5)` → plus faible (clics bruites)
 - Echelle clics : `Gaussian(30, 0.01)` → environ 30 clics par point de score",,,,,,,,70492824d87f72fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1086530f,code,fr,cb418a08e3254a7c,"// Modele Click
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1086530f,code,fr,cb418a08e3254a7c,"// Modele Click
 
 Range docRange = new Range(nDocs).Named(""doc"");
 
@@ -6754,7 +6754,7 @@ obsJuge.ObservedValue = jugements;
 obsClic.ObservedValue = clics;
 
 Console.WriteLine(""Modele Click defini avec deux sources."");",,,,,,,,cb418a08e3254a7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,96x87un3t3g,markdown,fr,f2fd3d7583e01e51,"### Structure probabiliste du Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,96x87un3t3g,markdown,fr,f2fd3d7583e01e51,"### Structure probabiliste du Click Model
 
 Le modèle genere les observations a partir d'un score latent unique :
 
@@ -6771,7 +6771,7 @@ $$\text{Clics}_d \sim \mathcal{N}(s_d \times \text{echelle}, \sigma_{clic}^2)$$
 - $\text{echelle}$ : facteur de conversion score → clics
 
 > **Note** : Le facteur d'echelle est crucial car les deux sources ont des unites différentes (notes 1-5 vs clics 0-200).",,,,,,,,f2fd3d7583e01e51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,jng5taw0ubm,markdown,fr,63f90be1f0777832,"### exécution de l'inference Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,jng5taw0ubm,markdown,fr,63f90be1f0777832,"### exécution de l'inference Click Model
 
 Nous inferons simultanement :
 1. Les scores latents de chaque document
@@ -6779,7 +6779,7 @@ Nous inferons simultanement :
 3. Le facteur d'echelle
 
 L'inference **pondere automatiquement** les sources selon leur precision inferee.",,,,,,,,63f90be1f0777832,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6bf39d46,code,fr,269b68c57b0023e5,"// Inference
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,6bf39d46,code,fr,269b68c57b0023e5,"// Inference
 InferenceEngine moteur2 = new InferenceEngine();
 moteur2.ShowProgress = false; // sans la barre de progression
 moteur2.Compiler.CompilerChoice = CompilerChoice.Roslyn;
@@ -6803,7 +6803,7 @@ for (int d = 0; d < nDocs; d++)
     double std = Math.Sqrt(scorePost[d].GetVariance());
     Console.WriteLine($""  Doc {d} : {mean:F2} +/- {std:F2}  (Juge: {jugements[d]:F1}, Clics: {clics[d]})"");
 }",,,,,,,,269b68c57b0023e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,v1yv6vu72ag,markdown,fr,785d8603acfd7cb7,"### Analyse du Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,v1yv6vu72ag,markdown,fr,785d8603acfd7cb7,"### Analyse du Click Model
 
 **Paramètres inférés** :
 
@@ -6831,7 +6831,7 @@ La précision relative (4.50 vs 0.99) indique que le modèle fait **4.5× plus c
 1. **Cohérence sources** : Jugements et clics/échelle sont très proches → bonne calibration
 2. **Doc 2 ajusté** : Juge=4.0, Clics/échelle≈3.53 → score final 3.54 (score intermédiaire entre les deux sources)
 3. **Incertitude croissante** : Les documents mieux notés ont plus d'incertitude (variance proportionnelle au score)",,,,,,,,785d8603acfd7cb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,a8ff4b7ac191,markdown,fr,99cb2e96407983d9,"### Visualisation du graphe factoriel - Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,a8ff4b7ac191,markdown,fr,99cb2e96407983d9,"### Visualisation du graphe factoriel - Click Model
 
 Le graphe factoriel du Click Model illustre la **fusion de sources multiples** :
 
@@ -6841,12 +6841,12 @@ Le graphe factoriel du Click Model illustre la **fusion de sources multiples** :
 - **Fusion bayesienne** : Le modèle pondere automatiquement les sources selon leur fiabilite
 
 Ce pattern est generalizable a N sources d'information (temps de lecture, partages, etc.).",,,,,,,,99cb2e96407983d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,843556ef647c,code,fr,6c0470becdd59c49,"// Affichage du graphe factoriel du Click Model, dans la portee de ce carnet
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,843556ef647c,code,fr,6c0470becdd59c49,"// Affichage du graphe factoriel du Click Model, dans la portee de ce carnet
 FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: ""Infer-14-Recommenders"").DisplayAs(""text/html"");",,,,,,,,6c0470becdd59c49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,hjpzc1z1emj,markdown,fr,acb0b5430bb7871f,"### Classement des documents
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,hjpzc1z1emj,markdown,fr,acb0b5430bb7871f,"### Classement des documents
 
 Nous utilisons les scores latents inferes pour produire un **classement final** ordonne par qualite estimee.",,,,,,,,acb0b5430bb7871f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,a0acb48f,code,fr,8bc18287b0c44e56,"// Classement final
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,a0acb48f,code,fr,8bc18287b0c44e56,"// Classement final
 
 Console.WriteLine(""\n=== Classement Final ==="");
 
@@ -6864,7 +6864,7 @@ foreach (var item in classement)
 }
 
 Console.WriteLine(""\n=> Le modele combine optimalement les deux sources"");",,,,,,,,8bc18287b0c44e56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1ov5mwpv8be,markdown,fr,b5726a48bc65160c,"### Analyse du classement final
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1ov5mwpv8be,markdown,fr,b5726a48bc65160c,"### Analyse du classement final
 
 **Classement des documents** :
 
@@ -6891,7 +6891,7 @@ Le modèle résout les désaccords entre sources :
 | **Pondération adaptative** | Sources plus précises ont plus de poids |
 | **Incertitude explicite** | Quantifie la confiance du classement |
 | **Extensible** | Ajouter d'autres signaux (temps lecture, rebonds, etc.) |",,,,,,,,b5726a48bc65160c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b0b9ad1f,markdown,fr,fe2c4a8b80af6366,"## 6bis. Exercice : Ajouter une Troisieme Source au Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,b0b9ad1f,markdown,fr,fe2c4a8b80af6366,"## 6bis. Exercice : Ajouter une Troisieme Source au Click Model
 
 Le Click Model de la section 6 fusionne **deux sources** (jugements experts et clics). Etendez-le a une **troisieme source** : le temps de lecture moyen en secondes.
 
@@ -6923,7 +6923,7 @@ Temps de lecture (secondes) : {95, 45, 75, 30, 110, 55}
 - Suivez exactement le même pattern que pour les clics : une precision Gamma et une echelle Gaussian
 - Le facteur d'echelle est `echelleTemps ~ Gaussian(20, 0.01)` (environ 20 secondes par point de score)
 - La precision `precTemps ~ Gamma(3, 1)` (precision moyenne)",,,,,,,,fe2c4a8b80af6366,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,d3392b8a,code,fr,6e0153b938580527,"// Exercice : Click Model avec 3 sources
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,d3392b8a,code,fr,6e0153b938580527,"// Exercice : Click Model avec 3 sources
 
 // Donnees supplementaires : temps de lecture en secondes
 double[] tempsLecture = { 95, 45, 75, 30, 110, 55 };
@@ -6945,7 +6945,7 @@ double[] tempsLecture = { 95, 45, 75, 30, 110, 55 };
 // | Doc | Score 2 sources | Score 3 sources | Diff |
 
 Console.WriteLine(""Exercice a completer : ajoutez la 3e source au Click Model."");",,,,,,,,6e0153b938580527,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ex3md0000001,markdown,fr,0dd6b4a7e4794d4b,"## 6ter. Exercice : Predire la Note d'un Utilisateur pour un Film Non Note
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ex3md0000001,markdown,fr,0dd6b4a7e4794d4b,"## 6ter. Exercice : Predire la Note d'un Utilisateur pour un Film Non Note
 
 Dans les sections 3-4, nous avons construit un modèle de factorisation matricielle bayesienne et predit les notes manquantes. Utilisez cette architecture pour construire un **mini-système de recommandation** sur une nouvelle matrice de notes.
 
@@ -6974,7 +6974,7 @@ Dans les sections 3-4, nous avons construit un modèle de factorisation matricie
 - Observez les notes : Alice et Claire preferent l'action, Bob et David la romance
 - Avec K=2, les facteurs latents devraient capturer cette dimension action vs romance
 - Le bruit de precision peut etre fixe (ex: `Gamma(2, 0.5)`) ou inferre",,,,,,,,0dd6b4a7e4794d4b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,ex3cd0000001,code,fr,c1d3e34ee70e2c6c,"// Exercice : Predire la note d'un utilisateur pour un film non note
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,ex3cd0000001,code,fr,c1d3e34ee70e2c6c,"// Exercice : Predire la note d'un utilisateur pour un film non note
 
 // Donnees : 4 utilisateurs x 5 films (double.NaN = non note)
 int nUsers = 4;
@@ -7015,12 +7015,12 @@ double[][] notes = {
 // Indice : parcourez la matrice et ne conditionnez que les notes non-NaN
 
 Console.WriteLine(""Exercice a completer : prediction de notes manquantes par factorisation matricielle."");",,,,,,,,c1d3e34ee70e2c6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,c8a414f6,markdown,fr,d12cabb7e413c73c,"## 7. Exemple guide : Recommandation de Films
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,c8a414f6,markdown,fr,d12cabb7e413c73c,"## 7. Exemple guide : Recommandation de Films
 
 ### Enonce
 
 Utilisez le modèle de factorisation pour predire les notes manquantes et recommander des films.",,,,,,,,d12cabb7e413c73c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,jhb9hnfi71j,markdown,fr,690e5ae6e4d4bb82,"### Contexte de l'exercice
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,jhb9hnfi71j,markdown,fr,690e5ae6e4d4bb82,"### Contexte de l'exercice
 
 Cet exercice applique le modèle de factorisation a un scénario concret : recommander des **films** a des utilisateurs.
 
@@ -7038,7 +7038,7 @@ Cet exercice applique le modèle de factorisation a un scénario concret : recom
 - Alice, Claire : préférences action
 - Bob : préférences romance
 - David : préférences action",,,,,,,,690e5ae6e4d4bb82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3phruj21691,markdown,fr,94a0eb5f68c53683,"### Instructions pour l'exercice
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,3phruj21691,markdown,fr,94a0eb5f68c53683,"### Instructions pour l'exercice
 
 L'exercice utilise le modèle de factorisation de la section 3 pour predire des notes sur un jeu de données sémantique (films).
 
@@ -7051,7 +7051,7 @@ L'exercice utilise le modèle de factorisation de la section 3 pour predire des 
 - Cela illustre l'importance de la qualite de l'inference en amont
 
 **Extension possible** : Modifier le code pour utiliser les posterieurs du modèle corrige (section 3bis) et observer la différence.",,,,,,,,94a0eb5f68c53683,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,79044031,code,fr,844c7ab7929d9dfc,"// Exemple guide : Recommandation de films
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,79044031,code,fr,844c7ab7929d9dfc,"// Exemple guide : Recommandation de films
 
 // Films : 0=Inception, 1=Titanic, 2=Matrix, 3=NotebookFilm, 4=Terminator
 string[] films = { ""Inception"", ""Titanic"", ""Matrix"", ""Notebook"", ""Terminator"" };
@@ -7105,7 +7105,7 @@ for (int u = 0; u < nUsers; u++)
         Console.WriteLine($""  -> {films[rec.item]} (score predit: {rec.score:F2})"");
     }
 }",,,,,,,,844c7ab7929d9dfc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,26o8cdk585s,markdown,fr,4840cc31d012b821,"### Analyse des recommandations de films
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,26o8cdk585s,markdown,fr,4840cc31d012b821,"### Analyse des recommandations de films
 
 **Résultats** : Toutes les recommandations ont un score ~0.0
 
@@ -7135,7 +7135,7 @@ Les scores nuls reflètent le problème de convergence de la factorisation (voir
 - Suffisamment de données (>10× paramètres)
 - Bonne initialisation ou priors informatifs
 - Validation des sorties avant déploiement",,,,,,,,4840cc31d012b821,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,20kqel1sip,markdown,fr,bdb931f8536fe6f8,"### Points clés de l'exercice
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,20kqel1sip,markdown,fr,bdb931f8536fe6f8,"### Points clés de l'exercice
 
 **Observations principales** :
 
@@ -7153,7 +7153,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,20kqel1sip,markdown,f
 | Coherence sémantique | Top recommendations correspondent aux préférences observees |
 
 > **Conseil pratique** : Toujours valider sur un ensemble de test (notes observees masquees) avant deploiement.",,,,,,,,bdb931f8536fe6f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,gb0ujeqyrb,markdown,fr,d4791b561c46015c,"### Bilan : systèmes de recommandation bayesiens
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,gb0ujeqyrb,markdown,fr,d4791b561c46015c,"### Bilan : systèmes de recommandation bayesiens
 
 | modèle | Usage | Points clés |
 |--------|-------|-------------|
@@ -7169,7 +7169,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,gb0ujeqyrb,markdown,f
 | Forte rotation utilisateurs/items | Cold-start avec features |
 | Multiple signaux (clics, temps, notes) | Click Model ou variantes |
 | Production a grande echelle | Matchbox (Infer.NET industriel) |",,,,,,,,d4791b561c46015c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2c037f52,markdown,fr,fee1377911933c99,"## 8. Resume
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,2c037f52,markdown,fr,8833aa82022b8031,"## 8. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -7184,10 +7184,10 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2c037f52,markdown,fr,
 
 | Si vous voulez... | Consultez... |
 |-------------------|--------------|
-| Debugger des problemes de convergence | [Infer-02b-Debugging-Bonnes-Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb) |
-| Comprendre les algorithmes EP vs VMP | [Infer-02b-Debugging-Bonnes-Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb) Section 4 |
-| Ameliorer le ratio données/paramètres | [Infer-02b-Debugging-Bonnes-Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb) Section 2 |
-| Trouver une definition | [Glossaire](Infer-Glossary.md) |
+| Debugger des problemes de convergence | [Infer-02b-Debugging-Bonnes-Pratiques](../Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb) |
+| Comprendre les algorithmes EP vs VMP | [Infer-02b-Debugging-Bonnes-Pratiques](../Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb) Section 4 |
+| Ameliorer le ratio données/paramètres | [Infer-02b-Debugging-Bonnes-Pratiques](../Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb) Section 2 |
+| Trouver une definition | [Glossaire](../Infer/Infer-Glossary.md) |
 
 ***
 
@@ -7218,8 +7218,8 @@ Felicitations ! Vous avez termine la serie **Programmation Probabiliste avec Inf
 - [Documentation Infer.NET](https://dotnet.github.io/infer/)
 - [Livre MBML](https://mbmlbook.com/)
 - [Code source Infer.NET](https://github.com/dotnet/infer)
-- [Glossaire](Infer-Glossary.md)",,,,,,,,fee1377911933c99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1uya34v65pz,markdown,fr,b0424b4fa3621d06,"## Tableau recapitulatif des distributions utilisees
+- [Glossaire](../Infer/Infer-Glossary.md)",,,,,,,,8833aa82022b8031,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1uya34v65pz,markdown,fr,b0424b4fa3621d06,"## Tableau recapitulatif des distributions utilisees
 
 | Distribution | Usage dans ce notebook | paramètres |
 |--------------|------------------------|------------|
@@ -7245,7 +7245,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1uya34v65pz,markdown,
 | **Streaming** | Recommandation films/series | Factorisation matricielle |
 | **Moteur de recherche** | Ranking documents | Click Model |
 | **Réseau social** | Suggestion d'amis | Factorisation avec features sociales |",,,,,,,,b0424b4fa3621d06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,b525409c,markdown,fr,a4519c385bb37b79,"## 8bis. Exemple guidé — Recommandation de musique (contribution de `asdesasdesas`, PR #28509)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,b525409c,markdown,fr,a4519c385bb37b79,"## 8bis. Exemple guidé — Recommandation de musique (contribution de `asdesasdesas`, PR #28509)
 
 ### Enonce
 
@@ -7271,7 +7271,7 @@ Le rendu indexe les notes connues dans trois listes (`utilisateur`, `chanson`, `
 
 > *Renvoi — ce problème a l'echelle industrielle (Sona, 2026).* Sona (Yandex Music 2026) est exactement ce genre de tâche, a l'echelle 10^9 : un encodeur transformer apprend des Semantic IDs sur les morceaux a partir d'audio + metadonnees, puis un decodeur autorégressif **genere** les IDs des candidats et un ranking head les score — le tout en une passe d'encodeur. La factorisation bayesienne de ce notebook (R = U × V^T) en est la pre-Sona, a l'echelle pedagogique.
 ",,,,,,,,a4519c385bb37b79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f38fc327,code,fr,3bd9302ad876b59d,"// Exemple guide : Recommandation de musique - factorisation matricielle
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,f38fc327,code,fr,3bd9302ad876b59d,"// Exemple guide : Recommandation de musique - factorisation matricielle
 // (contribution de asdesasdesas, PR #28509)
 // Notes sur 1-5, double.NaN = non ecoute
 int nUsers = 5; // nombre d'utilisateurs
@@ -7489,7 +7489,7 @@ else // sinon
     Console.WriteLine(""Impossible de comparer les profils car les facteurs sont nuls""); // previent que tous les facteurs sont nuls
 } // fin du else
 ",,,,,,,,3bd9302ad876b59d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,09e7ba15,markdown,fr,91533b86d7515dda,"## Conclusion
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,09e7ba15,markdown,fr,e3622404d2955595,"## Conclusion
 
 Ce notebook a presente les systèmes de recommandation bayesiens : factorisation matricielle, cold-start hybride et fusion multi-sources via le Click Model.
 
@@ -7528,10 +7528,10 @@ Ce notebook a presente les systèmes de recommandation bayesiens : factorisation
 
 **Relation a la serie.**
 
-- Jumeau Python : [PyMC-14-Recommenders](../PyMC/PyMC-14-Recommenders.ipynb) (PyMC/PyTensor, MCMC, Salakhutdinov-Mnih 2008 PMF).
-- Thème connexe : [Infer-10](Infer-10-Topic-Models.ipynb) (LDA, applicable a la recommandation basee sur le contenu texte, voir Wang-Blei 2011).
-- Thème connexe : [Infer-12](Infer-12-Crowdsourcing.ipynb) (aggregation de jugements d'experts, dual du click model pour la fusion multi-source).",,,,,,,,91533b86d7515dda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,dfaeec11,markdown,fr,3db08ac012131303,"# Infer-15-Sparse-Gaussian-Process : Processus Gaussiens et frontières non-linéaires
+- Jumeau Python : [PyMC-14-Recommenders](PyMC-14-Recommenders-Python.ipynb) (PyMC/PyTensor, MCMC, Salakhutdinov-Mnih 2008 PMF).
+- Thème connexe : [Infer-10](../Infer/Infer-10-Topic-Models.ipynb) (LDA, applicable a la recommandation basee sur le contenu texte, voir Wang-Blei 2011).
+- Thème connexe : [Infer-12](../Infer/Infer-12-Crowdsourcing.ipynb) (aggregation de jugements d'experts, dual du click model pour la fusion multi-source).",,,,,,,,e3622404d2955595,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,dfaeec11,markdown,fr,01c64afcdbbc67cf,"# Infer-15-Sparse-Gaussian-Process : Processus Gaussiens et frontières non-linéaires
 
 **Série** : Programmation Probabiliste avec Infer.NET (15/18)
 **Durée estimée** : 55 minutes
@@ -7553,9 +7553,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,dfaeec11,m
 
 | Précédent | Suivant |
 |-----------|--------|
-| [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) |
+| [Infer-14-Recommenders](../Recommenders/Infer-14-Recommenders-CSharp.ipynb) | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) |
 
-***",,,,,,,,3db08ac012131303,,,,,,,,,,,,,,,
+***",,,,,,,,01c64afcdbbc67cf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,5a7cb1c5,markdown,fr,31aedff17ca7cb7a,"## 1. Configuration
 
 Cette section prepare l'environnement Infer.NET. Le processus gaussien necessite les espaces de noms `.Distributions`, `.Distributions.Kernels` (noyaux) et `.Math` (Vector).",,,,,,,,31aedff17ca7cb7a,,,,,,,,,,,,,,,
@@ -18790,7 +18790,7 @@ Lecture honnete : **aucune métrique ne designe `K=4` a elle seule**.
 
 Conclusion : **le modèle de topics n'offre pas sa propre granularite**. Il apprend des `phi` et `theta` coherents pour *tout* K (ici même K=6 converge sans erreur). Choisir K est un **choix de modelisation** : un critere externe (coherence sur un corpus de reference, perplexite a estimation d'importance, ou connaissance sémantique) combine a une inspection des tops mots - c'est ce que l'exercice 11ter propose de determiner vous-même ci-dessous.
 ",,,,,,,,03794c1f4989bc41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,diag-sym-hyp,markdown,fr,11e60cf5c068e068,"### Pourquoi exactement zero ? L'hypothese de symetrie, et comment la tester
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,diag-sym-hyp,markdown,fr,11e60cf5c068e068,"### Pourquoi exactement zero ? L'hypothese de symetrie, et comment la tester
 
 Le produit $U_{u,t} \cdot V_{i,t}$ est invariant par le changement de signe global $(U, V) \to (-U, -V)$ : deux solutions en miroir expliquent les données tout aussi bien. EP approxime chaque marginal posterieur par **une seule gaussienne** ; si le posterior est reparti sur deux modes en miroir, la meilleure approximation gaussienne unique est centree entre eux — exactement zero.
 
@@ -18798,7 +18798,7 @@ Cette lecture est **testable**, et les deux tests ne disent pas la même chose :
 
 - **Variation A** — si zero n'est qu'un *point de depart* symetrique, initialiser les messages EP ailleurs (moyennes non nulles et distinctes par user/item/trait) doit permettre de s'en echapper.
 - **Variation B** — si la symetrie *contraint* vraiment la solution, seule une contrainte qui la brise explicitement (signe non negatif sur le trait 0, a la maniere d'une factorisation non-negative) peut deplacer l'inference.",,,,,,,,11e60cf5c068e068,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,diag-sym-var-a,code,fr,07fe92df62d2d989,"// Variation A : briser la symetrie par INITIALISATION asymetrique (InitialiseTo)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,diag-sym-var-a,code,fr,07fe92df62d2d989,"// Variation A : briser la symetrie par INITIALISATION asymetrique (InitialiseTo)
 // Modele identique (priors centres, precision 0.1, biais, 15 obs) -- seule differe
 // l'initialisation des messages EP : moyennes non nulles, distinctes, symetrie brisee.
 
@@ -18863,10 +18863,10 @@ Console.WriteLine($""APRES inference : max|U| = {initMaxU:F4} ; max|V| = {initMa
 Console.WriteLine(initMaxU < 0.01
     ? ""-> RETOUR EXACT AU POINT FIXE SYMETRIQUE : l'initialisation asymetrique est absorbee par les iterations EP.""
     : ""-> la latente a echappe au zero."");",,,,,,,,07fe92df62d2d989,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,diag-sym-res-a,markdown,fr,1f61f72c4b1e8f11,"**Résultat A** : `max|U| = 0.0000`, `max|V| = 0.0000` — retour **exact** au point symetrique, malgre des messages initiaux non nulles et distincts. Zero n'est pas un point de depart mal choisi : c'est un **point fixe attractif** des itérations EP, qui absorbe les petites perturbations. Rien ne sert de « mieux initialiser ».
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,diag-sym-res-a,markdown,fr,1f61f72c4b1e8f11,"**Résultat A** : `max|U| = 0.0000`, `max|V| = 0.0000` — retour **exact** au point symetrique, malgre des messages initiaux non nulles et distincts. Zero n'est pas un point de depart mal choisi : c'est un **point fixe attractif** des itérations EP, qui absorbe les petites perturbations. Rien ne sert de « mieux initialiser ».
 
 Il reste une maniere de forcer le depart : ne pas demander a l'initialisation de briser la symetrie, mais **l'interdire dans le modèle**.",,,,,,,,1f61f72c4b1e8f11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,diag-sym-var-b,code,fr,37b01bb63ec9f2eb,"// Variation B : briser la symetrie par CONTRAINTE DE SIGNE (trait 0 non negatif)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,diag-sym-var-b,code,fr,37b01bb63ec9f2eb,"// Variation B : briser la symetrie par CONTRAINTE DE SIGNE (trait 0 non negatif)
 // Trait 0 = ""intensite"" (>= 0 pour users ET items, saveur factorisation non-negative) ;
 // trait 1 = libre (""direction""). Priors, donnees et moteur inchanges par ailleurs.
 
@@ -18937,12 +18937,12 @@ for (int u = 0; u < nUsers2; u++)
 }
 nnRmse = Math.Sqrt(nnRmse / nObs2);
 Console.WriteLine($""RMSE sur les observations = {nnRmse:F3} (modele effondre : {rmseModel2:F3} ; constante : {rmseMean2:F3})"");",,,,,,,,37b01bb63ec9f2eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,diag-sym-res-b,markdown,fr,7f2289a112814252,"**Résultat B** : cette fois la latente s'echappe (`max|U|` et `max|V|` non nuls) et le RMSE observe s'ameliore nettement. Mecaniquement, la contrainte fonctionne.
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,diag-sym-res-b,markdown,fr,7f2289a112814252,"**Résultat B** : cette fois la latente s'echappe (`max|U|` et `max|V|` non nuls) et le RMSE observe s'ameliore nettement. Mecaniquement, la contrainte fonctionne.
 
 Mais **ce que** le modèle apprend est le problème. Le biais chute et le trait non negatif ajoute une intensite positive a **toutes** les paires : un monde ou tout le monde aime tout, un peu plus ou un peu moins. Le juge est le critere structurel fixe plus haut — les **croisements** entre clusters doivent etre predits bas. Or la matrice predite donne ses scores les plus **eleves** aux croisements : les utilisateurs « romance » (notes 5 et 4 sur les items 3-4) se voient predire l'item 1 — le favori du cluster *adverse* — avec les scores maximaux de toute la matrice.
 
 La contrainte qui brise la symetrie interdit aussi au modèle de representer la **bipolarite** des gouts : un produit de termes non negatifs ne peut pas etre negatif, l'information de « dislike » n'a nulle part ou aller. EP s'est echappe du zero — vers une structure inversee.",,,,,,,,7f2289a112814252,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,511c7da1,markdown,fr,d18e35d81853a933,"## 4bis. Exemple guide : Évaluation hors echantillon (OOS)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,511c7da1,markdown,fr,d18e35d81853a933,"## 4bis. Exemple guide : Évaluation hors echantillon (OOS)
 
 Jusqu'ici, le modèle etait evalue **sur les mêmes notes qu'il a apprises** : l'erreur mesuree est une borne *optimiste* (le modèle « recopie » l'entraînement, mais a-t-il vraiment appris la structure ?). L'évaluation **hors echantillon** (out-of-sample, OOS) separe nettement les deux questions :
 
@@ -18955,7 +18955,7 @@ Jusqu'ici, le modèle etait evalue **sur les mêmes notes qu'il a apprises** : l
 
 Nous utilisons la **même grille 8x8 bruitee (seed 42, ecart-type 0.3)** que le jumeau Python PyMC : les baselines ci-dessous sont byte-identiques des deux cotes.
 ",,,,,,,,d18e35d81853a933,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,51bd33be,code,fr,d4cf53e419aff12d,"// Donnees OOS : grille 8x8 seed 42 (bruit gaussien 0.3, valeurs a 1 decimale) -- identique au jumeau PyMC
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,51bd33be,code,fr,d4cf53e419aff12d,"// Donnees OOS : grille 8x8 seed 42 (bruit gaussien 0.3, valeurs a 1 decimale) -- identique au jumeau PyMC
 int oosNUsers = 8;
 int oosNItems = 8;
 int oosRank = 1;   // la structure aime/non-aime est un bloc 2x2 -> rang latent 1 suffit
@@ -18990,7 +18990,7 @@ for (int k = 0; k < oosNItems; k++) {
 }
 Console.WriteLine(""Representativite : chaque item present en train (0 WARN attendu)."");
 ",,,,,,,,d4cf53e419aff12d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,49784cd3,code,fr,76bd891812947e8a,"// Baselines : moyenne globale (GM) puis biais utilisateur/item (UIBI, descente de coordonnees a somme nulle)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,49784cd3,code,fr,76bd891812947e8a,"// Baselines : moyenne globale (GM) puis biais utilisateur/item (UIBI, descente de coordonnees a somme nulle)
 static (double g, double[] bu, double[] bi) OosCoord(int[] uu, int[] ii, double[] rr, int nU, int nI) {
     double g = rr.Average();
     double[] bu = new double[nU], bi = new double[nI];
@@ -19017,7 +19017,7 @@ for (int o = 0; o < oosRObs.Length; o++) oosUiTr[o] = oosG + oosBu[oosUObs[o]] +
 for (int o = 0; o < oosTeR.Length; o++) oosUiTe[o] = oosG + oosBu[oosTeU[o]] + oosBi[oosTeI[o]];
 Console.WriteLine($""UIBI : rmse_train={OosRmse(oosUiTr, oosRObs):F3}  rmse_test={OosRmse(oosUiTe, oosTeR):F3}  (g={oosG:F3})"");
 ",,,,,,,,76bd891812947e8a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,6ddb270f,code,fr,376fd2bf6acf4b36,"// Modele bayesien (miroir du jumeau PyMC) : note ~ g + bU[u] + bI[i] + U[u].V[i], k=1  -- inference EP
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,6ddb270f,code,fr,376fd2bf6acf4b36,"// Modele bayesien (miroir du jumeau PyMC) : note ~ g + bU[u] + bI[i] + U[u].V[i], k=1  -- inference EP
 using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Distributions;
 
@@ -19061,7 +19061,7 @@ double[] oosbUp = oosbUM.Select(x => x.GetMean()).ToArray();
 double[] oosbIp = oosbIM.Select(x => x.GetMean()).ToArray();
 
 ",,,,,,,,376fd2bf6acf4b36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f8b13135,code,fr,410c902eb2a1075e,"// Metriques OOS : erreur train vs test, classement pairwise (aime > non-aime), cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,f8b13135,code,fr,410c902eb2a1075e,"// Metriques OOS : erreur train vs test, classement pairwise (aime > non-aime), cold-start
 double[] oosSTr = new double[oosRObs.Length], oosSTe = new double[oosTeR.Length];
 for (int o = 0; o < oosRObs.Length; o++) oosSTr[o] = oosGM + oosbUp[oosUObs[o]] + oosbIp[oosIObs[o]] + oosUp[oosUObs[o]] * oosVp[oosIObs[o]];
 for (int o = 0; o < oosTeR.Length; o++) oosSTe[o] = oosGM + oosbUp[oosTeU[o]] + oosbIp[oosTeI[o]] + oosUp[oosTeU[o]] * oosVp[oosTeI[o]];
@@ -19093,7 +19093,7 @@ double[] oosPop = new double[oosNItems];
 for (int i = 0; i < oosNItems; i++) { double s = 0; int c = 0; for (int o = 0; o < oosIObs.Length; o++) if (oosIObs[o] == i) { s += oosRObs[o]; c++; } oosPop[i] = s / c; }
 Console.WriteLine(""popularite train                   : ["" + string.Join("" "", oosPop.Select(p => "" "" + p.ToString(""F3""))) + "" ]"");
 ",,,,,,,,410c902eb2a1075e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,71a10f62,markdown,fr,c1f1fc5b195edbb0,"### Interpretation : le protocole OOS revele l'effondrement de la latente
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,71a10f62,markdown,fr,c1f1fc5b195edbb0,"### Interpretation : le protocole OOS revele l'effondrement de la latente
 
 | Métrique | GM | UIBI | Modèle EP |
 |----------|----|------|-----------|
@@ -21516,7 +21516,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb
 
 `REQUEST` n'existe que sous Kernel Gateway ; ici il vaut `None`, d'où `Mode : local (demonstration)` : la cellule d'endpoint calculera alors la partie de démonstration `DEMO_GAMES` (A bat B en 1v1) au lieu d'une requête HTTP. La seconde ligne indique que `trueskill_core.py` a été trouvé et importé sans erreur ; en cas d'échec, elle afficherait `INDISPONIBLE` suivi de la cause. `_chemin_affichable` n'en montre que les deux derniers segments, `Infer/gateway`.
 ",,,,,,,,2a2b78e22863b21c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,3ca636e2,markdown,fr,2de631026dac7755,"## 5ter. Exercice : Seuil du poids de l'âge
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,3ca636e2,markdown,fr,2de631026dac7755,"## 5ter. Exercice : Seuil du poids de l'âge
 
 L'exemple guidé montre que le ciblage dépend entièrement des poids simulés. Étudions la sensibilité du ciblage au poids de la feature **âge** de l'utilisateur, noté `wA` (valeur `0.5` dans la section 5). Les autres poids restent fixés (`wGenre = 0.8`, `wItem = {0.6, -0.3, 0.2}`, `biais = 3.0`).
 
@@ -21530,7 +21530,7 @@ L'exemple guidé montre que le ciblage dépend entièrement des poids simulés. 
 - Écrire l'égalité Score(0) = Score(1) donne une équation du premier degré en `wA` ; le terme `wItem·featuresItem` est commun aux deux et disparaît
 - Un changement de tête entre deux valeurs consécutives du balayage se repère en comparant l'indice en tête à celui de l'itération précédente
 ",,,,,,,,2de631026dac7755,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2ee1450f,code,fr,0df480ecfe323350,"// Exercice : Seuil du poids de l'age (cold-start lineaire)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,2ee1450f,code,fr,0df480ecfe323350,"// Exercice : Seuil du poids de l'age (cold-start lineaire)
 // Indice: reutilisez wItemCS, biaisCS, userFeats (colonne 0 = age, colonne 1 = genre) et nomsUsers
 
 // TODO: Etape 1 - Score de chaque utilisateur pour le film d'action, en fonction de wA
@@ -21546,7 +21546,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,2ee1450f,code,fr,0df4
 // TODO: Etape 4 - Compter et afficher les valeurs de wA ou la tete change
 Console.WriteLine(""Exercice a completer : seuil du poids de l'age"");
 ",,,,,,,,0df480ecfe323350,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,1b5fdab5,markdown,fr,e10d60c82ba4c734,"## 8ter. Exercice : Similarité sur les notes observées
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,1b5fdab5,markdown,fr,e10d60c82ba4c734,"## 8ter. Exercice : Similarité sur les notes observées
 
 La section 3bis a montré pourquoi les facteurs latents d'EP s'effondrent : la similarité cosinus de l'exemple guidé ne peut donc pas départager les utilisateurs. Mesurez la proximité des profils **directement sur les notes**, sans modèle probabiliste.
 
@@ -21560,7 +21560,7 @@ La section 3bis a montré pourquoi les facteurs latents d'EP s'effondrent : la s
 - Deux utilisateurs sans chanson commune n'ont pas de similarité définie : affichez-le plutôt que de diviser par zéro
 - Centrez *avant* de restreindre aux chansons communes, ou après ? Testez les deux et commentez la différence
 ",,,,,,,,e10d60c82ba4c734,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb,f7dda4f7,code,fr,9fcf179503af7a52,"// Exercice : Similarite sur les notes observees (sans Infer.NET)
+MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb,f7dda4f7,code,fr,9fcf179503af7a52,"// Exercice : Similarite sur les notes observees (sans Infer.NET)
 // Indice: reutilisez nUsers, nSongs, users, songs et notes de l'exemple guide
 
 // TODO: Etape 1 - Moyenne puis notes centrees pour chaque utilisateur

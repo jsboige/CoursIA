@@ -71,7 +71,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 | 11 | [Infer-11-Modeles-Hierarchiques](Infer-11-Modeles-Hierarchiques.ipynb) | 50 min | Modèles hiérarchiques, pooling partiel, shrinkage, VariableArray indexé |
 | 12 | [Infer-12-Crowdsourcing](Infer-12-Crowdsourcing.ipynb) | 55 min | Workers, communautés, agrégation |
 | 13 | [Infer-13-Sequences](Infer-13-Sequences.ipynb) | 65 min | HMM, séries temporelles, motifs |
-| 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
+| 14 | [Infer-14-Recommenders](../Recommenders/Infer-14-Recommenders-CSharp.ipynb) | 60 min | Factorisation, Click Model |
 | 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
 | 16 | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
 | 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
@@ -852,7 +852,7 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 
 **Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) effleurait le modèle Rats (8 laboratoires) en deux cellules ; Infer-11 en fait un traitement dédié et **démonstratif** — données synthétiques avec **vrais effets connus**, comparaison **no-pool vs partial-pool** mesurée en MSE de récupération. Le gain net (hierarchique bat le no-pooling) et la rétraction visible sur les groupes clairsemés prouvent que le prior de population partagé **emprunte de la force statistique aux voisins** — exactement le paradigme pour lequel Infer.NET (EP analytique sur gaussiennes, `VariableArray` + indexation) est un moteur natif, sans recours au MCMC.
 
-**Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](Infer-14-Recommenders.ipynb)), régressions à coefficients variables par groupe.
+**Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](../Recommenders/Infer-14-Recommenders-CSharp.ipynb)), régressions à coefficients variables par groupe.
 
 ---
 
