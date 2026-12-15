@@ -31,7 +31,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 13 | Probabilistic Reasoning | `Probas` · `Probas/Causalite` | Infer.NET, do-calculus (`Causalite-01-Calcul-Do-Python`) | 75 |
 | 14 | Probabilistic Reasoning over Time | `NLP/05-HMM-Viterbi` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
 | 15 | Probabilistic Programming | `Probas` · `ML/ML.Net` | Infer.NET **est** un langage de programmation probabiliste (cf. `Infer.NETCacheHelper.cs`) | 75 |
-| 16 | Making Simple Decisions | `Probas/DecisionTheory/DecInfer` | fondations d'utilité (`DecInfer-01-Utility-Foundations`, Infer.NET) | 75 |
+| 16 | Making Simple Decisions | `Probas/DecisionTheory/DecInfer` | fondations d'utilité (`DecInfer-01-Utility-Foundations-CSharp`, Infer.NET) | 75 |
 | 17 | Making Complex Decisions | `RL` (MDP, POMDP) | PPO (`ppo_cartpole.zip`), `RL-11-POMDP-Croyances-Python` | 36 |
 | 18 | Multiagent Decision Making | `GameTheory` · `GameTheory/game_theory_lean` | OpenSpiel (jeux répétés, enchères, négociation), jeux coopératifs en Lean (Shapley) | 109 |
 | 19 | Learning from Examples | `ML/ML.Net` | ML.NET (classifieurs, régression, évaluation) | 23 |
@@ -42,7 +42,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 24 | Deep Learning for NLP | `GenAI/Texte` · `GenAI/Integrations-DotNet` · `GenAI/RAG-et-Memoire-Semantique` | Semantic Kernel (`Microsoft.SemanticKernel`), vLLM/Qwen locaux, function calling, RAG | 41 |
 | 25 | Computer Vision | `ML/DataScienceWithAgents/04-Vision` · `GenAI/Image` · `GenAI/Video` | classifieurs vision (04-Vision), génération ComfyUI/Qwen-VL | 101 (série) + 24 |
 | 26 | Robotics | **aucun** | — | 0 |
-| 27 | Philosophy, Ethics, and Safety of AI | `GenAI/Security` (`Control`, `Oversight`) + [singapore-consensus-self-audit.md](singapore-consensus-self-audit.md) | wargames d'oversight (`Oversight-Scaling-Laws-Wargames`), statistiques d'escalade — l'audit Singapore est un document, pas un exécutant | 6 |
+| 27 | Philosophy, Ethics, and Safety of AI | `GenAI/Security` (`Control`, `Oversight`) + [singapore-consensus-self-audit.md](singapore-consensus-self-audit.md) | wargames d'oversight (`Oversight-Scaling-Laws-Wargames-Python`), statistiques d'escalade — l'audit Singapore est un document, pas un exécutant | 6 |
 | 28 | The Future of AI | **aucun** | — (chapitre prospectif, pas d'organe attendu) | 0 |
 | App. A | Mathematical Background | `Complexity` | analyse de complexité mesurée (O(·) empirique) | 9 |
 

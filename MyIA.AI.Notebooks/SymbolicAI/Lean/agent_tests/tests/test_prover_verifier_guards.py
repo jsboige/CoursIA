@@ -21,6 +21,7 @@ Run from ``agent_tests/``:
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -30,8 +31,51 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from prover.verifier import verify_with_lean  # noqa: E402
 from prover.trace import TraceLogger  # noqa: E402
+
+
+def _charger_verifier():
+    """Charge ``prover.verifier`` sans trainer la stack LLM (#29123).
+
+    ``prover/verifier.py`` tire ``LEAN_PROJECT_DIR`` de ``prover.config``, qui
+    importe ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner
+    nu, l'import du module de test meurt a la COLLECTE -- le garde-fou de
+    ``tests/conftest.py`` ne reclasse que les ``ModuleNotFoundError`` nommant
+    un paquet de la pile, et ``dotenv`` n'en est pas un.
+
+    On installe donc un ``prover.config`` minimal -- la seule constante
+    consommee par ``verifier.py``, avec la meme valeur que le vrai module --
+    le temps de l'import, puis on le retire : la session reste dans l'etat
+    d'un runner nu.
+
+    Cette suite fait exception : elle teste ``verify_with_lean`, qui vit DANS
+    ``prover/verifier.py``. Elle a donc besoin du module REEL, et son piege
+    (``get_verifier`) doit rester visible dans les globals de la fonction --
+    un module factice dans ``sys.modules`` ne serait jamais relu par
+    ``verify_with_lean``. Les suites qui patchent le module sans le tester
+    (le cas general de #30962) poseront, elles, un module factice.
+    """
+    try:
+        from prover import verifier
+        return verifier
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("agent_framework", "agent_framework_openai",
+                            "dotenv"):
+            raise
+    import os
+
+    config = types.ModuleType("prover.config")
+    config.LEAN_PROJECT_DIR = os.getenv("LEAN_PROJECT_DIR")
+    sys.modules["prover.config"] = config
+    try:
+        from prover import verifier
+        return verifier
+    finally:
+        del sys.modules["prover.config"]
+
+
+verifier_mod = _charger_verifier()
+verify_with_lean = verifier_mod.verify_with_lean
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -94,15 +138,13 @@ class TestVerifyWithLeanGuardFiresBeforeBuild:
     """
 
     def test_guard_short_circuits_before_get_verifier(self, monkeypatch):
-        import prover.verifier as vmod
-
         def _build_must_not_run(*args, **kwargs):
             raise AssertionError(
                 "get_verifier must not be reached — the boundary guard should "
                 "have raised ValueError before any Lake build was scheduled."
             )
 
-        monkeypatch.setattr(vmod, "get_verifier", _build_must_not_run)
+        monkeypatch.setattr(verifier_mod, "get_verifier", _build_must_not_run)
         # If the guard works, this raises ValueError (not the trap above).
         with pytest.raises(ValueError, match="theorem: expected str, got NoneType"):
             verify_with_lean(theorem=None, tactic="rfl", imports=None,

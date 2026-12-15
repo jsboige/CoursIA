@@ -15,7 +15,7 @@ organes les traitent aujourd'hui :
 
     GameTheory-04c-NashExistence-CSharp.ipynb   serie + numero + accretion + langue
     Audio-04-01-Educational-Audio-Content-Python.ipynb        index a deux niveaux (categorie.item)
-    2.3b-Naive-Bayes-Generatif.ipynb            index decimal + lettre de variante
+    3.4c-MoE-from-scratch.ipynb                 index decimal + lettre de variante
     22_Evaluating_Generated_Text.ipynb          index nu, separateur underscore
     MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb serie a prefixe alphabetique
     07-Shapley_en.ipynb                         sibling i18n
@@ -107,7 +107,26 @@ INDEX_RE = re.compile(r"^(\d+(?:[.\-]\d+)*)([a-z]?)(?![.\-]\d)[._\-\s]", re.I)
 # d'accretion). Le `(?!\d)` distingue le premier chiffre d'un numero a deux
 # chiffres (`GameTheory-22` : le `2` suit le `2`, pas de coupure) du chiffre
 # unique (`GameTheory-3a` : le `a` suit le `3`, coupure).
-SERIES_NUM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z])?(?!\d)")
+#
+# #31801 / c0337 -- le prefixe est une SEQUENCE de tokens a tiret, chacun
+# demarrant par une lettre (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs`,
+# `Evaluation-Livraison` : 79 carnets). Le `(?:-[A-Za-z][A-Za-z0-9]*)*` est
+# borne par la lettre d'ouverture de chaque token : un token qui commence par
+# un CHIFFRE ne fait pas partie du prefixe, donc `Audio-04-01` reste
+# `prefix=Audio, num=04` (le `04`/`01` sont des niveaux d'index, pas des
+# tokens de serie) et `3D-01` reste hors portee (le `3` ouvre le nom).
+#
+# #31973 -- le fragment de prefixe est PARTAGE, jamais recopie. Deux organes
+# jugent la grammaire d'un nom de serie (`SERIES_NUM_RE` ici, `STEM_RE` dans
+# `rename_notebooks.py`) : deux copies du fragment avaient diverge, la seconde
+# etant restee au token unique (`QC-Py` accepte par l'un, refuse par l'autre).
+# Un seul fragment, deux consommateurs.
+SERIES_PREFIX_PATTERN = r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*"
+
+SERIES_NUM_RE = re.compile(
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+    r"(?P<num>\d+)(?P<accr>[a-z])?(?!\d)"
+)
 
 _IPYNB_RE = re.compile(r"\.ipynb$", re.I)
 

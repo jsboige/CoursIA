@@ -33,6 +33,14 @@ on:
       - "styles.css"
       - ".github/workflows/quarto-pages-deploy.yml"
       - "scripts/ci/quarto_yaml_safe.py"
+      - "scripts/ci/quarto_csharp_kernel_fix.py"
+      - "scripts/ci/quarto_render_scope.py"
+      - "scripts/ci/quarto_navigation.py"
+      - "scripts/ci/regen_quarto_render.py"
+      - "scripts/ci/quarto_incremental_render.py"
+      - "scripts/ci/compare_quarto_sites.py"
+      - "scripts/tests/test_quarto_incremental_render.py"
+      - "scripts/tests/test_compare_quarto_sites.py"
       # La passe post-rendu des liens (#10921) transforme _site/ a CHAQUE
       # deploy : un fix du transform doit re-servir le site pour s'appliquer,
       # exactement comme yaml_safe ci-dessus.
@@ -65,6 +73,14 @@ on:
       # emettre l'evenement pull_request (asymetrie push/pull_request, #14391).
       - ".github/workflows/quarto-pages-deploy.yml"
       - "scripts/ci/quarto_yaml_safe.py"
+      - "scripts/ci/quarto_csharp_kernel_fix.py"
+      - "scripts/ci/quarto_render_scope.py"
+      - "scripts/ci/quarto_navigation.py"
+      - "scripts/ci/regen_quarto_render.py"
+      - "scripts/ci/quarto_incremental_render.py"
+      - "scripts/ci/compare_quarto_sites.py"
+      - "scripts/tests/test_quarto_incremental_render.py"
+      - "scripts/tests/test_compare_quarto_sites.py"
       # Catalog-drift re-regenere l'artefact sur les branches same-repo : la PR
       # doit valider le rendu AVANT le merge, pas seulement le deploy apres
       # (#15490, symetrique au filtre push ci-dessus).
@@ -81,7 +97,22 @@ on:
       - "scripts/ci/quarto_site_link_targets.py"
       - "scripts/ci/quarto_readme_titles.py"
       - "scripts/ci/tests/test_quarto_readme_titles.py"
+  schedule:
+    # Filet hebdomadaire : toujours reconstruire le site entier, indépendamment
+    # du cache incrémental. Ce build valide le site et recrée un cache évincé, sans publier.
+    - cron: '17 4 * * 1'
   workflow_dispatch:
+    inputs:
+      render_mode:
+        description: 'full, incremental, ou compare (rendu complet puis rerendu partiel de contrôle)'
+        type: choice
+        options: [full, incremental, compare]
+        default: full
+        required: true
+      cache_base:
+        description: 'SHA source du cache à tester (optionnel, pour une comparaison contrôlée)'
+        type: string
+        required: false
 
 # Concurrence par evenement : une PR repoussee n'a pas besoin de l'ancien
 # build, un push sur main si (voir ci-dessous).
@@ -126,7 +157,7 @@ jobs:
     # L5 #11508 : workflow_dispatch s'ajoute -- le trigger existait mais ne
     # faisait RIEN tourner (tous les jobs push/PR-only) ; il permet desormais
     # de tester la chaine complete (rendu + decks + assemble) SANS deploy.
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     name: Build Quarto site
     # RETOUR ARRIERE du routage #14283 pour CE job seulement (#15202).
     # Le chemin de retour etait deja documente ici ; il est emprunte parce que
@@ -205,6 +236,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Restore previous rendered site
+        id: site-cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            _site
+            .quarto-cache/base.sha
+          key: quarto-site-${{ github.repository_id }}-${{ inputs.cache_base || github.sha }}
+          restore-keys: |
+            quarto-site-${{ github.repository_id }}-
 
       - name: Sample runner-park occupation (#14597)
         # Covariable d'occupation (dispatch ai-01 2026-09-07) : busy/online du
@@ -283,7 +329,40 @@ jobs:
         # via le meme script en fin de job.
         run: python3 scripts/ci/quarto_yaml_safe.py apply
 
+      - name: Choose incremental render scope
+        id: render-scope
+        env:
+          DISPATCH_RENDER_MODE: ${{ inputs.render_mode }}
+          DISPATCH_CACHE_BASE: ${{ inputs.cache_base }}
+        run: |
+          set -euo pipefail
+          MODE=auto
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            MODE=full
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            MODE="$DISPATCH_RENDER_MODE"
+          fi
+          if [ "$MODE" = compare ]; then
+            echo "comparison=true" >> "$GITHUB_OUTPUT"
+            MODE=full
+          fi
+          if [ "$MODE" != full ] && [ "${{ steps.site-cache.outcome }}" != success ]; then
+            echo "::warning::Site cache restore failed; falling back to a full render."
+            MODE=full
+          fi
+          if [ "$MODE" = full ]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "reason=full render requested" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --github-output)
+          if [ -n "$DISPATCH_CACHE_BASE" ]; then
+            ARGS+=(--expected-base "$DISPATCH_CACHE_BASE")
+          fi
+          python3 scripts/ci/quarto_incremental_render.py "${ARGS[@]}"
+
       - name: Render Quarto site
+        if: steps.render-scope.outputs.mode != 'empty'
         # `freeze: auto` (dans _quarto.yml) => Quarto n'exécute PAS les notebooks
         # .ipynb (execute.enabled: false) : ils sont RENDUS en HTML statique avec
         # echo:true (EPIC #10921, #10923) — code affiché + outputs déjà validés et
@@ -293,14 +372,48 @@ jobs:
         # post-rendu (assemblage du site : index de recherche sur 3122 pages,
         # manifests) est muette dans le log, mesurable 2:56-15:09 selon le pool.
         run: |
-          set -o pipefail
-          quarto render --to html 2>&1 \
-            | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
-            | tee render-timed.log
+          set -euo pipefail
+          if [ "${{ steps.render-scope.outputs.mode }}" = scoped ]; then
+            while IFS= read -r document; do
+              [ -n "$document" ] || continue
+              quarto render "$document" --to html --no-clean 2>&1 \
+                | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
+                | tee -a render-timed.log
+            done < "$RUNNER_TEMP/quarto-render-list.txt"
+          else
+            quarto render --to html 2>&1 \
+              | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
+              | tee render-timed.log
+          fi
+
+      - name: Snapshot full site for comparison
+        if: steps.render-scope.outputs.comparison == 'true'
+        run: cp -a _site "$RUNNER_TEMP/quarto-site-full"
+
+      - name: Select comparison pages
+        if: steps.render-scope.outputs.comparison == 'true'
+        run: |
+          python3 scripts/ci/quarto_incremental_render.py \
+            --head "$GITHUB_SHA" \
+            --mode compare \
+            --compare-scope index.qmd \
+            --compare-scope README.md \
+            --render-list "$RUNNER_TEMP/quarto-compare-render-list.txt"
+
+      - name: Rerender comparison pages incrementally
+        if: steps.render-scope.outputs.comparison == 'true'
+        run: |
+          set -euo pipefail
+          while IFS= read -r document; do
+            [ -n "$document" ] || continue
+            quarto render "$document" --to html --no-clean
+          done < "$RUNNER_TEMP/quarto-compare-render-list.txt"
+
         # Pas de --execute : sinon ça tente de ré-exécuter les notebooks = impossible
         # sans kernels .NET Interactive / Lean 4 / conda Python spécialisés.
 
       - name: Report render phase timings
+        if: steps.render-scope.outputs.mode != 'empty'
         # Mesure (#14597), pas une gate : exit 0 toujours, "not found" si un
         # marqueur manque (changement de format de log Quarto = rapport dégradé,
         # pas un build rouge). Ajoute le tableau de phases au job summary.
@@ -350,6 +463,43 @@ jobs:
         # dans les 16 README de series, tous corrects sur github.com.
         # rc 2 = instrument casse -> pas de deploy sur un site non verifie.
         run: python3 scripts/ci/quarto_site_link_targets.py --site-dir _site --repo-root .
+
+      - name: Rewrite links in full comparison reference
+        if: steps.render-scope.outputs.comparison == 'true'
+        run: python3 scripts/ci/quarto_site_link_targets.py --site-dir "$RUNNER_TEMP/quarto-site-full" --repo-root .
+
+      - name: Compare full and incremental HTML pages
+        if: steps.render-scope.outputs.comparison == 'true'
+        run: |
+          python3 scripts/ci/compare_quarto_sites.py \
+            "$RUNNER_TEMP/quarto-site-full" _site \
+            --json-output "$RUNNER_TEMP/quarto-site-comparison.json"
+
+      - name: Upload full-versus-incremental page hashes
+        if: always() && inputs.render_mode == 'compare'
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarto-site-comparison
+          path: ${{ runner.temp }}/quarto-site-comparison.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stamp reusable site with source commit
+        if: success()
+        run: |
+          test -f _site/index.html
+          mkdir -p .quarto-cache
+          printf '%s\n' "$GITHUB_SHA" > .quarto-cache/base.sha
+
+      - name: Save reusable rendered site
+        if: success()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            _site
+            .quarto-cache/base.sha
+          key: quarto-site-${{ github.repository_id }}-${{ github.sha }}
 
       - name: Upload Quarto site artifact
         # L5 #11508 : le Pages artifact ne se compose plus ici. Le site final est
