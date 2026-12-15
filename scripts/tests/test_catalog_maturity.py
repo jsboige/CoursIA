@@ -28,6 +28,8 @@ import ast
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
@@ -341,6 +343,30 @@ def test_un_carnet_a_cinq_todo_est_alpha():
 def test_un_gabarit_est_template():
     """Le gabarit est TEMPLATE quoi qu'il contienne."""
     assert gc.classify_maturity(_nb([]), [], "python", is_template=True) == "TEMPLATE"
+
+
+def test_un_gabarit_a_cellule_mal_formee_est_template():
+    """Un gabarit reste TEMPLATE meme quand une cellule est malformee.
+
+    La DECISION (gabarit ou pas) passe AVANT la MESURE : la detection de
+    l'introduction et de la conclusion lit `cell["cell_type"]`, elle leve
+    donc sur une cellule malformee la ou le gabarit doit rendre TEMPLATE.
+    """
+    cells = [
+        {"cell_type": "markdown", "source": ["## Introduction"]},
+        {"source": ["print('x')"]},              # cellule SANS `cell_type`
+        {"cell_type": "code", "source": None},   # `source` nul
+        {"cell_type": "markdown", "source": ["## Conclusion"]},
+    ]
+    assert gc.classify_maturity(_nb(cells), [], "python", is_template=True) == "TEMPLATE"
+
+
+def test_la_mesure_leve_bien_sur_une_cellule_malformee():
+    """Le temoin de la reserve : la MESURE, seule, leve sur une cellule
+    malformee -- c'est ce que la DECISION doit court-circuiter."""
+    cells = [{"source": ["print('x')"]}]
+    with pytest.raises(KeyError):
+        gc.has_markdown_intro_conclusion(cells)
 
 
 def test_un_carnet_cloud_sans_sortie_ne_penalise_pas():

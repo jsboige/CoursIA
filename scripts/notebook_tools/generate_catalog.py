@@ -807,6 +807,9 @@ def classify_maturity(
     garde la MESURE : c'est lui qui detecte l'introduction et la conclusion du
     carnet, qu'il passe au module.
     """
+    # Templates are always TEMPLATE regardless of content
+    if is_template:
+        return "TEMPLATE"
     cells = notebook.get("cells", [])
     has_intro, has_conclusion = has_markdown_intro_conclusion(cells)
     return catalog_maturity.decide_maturity(
