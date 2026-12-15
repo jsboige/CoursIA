@@ -206,6 +206,30 @@ def scan_diff(root, ref, tete, scanner, extensions):
     sources_avant = {p for p in origines if p in avant.fichiers and est_surface(p)}
     originaux = scanner(avant, sources_avant, avant.racine)
     connus = {j.cle for j in originaux.non_resolus}
+    # Une origine absente de l'arbre de base (fichier deplace ET reecrit
+    # au-dela du seuil de similarite : le renommage n'est pas detecte) ne peut
+    # pas etre relue -- la baseline est indexee par (source, cible), et la
+    # source de tete n'y figure pas. Sans remede, une PR qui deplace un
+    # fichier cite est bloquee par une dette qu'elle n'a pas creee. On
+    # cherche alors la CIBLE dans l'arbre de base : si la base portait DEJA
+    # cette citation cassee, depuis une source qui n'existe plus en tete (le
+    # fichier a ete deplace), la dette est anterieure a la PR.
+    orphelins = {j.cle for j in resultat.non_resolus
+                 if anciens.get(j.source, j.source) not in avant.fichiers}
+    connus_cible: set[str] = set()
+    if orphelins:
+        # Meme filtre ASCII que les noms de `scan_diff` : `_referents` encode
+        # les motifs en ASCII, un nom non-ASCII le ferait lever. Un nom non
+        # ASCII n'est donc pas recherche : la dette reste comptee comme
+        # nouvelle (le rouge par defaut), jamais masquee.
+        cibles = {Path(j.target).name for j in resultat.non_resolus
+                  if j.cle in orphelins and Path(j.target).name
+                  and re.fullmatch(r"[a-zA-Z0-9_.-]+", Path(j.target).name)}
+        if cibles:
+            base_cible = scanner(avant, _referents(avant, cibles), avant.racine)
+            connus_cible = {j.target for j in base_cible.non_resolus
+                            if j.source not in apres.fichiers}
     resultat.non_resolus = [j for j in resultat.non_resolus
-                            if (anciens.get(j.source, j.source), j.target) not in connus]
+                            if (anciens.get(j.source, j.source), j.target) not in connus
+                            and not (j.cle in orphelins and j.target in connus_cible)]
     return resultat, baseline

@@ -570,3 +570,59 @@ def test_diff_perte_de_cible_via_un_lien_symbolique(depot, capsys):
     _version(depot, "alias pendant")
     assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
     assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["../data/alias.txt"]
+
+
+def _deplacer_et_reecrire(depot: pathlib.Path, source: str, cible: str) -> None:
+    """Deplace un fichier ET reecrit son contenu au-dela du seuil de similarite.
+
+    `git diff -M` (seuil 50 %) doit alors voir une suppression et une
+    addition, et non un renommage : c'est exactement le cas ou l'origine
+    d'un jeton casse n'est plus relisible dans l'arbre de base.
+    """
+    subprocess.run(["git", "-C", str(depot), "mv", source, cible], check=True)
+    corps = ("Ce document a ete reecrit de fond en comble pour la mesure. " * 20
+             + "La reference scripts/absent.py reste citee dans la conclusion finale.\n")
+    (depot / cible).write_text(corps, encoding="utf-8")
+    subprocess.run(["git", "-C", str(depot), "add", "-A"], check=True, capture_output=True)
+
+
+def test_diff_dette_heritee_apres_deplacement_source_reecrit(depot, capsys):
+    """Une dette anterieure ne devient pas une offense quand la source bouge.
+
+    Le fichier cite est deplace ET reecrit : git ne detecte pas le
+    renommage, l'origine du jeton casse est le nom de tete, absent de
+    l'arbre de base. La baseline est indexee par (source, cible) : sans
+    remede, la dette que la PR n'a pas creee est comptee comme nouvelle.
+    """
+    _ecrire(depot, "docs/guide.md", "Consulter scripts/absent.py pour le detail.\n")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/absent.py"}]}))
+    base = _version(depot, "base avec dette")
+    _deplacer_et_reecrire(depot, "docs/guide.md", "docs/nouveau.md")
+    _version(depot, "source deplacee et reecrite")
+    # Temoin : git ne voit pas de renommage (c'est la condition du cas).
+    det = subprocess.check_output(
+        ["git", "-C", str(depot), "diff", "--name-status", "-M", base, "HEAD"],
+        encoding="utf-8")
+    assert "R100" not in det and "docs/nouveau.md" in det
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["jetons"] == []
+
+
+def test_diff_nouvelle_citation_cassee_reste_rouge_apres_deplacement(depot, capsys):
+    """Le remede du cas precedent n'absorbe que la dette deja presente.
+
+    Une cible absente de l'arbre de base est une offense reelle : elle doit
+    rester rouge, citee, meme quand la source a ete deplacee et reecrite.
+    """
+    _ecrire(depot, "docs/guide.md", "Consulter scripts/absent.py pour le detail.\n")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/absent.py"}]}))
+    base = _version(depot, "base avec dette")
+    _deplacer_et_reecrire(depot, "docs/guide.md", "docs/nouveau.md")
+    (depot / "docs/nouveau.md").write_text(
+        "Consulter scripts/absent.py et scripts/encore_absent.py pour le detail.\n", encoding="utf-8")
+    _version(depot, "nouvelle citation cassee")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == [
+        "scripts/encore_absent.py"]
