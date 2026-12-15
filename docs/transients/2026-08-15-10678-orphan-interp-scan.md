@@ -22,12 +22,12 @@ Vérification cell-by-cell (manuelle) pour distinguer MISPLACED vs LEGIT :
 | # | Notebook | cell | verdict | raison |
 |---|---|---|---|---|
 | 1 | SmartGrid-Energy.ipynb | cell[22] | LEGIT | closing_interp_immediately_after_last_code |
-| 2 | 01-SemanticKernel-Intro.ipynb | cell[27] | LEGIT | closing_interp_immediately_after_last_code |
-| 3 | 02-SemanticKernel-Advanced.ipynb | cell[34] | **MISPLACED** (déjà fixé c.239) | orphan semantic, should follow cell[31] Multi-Result |
-| 4 | 03-SemanticKernel-Agents.ipynb | cell[21] | LEGIT | closing_interp_immediately_after_last_code |
-| 5 | 05-SemanticKernel-VectorStores.ipynb | cell[29] | LEGIT | closing_interp_immediately_after_last_code |
-| 6 | 06-SemanticKernel-ProcessFramework.ipynb | cell[22] | LEGIT | closing_interp_immediately_after_last_code |
-| 7 | 08-SemanticKernel-MCP.ipynb | cell[25] | LEGIT | closing_interp_immediately_after_last_code |
+| 2 | SemanticKernel-01-Intro-Python.ipynb | cell[27] | LEGIT | closing_interp_immediately_after_last_code |
+| 3 | SemanticKernel-02-Functions-Advanced-Python.ipynb | cell[34] | **MISPLACED** (déjà fixé c.239) | orphan semantic, should follow cell[31] Multi-Result |
+| 4 | SemanticKernel-03-Agents-Python.ipynb | cell[21] | LEGIT | closing_interp_immediately_after_last_code |
+| 5 | SemanticKernel-05-VectorStores-Python.ipynb | cell[29] | LEGIT | closing_interp_immediately_after_last_code |
+| 6 | SemanticKernel-06-ProcessFramework-Python.ipynb | cell[22] | LEGIT | closing_interp_immediately_after_last_code |
+| 7 | SemanticKernel-08-MCP-Python.ipynb | cell[25] | LEGIT | closing_interp_immediately_after_last_code |
 | 8 | 1_OpenAI_Intro.ipynb | cell[32] | LEGIT | closing_interp_immediately_after_last_code |
 | 9 | 7_Code_Interpreter.ipynb | cell[40] | LEGIT | closing_interp_immediately_after_last_code |
 | 10 | 9_Production_Patterns.ipynb | cell[41] | LEGIT | closing_interp_immediately_after_last_code |
@@ -88,9 +88,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `01-SemanticKernel-Intro.ipynb` cell[27]
+### `SemanticKernel-01-Intro-Python.ipynb` cell[27]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb`
 - **idx** : 27 / 29 total cells
 - **prev_code_idx** : 26 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -99,9 +99,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `02-SemanticKernel-Advanced.ipynb` cell[34]
+### `SemanticKernel-02-Functions-Advanced-Python.ipynb` cell[34]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb`
 - **idx** : 34 / 37 total cells
 - **prev_code_idx** : 33 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -110,9 +110,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `03-SemanticKernel-Agents.ipynb` cell[21]
+### `SemanticKernel-03-Agents-Python.ipynb` cell[21]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb`
 - **idx** : 21 / 26 total cells
 - **prev_code_idx** : 20 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -121,9 +121,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `05-SemanticKernel-VectorStores.ipynb` cell[29]
+### `SemanticKernel-05-VectorStores-Python.ipynb` cell[29]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/05-SemanticKernel-VectorStores.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb`
 - **idx** : 29 / 32 total cells
 - **prev_code_idx** : 28 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -132,9 +132,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `06-SemanticKernel-ProcessFramework.ipynb` cell[22]
+### `SemanticKernel-06-ProcessFramework-Python.ipynb` cell[22]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb`
 - **idx** : 22 / 26 total cells
 - **prev_code_idx** : 21 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -143,9 +143,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `08-SemanticKernel-MCP.ipynb` cell[25]
+### `SemanticKernel-08-MCP-Python.ipynb` cell[25]
 
-- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb`
 - **idx** : 25 / 29 total cells
 - **prev_code_idx** : 24 (seul code avant l'interp)
 - **is_last_cell** : False
