@@ -111,27 +111,53 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
-            "prerequis": 3,
+            "prerequis": 2,
             "outillage": 2,
             "autonomie": 3
           },
-          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
+          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 19,
-            "cellules_md": 34,
-            "prose_chars": 41356,
-            "densite": 2176,
+            "cellules_code": 16,
+            "cellules_md": 30,
+            "prose_chars": 29998,
+            "densite": 1874,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
               "api": false,
-              "cloud": false,
               "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). Forward/Viterbi sont C# ; Python.NET et CPython donnent accès aux vrais témoins hmmlearn/NLTK et ajoutent une configuration tierce (O3).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 16,
+            "cellules_md": 30,
+            "prose_chars": 29950,
+            "densite": 1871,
+            "densite_plancher": 1200,
+            "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
               "wsl": false
             }
           }
@@ -189,53 +215,27 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
-            "prerequis": 2,
+            "prerequis": 3,
             "outillage": 2,
             "autonomie": 3
           },
-          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
+          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 29998,
-            "densite": 1874,
+            "cellules_code": 19,
+            "cellules_md": 34,
+            "prose_chars": 41356,
+            "densite": 2176,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
               "api": false,
-              "gpu": false,
               "cloud": false,
-              "wsl": false
-            }
-          }
-        },
-        {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
-          "difficulte": "D3",
-          "recherche": "R2",
-          "criteres": {
-            "prerequis": 2,
-            "outillage": 3,
-            "autonomie": 3
-          },
-          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). Forward/Viterbi sont C# ; Python.NET et CPython donnent accès aux vrais témoins hmmlearn/NLTK et ajoutent une configuration tierce (O3).",
-          "mesures": {
-            "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 29950,
-            "densite": 1871,
-            "densite_plancher": 1200,
-            "kernel": ".NET (C#)",
-            "exigences": {
-              "api": false,
               "gpu": false,
-              "cloud": false,
               "wsl": false
             }
           }
