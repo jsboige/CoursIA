@@ -51,7 +51,7 @@ RULE_SEVERITY = {
     "yaml_block_open_no_close": ERROR,
     "setext_oversized": ERROR,
     # Reste WARN : la regle matche aussi des titres de section LEGITIMES.
-    # `### Indices` dans QC-Py-02-Platform-Fundamentals est une vraie section
+    # `### Indices` dans QC-Py-02-Platform-Fundamentals-Python est une vraie section
     # (Principe / Objectif / Indices), pas un commentaire fuite -- la promouvoir
     # rougirait du contenu sain. Mesure du 2026-08-21 : 3 des 9 hits hors
     # baseline sont de cette forme.

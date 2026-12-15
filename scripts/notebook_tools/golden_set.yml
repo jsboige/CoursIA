@@ -39,17 +39,17 @@ notebooks:
   # Datasets synthetiques (make_classification / make_regression / make_moons),
   # real bundled (load_breast_cancer / load_digits) -> 0 reseau, deterministic
   # (random_state=42). CPU, rapide (<60s chacun). Tous executes a la creation.
-  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb
+  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb
     series: ML
     title: "2.1 - Workflow ML (train/test split, surapprentissage rendu visible)"
     kernel: python3
     rationale: "Workflow canonique sklearn ; make_classification synthetique ; concept-phare = sweep max_depth (generalisation gap visible)."
-  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb
+  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb
     series: ML
     title: "2.2 - Descente de gradient (from-scratch vs sklearn)"
     kernel: python3
     rationale: "GD sur regression lineaire ; make_regression synthetique ; preuve honnete GD vs sklearn."
-  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb
+  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb
     series: ML
     title: "2.3 - Regression lineaire & logistique (OLS vs MLE)"
     kernel: python3
