@@ -1006,12 +1006,12 @@ aussi sur l'issue, dans le `[DELIVERED]` de cette tranche.
    (`014ca33d1ab5`), est exclue par `git bundle` lui-même : sa tête est ancêtre
    de la base négative, donc de `main`. Elle se restaure sans bundle.
 2. **Publication sur l'issue avant la première suppression** : commentaire
-   `[BUNDLE]` du 2026-12-15 à 19:52:12Z
+   `[BUNDLE]` du 2026-12-15 à 19:52:08Z
    ([#14238](https://github.com/jsboige/CoursIA/issues/14238#issuecomment-7747808535)),
    avec le sha256 et la liste des 54.
 3. **Contrôle juste avant** : `git ls-remote` — 54/54 au même sha, 0 déplacée,
    0 disparue.
-4. **Deux lots de 27** (19:52:39Z et 19:52:48Z), chaque branche par
+4. **Deux lots de 27** (terminés à 19:52:39Z et 19:52:48Z), chaque branche par
    `--force-with-lease=refs/heads/<branche>:<sha>` : une tête qui aurait bougé
    entre la mesure et le geste aurait été refusée, pas écrasée. Porcelain :
    `[deleted]` 27 + 27, **0 échec**.
@@ -1208,6 +1208,6 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Lane : `myia-po-2025:CoursIA`
 - Ordre : GO `c0208` d'ai-01 (issue #14238), étapes 3 (suppression des seules lignes `superseded`/`delivered`, bundle publié avant, re-mesure avant le geste) et 4 (les lignes non confirmées rendues en liste)
 - Re-mesure : `scripts/ci/measure_branch_cleanup_l576.py` contre `main` `c2ee86484b72`, 84 lignes, bloc `remesure_l576_avant_suppression_2026-12-15_tranche9`
-- Bundle : `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8ded9b105cbb7470301f0a017654eadb16966bcb8ced4a969f306de89e`, publié sur l'issue à 19:52:12Z (commentaire `7747808535`) avant la première suppression
+- Bundle : `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8ded9b105cbb7470301f0a017654eadb16966bcb8ced4a969f306de89e`, publié sur l'issue à 19:52:08Z (commentaire `7747808535`) avant la première suppression
 - Stock distant : 2 154 -> 2 100 têtes ; 0 échec ; manifeste : union des clés (branche, sha) inchangée
 - Branche de travail : `chore/14238-tranche9-suppression`
