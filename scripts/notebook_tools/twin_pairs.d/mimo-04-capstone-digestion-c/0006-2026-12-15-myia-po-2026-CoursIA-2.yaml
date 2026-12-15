@@ -1,0 +1,13 @@
+date: '2026-12-15'
+by: myia-po-2026:CoursIA-2
+python_sha: 3f5e116babfe56db10e29c4cc90b478c0a366522
+csharp_sha: 0f047d4af6e36ec912fcd2fde07360625f2f5d32
+content_python_sha: 6bb546a7fb161f42e2215a93029806a45bbf92227955eaf052aa1256ea67674b
+content_csharp_sha: 412d9c34515c0b6aae158e07dcb737a9847b869e83d192a94f227f8fa7989cfd
+reason: 'Relecture comparative des cellules 17 et 18 des deux jumeaux : le temoin
+  cas (a), le balayage des quatre carnets et leur interpretation sont alignes. Les
+  deux asserts Python verifient la ligne commentee vide et la declaration reelle survivante
+  ; le C# exprime ces memes gardes par InvalidOperationException. Le rechunking des
+  sorties Python conserve leur contenu. Les libelles GALOIS-03 changent symetriquement,
+  cible inchangee.'
+audit_kind: manual

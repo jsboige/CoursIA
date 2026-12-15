@@ -110,7 +110,7 @@ C'est ce ρ, et non l'entropie par symbole, que LZ77 (03) approche avec ses cont
 
 ### Autour de 06 — le banc d'intelligence (Recherche)
 
-[11 — La place de Hutter : un concours de compression comme banc d'intelligence](Compression-11-Hutter-Banc-Intelligence-Python.ipynb) prend le **concours Hutter** — le prix de la compression sans perte d'un gigaoctet de Wikipédia — comme objet d'étude et en re-calcule les chiffres de première main, depuis les sources primaires archivées. Là où le 06 avait posé que décrire un objet, c'est l'expliquer, ce carnet le montre sur un banc réel : le code à deux parties de l'entrée record 2026, re-composé puis re-compressé, et le calcul qui rend « compter le programme » la mémorisation arithmétiquement inutile.
+[11 — La place de Hutter : un concours de compression comme banc d'intelligence](Compression-11-Hutter-Banc-Intelligence-Python.ipynb) · [jumeau Rust](Compression-11-Hutter-Banc-Intelligence-Rust.ipynb) prend le **concours Hutter** — le prix de la compression sans perte d'un gigaoctet de Wikipédia — comme objet d'étude et en re-calcule les chiffres de première main, depuis les sources primaires archivées. Là où le 06 avait posé que décrire un objet, c'est l'expliquer, ce carnet le montre sur un banc réel : le code à deux parties de l'entrée record 2026, re-composé puis re-compressé, et le calcul qui rend « compter le programme » la mémorisation arithmétiquement inutile.
 
 ## Installation — Découverte et pratique
 
