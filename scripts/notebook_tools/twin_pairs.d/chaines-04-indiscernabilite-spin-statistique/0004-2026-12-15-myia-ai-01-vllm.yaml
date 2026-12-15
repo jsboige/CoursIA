@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-ai-01:vllm
+python_sha: d54107f2be994226f18e133756db4978cc895a45
+csharp_sha: 352ec78b45841d8cf6fc4a6f54974e43ee5fc700
+content_python_sha: de56c906e42e80e7ceac98697ab52db59f1c1b9ea702b1006dc46218fc5789b9
+content_csharp_sha: 690085a3a41e1fee5ea3643f4df567c5a1644275f48e42cc7e403b8f7684991a
+reason: 'Integration nb_coder (etape 5), rescellement apres refus d''une variation
+  mesuree non presumable (#22267) : l''empreinte de l''organe, lue par lui, ne mesure
+  que des mouvements non structurels (python=non-structurel, csharp=inchange) -- aucune
+  structure ne bouge au sens de l''empreinte. Non etabli par cette attestation : la
+  valeur des sorties, le texte des cellules, et la parite au-dela du dernier audit.'
+audit_kind: manual
