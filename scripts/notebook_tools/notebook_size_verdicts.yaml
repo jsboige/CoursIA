@@ -22,17 +22,17 @@ verdicts:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum.ipynb:
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
   MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."

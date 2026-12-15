@@ -199,11 +199,11 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 >
 > | Carnet | Cellule | Import porté |
 > |---|---|---|
-> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 5 | `from AlgorithmImports import *` |
-> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 4 | idem |
+> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 5 | `from AlgorithmImports import *` |
+> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
 le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
