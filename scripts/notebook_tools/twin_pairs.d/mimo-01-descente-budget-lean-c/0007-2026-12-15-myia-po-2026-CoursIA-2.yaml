@@ -1,0 +1,10 @@
+date: '2026-12-15'
+by: myia-po-2026:CoursIA-2
+python_sha: 2614f9b4923d7cbfefd4bfd603d2aade9137b775
+csharp_sha: 488ef088126060aac5a6fd910719bf83092e6b7c
+content_python_sha: 263bb7a1996b0d25242f4004089ba79c16e2034053fd27a47bfc0c3ae5d2ce70
+content_csharp_sha: e6aacf95a7397db7af8b6aa1e147d574ba84f2e31f34d6ddcb3efcc988926558
+reason: 'Firsthand review of cell 23 in both notebooks: the Galois link label changed
+  symmetrically to GALOIS-03, while its target stayed the same; the diff confirms
+  no code, outputs, or other cells changed.'
+audit_kind: manual
