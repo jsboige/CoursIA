@@ -1,0 +1,7 @@
+{
+  "_comment": "Fragment de la baseline de densite pedagogique (#30822, voie 1). Valeur fraiche d'une cle que l'agregat gele detient : le renommage atteste de la tranche 1c (#31809) deplace la cle dans le gele sans changer sa valeur, et ce fragment porte la valeur re-mesuree. L'organe lit l'union du gele et des fragments ; le fragment gagne.",
+  "count": 1,
+  "notebooks": {
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb": 2486.565
+  }
+}
