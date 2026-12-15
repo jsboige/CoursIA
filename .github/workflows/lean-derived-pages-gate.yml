@@ -75,6 +75,9 @@ name: Lean derived pages gate
 #   - **/lakefile.toml             (les lacs declares hors `.lean`)
 #   - scripts/lean/lean_*.py      (les generateurs, proprietaires des pages)
 #   - scripts/lean/check_lean_derived_pages.py (ce garde)
+#   - scripts/lean/notebook_lake_map.py, scripts/lean/notebook_lake_map_tree.py
+#                                  (le generateur de lean-notebook-lake-map.md et
+#                                  son module feuille : hors du motif lean_*.py)
 #   - docs/reference/lean-*.md    (les pages derivees)
 #   - MyIA.AI.Notebooks/SymbolicAI/Lean/README.md (table « Statut de maturite »,
 #                                  image generee de la table de description --
@@ -106,6 +109,8 @@ on:
       - '**/lakefile.toml'
       - 'scripts/lean/lean_*.py'
       - 'scripts/lean/check_lean_derived_pages.py'
+      - 'scripts/lean/notebook_lake_map.py'
+      - 'scripts/lean/notebook_lake_map_tree.py'
       - 'scripts/ci/freshness_attribution.py'
       - 'scripts/tests/test_freshness_attribution.py'
       - 'docs/reference/lean-*.md'

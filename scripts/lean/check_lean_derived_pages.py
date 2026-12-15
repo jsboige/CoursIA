@@ -137,6 +137,8 @@ PAGES: tuple[tuple[str, str], ...] = (
      "docs/reference/lean-material-map.md"),
     ("scripts/lean/lean_series_maturity.py",
      "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
+    ("scripts/lean/notebook_lake_map.py",
+     "docs/reference/lean-notebook-lake-map.md"),
 )
 
 # Les generateurs qui lisent l'HISTORIQUE (`git log`, `rev-list`, `blame`), par
@@ -172,8 +174,14 @@ PAGE_MIXTE = "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"
 # pour laquelle interroger la page sur une branche apprend quelque chose :
 # c'est le controle du GENERATEUR (sort-il ? rend-il un verdict ?), pas celui
 # de la page commitee, qui appartient a la base.
+#
+# `notebook_lake_map.py` ne rentre pas dans `lean_*.py` : le generateur et le
+# module feuille qui lit l'arbre suivi (`notebook_lake_map_tree.py`) sont
+# nommes explicitement -- chacun peut faire diverger la page ou casser l'outil.
 MOTIFS_GENERATEURS: tuple[str, ...] = (
     "scripts/lean/lean_*.py",
+    "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/notebook_lake_map_tree.py",
     "scripts/lean/check_lean_derived_pages.py",
 )
 
