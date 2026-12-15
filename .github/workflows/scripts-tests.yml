@@ -154,28 +154,28 @@ jobs:
   scripts-tests:
     name: Scripts Tests (CPU)
     # #29389 : la pleine suite (28 986 items, 31 min de mediane sur 44 min de
-    # plafond) est decoupee en DEUX jambes par `strategy.matrix`. La
+    # plafond) est decoupee en TROIS jambes par `strategy.matrix`. La
     # partition est un hachage stable du chemin du fichier de test
     # (`scripts/ci/shard_pytest_paths.py`), donc elle ne depend ni du runner
-    # ni de l'ordre de parcours ; les deux jambes se completent exactement
+    # ni de l'ordre de parcours ; les trois jambes se completent exactement
     # (union = la liste litterale des suites, qui reste la source unique de
     # `guard_test_root` #18888 et de l'organe de portee #22468).
     #
-    # `fail-fast: false` : une jambe rouge ne doit pas annuler sa jumelle --
-    # le gate (`PR gate`) doit voir le verdict des DEUX jambes, sinon il
+    # `fail-fast: false` : une jambe rouge ne doit pas annuler ses jumelles --
+    # le gate (`PR gate`) doit voir le verdict des TROIS jambes, sinon il
     # conflaterait un echec de test avec une disparition de constituant.
     #
-    # Le nom du check-run devient `Scripts Tests (CPU) (1)` et
-    # `Scripts Tests (CPU) (2)` : GitHub suffixe le nom du job par les
-    # valeurs de matrice. Le seul check REQUIS par la protection de branche
-    # est `PR gate` (`required_status_checks.contexts = ["PR gate"]`), donc
-    # le renommage ne bloque rien a la plateforme ; en revanche les organes
-    # qui lisent le PLAFOND DECLARE d'un job par son nom doivent tolerer le
-    # suffixe de matrice (`scripts/ci/matrix_legs.py`).
+    # Le nom du check-run devient `Scripts Tests (CPU) (1)`, `(2)` et `(3)` :
+    # GitHub suffixe le nom du job par les valeurs de matrice. Le seul check
+    # REQUIS par la protection de branche est `PR gate`
+    # (`required_status_checks.contexts = ["PR gate"]`), donc le renommage ne
+    # bloque rien a la plateforme ; en revanche les organes qui lisent le
+    # PLAFOND DECLARE d'un job par son nom doivent tolerer le suffixe de
+    # matrice (`scripts/ci/matrix_legs.py`).
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
     # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
     # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
@@ -320,6 +320,27 @@ jobs:
     # Re-mesurer : `python scripts/ci/measure_declared_ceiling.py
     # --workflow scripts-tests.yml --hours 48 --jobs-cache
     # .tmp/ceiling_jobs_v2.json --annotate --out .tmp/ceiling4.json`
+    #
+    # #29389 -- planchette du 13/12/2026 : de deux jambes a trois.
+    #
+    # Le levier tranche par le coordinateur (arbitrage ecrit du 13/12) est la
+    # PARTITION : la matrice declare trois jambes et `SHARD_TOTAL` passe de
+    # 2 a 3. Motif : la file vivante mesuree sur les pushes de carnets
+    # (organe `scripts/ci/measure_push_slot_seconds.py`) rend 8 jobs en
+    # attente -- un runner de plus en parallele est payable -- et l'etape
+    # `Run tests` pese 88 a 94 % d'un job reussi (36 a 42 min sur 44), sans
+    # test lent isole a retirer : la partition est le seul levier qui reste.
+    #
+    # Le mur DECLARE de l'enfant ne bouge pas (44 min) : il ne s'agit pas de
+    # relever le plafond, mais de raccourcir la duree de chaque jambe. La
+    # chaine enfant -> agregateur -> runner garde ses marges (44, 59, 66).
+    #
+    # Le corps de la PR porte la mesure avant/apres
+    # (`scripts/ci/measure_declared_ceiling.py --steps 3`,
+    # `scripts/ci/gh_queue_health.py --live-depth`) et le critere de retour
+    # en arriere. Le retour en arriere est un revert de cette PR : rien
+    # d'autre ne depend du nombre de jambes (le plugin lit `SHARD_TOTAL`,
+    # il ne suppose pas sa valeur).
     timeout-minutes: 44
 
     # #26468 (tranche 3) -- politique de debit git DE CE JOB.
@@ -409,12 +430,16 @@ jobs:
           if [ -f .git/shallow ]; then
             echo "::notice::[heal] work dir SHALLOW reutilise -- profondeur conservee ; l'historique utile (tete + base) sera tire par l'etape T-K, sans les 1 606 branches"
           fi
-          if ! git rev-list --all --count >/dev/null 2>&1; then
-            echo "::notice::[heal] graphe d'objets incomplet -- purge du work dir"
+          commit_count="$(git rev-list --all --count 2>/dev/null)" || commit_count=""
+          head_oid="$(git rev-parse --verify 'HEAD^{commit}' 2>/dev/null)" || head_oid=""
+          if [ -z "$commit_count" ] || [ "$commit_count" -eq 0 ] \
+             || [ -z "$head_oid" ] \
+             || ! git cat-file -e "$head_oid^{commit}" 2>/dev/null; then
+            echo "::notice::[heal] graphe vide ou HEAD/objet invalide -- purge du work dir"
             rm -rf .git
             exit 0
           fi
-          echo "[heal] work dir utilise -- graphe valide"
+          echo "[heal] work dir utilise -- HEAD commit et objet valides ($commit_count commit(s))"
 
       # T-K (#25510) : le checkout ne tire PLUS les 1 606 branches.
       #
@@ -855,7 +880,7 @@ jobs:
         # modules uniques par chemin.
         #
         # #29389 : le plugin `shard_pytest_paths` (dans `scripts/ci/`, donc
-        # PYTHONPATH) repartit la collecte entre les deux jambes de la
+        # PYTHONPATH) repartit la collecte entre les trois jambes de la
         # matrice. Il est INERTE si `SHARD_INDEX` / `SHARD_TOTAL` sont
         # absents : les etapes de plancher de collecte (qui lancent leur
         # propre pytest) collectent donc toujours l'integralite.
@@ -867,7 +892,7 @@ jobs:
         # inchangee.
         env:
           SHARD_INDEX: ${{ matrix.shard }}
-          SHARD_TOTAL: '2'
+          SHARD_TOTAL: '3'
           PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
@@ -939,10 +964,12 @@ jobs:
             pytest \
             scripts/tests \
             scripts/ci/tests \
+            scripts/ci/docker/linux-runner/test_workdir_preflight_empty_repo.py \
             scripts/curriculum/tests \
             tests \
             scripts/notebook_tools/tests \
             scripts/lean/tests \
+            scripts/coordination/tests \
             scripts/translation/tests \
             scripts/audit/tests \
             scripts/fallacy_detection/tests \
@@ -952,6 +979,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \

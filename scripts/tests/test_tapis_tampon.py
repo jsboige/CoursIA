@@ -610,9 +610,10 @@ def test_planifier_tampon_seche_par_defaut(monkeypatch, capsys):
 def test_planifier_tampon_pose_une_ligne_par_issue(monkeypatch, capsys):
     poses: list = []
     _tampon_sans_reseau(monkeypatch, poses)
-    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--le", "2026-12-19",
+    date = ts.plus_jours(ts.maintenant_iso(), 14)[:10]
+    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--le", date,
                   "--cadence", "14", "--motif", "epic lent", "--poser"])
-    ligne = f"[TAMPON] lane {SIEGE} -- prochain: 2026-12-19 ; cadence: 14 ; motif: epic lent"
+    ligne = f"[TAMPON] lane {SIEGE} -- prochain: {date} ; cadence: 14 ; motif: epic lent"
     assert rc == 0 and poses == [(7, ligne), (8, ligne)]
     assert "tampon pose (commentaire 107)" in capsys.readouterr().out
 
@@ -744,5 +745,6 @@ def test_la_pose_vit_dans_son_module_et_le_lecteur_ne_la_porte_plus(monkeypatch)
     _tampon_sans_reseau(monkeypatch, poses)
     monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
     monkeypatch.setattr(tp, "planifier_gh", planifier)
-    assert ts.main(["planifier", "7", "--le", "2026-12-19"]) == 0
+    date = ts.plus_jours(ts.maintenant_iso(), 14)[:10]
+    assert ts.main(["planifier", "7", "--le", date]) == 0
     assert appels == [(ts, "jsboige", 73, [7])]

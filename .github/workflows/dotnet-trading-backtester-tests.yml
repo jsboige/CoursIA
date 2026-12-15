@@ -9,6 +9,10 @@ on:
       - 'dotnet/MyIA.Trading.Converter/**'
       - 'dotnet/MyIA.AI.Shared/**'
       - '.github/workflows/dotnet-trading-backtester-tests.yml'
+      # #32168 : le gitlink du sous-module Z3.Linq porte les binaires .deploy
+      # consomes par le HintPath de Shared -- un bump de gitlink doit declencher
+      # ce workflow (Backtester.Tests construit Shared).
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
@@ -17,6 +21,7 @@ on:
       - 'dotnet/MyIA.Trading.Converter/**'
       - 'dotnet/MyIA.AI.Shared/**'
       - '.github/workflows/dotnet-trading-backtester-tests.yml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
   workflow_dispatch:
 
 permissions:

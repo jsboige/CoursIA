@@ -187,7 +187,7 @@ watchdog prevents GPU overheating on sustained training runs.
 
 ## Tests
 
-16 tests in `tests/test_train_rl_dt.py`, all CPU-only:
+16 tests in `scripts/tests/test_train_rl_dt.py`, all CPU-only:
 
 | # | Test | Category |
 |---|------|----------|

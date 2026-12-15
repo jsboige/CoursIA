@@ -118,6 +118,22 @@ EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
 EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
+    # Le test de l'outil de renommage, et lui seul (l'outil reste un
+    # consommateur vivant) : ses fixtures ecrivent, dans un depot temporaire,
+    # des carnets qui n'ont jamais existe dans le depot (D2, #24807), par ex.
+    # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
+    # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
+    "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
+    # et le plan de reallocation) : le registre d'exemptions de cette garde,
+    # dont les commentaires nomment les chemins des faux positifs MESURES (la
+    # citation y est la preuve, pas un lien), et la baseline des citations
+    # tolerees, qui enumere par construction des cibles NON RESOLUES (un
+    # jeton casse fige n'est pas un lien vivant). Les signaler ferait porter a
+    # tout deplacement le poids des chemins cites par la garde elle-meme.
+    # Faux positif mesure sur #31902 (forme `tail`, 2 constats).
+    "scripts/ci/extraction_orphans_coverage.py",
+    "scripts/tests/baseline_cited_paths.json",
 })
 
 
@@ -273,7 +289,9 @@ def is_historical_record(path: str, today: date) -> bool:
     Alignement avec l'organe sœur move_subtree.py (mesure du deplacement de
     Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
-    -- ne sont pas des consommateurs vivants non plus.
+    -- ne sont pas des consommateurs vivants non plus, ni, par chemin exact,
+    le test de l'outil de renommage, le registre d'exemptions de cette garde
+    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES).
 
     Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
     (cf. is_dated_results_artifact, qui recoit le jour courant -- injecte

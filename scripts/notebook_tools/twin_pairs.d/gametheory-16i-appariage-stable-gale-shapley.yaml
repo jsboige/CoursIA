@@ -1,7 +1,7 @@
 - name: "GameTheory-16i Appariage stable Gale-Shapley"
   family: GameTheory/.NET-Parity
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le contenu enseigne Gale–Shapley et ses propriétés sans solver externe dans les deux versions : Python utilise itertools et les collections natives ; C# réimplémente la même procédure et ses oracles avec la BCL. Aucun moteur de matching externe appelé par la source Python n'est omis."
