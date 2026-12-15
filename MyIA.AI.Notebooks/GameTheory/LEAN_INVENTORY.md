@@ -142,10 +142,19 @@ MechanismDesign, SortedListCounting) ont été absorbés byte-identique dans
 R100) vers le lake autonome
 [`SocialChoice/social_choice_core_lean/`](SocialChoice/social_choice_core_lean/). **Ce
 répertoire n'est plus un lake** — la coquille technique
-(`lakefile.lean`, `lean-toolchain`, `lake-manifest.json`) a été retirée. Trois Markdown
-(`README`, `STATUS`, `LEAN_PREREQUISITES`) restent en place pendant la reprise des références
-entrantes ; les contenus pédagogiques du guide et du README ont été intégrés dans le curriculum
-et le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources).
+(`lakefile.lean`, `lean-toolchain`, `lake-manifest.json`) a été retirée, puis la coquille
+documentaire (`README`, `STATUS`, `LEAN_PREREQUISITES`) le 2026-12-14 (#24183, résidu T3),
+après consolidation de ses trois documents dans leurs cibles : les théorèmes formalisés dans
+le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md) (section «
+Théorèmes formalisés »), les différences de cadre et la mention de la coquille dans le
+[README de `social_choice_lean_peters/`](SocialChoice/social_choice_lean_peters/README.md),
+les trois parcours Lean dans le [curriculum](../../docs/curriculum/symbolic-formalization.md),
+l'instantané historique (ex-`STATUS.md`) ci-dessous. La disposition par document de la preuve
+de préservation (références de lignes) est consignée dans le
+[fil de #24183](https://github.com/jsboige/CoursIA/issues/24183) : `NOTICE` → home
+canonique (2026-11-02, #24193) ; `README` → choix de conception, sources et portage Lean
+3→4 dans le README canonique ; `validate_lean_setup.py` → déjà conforme (accepte l'absence
+du répertoire, refuse la résurrection du lakefile).
 
 > Contenu du lake autonome (mesuré le 2026-11-26 : 10 FR + 9 `_en` + umbrella + 1 smoke) :
 > Arrow (Geanakoplos 2005), paradoxe libéral de Sen, électeur médian / Split Cycle / clones,
@@ -156,6 +165,21 @@ et le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#
 d'Arrow (Geanakoplos 2005), paradoxe libéral de Sen, électeur médian / Split Cycle / clones,
 véracité Vickrey + contre-exemple au premier prix (#1469). Build repris par
 `.github/workflows/lean-ci-matrix.yml` (clé `socialchoicecore`) sur le lake autonome.
+
+> **Instantané historique (ex-`STATUS.md`, figé à l'absorption de 2026-07-11)** : toolchain
+> `leanprover/lean4:v4.31.0-rc1`, Mathlib `v4.30.0-rc2`, 0 sorry, dernier vérification
+> 2026-05-26. Historique des commits :
+>
+> | Date | Changement | Commit |
+> |------|-----------|--------|
+> | 2026-01-31 | Port initial depuis asouther4/lean-social-choice | `1ce6a047` |
+> | 2026-04-19 | Théorème d'impossibilité de Sen (0 sorry) | `28d3bb5e` |
+> | 2026-04-28 | `Voting.lean` — concepts de Condorcet | `e45e6538` |
+> | 2026-04-29 | Toolchain v4.28.0-rc1 → v4.29.1 | `c1b2cde1` |
+> | 2026-05-26 | Toolchain v4.29.1 → v4.30.0-rc2 | — |
+>
+> L'état actif est tenu par le lake autonome
+> [`social_choice_core_lean/`](SocialChoice/social_choice_core_lean/).
 
 ---
 
@@ -343,7 +367,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 | game_theory_lean | COMPLET | 1 sorry (stretch Folk, toléré #4880). StableMarriage : anciens énoncés faux réfutés, `exists_isManOptimal` honnête prouvé ; Lattice fermé. A absorbé `stable_marriage_lean/` + `cooperative_games_lean/` + `social_choice_lean/` + `repeated_games_lean/` (EPIC #4365) ; porte en outre `Abstraction`, `ProgramGames`, `StackelbergBilevel`, `CongestionGames` et `LegalLoophole` (0 sorry chacune). |
 | ~~cooperative_games_lean~~ | **Supprimé** (rm #6587) | Absorbé byte-identique dans `game_theory_lean/CooperativeGames/`. |
 | SocialChoice/social_choice_core_lean | COMPLET | Lake autonome depuis #24183 T3 : 0 sorry (baseline 0 + gate d'axiomes), 10 FR + 9 `_en`, 129 théorèmes/lemmes sur les modules FR ; CI clé `socialchoicecore`. |
-| ~~social_choice_lean~~ | **Absorbé** (#6058), puis descendu (#24183 T3) | → `SocialChoice/social_choice_core_lean/` ; docs tombstone uniquement. |
+| ~~social_choice_lean~~ | **Absorbé** (#6058), descendu puis coquille retirée (#24183 T3 + résidu 2026-12-14) | → `SocialChoice/social_choice_core_lean/` ; docs consolidés (README canonique, README peters, curriculum, instantané historique en §3). |
 | ~~repeated_games_lean~~ | **Absorbé** (#6146) | → `game_theory_lean/RepeatedGames/` ; coquille retirée du disque (#4362). |
 | lean_game_defs / _ext | COMPLET | 0 sorry, sans Mathlib. |
 | minimax_lean | COMPLET | 0 sorry ; application de Sion prouvée. |
