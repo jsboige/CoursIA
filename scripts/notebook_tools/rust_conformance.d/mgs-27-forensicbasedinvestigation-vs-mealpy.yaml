@@ -111,9 +111,12 @@
     - id: bench_evals_seed0
       description: >-
         Evaluations du noyau, graine 0 (7988). Le budget n'est pas une
-        constante du protocole : il depend du nombre d'interrupteurs A2
-        fermes, donc de la trajectoire. Un portage qui afficherait 8050
-        aurait change l'algorithme.
+        constante du protocole : le noyau fidele suit 7500 + 2 x (paires A2
+        ouvertes) — la branche ouverte compte les enfants nes, la branche
+        fermee rend les parents deja evalues. Il depend donc du nombre de
+        paires A2 ouvertes, et par la de la trajectoire. Un portage qui
+        afficherait 8050 aurait laisse A2 entierement ouverte sur 11
+        generations sur 50 : un autre algorithme.
       tolerance: 0
       reference: csharp
       sides:

@@ -1083,7 +1083,9 @@ def _load_added_files(path: str | None) -> set[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Regenerate Quarto render list or check it for staleness."
+    )
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if _quarto.yml render list is stale")
     ap.add_argument("--check-readme-links", action="store_true",

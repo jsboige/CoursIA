@@ -210,10 +210,12 @@ def test_executable_and_declared_subsets_are_disjoint() -> None:
 
 
 def _load_language_module():
-    """Le module descriptif de #26242, ou ``None`` quand sa PR n'est pas fusionnee."""
+    """Le module descriptif de #26242 : ``Sudoku/scripts/recipe_language.py``.
+
+    Le module vit dans la série depuis la fusion de #30423 ; son absence est
+    une regression a faire echouer bruyamment, plus un saut conditionnel.
+    """
     language = SUDOKU / "scripts" / "recipe_language.py"
-    if not language.exists():
-        return None
     spec = importlib.util.spec_from_file_location("recipe_language", language)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module       # dataclasses lit cls.__module__ dans sys.modules
@@ -228,8 +230,6 @@ def test_vocabulary_partitions_the_descriptive_language() -> None:
     l'``EQ`` de l'X-Wing descriptif porte implicitement.
     """
     module = _load_language_module()
-    if module is None:
-        pytest.skip("recipe_language.py absent : PR #30423 non fusionnee")
     descriptive = set(module.VOCABULARY)
     executable = set(rk.EXECUTABLE_VOCABULARY) - {"EQ_ALIGNED"}
     assert executable | rk.NON_EXECUTABLE == descriptive
@@ -570,16 +570,14 @@ def test_max_steps_bounds_the_loop(subset: list[str]) -> None:
     assert len(result.steps) <= 2
 
 
-def test_language_module_scores_when_it_is_available() -> None:
-    """Croisement avec le langage descriptif quand #30423 est sur la branche.
+def test_transcription_scores_match_the_descriptive_language() -> None:
+    """Les scores des cinq transcriptions sont ceux du langage descriptif.
 
-    Le module ``Sudoku/scripts/recipe_language.py`` vit dans la PR #30423, non
-    fusionnee a l'ecriture de ce test : le croisement est donc conditionnel et
-    nomme sa reference quand il est saute.
+    Croisement inconditionnel depuis la fusion de #30423 : le module
+    ``Sudoku/scripts/recipe_language.py`` vit dans la série, son absence est
+    une regression et non un saut.
     """
     module = _load_language_module()
-    if module is None:
-        pytest.skip("recipe_language.py absent : PR #30423 non fusionnee")
     for recipe in rk.TRANSCRIPTIONS:
         descriptive = module.RECIPES[recipe.name]
         assert recipe.score == descriptive.score, recipe.name

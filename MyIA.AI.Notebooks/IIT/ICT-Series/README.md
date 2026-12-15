@@ -92,6 +92,7 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 | Sous-série | Ce qu'on y redescend | Carnets |
 |---|---|---|
 | [capstone `ICT-08`](ICT-08-DissociationSaillancePregnance-Python.ipynb) → [`ICT-08-ValenceFieldsAndAnimats/`](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | Champs de valence et animats — les rôles de la scène actantielle de Thom cessent d'être des correspondances nommées et deviennent des grandeurs mesurées, puis apprises, incarnées, inhibées, et enfin valorisées par l'information | 08 (capstone), ICT-12, 12b, 12c, 12d, 12e |
+| [capstone `ICT-11`](ICT-11-Capstone-PhiFK-Python.ipynb) | Convergence conditionnelle de Φ/F/K sur le quartet du fil A, obstruction de Čech, diagnostic par nerf simplicial et recollement de frontière ; les quatre verdicts restent propres à leurs organes et à leurs bancs | 11 |
 | [`ICT-15-IntegratedComplexity/`](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) | La convergence Φ/F/K sur le banc cross-substrat, puis ses obstructions : sensibilité, méta-proxy, cochaîne de Čech, nerf simplicial, recollement des macrocells | ICT-15, puis 15b à 15l |
 
 ### Le dossier `lentilles/` — les carnets rangés par instrument
@@ -225,6 +226,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 
 | Notebook | Sujet | Issue |
 |----------|-------|-------|
+| [ICT-11-Capstone-PhiFK-Python](ICT-11-Capstone-PhiFK-Python.ipynb) | **Capstone du palier 11 — convergence conditionnelle, obstruction et recollement** : mesure Φ/F/K sur le quartet Gray–Scott, Axelrod, grokking et May ; confronte le verdict Gate 4 au cocycle de Čech, au nerf du banc ICT-15j et aux trois cas scellés de recollement de frontière. Les diagnostics ne sont pas agrégés en un score commun | [#28195](https://github.com/jsboige/CoursIA/issues/28195) |
 | [ICT-15-IntegratedComplexity-Python](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) | Convergence Φ/F/K sur le banc cross-substrat, gate de convergence sur le squelette de Thom | [#5090](https://github.com/jsboige/CoursIA/issues/5090) |
 | [ICT-15b-SensitivityCanonicity-Python](ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb) | **Sensibilité — canonicité du banc Φ/F/K** — raffinement d'ICT-15 sur la stabilité du verdict de convergence aux perturbations contrôlées du substrat (bruit d'implémentation, recalibrage des coarse-grainings), protocole de re-mesure multi-graines sur le banc cross-substrat | [#7288](https://github.com/jsboige/CoursIA/issues/7288) |
 | [ICT-15c-MetaProxyObstruction-Python](ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-Python.ipynb) | **Méta-proxy obstruction** — exploration des obstructions possibles au verdict d'ICT-15 : quand un proxy Φ/F/K cache une divergence de régime (faux-positif de convergence) ; banc adversarial sur substrats où le triplet co-varie par construction | [#7395](https://github.com/jsboige/CoursIA/issues/7395) |
