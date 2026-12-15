@@ -1,0 +1,10 @@
+date: '2026-12-15'
+by: myia-po-2025:CoursIA
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: 8dd92891efeb91015973ccef65d72edac44be397
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 1fb50d0b032881c96e2147f4c5baf1868a7caf4fde0fe0b75588cad5f463009e
+reason: '#31885 : section 3g Python seule (figure de la marge de solidite et du prix
+  de la garantie, lecture) ; portage C# porte par #32318, apres #29152 ; ecart enregistre
+  dans known_differences'
+audit_kind: manual
