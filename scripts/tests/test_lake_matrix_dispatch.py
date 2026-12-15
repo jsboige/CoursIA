@@ -95,7 +95,7 @@ def _suspended_names(dispatch_mod, manifest) -> list[str]:
 
 def test_self_cover_file_selects_all_but_suspended_legs(dispatch_mod, manifest):
     """Le self-cover declenche TOUS les lakes, sauf une jambe suspendue au
-    manifeste (#28095, tracker #29362) : la cle est lue dans le manifeste,
+    manifeste (#28095, tracker #29465) : la cle est lue dans le manifeste,
     le diff ne la porte pas. Les jambes sautees sortent au resume de la
     matrice, avec leur tracker (decision du 08/12)."""
     suspended = _suspended_names(dispatch_mod, manifest)

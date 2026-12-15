@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/markdown_rendering_scan.py",
+  "lines": 1230,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUCHE DE BALAYAGE d'une cellule markdown, extraite de `scripts/notebook_tools/detect_markdown_rendering.py` dans cette PR. Fonctions PURES -- ni réseau, ni disque, ni horloge, ni journal, ni import de l'organe (un test le vérifie sur son ARBRE SYNTAXTIQUE du module) -- qui reçoivent du texte ou des structures déjà lues et rendent des structures (`scripts/notebook_tools/tests/test_markdown_rendering_scan.py`). Il porte les TROIS fonctions de surface du balayage (`scan_cell`, `_is_yaml_block_open_no_close`, `_unclosed_bold_cell`) et, avec elles, les primitives dont elles dépendent (les motifs de balayage, la table des sévérités, le hash de cellule) : sans elles le module importerait l'organe, et l'organe les RÉ-EXPORTE pour que les scripts du dépôt qui l'importent retrouvent les mêmes noms dans son espace de noms. Il naît au-dessus du plafond des 800 lignes des scripts neufs : il est donc épinglé ici, avec son motif, pour que le cliquet le fasse BAISSER à la tranche qui le scindera, plutôt que de le laisser grossir."
+}

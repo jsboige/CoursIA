@@ -313,30 +313,105 @@ def composition_report(
     }
 
 
+def _classes_de_jeu(
+    game: EvolutiveGame, equivalence: dict[str, str] | None
+) -> dict[str, tuple[str, ...]]:
+    """Regroupe les actions du jeu en classes d'equivalence.
+
+    L'ordre des classes est celui d'APPARITION des actions triees : tant que
+    la carte est une bijection, cet ordre est celui des actions, donc le
+    tirage par classe reproduit exactement le tirage par action (meme
+    distribution, meme suite de nombres pseudo-aleatoires). C'est ce qui
+    laisse le cas du REMPLACEMENT (une classe a un seul representant)
+    strictement inchange.
+    """
+    equiv = equivalence or {}
+    classes: dict[str, list[str]] = {}
+    for a in sorted(game.actions):
+        classes.setdefault(equiv.get(a, a), []).append(a)
+    return {c: tuple(m) for c, m in classes.items()}
+
+
+def _utilite_de_classe(
+    game: EvolutiveGame, agent: str, membres: tuple[str, ...]
+) -> float:
+    """Utilite COMMUNE des representants d'une classe, pour un agent.
+
+    Une classe COHERENTE — celle que ``verifier_equivalence`` atteste, ou les
+    representants paient exactement la meme chose — a une utilite unique :
+    c'est elle qui porte le tirage par classe. Une classe INCOHERente
+    (representants qui paient differemment) n'a pas d'utilite commune : on
+    prend la moyenne, et l'appelant est invite a la refuser par
+    ``verifier_equivalence`` plutot que de la laisser passer en silence.
+    """
+    valeurs = [game.payoff(agent, a) for a in membres]
+    if len({round(v, 9) for v in valeurs}) == 1:
+        return float(valeurs[0])
+    return float(sum(valeurs) / len(valeurs))
+
+
 def simulate_trajectory(
     game: EvolutiveGame,
     horizon: int,
     rng: np.random.Generator,
     temperature: float = 0.5,
+    equivalence: dict[str, str] | None = None,
 ) -> dict[str, int]:
     """Simule ``horizon`` coups internes : agents myopes en softmax sur ``U_t``.
 
     Retourne l'histogramme des actions jouees — l'observable sur lequel les
     proxys interventionnels se mesurent.
+
+    Quand ``equivalence`` est fournie, le choix se fait SUR LES CLASSES :
+    on tire la classe (utilite commune des representants, cf.
+    ``_utilite_de_classe``), puis un representant dans la classe, uniforme.
+    C'est la simulation du JEU QUOTIENT : la loi de jeu ne depend plus du
+    nombre de representants d'une classe, donc un renommage transcrit par
+    copie ne peut plus changer la dynamique de fond.
+
+    Sans ``equivalence``, le tirage se fait sur les actions comme avant : la
+    lecture BRUTE reste brute, et le cas du remplacement (une classe a un
+    seul representant de part et d'autre) est bit-identique au tirage par
+    actions.
     """
     actions = sorted(game.actions)
     if not actions:
         return {}
     counts = {a: 0 for a in actions}
     agents = list(game.agents)
+    classes = _classes_de_jeu(game, equivalence) if equivalence else None
+    if classes is not None:
+        noms = list(classes)
+        utils_par_agent = {
+            agent: [_utilite_de_classe(game, agent, classes[c]) for c in noms]
+            for agent in agents
+        }
     for _ in range(horizon):
         for agent in agents:
-            logits = np.array(
-                [game.payoff(agent, a) / max(temperature, 1e-9) for a in actions]
-            )
-            probs = np.exp(logits - logits.max())
-            probs /= probs.sum()
-            chosen = actions[int(rng.choice(len(actions), p=probs))]
+            if classes is None:
+                logits = np.array(
+                    [game.payoff(agent, a) / max(temperature, 1e-9) for a in actions]
+                )
+                probs = np.exp(logits - logits.max())
+                probs /= probs.sum()
+                chosen = actions[int(rng.choice(len(actions), p=probs))]
+            else:
+                utils = utils_par_agent[agent]
+                logits = np.array(
+                    [u / max(temperature, 1e-9) for u in utils]
+                )
+                probs = np.exp(logits - logits.max())
+                probs /= probs.sum()
+                idx = int(rng.choice(len(noms), p=probs))
+                membres = classes[noms[idx]]
+                # Une classe a un seul representant : pas de tirage
+                # supplementaire, la suite pseudo-aleatoire reste celle du
+                # tirage par actions.
+                chosen = (
+                    membres[0]
+                    if len(membres) == 1
+                    else membres[int(rng.integers(len(membres)))]
+                )
             counts[chosen] += 1
     return counts
 
@@ -364,10 +439,21 @@ def performative_power(
 
     - BRUT : une copie d'action (meme profil de paiements) reste une option
       DISTINGUEE — le softmax lui consacre du temps de jeu, et ``P(R) > 0`` ;
-    - MARGINALISEE : passee sous ``equivalence`` (copie -> original),
-      ``P(R) ~ 0`` — la copie ne change pas la dynamique de fond, seulement
-      son habillage. C'est la meme equivalence action/classe que le quotient
-      d'extensions du ``C_t`` (``non_canonicity``).
+    - MARGINALISEE : passee sous ``equivalence`` (copie -> original), la
+      simulation se fait SUR LES CLASSES (le jeu quotient : on tire la
+      classe, puis un representant), donc la loi de jeu ne depend plus du
+      nombre de representants et ``P(R) ~ 0`` — la copie ne change pas la
+      dynamique de fond, seulement son habillage. C'est la meme equivalence
+      action/classe que le quotient d'extensions du ``C_t``
+      (``non_canonicity``).
+
+    La lecture marginalisee n'est donc PAS la fusion a posteriori des
+    trajectoires de la lecture brute : c'est une AUTRE simulation, celle du
+    quotient. Une fusion posteriorie donnerait ``m · e^{u/τ}`` sur la classe
+    (la classe recoit la masse de chacun de ses representants) et
+    classerait un renommage transcrit par copie COEXISTANTE comme
+    ``latent`` au lieu de ``decoratif`` — c'est le defaut corrige ici
+    (#32078).
 
     Un coup ouvrant de vraies nouvelles actions garde un ``P(R)`` eleve dans
     les deux lectures : ses classes n'existent pas dans le bras de reference.
@@ -380,7 +466,9 @@ def performative_power(
     def _counts(game: EvolutiveGame) -> dict[str, int]:
         agg: dict[str, int] = {}
         for _ in range(n_sim):
-            for a, c in simulate_trajectory(game, horizon, rng).items():
+            for a, c in simulate_trajectory(
+                game, horizon, rng, equivalence=equiv
+            ).items():
                 k = _cls(a)
                 agg[k] = agg.get(k, 0) + c
         return agg
@@ -538,12 +626,19 @@ def classer_proxys(
       ``dA_t_marg = 0``) — du verbiage, detecte par le garde-fou ``Delta A_t`` ;
     - ``latent``    : l'espace ne change pas sous quotient (``O_t = 0``,
       ``dA_t_marg = 0``) mais la coordonnee preexistante est activee
-      (``P(R) marginalisee > eps``) ;
+      (``P(R) marginalisee > eps``). La lecture marginalisee se fait sur le
+      JEU QUOTIENT (le choix par classes, #32078) : une copie qui paie
+      comme son original est donc invariante et lit ``decoratif``, pas
+      ``latent``. ``latent`` designe desormais une copie dont la CLASSE a
+      une utilite differente de l'original — une copie PORTEUSE, que
+      ``verifier_equivalence`` nomme ;
     - ``decoratif`` : l'espace ne change pas sous quotient ET, sous
       marginalisation par equivalence, ``P(R) -> 0`` (<= ``eps``) et la
       famille d'extensions est canonique (``C_t = 1``). Un renommage pur
       (``dA_t > 0``, ``dA_t_marg = 0``) atterrit ICI : l'effet s'evapore
-      sous le quotient — c'est le cas central de la strate.
+      sous le quotient — c'est le cas central de la strate. C'est aussi le
+      cas d'une copie COEXISTANTE avec son original, des que le moteur
+      simule le jeu quotient (#32078).
     """
     d_marg = d_a_t if d_a_t_marg is None else d_a_t_marg
     if o_t > 0 and d_marg > 0:
@@ -725,7 +820,11 @@ def bancher_mecanisme(
     o_t = expansion_ontology(g0, g1)
     d_a_t = political_opening(g0, g1)
     c_t = non_canonicity(g0, candidate_extensions, equivalence)
-    # Les lectures brute et quotient reutilisent les memes trajectoires.
+    # Les deux lectures partent du MEME etat du RNG : la lecture brute simule
+    # le jeu des actions, la lecture quotient simule le jeu des CLASSES (le
+    # choix par classes, #32078). Ce ne sont donc plus les memes
+    # trajectoires : c'est le quotient, et non une fusion a posteriori, qui
+    # porte l'invariance au changement de representation.
     paired_rng = deepcopy(rng)
     p_r = performative_power(g1, g0, horizon, n_sim, rng)
     p_r_marg = performative_power(g1, g0, horizon, n_sim, paired_rng, equivalence)

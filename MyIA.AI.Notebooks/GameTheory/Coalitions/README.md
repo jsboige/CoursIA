@@ -10,7 +10,7 @@ Elle s'adresse aux étudiants en informatique, économie et mathématiques appli
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue parcours principal, approfondissements et prolongements de recherche.
 
-- **Vous découvrez** : partez du parcours principal. Pouvoir et assistance se lisent après GameTheory-15 ; échange de reins, affectation et certificat Lean forment un second cheminement après GameTheory-16.
+- **Vous découvrez** : partez du parcours principal. Pouvoir, core et nucleole, et assistance se lisent après GameTheory-15 ; échange de reins, affectation et certificat Lean forment un second cheminement après GameTheory-16.
 - **Vous approfondissez** : utilisez les exercices et les liens associés à chaque palier. Ce dossier ne comporte pas de carnet à numéro lettré.
 - **Vous cherchez des prolongements** : consultez « Pour aller plus loin » pour les relations avec le choix social, les formalisations et les limites des bancs.
 
@@ -27,6 +27,8 @@ La colonne des prérequis rend explicites ces changements de profondeur. Les exp
 | 03 | [Échange de reins](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) | Construire un graphe de compatibilité, examiner cycles et chaînes de dons, puis discuter cardinalité, équité et évolution d'une institution. | Mécanismes, graphes et Python. Le noyau est Python malgré le pont Lean annoncé par le nom. | Fiabilité des chaînes, frontière de Pareto et effets du mécanisme sur les interactions suivantes. |
 | 04 | [Affectation de Kuhn–Munkres](Coalitions-04-Munkres-Affectation-Python.ipynb) · [Version C#](Coalitions-04-Munkres-Affectation-CSharp.ipynb) | Comprendre la méthode hongroise, construire un certificat primal-dual à gap nul et relier l'affectation au jeu coopératif de Shapley–Shubik. | Matrices de coûts, Python ; introduction à la dualité linéaire dans le carnet. | Comparer stabilité de Gale–Shapley et coût optimal ; poursuivre en 05. |
 | 05 | [Affectation en Lean](Coalitions-05-Lean-Affectation-Lean.ipynb) | Lire et utiliser les énoncés de dualité faible, d'optimalité à gap nul et de maintien de la faisabilité duale. | Après 04 ; Lean et compréhension du certificat primal-dual. | [Formalisations Lean](#formalisations-lean) et exercices sur les certificats. |
+| 06 | [Topologie des jeux simples](Coalitions-06-Topologie-Jeux-Simples-Python.ipynb) | Construire le complexe des coalitions perdantes, calculer son homologie sur Q, et lire une preuve publiée pour voir où elle se brise. | Coalitions ; Python, et la seule notion de complexe simplicial (aucun prérequis d'homologie). | Le dual d'Alexander, le cône d'un joueur dummy, et la propagation d'une erreur de preprint. |
+| 07 | [Core et nucleole par LP](Coalitions-07-Core-LP-Nucleole-Python.ipynb) · [C#](Coalitions-07-Core-LP-Nucleole-CSharp.ipynb) | Calculer le core (polytope des imputations stables) et le nucleole par programmation linéaire : least-core par LP, puis nucleole par les LPs séquentiels de Maschler. | Jeux coopératifs (après GT-15) ; Python et programmation linéaire (HiGHS/SciPy), NuGet `Google.OrTools` côté C#. | Convergence croisée HiGHS/Glop sur les jeux communs ; le nucleole comme point équitable du core. |
 
 Le carnet 01 existe aussi en [Rust](Coalitions-01-Pouvoir-Coalitionnel-SMT-Rust.ipynb) : le jumeau recalcule les indices de pouvoir par les deux voies du carnet Python — énumération directe et API SMT de la crate `z3` — et en reproduit les sorties, les preuves d'efficacité étant portées à échelles entières (factorielles et puissances de deux).
 
@@ -35,6 +37,8 @@ Le carnet 01 existe aussi en [Rust](Coalitions-01-Pouvoir-Coalitionnel-SMT-Rust.
 Les approfondissements se trouvent ici dans les carnets eux-mêmes. Le palier 01 permet de construire des jeux où poids et pouvoir divergent. Le palier 02 interroge ce qu'un assistant peut apprendre d'un signal humain peu informatif. Autour de 03, les exercices font varier les contraintes du mécanisme ; autour de 04–05, ils portent sur le certificat qui justifie l'affectation.
 
 Le passage de 04 à 05 est une progression explicite : le carnet Python calcule et vérifie des instances, puis le carnet Lean expose les hypothèses et les énoncés formels. Ils conservent leurs numéros distincts et se lisent dans cet ordre.
+
+Le carnet 06 change de registre : après avoir calculé et prouvé, il **lit une publication** et la confronte à ses propres instruments. Il y entre par le dictionnaire entre coalitions perdantes et complexes simpliciaux — déjà formalisé en Lean dans le dépôt — et il en sort en montrant où un théorème publié se brise, et à quel pas exact.
 
 ## Installation — pratique, tous niveaux
 
@@ -52,6 +56,7 @@ L’expérience d’optimisation du carnet 03 utilise aussi PuLP et son solveur 
 - **Assistance** : EXP3 est évalué sur une instance synthétique face à un oracle a posteriori. La comparaison empirique des courbes de regret ne constitue pas une borne générale démontrée pour cette implémentation.
 - **Appariement** : une contrainte d'équité peut préserver la cardinalité sur l'exemple affiché ; ce résultat dépend de l'instance. Les exercices non complétés restent des activités proposées au lecteur.
 - **Affectation** : les contrôles numériques croisent plusieurs méthodes sur les matrices du banc. Gale–Shapley cherche la stabilité et Kuhn–Munkres minimise un coût ; une coïncidence de résultats ne rend pas leurs objectifs équivalents.
+- **Topologie des jeux simples** : le carnet 06 mesure un écart entre un théorème publié et le calcul. L'écart est établi par deux instruments indépendants qui coïncident, sur une plage de cas explicitement énumérée — mais les propositions d'un second article, citées par le premier, y restent **non vérifiées** et ne sont donc pas utilisées. Le carnet distingue aussi ce qu'il mesure de ce qu'il rapporte.
 
 ### Formalisations Lean
 
@@ -63,6 +68,6 @@ La décomposition de Möbius et les dividendes de Harsanyi prolongent l'étude d
 
 ## Ressources — tous niveaux
 
-Les sources sont présentées auprès des expériences : indices de pouvoir et garanties SMT dans [01](Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), jeux d'assistance étudiés par Ananthakrishnan et ses coauteurs dans [02](Coalitions-02-Assistance-Games-Python.ipynb), mécanismes d'échange dans [03](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb), méthode hongroise et jeu d'affectation de Shapley–Shubik dans [04](Coalitions-04-Munkres-Affectation-Python.ipynb).
+Les sources sont présentées auprès des expériences : indices de pouvoir et garanties SMT dans [01](Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb), jeux d'assistance étudiés par Ananthakrishnan et ses coauteurs dans [02](Coalitions-02-Assistance-Games-Python.ipynb), mécanismes d'échange dans [03](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb), méthode hongroise et jeu d'affectation de Shapley–Shubik dans [04](Coalitions-04-Munkres-Affectation-Python.ipynb), topologie des coalitions perdantes et lecture critique d'un preprint dans [06](Coalitions-06-Topologie-Jeux-Simples-Python.ipynb) (Valentiner & Volić, *The topology of simple games*, arXiv `2503.12578v1`, et sa version publiée dans *The Mathematics Enthusiast* 23 (2026), n° 3).
 
 [Retour à GameTheory](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)

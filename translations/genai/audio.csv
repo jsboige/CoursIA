@@ -26164,7 +26164,7 @@ Ce notebook a presente un pipeline complet de composition musicale assistee par 
 - Les transitions automatiques ne tiennent pas compte du tempo ou de l'harmonie
 
 **Prochaine étape** : Synchroniser audio et video dans le notebook Audio-04-04-Audio-Video-Sync-Python",,,,,,,,e303057f6d7a0641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,e88ba9baaeff89fe,"# Synchronisation Audio-Video (Passerelle)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,a056132a8ec24971,"# Synchronisation Audio-Video (Passerelle)
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -26190,7 +26190,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Pytho
 
 > **Note** : Ce notebook est la **passerelle** entre la série Audio et la série Video. Il utilise des techniques audio pour enrichir du contenu video. La série Video (`Video/01-Foundation/`) approfondit la generation et l'edition video.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Série Video >>](../../Video/01-Foundation/01-1-Video-Operations-Basics.ipynb)",,,,,,,,e88ba9baaeff89fe,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Série Video >>](../../Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb)",,,,,,,,a056132a8ec24971,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-params,code,fr,fc0e422c6c6f52e6,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -27340,7 +27340,7 @@ Cette section permet d'experimenter librement avec le pipeline de synchronisatio
 
 > **Note** : En mode batch (Papermill), cette section est automatiquement desactivee pour éviter les blocages.",,,,,,,,8ee2255bcaef6bd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,plo6axs73t,markdown,fr,c4765942892b9bd0,"Le module de statistiques recapitule les résultats de la session : videos créées, pistes audio generees, durées traitees et ressources consommees par chaque étape du pipeline de synchronisation.",,,,,,,,c4765942892b9bd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-stats,code,fr,ceab08ff19174e85,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-stats,code,fr,2f3fde7b54717f8e,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -27372,10 +27372,10 @@ print(f""  02-Advanced   : Chatterbox, XTTS, MusicGen, Demucs"")
 print(f""  03-Orchestration : Multi-modeles, pipelines, voix temps reel"")
 print(f""  04-Applications  : Contenu educatif, transcription, composition, A/V sync"")
 print(f""\nPROCHAINE SERIE"")
-print(f""  -> Video/01-Foundation/01-1-Video-Operations-Basics.ipynb"")
+print(f""  -> Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb"")
 
 print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,ceab08ff19174e85,,,,,,,,,,,,,,,
+",,,,,,,,2f3fde7b54717f8e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,aecdaa84,markdown,fr,3821d018e02d8d37,"### Interprétation : Session completee
 
 Cette session a demontre l'integration complete du pipeline audio-video :
@@ -40775,7 +40775,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-M
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb,520f3ce3,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,04e5eb98,markdown,fr,9a7aa1806492d423,"# MCP audio : exposer la transcription, la synthèse et l'analyse comme outils d'agent
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,04e5eb98,markdown,fr,9a7aa1806492d423,"# MCP audio : exposer la transcription, la synthèse et l'analyse comme outils d'agent
 
 **Module :** 03-Audio-Orchestration
 **Niveau :** Avancé
@@ -40798,7 +40798,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,04e5eb98,mar
 - Aucun GPU requis : les trois moteurs tournent sur CPU.
 
 **Navigation :** [<< 03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Index](../README.md) | [Index Audio](../README.md)",,,,,,,,9a7aa1806492d423,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,feddda59,code,fr,73e49bed36b45ba4,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,feddda59,code,fr,73e49bed36b45ba4,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""batch""              # ""interactive"" ou ""batch""
@@ -40820,14 +40820,14 @@ nb_taches = 7                        # nombre de consignes donnees a l'agent
 nb_repetitions = 2                   # repetitions par consigne
 temperature_agent = 0.2              # temperature de l'agent
 max_tours_agent = 4                  # nombre maximal de tours (appels d'outils) par consigne",,,,,,,,73e49bed36b45ba4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,99836988,markdown,fr,66fb15c3473abd81,"## 1. Environnement
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,99836988,markdown,fr,66fb15c3473abd81,"## 1. Environnement
 
 Le carnet travaille dans le dépôt `CoursIA` : il localise la racine `GenAI` en remontant l'arborescence, charge le `.env` de la série (clé du moteur de chat) et prépare un dossier de sorties **hors du dépôt suivi par git**.
 
 Les moteurs ne sont pas réinventés : `faster-whisper` et `kokoro-onnx` sont ceux des carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) ; le client MCP est le SDK officiel (`mcp`).
 
 Le dossier de sorties est créé **hors du dépôt suivi par git** et les chemins affichés sont relatifs à la racine `GenAI` : une sortie committée ne porte ainsi jamais le chemin du poste qui l'a produite, elle reste lisible sur n'importe quelle machine.",,,,,,,,66fb15c3473abd81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,dce21ac7,code,fr,2810aa730869df69,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,dce21ac7,code,fr,2810aa730869df69,"# Setup environnement et imports
 import asyncio
 import json
 import os
@@ -40896,10 +40896,10 @@ print(f""GenAI     : {Path(GENAI_ROOT).name}"")
 print(f"".env      : {', '.join(chemin_relatif(p) for p in env_charges) or '(aucun)'}"")
 print(f""Sorties   : {chemin_relatif(OUTPUT_DIR)}"")
 print(f""Serveur   : {SERVEUR_MCP.name} ({'present' if SERVEUR_MCP.exists() else 'ABSENT'})"")",,,,,,,,2810aa730869df69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,037e562f,markdown,fr,b9b389890b156778,"### Ce que fait la machine, mesuré
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,037e562f,markdown,fr,b9b389890b156778,"### Ce que fait la machine, mesuré
 
 Avant toute mesure d'agent, on vérifie **ce qui est réellement disponible** : versions des bibliothèques, présence des poids Kokoro, et joignabilité du moteur de chat. Un carnet qui annonce un moteur absent produit des sorties vides — cette cellule évite ce piège en nommant l'absence.",,,,,,,,b9b389890b156778,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,57aef7bd,code,fr,77c4c1ee1d9e8134,"# Versions des briques et joignabilite du moteur de chat
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,57aef7bd,code,fr,77c4c1ee1d9e8134,"# Versions des briques et joignabilite du moteur de chat
 from importlib.metadata import PackageNotFoundError, version
 
 PACKAGES = [""mcp"", ""faster-whisper"", ""ctranslate2"", ""kokoro-onnx"", ""onnxruntime"",
@@ -40939,10 +40939,10 @@ print(f""  modele  : {vllm_model}""
       + ("""" if vllm_model in modeles_disponibles else ""  (ABSENT du service)""))
 print(f""  service : {modeles_disponibles or '(injoignable)'}"")
 moteur_chat_joignable = bool(cle_vllm and vllm_model in modeles_disponibles)",,,,,,,,77c4c1ee1d9e8134,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,c814a233,markdown,fr,4fd75500741ba53b,"## 2. Un audio de travail, fabriqué par un vrai moteur
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,c814a233,markdown,fr,4fd75500741ba53b,"## 2. Un audio de travail, fabriqué par un vrai moteur
 
 Le carnet n'embarque aucun fichier audio : il **fabrique son propre support** avec Kokoro (le moteur de [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb)). Le texte de départ est conservé : il sert de **référence** pour vérifier que la transcription renvoie bien le texte réellement prononcé, et non une sortie plausible.",,,,,,,,4fd75500741ba53b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,f269c749,code,fr,a4dee1f953846128,"# Fabrication de l'audio de travail avec Kokoro (moteur reel, CPU)
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,f269c749,code,fr,a4dee1f953846128,"# Fabrication de l'audio de travail avec Kokoro (moteur reel, CPU)
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
@@ -40980,7 +40980,7 @@ print(f""Texte       : {TEXTE_REFERENCE}"")
 print(f""Fichier     : {CHEMIN_AUDIO.name} ({duree_audio:.2f} s, {frequence} Hz)"")
 print(f""Temps synthese (Kokoro, CPU) : {temps_synthese:.2f} s"")
 print(f""Facteur temps reel / temps calcul : {duree_audio / temps_synthese:.1f}x"")",,,,,,,,a4dee1f953846128,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,13fc325e,markdown,fr,32fb1e2deaa52427,"## 3. Le serveur MCP audio
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,13fc325e,markdown,fr,32fb1e2deaa52427,"## 3. Le serveur MCP audio
 
 Le serveur [`serveur_mcp_audio.py`](serveur_mcp_audio.py) accompagne ce carnet : il expose les trois capacités audio de la série comme outils MCP (SDK officiel, `FastMCP`).
 
@@ -40996,7 +40996,7 @@ Deux détails ne sont pas optionnels :
 
 - **stdout appartient au protocole.** Tout journal du serveur part sur stderr ; c'est ce que le client récupère dans un fichier journal.
 - **Le noyau Jupyter tient déjà une boucle d'événements.** Une session `stdio_client` ouverte dans une cellule ne survit pas à la cellule suivante : on la tient donc dans un fil dédié, avec sa propre boucle, et on lui parle par des coroutines soumises à cette boucle.",,,,,,,,32fb1e2deaa52427,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,3c13909c,code,fr,bee14d7f00640933,"# Une session MCP stdio maintenue ouverte, dans un fil dedie
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,3c13909c,code,fr,bee14d7f00640933,"# Une session MCP stdio maintenue ouverte, dans un fil dedie
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -41100,12 +41100,12 @@ for outil in session_mcp.outils:
     proprietes = "", "".join(sorted(outil[""inputSchema""].get(""properties"", {})))
     print(f""  {outil['name']:<20} parametres : {proprietes}"")
     print(f""  {'':<20} description : {outil['description'].splitlines()[0][:88]}"")",,,,,,,,bee14d7f00640933,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,ac33be58,markdown,fr,b4285c3a7ada5204,"### 3.1 Les trois outils, appelés pour de vrai
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,ac33be58,markdown,fr,b4285c3a7ada5204,"### 3.1 Les trois outils, appelés pour de vrai
 
 Un `tools/call` ne renvoie pas une chaîne de démonstration : chaque outil appelle son moteur. Le serveur **annonce lui-même** le moteur qui a produit le résultat (`moteur` dans la charge utile) et le temps qu'il a mis : c'est la preuve que l'appel est passé par l'outil et non par une réponse fabriquée.
 
 La transcription est confrontée à la **référence** du paragraphe 2 : si le texte rendu ne contient pas cette référence, l'audio ou le moteur a changé de comportement, et le carnet le dit.",,,,,,,,b4285c3a7ada5204,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,b8da6602,code,fr,70b2317c4eaf07f8,"# Trois appels d'outils, avec confrontation a la reference
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,b8da6602,code,fr,70b2317c4eaf07f8,"# Trois appels d'outils, avec confrontation a la reference
 resultats_outils = {}
 
 print(""OUTIL 1/3 : transcrire_audio"")
@@ -41150,7 +41150,7 @@ print(f""  moteur    : {charge_synthese['moteur']} — {charge_synthese['temps_s
 print(""\nMOTIFS DE PREUVE : chaque charge utile porte le nom du moteur qui l'a produite"")
 for nom_outil, charge in resultats_outils.items():
     print(f""  {nom_outil:<20} -> {charge['moteur']}"")",,,,,,,,70b2317c4eaf07f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,36e5e961,markdown,fr,4b4adcd6a0d6189e,"### 3.2 Le même moteur, appelé directement
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,36e5e961,markdown,fr,4b4adcd6a0d6189e,"### 3.2 Le même moteur, appelé directement
 
 Une question légitime vient au lecteur : « l'outil MCP ajoute-t-il quelque chose, ou rejoue-t-il l'appel Python que je pourrais écrire dans une cellule ? ».
 
@@ -41159,7 +41159,7 @@ La réponse se mesure, mais il faut choisir **où** mesurer.
 Le coût du protocole (aller-retour stdio, encodage JSON-RPC, thread du serveur) se mesure sur l'outil **le moins cher** — `analyser_audio`, dont le calcul prend quelques millisecondes : là, le transport est lisible. Sur un moteur lourd comme la transcription, le même coût serait noyé dans le calcul, et la différence observée entre un appel direct et un appel par l'outil refléterait surtout la variation du moteur d'un appel à l'autre — sur une machine partagée, cette variation dépasse largement le coût du protocole.
 
 Le carnet fait donc les deux mesures, et dit laquelle conclu sur quoi.",,,,,,,,4b4adcd6a0d6189e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,e0e5a3fb,code,fr,539609ed9541bb3f,"# Le meme moteur (faster-whisper), appele directement dans le carnet
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,e0e5a3fb,code,fr,539609ed9541bb3f,"# Le meme moteur (faster-whisper), appele directement dans le carnet
 from faster_whisper import WhisperModel
 
 # --- 1) Le cout du protocole, mesure sur l'outil le MOINS cher -------------
@@ -41215,7 +41215,7 @@ print(f""  texte via l'outil : {charge_mcp['texte']}"")
 print(f""  langue          : {info_direct.language} (p = {info_direct.language_probability:.3f})"")
 meme_texte = texte_direct.lower() == charge_mcp[""texte""].lower()
 print(f""  meme texte des deux cotes : {meme_texte}"")",,,,,,,,539609ed9541bb3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,b5712c4e,markdown,fr,35bdebb8ec04d3cf,"## 4. L'agent qui choisit ses outils
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,b5712c4e,markdown,fr,35bdebb8ec04d3cf,"## 4. L'agent qui choisit ses outils
 
 Jusqu'ici, c'est le carnet qui appelle les outils. La question de l'issue est autre : **un agent sait-il choisir seul** ?
 
@@ -41228,7 +41228,7 @@ Le protocole :
 5. l'agent répond en texte une fois qu'il a de quoi répondre.
 
 Le moteur est nommé : c'est le vLLM local du cluster, modèle `qwen3.6-35b-a3b`, servi sur `http://127.0.0.1:5002/v1` avec la clé lue dans `GenAI/.env`.",,,,,,,,35bdebb8ec04d3cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,803b2881,code,fr,27c62d17b8f56f3e,"# Catalogue d'outils : des schemas MCP repris tels quels, au format OpenAI
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,803b2881,code,fr,27c62d17b8f56f3e,"# Catalogue d'outils : des schemas MCP repris tels quels, au format OpenAI
 LIMITE_DESCRIPTION = 300
 
 catalogue_outils = []
@@ -41249,7 +41249,7 @@ for fiche in catalogue_outils:
     print(f""  {fiche['function']['name']:<20} proprietes={proprietes} obligatoires={obligatoire}"")
 print(f""\n{len(catalogue_outils)} outil(s) expose(s) par le serveur, ""
       f""{len(catalogue_outils)} transmis a l'agent (meme source : tools/list)."")",,,,,,,,27c62d17b8f56f3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,20d7565c,code,fr,abc9bd377f50d712,"# La batterie de consignes : l'agent doit choisir l'outil, on mesure ce qu'il choisit
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,20d7565c,code,fr,abc9bd377f50d712,"# La batterie de consignes : l'agent doit choisir l'outil, on mesure ce qu'il choisit
 from openai import OpenAI
 
 # Les consignes sont en langue naturelle et nomment le fichier : c'est le
@@ -41345,7 +41345,7 @@ print(f""MOTEUR DE L'AGENT : {vllm_model} sur {base_vllm}"")
 print(f""consignes : {len(TACHES)} | repetitions : {nb_repetitions}"")
 if not moteur_chat_joignable:
     print(""MOTEUR DE CHAT INJOIGNABLE : la batterie ne peut pas etre executee."")",,,,,,,,abc9bd377f50d712,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,ce16e727,code,fr,00d6cec82a0e48b7,"# Execution de la batterie : chaque consigne est repetee, chaque appel est horodate
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,ce16e727,code,fr,00d6cec82a0e48b7,"# Execution de la batterie : chaque consigne est repetee, chaque appel est horodate
 resultats_batterie = []
 FILE_MAX_RUNNING = None
 FILE_MAX_WAITING = None
@@ -41427,7 +41427,7 @@ if moteur_chat_joignable:
     print(f""\nlignes collectees : {len(resultats_batterie)}"")
 else:
     print(""Batterie non executee : le moteur de chat est injoignable."")",,,,,,,,00d6cec82a0e48b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,af48f1e3,markdown,fr,8c384d8476a4f18d,"## 5. La table de mesure
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,af48f1e3,markdown,fr,8c384d8476a4f18d,"## 5. La table de mesure
 
 Les chiffres ci-dessous sortent de l'exécution : aucun n'est écrit à la main. Trois familles de mesures :
 
@@ -41436,7 +41436,7 @@ Les chiffres ci-dessous sortent de l'exécution : aucun n'est écrit à la main.
 - **le temps bout en bout** — de la consigne à la réponse textuelle de l'agent : il inclut la latence du modèle, qui n'est pas un moteur audio.
 
 Lire le tableau, c'est lire une **décomposition** : le temps de bout en bout n'est pas la somme des temps d'outils, parce que le modèle parle aussi.",,,,,,,,8c384d8476a4f18d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,32c2d31a,code,fr,b33e4c2f7f3657d5,"# Table de mesure : le choix d'outil, les latences, le bout en bout
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,32c2d31a,code,fr,b33e4c2f7f3657d5,"# Table de mesure : le choix d'outil, les latences, le bout en bout
 def intervalle_wilson(succes: int, total: int, z: float = 1.96) -> tuple:
     """"""Intervalle de confiance a 95 % d'une proportion (Wilson).""""""
     if total == 0:
@@ -41524,7 +41524,7 @@ if resultats_batterie:
 else:
     print(""\nRESUME CHIFFRE : aucune mesure (moteur de chat injoignable)."")
 ",,,,,,,,b33e4c2f7f3657d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,afb6639b,markdown,fr,7fc14ded70fd55a0,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,afb6639b,markdown,fr,7fc14ded70fd55a0,"### Lecture du résultat
 
 Les chiffres ci-dessus sont ceux de l'exécution affichée juste avant ; ils changent d'une machine à l'autre (charge CPU, taille du modèle servi), mais **leur ordre de grandeur** et **leur lecture** resten valables. Le bloc « Résumé chiffré de cette exécution » est produit par le carnet lui-même : une réexécution change le résumé, elle ne change pas la lecture.
 
@@ -41539,7 +41539,7 @@ Les chiffres ci-dessus sont ceux de l'exécution affichée juste avant ; ils cha
 **Une limite de la transcription, mesurée.** Le rappel des mots de la référence est de **13/19 (68 %)** : le début du texte est transcrit correctement, mais l'énumération finale (« transcrire, synthétiser et analyser ») est rendue approximativement. Deux appels du même moteur sur le même fichier n'ont pas produit le même texte : la transcription n'est donc pas reproductible au caractère près ici, et la mesure porte sur un rappel de mots plutôt que sur une égalité de chaînes. C'est la limite réelle du modèle `small` sur CPU, pas un défaut du protocole — les deux chemins, direct et outil, donnent le même texte.
 
 Trois limites plus larges sont à garder en tête : un seul moteur de chat a été mesuré, sur sept consignes en français ; la répétition par consigne est faible (deux), et l'intervalle de Wilson rend cette incertitude visible au lieu de la masquer ; enfin l'agent ne « comprend » pas l'audio — il appelle un outil, qui appelle un moteur, et c'est précisément la valeur de passer par le protocole.",,,,,,,,7fc14ded70fd55a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,87329fe7,markdown,fr,3e685a0cc468be78,"## 6. Exercice 1 — router une consigne vers le bon outil
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,87329fe7,markdown,fr,3e685a0cc468be78,"## 6. Exercice 1 — router une consigne vers le bon outil
 
 Le carnet s'appuie sur un modèle pour choisir. Vous allez écrire la **règle déterministe** qui fait la même chose sans modèle : c'est la base d'un routage fiable, et la référence contre laquelle on juge l'agent.
 
@@ -41549,7 +41549,7 @@ Le carnet s'appuie sur un modèle pour choisir. Vous allez écrire la **règle d
 2. l'appliquer aux consignes de la batterie et comparer avec l'outil choisi par l'agent (`resultats_batterie`).
 
 Le catalogue est fourni : `session_mcp.outils` (nom, description, schéma d'arguments).",,,,,,,,3e685a0cc468be78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,b472ad0d,code,fr,bc4f7fc8dc08cf6f,"# Exercice 1 : routeur deterministe (a completer)
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,b472ad0d,code,fr,bc4f7fc8dc08cf6f,"# Exercice 1 : routeur deterministe (a completer)
 # TODO : implementer choisir_outil
 # Indice : les descriptions des outils contiennent les mots qui distinguent
 #          transcription / synthese / analyse ; le routage peut se faire sur
@@ -41584,7 +41584,7 @@ if resultats_batterie:
     print(f""\naccords routeur / agent : {accords}/{len(vues)} consignes distinctes"")
 else:
     print(""Batterie non executee : rien a comparer."")",,,,,,,,bc4f7fc8dc08cf6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,7a64fbbc,markdown,fr,d87927bfd6a1c909,"## 7. Exercice 2 — calculer le taux de bon choix et son intervalle
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,7a64fbbc,markdown,fr,d87927bfd6a1c909,"## 7. Exercice 2 — calculer le taux de bon choix et son intervalle
 
 La proportion « 4 sur 6 » a une lecture, mais l'incertitude fait partie du résultat : sur six essais, un écart de un point change beaucoup la conclusion. L'intervalle de Wilson est la façon simple de le dire.
 
@@ -41593,7 +41593,7 @@ La proportion « 4 sur 6 » a une lecture, mais l'incertitude fait partie du ré
 1. écrire `taux_choix_correct(résultats, genre=None)` qui renvoie la proportion de choix corrects, globalement ou pour un genre de consigne donné ;
 2. écrire `intervalle_wilson(succès, total)` — la formule est rappelée dans la cellule de mesure, mais **écrivez-la** : c'est elle qui distingue un taux de 60 % d'un taux de 100 % ;
 3. afficher le taux et l'intervalle pour chaque genre.",,,,,,,,d87927bfd6a1c909,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,9aacf4be,code,fr,dd22da9bbd4bfe46,"# Exercice 2 : taux de bon choix et intervalle de confiance (a completer)
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,9aacf4be,code,fr,dd22da9bbd4bfe46,"# Exercice 2 : taux de bon choix et intervalle de confiance (a completer)
 # TODO : implementer taux_choix_correct et intervalle_wilson
 
 
@@ -41633,7 +41633,7 @@ if resultats_batterie:
         print(f""  {libelle:<18} taux={taux} IC95=[{bas}, {haut}]"")
 else:
     print(""Batterie non executee : rien a calculer."")",,,,,,,,dd22da9bbd4bfe46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,a1765dd9,markdown,fr,e0e9c1e37f7fde52,"## 8. Exercice 3 — un enchaînement de deux outils
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,a1765dd9,markdown,fr,e0e9c1e37f7fde52,"## 8. Exercice 3 — un enchaînement de deux outils
 
 L'issue demande des **enchaînements corrects** : une consigne qui demande deux choses doit voir le carnet appeler deux outils, dans le bon ordre, le second recevant le résultat du premier.
 
@@ -41643,7 +41643,7 @@ L'issue demande des **enchaînements corrects** : une consigne qui demande deux 
 2. l'exécuter sur l'audio de travail et vérifier que le WAV de sortie existe et qu'il n'est pas vide.
 
 Le squelette est donné ; les deux appels d'outils doivent passer par `session_mcp.appeler(...)` — **pas** par un appel direct au moteur : l'exercice porte sur l'enchaînement d'outils, pas sur les moteurs.",,,,,,,,e0e9c1e37f7fde52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,2f27f82d,code,fr,fa41018dddff7e3e,"# Exercice 3 : pipeline transcription -> resume synthetise (a completer)
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,2f27f82d,code,fr,fa41018dddff7e3e,"# Exercice 3 : pipeline transcription -> resume synthetise (a completer)
 # TODO : implementer pipeline_resume_podcast
 
 
@@ -41669,7 +41669,7 @@ if sortie_exercice[""chemin_sortie""]:
     chemin_wav = Path(sortie_exercice[""chemin_sortie""])
     print(f""fichier present : {chemin_wav.exists()} ""
           f""({chemin_wav.stat().st_size if chemin_wav.exists() else 0} octets)"")",,,,,,,,fa41018dddff7e3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,9d122c48,markdown,fr,3c49e70c20b03f0d,"## 9. Conclusion et suite
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,9d122c48,markdown,fr,3c49e70c20b03f0d,"## 9. Conclusion et suite
 
 Ce carnet a branché trois moteurs audio de la série derrière un **serveur MCP réel**, et a fait choisir ses outils à un modèle réel sur des consignes en langue naturelle. Trois choses sont mesurées, pas affirmées : le choix d'outil, la latence par appel, le temps bout en bout.
 
@@ -41682,7 +41682,7 @@ Ce que la démonstration ne dit pas :
 **Suite de la série** : [Audio-02-05-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface — la même logique, appliquée au seul TTS.
 
 **Navigation** : [<< 03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Index](../README.md) | [Index Audio](../README.md)",,,,,,,,3c49e70c20b03f0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,ae3dafab,code,fr,52622f5e36c9c915,"# Fermeture : le serveur MCP est arrete proprement
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,ae3dafab,code,fr,52622f5e36c9c915,"# Fermeture : le serveur MCP est arrete proprement
 if 'session_mcp' in globals():
     session_mcp.fermer()
     print(""Serveur MCP arrete."")
@@ -46407,12 +46407,12 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Py
 notebook_mode = ""batch""
 skip_widgets = ""true""
 ",,,,,,,,51817e5c7bd035f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,76f03869,markdown,fr,64cf27c48f444c23,"**Lecture (ancrée sur cette exécution).** La bannière confirme les trois préalables : `serveur_mcp_audio.py (present)`, le `.env` de la série chargé et le dossier de sorties créé (`Sorties : outputs/audio/mcp`, relatif à la racine `GenAI`) hors du dépôt suivi par git — la démonstration peut démarrer. La date et la version de Python en tête de bannière changent à chaque exécution : elles ne méritent aucun commentaire.",,,,,,,,64cf27c48f444c23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,559691de,markdown,fr,af2e9c2d000ee872,"**Lecture (ancrée sur cette exécution).** Toutes les briques sont installées et le modèle configuré est bien servi par le vLLM local : c'est la condition pour que la suite ne produise pas des sorties vides. Les poids Kokoro étant déjà dans le cache partagé de la série, aucun téléchargement n'a eu lieu. Ne retenez pas les numéros affichés : ils changent à chaque mise à jour de l'environnement ; ce qui compte, c'est que la vérification existe — un moteur absent ferait échouer la démonstration plus loin, et le carnet le dirait au lieu de produire du vide.",,,,,,,,af2e9c2d000ee872,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,d259fa65,markdown,fr,34d0466d38731472,"**Lecture (ancrée sur cette exécution).** Le support de travail existe : un fichier WAV fabriqué par le vrai moteur Kokoro, sur CPU, avec la voix française choisie en paramètre. Le texte prononcé est conservé dans `TEXTE_REFERENCE` — c'est la référence à laquelle la transcription sera confrontée en section 3.1 : si le texte rendu s'en écarte, c'est l'audio ou le moteur qui a dérivé, pas la mesure. Le facteur affiché rapporte la durée du son au temps de calcul de la synthèse : il dit si le moteur tient le temps réel, et sa valeur exacte dépend de la charge du CPU.",,,,,,,,34d0466d38731472,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,ea839b67,markdown,fr,f59d90e4557eca93,"**Lecture (ancrée sur cette exécution).** Le handshake est réel : après `initialize`, le client a demandé `tools/list` et le serveur a répondu par ses trois outils, avec leurs paramètres et leurs descriptions. C'est cette liste négociée — pas une copie réécrite à la main — qui sera transmise à l'agent en section 4. Le journal du serveur part sur stderr vers un fichier dédié : stdout reste réservé au seul protocole, ce qui rend le transport stdio fiable.",,,,,,,,f59d90e4557eca93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,eba07dca,markdown,fr,3ddca6d4814155fa,"**Lecture (ancrée sur cette exécution).** Chaque appel a fait tourner son moteur, et la charge utile le prouve : le nom du moteur et son temps de calcul voyagent dans la réponse (`faster-whisper`, `soundfile+numpy`, `kokoro-onnx`). La transcription rend le texte de référence presque intégral — seule la fin de la phrase est dégradée — ce qui est cohérent avec un rappel partiel : le problème vient de la prononciation de la fin, pas du routage. Les trois moteurs n'ont évidemment pas le même coût — l'analyse est quasi instantanée, la transcription et la synthèse prennent des secondes — ne retenez pas les secondes affichées, retenez cet ordre de grandeur, que la section 3.2 isole proprement.",,,,,,,,3ddca6d4814155fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,cd7942cc,markdown,fr,605454e989f40cf2,"**Lecture (ancrée sur cette exécution).** Deux enseignements. Le coût du protocole se lit sur l'outil le moins cher : l'écart entre l'aller-retour client et le temps annoncé par le moteur se réduit au transport stdio et à l'encodage JSON-RPC, négligeable devant n'importe quel moteur audio. Sur un moteur lourd, l'écart entre appel direct et appel via l'outil est du même ordre que la variation du moteur d'un appel à l'autre — les deux textes rendus diffèrent d'ailleurs légèrement, ce qui le montre. Les secondes affichées changent à chaque exécution ; la conclusion, elle, est stable.",,,,,,,,605454e989f40cf2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,251b0bfc,markdown,fr,b455630cdc087255,"**Lecture (ancrée sur cette exécution).** Le catalogue transmis à l'agent est exactement la liste négociée en section 3 : trois outils, leurs propriétés et leurs paramètres obligatoires (`chemin` pour transcrire et analyser, `texte` pour synthétiser). Aucune description n'est réécrite à la main : la conversion reprend le schéma tel quel, donc l'agent ne peut appeler que des moteurs réels.",,,,,,,,b455630cdc087255,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,bca6435b,markdown,fr,caec45947f80cb22,"**Lecture (ancrée sur cette exécution).** La batterie est prête : sept consignes en langue naturelle, chacune avec l'outil attendu, exécutées deux fois. Le prompt système interdit à l'agent d'inventer une réponse — il doit appeler un outil — et lui donne le chemin du fichier audio, puisque l'agent ne connaît pas le disque. Le moteur de chat est celui du vLLM local du cluster : le choix d'outil sera fait par un vrai modèle, pas simulé.",,,,,,,,caec45947f80cb22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,d4f3a52b,markdown,fr,138acbdce22c5150,"**Lecture (ancrée sur cette exécution).** Toutes les lignes de la batterie sont en CORRECT : l'agent a choisi l'outil attendu à chaque consigne, y compris la consigne à enchaînement, qui a déclenché deux appels dans le bon ordre. Les temps affichés varient d'une répétition à l'autre — c'est la charge de la machine et du serveur, pas un changement de comportement — c'est pourquoi la section suivante agrège en une table plutôt que de commenter ligne par ligne. La file d'attente du serveur, échantillonnée pendant la batterie, dira si une latence extrême traduit une saturation.",,,,,,,,138acbdce22c5150,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,76f03869,markdown,fr,64cf27c48f444c23,"**Lecture (ancrée sur cette exécution).** La bannière confirme les trois préalables : `serveur_mcp_audio.py (present)`, le `.env` de la série chargé et le dossier de sorties créé (`Sorties : outputs/audio/mcp`, relatif à la racine `GenAI`) hors du dépôt suivi par git — la démonstration peut démarrer. La date et la version de Python en tête de bannière changent à chaque exécution : elles ne méritent aucun commentaire.",,,,,,,,64cf27c48f444c23,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,559691de,markdown,fr,af2e9c2d000ee872,"**Lecture (ancrée sur cette exécution).** Toutes les briques sont installées et le modèle configuré est bien servi par le vLLM local : c'est la condition pour que la suite ne produise pas des sorties vides. Les poids Kokoro étant déjà dans le cache partagé de la série, aucun téléchargement n'a eu lieu. Ne retenez pas les numéros affichés : ils changent à chaque mise à jour de l'environnement ; ce qui compte, c'est que la vérification existe — un moteur absent ferait échouer la démonstration plus loin, et le carnet le dirait au lieu de produire du vide.",,,,,,,,af2e9c2d000ee872,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,d259fa65,markdown,fr,34d0466d38731472,"**Lecture (ancrée sur cette exécution).** Le support de travail existe : un fichier WAV fabriqué par le vrai moteur Kokoro, sur CPU, avec la voix française choisie en paramètre. Le texte prononcé est conservé dans `TEXTE_REFERENCE` — c'est la référence à laquelle la transcription sera confrontée en section 3.1 : si le texte rendu s'en écarte, c'est l'audio ou le moteur qui a dérivé, pas la mesure. Le facteur affiché rapporte la durée du son au temps de calcul de la synthèse : il dit si le moteur tient le temps réel, et sa valeur exacte dépend de la charge du CPU.",,,,,,,,34d0466d38731472,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,ea839b67,markdown,fr,f59d90e4557eca93,"**Lecture (ancrée sur cette exécution).** Le handshake est réel : après `initialize`, le client a demandé `tools/list` et le serveur a répondu par ses trois outils, avec leurs paramètres et leurs descriptions. C'est cette liste négociée — pas une copie réécrite à la main — qui sera transmise à l'agent en section 4. Le journal du serveur part sur stderr vers un fichier dédié : stdout reste réservé au seul protocole, ce qui rend le transport stdio fiable.",,,,,,,,f59d90e4557eca93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,eba07dca,markdown,fr,3ddca6d4814155fa,"**Lecture (ancrée sur cette exécution).** Chaque appel a fait tourner son moteur, et la charge utile le prouve : le nom du moteur et son temps de calcul voyagent dans la réponse (`faster-whisper`, `soundfile+numpy`, `kokoro-onnx`). La transcription rend le texte de référence presque intégral — seule la fin de la phrase est dégradée — ce qui est cohérent avec un rappel partiel : le problème vient de la prononciation de la fin, pas du routage. Les trois moteurs n'ont évidemment pas le même coût — l'analyse est quasi instantanée, la transcription et la synthèse prennent des secondes — ne retenez pas les secondes affichées, retenez cet ordre de grandeur, que la section 3.2 isole proprement.",,,,,,,,3ddca6d4814155fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,cd7942cc,markdown,fr,605454e989f40cf2,"**Lecture (ancrée sur cette exécution).** Deux enseignements. Le coût du protocole se lit sur l'outil le moins cher : l'écart entre l'aller-retour client et le temps annoncé par le moteur se réduit au transport stdio et à l'encodage JSON-RPC, négligeable devant n'importe quel moteur audio. Sur un moteur lourd, l'écart entre appel direct et appel via l'outil est du même ordre que la variation du moteur d'un appel à l'autre — les deux textes rendus diffèrent d'ailleurs légèrement, ce qui le montre. Les secondes affichées changent à chaque exécution ; la conclusion, elle, est stable.",,,,,,,,605454e989f40cf2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,251b0bfc,markdown,fr,b455630cdc087255,"**Lecture (ancrée sur cette exécution).** Le catalogue transmis à l'agent est exactement la liste négociée en section 3 : trois outils, leurs propriétés et leurs paramètres obligatoires (`chemin` pour transcrire et analyser, `texte` pour synthétiser). Aucune description n'est réécrite à la main : la conversion reprend le schéma tel quel, donc l'agent ne peut appeler que des moteurs réels.",,,,,,,,b455630cdc087255,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,bca6435b,markdown,fr,caec45947f80cb22,"**Lecture (ancrée sur cette exécution).** La batterie est prête : sept consignes en langue naturelle, chacune avec l'outil attendu, exécutées deux fois. Le prompt système interdit à l'agent d'inventer une réponse — il doit appeler un outil — et lui donne le chemin du fichier audio, puisque l'agent ne connaît pas le disque. Le moteur de chat est celui du vLLM local du cluster : le choix d'outil sera fait par un vrai modèle, pas simulé.",,,,,,,,caec45947f80cb22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,d4f3a52b,markdown,fr,138acbdce22c5150,"**Lecture (ancrée sur cette exécution).** Toutes les lignes de la batterie sont en CORRECT : l'agent a choisi l'outil attendu à chaque consigne, y compris la consigne à enchaînement, qui a déclenché deux appels dans le bon ordre. Les temps affichés varient d'une répétition à l'autre — c'est la charge de la machine et du serveur, pas un changement de comportement — c'est pourquoi la section suivante agrège en une table plutôt que de commenter ligne par ligne. La file d'attente du serveur, échantillonnée pendant la batterie, dira si une latence extrême traduit une saturation.",,,,,,,,138acbdce22c5150,,,,,,,,,,,,,,,

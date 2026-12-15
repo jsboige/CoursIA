@@ -4,7 +4,7 @@
 - **Parent** : issue #27214 (volet 3 de l'Epic #26242) ; carte des techniques : #27533.
 - **Lane** : `myia-po-2028:CoursIA`.
 - **Scellé le** : 2026-11-25, `main` au commit `edbdbb0d44`.
-- **Ordre vérifiable** : ce document est le premier commit de sa branche ; l'instrument `scripts/path_profile.py` et son test viennent après lui.
+- **Ordre vérifiable** : ce document est le premier commit de sa branche ; l'instrument `MyIA.AI.Notebooks/Sudoku/scripts/path_profile.py` et son test viennent après lui.
 
 ## 1. La question
 

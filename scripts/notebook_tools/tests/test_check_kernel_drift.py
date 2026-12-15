@@ -553,7 +553,7 @@ def test_canonical_transition_scoped_qcpy16_38_to_313_accepted():
     a = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     b = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
 
 
@@ -612,7 +612,7 @@ def test_canonical_transition_scoped_reverse_still_refused():
     a = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     b = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
 
 
@@ -726,7 +726,7 @@ def test_canonical_transition_scoped_series_gametheory_311_accepted():
     b = {"language_version": "3.13.15",
          "kernelspec_name": "coursia-ml-training"}
     path = ("MyIA.AI.Notebooks/GameTheory/"
-            "GameTheory-15c-CooperativeGames-Python.ipynb")
+            "Coalitions-07-Core-LP-Nucleole-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
     # Sans chemin, la derive reste rouge : aucune entree GLOBALE pour ce
     # kernelspec (reserve #22979, ~30 carnets hors serie).
@@ -768,7 +768,7 @@ def test_canonical_transition_scoped_series_gametheory_other_kernels_red():
     assert ckd.accepted_canonical_transition(
         a, b,
         nb_path=("MyIA.AI.Notebooks/GameTheory/"
-                 "GameTheory-15c-CooperativeGames-Python.ipynb"),
+                 "Coalitions-07-Core-LP-Nucleole-Python.ipynb"),
     ) is False
 
 
@@ -1247,3 +1247,52 @@ def test_le_mode_texte_respecte_l_exemption_c4(monkeypatch, tmp_path, capsys):
     monkeypatch.delenv("PR_BODY_FILE")
     assert ckd.main_with_args(["base", "--explain"]) == 1
     assert "FAIL" in capsys.readouterr().err
+
+
+# --- #23384 (c0345) : version de runtime ABSENTE -> 13.0, porte SERIE -------
+# Mesure au 2026-12-13 sur `origin/main` : la serie GameTheory porte 97
+# carnets `.net-csharp`, dont 93 en 13.0 et 4 SANS version enregistree
+# (02c, 13b, 13f, 16h). La derive mesuree n'est donc ni une transition de
+# version ni un changement de noyau : la base ne declarait RIEN, la tete
+# declare le canon de la serie. La porte est la SERIE (prefixe), pas le
+# depot : 32 carnets `.net-csharp` du depot entier n'enregistrent pas de
+# version, dont 29 hors GameTheory.
+
+
+def test_canonical_transition_scoped_series_gametheory_dotnet_absent_accepted():
+    # Positif : la version absente de la base, 13.0 a la tete.
+    a = {"language_version": "", "kernelspec_name": ".net-csharp"}
+    b = {"language_version": "13.0", "kernelspec_name": ".net-csharp"}
+    path = ("MyIA.AI.Notebooks/GameTheory/"
+            "GameTheory-13f-Ataraxos-Patron-CSharp.ipynb")
+    assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
+    # Sans chemin, la derive reste rouge : aucune entree GLOBALE pour la
+    # direction "version absente" (les 29 carnets hors serie restent
+    # rouges tant que leur re-execution n'est pas livree).
+    assert ckd.accepted_canonical_transition(a, b) is False
+
+
+def test_canonical_transition_scoped_series_gametheory_dotnet_does_not_leak():
+    # La portee est (prefixe, kernelspec, direction) : hors de la serie, la
+    # meme derive reste rouge.
+    a = {"language_version": "", "kernelspec_name": ".net-csharp"}
+    b = {"language_version": "13.0", "kernelspec_name": ".net-csharp"}
+    for path in ("MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-CSharp.ipynb",
+                  "MyIA.AI.Notebooks/GameTheory-annexe/x.ipynb"):
+        assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
+    # Un AUTRE kernel de la serie n'est pas couvert : la cle exige le nom.
+    a2 = {"language_version": "", "kernelspec_name": "python3"}
+    assert ckd.accepted_canonical_transition(
+        a2, {"language_version": "3.13.16", "kernelspec_name": "python3"},
+        nb_path=("MyIA.AI.Notebooks/GameTheory/"
+                 "GameTheory-11c-Global-Games-Python.ipynb")) is False
+
+
+def test_canonical_transition_scoped_series_gametheory_dotnet_reverse_refused():
+    # Le cliquet ne descend pas : 13.0 -> version absente reste rouge.
+    a = {"language_version": "13.0", "kernelspec_name": ".net-csharp"}
+    b = {"language_version": "", "kernelspec_name": ".net-csharp"}
+    assert ckd.accepted_canonical_transition(
+        a, b,
+        nb_path=("MyIA.AI.Notebooks/GameTheory/"
+                 "GameTheory-13f-Ataraxos-Patron-CSharp.ipynb")) is False

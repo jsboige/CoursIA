@@ -107,10 +107,28 @@ import argparse
 import configparser
 import json
 import os
-import posixpath
 import re
 import sys
 from pathlib import Path
+
+
+# #26364 (tranche T7) : la COUCHE D'INVENTAIRE sort dans un module PUR
+# (`scripts/testpaths_inventory.py`) : ce qui se DÉCIDE sur l'inventaire
+# (dossiers non surveillés, basenames dupliqués, couverture par fichier,
+# ratchet de dette, périmètres `test-cwd`) y est écrit. Le module est PUR :
+# ni réseau, ni disque, ni horloge, ni journal, ni import de l'organe -- un
+# test le vérifie sur son ARBRE SYNTAXTIQUE.
+#
+# L'organe garde la MESURE (la lecture de l'arbre, des workflows et des
+# fichiers) et l'IMPRESSION (les lignes que le module rend) ; le module
+# DÉCIDE. Le même shim que `scripts/hashlife/k_trajectory.py` : le module vit
+# à côté de l'organe, mais un consommateur qui l'importe d'ailleurs le
+# trouve par le chemin de repli.
+try:
+    import testpaths_inventory as inventory
+except ImportError:  # même shim que k_trajectory (tests hors scripts/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import testpaths_inventory as inventory
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PYTEST_INI = REPO_ROOT / "pytest.ini"
@@ -370,10 +388,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # que CE fichier était alors tenu par la PR ouverte #30958 ; celle-ci a
     # fusionné le 2026-12-07, l'écart se referme ici. Plancher mesuré sur les
     # neuf cibles : 323.
-    # Reste dû et non traité ici : `test_recipe_language.py` (40 tests) est joué
-    # par la jambe depuis #26242 étape 1 mais toujours absent de cette liste
-    # (déclaration différée, #29450 tenait le fichier) -- écart de déclaration
-    # à refermer par la lane qui porte cette étape.
+    # `test_recipe_language.py` (40 tests) : joué par la jambe depuis #26242
+    # étape 1, sa déclaration ici avait été différée parce que #29450 tenait
+    # ce fichier ; ce motif est expiré (#29450 fusionné), l'écart se referme
+    # dans la PR qui porte cette étape -- la cible apparaît déjà verbatim dans
+    # les deux blocs `run:` du workflow (pytest et collect-only du plancher).
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
@@ -381,6 +400,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],
@@ -579,111 +599,19 @@ def load_ci_excluded(repo_root: Path) -> dict[str, str]:
     return excluded
 
 
-def _partition_run_blocks(text: str) -> tuple[set[str], set[str]]:
-    """Sépare les cibles en (couvertes, floors) selon les blocs `run:` réels.
-
-    Chaque ligne `run: |` initie un nouveau bloc ; la fermeture se base
-    sur l'**indentation du `run: |`** : toute ligne indentée **strictement
-    plus** que `run: |` appartient au bloc, toute ligne à la même
-    indentation ou moins le ferme. On distingue les steps frères en
-    s'appuyant strictement sur cette règle YAML — l'implémentation
-    d'origine considérait la condition `non indentée`, ce qui fusionnait
-    indûment des steps `run: |` frères quand le premier était aligné en
-    colonne 0.
-
-    Un bloc est classé `floor` si toutes ses lignes actives (non
-    commentaire, non vide) contiennent `--collect-only`. Sinon (au moins
-    une ligne d'exécution pure), il est classé `covered`.
-
-    Le défaut mesuré dans #17250 : un step floor `--collect-only`
-    satisfaisait verbatim le garde de dérive. La séparation selon le rôle
-    du bloc ferme ce défaut sans changer l'API publique.
-    """
-    covered: set[str] = set()
-    floors: set[str] = set()
-    block_targets: set[str] = set()
-    block_collect_only: bool | None = None
-    block_indent: int | None = None
-
-    def _flush() -> None:
-        nonlocal block_targets, block_collect_only, covered, floors
-        if block_collect_only is True:
-            floors |= block_targets
-        elif block_collect_only is False:
-            covered |= block_targets
-        block_targets = set()
-        block_collect_only = None
-        block_indent = None
-
-    def _indent(line: str) -> int:
-        n = 0
-        for ch in line:
-            if ch == " ":
-                n += 1
-            elif ch == "\t":
-                n += 1
-            else:
-                break
-        return n
-
-    for line in text.splitlines():
-        # Détection d'un début de bloc `run: |` à n'importe quelle indentation
-        stripped_no_indent = line.lstrip(" \t")
-        if stripped_no_indent.startswith("run: |"):
-            # Ferme tout bloc en cours avant d'en ouvrir un nouveau
-            _flush()
-            block_indent = _indent(line)
-            block_collect_only = None
-            continue
-        if stripped_no_indent.startswith("run: pytest"):
-            # Ferme tout bloc en cours avant d'émettre la ligne inline
-            _flush()
-            for token in stripped_no_indent.split()[2:]:
-                _maybe_target(token, covered)
-            continue
-        if block_indent is None:
-            # Pas dans un bloc `run: |`
-            continue
-        # Dans un bloc : ligne vide ou commentaire = neutre
-        if not line.strip() or line.lstrip(" \t").startswith("#"):
-            continue
-        # Vérifie qu'on est encore DANS le bloc : indentation strictement
-        # supérieure à celle du `run: |`.
-        cur_indent = _indent(line)
-        if cur_indent <= block_indent:
-            _flush()
-            # Traite la ligne courante comme nouveau départ
-            stripped = line.lstrip(" \t")
-            if stripped.startswith("run: |"):
-                block_indent = _indent(line)
-                block_collect_only = None
-            elif stripped.startswith("run: pytest"):
-                for token in stripped.split()[2:]:
-                    _maybe_target(token, covered)
-                block_indent = None
-            continue
-        # Ligne à l'intérieur du bloc : on l'analyse
-        # On ne classe une ligne que si elle invoque explicitement `pytest` —
-        # les lignes `if [...] then`, `echo "::error::..."`, `exit 1` etc.
-        # portent souvent le mot `--collect-only` dans leur texte sans être
-        # une commande de collecte. Une ligne qui appelle `pytest` SANS
-        # `--collect-only` invalide la classification floor du bloc.
-        is_pytest = "pytest" in line
-        has_collect = "--collect-only" in line
-        if is_pytest and block_collect_only is None:
-            # Premier appel pytest du bloc : on initie la classification
-            block_collect_only = has_collect
-        elif is_pytest and block_collect_only is True and not has_collect:
-            # Un vrai pytest sans --collect-only dans le même bloc =
-            # exécution, pas floor pur
-            block_collect_only = False
-        # Les lignes non-pytest (if/echo/exit/fi/fail) sont neutres pour
-        # la classification : elles n'invalident ni n'établissent le floor.
-        for token in line.split():
-            _maybe_target(token, block_targets)
-
-    _flush()
-    return covered, floors
+# --- La couche d'INVENTAIRE : le module pur décide, l'organe mesure ------
+#
+# Ces ALIAS gardent les noms historiques pour les consommateurs existants
+# (`from check_testpaths_coverage import _partition_run_blocks`, cf.
+# `scripts/tests/test_check_testpaths_coverage.py`) : ce sont des POINTEURS
+# vers le module pur, pas une décision de l'organe. Les cinq autres
+# fonctions déposées gardent leur signature ET leur comportement observable
+# : ce sont des enveloppes qui mesurent, délèguent et impriment.
+_partition_run_blocks = inventory.partition_run_blocks
+_maybe_target = inventory.maybe_target
+is_covered = inventory.is_covered
+BASENAME_EXEMPT = inventory.BASENAME_EXEMPT
+ENTRY_POINT_WORKFLOW = inventory.ENTRY_POINT_WORKFLOW
 
 
 def extract_run_targets(text: str) -> set[str]:
@@ -702,29 +630,6 @@ def extract_run_targets(text: str) -> set[str]:
     """
     covered, _floors = _partition_run_blocks(text)
     return covered
-
-
-def _maybe_target(token: str, targets: set[str]) -> None:
-    """Ajoute le token s'il ressemble à un chemin relatif.
-
-    Chemin = contient un `/`, finit en `.py`, OU est un token nu sans slash
-    ni caractère shell (cas des répertoires racine du dépôt — ex. historique
-    GradeBookApp, famille 5 de #14615, devenu dotnet/GradeBookApp au move
-    #13751). Les flags (préfixe `-`) et variables (`$`) ne
-    sont jamais des cibles.
-
-    Les guillemets de tête et de queue sont retirés AVANT le test de forme :
-    le job `adk-contracts` de `scripts-tests.yml` cite ses cibles entre
-    guillemets (`"scripts/tests/test_adk_runtime_contracts.py"`), et une
-    cible entre guillemets est nonetheless exécutée par la CI — sans ce
-    retrait, la cible sortait « NON JOUÉE » alors que la CI la joue (mesure
-    du 2026-11-15, revue du coordinateur sur #26759).
-    """
-    token = token.strip().strip("\"'")
-    if token in ("\\",) or token.startswith("-") or "$" in token:
-        return
-    if "/" in token or token.endswith(".py") or re.fullmatch(r"[A-Za-z0-9_.-]+", token):
-        targets.add(token)
 
 
 def verify_declared_targets(repo_root: Path, verbose: bool) -> list[str]:
@@ -760,45 +665,22 @@ def verify_declared_test_cwd(
 ) -> list[str]:
     """Confronte les périmètres `test-cwd` déclarés au fichier workflow.
 
-    Une entrée de `WORKFLOW_TEST_CWD` est valide si le workflow porte un
-    `test-cwd: <dir>` égal au périmètre, ou un couple `test-cwd: <dir>` /
-    `test-args: <arg>` dont la jointure normalisée donne le périmètre. Le
-    produit cartésien des valeurs du fichier est volontairement large : toute
-    jointure acceptée est réellement écrite dans le fichier, et un chemin qui
-    n'y figure pas rougit — c'est la dérive que ce contrôle doit attraper.
+    L'organe MESURE (il lit le fichier de chaque workflow déclaré) ; le
+    module pur DÉCIDE (la jointure `test-cwd` / `test-args` et sa
+    normalisation POSIX). Les problèmes et les lignes `[ok]` sont rendus par
+    le module, dans l'ordre où il les a rendus.
     """
-    problems: list[str] = []
     declared = WORKFLOW_TEST_CWD if test_cwd is None else test_cwd
-    for wf_rel, perimeters in declared.items():
+    texts: dict[str, str | None] = {}
+    for wf_rel in declared:
         wf_path = repo_root / wf_rel
-        if not wf_path.exists():
-            problems.append(f"workflow déclaré introuvable: {wf_rel}")
-            continue
-        text = wf_path.read_text(encoding="utf-8")
-        cwds = re.findall(r"test-cwd:\s*(\S+)", text)
-        # `test-args` peut porter des drapeaux (`-n $XDIST_N`) : seule la
-        # première valeur non vide compte, et un drapeau ne produira jamais une
-        # jointure égale à un périmètre réel.
-        args = re.findall(r"test-args:\s*\"?([^\s\"]+)", text) or ["."]
-        joints = {posixpath.normpath(c) for c in cwds}
-        joints |= {posixpath.normpath(f"{c}/{a}") for c in cwds for a in args}
-        for perim in perimeters:
-            if posixpath.normpath(perim) not in joints:
-                problems.append(
-                    "périmètre test-cwd déclaré absent du workflow: "
-                    f"{wf_rel} -> {perim} (workflow modifié ? mettre à jour "
-                    "WORKFLOW_TEST_CWD)"
-                )
-            elif verbose:
-                print(f"  [ok] {wf_rel} joue {perim}")
-    return problems
-
-
-def is_covered(testpath: str, covered_dirs: list[str]) -> bool:
-    """Un testpath est couvert si une cible-dossier lui est égale ou ancêtre."""
-    return any(
-        testpath == c or testpath.startswith(c + "/") for c in covered_dirs
-    )
+        texts[wf_rel] = (
+            wf_path.read_text(encoding="utf-8") if wf_path.exists() else None
+        )
+    verdict = inventory.verify_test_cwd_verdict(texts, declared, verbose)
+    for line in verdict["lines"]:
+        print(line)
+    return verdict["problems"]
 
 
 # Racines balayées par l'inventaire. Le guard ci-dessus ne compare que les
@@ -885,77 +767,30 @@ def run_inventory(
 ) -> list[str]:
     """Liste les dossiers de tests qu'aucune déclaration ne surveille.
 
-    Un dossier est surveillé s'il est un testpath déclaré, contenu dans un
-    testpath déclaré, CI-EXCLUDED, ou joué par un workflow — cible-dossier de
-    `WORKFLOW_COVERAGE` ou périmètre `test-cwd` de `WORKFLOW_TEST_CWD`. Les
-    trois sources comptent : un dossier peut n'être couvert que par un workflow
-    dédié, et le taire ferait dire à l'inventaire l'inverse de ce qu'il mesure.
-
-    Un dossier dont une cible-FICHIER de `WORKFLOW_COVERAGE` tombe à
-    l'intérieur est « partiellement surveillé » : certains de ses tests
-    tournent, pas les autres. Il ne sort pas comme trou, mais il n'est pas
-    déclaré couvert non plus — la mesure exacte est celle-là.
+    L'organe MESURE (la découverte des répertoires de tests sur l'arbre) ;
+    le module pur DÉCIDE (le triage : surveillé, partiellement surveillé,
+    trou) et REND les lignes d'inventaire, que l'organe imprime telles
+    quelles. Le retour porte TOUJOURS la liste des trous : le drapeau
+    strict ne décide plus de la donnée mais de l'impression (FAIL vs INFO).
     """
-    folder_targets: list[str] = []
-    file_targets: list[str] = []
     coverage = WORKFLOW_COVERAGE if workflow_coverage is None else workflow_coverage
     perimeters_by_wf = (
         WORKFLOW_TEST_CWD if workflow_test_cwd is None else workflow_test_cwd
     )
-    for targets in coverage.values():
-        for target in targets:
-            (file_targets if target.endswith(".py") else folder_targets).append(target)
-    for perimeters in perimeters_by_wf.values():
-        folder_targets.extend(perimeters)
-
-    unwatched: list[str] = []
-    partial: list[str] = []
-    for d in discover_test_dirs(repo_root):
-        if any(d == tp or d.startswith(tp + "/") for tp in testpaths):
-            continue
-        if d in excluded:
-            continue
-        if is_covered(d, folder_targets):
-            continue
-        if any(f.startswith(d + "/") for f in file_targets):
-            partial.append(d)
-            continue
-        unwatched.append(d)
-
-    print(
-        "Inventaire des dossiers de tests hors pytest.ini et hors couverture "
-        f"workflow : {len(unwatched)} non surveillé(s)"
+    verdict = inventory.inventory_verdict(
+        discover_test_dirs(repo_root),
+        testpaths,
+        excluded,
+        coverage,
+        perimeters_by_wf,
+        strict,
     )
-    for d in unwatched:
-        print(f"  {'FAIL' if strict else 'INFO'} {d}")
-    if partial:
-        print(
-            f"  Partiellement surveillés (une cible-fichier de workflow tombe "
-            f"dedans) : {len(partial)}"
-        )
-        for d in partial:
-            print(f"    - {d}")
-    if unwatched and not strict:
-        print(
-            "  (câblage : ajouter le dossier à `testpaths` de pytest.ini, le "
-            "déclarer comme cible de `WORKFLOW_COVERAGE` s'il a son workflow "
-            "dédié, ou le nommer `# CI-EXCLUDED: <dossier> — <raison>` ; "
-            "strict est le défaut depuis #25366 T0, `--advisory` rétrograde, "
-            "`--baseline` tolère la dette connue et refuse le nouveau.)"
-        )
-    # Depuis T4 (#25366), le retour porte TOUJOURS la liste des trous :
-    # le drapeau strict ne decide plus de la donnee mais de l'impression
-    # (FAIL vs INFO) -- le verdict appartient a main(), qui connait le
-    # mode (advisory, baseline, strict).
-    return unwatched
+    for line in verdict["lines"]:
+        print(line)
+    return verdict["unwatched"]
 
 
 # --- #25366 T0 : cinquième et sixième sens, la consolidation mesurable ---
-
-# Basnames exemptés du sens « duplication » : présents dans la quasi-totalité
-# des suites, ils ne créent pas de collision de module pytest — `conftest.py`
-# est spécial-casé par pytest lui-même, `__init__.py` marque un paquet.
-BASENAME_EXEMPT = {"__init__.py", "conftest.py"}
 
 
 def duplicate_basenames(
@@ -963,41 +798,17 @@ def duplicate_basenames(
 ) -> dict[str, list[str]]:
     """Basenames de modules portés par >= 2 répertoires de tests découverts.
 
-    Ne voit que les ENFANTS DIRECTS de chaque répertoire découvert : ce sont
-    eux qui entrent en collision comme noms de modules top-level quand pytest
-    insère chaque répertoire de tests dans sys.path (le défaut `import file
-    mismatch` que `--import-mode importlib` absorbe aujourd'hui globalement,
-    cf. le commentaire du run partagé dans scripts-tests.yml). Un sous-dossier
-    paquet (portant `__init__.py`) résout un nom qualifié et ne collisionne
-    pas : il n'est donc pas compté au niveau du parent.
-
-    Critère 3 de #25366 : « basenames dupliqués = 0 entre répertoires
-    découverts, `__init__.py` et `conftest.py` exceptés » — cette fonction
-    est la mesure de ce critère. T2 tranche chaque copie (copie unique,
-    surplus supprimé avec preuve, ou redirection d'import) ; ce sens ne
-    préjuge pas de l'équivalence de contenu des copies.
-
-    Paire tolérée quand TOUS ses répertoires portent un marqueur
-    CI-EXCLUDED (T1-finale #25366) : même symétrie que le tri des dossiers
-    (« les exclusions déclarées comptent comme triées »). Une collision qui
-    vit entièrement dans la population déclarée-exclue — deux
-    projets-exemple pédagogiques homonymes, par exemple — est connue et
-    écrite ; la compter rougirait un critère que le mécanisme dit déjà
-    tranché. Une collision MIXTE (un répertoire exclu, un répertoire vivant)
-    reste comptée : le répertoire vivant collisionne réellement.
+    L'organe MESURE (les enfants `.py` directs de chaque répertoire
+    découvert) ; le module pur DÉCIDE (la collision, l'exemption
+    `__init__.py` / `conftest.py` et la tolérance de la paire entièrement
+    exclue).
     """
-    excluded = excluded or {}
-    by_basename: dict[str, set[str]] = {}
+    files_by_dir: dict[str, list[str]] = {}
     for d in discover_test_dirs(repo_root):
-        for py in (repo_root / d).glob("*.py"):
-            if py.name in BASENAME_EXEMPT:
-                continue
-            by_basename.setdefault(py.name, set()).add(d)
-    return {
-        name: sorted(dirs)
-        for name, dirs in sorted(by_basename.items())
-        if len(dirs) > 1 and not all(d in excluded for d in dirs)
-    }
+        files_by_dir[d] = sorted(
+            py.name for py in (repo_root / d).glob("*.py")
+        )
+    return inventory.duplicate_basename_collisions(files_by_dir, excluded)
 
 
 def coverage_without_testpaths(
@@ -1114,81 +925,16 @@ def judge_inventory_against_baseline(
 ) -> list[str]:
     """T4 : la dette de la baseline est tolérée, le NOUVEAU rougit.
 
-    - dossier non trié : toléré ssi listé dans la baseline ;
-    - basename dupliqué : toléré ssi ses répertoires sur l'arbre sont
-      un SOUS-ENSEMBLE de ceux de la baseline — retirer une copie
-      (progression T2) verdit, en ajouter une (croissance latérale,
-      invisible au simple compte de basenames) rougit ;
-    - le sixième sens (convergence CI -> testpaths) n'est PAS baseliné :
-      mesuré à zéro sur main (critère 1 tranché en T1), toute récidive
-      rougit sans tolérance.
+    Le module pur DÉCIDE (ce qui est toléré, ce qui réduit la dette, ce qui
+    rougit) et REND les lignes, que l'organe imprime telles quelles. Le
+    retour porte les findings nouveaux.
     """
-    failures: list[str] = []
-
-    base_unwatched = set(baseline.get("unwatched", []))
-    for d in unwatched:
-        if d in base_unwatched:
-            print(f"  [baseline] dette connue (tolérée) : {d}")
-        else:
-            failures.append(
-                f"dossier de tests non trié, absent de la baseline : {d}"
-            )
-    for d in sorted(base_unwatched - set(unwatched)):
-        print(f"  [baseline] dette résorbée — régénérer la baseline : {d}")
-
-    base_dupes: dict[str, list[str]] = baseline.get(
-        "duplicate_basenames", {}
+    verdict = inventory.judge_inventory_against_baseline(
+        unwatched, dupes, unplayed, baseline
     )
-    for name, dirs in dupes.items():
-        if name not in base_dupes:
-            failures.append(
-                f"basename dupliqué NOUVEAU, absent de la baseline : "
-                f"{name} — {', '.join(dirs)}"
-            )
-            continue
-        extra = sorted(set(dirs) - set(base_dupes[name]))
-        if extra:
-            failures.append(
-                f"basename dupliqué en CROISSANCE : {name} porte des "
-                f"répertoires absents de la baseline : {', '.join(extra)}"
-            )
-        else:
-            removed = sorted(set(base_dupes[name]) - set(dirs))
-            if removed:
-                print(
-                    f"  [baseline] dette réduite — régénérer la baseline : "
-                    f"{name} ({', '.join(removed)} en moins)"
-                )
-            else:
-                print(f"  [baseline] dette connue (tolérée) : {name}")
-    for name in sorted(set(base_dupes) - set(dupes.keys())):
-        print(f"  [baseline] dette résorbée — régénérer la baseline : {name}")
-
-    base_unplayed = set(baseline.get("unplayed", []))
-    for f in unplayed:
-        if f in base_unplayed:
-            print(f"  [baseline] dette connue (tolérée) : {f}")
-        else:
-            failures.append(
-                "fichier de test non collecté NOUVEAU, absent de la "
-                f"baseline : {f}"
-            )
-    for f in sorted(base_unplayed - set(unplayed)):
-        print(f"  [baseline] dette résorbée — régénérer la baseline : {f}")
-
-    if failures:
-        print("Ratchet inventaire (#25366 T4) — findings NOUVEAUX :")
-        for f in failures:
-            print(f"  FAIL {f}")
-    elif unwatched or dupes:
-        print(
-            f"[ok] ratchet : aucun finding nouveau "
-            f"({len(unwatched)} dossier(s) non trié(s), "
-            f"{len(dupes)} basename(s) dupliqué(s), "
-            f"{len(unplayed)} fichier(s) non collecté(s) — dette de "
-            "baseline tolérée)"
-        )
-    return failures
+    for line in verdict["lines"]:
+        print(line)
+    return verdict["failures"]
 
 
 # --- #22735 : second sens, l'arborescence confrontée à la couverture ---
@@ -1422,29 +1168,13 @@ def workflow_targets_by_workflow(repo_root: Path) -> dict[str, set[str]]:
     return out
 
 
-# Point d'entree unique du cablage (#26736) : le run pytest partage de
-# scripts-tests.yml. Il est nomme quand aucun workflow ne cite de fichier
-# du repertoire du fichier non joue.
-ENTRY_POINT_WORKFLOW = ".github/workflows/scripts-tests.yml"
-
-
 def file_coverage(repo_root: Path, excluded: dict[str, str]) -> dict:
-    """Couverture par fichier : ce qui est joue, ce qui ne l'est pas.
+    """Couverture par fichier : ce qui est joué, ce qui ne l'est pas.
 
-    Un fichier est JOUE si l'un de ces quatre cas se presente :
-
-    - une cible-DOSSIER d'un workflow le contient (pytest collecte
-      recursivement le dossier) ;
-    - il est une cible-FICHIER d'un workflow ;
-    - il est sous un perimetre `test-cwd` (joue depuis son propre cwd --
-      matrice ICT) ;
-    - il est sous un chemin `CI-EXCLUDED` : DECLARE exclu, donc connu et
-      compte par le cliquet, mais pas joue (le cliquet le dit).
-
-    Le reste est NON JOUE : c'est la population invisible que l'EPIC
-    nomme. Pour chaque fichier non joue, l'organe nomme la jambe qui
-    POURRAIT le prendre (celle qui cite des fichiers du meme repertoire),
-    ou, a defaut, le point d'entree du cablage.
+    L'organe MESURE (les cibles de workflow, les répertoires joués, les
+    fichiers de test porteurs d'un item collectible) ; le module pur DÉCIDE
+    (ce qui est joué, ce qui est exclu, ce qui ne l'est pas, et quelle jambe
+    pourrait prendre chaque fichier non joué).
     """
     targets_by_wf = workflow_targets_by_workflow(repo_root)
     dir_targets: list[tuple[str, str]] = []
@@ -1455,47 +1185,17 @@ def file_coverage(repo_root: Path, excluded: dict[str, str]) -> dict:
                 file_targets.setdefault(target, []).append(wf)
             elif (repo_root / target).is_dir():
                 dir_targets.append((wf, target))
-    # Perimetres `test-cwd` : joues depuis leur propre cwd.
+    # Périmètres `test-cwd` : joués depuis leur propre cwd.
     for wf, perimeters in WORKFLOW_TEST_CWD.items():
         for perimeter in perimeters:
             if (repo_root / perimeter).is_dir():
                 dir_targets.append((wf, perimeter))
-
-    # Les workflows qui citent des FICHIERS d'un repertoire : c'est la
-    # jambe qui pourrait prendre un fichier voisin non cite.
-    legs_by_dir: dict[str, list[str]] = {}
-    for target, wfs in file_targets.items():
-        legs_by_dir.setdefault(str(Path(target).parent.as_posix()), []).extend(wfs)
-
-    unplayed: list[dict] = []
-    collected = 0
-    excluded_count = 0
-    for rel, items in discover_test_files(repo_root).items():
-        if any(rel == ex or rel.startswith(ex + "/") for ex in excluded):
-            excluded_count += 1
-            continue
-        leg = None
-        for wf, directory in dir_targets:
-            if rel.startswith(directory + "/"):
-                leg = wf
-                break
-        if leg is None:
-            leg = next((wf for wf in file_targets.get(rel, [])), None)
-        if leg is not None:
-            collected += 1
-            continue
-        candidates = sorted(set(legs_by_dir.get(
-            str(Path(rel).parent.as_posix()), [])))
-        unplayed.append({
-            "path": rel,
-            "items": items,
-            "candidates": candidates or [ENTRY_POINT_WORKFLOW],
-        })
-    return {
-        "collected": collected,
-        "excluded": excluded_count,
-        "unplayed": unplayed,
-    }
+    return inventory.file_coverage_verdict(
+        dir_targets,
+        file_targets,
+        discover_test_files(repo_root),
+        excluded,
+    )
 
 
 def excluded_population(repo_root: Path, excluded: dict[str, str]) -> dict:

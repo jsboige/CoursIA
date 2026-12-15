@@ -16,13 +16,13 @@ chaque carnet porte sa propre méthodologie et ses propres sorties.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Oversight-Scaling-Laws-Nim](Oversight-Scaling-Laws-Nim.ipynb) | Le carnet de tête : mesure empirique sur le jeu de Nim modifié, stratégie résolue par force brute, win rates contre un joueur parfait, fit des lois d'échelle. | Découverte | [GenAI Security](../README.md) |
-| 2 | [Oversight-Scaling-Laws-Analytics](Oversight-Scaling-Laws-Analytics.ipynb) | Étend le premier carnet en appliquant les formules analytiques de R12 sur un balayage paramétrique exhaustif. | Découverte | [GenAI Security](../README.md) |
-| 3 | [Oversight-Scaling-Laws-Statistics](Oversight-Scaling-Laws-Statistics.ipynb) | Le module statistique consolidé : validation de l'inversion Elo sur données contrôlées et consolidation des carnets antérieurs du parcours. | Découverte | [GenAI Security](../README.md) |
-| 4 | [Oversight-Scaling-Laws-Wargames](Oversight-Scaling-Laws-Wargames.ipynb) | Le scénario Wargames de R12, section 5, en simulation stochastique pure, sans LLM externe. | Découverte | [GenAI Security](../README.md) |
-| 5 | [Backdoor-Code-From-Scratch](Backdoor-Code-From-Scratch.ipynb) | L'autre face de la série : un pipeline de backdoor construit et mesuré de bout en bout. | Découverte | [GenAI Security](../README.md) |
-| 6 | [Backdoor-Dormant-Neurons](Backdoor-Dormant-Neurons.ipynb) | La porte dérobée par les poids : la reprogrammation d'un neurone dormant, mesurée de bout en bout (ASR, fuite, dérive bénigne). | Recherche | [GenAI Security](../README.md) |
-| 7 | [Backdoor-Detection-Spectral-Clustering](Backdoor-Detection-Spectral-Clustering.ipynb) | La détection de la porte par **activation** : signature spectrale (Tran) et clustering des activations (Chen) sur un petit classifieur de texte empoisonné, nettoyage et mesure multi-graine, limite du déclencheur paraphrasé. | Recherche | [GenAI Security](../README.md) |
+| 1 | [Oversight-Scaling-Laws-Nim-Python](Oversight-Scaling-Laws-Nim-Python.ipynb) | Le carnet de tête : mesure empirique sur le jeu de Nim modifié, stratégie résolue par force brute, win rates contre un joueur parfait, fit des lois d'échelle. | Découverte | [GenAI Security](../README.md) |
+| 2 | [Oversight-Scaling-Laws-Analytics-Python](Oversight-Scaling-Laws-Analytics-Python.ipynb) | Étend le premier carnet en appliquant les formules analytiques de R12 sur un balayage paramétrique exhaustif. | Découverte | [GenAI Security](../README.md) |
+| 3 | [Oversight-Scaling-Laws-Statistics-Python](Oversight-Scaling-Laws-Statistics-Python.ipynb) | Le module statistique consolidé : validation de l'inversion Elo sur données contrôlées et consolidation des carnets antérieurs du parcours. | Découverte | [GenAI Security](../README.md) |
+| 4 | [Oversight-Scaling-Laws-Wargames-Python](Oversight-Scaling-Laws-Wargames-Python.ipynb) | Le scénario Wargames de R12, section 5, en simulation stochastique pure, sans LLM externe. | Découverte | [GenAI Security](../README.md) |
+| 5 | [Backdoor-Code-From-Scratch-Python](Backdoor-Code-From-Scratch-Python.ipynb) | L'autre face de la série : un pipeline de backdoor construit et mesuré de bout en bout. | Découverte | [GenAI Security](../README.md) |
+| 6 | [Backdoor-Dormant-Neurons-Python](Backdoor-Dormant-Neurons-Python.ipynb) | La porte dérobée par les poids : la reprogrammation d'un neurone dormant, mesurée de bout en bout (ASR, fuite, dérive bénigne). | Recherche | [GenAI Security](../README.md) |
+| 7 | [Backdoor-Detection-Spectral-Clustering-Python](Backdoor-Detection-Spectral-Clustering-Python.ipynb) | La détection de la porte par **activation** : signature spectrale (Tran) et clustering des activations (Chen) sur un petit classifieur de texte empoisonné, nettoyage et mesure multi-graine, limite du déclencheur paraphrasé. | Recherche | [GenAI Security](../README.md) |
 
 Chaque carnet porte, en fin de corps, sa ligne de navigation vers le précédent,
 cet index et le suivant.

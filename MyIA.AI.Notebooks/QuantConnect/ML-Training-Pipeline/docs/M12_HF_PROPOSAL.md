@@ -161,9 +161,9 @@ Honnêteté des rapports (cf `verify-before-claiming`) : verdict **BEATS / NO BE
 - **Seeds = no-op** — le pipeline OLS est déterministe ; les « 12 combos » sont en réalité **3 horizons indépendants**. Pas de sign-test fallacieux sur 12.
 - **Effet source** — l'horaire Bitstamp de cette comparaison (~0.57) diffère de l'horaire KEEPER multi-source Coinbase/Binance (~0.75, full period) : effet source/période, **n'invalide pas** le delta intra-Bitstamp (les deux fréquences proviennent du même tick).
 
-**Reproductibilité** : `scripts/minute_loader.py` + `scripts/m12_hf_har_rv_j.py` + `scripts/m12_hf_compare.py` ; démonstration pédagogique exécutée dans `research/research_m12_hf_btc_local.ipynb` (outputs réels, 0 QCC, CPU-only).
+**Reproductibilité** : `scripts/minute_loader.py` + `scripts/m12_hf_har_rv_j.py` + `scripts/m12_hf_compare.py` ; démonstration pédagogique exécutée dans `research/QCResearch-17-M12-HF-BTC-Local-Python.ipynb` (outputs réels, 0 QCC, CPU-only).
 
-**Recommandation** : le verdict BTC tranche la question scientifique centrale (« la fréquence d'échantillonnage plafonnait-elle M12 ? ») par **oui** — mais via l'estimateur RV, pas via les sauts. L'extension multi-coin (spec QC Cloud `research_m12_har_rv_j_minute.ipynb`, INTRINSIC-blocked cloud) confirmerait la généralisation.
+**Recommandation** : le verdict BTC tranche la question scientifique centrale (« la fréquence d'échantillonnage plafonnait-elle M12 ? ») par **oui** — mais via l'estimateur RV, pas via les sauts. L'extension multi-coin (spec QC Cloud `QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb`, INTRINSIC-blocked cloud) confirmerait la généralisation.
 
 ---
 

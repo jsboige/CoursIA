@@ -33,6 +33,7 @@ main, sans etat verifie.
 
 Usage :
     python scripts/ci/measure_checkout_volume.py --path .
+    python scripts/ci/measure_checkout_volume.py --path . --git-timeout-s 900
     python scripts/ci/measure_checkout_volume.py --mirror /home/<user>/.../objects-mirror.git \
         --gitconfig /home/<user>/.gitconfig --json
 """
@@ -53,7 +54,31 @@ GIB = 1024 * MIB
 
 # Delai maximal d'un appel git : un blocage devient une erreur lisible au lieu
 # de figer l'organe (mesure le 28/11 sur ce siege : 5 h 40 sans sortie).
-GIT_TIMEOUT_S = 120
+#
+# Le delai reste un PLAFOND, mais il doit etre reglable : sur un magasin de
+# 64,5 M objets, l'inventaire local (`cat-file --batch-all-objects`) depasse
+# 120 s et l'organe rendait une erreur au lieu d'une mesure (mesure du 14/12
+# sur ce siege, sur le clone principal). Deux portes, dans cet ordre :
+# l'option `--git-timeout-s`, puis la variable d'environnement
+# `COURSIA_GIT_TIMEOUT_S`. Une valeur illisible ou non positive retombe sur
+# le defaut : on ne desarme jamais le garde-fou du 28/11.
+GIT_TIMEOUT_S_DEFAULT = 120
+GIT_TIMEOUT_ENV = "COURSIA_GIT_TIMEOUT_S"
+
+
+def _timeout_depuis_environnement() -> int:
+    """Delai maximal lu dans l'environnement, ou le defaut si la valeur est illisible."""
+    brute = os.environ.get(GIT_TIMEOUT_ENV, "").strip()
+    if not brute:
+        return GIT_TIMEOUT_S_DEFAULT
+    try:
+        valeur = int(brute)
+    except ValueError:
+        return GIT_TIMEOUT_S_DEFAULT
+    return valeur if valeur > 0 else GIT_TIMEOUT_S_DEFAULT
+
+
+GIT_TIMEOUT_S = _timeout_depuis_environnement()
 
 # Chemins d'outillage : ce qu'un garde CI materialise reellement (scripts de
 # validation, workflows, documentation referencee, configuration du harnais).
@@ -610,13 +635,24 @@ def render_mirror(report: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global GIT_TIMEOUT_S
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--path", default=".", help="clone local a mesurer (mode clone)")
     parser.add_argument("--mirror", default=None, help="miroir bare a mesurer (mode miroir)")
     parser.add_argument("--gitconfig", default=None, help="fichier gitconfig a inspecter (mode miroir)")
     parser.add_argument("--big-blob-mib", type=float, default=BIG_BLOB_DEFAULT_MIB)
+    parser.add_argument("--git-timeout-s", type=int, default=None,
+                        help="delai maximal d'un appel git, en secondes "
+                             "(defaut : variable %s ou %d)"
+                             % (GIT_TIMEOUT_ENV, GIT_TIMEOUT_S_DEFAULT))
     parser.add_argument("--json", action="store_true", help="sortie JSON")
     args = parser.parse_args(argv)
+
+    if args.git_timeout_s is not None:
+        if args.git_timeout_s <= 0:
+            print("ERREUR : --git-timeout-s doit etre strictement positif", file=sys.stderr)
+            return 1
+        GIT_TIMEOUT_S = args.git_timeout_s
 
     try:
         if args.mirror:
