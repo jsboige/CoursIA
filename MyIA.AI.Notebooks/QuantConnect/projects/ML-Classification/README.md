@@ -9,7 +9,7 @@ Cette stratégie **nécessite un modèle pré-entraîné** stocké dans le QC Ob
 ### Étapes de configuration
 
 1. Ouvrir l'environnement de recherche QC
-2. Exécuter `research_classification.ipynb` pour entraîner le modèle
+2. Exécuter `QC-Py-Research-01-Classification-Python.ipynb` pour entraîner le modèle
 3. Sauvegarder le modèle dans l'ObjectStore via `qb.object_store.save_bytes()`
 4. Puis lancer cet algorithme en backtest
 

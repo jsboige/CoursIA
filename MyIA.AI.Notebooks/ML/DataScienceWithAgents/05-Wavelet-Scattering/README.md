@@ -106,7 +106,7 @@ Les précisions de classification citées par la sous-série dépendent de régl
 
 - [4.1 — Le neurone convolutif from scratch](../04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
 - [4.3 — Transfer learning](../04-Vision/4.3-TransferLearning-ResNet.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
-- [2.3 — Régression linéaire et régression logistique](../02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb) présente le modèle qui sert ici de sonde.
+- [2.3 — Régression linéaire et régression logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
 - Les séries [03-Deep-Learning](../03-Deep-Learning/README.md) et [04-Vision](../04-Vision/README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
 
 ## Ressources — tous niveaux
