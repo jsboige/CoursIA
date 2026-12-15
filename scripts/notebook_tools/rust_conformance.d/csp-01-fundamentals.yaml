@@ -53,6 +53,22 @@
 # 106 -> 108 cellules Python/Rust, 62 -> 64 C#), la correspondance est bijective
 # et verifiable par `git diff`. Les textes `absent:` gardent leurs references
 # d'origine (description de l'etat a la generation, comme les recalages 12-09/12-13).
+#
+# Fournée 2 du 2026-12-15 (#32074) : la cellule DEG est enfin MESUREE.
+# A la fournée 1, la section DEG a ete inseree dans les trois jumeaux sans
+# qu'aucune mesure du registre ne la vise : le registre comptait 39 mesures
+# avant comme apres, et la cellule DEG restait muette -- une divergence des
+# trois cotes sur cette cellule n'aurait pas rougi l'organe. Huit mesures la
+# visent desormais (`deg_*`), sur les trois cotes : les sept degres
+# (WA 2, NT 3, SA 5, Q 3, NSW 3, V 2, T 0), les trois choix du temoin
+# (chronologique WA, MRV Q, degre NT) et les trois compteurs (11 / 15 / 15).
+# La phrase de cloture n'est PAS comparee : elle ne porte pas la meme
+# affirmation sur les trois cotes (Python : les trois variantes sont valides ;
+# Rust et C# : la seule variante degre) -- l'ecart est declare dans la
+# mesure `deg_fin` et dans le body de la PR, il n'est pas masque par une
+# comparaison de booleens. Controle negatif mesure : une sortie perturbee
+# (16 au lieu de 15) fait rougir l'organe (rc=1, `deg_comparaison_degre`).
+
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
   python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb
@@ -363,6 +379,138 @@
           cell: 32
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
+    - id: deg_degres
+      description: "Degres des variables du graphe (cellule DEG 59) : les sept valeurs mesurees, dans l'ordre WA, NT, SA, Q, NSW, V, T"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(Degré des variables.*?)(?=Témoin)"
+          transform: digits
+        rust:
+          cell: 59
+          pattern: "(Degré des variables.*?)(?=Témoin)"
+          transform: digits
+        csharp:
+          cell: 34
+          pattern: "(Degré des variables.*?)(?=Témoin)"
+          transform: digits
+    - id: deg_temoin_chrono
+      description: "Cellule DEG 59 : la variable choisie par l'ordre chronologique (temoin SA = Rouge, NSW = Vert)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
+          transform: text
+    - id: deg_temoin_mrv
+      description: "Cellule DEG 59 : la variable choisie par MRV (temoin SA = Rouge, NSW = Vert)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
+          transform: text
+    - id: deg_temoin_degre
+      description: "Cellule DEG 59 : la variable choisie par le seul degre (temoin SA = Rouge, NSW = Vert)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
+          transform: text
+    - id: deg_comparaison_chrono
+      description: "Cellule DEG 59 : nombre d'affectations tentees par le backtracking chronologique (11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
+          transform: int
+        rust:
+          cell: 59
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
+          transform: int
+        csharp:
+          cell: 34
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
+          transform: int
+    - id: deg_comparaison_mrv
+      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante MRV (15) -- le libelle de la ligne differe entre les cotes ('+ MRV (LCV desactive)' cote Python, '+ MRV' cote Rust et C#), la valeur comparee est le compteur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
+          transform: int
+        rust:
+          cell: 59
+          pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
+          transform: int
+        csharp:
+          cell: 34
+          pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
+          transform: int
+    - id: deg_comparaison_degre
+      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante degre seul (15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
+          transform: int
+        rust:
+          cell: 59
+          pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
+          transform: int
+        csharp:
+          cell: 34
+          pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
+          transform: int
+    - id: deg_fin
+      description: "Cellule DEG 59 : la phrase de cloture -- le Python affirme la validite des TROIS variantes, les cotes Rust et C# celle de la seule variante degre : cote absent declare (mesure a la generation), la comparaison stricte porte sur les compteurs ci-dessus"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
+          transform: text
+        rust:
+          absent: "Le jumeau Rust ne dit pas la meme chose : sa phrase de cloture porte sur la seule variante degre ('Le degre seul trouve une solution valide : true'), la ou le jumeau Python porte sur les trois variantes. Ecart d'API assume et declare ; les valeurs mesurees (les sept degres, les trois choix du temoin, les compteurs 11/15/15) sont, elles, comparees sur les trois cotes (mesures deg_*)."
+        csharp:
+          absent: "Le jumeau C# ne dit pas la meme chose : sa phrase de cloture porte sur la seule variante degre ('Le degre seul trouve une solution valide : True'), la ou le jumeau Python porte sur les trois variantes. Ecart d'API assume et declare ; les valeurs mesurees (les sept degres, les trois choix du temoin, les compteurs 11/15/15) sont, elles, comparees sur les trois cotes (mesures deg_*)."
     - id: c59_text
       description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes"
       tolerance: 0
