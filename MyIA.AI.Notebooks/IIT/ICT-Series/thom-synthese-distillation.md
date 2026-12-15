@@ -1290,7 +1290,7 @@ Cette distillation reste au **grade C-documentaire** :
 
   1. **Pas de montée automatique** dissociation → obstruction cohomologique,
      sauf prérequis vérifiés (Kochen-Specker [#7290](https://github.com/jsboige/CoursIA/issues/7290),
-     Arrow `social_choice_lean`, scalaire falsifié cross-substrat).
+     Arrow `social_choice_core_lean`, scalaire falsifié cross-substrat).
      Cf. rectification A2 de
      [#7733](https://github.com/jsboige/CoursIA/issues/7733) et la
      grille 3-régimes

@@ -47,6 +47,14 @@ Usage:
     python check_pr_exercises.py --paths a.ipynb --json
     git diff --name-only BASE HEAD -- '*.ipynb' | python check_pr_exercises.py --stdin
     python check_pr_exercises.py --paths a.ipynb --base origin/main --head HEAD --pr-body-file body.md
+
+#32039 — Ratchet base-vs-PR
+---------------------------
+``--ratchet`` (avec ``--base`` obligatoire) ne rapporte que les findings
+**NOUVEAU** par rapport a la base : un carnet deja sous le seuil a la base
+(stock herite) n'est pas attribue a la PR ; un carnet absent de la base ou
+devenu sous le seuil est rapporte. Les ``parse_errors`` restent toujours
+rapportes (un carnet non lu n'est jamais excuse par un ratchet).
 """
 
 from __future__ import annotations
@@ -126,6 +134,10 @@ class CheckResult:
     # #18740 — credited examples perdues, agregees.
     credited_lost_total: int = 0
     credited_lost_unexempted_total: int = 0
+    # #32039 — ratchet base-vs-PR : les findings sous le seuil qui etaient
+    # DEJA sous le seuil a la base (stock herite) ne sont pas atribues a la PR.
+    ratchet_active: bool = False
+    ratchet_inherited: list[NotebookVerdict] = field(default_factory=list)
 
     def as_payload(self) -> dict:
         """Machine-readable payload for the workflow to decide the labels.
@@ -197,7 +209,40 @@ class CheckResult:
                 {"path": v.path, "status": v.credited_diff_status}
                 for v in (self.sub_threshold + self.ok + self.parse_errors)
             ],
+            # #32039 -- ratchet base-vs-PR : le bloc rend la distinction
+            # nouveau/herite lisible meme quand le compte "new" est 0 (un
+            # ratchet silencieux sur du stock herite doit se voir).
+            "ratchet": {
+                "active": self.ratchet_active,
+                "new": n_sub,
+                "inherited": len(self.ratchet_inherited),
+                "inherited_paths": [v.path for v in self.ratchet_inherited],
+            },
         }
+
+
+def _base_exercise_count(path: Path, base_ref: str) -> int | None:
+    """Nombre d'exercices de ``path`` a ``base_ref``, ou ``None`` si illisible.
+
+    #32039 — ``None`` couvre les deux cas « nouveau par rapport a la base » :
+    blob absent (carnet ajoute par la PR) et blob non analysable a la base.
+    Dans les deux cas le finding ne peut PAS etre attribue a du stock herite,
+    donc l'appelant le rapporte comme NOUVEAU. Un ratchet qui cacherait des
+    findings neuf derriere une base illisible serait vert pour la mauvaise
+    raison (le controle positif de #8814 s'applique aussi au ratchet).
+
+    La classification reste sur ``path`` (regles de repertoire), comme dans
+    ``check_notebooks`` : le blob temporaire de la base ne porte pas les
+    regles de repertoire.
+    """
+    try:
+        blob = _read_git_blob(base_ref, str(path).replace("\\", "/"))
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    cnt = count_exercises_in_notebook(blob)
+    if cnt.parse_error is not None:
+        return None
+    return cnt.count
 
 
 def check_notebooks(
@@ -206,6 +251,7 @@ def check_notebooks(
     head_ref: str = "",
     pr_body: str = "",
     base_path_of: dict[str, str] | None = None,
+    ratchet: bool = False,
 ) -> CheckResult:
     """Classify + count each path, bucketing by advisory status.
 
@@ -226,8 +272,16 @@ def check_notebooks(
     ``base:previousFilename`` against ``head:path`` instead of the same path on
     both sides (which would find nothing at the base and read as a full loss).
     Absent from the map, ``path`` is used for both sides -- the pre-rename case.
+
+    #32039 -- ``ratchet=True`` (with ``base_ref``) filters the sub-threshold
+    bucket down to NEW findings : a notebook already below its kind threshold
+    at the base is inherited stock and is not attributed to the PR (it is
+    recorded in ``ratchet_inherited`` for transparency). A notebook absent
+    from the base, or that fell below the threshold, is reported. Parse
+    errors are never filtered by the ratchet.
     """
     result = CheckResult()
+    result.ratchet_active = bool(ratchet and base_ref and _HAS_CREDITED)
     # Pré-calcul des exemptions une seule fois (cf. #18740).
     exemption_index: set[tuple] = set()
     if pr_body and _HAS_CREDITED:
@@ -328,6 +382,20 @@ def check_notebooks(
             result.sub_threshold.append(verdict)
         else:
             result.ok.append(verdict)
+
+    # #32039 -- filtre ratchet : un finding sous le seuil n'est attribue a la
+    # PR que s'il est NOUVEAU par rapport a la base. Le stock herite (deja
+    # sous le seuil a la base) est conserve dans ratchet_inherited pour la
+    # transparence du payload, mais ne porte pas le label.
+    if result.ratchet_active and result.sub_threshold:
+        kept: list[NotebookVerdict] = []
+        for v in result.sub_threshold:
+            base_cnt = _base_exercise_count(Path(v.path), base_ref)
+            if base_cnt is None or base_cnt >= v.threshold:
+                kept.append(v)
+            else:
+                result.ratchet_inherited.append(v)
+        result.sub_threshold = kept
     return result
 
 
@@ -346,6 +414,13 @@ def _render_text(result: CheckResult) -> str:
         f"Out of corpus       : {s['out_of_corpus']}",
         f"Below threshold     : {s['below_threshold']}",
         f"Unverified (parse)  : {s['unverified']}",
+    ]
+    if result.ratchet_active:
+        lines.append(
+            f"Ratchet (base)       : {s['below_threshold']} new, "
+            f"{len(result.ratchet_inherited)} inherited (not attributed)"
+        )
+    lines += [
         f"#18740 credited lost: {s['credited_lost_total']} "
         f"(unexempted: {s['credited_lost_unexempted']})",
     ]
@@ -451,7 +526,15 @@ def main(argv: list[str] | None = None) -> int:
         "--pr-body-file", default="",
         help="Chemin vers le body PR (pour lire les exemptions exemples-loss:).",
     )
+    # #32039 -- ratchet base-vs-PR.
+    parser.add_argument(
+        "--ratchet", action="store_true",
+        help="Ne rapporte que les findings NOUVEAU vs la base (--base requis). "
+             "Le stock herite (deja sous le seuil a la base) n'est pas attribue.",
+    )
     args = parser.parse_args(argv)
+    if args.ratchet and not args.base:
+        parser.error("--ratchet requiert --base (le ratchet se mesure contre une base)")
 
     paths = _collect_paths(args.paths, args.stdin)
     pr_body = ""
@@ -472,6 +555,7 @@ def main(argv: list[str] | None = None) -> int:
 
     result = check_notebooks(
         paths, base_ref=args.base, head_ref=args.head, pr_body=pr_body,
+        ratchet=args.ratchet,
     )
     if args.json_out:
         print(json.dumps(result.as_payload(), indent=2, ensure_ascii=False))

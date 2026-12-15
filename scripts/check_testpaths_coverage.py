@@ -155,6 +155,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "scripts/secrets/tests",
         "scripts/notebook_tools/tests",
         "scripts/lean/tests",
+        # scripts/coordination/tests : suite neuve de #32251 (tapis des
+        # portages Rust) -- tests purs, stdlib + pytest seuls, aucun reseau
+        # et aucun `gh` (le corpus du pool est construit a la main ; le seul
+        # test qui lit le depot verifie un invariant, pas un compte fige).
+        "scripts/coordination/tests",
         "scripts/translation/tests",
         "scripts/audit/tests",
         # scripts/fallacy_detection/tests : dir entier (#17580) — la garde
@@ -216,6 +221,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # bloc pytest littéral de ce workflow, ce dict — plutôt que déclaré en
         # dette tolérée : un test ajouté pour prouver un plafond doit tourner.
         "MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests",
+        # PCA-StatArbitrage/tests (#31791) : dossier neuf apporté avec le test
+        # d'équivalence de `residuals.pca_residuals` (numpy, pandas,
+        # scikit-learn, zéro réseau ; 15 tests). Câblé des trois côtés dans la
+        # même PR : testpaths, bloc pytest littéral de ce workflow, ce dict.
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests",
         # BitcoinRegimeGate-QC/tests (#27482) : marqueur CI-EXCLUDED leve. Le
         # tri T1 l'avait range en « classe hypothesis » ; son fichier unique
         # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
@@ -388,10 +398,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # que CE fichier était alors tenu par la PR ouverte #30958 ; celle-ci a
     # fusionné le 2026-12-07, l'écart se referme ici. Plancher mesuré sur les
     # neuf cibles : 323.
-    # Reste dû et non traité ici : `test_recipe_language.py` (40 tests) est joué
-    # par la jambe depuis #26242 étape 1 mais toujours absent de cette liste
-    # (déclaration différée, #29450 tenait le fichier) -- écart de déclaration
-    # à refermer par la lane qui porte cette étape.
+    # `test_recipe_language.py` (40 tests) : joué par la jambe depuis #26242
+    # étape 1, sa déclaration ici avait été différée parce que #29450 tenait
+    # ce fichier ; ce motif est expiré (#29450 fusionné), l'écart se referme
+    # dans la PR qui porte cette étape -- la cible apparaît déjà verbatim dans
+    # les deux blocs `run:` du workflow (pytest et collect-only du plancher).
     # #30417 tranche 3 : `test_recipe_evolution.py` (26 tests) rejoint la jambe
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
@@ -404,6 +415,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],
