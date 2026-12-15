@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -51,7 +51,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
   role: open_subject
   justification: "6 exercices énoncés et stubbés (cellules 18, 20, 26, 48, 50, 52 — marqueurs « TODO etudiant », corps exécutable) après la fusion #23588 qui a joint l'ancien 05c ; le corps du carnet porte la mesure complète (sections 2 à 7) mais l'étudiant a un travail à produire — le 0 du compteur d'exercices mesuré en #15080 §5 ne vaut plus (relu firsthand 2026-10-30)"
 
-- notebook_path: GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb
+- notebook_path: GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb
   role: open_subject
   justification: "énoncé de challenge (5 images nommées, OUTPUT_DIR, 0.5 pts, soumission par PR) ; a reçu depuis 5 cellules de code exécutées avec stubs C.1 (3 exercices « a completer », OUTPUT_DIR défini cells 4/7/12) — le livrable reste le travail étudiant. NB : chemin déplacé depuis GenAI/Texte/ (le catalogue référence déjà Video/01-Foundation/)"
   # role note: challenge enoncé + 3 exercices stubbés a completer -> le sujet est le livrable etudiant

@@ -50,6 +50,13 @@ de hash invalidees par cette reecriture sont rafraichies dans la meme passe
 `notebook` ne touche a aucun hash, une ligne non reecrite reste identique
 octet par octet.
 
+BASELINE DE DENSITE (#32047) : en `--apply`, les cles renommees sont deplacees
+dans `pedagogy_density_baseline.json` (ou son fragment proprietaire) via
+`pedagogy_density.py --update-baseline --move-key OLD NEW` : valeur conservee
+telle quelle, aucune re-mesure, ordre canonique et fins de ligne du fichier
+inchanges. Les surfaces `.qmd` sont balayees ; les fixtures et exemples declares
+non referents vivent dans `FIXTURES_DECLARED` (liste fermee).
+
 HOOKS PRE-COMMIT : les commits de l'outil passent par les hooks du depot. Un
 hook qui CORRIGE un fichier indexe (fix-hr-separator sur un carnet renomme) ou
 qui REFUSE un fichier entier (check-subprocess-encoding sur un script dont un
@@ -93,7 +100,9 @@ import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
 # #31801 / c0337 : le filtre de serie --prefix lit le prefixe (y compris les
 # prefixees a tiret, QC-Py, Argumentation-Obs) par le canon partage.
-from naming_canon import SERIES_NUM_RE  # noqa: E402
+# #31973 : `STEM_RE` et `naming_canon.SERIES_NUM_RE` jugent la meme grammaire
+# de prefixe -- ils lisent le MEME fragment, jamais une copie.
+from naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # noqa: E402
 
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
@@ -220,9 +229,25 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # de fichiers cites verbatim a leur date. Les chemins y sont des faits
     # d'alors ; les reecrire fabriquerait une PR qui n'a jamais porte ce nom.
     "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
+    # #32047 : fixtures et exemples dont l'ANCIEN nom est le SUJET du test ou
+    # de la docstring. Les reecrire pendant #27170 a casse 5 tests (fixtures,
+    # table d'auto-tests, exemple de docstring). La liste fermee reste le
+    # mecanisme (I4) ; ces quatre surfaces sont declarees non-referentes.
+    "scripts/notebook_tools/tests/test_inventory_names_strict.py",
+    "scripts/notebook_tools/tests/test_check_lib_versions.py",
+    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/check_duplicate_notebook_index.py",
 )
 
-STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+# #31973 : le prefixe est la SEQUENCE de tokens a tiret du canon partage
+# (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs` : 79 carnets, #31801), pas un
+# token unique. Un token qui ouvre par un CHIFFRE n'en fait pas partie, donc
+# `Audio-04-01-Titre` reste `prefix=Audio, num=04`. Mesure #31813 (tranche
+# QuantConnect/Python) : le token unique refusait les 70 cibles QC-Py, les
+# annoncait « hors grammaire de serie » et promettait un second renommage.
+STEM_RE = re.compile(
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+    r"(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 
 # Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
 # est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
@@ -451,6 +476,14 @@ def target_violation(new_name: str) -> str | None:
     m = STEM_RE.match(stem)
     if not m:
         return "hors grammaire de serie (prefixe absent, index en tete ou separateur _)"
+    prefix = m.group("prefix")
+    # #31973 : un prefixe a PLUSIEURS tokens qui porte un mot de noyau
+    # (`Z3-Python-13-...`) n'est pas un identifiant de serie -- le mot y est un
+    # infixe du nom. La grammaire a un token refusait ce nom (« hors grammaire
+    # »), donc la cible tombait deja en A TRANCHER ; l'elargissement du prefixe
+    # lui garde ce verdict (review #17801 point 3) au lieu de la proposer.
+    if "-" in prefix and _KERNEL_INFIX_RE.search(prefix):
+        return "mot de noyau en infixe du titre"
     core = _FINAL_KERNEL_RE.sub("", m.group("title"))
     core = PART_RE.sub("", core)
     if _KERNEL_INFIX_RE.search(core):
@@ -904,6 +937,10 @@ _TEXT_SUFFIXES = frozenset({
     # tables de translation) -- sans cette surface, un renommage laissait un
     # renvoi vers un fichier qui n'existe plus, en silence.
     ".tsv",
+    # #32047 : `.qmd` (Quarto) cite des carnets dans ses tableaux de parcours
+    # (`docs/parcours.qmd`) ; sans cette surface, le lien casse n'etait vu
+    # qu'en CI apres la tranche.
+    ".qmd",
 })
 
 
@@ -1669,6 +1706,63 @@ def _default_ledger_slug(repo: Path) -> str:
 # Organes de fin de passe
 # ---------------------------------------------------------------------------
 
+def move_density_baseline_keys(pairs: list[tuple[str, str]],
+                               repo: Path | None = None) -> list[str] | None:
+    """Move the pedagogy-density baseline keys for a rename (#32047).
+
+    Delegates to ``pedagogy_density.py --update-baseline --move-key OLD NEW``
+    (value carried verbatim, no re-measure, canonical order, EOL preserved).
+    Returns the repo-relative paths written (possibly empty), or ``None`` when
+    the organ refused -- the caller must not commit a half-written baseline.
+    """
+    repo = repo or repo_root()
+    density = repo / "scripts" / "notebook_tools" / "pedagogy_density.py"
+    if not density.is_file():
+        return []
+    # Only the pairs the baseline actually keys: an unkeyed notebook has no
+    # key to move, and the strict --move-key organ refuses an absent source.
+    baseline = density.with_name("pedagogy_density_baseline.json")
+    keyed: set[str] = set()
+    try:
+        if baseline.is_file():
+            keyed |= set((json.loads(baseline.read_text(encoding="utf-8"))
+                          .get("notebooks") or {}))
+        fragments_dir = density.with_name("pedagogy_density_baseline.d")
+        if fragments_dir.is_dir():
+            for fragment in sorted(fragments_dir.glob("*.json")):
+                try:
+                    keyed |= set((json.loads(fragment.read_text(encoding="utf-8"))
+                                  .get("notebooks") or {}))
+                except (OSError, ValueError):
+                    continue
+    except (OSError, ValueError):
+        return None
+    pairs_to_move = [(old, new) for old, new in pairs if old in keyed]
+    if not pairs_to_move:
+        return []
+    argv = [sys.executable or "python", str(density), "--update-baseline"]
+    for old, new in pairs_to_move:
+        argv += ["--move-key", old, new]
+    r = subprocess.run(argv, cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        print(f"[baseline] deplacement refuse rc={r.returncode} : "
+              f"{(r.stdout + r.stderr).strip()[:300]}")
+        return None
+    written: list[str] = []
+    for line in (r.stdout or "").splitlines():
+        if not line.startswith("Baseline written: "):
+            continue
+        raw = line.split(": ", 1)[1].strip()
+        try:
+            rel = (repo / raw).resolve().relative_to(repo.resolve()).as_posix()
+        except ValueError:
+            continue
+        if rel not in written:
+            written.append(rel)
+    return sorted(written)
+
+
 def organ_argv() -> list[list[str]]:
     py = sys.executable or "python"
     base = "scripts/notebook_tools"
@@ -1932,7 +2026,14 @@ def main(argv: list[str] | None = None) -> int:
         if n:
             done[rel] = n
     ledger_path = append_ledger(pairs, a.lane, repo, slug=a.ledger_slug)
-    touched2 = sorted(done) + [str(ledger_path)]
+    # #32047 : la baseline de densite deplace ses cles avec le renommage, sans
+    # re-mesure (le contenu du carnet n'a pas change) et sans perdre les fins
+    # de ligne du fichier.
+    baseline_written = move_density_baseline_keys(pairs, repo)
+    if baseline_written is None:
+        print("BASELINE NON DEPLACEE -- refus d'appliquer le commit 2")
+        return 1
+    touched2 = sorted(done) + [str(ledger_path)] + baseline_written
     msg2 = (f"rename(#16231): referents reecrits par surface ({len(done)} fichiers)\n\n"
             f"Cellules de code citees : jamais reecrites (re-execution C.2 due).\n"
             f"Sorties commitees : jamais touchees.")

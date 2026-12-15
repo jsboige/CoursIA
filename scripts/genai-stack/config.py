@@ -192,11 +192,11 @@ REQUIRED_NATIVE_NODES = [
 NOTEBOOK_SERVICE_MAP = {
     # --- Image (existant) ---
     "cloud": [
-        "00-1-Environment-Setup.ipynb",
-        "00-2-Docker-Services-Management.ipynb",
-        "00-3-API-Endpoints-Configuration.ipynb",
-        "00-4-Environment-Validation.ipynb",
-        "00-5-ComfyUI-Local-Test.ipynb",
+        "GenAIEnv-00-1-Environment-Setup-Python.ipynb",
+        "GenAIEnv-00-2-Docker-Services-Management-Python.ipynb",
+        "GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
+        "GenAIEnv-00-4-Environment-Validation-Python.ipynb",
+        "GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb",
         "01-1-Generation-Image-Texte-API.ipynb",
         "01-2-Generation-Image-API.ipynb",
         "01-3-Basic-Image-Operations.ipynb",
@@ -260,38 +260,38 @@ NOTEBOOK_SERVICE_MAP = {
 
     # --- Video ---
     "video_api": [
-        "01-2-Comprehension-Video-API.ipynb",
-        "04-3-Sora-API-Cloud-Video.ipynb",
+        "Video-01-2-Comprehension-Video-API-Python.ipynb",
+        "Video-04-3-Sora-API-Cloud-Video-Python.ipynb",
     ],
     "video_local": [
-        "01-1-Video-Operations-Basics.ipynb",
+        "Video-01-1-Video-Operations-Basics-Python.ipynb",
     ],
     "video_qwenvl": [
-        "01-3-Comprehension-Video-Locale.ipynb",
+        "Video-01-3-Comprehension-Video-Locale-Python.ipynb",
     ],
     "video_enhance": [
-        "01-4-Video-Enhancement.ipynb",
+        "Video-01-4-Video-Enhancement-Python.ipynb",
     ],
     "video_diffusion_light": [
-        "02-2-Generation-Video-Legere.ipynb",
-        "02-3-Wan-Video-Generation.ipynb",
-        "02-4-Image-to-Video-Diffusion.ipynb",
+        "Video-02-2-Generation-Video-Legere-Python.ipynb",
+        "Video-02-3-Wan-Video-Generation-Python.ipynb",
+        "Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
     ],
     "video_diffusion_heavy": [
-        "01-5-Generation-Text-to-Video-Intro.ipynb",
-        "02-1-Generation-Video-Locale.ipynb",
+        "Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb",
+        "Video-02-1-Generation-Video-Locale-Python.ipynb",
     ],
     "video_orchestration": [
-        "03-1-Multi-Model-Video-Comparison.ipynb",
-        "03-2-Video-Workflow-Orchestration.ipynb",
+        "Video-03-1-Multi-Model-Video-Comparison-Python.ipynb",
+        "Video-03-2-Video-Workflow-Orchestration-Python.ipynb",
     ],
     "video_comfyui": [
-        "03-3-ComfyUI-Video-Workflows.ipynb",
+        "Video-03-3-ComfyUI-Video-Workflows-Python.ipynb",
     ],
     "video_apps": [
-        "04-1-Educational-Video-Generation.ipynb",
-        "04-2-Creative-Video-Workflows.ipynb",
-        "04-4-Production-Video-Pipeline.ipynb",
+        "Video-04-1-Educational-Video-Generation-Python.ipynb",
+        "Video-04-2-Creative-Video-Workflows-Python.ipynb",
+        "Video-04-4-Production-Video-Pipeline-Python.ipynb",
     ],
 }
 
