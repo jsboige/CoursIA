@@ -68,25 +68,25 @@ Ces deux variantes reprennent le NotebookMaker introduit en 10 et ajoutent des m
 
 ## Démos interactives (curriculum)
 
-Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font partie du curriculum (exercices stub inclus), mais sont listés à part car ils ne suivent pas la numérotation principale 01-11.
+Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font partie du curriculum (exercices stub inclus), mais sont listés à part : leurs numéros (12 à 18) prolongent la numérotation sans faire partie du parcours principal 01-11.
 
 | Notebook | Langage | Contenu | Exercices |
 |----------|---------|---------|-----------|
-| [Semantic-kernel-AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
-| [Créateur de mail personnalisé](Créateur%20de%20mail%20personnalisé.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
-| [fort-boyard-csharp](fort-boyard-csharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
-| [fort-boyard-python](fort-boyard-python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (TerminationStrategy personnalisee) | 3 |
-| [Semantic-fleet-Radix-PromptMatcher](Semantic-fleet-Radix-PromptMatcher.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
-| [Semantic-fleet-MultiConnector-Routing](Semantic-fleet-MultiConnector-Routing.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
-| [Semantic-fleet-Claudish-Routing](Semantic-fleet-Claudish-Routing.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |
+| [SemanticKernel-12-AutoInteractive-CSharp](SemanticKernel-12-AutoInteractive-CSharp.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
+| [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
+| [SemanticKernel-14-Fort-Boyard-CSharp](SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
+| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (TerminationStrategy personnalisee) | 3 |
+| [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
+| [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
+| [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |
 
 ## Templates
 
 | Template | Description |
 |----------|-------------|
-| [Notebook-Template](Notebook-Template.ipynb) | Template de base C# |
-| [Workbook-Template](Workbook-Template.ipynb) | Template workbook C# |
-| [Workbook-Template-Python](Workbook-Template-Python.ipynb) | Template Python |
+| [SemanticKernel-90-Notebook-Template-Python](SemanticKernel-90-Notebook-Template-Python.ipynb) | Gabarit de base du NotebookMaker Python (10, 10a, 10b), noyau `python3` |
+| [SemanticKernel-91-Workbook-Template-CSharp](SemanticKernel-91-Workbook-Template-CSharp.ipynb) | Template workbook C# |
+| [SemanticKernel-91-Workbook-Template-Python](SemanticKernel-91-Workbook-Template-Python.ipynb) | Template Python |
 
 ## Artefacts générés (hors curriculum)
 
@@ -94,10 +94,10 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 
 | Fichier | Nature | Origine |
 |---------|--------|---------|
-| [Notebook-Generated](Notebook-Generated.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) / [AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) |
-| `Créateur de mail personnalisé_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [Créateur de mail personnalisé](Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
+| [SemanticKernel-99-Notebook-Generated-Python](SemanticKernel-99-Notebook-Generated-Python.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) / [AutoInteractive](SemanticKernel-12-AutoInteractive-CSharp.ipynb) |
+| `SemanticKernel-13-Createur-Mail-Personnalise-Python_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
 
-Le notebook canonique « Créateur de mail personnalisé » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
+Le notebook canonique « SemanticKernel-13-Createur-Mail-Personnalise-Python » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
 
 ## Prérequis
 
@@ -204,6 +204,10 @@ Le fil rouge de cette série est le NotebookMaker, un système multi-agents qui 
 4. **Interopérabilité et NotebookMaker (09-11)** : [09](SemanticKernel-09-Building-CLR-Python.ipynb) prépare l'interop Python/C#. [10](SemanticKernel-10-NotebookMaker-Python.ipynb) assemble le système à 3 agents (Admin, Coder, Reviewer), puis [11](SemanticKernel-11-A2A-Python.ipynb) explore le protocole Agent2Agent. Les versions facultatives [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) et [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) approfondissent le mode batch et sa paramétrisation Papermill.
 
 ### Historique des versions
+
+### Décembre 2026
+
+- Renommage de tous les carnets au canon de la série (`SemanticKernel-NN-<Titre>-<Langage>`), avec un identifiant stable par carnet. Les gabarits portent les numéros 90-91 et la sortie du générateur le numéro 99 ; les anciens noms sont conservés dans le registre des renommages (`docs/reference/rename-ledger.d/`).
 
 ### Février 2026
 
