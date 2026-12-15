@@ -42,13 +42,13 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 
 ## Jalons et navigation
 
-- **Premier jalon : F2 — PINN**, avec Burgers en problème direct, inverse et via DeepXDE : [issue #32269](https://github.com/jsboige/CoursIA/issues/32269). [Numérique-01](../Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) et [Numérique-01b](../Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) en sont les témoins classiques ; [Fourier Features](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) éclaire le biais spectral des cas 06, 07 et 13.
+- **Jalon F2 — PINN (en cours)** : Burgers en problème direct, inverse et via DeepXDE : [issue #32269](https://github.com/jsboige/CoursIA/issues/32269). [Numérique-01](../Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) et [Numérique-01b](../Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) sont des références classiques pour les schémas numériques ; leurs exemples de Burgers sont inviscides et ne constituent pas des comparateurs d’erreur pour Burgers visqueuse. [Fourier Features](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) éclaire le biais spectral des cas 06, 07 et 13.
 - **F0 — porte d'entrée mathématique :** [issue #32268](https://github.com/jsboige/CoursIA/issues/32268) ; [carnet 00 — Révision mathématique](PhysiqueML-00-Revue-Mathematique-Python.ipynb).
 - **F1 et F3–F10 :** les filles restent suivies dans le cadre parent [#31341](https://github.com/jsboige/CoursIA/issues/31341). Leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
 
 ## Jumeaux C# et niveau de parité
 
-Le premier jalon F2 est livré en Python ; son jumeau C# constitue un grain distinct. Pour les méthodes autodiff concernées (05, 06, 07, 13 et 18), le jumeau C# vise une **parité sémantique** : passage avant, calcul de la perte et contrôle des gradients par différences finies, sans prétendre fournir un moteur d'autodiff .NET. Les différences avec l'implémentation Python restent explicites dans le carnet et dans les métadonnées de conformité (`parity_level: semantic`).
+Le jalon F2 est produit en Python ; son jumeau C# constitue un grain distinct. Pour les méthodes autodiff concernées (05, 06, 07, 13 et 18), le jumeau C# vise une **parité sémantique** : passage avant, calcul de la perte et contrôle des gradients par différences finies, sans prétendre fournir un moteur d'autodiff .NET. Les différences avec l'implémentation Python restent explicites dans le carnet et dans les métadonnées de conformité (`parity_level: semantic`).
 
 ## Objectifs d'apprentissage
 
