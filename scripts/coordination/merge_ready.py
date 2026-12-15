@@ -634,6 +634,25 @@ def _est_un_timeout(motif: str | None) -> bool:
     """Indique si un motif de verdict nomme un delai expire."""
     return bool(motif) and "timeout" in motif
 
+
+def _est_un_timeout_d_etape(motif: str | None) -> bool:
+    """Le delai expire est-il celui d'une ETAPE a delai PROPRE ?
+
+    Une etape qui a SON delai (l'arbre combine : 900 s ; les
+    revendications d'ordinal : 600 s) dispose de son propre budget : son
+    depassement est un defaut de l'ETAPE, pas une evaluation gaspillee.
+
+    La distinction compte (#32336) : ce cout n'arme pas le mode degrade.
+    Sinon le mode degrade tronque l'etape -- et les PRs approuvees et
+    `clean` sont ecartees en cascade sur `combined-tree-timeout` (mesure
+    du 15/12 : 6 PRs a 4 min 35 s chacune, de 18:16Z a 18:43Z).
+    """
+    if not motif:
+        return False
+    return motif.startswith("combined-tree-") or motif == (
+        "twin-collision-timeout:open-claims"
+    )
+
 #: Verdict d'une PR que la passe n'a pas EVALUEE (arret sur le budget de
 #: duree, #28009).
 #:
@@ -792,6 +811,8 @@ class SubprocessRunner:
       peut la simuler sans horloge. Chaque sous-processus de la PR recoit
       alors `min(CMD_TIMEOUT_S, reste)` ; l'echeance passee, le runner ne
       lance plus rien et rend `TIMEOUT_RC` immediatement.
+    - le DELAI PROPRE d'une etape (`set_cmd_own_deadline`) : il n'est PAS
+      tronque par l'echeance de PR -- c'est l'ecart de #32336.
     """
 
     def __init__(self) -> None:
@@ -801,6 +822,7 @@ class SubprocessRunner:
         self.timeout_elapsed_s = 0.0
         self.pr_timeout_elapsed_s = 0.0
         self._cmd_timeout_s: float | None = None
+        self._cmd_own_deadline: bool = False
 
     def set_pr_budget(self, budget_s: float | None) -> None:
         """Pose (ou leve) l'echeance de l'evaluation de la PR en cours.
@@ -822,8 +844,35 @@ class SubprocessRunner:
         pose s'applique au prochain `run` seulement si l'appelant le
         repose : c'est ce qui permet a une etape d'avoir SON delai sans
         que les autres sous-processus de la meme PR en heredent.
+
+        Un delai pose ICI est un delai de commande ordinaire : il est
+        tronque par le reliquat de l'echeance de PR. Pour un delai
+        PROPRE d'etape, voir `set_cmd_own_deadline`.
         """
         self._cmd_timeout_s = timeout_s
+        self._cmd_own_deadline = False
+
+    def set_cmd_own_deadline(self, timeout_s: float | None) -> None:
+        """Pose (ou leve) le delai PROPRE de la prochaine etape.
+
+        Difference avec `set_cmd_timeout` : un delai PROPRE n'est pas
+        tronque par l'echeance de PR. L'echeance de PR est un horizon
+        d'EVALUATION (toutes les etapes cumulees) ; une etape qui a son
+        propre delai (l'arbre combine : 900 s ; les revendications
+        d'ordinal : 600 s) en a un qui lui est propre, et l'echeance
+        d'evaluation -- surtout en mode degrade, ou elle tombe a 275 s --
+        ne doit pas la couper.
+
+        Le temps que l'etape consomme est MIS EN PAUSE pour le budget de
+        la PR : l'echeance de PR est repoussee de la duree consommee, et
+        les etapes suivantes de la meme PR retrouvent leur reliquat.
+
+        C'est l'ecart mesure de #32336 : le mode degrade tronquait l'etape
+        arbre combine a 275 s, et les PRs approuvees et `clean` etaient
+        saisies en cascade sur `combined-tree-timeout`.
+        """
+        self._cmd_timeout_s = timeout_s
+        self._cmd_own_deadline = timeout_s is not None
 
     def _remaining_s(self) -> float | None:
         """Reste avant l'echeance de la PR, ou None s'il n'y en a pas."""
@@ -838,8 +887,10 @@ class SubprocessRunner:
         # (cf. ``_repo_relative``) -- c'est ce qui les rend resolus ici, et le
         # journal independant du chemin du worktree de la machine.
         timeout = CMD_TIMEOUT_S
+        propre = False
         if self._cmd_timeout_s is not None:
             timeout = self._cmd_timeout_s
+            propre = self._cmd_own_deadline
         remaining = self._remaining_s()
         if remaining is not None:
             if remaining <= 0:
@@ -853,7 +904,13 @@ class SubprocessRunner:
                 if callable(self.timeout_observer):
                     self.timeout_observer(cmd, res.returncode, 0.0)
                 return res
-            timeout = min(timeout, remaining)
+            if not propre:
+                timeout = min(timeout, remaining)
+            # Une etape a delai PROPRE garde SON delai : le reliquat de
+            # l'echeance de PR ne la tronque pas (#32336). Le temps qu'elle
+            # consomme est mis en PAUSE pour le budget de la PR -- cf le
+            # `finally` plus bas.
+        depart = time.monotonic()
         try:
             proc = subprocess.run(
                 cmd,
@@ -875,6 +932,13 @@ class SubprocessRunner:
             if callable(self.timeout_observer):
                 self.timeout_observer(cmd, res.returncode, timeout)
             return res
+        finally:
+            if propre and self._pr_deadline is not None:
+                # L'etape a depense du temps qui n'etait PAS celui du
+                # budget de la PR : l'echeance de PR est repoussee de la
+                # duree consommee, et les etapes suivantes de la meme PR
+                # retrouvent leur reliquat.
+                self._pr_deadline += time.monotonic() - depart
         return RunResult(proc.returncode, proc.stdout or "", proc.stderr or "")
 
     def run_many(
@@ -925,6 +989,25 @@ def _set_cmd_timeout(runner: Runner, timeout_s: float | None) -> None:
     setter = getattr(runner, "set_cmd_timeout", None)
     if callable(setter):
         setter(timeout_s)
+
+
+def _set_cmd_own_deadline(runner: Runner, timeout_s: float | None) -> None:
+    """Pose le delai PROPRE de la prochaine etape -- s'il sait le porter.
+
+    Un delai PROPRE n'est pas tronque par l'echeance de PR (#32336) : une
+    etape qui a son propre delai le garde, meme en mode degrade, ou
+    l'echeance d'evaluation tombe a 275 s.
+
+    Meme convention que `_set_cmd_timeout` : un runner qui n'expose pas
+    `set_cmd_own_deadline` (les fakes de test) retombe sur
+    `set_cmd_timeout` -- c'est-a-dire le comportement d'AVANT, inchange.
+    Le contrat `Runner` n'est donc pas etendu : aucun fake n'a a changer.
+    """
+    setter = getattr(runner, "set_cmd_own_deadline", None)
+    if callable(setter):
+        setter(timeout_s)
+        return
+    _set_cmd_timeout(runner, timeout_s)
 
 
 def run_reads(
@@ -3403,7 +3486,7 @@ def _read_open_claims(runner: Runner) -> tuple[int, str]:
     global _OPEN_CLAIMS_CACHE
     if _OPEN_CLAIMS_CACHE is not None:
         return _OPEN_CLAIMS_CACHE
-    _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
+    _set_cmd_own_deadline(runner, OPEN_CLAIMS_TIMEOUT_S)
     try:
         res = runner.run(
             [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
@@ -4014,7 +4097,7 @@ def _combined_tree(
     # milieu et transformait une mesure reussie en MESURE IMPOSSIBLE.
     # Le delai est repose a `None` juste apres : les sous-processus
     # suivants de la meme PR gardent le delai commun.
-    _set_cmd_timeout(runner, _combined_timeout_s())
+    _set_cmd_own_deadline(runner, _combined_timeout_s())
     try:
         res = runner.run(argv, env=gh_env)
     finally:
@@ -5101,8 +5184,9 @@ def emit_output(
     if timeouts:
         # Le temps perdu en timeouts est nomme : c'est lui qui affame une
         # passe (28/11).
+        etapes = timeouts.get("etapes_a_delai_propre") or []
         print(
-            "timeouts : %s s cumule(s) sur un plafond de %s s%s"
+            "timeouts : %s s cumule(s) sur un plafond de %s s%s%s"
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
@@ -5113,6 +5197,11 @@ def emit_output(
                     timeouts.get("evaluations_par_passe"),
                 )
                 if timeouts.get("degrade")
+                else "",
+                " -- %d PR(s) saisie(s) sur une ETAPE a delai PROPRE, hors "
+                "plafond d'evaluation : %s"
+                % (len(etapes), ", ".join("#%d" % pr for pr in etapes))
+                if etapes
                 else "",
             )
         )
@@ -5445,6 +5534,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     temps_timeout_cumule = 0.0
     mode_degrade = False
     temps_timeout_par_pr: dict[int, float] = {}
+    #: PRs saisies sur le depassement d'une ETAPE a delai PROPRE. Hors du
+    #: plafond d'evaluation (elles n'arment pas le mode degrade, #32336),
+    #: mais NOMMEES : elles ne disparaissent pas du bilan.
+    temps_timeout_etapes: list[int] = []
     #: Echeance d'evaluation d'une PR en mode degrade.
     #:
     #: Elle est tiree de la MESURE (`PR_EVALUATION_FLOOR_S` = p75 des durees
@@ -5477,11 +5570,20 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             return
         elapsed = getattr(active_runner, "pr_timeout_elapsed_s", 0.0)
         cout = elapsed or echeance_en_cours
+        if hasattr(active_runner, "pr_timeout_elapsed_s"):
+            active_runner.pr_timeout_elapsed_s = 0.0
+        if _est_un_timeout_d_etape(motif):
+            # Le depassement d'une ETAPE a delai PROPRE n'ARME pas le mode
+            # degrade (#32336) : c'est le budget de l'etape qui a expire,
+            # pas l'evaluation. Armer le mode degrade sur ce motif, c'est
+            # tronquer l'etape elle-meme -- et ecarter en cascade les PRs
+            # approuvees et `clean`.
+            if pr_num not in temps_timeout_etapes:
+                temps_timeout_etapes.append(pr_num)
+            return
         precedent = temps_timeout_par_pr.get(pr_num, 0.0)
         temps_timeout_par_pr[pr_num] = max(precedent, cout)
         temps_timeout_cumule = sum(temps_timeout_par_pr.values())
-        if hasattr(active_runner, "pr_timeout_elapsed_s"):
-            active_runner.pr_timeout_elapsed_s = 0.0
         if temps_timeout_cumule >= args.timeout_budget_s:
             mode_degrade = True
 
@@ -5724,6 +5826,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "echeance_degradee_s": args.pr_deadline_degraded_s,
             "plancher_evaluation_s": evaluation_min_s,
             "evaluations_par_passe": evaluations_par_passe,
+            "etapes_a_delai_propre": list(temps_timeout_etapes),
         },
         priority=priorite,
     )
