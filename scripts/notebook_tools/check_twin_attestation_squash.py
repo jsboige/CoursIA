@@ -124,10 +124,13 @@ SHA_KEYS = ("python", "csharp", "rust")
 
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
-#: Nom d'un fichier de journal d'attestation : `NNNN-...` (ordinal zero-pade,
-#: cle de tri du journal, #14911). Sert a distinguer un journal plat d'une
-#: fiche miroir au meme nombre de segments (#31742).
-_JOURNAL_NAME_RE = re.compile(r"^\d{4}-")
+#: Nom d'un fichier de journal d'attestation : ordinal (zero-pade `NNNN-...`,
+#: cle de tri du journal, #14911) suivi de la date `YYYY-MM-DD`. Les anciens
+#: journals a ordinal sur 2 chiffres (`01-2026-...`, `03-2026-...`) existent
+#: toujours dans le registre et doivent rester des journals : le motif accepte
+#: 2 a 4 chiffres. Sert a distinguer un journal d'un descripteur de paire au
+#: moment dederive le slug (#31742).
+_JOURNAL_NAME_RE = re.compile(r"^\d{2,4}-\d{4}-\d{2}-\d{2}-")
 
 
 class Unreadable(Exception):
