@@ -20,7 +20,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 1 | [barbie-schreck](barbie-schreck.ipynb) | Un débat multi-agents contraint : deux agents sur un kernel chacun, une contrainte de style tirée au sort et interpolée dans leurs instructions, un plugin d'images qui illustre les répliques de l'Âne via l'instance ComfyUI, et une stratégie de terminaison qui arrête le duel | Découverte | [Approfondissements](#approfondissements) |
+| 1 | [CaseStudy-barbie-schreck-Python](CaseStudy-barbie-schreck-Python.ipynb) | Un débat multi-agents contraint : deux agents sur un kernel chacun, une contrainte de style tirée au sort et interpolée dans leurs instructions, un plugin d'images qui illustre les répliques de l'Âne via l'instance ComfyUI, et une stratégie de terminaison qui arrête le duel | Découverte | [Approfondissements](#approfondissements) |
 
 ## Approfondissements
 
@@ -28,7 +28,7 @@ Aucun carnet de ce dossier ne porte de palier lettré : le parcours principal ci
 
 - les **exemples guidés** — ajouter des contraintes de style, créer un troisième agent (l'Arbitre), arrêter le débat sur une capitulation — donnent des variantes directement réutilisables ; chacun est suivi de la lecture de son résultat et de sa limite ;
 - les **exercices non résolus** — rendre une contrainte vérifiable par le code et mesurer son taux de respect, faire entrer l'Arbitre dans le duel et lire ses notes, détecter une capitulation sans se tromper de cible — reprennent chacun une brique du duel ;
-- le carnet jumeau [barbie-schreck_en](barbie-schreck_en.ipynb) en donne la version anglaise.
+- le carnet jumeau [CaseStudy-barbie-schreck-Python_en](CaseStudy-barbie-schreck-Python_en.ipynb) en donne la version anglaise.
 
 ## Technologies
 
@@ -54,7 +54,7 @@ Si l'instance ComfyUI est injoignable, le plugin journalise l'erreur et rend la 
 
 ## Ressources
 
-- [barbie-schreck_en](barbie-schreck_en.ipynb) : la version anglaise du carnet.
+- [CaseStudy-barbie-schreck-Python_en](CaseStudy-barbie-schreck-Python_en.ipynb) : la version anglaise du carnet.
 - Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décomptes — ce README présente le carnet, il ne le compte pas.
 
 ---

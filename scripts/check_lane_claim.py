@@ -161,6 +161,8 @@ from lane_claim_lint import (
     ClaimEvent,
     _DECOR,
     _MARKER_RE,
+    _OFF_MARKER_SCOPE_RE,
+    _PATHS_CLAUSE_RE,
     _expand_brace_groups,
     _extract_delivered_pr_ref,
     _extract_paths_clause,
@@ -363,7 +365,6 @@ _OPEN_PRS_LANE_INDEX_MEMO: tuple[
 ] | None = None
 
 # --- markers -----------------------------------------------------------------
-
 
 # #13022 -- CLAIMED-AMEND is listed FIRST (longest first): the alternation
 # would still backtrack to it after a bare `CLAIMED` fails at `\]`, but the

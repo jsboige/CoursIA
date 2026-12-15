@@ -115,8 +115,15 @@ __all__ = [
 # block) and the bare-marker lint never flagged it (no WARN). Measured on
 # #12465: `→DELIVERED #12465 ...` posted by po-2026 went unread, po-2027 then
 # got CLEAR and delivered the same notebook 15 h later (#12512 / #12638).
+# #32186 -- le quantificateur imbriqué `{1,6}` × `*` rendait le découpage
+# AMBIGU : une suite de N caractères de décoration se découpait en un nombre
+# exponentiel de façons, et le backtracking du moteur explosait sur une simple
+# règle Markdown (`-----`) -- des MINUTES pour un seul commentaire. Une
+# décoration par groupe rend le découpage UNIQUE : le langage reconnu est
+# identique (une suite de caractères de décoration, espaces optionnels), mais
+# l'exploration redevient linéaire.
 # `_DECOR` is the shared, broadened decoration class for all four regexes.
-_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
+_DECOR = r"(?:[#>*+\-→➡➜»•–—][ \t]*)*"
 
 
 _MARKER_RE = re.compile(

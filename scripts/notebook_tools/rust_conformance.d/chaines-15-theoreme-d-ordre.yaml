@@ -1,0 +1,254 @@
+# Conformité différentielle de Chaines-15-Theoreme-D-Ordre (portage Rust, std uniquement).
+#
+# Portage livré par la lane myia-po-2028:CoursIA (#32102) : les 12 cellules code du
+# jumeau Python (indices 2, 4, 7, 9, 11, 13, 16, 20, 23, 25, 27, 29) sont portées en
+# Rust std (Frac exact sur i64, complexes en paires de Frac, matrices Vec<Vec<C64>>,
+# aucun crate, aucun :dep). Une mesure par cellule qui imprime côté Python, égalité
+# stricte du texte (tolerance 0, transform text_lf pour neutraliser les fins de ligne
+# CRLF du jumeau C#).
+#
+# Les cellules 23, 25 et 27 sont les stubs d'exercice : elles n'impriment RIEN sur les
+# trois côtés (sortie vide, mesurée à l'identique lors de l'exécution des trois
+# carnets). L'organe est fail-CLOSED sur une cellule sans sortie (aucun motif ne peut
+# matcher un texte vide) : aucune mesure n'est déclarée pour elles.
+#
+# Écarts de forme du jumeau C# (le texte brut diffère de la référence Python, la
+# grandeur mesurée est la même) :
+#   - cellule 2 : le tuple Python à un élément garde la virgule finale `((2, 2),)`,
+#     le C# imprime `((2, 2))` (2 espaces de plus dans le gabarit) ; les huit toiles à
+#     plusieurs liens sont identiques. Les mesures de la cellule 2 isolent le dict
+#     des dims, la queue `W = ... spectre ...` de chaque toile à un lien, et le bloc
+#     des toiles à plusieurs liens.
+#   - cellule 13 : le jumeau Python porte une figure `image/png` avec un texte
+#     `text/plain` `<Figure ...>` en tête de sortie, non reproduite côté Rust ; la
+#     mesure capture à partir de `escalier W :` sur les trois côtés.
+#   - cellule 29 : le jumeau C# ajoute après `Total : 16 / 16` une « Attestation de
+#     parité » (93 comparaisons) absente des jumeaux Python et Rust ; la mesure
+#     capture jusqu'à `Total : 16 / 16`.
+- name: "Chaines-15-Theoreme-D-Ordre"
+  family: "SciencesCalcul/Physique/Chaines"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Rust.ipynb
+  measures:
+    - id: c2_dims
+      description: "Cellule 2 : dict des dimensions du support commun par type (six types)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'dims du support commun par type : (\{[^\n]*\})'
+          transform: text_lf
+        csharp:
+          cell: 2
+          pattern: 'dims du support commun par type : (\{[^\n]*\})'
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: 'dims du support commun par type : (\{[^\n]*\})'
+          transform: text_lf
+    - id: c2_w_2_2
+      description: "Cellule 2 : toile à un lien (2, 2), W et spectre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'toiles \(\(2, 2\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        csharp:
+          cell: 2
+          pattern: 'toiles \(\(2, 2\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: 'toiles \(\(2, 2\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+    - id: c2_w_2_3
+      description: "Cellule 2 : toile à un lien (2, 3), W et spectre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'toiles \(\(2, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        csharp:
+          cell: 2
+          pattern: 'toiles \(\(2, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: 'toiles \(\(2, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+    - id: c2_w_3_3
+      description: "Cellule 2 : toile à un lien (3, 3), W et spectre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'toiles \(\(3, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        csharp:
+          cell: 2
+          pattern: 'toiles \(\(3, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: 'toiles \(\(3, 3\)[^\n]*?(W =\s*\d+\s+spectre 2\^\d+ 3\^\d+)'
+          transform: text_lf
+    - id: c2_toiles_multiples
+      description: "Cellule 2 : les cinq toiles à plusieurs liens (largeurs 34/3 comprises), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: '(\n  toiles \(\(2, 2\), \(2, 3\)\)[\s\S]*)\Z'
+          transform: text_lf
+        csharp:
+          cell: 2
+          pattern: '(\n  toiles \(\(2, 2\), \(2, 3\)\)[\s\S]*)\Z'
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: '(\n  toiles \(\(2, 2\), \(2, 3\)\)[\s\S]*)\Z'
+          transform: text_lf
+    - id: c4_text
+      description: "Cellule 4 : eq. 94 cas 1 et cas 2, spectre et lien ajouté, texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c7_text
+      description: "Cellule 7 : monomiales 32, image de conjugaison 8, portes 55 sur 64, W invariante 64 / 64"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c9_text
+      description: "Cellule 9 : attach direct et inverse 42 / 42, rapports en forme repr Fraction(n, d)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c11_text
+      description: "Cellule 11 : classes par le signe (ordre des clés compris), aucun genre mixte, contre-modèle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c13_text
+      description: "Cellule 13 : escalier W et pas (la figure du jumeau Python n'est pas reproduite)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(escalier W :[\s\S]*)\Z'
+          transform: text_lf
+        csharp:
+          cell: 13
+          pattern: '(escalier W :[\s\S]*)\Z'
+          transform: text_lf
+        rust:
+          cell: 13
+          pattern: '(escalier W :[\s\S]*)\Z'
+          transform: text_lf
+    - id: c16_text
+      description: "Cellule 16 : census §62 cité (759908 arêtes, 16 contrôles, 3 contre-tests, 2 moteurs, 12), genres, certificat"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c20_text
+      description: "Cellule 20 : Table 63.1 citée (None littéral) et les deux re-graduations"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c29_text
+      description: "Cellule 29 : les 16 contrôles du relevé final et Total : 16 / 16 (l'attestation C# postérieure n'est pas comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
+          transform: text_lf
+        csharp:
+          cell: 29
+          pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
+          transform: text_lf
+        rust:
+          cell: 29
+          pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
+          transform: text_lf

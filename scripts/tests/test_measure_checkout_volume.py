@@ -630,3 +630,72 @@ def test_the_measurement_stays_offline_even_without_the_lazy_fetch_guard(tmp_pat
         "la mesure a declenche un fetch paresseux : le contrat hors-ligne "
         "repose encore sur la version de git"
     )
+
+
+# --- Delai maximal d'un appel git : configurable (degradation mesuree) -------
+#
+# Mesure fondatrice (14/12, ce siege) : sur le clone principal (64,5 M objets),
+# l'inventaire local (`cat-file --batch-all-objects`) depasse le plafond fixe
+# de 120 s ; l'organe echouait donc au lieu de mesurer, et son defaut n'etait
+# pas parametrable. Le plafond reste un garde-fou (28/11 : 5 h 40 sans sortie
+# sur ce siege) : ce qui change, c'est qu'il soit reglable -- et qu'une valeur
+# invalide n'arme jamais un delai nul ou negatif.
+
+
+def test_le_delai_par_defaut_ne_bouge_pas(monkeypatch):
+    """Le contrat anti-blocage du 28/11 reste le defaut de l'organe."""
+    monkeypatch.delenv(measure_checkout_volume.GIT_TIMEOUT_ENV, raising=False)
+    assert measure_checkout_volume.GIT_TIMEOUT_S_DEFAULT == 120
+    assert measure_checkout_volume._timeout_depuis_environnement() == 120
+
+
+def test_le_delai_se_lit_dans_l_environnement(monkeypatch):
+    monkeypatch.setenv(measure_checkout_volume.GIT_TIMEOUT_ENV, "900")
+    assert measure_checkout_volume._timeout_depuis_environnement() == 900
+
+
+def test_un_delai_illisible_ou_non_positif_retombe_sur_le_defaut(monkeypatch):
+    for brute in ("", "   ", "abc", "0", "-5"):
+        monkeypatch.setenv(measure_checkout_volume.GIT_TIMEOUT_ENV, brute)
+        assert measure_checkout_volume._timeout_depuis_environnement() == 120
+
+
+def test_le_delai_configure_atteint_l_appel_git(tmp_path, monkeypatch):
+    """Le delai configure est celui qui borne l'appel git : pas un decor."""
+    repo = _make_repo(tmp_path / "repo", blob_bytes=1024)
+    captures = []
+    vrai_run = subprocess.run
+
+    def _run_capture(cmd, **kwargs):
+        captures.append(kwargs.get("timeout"))
+        return vrai_run(cmd, **kwargs)
+
+    monkeypatch.setattr(measure_checkout_volume.subprocess, "run", _run_capture)
+    monkeypatch.setattr(measure_checkout_volume, "GIT_TIMEOUT_S", 77)
+    measure_checkout_volume._git(repo, "rev-parse", "HEAD")
+    assert captures == [77]
+
+
+def test_l_option_de_ligne_de_commande_ecrase_le_delai(tmp_path, monkeypatch):
+    """L'option passe devant l'environnement, et l'appel git la respecte."""
+    repo = _make_repo(tmp_path / "repo", blob_bytes=1024)
+    monkeypatch.setenv(measure_checkout_volume.GIT_TIMEOUT_ENV, "900")
+    monkeypatch.setattr(measure_checkout_volume, "GIT_TIMEOUT_S", 120)
+    captures = []
+    vrai_run = subprocess.run
+
+    def _run_capture(cmd, **kwargs):
+        captures.append(kwargs.get("timeout"))
+        return vrai_run(cmd, **kwargs)
+
+    monkeypatch.setattr(measure_checkout_volume.subprocess, "run", _run_capture)
+    code = measure_checkout_volume.main(
+        ["--path", str(repo), "--git-timeout-s", "42", "--json"])
+    assert code == 0
+    assert captures, "l'organe n'a appelle git sur aucun objet"
+    assert all(valeur == 42 for valeur in captures)
+
+
+def test_un_delai_non_positif_est_refuse():
+    """On ne desarme pas le garde-fou : l'organe refuse et l'explique."""
+    assert measure_checkout_volume.main(["--git-timeout-s", "0"]) == 1
