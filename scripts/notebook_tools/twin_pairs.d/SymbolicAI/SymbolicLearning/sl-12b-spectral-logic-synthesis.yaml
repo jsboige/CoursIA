@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux carnets implémentent les mécanismes pédagogiques de Walsh, Sinkhorn et recherche discrète avec les mêmes instances et budgets ; Math.NET effectue les moindres carrés du port C#.
   known_differences:
+    - "Fraicheur de prose 2026-12-15 (#20844, PR #32261, lane myia-po-2024:CoursIA) : cellules markdown seules, cote Python : etiquettes *[artefact/EPIC]* ramenees a *[artefact]* et mentions de l EPIC #14366 retirees de la prose (cellules 0, 1, 3, 5, 24, 36, 39, 40) ; provenance de l artefact gogipav14/spectral-llm et attribution de Pavlov conservees. Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges. Jumeau C# intact."
     - "Fraicheur de prose 2026-12-12 (#20844, PR #31786, lane myia-po-2024:CoursIA-3) : cellules markdown seules, cote Python : etiquettes de grains de l EPIC #14366 (G1, G2, G5) retirees de la prose. Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."
     - Le demi Python porte une cellule de navigation qui renvoie vers `SL-12c-PavlovDLS-Reproduction-Python` (volet 2 de #29329) ; le demi C# ne porte pas ce lien — son ensemble de liens de navigation n'a pas été réécrit.
     - Les générateurs aléatoires Python et .NET diffèrent ; les résultats stochastiques ne coïncident pas nécessairement graine par graine.
