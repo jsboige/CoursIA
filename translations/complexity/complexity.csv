@@ -61987,7 +61987,7 @@ lignes_axiomes = [l.strip() for l in sortie.splitlines() if ""axioms"" in l.lowe
 print(""\n"".join(lignes_axiomes))
 print(""code de retour :"", code_retour)
 ",,,,,,,,597d2373fcdffe53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,d9b8a9e2,code,fr,a5688f0f27db29be,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,d9b8a9e2,code,fr,4f8c0143258e6614,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
 INTERDITS = {""sorryAx"", ""Lean.ofReduceBool"", ""Lean.trustCompiler""}
 
 
@@ -62003,18 +62003,18 @@ def axiomes_cites(lignes):
 
 
 cites = axiomes_cites(lignes_axiomes)
+print(""code de retour Lean :"", code_retour)
 print(""axiomes cites :"", sorted(cites) if cites else ""(aucun)"")
 print(""hors liste blanche :"", sorted(cites - AUTORISES) or ""(aucun)"")
 print(""interdits presents :"", sorted(cites & INTERDITS) or ""(aucun)"")
-print(""audit concluant :"", cites <= AUTORISES and not (cites & INTERDITS))",,,,,,,,a5688f0f27db29be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b991a323,markdown,fr,2263bc2bf50f51c7,"### Lecture de l'audit
+print(""audit concluant :"", code_retour == 0 and cites <= AUTORISES and not (cites & INTERDITS))",,,,,,,,4f8c0143258e6614,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b991a323,markdown,fr,df7fdfca10d39fdd,"### Lecture de l'audit
 
 Chaque théorème doit rendre une ligne `depends on axioms: …` dont le contenu est un sous-ensemble de la liste blanche, ou `does not depend on any axioms`. Les trois axiomes autorisés sont ceux du noyau de Lean et de Mathlib : `propext` (propositional extensionality), `Classical.choice` (choix classique), `Quot.sound` (quotients). Aucun n'est un trou de preuve.
 
-`audit concluant : True` est le seul résultat acceptable. Un `sorryAx` signalerait une preuve laissée vide chez l'amont ; un `Lean.ofReduceBool` signalerait un appel à `native_decide`, dont la confiance repose sur le compilateur plutôt que sur le noyau.
+`audit concluant : True` est le seul résultat acceptable, et il tient à deux conditions : les lignes d'axiomes lues tiennent dans la liste blanche **et** `lake env lean` rend le code de retour 0. Un code non nul — 125 quand l'exécuteur borné refuse la compilation, 1 quand Lean rejette le module — rend l'audit non concluant même si les lignes lues sont propres : ce qui n'a pas été réélaboré ne prouve rien. Un `sorryAx` signalerait une preuve laissée vide chez l'amont ; un `Lean.ofReduceBool` signalerait un appel à `native_decide`, dont la confiance repose sur le compilateur plutôt que sur le noyau.
 
-Ce verdict mécanique double un garde que l'amont porte lui-même : `PA196.Audit` encadre ses `#print axioms` de `#guard_msgs` qui figent l'ensemble attendu, si bien qu'un axiome supplémentaire fait échouer la compilation du paquet — donc notre build, avant nos propres lignes. Le carnet mesure la même chose dans son propre journal, et à la même révision.
-",,,,,,,,2263bc2bf50f51c7,,,,,,,,,,,,,,,
+Ce verdict mécanique double un garde que l'amont porte lui-même : `PA196.Audit` encadre ses `#print axioms` de `#guard_msgs` qui figent l'ensemble attendu, si bien qu'un axiome supplémentaire fait échouer la compilation du paquet — donc notre build, avant nos propres lignes. Le carnet mesure la même chose dans son propre journal, et à la même révision.",,,,,,,,df7fdfca10d39fdd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b3f60ce9,markdown,fr,ab4297b6aac8d376,"## 6. Les nombres du papier
 
 Le résultat est un théorème, mais son énoncé cite des nombres : 196 états de travail, une table de transition complète, 58 154 pas pour rejoindre le cadre du programme de registres, et une réduction de 13 états sur la construction publiée précédemment (209 états).
