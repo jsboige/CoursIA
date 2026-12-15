@@ -92,10 +92,17 @@ Deux consequences, mesurees :
   `.olean` que Lean doit ecrire qui compte -- `measure_artifact_depth` le
   **predit** a partir des sources, avant le build ;
 - sur la racine par defaut, l'artefact le plus long predit mesure 297
-  caracteres : le build ne peut pas ecrire ses modules les plus profonds,
-  quelle que soit la racine courte choisie. Le remede qui passe est un
-  lecteur de substitution pointant sur le **lac** (`subst L: <dossier-du-
-  lac>` : l'artefact le plus long tombe a 212) ou le backend WSL.
+  caracteres : le build ne peut pas ecrire ses modules les plus profonds.
+  **Le lecteur de substitution n'est pas le remede** : `subst L: <dossier-
+  du-lac>` raccourcit le chemin *typee*, mais Lean et Lake resorbent la
+  racine reelle avant d'ecrire l'artefact -- le chemin passe a `lean.exe`
+  reste la forme physique. Mesure du 15/12 (build reel sous `L:`) : la
+  forme typee annoncait 212 caracteres (marge +37), l'artefact reellement
+  ecrit mesurait **280** (marge -31), et le build echouait en `failed to
+  write` sur un module ecrit a 255 caracteres. Les mesures de profondeur se
+  font donc sur la forme **physique** (`physical_root`), et le remede qui
+  passe est un lac **physiquement** court (deplace sur une racine courte du
+  disque) ou le backend WSL.
 
 `--pivots-root` permet donc de rejouer un build sur une racine courte sans
 deplacer le depot ni modifier le cache chaud.
@@ -519,6 +526,28 @@ def pivot_root() -> Path:
     return REPO_ROOT.parent / "coursia-lean-pivots"
 
 
+def physical_root(base: Path) -> Path:
+    """Racine **physique** d'une racine declaree.
+
+    Un lecteur `subst` (`L:` -> `D:\\lp\\...`) est une forme courte *typee* :
+    Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact, si
+    bien que le chemin passe a `lean.exe` est la forme physique.
+
+    Mesurer la profondeur sur la forme typee est donc un **faux vert**.
+    Mesure du 15/12 (PR #32239, build sous `L:`) : la forme typee annoncait
+    212 caracteres (marge +37) alors que l'artefact reellement ecrit mesurait
+    **280** caracteres (marge -31) et le build echouait en `failed to write`
+    (module ecrit a 255 caracteres).
+
+    On mesure donc toujours contre la forme physique, et on rend les deux :
+    la racine declaree (`root`) et la racine physique (`physical_root`).
+    """
+    try:
+        return Path(os.path.realpath(str(base)))
+    except OSError:  # pragma: no cover - racine inaccessible
+        return Path(base)
+
+
 def measure_pivot_depth(root: Path | None = None) -> dict:
     """Mesure la profondeur des chemins **absolus** du cache chaud.
 
@@ -537,7 +566,15 @@ def measure_pivot_depth(root: Path | None = None) -> dict:
     question utile (le build reussira-t-il a ecrire ses artefacts ?).
     """
     base = root if root is not None else pivot_root()
-    result = {"root": str(base), "longest": 0, "path": "", "files": 0, "truncated": False}
+    phys = physical_root(base)
+    result = {
+        "root": str(base),
+        "physical_root": str(phys),
+        "longest": 0,
+        "path": "",
+        "files": 0,
+        "truncated": False,
+    }
     if not base.is_dir():
         return result
     longest = 0
@@ -545,15 +582,17 @@ def measure_pivot_depth(root: Path | None = None) -> dict:
     scanned = 0
     for dirpath, dirnames, filenames in os.walk(base):
         dirnames[:] = [d for d in dirnames if d != ".git"]
+        physique = phys / Path(os.path.relpath(dirpath, str(base)))
         for name in filenames:
             scanned += 1
             if scanned > MAX_SCANNED_FILES:
                 result["truncated"] = True
                 break
-            length = len(os.path.join(dirpath, name))
+            chemin = os.path.join(str(physique), name)
+            length = len(chemin)
             if length > longest:
                 longest = length
-                longest_path = os.path.join(dirpath, name)
+                longest_path = chemin
         if result["truncated"]:
             break
     result["longest"] = longest
@@ -596,8 +635,10 @@ def measure_artifact_depth(root: Path | None = None) -> dict:
     disponibles avant le plafond).
     """
     base = root if root is not None else pivot_root()
+    phys = physical_root(base)
     result = {
         "root": str(base),
+        "physical_root": str(phys),
         "longest": 0,
         "path": "",
         "source": "",
@@ -616,9 +657,13 @@ def measure_artifact_depth(root: Path | None = None) -> dict:
     longest_source = ""
     scanned = 0
     for package in packages:
-        build_root = package / ".lake" / "build" / "lib" / "lean"
+        package_physique = phys / Path(os.path.relpath(str(package), str(base)))
+        build_root = package_physique / ".lake" / "build" / "lib" / "lean"
         for dirpath, dirnames, filenames in os.walk(package):
             dirnames[:] = [name for name in dirnames if name not in (".git", ".lake")]
+            dir_physique = package_physique / Path(
+                os.path.relpath(str(Path(dirpath)), str(package))
+            )
             for name in filenames:
                 if not name.endswith(".lean"):
                     continue
@@ -626,8 +671,10 @@ def measure_artifact_depth(root: Path | None = None) -> dict:
                 if scanned > MAX_SCANNED_FILES:
                     result["truncated"] = True
                     break
-                source = Path(dirpath) / name
-                artifact = build_root / source.relative_to(package).with_suffix(".olean")
+                source = dir_physique / name
+                artifact = build_root / source.relative_to(package_physique).with_suffix(
+                    ".olean"
+                )
                 length = len(str(artifact))
                 if length > longest:
                     longest = length
@@ -2272,7 +2319,9 @@ def main(argv: list[str] | None = None) -> int:
             "racine des pivots prechauffes (defaut : a cote du depot, "
             "surchargeable aussi par {}). Une racine COURTE est le recours "
             "au plafond d'ecriture de `lean.exe` ({} caracteres mesures) : "
-            "`lean.exe` n'est pas `longPathAware`.".format(
+            "`lean.exe` n'est pas `longPathAware`. La courture doit etre "
+            "**physique** : un lecteur de substitution est resolu par Lean "
+            "avant l'ecriture de l'artefact.".format(
                 PIVOT_ROOT_ENV, LEAN_WRITE_MAX_PATH
             )
         ),

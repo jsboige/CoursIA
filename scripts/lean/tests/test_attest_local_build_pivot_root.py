@@ -21,6 +21,7 @@ Fixtures synthetiques sous ``tmp_path``. Aucun lake, aucun reseau.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -106,6 +107,57 @@ def test_la_mesure_d_artefact_sur_une_racine_absente_ne_leve_pas(tmp_path):
     assert mesure["longest"] == 0
     assert mesure["packages"] == 0
     assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH
+
+
+def test_la_mesure_porte_la_racine_physique(tmp_path):
+    """La mesure rend la racine declaree ET la racine physique."""
+    _arborescence(tmp_path)
+    mesure = organ.measure_artifact_depth(tmp_path)
+    assert mesure["root"] == str(tmp_path)
+    assert mesure["physical_root"] == os.path.realpath(str(tmp_path))
+
+
+def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
+    """Un lecteur court raccourcit le chemin TYPE, pas le chemin ECRIT.
+
+    Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact : le
+    chemin passe a `lean.exe` est la forme **physique**. Une mesure faite
+    sur la forme typee annonce une marge positive la ou le build echoue en
+    `failed to write` -- c'est le faux vert mesure le 15/12 sur `L:` (212
+    caracteres annonces, 280 ecrits).
+    """
+    racine = tmp_path / ("cible-" + "c" * 100)
+    lac = _arborescence(racine)
+    lien = tmp_path / "L"
+    try:
+        organ._make_junction(lien, racine)
+    except Exception as exc:  # pragma: no cover - Windows sans junction
+        pytest.skip("junction indisponible : {}".format(exc))
+
+    mesure = organ.measure_artifact_depth(lien)
+    artefact_physique = (
+        lac / ".lake" / "build" / "lib" / "lean" / "UnModuleAuNomTresLong.olean"
+    )
+    artefact_type = (
+        lien
+        / "differential"
+        / "MyIA.AI.Notebooks"
+        / "SymbolicAI"
+        / "Lean"
+        / "lake"
+        / ".lake"
+        / "build"
+        / "lib"
+        / "lean"
+        / "UnModuleAuNomTresLong.olean"
+    )
+    # La mesure porte sur le chemin PHYSIQUE (celui que Lean ecrit)...
+    assert mesure["longest"] == len(str(artefact_physique))
+    assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - len(str(artefact_physique))
+    # ... et le chemin type par le lecteur est bien plus court : c'est
+    # exactement lui qui donnerait le faux vert.
+    assert len(str(artefact_type)) < len(str(artefact_physique)) - 90
+    assert mesure["physical_root"] == os.path.realpath(str(racine))
 
 
 def test_la_cli_surcharge_la_racine_et_rend_la_mesure(monkeypatch, tmp_path, capsys):
