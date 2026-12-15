@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atteste un `lake build` **local** d'une PR qui touche du Lean (#24989).
+r"""Atteste un `lake build` **local** d'une PR qui touche du Lean (#24989).
 
 Pourquoi cet organe existe
 --------------------------
@@ -65,6 +65,47 @@ Usage
                                               [--jobs N] [--budget N]
                                               [--modules auto|all]
                                               [--cache-root DIR]
+                                              [--pivots-root DIR]
+
+Racine des pivots et MAX_PATH (Windows)
+--------------------------------------
+Le cache chaud des lakes vit dans un **pivot** hors du clone de travail ; la
+racine qui les porte est surchargeable par `COURSIA_LEAN_PIVOT_ROOT` ou par
+`--pivots-root` (meme effet : la variable est lue a chaque appel de
+`pivot_root()`).
+
+La surcharge n'est pas un caprice : sur Windows, `lean.exe` (elan) n'est pas
+`longPathAware` -- son executable reste plafonne (mesure du 2026-12-15 :
+aucune occurrence de `longPathAware` en ASCII ni en UTF-16LE dans les
+toolchains v4.11.0 et v4.25.0 ; `LongPathsEnabled=1` et
+`core.longpaths=true` ne changent rien). Le plafond **reel** est plus bas que
+`MAX_PATH` : sur ce siege (toolchain v4.33.1), un artefact dont le chemin
+absolu fait 249 caracteres s'ecrit, **250 echoue** en `failed to write` --
+alors que la meme chaine est creee sans erreur par `CreateFileW` (267
+caracteres et plus). Le seuil est donc celui de la **couche d'ecriture de
+Lean**, pas celui du systeme de fichiers ; la lecture, elle, tolere 258
+caracteres (echec a 265). Un message qui ne dit rien du chemin.
+
+Deux consequences, mesurees :
+- le chemin le plus long **deja present** dans le cache n'est pas le bon
+  temoin (des `.patch` sans rapport le dominent) ; c'est le chemin du
+  `.olean` que Lean doit ecrire qui compte -- `measure_artifact_depth` le
+  **predit** a partir des sources, avant le build ;
+- sur la racine par defaut, l'artefact le plus long predit mesure 297
+  caracteres : le build ne peut pas ecrire ses modules les plus profonds.
+  **Le lecteur de substitution n'est pas le remede** : `subst L: <dossier-
+  du-lac>` raccourcit le chemin *typee*, mais Lean et Lake resorbent la
+  racine reelle avant d'ecrire l'artefact -- le chemin passe a `lean.exe`
+  reste la forme physique. Mesure du 15/12 (build reel sous `L:`) : la
+  forme typee annoncait 212 caracteres (marge +37), l'artefact reellement
+  ecrit mesurait **280** (marge -31), et le build echouait en `failed to
+  write` sur un module ecrit a 255 caracteres. Les mesures de profondeur se
+  font donc sur la forme **physique** (`physical_root`), et le remede qui
+  passe est un lac **physiquement** court (deplace sur une racine courte du
+  disque) ou le backend WSL.
+
+`--pivots-root` permet donc de rejouer un build sur une racine courte sans
+deplacer le depot ni modifier le cache chaud.
 
 Portee du build (#26699)
 ------------------------
@@ -141,6 +182,21 @@ WARM_PACKAGES = Path(".lake") / "packages"
 #: hors clone principal.
 PIVOT_ROOT_ENV = "COURSIA_LEAN_PIVOT_ROOT"
 
+#: Plafond de fichiers parcourus par `measure_pivot_depth` (borne de temps).
+MAX_SCANNED_FILES = 400_000
+
+#: Plafond de chemin DOS sur Windows (`MAX_PATH`) : contexte, pas le seuil
+#: operatoire. Un executable qui n'est pas `longPathAware` s'y heurte.
+WINDOWS_MAX_PATH = 260
+
+#: Plafond **reel d'ecriture** de `lean.exe`, mesure le 2026-12-15 sur ce
+#: siege (toolchain elan v4.33.1) : un chemin absolu de 249 caracteres
+#: s'ecrit, un chemin de 250 echoue en `failed to write` — alors que la
+#: meme chaine est creee sans erreur par `CreateFileW` (267 caracteres et
+#: plus, sondes dans le repertoire du module fautif). Le seuil est donc celui
+#: de la couche d'ecriture de Lean, pas celui du systeme de fichiers.
+LEAN_WRITE_MAX_PATH = 249
+
 #: Nom du manifeste des lakes, DANS un depot (il sert aussi a decrire les
 #: lakes d'un pivot : un worktree detache est un depot, donc il porte le
 #: meme manifeste).
@@ -184,6 +240,13 @@ DEFAULT_BUILD_JOBS = 3
 #: scheduler `lake`. Le budget doit donc couvrir les deux, sans quoi il
 #: sous-compte l'occupation reelle (#26480).
 DEFAULT_BUILD_BUDGET = DEFAULT_BUILD_JOBS + 1
+
+#: Les backends d'execution confinee que `lean_exec.py` accepte. Le defaut
+#: est `native` -- **inchange**. Le backend `wsl` est un **remede mesure**
+#: (le chemin d'ecriture de l'artefact depasse la limite de 249 caracteres
+#: sur la forme physique Windows, cf. #32283) : il se pose **explicitement**,
+#: jamais par defaut.
+BACKENDS = ("native", "wsl")
 
 # --------------------------------------------------------------------------
 # #26699 -- le build CIBLE, et le cache de build du projet conserve.
@@ -468,6 +531,172 @@ def pivot_root() -> Path:
     if raw:
         return Path(raw).expanduser()
     return REPO_ROOT.parent / "coursia-lean-pivots"
+
+
+def physical_root(base: Path) -> Path:
+    """Racine **physique** d'une racine declaree.
+
+    Un lecteur `subst` (`L:` -> `D:\\lp\\...`) est une forme courte *typee* :
+    Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact, si
+    bien que le chemin passe a `lean.exe` est la forme physique.
+
+    Mesurer la profondeur sur la forme typee est donc un **faux vert**.
+    Mesure du 15/12 (PR #32239, build sous `L:`) : la forme typee annoncait
+    212 caracteres (marge +37) alors que l'artefact reellement ecrit mesurait
+    **280** caracteres (marge -31) et le build echouait en `failed to write`
+    (module ecrit a 255 caracteres).
+
+    On mesure donc toujours contre la forme physique, et on rend les deux :
+    la racine declaree (`root`) et la racine physique (`physical_root`).
+    """
+    try:
+        return Path(os.path.realpath(str(base)))
+    except OSError:  # pragma: no cover - racine inaccessible
+        return Path(base)
+
+
+def measure_pivot_depth(root: Path | None = None) -> dict:
+    """Mesure la profondeur des chemins **absolus** du cache chaud.
+
+    Sur Windows, `lean.exe` n'est pas `longPathAware` : un chemin absolu de
+    plus de 260 caracteres echoue en `failed to write`, sans nommer le chemin
+    (`lean-merge-discipline` §3 : "coupe-circuit", pas un verdict Lean).
+    Cette mesure rend le defaut **diagnostique** au lieu d'etre devine.
+
+    Elle parcourt l'arbre des pivots (`--measure-paths`) et rend :
+    `root`, `longest` (longueur du chemin le plus long), `path` (le chemin
+    lui-meme) et `files` (fichiers parcourus). Le parcours est borne : il
+    s'arrete au bout de `MAX_SCANNED_FILES` entrees et ignore `.git`.
+
+    Cette grandeur decrit le contenu **deja present** ; elle ne dit pas ce que
+    Lean devra ecrire. C'est `measure_artifact_depth` qui repond a la
+    question utile (le build reussira-t-il a ecrire ses artefacts ?).
+    """
+    base = root if root is not None else pivot_root()
+    phys = physical_root(base)
+    result = {
+        "root": str(base),
+        "physical_root": str(phys),
+        "longest": 0,
+        "path": "",
+        "files": 0,
+        "truncated": False,
+    }
+    if not base.is_dir():
+        return result
+    longest = 0
+    longest_path = ""
+    scanned = 0
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if d != ".git"]
+        physique = phys / Path(os.path.relpath(dirpath, str(base)))
+        for name in filenames:
+            scanned += 1
+            if scanned > MAX_SCANNED_FILES:
+                result["truncated"] = True
+                break
+            chemin = os.path.join(str(physique), name)
+            length = len(chemin)
+            if length > longest:
+                longest = length
+                longest_path = chemin
+        if result["truncated"]:
+            break
+    result["longest"] = longest
+    result["path"] = longest_path
+    result["files"] = min(scanned, MAX_SCANNED_FILES)
+    return result
+
+
+def _lake_package_roots(base: Path) -> list[Path]:
+    """Racines des packages lake sous `base` (dossier portant un `lakefile`).
+
+    Les dependances d'un lake vivent sous `<lake>/.lake/packages/<dep>` :
+    chacune est un package a part entiere, avec ses propres artefacts.
+    """
+    roots: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name != ".git" and not (name == "build" and os.path.basename(dirpath) == ".lake")
+        ]
+        if "lakefile.lean" in filenames or "lakefile.toml" in filenames:
+            roots.append(Path(dirpath))
+    return roots
+
+
+def measure_artifact_depth(root: Path | None = None) -> dict:
+    """Chemin **le plus long que Lean devra ecrire** sous la racine des pivots.
+
+    Chaque source `X.lean` d'un package lake produit un artefact `.olean`
+    place dans `<package>/.lake/build/lib/lean/<relatif>.olean`. C'est ce
+    chemin — et lui seul — que Lean doit creer : au-dela de
+    `LEAN_WRITE_MAX_PATH` caracteres, l'ecriture echoue en `failed to write`
+    alors meme que le systeme de fichiers accepte la chaine.
+
+    La mesure porte sur les **sources**, donc elle est predictive : elle
+    annonce l'echec avant le build au lieu de le constater apres. Elle rend
+    `root`, `longest`, `path` (l'artefact predicts), `source` (la source qui
+    le produit), `packages`, `files`, `limit` et `headroom` (characters
+    disponibles avant le plafond).
+    """
+    base = root if root is not None else pivot_root()
+    phys = physical_root(base)
+    result = {
+        "root": str(base),
+        "physical_root": str(phys),
+        "longest": 0,
+        "path": "",
+        "source": "",
+        "packages": 0,
+        "files": 0,
+        "truncated": False,
+        "limit": LEAN_WRITE_MAX_PATH,
+        "headroom": LEAN_WRITE_MAX_PATH,
+    }
+    if not base.is_dir():
+        return result
+    packages = _lake_package_roots(base)
+    result["packages"] = len(packages)
+    longest = 0
+    longest_path = ""
+    longest_source = ""
+    scanned = 0
+    for package in packages:
+        package_physique = phys / Path(os.path.relpath(str(package), str(base)))
+        build_root = package_physique / ".lake" / "build" / "lib" / "lean"
+        for dirpath, dirnames, filenames in os.walk(package):
+            dirnames[:] = [name for name in dirnames if name not in (".git", ".lake")]
+            dir_physique = package_physique / Path(
+                os.path.relpath(str(Path(dirpath)), str(package))
+            )
+            for name in filenames:
+                if not name.endswith(".lean"):
+                    continue
+                scanned += 1
+                if scanned > MAX_SCANNED_FILES:
+                    result["truncated"] = True
+                    break
+                source = dir_physique / name
+                artifact = build_root / source.relative_to(package_physique).with_suffix(
+                    ".olean"
+                )
+                length = len(str(artifact))
+                if length > longest:
+                    longest = length
+                    longest_path = str(artifact)
+                    longest_source = str(source)
+            if result["truncated"]:
+                break
+        if result["truncated"]:
+            break
+    result["longest"] = longest
+    result["path"] = longest_path
+    result["source"] = longest_source
+    result["files"] = scanned
+    result["headroom"] = LEAN_WRITE_MAX_PATH - longest
+    return result
 
 
 def prewarmed_pivot_candidates(root: Path | None = None) -> list[Path]:
@@ -811,7 +1040,8 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     }
 
 
-def prewarm_plan(lake: dict, *, head: str, timeout: float) -> dict:
+def prewarm_plan(lake: dict, *, head: str, timeout: float,
+                  backend: str = "native") -> dict:
     """Commande de prechauffage du cache chaud d'un lake (#26630).
 
     Le prechauffage se fait dans un WORKTREE DETACHE a la tete de la PR : sur
@@ -841,6 +1071,7 @@ def prewarm_plan(lake: dict, *, head: str, timeout: float) -> dict:
             timeout=timeout,
             stdout_file=Path("<stdout>"),
             stderr_file=Path("<stderr>"),
+            backend=backend,
         )
 
     return {
@@ -1153,7 +1384,8 @@ def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
 
 def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
                     stdout_file: Path, stderr_file: Path,
-                    budget: int = DEFAULT_BUILD_BUDGET) -> list[str]:
+                    budget: int = DEFAULT_BUILD_BUDGET,
+                    backend: str = "native") -> list[str]:
     """Charge de l'organe canonique `lean_exec.py`, avec la commande en payload.
 
     Le `payload` est ce que l'ORGANE lancera sous le budget commun
@@ -1174,7 +1406,7 @@ def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
         str(LEAN_DIR / organ),
         "run",
         "--backend",
-        "native",
+        backend,
         "--timeout",
         str(timeout),
         "--budget",
@@ -1234,7 +1466,8 @@ def extract_errors(text: str, *, context_lines: int = ERROR_CONTEXT_LINES,
 def run_lake_build(lake_dir: Path, timeout: float,
                    jobs: int = DEFAULT_BUILD_JOBS,
                    budget: int = DEFAULT_BUILD_BUDGET,
-                   targets: list[str] | None = None) -> dict:
+                   targets: list[str] | None = None,
+                   backend: str = "native") -> dict:
     """`lake build` borne via `lean_exec.py` (l'organe de build existant).
 
     Le payload `lake build` est un **PAYLOAD** : il est passe a l'organe
@@ -1264,6 +1497,7 @@ def run_lake_build(lake_dir: Path, timeout: float,
             stdout_file=stdout_file,
             stderr_file=stderr_file,
             budget=budget,
+            backend=backend,
         )
         env = {**os.environ, "LEAN_EXEC_JOBS": str(jobs)}
         proc = _run(cmd, timeout=timeout + 120.0, env=env)
@@ -1405,7 +1639,8 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
                jobs: int = DEFAULT_BUILD_JOBS,
                budget: int = DEFAULT_BUILD_BUDGET,
                targets: list[str] | None = None,
-               project_cache_dir: Path | None = None) -> dict:
+               project_cache_dir: Path | None = None,
+               backend: str = "native") -> dict:
     """Prepare + build d'un lake dans le worktree. Ne leve pas : le verdict
     est rendu dans le resultat.
 
@@ -1446,7 +1681,8 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
         # re-elabore les modules herites de main et se fait tuer au minuteur.
         cache_state.update(seed_project_build_from_pivot(cache_root, lake_dir))
     try:
-        payload = run_lake_build(lake_dir, timeout, jobs=jobs, budget=budget, targets=targets)
+        payload = run_lake_build(lake_dir, timeout, jobs=jobs, budget=budget,
+                                          targets=targets, backend=backend)
     finally:
         if prepared.get("junction"):
             try:
@@ -1475,12 +1711,29 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
             "budget_violation": payload.get("budget_violation"),
             "granted_jobs": payload.get("granted_jobs"),
             "budget": payload.get("budget"),
+            # Le BACKEND tranche par `lean_exec` et son motif de refus : un
+            # refus d'admission (epinglage non conforme, cache non purge)
+            # porte son CAUSE dans `reason`/`backend_detail`. Sans les
+            # propager, le verdict se lit « build en echec : <lake> » et le
+            # motif d'admission se perd (#32283, dispatch du 15/12).
+            "lean_backend": payload.get("lean_backend"),
+            "backend_detail": payload.get("backend_detail"),
         }
     )
     result["ok"] = payload.get("exit_code") == 0
     violation = payload.get("budget_violation")
     if violation:
         result["reason"] = build_failure_reason(payload, violation)
+    elif payload.get("status") == "refused":
+        # Le build n'a meme pas commence : le motif du refus EST le
+        # diagnostic. `build_failure_reason` lirait un echec de compilation
+        # qui n'a pas eu lieu.
+        result["reason"] = (
+            payload.get("reason")
+            or payload.get("backend_detail")
+            or "refus d'admission sans motif"
+        )
+        result["refused"] = True
     elif not result["ok"]:
         result["reason"] = build_failure_reason(payload)
     return result
@@ -1624,6 +1877,28 @@ def _worktree_path(pr: int) -> Path:
     return REPO_ROOT.parent / ("attest-lean-wt-pr-%d" % pr)
 
 
+def _worktree_path_backend(pr: int, backend: str) -> Path:
+    """Chemin du worktree d'attestation pour le backend demande.
+
+    Le backend WSL a son **propre** worktree, et la raison est de fond : le
+    registre `backends.json` epingle le backend **par racine de lake**, et
+    cette racine est le chemin du worktree d'attestation. Un worktree deja
+    epingle `native` refuse donc `wsl` pour toujours ("backend
+    epingle=native, demande=wsl : changer exige --repin ET un cache
+    purge"). Un worktree distinct rend la racine **inconnue** de
+    l'epinglage : le backend demande est alors pose en **premier-ecrivain**
+    (`explicit-first-writer`), et les pivots natifs -- leur cache, leur
+    epinglage -- ne sont pas touche. Ni `--repin`, ni purge d'un cache
+    natif : c'est le remede du critere 2 de #32283.
+
+    Le chemin natif reste celui de `_worktree_path` : les attestations deja
+    faites ne sont pas invalidees.
+    """
+    if not backend or backend == "native":
+        return _worktree_path(pr)
+    return REPO_ROOT.parent / ("attest-lean-wt-pr-%d-%s" % (pr, backend))
+
+
 def _clear_stale_worktree(worktree: Path) -> None:
     """Retire un worktree d'un essai precedent, s'il en reste un.
 
@@ -1649,7 +1924,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             jobs: int = DEFAULT_BUILD_JOBS,
             budget: int = DEFAULT_BUILD_BUDGET,
             modules_mode: str = MODULES_AUTO,
-            cache_root: Path | None = None) -> dict:
+            cache_root: Path | None = None,
+            backend: str = "native") -> dict:
     """Certifie la PR : worktree, builds bornes, attestation postee sur
     SUCCESS."""
     started = time.time()
@@ -1770,7 +2046,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 if reason == NO_WARM_CACHE:
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 elif not lake_dir.is_dir() and "lean-toolchain absent" in reason:
                     # Lake AJOUTE par la PR : il n'existe pas dans le clone
@@ -1788,7 +2065,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                         "worktree de la tete"
                     )
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 result["cache_check"].append(entry)
                 continue
@@ -1839,7 +2117,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             )
         return result
 
-    worktree = _worktree_path(pr)
+    worktree = _worktree_path_backend(pr, backend)
     _clear_stale_worktree(worktree)
     created = False
     try:
@@ -1877,6 +2155,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     jobs=jobs,
                     budget=budget,
                     targets=None,
+                    backend=backend,
                     project_cache_dir=build_cache_dir(
                         cache_root_dir, pr, lake["lake"]
                     ),
@@ -1900,7 +2179,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 if pivot.get("reason") == NO_WARM_CACHE:
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
-                        lake, head=head, timeout=lake_timeout(lake, timeout)
+                        lake, head=head, timeout=lake_timeout(lake, timeout),
+                        backend=backend,
                     )
                 builds.append(entry)
                 continue
@@ -1932,6 +2212,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     jobs=jobs,
                     budget=budget,
                     targets=targets,
+                    backend=backend,
                     project_cache_dir=build_cache_dir(
                         cache_root_dir, pr, lake["lake"]
                     ),
@@ -2083,6 +2364,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     ap.add_argument(
+        "--backend",
+        choices=list(BACKENDS),
+        default="native",
+        help=(
+            "backend d'execution confine du build : `native` (defaut, "
+            "inchange) ou `wsl` (build dans la VM Linux -- remede mesure "
+            "contre la longueur du chemin d'ecriture Windows, cf. #32283)"
+        ),
+    )
+    ap.add_argument(
         "--cache-root",
         default=None,
         help=(
@@ -2090,7 +2381,37 @@ def main(argv: list[str] | None = None) -> int:
             "depot). Le cache est conserve entre deux essais."
         ),
     )
+    ap.add_argument(
+        "--pivots-root",
+        default=None,
+        help=(
+            "racine des pivots prechauffes (defaut : a cote du depot, "
+            "surchargeable aussi par {}). Une racine COURTE est le recours "
+            "au plafond d'ecriture de `lean.exe` ({} caracteres mesures) : "
+            "`lean.exe` n'est pas `longPathAware`. La courture doit etre "
+            "**physique** : un lecteur de substitution est resolu par Lean "
+            "avant l'ecriture de l'artefact.".format(
+                PIVOT_ROOT_ENV, LEAN_WRITE_MAX_PATH
+            )
+        ),
+    )
+    ap.add_argument(
+        "--measure-paths",
+        action="store_true",
+        help=(
+            "mesure la profondeur des chemins du cache chaud sous la racine "
+            "des pivots et predit le chemin d'artefact le plus long que Lean "
+            "devra ecrire (plafond mesure : {} caracteres)".format(
+                LEAN_WRITE_MAX_PATH
+            )
+        ),
+    )
     args = ap.parse_args(argv)
+
+    if args.pivots_root:
+        # La surcharge passe par la variable d'environnement : c'est elle
+        # que `pivot_root()` lit (et elle reste lisible par un tiers).
+        os.environ[PIVOT_ROOT_ENV] = str(Path(args.pivots_root).expanduser())
 
     try:
         result = attest(
@@ -2102,15 +2423,45 @@ def main(argv: list[str] | None = None) -> int:
             budget=args.budget,
             modules_mode=args.modules,
             cache_root=Path(args.cache_root) if args.cache_root else None,
+            backend=args.backend,
         )
     except OrganError as exc:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
+        if args.measure_paths:
+            payload["pivot_depth"] = measure_pivot_depth()
+            payload["artifact_depth"] = measure_artifact_depth()
         if args.json:
             json.dump(payload, sys.stdout, ensure_ascii=False)
             sys.stdout.write("\n")
         else:
             print("[ATTEST] refus : {}".format(exc))
         return 2
+    if args.measure_paths:
+        depth = measure_pivot_depth()
+        result["pivot_depth"] = depth
+        artifacts = measure_artifact_depth()
+        result["artifact_depth"] = artifacts
+        if artifacts.get("longest", 0) > LEAN_WRITE_MAX_PATH:
+            sys.stderr.write(
+                "[ATTEST] ATTENTION : artefact le plus long = {} caracteres "
+                "(> {}). `lean.exe` echoue en `failed to write` au-dela de "
+                "{} : relancer sur une racine courte (--pivots-root), "
+                "il manque {} caracteres.\n  {}\n".format(
+                    artifacts.get("longest"),
+                    LEAN_WRITE_MAX_PATH,
+                    LEAN_WRITE_MAX_PATH,
+                    -artifacts.get("headroom", 0),
+                    artifacts.get("path", ""),
+                )
+            )
+        elif depth.get("longest", 0) > WINDOWS_MAX_PATH:
+            sys.stderr.write(
+                "[ATTEST] ATTENTION : chemin le plus long du cache chaud = "
+                "{} caracteres (> {}). `lean.exe` n'est pas `longPathAware` : "
+                "relancer sur une racine courte (--pivots-root).\n".format(
+                    depth.get("longest"), WINDOWS_MAX_PATH
+                )
+            )
     if args.json:
         json.dump(result, sys.stdout, ensure_ascii=False, indent=1)
         sys.stdout.write("\n")
@@ -2136,6 +2487,23 @@ def main(argv: list[str] | None = None) -> int:
                     result["pr"], result.get("reason", "raison inconnue")
                 )
             )
+        # Le DIAGNOSTIC par build : un refus d'admission doit nommer sa
+        # cause (backend epingle non conforme, cache non purge), pas
+        # seulement « build en echec » (#32283, dispatch du 15/12).
+        for build in result.get("builds") or []:
+            if build.get("ok"):
+                continue
+            print(
+                "[ATTEST] build {} : status={} exit={} — {}".format(
+                    build.get("lake", "?"),
+                    build.get("status", "?"),
+                    build.get("exit_code", "?"),
+                    build.get("reason") or "raison inconnue",
+                )
+            )
+            detail = build.get("backend_detail") or ""
+            if detail and detail != build.get("reason"):
+                print("  backend : {}".format(detail))
         # La commande de prechauffage est PARTIE du verdict : un motif
         # « pas de cache chaud » sans la commande qui le remedie laisse
         # l'interlocuteur sans geste (#26630).

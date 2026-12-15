@@ -24,6 +24,16 @@ name: Evict orphan Actions caches
 # Defaut : tous les lundis 03:00 UTC (apres la nuit europeenne, avant
 # l'activite US). Ajustable via workflow_dispatch.
 #
+# #27727 tranche 1 (2026-12-14) : le sweep reclaim aussi les familles dont
+# l'ENTREE ADRESSABLE est plus petite que leur population -- une restauration
+# par prefixe ne sert que la plus RECENTE entree de la famille (`quarto-site-*`),
+# et une branche dont la PR est fermee n'a plus de run pour lire son cache.
+# Les deux lectures (PRs fermees, PRs ouvertes) sont fail-CLOSED : sans elles,
+# aucune branche n'est touchee. Mesure du 2026-12-14 : le dry-run passe de
+# 241,4 Mo a 2 763,9 Mo de quota libérable, sur un quota de 10 Go dont les
+# caches `lake-*` (2,4 Go) se faisaient evincer (35 evictions prouvees sur la
+# fenetre J+7 de l'issue #27727).
+#
 # Reouverture de #16088 (2026-09-28) : le sweep passe AUSSI a chaque push sur
 # main. Chaque merge ecrit ses overlays CodeQL (un par langue) ; mesure du
 # 28/09, 33 overlays en ~5 h (3,96 Go) avec un quota a 10,14 / 10 Go, et le

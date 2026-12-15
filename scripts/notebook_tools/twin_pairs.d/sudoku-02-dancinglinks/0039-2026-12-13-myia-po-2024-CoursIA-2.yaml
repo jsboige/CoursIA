@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: fa1981269d0eea7bfcc95c9a4d4818836a7a76a5
+csharp_sha: 40e4562bf8d3d648595a9b334a9ad328c3f279ed
+content_python_sha: 3181bfda59d9387821512b096eda666887680c0253541be0317ddaf640406eb0
+content_csharp_sha: 8582ca52f9e4105e9fd7f1b7e98ee49ba5d863c144dc8baa9a337e1cb3e58f30
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Tranche 2 #26452 : inventaire etendu au niveau des fichiers (26 -> 33 entrees)
+  dans la seule cellule markdown 6.1 du carnet C# ; scan de contenu des 36 depots
+  etudiants confirme l''exhaustivite ; markdown pur, 0 cellule de code / 0 sortie
+  / 0 execution_count touche. Jumeaux Python et Rust inchanges.'
+audit_kind: manual

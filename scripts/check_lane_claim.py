@@ -153,6 +153,7 @@ import lane_claim_verdict
 # tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
 # deux organes ; l'import est dans la forme que la fermeture statique voit.
 from coordination import plafond_epic
+from coordination import claim_line_ranges
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -378,7 +379,16 @@ _OPEN_PRS_LANE_INDEX_MEMO: tuple[
 # #12465: `→DELIVERED #12465 ...` posted by po-2026 went unread, po-2027 then
 # got CLEAR and delivered the same notebook 15 h later (#12512 / #12638).
 # `_DECOR` is the shared, broadened decoration class for all four regexes.
-_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
+# #32186 -- le quantificateur imbriqué `{1,6}` × `*` rendait le découpage
+# AMBIGU : une suite de N caractères de décoration se découpait en un nombre
+# exponentiel de façons, et le backtracking du moteur explosait sur une simple
+# règle Markdown (`-----`) -- des MINUTES pour un seul commentaire (#30186,
+# commentaire 4 : 3 lignes de tirets). Une décoration par groupe rend le
+# découpage UNIQUE : le langage reconnu est identique (une suite de caractères
+# de décoration, espaces optionnels), mais l'exploration redevient linéaire.
+# La copie jumelle vit dans `scripts/coordination/claim_scope.py` : les deux
+# doivent rester identiques (parité de la grammaire).
+_DECOR = r"(?:[#>*+\-→➡➜»•–—][ \t]*)*"
 _MARKER_RE = re.compile(
     r"(?m)^[ \t]*" + _DECOR + r"(?:\*\*|__)?[ \t]*\[\s*(CLAIMED-AMEND|CLAIMED|RELEASED|CANCELLED|ABANDONED|DONE|OVERRIDE|DELIVERED)\s*\]",
     re.IGNORECASE,
@@ -7198,24 +7208,96 @@ def _fmt_active(ev: ClaimEvent) -> str:
 class PathCollision:
     """One OPEN PR that intersects the caller's paths on a different lane."""
 
-    def __init__(self, pr: dict, lane: str | None, files: list[str]) -> None:
+    def __init__(self, pr: dict, lane: str | None, files: list[str],
+                 line_ranges: dict | None = None) -> None:
         self.pr = pr
         self.number = pr.get("number")
         self.title = pr.get("title", "")
         self.headRefName = pr.get("headRefName", "")
         self.lane = lane
         self.files = files  # the PR files that intersect the patterns
+        # #32290 -- plages de lignes touchees par la PR, par fichier.
+        # `None` = information NON MESUREE (patch illisible ou tronque) :
+        # l'agent ne peut alors pas conclure « pas de collision de lignes ».
+        self.line_ranges = line_ranges
 
 
 def _serialise_path_collision(c: PathCollision) -> dict:
     """Render a `PathCollision` as the JSON shape both callers publish."""
-    return {
+    out = {
         "number": c.number,
         "title": c.title,
         "headRefName": c.headRefName,
         "lane": c.lane,
         "files_intersecting": c.files,
     }
+    if c.line_ranges is not None:
+        out["line_ranges"] = c.line_ranges
+    return out
+
+
+# --- #32290 -- la collision se mesure au FICHIER ; on publie aussi les LIGNES
+#
+# L'intersection du mode `--paths` se fait au CHEMIN : deux PRs qui touchent
+# le meme fichier sont en collision, meme si leurs patchs ne se recouvrent
+# pas. Mesure du 2026-12-15 (sur `check_kernel_drift.py`) : cinq PRs
+# ouvertes d'autres lanes, quatre MECANIQUEMENT mergables (deux patchs
+# disjoints, deux patchs identiques octet pour octet), une seule reellement
+# conflictuelle -- et le garde ne publie que `files_intersecting` : il n'a
+# pas l'information.
+#
+# Ce correctif ENRICHIT le rapport, il ne change pas le verdict : la jambe
+# reste fail-CLOSED (BLOCKED). Ce qui change : le rapport dit OU se trouve
+# la collision (les plages de lignes) et signale les PRs dont les plages se
+# recouvrent.
+
+def _fetch_pr_patches(pr_number: int) -> list[dict]:
+    """Fichiers d'une PR avec leur patch (REST, pagine). Best effort."""
+    try:
+        repo = _gh_repo_name_with_owner()
+    except Exception:
+        return []
+    owner, name = repo.split("/", 1)
+    try:
+        proc = _run_bounded(
+            [
+                "gh", "api", "--paginate",
+                f"repos/{owner}/{name}/pulls/{pr_number}/files?per_page=100",
+            ],
+            timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    if proc.returncode != 0:
+        return []
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+def _pr_line_ranges(pr_number: int, wanted: list[str]) -> dict:
+    """Plages de lignes touchees par une PR, par fichier interet.
+
+    La lecture pure (en-tetes `@@`, recouvrement, completude du patch) est
+    dans `scripts/coordination/claim_line_ranges.py` ; l'appel `gh` reste
+    ici, dont le seau de lecture est un contrat du depot (#17437).
+    """
+    return claim_line_ranges.pr_line_ranges(
+        pr_number, wanted, _fetch_pr_patches)
+
+
+def _line_collisions(collisions: list[PathCollision]) -> list[dict]:
+    """Fichiers ou les PRs en collision se recouvrent LIGNE par LIGNE.
+
+    `overlaps` liste les paires de PRs et les plages communes mesurees ;
+    `unknown` signale un patch tronque ou illisible : le recouvrement est
+    alors inconcluant, jamais « absent ».
+    """
+    return claim_line_ranges.line_collisions(
+        [(c.number, c.line_ranges) for c in collisions])
 
 
 def _open_pr_leg_scope(
@@ -7410,6 +7492,21 @@ def _run_check_paths(
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
+    # #32290 -- enrichissement du rapport : les plages de lignes touchees par
+    # chaque PR en collision. Le VERDICT ne change pas (la jambe reste
+    # fail-CLOSED) ; ce qui change est l'information publiee : ou se trouve
+    # la collision, et quelles PRs se recouvrent ligne a ligne.
+    if os.environ.get("CHECK_LANE_CLAIM_LINE_RANGES", "1") != "0":
+        for coll in list(collisions) + list(self_overlap):
+            number = coll.number
+            if not isinstance(number, int):
+                continue
+            try:
+                coll.line_ranges = _pr_line_ranges(number, coll.files)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                coll.line_ranges = None
+    line_collisions = _line_collisions(list(collisions) + list(self_overlap))
+
     summary = {
         "mode": "paths",
         "paths": list(paths),
@@ -7422,6 +7519,7 @@ def _run_check_paths(
             _serialise_path_collision(c) for c in collisions
             if c.lane is None
         ],
+        "line_collisions": line_collisions,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
@@ -7445,6 +7543,17 @@ def _run_check_paths(
                 f"files=[{inter}] -- {c.title}\n"
                 f"    (no `Grain:` lane tag in body; cannot attribute. "
                 f"Treat as a potential collision: coordinate before pushing.)"
+            )
+        for lc in line_collisions:
+            pairs = "; ".join(
+                "#%s/#%s lignes %s" % (o["prs"][0], o["prs"][1], o["ranges"])
+                for o in lc["overlaps"]
+            )
+            msg.append(
+                f"  lines: {lc['path']} -> "
+                f"{pairs or 'aucun recouvrement mesure'}"
+                + (" (INCONNU : patch tronque ou illisible)"
+                   if lc["unknown"] else "")
             )
         msg.append(
             "\nDo not start -- coordinate with the owner(s), or pick "

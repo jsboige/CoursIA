@@ -277,7 +277,12 @@ def test_build_site_refused_is_visible_failure(tmp_path):
 
 def test_check_axioms_routes_snippet_stdin(tmp_path):
     project = _make_project(tmp_path)
-    cap = _Capture(rc=0, out="'T.ta' depends on axioms: [propext]", err="")
+    # T2 (#29828) : la sonde reelle imprime son marqueur de debut avant tout
+    # verdict ; une sortie sans marqueur est fail-closed.
+    cap = _Capture(
+        rc=0,
+        out=f"{lean_server.AXIOM_PROBE_BEGIN}\n'T.ta' depends on axioms: [propext]",
+        err="")
     v = LeanVerifier(project_dir=str(project))
     with mock.patch.object(lean_server, "_organ_run", cap):
         res = v.check_axioms("T.A")
@@ -286,6 +291,7 @@ def test_check_axioms_routes_snippet_stdin(tmp_path):
     assert call["cmd"] == ["lake", "env", "lean", "--stdin"]
     assert call["stdin_file"] is not None
     assert call["snippet"].startswith("import T.A")
+    assert lean_server.AXIOM_PROBE_BEGIN in call["snippet"]
     assert "#print axioms" in call["snippet"]
     assert res["success"] is True
     assert res["axioms"] == ["propext"]

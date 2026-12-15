@@ -210,7 +210,7 @@ Projets réalisés par les étudiants : génération d'images style Barbie/Shrek
 
 ### FallacyDetection - Taxonomie et couverture des fallacies
 
-Série récente (2026) qui s'attaque à un angle mort de l'évaluation GenAI : la **détection de fallacies** dans les sorties de modèles. Démarre par une introduction à la taxonomie (`01_taxonomy_intro.ipynb`), parcourt les jeux de données publics (`02_fallacy_datasets_landscape.ipynb` — dont l'inventaire SAE Qwen3.5), mesure la couverture taxonomique (`03_taxonomy_coverage_gap.ipynb`), puis croise N×M avec les autres notebooks GenAI via une matrice de couverture (`04_coverage_matrix.ipynb`). Le script de génération de la matrice vit dans `scripts/notebook_tools/fallacy_coverage_matrix.py`. À consulter après les séries agentiques pour avoir une lecture transverse.
+Série récente (2026) qui s'attaque à un angle mort de l'évaluation GenAI : la **détection de fallacies** dans les sorties de modèles. Démarre par une introduction à la taxonomie (`Fallacy-01-taxonomy-intro-Python.ipynb`), parcourt les jeux de données publics (`Fallacy-02-fallacy-datasets-landscape-Python.ipynb` — dont l'inventaire SAE Qwen3.5), mesure la couverture taxonomique (`Fallacy-03-taxonomy-coverage-gap-Python.ipynb`), puis croise N×M avec les autres notebooks GenAI via une matrice de couverture (`Fallacy-04-coverage-matrix-Python.ipynb`). Le script de génération de la matrice vit dans `scripts/notebook_tools/fallacy_coverage_matrix.py`. À consulter après les séries agentiques pour avoir une lecture transverse.
 
 ### Aspire - Hosting et observabilité .NET
 
@@ -354,7 +354,7 @@ python -c "import jupyter_client; print('Jupyter OK')"
 
 #### 3. Premier pas
 
-Lancez Jupyter Lab et commencez par `00-GenAI-Environment/00-1-Environment-Setup.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
+Lancez Jupyter Lab et commencez par `00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
 
 ### Authentification ComfyUI
 
@@ -413,7 +413,7 @@ Les notebooks GenAI exposent trois familles d'**outils d'infrastructure** que le
 Trois sous-dossiers complètent la série sans être des notebooks :
 
 - **[tutorials/](tutorials/README.md)** — guides pratiques transverses (écosystème OpenRouter, prompt engineering DALL-E 3, workflows pédagogiques, accessibilité GPT-5 multimodal). Quatre guides approfondissent un fournisseur ou un cas d'usage qui déborde d'une seule modalité. À consulter en parallèle d'un notebook quand on cherche un éclairage transverse.
-- **[_research/](_research/)** — documents de recherche bruts en cours de maturation (gate Phase 3-5 de l'Epic ICT). Non destiné à un parcours étudiant ; citer depuis les notebooks qui les exploitent (ex. `FallacyDetection/02_fallacy_datasets_landscape.ipynb` pour l'inventaire SAE Qwen3.5).
+- **[_research/](_research/)** — documents de recherche bruts en cours de maturation (gate Phase 3-5 de l'Epic ICT). Non destiné à un parcours étudiant ; citer depuis les notebooks qui les exploitent (ex. `FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb` pour l'inventaire SAE Qwen3.5).
 
 > **Archive** : le fichier historique `VALIDATION_SUMMARY.md` (daté 2026-02-25, états de validation pré-`catalog-cron.yml`) a été retiré du dépôt le 2026-09-03 — la source de vérité autoritative pour les volumes est désormais le marqueur `CATALOG-STATUS` (auto-régénéré chaque nuit, voir [catalog-pr-hygiene.md](../../.claude/rules/catalog-pr-hygiene.md) R1).
 

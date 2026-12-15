@@ -192,6 +192,31 @@ def is_accepted_dossier_author(author: dict) -> bool:
     return normalize_author_login(author) in ACCEPTED_DOSSIER_AUTHORS
 
 
+def is_fleet_app_login(login: str) -> bool:
+    """Le login est-il celui d'une App de lane de la flotte ?
+
+    GitHub rend une App de lane sous trois formes selon la surface :
+    `app/coursia-lane-po-2028` (auteur d'une PR), `coursia-lane-po-2028[bot]`
+    (REST) et `coursia-lane-po-2028` (GraphQL, sans le suffixe). Les deux
+    decorations sont retirees avant la comparaison au prefixe canonique, qui
+    se termine par un tiret : `coursia-laneur-...` ne le partage pas et reste
+    etranger.
+
+    Point de passage UNIQUE : les organes qui bornent le perimetre « flotte »
+    d'une PR (`check_creation_provenance.py`, `simulate_creation_budget.py`)
+    passent par ici, jamais par une copie locale du roster -- une copie
+    diverge au premier changement de lanes. Mesure du 14/12 : 36 des 93 PRs
+    ouvertes sont portees par une App de lane ; sans cette normalisation, la
+    garde de provenance les sortait du perimetre **sans les verifier**.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        candidat = candidat[len("app/"):]
+    if candidat.endswith("[bot]"):
+        candidat = candidat[: -len("[bot]")]
+    return candidat.startswith(APP_LOGIN_PREFIX)
+
+
 RATE_LIMIT_RE = re.compile(r"rate limit", re.IGNORECASE)
 
 

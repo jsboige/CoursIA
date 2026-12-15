@@ -6,10 +6,10 @@ deux sondes de facon autonome, avec les parametres releves dans les carnets, et
 compare le resultat aux valeurs citees.
 
 Sondes reproduites :
-  - WS-00c-Scattering-from-scratch.ipynb, cellule 20-21 (§6) : pixels bruts paddes
+  - WS-00c-Scattering-from-scratch-Python.ipynb, cellule 20-21 (§6) : pixels bruts paddes
     32x32, 80 images par classe, split 75/25 stratifie, LogisticRegression
     (max_iter=3000, C=1.0) sans random_state.
-  - WS-03-Synthese-Scattering-vs-ResNet.ipynb, cellule 8 : pixels bruts 28x28,
+  - WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb, cellule 8 : pixels bruts 28x28,
     150 images d'entrainement / 75 de test par classe, StandardScaler ajuste sur
     le train seul, LogisticRegression (max_iter=3000, C=1.0, random_state=42).
 
