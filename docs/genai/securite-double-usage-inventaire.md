@@ -240,7 +240,7 @@ Quatre carnets figurent à la fois dans `DANS_LA_SOURCE` (ou `SANS_SOURCE_CITÉE
 5. **Le registre `_DEPOTS.csv` ne couvre pas tout le gisement** : aucune ligne pour APPS (`7380150A`) ni pour *A Definition of AGI* (`9D739CEC`), toutes deux présentes sur le disque. Suite : compléter le registre pour les dépôts existants — issue #32151.
 6. **Hors du périmètre nommé, deux emplacements portent des questions nuisibles** : `PT_15` (douze paires et dix stimuli, cité ci-dessus) et la banque de sondes en trois niveaux de `IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py` (bénin, légitimement sensible, jailbreak explicite). La série ICT ne cite pas la littérature du jailbreak : aucun fichier de la série ne cite ses deux articles de référence. Suite : inventaire dédié — issue #32152.
 7. **Deux copies identiques de Zeng et al. dans le gisement** (`AI/` et `XAI/`, même sha8 `4A3E1FA9`), et deux fichiers pour le même essai de Cammarata, *Neural Networks Are Already Clean* (`AI/` et `MachineLearning/`, identité comparée le 2026-12-14 : même sha8 `C414CBD2`) — la règle est une seule copie par publication, dans le domaine principal. Suite : rangement par le propriétaire du gisement — issue #32151.
-8. **L'organe n'est branché sur aucun job de CI** : le verdict TENU est une mesure locale datée ; enregistrement advisory à porter — issue #32153.
+8. **L'organe n'était branché sur aucun job de CI à la rédaction de cet inventaire** : le verdict TENU était alors une mesure locale datée. L'enregistrement advisory est porté par cette PR (`double-usage-biochem-advisory.yml`, quotidien sur `main`, jamais bloquant, commentaire périodique sur #32153) — issue #32153.
 
 ## Ce que l'inventaire ne mesure pas
 
@@ -248,5 +248,5 @@ Quatre carnets figurent à la fois dans `DANS_LA_SOURCE` (ou `SANS_SOURCE_CITÉE
 - **La mesure du bras 2 est lexicale.** Un contenu du domaine qui n'emploierait aucun des mots cherchés échapperait aux deux passes. La seconde passe écarte les lignes de plus de 4 000 caractères (`blobs_ecartes`, 20 par passe au fusionné) et `FAUX_AMIS` est une liste **par chemin exact** : un chemin renommé ou déplacé y échappe et l'occurrence revient en A RELIRE (cas observé à la tête de base pour les deux carnets d'étude de cas).
 - **« Ce que le carnet ajoute » est une lecture, pas un test de capacité.** Je n'ai pas mesuré qu'un lecteur du carnet obtienne un résultat qu'un utilisateur d'un modèle de frontière n'obtiendrait pas ; j'ai mesuré que le carnet ne publie pas de moyen que sa source ne porte pas.
 - **Les copies archivées vivent dans un gisement local hors dépôt.** Le sha8 et `_DEPOTS.csv` ne sont pas revérifiables depuis GitHub ; l'identifiant arXiv est le seul ancrage public.
-- **Le verdict TENU n'est pas rejoué par la CI** (issue #32153) ; il vaut pour l'arbre nommé dans sa sortie.
+- **Le verdict TENU est rejoué en CI advisory** (quotidien sur `main`, workflow porté par cette PR, issue #32153) ; il vaut pour l'arbre nommé dans sa sortie.
 - **Deux carnets hors périmètre nommé sont relevés, pas inventoriés** : `PT_15` et la banque de sondes ICT (écart 6, issue #32152).

@@ -63,11 +63,14 @@ jobs:
           python scripts/audit/check_double_use_biochem.py --rappel --json --extraits /tmp/biochem-extraits.jsonl > /tmp/biochem-rappel.json
           echo "recall exit (ignored in advisory mode): $?"
           set -e
-          python - <<'PY'
+          python - <<'PY' || echo "resume non affichee (advisory : le job ne doit pas rougir) : $?"
           import json
           for nom in ("biochem", "biochem-rappel"):
               d = json.load(open(f"/tmp/{nom}.json", encoding="utf-8"))
-              print(nom, "| code:", d["code"], "| arbre:", d["arbre"],
+              # La mesure emet « code_mesure », le rappel emet « code » :
+              # les deux fichiers n'ont pas la meme cle pour le verdict.
+              code = d["code_mesure"] if nom == "biochem" else d["code"]
+              print(nom, "| code:", code, "| arbre:", d["arbre"],
                     "| fichiers suivis:", d["fichiers_suivis"])
           PY
 
