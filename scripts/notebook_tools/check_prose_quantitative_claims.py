@@ -575,20 +575,14 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
-    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
-    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
-    # des faits FIGES de la curation (le fichier est joint, et se recompte a
-    # la commande de la section « Verification du v7 »), pas des etats qui
-    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
-    ArtifactExemption(
-        path="docs/reference/branch-cleanup-manifest.README.md",
-        motif=re.compile(r"16 512\*\* lignes"),
-        raison=(
-            "« 16 512 lignes » = total du manifeste a la date de la v7 "
-            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
-            "etat du depot resynchronise a chaque version."
-        ),
-    ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — la taille
+    # du .tsv.gz au snapshot du jour du geste est un fait FIGE de la curation
+    # (le fichier est joint, et se recompte a la commande de la section
+    # « Verification du v7 »), pas un etat qui deriverait a chaque ajout.
+    # L'entree « 16 512** lignes » (total du manifeste v7) a ete RETIREE le
+    # 14/12 : perimee — le formatage du manifeste a change (le total n'apparait
+    # plus qu'en « **16 512 lignes** ») et la soeur vivante ci-dessous couvre
+    # toujours le meme compteur ; l'organe --all la signalait [ALLOWLIST-PERIMEE].
     ArtifactExemption(
         path="docs/reference/branch-cleanup-manifest.README.md",
         motif=re.compile(r"16 512 lignes"),

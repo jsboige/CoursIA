@@ -378,7 +378,16 @@ _OPEN_PRS_LANE_INDEX_MEMO: tuple[
 # #12465: `→DELIVERED #12465 ...` posted by po-2026 went unread, po-2027 then
 # got CLEAR and delivered the same notebook 15 h later (#12512 / #12638).
 # `_DECOR` is the shared, broadened decoration class for all four regexes.
-_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
+# #32186 -- le quantificateur imbriqué `{1,6}` × `*` rendait le découpage
+# AMBIGU : une suite de N caractères de décoration se découpait en un nombre
+# exponentiel de façons, et le backtracking du moteur explosait sur une simple
+# règle Markdown (`-----`) -- des MINUTES pour un seul commentaire (#30186,
+# commentaire 4 : 3 lignes de tirets). Une décoration par groupe rend le
+# découpage UNIQUE : le langage reconnu est identique (une suite de caractères
+# de décoration, espaces optionnels), mais l'exploration redevient linéaire.
+# La copie jumelle vit dans `scripts/coordination/claim_scope.py` : les deux
+# doivent rester identiques (parité de la grammaire).
+_DECOR = r"(?:[#>*+\-→➡➜»•–—][ \t]*)*"
 _MARKER_RE = re.compile(
     r"(?m)^[ \t]*" + _DECOR + r"(?:\*\*|__)?[ \t]*\[\s*(CLAIMED-AMEND|CLAIMED|RELEASED|CANCELLED|ABANDONED|DONE|OVERRIDE|DELIVERED)\s*\]",
     re.IGNORECASE,
