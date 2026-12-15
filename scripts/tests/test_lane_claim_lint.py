@@ -550,10 +550,19 @@ def test_l_organe_expose_le_lint():
     assert callable(clc._lint_claim_events)
 
 def test_l_organe_decide_par_le_module_partage():
-    """La decision de l'organe est celle du module de decision UNIQUE."""
+    """La decision de l'organe est celle du module de decision UNIQUE.
+
+    Comme pour le parseur, l'IDENTITE d'objet n'est pas une propriete
+    stable (un module recharge reinstancie la fonction) : on verifie ce qui
+    reste vrai apres un rechargement -- la fonction exposee par l'organe
+    est bien celle du module partage, par son `__module__` et son
+    `__qualname__`.
+    """
     import claim_lint
-    assert clc.plan_claim_lint is claim_lint.plan_claim_lint
-    assert lcl.plan_claim_lint is claim_lint.plan_claim_lint
+    for relais in (clc.plan_claim_lint, lcl.plan_claim_lint):
+        assert callable(relais)
+        assert relais.__module__ == claim_lint.__name__
+        assert relais.__qualname__ == "plan_claim_lint"
 
 def test_l_organe_ecrit_la_decision_sur_stderr(capsys):
     """L'organe garde l'EFFET : il ecrit les lignes decidees sur stderr."""
