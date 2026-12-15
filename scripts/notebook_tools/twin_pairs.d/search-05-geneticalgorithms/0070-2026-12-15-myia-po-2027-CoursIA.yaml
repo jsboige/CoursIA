@@ -1,0 +1,9 @@
+date: '2026-12-15'
+by: myia-po-2027:CoursIA
+python_sha: 46d060b5a4d904a5eeedc28f6080230752348b2a
+csharp_sha: cc09f489a180f372939ed8e8ec820e5e6db488d6
+content_python_sha: e9e302f485db4f1af1ee411ac141aabff2c9281f6724f763d9941f6ecea7e88a
+content_csharp_sha: 0366f7f9dfdfc6eb00bf64de9d9e87326549122ccdb528c8d8f7cbc286380a77
+reason: 'Decoupe du jumeau C# (#31826) : sections 13/14 retirees, re-execution 13/13,
+  strip applique ; re-attestation apres normalisation finale.'
+audit_kind: manual
