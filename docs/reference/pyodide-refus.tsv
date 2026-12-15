@@ -324,7 +324,7 @@ MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/research_l3_trend.ipynb	ML-T
 MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb	ML.Net	import_absent	import_absent=shap
 MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-Python.ipynb	ML.Net	gpu,import_absent,suffisance	gpu=onnxruntime;import_absent=onnx;suffisance=absent_distribution:skl2onnx : absent de la distribution;absent_distribution:skl2onnx.common.data_types : absent de la distribution
 MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-Python.ipynb	ML.Net	suffisance	suffisance=absent_distribution:stumpy : absent de la distribution
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb	Mathematiques	suffisance	suffisance=dependance_locale:real_geometry_bridge -> z3 : absent de la distribution
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof.ipynb	Mathematiques	suffisance	suffisance=dependance_locale:real_geometry_bridge -> z3 : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb	Mathematiques	suffisance	suffisance=dependance_locale:real_geometry_bridge -> z3 : absent de la distribution
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb	Metajeux	import_absent	import_absent=Abstraction
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03b-Bilevel-PPO-Python.ipynb	Metajeux	gpu	gpu=torch,torch.nn
