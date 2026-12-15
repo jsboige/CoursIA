@@ -1711,12 +1711,29 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
             "budget_violation": payload.get("budget_violation"),
             "granted_jobs": payload.get("granted_jobs"),
             "budget": payload.get("budget"),
+            # Le BACKEND tranche par `lean_exec` et son motif de refus : un
+            # refus d'admission (epinglage non conforme, cache non purge)
+            # porte son CAUSE dans `reason`/`backend_detail`. Sans les
+            # propager, le verdict se lit « build en echec : <lake> » et le
+            # motif d'admission se perd (#32283, dispatch du 15/12).
+            "lean_backend": payload.get("lean_backend"),
+            "backend_detail": payload.get("backend_detail"),
         }
     )
     result["ok"] = payload.get("exit_code") == 0
     violation = payload.get("budget_violation")
     if violation:
         result["reason"] = build_failure_reason(payload, violation)
+    elif payload.get("status") == "refused":
+        # Le build n'a meme pas commence : le motif du refus EST le
+        # diagnostic. `build_failure_reason` lirait un echec de compilation
+        # qui n'a pas eu lieu.
+        result["reason"] = (
+            payload.get("reason")
+            or payload.get("backend_detail")
+            or "refus d'admission sans motif"
+        )
+        result["refused"] = True
     elif not result["ok"]:
         result["reason"] = build_failure_reason(payload)
     return result
@@ -1858,6 +1875,28 @@ def _worktree_path(pr: int) -> Path:
     essai).
     """
     return REPO_ROOT.parent / ("attest-lean-wt-pr-%d" % pr)
+
+
+def _worktree_path_backend(pr: int, backend: str) -> Path:
+    """Chemin du worktree d'attestation pour le backend demande.
+
+    Le backend WSL a son **propre** worktree, et la raison est de fond : le
+    registre `backends.json` epingle le backend **par racine de lake**, et
+    cette racine est le chemin du worktree d'attestation. Un worktree deja
+    epingle `native` refuse donc `wsl` pour toujours ("backend
+    epingle=native, demande=wsl : changer exige --repin ET un cache
+    purge"). Un worktree distinct rend la racine **inconnue** de
+    l'epinglage : le backend demande est alors pose en **premier-ecrivain**
+    (`explicit-first-writer`), et les pivots natifs -- leur cache, leur
+    epinglage -- ne sont pas touche. Ni `--repin`, ni purge d'un cache
+    natif : c'est le remede du critere 2 de #32283.
+
+    Le chemin natif reste celui de `_worktree_path` : les attestations deja
+    faites ne sont pas invalidees.
+    """
+    if not backend or backend == "native":
+        return _worktree_path(pr)
+    return REPO_ROOT.parent / ("attest-lean-wt-pr-%d-%s" % (pr, backend))
 
 
 def _clear_stale_worktree(worktree: Path) -> None:
@@ -2078,7 +2117,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             )
         return result
 
-    worktree = _worktree_path(pr)
+    worktree = _worktree_path_backend(pr, backend)
     _clear_stale_worktree(worktree)
     created = False
     try:
@@ -2448,6 +2487,23 @@ def main(argv: list[str] | None = None) -> int:
                     result["pr"], result.get("reason", "raison inconnue")
                 )
             )
+        # Le DIAGNOSTIC par build : un refus d'admission doit nommer sa
+        # cause (backend epingle non conforme, cache non purge), pas
+        # seulement « build en echec » (#32283, dispatch du 15/12).
+        for build in result.get("builds") or []:
+            if build.get("ok"):
+                continue
+            print(
+                "[ATTEST] build {} : status={} exit={} — {}".format(
+                    build.get("lake", "?"),
+                    build.get("status", "?"),
+                    build.get("exit_code", "?"),
+                    build.get("reason") or "raison inconnue",
+                )
+            )
+            detail = build.get("backend_detail") or ""
+            if detail and detail != build.get("reason"):
+                print("  backend : {}".format(detail))
         # La commande de prechauffage est PARTIE du verdict : un motif
         # « pas de cache chaud » sans la commande qui le remedie laisse
         # l'interlocuteur sans geste (#26630).
