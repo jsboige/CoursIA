@@ -155,6 +155,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "scripts/secrets/tests",
         "scripts/notebook_tools/tests",
         "scripts/lean/tests",
+        # scripts/coordination/tests : suite neuve de #32251 (tapis des
+        # portages Rust) -- tests purs, stdlib + pytest seuls, aucun reseau
+        # et aucun `gh` (le corpus du pool est construit a la main ; le seul
+        # test qui lit le depot verifie un invariant, pas un compte fige).
+        "scripts/coordination/tests",
         "scripts/translation/tests",
         "scripts/audit/tests",
         # scripts/fallacy_detection/tests : dir entier (#17580) — la garde
@@ -216,6 +221,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # bloc pytest littéral de ce workflow, ce dict — plutôt que déclaré en
         # dette tolérée : un test ajouté pour prouver un plafond doit tourner.
         "MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests",
+        # PCA-StatArbitrage/tests (#31791) : dossier neuf apporté avec le test
+        # d'équivalence de `residuals.pca_residuals` (numpy, pandas,
+        # scikit-learn, zéro réseau ; 15 tests). Câblé des trois côtés dans la
+        # même PR : testpaths, bloc pytest littéral de ce workflow, ce dict.
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests",
         # BitcoinRegimeGate-QC/tests (#27482) : marqueur CI-EXCLUDED leve. Le
         # tri T1 l'avait range en « classe hypothesis » ; son fichier unique
         # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)

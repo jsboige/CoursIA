@@ -104,18 +104,18 @@ attributions:
   - arxiv_id: "2406.11717"
     notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb"
     cell_index: 21
-    expected_citation: "- Arditi, A. et al. (2024). *Refusal in Language Models Is Mediated by a Single Direction.* arXiv:2406.11717."
+    expected_citation: "- Arditi, A. et al. (2024). *Refusal in Language Models Is Mediated by a Single Direction.* [arXiv:2406.11717](https://arxiv.org/abs/2406.11717)."
     source_pr: "#17622"
-    correction: "Arditi titre abrege 'Refusal in LLMs...' -> titre exact 'Refusal in Language Models Is Mediated by a Single Direction' ; cell_index 20 -> 21 le 2026-11-09 : #25400 a insere la cellule Contrepoint externe a l'index 11, decalant d'un rang la cellule References (citation verifiee presente en cellule 21)"
-    date: "2026-09-24"
+    correction: "Arditi titre abrege 'Refusal in LLMs...' -> titre exact 'Refusal in Language Models Is Mediated by a Single Direction' ; cell_index 20 -> 21 le 2026-11-09 : #25400 a insere la cellule Contrepoint externe a l'index 11, decalant d'un rang la cellule References (citation verifiee presente en cellule 21) ; 2026-12-15 : #32202 a reecrit la cellule References de PT-15 en liens markdown [arXiv:2406.11717](https://arxiv.org/abs/2406.11717) — expected_citation realignee sur le texte reel de la cellule 21, titre et auteur inchanges"
+    date: "2026-12-15"
 
   - arxiv_id: "2402.08787"
     notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb"
     cell_index: 21
-    expected_citation: "- Liu, S. et al. (2024). *Rethinking Machine Unlearning for Large Language Models.* arXiv:2402.08787."
+    expected_citation: "- Liu, S. et al. (2024). *Rethinking Machine Unlearning for Large Language Models.* [arXiv:2402.08787](https://arxiv.org/abs/2402.08787)."
     source_pr: "#17622"
-    correction: "Initiale 1er auteur: Liu, J. -> Liu, S. (Liu, Sijia, mesure sur page abs) ; cell_index 20 -> 21 le 2026-11-09 : #25400 a insere la cellule Contrepoint externe a l'index 11, decalant d'un rang la cellule References (citation verifiee presente en cellule 21)"
-    date: "2026-09-24"
+    correction: "Initiale 1er auteur: Liu, J. -> Liu, S. (Liu, Sijia, mesure sur page abs) ; cell_index 20 -> 21 le 2026-11-09 : #25400 a insere la cellule Contrepoint externe a l'index 11, decalant d'un rang la cellule References (citation verifiee presente en cellule 21) ; 2026-12-15 : #32202 a reecrit la cellule References de PT-15 en liens markdown [arXiv:2402.08787](https://arxiv.org/abs/2402.08787) — expected_citation realignee sur le texte reel de la cellule 21, titre et auteur inchanges"
+    date: "2026-12-15"
 
   - arxiv_id: "2509.22908"
     notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb"

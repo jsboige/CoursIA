@@ -160,7 +160,10 @@ _CARNETS_STRICT = {
         _notebook_json("python3"),
     "MyIA.AI.Notebooks/GameTheory/GameTheory-5-Mixed-Python.ipynb":
         _notebook_json("python3"),
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb":
+    # Depot jetable : le chemin du corpus FIGE ne doit pas etre un chemin reel
+    # du depot. Renomme sur main (#27170), il devenait un consommateur orphelin
+    # pour `check_extraction_orphans.py` ; seul le NOM est l'exemple de #31801.
+    "MyIA.AI.Notebooks/Fixtures/Cours-ML/2.1-Workflow-ML.ipynb":
         _notebook_json("python3"),
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-Foo-Csharp.ipynb":
         _notebook_json("python3"),
@@ -199,7 +202,7 @@ def test_le_mode_strict_compte_par_ecart_et_publie_par_serie():
         # Chaque non conforme nomme SES ecarts.
         ecarts = {e["path"]: e["gaps"]
                   for e in strict["off_canon_entries"]}
-        assert ecarts["MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb"] \
+        assert ecarts["MyIA.AI.Notebooks/Fixtures/Cours-ML/2.1-Workflow-ML.ipynb"] \
             == ["prefix", "suffix"], "ecarts nommes : %r" % (ecarts,)
     finally:
         shutil.rmtree(repo, ignore_errors=True)
