@@ -62,7 +62,7 @@ VERDICT_INCONCLUSIVE = (
 )
 VERDICT_FORK = (
     "OUT OF SCOPE -- fork PR short-circuit (issue #10072); CI not measured, "
-    "no workflows counted."
+    "skipped-workflow count unreadable."
 )
 
 
@@ -110,6 +110,28 @@ def test_le_court_circuit_de_fork_ne_rend_pas_un_pass_nu():
     outcome = pr_gate_main.fork_outcome()
     assert "CI not measured" in outcome.detail
     assert "PASS" not in outcome.detail
+
+
+def test_le_verdict_de_fork_nombre_les_workflows_sautes():
+    """#30481 (C1) : le court-circuit NOMBRE ce que la porte n'a pas execute.
+
+    L'ancien message ("no workflows counted") etait exact et muet : le
+    lecteur ne pouvait pas distinguer « rien n'a ete compte » de « tout a
+    ete saute ». Le message nomme le compte.
+    """
+    outcome = pr_gate_main.fork_outcome(skipped=10, total=13, scope="of this fork")
+    assert outcome.code == 0
+    assert outcome.kind == pr_gate_main.KIND_FORK
+    message = pr_gate.VERDICT_FORMS[outcome.kind] + outcome.detail
+    assert "10 of 13 concluded workflows of this fork were skipped" in message
+    assert "CI not measured" in message
+
+
+def test_le_verdict_de_fork_dit_que_le_compte_est_illisible():
+    """Un compte illisible se dit : on ne fabrique jamais un nombre."""
+    outcome = pr_gate_main.fork_outcome()
+    assert "skipped-workflow count unreadable" in outcome.detail
+    assert "CI not measured" in outcome.detail
 
 
 # --- 2. le verdict INCONCLUSIVE (quota epuise) -------------------------------
