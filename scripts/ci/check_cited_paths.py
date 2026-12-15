@@ -106,6 +106,16 @@ if str(REPO_ROOT / "scripts") not in sys.path:
 
 import check_docs_links as DOCS  # noqa: E402  (import apres le sys.path)
 import cited_paths_diff as DIFF  # noqa: E402
+# La baseline est un module a part (#26364 : plafond des 800 lignes) ; ses
+# fonctions sont reexportees ici pour que la surface publique de l'organe
+# (`check_cited_paths.lire_baseline`) ne change pas.
+from cited_paths_baseline import (  # noqa: E402
+    baseline_path,
+    cles_baseline as _cles_baseline,
+    ecrire_baseline,
+    lire_baseline,
+)
+from cited_paths_rendu import formater as _formater  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Surface et jetons
@@ -673,72 +683,14 @@ def _scan_textes(root, top_level, textes, existe) -> ScanResult:
 # ---------------------------------------------------------------------------
 # Baseline
 # ---------------------------------------------------------------------------
-
-def baseline_path(root: Path) -> Path:
-    """Fichier de baseline de l'organe."""
-    return root / "scripts" / "tests" / "baseline_cited_paths.json"
-
-
-def ecrire_baseline(resultat: ScanResult, chemin: Path) -> None:
-    """Fige l'etat courant des jetons non resolus."""
-    entrees = sorted(
-        ({"source": j.source, "surface": j.surface, "target": j.target}
-         for j in resultat.non_resolus),
-        key=lambda d: (d["source"], d["target"]),
-    )
-    donnees = {
-        "jetons_non_resolus": entrees,
-        "occurrences": resultat.occurrences,
-        "fichiers": resultat.fichiers,
-    }
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(json.dumps(donnees, indent=2, ensure_ascii=False) + "\n",
-                      encoding="utf-8")
-
-
-def lire_baseline(chemin: Path) -> set[tuple[str, str]]:
-    """Jetons connus de la baseline ; ensemble vide si la baseline manque."""
-    if not chemin.is_file():
-        return set()
-    try:
-        donnees = json.loads(chemin.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return set()
-    return _cles_baseline(donnees)
-
-
-def _cles_baseline(donnees) -> set[tuple[str, str]]:
-    return {(d["source"], d["target"]) for d in donnees.get("jetons_non_resolus", [])}
+# Les fonctions sont dans `cited_paths_baseline` (module sans dependance) ;
+# elles sont importees en tete de ce fichier et reexportees ici -- la
+# surface publique de l'organe ne change pas.
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
-
-def _formater(resultat: ScanResult, nouveaux: list[CitedToken],
-              attendus: int | None) -> str:
-    lignes = [
-        f"jetons cites : {resultat.occurrences} occurrences dans "
-        f"{resultat.fichiers} fichiers",
-    ]
-    if resultat.excuses:
-        detail = ", ".join(f"{nom}={n}" for nom, n in sorted(resultat.excuses.items()))
-        lignes.append(f"exclus par famille : {detail}")
-    lignes.append(f"jetons non resolus : {len(resultat.non_resolus)}"
-                  f" (nouveaux hors baseline : {len(nouveaux)})")
-    par_surface = resultat.par_surface()
-    if par_surface:
-        lignes.append("par surface : " +
-                      ", ".join(f"{k}={v}" for k, v in sorted(par_surface.items())))
-    for jeton in nouveaux[:50]:
-        lignes.append(f"  {jeton.source}:{jeton.line} [{jeton.surface}] {jeton.target}")
-    if len(nouveaux) > 50:
-        lignes.append(f"  ... et {len(nouveaux) - 50} autres")
-    if attendus is not None:
-        lignes.append(f"controle positif --expect-broken {attendus} : "
-                      f"{'conforme' if len(resultat.non_resolus) == attendus else 'NON conforme'}")
-    return "\n".join(lignes)
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
