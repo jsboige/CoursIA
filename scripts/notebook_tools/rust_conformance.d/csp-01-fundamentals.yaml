@@ -58,16 +58,21 @@
 # A la fournée 1, la section DEG a ete inseree dans les trois jumeaux sans
 # qu'aucune mesure du registre ne la vise : le registre comptait 39 mesures
 # avant comme apres, et la cellule DEG restait muette -- une divergence des
-# trois cotes sur cette cellule n'aurait pas rougi l'organe. Huit mesures la
+# trois cotes sur cette cellule n'aurait pas rougi l'organe. Neuf mesures la
 # visent desormais (`deg_*`), sur les trois cotes : les sept degres
 # (WA 2, NT 3, SA 5, Q 3, NSW 3, V 2, T 0), les trois choix du temoin
-# (chronologique WA, MRV Q, degre NT) et les trois compteurs (11 / 15 / 15).
-# La phrase de cloture n'est PAS comparee : elle ne porte pas la meme
-# affirmation sur les trois cotes (Python : les trois variantes sont valides ;
-# Rust et C# : la seule variante degre) -- l'ecart est declare dans la
-# mesure `deg_fin` et dans le body de la PR, il n'est pas masque par une
-# comparaison de booleens. Controle negatif mesure : une sortie perturbee
-# (16 au lieu de 15) fait rougir l'organe (rc=1, `deg_comparaison_degre`).
+# (chronologique WA, MRV Q, degre NT), les trois compteurs (11 / 15 / 15),
+# la phrase de cloture (`deg_fin`) et le texte integral (`deg_text`).
+# Fournée 3 du 2026-12-15 (#32074, retour coordinateur) : les TEXTES sont
+# alignes sur les trois cotes -- rendu de liste au style Python ('['NT',
+# 'SA']'), libelle '+ MRV (LCV desactive)' partout, et phrase de cloture
+# portant desormais sur les TROIS variantes cote a cote (la validite de
+# chaque variante est calculee et verifiee, pas affichee pour une seule).
+# La mesure `deg_fin` passe donc de « absent declare » a une comparaison
+# reelle des trois cotes, et `deg_text` verifie que la sortie complete de
+# la cellule est identique (C# normalise en LF, comme `c57_text`).
+# Controle negatif mesure : une sortie perturbee (16 au lieu de 15) fait
+# rougir l'organe (rc=1, `deg_comparaison_degre`).
 
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
@@ -465,7 +470,7 @@
           pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
           transform: int
     - id: deg_comparaison_mrv
-      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante MRV (15) -- le libelle de la ligne differe entre les cotes ('+ MRV (LCV desactive)' cote Python, '+ MRV' cote Rust et C#), la valeur comparee est le compteur"
+      description: "Cellule DEG : nombre d'affectations tentees par la variante MRV (15) -- libelle de la ligne desormais identique sur les trois cotes ('+ MRV (LCV desactive)'), la valeur comparee est le compteur"
       tolerance: 0
       reference: python
       sides:
@@ -499,7 +504,7 @@
           pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
           transform: int
     - id: deg_fin
-      description: "Cellule DEG 59 : la phrase de cloture -- le Python affirme la validite des TROIS variantes, les cotes Rust et C# celle de la seule variante degre : cote absent declare (mesure a la generation), la comparaison stricte porte sur les compteurs ci-dessus"
+      description: "Cellule DEG : la phrase de cloture -- desormais identique sur les trois cotes : la validite des TROIS variantes est calculee et verifye de chaque cote, pas seulement celle de la variante degre"
       tolerance: 0
       reference: python
       sides:
@@ -508,9 +513,30 @@
           pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
           transform: text
         rust:
-          absent: "Le jumeau Rust ne dit pas la meme chose : sa phrase de cloture porte sur la seule variante degre ('Le degre seul trouve une solution valide : true'), la ou le jumeau Python porte sur les trois variantes. Ecart d'API assume et declare ; les valeurs mesurees (les sept degres, les trois choix du temoin, les compteurs 11/15/15) sont, elles, comparees sur les trois cotes (mesures deg_*)."
+          cell: 59
+          pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
+          transform: text
         csharp:
-          absent: "Le jumeau C# ne dit pas la meme chose : sa phrase de cloture porte sur la seule variante degre ('Le degre seul trouve une solution valide : True'), la ou le jumeau Python porte sur les trois variantes. Ecart d'API assume et declare ; les valeurs mesurees (les sept degres, les trois choix du temoin, les compteurs 11/15/15) sont, elles, comparees sur les trois cotes (mesures deg_*)."
+          cell: 34
+          pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
+          transform: text_lf
+    - id: deg_text
+      description: "Sortie complete de la cellule DEG : texte identique sur les trois cotes (rendu de liste au style Python, libelle '+ MRV (LCV desactive)' et phrase de cloture alignes ; C# normalise en LF comme `c57_text`)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
     - id: c59_text
       description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes"
       tolerance: 0
