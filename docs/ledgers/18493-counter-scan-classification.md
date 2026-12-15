@@ -122,7 +122,7 @@ rougirait sur des equivalences correctes partout dans le depot.
 | `05-Gibbard-Satterthwaite.ipynb` | c9 | 27 | `gt_runtime_threshold` | **KEEP** | logique operationnelle (`> 0 si ...`), pas un compteur -- faux positif de l'organe |
 | `02-1-Chatterbox-TTS.ipynb` | c16 | 21 | `tilde_count` | **KEEP** | auto-documente : le chiffre du commentaire est celui de la ligne de code, ou une taille de telechargement stable |
 | `02-1-Chatterbox-TTS.ipynb` | c16 | 22 | `tilde_count` | **KEEP** | auto-documente : le chiffre du commentaire est celui de la ligne de code, ou une taille de telechargement stable |
-| `PT_11a_grpo_qwen35_rlvr.ipynb` | c14 | 3 | `tilde_count` | **KEEP** | mesure d'horloge datee (materiel precis) -- releve, pas un compteur d'artefact ; appartient a la classe perf-prose #8052 |
+| `PT_11a_grpo_rlvr.ipynb` | c14 | 3 | `tilde_count` | **KEEP** | mesure d'horloge datee (materiel precis) -- releve, pas un compteur d'artefact ; appartient a la classe perf-prose #8052 |
 | `02-5-LTX2-Audiovisual.ipynb` | c13 | 6 | `tilde_count` | **KEEP** | mesure d'horloge datee (materiel precis) -- releve, pas un compteur d'artefact ; appartient a la classe perf-prose #8052 |
 | `02-7-CogVideoX-Text-to-Video.ipynb` | c1 | 15 | `tilde_count` | **KEEP** | equivalence unitaire definitionnelle : conversion exacte d'une constante du code (252 jours ouvres/an, 4,184 kJ/kcal, 10 min/bloc) -- ne derive pas |
 | `04-5-MiniMax-H3-Cloud-Video.ipynb` | c4 | 181 | `tilde_count` | **KEEP** | equivalence unitaire definitionnelle : conversion exacte d'une constante du code (252 jours ouvres/an, 4,184 kJ/kcal, 10 min/bloc) -- ne derive pas |

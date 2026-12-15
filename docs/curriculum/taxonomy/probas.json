@@ -22,23 +22,23 @@
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
@@ -190,7 +190,7 @@
       "decimal_path": "1.3.1.1",
       "depth": 3,
       "label_fr": "Axiomes et fondements de l'utilité",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -198,7 +198,7 @@
       "decimal_path": "1.3.1.2",
       "depth": 3,
       "label_fr": "Utilité de l'argent et aversion au risque",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -206,7 +206,7 @@
       "decimal_path": "1.3.1.3",
       "depth": 3,
       "label_fr": "Utilité multi-attributs",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -214,7 +214,7 @@
       "decimal_path": "1.3.1.4",
       "depth": 3,
       "label_fr": "Réseaux de décision",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -222,7 +222,7 @@
       "decimal_path": "1.3.1.5",
       "depth": 3,
       "label_fr": "Valeur de l'information",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -230,7 +230,7 @@
       "decimal_path": "1.3.1.6",
       "depth": 3,
       "label_fr": "Décisions robustes et systèmes experts",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -261,7 +261,7 @@
       "decimal_path": "1.3.2.1",
       "depth": 3,
       "label_fr": "Axiomes et fondements de l'utilité",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -269,7 +269,7 @@
       "decimal_path": "1.3.2.2",
       "depth": 3,
       "label_fr": "Utilité de l'argent et aversion au risque",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -277,7 +277,7 @@
       "decimal_path": "1.3.2.3",
       "depth": 3,
       "label_fr": "Utilité multi-attributs",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -285,7 +285,7 @@
       "decimal_path": "1.3.2.4",
       "depth": 3,
       "label_fr": "Réseaux de décision",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -293,7 +293,7 @@
       "decimal_path": "1.3.2.5",
       "depth": 3,
       "label_fr": "Valeur de l'information",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -301,7 +301,7 @@
       "decimal_path": "1.3.2.6",
       "depth": 3,
       "label_fr": "Systèmes experts et décisions robustes",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -309,7 +309,7 @@
       "decimal_path": "1.3.2.7",
       "depth": 3,
       "label_fr": "MDP et planification",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -317,7 +317,7 @@
       "decimal_path": "1.3.2.8",
       "depth": 3,
       "label_fr": "Bandits et échantillonnage de Thompson",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -325,7 +325,7 @@
       "decimal_path": "1.3.2.9",
       "depth": 3,
       "label_fr": "POMDP et maintenance prédictive",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     },
     {
       "level": "subseries",
@@ -513,7 +513,7 @@
           "cell_id": "cell-8be332b6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "decpymc7-thompson-anatomy"
         }
       ],
@@ -540,19 +540,19 @@
           "cell_id": "ed7b4853"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "0cdafb82"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "e77312ab"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "89b6d3de"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "991c5116"
         }
       ],
@@ -643,19 +643,19 @@
           "cell_id": "3593c7fd"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-md-06"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "d36a5e40"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "2cee5686"
         }
       ],
@@ -874,15 +874,15 @@
           "cell_id": "a1b2c3d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "22dd6480"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "41cdbd53"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "e5d870a6"
         }
       ],
@@ -1275,7 +1275,7 @@
           "cell_id": "86532f58"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "fd6ba9c8"
         }
       ],
@@ -1459,19 +1459,19 @@
           "cell_id": "7cb8cbb6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "919c2ed5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "70e8109f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "98371742"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "b7e8c8be"
         }
       ],
@@ -1490,19 +1490,19 @@
       "definition_en": "Combining several pieces of evidence of differing reliability into a single posterior, each source weighing in through its likelihood under each hypothesis.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "9c0733f8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "ff83d823"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "576fe2e8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "7a67e84d"
         }
       ],
@@ -1941,27 +1941,27 @@
       "definition_en": "Approximating an expectation (expected utility, value of information, score of an alternative) by the empirical mean of random draws, with an error that shrinks as the number of draws grows.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "7cbe726d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "ec90c721"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "822667b8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "5ba25065"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "4d8af0b9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "04a17e05"
         }
       ],
@@ -2147,7 +2147,7 @@
           "cell_id": "fuse-6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "52e6159a"
         }
       ],
@@ -2210,7 +2210,7 @@
           "cell_id": "fuse-6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "e6514730"
         }
       ],
@@ -2284,11 +2284,11 @@
           "cell_id": "86a0797a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "3d560e12"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "98e50eca"
         }
       ],
@@ -2449,23 +2449,23 @@
           "cell_id": "e5f60718"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "22dd6480"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "052b9f6c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "0b734543"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "03792581"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "hier-limits-md"
         }
       ],
@@ -2492,7 +2492,7 @@
           "cell_id": "3e4f5a6b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "hier-shrink-md"
         }
       ],
@@ -2523,7 +2523,7 @@
           "cell_id": "f9d4a6d8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "hier-interp-md"
         }
       ],
@@ -2555,19 +2555,19 @@
           "cell_id": "f9d4a6d8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "22dd6480"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "0b734543"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "hier-interp-md"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "e5d870a6"
         }
       ],
@@ -2676,11 +2676,11 @@
           "cell_id": "ppc-check-8081"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-08"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-112"
         }
       ],
@@ -2856,11 +2856,11 @@
       "definition_en": "Normative framework for decision under uncertainty: a rational agent's preferences over uncertain outcomes are represented by a utility function whose expectation the agent maximises.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "e6af883c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "c4aa6c2b"
         }
       ],
@@ -2877,19 +2877,19 @@
       "definition_en": "Probability distribution over outcomes; the object over which preferences are defined in decision theory.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "1e9aeed6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "87ab9a83"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "fba6dba7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "c4e0e20d"
         }
       ],
@@ -2908,19 +2908,19 @@
       "definition_en": "Rationality conditions imposed on preferences over lotteries: completeness, transitivity, continuity and independence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "ee0e1ac2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "a0c38ab1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "9cf659ff"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "4639bb4e"
         }
       ],
@@ -2939,11 +2939,11 @@
       "definition_en": "Representation theorem: if preferences satisfy the axioms, there is a utility function, unique up to an increasing affine transformation, such that one lottery is preferred to another exactly when its expected utility is larger.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "05b1962d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "33de293d"
         }
       ],
@@ -2962,19 +2962,19 @@
       "definition_en": "Decision rule: compute for each action the expectation of utility under the current distribution over states, then choose the action that maximises it.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "ca5464e6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "da934871"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "5a397156"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "f13409a4"
         }
       ],
@@ -2994,27 +2994,27 @@
       "definition_en": "Reconstructing a utility function from choices: for each outcome, one looks for the probability at which the agent is indifferent between that sure outcome and a lottery between the best and the worst outcome.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "06cfc37b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "200dfc6f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "61b1877e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "ed7b5da1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-24"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-25"
         }
       ],
@@ -3033,35 +3033,35 @@
       "definition_en": "Sure amount the agent regards as equivalent to a lottery; for a risk-averse agent it is below the expected payoff of the lottery.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "c808867b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "e0923e05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "d4c4addc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "819e3931"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "51eb4833"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "bb9a01d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-15"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-16"
         }
       ],
@@ -3086,23 +3086,23 @@
       "definition_en": "Gap between the expected payoff of a lottery and its certainty equivalent: what the agent is willing to pay to remove the risk.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "d4c4addc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "7ecaa6b0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-15"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-104"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-01"
         }
       ],
@@ -3121,27 +3121,27 @@
       "definition_en": "Attitude of an agent whose utility of wealth is concave: marginal utility decreases and a sure amount is preferred to a lottery with the same expectation.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
           "cell_id": "e0923e05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "0ce0e65a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "1dd010a3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
           "cell_id": "76a6c11f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-8"
         }
       ],
@@ -3166,23 +3166,23 @@
       "definition_en": "Two parametric families of utility of wealth: the exponential, with constant absolute risk aversion, and the power (logarithmic in the limit), with constant relative risk aversion.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "a891e70b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "a63eba83"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-10"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-04"
         }
       ],
@@ -3201,23 +3201,23 @@
       "definition_en": "Local measures of risk aversion read off the curvature of utility: absolute aversion is minus the ratio of the second derivative to the first, relative aversion multiplies it by wealth.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "46489ca7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "a14d3ea6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-12"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-13"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-03"
         }
       ],
@@ -3236,19 +3236,19 @@
       "definition_en": "Game whose expected payoff is infinite but for which nobody would pay much; a concave utility of wealth gives it a finite value.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "b5d88fad"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "9584cc73"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-4"
         }
       ],
@@ -3267,11 +3267,11 @@
       "definition_en": "Pair of choices in which most people violate the independence axiom: no expected-utility function can reproduce both preferences at once.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "a6b216f9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "2355d597"
         }
       ],
@@ -3291,19 +3291,19 @@
       "definition_en": "One lottery first-order dominates another if its cumulative distribution function is never above: every agent who prefers more to less chooses it, whatever their risk aversion.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "7427199d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "9f72c2df"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-18"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-19"
         }
       ],
@@ -3322,27 +3322,27 @@
       "definition_en": "Application of expected utility to the choice between safe and risky investments: the optimal decision changes with the risk-aversion coefficient and with initial wealth.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "9650ca9b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "f0edf040"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "a3362a29"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-21"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-22"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-106"
         }
       ],
@@ -3362,27 +3362,27 @@
       "definition_en": "Estimating an agent's attitude to risk from observed choices, as a posterior distribution over the agent's aversion parameter.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "84438637"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
           "cell_id": "6e12c4ef"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-26"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "cell-27"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-md-04"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-06"
         }
       ],
@@ -3402,11 +3402,11 @@
       "definition_en": "Extension of utility theory to outcomes described by several criteria, where the trade-offs between attributes have to be made explicit.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "160a89c0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "4e063bda"
         }
       ],
@@ -3425,11 +3425,11 @@
       "definition_en": "Distinction between the value function, which ranks sure outcomes, and the utility function, which ranks lotteries and additionally encodes the attitude to risk.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "c9482cde"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "34ffc18a"
         }
       ],
@@ -3448,19 +3448,19 @@
       "definition_en": "Property of an attribute whose preference order does not depend on the level of the other attributes; it is what allows a multi-criteria evaluation to be decomposed attribute by attribute.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "c1dac1e5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "6c1e11da"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "ff3e2b0d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "64674775"
         }
       ],
@@ -3479,19 +3479,19 @@
       "definition_en": "Value function written as a weighted sum of single-attribute value functions, with weights summing to one.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "c5722037"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "77e722ba"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "9521a523"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "0b9a3a0f"
         }
       ],
@@ -3510,19 +3510,19 @@
       "definition_en": "Weight-elicitation method: one rates the gain of swinging each attribute from its worst to its best level, and the weights are these ratings normalised.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "8c954d69"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "fcc5d83c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "dc96ca37"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "48e006c9"
         }
       ],
@@ -3541,27 +3541,27 @@
       "definition_en": "Multi-attribute utility with an interaction constant between attributes, whose sign tells whether they behave as substitutes or as complements; the additive form is its neutral case.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "5d65859b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "bfe56305"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "47c1b8ab"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "94a5d0ca"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "a395c6fe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "14898554"
         }
       ],
@@ -3580,15 +3580,15 @@
       "definition_en": "Condition on preferences between lotteries, stronger than preferential independence: it is what justifies decomposing the multi-attribute utility when outcomes are uncertain.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "5d65859b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "a1b2c3d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "b2c3d4e5"
         }
       ],
@@ -3608,19 +3608,19 @@
       "definition_en": "Stepwise multi-criteria evaluation procedure: list the alternatives and attributes, score each alternative on each attribute, weight, then aggregate by weighted sum.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "91d1ef13"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "f94b3ca0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "9b433dc7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "503c3855"
         }
       ],
@@ -3640,35 +3640,35 @@
       "definition_en": "When the attribute levels are themselves uncertain, alternatives are compared by the expectation of their multi-attribute utility, computed over the distribution of the attributes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "ba2c1349"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "ef7c0150"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "05b8600c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "85e46e59"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "ec90c721"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "822667b8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "0c6490fa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "5ba25065"
         }
       ],
@@ -3688,19 +3688,19 @@
       "definition_en": "Inferring the weights of an additive utility from observed choices, with a Dirichlet prior on the weight vector.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "e11c6b19"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "42ef07f7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "25e68b63"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "8e8fdf90"
         }
       ],
@@ -3720,19 +3720,19 @@
       "definition_en": "Likelihood in which the probability of choosing an alternative grows with its utility through a logistic or softmax function; being non-conjugate, it is inferred by sampling.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-md-04"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
           "cell_id": "p15b-code-05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "41cdbd53"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "d2b122c1"
         }
       ],
@@ -3752,15 +3752,15 @@
       "definition_en": "Extension of a Bayesian network with decision and utility nodes: the graph represents uncertainty, the available choices and the preferences together.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "d96a453b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "1f18face"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "d7c821db"
         }
       ],
@@ -3780,19 +3780,19 @@
       "definition_en": "The three kinds of nodes in a decision network: uncontrolled random variables (ovals), the agent's choices (rectangles) and the utility function (diamonds).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "f59d5400"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "fba420f0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "827a234e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "f0369096"
         }
       ],
@@ -3811,19 +3811,19 @@
       "definition_en": "Arcs entering a decision node: they state what the agent knows when choosing, not a probabilistic dependence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "d49562dc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "7ab8e461"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "ba4230bb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "b931ad69"
         }
       ],
@@ -3842,19 +3842,19 @@
       "definition_en": "Solving a decision network from the end backwards: for the last decision, keep the action of maximum expected utility for each possible piece of information, then move back reusing the optimal values already computed.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "1add79cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "0a0c7075"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "d6be8fef"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "b7f4f877"
         }
       ],
@@ -3874,35 +3874,35 @@
       "definition_en": "Problem with two chained decisions, the first being whether to acquire information and the second how to act given the result; the solution is a policy prescribing the action for each possible result.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "bf82c99e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "22cf37f9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "da7c71a2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
           "cell_id": "abe4eae0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "1915fdfb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "832d820b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "761a49a0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "2c198690"
         }
       ],
@@ -3921,15 +3921,15 @@
       "definition_en": "Gain in expected utility brought by an observation obtained before deciding; it sets the maximum price it is rational to pay for that observation.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "944c1475"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
           "cell_id": "d23b2a9c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "3b0146a8"
         }
       ],
@@ -3949,27 +3949,27 @@
       "definition_en": "Difference between the expected utility obtained by deciding after learning the state of the world and that of the best decision taken without knowing it.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "9fc4054c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "2a716a82"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "889e29f1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "61fb4ddc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "019e4470"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "c42398e6"
         }
       ],
@@ -3988,27 +3988,27 @@
       "definition_en": "Value of an imperfect signal: average, over the possible results of the signal, the utility of the best decision taken after Bayesian updating, then subtract the utility of the decision without the signal.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "97be8070"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "2a39d4dc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "30b5f57d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "e252949a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "d5546018"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "f6734232"
         }
       ],
@@ -4028,19 +4028,19 @@
       "definition_en": "Information has value only if it can change the decision: if the same action is optimal in every state of the world, its value is zero.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "2310db95"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "c7b1953e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "fed67ea3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "3d5e5b52"
         }
       ],
@@ -4059,27 +4059,27 @@
       "definition_en": "Choosing how many tests to run and in which order: the net value of each testing strategy, cost deducted, is compared to keep the one that pays most.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "23dfe76d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
           "cell_id": "0d150fa7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "c6ef1bad"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "160dd297"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "a5ff6753"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
           "cell_id": "f2a157be"
         }
       ],
@@ -4098,19 +4098,19 @@
       "definition_en": "Situation in which the agent has no reliable probabilities over the states of the world; decision criteria no longer rest on an expectation but on the extreme consequences of each action.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "7ae32bcb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "e5de9280"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "8b672a05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "56035bd8"
         }
       ],
@@ -4129,19 +4129,19 @@
       "definition_en": "Choose the action whose worst consequence is the best: a cautious criterion that ignores probabilities.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "66e036a4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "ee51137f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "8dab52d5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "9c23ecf3"
         }
       ],
@@ -4160,19 +4160,19 @@
       "definition_en": "Choose the action that minimises the largest regret, the regret of an action in a state being the gap to the best action for that state.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "bcffcb7b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "2c3deea2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "08539adc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "820ee850"
         }
       ],
@@ -4191,19 +4191,19 @@
       "definition_en": "Compromise between optimism and pessimism: each action is scored by a weighted average of its best and worst consequences, the weight being an optimism coefficient.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "ec76972e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "00f554b0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "c502a35d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "5387de55"
         }
       ],
@@ -4222,35 +4222,35 @@
       "definition_en": "Sweeping an uncertain parameter (probability, weight) to locate the threshold where the optimal decision flips; a decision that does not change over the whole plausible range is robust.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "bd6ba353"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
           "cell_id": "b8c085ef"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "a61324e0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
           "cell_id": "97392994"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "15f34876"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
           "cell_id": "03b15e0d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "01c1a9ac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
           "cell_id": "961c8378"
         }
       ],
@@ -4273,7 +4273,7 @@
           "cell_id": "3d6c1abe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "de4faf2e"
         }
       ],
@@ -4300,11 +4300,11 @@
           "cell_id": "6bc47229"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "229f3125"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "98217ea7"
         }
       ],
@@ -4331,11 +4331,11 @@
           "cell_id": "ce2979c2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "61ec5bd0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "73abbe8c"
         }
       ],
@@ -4362,11 +4362,11 @@
           "cell_id": "63a7b181"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "0230676a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "7cb0699a"
         }
       ],
@@ -4393,11 +4393,11 @@
           "cell_id": "db0539f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "765eee4c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "64578801"
         }
       ],
@@ -4424,11 +4424,11 @@
           "cell_id": "f524c19b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "e4aee6b9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "80a83543"
         }
       ],
@@ -4455,11 +4455,11 @@
           "cell_id": "b03fd627"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "63edc4f2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "a7a15f2c"
         }
       ],
@@ -4486,11 +4486,11 @@
           "cell_id": "6b62ad89"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "242d2d4f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "1fd9449f"
         }
       ],
@@ -4517,11 +4517,11 @@
           "cell_id": "513a917e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "f315c3cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "286083d1"
         }
       ],
@@ -4549,7 +4549,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4580,7 +4580,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4607,11 +4607,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "3e3693e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "96f9f1e2"
         }
       ],
@@ -4638,11 +4638,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "c212dea9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "d164e3e3"
         }
       ],
@@ -4669,15 +4669,15 @@
           "cell_id": "cell-6acb9561"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "d5653aa3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "50f02e39"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "90cda2a3"
         }
       ],
@@ -4713,11 +4713,11 @@
           "cell_id": "cell-ts-regret-bound-8081"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "96f9f1e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "9a7b6a29"
         }
       ],
@@ -4744,11 +4744,11 @@
           "cell_id": "b7d42415"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "9b67edac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "15c0e518"
         }
       ],

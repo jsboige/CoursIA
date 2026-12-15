@@ -404,6 +404,31 @@ def test_un_pin_qui_heberge_la_base_ne_nomme_aucun_conflit():
     assert "version_conflict" not in hint
 
 
+def test_une_base_plus_ancienne_que_la_borne_basse_est_une_montee():
+    """#32289 : une base 3.8 peut suivre le pin 3.9 en MONTANT de version.
+
+    Ce n'est pas une descente : le hint ne nomme donc aucun conflit, alors
+    que la même plage face à une base 3.13 en nomme un.
+    """
+    texte = '[project]\nrequires-python = ">=3.9,<3.10"\n'
+    montee = kdm.env_hint_from_artifact(
+        "Serie/pyproject.toml", texte, base_language_version="3.8.0")
+    assert montee["requires_python"] == ">=3.9,<3.10"
+    assert "version_conflict" not in montee
+    descente = kdm.env_hint_from_artifact(
+        "Serie/pyproject.toml", texte, base_language_version="3.13.14")
+    assert "version_conflict" in descente
+
+
+def test_une_plage_qui_commence_au_dessus_de_la_base_est_reconnue():
+    assert kdm._pinned_range_starts_above_base(">=3.9,<3.10", "3.8.0") is True
+    assert kdm._pinned_range_starts_above_base(
+        ">=3.9,<3.10", "3.13.14") is False
+    assert kdm._pinned_range_starts_above_base(
+        ">=3.9,<3.10", "3.9.25") is False
+    assert kdm._pinned_range_starts_above_base(">=3.9,<3.10", "") is False
+
+
 def test_sans_version_de_base_le_hint_garde_sa_forme():
     hint = kdm.env_hint_from_artifact(
         "Serie/pyproject.toml", '[project]\nrequires-python = ">=3.9,<3.10"\n')
@@ -649,6 +674,7 @@ def test_l_organe_expose_toujours_les_noms_extraits():
     import check_kernel_drift as ckd
     for nom in ("_measure", "_diff_signatures_raw", "canonical_env_hint",
                 "_partition_output_added", "_requires_python_allows",
+                "_pinned_range_starts_above_base",
                 "declared_non_reproducible_cells"):
         assert hasattr(ckd, nom), f"le nom extrait {nom} a disparu de l'organe"
 

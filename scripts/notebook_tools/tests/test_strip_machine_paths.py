@@ -674,7 +674,7 @@ def test_redact_line_multiple_markers_iterative_scrub():
     """L499: a single line carrying two ``C:\\Users\\<u>\\`` segments (e.g. a
     HuggingFace ``UserWarning`` whose message names BOTH the pip AppData
     path AND the HF cache path) must have BOTH redacted — not just the
-    leftmost. Empirical case: ``GenAI/PostTraining/PT_02_sft_baseline.ipynb``
+    leftmost. Empirical case: ``GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb``
     cell[8] out[1] text[0] = warning with two PII paths in one stream line.
     """
     # Two-segment line: pip AppData prefix + hf cache path in warning message.

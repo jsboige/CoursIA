@@ -9,6 +9,9 @@ import Sudoku.Singles_en
 import Sudoku.NakedSets_en
 import Sudoku.HiddenSets_en
 import Sudoku.LockedCandidates_en
+import Sudoku.Wings_en
+import Sudoku.Fish_en
+import Sudoku.Chains_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -106,6 +109,33 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   presence (`counterexample_locked_without_presence`), without confinement
   (`counterexample_locked_without_confined`), without a position
   (`counterexample_locked_without_spot`).
+- `Sudoku.Wings`: the **wing rules** (T5e of #29197) — the `XYWing` pattern (a pivot
+  with two values `{x, y}`, two wings that are peers of the pivot with two values
+  `{x, z}` and `{y, z}`) and the `XYZWing` pattern (a pivot with **three** values
+  `{x, y, z}`), the statements `xy_wing_elim_justified` / `xyz_wing_elim_justified` and
+  their preservation corollaries, the value premises being stated **at the solution
+  level** (the Lean `candidateBoard` is the *initial* board, it cannot express the
+  solver's working grid — the statements are therefore weaker than the Python rule,
+  which suffices for soundness), 0 `sorry`. Witnesses bound the statement: the XY
+  pattern does fire the elimination (`witness_xy_wing_fires`), so does the XYZ pattern
+  (`witness_xyz_wing_fires`), and the target's geometry is essential — without the
+  second wing (`counterexample_xy_wing_target_blind_to_wing₂`) nor the pivot
+  (`counterexample_xyz_wing_target_blind_to_pivot`) the elimination is no longer
+  justified.
+- `Sudoku.Chains`: the **chain rules** (T5f of #29197) — the **strong link** (two
+  cells of a scope, the only candidates of a value that must appear there: one or the
+  other carries it, never together), the alternating chain `ChainS` (strong link /
+  pair) and its endpoint lemma `chainS_endpoint`, then the five rules of the
+  "chain" family of the Python solver: `xchain_elim`, `skyscraper_elim`,
+  `twostringkite_elim` (three-link chains, proved by dichotomy), `remote_pairs`
+  (bivalue chain, parity induction) and `simple_coloring` (strong-link path,
+  alternation), each with its `Justified` version, 0 `sorry`. Witnesses bound the
+  statement: each rule applies on a small board (`witness_x_chain_fires`,
+  `witness_skyscraper_fires`, `witness_two_string_kite_fires`,
+  `witness_remote_pairs_fires`), and five counterexamples show the structural
+  hypotheses are not free (`witness_x_chain_not_justified`,
+  `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
+  `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

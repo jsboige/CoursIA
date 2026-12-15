@@ -1,0 +1,214 @@
+"""Tests de la racine des pivots de scripts/lean/attest_local_build.py (#32239).
+
+Sur Windows, `lean.exe` (elan) n'est **pas** `longPathAware` : la mesure du
+2026-12-15 sur ce siege donne un plafond d'**ecriture** a 249 caracteres
+(249 s'ecrit, 250 echoue en `failed to write`, alors que `CreateFileW`
+accepte la meme chaine). La racine des pivots -- ou le cache chaud est pose
+-- est donc un levier reel, d'ou la surcharge exposee (`--pivots-root`,
+variable `COURSIA_LEAN_PIVOT_ROOT`) et la mesure predictive du chemin
+d'artefact le plus long que Lean devra ecrire (`--measure-paths`).
+
+Couvre :
+- `pivot_root()` : defaut inchange, surcharge par la variable ;
+- `measure_pivot_depth` : chemin le plus long, fichier concerne, compte,
+  exclusion de `.git` ;
+- `measure_artifact_depth` : chemin d'artefact predit, marge, racine
+  absente ;
+- le cablage de la CLI : `--pivots-root` ecrit la variable, `--measure-paths`
+  rend les mesures dans la sortie JSON et avertit au-dela du plafond.
+
+Fixtures synthetiques sous ``tmp_path``. Aucun lake, aucun reseau.
+"""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import attest_local_build as organ  # noqa: E402
+
+
+def _arborescence(root: Path) -> Path:
+    """Petit lac factice : un module court, un module au nom long, un `.git`."""
+    deep = root / "differential" / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "lake"
+    deep.mkdir(parents=True)
+    (deep / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
+    (deep / "Court.lean").write_text("x", encoding="utf-8")
+    (deep / "UnModuleAuNomTresLong.lean").write_text("x", encoding="utf-8")
+    git_dir = root / "differential" / ".git"
+    git_dir.mkdir(parents=True)
+    (git_dir / "index").write_text("x" * 500, encoding="utf-8")
+    return deep
+
+
+def test_le_defaut_de_la_racine_des_pivots_est_unchange(monkeypatch):
+    monkeypatch.delenv(organ.PIVOT_ROOT_ENV, raising=False)
+    assert organ.pivot_root() == organ.REPO_ROOT.parent / "coursia-lean-pivots"
+
+
+def test_la_variable_d_environnement_surcharge_la_racine(monkeypatch, tmp_path):
+    monkeypatch.setenv(organ.PIVOT_ROOT_ENV, str(tmp_path))
+    assert organ.pivot_root() == tmp_path
+
+
+def test_la_mesure_nomme_le_chemin_le_plus_long(tmp_path):
+    _arborescence(tmp_path)
+    mesure = organ.measure_pivot_depth(tmp_path)
+    attendu = max(
+        len(str(p))
+        for p in tmp_path.rglob("*")
+        if p.is_file() and ".git" not in p.parts
+    )
+    assert mesure["longest"] == attendu
+    assert mesure["path"].endswith("UnModuleAuNomTresLong.lean")
+    assert mesure["files"] == 3  # `.git` est exclu
+    assert mesure["truncated"] is False
+
+
+def test_la_mesure_sur_une_racine_absente_ne_leve_pas(tmp_path):
+    mesure = organ.measure_pivot_depth(tmp_path / "absent")
+    assert mesure["longest"] == 0
+    assert mesure["files"] == 0
+
+
+def test_la_mesure_predit_le_chemin_d_artefact_de_lean(tmp_path):
+    """L'artefact predit est le `.olean` que Lean devra ecrire."""
+    lac = _arborescence(tmp_path)
+    mesure = organ.measure_artifact_depth(tmp_path)
+    attendu = (
+        lac / ".lake" / "build" / "lib" / "lean" / "UnModuleAuNomTresLong.olean"
+    )
+    assert mesure["longest"] == len(str(attendu))
+    assert mesure["path"] == str(attendu)
+    assert mesure["source"].endswith("UnModuleAuNomTresLong.lean")
+    assert mesure["packages"] == 1
+    assert mesure["limit"] == organ.LEAN_WRITE_MAX_PATH
+    assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
+
+
+def test_la_marge_signale_le_depassement_du_plafond(tmp_path):
+    """Une racine trop profonde rend une marge negative : le build echouera."""
+    _arborescence(tmp_path)
+    mesure = organ.measure_artifact_depth(tmp_path)
+    assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
+    trop_profond = tmp_path / ("x" * organ.LEAN_WRITE_MAX_PATH)
+    trop_profond.mkdir()
+    (trop_profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
+    (trop_profond / "M.lean").write_text("x", encoding="utf-8")
+    mesure_profonde = organ.measure_artifact_depth(tmp_path)
+    assert mesure_profonde["headroom"] < 0
+
+
+def test_la_mesure_d_artefact_sur_une_racine_absente_ne_leve_pas(tmp_path):
+    mesure = organ.measure_artifact_depth(tmp_path / "absent")
+    assert mesure["longest"] == 0
+    assert mesure["packages"] == 0
+    assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH
+
+
+def test_la_mesure_porte_la_racine_physique(tmp_path):
+    """La mesure rend la racine declaree ET la racine physique."""
+    _arborescence(tmp_path)
+    mesure = organ.measure_artifact_depth(tmp_path)
+    assert mesure["root"] == str(tmp_path)
+    assert mesure["physical_root"] == os.path.realpath(str(tmp_path))
+
+
+def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
+    """Un lecteur court raccourcit le chemin TYPE, pas le chemin ECRIT.
+
+    Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact : le
+    chemin passe a `lean.exe` est la forme **physique**. Une mesure faite
+    sur la forme typee annonce une marge positive la ou le build echoue en
+    `failed to write` -- c'est le faux vert mesure le 15/12 sur `L:` (212
+    caracteres annonces, 280 ecrits).
+    """
+    racine = tmp_path / ("cible-" + "c" * 100)
+    lac = _arborescence(racine)
+    lien = tmp_path / "L"
+    try:
+        organ._make_junction(lien, racine)
+    except Exception as exc:  # pragma: no cover - Windows sans junction
+        pytest.skip("junction indisponible : {}".format(exc))
+
+    mesure = organ.measure_artifact_depth(lien)
+    artefact_physique = (
+        lac / ".lake" / "build" / "lib" / "lean" / "UnModuleAuNomTresLong.olean"
+    )
+    artefact_type = (
+        lien
+        / "differential"
+        / "MyIA.AI.Notebooks"
+        / "SymbolicAI"
+        / "Lean"
+        / "lake"
+        / ".lake"
+        / "build"
+        / "lib"
+        / "lean"
+        / "UnModuleAuNomTresLong.olean"
+    )
+    # La mesure porte sur le chemin PHYSIQUE (celui que Lean ecrit)...
+    assert mesure["longest"] == len(str(artefact_physique))
+    assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - len(str(artefact_physique))
+    # ... et le chemin type par le lecteur est bien plus court : c'est
+    # exactement lui qui donnerait le faux vert.
+    assert len(str(artefact_type)) < len(str(artefact_physique)) - 90
+    assert mesure["physical_root"] == os.path.realpath(str(racine))
+
+
+def test_la_cli_surcharge_la_racine_et_rend_la_mesure(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv(organ.PIVOT_ROOT_ENV, "valeur-avant")
+    _arborescence(tmp_path)
+
+    def _attest_faux(pr, repo, timeout, dry_run, **kwargs):
+        return {"pr": pr, "ok": True, "dry_run": True, "reason": "stub"}
+
+    monkeypatch.setattr(organ, "attest", _attest_faux)
+    code = organ.main(
+        [
+            "32167",
+            "--dry-run",
+            "--json",
+            "--pivots-root",
+            str(tmp_path),
+            "--measure-paths",
+        ]
+    )
+    assert code == 0
+    # La variable porte la surcharge : `pivot_root()` la lit a chaque appel.
+    assert organ.os.environ[organ.PIVOT_ROOT_ENV] == str(tmp_path)
+    charge = json.loads(capsys.readouterr().out)
+    assert charge["pivot_depth"]["files"] == 3
+    assert charge["artifact_depth"]["packages"] == 1
+    assert charge["artifact_depth"]["limit"] == organ.LEAN_WRITE_MAX_PATH
+
+
+def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, tmp_path, capsys):
+    """Le message nomme le chemin et le nombre de caracteres manquants."""
+    _arborescence(tmp_path)
+    profond = tmp_path / ("y" * organ.LEAN_WRITE_MAX_PATH)
+    profond.mkdir()
+    (profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
+    (profond / "M.lean").write_text("x", encoding="utf-8")
+
+    def _attest_faux(pr, repo, timeout, dry_run, **kwargs):
+        return {"pr": pr, "ok": True, "dry_run": True, "reason": "stub"}
+
+    monkeypatch.setattr(organ, "attest", _attest_faux)
+    code = organ.main(
+        ["32167", "--dry-run", "--json", "--pivots-root", str(tmp_path), "--measure-paths"]
+    )
+    assert code == 0
+    sortie = capsys.readouterr()
+    assert "failed to write" in sortie.err
+    assert "artefact le plus long" in sortie.err
+    charge = json.loads(sortie.out)
+    assert charge["artifact_depth"]["headroom"] < 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(pytest.main([__file__, "-v"]))

@@ -72,8 +72,15 @@ def run(name, conclusion, status="completed", started_at="2026-08-07T00:00:00Z",
 
 
 def decide(checks, self_name=pr_gate.DEFAULT_SELF_NAME, settled=True):
-    pending, bad, _ok, _adv = pr_gate.classify(checks, self_name)
-    return pr_gate.verdict(pending, bad, settled=settled)
+    pending, bad, ok, _adv = pr_gate.classify(checks, self_name)
+    # #30481 (C3) : l'agregat ne porte que des jobs SAUTES -> le verdict
+    # le dit (la note vient du module de decision, pas du test).
+    return pr_gate.verdict(
+        pending,
+        bad,
+        settled=settled,
+        note=pr_gate.pr_gate_verdict.skipped_only_note(checks, ok),
+    )
 
 
 # --- 1. bias to fail ---------------------------------------------------------
@@ -494,9 +501,31 @@ def test_un_skipped_seul_reste_vert():
     """Le cas ordinaire n'est pas casse : un job saute SANS verdict anterieur
     (filtre `paths:` qui ne matche pas) reste VERT. Le geste inverse serait
     pire que le defaut : #9819 -- un check requis qui ne demarre jamais reste
-    PENDING pour toujours, il ne peut pas etre `skipped`."""
+    PENDING pour toujours, il ne peut pas etre `skipped`.
+
+    #30481 (C3) : le VERT reste vert, mais il n'est plus MUET. Un agregat
+    compose uniquement de sauts ne dit rien du code -- le verdict le dit au
+    lieu de se lire comme une mesure.
+    """
     code, msg = decide([run("Lean CI", "skipped", rid=1)])
     assert code == 0, msg
+    assert "-- 1 skipped, 0 measured" in msg, msg
+
+
+def test_un_agregat_avec_un_vrai_vert_ident_ne_porte_pas_de_note():
+    """Le contre-pied du cas precedent : des qu'un check a REELLEMENT mesure
+    (un `success` execute), le verdict reste exactement ce qu'il etait. La
+    note ne s'applique qu'a un agregat entierement saute -- sinon elle
+    noierait le verdict sous une precision inutile."""
+    code, msg = decide(
+        [
+            run("Lean CI", "skipped", rid=1),
+            run("Scripts & Notebook-Tools Tests", "success", rid=2),
+        ]
+    )
+    assert code == 0, msg
+    assert "skipped, 0 measured" not in msg, msg
+    assert msg.endswith("no failing checks"), msg
 
 
 def test_le_repli_tient_dans_l_ordre_reel_de_l_api():
@@ -1175,16 +1204,114 @@ def test_pending_legacy_status_blocks_settling():
 
 
 def test_fork_short_circuits_to_pass_without_polling(monkeypatch):
-    """`--is-fork` returns 0 and never touches the network."""
+    """`--is-fork` returns 0 and never POLLS.
+
+    #30481 (C1): the fork path now makes AT MOST ONE read -- the workflow
+    runs of the head, to COUNT what was skipped. It still never calls
+    `wait_and_decide`, never fetches the check state, and never judges a
+    check: the fork verdict is an admission, not a measurement.
+    """
 
     def explode_on_poll(*_args, **_kwargs):
         raise AssertionError("fork path must not poll")
 
     monkeypatch.setattr(pr_gate, "wait_and_decide", explode_on_poll)
-    # `fetch_checks` would also explode if called, since gh CLI is not on PATH
-    # here -- the monkeypatch above proves it never gets the chance.
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
     code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
     assert code == 0
+
+
+def test_le_court_circuit_de_fork_nombre_les_workflows_sautes(monkeypatch, capsys):
+    """#30481 (C1): the fork message COUNTS what the gate did not run.
+
+    Before the fix the message read "no workflows counted" -- exact, and
+    mute: the reader could not tell "nothing was counted" from "everything
+    was skipped". The measured shape of a fork head (#30460, 2026-12-04):
+    most workflows are skipped because a fork PR does not get the internal
+    CI conventions.
+    """
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Notebook Exec Sequence Ratchet", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+            # le run de la porte elle-meme est en cours : `conclusion` est
+            # nul, il ne compte pas dans les workflows CONCLUS.
+            {"name": "PR gate", "conclusion": None},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "2 of 3 concluded workflows on this head were skipped" in out, out
+    # The admission is still an admission: the message says it did not measure.
+    assert "CI not measured" in out, out
+
+
+def test_le_compte_de_fork_attribue_les_runs_du_fork(monkeypatch, capsys):
+    """L'ATTRIBUTION : un run dont le depot d'origine n'est pas le depot qui
+    l'execute appartient au fork. Mesure sur #30460 (2026-12-04) : 14 runs du
+    fork a 18:42, puis 14 runs de l'amont a 19:15 sur la MEME tete de commit
+    (le commit avait ete pousse sur l'amont). Sans cette attribution, le
+    compte melee deux PRs et le nombre du fork devient faux.
+    """
+    fork_runs = [
+        {"name": "Lean CI", "conclusion": "skipped",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+        {"name": "Secret Scan", "conclusion": "success",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+    ]
+    upstream_runs = [
+        {"name": "Lean CI", "conclusion": "success",
+         "head_repository": {"id": 526622110}, "repository": {"id": 526622110}},
+    ]
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: fork_runs + upstream_runs,
+    )
+    code = pr_gate.main(["--repo", "jsboige/CoursIA", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows of this fork were skipped" in out, out
+
+
+def test_le_compte_sans_attribution_porte_sur_la_tete(monkeypatch, capsys):
+    """Sans bloc `repository`, le compte porte sur LA TETE -- et le message le
+    dit, pour ne pas faire passer un compte melange pour le compte du fork."""
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows on this head were skipped" in out, out
+
+
+def test_le_court_circuit_de_fork_dit_que_le_compte_est_illisible(monkeypatch, capsys):
+    """A read that fails does NOT fabricate a number, and does NOT turn the
+    fork red: #10072 (a fork PR stays mergeable) comes before the measure.
+    """
+    def boom(*_args, **_kwargs):
+        raise pr_gate.GateError("gh api exploded")
+
+    monkeypatch.setattr(pr_gate, "_fetch_workflow_runs", boom)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "skipped-workflow count unreadable" in out, out
 
 
 def test_fork_pass_holds_even_if_other_checks_would_have_failed(monkeypatch):
@@ -1253,6 +1380,55 @@ def test_advisory_pending_does_not_hold_the_gate():
     pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
     assert pending == [] and bad == []
     assert advisory == ["CJK residue advisory (label, non-blocking) (in_progress)"]
+
+
+# --- le check Copilot : le verdict vit dans la review, pas dans le check-run ---
+#
+# Mesure du 2026-12-15, 4 PRs nb_coder (#32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre (annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid.").
+# Le gate renduait FAIL sur ce seul motif, et la PR ne pouvait pas etre
+# corrigee (`gh run rerun` : "This workflow run cannot be retried").
+
+def test_le_check_copilot_ne_bloque_pas_le_gate():
+    """Un job Copilot qui n'a pas demarre n'est pas un verdict de code."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == [], "un check de revue sans job started ne bloque pas"
+    assert pending == []
+    assert ok == ["Lean CI"]
+    assert advisory == ["copilot-pull-request-reviewer (failure)"]
+    assert pr_gate.verdict(pending, bad, settled=True)[0] == 0
+
+
+def test_un_check_copilot_en_vol_ne_tient_pas_le_gate():
+    """Meme en vol : le check de revue ne fait pas attendre le gate."""
+    checks = [
+        run("copilot-pull-request-reviewer", None, status="in_progress"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert pending == [] and bad == []
+    assert advisory == ["copilot-pull-request-reviewer (in_progress)"]
+
+
+def test_un_autre_check_rouge_bloque_toujours():
+    """Controle negatif : l'exemption est nommee, pas generale."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "failure"),
+    ]
+    _pending, bad, _ok, _advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == ["Lean CI (failure)"]
+
+
+def test_le_check_copilot_est_toujours_imprime():
+    """Regle 6 : un signal consultatif ne disparaît pas du log du gate."""
+    pr_gate._report_advisory(["copilot-pull-request-reviewer (failure)"])
 
 
 def test_advisory_marker_is_case_insensitive():
@@ -2454,7 +2630,8 @@ def test_step_summary_fork_short_circuit(tmp_path, monkeypatch):
     assert "## PR gate: PASS" in text
     assert "OUT OF SCOPE" in text
     assert "CI not measured" in text
-    assert "no workflows counted" in text
+    # #30481 (C1): le message nomme ce que la porte n'a pas execute.
+    assert "skipped-workflow count unreadable" in text
 
 
 def test_step_summary_and_posted_check_run_coexist(tmp_path, monkeypatch):

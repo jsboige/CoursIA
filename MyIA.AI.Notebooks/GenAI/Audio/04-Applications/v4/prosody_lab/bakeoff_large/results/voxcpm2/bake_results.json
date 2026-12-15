@@ -1,0 +1,88 @@
+{
+  "model": "VoxCPM2",
+  "hf_repo": "openbmb/VoxCPM2",
+  "license": "Apache-2.0",
+  "size": "2B",
+  "client": "bakeoff_large/clients/voxcpm2.py",
+  "bench": "bakeoff_large/banc_phase_a0.py",
+  "measured_at_utc": "2026-12-13",
+  "run_id": "run-20261213-080000",
+  "gdrive_path": "G:\\Mon Drive\\MyIA\\Projets\\BibliothequesSonores\\run-20261213-080000\\A0-bakeoff\\voxcpm2\\",
+  "machine": "myia-po-2023:CoursIA-2 (RTX 3090 24 GB, CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=1)",
+  "reference_wav": "_runtime/CosyVoice/asset/zero_shot_prompt.wav (voix zh, meme asset que les clients cosyvoice3 et zonos)",
+  "reference_text": "希望你以后能够做的比我还好呦。",
+  "whisper_model": "faster-whisper-tiny",
+  "prosody_organ": "scripts/tts_verification/verify_prosody.py --single <wav>",
+  "results": [
+    {
+      "extract": "A",
+      "wer": 0.3582,
+      "n_ref": 67,
+      "n_hyp": 72,
+      "edit_distance": 24,
+      "hyp_first200": "Pendant plusieurs jours de suite, des lambeaux d'armées en déroute, avait traversé la ville.  Si il n'était point de la troupe, mais des hors de débander.  Les hommes avaient la barre longue et salle,",
+      "duration_s": 28.0,
+      "sample_rate": 48000,
+      "rtf": 1.685,
+      "vram_peak_gb": 6.12,
+      "cfg_value": 2.0,
+      "inference_timesteps": 10,
+      "n_syll": 84,
+      "effective_notes": 9.0,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 10.0,
+      "mean_abs_interval_st": 3.04,
+      "pct_flat_transitions": 20.5,
+      "global_range_st": 7.6,
+      "breath_verdict": "STEADY",
+      "voice_verdict": "CONSISTENT",
+      "n_voice_clusters": 1,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC"
+      ],
+      "reason_kinds": [
+        "finding"
+      ],
+      "erratic_axes": [
+        "motion"
+      ]
+    },
+    {
+      "extract": "B",
+      "wer": 0.2105,
+      "n_ref": 76,
+      "n_hyp": 76,
+      "edit_distance": 16,
+      "hyp_first200": "Qu'est-ce que vous voulez ?  Le compte pris la parole.  Nous désirons partir monsieur.  Non.  Osirais je vous demandais la cause de ce refus ?  Parce que je ne veux pas.  Je vous ferai respectuellemen",
+      "duration_s": 22.08,
+      "sample_rate": 48000,
+      "rtf": 1.522,
+      "vram_peak_gb": 5.95,
+      "cfg_value": 2.0,
+      "inference_timesteps": 10,
+      "n_syll": 72,
+      "effective_notes": 10.4,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 14.95,
+      "mean_abs_interval_st": 2.88,
+      "pct_flat_transitions": 23.9,
+      "global_range_st": 9.57,
+      "breath_verdict": "STEADY",
+      "voice_verdict": "DRIFTING",
+      "n_voice_clusters": 2,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC",
+        "DRIFTING"
+      ],
+      "reason_kinds": [
+        "finding",
+        "informational"
+      ],
+      "erratic_axes": [
+        "motion"
+      ]
+    }
+  ]
+}

@@ -52,7 +52,7 @@ dur dans les carnets.
 
 | Cible | Carnets | Verdict |
 |---|---|---|
-| `http://127.0.0.1:5002/v1` | 1 (`03-5-MCP-Audio`) | `COMPATIBLE` (HTTP 200, 2 modèles) — le vLLM **de ce siège** |
+| `http://127.0.0.1:5002/v1` | 1 (`Audio-03-05-MCP-Audio-Python`) | `COMPATIBLE` (HTTP 200, 2 modèles) — le vLLM **de ce siège** |
 | `http://127.0.0.1:8001` | 1 (`_research/e2e_quant_validation`) | `AUTRE` (HTTP 404 — vLLM Z-Image, sans route `/models` OpenAI) |
 | `http://192.168.0.47:5002/v1` | 9 (`Audio-03-3`, `Audio-04-6`, `Audio-04-1`, `09c`, `09d`, `10_LocalLlama`, `10b_Inference_Mechanics`, `10c`, `24_Generative_Agents_MiniMonde`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
 

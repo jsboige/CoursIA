@@ -442,7 +442,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_01_intro_post_training.ipynb",
+          "path": "GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb",
           "title": "PT-01 — Introduction et vue d'ensemble",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -455,7 +455,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_02_sft_baseline.ipynb",
+          "path": "GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb",
           "title": "PT-02 — Supervised Fine-Tuning baseline (SFT)",
           "duration_minutes": 45,
           "kernel": "coursia-ml-training",
@@ -468,7 +468,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb",
+          "path": "GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb",
           "title": "PT-03 — Direct Préférence Optimization (DPO)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -481,7 +481,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_06_eval_comparative.ipynb",
+          "path": "GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb",
           "title": "PT-06 — Evaluation Comparative du Post-Training",
           "duration_minutes": 30,
           "kernel": "coursia-ml-training",
@@ -551,7 +551,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Control/Control-Refusal-Direction.ipynb",
+          "path": "GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb",
           "title": "Controle par interpretabilite — direction du refus, ablation, unlearning",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -564,7 +564,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb",
+          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
           "title": "Surface d'attaque des outils MCP — le piège de la description",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -726,7 +726,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/PostTraining/PT_04_grpo_deepseek_r1.ipynb",
+          "path": "GenAI/PostTraining/PT-04-grpo-Python.ipynb",
           "title": "PT-04 — Group Relative Policy Optimization (GRPO)",
           "duration_minutes": 45,
           "kernel": "coursia-ml-training",
@@ -739,7 +739,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb",
+          "path": "GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb",
           "title": "PT-05 — Reinforcement Learning with Verifiable Rewards (RLVR)",
           "duration_minutes": 45,
           "kernel": "coursia-ml-training",
@@ -752,7 +752,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb",
+          "path": "GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb",
           "title": "PT-07 — Détecter le reward hacking avec rewardspy",
           "duration_minutes": 15,
           "kernel": "Python 3",
@@ -765,7 +765,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb",
+          "path": "GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb",
           "title": "PT-08 — GRPO from scratch : la mécanique du signal de récompense sur un env vérifié par z3",
           "duration_minutes": 45,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -778,7 +778,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_11a_grpo_qwen35_rlvr.ipynb",
+          "path": "GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb",
           "title": "PT-11a — GRPO + RLVR sur Qwen3.5-0.8B : la série PostTraining quitte le toy env",
           "duration_minutes": 45,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -791,7 +791,7 @@
           }
         },
         {
-          "path": "GenAI/PostTraining/PT_11d_multiseed_qwen35_4x100.ipynb",
+          "path": "GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb",
           "title": "PT-11d — RLVR multi-seed sur Qwen3.5-0.8B",
           "duration_minutes": 45,
           "kernel": "Python (coursia-ml-training)",
@@ -813,8 +813,8 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb",
-          "title": "Oversight-Scaling-Laws-Statistics",
+          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb",
+          "title": "Oversight-Scaling-Laws-Statistics-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -826,8 +826,8 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb",
-          "title": "Oversight-Scaling-Laws-Analytics",
+          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb",
+          "title": "Oversight-Scaling-Laws-Analytics-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -839,7 +839,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb",
+          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb",
           "title": "Oversight — Scaling Laws sur le jeu de Nim (R12, validation framework)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -852,8 +852,8 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb",
-          "title": "Oversight-Scaling-Laws-Wargames",
+          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb",
+          "title": "Oversight-Scaling-Laws-Wargames-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",
           "execution_constraints": {

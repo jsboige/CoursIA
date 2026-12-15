@@ -6,5 +6,6 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux calculs principaux sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#."
   known_differences:
+    - "Navigation 2026-12-12 (PR #31780, lane myia-po-2024:CoursIA-3) : cellules markdown seules, les deux cotes (Python, C#) : le carnet 12 (WordNet, Python seul, sans jumeau C#) est desormais le carnet suivant ; la section Navigation et le paragraphe Pour aller plus loin le pointent au lieu de dire que le carnet 11 ferme la serie. Aucune cellule de code ni sortie modifiee."
     - "C# utilise MathNet et un générateur aléatoire distinct de NumPy : les données synthétiques et mesures diffèrent malgré le même protocole."
     - "Le témoin C# appelle scikit-learn via Python.NET sur ses propres matrices C#."
