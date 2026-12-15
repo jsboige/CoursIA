@@ -72,7 +72,7 @@ layout: default
 - Une stratégie est **pure** (un choix) ou **mixte** (randomisée).
 - Une **solution** = un profil rationnel = une assignation de stratégies, une par joueur.
 - **Von Neumann → maximin** : dans un jeu à somme nulle, chaque joueur maximise le gain qu'il est sûr d'obtenir contre la pire réponse adverse.
-- **Changer les règles change la valeur** : rendre le jeu séquentiel l'encadre, $U(E,O) \leq U \leq U(O,E)$. Jouer en premier dévoile son choix ; jouer en second profite de l'information.
+- **Changer les règles change la valeur** : rendre le jeu séquentiel l'encadre, $U(E,O) \leq U \leq U(O,E)$ — $E$ et $O$ sont les deux joueurs de Morra, pair et impair, $U$ le gain de $E$. Jouer en premier dévoile son choix ; jouer en second profite de l'information.
 
 ---
 layout: image-overlay
@@ -84,7 +84,7 @@ Chaque joueur montre un ou deux doigts ; E veut un total pair, O un total impair
 
 <img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
 
-**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent : avec $p = 7/12$ sur « one », $U(E) = -1/12$ (e, f). [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent. Contre `one`, $E$ attend $2p-3(1-p)$ ; contre `two`, $-3p+4(1-p)$ ; l'égalité donne $p = 7/12$ sur « one », et $U(E) = -1/12$ (e, f). [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
 
 ---
 layout: default
@@ -106,27 +106,13 @@ layout: section
 # Analyse stratégique
 
 ---
-layout: dense
----
-
-# Analyse stratégique : les notions de la section
-
-- **Jeux simultanés** : matrice de gains.
-- **Dilemme du prisonnier** : parler ou se taire — stratégie pure strictement dominante (stable), mais Pareto-dominée (globale mais instable).
-- **IESDS** : élimination itérée des stratégies strictement dominées — réduction progressive de la matrice.
-- **Équilibre de Nash** : optimum local dans l'espace des politiques.
-  - Exemple : chasse au cerf. Aucun agent n'a de motivation à changer de stratégie — « une loi que personne n'enfreint sans la police » (feu rouge).
-  - Garanti d'exister ; importance de la coordination.
-- **Meilleure réponse** : étant donné les choix des autres. **Équilibre de Nash = meilleure réponse pour tous.**
-
----
 layout: default
 class: gt-matrix
 ---
 
 # Dilemme du prisonnier : stable, mais pour qui ?
 
-Les deux prisonniers décident sans connaître le choix de l’autre. Chaque case donne les gains **(ligne, colonne)** ; un nombre plus grand correspond à une peine plus courte.
+Un **jeu simultané** se joue sans connaître le choix de l'autre ; sa **matrice de gains** donne, case par case, les gains **(ligne, colonne)** — un nombre plus grand correspond à une peine plus courte.
 
 | Joueur ligne ↓ / Joueur colonne → | Se taire | Avouer |
 | --- | ---: | ---: |
@@ -141,7 +127,7 @@ Les deux prisonniers décident sans connaître le choix de l’autre. Chaque cas
 
 <v-click>
 
-**Stable ne veut pas dire efficace.** Aucun joueur ne gagne à se taire seul en (−8, −8), mais les deux préfèrent (−1, −1) : l’issue des aveux est Pareto-dominée.
+**Stable ne veut pas dire efficace.** Aucun joueur ne gagne à se taire seul en (−8, −8), mais les deux préfèrent (−1, −1) : l’issue des aveux est Pareto-dominée — **globale, mais instable**.
 
 </v-click>
 
@@ -174,24 +160,12 @@ class: gt-matrix
 
 ---
 layout: default
----
-
-# Dominance stricte
-
-> **Énoncé.** Une action strictement dominée ne peut recevoir de poids positif à un équilibre de Nash.
-
-## Stratégie de preuve
-
-À stratégie adverse fixée, transférer sa probabilité à la stratégie dominante améliore strictement le gain.
-
----
-layout: default
 class: gt-matrix
 ---
 
 # Chasse au cerf : être prévisible ne suffit pas
 
-Une **meilleure réponse** maximise mon gain *contre un choix adverse donné*. Une stratégie dominante, elle, est meilleure *quel que soit* ce choix.
+Une **meilleure réponse** maximise mon gain *contre un choix adverse donné*. Une stratégie dominante, elle, est meilleure *quel que soit* ce choix. **Un équilibre de Nash est un profil où chacun joue une meilleure réponse** : un optimum local dans l'espace des stratégies — « une loi que personne n'enfreint sans la police », comme le feu rouge.
 
 | Ligne ↓ / Colonne → | Cerf | Lièvre |
 | --- | ---: | ---: |
@@ -236,7 +210,7 @@ layout: dense
 
 **3. Doubles marques.** (Pass, Pass), (Pass, Three), (Three, Pass), (Three, Three).
 
-**Pourquoi les ex æquo comptent.** Dans le bloc {Pass, Three}², les quatre cases valent (0, 0) : changer seul ne rapporte rien, d'où quatre équilibres purs. Ailleurs, les ±1 désignent une seule ligne ou une seule colonne, et aucun ex æquo ne survit.
+**Pourquoi les ex æquo comptent.** Dans le bloc « Pass, Three » au carré, les quatre cases valent (0, 0) : changer seul ne rapporte rien, d'où quatre équilibres purs. Ailleurs, les ±1 désignent une seule ligne ou une seule colonne, et aucun ex æquo ne survit.
 
 ---
 layout: dense
@@ -244,18 +218,18 @@ layout: dense
 
 # Stratégies mixtes
 
-Au penalty, annoncer son côté favori aide le gardien. Comment choisir des probabilités plutôt qu’une direction fixe ?
+Penalty et pile ou face sont des **jeux à somme nulle** : comment choisir des probabilités plutôt qu’une direction fixe ?
 
 <div v-click="1" class="gt-projection-step">
-  <div><h2>1 · Mélanger</h2><p>Une stratégie mixte est une loi sur les actions pures. À pile ou face, on connaît la loi, pas le résultat du tirage.</p><p>Tout jeu fini possède un équilibre de Nash en stratégies mixtes, éventuellement pures.</p></div>
+  <div><h2>1 · Mélanger</h2><p>Une stratégie mixte est une loi sur les actions pures ; à pile ou face, on connaît la loi, pas le tirage.</p><p>Tout jeu fini possède un équilibre de Nash en stratégies mixtes.</p></div>
   <img src="./images/img_006.png" alt="Pile ou face : les deux joueurs mélangent à parts égales">
 </div>
 <div v-click="2" class="gt-projection-step">
-  <div><h2>2 · Rendre indifférent</h2><p>Si les deux actions sont jouées à l’équilibre, elles doivent rapporter autant. On cherche la probabilité de l’<em>autre</em> joueur qui égalise leurs gains.</p><p>Colonne : 1 − 4u = 2u, donc u = 1/6.<br>Ligne : 5ℓ − 2 = −ℓ, donc ℓ = 1/3.</p></div>
+  <div><h2>2 · Rendre indifférent</h2><p>Si les deux actions sont jouées à l’équilibre, elles doivent rapporter autant. On cherche la probabilité de l’<em>autre</em> joueur qui égalise leurs gains.</p><p>Sur la matrice : u est la probabilité que la colonne joue Left, ℓ celle que la ligne joue Up. Colonne : 1 − 4u = 2u, u = 1/6 ; ligne : 5ℓ − 2 = −ℓ, ℓ = 1/3.</p></div>
   <img src="./images/img_007.png" alt="Matrice utilisée pour égaliser les gains espérés">
 </div>
 <div v-click="3" class="gt-projection-step">
-  <div><h2>3 · Calculer le gain</h2><p>Dans la bataille des sexes, boxe et ballet donnent deux équilibres purs. Au mélange (1/3, 2/3), pondérer chaque case par sa probabilité donne un gain espéré de 2/3 à chacun.</p></div>
+  <div><h2>3 · Calculer le gain</h2><p>Bataille des sexes — pas à somme nulle : boxe et ballet donnent deux équilibres purs, (1, 2) et (2, 1). Au mélange (1/3, 2/3), le gain espéré vaut 2/3 pour chacun ; chacun renonce donc à son équilibre pur à 2, et le premier joueur obtient même moins.</p></div>
   <img src="./images/img_008.png" alt="Bataille des sexes : gains associés aux choix boxe ou ballet">
 </div>
 
@@ -303,7 +277,7 @@ Ni Up ni Down ne domine Middle. Mais jouer Up avec 3/5 et Down avec 2/5 rapporte
 
 ## Dominance faible : au moins aussi bien partout
 
-Pour la colonne, Left fait au moins aussi bien que Right : 1 contre 0 face à Up, 2 contre 2 face à Down. Retirer Right ne laisse que (Up, Left) ; pourtant (Down, Right) était aussi un équilibre. Éliminer une stratégie faiblement dominée peut faire perdre des équilibres.
+Pour la colonne, Left fait au moins aussi bien que Right : 1 contre 0 face à Up, 2 contre 2 face à Down. Retirer Right ne laisse que (Up, Left) ; pourtant (Down, Right) était aussi un équilibre — contre Right, le joueur ligne préfère Down (2) à Up (0). On peut itérer : éliminer une stratégie faiblement dominée après l’autre, mais chaque retrait peut faire perdre des équilibres.
 
 </div>
 <img src="./images/img_010.png" alt="Matrice Up, Down contre Left, Right : deux équilibres purs, (Up, Left) et (Down, Right)">
@@ -314,6 +288,18 @@ Pour la colonne, Left fait au moins aussi bien que Right : 1 contre 0 face à Up
 *Notebooks : [GameTheory-03-Topology2x2-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) (dominance faible, règle impaire) · [Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) · [Metajeux-05-Temoins-Impossibilite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb).*
 
 </div>
+
+---
+layout: default
+---
+
+# Dominance stricte
+
+> **Énoncé.** Une action strictement dominée ne peut recevoir de poids positif à un équilibre de Nash.
+
+## Stratégie de preuve
+
+À stratégie adverse fixée, transférer sa probabilité à la stratégie dominante améliore strictement le gain.
 
 ---
 layout: dense
@@ -337,7 +323,7 @@ Contre Left, le joueur ligne gagne 3 avec Up comme avec Down : il est indiffére
 
 ## Règle impaire
 
-Presque tous les jeux finis ont un nombre **impair** d’équilibres. Un nombre pair ou infini signale en général une dominance faible ou des gains égaux. Dans « l’argent gratuit », (Yes, Yes) et (No, No) sont les deux seuls équilibres : No est faiblement dominé. Sinon, chercher l’équilibre mixte oublié.
+Presque tous les jeux finis ont un nombre **impair** d’équilibres. Un nombre pair ou infini signale en général une dominance faible ou des gains égaux. Dans « l’argent gratuit » — (1, 1) si les deux disent Yes, (0, 0) sinon — (Yes, Yes) et (No, No) sont les deux seuls équilibres : No est faiblement dominé. Sinon, chercher l’équilibre mixte oublié.
 
 </div>
 <img src="./images/img_012.png" alt="L’argent gratuit : (1, 1) si les deux disent Yes, (0, 0) sinon">
@@ -358,17 +344,17 @@ layout: dense
 Une menace de guerre des prix suffit-elle à décourager un concurrent d’entrer sur le marché ?
 
 <div v-click="1" class="gt-projection-step">
-<div><h2>1 · Suivre les décisions</h2><p>L’entrant choisit entre rester dehors et entrer. Ce n’est qu’après une entrée que la firme en place décide d’accepter la concurrence ou de livrer une guerre des prix.</p></div>
-<img src="./images/img_013.png" alt="Arbre de décision de l’entrant et de la firme en place">
+<div><h2>1 · Résoudre l’arbre d’entrée</h2><p>Rester dehors rapporte (2, 2) ; entrer laisse la firme choisir : accepter (3, 1) ou guerre (0, 0). Accepter rapporte 1 à la firme, la guerre 0 : la menace n’est pas crédible, l’entrant entre. La matrice compte deux équilibres de Nash ; l’<strong>équilibre parfait de sous-jeu</strong> écarte celui fondé sur la menace.</p></div>
+<img src="./images/img_013.png" alt="Arbre de décision de l’entrant et de la firme en place : Out (2, 2) ; In puis Accept (3, 1) ou War (0, 0)">
 </div>
 
 <div v-click="2" class="gt-projection-step">
-<div><h2>2 · Remonter depuis les feuilles</h2><p>Dans cet arbre d’escalade, partez de la dernière décision. Comparez les gains du joueur qui décide, retenez sa meilleure réponse, puis remontez d’un nœud.</p></div>
+<div><h2>2 · Remonter depuis les feuilles</h2><p>Partez de la dernière décision : comparez les gains du joueur qui décide, retenez sa meilleure réponse, remontez d’un nœud.</p></div>
 <img src="./images/img_014.png" alt="Arbre du jeu d’escalade à lire des feuilles vers la racine">
 </div>
 
 <div v-click="3" class="gt-projection-step">
-<div><h2>3 · Pourquoi plusieurs équilibres ?</h2><p>Le pointillé relie deux nœuds : le joueur 1 ne sait pas si le joueur 2 a choisi <em>Left</em> ou <em>Right</em>. Il ne peut donc pas adapter son choix à cette action.</p><p>Le mélange indiqué rapporte −1/3 au joueur 1 après <em>Go</em>, autant que <em>Stay</em>. À la racine, toute probabilité <em>p</em> est alors optimale.</p></div>
+<div><h2>3 · Pourquoi plusieurs équilibres ?</h2><p>Le pointillé relie deux nœuds : le joueur 1 ne sait pas si le joueur 2 a choisi <em>Left</em> ou <em>Right</em>, donc ne peut pas adapter son choix.</p><p>Le mélange indiqué rapporte −1/3 au joueur 1 après <em>Go</em>, autant que <em>Stay</em> ; à la racine, toute probabilité <em>p</em> est optimale.</p></div>
 <img src="./images/img_015.png" alt="Le pointillé relie les deux nœuds indiscernables du joueur 1">
 </div>
 
@@ -385,46 +371,9 @@ layout: dense
 # Jeux séquentiels : tours successifs, menaces crédibles
 
 - **Jeux à tours successifs** : conflits, négociations, etc.
-- **Jeu de la guerre des prix (in/out)**
-  - Matrice : voir dominance faible. La différence tient à la menace crédible.
-  - (Accept, out) = équilibres.
-- **Équilibre parfait de sous-jeu (SPE)** : dans le sous-jeu « Firm 2 », accepter ; « out » n’est plus un équilibre — c’est la question des menaces crédibles.
-- **Exemple : le jeu de l'escalade à la guerre**
-  - On démarre par la fin : les sous-jeux finaux éclairent les premiers.
-  - « Accept » stratégie optimale.
-- Repérer tous les chemins, tous les nœuds de décision : (Accept, War), (Escalade).
-- **Équilibres parfaits de sous-jeu multiples** (rare) : sous-jeu du bas → voir le jeu simultané, mixte → $EU(1) = -1/3$ → mixte infini.
-
----
-layout: dense
----
-
-# Jeux à étapes : la dernière étape décide du reste
-
-- Sous-jeux simultanés, gains indépendants, connaissance du passé : difficile à dessiner (exponentiel).
-- **Dernière étape → équilibre de Nash** (le passé n'est pas modifiable).
-  - Autres étapes : jouer les équilibres de Nash = un équilibre de sous-jeu.
-  - Mais d'autres équilibres de sous-jeu possibles (coopération).
-- **Exemple** : prisonnier, puis argent gratuit.
-  - → équilibre faible (0, 0) = menace de punition ; → meilleur équilibre.
-  - → menaces « crédibles » importantes.
-
----
-layout: dense
----
-
-# Menaces crédibles, engagement, induction arrière
-
-- **Exemple** : brûler le pont derrière soi.
-  - → pas de possibilité de retraite → rend la menace crédible.
-- **Problèmes d'engagement** : pas d'engagement crédible.
-- **Exemple** : fouille — superficielle, complète, chien. Induction arrière → K9 ; l'ordre est important.
-- **Problèmes de l'induction arrière**
-  - Équilibre pessimiste, pas constaté dans la pratique.
-  - Hypothèses → maths → conclusions. Le problème est ici dans les hypothèses : rationalité limitée.
-- **Induction arrière = futur rationnel ; induction avant = passé rationnel.**
-- **Exemple** : « pub hunt » → supprime un équilibre ; mais parfois solutions controversées.
-- Version sociétale : dilemmes répétés — punition perpétuelle, œil pour œil, etc.
+- **Jeu de la guerre des prix (in/out)** : la matrice compte deux équilibres, (Accept, out) compris ; seule la menace crédible les départage.
+- **Jeu de l’escalade à la guerre, par induction arrière** : menacé, le joueur 2 préfère céder (1, −2) à escalader (−1, −1) ; le joueur 1 accepte alors (0, 0) plutôt que de renoncer (−2, 1).
+- **Équilibres parfaits de sous-jeu multiples** (rare) : repérer tous les chemins et tous les nœuds. Sous-jeu du bas = jeu simultané : le mélange donne $EU(1) = -1/3$, autant que rester ; à la racine, tout $p$ est optimal — une infinité d’équilibres.
 
 ---
 layout: dense
@@ -449,7 +398,7 @@ layout: dense
 layout: dense
 ---
 
-# Menaces crédibles : punition et engagement
+# Menaces crédibles : se lier les mains
 
 <div class="gt-projection-step">
 <div>
@@ -490,7 +439,7 @@ layout: dense
 
 ## La fouille : anticiper la réponse
 
-Le garde préfère une fouille complète (3 plutôt que 2). En l’anticipant, le premier joueur préfère attendre le chien (2 plutôt que 1). Promettre une fouille rapide ne suffit pas.
+Le garde préfère une fouille complète (3 plutôt que 2). En l’anticipant, le premier joueur préfère attendre le chien (2 plutôt que 1). Promettre une fouille rapide ne suffit pas : rien n’y engage, c’est le **problème d’engagement**. Et l’ordre est important : attendre le chien prive le garde du choix de la fouille.
 
 </div>
 <img src="./images/img_018.png" alt="Arbre de la fouille : attendre le chien ou laisser le garde choisir la fouille">
@@ -501,7 +450,7 @@ Le garde préfère une fouille complète (3 plutôt que 2). En l’anticipant, l
 
 ## Récompenser ou punir à la seconde manche
 
-Dans la matrice de droite, récompenser ensemble rapporte (3, 3). Punir ensemble rapporte (0, 0), mais aucun joueur ne gagne à changer seul. Ces deux équilibres permettent de conditionner la seconde manche à la coopération dans la première.
+Dilemme du prisonnier, puis argent gratuit. Dans la matrice de droite, récompenser ensemble rapporte (3, 3) : le meilleur équilibre. Punir ensemble rapporte (0, 0) : un équilibre faible, qui sert de menace de punition — aucun joueur ne gagne à changer seul. Ces deux équilibres permettent de conditionner la seconde manche à la coopération dans la première.
 
 </div>
 <img src="./images/img_019.png" alt="Deux matrices : dilemme du prisonnier puis choix de récompense ou punition">
@@ -524,7 +473,7 @@ layout: dense
 
 ## Induction vers l’avant : pourquoi renoncer au pub ?
 
-Le pub garantit 2,5 au premier joueur. Le lapin ne lui rapporte jamais plus de 2. Si le second joueur interprète le refus du pub comme un choix rationnel, il a une raison de miser sur le cerf plutôt que sur le lapin.
+Le pub garantit 2,5 à chacun. Le lapin ne rapporte jamais plus de 2 au premier joueur. Si le second joueur interprète le refus du pub comme un choix rationnel, il a une raison de miser sur le cerf plutôt que sur le lapin — d’autant qu’il ne sait pas si le premier a choisi le cerf ou le lapin : ses deux nœuds forment un ensemble d’information. Ce raisonnement supprime un équilibre ; il est parfois controversé, car il suppose que le second lit le refus comme un acte rationnel.
 
 </div>
 <img src="./images/img_020.png" alt="Pub Hunt : option certaine à 2,5 ou chasse au cerf et au lapin">
@@ -535,9 +484,9 @@ Le pub garantit 2,5 au premier joueur. Le lapin ne lui rapporte jamais plus de 2
 
 ## Le mille-pattes : remonter jusqu’au début
 
-Au dernier nœud, le joueur 2 préfère 101 à 100. Le joueur 1 l’anticipe au nœud précédent et préfère 100 à 99. En remontant ainsi, le modèle prédit un arrêt immédiat, même si continuer profiterait aux deux. Cette prédiction dépend de ce que chacun suppose de la rationalité des autres.
+Au dernier nœud, le joueur 2 préfère 101 à 100. Le joueur 1 l’anticipe au nœud précédent et préfère 100 à 99. En remontant ainsi, le modèle prédit un arrêt immédiat, même si continuer profiterait aux deux : un équilibre pessimiste, que la pratique ne confirme pas. Hypothèses, maths, conclusions : le défaut est dans les hypothèses — la rationalité des agents est limitée.
 
-Pour comparer : dans un dilemme répété, une punition perpétuelle ou un « œil pour œil » fait dépendre la réponse du passé.
+Pour comparer : l’induction arrière lit un futur rationnel, l’induction vers l’avant un passé rationnel.
 
 </div>
 <img src="./images/img_021.png" alt="Mille-pattes : alternance des décisions, du premier nœud aux gains finaux">
@@ -604,7 +553,7 @@ layout: dense
 
 - **Jeu impartial fini sans cycle** : mêmes coups pour les deux joueurs ; sans coup disponible, on perd (convention normale).
 - **P ou N ?** Une feuille est perdante (P). En remontant, une position est gagnante (N) dès qu’un coup mène à P.
-- **Pourquoi un entier ?** Un tas de 1 et un tas de 2 sont tous deux gagnants seuls. En leur ajoutant le même tas de 1, $(1,1)$ perd mais $(2,1)$ gagne. Le verdict P/N ne suffit pas pour composer les jeux.
+- **Pourquoi un entier ?** Un tas de 1 et un tas de 2 sont tous deux gagnants seuls. En leur ajoutant le même tas de 1, $(1,1)$ perd mais $(2,1)$ gagne. Le verdict P/N ne suffit pas pour composer les jeux : on associe à chaque position un entier, son **nimber** (ou valeur de Grundy).
 
 *Notebooks : [GameTheory-08-CombinatorialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb) (Nim, Grundy) · [GameTheory-08b-Lean-CombinatorialGames-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb) (portage Lean depuis zéro) · [GameTheory-08c-CombinatorialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08c-CombinatorialGames-Python.ipynb) · [GameTheory-08d-Lean-CGT-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb) (lake `conway_cgt_lean`).*
 
@@ -651,7 +600,7 @@ Pour $A>B>C$, l’indifférence de la colonne détermine la probabilité de joue
 
 ## Équilibre de lame de couteau
 
-Si $X>0$, (Haut, Gauche) est l’unique équilibre ; si $X<0$, c’est (Bas, Droite). À $X=0$, tous les profils sont des équilibres : un écart aussi petit soit-il suffit à changer le résultat.
+Si $X>0$, (Haut, Gauche) est l’unique équilibre ; si $X<0$, c’est (Bas, Droite). À $X=0$, tous les profils sont des équilibres : un écart aussi petit soit-il suffit à changer le résultat. On écarte ces équilibres de $X=0$ : un paramètre continu tombe sur une valeur exacte avec une probabilité nulle, et ils reposent sur une dominance faible, que l’on ignore.
 
 </div>
 <table class="gt-payoff" aria-label="Matrice de l’équilibre de lame de couteau">
@@ -677,7 +626,7 @@ layout: dense
 
 ## Changer une entrée du modèle
 
-On fixe les joueurs, l’information et les actions, puis on fait varier un gain. Le modèle prédit comment les stratégies d’équilibre et les issues changent.
+Le modèle est **causal** : les entrées (joueurs, information, actions, gains) sont les causes des sorties. On les fixe, puis on fait varier un gain : le modèle prédit comment les stratégies d’équilibre et les issues changent. La **statique comparée** est ce calcul : la dérivée de l’équilibre par rapport à un paramètre.
 
 </div>
 <img src="./images/img_025.png" alt="Du modèle (joueurs, information, actions, gains) aux stratégies et aux issues">
@@ -688,7 +637,7 @@ On fixe les joueurs, l’information et les actions, puis on fait varier un gain
 
 ## Au penalty : compenser un côté faible
 
-Pour $X>0$, l’indifférence du gardien donne $\sigma_{KL}(X)=1/(1+X)$ et $\sigma'_{KL}(X)=-1/(1+X)^2$. Quand le tir à gauche devient plus efficace s’il surprend le gardien, le tireur l’utilise moins souvent à l’équilibre.
+Pour $0<X<1$, le côté gauche est le **côté faible** : il rapporte $X$ contre 1 à droite. L’indifférence du gardien donne $\sigma_{KL}(X)=1/(1+X)$ et $\sigma'_{KL}(X)=-1/(1+X)^2$. Quand le tir à gauche devient plus efficace s’il surprend le gardien, le tireur l’utilise moins souvent à l’équilibre ; inversement, plus $X$ est petit, plus $\sigma_{KL}$ est grand : **le tireur compense en utilisant davantage son côté faible**.
 
 </div>
 <table class="gt-payoff" aria-label="Gains du tireur et du gardien au penalty">
@@ -719,7 +668,9 @@ layout: dense
 
 ## Le cycle empêche un équilibre pur
 
-Chaque choix a une meilleure réponse adverse. Dans le jeu usuel, le mélange uniforme rend toutes les actions de l’adversaire indifférentes. Le gain d’équilibre est nul : le jeu est symétrique et à somme nulle.
+Chaque choix a une meilleure réponse adverse. Le **support** d’une stratégie mixte est l’ensemble des actions pures qu’elle joue avec une probabilité positive. À l’équilibre, les actions du support rapportent toutes autant ; **celles hors du support rapportent moins**.
+
+Dans le jeu usuel, le mélange uniforme rend toutes les actions de l’adversaire indifférentes. Le gain d’équilibre est nul : sinon, l’adversaire copierait la stratégie et obtiendrait le même gain, ce que la somme nulle interdit.
 
 </div>
 <img src="./images/img_027.png" alt="Pierre, papier, ciseaux : trois probabilités égales à un tiers">
@@ -750,7 +701,7 @@ layout: dense
 
 ## De la matrice au paysage ordinal
 
-- [GameTheory-03b-Chambres-Murs-Chemins-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-Python.ipynb) : partitionner l’espace des jeux 2×2 en chambres et en murs, puis mesurer la distance qui sépare deux chambres.
+- [GameTheory-03b-Chambres-Murs-Chemins-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-Python.ipynb) : partitionner l’espace des jeux 2×2 en chambres et en murs, puis mesurer la distance qui sépare deux chambres. Une **chambre** est un ensemble de jeux où les deux joueurs gardent le même classement des issues ; un **mur**, une égalité de gains entre deux issues, qui sépare deux chambres.
 
 ## Déformations et quotient
 
@@ -785,19 +736,6 @@ Pour le quotient : (4!)² = 576 couples de classements stricts étiquetés. Les 
 -->
 
 ---
-layout: dense
----
-
-# Une infinité de stratégies pures : plus de matrice
-
-- Jusqu'ici : nombre fini de stratégies pures → matrices et théorèmes de Nash.
-- Certains jeux ont une infinité de stratégies pures → pas de matrice, et pas forcément d'équilibre de Nash.
-  - Exemple : joueur 1 choisit $x > 0$, joueur 2 choisit $y > 0$, gain $xy$ pour les deux.
-- **Exemple** : à 100 m, deux balles ; on se rapproche et l'on peut tirer à tout moment. Précisions différentes, mais 0 % à 100 m et 100 % à 0 m → équilibre = même distance (preuve par contradiction).
-- **Exemple** : deux vendeurs de glace sur la plage choisissent leur emplacement → équilibre = les deux au milieu.
-- Principe important en politique : théorèmes de l'électeur médian → vainqueur de Condorcet (voir choix social).
-
----
 layout: default
 ---
 
@@ -818,7 +756,7 @@ Avec un nombre fini de stratégies pures, on écrit une matrice et le théorème
 
 ## Duels : quand tirer ?
 
-Deux duellistes s’approchent sur 100 m, une balle chacun. Leur précision passe de 0 % à 100 m à 100 % à 0 m, à des rythmes différents. À l’équilibre, ils tirent **à la même distance** : celui qui prévoirait de tirer le premier gagnerait à attendre un peu, en tirant toujours le premier avec une meilleure précision. Même logique pour la date de sortie de produits concurrents.
+Deux duellistes s’approchent sur 100 m, deux balles chacun, et **chacun tire au moment qu’il choisit**. Leur précision passe de 0 % à 100 m à 100 % à 0 m, à des rythmes différents. À l’équilibre, ils tirent **à la même distance** : celui qui prévoirait de tirer le premier gagnerait à attendre un peu, en tirant toujours le premier avec une meilleure précision **(preuve par contradiction)**. Même logique pour la date de sortie de produits concurrents.
 
 </div>
 </div>
@@ -839,9 +777,9 @@ Deux vendeurs de glaces choisissent où s’installer. À prix égal, chaque cli
 
 <div v-click="1" class="gt-projection-step"><div><h2>1 · Où passe la frontière ?</h2><p>La frontière est à mi-distance des stands. Si le rouge se rapproche du bleu sans le dépasser, la frontière avance vers la droite : le rouge gagne des clients.</p></div><img src="./images/img_029.png" alt="Deux vendeurs sur la plage et frontière à mi-distance"></div>
 <div v-click="2" class="gt-projection-step"><div><h2>2 · Pourquoi au milieu ?</h2><p>Les positions distinctes du schéma ne sont pas stables. Avec des clients uniformément répartis, deux stands au centre servent chacun la moitié de la plage. S’écarter seul laisse plus de la moitié des clients à son rival.</p></div><img src="./images/img_031.png" alt="Axe gradué de 0 à 100 : les deux vendeurs occupent ici des positions distinctes"></div>
-<div v-click="3" class="gt-projection-step"><div><h2>3 · Du client à l’électeur</h2><p>Avec un nombre impair de votants aux préférences strictes à sommet unique, le sommet médian bat toute autre proposition : les votants de son côté, médiane comprise, forment une majorité.</p></div><img src="./images/img_030.png" alt="Deux positions voisines sur un axe politique, de libéral à conservateur"></div>
+<div v-click="3" class="gt-projection-step"><div><h2>3 · Du client à l’électeur</h2><p>Avec un nombre impair de votants aux préférences strictes à sommet unique, le sommet médian bat toute autre proposition : les votants de son côté, médiane comprise, forment une majorité. Le sommet médian est donc un vainqueur de Condorcet — voir le choix social.</p></div><img src="./images/img_030.png" alt="Deux positions voisines sur un axe politique, de libéral à conservateur"></div>
 
-*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (électeur médian) ; preuve Lean `median_voter_theorem` dans SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean. Loi de Hotelling : pas de notebook dédié.*
+*Notebook : [ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (électeur médian) ; Lean `median_voter_theorem`. Hotelling : pas de notebook.*
 
 ---
 layout: default
@@ -865,14 +803,14 @@ layout: section
 layout: dense
 ---
 
-# Jeux bayésiens
+# Jeux bayésiens : information incomplète et formalisation
 
 <div class="gt-projection-step">
 <div>
 
 ## Information incomplète
 
-On ignore une caractéristique des autres joueurs, par exemple leurs gains. On la représente par un **type**, tiré selon une loi de probabilité : l’incertitude sur l’adversaire devient une incertitude sur un tirage, que l’on traite comme de l’information imparfaite.
+On ignore une caractéristique des autres joueurs, par exemple leurs gains. On la représente par un **type**, tiré selon une loi de probabilité : l’incertitude sur l’adversaire devient une incertitude sur un tirage, que l’on traite comme de l’information imparfaite. L’analyse devient probabiliste et porte sur les **états de croyance**.
 
 </div>
 </div>
@@ -884,7 +822,8 @@ On ignore une caractéristique des autres joueurs, par exemple leurs gains. On l
 
 - $N$ joueurs, $\Omega$ états de la nature, $A_i$ actions du joueur $i$ ;
 - $T_i$ ses types possibles, $u_i$ ses gains, $p_i$ sa loi sur les types ;
-- $S_i=\{s_i:T_i\to A_i\}$ : une stratégie pure associe une action à chaque type.
+- $\tau_i$ le type que donne l’état de la nature, $C_i$ les actions permises à chaque type ;
+- $S_i$ : une stratégie pure associe une action à chaque type, permise à ce type : $S_i=\{s_i:T_i\to A_i \mid s_i(t_i)\in C_i(t_i)\}$.
 
 </div>
 <img src="./images/img_032.png" alt="G = ⟨N, Ω, (A_i, u_i, T_i, τ_i, p_i, C_i)⟩ : joueurs, états, types et croyances">
@@ -955,7 +894,7 @@ layout: dense
 
 ## Jeux séquentiels à types cachés
 
-- L’équilibre parfait en sous-jeux écarte les menaces non crédibles. Mais un jeu à information cachée a peu de sous-jeux propres : des équilibres peu plausibles subsistent.
+- L’équilibre parfait en sous-jeux écarte les menaces non crédibles — et les promesses non crédibles. Mais un jeu à information cachée a peu de sous-jeux propres : des équilibres peu plausibles subsistent.
 - **Système de croyances** : à chaque ensemble d’information, une probabilité sur les nœuds, donc sur les types. Il est **cohérent** s’il découle des stratégies par la règle de Bayes, partout où elle s’applique.
 - **Rationalité séquentielle** : à chaque ensemble d’information, l’action choisie maximise le gain espéré compte tenu des croyances.
 
@@ -969,6 +908,8 @@ layout: dense
 ## Définition
 
 Un PBE est un profil de stratégies accompagné d’un système de croyances cohérent, tel que les stratégies sont séquentiellement rationnelles.
+
+**Exemple — jeu de réputation** (figure) : l’émetteur sain a pour signaux *Prey* ou *Accommodate*, le fou ne joue que *Prey* ; le récepteur choisit *Stay* ou *Exit*. Ordre des gains : $M_1>D_1>P_1$ côté émetteur, $D_2>0>P_2$ côté récepteur.
 
 </div>
 </div>
@@ -990,11 +931,12 @@ layout: dense
 
 ## Trois catégories de PBE
 
-L’émetteur connaît son type et envoie un message $m$ ; le récepteur observe $m$, puis choisit une action $a$.
+Type de l’émetteur, message $m$, réponse $a$.
 
-- **Mélange** (*pooling*) : tous les types envoient le même message, le récepteur n’apprend rien.
-- **Séparation** (*separating*) : chaque type envoie un message différent, la croyance devient certaine.
-- **Semi-séparation** (*partial pooling*) : certains types mélangent leurs messages.
+- Deux optimisations : $a^*(m)$ pour le récepteur, $m^*(t)$ pour l’émetteur.
+- **Mélange** (*pooling*) : même message pour tous, rien appris.
+- **Séparation** (*separating*) : un message par type, croyance certaine.
+- **Semi-séparation** (*partial pooling*) : certains types mélangent.
 
 </div>
 <img src="./images/img_036.png" alt="Arbre en forme extensive d’un jeu de signalisation">
@@ -1005,9 +947,9 @@ L’émetteur connaît son type et envoie un message $m$ ; le récepteur observe
 
 ## Exemples
 
-- **Réputation** (guerre des prix) : équilibre de mélange ou de séparation selon les gains.
-- **Éducation** : doué ou non, diplômé ou non ; le diplôme sert de signal dans un PBE séparateur.
-- **Bière ou quiche** : avec $P=0{,}9$, équilibre de mélange ; avec $P=0{,}2$, stratégies mixtes.
+- **Réputation** : sain avec $p$, fou avec $1-p$ ; séparation ou mélange selon les gains.
+- **Éducation** : diplôme comme signal ; séparation = PBE privilégié.
+- **Bière-quiche** : à $p=0{,}9$, mélange ; à $p=0{,}2$, mixte.
 
 </div>
 <img src="./images/img_037.png" alt="Jeu bière ou quiche : le type de l’émetteur est tiré avec probabilités 0,1 et 0,9">
@@ -1099,13 +1041,15 @@ layout: dense
 
 - Un jeu coalitionnel $G=(N,v)$ associe à chaque coalition $C$ la valeur $v(C)\geq0$ qu’elle peut obtenir seule et partager librement. Une partition des joueurs en coalitions est une **structure de coalitions**.
 - **Imputation** : un partage $x$ de toute la valeur, $\sum_i x_i=v(N)$, avec $x_i\geq v(\{i\})$ : chacun reçoit au moins ce qu’il obtiendrait seul.
-- **Noyau** : les imputations qu’aucune coalition n’a intérêt à quitter, $\sum_{i\in C}x_i\geq v(C)$ pour toute $C$. Le noyau peut être vide.
-- **Valeur de Shapley** : $\phi_i(v)=\frac1{n!}\sum_{\pi}\mathrm{mc}_i(\pi)$, la contribution marginale de $i$ moyennée sur tous les ordres d’arrivée des joueurs. C’est l’unique partage efficace, symétrique, nul pour un joueur nul et additif.
+- **Noyau** : les imputations qu’aucune coalition n’a intérêt à quitter, $\sum_{i\in C}x_i\geq v(C)$ pour toute $C$. Le noyau peut être vide : la grande coalition n’a alors aucun partage stable. Quand il en contient plusieurs, il ne dit pas lequel choisir.
+- **Valeur de Shapley** : $\phi_i(v)=\frac1{n!}\sum_{\pi}\mathrm{mc}_i(\pi)$, la contribution marginale de $i$ — ce que sa coalition gagne avec lui, moins sans lui — moyennée sur tous les ordres d’arrivée des joueurs. C’est l’unique partage efficace, symétrique, nul pour un joueur nul et additif.
 
 ## Calculer
 
-- **Réseaux de contribution marginale** : une représentation compacte où chaque règle vaut $x_C$ pour une coalition $C$. On partage alors chaque règle à parts égales : $\phi_i=\sum_{C\ni i} x_C/\lvert C\rvert$.
-- **Structure de coalitions optimale** : le problème est NP-difficile, mais l’exploration du graphe des structures donne de bons résultats en pratique.
+- Représenter les $2^n$ coalitions une par une devient vite impossible.
+- **Réseaux de contribution marginale** : une représentation compacte et incomplète, où chaque règle vaut $x_C$ pour une coalition $C$ : la valeur d’une coalition est la somme des règles qu’elle contient. On partage alors chaque règle à parts égales : $\phi_i=\sum_{C\ni i} x_C/\lvert C\rvert$.
+- **Version complète** : représenter les coalitions par des propositions logiques ; plus difficile, mais polynomial.
+- **Structure de coalitions optimale** : celle qui maximise la somme des valeurs de ses coalitions. Le problème est NP-difficile, mais l’exploration du graphe des structures donne de bons résultats en pratique.
 
 *Notebooks : [GameTheory-15-CooperativeGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) (Shapley, noyau) · [GameTheory-15b-Lean-CooperativeGames-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) (axiomes de Shapley prouvés en Lean) · [SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb).*
 
@@ -1116,6 +1060,8 @@ layout: default
 # Caractérisation de Shapley
 
 > **Énoncé.** Sur les jeux finis à utilité transférable normalisés, efficacité, symétrie, joueur nul et additivité caractérisent une unique valeur.
+
+**Les quatre axiomes.** *Efficacité* : les parts se partagent toute la valeur de la grande coalition. *Symétrie* : deux joueurs qui apportent la même chose à toute coalition reçoivent autant. *Joueur nul* : qui n’apporte rien à aucune coalition reçoit zéro. *Additivité* : la valeur d’une somme de jeux est la somme des valeurs. Un *jeu d’unanimité* ne donne sa valeur qu’aux coalitions qui contiennent un groupe donné de joueurs.
 
 ## Stratégie de preuve
 
@@ -1133,11 +1079,9 @@ layout: section
 layout: dense
 ---
 
-# Conception de mécanismes
+# Une théorie des jeux à l’envers
 
-## Une théorie des jeux à l’envers
-
-- Au lieu d’analyser un jeu donné, on choisit les règles : si les agents sont rationnels, quelles règles produisent le résultat voulu ?
+- Au lieu d’analyser un jeu donné, on choisit les règles : si les agents sont rationnels, quelles règles produisent le résultat voulu, par exemple une utilité globale maximale ?
 - Le cadre est bayésien : chacun connaît seul son type. Le **principal** veut que les agents révèlent leur vraie utilité.
 
 ## Formalisme
@@ -1148,11 +1092,10 @@ layout: dense
 
 ## Principe de révélation
 
-- Un mécanisme est **incitatif** (IC) si dire la vérité, $\hat\theta(\theta)=\theta$, est optimal pour chacun.
-- Si un mécanisme réalise $f$, alors un mécanisme direct et incitatif la réalise aussi : on peut se limiter à ceux-là.
+- Un mécanisme est **incitatif** (IC) si dire la vérité, $\hat\theta(\theta)=\theta$, est optimal pour chacun ; le mécanisme est alors dit **non manipulable**.
 - Deux niveaux d’exigence : **DSIC**, la vérité est une stratégie dominante ; **BNIC**, elle forme un équilibre de Nash bayésien, ce qui est plus faible.
 
-*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (révélation, DSIC/BNIC) · [GameTheory-16b-Automated-Mechanism-Design-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) (AMD) ; `amd_star_DSIC/IR` prouvés en Lean.*
+*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (révélation, DSIC/BNIC) · [GameTheory-16b-Automated-Mechanism-Design-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) (conception automatisée de mécanismes, AMD) ; `amd_star_DSIC/IR` : dire la vérité est optimal et chacun gagne à participer, prouvés en Lean.*
 
 ---
 layout: default
@@ -1166,7 +1109,7 @@ layout: default
 
 **Construction.** Le mécanisme direct exécute, pour chaque type annoncé, la stratégie prévue par l’équilibre initial. Se déclarer de type $t'$ revient à imiter sa stratégie : c’était déjà une déviation possible dans le jeu initial.
 
-**Portée.** Le principe construit un mécanisme à partir d’un équilibre donné. Le certificat Lean du mécanisme AMD démontre les incitations et la participation pour ce mécanisme particulier.
+**Portée.** Le principe construit un mécanisme à partir d’un équilibre donné. Le certificat Lean du mécanisme AMD — la preuve formelle produite dans le carnet AMD — établit que dire la vérité est optimal et que chacun gagne à participer, pour ce mécanisme particulier.
 
 ---
 layout: dense
@@ -1180,9 +1123,9 @@ layout: dense
 ## Enchères pour un objet
 
 - Chaque enchérisseur $i$ attribue à l’objet une valeur privée $v_i$.
-- **Enchère anglaise** (ascendante) : efficace, mais exposée à la collusion.
+- **Enchère anglaise** (prix de réserve, puis montée) : efficace, mais exposée à la collusion.
 - **Enchère de Vickrey** (au second prix) : déclarer sa vraie valeur est une stratégie dominante (DSIC). Variantes répandues : eBay, AdWords.
-- **Équivalence du revenu** : sous des hypothèses standard, ces formats rapportent en moyenne le même revenu au vendeur.
+- **Équivalence du revenu** : sous des hypothèses standard, ces formats rapportent en moyenne le même revenu.
 
 </div>
 </div>
@@ -1202,8 +1145,8 @@ La **tragédie des communs** (pollution) : polluer est dominant pour chacun, mai
 
 ## Mécanisme de Vickrey-Clarke-Groves (VCG)
 
-- $N$ enchérisseurs déclarent leur utilité pour $M$ ressources ; on choisit l’allocation $a^*$ qui maximise la somme des utilités.
-- Chacun paie le tort qu’il cause aux autres : $T_i=\max_a\sum_{k\ne i}v_k(a)-\sum_{k\ne i}v_k(a^*)$, soit ce que les autres obtiendraient sans lui, moins ce qu’ils obtiennent avec lui.
+- Plusieurs ressources, un seul mécanisme DSIC : $N$ enchérisseurs déclarent leur utilité pour $M$ ressources ; on choisit l’allocation $a^*$ qui maximise la somme des utilités.
+- Chacun paie le tort qu’il cause aux autres, un prix pondéré par les gains marginaux : $T_i=\max_a\sum_{k\ne i}v_k(a)-\sum_{k\ne i}v_k(a^*)$, soit ce que les autres obtiendraient sans lui, moins ce qu’ils obtiennent avec lui.
 
 </div>
 </div>
@@ -1211,7 +1154,7 @@ La **tragédie des communs** (pollution) : polluer est dominant pour chacun, mai
 
 <div class="gt-projection-links">
 
-*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (Vickrey, VCG, équivalence du revenu) · [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) ; `vickrey_truthful_bidder0/1` (deux enchérisseurs, valeurs naturelles). Bien commun : pas de notebook dédié.*
+*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (Vickrey, VCG, équivalence du revenu) · [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) ; `vickrey_truthful_bidder0/1` : la véracité de chacun des deux enchérisseurs. Bien commun : pas de notebook dédié.*
 
 </div>
 
@@ -1223,11 +1166,15 @@ layout: default
 
 > **Énoncé.** Avec valeurs privées et utilité quasi linéaire, enchérir sa valeur est faiblement dominant dans une enchère au second prix.
 
+**Utilité quasi linéaire** : le gain se compte en argent, valeur de l’objet moins prix payé.
+
 ## Stratégie de preuve
 
 Fixer la meilleure offre adverse : c’est le prix payé si l’on gagne. Enchérir sa valeur fait gagner quand le gain est positif, et perdre quand il serait négatif. À égalité, les deux issues rapportent zéro.
 
 **Exemple.** Pour un objet qui vaut 70 €, gagner à 60 € rapporte 10 €. Face à une offre de 80 €, gagner ferait perdre 10 € : mieux vaut ne pas emporter l’objet.
+
+**Portée.** Un mécanisme à stratégie dominante est dit non stratégique : personne n’a à anticiper les autres. L’enchère a aussi une infinité d’équilibres de Nash ; la véracité est un équilibre en stratégies dominantes, qui ne suppose rien sur eux.
 
 ---
 layout: dense
@@ -1241,15 +1188,16 @@ layout: dense
 
 - **Pareto** (unanimité) : si tous préfèrent A à B, la société aussi.
 - **Indépendance des options non pertinentes** : le classement de A et B ne dépend que des avis sur A et B.
-- **Absence de dictateur**.
+- **Absence de dictateur** : les préférences d’un votant ne doivent pas primer sur les autres.
 
 ## Résultats négatifs
 
 - **Paradoxe de Condorcet** : la majorité peut préférer A à B, B à C et C à A.
 - **Théorème d’Arrow** : avec au moins trois options, aucune règle ne satisfait les trois propriétés à la fois.
 - **Théorème de Gibbard-Satterthwaite** : avec plus de deux options, une règle déterministe qui permet à chacune de gagner est manipulable ou dictatoriale.
+  - **Manipulable** : déclarer de fausses préférences peut rapporter, comme dans le vote utile.
 
-*Notebooks : [SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) (Arrow) · [SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb) · [SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) (verification SAT/Z3) ; `arrow` prouve en Lean (game_theory_lean), Gibbard-Satterthwaite dans social_choice_lean_peters.*
+*Notebooks : [SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) (Arrow) · [SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb) · [SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) (verification SAT/Z3) ; `arrow` : la preuve du théorème (social_choice_core_lean/SocialChoice/Arrow.lean, voir la diapositive Arrow), Gibbard-Satterthwaite dans social_choice_lean_peters.*
 
 ---
 layout: default
@@ -1259,7 +1207,7 @@ layout: default
 
 > **Énoncé.** Sur le domaine de tous les classements stricts d’au moins trois options, une règle donnant un classement social strict et transitif, respectant l’unanimité et l’indépendance des options non pertinentes, est dictatoriale.
 
-**Stratégie.** Partir des électeurs tous ensemble, puis chercher une coalition décisive minimale. Une troisième option permet, par transitivité, de transférer le pouvoir de trancher d’une paire à l’autre et de réduire la coalition à un seul électeur.
+**Stratégie.** Partir des électeurs tous ensemble, puis chercher une coalition décisive minimale. Une coalition est **décisive sur une paire d’options** quand le classement de cette paire suit toujours ses membres dès qu’ils sont d’accord. Une troisième option permet, par transitivité, de transférer le pouvoir de trancher d’une paire à l’autre et de réduire la coalition à un seul électeur.
 
 ---
 layout: default
@@ -1269,23 +1217,7 @@ layout: default
 
 > **Énoncé.** Sur le même domaine, une règle déterministe qui choisit un vainqueur et permet à chaque option de gagner est manipulable ou dictatoriale.
 
-**Stratégie.** Si mentir ne paie jamais, remonter un vainqueur dans les bulletins ne peut pas le faire perdre. En modifiant les bulletins un par un, isoler un électeur pivot ; utiliser la liberté des classements et une troisième option pour étendre son pouvoir à tous les choix.
-
----
-layout: dense
----
-
-# Vainqueur de Condorcet : condition, existence, méthodes
-
-- **Condition du vainqueur de Condorcet** : la meilleure option contre chacune des autres, prises paire à paire.
-- **Exemple** : uninominal à deux tours — Bayrou vainqueur de Condorcet, mais pas au second tour.
-- **Théorème (indifférence aux petits candidats)** : le vainqueur de Condorcet est stable aux changements.
-- **Si pas de vainqueur de Condorcet** : paradoxe de Condorcet, pas de garantie d'existence.
-  - 1er théorème : gauche–droite → existence du vainqueur → électeur médian.
-  - 2e théorème : gauche–droite + valeur intrinsèque.
-- **Méthodes de Condorcet** → résolution si pas de vainqueur ; une ou deux méthodes.
-  - Exemple à une méthode : minimax — celui qui fait le mieux au pire ; mais très stratégique (exemple : anarchistes).
-  - Méthode de Schulze : élimination itérative des derniers du peloton de tête ; robuste à la manipulation (électeurs raisonnables).
+**Stratégie.** Si mentir ne paie jamais, remonter un vainqueur dans les bulletins ne peut pas le faire perdre. En modifiant les bulletins un par un, isoler un électeur pivot — celui dont le bulletin, quand il change, fait passer un candidat de perdant à gagnant ; utiliser la liberté des classements et une troisième option pour étendre son pouvoir à tous les choix.
 
 ---
 layout: dense
@@ -1332,38 +1264,11 @@ layout: dense
 
 <div class="gt-projection-step"><div><h2>Un axe peut éviter les cycles</h2><p>La figure place les options sur une ligne : c’est le cas structuré du théorème de l’électeur médian. Sans préférences à sommet unique sur un axe commun, la majorité peut préférer A à B, B à C et C à A.</p></div><img src="./images/img_041.png" alt="Positions des options M, H, B, S et L sur un axe"></div>
 
-<div v-click="1" class="gt-projection-step"><div><h2>Minimax : limiter sa pire défaite</h2><p>Supposons que A batte B de 3 voix, B batte C de 5 voix et C batte A d’une voix. Les pires défaites de A, B et C ont pour marges 1, 3 et 5. Minimax, dans sa version par marges, choisit A.</p></div></div>
+<div v-click="1" class="gt-projection-step"><div><h2>Minimax : limiter sa pire défaite</h2><p>Supposons que A batte B de 3 voix, B batte C de 5 voix et C batte A d’une voix. Les pires défaites de A, B et C ont pour marges 1, 3 et 5. Minimax, dans sa version par marges, choisit A. Mais Minimax se prête davantage à la manipulation : un votant peut gagner à déclarer autre chose que ses vraies préférences.</p></div></div>
 
-<div v-click="2" class="gt-projection-step"><div><h2>Schulze : comparer les chemins</h2><p>La force d’un chemin est celle de son duel le plus faible. En prenant les marges positives, A → B → C a pour force 3, contre 1 pour C → A. Le duel direct ne suffit donc pas à classer C devant A.</p></div></div>
+<div v-click="2" class="gt-projection-step"><div><h2>Schulze : comparer les chemins</h2><p>La force d’un chemin est celle de son duel le plus faible. En prenant les marges positives, A → B → C a pour force 3, contre 1 pour C → A. Le duel direct ne suffit donc pas à classer C devant A. Schulze résiste à la manipulation avec des électeurs raisonnables.</p></div></div>
 
-*Notebooks : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, Minimax, Schulze) ; `median_voter_theorem` prouve en Lean (SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean) ; tour Peters : Schulze, Split Cycle, Borda, IRV.*
-
----
-layout: dense
----
-
-# Procédures de vote : majoritaires et de Condorcet
-
-- **Deux options** → méthode de la majorité : robuste à la manipulation, et c'est la seule.
-- **Vote pluraliste uninominal** ($n$ candidats) → critiqué : vote utile, pas de préférences.
-- **Vote à second tour instantané** : préférences ; si pas de majorité, élimination du dernier et second tour → pas de critère de Condorcet.
-- **Méthode de Condorcet** : vote à la règle de la vraie majorité — préférences complètes, puis comparaisons paires à paires → bons résultats, mais ne marche pas tout le temps (paradoxe de Condorcet) → méthodes de Condorcet → Schulze.
-
----
-layout: dense
----
-
-# Procédures de vote : utilitaristes, par jugement, aléatoires
-
-- **Méthodes utilitaristes**
-  - Compte de Borda → préférences, score = ordre.
-  - Vote par assentiment → élimination, majorité d'approbation.
-- **Théorème de robustesse au mensonge** : suffrage sincère = stratégique.
-- **Scrutin au jugement majoritaire** : médiane des scores — seule procédure vérifiant majorité d'une même note validée et monotonie au changement individuel.
-- Option préférée, puis tirage au sort.
-- **Théorème d'Hylland de « la dictature aléatoire »** : seule méthode avec critère d'unanimité non stratégique.
-- **Méthode de Condorcet randomisée** : loterie pondérée dans le peloton de tête, pondération selon l'équilibre de Nash — critère de Condorcet et non stratégique (seule).
-- Comparaison détaillée : articles et démonstrations.
+*Notebooks : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, Minimax, Schulze) ; `median_voter_theorem` : le théorème de l’électeur médian, prouvé en Lean (SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean) ; tour Peters : plus de quinze règles de vote comparées (Schulze, Split Cycle, Borda, IRV).*
 
 ---
 layout: dense
@@ -1371,9 +1276,9 @@ layout: dense
 
 # Procédures de vote : que mesure le dépouillement ?
 
-<div class="gt-projection-step"><div><h2>Une voix ou un classement ?</h2><p>Avec deux options, un référendum compare directement les voix. Avec plusieurs candidats, le scrutin uninominal ne compte que les premiers choix : c’est une incitation au vote utile.</p><p>Un classement permet soit d’éliminer le dernier et de transférer les voix (vote alternatif), soit d’attribuer des points à chaque rang (Borda). Ni l’un ni l’autre ne garantit le choix du vainqueur de Condorcet.</p></div></div>
+<div class="gt-projection-step"><div><h2>Une voix ou un classement ?</h2><p>Avec deux options, un référendum compare directement les voix. Avec plusieurs candidats, le scrutin uninominal ne compte que les premiers choix : c’est une incitation au vote utile.</p><p>Avec deux options, la méthode de la majorité est la seule règle robuste à la manipulation. Pour plusieurs candidats, un classement permet soit d’éliminer le dernier et de transférer les voix (vote alternatif, ou second tour instantané), soit d’attribuer des points à chaque rang (Borda). Ni l’un ni l’autre ne garantit le choix du vainqueur de Condorcet.</p></div></div>
 
-<div v-click="1" class="gt-projection-step"><div><h2>Compter les approbations</h2><p>Chaque personne peut soutenir plusieurs options. Comptez les traits, pas les rangs : TRUC est en tête avec neuf approbations sur quinze. La règle retient le plus grand total, sans exiger de majorité absolue.</p></div><img src="./images/img_042.png" alt="Dépouillement par assentiment : neuf voix pour TRUC"></div>
+<div v-click="1" class="gt-projection-step"><div><h2>Compter les approbations</h2><p>Chaque personne peut soutenir plusieurs options. Comptez les traits, pas les rangs : TRUC est en tête avec neuf approbations sur quinze. La règle retient le plus grand total, sans exiger de majorité absolue. Théorème de robustesse au mensonge : le suffrage sincère y est stratégique.</p></div><img src="./images/img_042.png" alt="Dépouillement par assentiment : neuf voix pour TRUC"></div>
 
 *Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire).*
 
@@ -1383,7 +1288,7 @@ layout: dense
 
 # Procédures de vote — notes et duels
 
-<div class="gt-projection-step"><div><h2>Prendre la médiane</h2><p>Chaque personne évalue chaque option sur la même échelle. Ici, les notes sont rangées : c’est la note du milieu qui compte, pas la moyenne. BIDULE arrive en tête avec une médiane de 11.</p></div><img src="./images/img_043.png" alt="Notes ordonnées et médiane de chaque option"></div>
+<div class="gt-projection-step"><div><h2>Prendre la médiane</h2><p>Chaque personne évalue chaque option sur la même échelle. Ici, les notes sont rangées : c’est la note du milieu qui compte, pas la moyenne. BIDULE arrive en tête avec une médiane de 11. Le jugement majoritaire est la seule procédure qui vérifie la majorité d’une même note validée et la monotonie au changement individuel.</p></div><img src="./images/img_043.png" alt="Notes ordonnées et médiane de chaque option"></div>
 
 <div v-click="1" class="gt-projection-step"><div><h2>Comparer deux options à la fois</h2><p>Chaque colonne correspond à un adversaire. SCHMILBLICK bat chacun des autres en duel : c’est le vainqueur de Condorcet. En l’absence d’un tel vainqueur, une méthode comme celle de Schulze départage les options.</p></div><img src="./images/img_044.png" alt="Table des duels majoritaires remportés par SCHMILBLICK"></div>
 
@@ -1397,11 +1302,11 @@ layout: dense
 
 <div class="gt-projection-step"><div><h2>Trois bulletins, trois informations</h2><p>On peut approuver, noter ou classer. Que devient le résultat si, au lieu de compter les voix, on tire un bulletin au hasard ? Le bulletin ne détermine pas à lui seul la règle de dépouillement.</p></div></div>
 
-<div v-click="1" class="gt-projection-step"><div><h2>Approuver ou noter</h2><p>Ce bulletin approuve à la fois BIDULE et CHOSE ; les notes les distinguent, 14 contre 18. Ne pas confondre le nombre d’approbations et la médiane des notes.</p></div><div class="gt-projection-figures"><img src="./images/img_045.png" alt="Bulletin pour ou contre"><img src="./images/img_046.png" alt="Bulletin noté sur vingt"></div></div>
+<div v-click="1" class="gt-projection-step"><div><h2>Approuver ou noter</h2><p>Ce bulletin approuve à la fois BIDULE, CHOSE et TRUC ; les notes les distinguent : 14, 18 et 11. Ne pas confondre le nombre d’approbations et la médiane des notes.</p></div><div class="gt-projection-figures"><img src="./images/img_045.png" alt="Bulletin pour ou contre"><img src="./images/img_046.png" alt="Bulletin noté sur vingt"></div></div>
 
-<div v-click="2" class="gt-projection-step"><div><h2>Tirer un bulletin au hasard</h2><p>Si ce bulletin est tiré, son premier choix, CHOSE, gagne. Chaque option a donc pour probabilité de victoire sa part de premières places. Dans cette règle, placer son véritable favori en tête est optimal.</p></div><img src="./images/img_047.png" alt="Bulletin classé : CHOSE première, BIDULE deuxième"></div>
+<div v-click="2" class="gt-projection-step"><div><h2>Tirer un bulletin au hasard</h2><p>Si ce bulletin est tiré, son premier choix, CHOSE, gagne : chaque option a pour probabilité de victoire sa part de premières places. Placer son favori en tête est alors optimal.</p></div><img src="./images/img_047.png" alt="Bulletin classé : CHOSE première, BIDULE deuxième"></div>
 
-<div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>Une loterie maximale utilise plutôt les marges de majorité : on cherche une stratégie mixte d’équilibre du jeu à somme nulle entre options. Si un vainqueur strict de Condorcet existe, il reçoit toute la probabilité.</p></div></div>
+<div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>La loterie maximale utilise les marges de majorité : stratégie mixte d’équilibre du jeu entre options. Un vainqueur strict de Condorcet reçoit toute la probabilité. Théorème d’Hylland : une méthode à unanimité non stratégique est une dictature aléatoire. La méthode de Condorcet randomisée pondère le peloton de tête selon l’équilibre de Nash : critère de Condorcet, non stratégique.</p></div></div>
 
 *Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire). Scrutins stochastiques : pas de notebook dedie.*
 
@@ -1441,12 +1346,14 @@ layout: dense
 ## Domaines orientés tâches
 
 - Deux agents se répartissent un ensemble de tâches $T$ : une offre est un partage $(T_1, T_2)$.
-- **Concession monotone** : à chaque tour, chacun maintient son offre ou concède ; aucune offre ne peut revenir en arrière. La négociation s’arrête sur un accord, ou sur le conflit si personne ne concède.
+- Utilité : $U_i=c(T_i)-c(T_i^0)$, le coût des tâches qu’il reçoit, rapporté à celui de sa dotation initiale.
+- **Concession monotone** : à chaque tour, offres simultanées ; chacun maintient son offre ou concède, aucune offre ne peut revenir en arrière. Accord dès que l’un préfère l’offre de l’autre à la sienne ($U_1(D_2)\geq U_1(D_1)$ ou $U_2(D_1)\geq U_2(D_2)$) ; si les deux la préfèrent, tirage au sort. Sinon, conflit si personne ne concède.
 
 ## Stratégie de Zeuthen
 
+- À la première manche, chacun demande ce qui maximise son utilité.
 - Chaque agent mesure sa **disposition à risquer le conflit** : ce qu’il perdrait en acceptant l’offre adverse, rapporté à ce qu’il perdrait en cas de conflit.
-- Celui dont le risque est le plus faible concède ; à égalité, on tire au sort.
+- Celui dont le risque est le plus faible concède ; à égalité, on tire au sort. La concession est la plus petite qui inverse l’ordre des risques au tour suivant.
 
 *Zeuthen et la concession monotone : pas de notebook dédié dans la série ; la mesure du risque de conflit est traitée en cours.*
 
@@ -1497,7 +1404,7 @@ layout: section
 layout: dense
 ---
 
-# Jeux différentiels
+# Jeux différentiels : définitions et information
 
 ## Théorie des jeux et théorie du contrôle
 
@@ -1507,7 +1414,7 @@ Plusieurs agents interdépendants (entreprises, pollueurs, marchés) agissent su
 
 - Joueurs $M=\{1,\dots,m\}$ ; chacun choisit une commande $u_j(t)$, en temps discret ou continu.
 - L’état $x(t)$ suit l’équation $\dot x(t)=f(x(t),u(t),t)$, à partir de $x(t^0)=x^0$.
-- Le gain du joueur $j$ : $J_j=S_j(x(T))-\int_{t^0}^T g_j(x,u,t)\,dt$, une valeur finale moins un coût accumulé, la perte $L$ ; le joueur cherche à maximiser $J_j$.
+- Le gain du joueur $j$ : $J_j=S_j(x(T))-L$, où $L=\int_{t^0}^T g_j(x,u,t)\,dt$ est le coût accumulé ; le joueur cherche à maximiser $J_j$, donc à rendre $L$ petit.
 - Hypothèses usuelles : $f$, $g_j$, $S_j$ dérivables ; une trajectoire unique pour chaque profil de stratégies ; un horizon $T$ fini ou infini, fixé ou endogène (poursuite-évasion).
 
 ## Structure de l’information
@@ -1515,28 +1422,6 @@ Plusieurs agents interdépendants (entreprises, pollueurs, marchés) agissent su
 - **Boucle ouverte** : la commande ne dépend que de l’état initial et du temps, $u_j(t)=\mu_j(x^0,t)$.
 - **Markovienne** : elle dépend de l’état courant, $u_j(t)=\sigma_j(t,x(t))$, par exemple linéaire ou à seuil. Une stratégie non markovienne utilise tout l’historique.
 - **Hiérarchique** : un leader annonce sa stratégie, les autres y répondent.
-
----
-layout: dense
----
-
-# Jeux différentiels : trois familles d'équilibres
-
-- **Jeux à somme nulle** : équilibres de Nash, $J_1(u_1, u_2) + J_2(u_1, u_2) = 0$.
-  - Équilibres de point de selle : J1 maximise, J2 minimise → équilibre si et seulement si un point de selle existe.
-- **Équilibres de Stackelberg** : en tenant compte du fait que les autres maximisent leur réponse.
-- **Jeux coopératifs et compétitifs** : possibilité de dialogue → maximisation commune ; division en partie coopérative et partie compétitive — valeur co-co.
-
----
-layout: dense
----
-
-# Boucle ouverte, markovien : comment ça se calcule
-
-- **Équilibres en boucle ouverte** : $u^*$ est un équilibre si et seulement si $J_1$ et $J_2$ donnent deux optimisations → conditions d'existence et de calcul (+ équilibre de Stackelberg : conditions d'existence et de calcul).
-  - Exemple : croissance économique, avec $u_1$ = taxe sur le capital et $u_2$ = consommation ; équilibre de Stackelberg avec gouvernement leader.
-- **Équilibres markoviens** : $\sigma^*$ est un équilibre si et seulement si — résolution d'équations aux dérivées partielles.
-  - Cas général → solutions non hyperboliques ; jeux à somme nulle ou de dimension 1 → système hyperbolique ; dynamique linéaire et récompense quadratique → solution.
 
 ---
 layout: dense
@@ -1594,7 +1479,7 @@ layout: dense
 
 ## Boucle ouverte
 
-Les commandes ne dépendent que de $x^0$ et du temps. $\underline u^*$ est un équilibre de Nash si aucun joueur ne gagne à changer seul sa commande. On le calcule en résolvant un problème de contrôle optimal par joueur, les autres commandes étant fixées : on en tire des conditions nécessaires.
+Les commandes ne dépendent que de $x^0$ et du temps. $\underline u^*$ est un équilibre de Nash si aucun joueur ne gagne à changer seul sa commande. On le calcule en résolvant un problème de contrôle optimal par joueur, les autres commandes étant fixées : on en tire des conditions nécessaires. L’équilibre de Stackelberg en boucle ouverte se calcule de la même façon.
 
 </div>
 <img src="./images/img_049.png" alt="Condition de Nash en boucle ouverte : J_j(u*) au moins égal à J_j(u_j, u*_-j) pour tout u_j">
@@ -1605,7 +1490,7 @@ Les commandes ne dépendent que de $x^0$ et du temps. $\underline u^*$ est un é
 
 ## Stratégies markoviennes
 
-Les commandes réagissent à l’état courant : $u_j=\sigma_j(t,x(t))$. Même condition de Nash, mais sur les stratégies ; on résout des équations aux dérivées partielles couplées, de type Hamilton-Jacobi-Bellman. Dans les jeux **linéaires-quadratiques**, ces équations se ramènent à des équations de Riccati : les stratégies d’équilibre sont linéaires en l’état.
+Les commandes réagissent à l’état courant : $u_j=\sigma_j(t,x(t))$. Même condition de Nash, mais sur les stratégies ; on résout des équations aux dérivées partielles couplées, de type Hamilton-Jacobi-Bellman. Cas général : solutions non hyperboliques ; jeux à somme nulle ou de dimension 1 : système hyperbolique. Dans les jeux **linéaires-quadratiques**, ces équations se ramènent à des équations de Riccati : les stratégies d’équilibre sont linéaires en l’état.
 
 </div>
 <img src="./images/img_050.png" alt="Condition de Nash markovienne : J_j(σ*) au moins égal à J_j(σ_j, σ*_-j) pour tout σ_j"></div>
@@ -1617,19 +1502,6 @@ Les commandes réagissent à l’état courant : $u_j=\sigma_j(t,x(t))$. Même c
 </div>
 
 ---
-layout: dense
----
-
-# Méthodes calculatoires : trois façons de résoudre
-
-- **Méthodes directes** : formuler le programme mathématique et le résoudre.
-- **Méthodes indirectes** : passer par des équations aux dérivées partielles.
-- **Échantillonnage incrémental**
-  - Poursuite-évasion : temps terminal $T$, récompense $L(U_e, U_p) - T$.
-  - RRT → exploration d'arbre ; convergence avec assez d'échantillons.
-- Pour aller plus loin : détails mathématiques (échantillonnage, filtrage particulaire).
-
----
 layout: default
 ---
 
@@ -1637,11 +1509,11 @@ layout: default
 
 <p>Comment poursuivre une cible qui se déplace ?</p>
 
-<div v-click="1" class="gt-projection-step"><div><h2>Modéliser les mouvements</h2><p>Chaque équation décrit une vitesse : l’indice e désigne le fuyard, p le poursuivant. Chaque joueur agit sur sa trajectoire par sa commande u.</p></div><img src="./images/img_053.png" alt="Équations du mouvement du fuyard et du poursuivant"></div>
+<div v-click="1" class="gt-projection-step"><div><h2>Modéliser les mouvements</h2><p>Chaque équation décrit une vitesse : indice e pour le fuyard, p pour le poursuivant ; chaque joueur agit par sa commande u.</p></div><img src="./images/img_053.png" alt="Équations du mouvement du fuyard et du poursuivant"></div>
 
-<div v-click="2" class="gt-projection-step"><div><h2>Calculer une trajectoire ou une politique</h2><p>Une méthode directe discrétise et optimise les commandes sous les contraintes du mouvement. La programmation dynamique cherche plutôt la valeur en chaque état, via une équation aux dérivées partielles.</p></div></div>
+<div v-click="2" class="gt-projection-step"><div><h2>Calculer une trajectoire ou une politique</h2><p>Méthode directe : discrétiser et optimiser les commandes sous les contraintes du mouvement. Méthode indirecte : la programmation dynamique résout une équation aux dérivées partielles pour la valeur.</p></div></div>
 
-<div v-click="3" class="gt-projection-step"><div><h2>Explorer par échantillonnage</h2><p>Comparez les quatre cartes : les obstacles ne bougent pas, mais l’arbre RRT s’étend au fil des tirages. Les branches sont des mouvements réalisables, pas des particules qui estiment une position cachée.</p><p>Davantage d’échantillons enrichit l’exploration ; ces images ne prouvent pas l’optimalité du trajet.</p></div><img src="./images/img_054.png" alt="Quatre cartes du même terrain avec un arbre de trajectoires de plus en plus développé"></div>
+<div v-click="3" class="gt-projection-step"><div><h2>Explorer par échantillonnage</h2><p>Comparez les quatre cartes : les obstacles sont fixes, l’arbre RRT s’étend au fil des tirages — branches réalisables, pas des particules estimant une position cachée.</p><p>Plus d’échantillons enrichit l’exploration sans prouver l’optimalité. Échantillonnage incrémental en poursuite-évasion : temps terminal T, récompense L(Ue, Up) − T.</p></div><img src="./images/img_054.png" alt="Quatre cartes du même terrain avec un arbre de trajectoires de plus en plus développé"></div>
 
 *Notebooks : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (équilibres, LQ) · [GameTheory-09c-Stackelberg-SecurityGame-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) (Stackelberg). Poursuite-évasion par RRT : pas de notebook dédié.*
 
@@ -1696,7 +1568,7 @@ layout: default
 
 ## Stratégie de preuve
 
-Notons $C$ la proposition « FairBot coopère face à sa copie » et $\Box C$ « la théorie peut démontrer $C$ ». Par définition du programme idéalisé, la théorie établit $\Box C\Rightarrow C$. Le théorème de Löb permet alors de démontrer $C$.
+Notons $C$ la proposition « FairBot coopère face à sa copie » et $\Box C$ « la théorie peut démontrer $C$ ». Par définition du programme idéalisé, la théorie établit $\Box C\Rightarrow C$. Le théorème de Löb — si la théorie établit $\Box C\Rightarrow C$, alors elle établit $C$ — permet alors de démontrer $C$.
 
 **Limite.** Trouver la preuve dans un budget donné est une autre question. Deux agents qui s’arrêtent trop tôt peuvent tous deux faire défection.
 
@@ -1872,25 +1744,19 @@ layout: section
 # Questions ?
 
 ---
-layout: section
----
-
-# Plan du cours
-
----
 layout: default
 ---
 
-# Sommaire (suite)
+# Plan du cours (suite)
 
 - I. Introduction
-- II. Resolution de problemes
+- II. Résolution de problèmes
 - III. Bases de connaissances et logique
 - IV. Incertitude et modèles probabilistes
 - V. Théorie des jeux
 - **VI. Apprentissage**
 - VII. Traitement du langage naturel
-- VIII. Presentation projets
+- VIII. Présentation projets
 
 ---
 layout: dense
@@ -1906,8 +1772,7 @@ layout: dense
 6. Entraînement de stratégies de trading algorithmiques sur crypto monnaies
 7. Amélioration par l'apprentissage d'un agent joueur de Go simple
 8. Évolution de vaisseaux spatiaux par algorithmes génétiques dans le jeu de la vie
-9. Pilotage d'un cluster de cache distribué pour
- le portage d'applications dans le Cloud
+9. Pilotage d'un cluster de cache distribué pour le portage d'applications dans le Cloud
 
 ---
 layout: end
