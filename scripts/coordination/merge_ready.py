@@ -4372,7 +4372,15 @@ def _is_non_blocking(name: str, jobs: frozenset[str]) -> bool:
     marqueur du depot (``non-blocking``) est ajoute ici parce qu'il n'est pas
     dans ``ADVISORY_MARKER`` : un check qui ne porte QUE ce marqueur ne
     bloque pas le gate, il ne doit pas bloquer l'organe de merge non plus.
+
+    #32301 : le gate range aussi les noms de ``pr_gate.REVIEW_ONLY_CHECKS``
+    dans le seau consultatif (``pr_gate._is_advisory_name`` : un check dont le
+    verdict vit dans la review, pas dans le check-run). La constante est LUE
+    dans ``pr_gate`` -- jamais recopiee -- et comparee avec la meme
+    normalisation que le gate (casse et espaces des bords).
     """
+    if (name or "").strip().lower() in pr_gate.REVIEW_ONLY_CHECKS:
+        return True
     workflow_label = "advisory" if name in jobs else ""
     if pr_gate.is_advisory(name, workflow_label):
         return True
