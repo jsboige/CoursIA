@@ -147,9 +147,10 @@ PROFILES = {
         "reproducibility": "MED",
         "notes": "Interoperabilite Python/.NET via pythonnet : appel .NET CLR depuis Python (rare, 1 appel chat gpt-4o pour exemple). Cout faible mais build CLR necessite .NET 9.0 SDK.",
     },
-    # === Tranche 2 (c.946) = NBs SK restants (10/10a/10b NotebookMaker, Createur
-    # de mail, Notebook-Generated, Notebook-Template, Workbook-Template-Python,
-    # Workbook-Template, Semantic-kernel-AutoInteractive, fort-boyard-python). ===
+    # === Tranche 2 (c.946) = NBs SK restants (10/10a/10b NotebookMaker,
+    # Createur de mail, gabarits et carnet genere (99), AutoInteractive (12),
+    # Fort-Boyard Python (14). Noms reecrits au canon #31806 : les cles de
+    # PROFILES sont les stems du fichier, suffixe de noyau compris. ===
     "SemanticKernel-10-NotebookMaker-Python": {
         "api_usd_est": 0.20,
         "api_provider": "openai",
@@ -180,7 +181,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Variante parametree du NotebookMaker batch : prompts/config injectes via parametres. ~16 appels gpt-4o (memes ordre de grandeur que 10a).",
     },
-    "Créateur de mail personnalisé": {
+    "SemanticKernel-13-Createur-Mail-Personnalise-Python": {
         "api_usd_est": 0.10,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -190,7 +191,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Generation de mail personnalise via OpenAIChatCompletion. ~2 appels gpt-4o (1 generation + 1 variante). Cout faible (mail = sortie courte).",
     },
-    "Notebook-Generated": {
+    "SemanticKernel-99-Notebook-Generated-Python": {
         "api_usd_est": 0.0,
         "api_provider": "none",
         "cpu_min": 2,
@@ -200,7 +201,7 @@ PROFILES = {
         "reproducibility": "HIGH",
         "notes": "NB generique pandas/numpy/sklearn (Iris dataset). Pas d'API LLM : 0 appel. NB pedagogique pour AutoGen/SK NotebookMaker (lui-meme produit par l'agent). Cout CPU seul.",
     },
-    "Notebook-Template": {
+    "SemanticKernel-90-Notebook-Template-Python": {
         "api_usd_est": 0.0,
         "api_provider": "none",
         "cpu_min": 0,
@@ -210,7 +211,7 @@ PROFILES = {
         "reproducibility": "MED",
         "notes": "Template squelette (5 cellules de stub) pour instanciation par NotebookMaker. Pas d'API ni CPU effectif : squelette a remplir. Provenance: SK-10.",
     },
-    "Workbook-Template": {
+    "SemanticKernel-91-Workbook-Template-CSharp": {
         "api_usd_est": 0.0,
         "api_provider": "none",
         "cpu_min": 0,
@@ -220,7 +221,7 @@ PROFILES = {
         "reproducibility": "MED",
         "notes": "Template workbook (squelette) pour AutoInteractive workflow. Pas d'API ni CPU : instantiation par agent. Couplé a WorkbookUpdateInteraction.cs.",
     },
-    "Workbook-Template-Python": {
+    "SemanticKernel-91-Workbook-Template-Python": {
         "api_usd_est": 0.05,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -230,7 +231,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Variante Python du Workbook template : 1 appel kernel.invoke pour exemple d'instanciation. Cout unitaire (template = 1 chat pour demo).",
     },
-    "Semantic-kernel-AutoInteractive": {
+    "SemanticKernel-12-AutoInteractive-CSharp": {
         "api_usd_est": 0.10,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -240,7 +241,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Boucle interactive SK (user <-> kernel). ~1 appel completion par tour. Cout unitaire (interactif = usage ponctuel).",
     },
-    "fort-boyard-python": {
+    "SemanticKernel-14-Fort-Boyard-Python": {
         "api_usd_est": 0.30,
         "api_provider": "openai",
         "cpu_min": 3,
@@ -248,25 +249,26 @@ PROFILES = {
         "external_account": "openai",
         "free_alternative": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
         "reproducibility": "LOW",
-        "notes": "Jeu Fort-Boyard : 42 enigmes generees par OpenAIChatCompletion. Cout eleve (NB pedagogique = beaucoup de generations). Variante csharp (fort-boyard-csharp) sans LLM.",
+        "notes": "Jeu Fort-Boyard : 42 enigmes generees par OpenAIChatCompletion. Cout eleve (NB pedagogique = beaucoup de generations). Variante csharp (SemanticKernel-14-Fort-Boyard-CSharp) sans LLM.",
     },
 }
 
 # Tranche 1 = SK-01..09 (9 NBs pedagogiques Python du chapitre fundamentals).
-# Tranche 2 = 10..10b + Createur de mail + Notebook-Generated/Template + Workbook-Template-(Python) + AutoInteractive + fort-boyard-python (10 NBs restants).
+# Tranche 2 = 10..10b + Createur de mail (13) + carnet genere (99) + gabarits
+# (90, 91 CSharp/Python) + AutoInteractive (12) + Fort-Boyard Python (14).
 TRANCHES = {
-    1: [k for k in PROFILES.keys() if k.startswith(("01-", "02-", "03-", "04-", "05-", "06-", "07-", "08-", "09-"))],
+    1: [k for k in PROFILES.keys() if k.startswith(tuple(f"SemanticKernel-{i:02d}-" for i in range(1, 10)))],
     2: [
         "SemanticKernel-10-NotebookMaker-Python",
         "SemanticKernel-10a-NotebookMaker-Batch-Python",
         "SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python",
-        "Créateur de mail personnalisé",
-        "Notebook-Generated",
-        "Notebook-Template",
-        "Workbook-Template",
-        "Workbook-Template-Python",
-        "Semantic-kernel-AutoInteractive",
-        "fort-boyard-python",
+        "SemanticKernel-13-Createur-Mail-Personnalise-Python",
+        "SemanticKernel-99-Notebook-Generated-Python",
+        "SemanticKernel-90-Notebook-Template-Python",
+        "SemanticKernel-91-Workbook-Template-CSharp",
+        "SemanticKernel-91-Workbook-Template-Python",
+        "SemanticKernel-12-AutoInteractive-CSharp",
+        "SemanticKernel-14-Fort-Boyard-Python",
     ],
 }
 
@@ -328,7 +330,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument(
         "--tranche", type=int, default=1,
-        help="Tranche SK costfm à peupler (1 = SK-01..09, 2 = 10..10b + Createur de mail + Templates + AutoInteractive + fort-boyard-python)",
+        help="Tranche SK costfm à peupler (1 = SK-01..09, 2 = 10..10b + Createur de mail + Templates + AutoInteractive + Fort-Boyard Python)",
     )
     ap.add_argument(
         "--by", default="anonymous",

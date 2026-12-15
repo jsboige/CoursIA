@@ -339,7 +339,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 12 | [SK-10-NotebookMaker : Système Multi-Agents pour…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb) | BETA | Non |
 | 13 | [Conception Automatique de Notebook par Agents IA](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | BETA | Non |
 | 14 | [SK-11-A2A : le protocole Agent2Agent à côté de MCP](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb) | BETA | Oui |
-| 15 | [Projet Createur de Mail personnalise](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb) | BETA | Non |
+| 15 | [Projet Createur de Mail personnalise](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | BETA | Non |
 | 16 | [Notebook de travail — Titanic: exploration, préparation…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb) | BETA | Oui |
 | 17 | [Semantic-fleet et claudish : une passerelle, plusieurs…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | BETA | Non |
 | 18 | [Semantic-fleet MultiConnector : router les prompts…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | BETA | Non |

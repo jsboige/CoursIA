@@ -227,7 +227,7 @@ le nombre qui compte pour la pédagogie est le **215**.
 Le « 25 » qui a circulé ne sort d'aucun instrument. Au même SHA :
 
 - **Versionnés = catalogue : 20** — `git ls-files 'MyIA.AI.Notebooks/GenAI/SemanticKernel/*.ipynb'` compte 20 fichiers, cohérent avec le marqueur `SemanticKernel=20` du `CATALOG-STATUS` GenAI.
-- **Parcours : 15** — la page parcours en retient 15 ; les 5 non listés sont des gabarits/jumeaux (`Notebook-Template`, `Workbook-Template`, `Workbook-Template-Python`, `10a`-batch, `fort-boyard-csharp`). Ce n'est pas un bug : deux périmètres, deux nombres.
+- **Parcours : 15** — la page parcours en retient 15 ; les 5 non listés sont des gabarits/jumeaux (`SemanticKernel-90-Notebook-Template-Python`, `SemanticKernel-91-Workbook-Template-CSharp`, `SemanticKernel-91-Workbook-Template-Python`, `10a`-batch, `SemanticKernel-14-Fort-Boyard-CSharp`). Ce n'est pas un bug : deux périmètres, deux nombres.
 
 ### Le « 224 » ne se reproduit pas
 

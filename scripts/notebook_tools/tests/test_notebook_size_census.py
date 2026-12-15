@@ -86,7 +86,7 @@ def test_default_perimeter_is_the_notebooks_root(tmp_path: Path) -> None:
     assert not included("MyIA.AI.Notebooks/GameTheory/Variant_en.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/GameTheory/Variant-Rust.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/Search/_archive/legacy.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
-    assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-90-Notebook-Template-CSharp.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-90-Notebook-Template-Python.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert included("MyIA.AI.Notebooks/SciencesCalcul/Informatique/Template-Matching.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert included("MyIA.AI.Notebooks/SciencesCalcul/Informatique/How-To-Use-A-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)

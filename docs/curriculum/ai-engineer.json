@@ -1,5 +1,5 @@
 {
-  "description": "Parcours AI Engineer : de la stack GenAI self-hosted a l'application en production, en passant par l'appel de modele, la generation multimodale (image, audio, video), l'orchestration multi-modeles, les agents applicatifs, les copilots sur plateforme et la securite applicative. La difference avec le parcours LLM Engineer (#19544, arc profond du texte modele) et ML Engineer (#19545, apprentissage classique) : ici l'ingenieur construit un produit qui appelle des modeles qu'il ne re-entraine pas. Le socle des branches 2, 7 et 8 reutilise les carnets du parcours LLM Engineer ; c'est le principe du pli 1 de l'EPIC #19543 : les verticaux se traversent, ils ne se dupliquent pas. Les carnets .NET sont en detour, pas en branche principale : la branche SemanticKernel s'enseigne en Python, son jumeau C# (`fort-boyard-csharp`), Aspire et Orleans sont dans les detours.",
+  "description": "Parcours AI Engineer : de la stack GenAI self-hosted a l'application en production, en passant par l'appel de modele, la generation multimodale (image, audio, video), l'orchestration multi-modeles, les agents applicatifs, les copilots sur plateforme et la securite applicative. La difference avec le parcours LLM Engineer (#19544, arc profond du texte modele) et ML Engineer (#19545, apprentissage classique) : ici l'ingenieur construit un produit qui appelle des modeles qu'il ne re-entraine pas. Le socle des branches 2, 7 et 8 reutilise les carnets du parcours LLM Engineer ; c'est le principe du pli 1 de l'EPIC #19543 : les verticaux se traversent, ils ne se dupliquent pas. Les carnets .NET sont en detour, pas en branche principale : la branche SemanticKernel s'enseigne en Python, son jumeau C# (`SemanticKernel-14-Fort-Boyard-CSharp`), Aspire et Orleans sont dans les detours.",
   "declared_kernel_transitions": [".NET"],
   "branches": [
     {
@@ -70,7 +70,7 @@
         "GenAI/Texte/13_Agentic_Orchestration.ipynb",
         "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
         "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
-        "GenAI/SemanticKernel/fort-boyard-python.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
         "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
         "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
         "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb"
@@ -121,14 +121,14 @@
   "accretions": [
     {
       "id": "semantic-kernel",
-      "description": "Detour SemanticKernel : la meme API d'orchestration dans ses deux implementations. Quatre carnets Python (`semantic_kernel`) menent l'introduction, les agents, les filtres et l'observabilite, puis le MCP ; `fort-boyard-csharp` reprend le jeu en C# (`#r`/`nuget:`), la ou l'apprenant .NET branche reellement l'orchestrateur dans un projet. Jamais une branche principale (convention du pli 1).",
+      "description": "Detour SemanticKernel : la meme API d'orchestration dans ses deux implementations. Quatre carnets Python (`semantic_kernel`) menent l'introduction, les agents, les filtres et l'observabilite, puis le MCP ; `SemanticKernel-14-Fort-Boyard-CSharp` reprend le jeu en C# (`#r`/`nuget:`), la ou l'apprenant .NET branche reellement l'orchestrateur dans un projet. Jamais une branche principale (convention du pli 1).",
       "branch": "agents-et-applications",
       "notebooks": [
         "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb",
-        "GenAI/SemanticKernel/fort-boyard-csharp.ipynb"
+        "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb"
       ]
     },
     {

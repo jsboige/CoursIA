@@ -406,7 +406,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-python.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -728,7 +728,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-csharp.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",

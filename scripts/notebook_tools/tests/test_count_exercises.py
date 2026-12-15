@@ -1305,6 +1305,9 @@ class TestCorpusScope:
             "m12_har_rv_j_research",
             "sector_momentum_research_v2",
             "CrossSubmissionCaptureRepro",
+            # Canon #31806 : the generated artifact carries its series prefix;
+            # the exact-stem form `^notebook-generated$` no longer matches it.
+            "SemanticKernel-99-Notebook-Generated-Python",
         ],
     )
     def test_execution_artifacts_are_out_of_corpus(self, tmp_path, stem):
@@ -1316,10 +1319,24 @@ class TestCorpusScope:
         for stem, expect in [
             ("Workbook-Template", "template"),
             ("Notebook-Template", "template"),
+            # Canon #31806 : gabarits portes par la serie (prefixe + ordinal).
+            ("SemanticKernel-90-Notebook-Template-Python", "template"),
+            ("SemanticKernel-91-Workbook-Template-CSharp", "template"),
+            ("SemanticKernel-91-Workbook-Template-Python", "template"),
             ("_e2e_quant_validation", "tooling"),
         ]:
             kind, threshold = _classify(tmp_path / f"{stem}.ipynb", standard_threshold=3, root=tmp_path)
             assert (kind, threshold) == (expect, None), stem
+
+    def test_generated_as_subject_word_stays_in_corpus(self, tmp_path):
+        # `22_Evaluating_Generated_Text.ipynb` (GenAI/Texte) : "Generated" is
+        # the subject of a taught notebook, not the two-word artifact phrase
+        # `notebook-generated` (the token-bounded form must not widen to it).
+        kind, threshold = _classify(
+            tmp_path / "Course" / "22_Evaluating_Generated_Text.ipynb",
+            standard_threshold=3, root=tmp_path)
+        assert threshold == 3
+        assert kind not in OUT_OF_CORPUS_KINDS
 
     def test_underscore_directory_is_out_of_corpus(self, tmp_path):
         for parent in ("_archives", "_probes", "_docs"):

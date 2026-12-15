@@ -882,11 +882,11 @@ class: nb-concept nb-center nb-k110
 
 <div class="nb-card"><p class="nb-step">Router entre modèles</p><p class="nb-what">Envoyer chaque prompt au modèle qui convient : par préfixe, entre connecteurs, ou derrière une passerelle unique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb" target="_blank" rel="noopener">Radix</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb" target="_blank" rel="noopener">MultiConnector</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb" target="_blank" rel="noopener">Claudish</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Un assistant de rédaction</p><p class="nb-what">Créateur de mail personnalisé : un petit projet mené de bout en bout.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb" target="_blank" rel="noopener">Créateur de mail personnalisé</a></p></div>
+<div class="nb-card"><p class="nb-step">Un assistant de rédaction</p><p class="nb-what">SemanticKernel-13-Createur-Mail-Personnalise-Python : un petit projet mené de bout en bout.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-13-Createur-Mail-Personnalise-Python</a></p></div>
 
 </div>
 
-<p class="nb-foot"><strong>À savoir.</strong> Les fichiers <code>Notebook-Template</code>, <code>Workbook-Template</code> et <code>Notebook-Generated</code> du dossier sont les gabarits et une sortie de ce générateur, pas des cours.</p>
+<p class="nb-foot"><strong>À savoir.</strong> Les fichiers <code>SemanticKernel-90-Notebook-Template-Python</code>, <code>SemanticKernel-91-Workbook-Template-CSharp</code> et <code>SemanticKernel-99-Notebook-Generated-Python</code> du dossier sont les gabarits et une sortie de ce générateur, pas des cours.</p>
 
 ---
 class: nb-map nb-k92

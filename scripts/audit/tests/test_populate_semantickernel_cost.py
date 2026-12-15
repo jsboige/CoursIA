@@ -143,7 +143,10 @@ def test_tranches_cover_all_profiles():
 def test_tranche_1_is_fundamentals_01_to_09():
     """Tranche 1 = the 9 chapter fundamentals NBs (SK-01..09)."""
     for name in psk.TRANCHES[1]:
-        assert name[:3] in {f"0{i}-" for i in range(1, 10)}, name
+        # Canon #31806 : le prefixe de serie precede l'ordinal (plus de nom
+        # nu `01-SemanticKernel-...`). Un profil `08a` reste dans la tranche.
+        assert name.startswith("SemanticKernel-0"), name
+        assert 1 <= int(name.split("-")[1][:2]) <= 9, name
     assert len(psk.TRANCHES[1]) == 9
 
 
@@ -216,8 +219,8 @@ def test_build_cost_anthropic_provider_for_mcp_nb():
 
 
 def test_build_cost_none_provider_for_template():
-    """Notebook-Generated (pandas/sklearn Iris, no LLM) has provider=none, no network."""
-    cost = psk.build_cost("Notebook-Generated", by="x", today="t")
+    """SemanticKernel-99-Notebook-Generated-Python (pandas/sklearn Iris, no LLM) has provider=none, no network."""
+    cost = psk.build_cost("SemanticKernel-99-Notebook-Generated-Python", by="x", today="t")
     assert cost["api_provider"] == "none"
     assert cost["network"] is False
     assert cost["external_account"] is None

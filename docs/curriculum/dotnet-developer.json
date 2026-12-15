@@ -42,9 +42,9 @@
       ],
       "notebooks": [
         "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
         "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
         "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb"
       ]

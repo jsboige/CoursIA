@@ -37,10 +37,10 @@
     <None Update="GenAI\SemanticKernel\Resources\StepPrompt.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="GenAI\SemanticKernel\Workbook-Template-Python.ipynb">
+    <None Update="GenAI\SemanticKernel\SemanticKernel-91-Workbook-Template-Python.ipynb">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="GenAI\SemanticKernel\Workbook-Template.ipynb">
+    <None Update="GenAI\SemanticKernel\SemanticKernel-91-Workbook-Template-CSharp.ipynb">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

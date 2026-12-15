@@ -852,12 +852,12 @@ class TestGeneratedArtifact:
         """Tete dont la cellule markdown s'est effondree (ratio << 0.75)."""
         head = _nb(_md(body))
         head["metadata"]["papermill"] = {
-            "input_path": "Notebook-Generated.ipynb",
-            "output_path": "Notebook-Generated.ipynb",
+            "input_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
+            "output_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
         }
         return head
 
-    def _scan_gen(self, tmp_path, head_nb, nb_name="Notebook-Generated.ipynb"):
+    def _scan_gen(self, tmp_path, head_nb, nb_name="SemanticKernel-99-Notebook-Generated-Python.ipynb"):
         p = tmp_path / nb_name
         p.write_text(json.dumps(head_nb), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
@@ -875,7 +875,7 @@ class TestGeneratedArtifact:
 
     def test_generated_artifact_main_exits_0(self, tmp_path):
         # main() --check renvoie 0 pour l'artefact (le garde ne le rougit pas).
-        p = tmp_path / "Notebook-Generated.ipynb"
+        p = tmp_path / "SemanticKernel-99-Notebook-Generated-Python.ipynb"
         p.write_text(json.dumps(self._head_with_papermill()), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
                                return_value=_nb(_md(EXERCISE_BODY))), \
@@ -902,9 +902,9 @@ class TestGeneratedArtifact:
         # Predicat pur : nom canonique + papermill -> True ; sans papermill
         # -> False ; nom hors liste -> False (avant meme de lire la metadata).
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), self._head_with_papermill()) is True
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), self._head_with_papermill()) is True
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), _nb(_md("x"))) is False
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), _nb(_md("x"))) is False
         assert dml._is_generated_artifact(
             Path("ordinary.ipynb"), self._head_with_papermill()) is False
 

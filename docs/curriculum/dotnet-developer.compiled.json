@@ -258,7 +258,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
           "title": "Semantic-fleet et claudish : une passerelle, plusieurs modeles reels",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -271,7 +271,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
           "title": "Semantic-fleet MultiConnector : router les prompts entre modeles reels",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -284,7 +284,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
           "title": "Semantic-fleet : router les prompts par préfixe — le PromptMatcher radix-tree",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
