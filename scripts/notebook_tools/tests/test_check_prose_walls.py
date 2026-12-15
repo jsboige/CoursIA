@@ -123,13 +123,55 @@ def test_image_position_cells_vs_chars(tmp_path):
         _census(tmp_path, image_position="pixels")
 
 
+def test_image_rank_threshold_is_zero_based_and_inclusive(tmp_path):
+    """Rang 6 sur 15 = 0,40 exactement : compte ; rang 5 sur 15 = 0,33 : ne compte pas.
+
+    Le rang se compte a partir de 0 et le seuil de 40 % est inclusif. Un rang
+    compte a partir de 1 ferait entrer le rang 5 (6/15) ; un seuil strict ferait
+    sortir le rang 6. La ligne « 1re image a 40 % ou plus » du constat (357 pour
+    356) depend de ces deux conventions.
+    """
+    image = ("markdown", "![fig](img.png)")
+    at_six, at_five = tmp_path / "rank6", tmp_path / "rank5"
+    at_six.mkdir()
+    at_five.mkdir()
+    _write_nb(at_six, "rank6.ipynb", _padded([("markdown", "t")] * 6 + [image], 15))
+    _write_nb(at_five, "rank5.ipynb", _padded([("markdown", "t")] * 5 + [image], 15))
+    assert _census(at_six)["first_image_at_threshold"] == 1
+    assert _census(at_five)["first_image_at_threshold"] == 0
+
+
+def test_chars_base_excludes_the_image_cell(tmp_path):
+    """En base caracteres, la cellule porteuse de l'image n'entre pas dans le cumul.
+
+    Avant l'image : 3000 caracteres sur 10 075 (0,298, sous le seuil). En y
+    ajoutant la cellule de l'image (2015 caracteres), le cumul passerait a
+    5015 (0,498) et le carnet serait compte. Le temoin positif place 4100
+    caracteres avant une image courte (0,447) : il compte.
+    """
+    flips, control = tmp_path / "flips", tmp_path / "control"
+    flips.mkdir()
+    control.mkdir()
+    bulk = ("code", "c" * 5000)
+    _write_nb(flips, "flips.ipynb", _padded(
+        [("markdown", "a" * 3000), ("markdown", "![fig](img.png)" + "b" * 2000), bulk], 15))
+    _write_nb(control, "control.ipynb", _padded(
+        [("markdown", "a" * 4100), ("markdown", "![fig](img.png)"), bulk], 15))
+    assert _census(flips, image_position="chars")["first_image_at_threshold"] == 0
+    assert _census(control, image_position="chars")["first_image_at_threshold"] == 1
+
+
 def test_population_is_min_cells(tmp_path):
-    """Un carnet de 14 cellules est hors population ; a 15 cellules, il compte."""
+    """Un carnet de 14 cellules est hors population ; a 15 cellules, il compte.
+
+    Les deux tailles sont ecrites en litteral : tirees de la constante, elles
+    suivraient une constante mutee et le test ne la verrait pas bouger.
+    """
     wall = ("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))
-    _write_nb(tmp_path, "fourteen.ipynb", _padded([wall], cwp.DEFAULT_MIN_CELLS - 1))
+    _write_nb(tmp_path, "fourteen.ipynb", _padded([wall], 14))
     out = _census(tmp_path)
     assert (out["read"], out["min_cells"], out["one_wall"], out["no_image"]) == (1, 0, 0, 0)
-    _write_nb(tmp_path, "fifteen.ipynb", _padded([wall]))
+    _write_nb(tmp_path, "fifteen.ipynb", _padded([wall], 15))
     out = _census(tmp_path)
     assert (out["read"], out["min_cells"], out["one_wall"], out["no_image"]) == (2, 1, 1, 1)
 
