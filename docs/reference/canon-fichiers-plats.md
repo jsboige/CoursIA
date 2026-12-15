@@ -31,7 +31,7 @@ Mesure du 2026-12-04 sur `origin/main` `463da830c92b`, fichiers directs (hors so
 
 Deux répertoires sont hors du canon et restent suivis par l'issue #25366 : `scripts/tests` et `scripts/notebook_tools/tests`. Leur partition relève de la structure des tests, pas du rangement des outils.
 
-`scripts/notebook_tools/twin_pairs.d` porte plusieurs centaines de fichiers directs — 484 à la mesure, 491 à la relecture quelques heures plus tard — et n'est **pas** une dette : c'est un registre append-only, un fichier par attestation, un sous-dossier par paire (#8542, #9399). Il est déclaré `flat_by_design` et le canon ne lui applique aucun seuil ; son compte n'a pas de sens à figer, il ne fait que croître.
+`scripts/notebook_tools/twin_pairs.d` **n'est plus un répertoire plat** : depuis #31742 il est le miroir de l'arborescence des carnets — une fiche d'intention et son dossier d'audits vivent sous `<famille>/`, au reflet du répertoire du carnet. Mesure à la tête de la PR #31742 : **4 fichiers directs** (`_schema.yaml` et 3 fiches restées à plat), **606 fiches** et **7387 audits** répartis sur 5 niveaux de profondeur. C'est un registre append-only (#8542, #9399), toujours **pas** une dette ; l'organe de recensement le classe désormais `structure` (et non `plate-par-conception`) : la forme plate n'est plus la forme attendue et le cliquet escorte le déplacement. Le canon ne lui applique aucun seuil de fichiers directs — son compte n'a pas de sens à figer, il ne fait que croître.
 
 Cette tranche ajoute deux entrées à `docs/reference`, ce document et son JSON ; le compte courant du répertoire vit dans le JSON, et la règle 2 ci-dessous s'applique à tout ajout suivant.
 
@@ -71,5 +71,5 @@ Avec une référence de base à la place de `--all`, le rapport nomme les workfl
 - #30203 — T0, l'organe de recensement `scripts/ci/flat_dirs/check_flat_dirs.py`
 - #30370 — la sous-issue de cette tranche
 - #25366 — structure des répertoires de tests (hors canon)
-- #8542, #9399 — `twin_pairs.d`, registre append-only déclaré `flat_by_design`
+- #8542, #9399 — `twin_pairs.d`, registre append-only ; #31742 — passage du plat au miroir de l'arborescence des carnets (classe `structure`)
 - [docs/README.md](../README.md) — index de la documentation
