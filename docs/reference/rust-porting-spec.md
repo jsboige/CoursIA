@@ -137,6 +137,8 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Documentation d'API : <pages docs.rs ou du dépôt amont utiles au codeur>
 - Pont, si le verdict est « pont » : <pont, sens de l'appel, sortie du re-test dans evcxr>
 
+Les champs `:dep` et pont s'écrivent « sans objet » quand le carnet n'en a pas besoin : bibliothèque standard seule (`std`), ou réécriture sans dépendance décidée à la qualification. L'amorce garde alors ses types centraux et son premier appel, exécutés de la même façon.
+
 ## Écueils de traduction
 
 - <emprunts / durées de vie> — <ce que cela change dans le plan des cellules>
