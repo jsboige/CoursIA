@@ -257,19 +257,23 @@ def _prefetch_objects(oids: list[str]) -> int:
     if not oids:
         return 0
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    # PAQUET EN OCTETS : `text=True` fait traduire `\n` en `os.linesep`
+    # (CRLF sous Windows) et git refuse alors la refspec — message verbatim
+    # mesure le 2026-12-15 : `fatal: invalid refspec '<oid>?'` (le `?` est le
+    # CR rendu par git). Le payload est donc encode explicitement.
+    payload = ("\n".join(oids) + "\n").encode("utf-8")
     try:
         r = subprocess.run(
             ["git", "fetch", "--no-tags", "--no-write-fetch-head",
              "--recurse-submodules=no", "--stdin"],
-            input="\n".join(oids) + "\n",
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", env=env, timeout=600)
+            input=payload,
+            capture_output=True, env=env, timeout=600)
     except (OSError, subprocess.SubprocessError) as error:
         sys.stderr.write("note: prefetch groupe impossible (%s)\n" % error)
         return 0
     if r.returncode != 0:
-        sys.stderr.write(
-            "note: prefetch groupe refuse (%s)\n" % (r.stderr or "").strip()[:200])
+        detail = (r.stderr or b"").decode("utf-8", "replace").strip()[:200]
+        sys.stderr.write("note: prefetch groupe refuse (%s)\n" % detail)
         return 0
     return len(oids)
 
