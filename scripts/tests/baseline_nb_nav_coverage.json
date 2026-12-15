@@ -71,15 +71,15 @@
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     ],
     "Probas/PyMC": [
       "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
     "QuantConnect/Python": [
-      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb"
+      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
     ],
     "QuantConnect/projects/Research-Executor": [
       "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",

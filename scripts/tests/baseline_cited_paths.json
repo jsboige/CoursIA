@@ -241,7 +241,7 @@
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "surface": "notebook",
       "target": "../decision_theory_lean/Discount.lean"
     },
@@ -396,7 +396,7 @@
       "target": "../scripts/dm_test.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/dm_test.py"
     },
@@ -1166,6 +1166,11 @@
       "target": "docs/projets/matrice_interdependances.md"
     },
     {
+      "source": "docs/reference/github-access-policy.md",
+      "surface": "md-prose",
+      "target": ".claude/settings.local.json"
+    },
+    {
       "source": "docs/reference/lane-claim-detail.md",
       "surface": "md-prose",
       "target": "scripts/notebook_tools/check_code_in_markdown.py"
@@ -1198,62 +1203,27 @@
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/intraday_volume_periodicity.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_idio_vol_anomaly.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_quality_lowvol.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_intro.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/02-Claude-CLI-Sessions.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/03-Claude-CLI-References.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_ppo.ipynb"
     },
     {
       "source": "docs/reference/regles-validation-detail.md",
@@ -1866,6 +1836,16 @@
       "target": "MyIA.AI.Notebooks/x.ipynb"
     },
     {
+      "source": "scripts/ci/gh_seat_config.py",
+      "surface": "code-comment",
+      "target": ".claude/settings.local.json"
+    },
+    {
+      "source": "scripts/ci/gh_seat_config.py",
+      "surface": "code-comment",
+      "target": ".claude/settings.local.json"
+    },
+    {
       "source": "scripts/ci/guard_test_root.py",
       "surface": "code-comment",
       "target": "scripts/lean/test_check_grothendieck_readme.py"
@@ -2326,6 +2306,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 24980,
-  "fichiers": 10104
+  "occurrences": 25022,
+  "fichiers": 10108
 }
