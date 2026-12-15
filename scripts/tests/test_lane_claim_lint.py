@@ -530,8 +530,19 @@ def test_plan_claim_lint_renvoie_des_lignes_et_non_des_evenements():
 # --- le relais expose par l'organe -------------------------------------------
 
 def test_l_organe_expose_le_parseur():
-    """clc._parse_claim_events reste accessible et vient du module."""
-    assert clc._parse_claim_events is lcl._parse_claim_events
+    """clc._parse_claim_events reste accessible et vient du module.
+
+    L'IDENTITE d'objet n'est pas une propriete stable : le module pur est
+    charge en SECOND par ce test alors que l'organe a pu etre importe avant
+    (suite complete sur un meme worker), et un module recharge
+    (`importlib.reload(clc)`) reinstancie la fonction. On verifie donc ce qui
+    reste vrai apres un rechargement : la fonction exposee par l'organe est
+    bien celle du module -- son `__module__` et son `__qualname__`.
+    """
+    f = clc._parse_claim_events
+    assert callable(f)
+    assert f.__module__ == lcl.__name__
+    assert f.__qualname__ == "_parse_claim_events"
 
 def test_l_organe_expose_le_lint():
     """clc._lint_claim_events reste accessible (les tests de parite des
