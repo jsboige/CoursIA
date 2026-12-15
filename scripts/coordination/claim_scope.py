@@ -54,7 +54,14 @@ class _Evenement(Protocol):
 
     def get(self, clef: str, defaut: Any = None) -> Any:
         ...
-_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
+# #32186 -- le quantificateur imbriqué `{1,6}` × `*` rendait le découpage
+# AMBIGU : une suite de N caractères de décoration se découpait en un nombre
+# exponentiel de façons, et le backtracking du moteur explosait sur une simple
+# règle Markdown (`-----`) -- des MINUTES pour un seul commentaire. Une
+# décoration par groupe rend le découpage UNIQUE : le langage reconnu est
+# identique (une suite de caractères de décoration, espaces optionnels), mais
+# l'exploration redevient linéaire.
+_DECOR = r"(?:[#>*+\-→➡➜»•–—][ \t]*)*"
 
 
 # The token is OPTIONAL; the lane stays REQUIRED (an override without a named
