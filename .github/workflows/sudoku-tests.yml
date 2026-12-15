@@ -58,6 +58,15 @@ name: Sudoku-DLX-Tests
 # (WORKFLOW_COVERAGE) sont faites : kernel et search par #30958, et
 # `test_rule_purity.py` ici meme puisque #30958 a fusionne le 2026-12-07 et
 # rendu le fichier libre (sa declaration avait ete differee pour cette raison).
+#
+# Dixieme cible : `test_recipe_evolution.py` entre avec #30417 tranche 3
+# (`scripts/recipe_evolution.py`, evolution MGS des recettes a budget
+# d'evaluations egal, 26 tests). Sa declaration dans `WORKFLOW_COVERAGE` est
+# DIFFEREE : au moment de la livraison, le fichier
+# `scripts/check_testpaths_coverage.py` est encore touche par la PR ouverte
+# #31974 d'une autre lane (precedent etabli par la cinquieme cible : une
+# cible jouee sans declaration ne rougit pas le garde, mais l'entree est due
+# des que le fichier est libre).
 
 on:
   push:
@@ -72,6 +81,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/scripts/rule_purity.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_kernel.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_search.py'
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_evolution.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py'
@@ -81,6 +91,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
       - '.github/workflows/sudoku-tests.yml'
@@ -96,6 +107,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/scripts/rule_purity.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_kernel.py'
       - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_search.py'
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_evolution.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py'
@@ -105,6 +117,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py'
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
       - '.github/workflows/sudoku-tests.yml'
@@ -119,7 +132,7 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (323 collected)
+    name: Sudoku DLX certificates pytest (387 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -155,9 +168,18 @@ jobs:
       # tests) quittent `Search/Part4-Metaheuristics` pour `Sudoku/tests/`, avec
       # leurs modules en `Sudoku/scripts/`.
       #
+      # #30417 tranche 3 : `test_recipe_evolution.py` ajoute 26 tests
+      # (evolution MGS des recettes, `scripts/recipe_evolution.py`).
+      #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
-      # locale du 2026-12-07 (pytest 9.1.1, Windows) sur les NEUF cibles,
-      # 17 + 118 + 46 + 7 + 40 + 5 + 26 + 40 + 24 = 323. La mesure precedente
+      # locale du 2026-12-15 (pytest 9.1.1, Windows) sur les DIX cibles,
+      # 17 + 144 + 48 + 7 + 47 + 5 + 26 + 40 + 27 + 26 = 387. Le socle des
+      # neuf cibles preexistantes est monte de 323 a 361 depuis la mesure du
+      # 2026-12-07 (test_inference_trace.py 118 -> 144, test_path_profile.py
+      # 46 -> 48, test_recipe_language.py 40 -> 47, test_recipe_search.py
+      # 24 -> 27) : le plancher ne gardait que les baisses, ces hausses de
+      # main n'avaient pas ete relevees ; la mesure du jour les absorbe. La
+      # mesure precedente
       # (319, meme jour) portait test_rule_purity.py a 22 ; les quatre tests
       # ajoutes apres la revue Hermes du 07/12 (#30974) le portent a 26. La
       # mesure d'avant (299, meme jour) reconciliait 235 (sept cibles) et 284
@@ -167,7 +189,7 @@ jobs:
       # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
       # le compte CI a chaque run. Si des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 323
+      SUDOKU_DLX_TEST_FLOOR: 387
 
     steps:
       - uses: actions/checkout@v4
@@ -192,7 +214,9 @@ jobs:
       # scientifique requise (verifie : imports = stdlib seule).
       # #30417 : `recipe_kernel.py` et `recipe_search.py` n'importent que la
       # stdlib (itertools, dataclasses, typing, hashlib) -- leur demenagement
-      # n'ajoute aucune dependance a ce job.
+      # n'ajoute aucune dependance a ce job. `recipe_evolution.py` (tranche 3)
+      # non plus : argparse, json, random, dataclasses, pathlib, typing, plus
+      # les deux modules voisins -- verifie : imports = stdlib seule.
       - name: Install deps (pytest)
         run: |
           python -m pip install --upgrade pip
@@ -200,7 +224,7 @@ jobs:
 
       - name: Run Sudoku DLX certificate tests
         run: |
-          pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py --tb=short -v
+          pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py --tb=short -v
 
       # Collection floor-guard (meme semantique que gametheory-tests.yml /
       # ict-tests.yml) : eviter qu'un pytest vert cache la disparition
@@ -220,10 +244,13 @@ jobs:
       # revue Hermes du 2026-12-07 (#30974) : 15 -> 26.
       # #30417 : test_recipe_kernel.py et test_recipe_search.py ajoutent 64
       # tests, demenages depuis search-mgs-tsp-tests.yml.
-      - name: Collection floor-guard (323)
+      # #30417 tranche 3 : test_recipe_evolution.py ajoute 26 tests
+      # (361 -> 387 sur les dix cibles ; cf. env pour le detail des hausses
+      # de main depuis la mesure du 2026-12-07).
+      - name: Collection floor-guard (387)
         if: always()
         run: |
-          COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
+          COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
           if [ -z "$COLLECTED" ]; then
             echo "::error::Le collect-only n'a renvoye aucune ligne 'N tests collected' -- la collecte a plante (infra, cf #9387)."
             exit 1
