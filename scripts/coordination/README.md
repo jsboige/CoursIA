@@ -316,3 +316,76 @@ son verdict est imprime et son rc devient celui du poster.
 Usage : `python scripts/coordination/post_dossier.py (--pr N | --issue N)
 --file dossier.md --lane <machine:workspace>`. Tests hermetiques :
 `python -m pytest scripts/tests/test_post_dossier.py`.
+
+## Organe `maintainer_doc` — le Google Doc du mainteneur (export, récolte, publication gardée)
+
+Organe demandé par le mainteneur le 15/12 : lire et écrire le Google Doc qui
+porte les questions du registre, sans bricolage jetable. La feuille de
+réponses vit en Markdown local (la source) et est publiée comme Google Doc
+(la vue) ; le mainteneur tape ses réponses dans le Doc, sous la ligne
+« Ta réponse » de chaque fiche. Régénérer le Doc écrase les réponses non
+récoltées : l'organe porte l'ordre du cycle et `publish` le fait respecter.
+
+```bash
+# 1. exporter le Doc (lecture seule) ; l'archive est vérifiée (zip + document XML)
+python scripts/coordination/maintainer_doc.py export --out <export.docx>
+# 2. récolter les réponses ; --previous rend le diff (nouvelles, modifiées, disparues)
+python scripts/coordination/maintainer_doc.py harvest <export.docx> --out <recolte.jsonl> \
+    --previous <recolte-precedente.jsonl> [--diff-out <diff.json>]
+# 3. publier la feuille : --dry-run écrit le HTML et n'appelle rien
+python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> --dry-run
+python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> [--stamp "<mention>"]
+# dernier export, dernière récolte, dernière publication, verdict de la garde
+python scripts/coordination/maintainer_doc.py status
+```
+
+**La garde « récolter avant publier ».** `publish` sans `--dry-run` sort en
+`2` et n'appelle rien tant qu'une récolte n'est pas enregistrée **après** le
+dernier export (un export plus récent n'a pas été récolté) **et** après la
+dernière publication (le Doc a pu changer depuis). Un état local illisible
+refuse. `--force` passe outre, explicitement, et l'événement porte
+`forced: true`. Toute tentative de publication est inscrite dans l'état,
+même quand l'outil Drive échoue : après un appel, le Doc est présumé régénéré
+et la garde exigera une nouvelle récolte. Un export qui échoue n'inscrit
+rien : la récolte qui reste valide est celle du dernier export réussi.
+
+**Deux outils Drive, aucun autre.** `get_drive_file_download_url` (export)
+et `update_drive_file` (publication) ; la liste est fermée et vérifiée avant
+tout appel. Le jeton du compte n'a que le scope Drive : un outil d'une autre
+famille (Docs en tête) demanderait un consentement OAuth, que l'organe ne
+relance jamais. Il appelle une fois, sans réessai ; si le serveur répond que
+l'authentification fait défaut, il sort en `1` et le jeton est à reprendre en
+session interactive. Le texte brut de l'outil n'est jamais recopié dans un
+message (il peut porter un jeton). Les deux chemins ont été exercés en réel
+le 15/12 : l'export a rendu un DOCX valide, et la publication, lancée par le
+coordinateur sous garde autorisée, se relit dans l'export suivant, qui porte
+la mention de mise à jour.
+
+**Configuration locale, hors dépôt.** Le compte Google, l'id du Doc et l'id
+du dossier Drive ne vivent ni dans le code ni dans le dépôt :
+`COURSIA_MAINTAINER_DOC_ACCOUNT`, `COURSIA_MAINTAINER_DOC_ID`,
+`COURSIA_MAINTAINER_DOC_FOLDER`, ou un fichier JSON (`account`, `doc_id`,
+`folder_id`, `state_dir`, `mcp_json`, `mcp_server` ; clé inconnue refusée)
+sous `%LOCALAPPDATA%/CoursIA/maintainer_doc/config.json` par défaut
+(`COURSIA_MAINTAINER_DOC_CONFIG` ou `--config` pour le déplacer).
+L'environnement prime sur le fichier. Le client OAuth propre au compte est
+lu sous le home (`.google_workspace_mcp/clients/<compte>.json`) : il prime
+sur le client partagé de l'entrée `.mcp.json`. Aucune valeur n'est imprimée ;
+`status` dit seulement qu'elle est posée.
+
+**État local.** `%LOCALAPPDATA%/CoursIA/maintainer_doc/state.json` (ou
+`state_dir` / `COURSIA_MAINTAINER_DOC_STATE_DIR`) : instants UTC des derniers
+export, récolte et publication, plus les 50 derniers événements.
+
+**Écritures atomiques, sorties.** `export` rend un résumé JSON ; `harvest`
+rend le diff en JSON sur stdout (ou dans `--diff-out`) quand `--previous` est
+donné ; `publish` rend un résumé JSON avec le verdict de la garde. Le journal
+du serveur workspace-mcp va sur stderr : il nomme le compte et le fichier,
+il ne se recopie nulle part.
+
+Codes de sortie : `0` ok ; `1` erreur (appel Drive refusé, fichier invalide,
+configuration absente) ; `2` publication refusée par la garde, ou usage.
+Le rendu feuille -> HTML (vérifié à l'import) vit dans
+`maintainer_doc_core.py`, avec la récolte et le diff : fonctions pures, sans
+horloge ni environnement. Tests hermétiques (transport stdio simulé) :
+`python -m pytest scripts/tests/test_maintainer_doc.py`.
