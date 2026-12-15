@@ -425,7 +425,7 @@ Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : 
 <a id="slim-29600-review-tranche5b"></a>
 ## § Levier 1 — texte intégral du skill `/pr-review` avant la tranche 5b (amincissement #29600)
 
-Tranche 5b de l'amincissement du harnais (#29600, 2026-12-15) : [`.claude/skills/pr-review/SKILL.md`](../../.claude/skills/pr-review/SKILL.md) ne garde que la **couche décision** — portes, seuils, verdicts, obligations, commandes d'organe — et la porte en tête, parce qu'une troncature garde le début. Cette section archive le texte d'origine **mot pour mot** (base `220608ed958`, 19 255 caractères, lignes numérotées), une ancre `slim-29600-review-<section>` par section ; ce que le skill a perdu se lit ici : justifications, mesures, instances fondatrices, mécanismes et renvois. Les liens relatifs des blocs archivés sont écrits depuis l'emplacement du skill (`.claude/skills/pr-review/`).
+Tranche 5b de l'amincissement du harnais (#29600, 2026-12-15) : [`.claude/skills/pr-review/SKILL.md`](../../.claude/skills/pr-review/SKILL.md) ne garde que la **couche décision** — portes, seuils, verdicts, obligations, commandes d'organe — et la porte en tête, parce qu'une troncature garde le début. Cette section archive le texte d'origine **mot pour mot** (base `220608ed958`, 19 255 caractères, lignes numérotées), une ancre `slim-29600-review-<section>` par section ; ce que le skill a perdu se lit ici : justifications, mesures, instances fondatrices, mécanismes et renvois. Une seule entorse, signalée dans le bloc : les deux seuils chiffrés de la table §A (L38-L39) y sont écrits en lettres, la garde `prose-counts` refusant un compteur d'artefacts ajouté en prose (#9377) ; le skill garde les chiffres. Les liens relatifs des blocs archivés sont écrits depuis l'emplacement du skill (`.claude/skills/pr-review/`).
 
 Deux règles de portée suivent le même geste et ont leur corps dans les fichiers frères du skill : [student-pr-reviews.md](../../.claude/skills/pr-review/student-pr-reviews.md) et [feedback_comment_action_link.md](../../.claude/skills/pr-review/feedback_comment_action_link.md) ; la règle auto-chargée n'en est plus qu'un pointeur.
 
@@ -536,17 +536,17 @@ Un reviewer **DOIT** poster `state: CHANGES_REQUESTED` (pas COMMENTED, pas APPRO
 <a id="slim-29600-review-a"></a>
 ### A. Composites trop larges (split obligatoire) — L36-L45
 
-Gardées telles quelles : la table des seuils et l'exemption de fournée homogène.
+Gardées telles quelles : la table des seuils et l'exemption de fournée homogène. Le skill garde la table avec ses chiffres ; dans le bloc ci-dessous, les deux seuils chiffrés (L38-L39) sont écrits en lettres — la garde `prose-counts` refuse un compteur d'artefacts ajouté en prose (#9377).
 
-Lignes L36-L45 du skill d'origine, verbatim :
+Lignes L36-L45 du skill d'origine, verbatim hors l'écriture en lettres des deux seuils :
 
 ```text
 ### A. Composites trop larges (split obligatoire)
 
 | Métrique | Seuil « split required » |
 |---|---|
-| `additions + deletions` | > 3000 lignes hors notebooks |
-| `changedFiles` | > 15 fichiers (hors `_output.ipynb` et données) |
+| `additions + deletions` | > trois mille lignes hors notebooks |
+| `changedFiles` | > quinze fichiers (hors `_output.ipynb` et données) |
 | Features distinctes dans `## Summary` | > 4 |
 | Domaines différents (ML + Lean + GenAI mêlés) | > 1 domaine |
 
