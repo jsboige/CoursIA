@@ -5,7 +5,9 @@ fonction objectif, a budget d'evaluations egal ». Ce module porte cette
 evolution : un algorithme genetique qui fabrique des recettes dans la grammaire
 declaree de la tranche 2 (``recipe_search``), les evalue avec **le meme** ecran
 de soundness (``recipe_search.screen``, oracle exact ``dlx_certificates``), et
-se compare au plancher de l'enumeration canonique consomme a budget egal.
+se compare au plancher de l'enumeration canonique consomme a plafond egal (le
+meme plafond de budget des deux cotes ; l'evolution converge plus tot, ce qui
+est mesure et rapporte par graine dans le body de la PR).
 
 Choix du moteur, tranche par l'issue (gateway vs portage)
 ---------------------------------------------------------
