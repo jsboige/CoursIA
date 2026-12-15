@@ -423,3 +423,76 @@ Un genre META n'est pas inférieur, mais une flotte qui ne produit que du META c
 *#15793 : le plancher est DEEP, pas « DEEP ou MED » — ancienne ligne 70 de la règle, verbatim.*
 
   **#15793** : le plancher est **DEEP**, pas « DEEP ou MED » — motif et contre-poids anti-inflation (`TIER-INFLATION`) : [détail §12](../../docs/reference/variation-protocol-detail.md).
+
+<!-- ============================================================ -->
+<!-- slim-29600-sk-5e : corps depose verbatim du skill `variation-protocol` -->
+<!-- ============================================================ -->
+
+### slim-29600-sk-5e — `variation-protocol` : corps d'origine (verbatim)
+
+Tranche 5e de #29600 (15/12/2026, lane `myia-ai-01:CoursIA-2`). Le skill est charge a
+chaque cycle de son role ; la tranche 5e en depose le detail ici et ne garde en tete
+que la **couche decision**. Les blocs ci-dessous sont la copie **verbatim** des
+passages du `.claude/skills/variation-protocol/SKILL.md` de base (`HEAD`) qui ne sont plus dans le skill allege :
+aucune ligne n'y est reecrite, aucune prescription n'y est modifiee.
+
+Preuve de non-perte : `python .claude/skills/proactive-coordination/check_slim_preservation.py`
+(exit 1 si une ligne du skill de base n'existe plus, ni dans le skill allege ni ici).
+
+````markdown
+
+# Protocole de variation — anti-monoculture, tag déclaré + merge-gate coordinateur
+
+S'applique à **tous les workers** (`po-*`) **et au coordinateur `ai-01`**. Source : mandat user 2026-07-21. Les concepts (tiers DEEP/MED/LIGHT, rotation des genres, never-idle) vivent dans [proactive-coordination.md](../../rules/proactive-coordination.md) R6/R7 ; ce fichier ajoute la mécanique qui les fait mordre : **tag auditable**, **merge-gate**, **obligation de provisionnement** (pourquoi la prose seule n'a pas tenu : [détail §1](../../../docs/reference/variation-protocol-detail.md)).
+**Détail** (justifications mesurées, incidents fondateurs, verbatims ; provenance : fragments déportés des lignes de la base `7a558e4d7ce8`) : [docs/reference/variation-protocol-detail.md](../../../docs/reference/variation-protocol-detail.md).
+
+## 1. Le tag de grain (HARD)
+
+Exemple : [détail §Levier B, L15](../../../docs/reference/variation-protocol-detail.md).
+`prev:` documente le grain précédent de la lane (adjacence G-VAR-3) et le lie à une PR relisable ; les deux sont obligatoires. **Le genre déclaré dans `prev:` n'est PAS la clé d'adjacence** : l'organe [`scripts/ci/variation_adjacency_guard.py`](../../../scripts/ci/variation_adjacency_guard.py) lit la **séquence mergée** de la lane — ne pas dériver l'adjacence à la main depuis les `prev:` déclarés (mécanisme + incident : [détail §2.1](../../../docs/reference/variation-protocol-detail.md)).
+Le guard ([`variation-tag-guard.yml`](../../../.github/workflows/variation-tag-guard.yml)) vérifie la **substance** seule (TIER, GENRE, `lane`), pas la ponctuation ([détail §3](../../../docs/reference/variation-protocol-detail.md)) — pas de churn cosmétique sur un tag valide en substance.
+
+### TIER — test objectif, pas auto-évaluation
+
+Exemples par tier : [détail §Levier B, L23](../../../docs/reference/variation-protocol-detail.md).
+Le litmus LIGHT est le **cœur anti-gaming** ([détail §7](../../../docs/reference/variation-protocol-detail.md)).
+
+### GENRE — énumération CLOSE
+
+**`slides`** : CONTENU si le grain écrit ou enrichit le deck ; sinon le genre du type de travail (gate CI de build → `guard`, script → `refactor`, convertisseur → `tooling`) — [détail §Levier B, L44](../../../docs/reference/variation-protocol-detail.md).
+Un genre hors liste est un **alias** que le merge-gate normalise : pas une violation, le worker n'est ni repris ni HOLD. **Le GENRE est le TYPE DE TRAVAIL, jamais la famille où vivent les fichiers** : le composé `<famille>-<genre>` **se réduit toujours à sa tête** ; les synonymes se normalisent (table complète : [détail §Alias](../../../docs/reference/variation-protocol-detail.md)).
+**`guard` vs `tooling` — le discriminant est « est-ce que ça peut rougir ».** Un check susceptible de passer au rouge est `guard` ; un script/helper/convertisseur sans statut d'échec propre est `tooling`.
+**Entrer dans la liste LIGHT de G-VAR-3 se mesure, jamais s'intuitionne** : un genre y entre dès **≥ 2 grains LIGHT mergés**.
+
+### Grain REPAIR — hérite du genre de la PR qu'il répare
+
+**Prescriptions** : genre hérité déclaré **directement**, sans annotation (le REPAIR se lit au titre `fix(`) ; tier au litmus habituel (ré-exécution complète + diagnostic de ratchet = `MED` ; ligne de body = `LIGHT`, budget G-VAR-2) ; un REPAIR de PR **META** reste **META**, jamais le plancher. Exemples et arbitrage : [détail §13](../../../docs/reference/variation-protocol-detail.md), [§Levier B, L52](../../../docs/reference/variation-protocol-detail.md).
+
+## 2. Les trois gates durs
+
+- **G-VAR-1 — Plat principal DEEP, dans un genre de CONTENU.** La PR-plancher du cycle (R1 de proactive-coordination) **DOIT** être DEEP **et** porter un genre de la classe CONTENU. **Une LIGHT ne satisfait JAMAIS le plancher ; un genre META non plus, quel que soit son tier ; un MED non plus.** Le MED et le META restent **bienvenus au-delà** du plancher (sous budget G-VAR-2 pour leurs composantes LIGHT) : ce qui est exigé, c'est qu'**au moins un** grain DEEP de contenu porte le cycle ([détail §12.3](../../../docs/reference/variation-protocol-detail.md)).
+  **Consolider est du DEEP, et la priorité se règle au tapis (mandat user 2026-10-25).** Une consolidation de série déclare le genre des carnets qu'elle réorganise, comme un REPAIR hérite du genre de la PR réparée. Un carnet neuf reste DEEP, mais son tier ne le rend pas prioritaire : les issues de consolidation reviennent en tête du tapis, un EPIC qui étend une série au plus une fois ([détail §14](../../../docs/reference/variation-protocol-detail.md)).
+  **La sécheresse se mesure — [`scripts/pick_idle_grain.py`](../../../scripts/pick_idle_grain.py) — elle ne s'auto-évalue pas (#13086).** Au seuil de merges consécutifs sans genre CONTENU, le picker **restreint le tirage aux genres CONTENU** (le grain reçu tient le plancher). L'échappatoire `--ignore-drought` **se justifie par écrit** ; une capability **se mesure sur les lanes sœurs du même modèle**, elle ne se déclare pas (mécanisme : [détail §12.3](../../../docs/reference/variation-protocol-detail.md)).
+- **G-VAR-2 — Budget LIGHT proportionnel : `max(1, grains_mergés_du_jour // 3)`**, par lane et par jour, **toutes catégories LIGHT confondues** ; au-delà du budget, la LIGHT attend demain ou cède la place à du DEEP/MED. Le budget se **calcule** — [`scripts/variation_light_cap.py`](../../../scripts/variation_light_cap.py) — il ne se déclare pas ([détail §4](../../../docs/reference/variation-protocol-detail.md)).
+  Note d'arbitrage (#11154) : les PRs `DEFECT-ALIVE` (dette #11044) **consomment le budget LIGHT**, avec exception écrite + mesure de la dette résiduelle à chaque merge au cap.
+- **G-VAR-3 — Pas deux fois le même GENRE LIGHT consécutif.** Sur les genres LIGHT (`guard` · `ledger` · `docs` · `readme` · `test`) : bloqué dès 2 grains consécutifs de même genre, **sauf** exception mécanique. Les genres de CONTENU ne relèvent pas de G-VAR-3 ([détail §7](../../../docs/reference/variation-protocol-detail.md)).
+  **Exception MED/DEEP mesurable (#14357)** : deux grains consécutifs d'un même genre LIGHT sont autorisés **ssi** (i) le **second** est MED ou DEEP et (ii) les deux PRs ne partagent **aucun fichier**. Le critère est **mécanique, jamais jugé à la main, fail-CLOSED** (rendu par `variation_light_cap.py`, consommé par `variation_adjacency_guard.py`) — un run de ≥3 s'exempte seulement si **chaque paire adjacente** satisfait (i) et (ii). Le « Tell décisif » (litmus LIGHT bloquant **même sous une étiquette DEEP**) : [détail §Levier B, L78](../../../docs/reference/variation-protocol-detail.md).
+  **Exemption de lane (#26988, décision user Q194 a du 16/11/2026)** : la lane désignée pour les organes de CI est **exempte de G-VAR-3** (liste unique : `G_VAR3_EXEMPT_LANES` dans l'organe) ; **G-VAR-1 et G-VAR-2 restent appliqués** ([détail §15](../../../docs/reference/variation-protocol-detail.md)).
+
+## 3. Merge-gate coordinateur (ai-01) — les dents (HARD)
+
+À chaque passe, pour chaque PR, **lire le tag** et croiser avec les grains récents de la lane ([détail §1](../../../docs/reference/variation-protocol-detail.md)) :
+**Le tag déclaré n'est pas auto-exécutoire** : il rend le grain auditable, il ne le définit pas. Merger sans lire le tag laisse le protocole s'auto-certifier.
+Le HOLD est **attaché à la candidate**, jamais à la cadence de sa lane. Il ne sanctionne jamais l'idle ([coordinator-discipline.md](../../rules/coordinator-discipline.md) R0/R4) et ne bloque jamais un nouveau grain **DEEP de contenu** : toujours accompagné d'un grain nommé du pool, en **double canal** (DM inbox + `[DISPATCH→inbox]` dashboard). HOLD sans remplacement, ou HOLD pour réduire les dispatchs, = échec coordinateur.
+
+## 4. Provisionnement d'exception — ce qui lie ai-01 (HARD)
+
+Le provisionnement est une **exception nommée** : le coordinateur provisionne **quand il a une raison nommée** (sécheresse mesurée, dette de batch-close, veine à équilibrer), pas par quota de lane ni à chaque cycle (cause racine et corollaires mesurés : [détail §9](../../../docs/reference/variation-protocol-detail.md)). Quand il provisionne, `ai-01` :
+0. **Le tirage est la voie par défaut** : une lane sans steering **tire** et n'attend rien. Un steering nommé s'ajoute au tirage quand il est déjà là (mécanisme never-empty, règle 7) — et doit être le plus équilibré possible : un steering qui répète le genre du cycle précédent fait pire que le tirage.
+2. **Agrège les GENRES des merges récents avant de provisionner**, pas seulement leurs tiers — le tirage ne voit pas l'historique de genres de la flotte ([détail §9](../../../docs/reference/variation-protocol-detail.md)).
+Sous-provisionner puis merger la monoculture = **le** manquement corrigé ; ralentir la production pour la digestion = l'autre ([détail §9](../../../docs/reference/variation-protocol-detail.md)).
+
+## 5. Auto-détection
+
+Et la question que le tier seul ne posait pas, en fin de cycle : **« qu'est-ce que ce cycle a ajouté au dépôt qu'un lecteur ou un étudiant puisse utiliser ? »** Si la seule réponse honnête est « un détecteur de plus, un guard de plus, une doc de plus », le plancher n'est pas tenu — quel que soit le nombre de PR mergées. Côté worker : piocher un grain de contenu. Côté coordinateur : c'est un défaut de provisionnement (§4), pas une faute de lane.
+````
