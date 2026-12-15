@@ -22,7 +22,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-educational.png
 
-- **Source** : notebook `04-1-Educational-Video-Generation.ipynb` (cellule 11, output 2) — génération automatique de slides pédagogiques à partir d'un script textuel
+- **Source** : notebook `Video-04-1-Educational-Video-Generation-Python.ipynb` (cellule 11, output 2) — génération automatique de slides pédagogiques à partir d'un script textuel
 - **Description visuelle** : Quatre rectangles bleu nuit côte-à-côte sous le titre noir gras « Apercu des premiers slides ». Slide 1 met en valeur son titre « Introduction au Machine Learning » dans un bandeau bleu plus clair (le seul slide avec emphase visuelle). Slides 2/3/4 portent respectivement 4/3/4 puces textuelles alignées à gauche sur fond uniforme. Palette dominante bleu nuit (RGB 80×80 mean ≈ 117/124/150, variance modérée), texte blanc. Densité d'information textuelle croissante gauche→droite (slide 1 = quasi-vierge avec titre/sous-titre uniquement, slide 4 = 4 étapes pipeline remplies).
 - **Contenu réel vérifié** : PNG 1200×252, panorama horizontal de **4 slides successifs** sous le titre « Apercu des premiers slides » :
   - **Slide 1** : fond bleu nuit, titre « Introduction au Machine Learning », sous-titre « Concepts fondamentaux et applications ».
@@ -35,7 +35,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-creative.png
 
-- **Source** : notebook `04-2-Creative-Video-Workflows.ipynb` — sortie titrée « Effets synchronises sur les beats DETECTES (vrai tempo 96 BPM) » (cellule 11 à l'extraction du 07/11) — effets audio-réactifs synchronisés sur les beats détectés du morceau témoin
+- **Source** : notebook `Video-04-2-Creative-Video-Workflows-Python.ipynb` — sortie titrée « Effets synchronises sur les beats DETECTES (vrai tempo 96 BPM) » (cellule 11 à l'extraction du 07/11) — effets audio-réactifs synchronisés sur les beats détectés du morceau témoin
 - **Description visuelle** : Six vignettes en grille 2×3 sous le suptitre « Effets synchronises sur les beats DETECTES (vrai tempo 96 BPM) ». Chaque panneau porte un fond en dégradé (violet/magenta, rouge/olive, rose/gris selon le panneau) avec deux formes géométriques — un petit carré bleu clair et un cercle jaune/orange. Rangée du haut = panneaux « Original » aux beats 1/2/3 (frames 13/27/42) ; rangée du bas = « Avec effet » sur les mêmes beats — flash, zoom puis flash. La comparaison haut/bas montre l'effet audio-réactif appliqué aux instants exacts des beats détectés.
 - **Contenu réel vérifié** (structurel à la source committée + audit #20603 + QA vision 07/11) : PNG 1200×576, grille 2×3 :
   - Suptitre intégré « Effets synchronises sur les beats DETECTES (vrai tempo 96 BPM) » ; texte stream compagnon : « Periode vraie 0.625 s (96 BPM) vs 0.500 s (temoin 120) ».
@@ -48,7 +48,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-creative2.png
 
-- **Source** : notebook `04-2-Creative-Video-Workflows.ipynb` (cellule 18, output 2) — collage 4 styles visuels sur même séquence vidéo
+- **Source** : notebook `Video-04-2-Creative-Video-Workflows-Python.ipynb` (cellule 18, output 2) — collage 4 styles visuels sur même séquence vidéo
 - **Description visuelle** : Douze vignettes en grille 3 colonnes × 2 lignes (3 timestamps × 4 styles) sous le titre gras « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange ». Chaque colonne correspond à un timestamp t=0.0/3.0/6.0s ; chaque ligne montre 2 vignettes de styles différents (Original/Aquarelle sur la première moitié verticale, Dessin/Teal & Orange en bas). Le carré cyan + cercle orange réapparaissent dans toutes les vignettes, mais changent **radicalement de palette selon la colonne** : bleu/violet à t=0s, vert olive/rouge brique à t=3s (effet aquarelle), retour bleu/violet décalé à t=6s. Variance colorimétrique élevée (RGB 80×80 std ≈ 80/92/91 — la figure la plus *multi-palette* des 6).
 - **Contenu réel vérifié** : PNG 1200×313, sous-titre « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange », 3 colonnes × 2 lignes :
   - **t=0.0s** : 4 vignettes carrées sur fond bleu/violet en haut, 4 vignettes sur fond blanc/bleu en bas (style Teal & Orange).
@@ -60,7 +60,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-sora.png — RETIRÉE
 
-- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `04-3-Sora-API-Cloud-Video.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
+- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `Video-04-3-Sora-API-Cloud-Video-Python.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
 
 ## vid4-sora2.png — RETIRÉE
 
@@ -68,7 +68,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-pipeline.png — RETIRÉE
 
-- **Statut** : **RETIRÉE le 2026-11-07 (#24395)** : aucune sortie committée du notebook `04-4-Production-Video-Pipeline.ipynb` ne correspond à cette figure. La description complète (5 scènes titrées « Introduction / Origines historiques / Fonctionnement / Applications / Perspectives », storytelling slide-par-slide) reste dans l'historique git de ce MANIFEST. Le notebook 04-4 reste la référence visuelle de son pipeline.
+- **Statut** : **RETIRÉE le 2026-11-07 (#24395)** : aucune sortie committée du notebook `Video-04-4-Production-Video-Pipeline-Python.ipynb` ne correspond à cette figure. La description complète (5 scènes titrées « Introduction / Origines historiques / Fonctionnement / Applications / Perspectives », storytelling slide-par-slide) reste dans l'historique git de ce MANIFEST. Le notebook 04-4 reste la référence visuelle de son pipeline.
 
 ---
 

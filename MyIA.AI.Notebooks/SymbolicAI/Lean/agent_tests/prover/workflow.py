@@ -38,6 +38,7 @@ from .state import SorryContext
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import count_real_sorries
+from .lemma_admission import existence_check
 
 
 # Default per-agent LLM timeout. Reasoning models (z.ai GLM-5.1, Qwen3.6) burn
@@ -235,9 +236,10 @@ class ProofMessage:
     # consulted this session. Capped at 3 to avoid budget burn.
     director_calls: int = 0
     # B2a (issue #1224): identifiers the Director flagged as absent from
-    # Mathlib / the current project. TacticAgent receives a warning to NOT
+    # Mathlib / the current project, and (#31855) names Lean's own
+    # environment does not hold. TacticAgent receives a warning to NOT
     # try these identifiers. Populated by AgentExecutor after DirectorAgent
-    # runs; consumed when TacticAgent receives the message.
+    # and SearchAgent run; consumed when TacticAgent receives the message.
     absent_identifiers: list = None
     # Feature 3: DiagnosisAgent qualitative assessment fields
     diagnosis_assessment: Optional[str] = None
@@ -512,7 +514,8 @@ class AgentExecutor(Executor):
         if (msg.absent_identifiers
                 and self._agent.name == "TacticAgent"):
             warning = (
-                "WARNING — ABSENT IDENTIFIERS (Director-confirmed). "
+                "WARNING — ABSENT IDENTIFIERS (confirmed by the Director "
+                "or by Lean's own environment). "
                 "Do NOT use these in any tactic; they do not exist in "
                 "Mathlib or the current project:\n"
             )
@@ -939,6 +942,35 @@ class AgentExecutor(Executor):
                     agent="SearchAgent", role="search_consulted",
                     content="SearchAgent ran — intractable gate satisfied",
                 )
+
+            # #31855 (pass 34 trace): the summary became ``msg.content``
+            # as written. Three summaries in a row led their candidate list
+            # with a name the exact oracle had refused a few calls earlier
+            # ("Candidats pour le TacticAgent : **tendsto_summable**"). The
+            # second came back as "the correct lemma name" and the Critic
+            # read "Unknown identifier" after the tactic that followed; the
+            # third tactic named it as its key correction. The same oracle
+            # now reads the summary: a name it does not hold is announced
+            # ahead of the text, next to the real names nearest to it, and
+            # joins the blocklist read below. Without an oracle for this
+            # lake nothing is written: the text passes as before.
+            checked = existence_check(
+                response_text, getattr(self._state, "target_filepath", ""))
+            if checked is not None:
+                header, absent = checked
+                response_text = header + response_text
+                if msg.absent_identifiers is None:
+                    msg.absent_identifiers = list(absent)
+                else:
+                    for ident in absent:
+                        if ident not in msg.absent_identifiers:
+                            msg.absent_identifiers.append(ident)
+                if self._trace:
+                    self._trace.log(
+                        agent="SearchAgent", role="absent_names",
+                        content=("Lean's environment does not hold: "
+                                 + ", ".join(absent)),
+                    )
 
         # F5: Coordinator can mark the current sorry intractable. End the
         # session cleanly so we don't waste iterations on a known-dead goal.

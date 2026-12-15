@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2025:CoursIA
+python_sha: f39aefdab9cf98389e3adf4bf1a01a70345af1e6
+csharp_sha: 4b7a8a889a034de185e80c1f0a4c2547f1400133
+content_python_sha: f063ec876ce1dc46b958719f4d59df0573f8fd265ce3059c38bf0148ec2f5c04
+content_csharp_sha: 3d349d733083c1cc0e5fcc452027d7e89fc09f7eac109269cec32413d8bdb3f1
+reason: Relais de lectures markdown sur un seul jumeau ; base certifiee OK par l'organe,
+  delta mesure = markdown seul ; cellules non-markdown (source + sorties) identiques
+  a origin/main ; autre jumeau intact.
+audit_kind: manual

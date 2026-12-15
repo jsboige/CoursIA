@@ -1,0 +1,21 @@
+date: '2026-12-12'
+by: myia-po-2028:CoursIA-2
+python_sha: ed73cb2efbe31ad28ac2c93b79e4d3ca765a40e7
+csharp_sha: 8089c5fe6c125bf9bd840c111b5d6b172c6fe9bd
+content_python_sha: 3fa43b4185986190c41c763f905628106063b8743df18794f23412028217e842
+content_csharp_sha: d08cb93380e42eb0ca1031b09b3defb8e976beceff2bf1dcbbef30e7f5bb64e2
+reason: 'lecture des deux carnets apres execution complete du cote C# le 2026-12-12
+  (papermill, 10 cellules de code, 0 erreur) : section 6 « La forme exacte du polytope
+  » portee cote C#, comptage 28 cellules dont 10 de code de part et d''autre ; cinq
+  sommets, comptes de non-deviations actives, Nash mixte exact, mediateur non-sommet,
+  max-min et bornes d''unicite identiques aux sorties de reference ; ecart mesure
+  limite au dernier chiffre de la LP d''unicite mu10 (0.000000000 contre 0.000000001,
+  borne eps/2 verifiee a 1e-6 pres). Trois defauts releves par verification independante
+  et corriges : temoin invalide dans le commentaire d''unicite, etiquette « borne
+  exacte » comparee a 1e-6, lecture citant des fractions que la section 3 n''affiche
+  pas ; les lignes exactes tronquent desormais la difference de gains comme le Python.
+  Rescellement apres retrait de la banniere de decouverte .NET Interactive du premier
+  bloc de code (outil canonique strip_probe_banner.py --variant discovery, normalisation
+  de sortie seule, 0 ligne source modifiee), effectue avant ce --update comme l''impose
+  l''ordre de la revue Hermes du 07/12.'
+audit_kind: manual

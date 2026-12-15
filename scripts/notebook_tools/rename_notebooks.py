@@ -50,6 +50,13 @@ de hash invalidees par cette reecriture sont rafraichies dans la meme passe
 `notebook` ne touche a aucun hash, une ligne non reecrite reste identique
 octet par octet.
 
+BASELINE DE DENSITE (#32047) : en `--apply`, les cles renommees sont deplacees
+dans `pedagogy_density_baseline.json` (ou son fragment proprietaire) via
+`pedagogy_density.py --update-baseline --move-key OLD NEW` : valeur conservee
+telle quelle, aucune re-mesure, ordre canonique et fins de ligne du fichier
+inchanges. Les surfaces `.qmd` sont balayees ; les fixtures et exemples declares
+non referents vivent dans `FIXTURES_DECLARED` (liste fermee).
+
 HOOKS PRE-COMMIT : les commits de l'outil passent par les hooks du depot. Un
 hook qui CORRIGE un fichier indexe (fix-hr-separator sur un carnet renomme) ou
 qui REFUSE un fichier entier (check-subprocess-encoding sur un script dont un
@@ -91,6 +98,10 @@ if _here not in sys.path:
 
 import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
+# #31801 / c0337, #31973 : le filtre de serie --prefix et `STEM_RE` lisent le
+# prefixe par le canon partage. Les deux lisent depuis la couche de PLAN
+# (`rename_notebooks_plan.py`), ou `STEM_RE` et le filtre vivent desormais.
+
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
@@ -114,10 +125,12 @@ from rename_notebooks_plan import (  # noqa: E402
     EXCLUDED_BASENAMES,
     EXCLUDED_DIR_PARTS,
     EXCLUDED_NAME_SUFFIXES,
+    INDEXED_RE,
     LEAN_CLAIM_TAILS,
     LEAN_DRIVE_RES,
     LEAN_KERNELS,
     LEAN_LEGACY_TAILS,
+    LEGACY_PREFIX_RE,
     PART_RE,
     PYTHON_KERNELS,
     RUST_KERNELS,
@@ -188,6 +201,12 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # regle. Le reecrire invaliderait le test qui le couvre.
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/tests/test_check_kernel_suffix_canon.py",
+    # #27170 : echantillon VERBATIM d'un lot de commentaires reels de l'API
+    # (14 issues). Un `[CLAIMED] ... -- paths:` d'aout 2026 y cite le nom que
+    # portait le carnet CE JOUR-LA : le commentaire sur GitHub reste tel quel,
+    # la fixture doit le mirer, pas le moderniser -- la reecrire faisait
+    # diverger l'echantillon de la source qu'il sert a tester.
+    "scripts/tests/fixtures/claim_grammar/batch.json",
     # Citation d'incident dans une docstring (#15917, fonction
     # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
@@ -198,6 +217,18 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # sur un sha de `main`. Le reecrire rendrait la citation fausse -- c'est
     # l'entree du test, pas une reference a tenir a jour.
     "scripts/tests/fixtures/requalification/corpus.json",
+    # #31805 (tranche GenAI/Video) : instantane de PRs FERMEES, corps et listes
+    # de fichiers cites verbatim a leur date. Les chemins y sont des faits
+    # d'alors ; les reecrire fabriquerait une PR qui n'a jamais porte ce nom.
+    "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
+    # #32047 : fixtures et exemples dont l'ANCIEN nom est le SUJET du test ou
+    # de la docstring. Les reecrire pendant #27170 a casse 5 tests (fixtures,
+    # table d'auto-tests, exemple de docstring). La liste fermee reste le
+    # mecanisme (I4) ; ces quatre surfaces sont declarees non-referentes.
+    "scripts/notebook_tools/tests/test_inventory_names_strict.py",
+    "scripts/notebook_tools/tests/test_check_lib_versions.py",
+    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/check_duplicate_notebook_index.py",
 )
 
 # ---------------------------------------------------------------------------
@@ -248,11 +279,13 @@ def _is_history(rel: str) -> bool:
 # --propose
 # ---------------------------------------------------------------------------
 
-def propose(series_dir: str, repo: Path | None = None) -> str:
+def propose(series_dir: str, repo: Path | None = None,
+            prefix: str | None = None) -> str:
     """La table de proposition de la serie demandee.
 
     L'organe MESURE (parcours du disque, lecture, lecture JSON) ; le module
-    DECIDE (verdict, cible, preuve) et rend la table.
+    DECIDE (verdict, cible, preuve) et rend la table -- le filtre de serie
+    `prefix` (c0337) compris.
     """
     repo = repo or repo_root()
     root = repo / series_dir
@@ -268,7 +301,7 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
             entries.append(plan_couche.NotebookEntry(rel, illisible=True))
             continue
         entries.append(plan_couche.NotebookEntry(rel, nb))
-    return plan_couche.propose_table(entries)
+    return plan_couche.propose_table(entries, prefix=prefix)
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +316,33 @@ _TEXT_SUFFIXES = frozenset({
     # tables de translation) -- sans cette surface, un renommage laissait un
     # renvoi vers un fichier qui n'existe plus, en silence.
     ".tsv",
+    # #32047 : `.qmd` (Quarto) cite des carnets dans ses tableaux de parcours
+    # (`docs/parcours.qmd`) ; sans cette surface, le lien casse n'etait vu
+    # qu'en CI apres la tranche.
+    ".qmd",
 })
+
+
+def _annotate_unique_names(forms_list: list[RefForms], tracked: list[str],
+                           *, new: bool = False) -> None:
+    """Pose `unique_name` sur chaque forme : le basename est celui d'UN SEUL
+    fichier tracke (insensible a la casse -- NTFS l'est aussi, #19159).
+
+    `tracked` est la sortie de `git ls-files`. `new=False` (scan, AVANT le
+    git mv) mesure le basename ancien ; `new=True` (rebase-helper, APRES le
+    git mv) le basename nouveau -- l'ancien nom n'est plus dans l'arbre et
+    la mesure sur lui dirait « non unique » pour tout le monde ; le
+    renommage etant bijectif sur les noms, l'unicite du nom nouveau dit la
+    meme chose.
+    """
+    seen: dict[str, int] = {}
+    for line in tracked:
+        base = line.strip().rsplit("/", 1)[-1].lower()
+        if base:
+            seen[base] = seen.get(base, 0) + 1
+    for f in forms_list:
+        name = f.new_rel if new else f.filename
+        f.unique_name = seen.get(name.rsplit("/", 1)[-1].lower(), 0) == 1
 
 
 def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan:
@@ -294,9 +353,13 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
     """
     repo = repo or repo_root()
     plan = Plan()
-    ctx = plan_couche.build_scan_context(forms_list)
     ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
                         text=True, encoding="utf-8", errors="replace", check=True)
+    # #27170 : l'unicite du basename ancien se mesure AVANT le git mv (les
+    # anciens noms sont encore dans l'arbre) et AVANT build_patterns, qui en
+    # depend pour les stems indexes en tete.
+    _annotate_unique_names(forms_list, ls.stdout.splitlines())
+    ctx = plan_couche.build_scan_context(forms_list)
     for line in ls.stdout.splitlines():
         rel = line.strip()
         if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
@@ -886,6 +949,63 @@ def _default_ledger_slug(repo: Path) -> str:
 # Organes de fin de passe
 # ---------------------------------------------------------------------------
 
+def move_density_baseline_keys(pairs: list[tuple[str, str]],
+                               repo: Path | None = None) -> list[str] | None:
+    """Move the pedagogy-density baseline keys for a rename (#32047).
+
+    Delegates to ``pedagogy_density.py --update-baseline --move-key OLD NEW``
+    (value carried verbatim, no re-measure, canonical order, EOL preserved).
+    Returns the repo-relative paths written (possibly empty), or ``None`` when
+    the organ refused -- the caller must not commit a half-written baseline.
+    """
+    repo = repo or repo_root()
+    density = repo / "scripts" / "notebook_tools" / "pedagogy_density.py"
+    if not density.is_file():
+        return []
+    # Only the pairs the baseline actually keys: an unkeyed notebook has no
+    # key to move, and the strict --move-key organ refuses an absent source.
+    baseline = density.with_name("pedagogy_density_baseline.json")
+    keyed: set[str] = set()
+    try:
+        if baseline.is_file():
+            keyed |= set((json.loads(baseline.read_text(encoding="utf-8"))
+                          .get("notebooks") or {}))
+        fragments_dir = density.with_name("pedagogy_density_baseline.d")
+        if fragments_dir.is_dir():
+            for fragment in sorted(fragments_dir.glob("*.json")):
+                try:
+                    keyed |= set((json.loads(fragment.read_text(encoding="utf-8"))
+                                  .get("notebooks") or {}))
+                except (OSError, ValueError):
+                    continue
+    except (OSError, ValueError):
+        return None
+    pairs_to_move = [(old, new) for old, new in pairs if old in keyed]
+    if not pairs_to_move:
+        return []
+    argv = [sys.executable or "python", str(density), "--update-baseline"]
+    for old, new in pairs_to_move:
+        argv += ["--move-key", old, new]
+    r = subprocess.run(argv, cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        print(f"[baseline] deplacement refuse rc={r.returncode} : "
+              f"{(r.stdout + r.stderr).strip()[:300]}")
+        return None
+    written: list[str] = []
+    for line in (r.stdout or "").splitlines():
+        if not line.startswith("Baseline written: "):
+            continue
+        raw = line.split(": ", 1)[1].strip()
+        try:
+            rel = (repo / raw).resolve().relative_to(repo.resolve()).as_posix()
+        except ValueError:
+            continue
+        if rel not in written:
+            written.append(rel)
+    return sorted(written)
+
+
 def organ_argv() -> list[list[str]]:
     py = sys.executable or "python"
     base = "scripts/notebook_tools"
@@ -973,6 +1093,12 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         errors="replace", check=True).stdout
 
     forms_list = [ref_forms(o, n) for o, n in renames.items()]
+    # #27170 : memes formes courtes que le scan pour les stems indexes en
+    # tete. Ici le git mv a deja eu lieu : l'unicite se mesure sur le nom
+    # nouveau.
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", check=True)
+    _annotate_unique_names(forms_list, ls.stdout.splitlines(), new=True)
     touched: dict[str, int] = {}
     cur = None
     for line in diff.splitlines():
@@ -1028,6 +1154,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Renommage canonique d'une serie : proposition, application "
                     "en 2 commits, reecriture des referents au texte.")
     ap.add_argument("--propose", metavar="DOSSIER")
+    ap.add_argument("--prefix", default=None, metavar="PREFIXE",
+                    help="filtre de --propose : ne proposer que les carnets de "
+                         "la serie donnee (ex. QC-Py, Argumentation-Obs) ; le "
+                         "prefixe est lu par naming_canon.SERIES_NUM_RE (c0337)")
     ap.add_argument("--mapping", metavar="TSV|issue:N#comment")
     ap.add_argument("--apply", action="store_true", help="sinon : dry-run")
     ap.add_argument("--allow-manual", action="store_true",
@@ -1043,7 +1173,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = repo_root()
 
     if a.propose:
-        print(propose(a.propose, repo))
+        print(propose(a.propose, repo, prefix=a.prefix))
         return 0
     if a.rebase_helper:
         return rebase_helper(a.apply, repo)
@@ -1139,7 +1269,14 @@ def main(argv: list[str] | None = None) -> int:
         if n:
             done[rel] = n
     ledger_path = append_ledger(pairs, a.lane, repo, slug=a.ledger_slug)
-    touched2 = sorted(done) + [str(ledger_path)]
+    # #32047 : la baseline de densite deplace ses cles avec le renommage, sans
+    # re-mesure (le contenu du carnet n'a pas change) et sans perdre les fins
+    # de ligne du fichier.
+    baseline_written = move_density_baseline_keys(pairs, repo)
+    if baseline_written is None:
+        print("BASELINE NON DEPLACEE -- refus d'appliquer le commit 2")
+        return 1
+    touched2 = sorted(done) + [str(ledger_path)] + baseline_written
     msg2 = (f"rename(#16231): referents reecrits par surface ({len(done)} fichiers)\n\n"
             f"Cellules de code citees : jamais reecrites (re-execution C.2 due).\n"
             f"Sorties commitees : jamais touchees.")

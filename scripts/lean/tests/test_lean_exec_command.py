@@ -39,7 +39,12 @@ rendre la meme chose sur n'importe quel runner ou poste de travail.
   identiques a l'enregistrement ;
 * le **nom de l'implementation native** (``posix`` / ``windows-job``) est
   masque : c'est le nom de l'OS, pas une decision — la decision reste
-  attachee par ``lean_backend`` et ``backend_detail``.
+  attachee par ``lean_backend`` et ``backend_detail`` ;
+* la **population native** est neutralisee : c'est la seule quantite
+  ambiante qui entre dans une DECISION (budget CPU et cap machine-wide),
+  et le rejeu passe par un sous-processus — un ``ps`` de facade, resolu par
+  le PATH, y repond sans lean/lake (mesure du 14/12 : deux ``lean``
+  vivants sur le runner ont fait basculer le rejeu en refus, PR #32002).
 """
 from __future__ import annotations
 
@@ -51,6 +56,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -83,6 +89,62 @@ BASE_ENV = {
     "LEAN_EXEC_JOBS": "4",
     "LEAN_EXEC_RESERVE_CORES": str(max(0, (os.cpu_count() or 2) - 2)),
 }
+
+#: La **population native** est la seule quantite ambiante qui change une
+#: DECISION : elle entre dans le budget CPU (``coeurs - reserve - population``)
+#: et dans le cap machine-wide. Le test jumeau
+#: (``test_lean_exec.py::neutralized_native_pop``) la neutralise en
+#: processus ; ici le rejeu passe par un sous-processus, il faut donc une
+#: couture de plus : un ``ps`` de facade, resolu par le PATH, qui ne voit
+#: aucun lean/lake.
+#:
+#: Mesure du 14/12 (PR #32002, run 49171603752) : deux ``lean`` vivants sur
+#: le runner ont fait passer le budget CPU a zero et le rejeu a rendu un
+#: refus au lieu de l'admission enregistree. Le contrat du temoin dit
+#: pourtant que son rejeu doit rendre la meme chose sur n'importe quel
+#: runner.
+_FACADE_PS = """#!/bin/sh
+# Facade de "ps" pour le rejeu du temoin : la population native y vaut zero.
+# Seule la forme du scan de population est interceptee ; tout le reste
+# (arbre de processus, comm d'un pid) est delegue au vrai ps.
+if [ "$#" -eq 2 ] && [ "$1" = "-eo" ] && [ "$2" = "stat=,comm=" ]; then
+  printf 'S facade\\n'
+  exit 0
+fi
+exec "__PS_REEL__" "$@"
+"""
+
+
+def _facade_ps(bin_dir: Path) -> Path | None:
+    """Ecrit un ``ps`` de facade dans ``bin_dir`` et rend le dossier a
+    prependre au PATH du rejeu.
+
+    Le scan de population de l'organe est le SEUL point d'entree de cette
+    quantite ambiante : la facade y repond une ligne sans lean/lake. Aucun
+    code de production n'est touche.
+    """
+    reel = shutil.which("ps")
+    if reel is None:
+        return None
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    script = bin_dir / "ps"
+    script.write_text(_FACADE_PS.replace("__PS_REEL__", reel),
+                      encoding="utf-8")
+    script.chmod(0o755)
+    return bin_dir
+
+
+def _env_rejeu(etat: Path, extra: dict | None = None,
+               bin_dir: Path | None = None) -> dict:
+    """L'environnement du rejeu : hote neutralise, etat isole."""
+    env = dict(os.environ)
+    env.update(BASE_ENV)
+    env["LEAN_EXEC_STATE_DIR"] = str(etat)
+    if extra:
+        env.update({k: str(v) for k, v in extra.items()})
+    if bin_dir is not None:
+        env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
+    return env
 
 #: Les valeurs qui dependentent de la machine ou de l'instant.
 _NORM = [
@@ -564,10 +626,14 @@ def _rejouer(spec: dict) -> dict:
             if spec.get("registre_invalide"):
                 (state / "backends.json").write_text(
                     "{pas du json", encoding="utf-8")
-        env = dict(os.environ)
-        env.update(BASE_ENV)
-        env["LEAN_EXEC_STATE_DIR"] = str(state)
-        env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
+        # La population native de l'hote est neutralisee cote sous-processus
+        # (facade "ps") : le rejeu doit rendre la meme chose sur un runner
+        # charge comme sur un poste de travail inerte.
+        bin_dir = None
+        if os.name != "nt":
+            bin_dir = td / "bin"
+            _facade_ps(bin_dir)
+        env = _env_rejeu(state, spec.get("env"), bin_dir)
         args = [a.replace("{PY}", PY).replace("{LAKE}", str(proj) if proj
                                            else "") for a in spec["args"]]
         cwd = proj if proj is not None else td
@@ -617,6 +683,78 @@ def test_le_contrat_de_la_commande_est_inchange():
 
 def test_le_temoin_couvre_les_decisions_de_la_tranche():
     """Le temoin n'est pas vide : il porte les refus et les choix nommes."""
+    golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+    noms = {spec["nom"] for spec in golden["scenarios"]}
+    assert len(noms) >= 10, noms
+    tout = " ".join(
+        spec["stdout"] + spec["stderr"] for spec in golden["scenarios"])
+    assert "run-lake-epingle-natif" in noms
+    for attendu in (
+        "wait timeout:",
+        "queue full:",
+        "machine-wide cap",
+        "default-policy",
+        "epingle=native",
+        "cache origine inconnue",
+        "registre backends illisible",
+        "THREADS=",
+    ):
+        assert attendu in tout, attendu
+
+
+@POSIX_SEULEMENT
+def test_le_rejeu_ne_depend_pas_de_la_population_native_de_l_hote():
+    """Un ``lean`` vivant sur l'hote ne doit pas changer la decision.
+
+    Temoin du defaut : sur un runner charge (deux ``lean`` vivants, PR
+    #32002, run 49171603752), le rejeu rendait un refus au lieu de
+    l'admission enregistree. Ici on fait vivre un ``lean`` pendant la
+    mesure : le scan reel le voit, l'organe ne doit pas le voir.
+    """
+    if not Path("/bin/sleep").exists():
+        pytest.skip("pas de /bin/sleep pour simuler un lean vivant")
+    td = Path(tempfile.mkdtemp(prefix="lean_exec_pop-"))
+    proc = None
+    try:
+        faux = td / "lean"
+        shutil.copy("/bin/sleep", faux)
+        proc = subprocess.Popen([str(faux), "60"])
+        # Témoin négatif : l'hôte est RÉELLEMENT chargé, sinon la mesure
+        # ne prouverait rien.
+        for _ in range(50):
+            brut = subprocess.run(["ps", "-eo", "comm="], capture_output=True,
+                                  text=True, timeout=30, encoding="utf-8",
+                                  errors="replace").stdout
+            if "lean" in brut.split():
+                break
+            time.sleep(0.1)
+        else:
+            pytest.fail("le lean simule n'est pas visible par ps : "
+                        "la mesure serait vide")
+        etat = td / "state"
+        etat.mkdir(parents=True, exist_ok=True)
+        bin_dir = td / "bin"
+        _facade_ps(bin_dir)
+        env = _env_rejeu(etat, None, bin_dir)
+        obtenu = subprocess.run(
+            [PY, LEAN_EXEC, "dry-run", "--json"], env=env, cwd=str(td),
+            capture_output=True, text=True, timeout=120,
+            encoding="utf-8", errors="replace")
+        donnees = json.loads(obtenu.stdout)
+        assert donnees["population"]["native"] == 0, (
+            "la population native de l'hote fuite dans la decision : "
+            f"{donnees['population']}")
+        assert donnees["granted_jobs"] == 2, (
+            "le budget accorde a change : "
+            f"{donnees['granted_jobs']}")
+    finally:
+        if proc is not None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        shutil.rmtree(td, ignore_errors=True)
     golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
     noms = {spec["nom"] for spec in golden["scenarios"]}
     assert len(noms) >= 10, noms

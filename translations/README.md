@@ -12,7 +12,7 @@ translations/
 ├── partner-course-quant-...  ├─ planners/          ├─ probas-decinfer/
 ├── probas-infer/             ├─ probas-pymc/       ├─ quantconnect/
 ├── rl/                       ├─ search-applications/ ├─ search-part1/
-├── search-part2/             ├─ search-part3/      ├─ search-part4/
+├── search-part2/             ├─ search-part3/      ├─ search-part4/      ├─ search-part5/
 ├── semanticweb/              ├─ smartcontracts/    ├─ smt/ (z3-api, z3-linq2z3)
 ├── sudoku/                   ├─ symbolicai/        ├─ symbolicai-lean/
 ├── symboliclearning/         └─ tweety/
@@ -40,7 +40,8 @@ Convention : `translations/<famille>/<série>.csv`, une ligne par cellule de not
 | CaseStudies | `casestudies/casestudies.csv` | 149 | `CaseStudies/` |
 | Search — Part 1 | `search-part1/search-part1.csv` | 1170 | `Search/Part1-Foundations/` |
 | Search — Part 2 | `search-part2/search-part2.csv` | 784 | `Search/Part2-CSP/` |
-| Search — Part 3 | `search-part3/search-part3.csv` | 131 | `Search/Part3-Advanced/` |
+| Search — Part 3 | `search-part3/search-part3.csv` | 627 (mesuré 2026-12-13) | `Search/Part3-Cas-pratiques/` |
+| Search — Part 5 | `search-part5/search-part5.csv` | 1014 (mesuré 2026-12-12) | `Search/Part5-Frontieres/` |
 | Search — Part 4 | `search-part4/search-part4.csv` | 453 | `Search/Part4-Metaheuristics/` |
 | Search — Applications | `search-applications/search-applications.csv` | 1468 | `Search/Applications/` |
 | Probas — Infer.NET | `probas-infer/probas_infer.csv` | 940 | `Probas/Infer/` |

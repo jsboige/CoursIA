@@ -8,7 +8,7 @@ Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07
 
 | Carnet | Ce qu'on y apprend | Durée |
 |---|---|---|
-| [VERIF-01-Confiance-Preuves-Lean](VERIF-01-Confiance-Preuves-Lean.ipynb) | La fiabilité d'un certificat formel, piste Dougherty/von Hippel 2026 (*Lies, Damned Lies, and Proofs*) : une mis-définition rendant la preuve trivialement vraie, les axiomes de secours mesurés par `#print axioms` (`sorryAx` transitif, `native_decide`, `Classical.choice` whitelisté par nom), l'implosion depuis `False` (0 axiome) — kernel `lean4-wsl`, lake `mathlib_examples`, 3 exercices | 30 min |
+| [VERIF-01-Confiance-Preuves-Lean](VERIF-01-Confiance-Preuves-Lean.ipynb) | La fiabilité d'un certificat formel, piste Dougherty/von Hippel 2026 (*Lies, Damned Lies, and Proofs*) : une mis-définition rendant la preuve trivialement vraie, les axiomes de secours mesurés par `#print axioms` (`sorryAx` transitif, `native_decide`, `Classical.choice` whitelisté par nom), l'implosion depuis `False` (0 axiome) — kernel `lean4-wsl`, lake `mathlib_examples`, 3 exercices ; approfondissement : [VERIF-01b](#autour-de-01) | 30 min |
 | [VERIF-02-ERC20-Invariant-Lean-Python](VERIF-02-ERC20-Invariant-Lean-Python.ipynb) | L'invariant de conservation d'un jeton ERC-20 (`Σ balances = totalSupply`) : traces jouets en Python, lectures statiques des 17 déclarations du lake `erc20_lean`, propreté axiomatique par absence de `sorry`, Monte-Carlo sur la tolérance numérique (#11710) — kernel `python3` | 40 min |
 | [VERIF-03-Lean-ERC20-Native-Companion](VERIF-03-Lean-ERC20-Native-Companion.ipynb) | Le même invariant, mais **résolu par le kernel** : les 17 déclarations du lake `erc20_lean` interrogées (`#check`), l'invariant et les transitions `mint`/`burn`/`transfer` **évalués** sur un état concret (`by decide`), `#print axioms` natif sur les 5 théorèmes phares, la pyramide op → trace `Reachable` → invariant type-checkée avec ses gardes (#11721) | 30 min |
 | [VERIF-04-Calibration-Lean](VERIF-04-Calibration-Lean.ipynb) | Les cibles de calibration du prouveur multi-agents (Epic #1453, P1-P5) importées et exécutées : chaque définition/théorème interrogé par `#check`/`#eval`/`#print axioms`, sorties du compilateur Lean | 35 min |
@@ -27,6 +27,13 @@ Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python)
 
 ## Approfondissements
 
+### Autour de 01
+
+| Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
+|-----------|----------|------------------|-------------------|-------|
+| VERIF-01b | [VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python](VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) | La liste de confiance exercée sur un banc réel, Vero (Ye et al., 2026) : une instance épinglée et compilée, les deux modes de l'agent (preuve seule, code et preuve) exécutés avec leur coût, l'audit d'axiomes poussé jusqu'au refus (`sorryAx`, axiome hors liste, déclaration qui trivialise un énoncé), un témoin négatif vérifié par le noyau, l'écart entre le taux de spécifications passées et le taux de dépôts résolus — kernel `python3-lean`, pilotage de `lake` sous WSL, 3 exercices | [VERIF-01](VERIF-01-Confiance-Preuves-Lean.ipynb) : lire `#print axioms` et connaître le rôle de `sorryAx` ; les réglages du modèle local de la série | `python3-lean` |
+| VERIF-01c | [VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python](VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb) | VeriSoftBench (Xin et al., 2026), du code qu'on n'a pas écrit : le banc recompté dans son enregistrement épinglé (500 tâches, 23 dépôts, 5 domaines) et confronté à son article, un sous-ensemble écrit par une règle déclarée (6 tâches d'un dépôt sans Mathlib), l'organe du banc emprunté (`PromptBuilder`, `verify_one`, `LeanREPL`) par une seule couture, treize candidats qui montrent que le verdict est un code de sortie — trois fraudes passent, `#print axioms` en voit deux sur `sorryAx` et deux sur un axiome déclaré — puis un modèle à budget fixé, ses échecs classés, et la contradiction mesurée entre la consigne du banc et son assembleur — kernel `python3-lean`, WSL avec `elan`, 3 exercices | [VERIF-01](VERIF-01-Confiance-Preuves-Lean.ipynb) : `#print axioms` et `sorryAx` ; [VERIF-01b](VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) : pilotage de `lake` depuis Python | `python3-lean` |
+
 ### Autour de 06
 
 | Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
@@ -35,4 +42,4 @@ Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python)
 
 ## Statut
 
-Carnets **exécutés** : les cellules code tournent sans erreur (les trois compagnons natifs exigent le kernel `lean4-wsl` et le lake correspondant). Le décompte des cellules figure au catalogue (`COURSE_CATALOG.generated.json`).
+Carnets **exécutés** : les cellules code tournent sans erreur (les trois compagnons natifs exigent le kernel `lean4-wsl` et le lake correspondant). VERIF-01b demande en plus WSL avec `elan` et `lake`, et le modèle local de la série pour les cellules qui mesurent les deux modes : sans lui, ces cellules montrent des appels sans réponse, et le carnet s'exécute quand même. VERIF-01c demande WSL avec `elan` et le réseau : il clone le banc et le dépôt du sous-ensemble à leurs révisions épinglées. Sa section 6 lit dans l'environnement un point d'accès OpenAI-compatible (`COURSIA_VERIF_LLM_URL`, ou les en-têtes de la passerelle de la flotte) : sans clé locale, la sonde locale affiche « non mesuré » ; sans accès à un service, le carnet s'arrête à la section 6. Le décompte des cellules figure au catalogue (`COURSE_CATALOG.generated.json`).

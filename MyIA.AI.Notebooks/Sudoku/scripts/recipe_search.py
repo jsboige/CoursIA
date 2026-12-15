@@ -119,9 +119,14 @@ def _atom_text(atom: rk.Atom, names: Mapping[str, str]) -> str:
     return f"{atom.pred}{bounds}({args})"
 
 
-def _symmetric(pred: str) -> bool:
-    """Predicats conjonctifs sur leurs arguments : l'ordre ne porte rien."""
-    return pred in {"CARD", "SPOTS", "EQ"}
+def _canonical_atom_args(atom: rk.Atom, names: Mapping[str, str]) -> list[str]:
+    """Ordonne seulement les arguments interchangeables d'un predicat."""
+    args = [names[arg] for arg in atom.args]
+    if atom.pred in {"CARD", "SPOTS", "EQ", "SEES", "NOSEES"}:
+        return sorted(args)
+    if atom.pred == "EQ_ALIGNED":
+        return sorted(args[:2]) + args[2:]
+    return args
 
 
 def canonical_key(recipe: rk.Recipe) -> CanonicalKey:
@@ -149,9 +154,7 @@ def canonical_key(recipe: rk.Recipe) -> CanonicalKey:
     atom_parts: list[str] = []
     for atom in atoms:
         bounds = f"[{atom.lo},{atom.hi}]" if atom.lo is not None else ""
-        args = [names[arg] for arg in atom.args]
-        if _symmetric(atom.pred):
-            args = sorted(args)
+        args = _canonical_atom_args(atom, names)
         atom_parts.append(f"{atom.pred}{bounds}({','.join(args)})")
     atom_parts.sort()
 

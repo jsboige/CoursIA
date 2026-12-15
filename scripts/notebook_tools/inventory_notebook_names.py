@@ -131,6 +131,38 @@ except ImportError as e:
     )
     sys.exit(2)
 
+# --- le mode STRICT du canon (#31801) ---------------------------------------
+#
+# `inventory_names_strict.py` est, comme `inventory_names_classify.py`, une
+# couche PURE : il ne lit rien, ne parle a personne, ne rend aucun code de
+# sortie. Il rend l'ECART de chaque carnet au CANON STRICT (prefixe de serie
+# + padding >= 2 chiffres + suffixe de noyau a la casse canonique).
+#
+# Il ne reecrit AUCUNE grammaire : il compose les jugements des organes
+# natifs (`naming_canon.parse_name`, `check_kernel_suffix_canon.
+# raw_kernel_suffix` / `KERNEL_CANONICAL`). Les exemptions qu'il declare
+# sont PUBLIEES (chemin + motif) : jamais un skip silencieux.
+try:
+    from scripts.notebook_tools.inventory_names_strict import (
+        GAPS as _STRICT_GAPS,
+        StrictRegistryError as _StrictRegistryError,
+        load_exceptions as _load_strict_exceptions,
+        strict_summary as _strict_summary,
+    )
+except ImportError as e:
+    sys.stderr.write(
+        "error: inventory_notebook_names.py depends on inventory_names_strict "
+        "(the pure strict layer of #31801). "
+        "Run from repo root. Original: %s\n" % e
+    )
+    sys.exit(2)
+
+# Le registre des exemptions DECLAREES du mode strict. Il est lu DANS la
+# revision mesuree, comme les carnets : la mesure reste une fonction de la
+# revision seule (cf #23623) et se reproduit a l'identique sur toute
+# machine.
+STRICT_EXCEPTIONS_PATH = "scripts/notebook_tools/naming_canon_exceptions.json"
+
 
 def _git(args):
     """Sous-process git avec MSYS_NO_PATHCONV (chemins Windows)."""
@@ -140,6 +172,145 @@ def _git(args):
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
     return r.stdout
+
+
+#: Mise a zero du prefetch groupe (debug) : `COURSIA_INVENTORY_PREFETCH=0`.
+PREFETCH_ENV = "COURSIA_INVENTORY_PREFETCH"
+
+
+def _texte(brut) -> str:
+    """La sortie d'un sous-process comme texte, octets ou texte.
+
+    `capture_output=True` rend des octets, mais un `subprocess.run` remplace
+    ou un harnais de test peut rendre du texte : lire les octets comme du
+    texte casse sur une sortie deja decodee (mesure du 2026-12-15 : le refus
+    du prefetch leve `AttributeError: 'str' object has no attribute
+    'decode'`).
+    """
+    if brut is None:
+        return ""
+    if isinstance(brut, bytes):
+        return brut.decode("utf-8", "replace")
+    return str(brut)
+
+
+def _partial_clone_remote() -> str:
+    """Distant promisor du depot si c'est un clone PARTIEL, sinon ``""``.
+
+    Deux marqueurs, parce que les deux configurations existent :
+
+    - `extensions.partialClone` (git >= 2.27, pose par `git clone --filter`) ;
+    - `remote.<nom>.promisor = true` (pose par un `git init` suivi d'un
+      `git fetch --filter=...`, ce que fait la jambe CI `Naming canon
+      advisory` : mesure du 2026-12-15, `extensions.partialClone` y est
+      **absent** et le depot est pourtant partiel).
+
+    Un depot complet ne porte aucun des deux : la mesure y lit tout en
+    local et aucun rapatriement n'a lieu.
+    """
+    env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    r = subprocess.run(
+        ["git", "config", "--get", "extensions.partialClone"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    if r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    promos = subprocess.run(
+        ["git", "config", "--get-regexp", r"^remote\..*\.promisor$"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    if promos.returncode == 0:
+        for line in promos.stdout.splitlines():
+            key, _, value = line.partition(" ")
+            if value.strip().lower() != "true":
+                continue
+            # la cle est `remote.<nom>.promisor`
+            prefix = "remote."
+            suffix = ".promisor"
+            if key.startswith(prefix) and key.endswith(suffix):
+                return key[len(prefix):-len(suffix)]
+    return ""
+
+
+def _oids_at(ref: str, paths: list[str]) -> list[str]:
+    """OIDs des `paths` a la revision `ref` (UNE lecture `ls-tree`).
+
+    `ls-tree -r -z` donne `<mode> <type> <oid>\\t<chemin>` ; le NUL separe
+    les entrees, un chemin peut contenir un espace ou un caractere non
+    ASCII.
+    """
+    out = _git(["ls-tree", "-r", "-z", ref])
+    wanted = set(paths)
+    oids: list[str] = []
+    for entry in out.split("\0"):
+        if not entry:
+            continue
+        meta, _, path = entry.partition("\t")
+        if path not in wanted:
+            continue
+        parts = meta.split()
+        if len(parts) >= 3 and parts[1] == "blob":
+            oids.append(parts[2])
+    return oids
+
+
+def _prefetch_objects(oids: list[str]) -> int:
+    """Rapatrie les objets en UNE requete, au lieu d'un par objet.
+
+    Sur un clone PARTIEL (`blob:none`), `git cat-file --batch` demande au
+    distant chaque blob manquant **un par un** : une requete HTTP par
+    carnet. Mesure du 2026-12-15 (#32221) : 40 blobs = 41 s et 40
+    requetes ; la jambe de CI `Naming canon advisory` depasse alors son
+    plafond de 1800 s sur 2 615 carnets, pour une mesure qui prend 10 s
+    sur un clone complet.
+
+    `git fetch --stdin` accepte une liste d'OIDs et les rapatrie dans UN
+    pack : 200 OIDs = 5 s, puis la lecture est locale (0 requete). La
+    commande est celle que git utilise lui-meme pour son rapatriement
+    paresseux.
+
+    Retourne le nombre d'objets demandes. Un echec n'est pas fatal (la
+    lecture paresseuse reste possible) mais il est signale sur stderr.
+    """
+    if not oids:
+        return 0
+    env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    # PAQUET EN OCTETS : `text=True` fait traduire `\n` en `os.linesep`
+    # (CRLF sous Windows) et git refuse alors la refspec — message verbatim
+    # mesure le 2026-12-15 : `fatal: invalid refspec '<oid>?'` (le `?` est le
+    # CR rendu par git). Le payload est donc encode explicitement.
+    payload = ("\n".join(oids) + "\n").encode("utf-8")
+    try:
+        r = subprocess.run(
+            ["git", "fetch", "--no-tags", "--no-write-fetch-head",
+             "--recurse-submodules=no", "--stdin"],
+            input=payload,
+            capture_output=True, env=env, timeout=600)
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.stderr.write("note: prefetch groupe impossible (%s)\n" % error)
+        return 0
+    if r.returncode != 0:
+        detail = _texte(r.stderr).strip()[:200]
+        sys.stderr.write("note: prefetch groupe refuse (%s)\n" % detail)
+        return 0
+    return len(oids)
+
+
+def _prefetch_for_ref(ref: str, paths: list[str]) -> int:
+    """Rapatrie par lot les blobs de `paths` si le depot est un clone partiel.
+
+    Un depot complet n'est jamais touche : la mesure y est deja locale.
+    """
+    if os.environ.get(PREFETCH_ENV, "1").strip().lower() in ("0", "false", "no"):
+        return 0
+    if not _partial_clone_remote():
+        return 0
+    oids = _oids_at(ref, paths)
+    if not oids:
+        return 0
+    n = _prefetch_objects(oids)
+    if n:
+        sys.stderr.write(
+            "note: %d blob(s) rapatrie(s) en une requete pour %s\n" % (n, ref))
+    return n
 
 
 def _kernelspecs_at(ref: str, paths: list[str]) -> dict[str, str | None]:
@@ -181,6 +352,9 @@ def _kernelspecs_lus_at(ref: str, paths: list[str]) -> tuple[dict[str, str | Non
     """
     if not paths:
         return {}, set()
+    # Clone PARTIEL : les blobs absents sont rapatries EN LOT avant lecture
+    # (sinon `cat-file --batch` les demande un par un -- cf #32221).
+    _prefetch_for_ref(ref, paths)
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
     proc = subprocess.Popen(
         ["git", "cat-file", "--batch"],
@@ -251,6 +425,21 @@ def notebooks_at(ref: str) -> list[str]:
     """
     out = _git(["ls-tree", "-r", "-z", "--name-only", ref])
     return [p for p in out.split("\0") if p.strip().lower().endswith(".ipynb")]
+
+
+def _strict_exceptions_at(ref: str) -> list[dict]:
+    """Exemptions DÉCLARÉES du mode strict, lues DANS la révision mesurée.
+
+    Révision antérieure à l'existence du registre → AUCUNE exemption : le
+    mode reste fail-closed (plus d'écarts signalés, jamais moins). Un
+    registre illisible ou non motivé fait ÉCHOUER l'appelant (l'organe
+    n'invente pas d'exemption pour continuer).
+    """
+    try:
+        texte = _git(["show", "%s:%s" % (ref, STRICT_EXCEPTIONS_PATH)])
+    except (RuntimeError, OSError):
+        return []
+    return _load_strict_exceptions(texte)
 
 
 def build_inventory(ref: str, baseline: int | None = None) -> dict:
@@ -405,6 +594,25 @@ def _fmt_human(inv: dict) -> str:
                      % (e["classification"], e["family"], e["path"],
                         e["index"], e["kernelspec"]))
         lines.append("      %s" % e.get("reason"))
+    strict = inv.get("strict")
+    if strict:
+        lines.append("")
+        lines.append("--- mode strict (#31801) ---")
+        lines.append("  total=%d juge=%d conforme=%d hors-canon=%d exemptes=%d"
+                     % (strict["total"], strict["judged"], strict["conforme"],
+                        strict["off_canon"], len(strict["exempted"])))
+        for gap in _STRICT_GAPS:
+            lines.append("  %-12s %d" % (gap, strict["by_gap"][gap]))
+        lines.append("  --- par série (hors-canon / total) ---")
+        for serie in sorted(strict["by_series"],
+                            key=lambda s: (-strict["by_series"][s]["off_canon"], s)):
+            s = strict["by_series"][serie]
+            lines.append("  %-58s %d/%d" % (serie or "(racine)",
+                                            s["off_canon"], s["total"]))
+        lines.append("  --- exemptes (%d) ---" % len(strict["exempted"]))
+        for e in strict["exempted"]:
+            lines.append("  %s" % e["path"])
+            lines.append("      %s (%s)" % (e["note"], e["source"]))
     return "\n".join(lines) + "\n"
 
 
@@ -471,6 +679,9 @@ def main():
                          "entries (classification --base))")
     ap.add_argument("--json", action="store_true",
                     help="sortie JSON machine (defaut: humain)")
+    ap.add_argument("--strict", action="store_true",
+                    help="mode strict : ecarts au canon strict par serie "
+                         "(prefixe + padding + suffixe de noyau, #31801)")
     ap.add_argument("--self-test", action="store_true",
                     help="controles positifs et negatifs")
     a = ap.parse_args()
@@ -479,6 +690,15 @@ def main():
         return self_test()
 
     inv = build_inventory(a.base, baseline=a.baseline)
+    if a.strict:
+        try:
+            exemptions = _strict_exceptions_at(a.base)
+        except _StrictRegistryError as e:
+            sys.stderr.write(
+                "error: registre d'exemptions illisible a %s : %s\n"
+                % (a.base, e))
+            return 2
+        inv["strict"] = _strict_summary(inv["entries"], exemptions)
     if a.json:
         # RFC 8259 : le JSON est de l'UTF-8, meme sous Windows. Pipe,
         # stdout herite de la page de code locale (cp1252) et le premier

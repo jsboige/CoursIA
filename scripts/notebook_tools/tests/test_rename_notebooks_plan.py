@@ -27,6 +27,7 @@ if str(_OUTILS) not in sys.path:
 
 import rename_notebooks as rn  # noqa: E402
 import rename_notebooks_plan as plan  # noqa: E402
+import naming_canon as nc  # noqa: E402
 
 MODULE_PATH = _OUTILS / "rename_notebooks_plan.py"
 
@@ -600,7 +601,8 @@ def test_l_organe_expose_les_constantes():
                 "CSHARP_KERNELS", "LEAN_KERNELS", "RUST_KERNELS",
                 "LEAN_LEGACY_TAILS", "LEAN_CLAIM_TAILS",
                 "EXCLUDED_BASENAMES", "EXCLUDED_DIR_PARTS",
-                "EXCLUDED_NAME_SUFFIXES", "CATALOG_BASENAME_PREFIX"):
+                "EXCLUDED_NAME_SUFFIXES", "CATALOG_BASENAME_PREFIX",
+                "INDEXED_RE", "LEGACY_PREFIX_RE"):
         assert getattr(rn, nom) == getattr(plan, nom), nom
 
 
@@ -609,6 +611,65 @@ def test_l_organe_ne_grossit_pas():
     lignes = len((_OUTILS / "rename_notebooks.py")
                  .read_text(encoding="utf-8").splitlines())
     assert lignes < 1300, "l'organe fait %d lignes" % lignes
+
+
+# ---------------------------------------------------------------------------
+# Les hunks portes par le rebase (#31973, #27170, #31805, #31873)
+# ---------------------------------------------------------------------------
+
+def test_stem_re_lit_le_fragment_partage_du_canon():
+    """#31973 : `STEM_RE` lit `naming_canon.SERIES_PREFIX_PATTERN`, jamais
+    une copie (la copie etait restee au token unique : `QC-Py` refuse)."""
+    assert nc.SERIES_PREFIX_PATTERN in plan.STEM_RE.pattern
+    m = plan.STEM_RE.match("QC-Py-Cloud-05-X-Python")
+    assert m is not None and m.group("prefix") == "QC-Py-Cloud"
+    # Un token qui ouvre par un chiffre reste hors du prefixe (#31801).
+    m = plan.STEM_RE.match("Audio-04-01-Titre-Python")
+    assert m is not None and (m.group("prefix"), m.group("num")) == ("Audio", "04")
+
+
+def test_prefixe_multi_token_avec_mot_de_noyau_reste_a_trancher():
+    """#31973 : la garde de `target_violation` survit au portage -- un mot de
+    noyau en infixe d'un prefixe multi-token reste A TRANCHER (review #17801)."""
+    assert plan.target_violation("Z3-Python-13-Titre.ipynb") == \
+        "mot de noyau en infixe du titre"
+    # Un prefixe a tiret SANS mot de noyau reste canonique.
+    assert plan.target_violation("QC-Py-05-Foo-Python.ipynb") is None
+
+
+def test_formes_courtes_des_stems_hors_grammaire_sous_unique_name():
+    """#27170 / #31805 : `build_patterns` ouvre les formes courtes des stems
+    indexes et a prefixe legacy seulement sous `unique_name`."""
+    indexed = plan.ref_forms("S/3.5-Phenomenes.ipynb", "S/3.5-Phenomenes-X.ipynb")
+    indexed.unique_name = True
+    legacy = plan.ref_forms("S/3D-01-NeRF.ipynb", "S/3D-01-NeRF-X.ipynb")
+    legacy.unique_name = True
+    generique = plan.ref_forms("S/Introduction.ipynb", "S/Introduction-X.ipynb")
+    generique.unique_name = True
+    for f in (indexed, legacy):
+        anciens = {old for _, _, old, _ in plan.build_patterns([f])}
+        assert f.stem in anciens, f.stem
+    anciens = {old for _, _, old, _ in plan.build_patterns([generique])}
+    assert generique.stem not in anciens
+    # Fail-closed : sans la mesure, la forme complete seule.
+    indexed.unique_name = False
+    anciens = {old for _, _, old, _ in plan.build_patterns([indexed])}
+    assert indexed.stem not in anciens
+
+
+def test_propose_table_filtre_par_prefixe_de_serie():
+    """#31873 (c0337) : le filtre `--prefix` vit dans la table, au meme
+    endroit que sur l'organe d'un seul tenant -- APRES la lecture du noyau."""
+    entrees = [
+        plan.NotebookEntry("S/QC-Py-05-Foo-Python.ipynb", _nb()),
+        plan.NotebookEntry("S/Other-01-Bar-Python.ipynb", _nb()),
+    ]
+    table = plan.propose_table(entrees, prefix="QC-Py")
+    assert "QC-Py-05-Foo-Python" in table
+    assert "Other-01-Bar-Python" not in table
+    # Sans filtre, les deux series paraissent.
+    both = plan.propose_table(entrees)
+    assert "QC-Py-05-Foo-Python" in both and "Other-01-Bar-Python" in both
 
 
 # ---------------------------------------------------------------------------

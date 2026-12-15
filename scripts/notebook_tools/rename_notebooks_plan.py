@@ -26,14 +26,15 @@ import posixpath
 import re
 from dataclasses import dataclass, field
 
+from naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # #31973 : fragment PARTAGE
 
 # --- Grammaire ------------------------------------------------------
 
     # Familles de noyaux -> suffixe canonique (mesure naming_canon). Un kernelspec
-    # absent de la table tombe en `A TRANCHER`, jamais devine en silence.
+    # absent de la table tombe en `A TRANCHER`. `gsplat310` : `GenAI/3D` (#31805).
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts"}
+                  "pycharm", "dia-tts", "gsplat310"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}
@@ -69,7 +70,9 @@ EXCLUDED_DIR_PARTS = {"_archive", ".lake", "student", "results", "__pycache__",
 EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 CATALOG_BASENAME_PREFIX = "COURSE_CATALOG.generated"
 
-STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+# #31973 : prefixe = SEQUENCE de tokens a tiret du canon partage (`QC-Py`, pas un token).
+STEM_RE = re.compile(r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+                     r"(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 
     # Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques), lue
     # AVANT `STEM_RE` : sinon l'ordinal REEL passe dans le titre et n'est
@@ -78,6 +81,9 @@ ACCR_RE = re.compile(
     r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<dir>\d+)-(?P<num>\d+)"
     r"(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
+# Stems hors `STEM_RE` a index de tete (#27170) ou prefixe legacy chiffre (#31805) : formes courtes.
+INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
+LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
@@ -195,6 +201,10 @@ def target_violation(new_name: str) -> str | None:
     m = STEM_RE.match(stem)
     if not m:
         return "hors grammaire de serie (prefixe absent, index en tete ou separateur _)"
+    # #31973 : prefixe multi-token portant un mot de noyau -> A TRANCHER (review #17801 p. 3).
+    prefix = m.group("prefix")
+    if "-" in prefix and _KERNEL_INFIX_RE.search(prefix):
+        return "mot de noyau en infixe du titre"
     core = _FINAL_KERNEL_RE.sub("", m.group("title"))
     core = PART_RE.sub("", core)
     if _KERNEL_INFIX_RE.search(core):
@@ -266,6 +276,8 @@ class RefForms:
     stem: str
     urlencoded: str
     abbrev: str            # Prefixe-NN<lettre> nu
+    # #27170 : basename unique dans l'arbre, pose par le scan (fail-closed).
+    unique_name: bool = False
 
 
 @dataclass
@@ -338,7 +350,9 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # portantes QUE si l'ancien basename porte l'identifiant de serie.
         # Pour un basename generique (README.md), elles reconnaissent le mot
         # nu dans tout le corpus : plan inexploitable (1 038 fichiers).
-        if STEM_RE.match(f.stem):
+        # Stems indexes / prefixe legacy : formes courtes sous `unique_name` MESUREE (#27170, #31805).
+        if STEM_RE.match(f.stem) or (f.unique_name and (
+                INDEXED_RE.match(f.stem) or LEGACY_PREFIX_RE.match(f.stem))):
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
@@ -411,10 +425,11 @@ class NotebookEntry:
     exclu: bool = False
 
 
-def propose_table(entries: list[NotebookEntry]) -> str:
+def propose_table(entries: list[NotebookEntry], prefix: str | None = None) -> str:
     """La table de proposition, rendue depuis des carnets DEJA CHARGES.
 
-    L'organe mesure (disque, lecture, lecture JSON) ; ce module décide.
+    L'organe mesure (disque, lecture, lecture JSON) ; ce module décide, le
+    filtre de serie `prefix` (c0337) compris : `naming_canon.SERIES_NUM_RE`.
     """
     rows: list[Row] = []
     accr_info: dict[str, dict] = {}
@@ -441,6 +456,10 @@ def propose_table(entries: list[NotebookEntry]) -> str:
                 proof = f"cell {d[0]} : `{d[1]}`"
         parent, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
         stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
+        if prefix is not None:
+            sm = SERIES_NUM_RE.match(stem)
+            if not sm or sm.group("prefix") != prefix:
+                continue  # hors du filtre de serie (c0337)
         accr_m = ACCR_RE.match(stem)
         if accr_m:
             accr_info[rel] = {

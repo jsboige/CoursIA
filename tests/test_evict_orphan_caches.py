@@ -1240,6 +1240,245 @@ class TestScopeConstants(unittest.TestCase):
         self.assertIsNone(eoc.CODEQL_OVERLAY_RE.match(k))
 
 
+class TestPrefixSupersededFamilies(unittest.TestCase):
+    """#27727 tranche 1 : une restauration par PREFIXE ne sert que la plus
+    RECENTE entree de la famille ; les plus anciennes sont du quota mort.
+
+    Mesure du 2026-12-14 qui fonde la regle : 4 entrees `quarto-site-*` pour
+    2 180,8 Mo. Les horodatages de lecture montrent le mecanisme : chaque
+    entree a ete lue pendant la fenetre ou elle etait la plus recente, puis
+    son `last_accessed_at` s'est fige a l'heure de son depot.
+    """
+
+    REPO_ID = "526622110"
+
+    def _rec(self, sha, hours_ago, ref="refs/heads/main", verdict="KEEP"):
+        created = (
+            _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+            - _dt.timedelta(hours=hours_ago)
+        )
+        return {
+            "key": f"quarto-site-{self.REPO_ID}-{sha}",
+            "ref": ref,
+            "created_at": _iso(created),
+            "verdict": verdict,
+            "reason": "prefix_candidate",
+        }
+
+    def test_regex_reads_the_real_key(self):
+        key = (
+            "quarto-site-526622110-"
+            "a460815b9daffce8dd37d3c967ce67f4768b3572"
+        )
+        m = eoc.QUARTO_SITE_RE.match(key)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group("repo_id"), "526622110")
+        self.assertEqual(
+            m.group("sha"), "a460815b9daffce8dd37d3c967ce67f4768b3572"
+        )
+
+    def test_regex_ignores_other_families(self):
+        self.assertIsNone(eoc.QUARTO_SITE_RE.match("lake-knot_lean-Linux-abc"))
+        self.assertIsNone(
+            eoc.QUARTO_SITE_RE.match("quarto-site-526622110-pas-un-sha")
+        )
+
+    def test_only_the_newest_of_a_scope_survives(self):
+        recs = [
+            self._rec("a" * 40, 8),   # 01:30 -- figee depuis
+            self._rec("b" * 40, 6),   # 03:30 -- figee depuis
+            self._rec("c" * 40, 0),   # 09:30 -- la plus recente, lue
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        kept = [r for r in recs if r["verdict"] == "KEEP"]
+        evicted = [r for r in recs if r["verdict"] == "EVICT"]
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["key"], f"quarto-site-{self.REPO_ID}-{'c' * 40}")
+        self.assertEqual(len(evicted), 2)
+        self.assertTrue(
+            all(r["reason"] == "prefix_superseded_by_newer" for r in evicted)
+        )
+
+    def test_each_scope_keeps_its_own_newest(self):
+        # Le scope de lecture d'un run est `branche + branche par defaut` :
+        # une copie de branche reste adressable par les runs de cette
+        # branche, une copie de `main` reste le repli des autres.
+        recs = [
+            self._rec("a" * 40, 0, ref="refs/heads/main"),
+            self._rec("b" * 40, 5, ref="refs/heads/feature/x"),
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertTrue(all(r["verdict"] == "KEEP" for r in recs))
+
+    def test_a_refused_record_is_never_touched(self):
+        recs = [
+            self._rec("a" * 40, 8, verdict="REFUSE"),
+            self._rec("c" * 40, 0),
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertEqual(recs[0]["verdict"], "REFUSE")
+
+    def test_other_families_are_untouched(self):
+        recs = [
+            {
+                "key": "lake-knot_lean-Linux-abc",
+                "ref": "refs/heads/main",
+                "created_at": _iso(
+                    _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+                ),
+                "verdict": "KEEP",
+                "reason": "recent_and_ancestor",
+            }
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_zero_disables(self):
+        recs = [self._rec("a" * 40, 8), self._rec("c" * 40, 0)]
+        eoc._mark_superseded_prefix_families(recs, keep=0)
+        self.assertTrue(all(r["verdict"] == "KEEP" for r in recs))
+
+
+class TestOrphanBranchCaches(unittest.TestCase):
+    """#27727 tranche 1 : le scope d'un cache est la ref qui l'a produit ; une
+    branche tete d'une PR fermee n'a plus de run, donc plus de lecteur.
+
+    Mesure du 2026-12-14 : le site Quarto de la branche de la PR #31987
+    (mergee le 2026-12-13) occupait 545,2 Mo de quota sans plus aucun
+    lecteur.
+    """
+
+    def _rec(self, key, ref, verdict="KEEP"):
+        return {
+            "key": key,
+            "ref": ref,
+            "created_at": _iso(
+                _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+            ),
+            "verdict": verdict,
+            "reason": "dedupe_candidate",
+        }
+
+    def test_cache_on_a_dead_branch_is_evicted(self):
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/quarto-incremental-render"),
+        ]
+        eoc._mark_orphan_branch_caches(
+            recs, "main", {"feature/quarto-incremental-render"}
+        )
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "pr_branch_closed")
+
+    def test_default_branch_is_never_touched(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/main")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"main"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_live_branch_is_untouched(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/feature/live")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/other"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_unknown_dead_branches_keeps_everything(self):
+        # fail-CLOSED : sans la liste des PRs fermees, on ne devine pas.
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/feature/x")]
+        eoc._mark_orphan_branch_caches(recs, "main", None)
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_a_pr_merge_ref_is_not_a_branch(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/pull/31987/merge")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"31987"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_a_refused_record_on_a_dead_branch_is_evicted(self):
+        # Le critere porte sur le SCOPE, pas sur la famille : une entree
+        # REFUSE (famille hors perimetre) est morte elle aussi si sa branche
+        # n'a plus de run.
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/x", verdict="REFUSE")
+        ]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/x"})
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "pr_branch_closed")
+
+    def test_an_already_evicted_record_is_left_alone(self):
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/x", verdict="EVICT")
+        ]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/x"})
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "dedupe_candidate")
+
+
+class TestPrBranchesPayload(unittest.TestCase):
+    """Le payload des PRs donne les branches tete ; un fork n'en donne pas."""
+
+    def test_branch_is_read(self):
+        prs = [
+            {"number": 31987, "head": {"ref": "feature/quarto", "repo": {"fork": False}}}
+        ]
+        self.assertEqual(eoc._pr_branches_from_payload(prs), {"feature/quarto"})
+
+    def test_fork_is_ignored(self):
+        prs = [
+            {"number": 1, "head": {"ref": "contrib", "repo": {"fork": True}}}
+        ]
+        self.assertEqual(eoc._pr_branches_from_payload(prs), set())
+
+    def test_missing_head_is_ignored(self):
+        self.assertEqual(eoc._pr_branches_from_payload([{"number": 2}]), set())
+        self.assertEqual(eoc._pr_branches_from_payload([{"head": {}}]), set())
+
+    def test_empty_payload(self):
+        self.assertEqual(eoc._pr_branches_from_payload([]), set())
+
+
+class TestDedupePrefixes(unittest.TestCase):
+    """#27727 tranche 1 : `node-cache-*` et `slides-node_modules-*` sont
+    content-addresses comme `setup-python-*` : leurs copies sont de la
+    redondance pure."""
+
+    def test_new_prefixes_are_declared(self):
+        self.assertIn("node-cache-", eoc.DEDUPE_KEY_PREFIXES)
+        self.assertIn("slides-node_modules-", eoc.DEDUPE_KEY_PREFIXES)
+
+    def test_classify_marks_node_cache_as_dedupe_candidate(self):
+        now = _dt.datetime.now(_dt.timezone.utc)
+        key = "node-cache-Linux-x64-npm-b2b055ed7ab61a90ea4f4ce6aac746622ac4654f42f68d0e968fbda8360257ba"
+        rec = eoc._classify_cache(
+            {"id": 3, "key": key, "ref": "refs/heads/main",
+             "size_in_bytes": 1, "created_at": _iso(now),
+             "last_accessed_at": _iso(now)},
+            max_age_hours=24, remote="origin", main_branch="main")
+        self.assertEqual(rec["verdict"], "KEEP")
+        self.assertEqual(rec["dedupe_key"], key)
+
+    def test_the_duplicate_copy_of_a_node_cache_is_evicted(self):
+        key = "node-cache-Linux-x64-npm-" + "b2b055ed" * 8
+        recs = [
+            {"key": key, "ref": "refs/heads/main",
+             "created_at": _iso(_dt.datetime(2026, 12, 13, 17, 0, 37,
+                                              tzinfo=_dt.timezone.utc)),
+             "verdict": "KEEP", "reason": "dedupe_candidate",
+             "dedupe_key": key},
+            {"key": key, "ref": "refs/heads/feature/quarto-incremental-render",
+             "created_at": _iso(_dt.datetime(2026, 12, 13, 17, 0, 5,
+                                              tzinfo=_dt.timezone.utc)),
+             "verdict": "KEEP", "reason": "dedupe_candidate",
+             "dedupe_key": key},
+        ]
+        eoc._mark_duplicate_keys(recs, "main")
+        # La copie la plus recente (celle de `main`) est conservee telle
+        # quelle ; la copie de branche, redondante, part.
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+        self.assertNotIn("dedupe_kept", recs[0])
+        self.assertEqual(recs[1]["verdict"], "EVICT")
+        self.assertEqual(recs[1]["reason"], "duplicate_key_superseded")
+
+
 if __name__ == "__main__":
     # PYTHONIOENCODING utf-8
     os.environ.setdefault("PYTHONIOENCODING", "utf-8")

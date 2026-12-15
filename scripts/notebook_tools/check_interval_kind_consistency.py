@@ -80,11 +80,13 @@ fabrique aucun mur rouge -- c'est la condition qui rend le mode bloquant
 legitime ici, et elle est verifiee, pas supposee.
 
 Le second controle obeit a la meme condition, par une **dette nommee** plutot
-que par un silence : la seule cellule que le mensonge de valeurs atteint
-aujourd'hui (Actuariat-03, cellule 13) est declaree dans `DEBT`, rattachee a
-#31207 et a #31164 qui la corrige. Elle est comptee et affichee, jamais tue ;
-une nouvelle occurrence rougit ; une dette dont la cellule a ete corrigee est
-signalee comme perimee sans faire echouer -- c'est un nettoyage, pas une porte.
+que par un silence : une cellule que le mensonge de valeurs atteint deja est
+declaree dans `DEBT`, rattachee a l'issue qui la corrige. Elle est comptee et
+affichee, jamais tue ; une nouvelle occurrence rougit ; une dette dont la
+cellule a ete corrigee est signalee comme perimee sans faire echouer -- c'est
+un nettoyage, pas une porte. `DEBT` est vide : la seule cellule atteinte
+(Actuariat-03, cellule 13) a ete corrigee par #31207, qui demande `"eti"` a
+`az.summary` et calcule le HDI cite par `az.hdi`.
 
 Usage
 -----
@@ -159,11 +161,9 @@ VERSION_SHOWN = re.compile(r"arviz[^0-9\n]{0,24}(\d+)\.(\d+)\.(\d+)", re.I)
 #: Une dette ne fait pas rougir le garde -- un garde bloquant sur un arbre vert
 #: ne fabrique aucun mur rouge -- et sa cle est (chemin, index de cellule) pour
 #: qu'elle meure d'elle-meme quand la cellule est corrigee.
-DEBT: dict[tuple[str, int], str] = {
-    ("MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/"
-     "Actuariat-03-Actuarial-Credibility.ipynb", 13):
-        "#31207 -- HDI reel livre par #31164",
-}
+#: Correction attendue sous `arviz_stats` 1.1.0 (#31207) : demander `"eti"` a
+#: `az.summary`, et calculer par `az.hdi` tout HDI cite.
+DEBT: dict[tuple[str, int], str] = {}
 
 
 def _iter_notebooks(root: Path = NOTEBOOKS):
@@ -417,9 +417,10 @@ def main(argv: list[str] | None = None) -> int:
     if any(it.get("rule") == "hdi-non-prouve" for it in issues):
         print("Sous arviz_stats 1.1.0, `az.summary(..., ci_kind=\"hdi\")` "
               "calcule un intervalle a queues egales et le NOMME `hdi<N>` : le "
-              "nom de la colonne ne prouve rien (#31207). Re-executer sous "
-              "arviz >= 1.3, ou calculer le HDI par `az.hdi` ; sans re-execution, "
-              "aucune version n'est lisible dans le notebook.")
+              "nom de la colonne ne prouve rien (#31207). Demander \"eti\" a "
+              "`az.summary` et calculer le HDI cite par `az.hdi`, ou re-executer "
+              "sous arviz >= 1.3 ; sans re-execution, aucune version n'est lisible "
+              "dans le notebook.")
     print("Corriger la SOURCE (`ci_kind=\"hdi\"`) puis RE-EXECUTER : changer "
           "la source sans re-executer laisse une sortie qui ne correspond plus "
           "au code qui la porte (C.2/H.1). Jamais de retouche manuelle de la "

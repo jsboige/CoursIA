@@ -1,7 +1,7 @@
 ---
 title: "Physique — Physique numérique et théorie des champs"
 subtitle: "Série pédagogique — vérifier un calcul contre une vérité exacte : théorème de Noether, invariance de jauge, Yang-Mills sur réseau, volumes finis"
-description: "Série Physique du dépôt CoursIA — théorème de Noether dérivé symboliquement, invariance de jauge U(1) et SU(2), Yang-Mills bidimensionnel sur réseau comparé à sa solution exacte, équation de Burgers par volumes finis avec solveur de Riemann, intégrales vérifiées, distillations de physique de l'information, intrication des états mixtes (Werner, PPT, distillabilité, canaux à rupture d'intrication)."
+description: "Série Physique du dépôt CoursIA — théorème de Noether dérivé symboliquement, invariance de jauge U(1) et SU(2), Yang-Mills bidimensionnel sur réseau comparé à sa solution exacte, équation de Burgers par volumes finis avec solveur de Riemann, intégrales vérifiées, distillations de physique de l'information, intrication des états mixtes (Werner, PPT, distillabilité, canaux à rupture d'intrication) et sous-série sur les échelles physiques."
 listing:
   - id: jauge
     contents: "Jauge/*.ipynb"
@@ -28,6 +28,11 @@ listing:
     type: grid
     sort: "filename"
     page-size: 24
+  - id: echelles
+    contents: "Echelles/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
 ---
 
 ::: {.series-banner}
@@ -40,15 +45,16 @@ connue indépendamment, calcule, puis compare.
 
 ## Vue d'ensemble
 
-Cinq sous-séries, un même principe de vérification.
+Six sous-séries, un même principe de vérification.
 
-| Sous-série | Objet | Ce qui sert de vérité |
-|------------|-------|-----------------------|
+| Parcours ou entrée | Objet | Ce qui sert de vérité |
+|--------------------|-------|-----------------------|
 | **Jauge** | Symétries continues et théories de jauge : Noether, U(1) → SU(2), Yang-Mills sur réseau, spineurs et twisteurs | La quantité conservée prédite par la symétrie ; la covariance du tenseur de champ ; la solution exacte du modèle bidimensionnel ; le résidu d'incidence au plancher numérique |
 | **Numerique** | Équations aux dérivées partielles par volumes finis, solveur de Riemann | La vitesse de propagation du choc de Burgers, connue analytiquement |
 | **Integrales** | Intégrales définies et impropres, calcul exact | La valeur close obtenue symboliquement, recroisée numériquement |
 | **Chaines** | Physique de l'information : distillation de programmes à axiome unique (Chain Theory) | Le calcul de la source, rejoué indépendamment ; les déterminations expérimentales citées — avec le statut épistémique de chaque affirmation posé avant le calcul |
 | **InformationQuantique** | Intrication des états mixtes : Werner, critère PPT, distillabilité, canaux à rupture d'intrication | Les seuils publiés (transposition partielle, $3(d-1)/(2(2d-1))$, $d/(d+1)$), retrouvés numériquement sur des matrices explicites avant d'être confrontés à leur énoncé |
+| **Échelles** | Grandeurs physiques sur plusieurs ordres de grandeur : longueurs, temps, masses, unités et lois d'échelle | Les constantes PDG/UAI et des contrôles de même nature ; chaque étape annonce ses hypothèses |
 
 **Kernels** : `python3` · **GPU** : non requis · **Prérequis** : analyse (dérivées
 partielles, intégrales multiples), algèbre linéaire, Python scientifique. La théorie des
@@ -109,6 +115,13 @@ est double : le théorème publié, cité depuis sa copie archivée, et le nombr
 carnet imprime. Les deux doivent coïncider, et l'écart est montré plutôt que lissé.
 
 ::: {#infoquant}
+:::
+
+## Échelles physiques
+
+La sous-série Échelles organise dix carnets des longueurs au flot de renormalisation. [Échelles-01](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) est disponible ; l'arc, les prérequis et les étapes à construire sont décrits dans le [README d'Échelles](Echelles/README.md).
+
+::: {#echelles}
 :::
 
 ## Démarrage rapide

@@ -123,7 +123,7 @@ class TestAllowlist:
         # QC-Py-Cloud-03 was FALSELY allowlisted as "needs QC-Cloud re-exec" (it is local
         # Python, no QuantBook). The 简化 residue was fixed by local re-exec in #8553, so the
         # gated-residual allowlist entry is removed — the notebook must NOT be skipped now.
-        reason = mod._is_allowed("MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity.ipynb")
+        reason = mod._is_allowed("MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb")
         assert reason is None
 
     def test_random_notebook_not_allowed(self):
