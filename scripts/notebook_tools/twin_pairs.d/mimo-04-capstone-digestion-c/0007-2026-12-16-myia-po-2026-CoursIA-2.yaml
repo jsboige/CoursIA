@@ -1,0 +1,11 @@
+date: '2026-12-16'
+by: myia-po-2026:CoursIA-2
+python_sha: e1a8e42740dee80c9e93bc8bd7b7dffc7e2bfc4b
+csharp_sha: d0084df93676056df76044dc7a71d0ef41c53bc0
+content_python_sha: fc447b4efc428d901b36ea3fd9fade268d2ffeb844f9b19833985603bd9ffcf1
+content_csharp_sha: 001386d71974ba7772493640def95ea0d9073e4e8c67400b0f2e02209680cbfe
+reason: 'Relecture integrale des deux notebooks via MCP : seule la cellule 0 change
+  son libelle de navigation GALOIS-03 symetriquement ; cible identique. Aucun code,
+  sortie, metadata ni topologie de cellules ne change. Les differences pedagogiques
+  deja enregistrees dans la reference precedente restent inchangees.'
+audit_kind: manual
