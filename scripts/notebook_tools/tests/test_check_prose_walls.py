@@ -5,6 +5,11 @@ Porte les controles positifs/negatifs de l'acceptance :
   - controle negatif 1 : un enonce « ## Exercice N » de meme taille ne l'est pas
     (derogation #17777) ;
   - controle negatif 2 : un jumeau ``_en`` est exclu du perimetre.
+
+Les comptes portent sur les carnets d'au moins ``min_cells`` cellules (lignes
+emboitees du constat) : les carnets de controle sont donc completes a 15
+cellules par ``_padded``, sans quoi ils seraient hors population et leur
+verdict ne dirait rien du critere teste.
 """
 
 from __future__ import annotations
@@ -33,20 +38,25 @@ def _write_nb(dir_path: Path, name: str, cells) -> Path:
     return p
 
 
-def _census(root: Path) -> dict:
-    return cwp.census(
-        root,
+def _padded(cells, n_cells: int = cwp.DEFAULT_MIN_CELLS):
+    return cwp._padded(cells, n_cells)
+
+
+def _census(root: Path, **overrides) -> dict:
+    kwargs = dict(
         tracked_only=False,
         min_wall_chars=cwp.DEFAULT_MIN_WALL_CHARS,
         min_cells=cwp.DEFAULT_MIN_CELLS,
         image_threshold=cwp.DEFAULT_IMAGE_THRESHOLD,
         size_threshold=cwp.DEFAULT_SIZE_THRESHOLD,
     )
+    kwargs.update(overrides)
+    return cwp.census(root, **kwargs)
 
 
 def test_positive_control_4001_chars_is_a_wall(tmp_path):
     """Controle positif : 4001 caracteres > seuil 4000 = un mur."""
-    _write_nb(tmp_path, "positive.ipynb", [("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))])
+    _write_nb(tmp_path, "positive.ipynb", _padded([("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))]))
     out = _census(tmp_path)
     assert out["one_wall"] == 1
 
@@ -54,7 +64,7 @@ def test_positive_control_4001_chars_is_a_wall(tmp_path):
 def test_negative_control_exercise_prompt_is_not_a_wall(tmp_path):
     """Controle negatif 1 : un enonce « ## Exercice 1 » est exclu (derogation #17777)."""
     body = "## Exercice 1\n" + "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1)
-    _write_nb(tmp_path, "exercise.ipynb", [("markdown", body)])
+    _write_nb(tmp_path, "exercise.ipynb", _padded([("markdown", body)]))
     out = _census(tmp_path)
     assert out["one_wall"] == 0
     assert out["two_walls"] == 0
@@ -63,7 +73,7 @@ def test_negative_control_exercise_prompt_is_not_a_wall(tmp_path):
 def test_negative_control_en_twin_is_excluded(tmp_path):
     """Controle negatif 2 : un jumeau « _en.ipynb » est hors perimetre."""
     long = "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1)
-    _write_nb(tmp_path, "twin_en.ipynb", [("markdown", long)])
+    _write_nb(tmp_path, "twin_en.ipynb", _padded([("markdown", long)]))
     out = _census(tmp_path)
     assert out["tracked"] == 0
     assert out["one_wall"] == 0
@@ -71,7 +81,7 @@ def test_negative_control_en_twin_is_excluded(tmp_path):
 
 def test_at_threshold_is_not_a_wall(tmp_path):
     """4000 caracteres = au seuil, PAS un mur (« plus de 4000 » est strict)."""
-    _write_nb(tmp_path, "exact.ipynb", [("markdown", "x" * cwp.DEFAULT_MIN_WALL_CHARS)])
+    _write_nb(tmp_path, "exact.ipynb", _padded([("markdown", "x" * cwp.DEFAULT_MIN_WALL_CHARS)]))
     out = _census(tmp_path)
     assert out["one_wall"] == 0
 
@@ -79,29 +89,94 @@ def test_at_threshold_is_not_a_wall(tmp_path):
 def test_control_point_is_not_a_wall(tmp_path):
     """Une cellule « Point de controle » longue n'est pas un mur."""
     body = "## Point de contrôle\n" + "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1)
-    _write_nb(tmp_path, "control.ipynb", [("markdown", body)])
+    _write_nb(tmp_path, "control.ipynb", _padded([("markdown", body)]))
     out = _census(tmp_path)
     assert out["one_wall"] == 0
 
 
 def test_first_image_fraction_and_no_image(tmp_path):
-    """Premiere image a 50 % du carnet ; un carnet sans image est signale."""
-    half = 1000
-    # 1000 car. de texte, puis une cellule markdown avec image, puis 1000 car.
-    _write_nb(
-        tmp_path,
-        "img.ipynb",
-        [
-            ("markdown", "t" * half),
-            ("markdown", "![fig](img.png)"),
-            ("markdown", "u" * half),
-        ],
-    )
-    _write_nb(tmp_path, "plain.ipynb", [("markdown", "t" * 2000)])
+    """Premiere image a la cellule 7 sur 15 ; un carnet sans image est signale."""
+    cells = [("markdown", "t")] * 7 + [("markdown", "![fig](img.png)")]
+    _write_nb(tmp_path, "img.ipynb", _padded(cells))
+    _write_nb(tmp_path, "plain.ipynb", _padded([("markdown", "t" * 2000)]))
     out = _census(tmp_path)
     assert out["no_image"] == 1  # plain.ipynb
-    # img.ipynb : premiere image a 1000/2001 ~ 0.4997, >= 0.40.
+    # img.ipynb : premiere image au rang 7/15 ~ 0.467, >= 0.40.
     assert out["first_image_at_threshold"] == 1
+
+
+def test_image_position_cells_vs_chars(tmp_path):
+    """Les deux bases divergent : rang de cellule 7/15, mais 7 car. sur ~10 000.
+
+    Le constat se rejoue par rang de cellule (357 pour 356 au commit
+    ``51513d8d3d03``, contre 365 par cumul de caracteres).
+    """
+    cells = ([("markdown", "t")] * 7 + [("markdown", "![fig](img.png)")]
+             + [("code", "y" * 10000)])
+    _write_nb(tmp_path, "late-by-rank.ipynb", _padded(cells))
+    by_cells = _census(tmp_path)
+    by_chars = _census(tmp_path, image_position="chars")
+    assert by_cells["criteria"]["image_position"] == "cells"
+    assert by_cells["first_image_at_threshold"] == 1
+    assert by_chars["first_image_at_threshold"] == 0
+    with pytest.raises(ValueError):
+        _census(tmp_path, image_position="pixels")
+
+
+def test_population_is_min_cells(tmp_path):
+    """Un carnet de 14 cellules est hors population ; a 15 cellules, il compte."""
+    wall = ("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))
+    _write_nb(tmp_path, "fourteen.ipynb", _padded([wall], cwp.DEFAULT_MIN_CELLS - 1))
+    out = _census(tmp_path)
+    assert (out["read"], out["min_cells"], out["one_wall"], out["no_image"]) == (1, 0, 0, 0)
+    _write_nb(tmp_path, "fifteen.ipynb", _padded([wall]))
+    out = _census(tmp_path)
+    assert (out["read"], out["min_cells"], out["one_wall"], out["no_image"]) == (2, 1, 1, 1)
+
+
+def test_three_criteria_needs_two_walls(tmp_path):
+    """« Trois criteres » prolonge « 2 murs+ » : un seul mur ne suffit pas."""
+    wall = ("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))
+    bulk = ("code", "y" * cwp.DEFAULT_SIZE_THRESHOLD)
+    late_image = ("markdown", "![fig](img.png)")
+    # Image au rang 10 sur 15 (0.667), taille > 60 000 : seul le nombre de murs varie.
+    one = [wall, bulk] + [("markdown", "t")] * 8 + [late_image]
+    two = [wall, wall, bulk] + [("markdown", "t")] * 7 + [late_image]
+    _write_nb(tmp_path, "one-wall.ipynb", _padded(one))
+    _write_nb(tmp_path, "two-walls.ipynb", _padded(two))
+    out = _census(tmp_path)
+    assert out["criteria"]["three_criteria_min_walls"] == 2
+    assert out["first_image_at_threshold_and_size"] == 2
+    assert out["three_criteria_notebooks"] == ["two-walls.ipynb"]
+
+
+def test_census_at_ref_reads_blobs_not_worktree(tmp_path):
+    """``ref`` mesure les blobs du commit, pas l'arbre de travail."""
+    import subprocess
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout.strip()
+
+    git("init")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "Test")
+    wall = ("markdown", "x" * (cwp.DEFAULT_MIN_WALL_CHARS + 1))
+    _write_nb(tmp_path, "a.ipynb", _padded([wall]))
+    _write_nb(tmp_path, "a_en.ipynb", _padded([wall]))
+    (tmp_path / "broken.ipynb").write_text("{", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-m", "base")
+    # L'arbre de travail diverge apres le commit : le mur disparait.
+    _write_nb(tmp_path, "a.ipynb", _padded([("markdown", "court")]))
+    at_ref = _census(tmp_path, ref="HEAD")
+    worktree = _census(tmp_path)
+    assert at_ref["ref"] == "HEAD"
+    assert (at_ref["tracked"], at_ref["read"], at_ref["one_wall"]) == (2, 1, 1)
+    assert worktree["one_wall"] == 0
+    with pytest.raises(subprocess.CalledProcessError):
+        _census(tmp_path, ref="missing-ref")
 
 
 def test_strata_order_and_fenced_heading() -> None:
