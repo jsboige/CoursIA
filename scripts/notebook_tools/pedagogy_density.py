@@ -423,12 +423,24 @@ def _read_frozen_payload() -> dict:
     return data
 
 
+def _fragments_dir() -> Path:
+    """The fragment directory, derived AT CALL TIME from :data:`BASELINE_FILE`.
+
+    Binding it at import time made the constant ignore a patched
+    ``BASELINE_FILE`` : the fragments of the real repository then leaked into
+    every harness that redirects only the frozen file (les tests d'orphelins et
+    de merge-ref, #31888). Deriving it here keeps the two paths consistent.
+    """
+    return BASELINE_FILE.with_name(BASELINE_FRAGMENTS_DIR.name)
+
+
 def _read_fragment_payloads() -> dict[Path, dict]:
     """Every fragment of the union, in deterministic (sorted) order."""
     payloads: dict[Path, dict] = {}
-    if not BASELINE_FRAGMENTS_DIR.is_dir():
+    fragments_dir = _fragments_dir()
+    if not fragments_dir.is_dir():
         return payloads
-    for fragment in sorted(BASELINE_FRAGMENTS_DIR.glob("*.json")):
+    for fragment in sorted(fragments_dir.glob("*.json")):
         try:
             payload = json.loads(fragment.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
