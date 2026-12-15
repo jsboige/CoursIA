@@ -877,13 +877,19 @@ def corps_station(numero: int, lignes: list[Ligne], issue: int | None) -> str:
 # --------------------------------------------------------------------------
 
 def _upsert(issue: int, corps: str) -> None:
-    """Un seul commentaire a marqueur par issue, mis a jour en place."""
-    commentaires = json.loads(_gh([
-        "gh", "issue", "view", str(issue), "--repo", DEPOT_GH, "--json", "comments",
-    ], timeout=90))
+    """Un seul commentaire a marqueur par issue, mis a jour en place.
+
+    Les lectures et les ecritures passent par l'**API REST** : le quota
+    GraphQL de ce siege est epuise, et `gh issue view --json comments`
+    (GraphQL) echouerait la publication d'un organe qui n'a rien demande
+    d'autre. Le corps passe par `--body-file -` (entree standard) : jamais
+    par la ligne de commande, qui casse sur les accents et les `|`.
+    """
     marqueur = corps.splitlines()[0]
+    commentaires = _api(
+        f"repos/{DEPOT_GH}/issues/{issue}/comments?per_page=100")
     cible = next(
-        (c["id"] for c in (commentaires.get("comments") or [])
+        (c["id"] for c in commentaires
          if marqueur in (c.get("body") or "")),
         None,
     )
@@ -891,12 +897,10 @@ def _upsert(issue: int, corps: str) -> None:
         _gh(["gh", "api", f"repos/{DEPOT_GH}/issues/comments/{cible}",
              "-X", "PATCH", "-f", f"body={corps}"], timeout=90)
         return
-    # `--body-file -` lit l'entree standard : le corps passe par stdin, jamais
-    # par la ligne de commande (le corps contient des `|` et des accents).
     proc = subprocess.run(
         ["gh", "issue", "comment", str(issue), "--repo", DEPOT_GH, "--body-file", "-"],
         input=corps, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=90,
+        errors="replace", timeout=90, newline="",
         env={**os.environ, "GH_TOKEN": os.environ.get("GH_TOKEN", "")},
     )
     if proc.returncode != 0:
