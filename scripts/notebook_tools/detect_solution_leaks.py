@@ -28,7 +28,17 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The pure detection module is imported WITHOUT touching ``sys.path`` as long as
+# it is already importable (a test or a sibling that put scripts/notebook_tools
+# on the path). Only when that import FAILS -- this organ run as a script, run
+# under ``python -I``, or loaded by its path through ``importlib`` -- is the
+# organ's own directory put on ``sys.path``, and only then: an insertion at every
+# load would let a neighbour of this directory shadow an already-importable
+# module. Same shim as scripts/check_pr_perimeter.py (#26364, T7).
+try:
+    import solution_leaks_detect  # noqa: F401
+except ImportError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from solution_leaks_detect import (  # noqa: E402
     COMMENTED_DEFINITION_RE,
@@ -83,6 +93,8 @@ def scan_notebook(path: str) -> list[dict]:
         return [{"path": path, "severity": "ERROR", "message": "Failed to parse notebook"}]
 
     return scan_cells(nb.get('cells', []), path)
+
+
 def discover_notebooks(root: str) -> list[str]:
     """Find all .ipynb files under root, excluding _output, .ipynb_checkpoints, and nested git worktrees.
 
@@ -103,6 +115,7 @@ def discover_notebooks(root: str) -> list[str]:
                 notebooks.append(os.path.join(dirpath, f))
     return sorted(notebooks)
 
+
 def display_path(path: str, repo_root: str) -> str:
     """Path to print for a finding: relative to the repo when possible, absolute otherwise.
 
@@ -117,6 +130,7 @@ def display_path(path: str, repo_root: str) -> str:
         return os.path.relpath(path, repo_root)
     except ValueError:
         return path
+
 
 def main():
     parser = argparse.ArgumentParser(description="Detect solution leaks in notebooks")
@@ -201,5 +215,7 @@ def main():
         return 1
 
     return 0
+
+
 if __name__ == '__main__':
     sys.exit(main())

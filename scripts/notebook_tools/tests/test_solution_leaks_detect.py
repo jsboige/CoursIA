@@ -6,8 +6,18 @@ vide, entree absente), les cas propres au domaine (faux positifs connus,
 rappels de fiabilite) et la PURETE du module, prouvee sur son ARBRE
 SYNTAXIQUE -- avec son TEMOIN NEGATIF : le detecteur d'impurete doit rougir
 sur un module impur, sinon il ne prouve rien.
+
+Deux sites du module ne sont atteints par AUCUN carnet du depot : le constat
+HIGH « soumis par » et l'aide `_numbered_subsection_header_between`. Les tests
+ci-dessous les exercent nominalement, pour qu'une regression de ces branches
+rougisse ici plutot qu'en production. Les derniers verrouillent le shim
+d'import de l'organe : il ne touche a ``sys.path`` que si l'import echoue.
 """
 import ast
+import importlib.util
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +25,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from solution_leaks_detect import (  # noqa: E402
+    _numbered_subsection_header_between,
     commented_template_stub,
     exercise_with_run_lean_snippet,
     get_parent_header_key,
@@ -387,6 +398,135 @@ def test_scan_cellules_absentes_levent_une_erreur():
         scan_cells(None, "n.ipynb")
 
 
+# --- site 1 : le constat HIGH « soumis par » ------------------------------------
+# Aucun carnet du depot ne porte « soumis par » sous un enonce : la branche
+# n'est atteinte que par ces tests.
+
+def test_scan_soumis_par_porte_la_cellule_et_le_remediateur():
+    cells = [
+        _md("## Exercice 1 : faire\n\nsoumis par un etudiant"),
+        _code_complet(),
+    ]
+    constats = scan_cells(cells, "n.ipynb")
+    assert len(constats) == 1
+    assert constats[0]["severity"] == "HIGH"
+    assert constats[0]["cell_type"] == "code"
+    assert constats[0]["cell_index"] == 1
+    assert constats[0]["exercise_num"] == "1"
+    assert constats[0]["fix"] == "Relabel cell 0 from 'Exercice' to 'Exemple guide'"
+
+
+def test_scan_soumis_par_avec_squelette_ne_donne_rien():
+    cells = [
+        _md("## Exercice 1 : faire\n\nsoumis par un etudiant"),
+        _code("pass"),
+    ]
+    assert scan_cells(cells, "n.ipynb") == []
+
+
+def test_scan_soumis_par_avec_code_trop_court_ne_donne_rien():
+    # Une seule ligne de code : un squelette, pas une solution.
+    cells = [
+        _md("## Exercice 1 : faire\n\nsoumis par un etudiant"),
+        _code("x = 1"),
+    ]
+    assert scan_cells(cells, "n.ipynb") == []
+
+
+def test_scan_soumis_par_en_anglais_donne_le_meme_high():
+    cells = [
+        _md("## Exercise 2 : build\n\nSubmitted By a student"),
+        _code_complet(),
+    ]
+    constats = scan_cells(cells, "n.ipynb")
+    assert [c["severity"] for c in constats] == ["HIGH"]
+    assert "soumis par" in constats[0]["message"]
+
+
+def test_scan_soumis_par_avec_squelette_fuant_donne_le_low_seulement():
+    # L'advisory LOW (squelette fuyant) est pose AVANT la sortie « soumis par » :
+    # le constat est LOW, jamais HIGH.
+    cells = [
+        _md("## Exercice 1 : faire\n\nsoumis par un etudiant"),
+        _code("# def foo():\n#     return 1\n# TODO completer"),
+    ]
+    constats = scan_cells(cells, "n.ipynb")
+    assert [c["severity"] for c in constats] == ["LOW"]
+
+
+# --- site 2 : `_numbered_subsection_header_between` ----------------------------
+# Cette aide n'a AUCUN appelant de production : ni dans l'organe d'origine, ni
+# dans le module, `intervening_section_breaks_attribution` ne l'invoque -- elle
+# cherche le motif NUMEROTE directement (meme expression rationnelle, plus
+# haut dans le module). L'aide reste un nom public, re-exporte par l'organe :
+# ces tests l'exercent pour elle-meme, puis verifient qu'elle dit ce que dit
+# le chemin de production.
+
+def test_sous_section_numerotee_strictement_entre_rend_vrai():
+    cells = [_md("## Exercice 1"), _md("### 3.4 MaxSAT"), _code("x = 1")]
+    assert _numbered_subsection_header_between(cells, 0, 2) is True
+
+
+def test_sous_section_numerotee_aux_bornes_ne_compte_pas():
+    # Les bornes sont EXCLUSIVES : le motif dans l'enonce ou dans la cellule de
+    # code ne rompt pas l'attribution.
+    enonce_porteur = [_md("## Exercice 1\n\n### 3.4 MaxSAT"), _code("x = 1")]
+    assert _numbered_subsection_header_between(enonce_porteur, 0, 1) is False
+    code_porteur = [_md("## Exercice 1"), _md("### 3.4 MaxSAT")]
+    assert _numbered_subsection_header_between(code_porteur, 0, 1) is False
+
+
+def test_sous_entete_interne_d_exercice_ne_compte_pas():
+    for interne in ("### Indice", "### Etape 1 : lire", "### Solution", "### Reponses"):
+        cells = [_md("## Exercice 1"), _md(interne), _code("x = 1")]
+        assert _numbered_subsection_header_between(cells, 0, 2) is False, interne
+
+
+def test_sous_section_numerotee_de_niveau_2_compte_aussi():
+    cells = [_md("### Exercice 1"), _md("## 6.1 Diagrammes 2D"), _code("x = 1")]
+    assert _numbered_subsection_header_between(cells, 0, 2) is True
+
+
+def test_sous_section_numerotee_au_milieu_d_une_cellule_compte():
+    cells = [_md("## Exercice 1"), _md("du texte\n\n### 3.4 MaxSAT\n\nsuite"), _code("x = 1")]
+    assert _numbered_subsection_header_between(cells, 0, 2) is True
+
+
+def test_sous_section_numerotee_sans_titre_ne_compte_pas():
+    # « ### 3 » sans titre apres le numero n'est pas une sous-section numerotee.
+    cells = [_md("## Exercice 1"), _md("### 3"), _code("x = 1")]
+    assert _numbered_subsection_header_between(cells, 0, 2) is False
+
+
+def test_sous_section_numerotee_dans_une_cellule_de_code_ne_compte_pas():
+    cells = [_md("## Exercice 1"), _code("# ### 3.4 MaxSAT"), _code("x = 1")]
+    assert _numbered_subsection_header_between(cells, 0, 2) is False
+
+
+def test_sous_section_numerotee_bornes_vides_rend_faux():
+    assert _numbered_subsection_header_between([_md("## Exercice 1")], 0, 0) is False
+
+
+def test_sous_section_numerotee_l_aide_et_le_chemin_de_production_disent_la_meme_chose():
+    # Le chemin de production (intervening_section_breaks_attribution) et l'aide
+    # rendent le meme verdict sur une sous-section numerotee PLUS PROFONDE que
+    # l'enonce : c'est le seul cas ou l'aide apporterait quelque chose.
+    cells = [_md("## Exercice 1 : faire"), _md("### 3.4 MaxSAT"), _code_complet()]
+    assert _numbered_subsection_header_between(cells, 0, 2) is True
+    assert intervening_section_breaks_attribution(cells, 0, 2) is True
+    # De bout en bout : la sous-section numerotee rompt l'attribution, le code
+    # complet n'est pas un constat de l'exercice.
+    assert scan_cells(cells, "n.ipynb") == []
+
+
+def test_scan_sans_sous_section_numerotee_garde_le_high():
+    # Temoin : un sous-entete d'exercice, plus profond et NON numerote, ne rompt
+    # pas l'attribution -- le HIGH est rendu.
+    cells = [_md("## Exercice 1 : faire"), _md("### Indice"), _code_complet()]
+    constats = scan_cells(cells, "n.ipynb")
+    assert [c["severity"] for c in constats] == ["HIGH"]
+
+
 # --- purete : l'arbre syntaxique du module -------------------------------------
 
 MODULES_INTERDITS = frozenset({
@@ -497,3 +637,113 @@ def test_purete_le_module_n_importe_pas_l_organe():
             importes.add(noeud.module.split(".")[0])
     assert "detect_solution_leaks" not in importes
     assert "solution_leaks_detect" not in importes
+
+
+# --- l'organe : import du module sans effet de bord ----------------------------
+# L'organe scripts/notebook_tools/detect_solution_leaks.py importe le module
+# SANS toucher a ``sys.path`` quand il est deja importable (un test, un import
+# voisin, le mode script ou le dossier du script est deja sur ``sys.path``).
+# Son dossier n'y est insere QUE sur l'echec de l'import propre -- meme shim
+# que scripts/check_pr_perimeter.py. Ces tests verrouillent les deux branches
+# et les modes d'entree de l'organe (script isole, ``-m`` depuis la racine,
+# chargement par son chemin).
+
+ORGANE = MODULE.parent / "detect_solution_leaks.py"
+RACINE = MODULE.parents[2]
+
+
+def _charge_organe(nom):
+    """Charge l'organe par son chemin, sous un nom de module distinct."""
+    spec = importlib.util.spec_from_file_location(nom, ORGANE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_organe_ne_touche_pas_sys_path_quand_le_module_est_importable():
+    avant = list(sys.path)
+    organe = _charge_organe("detect_solution_leaks_sonde")
+    # Egalite EXACTE de la liste : le dossier est deja sur ``sys.path`` (cette
+    # suite l'y a mis), une insertion le DUPLIQUERAIT en tete -- un test par
+    # appartenance ne verrait rien.
+    assert sys.path == avant
+    # Identite unique : l'organe re-exporte le module DEJA importe par cette
+    # suite, pas une seconde copie chargee par un autre chemin.
+    assert organe.scan_cells is sys.modules["solution_leaks_detect"].scan_cells
+    assert organe.scan_cells([], "x.ipynb") == []
+
+
+def test_organe_insere_son_dossier_seulement_sur_l_echec_de_l_import(monkeypatch):
+    outils = str(MODULE.parent)
+    # On masque le dossier des outils et on oublie le module deja importe :
+    # l'import propre doit echouer, l'organe doit alors inserer son dossier.
+    # Une COPIE : l'organe insere dans la liste qu'il reçoit, qui est celle-ci.
+    masque = [p for p in sys.path if str(Path(p).resolve()) != str(Path(outils).resolve())]
+    avant = list(masque)
+    monkeypatch.setattr(sys, "path", masque)
+    monkeypatch.delitem(sys.modules, "solution_leaks_detect", raising=False)
+    organe = _charge_organe("detect_solution_leaks_sondes")
+    ajoutes = [p for p in sys.path if p not in avant]
+    assert len(ajoutes) == 1
+    assert str(Path(ajoutes[0]).resolve()) == str(Path(outils).resolve())
+    assert callable(organe.scan_cells)
+    assert organe.scan_cells([], "x.ipynb") == []
+    # Le module charge par le shim est bien le module du dossier, pas un autre.
+    assert Path(sys.modules["solution_leaks_detect"].__file__).resolve() == Path(MODULE).resolve()
+
+
+def _carnet_soumis(cible):
+    """Un carnet d'une cellule : enonce « soumis par » + code complet."""
+    carnet = {
+        "cells": [
+            {"cell_type": "markdown", "metadata": {}, "source": ["## Exercice 1 : faire\n", "soumis par un etudiant"]},
+            {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
+             "source": ["def f(x):\n", "    return x + 1\n", "\n", "f(1)"]},
+        ]
+    }
+    cible.write_text(json.dumps(carnet), encoding="utf-8")
+    return str(cible)
+
+
+def _run_python(args, cwd):
+    # PYTHONPATH retire : le chemin d'import doit venir de l'organe seul.
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    # -X utf8 : la sortie de l'organe (tirets cadratins, accents) est de l'UTF-8
+    # sur tout hote, y compris cp1252 ; -I l'ignore comme variable, pas comme option.
+    return subprocess.run(
+        [sys.executable, "-X", "utf8"] + args, cwd=str(cwd), env=env,
+        capture_output=True, encoding="utf-8", errors="replace", timeout=120,
+    )
+
+
+def test_organe_en_script_sous_python_isole_trouve_le_high(tmp_path):
+    # Ni le dossier du script ni le repertoire courant ne sont sur sys.path :
+    # c'est la branche ImportError du shim qui porte l'import.
+    carnet = _carnet_soumis(tmp_path / "carnet.ipynb")
+    r = _run_python(["-I", str(ORGANE), "--scan", carnet], tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert "Results: 1 HIGH (leaks)" in r.stdout
+
+
+def test_organe_en_module_depuis_la_racine_trouve_le_high(tmp_path):
+    carnet = _carnet_soumis(tmp_path / "carnet.ipynb")
+    r = _run_python(["-m", "scripts.notebook_tools.detect_solution_leaks", "--scan", carnet], RACINE)
+    assert r.returncode == 0, r.stderr
+    assert "Results: 1 HIGH (leaks)" in r.stdout
+
+
+def test_organe_charge_par_chemin_sous_python_isole_fonctionne(tmp_path):
+    # Chargement par importlib, sous python -I, depuis un repertoire sans lien
+    # avec le depot : le module est atteint grace au shim, et l'identite importee
+    # n'est PAS une copie parallele du paquet.
+    sonde = (
+        "import importlib.util, sys\n"
+        f"spec = importlib.util.spec_from_file_location('sonde_dsl', r'{ORGANE}')\n"
+        "m = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(m)\n"
+        "assert m.scan_cells([], 'x.ipynb') == []\n"
+        "print('MODULE', sys.modules['solution_leaks_detect'].__name__)\n"
+    )
+    r = _run_python(["-I", "-c", sonde], tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert "MODULE solution_leaks_detect" in r.stdout
