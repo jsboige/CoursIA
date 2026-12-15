@@ -25,8 +25,14 @@ se font candidate par candidate. D'ou l'ordre du plan :
 
 ``qc_rate`` refuse un espacement dont le debit moyen depasserait le budget partage.
 
-Determinisme : meme registre, meme CSV, meme date -- meme plan. L'ordre des candidates est
-``frozen_on`` puis ``id`` ; l'heure de depart est explicite (``--start``), jamais l'horloge.
+Les candidates **retirees** -- liste en ajout seul a cote du registre (``shadow/retired.json``) --
+sont exclues du plan et nommees a part, avec leur motif : elles restent au registre (le
+protocole ne retire jamais rien), mais aucun passage ne peut aboutir ; les planifier couterait
+des appels MCP pour un resultat refuse (#32179).
+
+Determinisme : meme registre, meme CSV, meme liste de retirees, meme date -- meme plan. L'ordre
+des candidates est ``frozen_on`` puis ``id`` ; l'heure de depart est explicite (``--start``),
+jamais l'horloge.
 """
 from __future__ import annotations
 
@@ -38,7 +44,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shadow_replay import due, load_registry, load_rows, qc_entrypoint, validate  # noqa: E402
+from shadow_replay import (due, load_registry, load_retired, load_rows, qc_entrypoint,  # noqa: E402
+                           validate, validate_retired)
 
 TZ = ZoneInfo("Europe/Paris")
 # Pousser les fichiers, compiler, lancer, relire le backtest, lire le graphique `shadow` et
@@ -88,23 +95,34 @@ def plan_pass(
     min_interval_min: int = DEFAULT_INTERVAL_MIN,
     budget_per_min: int = FLEET_BUDGET_PER_MIN,
     qc_out_root: Path | None = None,
+    retired_path: Path | None = None,
 ) -> dict:
     """Plan ordonne du passage de `pass_date` : locals gratuites d'abord, QC espacees ensuite.
 
-    Refuse (ValueError) un registre/CSV invalide et un espacement dont le debit depasserait
-    le budget de la flotte. Ne lit que le registre et le CSV ; n'ecrit rien.
+    Refuse (ValueError) un registre/CSV invalide, une liste de candidates retirees invalide
+    et un espacement dont le debit depasserait le budget de la flotte. Ne lit que le registre,
+    le CSV et la liste des retirees ; n'ecrit rien.
+
+    Les candidates retirees (`shadow/retired.json`, a cote du registre par defaut) sont
+    exclues du plan et nommees a part, avec leur motif : elles restent au registre, mais
+    aucun passage ne peut aboutir, les planifier couterait des appels MCP pour rien (#32179).
     """
     candidates = load_registry(registry_path)
     rows = load_rows(csv_path)
+    retired_path = retired_path or registry_path.parent / "retired.json"
+    retired = load_retired(retired_path)
     problems = validate(candidates, rows)
     if problems:
         raise ValueError("registre ou CSV invalide : " + "; ".join(problems))
+    retired_problems = validate_retired(retired, candidates)
+    if retired_problems:
+        raise ValueError("liste des candidates retirees invalide : " + "; ".join(retired_problems))
     rate = qc_rate(min_interval_min)
     if rate > budget_per_min:
         raise ValueError(
             f"espacement {min_interval_min} min -> {rate:.1f} appels/min > budget {budget_per_min}")
 
-    due_candidates = due(candidates, rows, pass_date)
+    due_candidates = due(candidates, rows, pass_date, retired)
     locals_due = sorted((c for c in due_candidates if c["kind"] == "local"),
                         key=lambda c: (c["frozen_on"], c["id"]))
     qc_due = sorted((c for c in due_candidates if c["kind"] == "qc"),
@@ -155,6 +173,9 @@ def plan_pass(
         "n_local": len(locals_due),
         "n_qc": n_qc,
         "qc_calls_total": n_qc * QC_CALLS_PER_PASS,
+        "n_retired": len(retired),
+        "retired": [{"id": e["id"], "reason": e["reason"], "issue": e["issue"], "date": e["date"]}
+                    for e in retired],
         "rate_per_min": round(rate, 3),
         "budget_per_min": budget_per_min,
         "min_interval_min": min_interval_min,
@@ -179,6 +200,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="budget MCP partage de la flotte (defaut : %d)" % FLEET_BUDGET_PER_MIN)
     p.add_argument("--qc-out-root", type=Path, default=None,
                    help="racine des dossiers de plan QC (defaut : <registre>/../plans)")
+    p.add_argument("--retired", type=Path, default=None,
+                   help="liste des candidates exclues du plan, en ajout seul "
+                        "(defaut : <registre>/retired.json)")
     p.add_argument("--json", action="store_true", help="sortie machine (defaut : lisible)")
     args = ap.parse_args(argv)
 
@@ -193,7 +217,8 @@ def main(argv: list[str] | None = None) -> int:
     plan = plan_pass(args.registry, args.csv, day.isoformat(), start,
                      min_interval_min=args.min_interval_min,
                      budget_per_min=args.budget_per_min,
-                     qc_out_root=args.qc_out_root)
+                     qc_out_root=args.qc_out_root,
+                     retired_path=args.retired)
     if args.json:
         print(json.dumps(plan, indent=2, ensure_ascii=False))
         return 0
@@ -209,6 +234,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {' '.join(s['command'])}")
         elif "note" in s:
             print(f"    {s['note']}")
+    if plan["retired"]:
+        print(f"Candidates retirees, hors plan ({plan['n_retired']}) :")
+        for e in plan["retired"]:
+            print(f"  {e['id']}  {e['reason']} ({e['issue']}, {e['date']})")
     return 0
 
 

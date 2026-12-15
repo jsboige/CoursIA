@@ -1,5 +1,7 @@
 # Convention de noms d'ancres `native_decide` du gate Lean
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 ## Ce que le matching fait
 
 Dans `LeanVerifier.check_axioms`, le matching est normalisé des deux côtés

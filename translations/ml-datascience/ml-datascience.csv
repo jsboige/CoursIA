@@ -1913,9 +1913,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ense
 3. Friedman, J.H. (2001). *Greedy Function Approximation: A Gradient Boosting Machine*. Annals of Statistics 29(5):1189-1232. — Gradient boosting : modèle additif séquentiel par descente de gradient.
 4. Hastie, T., Tibshirani, R. & Friedman, J. (2009). *The Elements of Statistical Learning*. Springer (2e éd.), §§9.2, 10.1, 15.3. — Arbres, forêts, boosting et compromis biais-variance.
 5. Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research 12:2825-2830. — `DecisionTreeClassifier`, `RandomForestClassifier`, `GradientBoostingClassifier`.",,,,,,,,00334f53859c52ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb,a50c0001,markdown,fr,d4a64210379cc58c,"# 2.5 — Biais, variance, validation croisée et courbe ROC
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb,a50c0001,markdown,fr,48f5fabbe4d3d43f7745ce3a269392a82b1a1fa2394fe2d9bbf660954534dfe7,"# 2.5 — Biais, variance, validation croisée et courbe ROC
 
-**Navigation** : [<< MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | [2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb) | [Index](../README.md) | [Version C#](MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb)
+**Navigation** : [<< MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | [MLC-05b-Calibration-Probabilites-Python →](MLC-05b-Calibration-Probabilites-Python.ipynb) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb) | [Index](../README.md) | [Version C#](MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb)
 
 **Kernel** : Python 3
 
@@ -1937,7 +1937,7 @@ Les notebooks précédents (2.1 et 2.4) ont rendu le **surapprentissage** visibl
 - Notebook 2.3 (régression logistique, sigmoïde).
 - Notebook 2.4 (arbres, forêts aléatoires, réduction de variance par ensembles).
 
-> **Référence.** Geman, S., Bienenstock, É. & Doursat, R. (1992), *Neural Networks and the Bias/Variance Dilemma*, Neural Computation 4(1):1-58. La décomposition biais-variance formalise l'arbitrage fondamental : un modèle trop simple a un biais élevé (sous-apprentissage), un modèle trop complexe a une variance élevée (surapprentissage).",,,,,,,,d4a64210379cc58c,,,,,,,,,,,,,,,
+> **Référence.** Geman, S., Bienenstock, É. & Doursat, R. (1992), *Neural Networks and the Bias/Variance Dilemma*, Neural Computation 4(1):1-58. La décomposition biais-variance formalise l'arbitrage fondamental : un modèle trop simple a un biais élevé (sous-apprentissage), un modèle trop complexe a une variance élevée (surapprentissage).",,,,,,,,48f5fabbe4d3d43f7745ce3a269392a82b1a1fa2394fe2d9bbf660954534dfe7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb,a50c0002,code,fr,b69f701ea3448d11,"import warnings
 def _warn_no_path(message, category, filename, lineno, file=None, line=None):
     return f""{category.__name__}: {message}\n""
@@ -19971,15 +19971,15 @@ La frontière peut rester adaptée même si les distributions conditionnelles su
 
 **Transition.** Le carnet suivant, [MLC-03c-Regression-Grande-Dimension-Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb), étudie la régression lorsque le nombre de variables dépasse celui des exemples.
 ",,,,,,,,71a88d8fdad0c300,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb,19a69fd9,markdown,fr,966d4bd7c6a44e19,"# Régression en grande dimension — quand p > n : ridge, PCR, PLS
-**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [2.3d-Modele-Gaussien →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | [Index 02-ML-Cours](README.md) | [Version C#](MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | [Version Rust](MLC-03c-Regression-Grande-Dimension-Rust.ipynb)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb,19a69fd9,markdown,fr,3d1f720c5d8b984fd3beba702f842330c07fb7a84650e577beaaacb3260668d8,"# Régression en grande dimension — quand p > n : ridge, PCR, PLS
+**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [MLC-03d-Modele-Gaussien-LDA-QDA-Python →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | [Index 02-ML-Cours](README.md) | [Version C#](MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | [Version Rust](MLC-03c-Regression-Grande-Dimension-Rust.ipynb)
 
 
 [← 2.3 Régression linéaire/logistique](MLC-03-Regression-lineaire-logistique-Python.ipynb) | [← 2.6 Clustering & ACP](MLC-06-Clustering-KMeans-PCA-Python.ipynb) | [↑ Série](README.md)
 
 Le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb) diagnostiquait l'instabilité d'OLS sous colinéarité (VIF 52) et renvoyait en une phrase à la régularisation ridge. Le [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) enseignait l'ACP comme réduction **non supervisée**. Ce notebook ouvre le régime que ni l'un ni l'autre n'exécute : **p > n**, où OLS devient indéterminée, et où la question n'est plus seulement *pénaliser* (ridge) mais *réduire* — sur des composantes **ignorant la cible** (PCR) ou **l'utilisant** (PLS).
 
-**Concept central** : une direction $u$ de $X$ vaut pour la prédiction dans la mesure où $\mathrm{Cov}(Y, Xu)$ est grande — pas où $\mathrm{Var}(Xu)$ est grande. L'ACP trie par $\mathrm{Var}$, la PLS trie par $\mathrm{Cov}$ : sur des données où la cible vit dans une direction de *faible* variance, les deux méthodes divergent frontalement.",,,,,,,,966d4bd7c6a44e19,,,,,,,,,,,,,,,
+**Concept central** : une direction $u$ de $X$ vaut pour la prédiction dans la mesure où $\mathrm{Cov}(Y, Xu)$ est grande — pas où $\mathrm{Var}(Xu)$ est grande. L'ACP trie par $\mathrm{Var}$, la PLS trie par $\mathrm{Cov}$ : sur des données où la cible vit dans une direction de *faible* variance, les deux méthodes divergent frontalement.",,,,,,,,3d1f720c5d8b984fd3beba702f842330c07fb7a84650e577beaaacb3260668d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb,3c80fa44,markdown,fr,c073e1e43f59cef1,"## 1. Données — p > n, collinéarité par blocs, split reproductible
 
 Construction synthétique bornée et contrôlée : $n = 160$ observations ($120$ train / $40$ test), $p = 205$ variables en **deux blocs** —
@@ -21705,9 +21705,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-
     moment=""apres"",
 )
 ",,,,,,,,f99aa8c474a478a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb,a256b9ed,markdown,fr,04bd5e56f62760a2,"# 2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb,a256b9ed,markdown,fr,054aeb9b0b409300359e3c9419db3b6c044a635f42fcd36ad73e887736794278,"# 2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances
 
-**Navigation** : [<< MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | [2.5c-Equite-Sous-Groupes →](MLC-05c-Equite-Sous-Groupes-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
+**Navigation** : [<< MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | [MLC-05c-Equite-Sous-Groupes-Python →](MLC-05c-Equite-Sous-Groupes-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
 
 **Kernel** : Python 3
 
@@ -21737,7 +21737,7 @@ Ce notebook s'intercale entre 2.5 et 2.6 : nous restons dans le supervisé proba
 
 
 **Durée indicative** : 60–90 minutes avec les trois exercices. La classe 1 est bénigne ; les décisions coût/bénéfice sont une abstraction pédagogique.
-",,,,,,,,04bd5e56f62760a2,,,,,,,,,,,,,,,
+",,,,,,,,054aeb9b0b409300359e3c9419db3b6c044a635f42fcd36ad73e887736794278,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb,8787d89e,code,fr,bbe7117f2c632eb5,"import warnings
 
 def _warn_no_path(message, category, filename, lineno, file=None, line=None):
@@ -22212,9 +22212,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Proba
 
 Ces références et leurs descriptions sont reprises du notebook Python versionné ; cette campagne de portage ne revendique pas une nouvelle lecture indépendante des publications.
 ",,,,,,,,2f0de802b0029e8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb,45609ce6,markdown,fr,64fdb4d08a8abfc7,"# 2.5c — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb,45609ce6,markdown,fr,aa0e6bc3ecfd63368492617761d1727536da5b32a5a9db05593a5159606890b5,"# 2.5c — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas
 
-**Navigation** : [<< MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-Python.ipynb) | [2.5d-Derive-Distribution-Deploiement →](MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
+**Navigation** : [<< MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-Python.ipynb) | [MLC-05d-Derive-Distribution-Deploiement-Python →](MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
 
 **Kernel** : Python 3 · **Duree indicative** : 60–90 min avec les exercices
 
@@ -22248,7 +22248,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Position dans l'arc pedagogique
 
-Ce notebook prolonge l'**unite donnees desequilibrees + calibration + analyse d'erreurs** sans les dupliquer. La parite demographique joue le meme role qu'un taux de base asymetrique (notebook 2.13) : reveler ce que la moyenne cache. L'equite s'ajoute aux trois metriques classiques (accuracy, calibration, discrimination) comme une **quatrieme exigence** qu'aucune des trois ne garantit.",,,,,,,,64fdb4d08a8abfc7,,,,,,,,,,,,,,,
+Ce notebook prolonge l'**unite donnees desequilibrees + calibration + analyse d'erreurs** sans les dupliquer. La parite demographique joue le meme role qu'un taux de base asymetrique (notebook 2.13) : reveler ce que la moyenne cache. L'equite s'ajoute aux trois metriques classiques (accuracy, calibration, discrimination) comme une **quatrieme exigence** qu'aucune des trois ne garantit.",,,,,,,,aa0e6bc3ecfd63368492617761d1727536da5b32a5a9db05593a5159606890b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb,f2243ca2,code,fr,398e3f6f56cea22d,"import warnings
 
 def _warn_no_path(message, category, filename, lineno, file=None, line=None):
@@ -68418,8 +68418,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Gener
 - [MLC-03c-Regression-Grande-Dimension-Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb) — la suite immédiate : régresser quand `p` dépasse `n`.
 - [MLC-03d-Modele-Gaussien-LDA-QDA-Python](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) — l'autre famille générative : gaussienne cette fois, avec covariances complètes au lieu de l'indépendance.
 - [MLC-03-Regression-lineaire-logistique-Python](MLC-03-Regression-lineaire-logistique-Python.ipynb) — la référence de la régression logistique confrontée ici.",,,,,,,,18d21c2acefdc677,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb,19a69fd9,markdown,fr,27c3b4356652bbf3,"# Régression en grande dimension — quand p > n : ridge, PCR, PLS
-**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [2.3d-Modele-Gaussien →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | [Index 02-ML-Cours](README.md) | [Version Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb,19a69fd9,markdown,fr,048902d447ff45a3db6c808cdc533d149ab4d25e1bffbe8d3c172511efecc6ce,"# Régression en grande dimension — quand p > n : ridge, PCR, PLS
+**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [MLC-03d-Modele-Gaussien-LDA-QDA-Python →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | [Index 02-ML-Cours](README.md) | [Version Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb)
 
 
 [← 2.3 Régression linéaire/logistique](MLC-03-Regression-lineaire-logistique-Python.ipynb) | [← 2.6 Clustering & ACP](MLC-06-Clustering-KMeans-PCA-Python.ipynb) | [↑ Série](README.md)
@@ -68431,7 +68431,7 @@ Le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb) diagnostiquait l'in
 
 [Jumeau Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb)
 
-**Environnement C#** : Python.NET doit trouver une bibliothèque CPython et les paquets NumPy/scikit-learn ; selon l’installation, définir `PYTHONNET_PYDLL`, `PYTHONHOME` et `PYTHONPATH`. C# orchestre les plis et calcule les métriques ; les véritables estimateurs sklearn fournissent OLS, RidgeCV, PCA/PCR et PLS NIPALS.",,,,,,,,27c3b4356652bbf3,,,,,,,,,,,,,,,
+**Environnement C#** : Python.NET doit trouver une bibliothèque CPython et les paquets NumPy/scikit-learn ; selon l’installation, définir `PYTHONNET_PYDLL`, `PYTHONHOME` et `PYTHONPATH`. C# orchestre les plis et calcule les métriques ; les véritables estimateurs sklearn fournissent OLS, RidgeCV, PCA/PCR et PLS NIPALS.",,,,,,,,048902d447ff45a3db6c808cdc533d149ab4d25e1bffbe8d3c172511efecc6ce,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb,3c80fa44,markdown,fr,c073e1e43f59cef1,"## 1. Données — p > n, collinéarité par blocs, split reproductible
 
 Construction synthétique bornée et contrôlée : $n = 160$ observations ($120$ train / $40$ test), $p = 205$ variables en **deux blocs** —
@@ -69197,9 +69197,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande
 - **Pedregosa, F. et al. (2011).** *Scikit-learn: machine learning in Python.* JMLR 12. `RidgeCV`, `PCA`, `PLSRegression`, `cross_val_predict`.
 Les références bibliographiques sont reprises de la source versionnée du cours ; aucune lecture des publications n’est présumée pour la présente comparaison.
 ",,,,,,,,dfc03956b1003ce8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb,19a69fd9,markdown,fr,289493aecb497b21,"# 2.3c — Régression en grande dimension : quand p > n (ridge, PCR, PLS)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb,19a69fd9,markdown,fr,567d79987db31e9e31de7b38059191dc50cab6a376c6cf7a6ebf27a2b93c16d9,"# 2.3c — Régression en grande dimension : quand p > n (ridge, PCR, PLS)
 
-**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [2.3d-Modele-Gaussien →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | Version Python : [MLC-03c-Regression-Grande-Dimension-Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb) | [Index](../README.md)
+**Navigation** : [<< 2.3b Naive Bayes](MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | [MLC-03d-Modele-Gaussien-LDA-QDA-Python →](MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | Version Python : [MLC-03c-Regression-Grande-Dimension-Python](MLC-03c-Regression-Grande-Dimension-Python.ipynb) | [Index](../README.md)
 
 **Kernel** : Rust (evcxr)
 
@@ -69214,7 +69214,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande
 
 Le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb) diagnostiquait l'instabilité d'OLS sous colinéarité (VIF 52) et renvoyait en une phrase à la régularisation ridge. Le [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) enseignait l'ACP comme réduction **non supervisée**. Ce notebook ouvre le régime que ni l'un ni l'autre n'exécute : **p > n**, où OLS devient indéterminée, et où la question n'est plus seulement *pénaliser* (ridge) mais *réduire* — sur des composantes **ignorant la cible** (PCR) ou **l'utilisant** (PLS).
 
-**Concept central** : une direction $u$ de $X$ vaut pour la prédiction dans la mesure où $\mathrm{Cov}(Y, Xu)$ est grande — pas où $\mathrm{Var}(Xu)$ est grande. L'ACP trie par $\mathrm{Var}$, la PLS trie par $\mathrm{Cov}$ : sur des données où la cible vit dans une direction de *faible* variance, les deux méthodes divergent frontalement.",,,,,,,,289493aecb497b21,,,,,,,,,,,,,,,
+**Concept central** : une direction $u$ de $X$ vaut pour la prédiction dans la mesure où $\mathrm{Cov}(Y, Xu)$ est grande — pas où $\mathrm{Var}(Xu)$ est grande. L'ACP trie par $\mathrm{Var}$, la PLS trie par $\mathrm{Cov}$ : sur des données où la cible vit dans une direction de *faible* variance, les deux méthodes divergent frontalement.",,,,,,,,567d79987db31e9e31de7b38059191dc50cab6a376c6cf7a6ebf27a2b93c16d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb,3c80fa44,markdown,fr,d034d194aeabc5a3,"## 1. Données — p > n, colinéarité par blocs, split reproductible
 
 Construction synthétique bornée et contrôlée : $n = 160$ observations ($120$ train / $40$ test), $p = 205$ variables en **deux blocs** —
@@ -81229,9 +81229,9 @@ Il échange faux positifs et faux négatifs ; le choix dépend du coût des erre
 
 [Calibration des probabilités](MLC-05b-Calibration-Probabilites-Python.ipynb) distingue classement et fiabilité des scores.
 ",,,,,,,,dfd3d95cf8d4d947,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb,a256b9ed,markdown,fr,cbb87aab1bca062e,"# 2.5b — C# — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb,a256b9ed,markdown,fr,7adbf3ba1a51eed12d49c6217912302a22a1d918e94aa4dceab2f08648bcbfee,"# 2.5b — C# — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances
 
-**Navigation** : [<< MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | [2.5c-Equite-Sous-Groupes →](MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
+**Navigation** : [<< MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | [MLC-05c-Equite-Sous-Groupes-CSharp →](MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
 
 **Kernel** : .NET Interactive — C#
 
@@ -81264,7 +81264,7 @@ Ce notebook s'intercale entre 2.5 et 2.6 : nous restons dans le supervisé proba
 
 
 **Politique de portage.** Les vrais modèles `StandardScaler`, `LogisticRegression`, `RandomForestClassifier` et `IsotonicRegression` sont appelés via Python.NET 3.1.0 (CPython compatible et `numpy`, `scikit-learn` installés). C# orchestre les cinq fits OOF et calcule binning, ECE, Brier, AUC, gains et figures SVG. NumPy fournit les mêmes données et indices seedés pour comparer les langages. Aucun carnet Python complet n’est encapsulé.
-",,,,,,,,cbb87aab1bca062e,,,,,,,,,,,,,,,
+",,,,,,,,7adbf3ba1a51eed12d49c6217912302a22a1d918e94aa4dceab2f08648bcbfee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb,8787d89e,code,fr,7fccd0972ff5bc02,"// CPython fournit les vrais estimateurs sklearn ; les métriques et figures restent natives.
 #r ""nuget: pythonnet, 3.1.0""
 #load ""../../../Config/PythonNetLoader.cs""
@@ -81911,9 +81911,9 @@ Ses plateaux peuvent créer des ex æquo même si la transformation est monotone
 
 [Validation et métriques](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) rappelle le rôle de l’AUC et des seuils.
 ",,,,,,,,3087049ab22540a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb,45609ce6,markdown,fr,6aad164cb728e0cc,"# 2.5c — C# — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb,45609ce6,markdown,fr,6d11870056240f18fac5755334e69191dfb48157b6662b0017c33f4134fa4c8b,"# 2.5c — C# — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas
 
-**Navigation** : [<< MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-CSharp.ipynb) | [2.5d-Derive-Distribution-Deploiement →](MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
+**Navigation** : [<< MLC-05b-Calibration-Probabilites-CSharp](MLC-05b-Calibration-Probabilites-CSharp.ipynb) | [MLC-05d-Derive-Distribution-Deploiement-Python →](MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | [Index](README.md) | [MLC-06-Clustering-KMeans-PCA-Python >>](MLC-06-Clustering-KMeans-PCA-Python.ipynb)
 
 **Kernel** : .NET Interactive — C# · **Duree indicative** : 60–90 min avec les exercices
 
@@ -81950,7 +81950,7 @@ A la fin de ce notebook, vous saurez :
 Ce notebook prolonge l'**unite donnees desequilibrees + calibration + analyse d'erreurs** sans les dupliquer. La parite demographique joue le meme role qu'un taux de base asymetrique (notebook 2.13) : reveler ce que la moyenne cache. L'equite s'ajoute aux trois metriques classiques (accuracy, calibration, discrimination) comme une **quatrieme exigence** qu'aucune des trois ne garantit.
 
 **Politique de portage.** Python.NET 3.1.0 appelle les vrais `LogisticRegression`, `CalibratedClassifierCV` et `FrozenEstimator` (CPython compatible, NumPy et scikit-learn >=1.6). NumPy/sklearn fournissent les mêmes tirages et indices de séparation. C# calcule confusion, métriques, 200 bootstraps, bins quantiles, reweighting, recherche des 95 seuils, intervalles Wilson et figures SVG. Les modèles n’engloutissent pas le parcours pédagogique dans un wrapper Python.
-",,,,,,,,6aad164cb728e0cc,,,,,,,,,,,,,,,
+",,,,,,,,6d11870056240f18fac5755334e69191dfb48157b6662b0017c33f4134fa4c8b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb,f2243ca2,code,fr,7bbbd68a01a90524,"// CPython fournit les vrais estimateurs sklearn ; les métriques et figures restent natives.
 #r ""nuget: pythonnet, 3.1.0""
 #load ""../../../Config/PythonNetLoader.cs""

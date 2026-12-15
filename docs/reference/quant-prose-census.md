@@ -1,6 +1,6 @@
 # Quant-prose cross-family census (#9434, item 1)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 Recensement chiffré des valeurs quantitatives écrites en dur dans les cellules markdown des notebooks, classées selon la ligne de partage codifiée par #9434 (acceptance item 4, #9958 MERGED).
 
@@ -102,7 +102,7 @@ Recensement chiffré des valeurs quantitatives écrites en dur dans les cellules
 | `MyIA.AI.Notebooks\ML\ML.Net\ML-6-ONNX-Python.ipynb` | 32 |
 | `MyIA.AI.Notebooks\ML\ML.Net\ML-6-ONNX.ipynb` | 24 |
 | `MyIA.AI.Notebooks\ML\DataScienceWithAgents\01-Python-For-Data-Science\notebooks\1.2-Manipulation_de_Donnees_avec_NumPy.ipynb` | 22 |
-| `MyIA.AI.Notebooks\ML\DataScienceWithAgents\02-ML-Cours\2.5-Biais-Variance-CV-ROC.ipynb` | 22 |
+| `MyIA.AI.Notebooks\ML\DataScienceWithAgents\02-ML-Cours\MLC-05-Biais-Variance-CV-ROC-Python.ipynb` | 22 |
 | `MyIA.AI.Notebooks\ML\ML.Net\ML-4-Evaluation-Python.ipynb` | 20 |
 
 ### OTHER (drainable total = 21)
@@ -129,11 +129,11 @@ Recensement chiffré des valeurs quantitatives écrites en dur dans les cellules
 
 | Notebook | Drainable |
 |---|---|
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-12-Backtesting-Analysis.ipynb` | 47 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-28-Market-Regime-Detection.ipynb` | 43 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-31-Transformer-Training.ipynb` | 41 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-17-Sentiment-Analysis.ipynb` | 36 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-10-Risk-Portfolio-Management.ipynb` | 35 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-12-Backtesting-Analysis-Python.ipynb` | 47 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-28-Market-Regime-Detection-Python.ipynb` | 43 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-31-Transformer-Training-Python.ipynb` | 41 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-17-Sentiment-Analysis-Python.ipynb` | 36 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 35 |
 
 ### RL (drainable total = 143)
 
