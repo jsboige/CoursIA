@@ -124,6 +124,12 @@ EXCLUDED_FILES = frozenset({
     # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
     # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    # Le docstring d'un test qui cite, comme mesure HISTORIQUE datee
+    # (2026-08-31), un chemin que le renommage SemanticKernel (#31806, PR
+    # #32265) deplace : `Créateur de mail personnalisé.ipynb` en forme `tail`.
+    # La citation est la preuve du test (48 orphelins -> 47), pas un lien
+    # vivant : meme classe que `test_rename_notebooks.py` ci-dessus.
+    "scripts/notebook_tools/tests/test_pedagogy_density_orphans.py",
     # Script one-shot ARCHIVE (son en-tete dit `main()` abandonne), pas un
     # consommateur vivant : il nomme `10_LocalLlama.ipynb`, renomme par la
     # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
