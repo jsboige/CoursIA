@@ -348,7 +348,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # du renommage T4 (#25008) -- leur valeur ne derive pas avec le depot.
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
-        motif=re.compile(r"QC-Py-24-Autoencoders-Anomaly \(11 cells added"),
+        motif=re.compile(
+            r"QC-Py-24-Autoencoders-Anomaly(?:-Python)? \(11 cells added"
+        ),
         raison=(
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-24. Provenance historique declaree "
@@ -371,6 +373,20 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-23. Provenance historique, meme "
             "classe que l'entree QC-Py-24 ci-dessus."
+        ),
+    ),
+    # Audit date du 2026-08-13 (#10678) : l'en-tete de section compte les
+    # constats releves dans ce carnet ce jour-la. La ligne reapparait en ajout
+    # par le seul renommage canonique de la serie QC Python (#31813), qui
+    # reecrit le chemin du carnet ; le nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"QC-Py-08-Multi-Asset-Strategies(?:-Python)?\.ipynb` \(1 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
     ArtifactExemption(

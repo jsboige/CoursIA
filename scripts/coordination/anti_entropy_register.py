@@ -383,7 +383,7 @@ REGISTRE: tuple[Entree, ...] = (
         # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
         # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
         # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
-        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # l'instrument corrige 1 : DecPyMC-07-Sequential-Python, au nom canonique
         # sans index, y etait `ambigu` pour un noyau mesure et publie mais
         # absent de la table ; le dernier qui reste nomme sa raison
         # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans

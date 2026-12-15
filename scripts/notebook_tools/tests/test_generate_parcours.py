@@ -612,7 +612,7 @@ class TestActuariatManifest:
             detour = next(group for group in compiled["groups"]
                           if group["id"] == "validation-hors-echantillon")
             qc = detour["notebooks"][-1]
-            assert qc["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
+            assert qc["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb"
             assert qc["execution_constraints"]["requires_cloud"] is True
 
     def test_oracle_reads_catalogue_alteration_moves_sum(self):
@@ -650,7 +650,7 @@ class TestActuariatManifest:
         baseline = _expected_total_minutes(manifest, catalog, accretions,
                                            notebook_paths=accretion_paths)
         target = next(entry for entry in catalog
-                      if entry["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb")
+                      if entry["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb")
         target["duree_estimee"] = "1h"  # 45min -> 1h, +15min
         after = _expected_total_minutes(manifest, catalog, accretions,
                                         notebook_paths=accretion_paths)

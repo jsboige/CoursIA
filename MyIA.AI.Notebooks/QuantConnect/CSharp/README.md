@@ -19,8 +19,8 @@ les différences connues entre les deux côtés.
 
 | Carnet | Rattaché à | Ce qu'on y apprend |
 |--------|------------|--------------------|
-| [QC-06b-Valorisation-Derives-CSharp](QC-06b-Valorisation-Derives-CSharp.ipynb) | [06b Python](../Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Le port C# du carnet de valorisation from-scratch : mêmes moteurs, mêmes verdicts, en .NET |
-| [QC-12b-Validite-Backtests-CSharp](QC-12b-Validite-Backtests-CSharp.ipynb) | [12b Python](../Python/QC-Py-12b-Backtest-Validity.ipynb) | Le port C# du carnet de validité du backtest : mêmes calculs analytiques au dixième, simulations propres à son générateur, et ce que la source du moteur ajoute au seuil du PSR |
+| [QC-06b-Valorisation-Derives-CSharp](QC-06b-Valorisation-Derives-CSharp.ipynb) | [06b Python](../Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) | Le port C# du carnet de valorisation from-scratch : mêmes moteurs, mêmes verdicts, en .NET |
+| [QC-12b-Validite-Backtests-CSharp](QC-12b-Validite-Backtests-CSharp.ipynb) | [12b Python](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) | Le port C# du carnet de validité du backtest : mêmes calculs analytiques au dixième, simulations propres à son générateur, et ce que la source du moteur ajoute au seuil du PSR |
 
 Le jumeau Python se lit d'abord : la version C# en reprend le contrat et les
 mesures, et n'y ajoute — outre le langage d'exécution — que ce qui se lit dans
