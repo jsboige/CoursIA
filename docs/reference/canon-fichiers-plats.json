@@ -62,9 +62,9 @@
     {
       "path": "scripts/notebook_tools/twin_pairs.d",
       "exception": "structure",
-      "measured_direct_files": 4,
+      "measured_direct_files": 1,
       "rule": "Registre append-only : une fiche d'intention par paire et un dossier d'audits par paire (#8542, #9399). Depuis #31742 le registre est le miroir de l'arborescence des carnets : il n'est plus plat, la classe est « structure ».",
-      "measured_note": "4 fichiers directs restés à plat (_schema.yaml et 3 fiches) et 18 sous-dossiers de premier niveau après la migration (#31742) ; 606 fiches et 7387 audits répartis sur 5 niveaux de profondeur.",
+      "measured_note": "1 fichier direct (_schema.yaml, la documentation du registre) et 14 sous-dossiers de premier niveau après la migration (#31742) ; 607 fiches et 7407 audits répartis sur 4 niveaux de profondeur (2 à 5).",
       "measured_direct_files_at": "2026-12-15"
     }
   ],

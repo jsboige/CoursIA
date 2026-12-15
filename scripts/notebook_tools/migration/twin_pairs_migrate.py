@@ -26,6 +26,12 @@ distinctes a tort.
 
 Rejouable : une fiche deja a sa destination est ignoree. `--dry-run` (defaut)
 ne deplace rien ; `--apply` execute les `git mv`.
+
+Emplacement : `scripts/notebook_tools/migration/`, et non la racine de
+`scripts/notebook_tools/` -- le cliquet `check_flat_dirs.py` refuse
+qu'une PR ajoute un fichier DIRECT dans un repertoire de classe
+`structure` (`scripts/notebook_tools` en fait partie) : l'instrument de
+migration passe donc dans un sous-repertoire.
 """
 from __future__ import annotations
 
@@ -35,14 +41,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from twin_pairs_layout import (
     discover_fiches,
     invalidate_descriptor_cache,
     placement_destination,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "twin_pairs.d"
 MYIA = REPO_ROOT / "MyIA.AI.Notebooks"
 
