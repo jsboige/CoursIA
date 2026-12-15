@@ -969,6 +969,7 @@ jobs:
             tests \
             scripts/notebook_tools/tests \
             scripts/lean/tests \
+            scripts/coordination/tests \
             scripts/translation/tests \
             scripts/audit/tests \
             scripts/fallacy_detection/tests \
