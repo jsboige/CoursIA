@@ -145,6 +145,7 @@ import lake_matrix_dispatch  # noqa: E402
 import lean_build_attestation as attestation  # noqa: E402
 
 import attest_build_targets  # noqa: E402
+import guest_root as guest  # noqa: E402
 
 DEFAULT_REPO = "jsboige/CoursIA"
 MANIFEST_PATH = LEAN_DIR / "ci_lakes.json"
@@ -1385,7 +1386,8 @@ def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
 def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
                     stdout_file: Path, stderr_file: Path,
                     budget: int = DEFAULT_BUILD_BUDGET,
-                    backend: str = "native") -> list[str]:
+                    backend: str = "native",
+                    guest_cwd: str | None = None) -> list[str]:
     """Charge de l'organe canonique `lean_exec.py`, avec la commande en payload.
 
     Le `payload` est ce que l'ORGANE lancera sous le budget commun
@@ -1399,8 +1401,16 @@ def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
     EXPLICITEMENT : la valeur implicite de `lean_exec` (2) ne couvre pas le
     parallélisme qu'il accorde par defaut (`cpu // 4`), et c'est cette
     contradiction qui a fait tuer des lake builds multi-modules (#26480).
+
+    `guest_cwd` = lac RESIDENT dans l'invite : la racine POSIX remplace le
+    `--cwd` hote, et l'organe y pose la cle d'epinglage sur la FORME POSIX
+    (d'ou l'absence de bascule : ni `--repin`, ni purge -- #32283).
     """
     organ = "lean_exec.py"
+    cwd_args = (
+        ["--guest-cwd", str(guest_cwd)] if guest_cwd
+        else ["--cwd", str(lake_dir)]
+    )
     return [
         sys.executable,
         str(LEAN_DIR / organ),
@@ -1413,8 +1423,7 @@ def _lean_exec_argv(payload: list[str], *, lake_dir: Path, timeout: float,
         str(budget),
         "--caller",
         "attest_local_build",
-        "--cwd",
-        str(lake_dir),
+    ] + cwd_args + [
         "--stdout-file",
         str(stdout_file),
         "--stderr-file",
@@ -1467,7 +1476,8 @@ def run_lake_build(lake_dir: Path, timeout: float,
                    jobs: int = DEFAULT_BUILD_JOBS,
                    budget: int = DEFAULT_BUILD_BUDGET,
                    targets: list[str] | None = None,
-                   backend: str = "native") -> dict:
+                   backend: str = "native",
+                   guest_cwd: str | None = None) -> dict:
     """`lake build` borne via `lean_exec.py` (l'organe de build existant).
 
     Le payload `lake build` est un **PAYLOAD** : il est passe a l'organe
@@ -1498,6 +1508,7 @@ def run_lake_build(lake_dir: Path, timeout: float,
             stderr_file=stderr_file,
             budget=budget,
             backend=backend,
+            guest_cwd=guest_cwd,
         )
         env = {**os.environ, "LEAN_EXEC_JOBS": str(jobs)}
         proc = _run(cmd, timeout=timeout + 120.0, env=env)
@@ -1739,6 +1750,88 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
     return result
 
 
+def build_guest_lake(lake: dict, guest_root: str, head: str, timeout: float,
+                     jobs: int = DEFAULT_BUILD_JOBS,
+                     budget: int = DEFAULT_BUILD_BUDGET,
+                     targets: list[str] | None = None,
+                     backend: str = "wsl") -> dict:
+    """Construit le lake DANS l'invite, sur une racine RESIDENTE (#32283).
+
+    Le contrat tient en quatre gestes, tous portes par
+    `scripts/lean/guest_root.py` :
+
+    1. la SONDE de la racine (lac, toolchain, cache chaud) ;
+    2. la SYNCHRONISATION des sources trackees de la tete -- sans elle,
+       l'organe attesterait un arbre residue, pas le code de la PR ;
+    3. la MESURE, dans l'invite, du chemin d'ecriture le plus long : c'est
+       la forme physique qui decide du plafond mesure ;
+    4. le BUILD, par l'organe (`lean_exec.py run --guest-cwd`).
+
+    Les pivots NATIFS ne sont ni lus ni ecrits : le cache chaud est celui
+    de l'invite, et l'epinglage est pose sur la forme POSIX de la racine
+    (d'ou l'absence de `--repin` et de purge).
+    """
+    try:
+        root = guest.normalize_guest_root(guest_root)
+    except guest.GuestRootError as exc:
+        return {
+            "lake": lake["lake"], "ok": False,
+            "reason": "racine invite refusee : {}".format(exc),
+        }
+    result: dict = {
+        "lake": lake["lake"],
+        "ok": False,
+        "targets": list(targets or []),
+        "cache": "guest",
+        "guest_root": root,
+    }
+    probe = guest.probe_guest_root(root)
+    result["guest_probe"] = probe
+    if not probe.get("ok"):
+        result["reason"] = probe.get("reason") or "racine invite inutilisable"
+        return result
+    sync = guest.sync_guest_sources(
+        REPO_ROOT, head, lake["project-path"], root)
+    result["guest_sync"] = {k: v for k, v in sync.items() if k != "data"}
+    if not sync.get("ok"):
+        result["reason"] = sync.get("reason") or "synchronisation impossible"
+        return result
+    mesure = guest.measure_guest_write_path(root)
+    result["guest_write_path"] = mesure
+    if not mesure.get("within_limit"):
+        result["reason"] = (
+            "chemin d'ecriture mesure dans l'invite : {} caracteres "
+            "(plafond {}) -- cette racine n'est pas assez courte".format(
+                mesure.get("longest"), LEAN_WRITE_MAX_PATH)
+        )
+        return result
+    payload = run_lake_build(Path(), timeout, jobs=jobs, budget=budget,
+                             targets=targets, backend=backend,
+                             guest_cwd=root)
+    result.update(
+        {
+            "exit_code": payload.get("exit_code"),
+            "status": payload.get("status"),
+            "jobs": payload.get("jobs"),
+            "duration_s": payload.get("duration_s"),
+            "orphans": payload.get("orphans") or [],
+            "stdout_tail": payload.get("stdout_tail", "")[-2000:],
+            "stderr_tail": payload.get("stderr_tail", "")[-2000:],
+            "errors": payload.get("errors") or [],
+            "budget_violation": payload.get("budget_violation"),
+            "granted_jobs": payload.get("granted_jobs"),
+            "budget": payload.get("budget"),
+        }
+    )
+    result["ok"] = payload.get("exit_code") == 0
+    violation = payload.get("budget_violation")
+    if violation:
+        result["reason"] = build_failure_reason(payload, violation)
+    elif not result["ok"]:
+        result["reason"] = build_failure_reason(payload)
+    return result
+
+
 def post_attestation(repo: str, pr: int, body: str) -> str:
     """Poste le commentaire d'attestation. Retourne son identifiant.
 
@@ -1834,6 +1927,20 @@ def _attestation_extra(
                 "deferral CI.".format(lake)
             )
             continue
+        guest_build = build.get("guest_root")
+        if guest_build:
+            # Le build a ete fait DANS l'invite, sur une racine
+            # RESIDENTE : le dire, c'est nommer ce qui a ete prouve (et
+            # le chemin d'ecriture mesure, qui est la raison d'etre).
+            mesure = build.get("guest_write_path") or {}
+            lines.append(
+                "Lake `{}` : build dans l'invite, racine **residente** `{}` "
+                "-- chemin d'ecriture mesure {} caracteres (plafond {}), "
+                "sources synchronisees a la tete citee.".format(
+                    lake, guest_build, mesure.get("longest"),
+                    LEAN_WRITE_MAX_PATH,
+                )
+            )
         targets = build.get("targets") or []
         scope = build.get("scope") or {}
         if not targets:
@@ -1925,9 +2032,15 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             budget: int = DEFAULT_BUILD_BUDGET,
             modules_mode: str = MODULES_AUTO,
             cache_root: Path | None = None,
-            backend: str = "native") -> dict:
+            backend: str = "native",
+            guest_root: str | None = None) -> dict:
     """Certifie la PR : worktree, builds bornes, attestation postee sur
-    SUCCESS."""
+    SUCCESS.
+
+    `guest_root` = lac RESIDENT dans l'invite (forme POSIX). Ce chemin ne
+    touche ni les pivots natifs ni le cache chaud de l'hote : le build se
+    fait dans l'invite, sur une racine dont le chemin d'ecriture est sous
+    le plafond mesure (#32283)."""
     started = time.time()
     login = current_login()
     if login != attestation.ATTESTATION_AUTHOR:
@@ -1945,6 +2058,14 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             "couple (jobs={}, budget={}) incoherent : {}".format(
                 jobs, budget, incoherence
             )
+        )
+    if guest_root and backend != "wsl":
+        # Une racine invite n'existe que dans l'invite : seul `wsl` la
+        # rejoint. Le refus est explicite, jamais un repli natif qui
+        # viserait le cache du mauvais backend.
+        raise OrganError(
+            "racine invite ({}) : le backend `{}` ne la rejoint pas -- "
+            "relancer avec `--backend wsl`".format(guest_root, backend)
         )
     head = pr_head(repo, pr)
     files = pr_files(repo, pr)
@@ -1969,6 +2090,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         "jobs": jobs,
         "budget": budget,
         "modules_mode": modules_mode,
+        "guest_root": guest_root,
         # Le budget de temps applique a CHAQUE lake : le verdict doit dire
         # quel temps a ete accorde, pas seulement que le build a echoue.
         "lake_timeouts": {
@@ -2013,6 +2135,38 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             entry = {"lake": lake["lake"]}
             entry.update(scope)
             result["scope"].append(entry)
+        if guest_root:
+            # Verdict de RACINE INVITE : la sonde de l'invite et la mesure
+            # du chemin d'ecriture qu'elle porte. Ni pivot natif, ni cache
+            # hote : le cache chaud est celui de l'invite.
+            probe = guest.probe_guest_root(guest_root)
+            mesure = guest.measure_guest_write_path(guest_root)
+            result["cache_check"] = [{
+                "lake": lake["lake"],
+                "ok": bool(probe.get("ok")),
+                "reason": probe.get("reason", ""),
+                "checks": ["invite:racine", "invite:lakefile",
+                           "invite:lean-toolchain", "invite:packages"],
+                "pivot": None,
+                "guest_root": probe.get("root"),
+                "toolchain": probe.get("toolchain_version", ""),
+            } for lake in lakes]
+            result["guest_write_path"] = mesure
+            result["ok"] = bool(probe.get("ok")) and bool(
+                mesure.get("within_limit"))
+            if result["ok"]:
+                result["reason"] = (
+                    "racine invite prete, chemin d'ecriture mesure {} "
+                    "caracteres (plafond {})".format(
+                        mesure.get("longest"), LEAN_WRITE_MAX_PATH)
+                )
+            else:
+                result["reason"] = probe.get("reason") or (
+                    "chemin d'ecriture mesure dans l'invite : {} caracteres "
+                    "(plafond {})".format(
+                        mesure.get("longest"), LEAN_WRITE_MAX_PATH)
+                )
+            return result
         # Le dry-run rend le verdict de cache SANS construire ni modifier
         # quoi que ce soit : c'est ce qui prouve, avant meme le build, que
         # le cache chaud s'applique a ce lake (ou nomme le paquet fautif).
@@ -2146,6 +2300,39 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         cache_root_dir = build_cache_root(cache_root)
         for lake in lakes:
             lake_dir = worktree / lake["project-path"]
+            if guest_root:
+                # Lac RESIDENT dans l'invite : ni pivot natif, ni jonction
+                # de cache -- le cache chaud est celui de l'invite, et
+                # l'epinglage est pose sur la forme POSIX de la racine.
+                # Les CIBLES sont resolues sur le worktree de la tete,
+                # comme dans le chemin natif : c'est la tete qui est
+                # attestee.
+                targets: list[str] | None = None
+                scope = {}
+                if modules_mode == MODULES_AUTO:
+                    scope = attest_build_targets.resolve_targets(
+                        lake_dir,
+                        files,
+                        lake_prefix=str(lake["project-path"]).replace("\\", "/").rstrip("/") + "/",
+                    )
+                    if scope.get("ok"):
+                        targets = list(scope.get("targets") or [])
+                    else:
+                        targets = None
+                        scope = {"ok": False, "reason": scope.get("reason", "")}
+                guest_build = build_guest_lake(
+                    lake,
+                    guest_root,
+                    head,
+                    lake_timeout(lake, timeout),
+                    jobs=jobs,
+                    budget=budget,
+                    targets=targets,
+                    backend=backend,
+                )
+                guest_build["scope"] = scope
+                builds.append(guest_build)
+                continue
             if not _declared_packages(lake_dir):
                 direct = build_lake(
                     lake,
@@ -2396,6 +2583,18 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     ap.add_argument(
+        "--guest-root",
+        default=None,
+        help=(
+            "racine du lac RESIDENTE dans l'invite (forme POSIX, "
+            "/home/<user>/<dir>). Le build s'y fait, avec un chemin "
+            "d'ecriture sous le plafond mesure ({} caracteres) ; la cle "
+            "d'epinglage est cette forme POSIX, donc ni `--repin` ni purge, "
+            "et les pivots natifs restent intouches. Impose `--backend "
+            "wsl`.".format(LEAN_WRITE_MAX_PATH)
+        ),
+    )
+    ap.add_argument(
         "--measure-paths",
         action="store_true",
         help=(
@@ -2424,6 +2623,7 @@ def main(argv: list[str] | None = None) -> int:
             modules_mode=args.modules,
             cache_root=Path(args.cache_root) if args.cache_root else None,
             backend=args.backend,
+            guest_root=args.guest_root,
         )
     except OrganError as exc:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
