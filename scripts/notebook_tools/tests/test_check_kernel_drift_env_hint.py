@@ -236,6 +236,17 @@ def test_ict_pin_conflicts_with_a_313_base():
         "une base 3.9 est hebergee par >=3.9,<3.10 : aucun conflit a declarer"
     )
 
+    # Une base 3.8 peut suivre le pin 3.9 par une MONTÉE de version ;
+    # l'ancienne logique qualifiait à tort ce cas de DOWNGRADE.
+    older_base = ckd.canonical_env_hint(
+        nb, root=str(REPO_ROOT), base_language_version="3.8.0")
+    assert older_base is not None
+    assert "version_conflict" not in older_base
+    assert ckd._pinned_range_starts_above_base(
+        ">=3.9,<3.10", "3.8.0") is True
+    assert ckd._pinned_range_starts_above_base(
+        ">=3.9,<3.10", "3.13.14") is False
+
 
 def test_no_conflict_without_a_base_version():
     """Sans version de base, le hint garde exactement sa forme d'avant."""
