@@ -1451,7 +1451,7 @@ class TestAnchoredMotifs:
 # ---------------------------------------------------------------------------
 # 6c. Deplacement de frontiere (#22307)
 # ---------------------------------------------------------------------------
-# Forme mesuree sur #22187 (GenAI/Video/01-1-Video-Operations-Basics.ipynb) :
+# Forme mesuree sur #22187 (GenAI/Video/Video-01-1-Video-Operations-Basics-Python.ipynb) :
 # la cellule d'interpretation et l'en-tete de section cohabitaient dans UNE
 # cellule markdown ; la PR #17040 remonte l'interpretation dans la cellule de
 # lecture voisine et ne laisse que l'en-tete. Compte de cellules inchange,
