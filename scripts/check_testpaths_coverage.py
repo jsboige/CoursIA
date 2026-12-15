@@ -392,12 +392,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # par la jambe depuis #26242 étape 1 mais toujours absent de cette liste
     # (déclaration différée, #29450 tenait le fichier) -- écart de déclaration
     # à refermer par la lane qui porte cette étape.
+    # #30417 tranche 3 : `test_recipe_evolution.py` (26 tests) rejoint la jambe
+    # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
+    # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
+    # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",

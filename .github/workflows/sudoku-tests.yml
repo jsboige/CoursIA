@@ -62,11 +62,8 @@ name: Sudoku-DLX-Tests
 # Dixieme cible : `test_recipe_evolution.py` entre avec #30417 tranche 3
 # (`scripts/recipe_evolution.py`, evolution MGS des recettes a budget
 # d'evaluations egal, 26 tests). Sa declaration dans `WORKFLOW_COVERAGE` est
-# DIFFEREE : au moment de la livraison, le fichier
-# `scripts/check_testpaths_coverage.py` est encore touche par la PR ouverte
-# #31974 d'une autre lane (precedent etabli par la cinquieme cible : une
-# cible jouee sans declaration ne rougit pas le garde, mais l'entree est due
-# des que le fichier est libre).
+# faite dans cette PR : #31974 a fusionne le 2026-12-15 et rendu le fichier
+# `scripts/check_testpaths_coverage.py` libre.
 
 on:
   push:
