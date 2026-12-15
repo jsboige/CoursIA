@@ -116,7 +116,7 @@ Le projet s'étend au-delà du choix social pur vers la **théorie des mécanism
 
 ## Choix de conception et sources
 
-Les trois parcours progressifs Lean pour le choix social (ressources, prérequis, durées et notions par module) sont intégrés au [curriculum de formalisation symbolique](../../../../docs/curriculum/symbolic-formalization.md).
+Les trois parcours progressifs Lean pour le choix social (ressources, prérequis, durées et notions par module) sont intégrés au [curriculum de formalisation symbolique](../../../../docs/curriculum/symbolic-formalization.md). Le guide complet des prérequis — parcours détaillés avec durées et compétences cibles, prérequis Mathlib par module, carte des dépendances entre modules, glossaire Lean / choix social et points d'entrée rapides — est préservé dans [LEAN_PREREQUISITES.md](LEAN_PREREQUISITES.md).
 
 Le framework de ce lake utilise des préférences faibles `PrefOrder α` (réflexives,
 totales et transitives). La préférence stricte `P` et l'indifférence `I` dérivent
