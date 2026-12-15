@@ -286,6 +286,11 @@ Trois limites ** mesurees**, ecrites ici plutot que laissees au lecteur :
 
 ## Voir aussi
 
+- [`ict25-panel-persona-resultats.md`](ict25-panel-persona-resultats.md) — le
+  pilote GPU du bras `N-signal` (graine 0) exécuté le 2026-12-14 sous la garde
+  de charge : reproductibilité des métriques contre le rejeu commité, capacité
+  de la garde mesurée, coût d'une paire (bras, graine), et ce que ce pilote ne
+  dit pas
 - [notebook-conventions.md](../../.claude/rules/notebook-conventions.md) ·
   [sota-not-workaround.md](../../.claude/rules/sota-not-workaround.md) ·
   [anti-regression.md](../../.claude/rules/anti-regression.md)

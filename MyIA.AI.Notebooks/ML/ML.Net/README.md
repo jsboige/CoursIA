@@ -98,7 +98,7 @@ Le socle 05b est un **prérequis du parcours avancé** avant ML-05, et non un ap
 
 | # | Notebook | Ce qu'on y apprend | Durée |
 |---|----------|---------|-------|
-| TP | [TP-Prevision-Ventes-CSharp](TP-Prevision-Ventes-CSharp.ipynb) | Régression avec ML.NET + Infer.NET bayésien | 45-60 min |
+| TP | [ML-10-Prevision-Ventes-CSharp](ML-10-Prevision-Ventes-CSharp.ipynb) | Régression avec ML.NET + Infer.NET bayésien | 45-60 min |
 
 ## Parcours d'apprentissage
 
@@ -234,7 +234,7 @@ Avoir une intuition de ces concepts aidera, mais ils sont **expliqués dans les 
 | Nadeau-Bengio | t-test corrigé pour la validation croisée, face au t-test naïf sur les plis |
 | Taille d'effet, Bonferroni | « Significatif » n'est pas « important » ; correction des comparaisons multiples |
 
-### TP-Prevision-Ventes-CSharp
+### ML-10-Prevision-Ventes-CSharp
 
 | Section | Contenu |
 |---------|---------|
@@ -414,7 +414,7 @@ ML-04-Evaluation-CSharp (validation)
     |
 ML-04b-ModelComparison-Validity-Python (comparaison statistique, facultatif, Python)
     |
-TP-Prevision-Ventes-CSharp (application)
+ML-10-Prevision-Ventes-CSharp (application)
 ```
 
 ### Parcours avancé (ML.NET moderne)
@@ -561,7 +561,7 @@ Cette série vous a fait passer du **premier pipeline ML en C#** ([ML-01](ML-01-
 
 ### Prochaines étapes
 
-- **Approfondir l'incertitude** — le [TP capstone](TP-Prevision-Ventes-CSharp.ipynb) introduit la régression bayésienne via Infer.NET ; la série [Probas/Infer](../../Probas/Infer/README.md) en est le prolongement natural (même moteur probabiliste, même stack .NET).
+- **Approfondir l'incertitude** — le [TP capstone](ML-10-Prevision-Ventes-CSharp.ipynb) introduit la régression bayésienne via Infer.NET ; la série [Probas/Infer](../../Probas/Infer/README.md) en est le prolongement natural (même moteur probabiliste, même stack .NET).
 - **Aller plus loin en ML appliqué** — *Hands-On AI Trading* (cité en Ressources) montre ML.NET en production sur un pipeline de trading réel ; les notebooks [DataScienceWithAgents](../DataScienceWithAgents/README.md) (Python) donnent le contrepoint agentique du même métier.
 - **Déployer des LLM/NLP** — [ML-06 ONNX](ML-06-ONNX-CSharp.ipynb) ouvre la voie : servir BERT, Whisper ou d'autres modèles Hugging Face dans une appli .NET via ONNX Runtime, sans dépendance Python.
 
