@@ -2,7 +2,7 @@
 
 > REFERENCE — vivante — dernière révision 2026-12-15
 
-> **Statut v11 (2026-12-15, lane `myia-po-2025:CoursIA`) : tranche 9 — 54 branches `superseded`/`delivered` des tranches 7 et 8 SUPPRIMÉES du remote, sous bundle publié avant le geste ; 30 autres rendues à l'arbitrage.** Étape 3 du GO `c0208` d'ai-01. Les **85** lignes `superseded`/`delivered` des tranches 7 (classe E) et 8 (classe C) ont été **re-mesurées avant le geste** contre `main` `c2ee8648` : 84 encore sur le remote au même sha (1 déjà absente). **54** confirment leur jeton (50 `superseded`, 4 `delivered`) et sont supprimées, 0 échec, **2 154 → 2 100** têtes distantes. Les **30** autres **ne confirment plus** : leur contenu était sur `main` au 05/12 (ratio ≥ 0,99), `main` l'a réécrit ou retiré depuis (ratio 0 à 0,99 aujourd'hui). Elles ne sont pas touchées et portent `arbitration_pending_2026-12-15_tranche9`. Bundle `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8d…6de89e`, `git bundle verify` rc=0. Détail en [« v11 — la tranche 9 »](#v11--la-tranche-9--54-suppressions-sous-re-mesure-30-rendues-à-larbitrage-2026-12-15).
+> **Statut v11 (2026-12-15, lane `myia-po-2025:CoursIA`) : tranche 9 — 54 branches `superseded`/`delivered` des tranches 7 et 8 SUPPRIMÉES du remote, sous bundle publié avant le geste ; 30 autres rendues à l'arbitrage.** Étape 3 du GO `c0208` d'ai-01. Les **85** entrées `superseded`/`delivered` des tranches 7 (classe E) et 8 (classe C) ont été **re-mesurées avant le geste** contre `main` `c2ee8648` : 84 encore sur le remote au même sha (1 déjà absente). **54** confirment leur jeton (50 `superseded`, 4 `delivered`) et sont supprimées, 0 échec, **2 154 → 2 100** têtes distantes. Les **30** autres **ne confirment plus** : leur contenu était sur `main` au 05/12 (ratio ≥ 0,99), `main` l'a réécrit ou retiré depuis (ratio 0 à 0,99 aujourd'hui). Elles ne sont pas touchées et portent `arbitration_pending_2026-12-15_tranche9`. Bundle `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8d…6de89e`, `git bundle verify` rc=0. Détail en [« v11 — la tranche 9 »](#v11--la-tranche-9--54-suppressions-sous-re-mesure-30-rendues-à-larbitrage-2026-12-15).
 
 > **Statut v10 (2026-12-05, lane `myia-po-2026:CoursIA`) : tranche 8 — les lignes de classe C (`closed_unmerged`) portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** La v9 annonçait cette tranche (« même organe, sans changement de code ») ; la population mesurée est de **508** entrées (le chiffre de 416 était figé au plateau du 2026-11-29), **508/508 encore sur le remote**, **0 erreur REST**. Jetons : **433 `arbitration_pending`**, **73 `superseded`**, **1 `delivered`**, **1 `keep`**. La lecture a révélé **un défaut de l'organe** — un gitlink lu comme un blob, qui refusait la lecture entière au 306ᵉ/508 — corrigé, testé (57 passed) et documenté ci-dessous. Détail en [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
 
@@ -914,7 +914,7 @@ ai-01, en liste, chaque ligne qui ne se confirme pas, avec la question posée.
 
 ### La re-mesure avant le geste
 
-Population : les **85** lignes du manifeste v10 qui portent
+Population : les **85** entrées du manifeste v10 qui portent
 `superseded_2026-12-04_tranche7` (8), `delivered_2026-12-04_tranche7` (3),
 `superseded_2026-12-05_tranche8` (73) ou `delivered_2026-12-05_tranche8` (1).
 Jointure avec `git ls-remote --heads origin` le 2026-12-15 : **84** encore sur le
@@ -935,8 +935,9 @@ les 84 mesures chiffrées.
 | **Total** | **84** | 54 suppressions |
 
 Les 54 supprimées : **45** de classe C, **9** de classe E ; **21** sont des
-branches `wt/vibe-relay-*`. Les 50 `superseded` portent **3 480** lignes
-ajoutées, dont **3 472** déjà sur `main` (ratio minimal 0,9909). Les 4
+branches `wt/vibe-relay-*`. Les ajouts des 50 `superseded` sont déjà sur
+`main` à 99 % au moins (ratio minimal 0,9909) ; le décompte par branche est
+dans le bloc de re-mesure du JSON (champs `added` et `on_main_ratio`). Les 4
 `delivered` tiennent par une ancre de livraison, pas par le ratio :
 `feature/informationcalcul-subtrees` (tête ancêtre de `main`, ancre 1),
 `archive/22740-portage-22741` (PR #22811), `fix/26448-marathon-reserves` (PR
@@ -945,7 +946,8 @@ dont le commit de fusion est ancêtre de `main` et la tête égale au sha de la
 ligne (ancre 2).
 
 Le côté suppression, que la v10 demandait de lire avant tout repli : les 54
-diffs retirent **1 262** lignes absentes de `main`. Elles ne sont pas perdues :
+diffs retirent aussi du contenu absent de `main` (champ `deleted` du même
+bloc, par branche). Ce contenu n'est pas perdu :
 chaque tête est dans le bundle (ou ancêtre de `main`), et la ligne du manifeste
 garde son sha.
 
@@ -1049,7 +1051,7 @@ octets) : `D:\CoursIA-preservation\14238\` sur po-2025 et
 
 ### Vérification
 
-- Manifeste : **17 213** lignes avant et après (en-tête compris), en-tête
+- Manifeste : même nombre d'entrées avant et après, en-tête
   identique, **colonnes 1 à 5 identiques sur 17 212/17 212**, exactement **84**
   notes modifiées (54 `deleted_2026-12-15_tranche9`, 30
   `arbitration_pending_2026-12-15_tranche9`), arité 6 partout, gzip à
@@ -1207,7 +1209,7 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 ### v11 du manifeste (2026-12-15) — 54 suppressions sous re-mesure
 - Lane : `myia-po-2025:CoursIA`
 - Ordre : GO `c0208` d'ai-01 (issue #14238), étapes 3 (suppression des seules lignes `superseded`/`delivered`, bundle publié avant, re-mesure avant le geste) et 4 (les lignes non confirmées rendues en liste)
-- Re-mesure : `scripts/ci/measure_branch_cleanup_l576.py` contre `main` `c2ee86484b72`, 84 lignes, bloc `remesure_l576_avant_suppression_2026-12-15_tranche9`
+- Re-mesure : `scripts/ci/measure_branch_cleanup_l576.py` contre `main` `c2ee86484b72`, 84 entrées, bloc `remesure_l576_avant_suppression_2026-12-15_tranche9`
 - Bundle : `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8ded9b105cbb7470301f0a017654eadb16966bcb8ced4a969f306de89e`, publié sur l'issue à 19:52:08Z (commentaire `7747808535`) avant la première suppression
 - Stock distant : 2 154 -> 2 100 têtes ; 0 échec ; manifeste : union des clés (branche, sha) inchangée
 - Branche de travail : `chore/14238-tranche9-suppression`
