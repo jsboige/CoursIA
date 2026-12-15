@@ -1,5 +1,5 @@
 {
-  "ref": "origin/main",
+  "ref": "HEAD",
   "blind_spots": [
     {
       "test": "MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py",
@@ -684,6 +684,21 @@
     {
       "test": "scripts/tests/test_axiom_matrix_wiring.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_census_test_reads_outside_filter.py",
+      "path": "MyIA.AI.Notebooks/GenAI/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_census_test_reads_outside_filter.py",
+      "path": "docs/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_census_test_reads_outside_filter.py",
+      "path": "docs/reference/lean-material-map.md",
       "resolution": "racine"
     },
     {
