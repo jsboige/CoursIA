@@ -9996,7 +9996,7 @@ Felicitations ! Vous avez termine les notebooks sur la Decision Theory.
 - Ng, Harada, Russell (1999) : Policy Invariance Under Reward Transformations
 - Kaelbling, Littman, Cassandra (1998) : Planning and Acting in Partially Observable Stochastic Domains
 - Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,2ccbc3fd24d59c33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,b6e61b22c1be7eab,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,23bab8459723e973,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/11)
 **Durée estimee** : 60 minutes
@@ -10016,10 +10016,10 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 
 | Précédent | Suivant |
 |-----------|---------|
-| [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
+| [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
 
 > **Pont inter-series** : le traitement des bandits en [DecInfer-07](DecInfer-07-Sequential.ipynb) section 8 implemente epsilon-greedy, UCB1 et un exercice de Thompson **manuel** (comptage des succès/échecs, formule conjuguee codee a la main). Ce notebook en est le versant **moteur** : Infer.NET calcule le posterior Beta de chaque bras par inference variationnelle, et Thompson echantillonne depuis ce posterior.
-> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,b6e61b22c1be7eab,,,,,,,,,,,,,,,
+> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,23bab8459723e973,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-e1a1df7a,markdown,fr,ad23d47ce59090f0,"## 1. Exploration vs exploitation — pourquoi Thompson ?
 
 Un **bandit multi-bras** (Robbins, 1952) : K bras, chacun d'une récompense Bernoulli de moyenne inconnue theta_k. A chaque pas de temps on choisit un bras, on percoit une récompense 0/1, et on cherche a **maximiser la récompense cumulee**. Le dilemme :
@@ -12078,16 +12078,16 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb
 - [Index de la série Probas](../../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
 - Le carnet `DecInfer-07` (décision séquentielle) porte la version Python du même matériel ; ce carnet-ci est le companion formel Lean.
 - Le projet Lake voisin `decision_theory_lean` (fichier `Gittins/GittinsTheorem.lean`) rejoue ces définitions avec Mathlib, sur `ℝ` plutôt que sur `Float`.",,,,,,,,d4cfd3e134ffe2e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,c5a07f9a3601d63e,"# DecInfer 09 — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,5cad271f299cb9e5,"# ReglesDeDecision-01b — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
 
-**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
+**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
 
 > **Sources primaires** (archives privées, PDF hors Git) :
 > - Wei Dai (2023). *UDT shows that decision theory is more puzzling than ever*. AI Alignment Forum, 13 septembre 2023. `G:\Mon Drive\MyIA\IA\Bibliographie IA\Probabilistic\2023 - Dai - UDT shows that decision theory is more puzzling than ever.pdf`
 > - Mohajeri (2023). *Conditional causal decision theory reduces to evidential decision theory*. Analytic Philosophy, doi:10.1111/phib.12298. `G:\Mon Drive\MyIA\IA\Bibliographie IA\Probabilistic\2023 - Mohajeri - Conditional causal decision theory reduces to evidential decision theory.pdf`
 > - Tong Mu, Stephan Zheng, Alexander Trott (2022). *Solving Dynamic Principal-Agent Problems with a Rationally Inattentive Principal*. arXiv:2202.01691. `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperation, Institutions and LLM Agents\2022 - Mu Zheng Trott - Modeling Bounded Rationality in Multi-Agent Simulations.pdf`
 
-Le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) a montré, sur une chasse au cerf corrélée, que la décision causale (CDT) et la décision évidentielle (EDT) peuvent désigner des actions différentes. Ce notebook creuse cet écart. Il pose la même question à plusieurs théories de la décision : **que faut-il compter comme conséquence de mon choix, quand un autre agent ou la nature est corrélé à ce choix ?**
+Le notebook [GT-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) a montré, sur une chasse au cerf corrélée, que la décision causale (CDT) et la décision évidentielle (EDT) peuvent désigner des actions différentes. Ce notebook creuse cet écart. Il pose la même question à plusieurs théories de la décision : **que faut-il compter comme conséquence de mon choix, quand un autre agent ou la nature est corrélé à ce choix ?**
 
 | Théorie | Ce qu'elle évalue | Formule |
 |---|---|---|
@@ -12109,7 +12109,7 @@ Le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Pytho
 
 **Durée estimée** : 75 min.
 
-**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,c5a07f9a3601d63e,,,,,,,,,,,,,,,
+**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,5cad271f299cb9e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s0,markdown,fr,4a7c41fa37d1c70c,"## 0. Imports et constantes
 
 Les calculs exacts utilisent `fractions.Fraction` : un seuil comme $1001/2000$ se vérifie alors par égalité, pas à une tolérance près. `dowhy.gcm` sert à ajuster un modèle causal sur des données simulées (section 2), `scipy.optimize` à contre-vérifier l'algorithme de Blahut-Arimoto (section 6). Toutes les graines sont fixées.",,,,,,,,4a7c41fa37d1c70c,,,,,,,,,,,,,,,
@@ -13207,7 +13207,7 @@ Trois choix de modélisation propres au notebook limitent aussi la portée des r
 - **La reconnaissance $q$ de la section 5 est une extension.** L'énoncé de Dai correspond à $q = 0$. La bistabilité observée à $q = 3/4$ dépend de cette hypothèse, et du fait que tous les UDT partagent une même politique.
 
 Côté inattention rationnelle, la section 6 résout exactement un problème à un seul décideur et cinq états. L'apprentissage par renforcement multi-agent de Mu, Zheng et Trott, avec une information mutuelle estimée par un réseau de neurones, n'est pas reproduit.",,,,,,,,f28023c6edece82b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s8,markdown,fr,0b6bbadcb186c2a0,"## 8. Conclusion
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s8,markdown,fr,9d678ac32550c840,"## 8. Conclusion
 
 Les sections précédentes posent une seule question à chaque théorie : **qu'est-ce qui compte comme conséquence de mon choix ?** Les réponses se distinguent par leurs chiffres.
 
@@ -13220,7 +13220,7 @@ Les sections précédentes posent une seule question à chaque théorie : **qu'e
 
 Aucune de ces théories ne l'emporte sur tous les critères à la fois. EDT et CDT échouent chacune sur des problèmes que l'autre résout. UDT les réconcilie sur ces problèmes, mais au prix de pertes ex post, d'une vulnérabilité mesurable dans 2TDT-1CDT et des sept problèmes ouverts de la section 7. Le constat de Dai tient : la théorie de la décision est plus difficile qu'on ne le pensait avant UDT.
 
-**Pour aller plus loin** : le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) formalise, avec les oracles réflexifs, un agent qui raisonne sur un autre agent capable de le modéliser, c'est-à-dire la situation du problème 6.",,,,,,,,0b6bbadcb186c2a0,,,,,,,,,,,,,,,
+**Pour aller plus loin** : le notebook [GT-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) formalise, avec les oracles réflexifs, un agent qui raisonne sur un autre agent capable de le modéliser, c'est-à-dire la situation du problème 6.",,,,,,,,9d678ac32550c840,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,a-retenir-11,markdown,fr,67d5d36666c9f673,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
@@ -13273,14 +13273,15 @@ Non : UDT paie un **prix local de cohérence**. Quand le prédicteur est parfait
 
 </details>
 ",,,,,,,,79e6034bce8d5bb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,plus-loin-11,markdown,fr,e5e0d15b80d8b32d,"## Pour aller plus loin
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,plus-loin-11,markdown,fr,0d58c3c4f9f12baa,"## Pour aller plus loin
 
-- [Index de la sous-série Decision Theory / DecInfer](README.md) — la place de ce carnet et de ses voisins dans la sous-série.
-- [Index de la série Probas](../../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
-- [Série Decision Theory](../README.md) et son carnet de racine [`ReglesDeDecision-01`](../ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) — là où les théories comparées ici (EDT, CDT, CCDT, UDT) sont dérivées et mesurées sur SCM fini.
+- [Index de la série Decision Theory](README.md) — la place de ce carnet et de ses voisins dans la série.
+- [Index de la série Probas](../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
+- Son carnet de racine [`ReglesDeDecision-01`](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) — là où les théories comparées ici (EDT, CDT, CCDT, UDT) sont dérivées et mesurées sur SCM fini.
+- La sous-série [`DecInfer`](DecInfer/README.md), dont ce carnet prolonge les questions — en particulier `DecInfer-08` (Thompson sampling) qui précède ce carnet dans la navigation.
 - Les carnets `DecInfer-04` (réseaux de décision) et `DecInfer-05` (valeur de l'information) donnent deux cadres à mettre en regard des paradoxes de ce carnet — le réseau de décision d'un côté, l'arbitrage sous incertitude de l'autre. Ni l'un ni l'autre ne repose les six problèmes ci-dessus : ce sont deux mises en regard, pas des références directes.
-- Le paquet `dowhy` (module `dowhy.gcm`) utilisé pour le recoupement causal est celui qui a produit les chiffres cités en section 2.",,,,,,,,e5e0d15b80d8b32d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,136e7b01a36b2c98,"## Références
+- Le paquet `dowhy` (module `dowhy.gcm`) utilisé pour le recoupement causal est celui qui a produit les chiffres cités en section 2.",,,,,,,,0d58c3c4f9f12baa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,9f228a567ecbc005,"## Références
 
 **Théories de la décision**
 
@@ -13311,7 +13312,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-P
 
 Les trois sources primaires citées en tête du notebook sont archivées dans la bibliographie partagée (chemins indiqués dans l'introduction) ; les PDF ne sont pas versionnés.
 
-**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](README.md)",,,,,,,,136e7b01a36b2c98,,,,,,,,,,,,,,,
+**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](DecInfer/README.md)",,,,,,,,9f228a567ecbc005,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,3b27f40e,markdown,fr,92e6c76026d6f34d,"### Exemple guidé — Vérification de l'axiome d'indépendance (contribution de `julianapgir`, PR #28124)
 
 L'exercice demandait de construire les loteries composées 0.6 A + 0.4 C et 0.6 B + 0.4 C et de vérifier que leur classement suit celui de A et B, avec deux fonctions d'utilité. Le rendu factorise le test dans une fonction locale `Tester` appelée avec `sqrt` puis `x^2` : chaque utilité inverse le classement de A et B, et les loteries composées suivent.
