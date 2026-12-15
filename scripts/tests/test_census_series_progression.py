@@ -20,6 +20,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
 from census_series_progression import census, last_content_commit, _normalize_renamed_refs  # noqa: E402
+from subseries_forms import (  # noqa: E402
+    FORME_A,
+    FORME_B,
+    FORME_MIXTE,
+    escalier_admis,
+    forme_de,
+)
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -283,3 +290,80 @@ def test_rename_sans_rapport_ne_masque_pas_un_lien_qualifie(tmp_path: Path) -> N
                                   text=True, encoding="utf-8", errors="replace").strip()
     cells = (("markdown", "unrelated/old.ipynb et other/old.ipynb"),)
     assert _normalize_renamed_refs(repo, sha, cells) == (("markdown", "unrelated/new.ipynb et other/old.ipynb"),)
+
+
+# --- les deux formes de sous-serie (doctrine §4ter, #29933) ------------------
+#
+# Le recensement doit distinguer la forme A (sous-domaine : l'escalier entre tot
+# dans la serie mere, le capstone de fin est un defaut) de la forme B (banc de
+# recherche : le capstone de fin est admis). Une sous-serie non classee garde la
+# lecture par defaut — la forme A est le cas general — et doit etre signalee.
+
+
+def test_registre_des_formes_classe_les_sous_series_connues() -> None:
+    assert forme_de("Probas/DecisionTheory") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/Probas/DecisionTheory") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/Probas/Causalite") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/RL/PostTraining") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/Probas/Applications") == FORME_MIXTE
+    # La cle la plus specifique prime : Percolation est B, pas « mixte ».
+    assert forme_de("MyIA.AI.Notebooks/Probas/Applications/Percolation") == FORME_B
+
+
+def test_une_sous_serie_inconnue_nest_pas_classee() -> None:
+    assert forme_de("Alpha/Deep") is None
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/SocialChoice") is None
+
+
+def test_seule_la_forme_b_admet_l_escalier_en_fin() -> None:
+    assert escalier_admis(FORME_B) is True
+    assert escalier_admis(FORME_A) is False
+    assert escalier_admis(FORME_MIXTE) is False
+    assert escalier_admis(None) is False
+
+
+def test_capstone_de_forme_b_nest_pas_un_defaut(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    monkeypatch.setattr(mod, "forme_de",
+                        lambda d: FORME_B if d == "Alpha/Deep" else None)
+    (alpha,) = mod.census(repo, {"Alpha"})
+    assert alpha.capstones[0].admis is True
+    assert alpha.capstones_defauts == []
+    # 5 defauts avant (1 capstone + 1 accretion + 1 trou + 2 sous-series
+    # minuscules) : le capstone admis ne compte plus.
+    assert alpha.severity == 4
+    assert "1 admis (forme B)" in alpha.synthesis()
+
+
+def test_capstone_de_forme_a_reste_un_defaut(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    monkeypatch.setattr(mod, "forme_de",
+                        lambda d: FORME_A if d == "Alpha/Deep" else None)
+    (alpha,) = mod.census(repo, {"Alpha"})
+    assert alpha.capstones[0].admis is False
+    assert len(alpha.capstones_defauts) == 1
+    assert alpha.severity == 5
+    assert "1 capstone(s)" in alpha.synthesis()
+
+
+def test_sous_serie_non_classee_est_signalee(repo: Path) -> None:
+    import census_series_progression as mod
+
+    (alpha,) = mod.census(repo, {"Alpha"})
+    assert alpha.subseries_formes == {"Alpha/Deep": None, "Alpha/Solo": None}
+    rendu = mod.render_text([alpha])
+    assert "Alpha/Deep (forme non classee)" in rendu
+    assert alpha.severity == 5
+
+
+def test_le_rendu_signale_le_capstone_admis(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    monkeypatch.setattr(mod, "forme_de",
+                        lambda d: FORME_B if d == "Alpha/Deep" else None)
+    (alpha,) = mod.census(repo, {"Alpha"})
+    rendu = mod.render_text([alpha])
+    assert "[escalier en fin admis, forme B]" in rendu
+    assert "Alpha/Deep (forme B)" in rendu

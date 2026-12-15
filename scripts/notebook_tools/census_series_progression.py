@@ -16,6 +16,12 @@ sous-serie (sous-dossier), il rend :
 4. les sous-series **d'un ou deux carnets**, avec la date du dernier commit
    de contenu (hors sorties et métadonnées), ou inconnue si ambiguë.
 
+**Les deux formes de sous-série** (doctrine §4ter de #30623) sont lues dans le
+registre `subseries_forms` : la forme A (sous-domaine) fait de l'escalier en
+fin de numérotation un défaut, la forme B (banc de recherche) l'admet. Une
+sous-série **non classée** garde la lecture par défaut (forme A, le cas général)
+et l'organe la signale au lieu de la laisser passer en silence.
+
 **Regle organ-first** : la grammaire des noms vient de `naming_canon` (canon
 #5081), les trous de `numbering_holes` ; on les reutilise, on ne les reecrit
 pas. Le point 4 reprendra `census_frozen_subseries` (PR #29545) des son merge ;
@@ -42,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from naming_canon import parse_name  # noqa: E402
 from numbering_holes import measure_paths  # noqa: E402
+from subseries_forms import escalier_admis, forme_de  # noqa: E402
 
 
 # --- donnees ----------------------------------------------------------------
@@ -53,6 +60,13 @@ class Capstone:
     current_number: str | None
     origin_number: str | None
     origin_path: str | None = None
+    subseries: str = ""
+    forme: str | None = None
+
+    @property
+    def admis(self) -> bool:
+        """Vrai si l'escalier en fin est admis pour la forme de la sous-serie."""
+        return escalier_admis(self.forme)
 
 
 @dataclass
@@ -82,24 +96,34 @@ class SeriesReport:
     accretion_runs: list[AccretionRun] = field(default_factory=list)
     holes: list[int] = field(default_factory=list)
     tiny_subseries: list[TinySubseries] = field(default_factory=list)
+    subseries_formes: dict[str, str | None] = field(default_factory=dict)
+
+    @property
+    def capstones_defauts(self) -> list[Capstone]:
+        """Les capstones qui restent un defaut (forme B : escalier admis)."""
+        return [c for c in self.capstones if not c.admis]
 
     @property
     def severity(self) -> int:
-        return (len(self.capstones) + len(self.accretion_runs)
+        return (len(self.capstones_defauts) + len(self.accretion_runs)
                 + len(self.holes) + len(self.tiny_subseries))
 
     def synthesis(self) -> str:
-        if self.severity == 0:
-            return "serie propre"
         parts = []
         if self.capstones:
-            parts.append("%d capstone(s)" % len(self.capstones))
+            admis = len(self.capstones) - len(self.capstones_defauts)
+            texte = "%d capstone(s)" % len(self.capstones_defauts)
+            if admis:
+                texte += " dont %d admis (forme B)" % admis
+            parts.append(texte)
         if self.accretion_runs:
             parts.append("%d sequence(s) d'accretions" % len(self.accretion_runs))
         if self.holes:
             parts.append("%d trou(s)" % len(self.holes))
         if self.tiny_subseries:
             parts.append("%d sous-serie(s) minuscule(s)" % len(self.tiny_subseries))
+        if not parts:
+            return "serie propre"
         return ", ".join(parts)
 
 
@@ -321,11 +345,14 @@ def find_capstones(repo: Path, subs: dict[str, list[str]]) -> list[Capstone]:
             continue
         base = path.rsplit("/", 1)[-1]
         origin_base = origin.rsplit("/", 1)[-1]
+        subseries = path.rsplit("/", 1)[0] if "/" in path else ""
         caps.append(Capstone(
             path=path,
             current_number=parse_name(base).number,
             origin_number=parse_name(origin_base).number,
             origin_path=origin,
+            subseries=subseries,
+            forme=forme_de(subseries),
         ))
     return caps
 
@@ -358,6 +385,7 @@ def census_series(repo: Path, prefix: str,
     report.accretion_runs = find_accretion_runs(series_paths, prefix)
     report.holes = find_holes(series_paths, prefix)
     report.tiny_subseries = find_tiny_subseries(repo, subs)
+    report.subseries_formes = {d: forme_de(d) for d in sorted(subs)}
     return report
 
 
@@ -393,10 +421,14 @@ def render_text(reports: list[SeriesReport]) -> str:
     for r in reports:
         lignes.append("%s  [%s]  severite=%d" % (r.series, r.root, r.severity))
         lignes.append("  synthese : %s" % r.synthesis())
+        for chemin, forme in sorted(r.subseries_formes.items()):
+            lignes.append("  sous-serie : %s (forme %s)" % (
+                chemin, forme if forme else "non classee"))
         for c in r.capstones:
-            lignes.append("  capstone : %s (n=%s, origine %s%s)" % (
+            lignes.append("  capstone : %s (n=%s, origine %s%s)%s" % (
                 c.path, c.current_number, c.origin_number,
-                (" <- " + c.origin_path) if c.origin_path else ""))
+                (" <- " + c.origin_path) if c.origin_path else "",
+                " [escalier en fin admis, forme B]" if c.admis else ""))
         for a in r.accretion_runs:
             lignes.append("  accretion : %s (%d lettres)" % (a.label(), a.count))
         if r.holes:
