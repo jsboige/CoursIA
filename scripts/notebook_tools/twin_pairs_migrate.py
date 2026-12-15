@@ -36,7 +36,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from twin_pairs_layout import discover_fiches, invalidate_descriptor_cache
+from twin_pairs_layout import (
+    discover_fiches,
+    invalidate_descriptor_cache,
+    placement_destination,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "twin_pairs.d"
@@ -68,33 +72,14 @@ def _read_fiche(path: Path) -> tuple[str | None, list[str]]:
     return family, notebooks
 
 
-def _notebook_parent(notebooks: list[str]) -> str | None:
-    """Repertoire parent du premier carnet sous `MyIA.AI.Notebooks/`."""
-    prefix = "MyIA.AI.Notebooks/"
-    for notebook in notebooks:
-        if not notebook.startswith(prefix):
-            continue
-        relative = notebook[len(prefix):]
-        if "/" in relative:
-            parent = relative.rsplit("/", 1)[0]
-            if parent:
-                return parent
-    return None
-
-
 def destination_for(family: str | None, notebooks: list[str]) -> str | None:
     """Destination miroir d'une fiche (regle a deux etages), ou None si refusee.
 
-    Etage 1 : le champ `family` s'il designe un repertoire reel sous
-    `MyIA.AI.Notebooks/`. Etage 2 : le repertoire parent du carnet. Etage 3 :
-    refusal (aucune destination).
+    La regle est celle de `twin_pairs_layout.placement_destination` (#31742) :
+    une seule definition, donc le module de migration et le resolveur
+    (`resolve_pair_paths`) ne peuvent pas diverger.
     """
-    if family and (MYIA / family).is_dir():
-        return family
-    parent = _notebook_parent(notebooks)
-    if parent:
-        return parent
-    return None
+    return placement_destination(family, notebooks, MYIA)
 
 
 def _git_mv(source: Path, target: Path) -> None:

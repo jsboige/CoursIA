@@ -99,3 +99,43 @@ def test_nested_fiche_in_audit_dir_is_a_fiche_not_an_audit(
     fiches = discover_fiches(registry)
     assert nested_fiche in fiches
     assert audit not in fiches
+
+
+def test_resolves_fiche_placed_at_the_notebook_parent(tmp_path: Path) -> None:
+    """Etage 2 de la regle de placement (#31742) : la fiche est au repertoire
+    du carnet, son `family` n'est pas un repertoire reel. Le resolveur doit
+    rendre l'emplacement reel, pas un chemin calcule depuis `family`."""
+    registry = tmp_path / "twin_pairs.d"
+    descriptor = registry / "Probas" / "DecisionTheory" / "DecPyMC" / "dt-7.yaml"
+    descriptor.parent.mkdir(parents=True)
+    descriptor.write_text("name: DT-7\n", encoding="utf-8")
+    audit_dir = descriptor.parent / "dt-7"
+    audit_dir.mkdir()
+    audit = audit_dir / "0001-2026-12-14-lane.yaml"
+    audit.write_text("date: audit\n", encoding="utf-8")
+
+    paths = resolve_pair_paths(
+        registry, "dt-7", "Probas/DecisionTheory-Infer.NET-PyMC"
+    )
+
+    assert paths.descriptor == descriptor
+    assert paths.audit_files() == (audit,)
+
+
+def test_new_pair_target_follows_the_notebook_parent(tmp_path: Path) -> None:
+    """Paire absente du registre : la cible des nouvelles ecritures suit la
+    regle a deux etages — le repertoire parent du carnet quand `family` ne
+    designe aucun repertoire reel."""
+    registry = tmp_path / "twin_pairs.d"
+    registry.mkdir(parents=True)
+
+    paths = resolve_pair_paths(
+        registry,
+        "dt-9",
+        "Probas/DecisionTheory-Infer.NET-PyMC",
+        notebooks=["MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-09-X-Python.ipynb"],
+    )
+
+    assert paths.descriptor == (
+        registry / "Probas" / "DecisionTheory" / "DecPyMC" / "dt-9.yaml"
+    )
