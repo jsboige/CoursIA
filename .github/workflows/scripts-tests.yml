@@ -1222,6 +1222,25 @@ jobs:
         run: |
           python scripts/ci/check_absorbed_path_parity.py --base origin/main
 
+      # #31204 (volet b) : le recensement des fichiers lus par les tests
+      # collectes HORS du filtre `paths:` de ce workflow. Un test qui lit un
+      # fichier que le filtre ne couvre pas n'est declenche par aucune PR qui
+      # ne touche que CE fichier -> le defaut n'est vu qu'au push sur `main`
+      # (incident #31040 : `main` rouge 3 h 47 le 08/12, sentinelle main-red
+      # retenant les fusions). L'organe mesure la classe entiere ; la
+      # baseline tolere les angles morts CONNUS, un angle mort NEUF est rouge
+      # (cliquet, meme forme que le ratchet d'inventaire de #25366).
+      # Mesure 2026-12-15 sur origin/main : 282 angles morts connus, 106 tests
+      # concernes. Le pas est dans CE job : il entre donc dans les
+      # constituants du `PR gate` sans job supplementaire.
+      - name: Recensement des lectures hors filtre (#31204)
+        if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
+        run: |
+          python scripts/ci/census_test_reads_outside_filter.py \
+            --repo-root . \
+            --ref HEAD \
+            --baseline scripts/tests/baseline_census_reads_outside_filter.json
+
   qc-mcp-lite-tests:
     name: qc-mcp-lite suite (113)
     # #22735 : `scripts/qc-mcp-lite/tests` (58 tests, verts en local) etait
