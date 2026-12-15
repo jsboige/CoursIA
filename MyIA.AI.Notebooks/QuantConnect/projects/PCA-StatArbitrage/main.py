@@ -1,8 +1,7 @@
 #region imports
 from AlgorithmImports import *
 
-from sklearn.decomposition import PCA
-from sklearn.linear_model import LinearRegression
+from residuals import pca_residuals
 # endregion
 
 
@@ -117,43 +116,23 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         Compute portfolio weights from PCA residuals.
 
         Steps:
-        1. Log-transform and center prices
-        2. Fit PCA to extract principal components
-        3. Fit OLS per stock using PCA factors
+        1-3. PCA residuals of the log prices (``residuals.pca_residuals``,
+             shared with the research notebook of #31791)
         4. Compute z-scores of residuals
         5. Select stocks with extreme negative z-scores
         """
-        # Log-transform and center
-        sample = np.log(history.dropna(axis=1))
-        if sample.empty or sample.shape[1] < self._num_components:
+        result = pca_residuals(history, self._num_components)
+        if result is None:
             return {}
-        sample -= sample.mean()
-
-        # Fit PCA
-        pca_model = PCA().fit(sample)
 
         # Plot explained variance
         for i in range(self._num_components):
             self.plot(
                 'Explained Variance Ratio', f"Component {i}",
-                pca_model.explained_variance_ratio_[i]
+                result.explained_variance_ratio[i]
             )
 
-        # Project onto principal components
-        factors = np.dot(sample, pca_model.components_.T)[
-            :, :self._num_components
-        ]
-
-        # Fit OLS for each stock using sklearn LinearRegression
-        # (replaces statsmodels OLS to avoid dependency issues on QC Cloud)
-        residuals = {}
-        for ticker in sample.columns:
-            model = LinearRegression()
-            model.fit(factors, sample[ticker])
-            predictions = model.predict(factors)
-            residuals[ticker] = sample[ticker] - predictions
-
-        resids = pd.DataFrame(residuals)
+        resids = result.residuals
 
         # Compute z-scores (standardize residuals)
         zscores = (
