@@ -65,6 +65,27 @@ Usage
                                               [--jobs N] [--budget N]
                                               [--modules auto|all]
                                               [--cache-root DIR]
+                                              [--pivots-root DIR]
+
+Racine des pivots et MAX_PATH (Windows)
+--------------------------------------
+Le cache chaud des lakes vit dans un **pivot** hors du clone de travail ; la
+racine qui les porte est surchargeable par `COURSIA_LEAN_PIVOT_ROOT` ou par
+`--pivots-root` (meme effet : la variable est lue a chaque appel de
+`pivot_root()`).
+
+La surcharge n'est pas un caprice : sur Windows, `lean.exe` (elan) n'est pas
+`longPathAware` -- son executable reste plafonne a 260 caracteres (mesure du
+2026-12-15 : aucune occurrence de `longPathAware` en ASCII ni en UTF-16LE
+dans les toolchains v4.11.0 et v4.25.0 ; `LongPathsEnabled=1` et
+`core.longpaths=true` ne changent rien). Un artefact dont le chemin absolu
+depasse ce plafond echoue en `failed to write` -- un message qui ne dit rien
+du chemin. Sur une racine longue (`D:\coursia-lean-pivots\...`), le chemin le
+plus profond du cache mesure 249 caracteres, donc **260 est franchi** ; sur
+une racine courte (`D:\lp`), il tombe a 232.
+
+`--pivots-root` permet donc de rejouer un build sur une racine courte sans
+deplacer le depot ni modifier le cache chaud.
 
 Portee du build (#26699)
 ------------------------
@@ -140,6 +161,14 @@ WARM_PACKAGES = Path(".lake") / "packages"
 #: Variable d'environnement qui designates la RACINE des pivots prechauffes
 #: hors clone principal.
 PIVOT_ROOT_ENV = "COURSIA_LEAN_PIVOT_ROOT"
+
+#: Plafond de fichiers parcourus par `measure_pivot_depth` (borne de temps).
+MAX_SCANNED_FILES = 400_000
+
+#: Plafond de chemin sur Windows pour un executable qui n'est pas
+#: `longPathAware` (mesure du 2026-12-15 sur `lean.exe`, toolchains elan
+#: v4.11.0 et v4.25.0). Au-dela, l'ecriture echoue en `failed to write`.
+WINDOWS_MAX_PATH = 260
 
 #: Nom du manifeste des lakes, DANS un depot (il sert aussi a decrire les
 #: lakes d'un pivot : un worktree detache est un depot, donc il porte le
@@ -468,6 +497,45 @@ def pivot_root() -> Path:
     if raw:
         return Path(raw).expanduser()
     return REPO_ROOT.parent / "coursia-lean-pivots"
+
+
+def measure_pivot_depth(root: Path | None = None) -> dict:
+    """Mesure la profondeur des chemins **absolus** du cache chaud.
+
+    Sur Windows, `lean.exe` n'est pas `longPathAware` : un chemin absolu de
+    plus de 260 caracteres echoue en `failed to write`, sans nommer le chemin
+    (`lean-merge-discipline` §3 : "coupe-circuit", pas un verdict Lean).
+    Cette mesure rend le defaut **diagnostique** au lieu d'etre devine.
+
+    Elle parcourt l'arbre des pivots (`--measure-paths`) et rend :
+    `root`, `longest` (longueur du chemin le plus long), `path` (le chemin
+    lui-meme) et `files` (fichiers parcourus). Le parcours est borne : il
+    s'arrete au bout de `MAX_SCANNED_FILES` entrees et ignore `.git`.
+    """
+    base = root if root is not None else pivot_root()
+    result = {"root": str(base), "longest": 0, "path": "", "files": 0, "truncated": False}
+    if not base.is_dir():
+        return result
+    longest = 0
+    longest_path = ""
+    scanned = 0
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if d != ".git"]
+        for name in filenames:
+            scanned += 1
+            if scanned > MAX_SCANNED_FILES:
+                result["truncated"] = True
+                break
+            length = len(os.path.join(dirpath, name))
+            if length > longest:
+                longest = length
+                longest_path = os.path.join(dirpath, name)
+        if result["truncated"]:
+            break
+    result["longest"] = longest
+    result["path"] = longest_path
+    result["files"] = min(scanned, MAX_SCANNED_FILES)
+    return result
 
 
 def prewarmed_pivot_candidates(root: Path | None = None) -> list[Path]:
@@ -2090,7 +2158,30 @@ def main(argv: list[str] | None = None) -> int:
             "depot). Le cache est conserve entre deux essais."
         ),
     )
+    ap.add_argument(
+        "--pivots-root",
+        default=None,
+        help=(
+            "racine des pivots prechauffes (defaut : a cote du depot, "
+            "surchargeable aussi par {}). Une racine COURTE est le recours "
+            "au plafond de 260 caracteres de Windows : `lean.exe` n'est pas "
+            "`longPathAware`.".format(PIVOT_ROOT_ENV)
+        ),
+    )
+    ap.add_argument(
+        "--measure-paths",
+        action="store_true",
+        help=(
+            "mesure la profondeur des chemins du cache chaud sous la racine "
+            "des pivots (diagnostic du plafond Windows 260)"
+        ),
+    )
     args = ap.parse_args(argv)
+
+    if args.pivots_root:
+        # La surcharge passe par la variable d'environnement : c'est elle
+        # que `pivot_root()` lit (et elle reste lisible par un tiers).
+        os.environ[PIVOT_ROOT_ENV] = str(Path(args.pivots_root).expanduser())
 
     try:
         result = attest(
@@ -2105,12 +2196,25 @@ def main(argv: list[str] | None = None) -> int:
         )
     except OrganError as exc:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
+        if args.measure_paths:
+            payload["pivot_depth"] = measure_pivot_depth()
         if args.json:
             json.dump(payload, sys.stdout, ensure_ascii=False)
             sys.stdout.write("\n")
         else:
             print("[ATTEST] refus : {}".format(exc))
         return 2
+    if args.measure_paths:
+        depth = measure_pivot_depth()
+        result["pivot_depth"] = depth
+        if depth.get("longest", 0) > WINDOWS_MAX_PATH:
+            sys.stderr.write(
+                "[ATTEST] ATTENTION : chemin le plus long du cache chaud = "
+                "{} caracteres (> {}). `lean.exe` n'est pas `longPathAware` : "
+                "relancer sur une racine courte (--pivots-root).\n".format(
+                    depth.get("longest"), WINDOWS_MAX_PATH
+                )
+            )
     if args.json:
         json.dump(result, sys.stdout, ensure_ascii=False, indent=1)
         sys.stdout.write("\n")
