@@ -3,6 +3,8 @@
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb
   parity_level: semantic
+  bridge_verdict: RECOVERABLE-LOCAL
+  bridge_verdict_reason: "Le code Python appelle SnapPy pour calculer alternance, volume et homologie ; C# imprime des faits cités sans moteur topologique. SnapPy est disponible localement, mais son pont Python.NET n'est pas implémenté dans le jumeau C#."
   known_differences:
     - "Portage BCL du portail Python : le jumeau recalcule les mesures deterministes de la grille Life et illustre la mutation sur un tangle jouet ; il ne charge ni SnapPy, ni KnotInfo, ni ressource reseau. Les faits topologiques affiches sont cites, pas recalcules."
     - "La cellule Life C# reprend le planeur et les mesures de la source Python : population 5 aux temps t=0..4, mutation de moitie 5 -> 8, populations par colonne [1, 2, 2, 0, 0] -> [1, 2, 2, 2, 1], et symetrie axiale de population 5. Les valeurs sont recalculees et assertees localement."
