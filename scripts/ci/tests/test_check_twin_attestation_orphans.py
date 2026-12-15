@@ -19,6 +19,9 @@ La garde doit :
   contenu, ou quand `main` a aussi change une cellule (fail-closed) ;
 - **ne jamais examiner** une attestation deja presente sur la base (heritage
   herite, pas un motif de refus) ;
+- **classer le cote rust** quand la paire le declare au registre (#32026) :
+  un `rust_sha` orphelin sur la derniere attestation rougit ; une paire qui
+  ne declare pas rust ignore un `rust_sha` porte quand meme (cote declare seul) ;
 - **rendre un incident** (rc 2), jamais un verdict, quand l'instrument ne peut
   pas lire.
 
@@ -47,6 +50,7 @@ from check_twin_parity import _content_sha  # noqa: E402
 REGISTRY = "scripts/notebook_tools/twin_pairs.d"
 PY_NOTEBOOK = "MyIA.AI.Notebooks/Serie/A-01-Python.ipynb"
 CS_NOTEBOOK = "MyIA.AI.Notebooks/Serie/A-01-CSharp.ipynb"
+RUST_NOTEBOOK = "MyIA.AI.Notebooks/Serie/A-01-Rust.ipynb"
 PAIR = "serie-a-01"
 
 
@@ -81,20 +85,38 @@ def _repo(tmp_path: Path) -> Path:
 
 
 def _attestation(repo: Path, index: int, py_sha: str, cs_sha: str, jour: str = "2026-11-22",
-                 contenu: tuple[str, str] | None = None) -> str:
+                 contenu: tuple[str, str] | None = None, rust_sha: str | None = None,
+                 contenu_rust: str | None = None) -> str:
     """Attestation d'index donne. Sans `contenu`, ses empreintes valent zero :
     elles n'egalent jamais une empreinte reelle, donc l'etat reste `ORPHAN`
-    (fail-closed) -- la forme legacy, et celle des temoins d'avant #31988."""
+    (fail-closed) -- la forme legacy, et celle des temoins d'avant #31988.
+    `rust_sha` n'est porte que quand la paire declare le cote rust (#32026)."""
     empreintes = contenu or ("0" * 64, "0" * 64)
+    lignes = [
+        f"date: '{jour}'",
+        "by: lane",
+        f"python_sha: {py_sha}",
+        f"csharp_sha: {cs_sha}",
+        f"content_python_sha: {empreintes[0]}",
+        f"content_csharp_sha: {empreintes[1]}",
+    ]
+    if rust_sha is not None:
+        lignes.append(f"rust_sha: {rust_sha}")
+        lignes.append(f"content_rust_sha: {contenu_rust or '0' * 64}")
     rel = f"{REGISTRY}/{PAIR}/{index:04d}-{jour}-lane.yaml"
-    _write(repo / rel,
-           f"date: '{jour}'\n"
-           f"by: lane\n"
-           f"python_sha: {py_sha}\n"
-           f"csharp_sha: {cs_sha}\n"
-           f"content_python_sha: {empreintes[0]}\n"
-           f"content_csharp_sha: {empreintes[1]}\n")
+    _write(repo / rel, "\n".join(lignes) + "\n")
     return rel
+
+
+def _repo_avec_rust(tmp_path: Path) -> Path:
+    """Depot ou la paire declare le cote Rust au registre (forme depuis #27098)."""
+    repo = _repo(tmp_path)
+    _write(repo / RUST_NOTEBOOK, '{"cells": []}\n')
+    registre = repo / REGISTRY / f"{PAIR}.yaml"
+    _write(registre, registre.read_text(encoding="utf-8") + f"  rust: {RUST_NOTEBOOK}\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "cote rust declare")
+    return repo
 
 
 def _carnet(cellules: list[str], identifiant: str | None = None) -> str:
@@ -348,3 +370,60 @@ def test_un_changement_de_contenu_sur_main_rougit_malgre_l_empreinte(tmp_path):
     assert rapport["meta_only"] == []
     assert rapport["gate_fail"] is True
     assert _run(repo) == 1
+
+
+def test_attestation_rust_sur_la_tete_passe(tmp_path):
+    """#32026 : le cote rust declare au registre est classe comme les autres —
+    un `rust_sha` qui est le blob de la tete (FUSION) laisse la porte verte."""
+    repo = _branche(_repo_avec_rust(tmp_path))
+    _write(repo / RUST_NOTEBOOK, '{"cells": ["modifie"]}\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "modification du jumeau rust")
+    _attestation(repo, 1, _blob(repo, PY_NOTEBOOK), _blob(repo, CS_NOTEBOOK),
+                 rust_sha=_blob(repo, RUST_NOTEBOOK))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "attestation")
+    rapport = organ.examine(repo, "main", "HEAD")
+    assert "rust_sha" in rapport["attestations"][0]["etats"]
+    assert _run(repo) == 0
+
+
+def test_attestation_rust_orpheline_rougit(tmp_path):
+    """#32026 : un `rust_sha` qui n'existe ni sur la base ni dans l'arbre de
+    fusion, sur la derniere attestation, est un ORPHAN bloquant — exactement
+    le trou que l'organe de squash couvre et pas la porte des orphelins."""
+    repo = _branche(_repo_avec_rust(tmp_path))
+    py_principal = _blob(repo, PY_NOTEBOOK)
+    cs_principal = _blob(repo, CS_NOTEBOOK)
+    # etat intermediaire du jumeau rust : ni sur la base, ni le blob de la tete
+    _write(repo / RUST_NOTEBOOK, '{"cells": ["intermediaire"]}\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "etat intermediaire rust")
+    sha_intermediaire = _blob(repo, RUST_NOTEBOOK)
+    _write(repo / RUST_NOTEBOOK, '{"cells": ["final"]}\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "etat final rust")
+    _attestation(repo, 1, py_principal, cs_principal, rust_sha=sha_intermediaire)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "attestation orpheline rust")
+    rapport = organ.examine(repo, "main", "HEAD")
+    assert [e["cle"] for e in rapport["orphelines"]] == ["rust_sha"], rapport
+    assert rapport["gate_fail"] is True
+    assert _run(repo) == 1
+
+
+def test_cote_rust_non_declare_est_ignore(tmp_path):
+    """#32026, regle « cote declare seul » (check_twin_parity.py, organe de
+    squash) : une paire qui ne declare pas rust au registre ne voit pas son
+    `rust_sha` classe, meme quand l'attestation en porte un."""
+    repo = _branche(_repo(tmp_path))
+    _write(repo / RUST_NOTEBOOK, '{"cells": ["modifie"]}\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "carnet rust non declare")
+    _attestation(repo, 1, _blob(repo, PY_NOTEBOOK), _blob(repo, CS_NOTEBOOK),
+                 rust_sha=_blob(repo, RUST_NOTEBOOK))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "attestation")
+    rapport = organ.examine(repo, "main", "HEAD")
+    assert "rust_sha" not in rapport["attestations"][0]["etats"]
+    assert _run(repo) == 0

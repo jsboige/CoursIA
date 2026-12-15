@@ -221,7 +221,7 @@
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "surface": "notebook",
       "target": "../decision_theory_lean/Discount.lean"
     },
@@ -494,41 +494,6 @@
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
@@ -1174,6 +1139,26 @@
       "source": "docs/reference/probas-history.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Probas/PORT_PYTHON_PLAN.md"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_01_intro_post_training.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
@@ -2081,6 +2066,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 25064,
-  "fichiers": 10115
+  "occurrences": 25140,
+  "fichiers": 10131
 }
