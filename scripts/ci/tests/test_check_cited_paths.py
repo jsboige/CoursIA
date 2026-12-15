@@ -601,10 +601,13 @@ def test_diff_dette_heritee_apres_deplacement_source_reecrit(depot, capsys):
     _deplacer_et_reecrire(depot, "docs/guide.md", "docs/nouveau.md")
     _version(depot, "source deplacee et reecrite")
     # Temoin : git ne voit pas de renommage (c'est la condition du cas).
+    # `-M` nomme aussi un renommage PARTIEL (`R087`) : la condition du cas
+    # est l'absence de TOUT renommage, pas l'absence de `R100` seul.
     det = subprocess.check_output(
         ["git", "-C", str(depot), "diff", "--name-status", "-M", base, "HEAD"],
         encoding="utf-8")
-    assert "R100" not in det and "docs/nouveau.md" in det
+    assert not any(l.startswith("R") for l in det.splitlines()), det
+    assert "docs/nouveau.md" in det
     assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["jetons"] == []
 

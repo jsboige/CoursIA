@@ -226,7 +226,21 @@ def scan_diff(root, ref, tete, scanner, extensions):
                   if j.cle in orphelins and Path(j.target).name
                   and re.fullmatch(r"[a-zA-Z0-9_.-]+", Path(j.target).name)}
         if cibles:
-            base_cible = scanner(avant, _referents(avant, cibles), avant.racine)
+            # Scan de la BASE, restreint aux fichiers qui ont DISPARU de la
+            # tete : une citation cassee lue dans un fichier qui existe
+            # encore en tete n'absorbe rien (le filtre `j.source not in
+            # apres.fichiers` l'ejectait de toute facon) -- on ne paie donc
+            # pas son analyse.
+            referents_base = {p for p in _referents(avant, cibles)
+                              if p not in apres.fichiers}
+            # Meme filtre que du cote tete : `git grep` voit aussi les
+            # SORTIES d'un carnet, alors qu'une citation vit dans les
+            # CELLULES. Un carnet dont les cellules ne nomment aucune des
+            # cibles ne peut pas porter la citation qu'on cherche.
+            motif = re.compile("|".join(re.escape(nom) for nom in sorted(cibles)))
+            avant.prefiltre_carnets = {rel: motif for rel in referents_base
+                                       if rel.lower().endswith(".ipynb")}
+            base_cible = scanner(avant, referents_base, avant.racine)
             connus_cible = {j.target for j in base_cible.non_resolus
                             if j.source not in apres.fichiers}
     resultat.non_resolus = [j for j in resultat.non_resolus

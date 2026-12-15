@@ -1294,11 +1294,27 @@ jobs:
       #           (source:ligne [surface] cible) en annotation `::error::` ;
       #   rc=2 -- l'instrument n'a rien lu (base ou tête illisible) : PAS une
       #           offense de la PR, mais un rouge muet, qui est pire.
-      # timeout-minutes : la branche coûteuse est le `git grep` de
-      # `_referents` (ERE sur les noms de fichiers perdus, sur tout l'arbre
-      # du head). La mesure est locale (clone complet, pas un runner
-      # hébergé) et sa valeur est dans le corps de la PR ; 20 min laisse le
-      # job finir même sur une ERE large au lieu de le tuer sans diagnostic.
+      # timeout : deux plafonds, deux rôles.
+      #   1. le PLAFOND INTERNE (`timeout 540`) borne la branche coûteuse et
+      #      rend un rc LISIBLE (124) -- l'agregat le voit en `failure` ;
+      #   2. le `timeout-minutes` du step est le filet de sécurité.
+      # Pourquoi le plafond interne est nécessaire : un step tué par
+      # `timeout-minutes` rend `outcome=cancelled`, et l'agregat ne lit que
+      # `failure` (ligne `check cited_paths`) -- le job resterait VERT et
+      # MUET, ce qui est pire qu'un rouge. Avec le plafond interne, le
+      # dépassement est un rc 124 nommé, donc un rouge qui dit pourquoi.
+      # La branche coûteuse est le `git grep` de `_referents` sur les six
+      # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
+      # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
+      # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
+      # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
+      # (100 noms : 52,7 s ; 300 noms : 105,6 s).
+      # 540 s (9 min) reste sous le plafond du step (20 min) et sous celui du
+      # job (25 min) : le filet de sécurité ne déclenche jamais avant le
+      # plafond interne, donc le rouge nommé est toujours celui du step.
+      # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
+      # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
+      # incomplète », jamais en vert muet.
       - name: "Chemins cités (diff de PR)"
         id: cited_paths
         if: github.event_name == 'pull_request'
@@ -1308,7 +1324,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA" \
+          timeout --kill-after=30 540 \
+            python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA" \
             > /tmp/cited_paths.out 2>/tmp/cited_paths.err && RC=0 || RC=$?
 
           if [ -s /tmp/cited_paths.err ]; then
@@ -1322,8 +1339,14 @@ jobs:
             echo "Aucune citation cassée nouvelle -- organe vert."
             exit 0
           fi
+          if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
+            echo "::error::Organe interrompu par son plafond interne (540 s, rc=$RC) -- la branche coûteuse n'a pas abouti. PAS un constat de citation : la mesure est INCOMPLETE, le verdict sur les chemins cités est inconnu."
+            exit 1
+          fi
           if [ "$RC" -eq 1 ]; then
             echo "::error::Citation de chemin cassée (nouvelle, hors baseline). Les jetons sont nommés ci-dessous : source:ligne [surface] cible."
+            NB=$(grep -cE '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out || true)
+            NB=${NB:-0}
             grep -E '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out | head -20 | while IFS= read -r ligne; do
               corps="${ligne#  }"
               src="${corps%%:*}"
@@ -1331,6 +1354,9 @@ jobs:
               num="${num%% *}"
               echo "::error file=${src},line=${num}::citation cassée -- ${corps}"
             done
+            if [ "$NB" -gt 20 ]; then
+              echo "::error::${NB} jetons cassés au total ; 20 sont annotés ci-dessus (la liste complète est dans le log de l'étape)."
+            fi
             exit 1
           fi
           echo "::error::Organe inutilisable (rc=$RC) -- instrument cassé, PAS un constat de citation : base ou tête illisible. Ne pas acquitter ce rouge comme une offense de la PR."
