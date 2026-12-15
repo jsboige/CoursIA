@@ -21,7 +21,7 @@ La racine portait encore six fichiers hétérogènes en plus de cet index à la 
 
 | Ancien fichier racine | Destination | Geste |
 |---|---|---|
-| `claim-implicit-check.md` | [reference/claim-implicit-check.md](reference/claim-implicit-check.md) | relocalisé, références mises à jour — tranche 1 de #19283 ([#19318](https://github.com/jsboige/CoursIA/pull/19318)) |
+| `claim-implicit-check-sonde.md` | [reference/claim-implicit-check-sonde.md](reference/claim-implicit-check-sonde.md) | relocalisé, références mises à jour — tranche 1 de #19283 ([#19318](https://github.com/jsboige/CoursIA/pull/19318)) |
 | `qc-research-issue-template.md` | — (supprimé) | doublon de [qc/qc-research-issue-template.md](qc/qc-research-issue-template.md). La copie racine n'était référencée par aucun script ni lien entrant — supprimée pour réduire la surface de désynchronisation ; la version `qc/` est l'unique source. EPIC #11698 inchangé (#19283) |
 | `data-policy.md` (ajouté 2026-09-02) | [cadrage/data-policy.md](cadrage/data-policy.md) | migré #19283 — le cadrage agrégateur n'indexe pas les politiques techniques, et son sommaire ne le porte pas non plus (communauté interlocutrice ≠ règle de dépôt). Reste un statut *cadrage*, pas une doctrine exécutable : 4 catégories (curée / brute téléchargeable + fetch / checkpoint documenté / trace régénérable) + arbitrage par cas. #13742 |
 | `suivis/iit-ict-transition.md` | [reference/iit-ict-transition.md](reference/iit-ict-transition.md) | reclassé pérenne : le suivi est tenu à jour au fil des livraisons — tranche 2 de #19283 ([#21564](https://github.com/jsboige/CoursIA/pull/21564)) |
@@ -84,7 +84,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 
 | Fichier | Description |
 |---------|-------------|
-| [reference/claim-implicit-check.md](reference/claim-implicit-check.md) | Garde implicite des claims de PR (procédure HARD #14300) — détecte les claims techniques qui ne s'expriment pas via un mot-clé de verdict mais via une réorganisation statique du diff. Migré de la racine #19283 |
+| [reference/claim-implicit-check-sonde.md](reference/claim-implicit-check-sonde.md) | Garde implicite des claims de PR (procédure HARD #14300) — détecte les claims techniques qui ne s'expriment pas via un mot-clé de verdict mais via une réorganisation statique du diff. Migré de la racine #19283 |
 | [reference/pr-review-context.md](reference/pr-review-context.md) | Contexte incidents + anti-patterns reviews |
 | [reference/proactive-coordination-detail.md](reference/proactive-coordination-detail.md) | Backlog 8 sources, tirage du grain, cadence |
 | [reference/regles-vigilance-detail.md](reference/regles-vigilance-detail.md) | Détails G.1-G.9 + incidents |
