@@ -77,7 +77,7 @@ NOTEBOOK_MAP: dict[str, str] = {
         "01-Python-pour-la-Data-Science/PyDS-05-Exploration-Nettoyage-Donnees-Reelles-Python.ipynb",
     "01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb":
         "01-Python-pour-la-Data-Science/PyDS-06-Statistiques-Descriptives-Python.ipynb",
-    "02-ML-Cours/2.1-Workflow-ML.ipynb": "02-ML-Cours/MLPy-01-Workflow-ML-Python.ipynb",
+    "02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb": "02-ML-Cours/MLPy-01-Workflow-ML-Python.ipynb",
     "02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb": "02-ML-Cours/MLPy-10-Optimisation-Hyperparametres-Python.ipynb",
     "02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb": "02-ML-Cours/MLPy-11-Regularisation-Sparse-LASSO-Python.ipynb",
     "02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb": "02-ML-Cours/MLPy-11b-Proximal-Operators-From-Scratch-Python.ipynb",
@@ -87,9 +87,9 @@ NOTEBOOK_MAP: dict[str, str] = {
     "02-ML-Cours/2.13-Analyse-Erreurs.ipynb": "02-ML-Cours/MLPy-13-Analyse-Erreurs-Python.ipynb",
     "02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb": "02-ML-Cours/MLPy-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
     "02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb": "02-ML-Cours/MLPy-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb",
-    "02-ML-Cours/2.2-Descente-de-gradient.ipynb": "02-ML-Cours/MLPy-02-Descente-de-gradient-Python.ipynb",
-    "02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb": "02-ML-Cours/MLPy-03-Regression-lineaire-logistique-Python.ipynb",
-    "02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb": "02-ML-Cours/MLPy-03b-Naive-Bayes-Generatif-Python.ipynb",
+    "02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb": "02-ML-Cours/MLPy-02-Descente-de-gradient-Python.ipynb",
+    "02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb": "02-ML-Cours/MLPy-03-Regression-lineaire-logistique-Python.ipynb",
+    "02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb": "02-ML-Cours/MLPy-03b-Naive-Bayes-Generatif-Python.ipynb",
     "02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb": "02-ML-Cours/MLPy-03c-Regression-Grande-Dimension-Python.ipynb",
     "02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb": "02-ML-Cours/MLPy-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
     "02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb": "02-ML-Cours/MLPy-04-Arbres-Forets-Ensembles-Python.ipynb",
@@ -170,12 +170,12 @@ NOTEBOOK_MAP: dict[str, str] = {
     "04-Vision/4.6-Detection-Ultralytics-Difficult-Scenes.ipynb": "04-Vision/Vision-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
     "04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb": "04-Vision/Vision-06b-Detection-Adversarial-Camouflage-Python.ipynb",
     "04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb": "04-Vision/Vision-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-02-Scattering-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-01-Denoising-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-02-Scattering-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
 }
 
 # Histogramme des noyaux du hub, etendu par T2-a a deux noyaux mesures sur main
@@ -385,7 +385,7 @@ def build_replacements(plan: list[tuple[str, str]], only: str | None = None) -> 
         reps.append((HUB_OLD, HUB_NEW))
         reps.append(("DataScienceWithAgents/", "ML.Python/"))
     # formes NOM NU : lien frere-a-frere dans un notebook
-    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch.ipynb)"), script de repro et
+    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)"), script de repro et
     # prose qui nomment un carnet par son seul nom de fichier. Mesure du
     # 2026-10-30 sur la seule tranche 04b : 34 occurrences dans les 11 fichiers
     # touches, invisibles a toutes les regles ci-dessus -- celles-ci portent

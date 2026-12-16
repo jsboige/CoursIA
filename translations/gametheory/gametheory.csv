@@ -100791,9 +100791,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb
 ",,,,,,,,29c8624ae279bcf7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb,ec7acdd0,markdown,fr,4787f2c476b6ecdc,"**Retour** : [<< GT-04 Nash](GameTheory-04-NashEquilibrium-Python.ipynb) | [Index GameTheory](README.md)
 ",,,,,,,,4787f2c476b6ecdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-000,markdown,fr,b676db35e743439d,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-000,markdown,fr,6b472aff489b214a,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
 
-**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [DecInfer 09-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | [jumeau Python](GameTheory-04e-Reflective-Oracles-Python.ipynb)
+**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [ReglesDeDecision-01b-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | [jumeau Python](GameTheory-04e-Reflective-Oracles-Python.ipynb)
 
 > **Source primaire** : Benja Fallenstein, Jessica Taylor, Paul F. Christiano (2015), *Reflective Oracles: A Foundation for Classical Game Theory*. arXiv : [1508.04145](https://arxiv.org/abs/1508.04145). Bibliothèque canonique privée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperative Games and the Shapley Value\2015 - Fallenstein Taylor Christiano - Reflective Oracles - A Foundation for Classical Game Theory.pdf` (SHA-256 `c0ae7668...ee6653`).
 
@@ -100808,7 +100808,7 @@ Ce notebook étend la grappe `GameTheory-04*` en introduisant l'**auto-référen
 **Position dans le parcours Expert / informatique théorique** : prolonge `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) et `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant — cellule `perturbed_br`, anti-tautologie Prong-B). Le 04c montre qu'**un point fixe peut être rendu discriminant** ; le 04e montre qu'**un agent qui se modélise lui-même peut être rendu fini et illustrable**, sans confondre cette restriction avec l'oracle universel.
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,b676db35e743439d,,,,,,,,,,,,,,,
+",,,,,,,,6b472aff489b214a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-001,markdown,fr,c3279bcfe3681a3a,"## 0. Imports et constantes
 
 L'environnement n'a aucune dépendance exotique : les tableaux .NET pour les vecteurs de probabilités, l'énumération des supports en BCL pour la résolution d'équilibre, et les outils .NET standard. Les seeds sont fixées pour la reproductibilité — un test discriminant n'est crédible que s'il bat la même graine à chaque exécution.
@@ -101749,7 +101749,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,64cb375607a64a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,c719e4734e2245eb,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,a46cafcbd70e5bd7,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -101759,7 +101759,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -101767,7 +101767,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
-- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,c719e4734e2245eb,,,,,,,,,,,,,,,
+- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,a46cafcbd70e5bd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-039,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?
@@ -101801,9 +101801,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
    Non. Ce qui est établi est **fini** : le jeu auxiliaire fini possède un équilibre réflexivement cohérent, par énumération. Le théorème d'existence est établi par Kakutani, en dimension infinie. Le premier **illustre** le second, il ne le démontre pas. La « Frontière de l'implémentation » du carnet le dit : le théorème 2.1 (point fixe de Kakutani) n'est pas implémenté, et la restriction retenue (profondeur 1, ancrage `p = 0.5`) est un cas particulier favorable.
 
    </details>",,,,,,,,e9be9b092f2024fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-040,markdown,fr,ac36476aebdb72b7,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-040,markdown,fr,75174e01196e36a6,"## Pour aller plus loin
 
-**Carnet suivant.** [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, DecInfer-09 les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
+**Carnet suivant.** [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, ReglesDeDecision-01b les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
 
 **Jumeau Python** → [GameTheory-04e-Reflective-Oracles-Python](GameTheory-04e-Reflective-Oracles-Python.ipynb) — le carnet d'origine, en Python.
 
@@ -101817,10 +101817,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier, dont ce carnet est l'accretion sur l'auto-référence.
 - [GameTheory-04b — Lean NashExistence](GameTheory-04b-Lean-NashExistence-Lean.ipynb) -- l'existence formelle, en Lean.
 - [GameTheory-04c — NashExistence](GameTheory-04c-NashExistence-Python.ipynb) -- le point fixe de Brouwer, constructif.
-- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,ac36476aebdb72b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-00,markdown,fr,587ad4399dca6fe9,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
+- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,75174e01196e36a6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-00,markdown,fr,ff6b5f4c79e55b32,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
 
-**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [DecInfer 09-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | [jumeau C#](GameTheory-04e-Reflective-Oracles-CSharp.ipynb)
+**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [ReglesDeDecision-01b-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | [jumeau C#](GameTheory-04e-Reflective-Oracles-CSharp.ipynb)
 
 > **Source primaire** : Benja Fallenstein, Jessica Taylor, Paul F. Christiano (2015), *Reflective Oracles: A Foundation for Classical Game Theory*. arXiv : [1508.04145](https://arxiv.org/abs/1508.04145). Bibliothèque canonique privée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperative Games and the Shapley Value\2015 - Fallenstein Taylor Christiano - Reflective Oracles - A Foundation for Classical Game Theory.pdf` (SHA-256 `c0ae7668...ee6653`).
 
@@ -101852,7 +101852,7 @@ Ce notebook étend la grappe `GameTheory-04*` en introduisant l'**auto-référen
 Les exercices sont **répartis après leur exemple** et restent non résolus (règle C.1 : `pass` / `print` / `return None`, jamais `raise NotImplementedError`). Le notebook s'exécute de bout en bout sans qu'aucun exercice soit complété.
 
 **Patron méthodologique transversal** (hérité de l'anti-tautologie `perturbed_br` de 04c) : *un vérificateur qui ne sait dire que « oui » ne vérifie rien*. Chaque vérificateur de ce notebook est donc accompagné d'un **contre-exemple qu'il doit rejeter**.
-",,,,,,,,587ad4399dca6fe9,,,,,,,,,,,,,,,
+",,,,,,,,ff6b5f4c79e55b32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-01,markdown,fr,7d184c6800f81e2e,"## 0. Imports et constantes
 
 L'environnement n'a aucune dépendance exotique : `numpy` pour les vecteurs de probabilités, `nashpy` pour la résolution d'équilibre, et les outils Python standard. Les seeds sont fixées pour la reproductibilité — un test discriminant n'est crédible que s'il bat la même graine à chaque exécution.
@@ -102731,7 +102731,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,304c46477d15f7b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,82151e495b4aa984,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,ebc2f31193af6846,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -102741,7 +102741,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -102750,7 +102750,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
 - **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.
-",,,,,,,,82151e495b4aa984,,,,,,,,,,,,,,,
+",,,,,,,,ebc2f31193af6846,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,6cd706bf,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?
@@ -102785,9 +102785,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,6cd7
 
    </details>
 ",,,,,,,,e9be9b092f2024fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7dcc12,markdown,fr,55cbc75b8378c38c,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7dcc12,markdown,fr,7120aaad547ac346,"## Pour aller plus loin
 
-**Carnet suivant.** [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, DecInfer-09 les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
+**Carnet suivant.** [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, ReglesDeDecision-01b les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
 
 **Jumeau C#** → [GameTheory-04e-Reflective-Oracles-CSharp](GameTheory-04e-Reflective-Oracles-CSharp.ipynb) — le même carnet, porté en C#.
 
@@ -102801,7 +102801,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7d
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier, dont ce carnet est l'accretion sur l'auto-référence.
 - [GameTheory-04b — Lean NashExistence](GameTheory-04b-Lean-NashExistence-Lean.ipynb) -- l'existence formelle, en Lean.
 - [GameTheory-04c — NashExistence](GameTheory-04c-NashExistence-Python.ipynb) -- le point fixe de Brouwer, constructif.
-- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,55cbc75b8378c38c,,,,,,,,,,,,,,,
+- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,7120aaad547ac346,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04g-Supermodularite-CSharp.ipynb,04g-000,markdown,fr,01bf61d630f01e9f,"# GameTheory 04g — Supermodularité et treillis des équilibria
 
 **Navigation** : [<< 4e-Reflective-Oracles](GameTheory-04e-Reflective-Oracles-Python.ipynb) | [Index](README.md)
@@ -106395,15 +106395,15 @@ Les trois fonctions restent à compléter. Les valeurs de contrôle ne remplisse
 - [Jumeau C#](GameTheory-04h-Routing-PriceOfAnarchy-CSharp.ipynb)
 - [Compagnon Lean](GameTheory-04h-Routing-PriceOfAnarchy-Lean.ipynb)
 - Roughgarden et Tardos (2002), *How Bad is Selfish Routing?*.",,,,,,,,d9df2ba765915145,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,6c202d06,markdown,fr,2c77627002b9e38d,"# GameTheory-04i — Utilité espérée et aversion au risque
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,6c202d06,markdown,fr,c8105c61a76c45bc,"# GameTheory-04i — Utilité espérée et aversion au risque
 **Navigation** : [<< 4h-Routing-PriceOfAnarchy](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) | [Index](README.md) | [4j-Rationalisabilite >>](GameTheory-04j-Rationalisabilite-Python.ipynb)
 
 
 Le carnet [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) calcule des équilibres de Nash en stratégies mixtes sur des matrices de paiements **numériques**. Mais d'où viennent ces nombres ? La condition d'indifférence qui détermine un équilibre mixte — « le gain espéré de chaque action jouée est égal » — compare des **espérances de nombres**, pas des classements : elle suppose que les paiements sont des **utilités cardinales**, construites depuis des préférences sur des loteries. Ce carnet construit ce chaînon manquant : le théorème de représentation de von Neumann-Morgenstern (vNM), l'élicitation d'une utilité normalisée, l'équivalence certaine et la prime de risque, puis — c'est sa contribution propre — il **mesure ce que l'aversion au risque fait aux équilibres des jeux mêmes du palier 04** (Dilemme du Prisonnier, Stag Hunt, Battle of the Sexes, Matching Pennies).
 
-**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source primaire de ce port : [carnet Python versionné](GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb). La bibliographie ci-dessous est héritée ; ce port ne revendique pas de nouvelle lecture.
+**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source primaire de ce port : [carnet Python versionné](GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb). La bibliographie ci-dessous est héritée ; ce port ne revendique pas de nouvelle lecture.
 **Prérequis** : .NET interactif, Python.NET 3.1.0, CPython compatible et `nashpy` avec ses dépendances. Le [chargeur partagé](../Config/PythonNetLoader.cs) choisit un interpréteur qui importe `nashpy`.
-",,,,,,,,2c77627002b9e38d,,,,,,,,,,,,,,,
+",,,,,,,,c8105c61a76c45bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,c6c373dc,markdown,fr,c91a44aec00c13e9,"## Références
 
 Les références bibliographiques sont reprises du carnet Python versionné. Nashpy est invoqué directement pour l’énumération des supports en section 6.
@@ -107086,7 +107086,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,
 
    </details>
 ",,,,,,,,8de5c86fd705895f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,da998207,markdown,fr,4c17f32784410fe9,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,da998207,markdown,fr,393e86be0b9f4d22,"## Pour aller plus loin
 
 **Carnet suivant.** [GameTheory-04j — Rationalisabilité](GameTheory-04j-Rationalisabilite-Python.ipynb) -- ce que la seule rationalité peut délier : quand la connaissance commune des utilités cardinales n'est plus garantie, la condition de Nash elle-même s'effondre et l'on ne peut plus parler que de profils rationalisables.
 
@@ -107094,14 +107094,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,
 
 - Les références complètes du carnet sont dans la section « Références académiques » : von Neumann & Morgenstern (1944) pour l'axiomatique originale, Bonanno (2015) ch. 4 pour le théorème de représentation et l'exercice 4.11 rejoué ici, Jensen (1906) pour l'inégalité de convexité qui fonde `CE(L) ≤ E[L]`, et Knight & Campbell (2018) pour `nashpy`, qui recalcule les équilibres des jeux transformés indépendamment de la formule d'indifférence.
 - Le carnet [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) (sections 2 et 4) fournit les matrices dont cette section mesure la version transformée : c'est le même jeu, lu avec une utilité.
-- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).
+- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).
 
 **Carnets voisins.**
 
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier : les équilibres mixtes dont ce carnet fournit la chaîne manquante (préférences → utilité → jeu transformé → équilibres recalculés).
 - [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.
-",,,,,,,,4c17f32784410fe9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,214e9c3f,markdown,fr,eecf3cea9a731182,"## Références académiques
+",,,,,,,,393e86be0b9f4d22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,214e9c3f,markdown,fr,56e9453dbeaa1cb9,"## Références académiques
 
 Bibliographie héritée du carnet Python versionné ; aucune lecture nouvelle des articles n'est revendiquée.
 
@@ -107110,9 +107110,9 @@ Bibliographie héritée du carnet Python versionné ; aucune lecture nouvelle de
 3. **Knight, V. & Campbell, J. (2018).** *Nashpy: A Python library for the computation of Nash equilibria.* Journal of Open Source Software 3(30): 904. doi:10.21105/joss.00904. — recalcule ici les équilibres des jeux transformés (section 6), indépendamment de la formule d'indifférence.
 4. **Jensen, J. L. W. V. (1906).** *Sur les fonctions convexes et les inégalités entre les valeurs moyennes.* Acta Mathematica 30: 175-193. — l'inégalité de convexité qui fonde $CE(L) \le \mathbb{E}[L]$ pour toute utilité concave (prime de risque positive de l'averse).
 
-> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,eecf3cea9a731182,,,,,,,,,,,,,,,
+> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,56e9453dbeaa1cb9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,580a1ee2,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,6c202d06,markdown,fr,95bf5083277a43e5,"# GameTheory-04i — Utilité espérée et aversion au risque
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,6c202d06,markdown,fr,8f7596ad0643fa33,"# GameTheory-04i — Utilité espérée et aversion au risque
 **Version jumelle** : [C#](GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb)
 
 **Navigation** : [<< 4h-Routing-PriceOfAnarchy](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) | [Index](README.md) | [4j-Rationalisabilite >>](GameTheory-04j-Rationalisabilite-Python.ipynb)
@@ -107120,10 +107120,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
 Le carnet [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) calcule des équilibres de Nash en stratégies mixtes sur des matrices de paiements **numériques**. Mais d'où viennent ces nombres ? La condition d'indifférence qui détermine un équilibre mixte — « le gain espéré de chaque action jouée est égal » — compare des **espérances de nombres**, pas des classements : elle suppose que les paiements sont des **utilités cardinales**, construites depuis des préférences sur des loteries. Ce carnet construit ce chaînon manquant : le théorème de représentation de von Neumann-Morgenstern (vNM), l'élicitation d'une utilité normalisée, l'équivalence certaine et la prime de risque, puis — c'est sa contribution propre — il **mesure ce que l'aversion au risque fait aux équilibres des jeux mêmes du palier 04** (Dilemme du Prisonnier, Stag Hunt, Battle of the Sexes, Matching Pennies).
 
-**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source principale : Bonanno (2015), ch. 4 « Expected Utility » — lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
+**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source principale : Bonanno (2015), ch. 4 « Expected Utility » — lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres mixtes dont ce carnet explique l'origine des nombres
-",,,,,,,,95bf5083277a43e5,,,,,,,,,,,,,,,
+",,,,,,,,8f7596ad0643fa33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,c6c373dc,markdown,fr,8951d413728482f2,"## Références
 
 **Bonanno (2015)**, *Game Theory*, ch. 4 « Expected Utility » (§4.1 attitudes face au risque, Théorèmes 4.1-4.2, §4.3 axiomes) : la colonne vertébrale de ce carnet, y compris l'exercice 4.11 (deux individus averses au risque qui classent différemment deux loteries) reproduit ci-dessous avec des fonctions mesurées. **von Neumann & Morgenstern (1944)** : le théorème de représentation original. Gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`. Les jeux mesurés en section 6 sont ceux du palier 04.",,,,,,,,8951d413728482f2,,,,,,,,,,,,,,,
@@ -107556,7 +107556,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
    </details>
 ",,,,,,,,8de5c86fd705895f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,da998207,markdown,fr,4c17f32784410fe9,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,da998207,markdown,fr,393e86be0b9f4d22,"## Pour aller plus loin
 
 **Carnet suivant.** [GameTheory-04j — Rationalisabilité](GameTheory-04j-Rationalisabilite-Python.ipynb) -- ce que la seule rationalité peut délier : quand la connaissance commune des utilités cardinales n'est plus garantie, la condition de Nash elle-même s'effondre et l'on ne peut plus parler que de profils rationalisables.
 
@@ -107564,22 +107564,22 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
 - Les références complètes du carnet sont dans la section « Références académiques » : von Neumann & Morgenstern (1944) pour l'axiomatique originale, Bonanno (2015) ch. 4 pour le théorème de représentation et l'exercice 4.11 rejoué ici, Jensen (1906) pour l'inégalité de convexité qui fonde `CE(L) ≤ E[L]`, et Knight & Campbell (2018) pour `nashpy`, qui recalcule les équilibres des jeux transformés indépendamment de la formule d'indifférence.
 - Le carnet [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) (sections 2 et 4) fournit les matrices dont cette section mesure la version transformée : c'est le même jeu, lu avec une utilité.
-- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).
+- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).
 
 **Carnets voisins.**
 
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier : les équilibres mixtes dont ce carnet fournit la chaîne manquante (préférences → utilité → jeu transformé → équilibres recalculés).
-- [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.",,,,,,,,4c17f32784410fe9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,214e9c3f,markdown,fr,de11583992ce0ef2,"## Références académiques
+- [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.",,,,,,,,393e86be0b9f4d22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,214e9c3f,markdown,fr,cd2255017c038aca,"## Références académiques
 
 1. **von Neumann, J. & Morgenstern, O. (1944).** *Theory of Games and Economic Behavior.* Princeton University Press. — l'axiomatique originale de l'utilité espérée (démonstration que des préférences satisfaisant les axiomes admettent une représentation linéaire en probabilités, unique à transformation affine positive près).
 2. **Bonanno, G. (2015).** *Game Theory* (open access textbook, 165 solved exercises), ch. 4 « Expected Utility ». arXiv:1512.06808. — la source directe de ce carnet : définition 4.1 (attitudes), théorèmes 4.1-4.2 (représentation, unicité affine), exemple d'élicitation, axiomes 1-4 et réduction, exercice 4.11 (deux averses au risque aux classements opposés). Copie archivée dans le gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\` ; licence indiquée : CC BY-NC-ND 4.0.
 3. **Knight, V. & Campbell, J. (2018).** *Nashpy: A Python library for the computation of Nash equilibria.* Journal of Open Source Software 3(30): 904. doi:10.21105/joss.00904. — recalcule ici les équilibres des jeux transformés (section 6), indépendamment de la formule d'indifférence.
 4. **Jensen, J. L. W. V. (1906).** *Sur les fonctions convexes et les inégalités entre les valeurs moyennes.* Acta Mathematica 30: 175-193. — l'inégalité de convexité qui fonde $CE(L) \le \mathbb{E}[L]$ pour toute utilité concave (prime de risque positive de l'averse).
 
-> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,de11583992ce0ef2,,,,,,,,,,,,,,,
+> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,cd2255017c038aca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,580a1ee2,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,20d99a26,markdown,fr,785a8b2108e94583,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
+MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,20d99a26,markdown,fr,337ed562c0c8d9fc,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
 
 **Version jumelle** : [Python](GameTheory-04j-Rationalisabilite-Python.ipynb)
 
@@ -107593,11 +107593,11 @@ Trois idées structurent le parcours :
 2. le **théorème de Pearce (1984)** — jamais-meilleure-réponse *si et seulement si* dominée par une stratégie mixte — est vérifié numériquement **dans les deux sens**, par programmation linéaire ;
 3. l'**IDSDS cardinal** (itération de la suppression) définit les stratégies rationalisables ; sur les jeux mêmes du palier 04 (Dilemme du Prisonnier, Battle of the Sexes, chasse au cerf, Matching Pennies), on mesure que l'inclusion dans les équilibres est **stricte sur les trois jeux étudiés où aucune dominance n'amorce la purge**.
 
-**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Référence bibliographique du carnet : Bonanno (2015), ch. 5.4.
+**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Référence bibliographique du carnet : Bonanno (2015), ch. 5.4.
 **Source primaire** : carnet Python versionné ; bibliographie héritée sans nouvelle lecture revendiquée. Prérequis : Python.NET 3.1.0, CPython compatible, OR-Tools GLOP et Nashpy ; le [chargeur partagé](../Config/PythonNetLoader.cs) sélectionne CPython.
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,785a8b2108e94583,,,,,,,,,,,,,,,
+",,,,,,,,337ed562c0c8d9fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,f013c184,markdown,fr,5d2a8194eb03fb53,"## Références
 
 Bibliographie héritée du carnet Python versionné ; les calculs LP C# utilisent OR-Tools GLOP et les équilibres Nashpy.
@@ -108274,7 +108274,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,bce09
 Bibliographie héritée du [carnet Python](GameTheory-04j-Rationalisabilite-Python.ipynb) : Pearce (1984), Bonanno (2015), von Neumann et Morgenstern (1944), sans nouvelle lecture revendiquée.
 ",,,,,,,,e9a9058e6c658987,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,7930bf0b,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,20d99a26,markdown,fr,f6d55ad28eb774e4,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
+MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,20d99a26,markdown,fr,5afef4884182d257,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
 
 **Version jumelle** : [C#](GameTheory-04j-Rationalisabilite-CSharp.ipynb)
 
@@ -108288,10 +108288,10 @@ Trois idées structurent le parcours :
 2. le **théorème de Pearce (1984)** — jamais-meilleure-réponse *si et seulement si* dominée par une stratégie mixte — est vérifié numériquement **dans les deux sens**, par programmation linéaire ;
 3. l'**IDSDS cardinal** (itération de la suppression) définit les stratégies rationalisables ; sur les jeux mêmes du palier 04 (Dilemme du Prisonnier, Battle of the Sexes, chasse au cerf, Matching Pennies), on mesure que l'inclusion dans les équilibres est **stricte sur les trois jeux étudiés où aucune dominance n'amorce la purge**.
 
-**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Source principale : Bonanno (2015), ch. 5.4 « Strict dominance and rationalizability » (p. 201-204), lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
+**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Source principale : Bonanno (2015), ch. 5.4 « Strict dominance and rationalizability » (p. 201-204), lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,f6d55ad28eb774e4,,,,,,,,,,,,,,,
+",,,,,,,,5afef4884182d257,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,f013c184,markdown,fr,81d5de730fc00022,"## Références
 
 **Bonanno (2015)**, *Game Theory*, ch. 5.4 « Strict dominance and rationalizability » : la colonne vertébrale de ce carnet — Table 5.8 (dominance par une stratégie mixte), théorème 5.3 [Pearce, 1984], définition 5.6 (IDSDS cardinal), Figure 5.9 (l'exemple en quatre suppressions, rejoué cellule par cellule en section 3), remarques 5.5-5.6, exercices 5.12-5.14 (repris en section 7). Les jeux de la section 4 sont ceux du palier 04. Gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`.",,,,,,,,81d5de730fc00022,,,,,,,,,,,,,,,
@@ -128083,10 +128083,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp
 - **Lectures** : Alchourron, Gärdenfors & Makinson (1985), *On the Logic of Theory Change* — la triade expansion / contraction / révision ; Darwiche & Pearl (1994) — la révision itérée, dont la limite est assumée dans la conclusion de ce carnet.
 - **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.
 ",,,,,,,,dbb873c57d4f69e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,013915df2589bc36,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,178a37abd131b63d,"***
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
-",,,,,,,,013915df2589bc36,,,,,,,,,,,,,,,
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
+",,,,,,,,178a37abd131b63d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,titre,markdown,fr,9657152221026ed7,"# GameTheory-13e : Réviser un modèle d'adversaire -- changer d'avis en perdant le moins possible
 
 **Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
@@ -128860,10 +128860,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python
 - **Lectures** : Alchourron, Gärdenfors & Makinson (1985), *On the Logic of Theory Change* — la triade expansion / contraction / révision ; Darwiche & Pearl (1994) — la révision itérée, dont la limite est assumée dans la conclusion de ce carnet.
 - **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.
 ",,,,,,,,dbb873c57d4f69e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,26e04390,markdown,fr,013915df2589bc36,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,26e04390,markdown,fr,178a37abd131b63d,"***
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
-",,,,,,,,013915df2589bc36,,,,,,,,,,,,,,,
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
+",,,,,,,,178a37abd131b63d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c00-titre,markdown,fr,2e5138df853cdf4a,"# GameTheory-13f : Ataraxos — le patron en trois briques sur Kuhn Poker
 
 **Navigation** : precedent GameTheory-13e-Revision-Croyances-Adversaire (lien entrant pose chez lui) · [Index](README.md)
@@ -129517,7 +129517,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,61b04de
 
 </details>
 ",,,,,,,,6e1bc1510ad2b75e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c21-raccords,markdown,fr,f2b0e1a7cb76c6b8,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c21-raccords,markdown,fr,b5dd14bd5e977c8b,"## Pour aller plus loin
 
 | Voisin | Raccord |
 |---|---|
@@ -129531,16 +129531,16 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c
 **Transition dans la série** : le 13f se lit après le 13 (le CFR fournit le point de comparaison) et en parallèle du 13e (les croyances). Les exercices 1-3 couvrent les trois degrés de liberté du patron — budget de recherche, calendrier d'amortissement, qualité des croyances — qui sont exactement ceux que le papier règle à l'échelle.
 
 
-**Carnet suivant.** : [GameTheory-13g — Ataraxos en conditions réelles](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron confronté à l'organe natif, à budget réduit.
+**Carnet suivant.** : [GameTheory-13g — Ataraxos en conditions réelles](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron confronté à l'organe natif, à budget réduit.
 
 **Lectures.** : Sokota, Vinitsky, Hu, Kolter & Farina (2025/2026), *Scalable Decision Making for Games of Imperfect Information*, arXiv:2511.07312 — le papier dont les trois briques sont ici réduites à un jouet.
-",,,,,,,,f2b0e1a7cb76c6b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fff16ce8,markdown,fr,9e62fb999ddb69d6,"# Ataraxos en conditions reelles : l'organe natif a budget reduit
+",,,,,,,,b5dd14bd5e977c8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fff16ce8,markdown,fr,9e62fb999ddb69d6,"# Ataraxos en conditions reelles : l'organe natif a budget reduit
 
 Ce carnet est le **deuxieme temps** de l'EPIC Ataraxos ([#20408](https://github.com/jsboige/CoursIA/issues/20408)). Le premier (`GameTheory-13f-Ataraxos-Patron-Python.ipynb`) reconstruisait a main, sur Kuhn poker, le **patron** a trois briques (politique, croyances, recherche d'equivalence de mise a jour) pour en lire la mecanique. Ici, le patron cede la place a l'original : nous installons et invoquons **l'organe natif** [`AtaraxosAI/doudizhu`](https://github.com/AtaraxosAI/doudizhu) (MIT) sur le vrai jeu Dou Dizhu, a **budget d'entraînement et de recherche reduits**, et nous mesurons ce qui survit a cette reduction.
 
 **Plan.** (1) L'organe et sa structure. (2) Installation reelle sous Windows, avec ses deux adaptations mesurées. (3) Validation par la suite de tests native. (4) Entraînement reduit des deux premières briques, et ce que les valeurs par defaut ne survivent pas. (5) La mesure centrale : recherche update-equiv contre politique directe, sur une échelle de budgets. (6) Lecture honnete de ce qui survit et de ce qui ne survit pas.",,,,,,,,9e62fb999ddb69d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,a0907b81,markdown,fr,99274f525c7a709d,"## 1. L'organe
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,a0907b81,markdown,fr,99274f525c7a709d,"## 1. L'organe
 
 Le dépôt `AtaraxosAI/doudizhu` isolé en un commit l'infrastructure de recherche qui a produit les agents MARVEL/Yomi/Kagami. Cinq modules :
 
@@ -129561,7 +129561,7 @@ L'organe embarque **trois échelles du jeu** — c'est sa propre reponse native 
 | `doudizhu_tiny` | 6 | 5 | 60 |
 
 `doudizhu_tiny` est la variante par defaut du moteur d'inference Kagami : cinq cartes en main, soixante pas d'horizon. Tout ce qui suit s'y deroule, sauf mention contraire.",,,,,,,,99274f525c7a709d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fb04f1bd,code,fr,89ea2124e20e185d,"""""""Présence de l'organe et lecture de ses constantes natives.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fb04f1bd,code,fr,89ea2124e20e185d,"""""""Présence de l'organe et lecture de ses constantes natives.
 
 L'organe vit hors dépôt (repertoire isolé, code externe non confiance) ; son
 chemin se surcharge par la variable d'environnement ATARAXOS_ORGAN. En son
@@ -129596,7 +129596,7 @@ else:
     print(""Organ absent -- constantes relevées le 2026-10-12 (Windows/mingw) :"")
     for name, line in CONSTANTS_RELEVEES.items():
         print(f""{name}: {line}"")",,,,,,,,89ea2124e20e185d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2668a853,markdown,fr,92dbb74bef81a895,"Les trois échelles sont chargees depuis le runtime C++ lui-meme : la reduction de budget n'est pas une astuce de notre cru, c'est une dimension que l'organe expose nativement, jusqu'au moteur d'inference qui prend `doudizhu_tiny` pour defaut.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2668a853,markdown,fr,92dbb74bef81a895,"Les trois échelles sont chargees depuis le runtime C++ lui-meme : la reduction de budget n'est pas une astuce de notre cru, c'est une dimension que l'organe expose nativement, jusqu'au moteur d'inference qui prend `doudizhu_tiny` pour defaut.
 
 ## 2. Installation reelle sous Windows
 
@@ -129608,7 +129608,7 @@ Deux adaptations ont été nécessaires, toutes deux **mesurées** :
 2. **Runtime MinGW.** Le module compile `.pyd` depend de `libwinpthread-1.dll` (constaté par `objdump -p`, toutes les autres dependances etant statiquees par `-static-libstdc++ -static-libgcc`). La DLL est copiée a cote du module — le repertoire du module est premier dans l'ordre de recherche Windows.
 
 Le temoin que l'installation est saine ne vient pas de nous : c'est la **suite de tests de l'organe lui-meme**.",,,,,,,,92dbb74bef81a895,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,060b3f74,code,fr,edf8bb26aff8640f,"""""""Suite de tests native de l'organe : le controle positif de l'installation.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,060b3f74,code,fr,edf8bb26aff8640f,"""""""Suite de tests native de l'organe : le controle positif de l'installation.
 
 50 tests Kagami (moteur de jeu Dou Dizhu + routines de recherche) et 46 tests
 evaluations, hors marqueur `external` (agents de reference externes optionnels).
@@ -129627,7 +129627,7 @@ else:
     print(""kagami/tests : 50 passed in 3.78s"")
     print(""evaluations  : 46 passed, 5 deselected (external) in 2.42s"")
     print(""rc = 0"")",,,,,,,,edf8bb26aff8640f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,0464af99,markdown,fr,6af7b41e67b0380e,"**96/96 tests natifs verts** sur le runtime compile MinGW. L'organe est opérationnel : chaque assertion de son moteur de jeu et de ses routines de recherche s'exécute contre notre build.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,0464af99,markdown,fr,6af7b41e67b0380e,"**96/96 tests natifs verts** sur le runtime compile MinGW. L'organe est opérationnel : chaque assertion de son moteur de jeu et de ses routines de recherche s'exécute contre notre build.
 
 ## 3. Entraînement a budget reduit : ce que les defauts ne survivent pas
 
@@ -129646,7 +129646,7 @@ Puis l'entraînement reduit, sur les deux échelles du jeu, avec `--rollout-batc
 | MARVEL sur `doudizhu_tiny` (5 cartes) | 40,2 |
 
 Yomi suit le meme patron (batch 8 pour rester sous la contrainte mémoire). Les checkpoints produits — politique et croyances, chacun 2 iterations — servent a la mesure centrale : ce sont des reseaux **volontairement sous-entraines**, et c'est precisement ce que la mesure suivante doit affronter.",,,,,,,,6af7b41e67b0380e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,b04ebf7b,code,fr,f8002df970112c2d,"""""""Releve d'entraînement : les chiffres ci-dessus, charges et raties.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,b04ebf7b,code,fr,f8002df970112c2d,"""""""Releve d'entraînement : les chiffres ci-dessus, charges et raties.
 
 Ces valeurs sont les sorties relevées des runs du 2026-10-12 (journaux des
 processus, organ Windows/mingw, torch 2.14.1+cpu). Le carnet les charge pour
@@ -129671,7 +129671,7 @@ print(f""Budget d'iteration vs papier : MARVEL 1/{int(rapport_budget_marvel)}, "
       f""Yomi 1/{int(rapport_budget_yomi)}"")
 print(f""Chocs mémoire a defauts intacts : {releve['oom_full_default_go']} Go (MARVEL), ""
       f""{releve['oom_yomi_default_go']} Go (Yomi)"")",,,,,,,,f8002df970112c2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,324142f2,markdown,fr,7df09753511f7d54,"La reduction n'est pas un rabot uniforme : elle divise le **cout d'iteration** par cinq (changement de jeu), le **nombre d'iterations** par mille (MARVEL) ou vingt mille (Yomi), et supprime deux **chocs mémoire** par des tailles de tampon explicitement baissées. Chacun de ces chiffres se lit dans le tableau de la cellule précédente — aucun n'est une impression.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,324142f2,markdown,fr,7df09753511f7d54,"La reduction n'est pas un rabot uniforme : elle divise le **cout d'iteration** par cinq (changement de jeu), le **nombre d'iterations** par mille (MARVEL) ou vingt mille (Yomi), et supprime deux **chocs mémoire** par des tailles de tampon explicitement baissées. Chacun de ces chiffres se lit dans le tableau de la cellule précédente — aucun n'est une impression.
 
 ## 4. La mesure centrale : recherche contre politique directe
 
@@ -129682,7 +129682,7 @@ Le harnais (reproduit en Annexe du dépôt d'origine, adapte fidelement des test
 3. **Politique cherchee.** Le meme moteur, configure `update_equivalent(routine=""update-equiv"", search_beta=1)`, charge en plus le checkpoint Yomi (échantillonnage des croyances) et fait tourner les rollouts de recherche a budget B. L'échelle : **B dans {4, 16, 64}**, contre un defaut organe de 512.
 
 Les quatre briques sont reelles et nativement invoquees : moteur C++, politique MARVEL, croyances Yomi, recherche Kagami. Les résultats ci-dessous sont ceux relevés le 2026-10-12 ; la cellule suivante les analyse.",,,,,,,,7df09753511f7d54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,18d5c047,code,fr,49fc86d5eb436b57,"""""""Mesures relevées : 6 donnes x (direct + 3 budgets de recherche).
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,18d5c047,code,fr,49fc86d5eb436b57,"""""""Mesures relevées : 6 donnes x (direct + 3 budgets de recherche).
 
 Source : harnais de mesure du 2026-10-12 sur les checkpoints tiny 2-iterations.
 kl[i] = KL(politique directe || politique cherchee au budget budgets[i]).
@@ -129710,7 +129710,7 @@ mesures = pd.DataFrame([
     ]
 ])
 mesures",,,,,,,,49fc86d5eb436b57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,4f1ec28d,code,fr,097aeb57c012fc71,"""""""Agregats et figure : la divergence direct-vs-recherche le long de l'échelle de budget.""""""
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,4f1ec28d,code,fr,097aeb57c012fc71,"""""""Agregats et figure : la divergence direct-vs-recherche le long de l'échelle de budget.""""""
 import matplotlib.pyplot as plt
 
 agg = pd.DataFrame([
@@ -129740,7 +129740,7 @@ plt.show()
 surcout = (agg.set_index(""budget"")[""s_par_requete""] / agg.set_index(""budget"").loc[""direct"", ""s_par_requete""])
 print(""Surcout temporel par requete vs direct :"")
 print(surcout.drop(""direct"").round(0).astype(int).to_string())",,,,,,,,097aeb57c012fc71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,7d0b48a4,markdown,fr,a954b562a928984b,"## 5. Lecture : ce qui survit, ce qui ne survit pas
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,7d0b48a4,markdown,fr,a954b562a928984b,"## 5. Lecture : ce qui survit, ce qui ne survit pas
 
 **Ce qui survit.** La machinerie complete, invoquee nativement, repond a l'échelle reduite. Des le plus petit budget (B=4), la politique cherchee s'écarte massivement de la directe (KL moyen 1,22 nat ; l'action dominante se renverse sur trois des six donnes). Le cout reste borne : 0,36 s a 1,34 s par requete, contre 8 ms pour la directe — un facteur 45 a 170, paye pour faire parler un modele de croyances qui n'a vu que 2 iterations d'entraînement.
 
@@ -129757,10 +129757,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,7d0b48a4
 | Yomi (croyances, 2 iter.) | invoquable, peu fiable | non-monotonie de la KL en budget |
 | Kagami update-equiv (B=4..64) | oui | KL 0,44-1,51 ; renversements 50-83 % |
 | `evaluations` (matches) | non — gate PerfectDou | import chain + `CalledProcessError` relevés |",,,,,,,,a954b562a928984b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,deb28258,markdown,fr,57c07bd1234675b5,"## 6. Exercices
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,deb28258,markdown,fr,57c07bd1234675b5,"## 6. Exercices
 
 Les trois exercices suivants travaillent sur les mesures relevées ci-dessus (la cellule `mesures` reste en mémoire). Ils se completent **sans erreur d'execution** : un stub rend `None` ou imprime un message, le carnet reste executable de bout en bout.",,,,,,,,57c07bd1234675b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,e2afe6be,code,fr,f84faa9ccbc9dd82,"# Exercice 1 -- Entropies croisees par donne
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,e2afe6be,code,fr,f84faa9ccbc9dd82,"# Exercice 1 -- Entropies croisees par donne
 #
 # Les colonnes KL_4, KL_16, KL_64 de `mesures` mesurent l'écart entre politique
 # directe et politique cherchee. Calculez, pour chaque donne, le BUDGET qui
@@ -129773,7 +129773,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,e2afe6be
 resultat_argmax = None  # TODO etudiant
 print(""Exercice a completer : repartition des budgets argmax"")
 resultat_argmax",,,,,,,,f84faa9ccbc9dd82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,f981750a,code,fr,e465199a93003dce,"# Exercice 2 -- Le surcout temporel en loi de puissance
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,f981750a,code,fr,e465199a93003dce,"# Exercice 2 -- Le surcout temporel en loi de puissance
 #
 # La theorie de la recherche par rollouts annonce un cout lineaire en budget B.
 # Les temps moyens par requete relevés : B=4 -> 0,360 s, B=16 -> 0,503 s,
@@ -129788,7 +129788,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,f981750a
 exposant_cout = None  # TODO etudiant
 print(""Exercice a completer : exposant du cout en fonction du budget"")
 exposant_cout",,,,,,,,e465199a93003dce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2274035b,code,fr,d13d2193bdd0a582,"# Exercice 3 -- Un temoin de bruit par permutation des graines
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2274035b,code,fr,d13d2193bdd0a582,"# Exercice 3 -- Un temoin de bruit par permutation des graines
 #
 # La donne 5 explose a B=16 (KL 4,04) quand ses voisines decroissent. Une
 # hypothese : le modele de croyances, sous-entraîné, produit des determinisations
@@ -129805,7 +129805,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2274035b
 moyenne_sans_donne_5 = None  # TODO etudiant
 print(""Exercice a completer : moyenne KL_16 sans la donne 5"")
 moyenne_sans_donne_5",,,,,,,,d13d2193bdd0a582,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2bade672,markdown,fr,a6e9813824ffe1c9,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2bade672,markdown,fr,a6e9813824ffe1c9,"## À retenir
 
 L'organe natif s'installe et repond sous Windows avec une chaine non-MSVC, se valide par sa propre suite de tests, et s'entraîne a une fraction infime de son budget papier — a condition d'abaisser explicitement ses tampons, que les defauts dimensionnent pour un GPU que la mesure n'a pas. La recherche d'equivalence de mise a jour vit a cette échelle : elle deplace massivement la politique des le plus petit budget essaye.
 
@@ -129823,7 +129823,7 @@ Ce qu'elle ne fait pas, et que la mesure etablit : **produire un signal qui se r
 2. **À budget réduit, le signal ne se raffine pas avec le budget.** L'écart moyen entre politique cherchée et politique directe vaut **1,22** nats en B=4, **1,51** en B=16 et **0,44** en B=64 : la moyenne n'est pas monotone, et une donne sur six va en sens inverse (KL **4,039** en B=16 pendant que ses voisines décroissent).
 3. **Le surcoût de la recherche est mesuré, pas supposé.** Une requête coûte **45×**, **63×** ou **168×** le temps d'une requête directe selon le budget ; à budget réduit, chaque rollout hérite de l'incertitude de toute la chaîne, et le goulot est **en amont** (le modèle de croyances), pas dans la routine de recherche.
 ",,,,,,,,a6e9813824ffe1c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,9115c509,markdown,fr,5b9dedfb27fd1a57,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,9115c509,markdown,fr,5b9dedfb27fd1a57,"## Vérifiez votre compréhension
 
 1. Que prouve la suite de tests native de l'organe — et que ne prouve-t-elle pas ?
 2. Les trois budgets de recherche donnent-ils un écart moyen monotone ?
@@ -129839,22 +129839,22 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,9115c509
 
 </details>
 ",,,,,,,,5b9dedfb27fd1a57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fa82a345,markdown,fr,573772e7d9538e6d,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fa82a345,markdown,fr,573772e7d9538e6d,"## Pour aller plus loin
 
 - **Carnet suivant** : [GameTheory-13h — Ataraxos, amortissement dynamique](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb) — l'ablation exacte du calendrier de mise à jour, sur un jouet à équilibre connu.
 - **Dans la même série** : [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron que cette exécution à budget réduit contredit ; [GameTheory-13e — Révision de croyances](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — la révision symbolique, contre l'apprentissage mesuré ici.
 - **Lectures** : Sokota, Vinitsky, Hu, Kolter & Farina (2025/2026), *Scalable Decision Making for Games of Imperfect Information*, arXiv:2511.07312 — le papier du patron ; l'organe lui-même est [`AtaraxosAI/doudizhu`](https://github.com/AtaraxosAI/doudizhu) (MIT, Python), invoqué ici à une fraction de son budget (MARVEL 1/1000, Yomi 1/20000).
 ",,,,,,,,573772e7d9538e6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,65f5bcdf,markdown,fr,991bc8fb7e93f5b0,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,65f5bcdf,markdown,fr,991bc8fb7e93f5b0,"***
 
 **Navigation** : [<< 13f-Ataraxos-Patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) | [Index](README.md) | [13h-Ataraxos-DynamicDamping >>](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb)
 ",,,,,,,,991bc8fb7e93f5b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,2101ec3e,markdown,fr,202351c956697e6f,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,2101ec3e,markdown,fr,fd06e52d062023b9,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
 
 > Sous-serie « autour de 13 » (information imparfaite). Compagnon de
 > [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
 > (le patron en trois briques, grain A de #20408), de
-> [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+> [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
 > (l'organe natif invoque, grain B) et de
 > [GameTheory-13d-Optimistic-CFR-Python.ipynb](GameTheory-13d-Optimistic-CFR-Python.ipynb)
 > (la famille de mise a jour dont les variantes sont mesurees ici).
@@ -129910,7 +129910,7 @@ l'exploitabilite vraie.
 3. Le CFR comme reference de convergence.
 4. Quatre regimes de mise a jour a budget egal.
 5. Verdict mesure, avec son resultat negatif.
-6. Limites de la transposition, exercices, bilan.",,,,,,,,202351c956697e6f,,,,,,,,,,,,,,,
+6. Limites de la transposition, exercices, bilan.",,,,,,,,fd06e52d062023b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d93dddfe,markdown,fr,4ce395b700444f45,"## 1. Le jeu : arbre, information sets, payoffs
 
 Trois conventions portent tout le reste :
@@ -130487,7 +130487,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
 
 </details>
 ",,,,,,,,17df521390f52329,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d4bab2a1,markdown,fr,88a65de54dfcd604,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d4bab2a1,markdown,fr,34c1b6580eab5102,"## Pour aller plus loin
 
 **Lectures.** — bibliographie héritée du carnet Python versionné ; le port reprend ce contexte sans revendiquer une nouvelle lecture des sources primaires :
 
@@ -130508,7 +130508,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
   — la famille de mise a jour dont les variantes sont mesurees ici.
 - [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
   — le patron en trois briques (grain A de #20408).
-- [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+- [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
   — l'organe natif `AtaraxosAI/doudizhu` invoque (grain B de #20408).
 
 ***
@@ -130516,18 +130516,18 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
 
 **Carnet suivant.** : [GameTheory-14 — Jeux différentiels et équilibres de Stackelberg](GameTheory-14-DifferentialGames-Python.ipynb) — l'information imparfaite et l'équilibre de Stackelberg.
 
-**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron sur l'organe réel.
-",,,,,,,,88a65de54dfcd604,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,e8a7392c,markdown,fr,45b5b8d665990196,"***
+**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron sur l'organe réel.
+",,,,,,,,34c1b6580eab5102,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,e8a7392c,markdown,fr,d5a76791b9b43348,"***
 
-**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) | [Index](README.md)
-",,,,,,,,45b5b8d665990196,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,2101ec3e,markdown,fr,0afa909b87334a0e,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
+**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) | [Index](README.md)
+",,,,,,,,d5a76791b9b43348,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,2101ec3e,markdown,fr,17dc8bc53941ba18,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
 
 > Sous-serie « autour de 13 » (information imparfaite). Compagnon de
 > [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
 > (le patron en trois briques, grain A de #20408), de
-> [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+> [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
 > (l'organe natif invoque, grain B) et de
 > [GameTheory-13d-Optimistic-CFR-Python.ipynb](GameTheory-13d-Optimistic-CFR-Python.ipynb)
 > (la famille de mise a jour dont les variantes sont mesurees ici).
@@ -130583,7 +130583,7 @@ l'exploitabilite vraie.
 3. Le CFR comme reference de convergence.
 4. Quatre regimes de mise a jour a budget egal.
 5. Verdict mesure, avec son resultat negatif.
-6. Limites de la transposition, exercices, bilan.",,,,,,,,0afa909b87334a0e,,,,,,,,,,,,,,,
+6. Limites de la transposition, exercices, bilan.",,,,,,,,17dc8bc53941ba18,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d93dddfe,markdown,fr,4ce395b700444f45,"## 1. Le jeu : arbre, information sets, payoffs
 
 Trois conventions portent tout le reste :
@@ -131132,7 +131132,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
 
 </details>
 ",,,,,,,,762b0b028e102a45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d4bab2a1,markdown,fr,88a65de54dfcd604,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d4bab2a1,markdown,fr,34c1b6580eab5102,"## Pour aller plus loin
 
 **Lectures.** — bibliographie héritée du carnet Python versionné ; le port reprend ce contexte sans revendiquer une nouvelle lecture des sources primaires :
 
@@ -131153,7 +131153,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
   — la famille de mise a jour dont les variantes sont mesurees ici.
 - [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
   — le patron en trois briques (grain A de #20408).
-- [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+- [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
   — l'organe natif `AtaraxosAI/doudizhu` invoque (grain B de #20408).
 
 ***
@@ -131161,12 +131161,12 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
 
 **Carnet suivant.** : [GameTheory-14 — Jeux différentiels et équilibres de Stackelberg](GameTheory-14-DifferentialGames-Python.ipynb) — l'information imparfaite et l'équilibre de Stackelberg.
 
-**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron sur l'organe réel.
-",,,,,,,,88a65de54dfcd604,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,e8a7392c,markdown,fr,45b5b8d665990196,"***
+**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron sur l'organe réel.
+",,,,,,,,34c1b6580eab5102,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,e8a7392c,markdown,fr,d5a76791b9b43348,"***
 
-**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) | [Index](README.md)
-",,,,,,,,45b5b8d665990196,,,,,,,,,,,,,,,
+**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) | [Index](README.md)
+",,,,,,,,d5a76791b9b43348,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb,6664c674,markdown,fr,bb5e9f35b803331e,"# Jeux répétés : le tournoi et la fragilité de la coopération
 
 **Objectifs** : calculer un équilibre répété et comparer huit stratégies en tournoi.

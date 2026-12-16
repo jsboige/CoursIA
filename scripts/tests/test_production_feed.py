@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -287,3 +288,23 @@ def test_expected_lane_roster_combines_explicit_pr_hub_and_known_seats():
     assert "hub-only:workspace" in lanes
     assert "configured:workspace" in lanes
     assert "myia-ai-01:CoursIA" in lanes
+
+
+def test_graphql_child_runs_without_a_console_window():
+    """Le flux est tire par `pythonw.exe` : sans drapeau, `gh.exe` ouvre sa fenetre."""
+    page = {"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}}
+
+    class Result:
+        returncode = 0
+        stderr = ""
+        stdout = json.dumps(page)
+
+    captured = {}
+
+    def runner(command, **kwargs):
+        captured.update(kwargs)
+        return Result()
+
+    feed.fetch_recent_prs(NOW, runner=runner)
+    assert captured.get("creationflags") == feed.CREATE_NO_WINDOW
+    assert captured.get("creationflags") == getattr(subprocess, "CREATE_NO_WINDOW", 0)

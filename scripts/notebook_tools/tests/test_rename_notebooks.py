@@ -370,6 +370,50 @@ class TestDeclaredFixturesExist(unittest.TestCase):
             self.assertTrue((root / rel).is_file(), rel)
 
 
+class TestFixtures32047AndQmd(unittest.TestCase):
+    """#32047 : fixtures/exemples non referents et surface .qmd."""
+
+    SURFACES = (
+        "scripts/notebook_tools/tests/test_inventory_names_strict.py",
+        "scripts/notebook_tools/tests/test_check_lib_versions.py",
+        "scripts/notebook_tools/naming_canon.py",
+        "scripts/notebook_tools/check_duplicate_notebook_index.py",
+    )
+
+    def test_les_quatre_surfaces_32047_sont_declarees(self):
+        for rel in self.SURFACES:
+            self.assertIn(rel, rn.FIXTURES_DECLARED)
+
+    def test_les_surfaces_32047_ne_sont_pas_reecrites(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            for rel in self.SURFACES:
+                _write(repo, rel, 'exemple = "' + OLD + '"\n')
+            _write(repo, "docs/live.md", "Voir " + OLD + "\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "surfaces")
+
+            plan = rn.scan_referents(_forms(), repo)
+            for rel in self.SURFACES:
+                self.assertNotIn(rel, plan.rewrites)
+            self.assertIn("docs/live.md", plan.rewrites)
+
+    def test_qmd_est_une_surface_de_reference(self):
+        self.assertIn(".qmd", rn._TEXT_SUFFIXES)
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, "docs/parcours.qmd", "Voir " + OLD + "\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "qmd")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertIn("docs/parcours.qmd", plan.rewrites)
+            rn.rewrite_file(repo / "docs/parcours.qmd", _forms())
+            self.assertIn(NEW, (repo / "docs/parcours.qmd").read_text(encoding="utf-8"))
+
+
 class TestQuartoEntryRewritten(unittest.TestCase):
     """Defaut 4 : l'entree _quarto.yml avait ete oubliee."""
 

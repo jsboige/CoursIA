@@ -53,25 +53,151 @@ jobs:
         with:
           python-version: '3.11'
 
+      # L'outil de ratchet et son fichier de test sont arrives avec #32040
+      # (commit 93dc392c). Une PR dont la tete precede ce commit ne les
+      # contient pas : sans cette garde, `pytest` sortait en code 4
+      # ("file or directory not found") et le check virait au ROUGE sur des
+      # PR sans rapport avec le nommage. Le controle est advisory : quand il
+      # n'est pas applicable, il doit se declarer tel et conclure sans rouge.
+      - name: Applicabilite du controle (l'outil peut preter de la base)
+        id: applicability
+        working-directory: ${{ steps.checkout.outputs.path }}
+        run: |
+          tool="scripts/notebook_tools/check_naming_canon_ratchet.py"
+          test_file="scripts/notebook_tools/tests/test_naming_canon_ratchet.py"
+          if [ ! -f "$tool" ]; then
+            echo "::notice::L'outil de ratchet naming-canon est absent de la tete de la PR (introduit par #32040) : le controle advisory n'est pas applicable."
+            echo "applicable=false" >> "$GITHUB_OUTPUT"
+            echo "test=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "applicable=true" >> "$GITHUB_OUTPUT"
+          if [ -f "$test_file" ]; then
+            echo "test=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Le fichier de test du cliquet est absent de la tete de la PR : l'etape de test est sautee."
+            echo "test=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Test du cliquet
+        if: steps.applicability.outputs.test == 'true'
         working-directory: ${{ steps.checkout.outputs.path }}
         run: |
           python -m pip install --quiet pytest
           python -m pytest scripts/notebook_tools/tests/test_naming_canon_ratchet.py -q
 
-      - name: Recuperer le commit de base de la PR
-        env:
-          CHECKOUT_DIR: ${{ steps.checkout.outputs.path }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: >-
-          git -C "$CHECKOUT_DIR" fetch --no-tags --depth=1 --filter=blob:none
-          origin "$BASE_SHA"
-
-      - name: Comparer le canon strict a la base de la PR
+      # La base du cliquet est la BASE DE FUSION de la PR (#32232), pas
+      # `github.event.pull_request.base.sha`. Ce SHA est la pointe de la
+      # branche de base AU MOMENT DE L'EVENEMENT, figee pour un rerun : des
+      # qu'un renommage vers le canon entre sur `main` apres le point
+      # d'embranchement d'une PR, cette pointe compte deja le renommage et la
+      # tete de la PR non. Le delta mesurait alors le renommage de `main`, pas
+      # l'apport de la PR (mesure #32218 : +9 affiche, +0 reel, pour une PR
+      # d'une cellule markdown).
+      #
+      # Le checkout est sans histoire (`--depth=1`) : `git merge-base` n'a pas
+      # le graphe, et profiler le fetch pour l'obtenir couterait l'historique
+      # du depot. La base de fusion -- ancetre commun de la base de l'evenement
+      # et de la tete cochee -- est lue par l'API de comparaison de GitHub
+      # (`merge_base_commit`), puis recuperee seule, superficielle et sans
+      # blobs, comme l'etait la base de l'evenement. La tete comparee reste le
+      # HEAD exact du checkout : l'organe lit les deux arbres par `git ls-tree`
+      # et `git cat-file`, jamais l'arbre de travail.
+      #
+      # Une API muette ne replie JAMAIS sur la base de l'evenement : ce serait
+      # le faux rouge d'origine, en silence. L'etape echoue et le dit.
+      - name: Resoudre la base de fusion de la PR
+        id: merge_base
+        if: steps.applicability.outputs.applicable == 'true'
         working-directory: ${{ steps.checkout.outputs.path }}
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_API_URL: ${{ github.api_url }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MERGE_BASE_SHA="$(python - "$HEAD_SHA" <<'PY'
+          import json, os, sys, time, urllib.error, urllib.request
+
+          base, head = os.environ["EVENT_BASE_SHA"], sys.argv[1]
+          url = "%s/repos/%s/compare/%s...%s" % (
+              os.environ.get("GH_API_URL") or "https://api.github.com",
+              os.environ["REPOSITORY"], base, head)
+          request = urllib.request.Request(url, headers={
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          })
+          # Trois essais sur les pannes transitoires (5xx, limite de debit,
+          # reseau) ; un 4xx definitif -- 404 : SHA inconnu de l'API -- n'est
+          # pas rejoue.
+          payload, detail = None, None
+          for attempt in range(1, 4):
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as response:
+                      payload = json.load(response)
+                  break
+              except urllib.error.HTTPError as error:
+                  retry_after = error.headers.get("Retry-After")
+                  remaining = error.headers.get("X-RateLimit-Remaining")
+                  error_body = error.read().decode("utf-8", errors="replace").lower()
+                  rate_limited = error.code == 429 or (
+                      error.code == 403 and (
+                          retry_after is not None or remaining == "0"
+                          or "secondary rate limit" in error_body
+                      )
+                  )
+                  detail = "HTTP %d" % error.code
+                  if error.code < 500 and not rate_limited:
+                      break
+                  if rate_limited:
+                      reset = error.headers.get("X-RateLimit-Reset")
+                      if retry_after is not None:
+                          retry_delay = max(0, float(retry_after))
+                      elif reset is not None:
+                          retry_delay = max(0, float(reset) - time.time())
+                      else:
+                          # GitHub demande au minimum une minute si le signal
+                          # de limite n'indique pas d'echeance.
+                          retry_delay = 60
+                  else:
+                      retry_delay = attempt
+              except (OSError, ValueError) as error:
+                  detail = "%s: %s" % (error.__class__.__name__, error)
+                  retry_delay = attempt
+              if attempt < 3:
+                  time.sleep(retry_delay)
+          merge_base = None
+          if isinstance(payload, dict):
+              merge_base = (payload.get("merge_base_commit") or {}).get("sha")
+          if not isinstance(merge_base, str) or not merge_base:
+              sys.stderr.write(
+                  "::error::base de fusion de la PR irrealisable : comparaison "
+                  "%s...%s indisponible (%s)\n" % (base, head, detail or "sans merge_base_commit.sha"))
+              sys.exit(1)
+          print(merge_base)
+          PY
+          )"
+          echo "sha=$MERGE_BASE_SHA" >> "$GITHUB_OUTPUT"
+          echo "Base de fusion de la PR : $MERGE_BASE_SHA (base de l'evenement : $EVENT_BASE_SHA, tete : $HEAD_SHA)"
+
+      - name: Recuperer le commit de base de fusion de la PR
+        if: steps.applicability.outputs.applicable == 'true'
+        env:
+          CHECKOUT_DIR: ${{ steps.checkout.outputs.path }}
+          MERGE_BASE_SHA: ${{ steps.merge_base.outputs.sha }}
+        run: >-
+          git -C "$CHECKOUT_DIR" fetch --no-tags --depth=1 --filter=blob:none
+          origin "$MERGE_BASE_SHA"
+
+      - name: Comparer le canon strict a la base de fusion de la PR
+        if: steps.applicability.outputs.applicable == 'true'
+        working-directory: ${{ steps.checkout.outputs.path }}
+        env:
+          MERGE_BASE_SHA: ${{ steps.merge_base.outputs.sha }}
         run: >-
           python scripts/notebook_tools/check_naming_canon_ratchet.py
-          --base "$BASE_SHA"
+          --base "$MERGE_BASE_SHA"
           --head "$(git rev-parse HEAD)"

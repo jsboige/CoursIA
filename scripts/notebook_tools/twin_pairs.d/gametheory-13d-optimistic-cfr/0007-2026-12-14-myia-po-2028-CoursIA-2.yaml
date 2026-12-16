@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 3572d63cd6036568164a64c7629c5b72f935677a
+csharp_sha: 0e2e66b53e61b960b6a9bb8d3cf2d2e79e0dadd0
+content_python_sha: 6766ac7e16739b6dc9bbe70460e65148f3740c3eb8955c7b43193dbcadccd06a
+content_csharp_sha: c50d4a40bccf12d8e4be8ab2ca958e2450150a568a7acac4abda3566b8af81f0
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : cells +1, markdown_cells +1 ; sections ajoutees : prerequis ; csharp
+  : cells +1, markdown_cells +1 ; sections ajoutees : prerequis. Parite structurelle
+  plausible ; cette mesure est structurelle : elle ne compare ni la valeur des sorties
+  ni le texte des cellules.'
+audit_kind: measured

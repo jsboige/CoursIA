@@ -220,7 +220,9 @@ def _make_nav_rename_repo(tmp_path: Path) -> Path:
 
     Renvoie la racine des carnets. Forme reelle mesuree sur #31902 : cle
     ``Probas/DecisionTheory/DecPyMC``, entree
-    ``Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb``.
+    ``Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb``
+    (nom canonique de la tranche 1a ; le nom d'origine, sans le suffixe
+    ``-Python``, a disparu avec ce renommage).
     """
     _git(tmp_path, "init", "-q", "-b", "main")
     _git(tmp_path, "config", "user.email", "temoin@test")
