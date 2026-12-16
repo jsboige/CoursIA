@@ -1068,12 +1068,12 @@
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
