@@ -45,10 +45,13 @@ permet de choisir sa profondeur de lecture.
 | --- | --- | --- | --- | --- |
 | 01 | [Perception → Action](AgentSystems-01-Perception-Vers-Action-Python.ipynb) · [jumeau C#](AgentSystems-01-Perception-Vers-Action-CSharp.ipynb) · [portage Rust](AgentSystems-01-Perception-Vers-Action-Rust.ipynb) | La perception ramenée à une représentation commune, l'inférence isolée derrière une interface, un invariant de couverture qui rejette tout plan incomplet avant exécution, une safety bound qui arrête une découverte divergente, puis le rejeu d'une politique découverte sans nouvelle consultation du cerveau. | Découverte ; Python 3.10 ou plus et la programmation orientée objet (classes, polymorphisme). Durée annoncée par le carnet : environ 1 h 30. | Les exercices du carnet : étendre la perception, écrire une opération inversible, brancher un autre point de composition. |
 | 02 | [Perception active et valeur d'information](AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb) · [jumeau C#](AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb) · [portage Rust](AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb) | La valeur d'information d'un capteur calculée comme baisse du risque bayésien, le critère `EVOI > coût`, et la boucle qui s'arrête dès qu'aucune observation n'a de valeur nette positive — la politique *observer ce qui compte* opposée à *lire tous les capteurs*. | Découverte ; après le carnet 01. | Les exercices du carnet et la bibliographie qu'il cite. |
+| 04 | [Un modèle, trois harnais](AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb) | Quatre conditions sur le même banc, avec le même modèle, les mêmes tâches et la même graine : sans enveloppe, harnais minimal Semantic Kernel, boucle écrite à la main (relance, reprise, clôture de budget, réparation), plan-exécution-inspection-réécriture. Ce que l'enveloppe fait réussir, ce qu'elle coûte en jetons, et deux sondes qui bornent ce qu'elle ne corrige pas. | Découverte ; après le carnet 01 ; un modèle servi par Ollama ou une API compatible OpenAI. Durée annoncée par le carnet : environ 1 h 30. | Les trois exercices : lire les divergences entre harnais, ajouter une calculatrice au harnais écrit, mesurer la stabilité d'un verdict sur plusieurs graines. |
 
 ## Jumeaux C# et Rust
 
-Chaque carnet existe en Python, en C# et en Rust. Les jumeaux suivent le même plan et portent
+Chaque carnet existe en Python, en C# et en Rust, sauf le carnet 04 : celui-ci interroge un
+modèle local par Ollama et n'a donc ni jumeau C# ni jumeau Rust, ses sorties dépendant des
+réponses du modèle. Les jumeaux suivent le même plan et portent
 les mêmes exercices ; le portage Rust du carnet 01 ajoute une section « Ce qui change en
 Rust ». Les portages Rust n'utilisent que la bibliothèque standard du langage.
 
@@ -79,7 +82,8 @@ prolongements passent par les exercices de fin de carnet et par le pas suivant q
 ## Progression
 
 Le carnet 02 suppose la boucle posée par le carnet 01. Dans une autre langue, lire les deux
-carnets dans cette langue : chaque version porte l'intégralité du contenu.
+carnets dans cette langue : chaque version porte l'intégralité du contenu. Le carnet 04
+suppose la boucle du carnet 01 ; il se lit en Python seul.
 
 ## Liens avec les séries existantes
 
@@ -96,7 +100,10 @@ symbolique, la recherche et le rejeu d'une politique amortie.
 
 ## Installation
 
-- **Python** : version 3.10 ou plus, bibliothèque standard seule ; noyau `python3`.
+- **Python** : version 3.10 ou plus, bibliothèque standard seule ; noyau `python3`. Le
+  carnet 04 suppose en plus `semantic_kernel`, `openai`, `httpx` et `matplotlib`, et un modèle servi
+  par Ollama (par défaut `http://localhost:11434/v1`, modèle `qwen2.5:7b`, surchargeables par
+  `OLLAMA_BASE` et `OLLAMA_MODEL`).
 - **C#** : jumeaux à ouvrir sous .NET Interactive ; noyau `.net-csharp`.
 - **Rust** : noyau `rust`.
 
