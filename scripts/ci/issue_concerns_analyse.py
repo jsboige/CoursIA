@@ -384,29 +384,52 @@ def types_sans_total(population_par_type: dict[str, int | None]) -> list[str]:
                   if total is None)
 
 
-def census_verdict(population_par_type: dict[str, int | None], scanned: int) -> str:
+def types_incoherents(
+    population_par_type: dict[str, int | None], lus_par_type: dict[str, int]
+) -> list[str]:
+    """Les types dont les noeuds lus EXCEDENT la population mesuree.
+
+    Un exces est une **incoherence**, pas une troncature : la lecture a rendu
+    plus de noeuds que la population mesuree n'en compte. Mesure du 16/12 par
+    l'adjoint (`myia-po-2025:CoursIA-2`) : 2 issues annoncees pour 1 noeud
+    lu, 2 PR annoncees pour 3 noeuds lus -- les deux SOMMES valaient 4, le
+    verdict etait `COMPLET`, et l'incoherence du type `pr` passait
+    inapercue. Les sommes se compensent ; les types, non.
+    """
+    return sorted(kind for kind, total in population_par_type.items()
+                  if total is not None
+                  and lus_par_type.get(kind, 0) > total)
+
+
+def census_verdict(
+    population_par_type: dict[str, int | None], lus_par_type: dict[str, int]
+) -> str:
     """Le verdict de completude se juge **PAR TYPE**, jamais sur une somme.
 
     `COMPLET` exige que **chaque type demande** porte une population
-    mesuree : une somme de totaux partiels ne decrit pas la fenetre. Le
-    faux vert mesure le 16/12 par l'adjoint (`myia-po-2025:CoursIA-2`) :
-    2 issues mesurees + 1 PR sans `issueCount` donnaient
-    `population_par_type = {'issue': 2}`, `population_lue = 3` et
-    `recensement = COMPLET` — la somme des seuls totaux renseignes etait
-    comparee aux noeuds de **tous** les types.
+    mesuree ET que tous ses noeuds aient ete lus : une somme de totaux
+    partiels ne decrit pas la fenetre, et deux sommes egales ne disent pas
+    que les deux types sont complets. Le faux vert mesure le 16/12 par
+    l'adjoint (`myia-po-2025:CoursIA-2`) : 2 issues mesurees + 1 PR sans
+    `issueCount` donnaient `population_par_type = {'issue': 2}`,
+    `population_lue = 3` et `recensement = COMPLET` — la somme des seuls
+    totaux renseignes etait comparee aux noeuds de **tous** les types.
 
-    Une contradiction (plus de noeuds lus que de noeuds mesures) ne se
-    tranche pas : elle rend `INCONNU`.
+    L'ordre des verifications est celui du contrat : d'abord les
+    **incoherences** (un type a rendu plus de noeuds lus que sa population
+    mesuree), ensuite les **deficits** (moins de noeuds lus que de noeuds
+    mesures). Une incoherence ne se compense pas avec un deficit : elle
+    rend `INCONNU`.
     """
     if not population_par_type:
         return "INCONNU"
     if types_sans_total(population_par_type):
         return "INCONNU"
-    total = sum(population_par_type.values())
-    if scanned < total:
-        return "TRONQUE"
-    if scanned > total:
+    if types_incoherents(population_par_type, lus_par_type):
         return "INCONNU"
+    for kind, total in population_par_type.items():
+        if lus_par_type.get(kind, 0) < total:
+            return "TRONQUE"
     return "COMPLET"
 
 

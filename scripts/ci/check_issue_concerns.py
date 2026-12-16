@@ -210,6 +210,7 @@ from issue_concerns_analyse import (
     search_args,
     search_query,
     search_total,
+    types_incoherents,
     types_sans_total,
 )
 from issue_concerns_analyse import _ACT_ORDER  # l'ordre de lecture du rendu
@@ -440,8 +441,8 @@ def gh_json(args: list[str]):
 
 def _search_nodes(
     since: str, state: str, kinds: tuple[str, ...]
-) -> tuple[list[tuple[int, Fingerprint]], dict[str, int]]:
-    """(numero, empreinte) de chaque issue/PR de la fenetre, et population par type.
+) -> tuple[list[tuple[int, Fingerprint]], dict[str, int | None], dict[str, int]]:
+    """(numero, empreinte) de chaque issue/PR, population par type, noeuds lus par type.
 
     L'etat de l'issue descend **avec** la liste (#29333) : plus de lecture
     REST par issue pour savoir si elle est fermee.
@@ -459,13 +460,20 @@ def _search_nodes(
     La population est mesuree **par type** : un type dont la reponse ne porte
     pas `issueCount` est note `None` (mesure ABSENTE), jamais `0` (population
     vide). Le verdict de completude se juge sur cette distinction.
+
+    Les noeuds lus sont comptes **par type** (#32446) : une somme unique se
+    compense entre types (2 issues lues pour 1 annoncee + 3 PR lues pour 2
+    annonces : les deux sommes valent 4), et l'incoherence d'un type
+    disparaissait derriere l'egalite des sommes.
     """
     out: list[tuple[int, Fingerprint]] = []
     seen: set[int] = set()
     totals: dict[str, int | None] = {}
+    lus_par_type: dict[str, int] = {}
     for kind in kinds:
         query = search_query(REPO, kind, since, state)
         after = None
+        vus: set[int] = set()
         while True:
             args = search_args(query, after)
             data = gh_json(args)["data"]["search"]
@@ -481,6 +489,7 @@ def _search_nodes(
                 # 16/12 : 2 issues mesurees + 1 PR sans `issueCount`).
                 totals[kind] = None
             for number, fingerprint in fingerprints_from_nodes(data["nodes"]):
+                vus.add(number)
                 if number not in seen:
                     seen.add(number)
                     out.append((number, fingerprint))
@@ -488,7 +497,8 @@ def _search_nodes(
             if not page["hasNextPage"]:
                 break
             after = page["endCursor"]
-    return out, totals
+        lus_par_type[kind] = len(vus)
+    return out, totals, lus_par_type
 
 
 def list_issue_numbers(
@@ -503,7 +513,7 @@ def list_issue_numbers(
     n'est pas garantie par l'API de recherche) puis fusionnes sans doublon,
     issues d'abord. ``kinds=("issue",)`` restore l'ancien perimetre.
     """
-    pairs, _totals = _search_nodes(since, state, kinds)
+    pairs, _totals, _lus = _search_nodes(since, state, kinds)
     return [number for number, _ in pairs]
 
 
@@ -737,13 +747,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     fingerprints: dict[int, Fingerprint] = {}
-    populations: dict[str, int] = {}
+    populations: dict[str, int | None] = {}
+    lus_par_type: dict[str, int] = {}
     if args.issues:
         numbers = list(dict.fromkeys(args.issues))
     else:
         kinds = ("issue",) if args.issues_only else ("issue", "pr")
         try:
-            pairs, populations = _search_nodes(args.since, args.state, kinds)
+            pairs, populations, lus_par_type = _search_nodes(
+                args.since, args.state, kinds)
         except Exception as exc:
             # #29333 : une liste illisible n'est PAS un « fil propre » : rien
             # n'est recense, et la passe le dit.
@@ -832,6 +844,10 @@ def main(argv: list[str] | None = None) -> int:
                 total for total in populations.values() if total is not None),
             "population_par_type": populations,
             "types_sans_total": types_sans_total(populations),
+            # Les noeuds lus sont comptes **par type** : la somme unique se
+            # compense entre types (un exces de l'un masque un deficit de
+            # l'autre), et le verdict se juge type par type (#32446).
+            "population_lue_par_type": lus_par_type,
             # `population_lue` = noeuds rendus par la RECHERCHE, avant le
             # `--limit` ; `issues_scanned` = noeuds analyses apres le
             # `--limit`. `recensement` qualifie la RECHERCHE (population
@@ -841,7 +857,7 @@ def main(argv: list[str] | None = None) -> int:
             # `COMPLET` par defaut. Le verdict se juge **par type** : un
             # seul type sans total suffit a interdire `COMPLET`.
             "population_lue": lus,
-            "recensement": census_verdict(populations, lus),
+            "recensement": census_verdict(populations, lus_par_type),
             "concerns_total": sum(len(r.concerns) for r in reports),
             "concerns_unresolved": sum(
                 1 for r in reports for c in r.concerns if c.status != "REPONDU"
@@ -900,7 +916,7 @@ def main(argv: list[str] | None = None) -> int:
     # liste lue en dessous de la population mesuree ne porte pas sur toute la
     # fenetre, et la campagne doit le savoir.
     population = sum(total for total in populations.values() if total is not None)
-    verdict_population = census_verdict(populations, lus)
+    verdict_population = census_verdict(populations, lus_par_type)
     if verdict_population == "TRONQUE":
         print(
             f"RECENSEMENT TRONQUE : {lus} noeud(s) lu(s) sur une "
@@ -915,10 +931,21 @@ def main(argv: list[str] | None = None) -> int:
         # « COMPLET » sur une liste explicite (--issues) ou sur une reponse
         # GraphQL sans `issueCount` dirait « tout est lu » sans mesure.
         sans_total = types_sans_total(populations)
+        incoherents = types_incoherents(populations, lus_par_type)
         if args.issues:
             raison = (
                 "liste d'issues explicite (--issues) : la population de la "
                 "fenetre n'est pas mesuree"
+            )
+        elif incoherents:
+            # #32446 : un exces par type est une INCOHERENCE, pas un deficit
+            # compense : les types ne se compensent pas.
+            raison = (
+                f"la lecture a rendu PLUS de noeuds que la population "
+                f"mesuree pour le type {', '.join(incoherents)} -- noeuds lus "
+                f"{lus_par_type} pour une population {populations} ; les "
+                f"exces et les deficits de types differents ne se "
+                f"compensent pas"
             )
         elif sans_total:
             raison = (

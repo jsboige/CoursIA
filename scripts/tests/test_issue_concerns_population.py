@@ -273,11 +273,41 @@ def _serve_mixed(total_issues: int, nodes_issues: int, nodes_prs: int):
 
 def test_le_verdict_par_type_refuse_le_complet_quand_un_type_nest_pas_mesure():
     """Le coeur pur : le verdict se juge type par type, pas sur une somme."""
-    assert module.census_verdict({"issue": 2, "pr": 1}, 3) == "COMPLET"
-    assert module.census_verdict({"issue": 2, "pr": None}, 3) == "INCONNU"
-    assert module.census_verdict({"issue": 5, "pr": 1}, 3) == "TRONQUE"
-    assert module.census_verdict({}, 0) == "INCONNU"
-    assert module.census_verdict({"issue": 2}, 3) == "INCONNU"
+    assert module.census_verdict(
+        {"issue": 2, "pr": 1}, {"issue": 2, "pr": 1}) == "COMPLET"
+    assert module.census_verdict(
+        {"issue": 2, "pr": None}, {"issue": 2, "pr": 1}) == "INCONNU"
+    assert module.census_verdict(
+        {"issue": 5, "pr": 1}, {"issue": 3, "pr": 1}) == "TRONQUE"
+    assert module.census_verdict({}, {}) == "INCONNU"
+    assert module.census_verdict({"issue": 2}, {"issue": 3}) == "INCONNU"
+
+
+def test_les_types_incoherents_sont_nommes():
+    """Un type qui rend PLUS de noeuds que sa population est incoherent."""
+    assert module.types_incoherents(
+        {"issue": 2, "pr": 2}, {"issue": 1, "pr": 3}) == ["pr"]
+    assert module.types_incoherents(
+        {"issue": 2, "pr": 2}, {"issue": 2, "pr": 2}) == []
+    # un type dont la population n'est pas mesuree n'est pas un exces : il
+    # est deja traite comme une population inconnue.
+    assert module.types_incoherents(
+        {"issue": 2, "pr": None}, {"issue": 1, "pr": 3}) == []
+
+
+def test_un_exces_par_type_ne_se_compense_pas():
+    """Le cas que les SOMMES ne pouvaient pas voir (adjoint, 16/12).
+
+    2 issues annoncees pour 1 noeud lu, 2 PR annoncees pour 3 noeuds lus :
+    les deux sommes valent 4. Comparee a la somme, la lecture passe pour
+    complete ; comparee **par type**, l'exces du type `pr` est une
+    incoherence et le verdict ne peut pas etre prononce.
+    """
+    assert module.census_verdict(
+        {"issue": 2, "pr": 2}, {"issue": 1, "pr": 3}) == "INCONNU"
+    # le contre-temoin : memes sommes, aucune incoherence -> COMPLET.
+    assert module.census_verdict(
+        {"issue": 2, "pr": 2}, {"issue": 2, "pr": 2}) == "COMPLET"
 
 
 def test_les_types_sans_total_sont_nommes():
@@ -349,3 +379,67 @@ def test_une_recherche_mixte_complete_les_deux_types_est_complete(capsys):
     assert sortie["population_par_type"] == {"issue": 2, "pr": 1}
     assert sortie["types_sans_total"] == []
     assert sortie["recensement"] == "COMPLET"
+
+
+def _serve_incoherent(total_issues: int, nodes_issues: int,
+                      total_prs: int, nodes_prs: int):
+    """Une reponse INCOHERENTE : plus de noeuds lus que de noeuds annonces.
+
+    Mesure du 16/12 par l'adjoint (`myia-po-2025:CoursIA-2`) : 2 issues
+    annoncees pour 1 noeud lu, 2 PR annoncees pour 3 noeuds lus. Les deux
+    SOMMES valent 4 : comparee a la somme, la lecture parait complete, et
+    l'incoherence du type `pr` passe inapercue.
+    """
+    def fake(args):
+        requete = " ".join(str(a) for a in args)
+        if "is:pr" in requete:
+            return {
+                "data": {
+                    "search": {
+                        "issueCount": total_prs,
+                        "nodes": [{"number": 900 + n} for n in range(nodes_prs)],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    }
+                }
+            }
+        return {
+            "data": {
+                "search": {
+                    "issueCount": total_issues,
+                    "nodes": [{"number": n} for n in range(1, nodes_issues + 1)],
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                }
+            }
+        }
+    return fake
+
+
+def test_une_incoherence_par_type_ne_se_compense_pas(capsys):
+    """Le cas que les SOMMES ne pouvaient pas voir (adjoint, 16/12).
+
+    2 issues annoncees pour 1 noeud lu, 2 PR annoncees pour 3 noeuds lus.
+    Les sommes valent 4 des deux cotes : comparee a la somme, la lecture
+    passe pour complete ; comparee **par type**, l'exces du type `pr` est
+    une incoherence, et le verdict ne peut pas etre prononce.
+    """
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = _serve_incoherent(2, 1, 2, 3)
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--state", "all", "--since", "2026-09-01", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    capture = capsys.readouterr()
+    sortie = json.loads(capture.out)
+    assert sortie["population_par_type"] == {"issue": 2, "pr": 2}
+    assert sortie["population_lue"] == 4, (
+        "les deux sommes sont egales : c'est precisement ce qui rendait le "
+        "faux vert invisible")
+    assert sortie["recensement"] == "INCONNU", (
+        "un exces par type ne se compense pas avec un deficit d'un autre type")
+    assert sortie["population_lue_par_type"] == {"issue": 1, "pr": 3}
+    assert "pr" in capture.err, "la raison nomme le type incoherent"
