@@ -14,6 +14,7 @@ Les extraits de journaux sont ceux, verbatim, lus dans les runs du 16/12
 (shard `Scripts Tests (CPU) (1)` du run 49669614468, tete `f0b2a188`).
 """
 
+import ast
 import contextlib
 import io
 import pathlib
@@ -360,3 +361,70 @@ def test_le_rouge_de_dwell_est_classe_minuteur_pas_defaut():
 def test_le_compte_par_verdict_connait_le_dwell():
     counts = organ.summarize([organ.classify_dwell("PR gate", organ.parse_dwell(JOURNAL_DWELL_REEL))])
     assert counts[organ.VERDICT_DWELL] == 1
+
+
+# ---------------------------------------------------------------------------
+# La moitie pure : la preuve sur l'arbre syntaxique du module
+# ---------------------------------------------------------------------------
+ARBRE_MODULE_PUR = ast.parse((HERE / "pr_gate_red_classify.py").read_text(encoding="utf-8"))
+
+#: Les seules bibliotheques que le module pur a le droit d'importer : la
+#: standard, et pure. Un module qui n'importe rien d'autre ne peut ni lire
+#: un fichier, ni ouvrir un socket, ni consulter une horloge.
+BIBLIOTHEQUES_PURES = {"__future__", "re"}
+
+#: Les appels qui touchent au monde.
+APPELS_INTERDITS = {"open", "print", "input", "exec", "eval", "compile",
+                     "__import__", "breakpoint", "globals", "locals", "vars"}
+
+#: Les racines d'attribut qui donnent acces au monde.
+RACINES_INTERDITES = {"os", "sys", "subprocess", "socket", "time", "datetime",
+                      "random", "logging", "urllib", "requests", "httpx",
+                      "json", "pathlib", "shutil", "tempfile", "io",
+                      "asyncio", "threading", "multiprocessing", "pickle"}
+
+
+def test_le_module_pur_n_importe_que_des_bibliotheques_pures():
+    intrus: list[tuple[str, int]] = []
+    for noeud in ast.walk(ARBRE_MODULE_PUR):
+        if isinstance(noeud, ast.Import):
+            for alias in noeud.names:
+                racine = alias.name.split(".")[0]
+                if racine not in BIBLIOTHEQUES_PURES:
+                    intrus.append((racine, 0))
+        elif isinstance(noeud, ast.ImportFrom):
+            racine = (noeud.module or "").split(".")[0]
+            if racine not in BIBLIOTHEQUES_PURES or (noeud.level or 0) != 0:
+                intrus.append((racine, noeud.level or 0))
+    assert not intrus, f"le module pur importe hors bibliotheque standard pure : {intrus}"
+
+
+def test_le_module_pur_ne_touche_au_monde():
+    """Ni lecture, ni reseau, ni horloge, ni journal : la preuve est faite
+    sur l'AST du module, pas sur une convention lue."""
+    appels = {noeud.func.id for noeud in ast.walk(ARBRE_MODULE_PUR)
+              if isinstance(noeud, ast.Call) and isinstance(noeud.func, ast.Name)}
+    assert not appels & APPELS_INTERDITS, f"appels interdits : {appels & APPELS_INTERDITS}"
+    racines = {noeud.value.id for noeud in ast.walk(ARBRE_MODULE_PUR)
+               if isinstance(noeud, ast.Attribute) and isinstance(noeud.value, ast.Name)}
+    assert not racines & RACINES_INTERDITES, f"racines interdites : {racines & RACINES_INTERDITES}"
+
+
+def test_le_module_pur_n_importe_jamais_l_organe():
+    """Le module ne doit JAMAIS importer l'organe : le cycle serait oriente
+    vers l'organe, et le module ne serait plus testable seul."""
+    for noeud in ast.walk(ARBRE_MODULE_PUR):
+        if isinstance(noeud, ast.Import):
+            for alias in noeud.names:
+                assert "classify_pr_gate_red" not in alias.name
+        if isinstance(noeud, ast.ImportFrom):
+            assert "classify_pr_gate_red" not in (noeud.module or "")
+
+
+def test_l_organe_reexporte_le_module_pur():
+    """L'organe garde les memes noms publics : les tests et les appels
+    existants ne changent pas d'adresse."""
+    for nom in ("parse_failing_tests", "parse_gate_checks", "classify_checks",
+                "parse_dwell", "classify_dwell", "classify", "summarize",
+                "VERDICT_INFRA", "VERDICT_DWELL", "REMEDES"):
+        assert hasattr(organ, nom), f"l'organe ne reexporte plus {nom}"
