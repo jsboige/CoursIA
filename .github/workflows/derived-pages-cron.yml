@@ -6,9 +6,10 @@ name: Derived Pages Auto-Regen (main, scheduled)
 #
 #   - the Pyodide census      : docs/reference/pyodide-eligibilite.md
 #                               docs/reference/pyodide-refus.tsv
-#   - the three derived Lean  : docs/reference/lean-theorem-duplicates.md
+#   - the four derived Lean   : docs/reference/lean-theorem-duplicates.md
 #   pages                        docs/reference/lean-material-map.md
 #                                MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
+#                                docs/reference/lean-notebook-lake-map.md
 #
 # Issue #28841, voie 2 (« régénération sur `main` »).
 #
@@ -79,9 +80,9 @@ name: Derived Pages Auto-Regen (main, scheduled)
 #   `lean_material_map.py --check` takes 397 s (measured 2026-11-16 on
 #   ai-01). A full clone pays the fetch once.
 #
-#   `lean_material_map.py` is the only one of the three generators that reads
+#   `lean_material_map.py` is the only one of the four generators that reads
 #   the HISTORY (`READS_HISTORY` in `check_lean_derived_pages.py`); the other
-#   two read the tree only and would be insensitive to the truncation.
+#   three read the tree only and would be insensitive to the truncation.
 #
 # Timing
 # ------
@@ -166,7 +167,7 @@ jobs:
 
       # The regeneration itself. Every command is the one the matching organ
       # documents; the Pyodide one is the `GESTE` of
-      # `scripts/ci/check_pyodide_census_fresh.py`, the three Lean ones are the
+      # `scripts/ci/check_pyodide_census_fresh.py`, the four Lean ones are the
       # `--write` modes of the generators the organ interrogates.
       #
       # The Pyodide regeneration is offline and deterministic since #27583: the
@@ -183,6 +184,7 @@ jobs:
           python scripts/lean/lean_theorem_duplicates.py --write
           python scripts/lean/lean_material_map.py --write
           python scripts/lean/lean_series_maturity.py --write
+          python scripts/lean/notebook_lake_map.py --write
 
       # The post-condition: the very organs that guard the PRs must now render
       # the pages CONFORMES. A non-zero exit here is a hard failure -- the
@@ -205,6 +207,7 @@ jobs:
             docs/reference/pyodide-refus.tsv \
             docs/reference/lean-theorem-duplicates.md \
             docs/reference/lean-material-map.md \
+            docs/reference/lean-notebook-lake-map.md \
             MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
 
           if git diff --cached --quiet; then
@@ -250,9 +253,9 @@ jobs:
               '',
               'Long-lived PR refreshed daily by `derived-pages-cron.yml` (schedule cron 04:23 UTC) to keep the',
               '**owner pages** canonical on `main`: the Pyodide census',
-              '(`docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv`) and the three derived Lean',
+              '(`docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv`) and the four derived Lean',
               'pages (`docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`,',
-              '`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`).',
+              '`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md`).',
               '',
               '**Maintainer review only -- no direct push to `main`** (issue #28841, same delivery model as the',
               'catalogue cron, issue #10136). The bot opens or updates this PR; merging it refreshes `main` through',
@@ -265,6 +268,8 @@ jobs:
               '- The Lean pages track the Lean tree; `lean-material-map.md` carries a "Naissance" column computed from',
               '  the git history.',
               '- `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` holds the series maturity table.',
+              '- `docs/reference/lean-notebook-lake-map.md` maps each Lean-kernel notebook to the lake to open (and to pass',
+              '  to `--cwd`); its rows move when a Lean notebook is added or renamed, or a companion cites a lake.',
               '',
               'Both guards (the per-PR detectors `pyodide-census-freshness.yml` and `lean-derived-pages-gate.yml`) must',
               'render this tree CONFORME. The cron verifies with them before pushing: a regenerated tree that the',
