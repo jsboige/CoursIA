@@ -13,6 +13,11 @@ listing:
     type: grid
     sort: "filename"
     page-size: 24
+  - id: physiqueml
+    contents: "PhysiqueML/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
   - id: integrales
     contents: "Integrales/*.ipynb"
     type: grid
@@ -45,12 +50,13 @@ connue indépendamment, calcule, puis compare.
 
 ## Vue d'ensemble
 
-Six sous-séries, un même principe de vérification.
+Sept sous-séries, un même principe de vérification.
 
 | Parcours ou entrée | Objet | Ce qui sert de vérité |
 |--------------------|-------|-----------------------|
 | **Jauge** | Symétries continues et théories de jauge : Noether, U(1) → SU(2), Yang-Mills sur réseau, spineurs et twisteurs | La quantité conservée prédite par la symétrie ; la covariance du tenseur de champ ; la solution exacte du modèle bidimensionnel ; le résidu d'incidence au plancher numérique |
 | **Numerique** | Équations aux dérivées partielles par volumes finis, solveur de Riemann | La vitesse de propagation du choc de Burgers, connue analytiquement |
+| **PhysiqueML** | Révision mathématique pour la modélisation physique et apprentissage informé par la physique | Les identités mathématiques et résultats de référence qui permettent de contrôler les calculs |
 | **Integrales** | Intégrales définies et impropres, calcul exact | La valeur close obtenue symboliquement, recroisée numériquement |
 | **Chaines** | Physique de l'information : distillation de programmes à axiome unique (Chain Theory) | Le calcul de la source, rejoué indépendamment ; les déterminations expérimentales citées — avec le statut épistémique de chaque affirmation posé avant le calcul |
 | **InformationQuantique** | Intrication des états mixtes : Werner, critère PPT, distillabilité, canaux à rupture d'intrication | Les seuils publiés (transposition partielle, $3(d-1)/(2(2d-1))$, $d/(d+1)$), retrouvés numériquement sur des matrices explicites avant d'être confrontés à leur énoncé |
@@ -82,6 +88,17 @@ L'enjeu pédagogique est la **discrétisation** — comment une équation contin
 système fini, et ce que la conservation y devient.
 
 ::: {#numerique}
+:::
+
+## PhysiqueML : révision mathématique et apprentissage informé par la physique
+
+Le [carnet 00 — Révision mathématique](PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb)
+prépare la modélisation par SVD, moindres carrés, EDO, différences finies, FFT,
+conditionnement gaussien et autodiff. Ses calculs sont confrontés à des résultats de
+référence. La [cartographie PhysiqueML](PhysiqueML/README.md) distingue les ressources
+déjà présentes des méthodes qui restent à construire.
+
+::: {#physiqueml}
 :::
 
 ## Intégrales et calcul exact
