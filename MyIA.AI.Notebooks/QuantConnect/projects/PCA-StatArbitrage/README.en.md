@@ -41,6 +41,7 @@ The residual computation, the extractors and the allocation live in `residuals.p
 | `signal_input` | `residuals` (default), `raw` | PCA residuals, or centred raw log prices (the paper's contrast) |
 | `permute_seed` | -1 (default, off), integer >= 0 | negative control: time order of the window shuffled |
 | `allocation` | `long` (default), `long_short`, `beta_neutral` | long only; dollar-neutral (0.5 legs); beta to the equal-weighted universe basket cancelled |
+| `start_date`, `end_date` | `2015-01-01`, `2024-01-01` (default) | backtest window, `YYYY-MM-DD`; a malformed date or an empty window stops the algorithm |
 
 Backtests 2015-2024 (QC project 40940629, IB margin account, notional backtest capital, broker fees counted):
 
@@ -58,11 +59,38 @@ Backtests 2015-2024 (QC project 40940629, IB margin account, notional backtest c
 
 **Reading.** Once beta is neutralised, the z-score on residuals falls to a Sharpe of 0.006: the 0.201 of the long-only version therefore came mostly from market exposure. Dollar neutrality alone leaves the Sharpe almost unchanged (0.190). A single variant stands out: the Fourier filter on raw log prices, at 0.684, which was already the best one long-only (0.377). This is not a result yet: it was picked after the fact among four configurations, on a single window, without out-of-sample validation. The permuted controls of the neutral modes are negative (9 runs out of 10) instead of staying near zero; until the cause is established, a variant is judged against zero, not against its control.
 
+### Out of sample, 2024-01-01 → 2026-12-01 (tranche 2c)
+
+The candidate was then confronted with 35 months that no run had seen. The grid and the decision rule were published on the issue before the first backtest. The candidate survived if three conditions held together: a positive Sharpe, above the best of its five permuted controls, and above Fourier on residuals.
+
+| Variant | Sharpe | CAGR | MaxDD | Orders |
+|---|---|---|---|---|
+| Long only, z-score on residuals (default) | 0.070 | 4.8% | 36.8% | 858 |
+| `beta_neutral` | 0.030 | 5.7% | 28.7% | 1,773 |
+| `beta_neutral` + Fourier | -0.394 | -1.5% | 20.0% | 1,842 |
+| `beta_neutral` + Fourier on raw log prices (the candidate) | **-0.475** | -15.2% | 59.1% | 1,281 |
+| Permuted control of the candidate (5 seeds) | mean -0.303, std 0.617 (from -1.069 to 0.564) | — | — | 291 to 463 |
+
+**Reading.** The candidate is **not confirmed**: all three conditions fail. Its Sharpe goes from 0.684 in sample to -0.475. It stays below the best control (0.564) and below Fourier on residuals (-0.394). Of its five controls, three do better and two do worse: it cannot be told apart from them.
+
+A single window does not separate the two explanations of the 2015-2024 0.684:
+
+- it came from the choice made after the fact on that window, the selection overfitting the pre-registration was meant to catch;
+- the 2024-2026 regime is hostile to the strategy.
+
+None of the four variants exceeds a Sharpe of 0.1 out of sample.
+
+Three limits:
+
+- over 35 months, the standard error of a Sharpe is about 0.6, and the controls spread accordingly;
+- the controls place three to four times fewer orders than the candidate, so they do not control for turnover;
+- the candidate's worst drawdown (59%) is consistent with finding #1630 above, a momentum-driven 2024-2025 window hostile to mean reversion, but the mechanism is not measured here.
+
 ## Files
 
 - `main.py` — Strategy (sklearn PCA + OLS mean-reversion, consolidated from PCA-StatArb + ML-PCA-StatArb, IBKR brokerage).
-- `residuals.py` — PCA residuals, extractors (z-score, Fourier), controls (raw log prices, permutation) and allocation (long, dollar-neutral, beta-neutral); numpy, pandas and scikit-learn, importable outside LEAN (issue #31791).
-- `tests/` — pytest tests of `residuals.py` (58 tests): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
+- `residuals.py` — PCA residuals, extractors (z-score, Fourier), controls (raw log prices, permutation) and allocation (long, dollar-neutral, beta-neutral), backtest window; numpy, pandas and scikit-learn, importable outside LEAN (issue #31791).
+- `tests/` — pytest tests of `residuals.py` (69 tests): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
 
 ## References
 
