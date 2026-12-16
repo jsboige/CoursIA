@@ -322,3 +322,41 @@ def test_le_rejeu_ne_porte_sur_que_les_tests():
         if row["verdict"] != "herite_de_la_base" and row.get("kind") == "test"
     }
     assert candidats == set()
+
+
+# --------------------------------------------------------------------------
+# Le DWELL : un rouge qui n'est pas un defaut de code (cas reel, #32390)
+# --------------------------------------------------------------------------
+#: Verbatim de la ligne de DWELL du `PR gate` du run 49700853648 (job
+#: 153110441702), lue le 2026-12-16 a 03:10Z sur le rouge de #32390.
+JOURNAL_DWELL_REEL = """2026-12-16T02:59:55.1778309Z ##[error][pr-gate] DWELL -- tete du 2026-12-16T02:17:38Z, 42 min -- plancher 120 min, reste 78 min ; ecoule a 2026-12-16T05:07:00Z. Rien a corriger dans le code : cette jambe est un minuteur. NE PAS ATTENDRE -- enchainer un autre grain ; c'est la candidate qui attend, pas la lane. Passe cette heure, la jambe se re-agrege au balayage suivant (pr-gate-stale-sweep.yml ; cadence MESUREE 2 h 33 - 5 h 18 entre tirs, pas horaire malgre son cron '7 * * * *' -- #15197), ou tout de suite en la rejouant soi-meme (`gh run rerun <run_id> --job <job_id>`). Urgence (main rouge) : poser le label `merge-dwell-waived` sur la PR.
+"""
+
+
+def test_le_dwell_est_lu_avec_ses_chiffres():
+    dwell = organ.parse_dwell(JOURNAL_DWELL_REEL)
+    assert dwell is not None
+    assert dwell["head"] == "2026-12-16T02:17:38Z"
+    assert dwell["age"] == 42
+    assert dwell["floor"] == 120
+    assert dwell["rest"] == 78
+
+
+def test_un_journal_sans_dwell_ne_rend_rien():
+    assert organ.parse_dwell(JOURNAL_GATE_REEL) is None
+
+
+def test_le_rouge_de_dwell_est_classe_minuteur_pas_defaut():
+    """Un rouge de DWELL n'est pas un defaut : le remede dit de ne rien corriger."""
+    dwell = organ.parse_dwell(JOURNAL_DWELL_REEL)
+    row = organ.classify_dwell("PR gate", dwell)
+    assert row["verdict"] == organ.VERDICT_DWELL
+    assert row["kind"] == "dwell"
+    assert "plancher 120 min" in row["raison"]
+    assert "rien a corriger" in row["remede"]
+    assert "enchaîne un autre grain" in row["remede"]
+
+
+def test_le_compte_par_verdict_connait_le_dwell():
+    counts = organ.summarize([organ.classify_dwell("PR gate", organ.parse_dwell(JOURNAL_DWELL_REEL))])
+    assert counts[organ.VERDICT_DWELL] == 1

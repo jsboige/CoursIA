@@ -57,6 +57,12 @@ Chaque test en echec de la PR est classe :
     timeout-minutes: 44) » — aucun test n'y est nomme, et un organe limite aux
     identifiants pytest y reste muet. Le remede est alors celui que le gate
     lui-meme ecrit : relancer la jambe **enfant**, jamais le gate (#15905).
+``dwell_minuteur``
+    le rouge n'est pas un defaut : le gate annonce son plancher d'age de tete
+    (« DWELL -- tete du ..., 42 min -- plancher 120 min, reste 78 min »).
+    Mesure du 2026-12-16 sur le rouge reel de #32390. Le gate y ecrit « rien a
+    corriger dans le code : cette jambe est un minuteur » : la lane enchaîne
+    un autre grain, la candidate attend.
 
 Chaque ligne porte aussi le **REMEDE** (``remede`` en JSON) : ce qu'il faut
 faire quand le gate est rouge. Pour ``herite_de_la_base``, le remede n'est pas
@@ -109,6 +115,15 @@ RUN_JOB_URL = re.compile(r"/actions/runs/(\d+)(?:/job/(\d+))?")
 #: mesure avant correction (classification vide sur un rouge reel).
 VERDICT_INFRA = "infra_pas_contenu"
 
+#: Verdict d'un rouge qui n'est **pas** un defaut : le plancher de DWELL.
+#:
+#: Mesure du 2026-12-16 sur le rouge reel de #32390 (run 49700853648, job
+#: 153110441702) : « DWELL -- tete du 2026-12-16T02:17:38Z, 42 min -- plancher
+#: 120 min, reste 78 min ». C'est un **minuteur**, dit le gate lui-meme :
+#: « rien a corriger dans le code ». Un organe qui ne lit que les clauses
+#: `FAIL --` y reste muet.
+VERDICT_DWELL = "dwell_minuteur"
+
 #: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -130,9 +145,17 @@ GATE_CHECK_ENTRY = re.compile(
     r"(?:,\s*(?P<duration>\d+m\d{2}s|\d+h\d{2}m))?"
     r"(?:,\s*declared timeout-minutes:\s*(?P<limit>\d+))?\)"
 )
+#: Clause de DWELL du gate : « DWELL -- tete du <horodatage>, <age> min --
+#: plancher <plancher> min, reste <reste> min ».
+GATE_CLAUSE_DWELL = re.compile(
+    r"DWELL -- tete du (?P<head>[^,]+), (?P<age>\d+) min -- "
+    r"plancher (?P<floor>\d+) min, reste (?P<rest>\d+) min"
+)
 
 #: Borne de travail : combien de jambes rouges de la base on ouvre.
 MAX_BASE_JOBS = 6
+#: Borne de travail : combien de runs candidats de la base on essaie.
+MAX_BASE_RUNS = 4
 #: Delai d'un rejeu local, en secondes.
 REPLAY_TIMEOUT = 1800
 
@@ -164,6 +187,14 @@ REMEDES = {
         "remede : relancer la jambe ENFANT (`gh run rerun <run_id de l'enfant>`), "
         "jamais le gate -- le gate relit le meme check-run fige, il ne rejoue "
         "rien (#15905) ; le journal du gate nomme lui-meme ce remede"
+    ),
+    VERDICT_DWELL: (
+        "remede : rien a corriger dans le code -- c'est un minuteur "
+        "(plancher d'age de tete) ; la lane enchaîne un autre grain, la "
+        "candidate attend ; le gate se re-agregera au balayage suivant "
+        "(`pr-gate-stale-sweep.yml`), ou immediatement en relancant le job "
+        "lui-meme (`gh run rerun <run_id> --job <job_id>`) ; urgence (main "
+        "rouge) : poser le label `merge-dwell-waived` sur la PR"
     ),
 }
 
@@ -332,6 +363,55 @@ def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> l
     return rows
 
 
+def parse_dwell(log: str) -> dict | None:
+    """Minuteur de DWELL annonce par le gate, ou None.
+
+    Le gate emet une forme de verdict propre pour le plancher d'age de tete
+    (le vocabulaire « PASS -- », « FAIL -- », « DWELL -- » est porte par
+    `scripts/ci/pr_gate_main.py`). Un rouge de DWELL n'est pas un defaut :
+    le gate l'ecrit « rien a corriger dans le code : cette jambe est un
+    minuteur ».
+
+    Rend ``{"head", "age", "floor", "rest"}`` (minutes en chiffres).
+    """
+    match = GATE_CLAUSE_DWELL.search(ANSI.sub("", log or ""))
+    if not match:
+        return None
+    return {
+        "head": match.group("head"),
+        "age": int(match.group("age")),
+        "floor": int(match.group("floor")),
+        "rest": int(match.group("rest")),
+    }
+
+
+def classify_dwell(leg_name: str, dwell: dict) -> dict:
+    """Ligne de classification d'un rouge de DWELL."""
+    return {
+        "test": leg_name,
+        "kind": "dwell",
+        "verdict": VERDICT_DWELL,
+        "raison": (
+            f"le gate annonce un plancher de DWELL : tete du {dwell['head']}, "
+            f"age {dwell['age']} min, plancher {dwell['floor']} min, reste "
+            f"{dwell['rest']} min -- ce n'est pas un defaut de code, c'est un "
+            "minuteur d'age de tete"
+        ),
+        "remede": REMEDES[VERDICT_DWELL],
+        "cause": "dwell",
+    }
+
+
+def _named_checks(pr_checks: dict) -> list[str]:
+    """Noms des checks que le gate nomme, tous formes confondues."""
+    names: list[str] = []
+    for key in ("failing", "timed_out", "unconcluded"):
+        for entry in pr_checks.get(key, []):
+            if entry["name"] not in names:
+                names.append(entry["name"])
+    return names
+
+
 def parse_run_id(details_url: str) -> int | None:
     """Identifiant de run dans l'URL d'un check-run, ou None."""
     match = RUN_JOB_URL.search(details_url or "")
@@ -392,6 +472,7 @@ def summarize(classification: list[dict]) -> dict:
         "candidat_introduit_par_la_pr": 0,
         "inconnu": 0,
         VERDICT_INFRA: 0,
+        VERDICT_DWELL: 0,
     }
     for row in classification:
         counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1
@@ -502,13 +583,20 @@ def run_evidence(
     return tests, verdict, checks
 
 
-def base_run_for(workflow_path: str, base_branch: str) -> int | None:
-    """Run le plus recent du workflow donne sur la branche de base.
+def base_runs_for(workflow_path: str, base_branch: str) -> list[int]:
+    """Runs candidats du workflow donne sur la branche de base, par ordre de preference.
 
-    On privilegie le run **conclus** le plus recent : un run en cours n'a pas
-    de verdict. Un run `cancelled` est un run sans verdict de code (le gate
-    lui-meme le dit : une annulation n'est pas un echec), donc il est ecarte
-    lui aussi quand un run conclus existe.
+    On privilegie les runs **rouges** conclus (ceux qui portent un echec de
+    contenu a comparer), puis les verts (un run vert rend un verdict : rien
+    n'y echoue, c'est une base exploitable). Un run en cours n'a pas de
+    verdict, un run `cancelled` non plus -- le gate lui-meme le dit : une
+    annulation n'est pas un echec.
+
+    La liste est **ordonnee** et l'analyse la parcourt jusqu'a trouver un run
+    lisible : un run ancien peut avoir perdu ses jobs (mesure du 2026-12-16 :
+    le run `48505715726`, du 2026-12-10, ne rend **aucune** jambe -- l'API
+    ne sert plus ses enregistrements), et s'arreter sur lui ferait dire
+    « base absente » alors qu'un run plus recent, lui, est lisible.
     """
     payload = _gh_json(
         [
@@ -517,20 +605,26 @@ def base_run_for(workflow_path: str, base_branch: str) -> int | None:
         ]
     )
     if not isinstance(payload, dict):
-        return None
+        return []
     runs = payload.get("workflow_runs") or []
+    reds: list[int] = []
+    greens: list[int] = []
     for run in runs:
         if not isinstance(run, dict):
             continue
         if run.get("status") != "completed":
             continue
         if run.get("conclusion") in RED:
-            return int(run["id"])
-    for run in runs:
-        if isinstance(run, dict) and run.get("status") == "completed":
-            if run.get("conclusion") in GREEN:
-                return int(run["id"])
-    return None
+            reds.append(int(run["id"]))
+        elif run.get("conclusion") in GREEN:
+            greens.append(int(run["id"]))
+    return reds + greens
+
+
+def base_run_for(workflow_path: str, base_branch: str) -> int | None:
+    """Premier run candidat du workflow sur la branche de base, ou None."""
+    candidates = base_runs_for(workflow_path, base_branch)
+    return candidates[0] if candidates else None
 
 
 # --------------------------------------------------------------------------
@@ -621,6 +715,7 @@ def analyse(
         job_id = parse_job_id(leg.get("details_url") or "")
         run_id = parse_run_id(leg.get("details_url") or "")
         failing: list[str] = []
+        log = ""
         checks: dict[str, list[dict]] = {
             "failing": [],
             "timed_out": [],
@@ -636,6 +731,7 @@ def analyse(
         pr_tests.extend(failing)
         for key in pr_checks:
             pr_checks[key].extend(checks[key])
+        dwell = parse_dwell(log)
         pr_jobs.append(
             {
                 "name": name,
@@ -643,6 +739,7 @@ def analyse(
                 "run_id": run_id,
                 "failing_tests": failing,
                 "gate_checks": checks,
+                "dwell": dwell,
                 "url": leg.get("details_url") or "",
             }
         )
@@ -672,24 +769,70 @@ def analyse(
             # L'endpoint Actions attend le NOM du fichier de workflow, pas son
             # chemin complet (`.github/workflows/pr-gate.yml` -> `pr-gate.yml`).
             workflows.append(os.path.basename(path))
+    # Les checks que le gate nomme sont resolus vers leur run **ENFANT** : c'est
+    # ce run qui porte les tests en echec, et c'est son workflow qui doit etre
+    # compare a la base. Le workflow du gate, lui, n'a pas de base recente
+    # (le gate ne tourne que sur `pull_request` et sur quelques `push`) : sans
+    # ce detour, la base rend « absente » et l'heritage devient introuvable.
+    for check_name in _named_checks(pr_checks):
+        leg = legs.get(check_name)
+        if not leg:
+            continue
+        run_id = parse_run_id(leg.get("details_url") or "")
+        if not run_id:
+            continue
+        try:
+            path = read_run(run_id).get("path") or ""
+        except RuntimeError:
+            path = ""
+        if path:
+            name = os.path.basename(path)
+            if name not in workflows:
+                workflows.append(name)
     for path in workflows:
-        base_run = base_run_for(path, base_branch)
-        if not base_run:
+        candidates = base_runs_for(path, base_branch)
+        if not candidates:
             base_sources.append({"workflow": path, "run": None, "verdict": False})
             continue
-        tests, verdict, checks = run_evidence(base_run)
+        # On parcourt les candidats jusqu'a trouver un run **lisible** : un run
+        # ancien peut avoir perdu ses jobs, et s'arreter sur lui ferait dire
+        # « base absente » alors qu'un run plus recent est lisible.
+        used: tuple[set[str], bool, dict] | None = None
+        used_run: int | None = None
+        tried: list[int] = []
+        for candidate in candidates[:MAX_BASE_RUNS]:
+            tried.append(candidate)
+            tests, verdict, checks = run_evidence(candidate)
+            if verdict or tests or checks["failing"] or checks["timed_out"]:
+                used = (tests, verdict, checks)
+                used_run = candidate
+                break
+        if used is None:
+            base_sources.append(
+                {"workflow": path, "run": None, "verdict": False,
+                 "candidates": tried}
+            )
+            continue
+        tests, verdict, checks = used
         base_tests |= tests
         base_verdict = base_verdict or verdict
         for key in base_checks:
             base_checks[key].extend(checks[key])
         base_sources.append(
-            {"workflow": path, "run": base_run, "verdict": verdict,
+            {"workflow": path, "run": used_run, "verdict": verdict,
              "failing_tests": sorted(tests),
-             "gate_checks": checks}
+             "gate_checks": checks,
+             "candidates": tried}
         )
 
     classification = classify(pr_tests, base_tests, base_verdict)
     classification += classify_checks(pr_checks, base_checks, base_verdict)
+    # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
+    # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
+    # corriger dans le code.
+    for job in pr_jobs:
+        if job.get("dwell"):
+            classification.insert(0, classify_dwell(job["name"], job["dwell"]))
 
     replay: dict[str, list[str]] = {}
     if with_replay:
