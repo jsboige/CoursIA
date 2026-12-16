@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2026:CoursIA-3
+python_sha: 56f529784a2573c8a32bcb114bd012ebdf63f9ff
+csharp_sha: 3821eeb36cea0fdd7432706e41a6502f3f433d42
+content_python_sha: a295ce0a798267db65546f0ac079d96dfaa7e6e47c48bc68a93fefabd0f350d2
+content_csharp_sha: e1f74b5fd47c39e8bbd3cfe44eeba91f503f984d242b5862d3aa0967fe37b86e
+reason: Revue manuelle après exécution complète du jumeau .NET Interactive; les deux
+  carnets et leurs invariants ont été confrontés, et les sorties stochastiques C#
+  sont rapportées comme mesures propres sans égalité avec PCG64.
+audit_kind: manual
