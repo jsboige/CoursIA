@@ -248,10 +248,9 @@ def _atom_candidates(pattern: Sequence[rk.Binder], grammar: Grammar) -> list[rk.
             for lo, hi in grammar.card_bounds:
                 found.append(rk.Atom("CARD", (first, second), lo, hi))
             found.append(rk.Atom("EQ", (first, second)))
+            # SEES and NOSEES are symmetric; emit one canonical orientation.
             found.append(rk.Atom("SEES", (first, second)))
-            found.append(rk.Atom("SEES", (second, first)))
             found.append(rk.Atom("NOSEES", (first, second)))
-            found.append(rk.Atom("NOSEES", (second, first)))
 
     identity = {name: name for name in units + cells + values}
     unique: dict[str, rk.Atom] = {}
