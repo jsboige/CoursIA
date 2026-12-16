@@ -52,7 +52,7 @@ TABLES = ("BRAS", "PORTES", "PREDICTIONS", "TENTATIVES", "CORPUS",
 PLAGES_CJK = ((0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF),
               (0x20000, 0x2A6DF))
 
-RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
+RACINE = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 
 # Champs de la forme d'une requete : les seuls recopies d'une production.
 # Ce qui decrit l'acces au siege (adresse du proxy, en-tetes) ne se publie pas.
