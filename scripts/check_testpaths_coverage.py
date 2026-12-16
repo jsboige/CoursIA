@@ -155,6 +155,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "scripts/secrets/tests",
         "scripts/notebook_tools/tests",
         "scripts/lean/tests",
+        # scripts/coordination/tests : suite neuve de #32251 (tapis des
+        # portages Rust) -- tests purs, stdlib + pytest seuls, aucun reseau
+        # et aucun `gh` (le corpus du pool est construit a la main ; le seul
+        # test qui lit le depot verifie un invariant, pas un compte fige).
+        "scripts/coordination/tests",
         "scripts/translation/tests",
         "scripts/audit/tests",
         # scripts/fallacy_detection/tests : dir entier (#17580) — la garde
@@ -216,6 +221,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # bloc pytest littéral de ce workflow, ce dict — plutôt que déclaré en
         # dette tolérée : un test ajouté pour prouver un plafond doit tourner.
         "MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests",
+        # PCA-StatArbitrage/tests (#31791) : dossier neuf apporté avec le test
+        # d'équivalence de `residuals.pca_residuals` (numpy, pandas,
+        # scikit-learn, zéro réseau ; 15 tests). Câblé des trois côtés dans la
+        # même PR : testpaths, bloc pytest littéral de ce workflow, ce dict.
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests",
         # BitcoinRegimeGate-QC/tests (#27482) : marqueur CI-EXCLUDED leve. Le
         # tri T1 l'avait range en « classe hypothesis » ; son fichier unique
         # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
@@ -325,6 +335,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+        # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
+        # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
+        # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts
+        # (test_target_guard), 19 verts (test_validate_syntax), 22 verts
+        # (test_mos_protocol). Cibles-FICHIER : ni pytest.ini ni dossier --
+        # une cible fichier ne couvre aucun testpath (cf. le cas
+        # matching-cv/test_fairness.py plus haut).
+        "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py",
+        "scripts/tts_verification/test_mos_protocol.py",
     ],
     ".github/workflows/ml-tests.yml": [
         "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/tests",
@@ -388,10 +409,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # que CE fichier était alors tenu par la PR ouverte #30958 ; celle-ci a
     # fusionné le 2026-12-07, l'écart se referme ici. Plancher mesuré sur les
     # neuf cibles : 323.
-    # Reste dû et non traité ici : `test_recipe_language.py` (40 tests) est joué
-    # par la jambe depuis #26242 étape 1 mais toujours absent de cette liste
-    # (déclaration différée, #29450 tenait le fichier) -- écart de déclaration
-    # à refermer par la lane qui porte cette étape.
+    # `test_recipe_language.py` (40 tests) : joué par la jambe depuis #26242
+    # étape 1, sa déclaration ici avait été différée parce que #29450 tenait
+    # ce fichier ; ce motif est expiré (#29450 fusionné), l'écart se referme
+    # dans la PR qui porte cette étape -- la cible apparaît déjà verbatim dans
+    # les deux blocs `run:` du workflow (pytest et collect-only du plancher).
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
@@ -399,6 +421,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],

@@ -70,4 +70,4 @@ The history in the `main.py` docstring (v2b to v5) is an iteration log: it was m
 ## References
 
 - **Book**: *Hands-On AI Trading* (ML Classification chapter).
-- **Related notebook**: QC-Py-19-ML-Supervised-Classification.ipynb.
+- **Related notebook**: QC-Py-19-ML-Supervised-Classification-Python.ipynb.

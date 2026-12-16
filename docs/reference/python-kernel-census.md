@@ -170,9 +170,9 @@ dans le dossier du 28/11).
 | `GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
 | `GenAI/Texte/11_Quantization.ipynb` | 3.11.15 | API externe | quantification par LLM |
 | `GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb` | 3.12.13 | GPU | OLMoE sur cuda (12,89 Gio lus dans la sortie) |
-| `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
-| `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
-| `GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
+| `GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb` | 3.12.13 | GPU | `torch` cuda |
+| `GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb` | 3.12.13 | API externe | orchestration + LLM |
+| `GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
 | `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
@@ -199,11 +199,11 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 >
 > | Carnet | Cellule | Import porté |
 > |---|---|---|
-> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 5 | `from AlgorithmImports import *` |
-> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 4 | idem |
+> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 5 | `from AlgorithmImports import *` |
+> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
 le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
