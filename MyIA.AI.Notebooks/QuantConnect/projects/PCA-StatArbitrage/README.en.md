@@ -30,9 +30,39 @@ QC Cloud-compatible PCA statistical arbitrage using sklearn PCA instead of numpy
 
 **#1630 caveat (verified 2026-06-23).** The catalog 0.40 does not survive #1630 alignment: 0.399 -> **0.205** (-49%, PSR 1.4% = noise). Two findings: **(a) the drop is a WINDOW-effect, not fee** -- the README 0.399 was already an IBKR number, so the degradation is the aligned window's 2024-25 Mag7-momentum melt-up, structurally hostile to contrarian PCA mean-reversion (oversold residual names keep falling, winners keep winning); **(b) the strategy is fee-IMMUNE** -- a hardcoded no-brokerage clone of the identical logic (backtest `63fce57d`) returns byte-identical 0.205, so removing the brokerage changes nothing at 3-decimal precision. This refutes the pre-run "monthly full-rotation => fee-vulnerable" prediction and extends the #1630 discriminator regime-3 near-immune class (fee-homogeneity of the US-equity basket dominates over per-event turnover; cf EMA-Cross-Stocks IBKR 0.991 = no-brokerage 0.991). Full analysis: `docs/qc/qc-comparative-backtests.md` finding #40 (See #1630).
 
+## Research variants (issue #31791)
+
+The residual computation, the extractors and the allocation live in `residuals.py`, imported by `main.py`. These variants reproduce, in reduced form, the building blocks of Guijarro-Ordonez, Pelger and Zanotti, *Deep Learning Statistical Arbitrage* (arXiv:2106.04028). With the default values the algorithm places the same orders as the original version: the tests check it, and the default backtest gives back 2,973 orders and a Sharpe of 0.201 at every tranche.
+
+| QC parameter | Values | Role |
+|---|---|---|
+| `extractor` | `zscore` (default), `fourier` | original z-score, or the paper's Fourier filter |
+| `fourier_window`, `fourier_keep` | 30, 3 | filter window and number of low frequencies kept |
+| `signal_input` | `residuals` (default), `raw` | PCA residuals, or centred raw log prices (the paper's contrast) |
+| `permute_seed` | -1 (default, off), integer >= 0 | negative control: time order of the window shuffled |
+| `allocation` | `long` (default), `long_short`, `beta_neutral` | long only; dollar-neutral (0.5 legs); beta to the equal-weighted universe basket cancelled |
+
+Backtests 2015-2024 (QC project 40940629, IB margin account, notional backtest capital, broker fees counted):
+
+| Variant | Sharpe | CAGR | MaxDD |
+|---|---|---|---|
+| Long only, z-score on residuals (default) | 0.201 | 5.4% | 31.9% |
+| Permuted control of the default (5 seeds) | mean 0.129, std 0.146 | — | — |
+| `long_short` | 0.190 | 5.1% | 34.6% |
+| `beta_neutral` | 0.006 | 1.9% | 29.3% |
+| `beta_neutral` + Fourier | -0.074 | 1.2% | 30.5% |
+| `beta_neutral` + raw log prices | -0.017 | 1.4% | 49.5% |
+| `beta_neutral` + Fourier on raw log prices | 0.684 | 15.5% | 23.3% |
+| Permuted control of `beta_neutral` (5 seeds) | mean -0.266, std 0.217 | — | — |
+| Permuted control of Fourier on raw (5 seeds) | mean -0.405, std 0.176 | — | — |
+
+**Reading.** Once beta is neutralised, the z-score on residuals falls to a Sharpe of 0.006: the 0.201 of the long-only version therefore came mostly from market exposure. Dollar neutrality alone leaves the Sharpe almost unchanged (0.190). A single variant stands out: the Fourier filter on raw log prices, at 0.684, which was already the best one long-only (0.377). This is not a result yet: it was picked after the fact among four configurations, on a single window, without out-of-sample validation. The permuted controls of the neutral modes are negative (9 runs out of 10) instead of staying near zero; until the cause is established, a variant is judged against zero, not against its control.
+
 ## Files
 
 - `main.py` — Strategy (sklearn PCA + OLS mean-reversion, consolidated from PCA-StatArb + ML-PCA-StatArb, IBKR brokerage).
+- `residuals.py` — PCA residuals, extractors (z-score, Fourier), controls (raw log prices, permutation) and allocation (long, dollar-neutral, beta-neutral); numpy, pandas and scikit-learn, importable outside LEAN (issue #31791).
+- `tests/` — pytest tests of `residuals.py` (58 tests): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
 
 ## References
 
