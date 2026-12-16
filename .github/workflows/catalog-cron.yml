@@ -669,3 +669,40 @@ jobs:
         # Implementation partagee avec qc-research-monitor.yml :
         # scripts/ci/release_parked_runs.py (#17668).
         run: python3 scripts/ci/release_parked_runs.py --tag Catalog
+
+      # The daily promise -- did the last delivery LAND? (#28962)
+      #
+      # `check_catalog_freshness.py` measures the DIVERGENCE of main's
+      # catalogue; it does not measure the LANDING. The two are different
+      # failures and the second one was silent: measured on 2026-12-16, the
+      # last delivery landed on 2026-12-10 23:16Z -- 5.676 days earlier,
+      # against a threshold of 2 -- while main's catalogue carried 1025
+      # divergent notebooks, and this workflow reported `success` every
+      # morning. The promise was broken, and nothing said so.
+      #
+      # The measure is git-only (no API, no checkout): the delivery lands as
+      # a squash-merge whose commit carries the vehicle's subject, so the
+      # age of the newest such commit on the default branch IS the age of
+      # the last landing. The organ is fail-CLOSED: exit 2 means the
+      # instrument could not measure, never "promise kept".
+      #
+      # The step FAILS the job on purpose when the promise is broken: the
+      # delivery itself (push + PR refresh) has already happened above, so
+      # the signal costs nothing and cannot stop the delivery.
+      - name: The daily promise -- did the last delivery land?
+        if: steps.drift.outputs.drift_detected == 'true'
+        run: |
+          set +e
+          python3 scripts/ci/catalog_delivery_age.py --ref origin/main --max-age-days 2 --json > promise.json
+          rc=$?
+          cat promise.json
+          if [ "$rc" -eq 2 ]; then
+            echo "::error title=Catalog promise::instrument incomplet -- la promesse n'a pas ete mesuree (voir ci-dessus)."
+            exit 1
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=Catalog promise::la publication quotidienne ne tient pas sa promesse -- la livraison n'atterrit pas sur main (voir ci-dessus)."
+            exit 1
+          fi
+          echo "::notice title=Catalog::la promesse de la publication quotidienne est tenue (dernier atterrissage mesure)."
+          exit 0

@@ -1,0 +1,186 @@
+"""Tests de `scripts/ci/catalog_delivery_age.py`.
+
+Hors reseau : la mesure se fait sur un depot git **temporaire** construit
+par le test lui-meme. Aucun appel a l'API GitHub, aucun checkout du depot
+reel.
+
+Le controle cle est le **fail-CLOSED** : un instrument qui ne sait pas
+mesurer (ref illisible) doit rendre un code **2**, jamais un « promesse
+tenue ». Un exit 0 par defaut transformerait une panne de mesure en
+certitude de publication.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+CI_DIR = Path(__file__).resolve().parents[1]
+if str(CI_DIR) not in sys.path:
+    sys.path.insert(0, str(CI_DIR))
+
+import catalog_delivery_age as organ  # noqa: E402
+
+NOW = datetime(2026, 12, 16, 15, 50, 0, tzinfo=timezone.utc)
+
+
+def _git(repo: Path, *args: str, when: datetime | None = None) -> str:
+    env = None
+    if when is not None:
+        env = {
+            "GIT_AUTHOR_DATE": when.isoformat(),
+            "GIT_COMMITTER_DATE": when.isoformat(),
+            "PATH": "/usr/bin:/bin:/usr/local/bin",
+            "HOME": str(repo),
+        }
+    done = subprocess.run(
+        ["git", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} : {done.stderr}")
+    return done.stdout
+
+
+@pytest.fixture()
+def repo(tmp_path: Path) -> Path:
+    """Depot git minimal avec un atterrissage de la livraison, date fixe."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "test@example.invalid")
+    _git(tmp_path, "config", "user.name", "test")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "premier commit")
+    _git(
+        tmp_path,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (#31479)",
+        when=NOW - timedelta(days=5),
+    )
+    return tmp_path
+
+
+def test_le_dernier_atterrissage_est_relu_dans_le_depot(repo: Path) -> None:
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(days=5)).date()
+
+
+def test_un_sujet_qui_ne_correspond_pas_ne_produit_pas_atterrissage(repo: Path) -> None:
+    assert organ.last_landing_date(str(repo), "main", pattern="chore(autre)") is None
+
+
+def test_promesse_tenue_quand_le_dernier_atterrissage_est_recent() -> None:
+    report = organ.evaluate(NOW - timedelta(hours=6), NOW, max_age_days=2)
+    assert report["verdict"] == "PROMISE KEPT"
+    assert report["exit_code"] == organ.EXIT_KEPT
+
+
+def test_promesse_rompue_quand_le_dernier_atterrissage_est_vieux() -> None:
+    report = organ.evaluate(NOW - timedelta(days=5, hours=16), NOW, max_age_days=2)
+    assert report["verdict"] == "PROMISE BROKEN"
+    assert report["exit_code"] == organ.EXIT_BROKEN
+    assert report["age_days"] == pytest.approx(5.667, abs=0.01)
+
+
+def test_aucun_atterrissage_est_une_promesse_rompue() -> None:
+    report = organ.evaluate(None, NOW, max_age_days=2)
+    assert report["verdict"] == "NO LANDING EVER"
+    assert report["exit_code"] == organ.EXIT_BROKEN
+    assert report["age_days"] is None
+
+
+def test_le_seuil_est_la_frontiere_exacte() -> None:
+    report = organ.evaluate(NOW - timedelta(days=2), NOW, max_age_days=2)
+    assert report["verdict"] == "PROMISE KEPT"
+
+
+def test_le_cli_rend_le_verdict_en_json(repo: Path) -> None:
+    code = organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "main",
+            "--max-age-days",
+            "2",
+            "--now",
+            NOW.isoformat(),
+            "--json",
+        ]
+    )
+    assert code == organ.EXIT_BROKEN
+
+
+def test_le_cli_rend_une_promesse_tenue_si_le_dernier_atterrissage_est_recent(
+    repo: Path,
+) -> None:
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (#31999)",
+        when=NOW - timedelta(hours=1),
+    )
+    code = organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "main",
+            "--max-age-days",
+            "2",
+            "--now",
+            NOW.isoformat(),
+            "--json",
+        ]
+    )
+    assert code == organ.EXIT_KEPT
+
+
+def test_un_ref_illisible_rend_l_instrument_incomplet_pas_une_promesse_tenue(
+    repo: Path,
+) -> None:
+    # Fail-CLOSED : une mesure impossible ne vaut pas « promesse tenue ».
+    code = organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "ref/qui/nexiste/pas",
+            "--now",
+            NOW.isoformat(),
+        ]
+    )
+    assert code == organ.EXIT_INSTRUMENT
+
+
+def test_la_sortie_json_est_lisible_par_la_machine(repo: Path, capsys) -> None:
+    organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "main",
+            "--now",
+            NOW.isoformat(),
+            "--json",
+        ]
+    )
+    payload = json.loads(capsys.readouterr().out.strip())
+    assert payload["verdict"] == "PROMISE BROKEN"
+    assert payload["max_age_days"] == 2.0
