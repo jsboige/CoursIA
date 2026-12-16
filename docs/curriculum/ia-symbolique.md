@@ -135,11 +135,11 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 33 | [ANALYSE-14c : Euler et Navier–Stokes — les certificats…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb) | BETA | Non |
 | 34 | [ANALYSE-14d : Euler et Navier–Stokes — la chronologie…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb) | BETA | Non |
 | 35 | [ANALYSE-14d : Euler et Navier–Stokes — la chronologie…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb) | BETA | Non |
-| 36 | [GALOIS-00 : le socle du capstone — M₂₃ et le design de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb) | BETA | Non |
-| 37 | [GALOIS-01 : polynômes, racines, corps de rupture et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb) | BETA | Non |
-| 38 | [GALOIS-02 : la correspondance de Galois, mesurée sur…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb) | BETA | Non |
-| 39 | [GALOIS-03 : le lake galois_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb) | BETA | Non |
-| 40 | [GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | BETA | Non |
+| 36 | [GALOIS-00 : le socle du capstone — M₂₃ et le design de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb) | BETA | Non |
+| 37 | [GALOIS-01 : polynômes, racines, corps de rupture et…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb) | BETA | Non |
+| 38 | [GALOIS-02 : la correspondance de Galois, mesurée sur…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb) | BETA | Non |
+| 39 | [GALOIS-03 : le lake galois_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb) | BETA | Non |
+| 40 | [GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | BETA | Non |
 | 41 | [GROTH-01 : théorie des catégories en Mathlib — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb) | BETA | Non |
 | 42 | [GROTH-02 : Hommage a Alexandre Grothendieck -- Le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb) | BETA | Non |
 | 43 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |

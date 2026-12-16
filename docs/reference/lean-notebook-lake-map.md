@@ -45,21 +45,21 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-02-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-04-Sharpness-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |
-| `Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (3) | `import` | `v4.33.0` |
-| `Probas/DecisionTheory/DecInfer/DecInfer-01c-Lean-Coherence.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (2) | `import` | `v4.33.0` |
-| `Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` | `nom` | `v4.33.0` |
-| `QuantConnect/kelly_lean/Kelly_companion-Lean.ipynb` | `lean4-wsl` | `QuantConnect/kelly_lean` | `ancêtre` | `v4.33.0` |
+| `Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (3) | `import` | `v4.33.0` |
+| `Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (2) | `import` | `v4.33.0` |
+| `Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` | `nom` | `v4.33.0` |
+| `QuantConnect/kelly_lean/Kelly-00-Companion-Lean.ipynb` | `lean4-wsl` | `QuantConnect/kelly_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Informatique/Compression/Compression_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Informatique/Compression/Compression_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (2) | `import` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (1) | `import` | `v4.33.0` |
+| `SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Mathematiques/Galois/galois_lean` (3) | `import` | `v4.33.0` |
 | `Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb` | `lean4-wsl` | `Search/discrepancy_lean` (26) | `import` | `v4.33.0` |
 | `Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb` | `lean4-wsl` | `Sudoku/sudoku_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Galois/galois_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` (2) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/formal_groups_lean` (4) | `import` | `v4.33.0` |
@@ -115,7 +115,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 ## Notebooks compagnons qui citent un lake
 
-104 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
+107 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
 
 | Notebook | Kernel déclaré | Lake(s) cité(s) dans le code | Toolchain |
 |---|---|---|---|
@@ -150,6 +150,8 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb` | `python3` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `v4.35.0` |
 | `SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `v4.35.0` |
+| `SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Galois/galois_lean` | `v4.33.0` |
+| `SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Galois/galois_lean` ; `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
@@ -167,17 +169,17 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb` | `python3` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb` | `python3` | `SymbolicAI/Lean/Galois/galois_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | `python3` | `SymbolicAI/Lean/Galois/galois_lean` ; `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/Grothendieck/gkdim_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/gkdim_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Langlands/01-formes-modulaires-sl2z-hecke.ipynb` | `python3` | `SymbolicAI/Lean/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Langlands/03-chaine-de-modularite-vers-fermat.ipynb` | `python3` | `SymbolicAI/Lean/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
@@ -212,6 +214,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb` | `python3` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
+| `SymbolicAI/Lean/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | `python3` | `SymbolicAI/SmartContracts/erc20_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
@@ -254,17 +257,17 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 2 |
 | `SciencesCalcul/Informatique/Compression/Compression_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 0 |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 3 | 0 |
+| `SciencesCalcul/Mathematiques/Galois/galois_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 2 |
 | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 5 |
 | `SciencesCalcul/Physique/Chaines/chaines_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 0 | 0 |
 | `Search/discrepancy_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 1 |
 | `Search/search_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 1 |
 | `Sudoku/sudoku_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SymbolicAI/Lean/Analyse/kls_lean` | `lakefile.lean` | `v4.32.1` | oui | oui | 0 | 3 |
-| `SymbolicAI/Lean/Galois/galois_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 2 |
 | `SymbolicAI/Lean/Grothendieck/formal_groups_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SymbolicAI/Lean/Grothendieck/gkdim_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 2 |
-| `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 8 |
-| `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 6 | 16 |
+| `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 9 |
+| `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 6 | 17 |
 | `SymbolicAI/Lean/Langlands/hecke_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 5 |
 | `SymbolicAI/Lean/Noeuds/knot_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 9 |
 | `SymbolicAI/Lean/Riemann200/riemann200_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 0 |
@@ -275,7 +278,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `SymbolicAI/Lean/differential_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 0 |
 | `SymbolicAI/Lean/differential_poincare_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 0 |
 | `SymbolicAI/Lean/finiteness_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 0 | 1 |
-| `SymbolicAI/Lean/formal_logic_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 10 |
+| `SymbolicAI/Lean/formal_logic_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 11 |
 | `SymbolicAI/Lean/mathlib_examples` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SymbolicAI/Lean/mimo_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 6 |
 | `SymbolicAI/Lean/sensitivity_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 4 |

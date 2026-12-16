@@ -423,21 +423,17 @@ def _read_frozen_payload() -> dict:
     return data
 
 
-def _fragments_dir() -> Path:
-    """The fragment directory, derived AT CALL TIME from :data:`BASELINE_FILE`.
-
-    Binding it at import time made the constant ignore a patched
-    ``BASELINE_FILE`` : the fragments of the real repository then leaked into
-    every harness that redirects only the frozen file (les tests d'orphelins et
-    de merge-ref, #31888). Deriving it here keeps the two paths consistent.
-    """
-    return BASELINE_FILE.with_name(BASELINE_FRAGMENTS_DIR.name)
-
-
 def _read_fragment_payloads() -> dict[Path, dict]:
-    """Every fragment of the union, in deterministic (sorted) order."""
+    """Every fragment of the union, in deterministic (sorted) order.
+
+    The fragment directory is derived from ``BASELINE_FILE`` at call time, not
+    from the import-time :data:`BASELINE_FRAGMENTS_DIR`: a caller that repoints
+    ``BASELINE_FILE`` (each unit-test fixture does) then repoints the fragment
+    directory with it, so a real fragment in the repo can no longer leak into a
+    fixture's baseline union and surface its keys as ``ORPHAN_KEY``.
+    """
+    fragments_dir = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
     payloads: dict[Path, dict] = {}
-    fragments_dir = _fragments_dir()
     if not fragments_dir.is_dir():
         return payloads
     for fragment in sorted(fragments_dir.glob("*.json")):
