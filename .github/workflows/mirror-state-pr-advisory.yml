@@ -152,17 +152,32 @@ jobs:
       # rouge est une decision du coordinateur, pas de cet organe.
       # `if: always()` : un miroir fige (pas precedent rouge) ne doit pas
       # masquer ce constat.
+      #
+      # Organe absent de la tete de la PR = branche nee AVANT l'organe, pas un
+      # organe deplace. Mesure du 16/12 : apres le merge de #32369 (09:01Z),
+      # chaque PR basee plus tot rendait 404 ici, et le job rougissait sur
+      # #32448, #32450... alors que ce pas ne doit jamais rougir. Repli sur
+      # `main`, ou l'organe vit ; introuvable des deux cotes = avertissement.
       - name: Scripts du slot face a main
         if: always()
         timeout-minutes: 2
         run: |
           set +e
-          url="https://raw.githubusercontent.com/jsboige/CoursIA/${{ github.event.pull_request.head.sha }}/scripts/ci/check_runner_image_drift.py"
+          base="https://raw.githubusercontent.com/jsboige/CoursIA"
+          chemin="scripts/ci/check_runner_image_drift.py"
           dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
-          if ! curl -fsSL --max-time 60 "$url" -o "$dest"; then
-            echo "::error::organe introuvable a son chemin canonique ($url). Contrat : l'organe doit rester a scripts/ci/check_runner_image_drift.py."
-            exit 1
+          organe=""
+          for ref in "${{ github.event.pull_request.head.sha }}" main; do
+            if curl -fsSL --max-time 60 "$base/$ref/$chemin" -o "$dest"; then
+              organe="$ref"
+              break
+            fi
+          done
+          if [ -z "$organe" ]; then
+            echo "::warning title=Scripts du slot non mesures::organe introuvable a la tete de la PR comme sur main ($chemin). Contrat : l'organe doit rester a ce chemin."
+            exit 0
           fi
+          echo "organe recupere depuis la ref $organe"
           report=$(python3 "$dest")
           rc=$?
           set -e

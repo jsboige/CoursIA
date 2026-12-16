@@ -10,8 +10,14 @@ crier au retard sur une simple difference de fins de ligne, ou rendre
 from __future__ import annotations
 
 import importlib.util
+import os
+import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "check_runner_image_drift.py"
 _spec = importlib.util.spec_from_file_location("check_runner_image_drift", SCRIPT)
@@ -135,3 +141,75 @@ def test_le_constat_atteint_la_pr():
     assert "gh api" not in run and "jq" not in run
     # Aucun pas du job ne fait de checkout : le job lit le slot tel quel.
     assert not any("actions/checkout" in str(s.get("uses", "")) for s in job["steps"])
+
+
+def _pas_du_slot() -> str:
+    import yaml
+
+    workflow = SCRIPT.parents[2] / ".github/workflows/mirror-state-pr-advisory.yml"
+    data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+    (step,) = [s for s in data["jobs"]["mirror"]["steps"]
+               if "check_runner_image_drift.py" in str(s.get("run", ""))]
+    return step["run"]
+
+
+def test_le_pas_du_slot_ne_rougit_jamais():
+    """TEMOIN (#31373, mesure du 16/12) : ce pas est un AVERTISSEMENT.
+
+    Apres le merge de #32369, toute PR basee avant l'arrivee de l'organe
+    rendait 404 a sa tete, et le pas sortait en `::error::` + `exit 1` :
+    le job du miroir rougissait sur des PRs qui n'y pouvaient rien.
+    """
+    run = _pas_du_slot()
+    assert "::error" not in run
+    assert "exit 1" not in run
+    # Le repli : la tete de la PR d'abord, puis `main`, ou l'organe vit.
+    assert "github.event.pull_request.head.sha" in run
+    assert re.search(r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" main;', run)
+
+
+def _jouer_le_pas(tmp_path: Path, organe_sur: set[str]) -> subprocess.CompletedProcess:
+    """Joue le pas reel, `curl` simule : l'organe n'existe que sur `organe_sur`."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    curl = bin_dir / "curl"
+    refs = " ".join(sorted(organe_sur))
+    curl.write_text(
+        "#!/bin/sh\n"
+        "url=''; dest=''\n"
+        "while [ $# -gt 0 ]; do\n"
+        "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
+        "done\n"
+        f"for ref in {refs}; do\n"
+        "  case \"$url\" in *\"/$ref/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;; esac\n"
+        "done\n"
+        "exit 22\n",
+        encoding="utf-8",
+    )
+    curl.chmod(0o755)
+    python3 = bin_dir / "python3"
+    python3.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+    python3.chmod(0o755)
+    script = _pas_du_slot().replace("${{ github.event.pull_request.head.sha }}", "tete0123")
+    env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+               RUNNER_TEMP=str(tmp_path), GITHUB_STEP_SUMMARY=str(tmp_path / "summary.md"))
+    return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env)
+
+
+@pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
+                    reason="le pas tourne sous bash sur un slot Linux")
+def test_branche_nee_avant_l_organe_se_replie_sur_main(tmp_path):
+    proc = _jouer_le_pas(tmp_path, {"main"})
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "organe recupere depuis la ref main" in proc.stdout
+    assert "::error" not in proc.stdout
+
+
+@pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
+                    reason="le pas tourne sous bash sur un slot Linux")
+def test_organe_introuvable_partout_avertit_sans_rougir(tmp_path):
+    proc = _jouer_le_pas(tmp_path, set())
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "::warning" in proc.stdout
+    assert "::error" not in proc.stdout
