@@ -37,6 +37,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+try:  # le module voisin est dans le meme dossier (#32481)
+    from merge_ready_journal import journal_tail
+except ImportError:  # pragma: no cover -- chemin de secours, meme dossier
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from merge_ready_journal import journal_tail
+
 # Motifs de noms de fichiers qui portent typiquement un secret. On ne lit JAMAIS la valeur :
 # un secret ne s'imprime pas pour prouver qu'il est la.
 SECRET_NAME_PATTERNS = [
@@ -127,15 +133,16 @@ def _age_min(now: float, path: Path) -> int:
 
 
 def _journal_tail(path: Path, limit: int = _JOURNAL_TAIL_LINES) -> list[str]:
-    """Dernieres lignes non vides du journal (lecture bornee : 8 Ko suffisent)."""
-    try:
-        with path.open("rb") as fh:
-            fh.seek(0, os.SEEK_END)
-            fh.seek(max(0, fh.tell() - 8192))
-            raw = fh.read().decode("utf-8", errors="replace")
-    except OSError:
-        return []
-    return [ln.strip() for ln in raw.splitlines() if ln.strip()][-limit:]
+    """Dernieres lignes non vides du journal (lecture bornee : 8 Ko suffisent).
+
+    Le journal peut etre **tourne** (#32481) : le fichier courant ne porte
+    alors que les dernieres lignes et l'archive compressee porte le reste.
+    La queue est donc lue **par pieces**, de la plus recente a la plus
+    ancienne, et l'on s'arrete des que la queue est completee -- sans quoi
+    un journal vide (frais apres une rotation) se lirait comme un organe
+    muet, ce qui est un **faux rouge**.
+    """
+    return journal_tail(path, limit=limit)
 
 
 def _pass_elapsed_s(line: str) -> int | None:
