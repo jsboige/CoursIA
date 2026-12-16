@@ -412,7 +412,7 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 
 **Canon de re-exécution po-2024** : `python3` → **(3.13.16, numpy 2.4.2)**, `%USERPROFILE%/AppData/Local/Programs/Python/Python313`.
 
-**Re-mesure du 16/12 (32 jours après le relevé d'origine)** : `python scripts/notebook_tools/measure_kernels_runtime.py --output <scratch>` rend **37 kernelspecs**, avec 24 `ok`, 9 `not_python`, 2 `startup_error` et 2 `timeout` (les quatre WSL). Elle établit cinq faits.
+**Re-mesure du 16/12 (32 jours après le relevé d'origine)** : `python scripts/notebook_tools/measure_kernels_runtime.py --timeout 90 --output <scratch>` rend **37 kernelspecs**, avec 24 `ok`, 9 `not_python`, 2 `startup_error` et 2 `timeout` (les quatre WSL). Elle établit cinq faits.
 
 1. **Aucun tuple ne bouge.** Les enregs Python déjà présents le 14/11 rendent le même `(python, numpy)` et le même exécutable, canon compris ; les trois enregs reconstruits le 14/11 (`ft03-gpu`, `mert2-gpu`, `difflogic-sl12`) se lancent toujours.
 2. **La dérive vient d'ajouts.** On compte 8 enregs de plus (29 → 37) : `arviz110`, `coursia-arviz110`, `coursia-pymc632`, `audiogen-py310`, `clipspy-31476`, `py310-gpu`, `rl-grpo` et `rust`. Aucun n'a été retiré ni repointé.
