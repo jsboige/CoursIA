@@ -53,6 +53,19 @@ name: Evict orphan Actions caches
 # (le default setup est un run unique multi-langages), file dans le groupe
 # de concurrence existant. Le trigger push reste : il borne les orphelins
 # non-CodeQL et le residu des analyses echouees.
+#
+# #27727 tranche 2 (2026-12-16) : le cron horaire ci-dessous est servi avec
+# des heures de retard -- 40 runs du 26/11 au 16/12 (19,5 jours), intervalles
+# de 5 a 26 h. Entre deux passages, les overlays CodeQL de main (~700 Mo par
+# push) remplissent le quota et evincent les caches lake-* (releve du 16/12
+# 16:16Z : 29 overlays pour 6,9 Go, aucune entree lake-*, neuf heures apres
+# le dernier passage). Le workflow_run CodeQL revient donc, mais BORNE : la
+# porte de frequence du script (--min-sweep-interval-minutes) saute le
+# passage (exit 3) quand le dernier balayage reussi date de moins de 50 min.
+# C'est la meme borne de frequence que celle du cron, sans dependre du
+# planificateur ; un passage saute ne coute qu'un appel API. Le motif de
+# #25510 (quota d'installation, ~15 runs/h) ne se reproduit pas : seuls les
+# runs de CodeQL sur main declenchent, et au plus un balayage par intervalle.
 
 on:
   # #25510 T-G elargi (mesure quota 12/11) : le push + le workflow_run CodeQL
@@ -65,6 +78,13 @@ on:
   # per-push.
   schedule:
     - cron: "17 * * * *"
+  # #27727 tranche 2 : un evenement par analyse CodeQL terminee sur main --
+  # c'est elle qui ecrit les overlays. Seuls les runs de PR sont ecartes
+  # (leur branche de tete n'est pas main).
+  workflow_run:
+    workflows: ["CodeQL"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       max_age_hours:
@@ -86,6 +106,10 @@ jobs:
     name: Evict orphan CodeQL caches
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # #27727 tranche 2 : intervalle minimal entre deux balayages, toutes
+      # causes de declenchement confondues (cron, workflow_run, dispatch).
+      MIN_SWEEP_INTERVAL_MINUTES: "50"
     steps:
       # #18309 -- mesure embarquee : le default setup etant un workflow
       # dynamique, l'emission d'evenements workflow_run par son nom ("CodeQL")
@@ -119,23 +143,36 @@ jobs:
       # `main`, donc ce checkout EST `main`.
 
       - name: Dry-run first (log to Actions UI, no delete)
+        id: dry
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          rc=0
           python3 scripts/ci/evict_orphan_caches.py \
             --max-age-hours "${{ inputs.max_age_hours || '168' }}" \
-            --json > /tmp/evict_dry.json
+            --min-sweep-interval-minutes "$MIN_SWEEP_INTERVAL_MINUTES" \
+            --json > /tmp/evict_dry.json || rc=$?
           echo "DRY-RUN SUMMARY:"
           cat /tmp/evict_dry.json
+          # exit 3 = porte de frequence fermee : le dernier balayage reussi
+          # date de moins de MIN_SWEEP_INTERVAL_MINUTES. Rien a faire, le run
+          # reussit sans toucher au magasin ; les deux steps suivants sautent.
+          if [ "$rc" = "3" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$rc"
 
       - name: Apply (DELETE) the listed evictable caches
+        if: steps.dry.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 scripts/ci/evict_orphan_caches.py \
             --max-age-hours "${{ inputs.max_age_hours || '168' }}" \
+            --min-sweep-interval-minutes "$MIN_SWEEP_INTERVAL_MINUTES" \
             --apply \
             --json | tee /tmp/evict_apply.json
           EVICTABLE=$(python3 -c "import json,sys; d=json.load(open('/tmp/evict_apply.json')); print(d['evictable'])")
@@ -146,5 +183,6 @@ jobs:
           echo "Supprime $EVICTABLE caches orphelins."
 
       - name: Tests invariants (regex + classification)
+        if: steps.dry.outputs.skip != 'true'
         run: |
           python3 -m unittest tests.test_evict_orphan_caches -v

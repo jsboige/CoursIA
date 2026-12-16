@@ -209,6 +209,27 @@ silencieux.
   ete refuse -- c'est-a-dire `evictable == 0 and refused > 0`, le cas
   d'idempotence d'un second passage.
 - exit 2 : l'API caches est injoignable ou rend une erreur HTTP.
+- exit 3 : porte de frequence fermee (`--min-sweep-interval-minutes`) -- le
+  dernier balayage reussi s'est termine il y a moins que l'intervalle demande ;
+  rien n'a ete lu ni supprime, et le workflow saute le passage sans erreur.
+
+## Porte de frequence (#27727 tranche 2, mesure du 2026-12-16)
+
+Le cron horaire du workflow est servi avec des heures de retard par le
+planificateur : 40 runs du 26/11 au 16/12 (19,5 jours) au lieu d'un par heure,
+intervalles de 5 a 26 h. Entre deux passages, les overlays CodeQL de `main`
+(une copie par langue et par push : javascript ~55 Mo, csharp ~102 Mo,
+python ~540 Mo) remplissent le quota et evincent les caches `lake-*` -- releve
+du 16/12 16:16Z, neuf heures apres le dernier passage : 29 overlays pour
+6,9 Go sur 10 Go, aucune entree `lake-*`. Le workflow se declenche donc aussi
+a la fin du workflow `CodeQL` sur `main`, et cette porte le garde a au plus
+un balayage par intervalle -- la frequence que #25510 demandait en retirant
+les declencheurs par push (quota d'installation).
+
+Asymetrie voulue : les passes d'eviction sont fail-CLOSED (une lecture
+impossible n'evince rien) ; la porte, elle, est fail-OPEN -- une lecture
+impossible du dernier passage n'arrete PAS le balayage, car c'est le balayage
+qui protege le quota.
 
 ## See also
 
@@ -458,6 +479,31 @@ def _parse_args() -> argparse.Namespace:
         default="main",
         help="Branch reference for ancestry check (default: main).",
     )
+    p.add_argument(
+        "--min-sweep-interval-minutes",
+        type=float,
+        default=0,
+        help="Skip the sweep (exit 3) when the last successful run of this sweep "
+        "workflow completed less than this many minutes ago (default: 0 "
+        "disables). #27727 tranche 2: the sweep is also triggered at the end of "
+        "the CodeQL workflow, and this gate keeps it at most one passage per "
+        "interval -- the frequency #25510 asked for when it removed the "
+        "per-push triggers (installation API quota).",
+    )
+    p.add_argument(
+        "--this-run-id",
+        type=int,
+        default=_env_int("GITHUB_RUN_ID"),
+        help="Id of the current workflow run, left out of the lookup of the "
+        "last successful run (default: $GITHUB_RUN_ID).",
+    )
+    p.add_argument(
+        "--sweep-workflow-file",
+        default=_workflow_file_from_env() or "evict-orphan-caches.yml",
+        help="Workflow file whose last successful run dates the previous sweep "
+        "(default: the file named by $GITHUB_WORKFLOW_REF, else "
+        "evict-orphan-caches.yml).",
+    )
     return p.parse_args()
 
 
@@ -493,6 +539,80 @@ def _next_link(link_header: str | None) -> str | None:
             url = seg.split(";")[0].strip().strip("<>")
             return url
     return None
+
+
+def _env_int(name: str) -> Optional[int]:
+    """Valeur entiere d'une variable d'environnement, ou None si absente ou non numerique."""
+    raw = os.environ.get(name, "")
+    return int(raw) if raw.isdigit() else None
+
+
+def _workflow_file_from_env() -> str:
+    """Nom de fichier porte par $GITHUB_WORKFLOW_REF (`owner/repo/.github/workflows/<fichier>@<ref>`), ou ''."""
+    ref = os.environ.get("GITHUB_WORKFLOW_REF", "")
+    return ref.partition("@")[0].rpartition("/")[-1]
+
+
+def _pick_last_success(
+    runs: list[dict[str, Any]], current_run_id: Optional[int]
+) -> str:
+    """`updated_at` du premier run reussi hors le run courant ; '' s'il n'y en a aucun."""
+    for run in runs:
+        if current_run_id is not None and run.get("id") == current_run_id:
+            continue
+        at = run.get("updated_at") or run.get("created_at")
+        if at:
+            return str(at)
+    return ""
+
+
+def _last_successful_sweep_at(
+    repo: str,
+    token: str | None,
+    workflow_file: str,
+    current_run_id: Optional[int],
+) -> Optional[str]:
+    """Fin (ISO) du dernier balayage reussi ; '' s'il n'y en a aucun, None si inconnaissable.
+
+    #27727 tranche 2 : la porte de frequence a besoin d'UNE date -- celle de
+    fin (`updated_at`) du dernier run `success` de ce meme workflow, hors le
+    run courant. None n'est pas « aucun passage » : c'est « je ne sais pas »,
+    et `_swept_too_recently` traite l'inconnu comme une porte ouverte.
+    """
+    url = (
+        f"https://api.github.com/repos/{repo}/actions/workflows/{workflow_file}"
+        "/runs?status=success&per_page=5"
+    )
+    req = urllib.request.Request(url, headers=_gh_headers(token))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = json.load(resp)
+    except (urllib.error.HTTPError, urllib.error.URLError, OSError) as e:
+        print(
+            f"[WARN] GET {url} -> {getattr(e, 'code', repr(e))} : date du dernier "
+            f"balayage inconnue, la porte de frequence reste ouverte.",
+            file=sys.stderr,
+        )
+        return None
+    return _pick_last_success(payload.get("workflow_runs", []), current_run_id)
+
+
+def _swept_too_recently(
+    last_success_at: Optional[str],
+    now: datetime,
+    min_interval_minutes: float,
+) -> bool:
+    """True ssi le dernier balayage reussi s'est termine il y a moins que l'intervalle.
+
+    Une date inconnue (`None`), absente (`''`) et un intervalle nul ou negatif
+    rendent False : la porte est fail-OPEN (cf. module, section « Porte de
+    frequence »). Limite incluse : un passage qui s'est termine exactement une
+    intervalle plus tot laisse la porte ouverte.
+    """
+    if not last_success_at or min_interval_minutes <= 0:
+        return False
+    last = _parse_iso(str(last_success_at))
+    return (now - last) < timedelta(minutes=min_interval_minutes)
 
 
 def _pr_number_from_ref(ref: str) -> int | None:
@@ -1292,6 +1412,30 @@ def main() -> int:
             "anonyme. Positionner GH_TOKEN avant --apply.",
             file=sys.stderr,
         )
+
+    if args.min_sweep_interval_minutes > 0:
+        # #27727 tranche 2 : porte de frequence, avant toute lecture du magasin.
+        last = _last_successful_sweep_at(
+            args.repo, token, args.sweep_workflow_file, args.this_run_id
+        )
+        if _swept_too_recently(
+            last, datetime.now(timezone.utc), args.min_sweep_interval_minutes
+        ):
+            gate = {
+                "skipped": "swept_too_recently",
+                "last_success_at": last,
+                "min_sweep_interval_minutes": args.min_sweep_interval_minutes,
+                "applied": False,
+            }
+            if args.json:
+                json.dump(gate, sys.stdout, indent=1)
+                sys.stdout.write("\n")
+            else:
+                print(
+                    f"[SKIP] dernier balayage reussi trop recent ({last}) : "
+                    f"passage saute."
+                )
+            return 3
 
     caches = _list_caches(args.repo, token)
     records = [

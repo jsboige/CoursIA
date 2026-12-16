@@ -11,10 +11,14 @@ Les tests n'ont PAS besoin de GH_TOKEN : ils sont purement CPU.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as _dt
+import io
+import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -1477,6 +1481,171 @@ class TestDedupePrefixes(unittest.TestCase):
         self.assertNotIn("dedupe_kept", recs[0])
         self.assertEqual(recs[1]["verdict"], "EVICT")
         self.assertEqual(recs[1]["reason"], "duplicate_key_superseded")
+
+
+class TestSweepFrequencyGate(unittest.TestCase):
+    """#27727 tranche 2 : porte de frequence du balayage.
+
+    Le cron horaire du workflow est servi avec des heures de retard, et le
+    balayage se declenche aussi a la fin du workflow CodeQL sur main. La porte
+    garde le balayage a au plus un passage par intervalle ; elle est fail-OPEN
+    -- une date inconnue n'arrete jamais le balayage, inverse des passes
+    d'eviction, qui sont fail-CLOSED.
+    """
+
+    _NOW = _dt.datetime(2026, 12, 16, 16, 30, tzinfo=_dt.timezone.utc)
+
+    def test_a_sweep_ended_inside_the_interval_closes_the_gate(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=49))
+        self.assertTrue(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_a_sweep_ended_exactly_one_interval_ago_leaves_it_open(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=50))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_a_sweep_ended_before_the_interval_leaves_it_open(self):
+        last = _iso(self._NOW - _dt.timedelta(hours=9, minutes=5))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_an_unknown_or_absent_date_leaves_the_gate_open(self):
+        # None = lecture impossible ; '' = aucun passage reussi. Dans les deux
+        # cas le balayage passe : c'est lui qui protege le quota.
+        self.assertFalse(eoc._swept_too_recently(None, self._NOW, 50))
+        self.assertFalse(eoc._swept_too_recently("", self._NOW, 50))
+
+    def test_a_zero_or_negative_interval_disables_the_gate(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=1))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 0))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, -5))
+
+    def test_the_current_run_is_left_out_of_the_lookup(self):
+        older = _iso(self._NOW - _dt.timedelta(hours=9))
+        runs = [{"id": 111, "updated_at": _iso(self._NOW)},
+                {"id": 222, "updated_at": older}]
+        self.assertEqual(eoc._pick_last_success(runs, 111), older)
+        # Sans identifiant de run courant (appel local) : le plus recent.
+        self.assertEqual(eoc._pick_last_success(runs, None), _iso(self._NOW))
+
+    def test_a_run_without_updated_at_falls_back_to_created_at(self):
+        created = _iso(self._NOW - _dt.timedelta(hours=3))
+        runs = [{"id": 111, "created_at": created}]
+        self.assertEqual(eoc._pick_last_success(runs, 999), created)
+
+    def test_no_previous_run_gives_an_empty_date(self):
+        self.assertEqual(eoc._pick_last_success([], 999), "")
+
+    def test_an_unreadable_history_is_unknown_not_empty(self):
+        # Une erreur reseau ou HTTP n'est pas « aucun passage » : la porte doit
+        # savoir qu'elle ne sait pas, et rester ouverte.
+        for failure in (eoc.urllib.error.URLError("boom"),
+                        eoc.urllib.error.HTTPError("u", 500, "x", {}, None)):
+            with self.subTest(failure=type(failure).__name__):
+                with mock.patch.object(eoc.urllib.request, "urlopen",
+                                       side_effect=failure):
+                    with contextlib.redirect_stderr(io.StringIO()) as err:
+                        at = eoc._last_successful_sweep_at("o/r", None,
+                                                           "evict.yml", 1)
+                self.assertIsNone(at)
+                self.assertIn("porte de frequence reste ouverte", err.getvalue())
+
+    def _main_quietly(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        old_argv, sys.argv = sys.argv, argv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = eoc.main()
+        finally:
+            sys.argv = old_argv
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_a_closed_gate_exits_3_before_reading_the_store(self):
+        recent = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=10)
+        with mock.patch.object(eoc, "_last_successful_sweep_at",
+                               return_value=_iso(recent)):
+            with mock.patch.object(eoc, "_list_caches",
+                                   side_effect=AssertionError("magasin lu")):
+                rc, out, _ = self._main_quietly(
+                    ["evict", "--json", "--min-sweep-interval-minutes", "50",
+                     "--sweep-workflow-file", "evict-orphan-caches.yml"])
+        self.assertEqual(rc, 3)
+        payload = json.loads(out)
+        self.assertEqual(payload["skipped"], "swept_too_recently")
+        self.assertEqual(payload["applied"], False)
+        self.assertEqual(payload["min_sweep_interval_minutes"], 50)
+
+    def test_an_open_gate_reads_the_store(self):
+        with mock.patch.object(eoc, "_last_successful_sweep_at", return_value=""):
+            with mock.patch.object(eoc, "_list_caches", return_value=[]) as listing:
+                rc, _, _ = self._main_quietly(
+                    ["evict", "--json", "--min-sweep-interval-minutes", "50",
+                     "--no-dedupe", "--no-orphan-branch"])
+        self.assertEqual(rc, 0)
+        listing.assert_called_once()
+
+    def test_without_the_interval_the_gate_is_not_consulted(self):
+        # Defaut = 0 : le comportement d'un appel local (sans workflow) est inchangé.
+        with mock.patch.object(eoc, "_last_successful_sweep_at",
+                               side_effect=AssertionError("porte consultee")):
+            with mock.patch.object(eoc, "_list_caches", return_value=[]):
+                rc, _, _ = self._main_quietly(
+                    ["evict", "--json", "--no-dedupe", "--no-orphan-branch"])
+        self.assertEqual(rc, 0)
+
+    def test_the_gate_is_the_default_off_and_the_file_is_derived(self):
+        # $GITHUB_WORKFLOW_REF = owner/repo/.github/workflows/<fichier>@<ref>.
+        saved = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_WORKFLOW_REF")}
+        try:
+            os.environ.pop("GITHUB_RUN_ID", None)
+            os.environ.pop("GITHUB_WORKFLOW_REF", None)
+            self.assertIsNone(eoc._env_int("GITHUB_RUN_ID"))
+            self.assertEqual(eoc._workflow_file_from_env(), "")
+            os.environ["GITHUB_RUN_ID"] = "49739611596"
+            os.environ["GITHUB_WORKFLOW_REF"] = (
+                "jsboige/CoursIA/.github/workflows/evict-orphan-caches.yml@refs/heads/main")
+            self.assertEqual(eoc._env_int("GITHUB_RUN_ID"), 49739611596)
+            self.assertEqual(eoc._workflow_file_from_env(), "evict-orphan-caches.yml")
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+
+class TestWorkflowContract(unittest.TestCase):
+    """Le workflow et le script portent ensemble la borne de frequence : un
+    contrat qui se lit dans le texte du workflow (pas de parseur YAML, le
+    fichier doit rester lisible sans dependance)."""
+
+    _YML = os.path.join(_REPO, ".github", "workflows", "evict-orphan-caches.yml")
+
+    def _text(self):
+        with open(self._YML, encoding="utf-8") as f:
+            return f.read().replace("\r\n", "\n")
+
+    def test_the_codeql_workflow_triggers_the_sweep_on_main(self):
+        text = self._text()
+        on_block = text[text.index("\non:\n"):]
+        head = on_block[:on_block.index("\npermissions:")]
+        self.assertIn('workflows: ["CodeQL"]', head)
+        self.assertIn("types: [completed]", head)
+        self.assertIn("branches: [main]", head)
+        # Le cron horaire reste : il couvre le cas ou aucune analyse CodeQL ne
+        # terminerait (workflow en echec, rupture).
+        self.assertIn('cron: "17 * * * *"', head)
+
+    def test_both_invocations_pass_the_interval(self):
+        text = self._text()
+        self.assertEqual(
+            text.count('--min-sweep-interval-minutes "$MIN_SWEEP_INTERVAL_MINUTES"'), 2)
+        self.assertIn('MIN_SWEEP_INTERVAL_MINUTES: "50"', text)
+
+    def test_a_passage_skipped_by_the_gate_stops_before_apply(self):
+        text = self._text()
+        self.assertIn('if [ "$rc" = "3" ]; then', text)
+        self.assertIn('echo "skip=true" >> "$GITHUB_OUTPUT"', text)
+        # Le DELETE et les tests sautent ensemble.
+        self.assertEqual(text.count("if: steps.dry.outputs.skip != 'true'"), 2)
 
 
 if __name__ == "__main__":
