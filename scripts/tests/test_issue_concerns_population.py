@@ -70,9 +70,21 @@ def test_une_liste_incomplete_meme_sous_le_plafond_est_une_troncature():
     assert module.truncation_verdict(400, 380) == "TRONQUE"
 
 
-def test_sans_mesure_de_population_le_verdict_ne_pretend_rien():
-    """Pas de mesure = pas de verdict de troncature (ni l'un ni l'autre)."""
-    assert module.truncation_verdict(0, 1000) == "COMPLET"
+def test_sans_mesure_de_population_le_verdict_est_inconnu():
+    """Pas de mesure = aucun verdict prononce (ni `COMPLET` ni `TRONQUE`).
+
+    Faux vert mesure le 2026-12-16 (P2 de la revue NanoClaw) : une population
+    non mesuree rendait `COMPLET`, ce qui est exactement le silence que cet
+    etat existe pour supprimer.
+    """
+    assert module.truncation_verdict(0, 1000) == "INCONNU"
+    assert module.truncation_verdict(0, 0) == "INCONNU"
+
+
+def test_une_population_egale_a_zero_ne_dit_jamais_complet():
+    """Le controle de non-regression explicite du faux vert."""
+    assert module.truncation_verdict(0, 1000) != "COMPLET"
+    assert module.truncation_verdict(0, 1000) != "TRONQUE"
 
 
 def test_le_plafond_de_pagination_est_nomme():
@@ -134,6 +146,85 @@ def test_le_recensement_publie_une_population_complete(capsys):
     sortie = json.loads(capsys.readouterr().out)
     assert sortie["population_totale"] == 2
     assert sortie["recensement"] == "COMPLET"
+
+
+def test_une_liste_explicite_publie_un_recensement_inconnu(capsys):
+    """`--issues` : la population de la fenetre n'est pas mesuree.
+
+    Rejeu du faux vert de la revue NanoClaw (16/12) : `main(["--issues",
+    "123", "--json"])` publiait `population_totale: 0` **et**
+    `recensement: COMPLET`.
+    """
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = _serve_population(0, 0)
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--issues", "123", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    sortie = json.loads(capsys.readouterr().out)
+    assert sortie["population_totale"] == 0
+    assert sortie["recensement"] == "INCONNU"
+
+
+def test_une_reponse_sans_issue_count_publie_un_recensement_inconnu(capsys):
+    """La recherche qui ne rend pas `issueCount` ne dit pas « tout est lu »."""
+    def fake(args):
+        return {
+            "data": {
+                "search": {
+                    "nodes": [{"number": 1}, {"number": 2}],
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                }
+            }
+        }
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = fake
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--state", "all", "--since", "2026-09-01",
+                             "--issues-only", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    sortie = json.loads(capsys.readouterr().out)
+    assert sortie["population_totale"] == 0
+    assert sortie["recensement"] == "INCONNU"
+
+
+def test_le_limit_ne_porte_pas_sur_le_verdict_de_la_recherche(capsys):
+    """Le `--limit` restreint l'analyse, il ne tronque pas la recherche.
+
+    P3 de la revue NanoClaw : `lus` est pris **avant** la coupe du `--limit`,
+    donc `recensement` qualifie la lecture de la recherche. Les deux
+    nombres sont desormais publies et nommes.
+    """
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = _serve_population(500, 20)
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--state", "all", "--since", "2026-09-01",
+                             "--issues-only", "--limit", "5", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    sortie = json.loads(capsys.readouterr().out)
+    assert sortie["population_lue"] == 20, "la recherche a rendu 20 noeuds"
+    assert sortie["issues_scanned"] == 5, "le limit a restreint l'analyse"
+    assert sortie["recensement"] == "TRONQUE", (
+        "la recherche a lu 20 noeuds sur une population de 500 : c'est la "
+        "recherche qui est tronquee, pas l'analyse")
+    assert sortie["population_totale"] == 500
 
 
 def test_l_organe_nomme_le_plafond_de_pagination():

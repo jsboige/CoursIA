@@ -811,6 +811,14 @@ def main(argv: list[str] | None = None) -> int:
             # 1 000 ont ete lues).
             "population_totale": sum(populations.values()),
             "population_par_type": populations,
+            # `population_lue` = noeuds rendus par la RECHERCHE, avant le
+            # `--limit` ; `issues_scanned` = noeuds analyses apres le
+            # `--limit`. `recensement` qualifie la RECHERCHE (population
+            # mesuree vs noeuds rendus), pas le nombre de noeuds analyses :
+            # un `--limit` qui restreint l'analyse ne rend pas le recensement
+            # tronque, et une population NON MESUREE rend `INCONNU` — jamais
+            # `COMPLET` par defaut.
+            "population_lue": lus,
             "recensement": truncation_verdict(
                 sum(populations.values()), lus),
             "concerns_total": sum(len(r.concerns) for r in reports),
@@ -871,13 +879,30 @@ def main(argv: list[str] | None = None) -> int:
     # liste lue en dessous de la population mesuree ne porte pas sur toute la
     # fenetre, et la campagne doit le savoir.
     population = sum(populations.values())
-    if truncation_verdict(population, lus) == "TRONQUE":
+    verdict_population = truncation_verdict(population, lus)
+    if verdict_population == "TRONQUE":
         print(
             f"RECENSEMENT TRONQUE : {lus} noeud(s) lu(s) sur une "
             f"population de {population} ({populations}) -- le plateau de la "
             f"recherche GraphQL est {SEARCH_CEILING} noeuds par type ; la "
             f"liste ne porte que sur la fenetre lue, pas sur toute la "
             f"population (relancer par fenetres de dates successives).",
+            file=sys.stderr,
+        )
+    elif verdict_population == "INCONNU":
+        # #20185 : une population non mesuree est un etat PUBLIE. Publier
+        # « COMPLET » sur une liste explicite (--issues) ou sur une reponse
+        # GraphQL sans `issueCount` dirait « tout est lu » sans mesure.
+        raison = (
+            "liste d'issues explicite (--issues) : la population de la "
+            "fenetre n'est pas mesuree"
+            if args.issues
+            else "la recherche GraphQL n'a pas rendu d'issueCount : la "
+            "population de la fenetre n'est pas mesuree"
+        )
+        print(
+            f"RECENSEMENT INCONNU : {raison} -- le verdict de completude "
+            f"n'est pas prononce (ni COMPLET ni TRONQUE).",
             file=sys.stderr,
         )
 

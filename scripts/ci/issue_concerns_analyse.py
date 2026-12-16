@@ -146,17 +146,26 @@ _LANE_HEAD_TAG = re.compile(r"^\[[^\]]{1,80}\]")
 #: Un tag de protocole **cite dans un chapeau** de premiere ligne : le corps ne
 #: commence pas par le tag, donc aucune signature ne le voit, et le post de
 #: flotte tombe dans le seau des remarques du mainteneur. Mesure #20185 sur le
-#: corpus hors ligne de la cache de l'organe (2 976 fils, 2026-12-16) : 13
-#: commentaires de cette forme, dont **5 affirmaient `NON REPONDU`** (#11601
-#: deux fois, #11703, #27130, #28880) — or les cinq sont des posts de flotte
-#: (compte rendu de cloture, correction d'une livraison, rapport d'instrument).
-#: Le seuil d'escalade de la campagne (3 occurrences d'une meme cause) est
-#: atteint : la cause a produit un organe, pas un refus ecrit.
+#: corpus hors ligne de la cache de l'organe (2 976 fils, 2026-12-16) : **13
+#: commentaires de cette forme dans le corpus de cache**, dont **5 affirmaient
+#: `NON REPONDU`** (#11601 deux fois, #11703, #27130, #28880) — or les cinq
+#: sont des posts de flotte (compte rendu de cloture, correction d'une
+#: livraison, rapport d'instrument). Le seuil d'escalade de la campagne
+#: (3 occurrences d'une meme cause) est atteint : la cause a produit un
+#: organe, pas un refus ecrit.
 #:
 #: La forme reste **ambigue** (une remarque du mainteneur peut citer un tag) :
 #: elle est routee vers ``MANUAL_REVIEW``, jamais ecartee. La borne est la
-#: premiere ligne et 400 caracteres (la fenetre de geste, ``GESTURE_WINDOW``) :
-#: un tag cite dans une ligne ulterieure reste invisible, comme avant.
+#: premiere ligne : le motif `[^\n]{1,400}\[` accepte le crochet jusqu'au
+#: **401e** caractere de la ligne (les 400 premiers caracteres de contenu,
+#: plus le crochet) ; un tag cite dans une ligne ulterieure reste invisible,
+#: comme avant.
+#:
+#: Un `?` dans la premiere ligne **elimine** la signature, meme dans une
+#: citation ou une URL : c'est un choix conservateur, mesure par le signe de
+#: question du mainteneur, et la sous-detection qu'il induit n'est pas
+#: mesuree. Le retour est `NON REPONDU` (pas de regression), jamais une
+#: exclusion.
 _PROTOCOL_TAG_IN_LEAD_IN = re.compile(
     r"\A[^\n]{1,400}\[(?:CLAIMED|CLAIMED-AMEND|VERIFICATION|DELIVERED|"
     r"RELEASED|INFO|DONE|LIVRAISON|COMPLEMENT|ADJOINT PREFLIGHT|"
@@ -340,13 +349,20 @@ def search_total(data: dict) -> int:
 
 
 def truncation_verdict(total: int, scanned: int) -> str:
-    """`COMPLET` ou `TRONQUE` — la troncature est un etat PUBLIE, pas un silence.
+    """`COMPLET`, `TRONQUE` ou `INCONNU` — la troncature est un etat PUBLIE.
 
     Une population mesuree plus large que la liste lue signifie que le
     recensement ne porte pas sur toute la fenetre : il doit etre dit, sinon la
     liste passe pour complete alors qu'elle est partielle.
+
+    Une population **non mesuree** (0 : liste explicite `--issues`, ou reponse
+    GraphQL sans `issueCount`) ne vaut ni `COMPLET` ni `TRONQUE` : elle rend
+    `INCONNU`. Publier `COMPLET` sans mesure serait exactement le silence que
+    cet etat existe pour supprimer.
     """
-    if total and scanned < total:
+    if not total:
+        return "INCONNU"
+    if scanned < total:
         return "TRONQUE"
     return "COMPLET"
 

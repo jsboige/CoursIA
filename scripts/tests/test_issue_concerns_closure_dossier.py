@@ -11,12 +11,15 @@ et sort en `NON REPONDU` — un faux positif **affirme**, que la campagne
 routerait vers une lane comme une question sans reponse.
 
 **La mesure qui fonde le correctif** (corpus hors ligne de la cache de
-l'organe, 2 976 fils lus le 2026-12-16) : 13 commentaires de cette forme, dont
-**5 affirmaient `NON REPONDU`** — #11601 (deux fois), #11703, #27130, #28880.
-Les cinq sont des posts de flotte (compte rendu de cloture, correction d'une
-livraison, rapport d'instrument). Le seuil d'escalade de la campagne
-(« toute classe atteignant 3 occurrences d'une meme cause ») est donc
-atteint : la cause a produit un organe, pas un refus ecrit.
+l'organe, 2 976 fils lus le 2026-12-16) : **13 commentaires de cette forme dans
+le corpus de cache**, dont **5 affirmaient `NON REPONDU`** — #11601 (deux fois),
+#11703, #27130, #28880. Les cinq sont des posts de flotte (compte rendu de
+cloture, correction d'une livraison, rapport d'instrument). Ce fichier en
+reprend **6** en verbatim comme temoins (les 5 faux `NON REPONDU` plus
+#18601, l'exemple de la recherche live) : deux mesures distinctes, jamais
+confondues. Le seuil d'escalade de la campagne (« toute classe atteignant 3
+occurrences d'une meme cause ») est donc atteint : la cause a produit un
+organe, pas un refus ecrit.
 
 **Ce que le correctif fait.** La forme est reconnue comme une signature de
 lane **ambigue** : elle est ROUTEE vers `MANUAL_REVIEW`, jamais ecartee. Le
@@ -39,8 +42,10 @@ if str(CI) not in sys.path:
 
 import issue_concerns_analyse as module  # noqa: E402
 
-#: Les cinq formes mesurees, VERBATIM (premiere ligne du corps). Elles sont
-#: recopiees du corpus, pas reecrites : la forme est le temoin.
+#: Les **six** formes verbatim temoins (premiere ligne du corps). Elles sont
+#: recopiees du corpus, pas reecrites : la forme est le temoin. Cinq
+#: affirmaient `NON REPONDU` a tort ; la sixieme (#18601) est l'exemple de la
+#: recherche live.
 FERMETURE_PREFLIGHT = (
     "Fermeture sur dossier [CLOSURE PREFLIGHT] CLOSE (c.6611703896) : "
     "4 tranches livrees et mesurees (c.6596147566), 0 sorry reel mesure ce "
@@ -69,7 +74,7 @@ COMPTE_RENDU_CLOTURE = (
     "echecs de contenu, chemin relache par le `[RELEASED]` de 15:59:51Z.** "
     "Ce qui s'est passe est lu dans le fil.")
 
-#: Les cinq formes mesurees, et l'issue sur laquelle elles ont ete relevees.
+#: Les six formes verbatim, et l'issue sur laquelle elles ont ete relevees.
 FORMES_MESUREES = (
     (18601, FERMETURE_PREFLIGHT),
     (11601, RETRAIT_LABEL),
@@ -93,8 +98,8 @@ def rapport(numero: int, commentaires):
         numero, commentaires, module.CLASSES, state="open", closed_at=None)
 
 
-def test_les_cinq_formes_mesurees_ne_sont_plus_affirmees_sans_reponse():
-    """Chaque forme mesuree cesse d'etre `NON REPONDU`."""
+def test_les_six_formes_verbatim_ne_sont_plus_affirmees_sans_reponse():
+    """Chaque forme temoin cesse d'etre `NON REPONDU`."""
     for numero, corps in FORMES_MESUREES:
         constats = rapport(numero, [c(1, corps)]).remarks
         assert len(constats) == 1, (numero, corps[:60])
@@ -102,11 +107,26 @@ def test_les_cinq_formes_mesurees_ne_sont_plus_affirmees_sans_reponse():
             numero, corps[:60], constats[0].status)
 
 
-def test_les_cinq_formes_mesurees_sont_vues_comme_une_signature_ambigue():
+def test_les_six_formes_verbatim_sont_vues_comme_une_signature_ambigue():
     """La forme est une SIGNATURE de lane, ambigue : elle est routee, pas ecartee."""
     for numero, corps in FORMES_MESUREES:
         signature = module.lane_signature(corps)
         assert signature == "protocol-tag-in-lead-in", (numero, signature)
+
+
+def test_un_point_d_interrogation_dans_le_chapeau_retire_la_signature():
+    """Le `?` du chapeau est le signe du mainteneur : il elimine la signature.
+
+    P3 de la revue NanoClaw : la sous-detection induite (un `?` dans une
+    citation ou une URL) n'est pas mesuree, mais le retour est `NON REPONDU`
+    (aucune exclusion) — le choix est nomme ici pour qu'il ne soit pas lu
+    comme un oubli.
+    """
+    corps = ("Reprise du dossier [CLOSURE PREFLIGHT] : la mesure est-elle "
+             "repetee ? (c.6611703896)")
+    assert module.lane_signature(corps) != "protocol-tag-in-lead-in"
+    constat = rapport(19898, [c(1, corps)]).remarks[0]
+    assert constat.status == "NON REPONDU"
 
 
 def test_une_signature_ambiguente_ne_dit_pas_que_c_est_un_ecartement():
