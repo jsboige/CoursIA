@@ -5,7 +5,7 @@ Pourquoi ce script existe
 -------------------------
 La mesure du tableau des cinq criteres (deux sources nommees par le body de
 l'issue #27589, plus le compagnon Lean du depot) vivait dans le carnet
-``MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb``
+``MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb``
 (cellule 42, section 11). Deux gestes distincts y etaient melanges : la
 **synthese pedagogique** (le tableau, les statuts, la lecture) et la **mesure
 reproductible** (lecture d'archives, empreintes, inspection de l'arbre Lean).
