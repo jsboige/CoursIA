@@ -1,54 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-14T16:22:00.184051Z",
-   "runners": {
-    "myia-ai-01-wsl-waiterb-8": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 22.47,
-       "pool_median_minutes": 3.88,
-       "ratio": 5.79,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-linux-waiter-1": {
-     "host": "myia-ai-01-linux-waiter",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 14.33,
-       "pool_median_minutes": 3.88,
-       "ratio": 3.69,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-2": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.72,
-       "pool_median_minutes": 0.52,
-       "ratio": 5.26,
-       "conclusion": "success"
-      },
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.92,
-       "pool_median_minutes": 0.52,
-       "ratio": 5.65,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-15T13:47:09.688644Z",
    "runners": {
     "myia-po-2026-wsl-1": {
@@ -64,9 +16,89 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-16T07:00:12.880483Z",
+   "runners": {
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
+       "duration_minutes": 10.42,
+       "pool_median_minutes": 1.4,
+       "ratio": 7.44,
+       "conclusion": "success"
+      },
+      {
+       "job": "Scripts & Notebook-Tools Tests :: ADK runtime contracts (18)",
+       "duration_minutes": 8.4,
+       "pool_median_minutes": 0.83,
+       "ratio": 10.08,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2024-linux-docker-1": {
+     "host": "myia-po-2024-linux-docker",
+     "slow": [
+      {
+       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
+       "duration_minutes": 9.47,
+       "pool_median_minutes": 1.48,
+       "ratio": 6.38,
+       "conclusion": "success"
+      },
+      {
+       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
+       "duration_minutes": 9.22,
+       "pool_median_minutes": 1.48,
+       "ratio": 6.21,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-1": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 26.0,
+       "pool_median_minutes": 3.85,
+       "ratio": 6.75,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
+       "duration_minutes": 15.3,
+       "pool_median_minutes": 2.92,
+       "ratio": 5.25,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-2": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Validation :: validate-notebooks",
+       "duration_minutes": 2.1,
+       "pool_median_minutes": 0.5,
+       "ratio": 4.2,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2026-wsl-2": 2
+  "myia-po-2026-wsl-1": 3,
+  "myia-po-2024-linux-docker-1": 2
  }
 }
