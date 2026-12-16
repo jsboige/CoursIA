@@ -42,6 +42,9 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 | 5 | [GenAIEnv-00-5-ComfyUI-Local-Test-Python](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | Vérifier que le service ComfyUI local répond, et ce qu'un silence côté serveur signifie |
 | 6 | [GenAIEnv-00-6-Local-Docker-Deployment-Python](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | Déployer l'infrastructure GenAI complète sur un poste de travail, GPU compris |
 | 7 | [GenAIEnv-00-7-Terminal-Long-Runs-Python](GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | Tenir un job long dans tmux et joindre une machine distante par tunnel SSH sans le perdre au délog |
+| 10 | [GenAIEnv-00-10-Job-et-observabilite-Python](GenAIEnv-00-10-Job-et-observabilite-Python.ipynb) | Lancer un job sous les plafonds du lanceur et lire ce qu'il laisse : verdict d'admission, journal, code de retour |
+
+Trois carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** : le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation, le carnet 00-10 le lancement et son observabilité. Ils ne sont pas nécessaires à un poste qui n'exploite qu'une seule carte, mais ils sont le mode d'emploi de la régie : la porte, la file, puis la trace.
 
 ## Approfondissements
 
