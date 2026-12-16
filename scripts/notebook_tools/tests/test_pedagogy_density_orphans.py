@@ -108,7 +108,8 @@ class TestCheckOrphans:
 
         _wire(monkeypatch, tools)
 
-        assert pd.BASELINE_FRAGMENTS_DIR == tools / "pedagogy_density_baseline.d"
+        payload = pd._read_baseline_payload()
+        assert payload["notebooks"] == {"notebookA.ipynb": 1.0}
 
     def test_cli_flag_routes_to_check_orphans(self, _fixture_repo, monkeypatch, capsys):
         repo, tools = _fixture_repo
