@@ -15,7 +15,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/GameTheory/game_theory_lean` | 36 | 20 | declare | couverte | ok (4) | 2 / 2 | 2026-07-10 |
 | `MyIA.AI.Notebooks/Search/discrepancy_lean` | 36 | 28 | declare | couverte | ok (1) | - | 2026-08-25 |
 | `MyIA.AI.Notebooks/ML/learning_theory_lean` | 32 | 30 | declare | couverte | 1 hors site (5 carnets) | - | 2026-06-25 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean` | 25 | 24 | declare | couverte | non consomme | - | 2026-10-08 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | 25 | 24 | declare | couverte | non consomme | - | 2026-10-08 |
 | `MyIA.AI.Notebooks/Sudoku/sudoku_lean` | 17 | 16 | declare | couverte | ok (14) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean` | 16 | 2 | declare | couverte | ok (2) | - | 2026-10-12 |
 | `MyIA.AI.Notebooks/GameTheory/lean_game_defs_ext` | 15 | 14 | declare | couverte | ok (1) | - | 2026-06-10 |
