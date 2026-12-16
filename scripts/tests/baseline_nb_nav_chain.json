@@ -284,6 +284,36 @@
       "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-output-Python.ipynb",
       "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
+    },
+    {
+      "kind": "unreachable",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory"
     }
   ],
   "wrapped": [
@@ -458,10 +488,6 @@
     {
       "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire",
       "notebooks": 2
-    },
-    {
-      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-      "notebooks": 4
     },
     {
       "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",

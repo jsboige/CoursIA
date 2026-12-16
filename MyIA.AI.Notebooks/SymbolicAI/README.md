@@ -230,7 +230,7 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 | Sous-série | Ce qu'on y apprend | Escalier depuis le parcours | Lake |
 |---|---|---|---|
 | [ANALYSE](Lean/Analyse/README.md) | Des formalisations de recherche en analyse : Sendov, *Analysis I*, PFR et ses primitives, KLS, pavage apériodique, Euler et Navier–Stokes | [Lean-20](Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [C#](Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | `kls_lean` et lakes externes cités |
-| [MIMO](Lean/MIMO/README.md) | La détection MIMO par flips de coordonnées : budget de descente, seuil `2·log N`, frontière de ce que le lake établit | [Lean-21](Lean/Lean-21-Capstone-MIMO-Python.ipynb) | `mimo_lean` |
+| [MIMO](../SciencesCalcul/Informatique/InformationTheory/README.md) | La détection MIMO par flips de coordonnées : budget de descente, seuil `2·log N`, frontière de ce que le lake établit | [Lean-21](Lean/Lean-21-Capstone-MIMO-Python.ipynb) | `mimo_lean` |
 | [Galois](Lean/Galois/README.md) | Le problème inverse de Galois pour le groupe de Mathieu M₂₃, exposé avec son lake en entier | îlot à une entrée : [GALOIS-03](Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | `galois_lean` |
 | [Grothendieck](Lean/Grothendieck/README.md) | Le langage grothendieckien dans Mathlib — catégories, cribles, topologies, faisceaux, schémas —, un atelier, un compagnon natif, les groupes formels, puis la capacité : la dimension de Gelfand-Kirillov mesurée comme exposant de croissance, le théorème du trou, et la quantité que sa preuve formelle introduit, avec ses deux bornes de croissance sous le noyau ([GROTH-07](Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb) et son [compagnon Lean](Lean/Grothendieck/GROTH-07-Capacity-Lean.ipynb)) | [Lean-15](Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) (visite visuelle) | `grothendieck_lean`, `formal_groups_lean`, `gkdim_lean` |
 | [Langlands](Lean/Langlands/README.md) | Formes modulaires, Moonshine et invariant j, opérateurs de Hecke : chaque identité calculée dans une sortie | [Lean-29](Lean/Lean-29-Capstone-Langlands-Python.ipynb) · [Rust](Lean/Lean-29-Capstone-Langlands-Rust.ipynb) | `hecke_lean` |
@@ -311,7 +311,7 @@ SymbolicAI/
 ├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
 ├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
 │   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
-│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  VERIF/
+│   └── Langlands/  Noeuds/  Riemann200/  Serre100/  VERIF/
 ├── SMT/
 │   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
 │   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
