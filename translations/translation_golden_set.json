@@ -2053,15 +2053,15 @@
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/AdicCompletionLocalRing.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/AdicCompletionLocalRing_en.lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing_en.lean",
    "sha1_fr": "03071c5b55b415831b71fb2c4a3ebf933edae1d7",
    "sha1_en": "a29097efa84ced220594d21b948bc3897705cea4"
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/LowerRamificationGroup.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/LowerRamificationGroup_en.lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup_en.lean",
    "sha1_fr": "3d666ee3392f190a6271f5d104d082946557aa7b",
    "sha1_en": "340c5051e1713c2cc88bc5b17c1f694d5b7d836c"
   },
