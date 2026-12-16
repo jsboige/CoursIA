@@ -1,6 +1,6 @@
 # Verify Before Claiming
 
-Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail.md](../../docs/reference/regles-vigilance-detail.md#slim-29600-verify-sources). Voir aussi [pr-review-discipline.md](pr-review-discipline.md), [anti-regression.md](anti-regression.md), [audit-reassessment.md](audit-reassessment.md), [docs/reference/picker-delaisse-detail.md](../../docs/reference/picker-delaisse-detail.md).
+Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail.md](../../docs/reference/regles-vigilance-detail.md#slim-29600-verify-sources).
 
 ## Regles HARD
 
