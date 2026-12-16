@@ -1,0 +1,415 @@
+- name: "GameTheory-10 ForwardInduction-SPE"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb
+  measures:
+    - id: classes_definies
+      description: "Ligne de definition des types (cellule 04)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: '(Classes definies : [^\n]*)'
+          transform: text
+        rust:
+          cell: 4
+          pattern: '(Classes definies : [^\n]*)'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit `Types charges : GameNode (arbre), ExtensiveFormGame,
+            helper Show().` : libelle different, la grandeur n'est pas comparable au
+            caractere pres.
+    - id: fonction_definie
+      description: "Ligne de definition de la fonction d'identification des sous-jeux (cellule 06)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Fonction definie : \w+)'
+          transform: text
+        rust:
+          cell: 6
+          pattern: '(Fonction definie : \w+)'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit `BackwardInduction + enumeration des sous-jeux definis.`
+            sous le nom AllDecisionNodes : nom et libelle differents.
+    - id: sous_jeux
+      description: "Liste des racines de sous-jeux du jeu d'entree (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'Sous-jeux identifies: (\[[^\n]*\])'
+          transform: text
+        rust:
+          cell: 8
+          pattern: 'Sous-jeux identifies: (\[[^\n]*\])'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# affiche le nombre de racines et leurs identifiants numeriques
+            (`Sous-jeux (racines) : 2 (nœuds 1, 2)`) : ni liste, ni memes identifiants.
+    - id: forme_normale_enter_fight
+      description: "Gains (entrant, incumbent) du profil (Enter, Fight)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Enter x\s+Fight\s+->\s+\((-?\d+), (-?\d+)\)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Enter x\s+Fight\s+->\s+\((-?\d+), (-?\d+)\)'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# emploie d'autres gains (Out=(1,2), Acc=(2,1)) et d'autres
+            etiquettes (In, Acc) : la grandeur n'est pas comparable.
+    - id: forme_normale_out_accommodate
+      description: "Gains (entrant, incumbent) du profil (Out, Accommodate)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Out x\s+Accommodate\s+->\s+\((-?\d+), (-?\d+)\)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Out x\s+Accommodate\s+->\s+\((-?\d+), (-?\d+)\)'
+          transform: text
+        csharp:
+          absent: "Meme raison : gains et etiquettes differents cote C#."
+    - id: nash_purs
+      description: "Liste calculee des equilibres de Nash purs (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Equilibres de Nash purs  \(CALCULE\)  : (\[[^\n]*\])'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Equilibres de Nash purs  \(CALCULE\)  : (\[[^\n]*\])'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# n'enumere pas les Nash du jeu d'entree par backward induction ;
+            l'enumeration passe par le pont Gambit (gambit-enumpure), externe et absent
+            du jumeau Python.
+    - id: meilleure_reponse_incumbent
+      description: "Meilleure reponse de l'incumbent dans son sous-jeu (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Meilleure reponse de l''incumb[ae]nt \(sous-jeu\) : (\w+)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Meilleure reponse de l''incumb[ae]nt \(sous-jeu\) : (\w+)'
+          transform: text
+        csharp:
+          absent: "Le jumeau C# nomme l'action `Acc` et l'affiche par `Nœud 2 -> Acc`."
+    - id: spe_jeu_entree
+      description: "Profil SPE calcule du jeu d'entree (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Equilibre Parfait de Sous-Jeux \(CALCULE\)   : (\([^\n]*\))'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Equilibre Parfait de Sous-Jeux \(CALCULE\)   : (\([^\n]*\))'
+          transform: text
+        csharp:
+          absent: "Gains differents cote C# : le SPE y est (In, Acc), paiement (2, 1)."
+    - id: engagement_gains_equilibre
+      description: "Gains a l'equilibre du jeu avec engagement (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'Gains a l''equilibre: (\([^\n]*\))'
+          transform: text
+        rust:
+          cell: 15
+          pattern: 'Gains a l''equilibre: (\([^\n]*\))'
+          transform: text
+        csharp:
+          absent: >-
+            Variante differente cote C# (Fight rapporte 3, SPE (Out) -> paiement (1, 2)) :
+            la grandeur n'est pas comparable.
+    - id: stag_outside
+      description: "Gain garanti par l'option exterieure (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Out=([\d.]+) ;'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'Out=([\d.]+) ;'
+          transform: float
+        csharp:
+          cell: 18
+          pattern: 'Out=([\d.]+) ;'
+          transform: float
+    - id: stag_max
+      description: "Meilleur gain de J1 sur les feuilles Stag (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'meilleur gain Stag=(\d+)'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'meilleur gain Stag=(\d+)'
+          transform: float
+        csharp:
+          cell: 18
+          pattern: 'maximum Stag=(\d+)'
+          transform: float
+    - id: hare_max
+      description: "Meilleur gain de J1 sur les feuilles Hare (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'meilleur gain Hare=(\d+)'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'meilleur gain Hare=(\d+)'
+          transform: float
+        csharp:
+          cell: 18
+          pattern: 'maximum Hare=(\d+)'
+          transform: float
+    - id: stag_admissible
+      description: "Stag peut depasser Out (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Stag peut dépasser Out : (\w+) ;'
+          transform: text
+        rust:
+          cell: 17
+          pattern: 'Stag peut dépasser Out : (\w+) ;'
+          transform: text
+        csharp:
+          cell: 18
+          pattern: 'Stag peut depasser Out : (\w+) ;'
+          transform: text
+    - id: hare_admissible
+      description: "Hare peut depasser Out (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Hare : (\w+)'
+          transform: text
+        rust:
+          cell: 17
+          pattern: 'Hare : (\w+)'
+          transform: text
+        csharp:
+          cell: 18
+          pattern: 'Hare : (\w+)'
+          transform: text
+    - id: thp_actions_jouees_tl
+      description: "Actions jouees et verdict du profil (T, L) (cellule 24)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'Test de \(\[[^\]]*\]\, \[[^\]]*\]\) \(actions jouees: (\d+, \d+)\):'
+          transform: text
+        rust:
+          cell: 24
+          pattern: 'Test de \(\[[^\]]*\], \[[^\]]*\]\) \(actions jouees: (\d+, \d+)\):'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# calcule l'esperance d'une deviation (1.900) sur le jeu d'entree ;
+            il ne teste pas un profil matriciel 2x2 : la grandeur n'a pas d'equivalent.
+    - id: thp_verdict_tl
+      description: "Verdict trembling-hand du profil (T, L) (cellule 24)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'ce profil (EST trembling-hand perfect)\.'
+          transform: text
+        rust:
+          cell: 24
+          pattern: 'ce profil (EST trembling-hand perfect)\.'
+          transform: text
+        csharp:
+          absent: "Meme raison : pas de test de profil cote C#."
+    - id: thp_verdict_br
+      description: "Verdict trembling-hand du profil (B, R) (cellule 24)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "ce profil (n'est PAS trembling-hand perfect)\\."
+          transform: text
+        rust:
+          cell: 24
+          pattern: "ce profil (n'est PAS trembling-hand perfect)\\."
+          transform: text
+        csharp:
+          absent: "Meme raison : pas de test de profil cote C#."
+    - id: thp_echec_br1_br2
+      description: "Meilleures reponses sous perturbation du profil (B, R) — premiere ligne d'echec (cellule 24)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'eps=0\.1000: (BR1=\d+, BR2=\d+)  -> ECHEC'
+          transform: text
+        rust:
+          cell: 24
+          pattern: 'eps=0\.1000: (BR1=\d+, BR2=\d+)  -> ECHEC'
+          transform: text
+        csharp:
+          absent: "Meme raison : pas de test de profil cote C#."
+    - id: burn_opera
+      description: "Maximum d'Opera apres brulage (cellule 30)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'maxima Opéra=([\d.]+)'
+          transform: float
+        rust:
+          cell: 30
+          pattern: 'maxima Opéra=([\d.]+)'
+          transform: float
+        csharp:
+          cell: 25
+          pattern: 'maximum Opera=([\d.]+)'
+          transform: float
+    - id: burn_foot
+      description: "Maximum de Foot apres brulage (cellule 30)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Foot=([\d.]+)'
+          transform: float
+        rust:
+          cell: 30
+          pattern: 'Foot=([\d.]+)'
+          transform: float
+        csharp:
+          cell: 25
+          pattern: 'maximum Football=([\d.]+)'
+          transform: float
+    - id: burn_reference
+      description: "Gain de reference (Football, Football) sans brulage (cellule 30)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'référence=([\d.]+)'
+          transform: float
+        rust:
+          cell: 30
+          pattern: 'référence=([\d.]+)'
+          transform: float
+        csharp:
+          cell: 25
+          pattern: 'reference=([\d.]+)'
+          transform: float
+    - id: burn_admissible
+      description: "Admissibilite d'Opera et Foot apres brulage (cellule 30)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Opera admissible : (\w+) ; Foot : (\w+)'
+          transform: text
+        rust:
+          cell: 30
+          pattern: 'Opera admissible : (\w+) ; Foot : (\w+)'
+          transform: text
+        csharp:
+          cell: 25
+          pattern: 'Opera peut depasser la reference : (\w+) ; Football : (\w+)'
+          transform: text
+    - id: exercices_1_a_3
+      description: "Ligne committée de l'exercice 1 a 3 (stub C.1, cellule 34)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: '(Exercices a completer : [^\n]*)'
+          transform: text
+        rust:
+          cell: 34
+          pattern: '(Exercices a completer : [^\n]*)'
+          transform: text
+        csharp:
+          absent: "Le jumeau C# a cinq cellules d'exercice aux libelles differents."
+    - id: exercice_4
+      description: "Ligne committée de l'exercice 4 (stub C.1, cellule 36)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: '(Exercice a completer)'
+          transform: text
+        rust:
+          cell: 36
+          pattern: '(Exercice a completer)'
+          transform: text
+        csharp:
+          absent: "Libelle different cote C# (`Exercice 4 (Signal prix) a completer.`)."
+    - id: exercice_5
+      description: "Ligne committée de l'exercice 5 (stub C.1, cellule 38)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(Exercice a completer : identification[^\n]*)'
+          transform: text
+        rust:
+          cell: 38
+          pattern: '(Exercice a completer : identification[^\n]*)'
+          transform: text
+        csharp:
+          absent: "Libelle different cote C# (`Exercice 5 (Tous les SPE) a completer.`)."
