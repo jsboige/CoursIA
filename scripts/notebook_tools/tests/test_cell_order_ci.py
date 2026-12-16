@@ -168,9 +168,11 @@ class TestBaseRefMode:
                     return _sp.CompletedProcess(args, 0, blob, b"")
                 return _sp.CompletedProcess(args, 128, b"", b"fatal: path not in ref")
             if args[:2] == ["git", "diff"]:
-                # Git confirme le renommage : R<score>\t<ancien>\t<nouveau==head>.
+                # Git confirme le renommage : R<score>\0<ancien>\0<nouveau==head>\0
+                # (-z : champs NUL, chemins bruts -- cf contre-epreuve adjoint).
+                assert "-z" in args, "la sonde doit lire --name-status -z"
                 return _sp.CompletedProcess(
-                    args, 0, f"R100\t{old_path}\t{head_str}\n".encode(), b"")
+                    args, 0, f"R100\0{old_path}\0{head_str}\0".encode(), b"")
             raise AssertionError(f"unexpected subprocess call: {args}")
 
         monkeypatch.setattr(cell_order_ci.subprocess, "run", fake_run)
@@ -201,8 +203,9 @@ class TestBaseRefMode:
                 return _sp.CompletedProcess(args, 128, b"", b"fatal: path not in ref")
             if args[:2] == ["git", "diff"]:
                 # Homonymie : old/same.ipynb DEMEURE -> git diff -M rend une
-                # addition (A), pas un R.
-                return _sp.CompletedProcess(args, 0, f"A\t{head_str}\n".encode(), b"")
+                # addition (A), pas un R. Format -z : champs NUL.
+                assert "-z" in args, "la sonde doit lire --name-status -z"
+                return _sp.CompletedProcess(args, 0, f"A\0{head_str}\0".encode(), b"")
             raise AssertionError(f"unexpected subprocess call: {args}")
 
         monkeypatch.setattr(cell_order_ci.subprocess, "run", fake_run)
@@ -210,6 +213,78 @@ class TestBaseRefMode:
         assert main(["--base-ref", "origin/main", "--head", head_str]) == 1
         # Preuve : la détection de renommage Git a bien tourné (git diff -M).
         assert any(a[:2] == ["git", "diff"] for a in calls)
+
+    def _make_moved_accented_repo(self, tmp_path):
+        """Depot git reel : carnet deplace vers une destination accentuee.
+
+        Rend (repo, git, base_ref, head_path). `core.quotePath` est epingle a
+        true (defaut de git) pour que le temoin du piege soit deterministe.
+        """
+        import subprocess as _sp
+
+        repo = tmp_path / "repo"
+        (repo / "old").mkdir(parents=True)
+
+        def git(*args: str) -> _sp.CompletedProcess:
+            return _sp.run(["git", "-C", str(repo), *args],
+                           capture_output=True, check=True)
+
+        git("init", "-q")
+        git("config", "user.email", "test@example")
+        git("config", "user.name", "test")
+        git("config", "core.quotePath", "true")
+        (repo / "old" / "same.ipynb").write_bytes(_nb_bytes(_BAD))
+        git("add", "-A")
+        git("commit", "-qm", "base")
+
+        # Deplacement vers une destination accentuee (contenu identique -> R100).
+        (repo / "Sciences").mkdir()
+        (repo / "Sciences" / "Algèbre").mkdir()
+        git("mv", "old/same.ipynb", "Sciences/Algèbre/same.ipynb")
+        git("commit", "-qm", "move")
+
+        base_ref = git("rev-parse", "HEAD~1").stdout.decode().strip()
+        return repo, git, base_ref, "Sciences/Algèbre/same.ipynb"
+
+    def test_renamed_blob_accented_destination_recognized(self, tmp_path, monkeypatch):
+        # Contre-epreuve adjoint (reserve #32114) -- TEMOIN GIT REEL : avec
+        # `core.quotePath=true` (defaut), git quote une destination accentuee
+        # en escapes octal dans `git diff --name-status` (sans -z). Sans -z, la
+        # comparaison texte echouerait : le stock hérité serait traité comme
+        # neuf. Le -z rend les chemins bruts.
+        import cell_order_ci
+        import subprocess as _sp
+
+        repo, git, base_ref, head_path = self._make_moved_accented_repo(tmp_path)
+
+        # Le temoin du piege : sans -z, la destination est quotee en octal.
+        plain = _sp.run(["git", "-C", str(repo), "diff", "--name-status",
+                         "-M", base_ref, "HEAD"], capture_output=True, check=True)
+        plain_text = plain.stdout.decode("utf-8", "replace")
+        assert "\\303" in plain_text, (
+            "le temoin suppose core.quotePath=true : la destination accentuee "
+            f"doit etre quotee en octal, recu {plain_text!r}")
+        # Avec -z, le chemin brut est rendu.
+        z = _sp.run(["git", "-C", str(repo), "diff", "--name-status",
+                     "-M", "-z", base_ref, "HEAD"], capture_output=True, check=True)
+        assert head_path in z.stdout.decode("utf-8")
+
+        # La sonde recoit le renommage malgre la destination accentuee.
+        monkeypatch.setattr(cell_order_ci, "REPO_ROOT", repo)
+        assert cell_order_ci._find_renamed_blob(base_ref, head_path) == "old/same.ipynb"
+
+    def test_moved_accented_notebook_attributes_inherited_stock(self, tmp_path, monkeypatch):
+        # Bout-en-bout sur le depot reel : le carnet deplace vers une
+        # destination accentuee porte le meme stock que la base -> pas de
+        # regression (le stock herite est impute, jamais annonce comme neuf).
+        import cell_order_ci
+
+        repo, _git, base_ref, head_path = self._make_moved_accented_repo(tmp_path)
+        # Contrat de production : --head est un chemin RELATIF au dépôt
+        # (la voie rapide passe les chemins depuis la racine du dépôt).
+        monkeypatch.setattr(cell_order_ci, "REPO_ROOT", repo)
+        monkeypatch.chdir(repo)
+        assert main(["--base-ref", base_ref, "--head", head_path]) == 0
 
     def test_blob_present_is_scanned_as_base(self, monkeypatch, tmp_path):
         # La base portait deja le defect, la tete l'a corrigee -> pas de

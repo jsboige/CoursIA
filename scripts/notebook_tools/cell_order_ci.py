@@ -166,16 +166,30 @@ def _find_renamed_blob(ref: str, head_path: str) -> str | None:
     (fichier réellement neuf ou homonyme non renommé).
     """
     proc = subprocess.run(
-        ["git", "diff", "--name-status", "-M", ref, "HEAD"],
+        ["git", "diff", "--name-status", "-M", "-z", ref, "HEAD"],
         cwd=REPO_ROOT, capture_output=True,
     )
     if proc.returncode != 0:
         return None
-    for line in proc.stdout.decode("utf-8", "replace").splitlines():
-        # Format : R<score>\t<ancien>\t<nouveau> (ou A/M/D\t<chemin>).
-        parts = line.split("\t")
-        if len(parts) >= 3 and parts[0].startswith("R") and parts[2] == head_path:
-            return parts[1]
+    # `-z` : champs separes par NUL et chemins BRUTS. Sans -z, avec le defaut
+    # `core.quotePath=true`, git quote une destination accentuee en escapes
+    # octal ("Sciences/Alg\303\250bre/same.ipynb") : la comparaison texte
+    # echouerait, le renommage serait ignore et le stock herite traite comme
+    # neuf (contre-epreuve adjoint, reserve #32114).
+    fields = proc.stdout.decode("utf-8", "replace").split("\0")
+    i = 0
+    while i < len(fields):
+        status = fields[i]
+        i += 1
+        if not status:
+            continue
+        if status[0] in "RC" and i + 1 < len(fields):
+            old_path, new_path = fields[i], fields[i + 1]
+            i += 2
+            if status[0] == "R" and new_path == head_path:
+                return old_path
+        else:
+            i += 1  # A/M/D : un seul chemin apres le statut.
     return None
 
 
