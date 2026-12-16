@@ -57888,10 +57888,10 @@ Trois choses, dans cet ordre :
 Cette forme — un capstone à la racine qui présente la sous-série et cite son lake, le dossier qui porte les carnets, le lake qui porte les preuves — est **l'escalier** que la série applique à ses sous-séries : le parcours principal garde une entrée explicite vers chacune, sans que le lecteur ait à en connaître l'existence par ailleurs. Le même escalier descend ici vers la sous-série sœur [`Riemann200/`](Riemann200/README.md) — née du bicentenaire de Riemann, où le mémoire de 1859 devient produit eulérien mesuré et premiers zéros vérifiés comme zéros — avec son lake compagnon [`riemann200_lean/`](Riemann200/riemann200_lean/) qui en porte le versant preuves (`Memoire1859`, `LiminfForme`) face à Mathlib.
 
 **Pour continuer** : [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) pour l'environnement Lean, [Lean-06-Mathlib-Essentials-Lean](Lean-06-Mathlib-Essentials-Lean.ipynb) pour les fondations Mathlib que le carnet 08 suppose, et le [README de la série](README.md) pour le parcours complet.",,,,,,,,ef5d48d5af5b2958,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,1daee616,markdown,fr,3b355c5615adf4cb,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,1daee616,markdown,fr,d10a4948bbe8e3d6,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau
 
 **Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
-**Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](Lean-37-Capstone-Serre100.ipynb) | [Lean-39 Capstone GOL >>](Lean-39-Capstone-GOL.ipynb) | [jumeau C#](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb)
+**Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](Lean-37-Capstone-Serre100.ipynb) | [Lean-39 Capstone GOL >>](Lean-39-Capstone-GOL.ipynb) | [jumeau C#](Lean-38-Capstone-Geometry-CSharp.ipynb)
 
 La sous-série **Geometry** regarde cinq fois le même théorème — le milieu de
 l'hypoténuse équidistant des trois sommets — avec cinq méthodes qui ne garantissent
@@ -57900,7 +57900,7 @@ calcule comme le fait le 01, puis monte marche par marche jusqu'à la preuve for
 du lake companion [`geometry_lean`](Geometry/geometry_lean/).
 
 Chaque marche **double un notebook** de la sous-série et dit ce qu'elle ajoute —
-et ce qu'elle ne garantit pas encore.",,,,,,,,3b355c5615adf4cb,,,,,,,,,,,,,,,
+et ce qu'elle ne garantit pas encore.",,,,,,,,d10a4948bbe8e3d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,d29e66a1,markdown,fr,2cde557b90ee1ed2,"## 0. Le problème : quatre méthodes, quatre garanties
 
 Le même énoncé peut être « vérifié » de plusieurs façons, et le mot **prouvé** ne veut
@@ -58183,7 +58183,7 @@ def audit_lake(racine=""Geometry/geometry_lean""):
 for ligne in audit_lake() or []:
     print(ligne)
 print(""Exercice 3 a completer — modules du lake :"", audit_lake())",,,,,,,,40684ea4c2813762,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,dae5765e,markdown,fr,4a0418f4626588cf,"## 8. Conclusion — ce que l'escalier laisse au lecteur
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,dae5765e,markdown,fr,8b60c0434145ead3,"## 8. Conclusion — ce que l'escalier laisse au lecteur
 
 Un même théorème, quatre garanties : un exemple calculé, une identité symbolique, une
 décision exacte, une preuve au noyau. L'escalier ne dit pas qu'une méthode vaut mieux
@@ -58193,7 +58193,7 @@ Suite naturelle :
 
 - [→ Lean-29 — Capstone Langlands](Lean-29-Capstone-Langlands-Python.ipynb) — l'escalier Langlands : de la forme modulaire calculée au lac qui la démontre ;
 - [→ Lean-21 — Capstone MIMO](Lean-21-Capstone-MIMO-Python.ipynb) — l'escalier MIMO : la détection par flips de coordonnées, le budget de descente et sa digestion ;
-- **Jumeau C#** → [Lean-38-Capstone-Geometry-Lean-CSharp](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) — le même carnet, porté en C#.
+- **Jumeau C#** → [Lean-38-Capstone-Geometry-CSharp](Lean-38-Capstone-Geometry-CSharp.ipynb) — le même carnet, porté en C#.
 - [Geometry-02](https://github.com/jsboige/CoursIA/issues/17544) — la certitude par
   l'algèbre : l'idéal des hypothèses, l'appartenance décidée par Gröbner ;
 - [Geometry-03](Geometry/Geometry-03-Wu-Method-Python.ipynb) et
@@ -58204,7 +58204,7 @@ Suite naturelle :
 - le lac [`geometry_lean`](Geometry/geometry_lean/) — où le fil rouge est **prouvé** ; cet
   escalier en est l'entrée de la sous-série.
 
-*Fil rouge : le milieu de l'hypoténuse, cinq fois.*",,,,,,,,4a0418f4626588cf,,,,,,,,,,,,,,,
+*Fil rouge : le milieu de l'hypoténuse, cinq fois.*",,,,,,,,8b60c0434145ead3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-00,markdown,fr,4f9f5051fe163175,"# Lean-39 : Capstone — la sous-série « GOL »
 
 **Série** : [SymbolicAI/Lean](README.md) — carnet d'escalier de la marche GOL (le Jeu de la Vie), après [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb).
@@ -104395,7 +104395,7 @@ Les `Cₙ` de Tegmark ne sont donc pas des curiosités d'exemple : ce sont les
 briques de tous les groupes abéliens finis, et l'unique forme possible du
 groupe multiplicatif d'un corps fini.
 ",,,,,,,,9f996f40cbb802d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-000,markdown,fr,8796d10b64b41286,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-000,markdown,fr,8796d10b64b41286,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
 
 **Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
 **Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](Lean-37-Capstone-Serre100.ipynb) | [Lean-39 Capstone GOL >>](Lean-39-Capstone-GOL.ipynb)
@@ -104410,7 +104410,7 @@ du lake companion [`geometry_lean`](Geometry/geometry_lean/).
 
 Chaque marche **double un notebook** de la sous-série et dit ce qu'elle ajoute —
 et ce qu'elle ne garantit pas encore.",,,,,,,,8796d10b64b41286,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-001,markdown,fr,19023a5af9f7bde0,"## 0. Le problème : quatre méthodes, quatre garanties
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-001,markdown,fr,19023a5af9f7bde0,"## 0. Le problème : quatre méthodes, quatre garanties
 
 Le même énoncé peut être « vérifié » de plusieurs façons, et le mot **prouvé** ne veut
 pas dire la même chose dans chacune :
@@ -104426,7 +104426,7 @@ L'escalier descend de la figure jusqu'au noyau, et à chaque marche on note **ce
 gagné** et **ce qui reste hors de portée**. C'est la question que la position 05 du
 programme gradué ([#17544](https://github.com/jsboige/CoursIA/issues/17544)) met en
 scène : *que garantit « prouvé par Gröbner » ?*",,,,,,,,19023a5af9f7bde0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-002,markdown,fr,963b95b3f4977591,"## 1. Marche 1 — la figure devient un exemple calculé
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-002,markdown,fr,963b95b3f4977591,"## 1. Marche 1 — la figure devient un exemple calculé
 
 *(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 1)*
 
@@ -104434,7 +104434,7 @@ Le triangle `ABC` est rectangle en `A`. On place `A` à l'origine, `B` sur l'axe
 abscisses, `C` sur l'axe des ordonnées : `B = (b, 0)`, `C = (0, c)`, avec `b, c > 0`.
 Le milieu de l'hypoténuse `[BC]` est `M = (b/2, c/2)`. L'énoncé du fil rouge :
 `MA = MB = MC`.",,,,,,,,963b95b3f4977591,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-003,code,fr,16eb2e762d5464d9,"// Marche 1 : un triangle, trois distances, une egalite constatee.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-003,code,fr,16eb2e762d5464d9,"// Marche 1 : un triangle, trois distances, une egalite constatee.
 using System;
 using System.Globalization;
 
@@ -104476,7 +104476,7 @@ if (Math.Abs(MC - 5.0) > TOL_12) throw new Exception(""ASSERT: MC != 5.0"");
 if (ecart > TOL_12) throw new Exception(""ASSERT: ecart max > 1e-12"");
 if (Math.Abs(BC - 10.0) > TOL_6) throw new Exception(""ASSERT: BC != 10.0"");
 if (Math.Abs(BC / 2.0 - 5.0) > TOL_6) throw new Exception(""ASSERT: moitie != 5.0"");",,,,,,,,16eb2e762d5464d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-004,markdown,fr,91eb63a6bb642d0d,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-004,markdown,fr,91eb63a6bb642d0d,"### Lecture du résultat
 
 Les trois distances coïncident à `1e-16` près — la précision de l'arithmétique
 flottante — et valent la moitié de l'hypoténuse (`BC = 10`, `MA = 5`). C'est exactement
@@ -104485,7 +104485,7 @@ ce que fait le 01 sur un exemple.
 Mais un exemple n'est pas un théorème : rien ici ne dit que l'égalité tient pour
 **tous** les triangles rectangles, ni même pour un autre triangle que celui-ci.
 La marche suivante remplace les nombres par des symboles.",,,,,,,,91eb63a6bb642d0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-005,markdown,fr,ddcf48a528a200bb,"## 2. Marche 2 — le même calcul, pour tout triangle
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-005,markdown,fr,ddcf48a528a200bb,"## 2. Marche 2 — le même calcul, pour tout triangle
 
 *(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 2 ;
 prépare [Geometry-02](https://github.com/jsboige/CoursIA/issues/17544))*
@@ -104493,7 +104493,7 @@ prépare [Geometry-02](https://github.com/jsboige/CoursIA/issues/17544))*
 On refait la marche 1 en gardant `b` et `c` **symboliques**. Le type polynôme calcule
 les trois carrés de distances et simplifie leurs différences : si elles sont identiquement
 nulles, l'égalité n'est plus un accident numérique du triangle choisi.",,,,,,,,ddcf48a528a200bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-006,code,fr,6547b726aa5d9543,"// Marche 2 : les memes distances, en symbolique.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-006,code,fr,6547b726aa5d9543,"// Marche 2 : les memes distances, en symbolique.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -104650,7 +104650,7 @@ if (!d_MC.Equals(expected)) throw new Exception(""ASSERT: MC^2 != (b^2+c^2)/4"")
 if (!diff_MA_MB.Equals(zero)) throw new Exception(""ASSERT: MA^2 - MB^2 != 0"");
 if (!diff_MA_MC.Equals(zero)) throw new Exception(""ASSERT: MA^2 - MC^2 != 0"");
 if (!hyp2_over_4.Equals(expected)) throw new Exception(""ASSERT: hyp^2/4 != (b^2+c^2)/4"");",,,,,,,,6547b726aa5d9543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-007,markdown,fr,49d6a891a03b7cc2,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-007,markdown,fr,49d6a891a03b7cc2,"### Lecture du résultat
 
 Les trois carrés valent `(b^2 + c^2)/4` : les différences se simplifient en `0`,
 **pour tous** `b` et `c` positifs. L'égalité n'est plus un accident d'un triangle
@@ -104659,7 +104659,7 @@ particulier — elle est vraie sur tout le modèle.
 Le type polynôme a fait ici un vrai travail symbolique. Est-ce une preuve ? La marche suivante
 montre pourquoi la réponse est **non** — et c'est précisément la question de la
 position 05.",,,,,,,,49d6a891a03b7cc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-008,markdown,fr,de3d3b92604a3a48,"## 3. Marche 3 — ce que le calcul symbolique ne certifie pas
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-008,markdown,fr,de3d3b92604a3a48,"## 3. Marche 3 — ce que le calcul symbolique ne certifie pas
 
 *(la question de la position 05 de [#17544](https://github.com/jsboige/CoursIA/issues/17544))*
 
@@ -104679,7 +104679,7 @@ Trois raisons pour lesquelles « le type polynôme simplifie à `0` » n'est pas
 
 Un témoin négatif rend la troisième raison concrète : le même calcul, appliqué à un
 triangle qui n'est **pas** rectangle en `A`, ne s'annule pas — et c'est heureux.",,,,,,,,de3d3b92604a3a48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-009,code,fr,f57ed2614bf513ad,"// Marche 3 : le meme calcul sur un triangle NON rectangle en A -- le calcul sait dire non.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-009,code,fr,f57ed2614bf513ad,"// Marche 3 : le meme calcul sur un triangle NON rectangle en A -- le calcul sait dire non.
 using System;
 using System.Globalization;
 
@@ -104703,7 +104703,7 @@ var expected = Poly.VarB(1) * Poly.VarC(1) / 3;
 if (!diff_non_rectangle.Equals(expected)) throw new Exception(""ASSERT: diff != b*c/3"");
 if (diff_non_rectangle.Equals(new Poly())) throw new Exception(""ASSERT: diff should not be 0"");
 if (!dot_AB_AC.Equals(expected)) throw new Exception(""ASSERT: AB.AC != b*c/3"");",,,,,,,,f57ed2614bf513ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-010,markdown,fr,ad1efbbcc87f07ef,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-010,markdown,fr,ad1efbbcc87f07ef,"### Lecture du résultat
 
 Sur le triangle non rectangle, la différence vaut `bc/3` — non nulle, et le produit
 scalaire `AB · AC = bc/3` confirme que l'angle en `A` n'est pas droit. Le calcul
@@ -104713,7 +104713,7 @@ C'est une qualité, mais elle ne change pas la conclusion de la marche 3 : le ty
 calcule, il ne certifie pas. Pour obtenir une garantie vérifiable, il faut un objet
 dont la validité se contrôle **indépendamment du producteur** — c'est le rôle du noyau
 Lean.",,,,,,,,ad1efbbcc87f07ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-011,markdown,fr,f2d009d12521e711,"## 4. Marche 4 — l'énoncé en Lean, dans le lake companion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-011,markdown,fr,f2d009d12521e711,"## 4. Marche 4 — l'énoncé en Lean, dans le lake companion
 
 *(double le lac [`geometry_lean`](Geometry/geometry_lean/), volet B de l'EPIC
 [#18601](https://github.com/jsboige/CoursIA/issues/18601))*
@@ -104726,7 +104726,7 @@ devient une égalité de **normes**.
 
 La cellule suivante lit le fichier réel du lake et affiche ses énoncés — pas une
 transcription.",,,,,,,,f2d009d12521e711,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-012,code,fr,bb23af779aab552f,"// Marche 4 : lire les enonces du lake companion (le fichier reel).
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-012,code,fr,bb23af779aab552f,"// Marche 4 : lire les enonces du lake companion (le fichier reel).
 using System;
 using System.IO;
 using System.Linq;
@@ -104789,7 +104789,7 @@ else
 {
     Console.WriteLine(""lake introuvable depuis ce cwd — les enonces restent lisibles ci-dessus"");
 }",,,,,,,,bb23af779aab552f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-013,markdown,fr,1e1d042e00160f0f,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-013,markdown,fr,1e1d042e00160f0f,"### Lecture du résultat
 
 Le fichier porte quatre énoncés : le lemme du parallélogramme rectangle
 (`norm_add_eq_norm_sub_of_inner_eq_zero`), un lemme privé intermédiaire, le théorème du
@@ -104800,7 +104800,7 @@ d'une conjonction de deux égalités de normes — et sa variante de rayon
 La comparaison avec la marche 2 est instructive : les deux disent la même chose, mais
 l'énoncé Lean **nomme ses hypothèses** — `⟪u, v⟫_ℝ = 0`, l'orthogonalité, donc l'angle
 droit — au lieu de les enfouir dans un choix de coordonnées.",,,,,,,,1e1d042e00160f0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-014,markdown,fr,5aba94a41b5e786a,"## 5. Marche 5 — la preuve, et ce qu'elle garantit
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-014,markdown,fr,5aba94a41b5e786a,"## 5. Marche 5 — la preuve, et ce qu'elle garantit
 
 Un énoncé n'est pas une preuve. La cellule suivante extrait le **texte de la preuve**
 du premier lemme et vérifie, sur le fichier réel, les deux propriétés que la CI du
@@ -104808,7 +104808,7 @@ dépôt contrôle déjà (job `proof-integrity`) :
 
 - aucun `sorry` — une preuve admise sans démonstration ;
 - aucune tactique `native_decide` — une décision déléguée au code compilé, hors noyau.",,,,,,,,5aba94a41b5e786a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-015,code,fr,25248ac5ab4846bc,"// Marche 5 : la preuve du premier lemme, et l'audit des axiomes interdits.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-015,code,fr,25248ac5ab4846bc,"// Marche 5 : la preuve du premier lemme, et l'audit des axiomes interdits.
 using System;
 using System.IO;
 using System.Linq;
@@ -104857,7 +104857,7 @@ else
 {
     Console.WriteLine(""lake introuvable — audit impossible depuis ce cwd"");
 }",,,,,,,,25248ac5ab4846bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-016,markdown,fr,5a841f7ee880fa10,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-016,markdown,fr,5a841f7ee880fa10,"### Lecture du résultat
 
 La preuve tient en deux tactiques : elle réécrit les deux normes par les deux formes de
 l'identité de Pythagore que Mathlib fournit (`norm_add_eq_sqrt_iff_real_inner_eq_zero`
@@ -104868,7 +104868,7 @@ la preuve, mais du fait qu'un **vérificateur indépendant** — le noyau de Lea
 le terme de preuve, et que les axiomes employés sont contrôlés (le job `proof-integrity`
 de la CI refuse `sorryAx` et `native_decide`). C'est cette indépendance qui manquait aux
 marches 2 et 3.",,,,,,,,5a841f7ee880fa10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-017,markdown,fr,5fe4e39a0596fc45,"## 6. Les quatre garanties, côte à côte
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-017,markdown,fr,5fe4e39a0596fc45,"## 6. Les quatre garanties, côte à côte
 
 | Marche | Geste | Ce qui est gagné | Ce qui reste hors de portée |
 |---|---|---|---|
@@ -104881,16 +104881,16 @@ C'est la réponse que la position 05 du programme
 ([#17544](https://github.com/jsboige/CoursIA/issues/17544)) met en scène : « prouvé par
 Gröbner » et « prouvé au noyau » ne garantissent pas la même chose, et l'escalier rend
 l'écart visible.",,,,,,,,5fe4e39a0596fc45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-018,markdown,fr,d70882a1b3a654dd,"## 7. Exercices
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-018,markdown,fr,d70882a1b3a654dd,"## 7. Exercices
 
 Trois marches à refaire soi-même.",,,,,,,,d70882a1b3a654dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-019,markdown,fr,534328335164d31d,"### Exercice 1 — la précision flottante de la marche 1
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-019,markdown,fr,534328335164d31d,"### Exercice 1 — la précision flottante de la marche 1
 
 Sur `n` triangles rectangles tirés au hasard (graine fixée), mesurer l'écart maximal
 entre `MA`, `MB` et `MC`. L'égalité *exacte* de la marche 2 doit-elle se voir à `1e-16`
 pres, ou l'écart croît-il avec la taille des triangles ? Conclure sur ce qu'une
 vérification numérique peut affirmer.",,,,,,,,534328335164d31d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-020,code,fr,1b52d8e4e1e99a8c,"// Exercice 1 : ecart maximal sur n triangles rectangles aleatoires (graine fixee).
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-020,code,fr,1b52d8e4e1e99a8c,"// Exercice 1 : ecart maximal sur n triangles rectangles aleatoires (graine fixee).
 double? ecart_maximal(int n, double span = 20, int graine = 20261007)
 {
     // TODO etudiant : tirer n triangles rectangles (B = (b, 0), C = (0, c), b, c > 0),
@@ -104901,13 +104901,13 @@ double? ecart_maximal(int n, double span = 20, int graine = 20261007)
 
 var resultat = ecart_maximal(1000);
 Console.WriteLine($""Exercice 1 a completer — ecart maximal sur 1000 triangles : {(resultat.HasValue ? resultat.Value.ToString() : ""None"")}"");",,,,,,,,1b52d8e4e1e99a8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-021,markdown,fr,076721a515bd51f5,"### Exercice 2 — la condition d'annulation, en coordonnées générales
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-021,markdown,fr,076721a515bd51f5,"### Exercice 2 — la condition d'annulation, en coordonnées générales
 
 Reprendre la marche 3 avec un triangle `A = (0, 0)`, `B = (b, 0)`, `C = (p, q)` sans
 contrainte d'angle droit, et calculer `MA² − MB²`. Pour quelle condition sur `p` et `q`
 s'annule-t-elle ? Est-ce exactement « le triangle est rectangle en `A` » (c'est-à-dire
 `AB · AC = 0`) ?",,,,,,,,076721a515bd51f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-022,code,fr,4b7781e359255068,"// Exercice 2 : condition d'annulation sur un triangle general A=(0,0), B=(b,0), C=(p,q).
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-022,code,fr,4b7781e359255068,"// Exercice 2 : condition d'annulation sur un triangle general A=(0,0), B=(b,0), C=(p,q).
 Poly? condition_annulation()
 {
     // TODO etudiant : construire A, B, C avec p, q symboliques, calculer la difference
@@ -104918,13 +104918,13 @@ Poly? condition_annulation()
 
 var resultat2 = condition_annulation();
 Console.WriteLine($""Exercice 2 a completer — MA^2 - MB^2 = {(resultat2.HasValue ? resultat2.Value.ToString() : ""None"")}"");",,,,,,,,4b7781e359255068,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-023,markdown,fr,c54b0550cfc7a1d0,"### Exercice 3 — auditer tout le lake
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-023,markdown,fr,c54b0550cfc7a1d0,"### Exercice 3 — auditer tout le lake
 
 La marche 5 compte les mots-clés interdits du premier module. Élargir l'audit à
 **tout** le lake (`Geometry/geometry_lean/`) : lister les modules `.lean` et, pour chacun,
 le nombre d'énoncés et le compte des mots-clés interdits. Le lac doit être **propre** —
 un `sorry` dans un carnet d'exercice n'est pas un `sorry` dans le lac.",,,,,,,,c54b0550cfc7a1d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-024,code,fr,cd56fc20ece2e0ac,"// Exercice 3 : audit de tous les modules du lake.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-024,code,fr,cd56fc20ece2e0ac,"// Exercice 3 : audit de tous les modules du lake.
 List<(string chemin, int enonces, int sorry, int native_decide)> audit_lake(string racine = ""Geometry/geometry_lean"")
 {
     // TODO etudiant : parcourir les fichiers *.lean sous `racine` et retourner, pour
@@ -104939,7 +104939,7 @@ if (resultat3 != null)
         Console.WriteLine(ligne.ToString());
 }
 Console.WriteLine($""Exercice 3 a completer — modules du lake : {(resultat3 != null ? string.Join("", "", resultat3) : ""None"")}"");",,,,,,,,cd56fc20ece2e0ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-025,markdown,fr,185328e32ae78685,"## 8. Conclusion — ce que l'escalier laisse au lecteur
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-025,markdown,fr,185328e32ae78685,"## 8. Conclusion — ce que l'escalier laisse au lecteur
 
 Un même théorème, quatre garanties : un exemple calculé, une identité symbolique, une
 décision exacte, une preuve au noyau. L'escalier ne dit pas qu'une méthode vaut mieux
@@ -104960,7 +104960,7 @@ Suite naturelle :
   escalier en est l'entrée de la sous-série.
 
 *Fil rouge : le milieu de l'hypoténuse, cinq fois.*",,,,,,,,185328e32ae78685,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-026,markdown,fr,b44547f85e4fa1c4,"## Annexe — Les quatre méthodes algorithmiques, module par module
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-CSharp.ipynb,cell-026,markdown,fr,b44547f85e4fa1c4,"## Annexe — Les quatre méthodes algorithmiques, module par module
 
 Le Capstone met en scène quatre méthodes de la géométrie réelle ; le lake `geometry_lean`
 les formalise chacune dans son propre module. Cette annexe présente, module par module,
