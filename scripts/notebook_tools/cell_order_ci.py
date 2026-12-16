@@ -31,8 +31,10 @@ the loop the standalone workflow ran (`git show "$BASE:$nb"`). A blob absent
 from the ref means "new notebook": the base signature set is empty, exactly the
 `NONE` semantics of the original loop (`git cat-file -e` guard). A blob absent
 because the notebook was MOVED (renamed) between the ref and the PR is detected
-by basename (#32114, case 1): the old path's blob becomes the base, so the
-inherited stock is attributed instead of announced as new findings. An
+by a Git-confirmed rename (`git diff -M`, #32114 case 1; a homonym whose old
+path persists is not a rename and keeps an empty base): the old path's blob
+becomes the base, so the inherited stock is attributed instead of announced as
+new findings. An
 unreadable notebook (broken JSON / non-UTF-8 / IO) is never read as "clean" --
 it raises (reserve #32114, case 2), because "scan impossible" must not pass a
 corrupted head silently. The fast lane passes `{base_ref}` = `origin/<base
@@ -148,29 +150,33 @@ def signature_counts(path: str | None, severity: str = "HIGH") -> Counter:
 
 
 def _find_renamed_blob(ref: str, head_path: str) -> str | None:
-    """Locate `head_path`'s basename in `ref` at a unique different path.
+    """Locate `head_path`'s rename source via Git-confirmed rename detection.
 
     Un carnet déplacé (renommé) entre la ref de base et la PR n'a pas de blob
-    à `<ref>:<head_path>`, mais son ancien chemin vit dans la ref sous le même
-    basename (réserve #32114, cas 1). Lire le renommage comme « fichier neuf »
-    (base vide) annoncerait le stock hérité comme constats nouveaux. Renvoie
-    l'ancien chemin pour que le stock soit imputé. Renvoie None quand le
-    basename est absent (fichier réellement neuf) ou ambigu (plusieurs
-    candidats) : les deux retombent sur la sémantique « carnet neuf » à base
-    vide plutôt que de deviner.
+    à `<ref>:<head_path>`, mais son ancien chemin vit dans la ref. La
+    détection par basename seul (réserve #32114, cas 1) confondait un vrai
+    renommage avec une HOMONYMIE : `old/same.ipynb` demeure + `new/same.ipynb`
+    ajouté -> le basename match imputait à tort le stock hérité à la
+    destination (faux delta=0 au lieu de +1 pour le carnet neuf, contre-épreuve
+    adjoint). Git confirme un renommage via `--find-renames` : la ligne
+    `R<score>` de `git diff -M` n'apparaît que si l'ancien chemin est SUPPRIMÉ
+    dans la tête et qu'un chemin au contenu similaire est ajouté. Une
+    homonymie (ancien chemin présent) donne `A`, donc base vide : le carnet
+    neuf compte. Renvoie l'ancien chemin d'un renommage confirmé, sinon None
+    (fichier réellement neuf ou homonyme non renommé).
     """
     proc = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", ref],
+        ["git", "diff", "--name-status", "-M", ref, "HEAD"],
         cwd=REPO_ROOT, capture_output=True,
     )
     if proc.returncode != 0:
         return None
-    basename = Path(head_path).name
-    matches = [
-        line for line in proc.stdout.decode("utf-8", "replace").splitlines()
-        if line != head_path and Path(line).name == basename
-    ]
-    return matches[0] if len(matches) == 1 else None
+    for line in proc.stdout.decode("utf-8", "replace").splitlines():
+        # Format : R<score>\t<ancien>\t<nouveau> (ou A/M/D\t<chemin>).
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[0].startswith("R") and parts[2] == head_path:
+            return parts[1]
+    return None
 
 
 def signature_counts_from_ref(ref: str, head_path: str,
@@ -183,7 +189,8 @@ def signature_counts_from_ref(ref: str, head_path: str,
     if proc.returncode != 0:
         # Blob absent de <ref>:<head_path> : fichier neuf OU carnet déplacé.
         # Un renommage ne se lit pas « neuf » -- sinon le stock hérité est
-        # annoncé comme nouveau (réserve #32114, cas 1). Détection par basename.
+        # annoncé comme nouveau (réserve #32114, cas 1). Détection par
+        # renommage Git confirmé (`git diff -M`).
         renamed = _find_renamed_blob(ref, head_path)
         if renamed is None:
             return Counter()  # fichier réellement neuf : base vide (contrat).
@@ -211,8 +218,9 @@ def signatures_from_ref(ref: str, head_path: str, severity: str = "HIGH") -> set
     Fidelity to the standalone workflow's loop: `git cat-file -e "$BASE:$nb"`
     decided base-vs-new-file, and a blob absent from the base ref means a NEW
     notebook (empty base -- every finding at `severity` counts). A blob absent
-    because the notebook was MOVED (renamed) is detected by basename (#32114,
-    case 1) so the inherited stock is attributed instead of announced as new.
+    because the notebook was MOVED (renamed) is detected by a Git-confirmed
+    rename (`git diff -M`, #32114 case 1) so the inherited stock is attributed
+    instead of announced as new.
     An unreadable blob raises (reserve #32114, case 2) -- it is never read as
     an empty/clean base.
     """

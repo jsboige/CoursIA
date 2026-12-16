@@ -146,15 +146,18 @@ class TestBaseRefMode:
 
     def test_renamed_notebook_attributes_inherited_stock(self, monkeypatch, tmp_path):
         # Réserve #32114 (cas 1) : un carnet déplacé (renommé) entre la base et
-        # la PR a son ancien chemin dans la ref sous le même basename. La sonde
-        # doit lire le blob de l'ancien chemin (stock hérité imputé) plutôt que
-        # de rapporter le stock comme « nouveau ».
+        # la PR a son ancien chemin dans la ref. Git CONFIRME le renommage via
+        # `git diff -M` (ligne R : ancien chemin supprimé, destination ajoutée).
+        # La sonde doit lire le blob de l'ancien chemin (stock hérité imputé)
+        # plutôt que de rapporter le stock comme « nouveau ».
         import cell_order_ci
         import subprocess as _sp
 
         basename = "MIMO-04-Capstone-Digestion-Python.ipynb"
         old_path = f"SymbolicAI/Lean/MIMO/{basename}"
         blob = _nb_bytes(_BAD)  # la base porte le stock hérité (HIGH)
+        head = _write(tmp_path / basename, _BAD)
+        head_str = str(head)
 
         calls = []
 
@@ -164,17 +167,49 @@ class TestBaseRefMode:
                 if args[2] == f"origin/main:{old_path}":
                     return _sp.CompletedProcess(args, 0, blob, b"")
                 return _sp.CompletedProcess(args, 128, b"", b"fatal: path not in ref")
-            if args[:2] == ["git", "ls-tree"]:
-                return _sp.CompletedProcess(args, 0, (old_path + "\n").encode(), b"")
+            if args[:2] == ["git", "diff"]:
+                # Git confirme le renommage : R<score>\t<ancien>\t<nouveau==head>.
+                return _sp.CompletedProcess(
+                    args, 0, f"R100\t{old_path}\t{head_str}\n".encode(), b"")
             raise AssertionError(f"unexpected subprocess call: {args}")
 
         monkeypatch.setattr(cell_order_ci.subprocess, "run", fake_run)
-        # La tête (working tree) porte le même basename que l'ancien chemin.
-        head = _write(tmp_path / basename, _BAD)
         # Stock hérité (même HIGH en base et en tête) -> pas de régression (rc 0).
-        assert main(["--base-ref", "origin/main", "--head", str(head)]) == 0
+        assert main(["--base-ref", "origin/main", "--head", head_str]) == 0
         # Preuve que la détection de renommage a lu l'ancien chemin.
         assert ["git", "show", f"origin/main:{old_path}"] in calls
+
+    def test_homonym_with_old_path_present_is_not_a_rename(self, monkeypatch, tmp_path):
+        # Contre-épreuve adjoint (réserve #32114) : old/same.ipynb DEMEURE dans
+        # la base ET new/same.ipynb est ajouté -- une HOMONYMIE, pas un
+        # renommage. `git diff -M` ne voit qu'une addition (A), jamais un R
+        # (l'ancien chemin n'est pas supprimé) -> base vide -> le carnet neuf
+        # compte (+1). La détection par basename seule imputait à tort le stock
+        # d'old/same.ipynb à new/same.ipynb (faux delta=0).
+        import cell_order_ci
+        import subprocess as _sp
+
+        head = _write(tmp_path / "same.ipynb", _BAD)  # new/same.ipynb ajouté
+        head_str = str(head)
+
+        calls = []
+
+        def fake_run(args, **kwargs):
+            calls.append(args)
+            if args[:2] == ["git", "show"]:
+                # new/same.ipynb absent de la base -> rc 128.
+                return _sp.CompletedProcess(args, 128, b"", b"fatal: path not in ref")
+            if args[:2] == ["git", "diff"]:
+                # Homonymie : old/same.ipynb DEMEURE -> git diff -M rend une
+                # addition (A), pas un R.
+                return _sp.CompletedProcess(args, 0, f"A\t{head_str}\n".encode(), b"")
+            raise AssertionError(f"unexpected subprocess call: {args}")
+
+        monkeypatch.setattr(cell_order_ci.subprocess, "run", fake_run)
+        # Base vide (homonyme non reconnu comme renommage) -> head HIGH=1 -> +1.
+        assert main(["--base-ref", "origin/main", "--head", head_str]) == 1
+        # Preuve : la détection de renommage Git a bien tourné (git diff -M).
+        assert any(a[:2] == ["git", "diff"] for a in calls)
 
     def test_blob_present_is_scanned_as_base(self, monkeypatch, tmp_path):
         # La base portait deja le defect, la tete l'a corrigee -> pas de

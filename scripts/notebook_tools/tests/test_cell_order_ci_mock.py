@@ -21,8 +21,9 @@ Strategy:
     compte a crû de base a head est une regression, repetee par le delta
     positif ; base=NONE compte chaque head HIGH comme regression
     (new-notebook semantics). With --base-ref, a blob absent at head_path is
-    searched by unique basename in the base tree (#32114 cas 1 — rename : le
-    stock herite est attribue a la destination, jamais reporte comme neuf).
+    matched to a Git-confirmed rename (`git diff -M`, #32114 cas 1 — le stock
+    herite est attribue a la destination, jamais reporte comme neuf ; une
+    homonymie dont l'ancien chemin persiste n'est PAS un renommage).
   - main(): exit 0 on no regression, exit 1 + formatted print on regression;
     --base optional (defaults to NONE-equivalent); a --head/--base that is not
     an existing file path -> SystemExit (never "nothing to gate" silently).
