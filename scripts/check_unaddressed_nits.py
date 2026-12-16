@@ -1056,6 +1056,41 @@ LIFT_MARKERS = (
     "ne concerne plus aucun point", "ne concerne plus aucune reserve",
 )
 
+# #26364 — la famille CLOSE-THE-LOOP (#12944) est un geste de FERMETURE
+# d'une RESERVE : « Mon concern (registre de 18 entrees...) est traite et
+# ferme », « mon nit est clos ». Les marqueurs plats de cette famille
+# (« est ferme », « est clos », « est resolu », « traite et ferme ») matchent
+# en revanche TOUT SUJET — « L'issue #19915 est fermee », « la porte est
+# fermee » : la fermeture d'une AUTRE chose n'est pas la levee d'une
+# reserve. L'issue fondatrice proposait elle-meme l'ancrage sur le sujet
+# (`\b(concern|nit|reserve).+(est|ont).+(traite|clos|ferme|resolu)`) ; la
+# liste plate en a perdu l'ancrage.
+# Instance mesuree : PR #31841 et PR #31821 (revue `clusterManager-Myia`,
+# state COMMENTED, quatre points a lever chacune) — la fermeture d'une
+# issue / d'une porte eteint la reserve, le merge-gate ressortait VERT
+# sur deux PRs porteuses de reserves non levees.
+# Mesure du corpus (100 PRs ouvertes, 62 reviews) : les SEULES levees de
+# cette famille y sont ces deux faux verts — la garde ne touche donc aucune
+# des 60 autres reviews. Les levees de la famille « levee » (verbale) ne
+# sont pas concernees : « la reserve est levee » nomme la reserve par son
+# propre vocabulaire.
+_CLOSE_THE_LOOP_MARKERS = (
+    "est clos", "sont clos", "sont closes",
+    "est ferme", "sont fermes", "sont fermees",
+    "est resolu", "sont resolus", "sont resolues",
+    "traite et ferme", "traitee et fermee",
+    "traite et clos", "traitee et close",
+)
+# Le SUJET que la fermeture porte : l'objet que le reviewer ferme. Formes
+# non accentuees (la comparaison se fait sur le texte unaccentue) ; le
+# pluriel est couvert par le `s?`, la frontiere `\b` ecarte « reservee »
+# (« le runner est reserve »).
+_CLOSE_THE_LOOP_SUBJECT_RE = re.compile(
+    r"\b(?:concern|nit|reserve|point)s?\b", re.IGNORECASE)
+# Un LABEL de verdict precede le sujet n'est pas un sujet : « VERDICT:
+# CONCERNS » nomme le verdict emis, pas l'objet de la fermeture.
+_VERDICT_LABEL_BEFORE_RE = re.compile(r"verdict\s*[:\-]\s*$", re.IGNORECASE)
+
 # Un LIFT en construction CONDITIONNELLE (« corrige X et je merge », « je merge
 # quand… ») n'est pas une levee : c'est l'enonce de la condition bloquante
 # (#11201). Le marqueur « je merge » couvre en effet deux sens opposes —
@@ -2969,6 +3004,32 @@ _WORD_BOUNDED_LIFT_RE = {
 }
 
 
+def _closes_another_subject(scanned: str, i: int) -> bool:
+    """La fermeture porte-t-elle un sujet qui n'est PAS une reserve ?
+
+    #26364 — le close-the-loop (#12944) ferme UNE RESERVE ; les verbes de
+    fermeture, eux, matchent tout sujet (« la porte est fermee », «
+    L'issue #19915 est fermee »). On lit donc la PHRASE qui porte la
+    fermeture (frontiere `.`, `!`, `?`, `\\n`) : si elle ne nomme aucune
+    reserve, la fermeture porte autre chose et n'eteint rien. La phrase
+    entiere est lue parce que le sujet peut etre eloigne (« Mon concern
+    (registre de 18 entrees...) est traite et ferme ») ; le residu assume
+    est la phrase qui nommerait une reserve ET un autre objet ferme.
+    Les LABELS de verdict (« VERDICT: CONCERNS », « Concern: ») ne sont
+    pas des sujets : ils nomment le verdict, pas l'objet de la fermeture.
+    """
+    start = max(scanned.rfind(c, 0, i) for c in ".!?\n") + 1
+    phrase = scanned[start:i]
+    for match in _CLOSE_THE_LOOP_SUBJECT_RE.finditer(phrase):
+        avant = phrase[max(0, match.start() - 16):match.start()]
+        if _VERDICT_LABEL_BEFORE_RE.search(avant):
+            continue
+        if phrase[match.end():match.end() + 1] == ":":
+            continue
+        return False
+    return True
+
+
 def _live_lift_positions(normalised: str) -> list[int]:
     """Positions des occurrences de LIFT_MARKERS NON narrées ET NON niées.
 
@@ -3109,11 +3170,15 @@ def _live_lift_positions(normalised: str) -> list[int]:
             # `_dissipation_is_pending` doit primer.
             if dissip_is_pending:
                 continue
-            if not _lift_is_narrated(window_before) \
-                    and not _arrow_precedes(scanned, i) \
-                    and not _lift_is_negated(window_before, window_after) \
-                    and not intensified_marker \
-                    and not any(z0 <= i < z1 for z0, z1 in negation_zones):
+            # #26364 — une fermeture qui ne nomme pas de reserve ferme autre
+            # chose : elle n'eteint pas la reserve.
+            if (not _lift_is_narrated(window_before)
+                    and not _arrow_precedes(scanned, i)
+                    and not _lift_is_negated(window_before, window_after)
+                    and not intensified_marker
+                    and not any(z0 <= i < z1 for z0, z1 in negation_zones)
+                    and not (m in _CLOSE_THE_LOOP_MARKERS
+                             and _closes_another_subject(scanned, i))):
                 out.append(i)
     # #15483 — post-filtrage MIXTE. Si le body contient AU MOINS UN hit
     # dissipation en construction PENDING (infinitif/futur), TOUS les

@@ -12,8 +12,10 @@ masquer :
 - la regression porte sur des **log-prix centres dans la fenetre d'estimation**,
   la ou le papier cumule des rendements residuels hors echantillon sur 30
   seances ;
-- l'algorithme qui consomme ces residus est **long seul** (z-scores negatifs),
-  la ou le papier alloue long-short sous contraintes.
+- l'algorithme qui consomme ces residus est **long seul** par defaut (z-scores
+  negatifs), la ou le papier alloue long-short sous contraintes ; les modes
+  neutres de :func:`allocate_weights` (tranche 2b) detiennent les titres
+  eux-memes, pas des portefeuilles de residus.
 """
 from __future__ import annotations
 
@@ -89,7 +91,7 @@ def pca_residuals(
 # convolutionnel. Les deux premiers sont ici des fonctions pures qui rendent,
 # pour chaque titre, un score a la derniere seance : plus il est negatif, plus
 # le titre est sous son niveau de reference et candidat a l'achat. L'allocation
-# (seuil, long seul) reste celle de l'algorithme.
+# a seuil est l'objet de la section suivante.
 
 
 def zscore_signal(series: pd.DataFrame) -> pd.Series:
@@ -166,3 +168,118 @@ def permute_rows(series: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame
     """
     order = rng.permutation(len(series))
     return pd.DataFrame(series.to_numpy()[order], index=series.index, columns=series.columns)
+
+
+# ---------------------------------------------------------------------------
+# Allocation (element (3) du papier) -- tranche 2b de #31791
+# ---------------------------------------------------------------------------
+# La tranche 2a a mesure que le temoin permute ne tombe pas a zero tant que le
+# portefeuille est long seul : la permutation casse le choix du moment, pas
+# l'exposition au marche, qui reste entiere. Les deux modes neutres retirent
+# cette exposition, pour que le temoin puisse retomber vers zero et que l'ecart
+# entre extracteurs se lise contre lui.
+#
+# Ecart au papier : le papier detient des portefeuilles de residus, neutres aux
+# facteurs par construction ; ici on detient les titres eux-memes, et la
+# neutralite porte sur le dollar (``long_short``) ou sur le beta face au panier
+# (``beta_neutral``), pas sur chacun des facteurs de l'ACP.
+
+ALLOCATIONS = ("long", "long_short", "beta_neutral")
+"""Modes d'allocation acceptes par :func:`allocate_weights`."""
+
+
+def basket_betas(prices: pd.DataFrame, lookback: int | None = None) -> pd.Series:
+    """Beta de chaque titre face au panier equipondere, sur les rendements log de la fenetre.
+
+    Le marche est la moyenne des rendements log des titres du panier, a chaque
+    seance. Par construction, la moyenne des betas du panier vaut 1.
+
+    Args:
+        prices: prix de cloture, une colonne par titre ; les colonnes
+            incompletes sont ecartees, comme dans :func:`pca_residuals`.
+        lookback: si renseigne, seules les ``lookback`` dernieres seances sont
+            utilisees.
+
+    Returns:
+        Le beta de chaque titre ; NaN partout si le panier ne varie pas.
+    """
+    if lookback is not None:
+        prices = prices.iloc[-lookback:]
+    returns = np.log(prices.dropna(axis=1)).diff().iloc[1:]
+    market = returns.mean(axis=1)
+    variance = market.var()
+    if not np.isfinite(variance) or variance <= 0:
+        return pd.Series(np.nan, index=returns.columns)
+    return returns.apply(lambda column: column.cov(market)) / variance
+
+
+def allocate_weights(
+    scores: pd.Series,
+    threshold: float,
+    mode: str = "long",
+    betas: pd.Series | None = None,
+) -> pd.Series:
+    """Poids cibles a partir des scores : positif = achat, negatif = vente a decouvert.
+
+    Trois modes :
+
+    - ``long`` (defaut) : l'allocation d'origine de l'algorithme. Les titres dont
+      le score est sous ``-threshold`` sont achetes, chacun au prorata de son
+      score ; la somme des poids vaut 1. Le calcul reprend l'ancien a
+      l'identique (meme produit par l'inverse de la somme, puis changement de
+      signe), pour ne changer aucun ordre.
+    - ``long_short`` : jambe longue (score sous ``-threshold``) a +0,5, jambe
+      courte (score au-dessus de ``threshold``) a -0,5, chaque jambe ponderee
+      par la valeur absolue du score. Le portefeuille est neutre en dollars et
+      sa norme L1 vaut 1, la normalisation des poids du papier.
+    - ``beta_neutral`` : comme ``long_short``, puis la jambe courte est mise a
+      l'echelle pour que l'exposition au beta (``betas``) s'annule, et le tout
+      est ramene a une norme L1 de 1.
+
+    Dans les deux modes neutres, une jambe vide, un beta manquant ou des betas
+    de jambe de mauvais signe rendent une serie vide : mieux vaut ne pas
+    rebalancer que detenir en silence un portefeuille expose au marche.
+
+    Args:
+        scores: score de chaque titre a la derniere seance (z-score, Fourier...).
+        threshold: seuil de selection, commun aux deux jambes.
+        mode: un des :data:`ALLOCATIONS`.
+        betas: beta de chaque titre, requis par ``beta_neutral``.
+
+    Returns:
+        Les poids cibles, du plus grand au plus petit ; une serie vide si rien
+        n'est a detenir.
+    """
+    if mode not in ALLOCATIONS:
+        raise ValueError(f"unknown allocation: {mode}")
+    if mode == "beta_neutral" and betas is None:
+        raise ValueError("beta_neutral demande les betas")
+    empty = pd.Series(dtype=float)
+
+    long_leg = scores[scores < -threshold]
+    if mode == "long":
+        if long_leg.empty:
+            return empty
+        weights = -(long_leg * (1 / long_leg.abs().sum()))
+        return weights.sort_values(ascending=False)
+
+    short_leg = scores[scores > threshold]
+    if long_leg.empty or short_leg.empty:
+        return empty
+    long_weights = 0.5 * long_leg.abs() / long_leg.abs().sum()
+    short_weights = -0.5 * short_leg.abs() / short_leg.abs().sum()
+
+    if mode == "beta_neutral":
+        long_betas = betas.reindex(long_weights.index)
+        short_betas = betas.reindex(short_weights.index)
+        if long_betas.isna().any() or short_betas.isna().any():
+            return empty
+        long_exposure = float((long_weights * long_betas).sum())
+        short_exposure = float((short_weights * short_betas).sum())
+        if long_exposure <= 0 or short_exposure >= 0:
+            return empty
+        short_weights = short_weights * (-long_exposure / short_exposure)
+
+    weights = pd.concat([long_weights, short_weights])
+    weights = weights / weights.abs().sum()
+    return weights.sort_values(ascending=False)
