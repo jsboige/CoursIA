@@ -143,6 +143,28 @@ _LANE_SIGNATURES: tuple[tuple[str, re.Pattern[str]], ...] = (
 #: (comme ``classify``) : un tag de protocole entre crochets en tete de corps.
 _LANE_HEAD_TAG = re.compile(r"^\[[^\]]{1,80}\]")
 
+#: Un tag de protocole **cite dans un chapeau** de premiere ligne : le corps ne
+#: commence pas par le tag, donc aucune signature ne le voit, et le post de
+#: flotte tombe dans le seau des remarques du mainteneur. Mesure #20185 sur le
+#: corpus hors ligne de la cache de l'organe (2 976 fils, 2026-12-16) : 13
+#: commentaires de cette forme, dont **5 affirmaient `NON REPONDU`** (#11601
+#: deux fois, #11703, #27130, #28880) — or les cinq sont des posts de flotte
+#: (compte rendu de cloture, correction d'une livraison, rapport d'instrument).
+#: Le seuil d'escalade de la campagne (3 occurrences d'une meme cause) est
+#: atteint : la cause a produit un organe, pas un refus ecrit.
+#:
+#: La forme reste **ambigue** (une remarque du mainteneur peut citer un tag) :
+#: elle est routee vers ``MANUAL_REVIEW``, jamais ecartee. La borne est la
+#: premiere ligne et 400 caracteres (la fenetre de geste, ``GESTURE_WINDOW``) :
+#: un tag cite dans une ligne ulterieure reste invisible, comme avant.
+_PROTOCOL_TAG_IN_LEAD_IN = re.compile(
+    r"\A[^\n]{1,400}\[(?:CLAIMED|CLAIMED-AMEND|VERIFICATION|DELIVERED|"
+    r"RELEASED|INFO|DONE|LIVRAISON|COMPLEMENT|ADJOINT PREFLIGHT|"
+    r"CLOSURE PREFLIGHT|OVERRIDE|WARN|ERROR|BLOCKED|ASK|REPLY|ACK|"
+    r"PROPOSAL)\]",
+    re.IGNORECASE,
+)
+
 #: La septieme signature (#26791) : la taxonomie d'EMISSION d'agent de #15511 P1
 #: (`pr-review-discipline.md`, « Commentaires de diagnostic ») — ``[ACTION]``,
 #: ``[DIAG]`` et ``[ASK]`` sont ecrits par les lanes en PREMIERE ligne, par
@@ -287,6 +309,7 @@ GRAPHQL_SEARCH = """
 query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
+    issueCount
     nodes {
       ... on Issue { number updatedAt state closedAt comments { totalCount } }
       ... on PullRequest { number updatedAt state closedAt comments { totalCount } }
@@ -294,6 +317,38 @@ query($q: String!, $after: String) {
   }
 }
 """
+
+#: Le plafond de pagination de la recherche GraphQL : **1 000 resultats au
+#: plus**, par type de noeud. Au-dela, la pagination s'arrete et le reste de la
+#: population disparait **en silence** (mesure #20185 : 5 378 issues
+#: correspondaient a la fenetre `updated:>=2026-09-01`, 1 000 seulement ont ete
+#: lues — le recensement ne portait que 18,5 % de la population).
+SEARCH_CEILING = 1000
+
+
+def search_total(data: dict) -> int:
+    """La population totale d'une page de recherche (`search.issueCount`).
+
+    Un reponse sans ce champ (ou non entier) rend 0 : l'absence de mesure
+    n'est jamais un « tout est complet ».
+    """
+    search = (data or {}).get("search") or {}
+    try:
+        return int(search.get("issueCount") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def truncation_verdict(total: int, scanned: int) -> str:
+    """`COMPLET` ou `TRONQUE` — la troncature est un etat PUBLIE, pas un silence.
+
+    Une population mesuree plus large que la liste lue signifie que le
+    recensement ne porte pas sur toute la fenetre : il doit etre dit, sinon la
+    liste passe pour complete alors qu'elle est partielle.
+    """
+    if total and scanned < total:
+        return "TRONQUE"
+    return "COMPLET"
 
 # --------------------------------------------------------------------------- #
 # Modele
@@ -629,6 +684,15 @@ def lane_signature(body: str | None) -> str:
         return "agent-taxonomy-tag"
     if _LANE_HEAD_TAG.match(decorated):
         return "head-tag"
+    # #20185 : un tag de protocole CITE dans un chapeau de premiere ligne. La
+    # signature vient APRES celle de tete (un tag en tete reste `head-tag`), et
+    # une premiere ligne **interrogative** est exclue : une question du
+    # mainteneur qui cite un dossier dans sa prose reste une remarque a traiter
+    # (doctrine du depot, temoin
+    # ``test_closure_preflight_mention_is_not_a_lane_signature``).
+    premiere = decorated.split("\n", 1)[0]
+    if "?" not in premiere and _PROTOCOL_TAG_IN_LEAD_IN.search(premiere):
+        return "protocol-tag-in-lead-in"
     return ""
 
 
@@ -934,7 +998,8 @@ def analyse_comments(
             # il est ROUTE vers MANUAL_REVIEW au lieu d'etre ecarte.
             # Un humain peut aussi copier l'en-tête d'un dossier : ne jamais
             # écarter sa remarque sans revue.
-            ambiguous = signature in {"head-tag", "astra-closure-preflight"}
+            ambiguous = signature in {"head-tag", "astra-closure-preflight",
+                                      "protocol-tag-in-lead-in"}
             if signature and not ambiguous:
                 excluded[signature] = excluded.get(signature, 0) + 1
                 continue

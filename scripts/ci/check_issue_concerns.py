@@ -180,6 +180,7 @@ from issue_concerns_analyse import (
     GRAPHQL_SEARCH,
     LANE_LOGIN,
     QUOTE_STRONG_MIN,
+    SEARCH_CEILING,
     AskFinding,
     ClosureFinding,
     Comment,
@@ -207,6 +208,8 @@ from issue_concerns_analyse import (
     reserve_marker,
     search_args,
     search_query,
+    search_total,
+    truncation_verdict,
 )
 from issue_concerns_analyse import _ACT_ORDER  # l'ordre de lecture du rendu
 
@@ -436,8 +439,8 @@ def gh_json(args: list[str]):
 
 def _search_nodes(
     since: str, state: str, kinds: tuple[str, ...]
-) -> list[tuple[int, Fingerprint]]:
-    """(numero, empreinte) de chaque issue/PR de la fenetre, en un aller par lots.
+) -> tuple[list[tuple[int, Fingerprint]], dict[str, int]]:
+    """(numero, empreinte) de chaque issue/PR de la fenetre, et population par type.
 
     L'etat de l'issue descend **avec** la liste (#29333) : plus de lecture
     REST par issue pour savoir si elle est fermee.
@@ -446,15 +449,24 @@ def _search_nodes(
     requete et la lecture des noeuds sont portees par le module pur
     `scripts/ci/issue_concerns_analyse.py`. L'organe garde la lecture, la
     deduplication entre les pages et le tri des types de noeuds.
+
+    #20185 : la recherche GraphQL ne rend pas plus de **1 000 resultats** par
+    type. Le reste de la population disparait **en silence**. La population
+    totale (`issueCount`) est donc mesuree et rendue : la troncature devient
+    un etat publie, plus un ecart invisible entre la liste et la realite.
     """
     out: list[tuple[int, Fingerprint]] = []
     seen: set[int] = set()
+    totals: dict[str, int] = {}
     for kind in kinds:
         query = search_query(REPO, kind, since, state)
         after = None
         while True:
             args = search_args(query, after)
             data = gh_json(args)["data"]["search"]
+            total = search_total({"search": data})
+            if total:
+                totals[kind] = max(totals.get(kind, 0), total)
             for number, fingerprint in fingerprints_from_nodes(data["nodes"]):
                 if number not in seen:
                     seen.add(number)
@@ -463,7 +475,7 @@ def _search_nodes(
             if not page["hasNextPage"]:
                 break
             after = page["endCursor"]
-    return out
+    return out, totals
 
 
 def list_issue_numbers(
@@ -478,7 +490,8 @@ def list_issue_numbers(
     n'est pas garantie par l'API de recherche) puis fusionnes sans doublon,
     issues d'abord. ``kinds=("issue",)`` restore l'ancien perimetre.
     """
-    return [number for number, _ in _search_nodes(since, state, kinds)]
+    pairs, _totals = _search_nodes(since, state, kinds)
+    return [number for number, _ in pairs]
 
 
 def fetch_comments(number: int) -> list[Comment]:
@@ -711,12 +724,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     fingerprints: dict[int, Fingerprint] = {}
+    populations: dict[str, int] = {}
     if args.issues:
         numbers = list(dict.fromkeys(args.issues))
     else:
         kinds = ("issue",) if args.issues_only else ("issue", "pr")
         try:
-            pairs = _search_nodes(args.since, args.state, kinds)
+            pairs, populations = _search_nodes(args.since, args.state, kinds)
         except Exception as exc:
             # #29333 : une liste illisible n'est PAS un « fil propre » : rien
             # n'est recense, et la passe le dit.
@@ -729,6 +743,7 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         numbers = [number for number, _ in pairs]
         fingerprints = {number: fp for number, fp in pairs}
+    lus = len(numbers)
     if args.limit:
         numbers = numbers[: args.limit]
 
@@ -789,6 +804,15 @@ def main(argv: list[str] | None = None) -> int:
             "as_of": args.as_of,
             "classes": list(requested),
             "issues_scanned": len(numbers),
+            # #20185 : la population totale de la fenetre est MESUREE et
+            # publiee. La recherche GraphQL plafonne a 1 000 resultats par
+            # type : sans ce nombre, une liste partielle passerait pour
+            # complete (mesure : 5 378 issues correspondaient a la fenetre,
+            # 1 000 ont ete lues).
+            "population_totale": sum(populations.values()),
+            "population_par_type": populations,
+            "recensement": truncation_verdict(
+                sum(populations.values()), lus),
             "concerns_total": sum(len(r.concerns) for r in reports),
             "concerns_unresolved": sum(
                 1 for r in reports for c in r.concerns if c.status != "REPONDU"
@@ -841,6 +865,21 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(render_text(reports, args.since, args.state, len(numbers), unknown_reports))
+
+    # #20185 : la troncature de la population est un ETAT PUBLIE, jamais un
+    # silence. La recherche GraphQL plafonne a 1 000 resultats par type : une
+    # liste lue en dessous de la population mesuree ne porte pas sur toute la
+    # fenetre, et la campagne doit le savoir.
+    population = sum(populations.values())
+    if truncation_verdict(population, lus) == "TRONQUE":
+        print(
+            f"RECENSEMENT TRONQUE : {lus} noeud(s) lu(s) sur une "
+            f"population de {population} ({populations}) -- le plateau de la "
+            f"recherche GraphQL est {SEARCH_CEILING} noeuds par type ; la "
+            f"liste ne porte que sur la fenetre lue, pas sur toute la "
+            f"population (relancer par fenetres de dates successives).",
+            file=sys.stderr,
+        )
 
     # #17315 : la consommation sort sur stderr, comme le fait B.0 — un
     # compteur publie n'est lu par personne s'il reste dans le JSON.
