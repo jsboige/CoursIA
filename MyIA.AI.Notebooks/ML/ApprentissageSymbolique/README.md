@@ -1,9 +1,9 @@
 # SymbolicLearning - Apprentissage Symbolique
 
-[← ArgumentAnalysis](../ArgumentAnalysis/README.md) | [↑ SymbolicAI](../README.md) | [SMT →](../SMT/README.md)
+[← ArgumentAnalysis](../../SymbolicAI/ArgumentAnalysis/README.md) | [↑ ML (série parente)](../README.md) | [SMT →](../../SymbolicAI/SMT/README.md)
 
 <!-- CATALOG-STATUS
-series: SymbolicAI-SymbolicLearning
+series: ML-ApprentissageSymbolique
 pedagogical_count: 29
 breakdown: SymbolicLearning=29
 maturity: BETA=27, ALPHA=2
@@ -11,7 +11,9 @@ maturity: BETA=27, ALPHA=2
 
 ## Découverte — apprendre à partir de connaissances, pas seulement de données
 
-Comment un agent peut-il apprendre à partir de connaissances existantes plutôt que de données brutes ? C'est la question du chapitre 19 d'AIMA (Russell et Norvig), *Knowledge in Learning*. La série la déroule jusqu'aux travaux de recherche : apprendre un concept dans un espace d'hypothèses, guider l'apprentissage par une théorie du domaine (EBL, RBL), induire des programmes logiques et faire tourner les moteurs réels, rendre la logique différentiable, miner des règles sur un graphe de connaissances, faire proposer des règles par un LLM puis les vérifier, apprendre un automate par requêtes, assembler ces briques dans un capstone, puis des carnets de recherche.
+Comment un agent peut-il apprendre à partir de connaissances existantes plutôt que de données brutes ? C'est la question du chapitre 19 de la 3e édition d'AIMA (Russell et Norvig), *Knowledge in Learning*, que la 4e édition ne reprend pas. La série la déroule jusqu'aux travaux de recherche : apprendre un concept dans un espace d'hypothèses, guider l'apprentissage par une théorie du domaine (EBL, RBL), induire des programmes logiques et faire tourner les moteurs réels, rendre la logique différentiable, miner des règles sur un graphe de connaissances, faire proposer des règles par un LLM puis les vérifier, apprendre un automate par requêtes, assembler ces briques dans un capstone, puis des carnets de recherche.
+
+La série vit sous la série [ML](../README.md). Née dans la famille [SymbolicAI](../../SymbolicAI/README.md), elle en couronne encore le parcours : les logiques formelles, le web sémantique et la planification s'y apprennent avant d'être mises au service de l'apprentissage.
 
 ### À qui cette série s'adresse
 
@@ -276,8 +278,8 @@ Les extensions lettrées creusent un palier du parcours ; elles ne le font pas a
 
 Niveau Licence (compagnon du carnet 01).
 
-- [01b — Apprentissage PAC formellement : le lake `learning_theory_lean` exécuté en noyau Lean](SL-01b-LogicalLearning-Lean.ipynb) : les mêmes notions passées en théorie formelle — vocabulaire PAC, échantillon i.i.d., borne de généralisation d'une classe finie, cadre agnostique, concentration de Markov à Hoeffding — puis le perceptron (convergence de Novikoff et serrage de la borne). Il s'exécute en noyau Lean sur le lake [`learning_theory_lean`](../../ML/learning_theory_lean/README.md) ; il ne fait pas partie du parcours exécutable en Python.
-- [Note de lecture — AIMA, chapitre 19](reference/AIMA_Ch19_Knowledge_in_Learning.md) : la synthèse du chapitre *Knowledge in Learning* de Russell et Norvig.
+- [01b — Apprentissage PAC formellement : le lake `learning_theory_lean` exécuté en noyau Lean](SL-01b-LogicalLearning-Lean.ipynb) : les mêmes notions passées en théorie formelle — vocabulaire PAC, échantillon i.i.d., borne de généralisation d'une classe finie, cadre agnostique, concentration de Markov à Hoeffding — puis le perceptron (convergence de Novikoff et serrage de la borne). Il s'exécute en noyau Lean sur le lake [`learning_theory_lean`](../learning_theory_lean/README.md) ; il ne fait pas partie du parcours exécutable en Python.
+- [Note de lecture — AIMA, chapitre 19](reference/AIMA_Ch19_Knowledge_in_Learning.md) : la synthèse du chapitre *Knowledge in Learning* (3e éd., ch. 19) de Russell et Norvig.
 - [`reference/aima_knowledge.py`](reference/aima_knowledge.py) : un sous-ensemble vendu de `knowledge.py` d'aima-python (licence MIT, copyright 2016 aima-python contributors), avec Current-Best-Hypothesis, Candidate Elimination et MINIMAL-CONSISTENT-DET ; il est testé par [`tests/test_aima_knowledge.py`](tests/test_aima_knowledge.py).
 
 ### Autour de 12 — Synthèse spectrale et reproduction
@@ -402,10 +404,10 @@ Les valeurs ci-dessous sont des sorties committées des carnets, recopiées tell
 
 | Série | Ce qui s'y prolonge |
 |-------|----------------------|
-| [Tweety](../Tweety/README.md) | Les logiques formelles que les carnets 04 et 05 écrivent à la main (clauses de Horn, unification) : Tweety les raisonne comme des théories données, la série les apprend des exemples. |
-| [SemanticWeb](../SemanticWeb/README.md) | RDFS et OWL formalisent les déterminations et les hiérarchies de généralité ; SW-02 donne les bases RDF utiles au carnet 08. |
-| [Planners](../Planners/README.md) | L'heuristique opérationnelle qu'EBL compile (carnet 02) répond au problème des heuristiques de planification : rendre une règle utilisable sans la redériver à chaque appel. |
-| [Lean](../Lean/README.md) · [ML](../../ML/README.md) | Le lake `learning_theory_lean`, hébergé par la série ML, est exécuté par le carnet 01b ; l'arbre de preuve d'EBL (carnet 02) a la forme d'un but de preuve Lean, avec la même décomposition en sous-buts. |
+| [Tweety](../../SymbolicAI/Tweety/README.md) | Les logiques formelles que les carnets 04 et 05 écrivent à la main (clauses de Horn, unification) : Tweety les raisonne comme des théories données, la série les apprend des exemples. |
+| [SemanticWeb](../../SymbolicAI/SemanticWeb/README.md) | RDFS et OWL formalisent les déterminations et les hiérarchies de généralité ; SW-02 donne les bases RDF utiles au carnet 08. |
+| [Planners](../../SymbolicAI/Planners/README.md) | L'heuristique opérationnelle qu'EBL compile (carnet 02) répond au problème des heuristiques de planification : rendre une règle utilisable sans la redériver à chaque appel. |
+| [Lean](../../SymbolicAI/Lean/README.md) · [ML](../README.md) | Le lake `learning_theory_lean`, hébergé par la série ML, est exécuté par le carnet 01b ; l'arbre de preuve d'EBL (carnet 02) a la forme d'un but de preuve Lean, avec la même décomposition en sous-buts. |
 | [Search](../../Search/README.md) | Le benchmark agrégé des conjectures apprises vit dans App-33 ; la série porte aussi solveurs et métaheuristiques. |
 | [Probas](../../Probas/README.md) · [GameTheory](../../GameTheory/README.md) | Le capstone (carnet 11) raisonne sur des faits tenus pour certains ; Probas (Infer.NET) et GameTheory outillent le cas où les faits sont incertains ou dépendent de la décision d'un autre agent. |
 | Lecture transversale | [`La mer qui monte`](../../../docs/cadrage/grothendieckian-lens.md) : grille de lecture grothendieckienne du dépôt (changement de représentation, certification A/B/C). |
@@ -419,7 +421,7 @@ Quatre suites naturelles après le carnet 11 :
 
 ### Formalisations Lean
 
-Le lake [`learning_theory_lean`](../../ML/learning_theory_lean/README.md), hébergé par la série [ML](../../ML/README.md), porte en théorèmes les notions du carnet 01b : cadre PAC de Valiant (borne d'échantillonnage d'une classe finie, cadre agnostique), convergence du perceptron (Novikoff, serrage de la borne), théorie effective, structures, générateurs et renommage. Le carnet 01b exécute ce lake en noyau Lean ; ces formalisations ne font pas partie du parcours.
+Le lake [`learning_theory_lean`](../learning_theory_lean/README.md), hébergé par la série [ML](../README.md), porte en théorèmes les notions du carnet 01b : cadre PAC de Valiant (borne d'échantillonnage d'une classe finie, cadre agnostique), convergence du perceptron (Novikoff, serrage de la borne), théorie effective, structures, générateurs et renommage. Le carnet 01b exécute ce lake en noyau Lean ; ces formalisations ne font pas partie du parcours.
 
 ## Concepts clés
 
@@ -475,7 +477,7 @@ Le lake [`learning_theory_lean`](../../ML/learning_theory_lean/README.md), hébe
 
 Références telles que les carnets les citent :
 
-- Russell et Norvig, *Artificial Intelligence: A Modern Approach*, 3e et 4e éditions, chapitre 19 (*Knowledge in Learning*).
+- Russell et Norvig, *Artificial Intelligence: A Modern Approach*, 3e éd., ch. 19 (*Knowledge in Learning*) ; la 4e éd. ne reprend pas ce chapitre — son ch. 19, *Learning from Examples*, correspond au ch. 18 de la 3e éd.
 - Tom Mitchell, *Machine Learning*, chapitres 2 (Concept Learning) et 11 (Explanation-Based Learning).
 - Minton (1990), sur le *utility problem* : des règles utiles peuvent coûter plus qu'elles ne rapportent (carnet 02).
 - [AIMA Python Code](https://github.com/aimacode/aima-python), implémentations de référence.
@@ -501,4 +503,4 @@ Repères de recherche :
 
 ---
 
-Voir la licence du dépôt principal. [↑ SymbolicAI](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+Voir la licence du dépôt principal. [↑ ML](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)

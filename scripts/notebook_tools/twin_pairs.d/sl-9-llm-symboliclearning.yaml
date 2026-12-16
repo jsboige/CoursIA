@@ -1,7 +1,7 @@
 - name: "SL-9 LLM-SymbolicLearning"
-  family: SymbolicAI/SymbolicLearning
-  python: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-CSharp.ipynb
+  family: ML/ApprentissageSymbolique
+  python: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Socle commun (SOTA-OK) : oracle symbolique (TP/FP/FN/TN, precision/rappel/F1), pipeline generer->verifier, extraction de regles depuis des traces Chain-of-Thought, detecteur d'hallucinations et pipeline iteratif sont reimplementes from-scratch des deux cotes, sans dependance externe cote C# (BCL seule). Le generateur neuronal, lui, n'est PAS un moteur de librairie saute du cote .NET : c'est un service distant (endpoint OpenAI-compatible lu dans .env cote Python). Le jumeau C# implemente a l'identique le repli deterministe reference_rules_offline du Python (celui que le Python utilise sans cle, donc en CI), et ne recopie aucune valeur d'un run LLM reel : ces valeurs sont marquees comme donnees citees. Aucun chemin SOTA de librairie n'existe pour la partie neuronale dans un carnet sans reseau : l'appel reseau est hors du perimetre declare du jumeau. Parite de substance = semantic (meme contenu conceptuel, API idiomatique differente : dict/@dataclass -> classe Exemple/HornClause, verification BCL seule)."
