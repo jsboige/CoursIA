@@ -1,0 +1,13 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA
+python_sha: 5706db064e8b2e518ee6d02bf508727c75dc3095
+csharp_sha: c0b4741335e84c0ca9082a617da3b3aa27be6842
+content_python_sha: e33376e2167781ce7b7952cf31f47783ab843757a13e556044e8aa5cc42007fd
+content_csharp_sha: 76d1bcbd5f07374cdd483d967558856c44525a8f2f0d8da506600118f4ddb78c
+reason: 'Relu le 2026-12-15 (PR #32261, #20844) : chaque cellule modifiee du cote
+  Python en entier, avant et apres (cellules 0, 1, 3, 5, 24, 36, 39, 40) ; toutes
+  markdown, aucune cellule de code, sortie ou metadonnee changee (mesure cellule par
+  cellule). L edition retire les etiquettes [artefact/EPIC] et la reference a l EPIC
+  #14366 ; provenance de l artefact et attribution conservees. Le cote C# est inchange
+  (meme blob).'
+audit_kind: manual

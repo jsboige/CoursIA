@@ -48,7 +48,7 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (3) | `import` | `v4.33.0` |
 | `Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (2) | `import` | `v4.33.0` |
 | `Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` | `nom` | `v4.33.0` |
-| `QuantConnect/kelly_lean/Kelly_companion-Lean.ipynb` | `lean4-wsl` | `QuantConnect/kelly_lean` | `ancêtre` | `v4.33.0` |
+| `QuantConnect/kelly_lean/Kelly-00-Companion-Lean.ipynb` | `lean4-wsl` | `QuantConnect/kelly_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Informatique/Compression/Compression_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Informatique/Compression/Compression_lean` | `ancêtre` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (2) | `import` | `v4.33.0` |

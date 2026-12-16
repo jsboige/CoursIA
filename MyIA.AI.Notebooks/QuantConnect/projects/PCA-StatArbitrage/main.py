@@ -1,7 +1,18 @@
 #region imports
 from AlgorithmImports import *
 
-from residuals import pca_residuals
+import numpy as np
+
+from residuals import (
+    ALLOCATIONS,
+    allocate_weights,
+    basket_betas,
+    centered_log_prices,
+    fourier_signal,
+    pca_residuals,
+    permute_rows,
+    zscore_signal,
+)
 # endregion
 
 
@@ -28,6 +39,22 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
     - lookback_days: Historical window for PCA fitting (default: 60)
     - z_score_threshold: Minimum z-score to trade (default: 1.5)
     - universe_size: Number of stocks in universe (default: 100)
+
+    Signal-extraction variants (issue #31791, tranche 2). The defaults
+    reproduce the original algorithm exactly:
+    - extractor: "zscore" (default, original) or "fourier"
+    - signal_input: "residuals" (default) or "raw" (centred log prices,
+      no factor removed: the raw-returns contrast of the reference paper)
+    - permute_seed: -1 (default, off); a seed >= 0 shuffles the time order
+      of the series before extraction (negative control)
+    - fourier_window, fourier_keep: window and kept frequencies of the
+      Fourier extractor (default 30 and 3)
+
+    Allocation variants (issue #31791, tranche 2b). The default reproduces
+    the original long-only allocation exactly:
+    - allocation: "long" (default, original), "long_short" (dollar-neutral,
+      gross exposure 1) or "beta_neutral" (long_short with the short leg
+      rescaled so that the beta to the equal-weighted basket nets to zero)
     """
 
     def initialize(self):
@@ -41,6 +68,21 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         self._lookback = self.get_parameter("lookback_days", 60)
         self._z_score_threshold = self.get_parameter("z_score_threshold", 1.5)
         self._universe_size = self.get_parameter("universe_size", 100)
+        self._extractor = self.get_parameter("extractor", "zscore")
+        self._signal_input = self.get_parameter("signal_input", "residuals")
+        self._fourier_window = self.get_parameter("fourier_window", 30)
+        self._fourier_keep = self.get_parameter("fourier_keep", 3)
+        self._allocation = self.get_parameter("allocation", "long")
+        permute_seed = self.get_parameter("permute_seed", -1)
+        self._permute_rng = (
+            np.random.default_rng(permute_seed) if permute_seed >= 0 else None
+        )
+        if self._extractor not in ("zscore", "fourier"):
+            raise ValueError(f"unknown extractor: {self._extractor}")
+        if self._signal_input not in ("residuals", "raw"):
+            raise ValueError(f"unknown signal_input: {self._signal_input}")
+        if self._allocation not in ALLOCATIONS:
+            raise ValueError(f"unknown allocation: {self._allocation}")
 
         schedule_symbol = Symbol.create("SPY", SecurityType.EQUITY, Market.USA)
         date_rule = self.date_rules.month_start(schedule_symbol)
@@ -102,10 +144,10 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         if hasattr(weights, 'empty') and weights.empty:
             return
 
-        # Enter mean-reversion positions (negative weights = contrarian)
+        # Enter mean-reversion positions (positive = long, negative = short)
         self.set_holdings(
             [
-                PortfolioTarget(symbol, -weight)
+                PortfolioTarget(symbol, weight)
                 for symbol, weight in weights.items()
             ],
             True
@@ -113,13 +155,17 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
 
     def _get_weights(self, history):
         """
-        Compute portfolio weights from PCA residuals.
+        Compute target weights from PCA residuals (positive = long).
 
         Steps:
         1-3. PCA residuals of the log prices (``residuals.pca_residuals``,
              shared with the research notebook of #31791)
-        4. Compute z-scores of residuals
-        5. Select stocks with extreme negative z-scores
+        4. Extract a score per stock (z-score by default, or Fourier
+           filter), optionally on raw centred log prices or on a
+           time-shuffled series (controls of #31791)
+        5. Allocate (``residuals.allocate_weights``): long the stocks with
+           extreme negative scores, and in the neutral modes short the
+           stocks with extreme positive scores
         """
         result = pca_residuals(history, self._num_components)
         if result is None:
@@ -132,19 +178,31 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
                 result.explained_variance_ratio[i]
             )
 
-        resids = result.residuals
+        if self._signal_input == "residuals":
+            series = result.residuals
+        else:
+            series = centered_log_prices(history)
+        if self._permute_rng is not None:
+            series = permute_rows(series, self._permute_rng)
 
-        # Compute z-scores (standardize residuals)
-        zscores = (
-            (resids - resids.mean()) / resids.std()
-        ).iloc[-1]
+        # Extract the signal of the last session (z-score by default)
+        if self._extractor == "zscore":
+            scores = zscore_signal(series)
+        else:
+            scores = fourier_signal(
+                series, self._fourier_window, self._fourier_keep
+            )
 
-        # Select stocks far below mean (for mean reversion)
-        selected = zscores[zscores < -self._z_score_threshold]
-
-        if selected.empty:
-            return {}
-
-        # Weight proportional to z-score deviation
-        weights = selected * (1 / selected.abs().sum())
-        return weights.sort_values()
+        # Long the stocks far below their reference level (mean reversion);
+        # the neutral modes also short the stocks far above it
+        betas = (
+            basket_betas(history) if self._allocation == "beta_neutral"
+            else None
+        )
+        weights = allocate_weights(
+            scores, self._z_score_threshold, self._allocation, betas
+        )
+        self.plot('Selection', 'Selected', len(weights))
+        if self._allocation != "long" and not weights.empty:
+            self.plot('Selection', 'Short', int((weights < 0).sum()))
+        return weights

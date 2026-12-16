@@ -12684,10 +12684,10 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipy
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-4](SL-4-InductiveLogicProgramming.ipynb) | [SL-7 >>](SL-7-NeuroSymbolic.ipynb)
 ",,,,,,,,58482698989ee907,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,f009a5b2,markdown,fr,a2a9d0ee6ce13f1f,"# SL-5 - Resolution Inverse & ILP (C#)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,f009a5b2,markdown,fr,d9128a00379cc1f4,"# SL-05 - Resolution Inverse & ILP (C#)
 
-> **Jumeau C#** du notebook [SL-5-InverseResolution.ipynb](SL-5-InverseResolution.ipynb).
-> Marathon parite .NET ⇄ Python (#4956), EPIC #3801 Prong B.
+> **Jumeau C#** du notebook [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb).
+> Parite .NET ⇄ Python.
 > Algorithmes AIMA §19.5 (Inverse Resolution + Bottom-Clause ILP), implémentés **from-scratch en C# pur** (pas de lib ML), PLUS un **pont SOTA (§7)** vers **SWI-Prolog** — le moteur que le jumeau Python invoque via `janus_swi` pour Aleph.
 
 ## Objectifs d'apprentissage
@@ -12702,15 +12702,15 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipy
 ### Prérequis
 - Notions de logique du premier ordre (clauses Horn, variables, unification).
 - .NET 9.0 + dotnet-interactive (kernel `.net-csharp`).
-- Avoir suivi [SL-1](SL-1-LogicalLearning-Csharp.ipynb), [SL-2](SL-2-KnowledgeBasedLearning-Csharp.ipynb).
+- Avoir suivi [SL-01](SL-01-LogicalLearning-CSharp.ipynb), [SL-02](SL-02-KnowledgeBasedLearning-CSharp.ipynb).
 
 ### Durée estimée : 65 minutes
 
 ### Références
 - Russell & Norvig, *AIMA* (3e éd.), §19.5.
 - Muggleton, S. *Inductive Logic Programming* (1991-1995) — Progol, clause bottom.
-- Notebook Python : [SL-5-InverseResolution.ipynb](SL-5-InverseResolution.ipynb).
-",,,,,,,,a2a9d0ee6ce13f1f,,,,,,,,,,,,,,,
+- Notebook Python : [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb).
+",,,,,,,,d9128a00379cc1f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,88ed0203,markdown,fr,362d71be67825482,"## 1. Représentation : atomes, clauses, couverture
 
 Un **atome** = `(prédicat, args)` (ValueTuple) où les args sont des termes (constantes
@@ -13082,13 +13082,11 @@ var targetGm = new Clause(
 bool equiv = theoryGm.Any(c => Subsumes(c, targetGm) && Subsumes(targetGm, c));
 Console.WriteLine($""Equivalente a grandmother(X,Y) :- female(X), parent(X,Z), parent(Z,Y) ? {equiv}"");
 ",,,,,,,,630d9fd26a481688,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,115bf45174b659c4,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,adf871959b05e284,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
 
-Le notebook Python [SL-5-InverseResolution.ipynb](SL-5-InverseResolution.ipynb)
+Le notebook Python [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb)
 invoque les **vrais moteurs ILP** via `janus_swi` : **Aleph** (Progol en chair et en
-os), Metagol, Popper — tous des programmes SWI-Prolog. L'édition précédente de ce
-jumeau déclarait le pont « hors scope C# pur (Prong B) » et la paire était labellisée
-`RECOVERABLE-LOCAL` (#10382). Ce verdict est **révoqué** : le pendant C# honnête est
+os), Metagol, Popper — tous des programmes SWI-Prolog. Le pendant C# honnête est
 `Process.Start` sur le **même exécutable** (mandat #10382, bucket 2 : « le moteur est
 un binaire, le pendant C# honnête est `Process.Start` sur le même exécutable — pas
 une réimplémentation »).
@@ -13113,8 +13111,8 @@ La cellule suivante :
 
 Verdict : **SOTA-OK (pont)** — le from-scratch est conservé (il enseigne les
 **internes** de Progol), le pont est **en plus**, jamais à la place.
-",,,,,,,,115bf45174b659c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,c5938dda,markdown,fr,605ea1e06b0c838f,"## Exercice : apprendre `uncle/2`
+",,,,,,,,adf871959b05e284,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,c5938dda,markdown,fr,38f03e5a4e70ac88,"## Exercice : apprendre `uncle/2`
 
 Appliquez `ProgolLearn` pour apprendre `uncle(X, Y)` : X est l'**oncle** de Y,
 c'est-à-dire le **frère d'un parent** de Y — et **pas** le parent lui-même.
@@ -13134,9 +13132,9 @@ aussi `X = Z`, c'est-à-dire **le parent de Y lui-même**, qui est exactement le
 | Formulation | Langage | Ce qu'elle couvre sur cet arbre |
 |---|---|---|
 | `…, parent(Z,Y), X \= Z` | Prolog avec inégalité | la cible : les oncles stricts |
-| `…, parent(Z,Y)` | Horn pur (Progol from-scratch de SL-5) | la cible **plus** `uncle(bob,ann)` — `bob` est le père d'`ann` |
+| `…, parent(Z,Y)` | Horn pur (Progol from-scratch de SL-05) | la cible **plus** `uncle(bob,ann)` — `bob` est le père d'`ann` |
 
-> ⚠️ Le Progol from-scratch de SL-5 n'a **pas** de prédicat d'inégalité : la clause
+> ⚠️ Le Progol from-scratch de SL-05 n'a **pas** de prédicat d'inégalité : la clause
 > qu'il apprend est donc une **spécialisation de la cible**, pas une reformulation
 > équivalente. C'est à cette spécialisation d'exclure le cas (b) par d'autres
 > moyens — les négatifs de l'exercice le lui imposent, et c'est là que se joue
@@ -13171,7 +13169,7 @@ symptôme d'une spécialisation manquée.
 (a) les **tantes** (les femmes) — ex. `ann` est sœur de `pat`, donc tante de `jim` ;
 (b) le **père lui-même** (un parent direct) — ex. `bob` est père d'`ann` ;
 (c) les **grands-pères** — ex. `tom` est grand-père de `sue`.
-",,,,,,,,605ea1e06b0c838f,,,,,,,,,,,,,,,
+",,,,,,,,38f03e5a4e70ac88,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,940fe07a,code,fr,eaced93922083aca,"// EXERCICE : apprendre uncle/2
 // X est l'oncle de Y = le frere d'un parent de Y -- et PAS le parent lui-meme.
 // Cible SEMANTIQUE (avec inegalite ; le Progol from-scratch ne sait pas l'ecrire) :
@@ -13242,7 +13240,7 @@ List<string> ProgolLearn_Noise_Tolerant(
 
 Console.WriteLine(""Exercice 3 a completer : tolerance au bruit (k=1 negatif autorise)."");
 ",,,,,,,,a38385eaccc10020,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,a59f1286,markdown,fr,44b85134f727bb55,"## Bilan
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,a59f1286,markdown,fr,eb7b8f27256a21bc,"## Bilan
 
 Ce notebook a présenté la **résolution inverse et l'ILP** from-scratch en C#, jumeau
 du notebook Python :
@@ -13254,9 +13252,9 @@ du notebook Python :
 5. **Recherche Progol** : meilleure clause consistante, score `p − L`, mode connecté.
 6. **Apprentissage** de `grandfather/2` et `grandmother/2` (négatifs = signal).
 
-> **Parité** : jumeau C# de [SL-5-InverseResolution.ipynb](SL-5-InverseResolution.ipynb).
+> **Parité** : jumeau C# de [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb).
 > Les deux implémentent les mêmes algorithmes from-scratch (pas de lib ML).
-> Marathon parité .NET ⇄ Python (#4956), EPIC #3801 (Prong B).
+> Parité .NET ⇄ Python.
 
 ## Exercices supplémentaires
 
@@ -13279,9 +13277,8 @@ prolifération de clauses redondantes ?
 - Russell & Norvig, *AIMA* (3e éd.), §19.5.
 - Plotkin, G. D. *A Note on Inductive Generalization* (1970) — LGG, θ-subsomption.
 - Muggleton, S. *Inverse Entailment and Progol* (1995) — clause bottom.
-- Notebook Python : [SL-5-InverseResolution.ipynb](SL-5-InverseResolution.ipynb).
-- Marathon parité : #4956.
-",,,,,,,,44b85134f727bb55,,,,,,,,,,,,,,,
+- Notebook Python : [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb).
+",,,,,,,,eb7b8f27256a21bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-6-ModernILP.ipynb,c0,markdown,fr,88336312cc8f4d28,"# SL-6 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP
 
 **Navigation** : [Index](./README.md) | [<< SL-5 Resolution inverse](SL-5-InverseResolution.ipynb) | [SL-7 Neuro-symbolique >>](SL-7-NeuroSymbolic.ipynb)
@@ -20333,7 +20330,7 @@ injective donne les memes six reponses (`top` subsume tout, la cible subsume
 l'exemple au sol, l'inverse non). Le correctif change l'allocation des
 constantes, pas l'ordre du treillis.
 ",,,,,,,,df23541c3af806ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,792de2da,markdown,fr,b96ed89570e19c04,"### Contre-exemples : la skolémisation doit être injective **et** fraîche
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,792de2da,markdown,fr,64a76fc423bf905c,"### Contre-exemples : la skolémisation doit être injective **et** fraîche
 
 Skolémiser une clause remplace ses variables par des **constantes fraîches** : deux
 variables distinctes de la clause doivent donner deux constantes distinctes, et
@@ -20358,13 +20355,12 @@ initiale) est conservé sous un nom explicite : c'est lui qui produit les deux
 premiers défauts, et le contre-exemple doit pouvoir les **exécuter**, pas seulement
 les affirmer.
 
-> **Dette du jumeau Python.** `SL-5-InverseResolution.ipynb` porte encore
-> `sk = {v: f""sk_{v.lower()}"" for v in d_vars}` (cellule de θ-subsomption) : cette
-> forme n'est **pas** injective (`Va` et `VA` y donnent tous deux `sk_va`) et n'est
-> donc **pas** une preuve de correction — c'est une dette identique, suivie par
-> l'issue #23495. Elle n'est pas corrigée ici pour garder cette PR sur le seul
-> carnet C# ; sa correction demandera une ré-exécution du carnet Python.
-",,,,,,,,b96ed89570e19c04,,,,,,,,,,,,,,,
+> **Jumeau Python.** `SL-05-InverseResolution-Python.ipynb` applique la même
+> correction : `skolem_map(c, d, forme=""injective"")` alloue `sk{i}_{v}` en écartant
+> les constantes déjà prises, et conserve la forme `sk_{v.lower()}` — qui donne
+> `sk_va` à `Va` comme à `VA` — sous le mode explicite `forme=""historique""`, avec
+> ses propres contre-exemples exécutés.
+",,,,,,,,64a76fc423bf905c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,8b5a6714,code,fr,082dbadc67c740db,"// === Contre-exemples executes : la skolemisation doit etre INJECTIVE et FRAICHE ===
 // Affiche la clause skolemisee de D (constantes fresh) dans les deux modes.
 string Skolemise(Clause c, Clause d, bool parInitiale) {

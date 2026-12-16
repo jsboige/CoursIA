@@ -40512,7 +40512,7 @@ Ce carnet est le versant « comptage » d'un archipel de carnets et d'un lake Le
 - [Sudoku-15 — solveurs probabilistes (Python)](../../../Sudoku/Sudoku-15-Infer-Python.ipynb) et [sa version C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — le permanent en production : message sum-product d'un facteur *AllDiff* d'arité 9 par Ryser, contre le max-product qui est l'affectation hongroise.
 
 Les exercices du §9 restent la porte d'entrée : l'exercice 1 refait Ryser par inclusion-exclusion, l'exercice 3 mesure où le pont cesse d'être valide.",,,,,,,,7ac448408e1c76da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c2c21b11,markdown,fr,615b3e97e95eb782,"# Geometry 01 — De la figure à l'équation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c2c21b11,markdown,fr,615b3e97e95eb782,"# Geometry 01 — De la figure à l'équation
 
 **Public : Découverte** — première étape de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie.
 
@@ -40526,7 +40526,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.i
 4. Comprendre précisément **pourquoi ce n'est pas encore une preuve**, et comment le lemme de Schwartz–Zippel transforme quand même ce test en *preuve probabiliste* à marge d'erreur explicite.
 
 C'est le socle sur lequel reposent les méthodes algébriques exactes de la suite de la série : bases de Gröbner (02), méthode de Wu (03), et le pont vers les preuves formelles Lean (05).",,,,,,,,615b3e97e95eb782,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c5f54393,markdown,fr,ed12973e6cf13217,"## Le fil rouge de la série
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c5f54393,markdown,fr,ed12973e6cf13217,"## Le fil rouge de la série
 
 Toute la série traverse le **même théorème**, regardé par des méthodes de plus en plus fortes :
 
@@ -40539,19 +40539,19 @@ Toute la série traverse le **même théorème**, regardé par des méthodes de 
 | 03 — La méthode de Wu | on le **redémontre** par pseudo-division et ensembles caractéristiques, avec les conditions de non-dégénérescence |
 
 En revenant trois fois sur le même objet, on compare des *méthodes*, pas des exemples.",,,,,,,,ed12973e6cf13217,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,3d98fd05,markdown,fr,4a3e610ca034ee1a,"## 1. Une figure devient des nombres
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,3d98fd05,markdown,fr,4a3e610ca034ee1a,"## 1. Une figure devient des nombres
 
 L'idée fondatrice de Descartes : dès qu'on choisit un repère, un point devient un couple de nombres, et une propriété géométrique devient une **équation** entre ces nombres. « L'angle en $A$ est droit » ne sera plus un dessin, mais un polynôme évalué en les six coordonnées de $A$, $B$, $C$.
 
 Fixons d'abord une figure concrète, pour voir le théorème de nos yeux.",,,,,,,,4a3e610ca034ee1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,9cdd70ab,code,fr,f16f66533df504d3,"import numpy as np
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,9cdd70ab,code,fr,f16f66533df504d3,"import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(20260923)   # seed fixe : figures reproductibles
 print(f""numpy {np.__version__} | sympy {sp.__version__}"")",,,,,,,,f16f66533df504d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,7e03c1f4,markdown,fr,7b67c7288b8ecc9b,"Le triangle $A(0,0)$, $B(4,0)$, $C(0,3)$ est rectangle en $A$ (les côtés $[AB]$ et $[AC]$ suivent les axes). Son hypoténuse est $[BC]$. Construisons $M$, le milieu de $[BC]$, et traçons les trois distances $MA$, $MB$, $MC$ :",,,,,,,,7b67c7288b8ecc9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,fa41225c,code,fr,8d59183a1a3eb85b,"def draw_triangle(A, B, C, M=None, title=None):
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,7e03c1f4,markdown,fr,7b67c7288b8ecc9b,"Le triangle $A(0,0)$, $B(4,0)$, $C(0,3)$ est rectangle en $A$ (les côtés $[AB]$ et $[AC]$ suivent les axes). Son hypoténuse est $[BC]$. Construisons $M$, le milieu de $[BC]$, et traçons les trois distances $MA$, $MB$, $MC$ :",,,,,,,,7b67c7288b8ecc9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,fa41225c,code,fr,8d59183a1a3eb85b,"def draw_triangle(A, B, C, M=None, title=None):
     fig, ax = plt.subplots(figsize=(5.2, 4.2))
     ax.plot([A[0], B[0], C[0], A[0]], [A[1], B[1], C[1], A[1]], 'o-', color='#1a73e8', lw=1.6)
     for P, name in [(A, 'A'), (B, 'B'), (C, 'C')]:
@@ -40572,7 +40572,7 @@ draw_triangle(A, B, C, M)
 
 d = {name: np.linalg.norm(M - P) for name, P in [('MA', A), ('MB', B), ('MC', C)]}
 print(""Distances mesurees sur la figure :"", {k: round(float(v), 10) for k, v in d.items()})",,,,,,,,8d59183a1a3eb85b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,7100102b,markdown,fr,7d5b6424bd96b7da,"Les trois distances affichées coïncident : la figure **suggère** fortement le théorème. Mais une figure n'est pas une preuve, pour deux raisons distinctes :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,7100102b,markdown,fr,7d5b6424bd96b7da,"Les trois distances affichées coïncident : la figure **suggère** fortement le théorème. Mais une figure n'est pas une preuve, pour deux raisons distinctes :
 
 1. elle peut être **mal tracée** — des erreurs d'arrondi ou un dessin approximatif peuvent faire ressembler un triangle quelconque à un triangle rectangle ;
 2. surtout, elle n'est qu'**un seul exemple**. Le théorème parle de *tous* les triangles rectangles, une infinité.
@@ -40583,7 +40583,7 @@ Ce notebook répond à la seconde objection par une machinerie explicite, puis m
 > Sheydvasser insiste sur le fait qu'une preuve n'est pas seulement un certificat de certitude, mais une *stratégie* qui éclaire. Une figure approchée ne donne ni l'un ni l'autre : ni la certitude (deux tracés peuvent se ressembler sans prouver la même chose), ni la stratégie (la méthode qui a produit le tracé reste cachée). Le passage « figure → équations » qu'on amorce ici commence précisément à *exposer* la stratégie, en remplaçant le coup d'œil par des polynômes explicites.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/why-do-we-care-about-proofs*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-08-29_why-do-we-care-about-proofs.html*",,,,,,,,7d5b6424bd96b7da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,4d794257,markdown,fr,9438512e3607d646,"## 2. Traduire l'énoncé en polynômes
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,4d794257,markdown,fr,9438512e3607d646,"## 2. Traduire l'énoncé en polynômes
 
 Écrivons l'énoncé avec des coordonnées inconnues : $A(x_A, y_A)$, $B(x_B, y_B)$, $C(x_C, y_C)$, $M(x_M, y_M)$.
 
@@ -40600,7 +40600,7 @@ $$x_M = \frac{x_B + x_C}{2}, \qquad y_M = \frac{y_B + y_C}{2}.$$
 $$C_1 \;\equiv\; MA^2 - MB^2 = 0, \qquad C_2 \;\equiv\; MB^2 - MC^2 = 0.$$
 
 Après substitution du milieu, $C_1$ et $C_2$ ne dépendent plus que des six coordonnées des sommets. Construisons-les avec `sympy` :",,,,,,,,9438512e3607d646,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,321cf01d,code,fr,57060dbc31d67d22,"xA, yA, xB, yB, xC, yC = sp.symbols('x_A y_A x_B y_B x_C y_C')
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,321cf01d,code,fr,57060dbc31d67d22,"xA, yA, xB, yB, xC, yC = sp.symbols('x_A y_A x_B y_B x_C y_C')
 
 # Hypothese : orthogonalite en A (produit scalaire nul)
 H = (xB - xA) * (xC - xA) + (yB - yA) * (yC - yA)
@@ -40622,7 +40622,7 @@ print(""C2 ="", C2)
 print(""C2 est-il identiquement nul ?"", sp.simplify(C2) == 0)
 print(""degres : H ->"", sp.Poly(H, xA, yA, xB, yB, xC, yC).total_degree(),
       ""| C1 ->"", sp.Poly(C1, xA, yA, xB, yB, xC, yC).total_degree())",,,,,,,,57060dbc31d67d22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,706aae8f,markdown,fr,8daf9dab329c125d,"L'énoncé géométrique est devenu **deux polynômes actifs** en six variables — et le sympy vient de nous apprendre quelque chose :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,706aae8f,markdown,fr,8daf9dab329c125d,"L'énoncé géométrique est devenu **deux polynômes actifs** en six variables — et le sympy vient de nous apprendre quelque chose :
 
 - $H$ (degré 2) : l'**hypothèse** — la figure satisfait « rectangle en $A$ » exactement quand $H = 0$ ;
 - $C_1$ (degré 2) : la part **non triviale** de la conclusion, $MA^2 = MB^2$ ;
@@ -40633,10 +40633,10 @@ Le théorème entier tient maintenant dans une phrase **algébrique** :
 > Pour toute valeur des coordonnées : si $H = 0$ (et la figure non dégénérée), alors $C_1 = 0$.
 
 C'est cette phrase que les notebooks 02 et 03 établiront *exactement*. Ici, nous allons la **tester**.",,,,,,,,8daf9dab329c125d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,9984afe2,markdown,fr,15ab1a95cfa1da62,"## 3. La vérification numérique : beaucoup de figures, un test
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,9984afe2,markdown,fr,15ab1a95cfa1da62,"## 3. La vérification numérique : beaucoup de figures, un test
 
 Plutôt qu'une figure, tirons-en dix mille. Pour être sûr de fabriquer des triangles rectangles, on ne tire pas $A$, $B$, $C$ au hasard et on ne vérifie pas l'angle après coup : on **construit** l'angle droit. Choisissons $A$ et une direction $u$ à coordonnées entières, posons $B = A + u$, puis $C = A + v$ où $v$ est $u$ tourné d'un quart de tour **puis allongé d'un facteur entier $k$ indépendant** — sans ce facteur, tous nos triangles seraient isocèles, une famille bien trop pauvre pour tester un théorème général. L'hypothèse $H = 0$ vaut alors **par construction** — sur des coordonnées entières, exactement.",,,,,,,,15ab1a95cfa1da62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,74415a90,code,fr,e1da2efd702e23c4,"def sample_right_triangles(n, span=20, rng=rng):
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,74415a90,code,fr,e1da2efd702e23c4,"def sample_right_triangles(n, span=20, rng=rng):
     """"""Tire n triangles ABC rectangles en A, sommets a coordonnees entieres dans [-span, span].
 
     B - A = u et C - A = v avec v orthogonal a u, mais de longueur INDEPENDANTE
@@ -40671,12 +40671,12 @@ Hv, C1v = evalH(xA_, yA_, xB_, yB_, xC_, yC_), evalC1(xA_, yA_, xB_, yB_, xC_, y
 print(f""{N} triangles rectangles (coordonnees entieres, longueurs AB et AC independantes)"")
 print(f""max |H|  = {np.abs(Hv).max():.1f}   (hypothese, nulle par construction)"")
 print(f""max |C1| = {np.abs(C1v).max():.1f}   (MA^2 - MB^2, attendu : 0)"")",,,,,,,,e1da2efd702e23c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,6e28e53b,markdown,fr,92e37e75e8da41ba,"**Lecture du résultat.** Sur les 10 000 figures, l'hypothèse est exactement satisfaite (coordonnées entières : aucune erreur d'arrondi) et la conclusion non triviale $C_1$ est **exactement nulle**, figure après figure. Le test dit :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,6e28e53b,markdown,fr,92e37e75e8da41ba,"**Lecture du résultat.** Sur les 10 000 figures, l'hypothèse est exactement satisfaite (coordonnées entières : aucune erreur d'arrondi) et la conclusion non triviale $C_1$ est **exactement nulle**, figure après figure. Le test dit :
 
 > *Chaque fois que j'ai fabriqué un triangle rectangle, le milieu de l'hypoténuse était équidistant des trois sommets.*
 
 Dix mille confirmations d'un coup — et pourtant, aucun mathématicien ne crierait « preuve ». La section 5 dira exactement pourquoi. Mais d'abord, assurons-nous que la machinerie ne répond pas « oui » à tout.",,,,,,,,92e37e75e8da41ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,f01cd65a,markdown,fr,8e5169d4ec6a12c3,"## 4. Témoin négatif : la machinerie sait aussi dire non
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,f01cd65a,markdown,fr,8e5169d4ec6a12c3,"## 4. Témoin négatif : la machinerie sait aussi dire non
 
 Un test qui valide tout ne prouve rien. Testons un **énoncé faux**, avec la même machinerie, sans prévenir le code :
 
@@ -40688,7 +40688,7 @@ Traduction : $M'$ milieu de $[AB]$, conclusion $C' \equiv M'A^2 - M'C^2 = 0$. Si
 > Sheydvasser recommande de chercher le **contre-exemple le plus simple d'abord**, puis de raffiner. Ici, l'énoncé piège (M' milieu de [AB] équidistant de A et C) est précisément ce genre de contre-exemple *catégorique* — un seul test sur la bonne expression suffit, sans statistique. C'est le pattern « essayer de réfuter avant de chercher à prouver » que l'article 2 défend : si la machinerie ne sait pas dire non, elle ne sait rien dire.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,8e5169d4ec6a12c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,2aa48fe4,code,fr,63b8088f9f883636,"xMp = (xA + xB) / 2            # milieu M' du cote [AB]
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,2aa48fe4,code,fr,63b8088f9f883636,"xMp = (xA + xB) / 2            # milieu M' du cote [AB]
 yMp = (yA + yB) / 2
 Cp = sp.expand((xMp - xA)**2 + (yMp - yA)**2 - ((xMp - xC)**2 + (yMp - yC)**2))
 
@@ -40704,7 +40704,7 @@ print(f""  max |C'| = {np.abs(Cpv).max():.0f}"")
 # Que vaut exactement C' sur une figure qui satisfait l'hypothese ?
 AC2 = (xC - xA)**2 + (yC - yA)**2
 print(""Identite exacte C' + AC^2 - H = 0 ?"", sp.expand(Cp + AC2 - H) == 0)",,,,,,,,63b8088f9f883636,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,6d91e641,markdown,fr,73919e86a2a14cd0,"**Lecture du résultat.** L'énoncé piège est rejeté sur **toutes** les figures : le test **discrimine**, il n'est pas un moulin à « oui ». Et le rejet est catégorique, pas statistique : la dernière ligne le montre, l'identité exacte $C' = H - AC^2$ vaut pour *toute* figure — donc $C' = -AC^2$ sur les figures rectangle en $A$, strictement négatif dès que $C \neq A$.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,6d91e641,markdown,fr,73919e86a2a14cd0,"**Lecture du résultat.** L'énoncé piège est rejeté sur **toutes** les figures : le test **discrimine**, il n'est pas un moulin à « oui ». Et le rejet est catégorique, pas statistique : la dernière ligne le montre, l'identité exacte $C' = H - AC^2$ vaut pour *toute* figure — donc $C' = -AC^2$ sur les figures rectangle en $A$, strictement négatif dès que $C \neq A$.
 
 Le test numérique distingue donc déjà trois régimes : **toujours vrai** (le fil rouge), **toujours faux** (le piège ci-dessus), et — l'exercice 2 en fabriquera un — **parfois vrai** : un énoncé qui ne tient que sur une sous-famille de figures. Cette catégorie intermédiaire, la plus sournoise pour un test numérique, est exactement celle que l'algèbre du notebook 02 traitera proprement, via les **conditions de non-dégénérescence**.
 
@@ -40712,7 +40712,7 @@ Le test numérique distingue donc déjà trois régimes : **toujours vrai** (le 
 > Sheydvasser note qu'un contre-exemple *exact* (ici, l'identité $C' = H - AC^2$ qui vaut $-AC^2 < 0$ sur tout triangle rectangle non dégénéré) est plus probant qu'un rejet statistique. La machinerie numérique fait ici *les deux* : elle rejette sur 10 000 figures, mais la cellule markdown qui suit exhibe l'identité algébrique qui fonde le rejet. C'est exactement le geste « contre-exemple d'abord, puis explication » qu'elle recommande dans son article 2.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,73919e86a2a14cd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,06fd8e28,markdown,fr,8bdd6b4e7afcc0b3,"## 5. Pourquoi ce n'est pas encore une preuve
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,06fd8e28,markdown,fr,8bdd6b4e7afcc0b3,"## 5. Pourquoi ce n'est pas encore une preuve
 
 L'objection logique au test numérique tient en un fait d'algèbre élémentaire :
 
@@ -40721,7 +40721,7 @@ L'objection logique au test numérique tient en un fait d'algèbre élémentaire
 $\;q(x, y) = x^2 + y^2 - 25$ n'est pas le polynôme nul, pourtant $q(3, 4) = 0$ et $q(0, 5) = 0$ — tous les points du cercle de rayon 5 l'annulent. Réciproquement, si l'on teste $q$ **uniquement sur des points du cercle**, on conclura à tort « $q \equiv 0$ ».
 
 Appliqué à notre théorème : nos 10 000 figures sont peut-être, sans qu'on le sache, l'équivalent du cercle — un ensemble de points soigneusement choisi sur lequel la conclusion s'annule *par accident*, alors qu'elle échoue ailleurs. La construction de la section 3 (rotation d'un quart de tour) paraît innocente ; **paraît** ne suffit pas en mathématiques. Fabriquons le piège explicitement, pour le voir de nos yeux :",,,,,,,,8bdd6b4e7afcc0b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,9fb04afb,code,fr,45714b13b86ca8ab,"# Le piege, joue en pleine lumiere : tester q(x, y) = x^2 + y^2 - 25
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,9fb04afb,code,fr,45714b13b86ca8ab,"# Le piege, joue en pleine lumiere : tester q(x, y) = x^2 + y^2 - 25
 # uniquement sur le cercle de rayon 5 (points entiers de Pythagore).
 q = sp.Lambda((xA, yA), xA**2 + yA**2 - 25)
 
@@ -40733,13 +40733,13 @@ print(""-> tirage biaise : on croirait q == 0 partout"")
 vals_elsewhere = [q(1, 1), q(2, 0), q(10, 10), q(0, 0)]
 print(""q evalue sur des points QUELCONQUES          :"", vals_elsewhere)
 print(""-> le meme polynome, evalue ailleurs, n'est plus nul"")",,,,,,,,45714b13b86ca8ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,b51a6555,markdown,fr,c06428cab54f2556,"**Ce que démontre le piège.** La validité du test numérique dépend entièrement du **mode de tirage** des figures. Tirer « au hasard dans une grande grille » est une parade — mais elle appelle deux questions :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,b51a6555,markdown,fr,c06428cab54f2556,"**Ce que démontre le piège.** La validité du test numérique dépend entièrement du **mode de tirage** des figures. Tirer « au hasard dans une grande grille » est une parade — mais elle appelle deux questions :
 
 1. quelle est la probabilité qu'un polynôme non nul s'annule sur un point *réellement aléatoire* ?
 2. peut-on la **majorer**, sans connaître le polynôme d'avance ?
 
 La réponse à ces deux questions est un théorème célèbre, et c'est lui qui sauve l'honneur du test numérique.",,,,,,,,c06428cab54f2556,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,50004117,markdown,fr,470ba172a00eef8f,"## 6. Schwartz–Zippel : le test devient preuve probabiliste
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,50004117,markdown,fr,470ba172a00eef8f,"## 6. Schwartz–Zippel : le test devient preuve probabiliste
 
 > **Lemme (Schwartz–Zippel, 1980).** Soit $P \neq 0$ un polynôme de degré total $d$ en $n$ variables, et $S$ un ensemble fini de nombres. Si on tire chaque variable **indépendamment et uniformément** dans $S$, alors
 > $$\Pr\big[\,P(x_1, \dots, x_n) = 0\,\big] \;\le\; \frac{d}{|S|}.$$
@@ -40752,7 +40752,7 @@ Vérifions le lemme **empiriquement** sur un polynôme non nul de degré 2, en c
 > Sheydvasser insiste : « accumuler des données n'est pas inférer ; il faut un *modèle* qu'on cherche à réfuter ». Le lemme Schwartz-Zippel est précisément cette formalisation : un polynôme non nul est un *modèle* dont la probabilité de faux-zéro sous tirage uniforme est bornée par $d/|S|$. Le test numérique devient une preuve probabiliste *parce qu'on a exhibé le modèle* — c'est le geste « formuler un modèle réfutable » qu'elle recommande.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/heuristics-and-numerics*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-19_heuristics-and-numerics.html*",,,,,,,,470ba172a00eef8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,65cb7bcb,code,fr,58e178c379818ba5,"# Mesure du taux d'annulation d'un polynome non nul de degre 2 sur des grilles entieres.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,65cb7bcb,code,fr,58e178c379818ba5,"# Mesure du taux d'annulation d'un polynome non nul de degre 2 sur des grilles entieres.
 # Polynome temoin : P(u, v) = u*v + u^2  (non nul, degre total 2).
 def zero_rate_on_grid(half_span):
     span = np.arange(-half_span, half_span + 1)
@@ -40765,7 +40765,7 @@ print(""-"" * 62)
 for half_span in (2, 5, 10, 50):
     rate, size = zero_rate_on_grid(half_span)
     print(f""{f'[-{half_span}, {half_span}]':>16} | {rate:>20.4f} | {2 / size:>16.4f}"")",,,,,,,,58e178c379818ba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,d5520e1d,markdown,fr,fd95e0510188d9f4,"**Lecture du résultat.** Sur chaque grille, le taux de zéros mesuré reste **sous la borne** $d/|S| = 2/|S|$, et décroît comme $1/|S|$ quand la grille grandit. Le lemme n'est pas une abstraction : c'est une propriété mesurable de nos polynômes.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,d5520e1d,markdown,fr,fd95e0510188d9f4,"**Lecture du résultat.** Sur chaque grille, le taux de zéros mesuré reste **sous la borne** $d/|S| = 2/|S|$, et décroît comme $1/|S|$ quand la grille grandit. Le lemme n'est pas une abstraction : c'est une propriété mesurable de nos polynômes.
 
 Appliquons-le au fil rouge — avec une précaution décisive. Tirer les six coordonnées au hasard puis ne garder que les figures rectangle ne teste presque rien : l'hypothèse $H = 0$ est si maigre en points de la grille qu'un tirage uniforme ne la rencontre pratiquement jamais (le taux se mesure en dix-millièmes — la cellule suivante le mesure). La bonne machine est celle de la section 3 : **substituer la construction paramétrique** $A = (0, 0)$, $B = u$, $C = k \cdot \mathrm{rot}(u)$ dans la conclusion. L'hypothèse est alors satisfaite *par construction* — chaque tirage de $(u_1, u_2, k)$ est une vraie figure — et $C_1$ devient un polynôme des paramètres, $C_1(u_1, u_2, k)$, de degré au plus 4 : les coordonnées substituées sont linéaires en $(u_1, u_2)$ mais **quadratiques** avec $k$ ($x_C = -k u_2$, $y_C = k u_1$), donc un polynôme de degré 2 en les coordonnées ($x_C^2$, $x_B x_C$…) devient de degré au plus 4 en les paramètres ($k^2 u_2^2$, $k u_1 u_2$…). Le protocole probabiliste devient :
 
@@ -40773,7 +40773,7 @@ Appliquons-le au fil rouge — avec une précaution décisive. Tirer les six coo
 2. si un tirage rend $C_1 \neq 0$, le théorème est **réfuté** — et cette réfutation est un certificat *certain* : exhiber un seul contre-exemple suffit ;
 3. si tous les tirages rendent $0$, deux explications restent possibles : $C_1(u_1, u_2, k)$ est identiquement nul — le théorème est alors une **identité**, vraie sur toute la famille construite — ou bien tous nos tirages sont tombés dans les zéros accidentels d'un polynôme non nul ;
 4. Schwartz–Zippel borne la seconde explication : pour un polynôme non nul de degré $d$, au plus $d/|S| = 4/201 \approx 2\,\%$ par tirage — et cette borne se **compose** sur des tirages indépendants.",,,,,,,,fd95e0510188d9f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,e6e47d26,code,fr,ec836f5bede0ad6c,"# Etape 0 : pourquoi ne PAS tirer les six coordonnees puis filtrer H = 0 ?
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,e6e47d26,code,fr,ec836f5bede0ad6c,"# Etape 0 : pourquoi ne PAS tirer les six coordonnees puis filtrer H = 0 ?
 # Mesure : taux de figures rectangles rencontrees au hasard dans [-100, 100]^6.
 N_probe = 200_000
 pts = rng.integers(-100, 101, size=(N_probe, 6))
@@ -40801,10 +40801,10 @@ print(f""tirages de parametres : {len(vals)} | rendant C1 = 0 : {int(np.sum(vals
 for n_draws in (1, 10, 100):
     p_false = (4 / 201) ** n_draws
     print(f""{n_draws:>3} tirages independants : Pr[faux accord] <= {p_false:.2e}"")",,,,,,,,ec836f5bede0ad6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,ebd06523,markdown,fr,29f285457067768f,"**Lecture du résultat.** La mesure d'abord : sur 200 000 tirages uniformes des six coordonnées, une cinquantaine à peine satisfont l'hypothèse — filtrer $H = 0$ a posteriori n'aurait donc presque rien testé. Avec la substitution, chaque tirage de paramètres est une vraie figure, et les 100 tirages rendent tous $C_1 = 0$. Un polynôme *non nul* de degré au plus 4 n'aurait survécu à 100 tirages uniformes qu'avec probabilité au plus $(4/201)^{100} \approx 8 \times 10^{-171}$ : soit nous avons observé l'improbable, soit $C_1(u_1, u_2, k)$ est **identiquement nul** — et sympy tranche : l'identité est exacte. Le test probabiliste et le verdict exact concordent. C'est le principe des **tests d'identité polynomiale** (PIT), pilier de l'algorithmique moderne (fingerprinting, vérification de calculs, preuves PCP).
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,ebd06523,markdown,fr,29f285457067768f,"**Lecture du résultat.** La mesure d'abord : sur 200 000 tirages uniformes des six coordonnées, une cinquantaine à peine satisfont l'hypothèse — filtrer $H = 0$ a posteriori n'aurait donc presque rien testé. Avec la substitution, chaque tirage de paramètres est une vraie figure, et les 100 tirages rendent tous $C_1 = 0$. Un polynôme *non nul* de degré au plus 4 n'aurait survécu à 100 tirages uniformes qu'avec probabilité au plus $(4/201)^{100} \approx 8 \times 10^{-171}$ : soit nous avons observé l'improbable, soit $C_1(u_1, u_2, k)$ est **identiquement nul** — et sympy tranche : l'identité est exacte. Le test probabiliste et le verdict exact concordent. C'est le principe des **tests d'identité polynomiale** (PIT), pilier de l'algorithmique moderne (fingerprinting, vérification de calculs, preuves PCP).
 
 Mais notons bien les **limites** : la borne ne s'applique qu'à un polynôme non nul sur un tirage *réellement* uniforme — un adversaire qui connaît notre générateur peut construire un énoncé faux qui s'annule sur toute notre grille (la section 5 l'a joué en pleine lumière). Et l'identité après substitution est vérifiée **sur la famille construite** ; la question générale — toute figure, y compris les cas dégénérés, avec la liste explicite des non-dégénérescences — reste ouverte. La certitude absolue exige l'algèbre exacte.",,,,,,,,29f285457067768f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,25d539e8,markdown,fr,ba6c458277cb8d57,"## 7. Ce que le Geometry-02 ajoutera : la certitude
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,25d539e8,markdown,fr,ba6c458277cb8d57,"## 7. Ce que le Geometry-02 ajoutera : la certitude
 
 Le test numérique répond « pas de contre-exemple trouvé ». La question mathématique est plus forte :
 
@@ -40819,10 +40819,10 @@ C'est une question d'**algèbre des polynômes** : la conclusion doit appartenir
 | Sur quelles figures dégénérées échoue-t-il ? | au hasard des tirages | **listées explicitement** (non-dégénérescences) |
 
 La série poursuit : le 03 reprendra le même théorème par la **méthode de Wu** — une autre algèbre exacte, plus proche de ce que les systèmes géométriques automatisés utilisent réellement — et le 05 posera la question du pont vers les preuves **formelles** Lean : que garantit exactement « prouvé par Gröbner » ?",,,,,,,,ba6c458277cb8d57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c74ef1cc,markdown,fr,47e49789ca82c35e,"## 8. Exercices
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c74ef1cc,markdown,fr,47e49789ca82c35e,"## 8. Exercices
 
 Trois exercices pour vous approprier la machinerie. Les cellules sont des **stubs non bloquants** : le notebook s'exécute de bout en bout même non complété (les vôtres, une fois remplis, doivent s'exécuter sans erreur).",,,,,,,,47e49789ca82c35e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,b1a268e8,markdown,fr,058e0b970a669f9c,"### Exercice 1 — Pythagore par la même méthode
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,b1a268e8,markdown,fr,058e0b970a669f9c,"### Exercice 1 — Pythagore par la même méthode
 
 Le théorème de Pythagore est un autre habitué des triangles rectangles. Traduisez-le en polynôme et testez-le sur les figures de la section 3 :
 
@@ -40832,11 +40832,11 @@ Le théorème de Pythagore est un autre habitué des triangles rectangles. Tradu
 1. Écrire le polynôme $P \equiv AB^2 + AC^2 - BC^2$ avec `sympy` (aucun besoin du milieu).
 2. L'évaluer sur les tirages `xA_, yA_, xB_, yB_, xC_, yC_` de la section 3 avec `lambdify`.
 3. Vérifier que `max |P|` est exactement nul (coordonnées entières : aucune erreur d'arrondi), et interpréter : ce test *confirme* Pythagore sur 10 000 figures.",,,,,,,,058e0b970a669f9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,39a8f034,code,fr,303fa329b9c4e0ce,"# Exercice 1 : Pythagore comme identite polynomiale sur les memes figures
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,39a8f034,code,fr,303fa329b9c4e0ce,"# Exercice 1 : Pythagore comme identite polynomiale sur les memes figures
 # TODO etudiant : definir P = AB^2 + AC^2 - BC^2 avec sympy, puis l'evaluer sur les tirages.
 # Indice : AB2 = (xB - xA)**2 + (yB - yA)**2 ; reutiliser le pattern lambdify de la section 3.
 print(""Exercice a completer"")",,,,,,,,303fa329b9c4e0ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,4508da7b,markdown,fr,10a3c2e5f9008702,"### Exercice 2 — Un énoncé « parfois vrai »
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,4508da7b,markdown,fr,10a3c2e5f9008702,"### Exercice 2 — Un énoncé « parfois vrai »
 
 La section 4 a laissé entrevoir des énoncés ni toujours ni jamais vrais. Étudiez-en un proprement :
 
@@ -40846,12 +40846,12 @@ La section 4 a laissé entrevoir des énoncés ni toujours ni jamais vrais. Étu
 1. Écrire le polynôme $Q \equiv MM'^2 - MM''^2$ en substituant les trois milieux (une ligne par milieu, comme en section 2).
 2. L'évaluer sur les tirages ; compter la fraction de figures où $Q = 0$ exactement (coordonnées entières).
 3. Caractériser quelques figures qui « valident » : que partagent-elles ? (Piste : comparer les longueurs $AB$ et $AC$ ; la fraction attendue avoisine 5 % — réfléchissez à pourquoi ce chiffre, et pas un autre.)",,,,,,,,10a3c2e5f9008702,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c1d843da,code,fr,234dbdebccd98aa7,"# Exercice 2 : taux de validation d'un enonce parfois vrai
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c1d843da,code,fr,234dbdebccd98aa7,"# Exercice 2 : taux de validation d'un enonce parfois vrai
 # TODO etudiant : construire Q = MM'^2 - MM''^2 (trois milieux substitues), l'evaluer,
 # compter la fraction de figures ou Q == 0 exactement.
 # Indice : comparer |AB| et |AC| sur les figures validantes ; afficher 2-3 de ces figures.
 print(""Exercice a completer"")",,,,,,,,234dbdebccd98aa7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,253dbfc0,markdown,fr,aa86abf9ee6da6db,"### Exercice 3 — Schwartz–Zippel sous contrainte
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,253dbfc0,markdown,fr,aa86abf9ee6da6db,"### Exercice 3 — Schwartz–Zippel sous contrainte
 
 La borne du lemme suppose un tirage **uniforme**. Que se passe-t-il quand on la viole ?
 
@@ -40859,11 +40859,11 @@ La borne du lemme suppose un tirage **uniforme**. Que se passe-t-il quand on la 
 1. Pour $q(x, y) = x^2 + y^2 - 25$, mesurer le taux de zéros sur la grille entière $[-10, 10]^2$ — il doit rester sous la borne $2/21$.
 2. Mesurer de nouveau, mais en ne tirant **que des points du cercle** : les triplets pythagoriciens $(3,4)$, $(4,3)$, $(0,5)$, $(5,0)$ et leurs signes suffisent.
 3. Comparer les deux taux et conclure : que devient la borne quand le tirage n'est plus uniforme ? Relisez la section 5 : c'est exactement le biais qui séparait le test numérique d'une preuve.",,,,,,,,aa86abf9ee6da6db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,cc00e0dd,code,fr,12315d7c75868899,"# Exercice 3 : taux d'annulation uniforme vs biaise pour q = x^2 + y^2 - 25
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,cc00e0dd,code,fr,12315d7c75868899,"# Exercice 3 : taux d'annulation uniforme vs biaise pour q = x^2 + y^2 - 25
 # TODO etudiant : deux taux a mesurer, un comparatif a ecrire.
 # Indice : grille -> np.meshgrid(np.arange(-10, 11), ...) ; cercle -> liste explicite de triplets.
 print(""Exercice a completer"")",,,,,,,,12315d7c75868899,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,46740910,markdown,fr,038a8d0bb9d3401c,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,46740910,markdown,fr,038a8d0bb9d3401c,"## À retenir
 
 - **Traduction** : hypothèse et conclusion d'un théorème de géométrie s'écrivent comme des **polynômes** sur les coordonnées — ici **deux polynômes actifs** de degré 2 pour le fil rouge (la troisième composante, $MB = MC$, est la médiatrice : identiquement nulle).
 - **Test numérique** : sur 10 000 figures construites, la conclusion tient **exactement** (coordonnées entières : aucune erreur d'arrondi) ; la même machinerie **rejette** un énoncé piège — elle discrimine.
@@ -40871,16 +40871,16 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.i
 - **Sauvetage partiel** : Schwartz–Zippel majore la probabilité de faux accord d'un tirage uniforme par $d/|S|$ — le test numérique devient une **preuve probabiliste** à marge explicite, jamais une certitude.
 
 La suite — Geometry-02, *Prouver par l'algèbre* — établira la certitude : l'appartenance de la conclusion à l'idéal des hypothèses, décidée exactement par les bases de Gröbner, avec la liste explicite des conditions de non-dégénérescence.",,,,,,,,038a8d0bb9d3401c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,3c722727,markdown,fr,b947fe89d9614ca1,"***
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,3c722727,markdown,fr,b947fe89d9614ca1,"***
 *Coût d'exécution : ~5 s sur CPU (kernel `python3`, 10 000 tirages vectorisés `numpy`, zéro appel réseau). Reproductibilité : HIGH — le générateur aléatoire est semé (`rng` seed 20260923), toutes les cellules sont déterministes à l'affichage près.*",,,,,,,,b947fe89d9614ca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-00,markdown,fr,d58538f7f7f06eae,"# Geometry 02 — Prouver par l'algèbre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-00,markdown,fr,08e547baec0f5cea,"# Geometry 02 — Prouver par l'algèbre
 
 **Public : Licence** — deuxième étape de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie.
 
-**Ce que ce notebook suppose.** Le notebook [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation.ipynb) : traduire une figure en hypothèse polynomiale $H$, une propriété en conclusion $C$, et tester $C$ sous $H$ par tirages aléatoires (Schwartz-Zippel).
+**Ce que ce notebook suppose.** Le notebook [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation-Python.ipynb) : traduire une figure en hypothèse polynomiale $H$, une propriété en conclusion $C$, et tester $C$ sous $H$ par tirages aléatoires (Schwartz-Zippel).
 
-**Ce que vous emportez.** Le passage du *test* à la *preuve* : l'idéal engendré par les hypothèses, l'appartenance de la conclusion à cet idéal via une base de Gröbner, le certificat qui l'accompagne, et le phénomène central que le 01 avait laissé dans l'ombre — les **non-dégénérescences**, et leur traitement algébrique par saturation.",,,,,,,,d58538f7f7f06eae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-01,markdown,fr,cf31e6bfeaceaad9,"## Où en sommes-nous ?
+**Ce que vous emportez.** Le passage du *test* à la *preuve* : l'idéal engendré par les hypothèses, l'appartenance de la conclusion à cet idéal via une base de Gröbner, le certificat qui l'accompagne, et le phénomène central que le 01 avait laissé dans l'ombre — les **non-dégénérescences**, et leur traitement algébrique par saturation.",,,,,,,,08e547baec0f5cea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-01,markdown,fr,cf31e6bfeaceaad9,"## Où en sommes-nous ?
 
 Le 01 s'est arrêté sur un constat mesuré : sur $100$ figures rectangle tirées au hasard, la conclusion $C_1$ (le milieu de l'hypoténuse est équidistant de $A$ et $B$) s'est annulée $100$ fois, et Schwartz-Zippel bornait la probabilité d'un faux accord à $7{,}7 \times 10^{-171}$. Autant dire : aucun doute pratique.
 
@@ -40889,7 +40889,7 @@ Mais un test, même vert à $10^{-171}$ près, reste un test. La question que ce
 > $C_1$ s'annule-t-elle sur **toute** figure satisfaisant $H$, sans exception, sans probabilité ?
 
 La réponse tiendra en une identité d'une ligne, $C_1 = 1 \cdot H$, que nous dégagerons par la machinerie générale des idéaux et des bases de Gröbner. Et cette machinerie nous réserve deux surprises : elle dit **mieux** que ce qu'on lui demande (le cercle circonscrit), elle sait dire **non** (le rectangle n'implique pas l'isocélé), et elle révèle que certains théorèmes géométriques sont **faux** tels qu'énoncés — jusqu'à ce qu'on leur adjoint des non-dégénérescences, dont l'algèbre a un traitement exact.",,,,,,,,cf31e6bfeaceaad9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-02,markdown,fr,485b44fc7ec1e2a6,"## Plan
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-02,markdown,fr,485b44fc7ec1e2a6,"## Plan
 
 1. **§1** Les objets du fil rouge, reconstruits
 2. **§2** L'idéal engendré par les hypothèses : payer la conclusion avec les hypothèses
@@ -40901,14 +40901,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ip
 8. **§8** Le prix : coût de la certitude
 9. **§9-§11** Trois exercices
 10. **§12** La décision réelle (Z3) : un autre organe, une même question — et le discriminant réels/complexes",,,,,,,,485b44fc7ec1e2a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-03,code,fr,02d2f86cb97de15e,"import sys
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-03,code,fr,02d2f86cb97de15e,"import sys
 import time
 
 import sympy as sp
 
 print(""Python :"", sys.version.split()[0])
 print(""sympy  :"", sp.__version__)",,,,,,,,02d2f86cb97de15e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-04,markdown,fr,998bd6d29f51db01,"### §1 — Les objets du fil rouge
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-04,markdown,fr,998bd6d29f51db01,"### §1 — Les objets du fil rouge
 
 Exactement comme au 01 : trois points $A$, $B$, $C$ à coordonnées symboliques, l'hypothèse « angle droit en $A$ » comme nullité du produit scalaire $\vec{AB} \cdot \vec{AC}$, et la conclusion comme différence de carrés de distances au milieu $M$ de $[B, C]$.
 
@@ -40916,7 +40916,7 @@ $$H = (x_B - x_A)(x_C - x_A) + (y_B - y_A)(y_C - y_A) \qquad C_1 = MA^2 - MB^2$$
 
 Tout le notebook est **déterministe** : aucun tirage aléatoire, aucune probabilité. C'est la marque du changement de nature — on ne teste plus, on démontre.
 La cellule suivante reconstruit ces objets et imprime $H$ et $C_1$ sous forme développée : c'est cette sortie, citée telle quelle, que toutes les réductions ultérieures prendront pour référence.",,,,,,,,998bd6d29f51db01,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-05,code,fr,a08ec41aae6a0605,"# Les objets du fil rouge, reconstruits comme au 01
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-05,code,fr,a08ec41aae6a0605,"# Les objets du fil rouge, reconstruits comme au 01
 xA, yA, xB, yB, xC, yC = sp.symbols('x_A y_A x_B y_B x_C y_C')
 
 # Hypothese : angle droit en A, c'est-a-dire AB scalaire AC nul
@@ -40930,12 +40930,12 @@ C1 = sp.expand((Mx - xA) ** 2 + (My - yA) ** 2 - ((Mx - xB) ** 2 + (My - yB) ** 
 
 print(""H  ="", H)
 print(""C1 ="", C1)",,,,,,,,a08ec41aae6a0605,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-06,markdown,fr,8b870e1c5f4af1db,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-06,markdown,fr,8b870e1c5f4af1db,"### Lecture du résultat
 
 L'hypothèse $H$ est un polynôme à six variables ; la conclusion $C_1$ aussi, une fois le milieu substitué — la sortie affiche les deux formes développées, `H = (-x_A + x_B)*(-x_A + x_C) + (-y_A + y_B)*(-y_A + y_C)` et `C1 = x_A**2 - x_A*x_B - x_A*x_C + x_B*x_C + y_A**2 - y_A*y_B - y_A*y_C + y_B*y_C` : deux polynômes de degré 2 en six variables. La question « toute figure rectangle satisfait-elle $C_1 = 0$ ? » devient :
 
 > le polynôme $C_1$ s'annule-t-il **partout où** le polynôme $H$ s'annule ?",,,,,,,,8b870e1c5f4af1db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-07,markdown,fr,4d6d60bd235d0159,"### §2 — L'idéal engendré par les hypothèses
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-07,markdown,fr,4d6d60bd235d0159,"### §2 — L'idéal engendré par les hypothèses
 
 L'observation clé est algébrique. Considérons l'ensemble de tous les multiples de $H$ :
 
@@ -40948,14 +40948,14 @@ C'est l'**idéal** engendré par $H$. Il a une propriété de transfert immédia
 La raison tient en une ligne : si $C = A \cdot H$ et $H(\text{figure}) = 0$, alors $C(\text{figure}) = A(\text{figure}) \cdot 0 = 0$. L'écriture $C = A \cdot H$ est un **certificat** : quiconque peut le vérifier d'un simple développement. On dit que la conclusion est *payée cash* par les hypothèses.
 
 Notre idéal est *principal* (un seul générateur) — le cas le plus simple possible. Le premier geste, naturel, est de tenter la division de $C_1$ par $H$.",,,,,,,,4d6d60bd235d0159,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-08,code,fr,8a5298ad3b78e4d3,"# Division de C1 par H : quotient et reste disent tout
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-08,code,fr,8a5298ad3b78e4d3,"# Division de C1 par H : quotient et reste disent tout
 quotient, reste = sp.div(C1, H, xA, yA, xB, yB, xC, yC)
 print(""quotient :"", quotient)
 print(""reste    :"", reste)
 
 # Verification independante du certificat : C1 - quotient * H doit etre nul
 print(""certificat C1 = quotient * H :"", sp.expand(C1 - quotient * H) == 0)",,,,,,,,8a5298ad3b78e4d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-09,markdown,fr,182d6968e22ca12c,"### Lecture du résultat — le théorème est démontré
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-09,markdown,fr,182d6968e22ca12c,"### Lecture du résultat — le théorème est démontré
 
 $q = 1$, $r = 0$ : la division ne laisse **aucun reste**, et le certificat se vérifie par un simple développement — la sortie l'imprime telle quelle : `quotient : 1`, `reste : 0`, `certificat C1 = quotient * H : True`.
 
@@ -40968,7 +40968,7 @@ Autrement dit : après substitution du milieu, *la conclusion est exactement l'h
 - sur tout corps de coefficients, réels ou complexes.
 
 Le 01 mesurait une probabilité ; le 02 exhibe un certificat. La probabilité disparaît de l'énoncé.",,,,,,,,182d6968e22ca12c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-10,markdown,fr,c107968fa25bcb31,"### §3 — Bases de Gröbner : l'appartenance décidable
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-10,markdown,fr,c107968fa25bcb31,"### §3 — Bases de Gröbner : l'appartenance décidable
 
 Si $\langle H \rangle$ était toujours principal, une division suffirait et ce notebook s'arrêterait ici. Mais dès qu'un théorème a **deux** hypothèses $H_1, H_2$, l'idéal $\langle H_1, H_2 \rangle$ contient les combinaisons $A \cdot H_1 + B \cdot H_2$, et la division naïve par une liste de polynômes dépend de l'**ordre** des diviseurs et de l'ordre des monômes : le même calcul peut laisser un reste non nul alors que la conclusion appartient à l'idéal (l'exemple $f = xy^2 - x$ divisé par $xy + 1$ et $y - 1$ est exécuté à la section 3.1).
 
@@ -40978,7 +40978,7 @@ La **base de Gröbner** est la réparation exacte : une base de l'idéal dont le
 
 Et le calcul rend les **coefficients** du certificat $C = \sum_i A_i G_i$. Appliquons la machinerie générale à notre idéal — trivial ici, mais c'est elle qui portera les sections suivantes.
 ",,,,,,,,c107968fa25bcb31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-11,code,fr,35cab2ccb911834d,"# Base de Groebner de l'ideal <H>, ordre lexicographique
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-11,code,fr,35cab2ccb911834d,"# Base de Groebner de l'ideal <H>, ordre lexicographique
 G = sp.groebner([H], xA, yA, xB, yB, xC, yC, order='lex')
 print(""G ="", G)
 
@@ -40986,26 +40986,26 @@ coefs, reste = G.reduce(C1)
 print(""coefficients :"", coefs)
 print(""reste        :"", reste)
 print(""certificat   :"", sp.expand(coefs[0] * H - C1) == 0)",,,,,,,,35cab2ccb911834d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-12,markdown,fr,5df878a8f5fae4a5,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-12,markdown,fr,5df878a8f5fae4a5,"### Lecture du résultat
 
 Pour un idéal principal, la base de Gröbner est le générateur lui-même, réécrit tête d'abord — la sortie le confirme : `G = GroebnerBasis([x_A**2 - x_A*x_B - x_A*x_C + x_B*x_C + y_A**2 - y_A*y_B - y_A*y_C + y_B*y_C], x_A, y_A, x_B, y_B, x_C, y_C, domain='ZZ', order='lex')`, puis `coefficients : [1]`, `reste : 0`, `certificat : True`. Aucune surprise. Ce qui compte est le **verdict** : reste $0$, coefficients $[1]$. La machinerie générale confirme l'appartenance de $C_1$ et redis le certificat du §2.
 
 À partir de maintenant, nous disposons d'un **décideur d'appartenance** : pour n'importe quelle conclusion $C$, `G.reduce(C)` répond *oui* (reste nul, avec certificat) ou *non* (reste non nul). Les trois sections qui suivent le mettent à l'épreuve dans les trois régimes possibles : il en dit plus, il dit non, il échoue — et l'échec est informatif.",,,,,,,,5df878a8f5fae4a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-13,markdown,fr,cfb66d0b066836fe,"### §4 — Le certificat dit mieux : le cercle circonscrit
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-13,markdown,fr,cfb66d0b066836fe,"### §4 — Le certificat dit mieux : le cercle circonscrit
 
 Le 01 concluait « $MA = MB$ ». Mais un théorème de géométrie en cache souvent d'autres. Deux questions naturelles :
 
 - $C_p = MA^2 - MC^2$ (équidistance de $A$ et $C$) : est-elle elle aussi payée par les hypothèses ?
 - $C_3 = MB^2 - MC^2$ (équidistance de $B$ et $C$) : que dit la machine ?
 La cellule suivante mesure : elle affiche les coefficients et le reste de $C_p$ et de $C_3$ par $G$, tels quels.",,,,,,,,cfb66d0b066836fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-14,code,fr,71311560befe9f12,"# Cp : equidistance de A et C ; C3 : equidistance de B et C
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-14,code,fr,71311560befe9f12,"# Cp : equidistance de A et C ; C3 : equidistance de B et C
 Cp = sp.expand((Mx - xA) ** 2 + (My - yA) ** 2 - ((Mx - xC) ** 2 + (My - yC) ** 2))
 C3 = sp.expand((Mx - xB) ** 2 + (My - yB) ** 2 - ((Mx - xC) ** 2 + (My - yC) ** 2))
 
 coefs_p, reste_p = G.reduce(Cp)
 print(""Cp : coefficients ="", coefs_p, ""| reste ="", reste_p)
 print(""C3 identiquement nul :"", C3 == 0, ""| reste par G ="", G.reduce(C3)[1])",,,,,,,,71311560befe9f12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-15,markdown,fr,8fd5863f9db5b7b9,"### Lecture du résultat — trois équidistances
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-15,markdown,fr,8fd5863f9db5b7b9,"### Lecture du résultat — trois équidistances
 
 Trois régimes distincts, mesurés :
 
@@ -41016,11 +41016,11 @@ Trois régimes distincts, mesurés :
 En composant : $MA = MB$, $MA = MC$, $MB = MC$ — le point $M$ est équidistant des **trois** sommets. Le triangle rectangle a un cercle circonscrit, et son centre est le milieu de l'hypoténuse. Le théorème complet du 01 était plus riche que sa conclusion : la machine l'a dit sans qu'on le demande.
 
 Retenons aussi la distinction fine entre deux façons d'être « toujours vrai » : par **identité** ($C_3$, vrai de tout triangle) ou par **appartenance à l'idéal** ($C_1$, vrai de tout triangle *rectangle*).",,,,,,,,8fd5863f9db5b7b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-16,markdown,fr,9757a4042285db04,"### §5 — La machine dit non : le rectangle n'implique pas l'isocélé
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-16,markdown,fr,9757a4042285db04,"### §5 — La machine dit non : le rectangle n'implique pas l'isocélé
 
 Décidons l'appartenance d'une conclusion **fausse**. Candidat : « tout triangle rectangle est isocèle », c'est-à-dire $C_{iso} = AB^2 - AC^2$.
 La cellule suivante produit deux verdicts qui devront s'accorder : le reste de $C_{iso}$ par $G$ (décision algébrique), puis l'évaluation de $H$ et $C_{iso}$ sur le triangle $3$-$4$-$5$ (décision numérique).",,,,,,,,9757a4042285db04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-17,code,fr,2b9c6c550ddf9388,"# Temoin negatif : le rectangle implique-t-il AB = AC ?
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-17,code,fr,2b9c6c550ddf9388,"# Temoin negatif : le rectangle implique-t-il AB = AC ?
 Ciso = (xB - xA) ** 2 + (yB - yA) ** 2 - ((xC - xA) ** 2 + (yC - yA) ** 2)
 reste_iso = G.reduce(Ciso)[1]
 print(""reste de Ciso par G :"", reste_iso)
@@ -41029,14 +41029,14 @@ print(""reste nul ?"", reste_iso == 0)
 # Contre-exemple : u = (3, 0), v = (0, 4) -- triangle 3-4-5, rectangle non isocele
 sub_345 = {xA: 0, yA: 0, xB: 3, yB: 0, xC: 0, yC: 4}
 print(""sur la figure 3-4-5 : H ="", H.subs(sub_345), ""| Ciso ="", Ciso.subs(sub_345))",,,,,,,,2b9c6c550ddf9388,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-18,markdown,fr,1296ef2dd738fe00,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-18,markdown,fr,1296ef2dd738fe00,"### Lecture du résultat
 
 Le reste est **non nul** : $C_{iso} \notin \langle H \rangle$. Parce que le reste par une base de Gröbner est canonique, sa non-nullité est une **preuve** de non-appartenance — la machine ne se trompe pas de sens.
 
 Et le terrain confirme : sur le triangle $3$-$4$-$5$, $H = 0$ mais $C_{iso} = -7$ ($AB = 3$, $AC = 4$). Le « théorème » est faux, et l'algèbre l'avait dit avant le contre-exemple.
 
 Une nuance honnête pour aller au fond : l'appartenance à l'idéal **implique** l'annulation sur les figures, mais la réciproque est plus subtile — sur les complexes, c'est l'appartenance à la *racine* de l'idéal qui caractérise l'annulation (Nullstellensatz de Hilbert). Pour trancher qu'une conclusion n'est *pas* une conséquence géométrique, le contre-exemple explicite reste l'argument décisif ; la machine non nulle + le $3$-$4$-$5$ font ici cause commune.",,,,,,,,1296ef2dd738fe00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-19,markdown,fr,ba35a4ab466a1bbb,"### §6 — Deux hypothèses : le vrai besoin, et un théorème faux
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-19,markdown,fr,ba35a4ab466a1bbb,"### §6 — Deux hypothèses : le vrai besoin, et un théorème faux
 
 Passons à un théorème à **deux** hypothèses — le régime où la base de Gröbner devient nécessaire. Énoncé candidat :
 
@@ -41047,7 +41047,7 @@ Passons à un théorème à **deux** hypothèses — le régime où la base de G
 $$H_{2a} = x_B x_C + y_B y_C \qquad H_{2b} = x_B x_D + y_B y_D \qquad C = x_C y_D - x_D y_C$$
 
 La conclusion est le produit vectoriel $\vec{AC} \wedge \vec{AD}$ : nul si et seulement si les vecteurs sont alignés.",,,,,,,,ba35a4ab466a1bbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-20,code,fr,be3a739ed461c675,"# A fixe a l'origine : six inconnues restantes
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-20,code,fr,be3a739ed461c675,"# A fixe a l'origine : six inconnues restantes
 xD, yD = sp.symbols('x_D y_D')
 H2a = xB * xC + yB * yC    # AB scalaire AC = 0
 H2b = xB * xD + yB * yD    # AB scalaire AD = 0
@@ -41060,7 +41060,7 @@ G3 = sp.groebner([H2a, H2b], xB, yB, xC, yC, xD, yD, order='lex')
 print(""G3 ="", G3)
 reste3 = G3.reduce(CONCL)[1]
 print(""reste de CONCL :"", reste3, ""| nul ?"", reste3 == 0)",,,,,,,,be3a739ed461c675,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-21,markdown,fr,bd2cf53b52d59fd7,"### Lecture du résultat — l'échec est informatif
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-21,markdown,fr,bd2cf53b52d59fd7,"### Lecture du résultat — l'échec est informatif
 
 Le reste est non nul : la machine **ne démontre pas** l'alignement à partir des seules hypothèses. Mais lisez la base :
 
@@ -41072,10 +41072,10 @@ Le troisième élément contient **la conclusion elle-même, multipliée par $y_
 > Sheydvasser recommande, en principe 2, de *situer un échec dans son réseau de concepts*. Ici, la base de Gröbner $G_3$ ne démontre pas l'alignement à partir des seules hypothèses, mais elle exhibe **la conclusion elle-même** dans la base — c'est exactement l'inverse d'un mur silencieux : l'échec *dit quelque chose*. C'est le geste « lire structurellement » qu'elle défend à l'article 1 : un polynôme dans une base de Gröbner n'est pas juste un terme technique, c'est une position dans un réseau qui révèle où la preuve *manque*.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/the-importance-of-understanding*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-05_the-importance-of-understanding.html*",,,,,,,,bd2cf53b52d59fd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-22,code,fr,45ddf25d36311ab3,"# Contre-exemple : B = A rend les deux hypotheses trivialement vraies
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-22,code,fr,45ddf25d36311ab3,"# Contre-exemple : B = A rend les deux hypotheses trivialement vraies
 sub_BA = {xB: 0, yB: 0, xC: 1, yC: 0, xD: 0, yD: 1}
 print(""H2a ="", H2a.subs(sub_BA), ""| H2b ="", H2b.subs(sub_BA), ""| CONCL ="", CONCL.subs(sub_BA))",,,,,,,,45ddf25d36311ab3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-23,markdown,fr,5768be0b2a084da9,"### Lecture du résultat — le théorème est faux tel qu'énoncé
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-23,markdown,fr,5768be0b2a084da9,"### Lecture du résultat — le théorème est faux tel qu'énoncé
 
 Avec $B = A$ : les deux hypothèses valent $0$ *trivialement* (le vecteur $\vec{AB}$ est nul, « perpendiculaire » à tout), et la conclusion vaut $1$ — $C = (1,0)$ et $D = (0,1)$ ne sont pas alignés avec $A$.
 
@@ -41085,7 +41085,7 @@ Le théorème géométrique, énoncé avec des mots, sous-entendait **$B \neq A$
 > Sheydvasser recommande de chercher le contre-exemple le plus simple d'abord. Ici, $B = A$ est exactement ce contre-exemple *catégorique* : il rend les deux hypothèses trivialement vraies (le vecteur $\vec{AB}$ est nul, donc perpendiculaire à tout) et la conclusion trivialement fausse. C'est le pattern Sheydvasser art. 2 : « dégénéré par construction → généraliser l'énoncé pour exclure la dégénérescence » — ici en exigeant $B \neq A$, ce que la cellule [25] fait explicitement par saturation de l'idéal.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
 > *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,5768be0b2a084da9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-24,markdown,fr,8ae8800e27d13c7c,"### §7 — L'astuce de Ritt : rendre $g$ inversible
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-24,markdown,fr,8ae8800e27d13c7c,"### §7 — L'astuce de Ritt : rendre $g$ inversible
 
 L'astuce (due à Ritt, systématisée par Wu) est d'une élégance totale : pour imposer $g \neq 0$, on adjoint à l'idéal le polynôme
 
@@ -41095,23 +41095,23 @@ où $z$ est une **nouvelle variable**. Si une figure satisfait les hypothèses e
 
 Ici $g = x_B^2 + y_B^2$ : sur les figures réelles, $g \neq 0$ signifie exactement $B \neq A$.
 \nLa cellule suivante applique le geste : elle ajoute $z \cdot g - 1$ à la liste des générateurs et réduit `CONCL` — le reste affiché dira si le théorème tient sous $B \neq A$.",,,,,,,,8ae8800e27d13c7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-25,code,fr,bc339d61152e02f5,"# Non-degenerescence B != A : rendre g = xB^2 + yB^2 inversible
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-25,code,fr,bc339d61152e02f5,"# Non-degenerescence B != A : rendre g = xB^2 + yB^2 inversible
 z = sp.symbols('z')
 g_nd = xB ** 2 + yB ** 2
 G4 = sp.groebner([H2a, H2b, z * g_nd - 1], xB, yB, xC, yC, xD, yD, z, order='lex')
 reste4 = G4.reduce(CONCL)[1]
 print(""reste de CONCL apres saturation :"", reste4)
 print(""theoreme demontre sous B != A :"", reste4 == 0)",,,,,,,,bc339d61152e02f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-26,markdown,fr,057e26c512a6a36c,"### Lecture du résultat — démontré, proprement cette fois
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-26,markdown,fr,057e26c512a6a36c,"### Lecture du résultat — démontré, proprement cette fois
 
 Reste nul : pour **toute** figure avec $B \neq A$, deux perpendiculaires à $AB$ en $A$ portent des points alignés avec $A$. Le théorème est maintenant vrai — c'est-à-dire : l'énoncé corrigé par sa non-dégénérescence est un théorème.
 
 C'est exactement le geste que la méthode de Wu (objet du 03) industrialise : énoncé, hypothèses, conclusion, non-dégénérescences découvertes par la machinerie elle-même. Notons en passant une subtilité que nous laisserons au 03 : sur les *complexes*, $x_B^2 + y_B^2 = 0$ a d'autres solutions que $B = A$ (par exemple $x_B = 1$, $y_B = i$) — la géométrie *réelle* mérite son propre traitement, et la saturation exacte de $B \neq A$ réel demande un peu plus de soin. L'esprit du geste est intact.",,,,,,,,057e26c512a6a36c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-27,markdown,fr,ba1f6678d7280a5a,"### §8 — Le prix : coût de la certitude
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-27,markdown,fr,ba1f6678d7280a5a,"### §8 — Le prix : coût de la certitude
 
 La base de Gröbner est l'outil décisionnel central de l'algèbre commutative effective — au prix d'une complexité au pire cas **doublement exponentielle** en le nombre de variables : les degrés des éléments de la base peuvent exploser. Nos exemples sont minuscules ; mesurons-les quand même, pour fixer les ordres de grandeur.
 La cellule suivante chronomètre les trois calculs — une hypothèse, deux hypothèses, deux hypothèses saturées — et affiche les trois temps en secondes.",,,,,,,,ba1f6678d7280a5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-28,code,fr,49b28ff3b7adbdee,"# Trois echelles : 1 hypothese, 2 hypotheses, 2 hypotheses + saturation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-28,code,fr,49b28ff3b7adbdee,"# Trois echelles : 1 hypothese, 2 hypotheses, 2 hypotheses + saturation
 t0 = time.perf_counter()
 _ = sp.groebner([H], xA, yA, xB, yB, xC, yC, order='lex')
 t1 = time.perf_counter()
@@ -41122,41 +41122,41 @@ t3 = time.perf_counter()
 print(""groebner, 1 hypothese (6 var)   : %.4f s"" % (t1 - t0))
 print(""groebner, 2 hypotheses (6 var)  : %.4f s"" % (t2 - t1))
 print(""groebner, sature (7 var)        : %.4f s"" % (t3 - t2))",,,,,,,,49b28ff3b7adbdee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-29,markdown,fr,bc032e4533298d5a,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-29,markdown,fr,bc032e4533298d5a,"### Lecture du résultat
 
 La sortie donne trois temps. Leur valeur change d'une exécution à l'autre : à lire ici, leur ordre et le nombre de variables. La base saturée, qui ajoute une septième variable, est la plus coûteuse des trois ; les deux idéaux à six variables, à une puis à deux hypothèses, se calculent dans le même ordre de grandeur, sans ordre stable entre eux. Tous restent de l'ordre de quelques millisecondes : nos idéaux sont des jouets. Sur des systèmes industriels — cinématique de robot, cryptographie, démonstration automatique à grande échelle — le même calcul peut prendre des heures ou saturer la mémoire, et le choix de l'ordre des variables devient un art.
 
 Pour les énoncés *géométriques*, il existe une voie structurellement plus économique : la **méthode de Wu**, fondée sur la pseudo-division et les ensembles caractéristiques, qui exploite la forme triangulaire des hypothèses géométriques. C'est l'objet du 03 — et le fil rouge continuera : le même théorème du milieu, démontré par une troisième voie.
 ",,,,,,,,bc032e4533298d5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-30,markdown,fr,bc0b2231e1e7636b,"### §9 — Exercice 1 : Pythagore appartient à l'idéal
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-30,markdown,fr,bc0b2231e1e7636b,"### §9 — Exercice 1 : Pythagore appartient à l'idéal
 
 Le 01 vérifiait $P = AB^2 + AC^2 - BC^2$ par tirages ; le certificat attendu ici est une **appartenance** : montrez que $P \in \langle H \rangle$ et lisez le coefficient.
 
 - **Étape 1.** Construisez $P$ (pensez à `sp.expand`).
 - **Étape 2.** Réduisez $P$ par la base `G`.
 - **Étape 3.** Rendez `(coefs, reste)` — le coefficient attendu est un entier.",,,,,,,,bc0b2231e1e7636b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-31,code,fr,403d57517aac98d8,"# Exercice 1 : Pythagore appartient a l'ideal
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-31,code,fr,403d57517aac98d8,"# Exercice 1 : Pythagore appartient a l'ideal
 # Etape 1 : construire P = AB^2 + AC^2 - BC^2
 # Etape 2 : reduire P par la base G
 # Etape 3 : retourner (coefs, reste)
 P_ex1 = None        # TODO etudiant : construire P
 resultat_ex1 = None  # TODO etudiant : (coefs, reste) de G.reduce(P_ex1)
 print(""Exercice 1 : P et le verdict d'appartenance"")",,,,,,,,403d57517aac98d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-32,code,fr,c389592eea033c24,"# Verification de l'exercice 1
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-32,code,fr,c389592eea033c24,"# Verification de l'exercice 1
 if resultat_ex1 is None:
     print(""Exercice 1 a completer"")
 else:
     coefs_e1, reste_e1 = resultat_ex1
     print(""coefficient :"", coefs_e1, ""| reste :"", reste_e1)
     print(""certificat P = coefficient * H attendu :"", reste_e1 == 0)",,,,,,,,c389592eea033c24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-33,markdown,fr,ca0feb44b60ab0f2,"### §10 — Exercice 2 : la machine dit non, encore
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-33,markdown,fr,ca0feb44b60ab0f2,"### §10 — Exercice 2 : la machine dit non, encore
 
 Le théorème « tout triangle rectangle est tel que $AB = BC$ » (côté et hypoténuse égaux) : testez l'appartenance de $AB^2 - BC^2$ à $\langle H \rangle$, puis produisez un contre-exemple **chiffré** — une figure rectangle où l'écart est visible.
 
 - **Étape 1.** Construisez $Q = AB^2 - BC^2$.
 - **Étape 2.** Réduisez par `G` et rendez le reste.
 - **Étape 3.** Choisissez des coordonnées rectangle (le $3$-$4$-$5$ du §5 reste disponible) et calculez $H$ et $Q$ dessus : rendez le dictionnaire de substitution.",,,,,,,,ca0feb44b60ab0f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-34,code,fr,bb8218ff09fa4eb4,"# Exercice 2 : AB = BC ?
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-34,code,fr,bb8218ff09fa4eb4,"# Exercice 2 : AB = BC ?
 # Etape 1 : construire Q = AB^2 - BC^2
 # Etape 2 : reduire par G
 # Etape 3 : contre-exemple chiffre (dictionnaire de substitution)
@@ -41164,33 +41164,33 @@ Q_ex2 = None          # TODO etudiant : construire Q
 reste_ex2 = None      # TODO etudiant : G.reduce(Q_ex2)[1]
 sub_ex2 = None        # TODO etudiant : dictionnaire {xA: ..., ..., yC: ...}
 print(""Exercice 2 : verdict d'appartenance + contre-exemple"")",,,,,,,,bb8218ff09fa4eb4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-35,code,fr,baba45440d06e746,"# Verification de l'exercice 2
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-35,code,fr,baba45440d06e746,"# Verification de l'exercice 2
 if reste_ex2 is None or sub_ex2 is None:
     print(""Exercice 2 a completer"")
 else:
     print(""reste :"", reste_ex2, ""| nul ?"", reste_ex2 == 0)
     print(""sur la figure : H ="", H.subs(sub_ex2), ""| Q ="", Q_ex2.subs(sub_ex2))",,,,,,,,baba45440d06e746,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-36,markdown,fr,a3442398ad2c6dbf,"### §11 — Exercice 3 : saturations partielles
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-36,markdown,fr,a3442398ad2c6dbf,"### §11 — Exercice 3 : saturations partielles
 
 La saturation du §7 imposait $x_B^2 + y_B^2 \neq 0$ d'un seul geste. On peut viser plus fin : saturer par $x_B$ **seul** ($z \cdot x_B - 1$, c'est-à-dire $x_B \neq 0$), puis par $y_B$ seul.
 
 - **Étape 1.** Construisez les deux bases saturées et réduisez `CONCL` par chacune : rendez les deux restes.
 - **Étape 2.** Réflexion (à écrire en commentaire dans la cellule) : la première saturation démontre le théorème sur la zone $x_B \neq 0$ seulement. Vérifiez ce que valent les hypothèses et la conclusion quand $x_B = 0$ mais $y_B \neq 0$ — que force $H_{2a}$ sur $y_C$, $H_{2b}$ sur $y_D$ ? La conclusion tient-elle quand même ?
 - **Étape 3.** Concluez : pourquoi la saturation complète du §7 reste-t-elle le bon geste unique ?",,,,,,,,a3442398ad2c6dbf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-37,code,fr,0deafc414f221e76,"# Exercice 3 : saturations partielles z*x_B - 1 et z*y_B - 1
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-37,code,fr,0deafc414f221e76,"# Exercice 3 : saturations partielles z*x_B - 1 et z*y_B - 1
 # Etape 1 : les deux bases et les deux restes de CONCL
 # Etape 2 : que se passe-t-il sur la zone x_B = 0, y_B != 0 ?
 # Etape 3 : pourquoi la saturation complete est-elle le geste general ?
 reste_part1 = None  # TODO etudiant : reste de CONCL par groebner([H2a, H2b, z*xB - 1])
 reste_part2 = None  # TODO etudiant : reste de CONCL par groebner([H2a, H2b, z*yB - 1])
 print(""Exercice 3 : deux saturations partielles"")",,,,,,,,0deafc414f221e76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,code-02-38,code,fr,2e942fc4ba672282,"# Verification de l'exercice 3
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-38,code,fr,2e942fc4ba672282,"# Verification de l'exercice 3
 if reste_part1 is None or reste_part2 is None:
     print(""Exercice 3 a completer"")
 else:
     print(""reste avec z*x_B - 1 :"", reste_part1, ""| nul ?"", reste_part1 == 0)
     print(""reste avec z*y_B - 1 :"", reste_part2, ""| nul ?"", reste_part2 == 0)",,,,,,,,2e942fc4ba672282,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,cell-02-39,markdown,fr,680f9548ed48f8aa,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-39,markdown,fr,680f9548ed48f8aa,"## Conclusion
 
 | Question | Outil | Verdict mesuré |
 |---|---|---|
@@ -41660,11 +41660,11 @@ Ce notebook a construit, à partir de zéro, le cœur de la méthode de Wu :
 ***
 
 *Notebook de la série Geometry — SymbolicAI. Fait partie du cycle complet du raisonnement vérifiable du dépôt CoursIA.*",,,,,,,,9a70430e5e2f99c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-00,markdown,fr,a7b3a87f077364ed,"# Geometry 03b — Décomposition de Ritt et composantes dégénérées
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-00,markdown,fr,930c182c84166178,"# Geometry 03b — Décomposition de Ritt et composantes dégénérées
 
 **Public : Licence** — accrétion de la troisième étape de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie. C'est l'accrétion de recherche de [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) : le chemin principal reste lisible sans ouvrir cette lettre.
 
-**Ce que ce notebook suppose.** [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) : pseudo-division `prem`, ensemble caractéristique (basic-set de Chou), test de Wu, conditions de non-dégénérescence lues sur les *initiales*. Et [Geometry-01](Geometry-01-From-Figure-To-Equation.ipynb) pour la vérification numérique sur figures aléatoires ; la série SMT/Z3 pour le contexte solveur.
+**Ce que ce notebook suppose.** [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) : pseudo-division `prem`, ensemble caractéristique (basic-set de Chou), test de Wu, conditions de non-dégénérescence lues sur les *initiales*. Et [Geometry-01](Geometry-01-From-Figure-To-Equation-Python.ipynb) pour la vérification numérique sur figures aléatoires ; la série SMT/Z3 pour le contexte solveur.
 
 **Le problème posé.** Sur le **théorème du papillon** (T2), le test de Wu du 03 rend un reste **non nul** : il ne prouve rien. Le 03 explique alors, en prose, que la variété est *réductible* et que la **décomposition de Ritt** est « la brique manquante ». Ce notebook prend cette explication au sérieux et la **met à l'épreuve** — y compris là où elle se révèle incomplète.
 
@@ -41672,7 +41672,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomp
 
 1. la conclusion $g_2$ du 03 n'est pas l'énoncé géométrique : c'est cet énoncé **après chasse au dénominateur commun** — et le dénominateur est exactement le lieu où les points $X$ et $Y$ cessent d'exister (§1-2) ;
 2. le mécanisme de la scission de Ritt, construit sur un système conçu pour le déclencher — **puis la mesure de ce qu'il donne sur le papillon** : ses initiales sont *irréductibles*, la scission **ne s'y déclenche pas**, et c'est une information, pas un échec (§3) ;
-3. la distinction qui manquait au 03 : sur le bord dégénéré, l'énoncé n'est pas **faux**, il est **muet** — $X$ part à l'infini, et un test global ne sait pas faire la différence (§4-5).",,,,,,,,a7b3a87f077364ed,,,,,,,,,,,,,,,
+3. la distinction qui manquait au 03 : sur le bord dégénéré, l'énoncé n'est pas **faux**, il est **muet** — $X$ part à l'infini, et un test global ne sait pas faire la différence (§4-5).",,,,,,,,930c182c84166178,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-01,markdown,fr,c6a9d7c37b32791f,"## Plan
 
 | § | Contenu | Livrable |
@@ -41974,11 +41974,11 @@ print(""   terme 2 : (c1*b2 - c2*b1) * (d2 - a2)   ->  porte (d2 - a2)"")
 print(""Sur la strate doublement degeneree, les DEUX termes meurent : aucun rendement."")
 print(""Ce zero est donc TRIVIAL (structurel) -- ce n'est PAS un certificat de theoreme :"")
 print(""il dit seulement que le test ne peut plus rien y contredire."")",,,,,,,,f6489802e5428533,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-20,markdown,fr,bc222a8470e3740f,"## 5. Ce qui survit : le lieu non dégénéré
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-20,markdown,fr,e03cd108314f939b,"## 5. Ce qui survit : le lieu non dégénéré
 
-Le bilan du §4 n'est pas un échec de la méthode — c'est une **restriction implicite de l'énoncé**. Reste à établir la moitié positive : là où les deux dénominateurs ne s'annulent pas, la conclusion **tient**. C'est un énoncé de zéro de polynôme sur un ouvert — exactement le cadre où [Geometry-01](Geometry-01-From-Figure-To-Equation.ipynb) a introduit la vérification de Schwartz–Zippel.
+Le bilan du §4 n'est pas un échec de la méthode — c'est une **restriction implicite de l'énoncé**. Reste à établir la moitié positive : là où les deux dénominateurs ne s'annulent pas, la conclusion **tient**. C'est un énoncé de zéro de polynôme sur un ouvert — exactement le cadre où [Geometry-01](Geometry-01-From-Figure-To-Equation-Python.ipynb) a introduit la vérification de Schwartz–Zippel.
 
-400 figures tirées au hasard sur le lieu non dégénéré ; on mesure $|x_X + y_Y|$, qui vaut $|g_2 / \text{den}|$ :",,,,,,,,bc222a8470e3740f,,,,,,,,,,,,,,,
+400 figures tirées au hasard sur le lieu non dégénéré ; on mesure $|x_X + y_Y|$, qui vaut $|g_2 / \text{den}|$ :",,,,,,,,e03cd108314f939b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,g03b-21,code,fr,79feebc9fcf9e169,"import math, random
 random.seed(7)
 
@@ -49248,19 +49248,19 @@ print(""Deux ouverts suffisent : D(2) union D(3) couvre Spec Z entier."")
 print(""Critere general : la famille couvre si et seulement si le pgcd vaut 1,"")
 print(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."")
 print(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."")",,,,,,,,8d7bbe9216764ff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,def7d6f9f9352424,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,d3785932022c6eea,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [Lean-15](Lean-15-Grothendieck-Tribute.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
 | # | Mouvement | Briques | Ce que le lecteur voit |
 |---|---|---|---|
-| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
+| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [Lean-15](Lean-15-Grothendieck-Tribute.ipynb), [15b](Lean-15b-Lean-Grothendieck.ipynb), [15c](Lean-15c-Lean-Grothendieck-Companion.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [Lean-15](Lean-15-Grothendieck-Tribute.ipynb) (trois fragilites), [Serre100/07](Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) (contre-exemple Terjanian), [Serre100/08](Serre100/08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
 | 4 | **Les correspondances** -- le charme | [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb), [04](Serre100/04-lemme-yoneda-categories-finies.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,def7d6f9f9352424,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,d3785932022c6eea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb,c37,code,fr,984e07b50eb81789,"fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 6.4))
 
 # --- Panneau gauche : la maree montante (le style de Grothendieck) ---
@@ -57888,9 +57888,9 @@ Trois choses, dans cet ordre :
 Cette forme — un capstone à la racine qui présente la sous-série et cite son lake, le dossier qui porte les carnets, le lake qui porte les preuves — est **l'escalier** que la série applique à ses sous-séries : le parcours principal garde une entrée explicite vers chacune, sans que le lecteur ait à en connaître l'existence par ailleurs. Le même escalier descend ici vers la sous-série sœur [`Riemann200/`](Riemann200/README.md) — née du bicentenaire de Riemann, où le mémoire de 1859 devient produit eulérien mesuré et premiers zéros vérifiés comme zéros — avec son lake compagnon [`riemann200_lean/`](Riemann200/riemann200_lean/) qui en porte le versant preuves (`Memoire1859`, `LiminfForme`) face à Mathlib.
 
 **Pour continuer** : [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) pour l'environnement Lean, [Lean-06-Mathlib-Essentials-Lean](Lean-06-Mathlib-Essentials-Lean.ipynb) pour les fondations Mathlib que le carnet 08 suppose, et le [README de la série](README.md) pour le parcours complet.",,,,,,,,ef5d48d5af5b2958,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,1daee616,markdown,fr,9e6a467b0340a102,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,1daee616,markdown,fr,3b355c5615adf4cb,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau
 
-**Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
+**Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
 **Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](Lean-37-Capstone-Serre100.ipynb) | [Lean-39 Capstone GOL >>](Lean-39-Capstone-GOL.ipynb) | [jumeau C#](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb)
 
 La sous-série **Geometry** regarde cinq fois le même théorème — le milieu de
@@ -57900,7 +57900,7 @@ calcule comme le fait le 01, puis monte marche par marche jusqu'à la preuve for
 du lake companion [`geometry_lean`](Geometry/geometry_lean/).
 
 Chaque marche **double un notebook** de la sous-série et dit ce qu'elle ajoute —
-et ce qu'elle ne garantit pas encore.",,,,,,,,9e6a467b0340a102,,,,,,,,,,,,,,,
+et ce qu'elle ne garantit pas encore.",,,,,,,,3b355c5615adf4cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,d29e66a1,markdown,fr,2cde557b90ee1ed2,"## 0. Le problème : quatre méthodes, quatre garanties
 
 Le même énoncé peut être « vérifié » de plusieurs façons, et le mot **prouvé** ne veut
@@ -57917,14 +57917,14 @@ L'escalier descend de la figure jusqu'au noyau, et à chaque marche on note **ce
 gagné** et **ce qui reste hors de portée**. C'est la question que la position 05 du
 programme gradué ([#17544](https://github.com/jsboige/CoursIA/issues/17544)) met en
 scène : *que garantit « prouvé par Gröbner » ?*",,,,,,,,2cde557b90ee1ed2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,796e5604,markdown,fr,9267b142d99fbb87,"## 1. Marche 1 — la figure devient un exemple calculé
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,796e5604,markdown,fr,963b95b3f4977591,"## 1. Marche 1 — la figure devient un exemple calculé
 
-*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb), section 1)*
+*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 1)*
 
 Le triangle `ABC` est rectangle en `A`. On place `A` à l'origine, `B` sur l'axe des
 abscisses, `C` sur l'axe des ordonnées : `B = (b, 0)`, `C = (0, c)`, avec `b, c > 0`.
 Le milieu de l'hypoténuse `[BC]` est `M = (b/2, c/2)`. L'énoncé du fil rouge :
-`MA = MB = MC`.",,,,,,,,9267b142d99fbb87,,,,,,,,,,,,,,,
+`MA = MB = MC`.",,,,,,,,963b95b3f4977591,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,769ba87c,code,fr,86f65988045877e8,"# Marche 1 : un triangle, trois distances, une egalite constatee.
 import numpy as np
 
@@ -57953,14 +57953,14 @@ ce que fait le 01 sur un exemple.
 Mais un exemple n'est pas un théorème : rien ici ne dit que l'égalité tient pour
 **tous** les triangles rectangles, ni même pour un autre triangle que celui-ci.
 La marche suivante remplace les nombres par des symboles.",,,,,,,,91eb63a6bb642d0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,f4a4e4c1,markdown,fr,6a62e92b6021192c,"## 2. Marche 2 — le même calcul, pour tout triangle
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,f4a4e4c1,markdown,fr,8b4035f62b3e0f48,"## 2. Marche 2 — le même calcul, pour tout triangle
 
-*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb), section 2 ;
+*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 2 ;
 prépare [Geometry-02](https://github.com/jsboige/CoursIA/issues/17544))*
 
 On refait la marche 1 en gardant `b` et `c` **symboliques**. `sympy` calcule les trois
 carrés de distances et simplifie leurs différences : si elles sont identiquement nulles,
-l'égalité n'est plus un accident numérique du triangle choisi.",,,,,,,,6a62e92b6021192c,,,,,,,,,,,,,,,
+l'égalité n'est plus un accident numérique du triangle choisi.",,,,,,,,8b4035f62b3e0f48,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb,15e370eb,code,fr,25eec0f2d849baea,"# Marche 2 : les memes distances, en symbolique.
 import sympy as sp
 
@@ -74357,72 +74357,72 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW.ipynb,eecd3a68,m
 4. **Section 4** — synthèse mesurée en un seul tableau, puis trois exercices.
 
 **Convention d'encodage.** Une coloration des arêtes de $K_n$ est un tuple de $\binom{n}{2}$ bits — le bit de l'arête $(i,j)$ vaut 1 si elle est rouge, 0 si elle est bleue —, exactement la variable `bits` des cellules de code ; sur $[1,n]$, c'est un tuple de $n$ bits. **Prérequis** : dénombrement (coefficients binomiaux) et probabilités élémentaires (espérance, linéarité).",,,,,,,,e9e2a7c7e4ad0314,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,95e7b9b4,markdown,fr,cf7e22fe23019458,"**Navigation** : [Index](README.md) | [Geometry-02 — De l'équation à la preuve >>](Geometry-02-From-Equation-To-Proof.ipynb)
-",,,,,,,,cf7e22fe23019458,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,lecture-02-03,markdown,fr,3dbb66cb953ad477,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,95e7b9b4,markdown,fr,a4a215d231cae3ce,"**Navigation** : [Index](README.md) | [Geometry-02 — De l'équation à la preuve >>](Geometry-02-From-Equation-To-Proof-Python.ipynb)
+",,,,,,,,a4a215d231cae3ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,lecture-02-03,markdown,fr,3dbb66cb953ad477,"### Lecture du résultat
 
 La sortie imprime les versions de Python et de sympy qui ont produit les sorties commitées ci-dessous. Elles ne sont pas recopiées ici : elles changent quand l'environnement de la machine est mis à jour. Tout ce notebook est déterministe — aucun tirage aléatoire : réexécuté avec les mêmes versions, il redonne exactement les mêmes polynômes et les mêmes verdicts. Seuls les temps de la section 8 varient d'une exécution à l'autre.
 ",,,,,,,,3dbb66cb953ad477,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,029e9db0,markdown,fr,14501152af770665,"### §12 — La décision réelle (Z3) : un autre organe, une même question
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,029e9db0,markdown,fr,14501152af770665,"### §12 — La décision réelle (Z3) : un autre organe, une même question
 
 Tout ce que le carnet a décidé jusqu'ici l'a été par bases de Gröbner : c'est une décision **algébrique**, menée dans la clôture algébrique — l'univers des **complexes**. La question « le théorème $H \Rightarrow g$ tient-il ? » y est tranchée par l'appartenance de $g$ à l'idéal $\langle H \rangle$.
 
 Il existe un *autre* organe pour la même question, qui tranche **sur les réels** : le solveur **Z3** (théorie des corps ordonnés réels). Il ne construit pas de certificat algébrique — il *décide* la validité réelle, et, quand le théorème est faux, il **renvoie le contre-exemple lui-même** : un point réel concret, exact. Le module `real_geometry_bridge.py` de cette série l'encapsule.
 Trois démonstrations suivent : le verdict réel sur le théorème du milieu (§12.1), le témoin trouvé par Z3 puis vérifié dans sympy (§12.2), et le discriminant des coniques (§12.3).",,,,,,,,14501152af770665,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,18c7580e,code,fr,b7696f6250470649,"import sys
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,18c7580e,code,fr,b7696f6250470649,"import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))   # le module est dans le dossier du carnet
 
 import real_geometry_bridge as rbg
 print(""organe Z3 pret :"", Path(rbg.__file__).name)",,,,,,,,b7696f6250470649,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,lecture-02-40,markdown,fr,934cb5628ff9122d,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,lecture-02-40,markdown,fr,934cb5628ff9122d,"### Lecture du résultat
 
 La sortie affiche `organe Z3 pret : real_geometry_bridge.py` : le pont vers Z3 est chargé depuis le dossier du carnet. La section 12 peut maintenant appeler `rbg.decide_real(...)` pour trancher la même question sur les **réels** — le second organe de décision, à côté du certificat algébrique des §2-§8.",,,,,,,,934cb5628ff9122d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,f354f101,markdown,fr,bb95abcc40215682,"#### 12.1 — Le théorème du milieu, vu des réels
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,f354f101,markdown,fr,bb95abcc40215682,"#### 12.1 — Le théorème du milieu, vu des réels
 
 Même fil rouge : $H$ (angle droit en $A$) et $C_1$ (milieu de l'hypoténuse, équidistant de $A$ et $B$). On pose la question *des réels* : existe-t-il une configuration **réelle** où $H = 0$ mais $C_1 \neq 0$ ?
 
 Une remarque de lecture avant de lancer la décision : sur ce fil rouge, la conclusion $C_1$ **coïncide** avec l'hypothèse $H$ — le carnet l'établit plus loin en écrivant $C_1 = 1 \cdot H$. Le verdict rendu ci-dessous est donc exact, mais il ne met pas le décideur à l'épreuve : il réfute $H = 0 \wedge H \neq 0$, insatisfiable par construction. Le cas qui **discrimine** est le §12.2, où la conclusion est distincte de l'hypothèse et où la machine doit réellement chercher.
 ",,,,,,,,bb95abcc40215682,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,2ed63990,code,fr,20c95dd1fa413c3e,"# Le meme theoreme, decide sur les reels par l'organe Z3
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,2ed63990,code,fr,20c95dd1fa413c3e,"# Le meme theoreme, decide sur les reels par l'organe Z3
 v_pos = rbg.decide_real([H], C1, [xA, yA, xB, yB, xC, yC])
 print(""C1 payee par H, sur les reels :"", v_pos)",,,,,,,,20c95dd1fa413c3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,lecture-02-42,markdown,fr,b3f6b415b01e9bb6,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,lecture-02-42,markdown,fr,b3f6b415b01e9bb6,"### Lecture du résultat
 
 La sortie rend le verdict de Z3 sur les réels : `C1 payee par H, sur les reels : VALID — aucun contre-exemple reel`. Aucune figure réelle ne satisfait $H = 0$ en violant $C_1$ — exactement ce que le certificat $C_1 = 1 \cdot H$ du §2 prédisait. Le cas où le décideur doit réellement chercher un point, c'est le §12.2 ci-dessous.",,,,,,,,b3f6b415b01e9bb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,40e8de9f,markdown,fr,08863f332b782d73,"#### 12.2 — Quand la machine dit non, elle *trouve* le témoin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,40e8de9f,markdown,fr,08863f332b782d73,"#### 12.2 — Quand la machine dit non, elle *trouve* le témoin
 
 Au §5, le contre-exemple 3-4-5 était **choisi à la main**. Ici, on demande à Z3 de le *trouver* : il renvoie un point réel qui satisfait $H$ et viole $C_{iso}$ (rectangle $\Rightarrow$ isocèle). Sans contrainte, le point le plus « facile » est dégénéré (points coïncidents) — on écarte ce cas en imposant la non-dégénérescence $B \neq A$ et $C \neq A$, le même geste que les §6-7.",,,,,,,,08863f332b782d73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,1e1b893a,code,fr,9257abec43c2f95b,"# Non-degenerescence : B != A et C != A (sinon Z3 rend un temoin degénéré)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,1e1b893a,code,fr,9257abec43c2f95b,"# Non-degenerescence : B != A et C != A (sinon Z3 rend un temoin degénéré)
 nd = [(xB - xA) ** 2 + (yB - yA) ** 2,
       (xC - xA) ** 2 + (yC - yA) ** 2]
 v_neg = rbg.decide_real([H], Ciso, [xA, yA, xB, yB, xC, yC], assumptions=nd)
 print(""rectangle -> isocèle, sur les reels :"", v_neg)
 print(""temoin trouve par Z3 :"", v_neg.witness)",,,,,,,,9257abec43c2f95b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,703398a7,code,fr,43a8e6f1aa57a6d5,"# Le temoin est VERIFIE : on le substitue dans les expressions sympy
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,703398a7,code,fr,43a8e6f1aa57a6d5,"# Le temoin est VERIFIE : on le substitue dans les expressions sympy
 w = v_neg.witness
 print(""H    ="", H.subs(w), ""   (hypothèse satisfaite : angle droit)"")
 print(""Ciso ="", Ciso.subs(w), ""   (conclusion violée : non isocele)"")",,,,,,,,43a8e6f1aa57a6d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,lecture-02-45,markdown,fr,f918c5e4f16f837f,"### Lecture du résultat — le témoin, vérifié
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,lecture-02-45,markdown,fr,f918c5e4f16f837f,"### Lecture du résultat — le témoin, vérifié
 
 Deux sorties se lisent ensemble. La cellule précédente a rendu `INVALID — temoin reel exact` et exhibé le point trouvé par Z3 : `{x_A: 0, y_A: 0, x_B: -1, y_B: 0, x_C: 0, y_C: -2}`. La cellule courante le re-substitue dans les expressions sympy : `H = 0` (l'angle droit est bien satisfait) et `Ciso = -3` (la conclusion est bien violée). Le témoin n'est donc pas pris sur parole : il est **vérifié indépendamment** dans l'algèbre symbolique, et les deux organes se contrôlent l'un l'autre.
 ",,,,,,,,f918c5e4f16f837f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,525ef20c,markdown,fr,29278d374eb3ddb0,"#### 12.3 — Réels vs complexes : le discriminant d'une conique
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,525ef20c,markdown,fr,29278d374eb3ddb0,"#### 12.3 — Réels vs complexes : le discriminant d'une conique
 
 Le §7 a laissé la subtilité *réelle/complexes* en suspend. Une conique quadratique $a x^2 + b x y + c y^2 = 0$ porte son classifieur dans le **discriminant** $\Delta = b^2 - 4ac$ : $\Delta \ge 0$ elle se factorise sur $\mathbb{R}$, $\Delta < 0$ elle ne se factorise que sur $\mathbb{C}$. L'organe Z3 **vérifie** la lecture symbolique — existe-t-il un point réel non nul sur la conique ?",,,,,,,,29278d374eb3ddb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,01a69e95,code,fr,287310d06019c3bf,"x, y = sp.symbols('x y')
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,01a69e95,code,fr,287310d06019c3bf,"x, y = sp.symbols('x y')
 for label, q in [(""croisee  x^2 - y^2"", x**2 - y**2),
                  (""cercle   x^2 + y^2"", x**2 + y**2)]:
     d = rbg.conic_discriminant(q, x, y)
     print(f""{label:18}  delta = {int(d.delta):>3}   {d.kind:12}   ""
           f""point reel non nul : {d.has_real_point}"")",,,,,,,,287310d06019c3bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,ff3a3967,markdown,fr,aea5e49c5c5b290b,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,ff3a3967,markdown,fr,aea5e49c5c5b290b,"### Lecture du résultat
 
 Deux organes, une même question. La base de Gröbner **certifie** l'appartenance — un calcul algébrique valant sur les **complexes** ; Z3 **décide** la validité sur les **réels**, et il *produit* le contre-exemple au lieu de le supposer. Le témoin qu'il rend s'avère **vérifiable de l'autre côté** : substitué dans les expressions sympy, il satisfait bien l'hypothèse et viole bien la conclusion — les deux organes s'accordent, chacun dans son univers.
 
 On y retrouve, en filigrane, le thème des §6-7 : le contre-exemple le plus « facile » pour le solveur est le *dégénéré* (points coïncidents), et c'est précisément la non-dégénérescence $B \neq A$ — rendue algébrique par la saturation de Ritt — qui l'écarte. La frontière réelle/complexes, quant à elle, n'est plus une intuition : le discriminant la **mesure**, et Z3 la **confirme**.
 \n\nSur les deux coniques du §12.3, la sortie tranche en chiffres : `croisee  x^2 - y^2` donne `delta = 4`, `hyperbolique`, `point reel non nul : True` ; `cercle  x^2 + y^2` donne `delta = -4`, `elliptique`, `point reel non nul : False`. Le signe du discriminant décide bien de l'existence d'un point réel non nul : la croix se factorise sur $\mathbb{R}$, le cercle non.",,,,,,,,aea5e49c5c5b290b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,7548aaaa,markdown,fr,0d12525c98b139a3,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,7548aaaa,markdown,fr,0d12525c98b139a3,"## Conclusion
 
 | Question | Outil | Verdict mesuré |
 |---|---|---|
@@ -74487,13 +74487,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-
 
 </details>
 ",,,,,,,,f000649194a27d15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,f922405e94643aab,"### Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,8bf3284c4bbca1b9,"### Pour aller plus loin
 
-- **Reprendre le fil rouge par trois méthodes** : [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation.ipynb), [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof.ipynb) et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) donnent les trois regards dont ce carnet mesure le pont avec le noyau.
+- **Reprendre le fil rouge par trois méthodes** : [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation-Python.ipynb), [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) donnent les trois regards dont ce carnet mesure le pont avec le noyau.
 - **Explorer les accrétions** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) formalise les conditions de non-dégénérescence ; [Geometry-03b — Décomposition de Ritt](Geometry-03b-Ritt-Decomposition-Python.ipynb) poursuit l'élimination ; [Geometry-04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) et [Geometry-04b — IMO-AG-30](Geometry-04b-IMO-AG-30-Python.ipynb) relient le calcul algébrique au raisonnement synthétique.
 - **Entrer dans le lac** : [Lean-38 — Capstone Geometry Lean/Python](../Lean-38-Capstone-Geometry-Lean-Python.ipynb) est l'escalier d'entrée déjà cité ; le [README de `geometry_lean`](geometry_lean/README.md) documente les modules et leur vérification, dont le pont Gröbner et la décomposition de Ritt.
 - **Comparer avec un autre organe de décision** : la série [SMT/Z3](../../SMT/README.md) rend une décision sous contraintes et produit des contre-exemples — une autre manière de faire vérifier un raisonnement par une machine, complémentaire du certificat algébrique et du terme de preuve.
-",,,,,,,,f922405e94643aab,,,,,,,,,,,,,,,
+",,,,,,,,8bf3284c4bbca1b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb,23386bd0,markdown,fr,5f2a9b90b2083cc1,"### Lecture du résultat
 
 SnapPy triangule le complémentaire de `4_1` en **deux tétraèdres idéaux**, et rend pour chacun une forme `z = 0.5 + 0.866...i` — aux erreurs d'arrondi près (`0.49999999999999956+0.8660254037844379j` et sa voisine), c'est `e^{i.pi/3}`, la racine sixième de l'unité : le tétraèdre **idéal régulier**. Le volume par tétraèdre (`1.0149416064096537`) est déjà imprimé par le moteur : c'est le volume de Bloch-Wigner `D(e^{i.pi/3})`, que la section 2 recalculera de zéro par une voie indépendante. Les deux tétraèdres portent des formes voisines mais distinctes au dernier bit (l'une `z`, l'autre son image par `z -> 1/(1-z)` à l'arrondi près) : ce ne sont pas deux copies d'un même hasard, c'est la contrainte de raccordement qui s'annonce déjà dans les valeurs.",,,,,,,,5f2a9b90b2083cc1,,,,,,,,,,,,,,,
@@ -84762,8 +84762,8 @@ Le pont avec la théorie de Galois est ailleurs, et il est structurel : la compl
 
 **Pour aller plus loin** : [GALOIS-01 (jumeau Python)](GALOIS-01-Probleme-Inverse-M23-Python.ipynb) pour l'histoire, les attributions, le design de Witt et le polynôme ; [l'index de la série](README.md).
 ",,,,,,,,5651c28170815e2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,e990aa96,markdown,fr,9b9e61c6dc62874b,## 8. Exemples guides et exercices,,,,,,,,9b9e61c6dc62874b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,8a17d8fd,markdown,fr,b6052c6127b5ee6f,"### Exemple guide 1 — Pythagore par la même méthode
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,e990aa96,markdown,fr,9b9e61c6dc62874b,## 8. Exemples guides et exercices,,,,,,,,9b9e61c6dc62874b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,8a17d8fd,markdown,fr,b6052c6127b5ee6f,"### Exemple guide 1 — Pythagore par la même méthode
 
 > *Résolution de* **Daphneej91** *(TP2 IA, groupe G03)*.
 
@@ -84772,7 +84772,7 @@ Le théorème de Pythagore est un autre habitué des triangles rectangles. La r�
 > **Énoncé.** Dans un triangle rectangle en $A$ : $AB^2 + AC^2 = BC^2$.
 
 L'identité est vérifiée exactement sur les 10 000 figures tirées — un test qui *confirme* Pythagore, sans en constituer la preuve (celle-ci attend le Geometry-02).",,,,,,,,b6052c6127b5ee6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c32fff60,code,fr,d6fd013b9b0e44e3,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c32fff60,code,fr,d6fd013b9b0e44e3,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
 # Exercice 1 : Pythagore comme identite polynomiale sur les memes figures
 
 xA, yA, xB, yB, xC, yC = sp.symbols('xA yA xB yB xC yC')
@@ -84791,7 +84791,7 @@ evalP = sp.lambdify((xA, yA, xB, yB, xC, yC), P, 'numpy')
 Pv = evalP(xA_, yA_, xB_, yB_, xC_, yC_)
 print(f""{N} triangles rectangles (coordonnees entieres, longueurs AB et AC independantes)"")
 print(f""max |P| = {np.abs(Pv).max():.1f}   (AB^2+AC^2−BC^2 , attendu : 0)"")",,,,,,,,d6fd013b9b0e44e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,bdb29329,markdown,fr,323e188f876b3bdb,"### Exercice 1 — La médiane vers l'hypoténuse
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,bdb29329,markdown,fr,323e188f876b3bdb,"### Exercice 1 — La médiane vers l'hypoténuse
 
 Un autre théorème des triangles rectangles met en jeu le milieu de l'hypoténuse :
 
@@ -84801,12 +84801,12 @@ Un autre théorème des triangles rectangles met en jeu le milieu de l'hypoténu
 1. Écrire le polynôme $P \equiv 4\,AM^2 - BC^2$ avec $M = \big(\frac{x_B+x_C}{2}, \frac{y_B+y_C}{2}\big)$ — une identité distincte de celle de Pythagore.
 2. L'évaluer sur les tirages de la section 3 avec `lambdify`.
 3. Vérifier que `max |P|` est exactement nul, et interpréter ce que cela dit du cercle circonscrit au triangle rectangle.",,,,,,,,323e188f876b3bdb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,5e55988b,code,fr,3d8881c08357d576,"# Exercice 1 : la mediane vers l'hypotenuse (4*AM^2 - BC^2)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,5e55988b,code,fr,3d8881c08357d576,"# Exercice 1 : la mediane vers l'hypotenuse (4*AM^2 - BC^2)
 # TODO etudiant : definir le polynome 4*AM^2 - BC^2 (M milieu de [BC]) avec sympy,
 # puis l'evaluer sur les tirages de la section 3.
 # Indice : M = ((xB+xC)/2, (yB+yC)/2) ; reutiliser le pattern lambdify de la section 3.
 print(""Exercice a completer"")",,,,,,,,3d8881c08357d576,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,278130b2,markdown,fr,120065ec5b0410e1,"### Exemple guide 2 — Un énoncé « parfois vrai »
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,278130b2,markdown,fr,120065ec5b0410e1,"### Exemple guide 2 — Un énoncé « parfois vrai »
 
 > *Résolution de* **Daphneej91** *(TP2 IA, groupe G03)*.
 
@@ -84815,7 +84815,7 @@ La section 4 a laissé entrevoir des énoncés ni toujours ni jamais vrais. La r
 > **Énoncé.** Dans un triangle $ABC$ rectangle en $A$, le milieu $M$ de $[BC]$ est équidistant du milieu $M'$ de $[AB]$ et du milieu $M''$ de $[AC]$.
 
 L'énoncé n'est validé que sur une petite fraction des figures (≈ 5 %) : celles où le triangle est **isocèle** en $A$ ($AB = AC$). C'est le portrait exact d'un énoncé « parfois vrai ».",,,,,,,,120065ec5b0410e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,e836b7af,code,fr,850fd06bf556bcfc,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,e836b7af,code,fr,850fd06bf556bcfc,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
 # Exercice 2 : taux de validation d'un enonce parfois vrai
 # Indice : comparer |AB| et |AC| sur les figures validantes ; afficher 2-3 de ces figures.
 from math import sqrt
@@ -84856,7 +84856,7 @@ for i in indices_valides[:3]:
     print(f""\nTriangle {i} :"")
     print(f""  AB = {AB_abs}, AC = {AC_abs}"")
 #On remarque que les figures valident lorque le triangle est isocele.",,,,,,,,850fd06bf556bcfc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,26ae0128,markdown,fr,0ff68e076a67122a,"### Exercice 2 — Un énoncé toujours faux (témoin négatif)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,26ae0128,markdown,fr,0ff68e076a67122a,"### Exercice 2 — Un énoncé toujours faux (témoin négatif)
 
 L'exemple guide 2 montrait un énoncé *parfois* vrai. Étudions l'autre régime, celui d'un énoncé *jamais* vrai :
 
@@ -84866,12 +84866,12 @@ L'exemple guide 2 montrait un énoncé *parfois* vrai. Étudions l'autre régime
 1. Écrire le polynôme $P \equiv AB^2 - BC^2$ et l'évaluer sur les tirages de la section 3.
 2. Compter la fraction de figures où $P = 0$ exactement.
 3. Confronter ce taux — cette fois **réellement 0 %**, car $AB = BC$ est géométriquement impossible dans un triangle rectangle — au taux d'environ 5 % de l'exemple guide 2 ($AB = AC$, le triangle isocèle) : que sépare-t-il entre « parfois vrai » et « toujours faux » ?",,,,,,,,0ff68e076a67122a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c515e517,code,fr,fd10201b07a1ba57,"# Exercice 2 : enonce toujours faux (AB = BC dans un triangle rectangle)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c515e517,code,fr,fd10201b07a1ba57,"# Exercice 2 : enonce toujours faux (AB = BC dans un triangle rectangle)
 # TODO etudiant : ecrire P = AB^2 - BC^2, l'evaluer sur les tirages, montrer que la
 # fraction de figures ou P == 0 est (presque) nulle.
 # Indice : comme en Exemple guide 2, compter np.abs(Pv) == 0 ; comparer le taux a 5 %.
 print(""Exercice a completer"")",,,,,,,,fd10201b07a1ba57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,f7035721,markdown,fr,a8a01d8b1fdc10bb,"### Exemple guide 3 — Schwartz–Zippel sous contrainte
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,f7035721,markdown,fr,a8a01d8b1fdc10bb,"### Exemple guide 3 — Schwartz–Zippel sous contrainte
 
 > *Résolution de* **Daphneej91** *(TP2 IA, groupe G03)*.
 
@@ -84881,7 +84881,7 @@ La borne du lemme suppose un tirage **uniforme**. La résolution ci-dessous mesu
 - tirage **biaisé**, concentré sur le cercle (triplets pythagoriciens) : le taux s'effondre vers 1.
 
 C'est exactement le biais qui séparait, en section 5, le test numérique d'une preuve.",,,,,,,,a8a01d8b1fdc10bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,2bd8396a,code,fr,ee7f8696de2b9f3c,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,2bd8396a,code,fr,ee7f8696de2b9f3c,"# Exemple guide — resolu par Daphneej91 (TP2 IA, groupe G03)
 # Exercice 3 : taux d'annulation uniforme vs biaise pour q = x^2 + y^2 - 25
 import numpy as np
  
@@ -84926,7 +84926,7 @@ print(""  est concentre sur la variete {q = 0}, le taux d'annulation monte a 1,"
 print(""  alors que q n'est pas le polynome nul. Un test numerique biaise peut donc"")
 print(""  conclure a tort 'q = 0' : la borne ne tient plus, et le test cesse d'etre"")
 print(""  une preuve probabiliste."")",,,,,,,,ee7f8696de2b9f3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,e734edd1,markdown,fr,8ff08a0a9e91fcab,"### Exercice 3 — Schwartz–Zippel sur une parabole
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,e734edd1,markdown,fr,8ff08a0a9e91fcab,"### Exercice 3 — Schwartz–Zippel sur une parabole
 
 L'exemple guide 3 a comparé un tirage uniforme à un tirage biaisé sur un **cercle**. Répétez l'expérience sur une autre variété :
 
@@ -84936,12 +84936,12 @@ L'exemple guide 3 a comparé un tirage uniforme à un tirage biaisé sur un **ce
 1. Mesurer le taux de zéros de $q$ sur une grille entière uniforme.
 2. Mesurer de nouveau en ne tirant **que des points de la parabole** : pour un $x$ tiré au hasard, poser $y = x^2$.
 3. Comparer les deux taux et conclure : la borne $deg/|S|$ ne tient-elle plus quand le tirage est concentré sur $\{q = 0\}$ ?",,,,,,,,8ff08a0a9e91fcab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,3ebeda2c,code,fr,3673b6da5a093092,"# Exercice 3 : Schwartz-Zippel sur la parabole q = x^2 - y
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,3ebeda2c,code,fr,3673b6da5a093092,"# Exercice 3 : Schwartz-Zippel sur la parabole q = x^2 - y
 # TODO etudiant : mesurer le taux de zeros sur une grille uniforme, puis sur un
 # echantillon biaise tire sur la parabole ; comparer les deux taux.
 # Indice : grille -> np.meshgrid ; parabole -> tirer x au hasard puis poser y = x**2.
 print(""Exercice a completer"")",,,,,,,,3673b6da5a093092,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,a11703g01,markdown,fr,5d1e8a28d83252a0,"## Annexe — le jumeau formel dans le lac : `Geometry.FromFigureToEquation`
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,a11703g01,markdown,fr,5d1e8a28d83252a0,"## Annexe — le jumeau formel dans le lac : `Geometry.FromFigureToEquation`
 
 Ce carnet traduit une figure en équations puis la teste **numériquement** (tirages,
 substitution `sp.expand`). Le lac `geometry_lean` en garde la contrepartie prouvée : le module
@@ -85026,7 +85026,7 @@ de la cellule 20 — et `sz_bound_instance` prouve l'inégalité de Schwartz-Zip
 `(4s+1)/(2s+1)² ≤ 2/(2s+1)` **une fois pour toutes** : la borne `d/|S|` que le carnet
 mesurait à chaque taille de grille est devenue un théorème pour cette instance.
 ",,,,,,,,5d1e8a28d83252a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,bda87c87,markdown,fr,b9ffe618fb53078a,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,bda87c87,markdown,fr,b9ffe618fb53078a,"## Vérifiez votre compréhension
 
 1. Sur les 10 000 triangles rectangles du §4, `max |H| = 0.0` et `max |C1| = 0.0`. Qu'est-ce que ce « maximum nul » prouve — une identité, ou l'absence d'erreur d'arrondi ?
 2. L'énoncé piège est refusé sur 10 000 figures sur 10 000, avec `max |C'| = 304400`. Quel rôle joue l'identité exacte `C' + AC^2 - H = 0` dans ce refus ?
@@ -85043,14 +85043,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.i
 
 </details>
 ",,,,,,,,b9ffe618fb53078a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,94f77516,markdown,fr,38185e13fd39c2cd,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,94f77516,markdown,fr,830e9d3200a22c9c,"## Pour aller plus loin
 
-- **Passer du test au certificat** : [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof.ipynb) remplace le « il a tenu sur 10 000 figures » par un reste **nul** dans une base de Gröbner, et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) en donne la version incrémentale, sans réécriture globale.
+- **Passer du test au certificat** : [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) remplace le « il a tenu sur 10 000 figures » par un reste **nul** dans une base de Gröbner, et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) en donne la version incrémentale, sans réécriture globale.
 - **Le corpus de référence des encodages** : S.-C. Chou, *Mechanical Geometry Theorem Proving* (1988) — le recueil qui normalise le geste « figure → polynômes » et ses conditions de non-dégénérescence.
 - **Lire la borne de Schwartz–Zippel comme un instrument** : le tableau de la §5 (0.4000, 0.1818, 0.0952, 0.0198) donne la probabilité de faux accord selon la taille du tirage — le même lemme fonde les tests aléatoires de recherche de contre-exemples.
 - **Dans ce dépôt** : la série [SMT/Z3](../../SMT/README.md) rend la version **décisionnelle** du même geste — au lieu de mesurer un taux d'accord, Z3 *produit* le contre-exemple.
-",,,,,,,,38185e13fd39c2cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,6788995e,markdown,fr,556c1b571c02be62,"#### 3.1 — L'exemple annoncé, exécuté : un ordre des diviseurs dit « non » sur un polynôme de l'idéal
+",,,,,,,,830e9d3200a22c9c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,6788995e,markdown,fr,556c1b571c02be62,"#### 3.1 — L'exemple annoncé, exécuté : un ordre des diviseurs dit « non » sur un polynôme de l'idéal
 
 L'affirmation qui précède mérite un calcul. Exécutons-la sur l'exemple qu'elle cite.
 
@@ -85062,7 +85062,7 @@ L'affirmation qui précède mérite un calcul. Exécutons-la sur l'exemple qu'el
 
 L'affirmation invoque aussi l'ordre des **monômes**. Pour ne pas créditer un ordre particulier, chaque reste est calculé sous trois ordres : `lex` avec $x > y$, `lex` avec $y > x$, et `grevlex`.
 ",,,,,,,,556c1b571c02be62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,77a5d82b,code,fr,fe6e95f79f92ceee,"# L'exemple annonce : f = x*y^2 - x est dans l'ideal <x*y + 1, y - 1>
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,77a5d82b,code,fr,fe6e95f79f92ceee,"# L'exemple annonce : f = x*y^2 - x est dans l'ideal <x*y + 1, y - 1>
 x, y = sp.symbols('x y')
 f = x * y ** 2 - x
 P = [x * y + 1, y - 1]
@@ -85083,7 +85083,7 @@ for nom, variables, ordre in ordres:
         reste = sp.reduced(f, B, *variables, order=ordre)[1]
         print(f""par la {libelle} | {nom} | {base} | reste {reste}"")
 ",,,,,,,,fe6e95f79f92ceee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,055926d2,markdown,fr,92e47f8cf5982d14,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,055926d2,markdown,fr,92e47f8cf5982d14,"### Lecture du résultat
 
 **L'ordre des diviseurs tranche le verdict.** La première ligne rappelle que $f$ est bien dans l'idéal : `factorisation de f : x*(y - 1)*(y + 1)`. Pourtant la division par $[xy + 1,\ y - 1]$ s'arrête sur `reste -x - 1` et fait lire `appartenance lue : False`. Le même polynôme, divisé par $[y - 1,\ xy + 1]$, rend `reste 0` et `appartenance lue : True`. La prédiction tient : un ordre produit un faux « non » sur une conclusion vraie.
 
@@ -85093,7 +85093,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ip
 
 **La réparation.** La base de Gröbner est $[x + 1,\ y - 1]$ (ou les deux dans l'autre ordre), et son reste est `0` dans les six combinaisons d'ordre des monômes et d'ordre des diviseurs. C'est ce reste-là, et lui seul, qui répond à la question d'appartenance. Le §5 s'en servira pour refuser une conclusion fausse.
 ",,,,,,,,92e47f8cf5982d14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,a11703g02,markdown,fr,a67c25bafd8a8991,"## Annexe — le jumeau formel dans le lac : `Geometry.GroebnerBridge`
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,a11703g02,markdown,fr,a67c25bafd8a8991,"## Annexe — le jumeau formel dans le lac : `Geometry.GroebnerBridge`
 
 Ce carnet décide « prouvé par Gröbner » **par le calcul sympy** (réduction, quotients,
 restes). Le lac en garde le certificat : le module
@@ -85165,7 +85165,7 @@ quotient — ramène la conclusion dans l'idéal augmenté (`rab_identity`, `rab
 et `rab_soundness` est le même théorème vu depuis le quotient. La section 8 (le coût
 expérimental de la certitude) reste une mesure d'implémentation, hors périmètre formel.
 ",,,,,,,,a67c25bafd8a8991,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,29cb119f,markdown,fr,7581324e983537a6,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,29cb119f,markdown,fr,7581324e983537a6,"## À retenir
 
 - **Un reste nul est un certificat, pas un verdict** : la division de `C1` par `H` rend `quotient : 1` et `reste : 0`, et la base de Gröbner rend `coefficients : [1]` — l'appartenance à l'idéal des hypothèses est **décidable**, et sa preuve tient dans un nombre.
 - **Sans condition, un énoncé géométrique est faux** : le rectangle ne donne pas l'isocélie — le reste canonique de `Ciso` est non nul, et sur la figure 3-4-5 il vaut `H = 0` pour `Ciso = -7`.
@@ -85174,7 +85174,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ip
 - **La subtilité réel/complexe se mesure** : le discriminant décide de l'existence d'un point réel non nul — `delta = 4` (hyperbolique, `True`) pour `x^2 - y^2`, `delta = -4` (elliptique, `False`) pour `x^2 + y^2`.
 - **Le coût doublement exponentiel est le prix à payer** : sur le fil rouge, même la base saturée se calcule en quelques millisecondes — mais la borne de Gröbner reste structurellement doublement exponentielle au pire cas.
 ",,,,,,,,7581324e983537a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,2ed09c48,markdown,fr,8484ac22ae66a79f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,2ed09c48,markdown,fr,8484ac22ae66a79f,"## Vérifiez votre compréhension
 
 1. La division de `C1` par `H` rend `quotient : 1` et `reste : 0`. Qu'est-ce que le `1` du quotient prouve sur la nature de l'hypothèse `H` ?
 2. Le reste canonique de `Ciso` est non nul, et vaut `-7` sur la figure 3-4-5. Pourquoi le même énoncé devient-il **vrai** après saturation par `z \cdot g - 1` ?
@@ -85191,16 +85191,16 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ip
 
 </details>
 ",,,,,,,,8484ac22ae66a79f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof.ipynb,4dc78f00,markdown,fr,2c34d80921e8ce42,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,4dc78f00,markdown,fr,2c34d80921e8ce42,"## Pour aller plus loin
 
 - **L'astuce de saturation, poussée jusqu'au bout** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) calcule l'idéal saturé `I : g^∞` comme un idéal du plan, exhibe ses générateurs, et exécute la dérivation du Nullstellensatz faible → fort avec les cofacteurs à l'appui.
 - **La voie incrémentale** : [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) remplace la base de Gröbner par la pseudo-division et les ensembles caractéristiques — le moteur que les systèmes de preuve géométrique ont préféré.
 - **Dans ce dépôt** : la série [SMT/Z3](../../SMT/README.md) installe l'organe `real_geometry_bridge.py` utilisé ici — la décision sous contraintes comme organe natif à côté du certificat algébrique.
 ",,,,,,,,2c34d80921e8ce42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c000,markdown,fr,3c9b2655ece33c33,"# Geometry 02b — Saturation et Nullstellensatz : l'opération derrière l'astuce
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c000,markdown,fr,22c99dfcba969dd3,"# Geometry 02b — Saturation et Nullstellensatz : l'opération derrière l'astuce
 
-**Public : Licence** — accrétion du notebook [02](Geometry-02-From-Equation-To-Proof.ipynb) (*From Equation to Proof*), qu'elle suppose lu ; la série se lit sans ouvrir cette lettre (cf [README](README.md)).
-",,,,,,,,3c9b2655ece33c33,,,,,,,,,,,,,,,
+**Public : Licence** — accrétion du notebook [02](Geometry-02-From-Equation-To-Proof-Python.ipynb) (*From Equation to Proof*), qu'elle suppose lu ; la série se lit sans ouvrir cette lettre (cf [README](README.md)).
+",,,,,,,,22c99dfcba969dd3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c001,markdown,fr,3d82e6a9d0bf020b,"## Où en sommes-nous ?
 
 Le notebook 02 s'est arrêté sur un geste qui a l'air d'un tour de passe-passe : pour sauver le théorème « *B orthogonal à C et à D implique C, D alignés avec A* », il a adjoint l'équation $z\cdot g - 1 = 0$ avec $g = x_B^2 + y_B^2$ — rendre $g$ **inversible** — et la conclusion s'est réduite à zéro dans l'idéal élargi. Le notebook 03, de son côté, vérifie ses preuves de Wu par un test voisin : $\langle H,\ z J - 1,\ w g - 1\rangle = \langle 1\rangle$, l'« astuce de Rabinowitsch ».
@@ -85517,20 +85517,20 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-
 La troisième ligne mérite une phrase, parce que la tentation est de lire son coût comme un coût de **question**. Ce n'est pas ce que les nombres disent : le contrat radiciel est le plus **lent** des trois à trancher (c'est la mesure des trois `perf_counter` ci-dessus), tout en posant la question la plus **faible** — il ne demande pas *quelle* puissance de $f$ tombe dans $I$, seulement s'il en existe une. Faible n'est pas bon marché : la faiblesse de l'énoncé ne réduit pas le coût du calcul qui le tranche.
 
 ",,,,,,,,0c03f5b12c7db236,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c034,markdown,fr,03fb7b66440a8a35,"### §7 — Le contrat de la série, relu d'un seul endroit
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c034,markdown,fr,ed4a88183f9080b2,"### §7 — Le contrat de la série, relu d'un seul endroit
 
 Toutes les méthodes de la série disent maintenant la même chose en des forces différentes :
 
 | Position | Critère | Traduit en saturation | Portée |
 |---|---|---|---|
-| [02](Geometry-02-From-Equation-To-Proof.ipynb) §7 | reste nul dans $\langle I, zg-1\rangle$ | $f \in I : g^\infty$ | idéal saturé, sur $\mathbb{C}$ |
+| [02](Geometry-02-From-Equation-To-Proof-Python.ipynb) §7 | reste nul dans $\langle I, zg-1\rangle$ | $f \in I : g^\infty$ | idéal saturé, sur $\mathbb{C}$ |
 | [03](Geometry-03-Wu-Method-Python.ipynb) §5 | pseudo-reste nul (chaîne) | $f\,J^k \in I$, donc $f \in I:J^\infty$ | idéal saturé, par morceaux (chaîne) |
 | [03](Geometry-03-Wu-Method-Python.ipynb) §7 | $\langle H, zJ{-}1, wg{-}1\rangle = \langle 1\rangle$ | $g \in \sqrt{I:J^\infty}$ | géométrique, sur $\mathbb{C}$ |
 | [03b](Geometry-03b-Ritt-Decomposition-Python.ipynb) | scission de Ritt | décomposition du lieu, saturation par composante | les bords où l'énoncé est muet |
 | [05](Geometry-05-Pont-Formel-Python.ipynb) | preuve Lean du lac | l'hypothèse $B \neq A$ y est explicite dans l'énoncé | noyau, toutes figures concrètes |
 
 Une seule cellule pour dérouler le fil rouge devant cette table :
-",,,,,,,,03fb7b66440a8a35,,,,,,,,,,,,,,,
+",,,,,,,,ed4a88183f9080b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c035,code,fr,3a9de5792fcfc5bf,"# Le fil rouge, trois verdicts d'un coup
 v_chaine = sp.groebner(I_gens, *PLAN, order='lex').reduce(sp.expand(CONCL * g_nd))[1] == 0
 v_ideal = sp.groebner(sat_gens, *PLAN, order='lex').reduce(CONCL)[1] == 0
@@ -85992,14 +85992,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomp
 
 </details>
 ",,,,,,,,dd8affcc6acdb6ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,gfin0001,markdown,fr,b37c5a87b65a06c8,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb,gfin0001,markdown,fr,3e443c459525ca98,"## Pour aller plus loin
 
 - **J. F. Ritt**, *Differential Algebra* (1950) — la théorie des ensembles caractéristiques dont la décomposition est issue.
 - **Wu Wen-tsün** (1978) — la forme algorithmique et le test associé ; **Shang-Ching Chou**, *Mechanical Geometry Theorem Proving* (1988) — des centaines d'encodages traités, le recueil où chercher l'exercice 3.
 - **Shiven Sinha, Ameya Prabhu, Ponnurangam Kumaraguru, Siddharth Bhat, Matthias Bethge**, *Wu's Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry* (2024), arXiv:2404.06405 — PDF archivé dans le gisement commun (`G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\`). Résultats : Wu seul **15/30** — dont deux problèmes (2021 P3, 2008 P1B) qu'aucun autre système évalué ne résout ; **Wu&DD+AR 21/30**, niveau médaille d'argent, sur un laptop CPU (AMD Ryzen 7 5800H, 16 Go, 5 min par problème) ; **AlphaGeometry + Wu 27/30**, premier résultat au-dessus d'une médaille d'or.
   **Attention à l'attribution** : **DD+AR** désigne *deductive databases* (un moteur de règles géométriques) et *angle, ratio and distance chasing* (recherche d'angles, de rapports et de distances) — des méthodes **synthétiques**. Ce n'est **pas** la décomposition de Ritt, qui est une brique **algébrique** de Wu. Le mot « Ritt » ne figure pas dans cet article.
-- Dans ce dépôt : [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) (la chaîne et le test, dont tout ceci dérive), [Geometry-01](Geometry-01-From-Figure-To-Equation.ipynb) (Schwartz–Zippel, dont le §5 est l'application, [Geometry-04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) (les méthodes synthétiques évoquées ci-dessus, devenues moteur)), la série SMT/Z3 (décision sous contraintes) et la série Lean (preuve vérifiée par noyau).
-",,,,,,,,b37c5a87b65a06c8,,,,,,,,,,,,,,,
+- Dans ce dépôt : [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) (la chaîne et le test, dont tout ceci dérive), [Geometry-01](Geometry-01-From-Figure-To-Equation-Python.ipynb) (Schwartz–Zippel, dont le §5 est l'application, [Geometry-04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) (les méthodes synthétiques évoquées ci-dessus, devenues moteur)), la série SMT/Z3 (décision sous contraintes) et la série Lean (preuve vérifiée par noyau).
+",,,,,,,,3e443c459525ca98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-04-DD-AR-CSharp.ipynb,cell-000,markdown,fr,3544cc1991b12a3d,"# Geometry 04 — Raisonner comme un géomètre (DD + AR)
 
 **Public : Licence** — quatrième notebook de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie ; il suppose la lecture de 01 (*De la figure à l'équation*) et de 03 (*La méthode de Wu*).
@@ -99015,19 +99015,19 @@ Console.WriteLine(""Critere general : la famille couvre si et seulement si le pg
 Console.WriteLine(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."");
 Console.WriteLine(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."");
 ",,,,,,,,ab2f143cf70db09e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,0c4678c10fe4e5bc,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,ea36bc061cb39c70,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
 | # | Mouvement | Briques | Ce que le lecteur voit |
 |---|---|---|---|
-| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
+| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) (contre-exemple Terjanian), [Serre100/08](Serre100/08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
 | 4 | **Les correspondances** -- le charme | [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb), [04](Serre100/04-lemme-yoneda-categories-finies.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,0c4678c10fe4e5bc,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,ea36bc061cb39c70,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,cd37,code,fr,04c9ab9d4442b273,"
 // V1 -- Les deux styles : la maree montante et le pont vertical.
 var ax1 = new PlanVue(39.4, 76.0, 611.5, 611.5, ""La maree montante : la generalite qui dissout"")
@@ -100392,19 +100392,19 @@ print(""Deux ouverts suffisent : D(2) union D(3) couvre Spec Z entier."")
 print(""Critere general : la famille couvre si et seulement si le pgcd vaut 1,"")
 print(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."")
 print(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."")",,,,,,,,8d7bbe9216764ff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,0c4678c10fe4e5bc,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,ea36bc061cb39c70,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
 | # | Mouvement | Briques | Ce que le lecteur voit |
 |---|---|---|---|
-| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
+| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) (contre-exemple Terjanian), [Serre100/08](Serre100/08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
 | 4 | **Les correspondances** -- le charme | [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb), [04](Serre100/04-lemme-yoneda-categories-finies.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,0c4678c10fe4e5bc,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,ea36bc061cb39c70,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c37,code,fr,984e07b50eb81789,"fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 6.4))
 
 # --- Panneau gauche : la maree montante (le style de Grothendieck) ---
@@ -104395,9 +104395,9 @@ Les `Cₙ` de Tegmark ne sont donc pas des curiosités d'exemple : ce sont les
 briques de tous les groupes abéliens finis, et l'unique forme possible du
 groupe multiplicatif d'un corps fini.
 ",,,,,,,,9f996f40cbb802d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-000,markdown,fr,152916b2236f82bb,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-000,markdown,fr,8796d10b64b41286,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
 
-**Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
+**Navigation** : [01 — De la figure à l'équation](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) · [03 — Méthode de Wu](Geometry/Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry/Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](Geometry/geometry_lean/)
 **Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](Lean-37-Capstone-Serre100.ipynb) | [Lean-39 Capstone GOL >>](Lean-39-Capstone-GOL.ipynb)
 **Version** : [Python](Lean-38-Capstone-Geometry-Lean-Python.ipynb)
 **Fratrie C#** : [Lean-19](Lean-19-Detection-MIMO-Index-CSharp.ipynb) · [19b](Lean-19b-Borne-Chernoff-CSharp.ipynb) · [19c](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [19d](Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) · [20](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
@@ -104409,7 +104409,7 @@ calcule comme le fait le 01, puis monte marche par marche jusqu'à la preuve for
 du lake companion [`geometry_lean`](Geometry/geometry_lean/).
 
 Chaque marche **double un notebook** de la sous-série et dit ce qu'elle ajoute —
-et ce qu'elle ne garantit pas encore.",,,,,,,,152916b2236f82bb,,,,,,,,,,,,,,,
+et ce qu'elle ne garantit pas encore.",,,,,,,,8796d10b64b41286,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-001,markdown,fr,19023a5af9f7bde0,"## 0. Le problème : quatre méthodes, quatre garanties
 
 Le même énoncé peut être « vérifié » de plusieurs façons, et le mot **prouvé** ne veut
@@ -104426,14 +104426,14 @@ L'escalier descend de la figure jusqu'au noyau, et à chaque marche on note **ce
 gagné** et **ce qui reste hors de portée**. C'est la question que la position 05 du
 programme gradué ([#17544](https://github.com/jsboige/CoursIA/issues/17544)) met en
 scène : *que garantit « prouvé par Gröbner » ?*",,,,,,,,19023a5af9f7bde0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-002,markdown,fr,9267b142d99fbb87,"## 1. Marche 1 — la figure devient un exemple calculé
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-002,markdown,fr,963b95b3f4977591,"## 1. Marche 1 — la figure devient un exemple calculé
 
-*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb), section 1)*
+*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 1)*
 
 Le triangle `ABC` est rectangle en `A`. On place `A` à l'origine, `B` sur l'axe des
 abscisses, `C` sur l'axe des ordonnées : `B = (b, 0)`, `C = (0, c)`, avec `b, c > 0`.
 Le milieu de l'hypoténuse `[BC]` est `M = (b/2, c/2)`. L'énoncé du fil rouge :
-`MA = MB = MC`.",,,,,,,,9267b142d99fbb87,,,,,,,,,,,,,,,
+`MA = MB = MC`.",,,,,,,,963b95b3f4977591,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-003,code,fr,16eb2e762d5464d9,"// Marche 1 : un triangle, trois distances, une egalite constatee.
 using System;
 using System.Globalization;
@@ -104485,14 +104485,14 @@ ce que fait le 01 sur un exemple.
 Mais un exemple n'est pas un théorème : rien ici ne dit que l'égalité tient pour
 **tous** les triangles rectangles, ni même pour un autre triangle que celui-ci.
 La marche suivante remplace les nombres par des symboles.",,,,,,,,91eb63a6bb642d0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-005,markdown,fr,5e73c92b7b4fb3e4,"## 2. Marche 2 — le même calcul, pour tout triangle
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-005,markdown,fr,ddcf48a528a200bb,"## 2. Marche 2 — le même calcul, pour tout triangle
 
-*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation.ipynb), section 2 ;
+*(double [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb), section 2 ;
 prépare [Geometry-02](https://github.com/jsboige/CoursIA/issues/17544))*
 
 On refait la marche 1 en gardant `b` et `c` **symboliques**. Le type polynôme calcule
 les trois carrés de distances et simplifie leurs différences : si elles sont identiquement
-nulles, l'égalité n'est plus un accident numérique du triangle choisi.",,,,,,,,5e73c92b7b4fb3e4,,,,,,,,,,,,,,,
+nulles, l'égalité n'est plus un accident numérique du triangle choisi.",,,,,,,,ddcf48a528a200bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-006,code,fr,6547b726aa5d9543,"// Marche 2 : les memes distances, en symbolique.
 using System;
 using System.Collections.Generic;

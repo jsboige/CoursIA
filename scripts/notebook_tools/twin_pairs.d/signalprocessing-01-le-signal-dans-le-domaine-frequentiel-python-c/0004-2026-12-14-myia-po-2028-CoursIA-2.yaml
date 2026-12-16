@@ -1,0 +1,8 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 1ff92ed20da00e73d5d1c62223b25647f450e9c7
+csharp_sha: 80507bb3053381a22810595f1189d882f354ca1a
+content_python_sha: 0f14c175322e719f2fca64dd8acc44ee1ed79fb07126e5a64cbe14a69aab5f45
+content_csharp_sha: dfde2ca23a224c4c49f9fcccd6fdd9eaf20297502bfa1592fa7c9b86d85a5642
+reason: Re-attestation apres merge origin/main (canon 31815) - drift INTRO resolu
+audit_kind: manual
