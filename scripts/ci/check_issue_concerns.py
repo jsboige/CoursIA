@@ -192,6 +192,7 @@ from issue_concerns_analyse import (
     ReserveFinding,
     analyse_comments,
     ask_tag,
+    census_verdict,
     cite_strength,
     cites,
     cites_concern,
@@ -209,7 +210,7 @@ from issue_concerns_analyse import (
     search_args,
     search_query,
     search_total,
-    truncation_verdict,
+    types_sans_total,
 )
 from issue_concerns_analyse import _ACT_ORDER  # l'ordre de lecture du rendu
 
@@ -454,10 +455,14 @@ def _search_nodes(
     type. Le reste de la population disparait **en silence**. La population
     totale (`issueCount`) est donc mesuree et rendue : la troncature devient
     un etat publie, plus un ecart invisible entre la liste et la realite.
+
+    La population est mesuree **par type** : un type dont la reponse ne porte
+    pas `issueCount` est note `None` (mesure ABSENTE), jamais `0` (population
+    vide). Le verdict de completude se juge sur cette distinction.
     """
     out: list[tuple[int, Fingerprint]] = []
     seen: set[int] = set()
-    totals: dict[str, int] = {}
+    totals: dict[str, int | None] = {}
     for kind in kinds:
         query = search_query(REPO, kind, since, state)
         after = None
@@ -465,8 +470,16 @@ def _search_nodes(
             args = search_args(query, after)
             data = gh_json(args)["data"]["search"]
             total = search_total({"search": data})
-            if total:
-                totals[kind] = max(totals.get(kind, 0), total)
+            if total is not None:
+                known = totals.get(kind)
+                totals[kind] = total if known is None else max(known, total)
+            elif kind not in totals:
+                # Le type est demande mais sa population n'est pas mesuree :
+                # il est note quand meme. Une mesure ABSENTE n'est pas une
+                # population vide — confondre les deux autorisait un
+                # `COMPLET` a tort (faux vert mesure par l'adjoint le
+                # 16/12 : 2 issues mesurees + 1 PR sans `issueCount`).
+                totals[kind] = None
             for number, fingerprint in fingerprints_from_nodes(data["nodes"]):
                 if number not in seen:
                     seen.add(number)
@@ -809,18 +822,26 @@ def main(argv: list[str] | None = None) -> int:
             # type : sans ce nombre, une liste partielle passerait pour
             # complete (mesure : 5 378 issues correspondaient a la fenetre,
             # 1 000 ont ete lues).
-            "population_totale": sum(populations.values()),
+            # `population_par_type` porte `null` pour un type dont la
+            # population n'a pas ete mesuree (reponse sans `issueCount`) :
+            # `null` n'est pas `0` — une population INCONNUE n'est pas une
+            # population vide. `population_totale` est la somme des totaux
+            # MESURES : c'est une borne inferieure tant qu'un type n'est pas
+            # mesure, et `types_sans_total` nomme ces types.
+            "population_totale": sum(
+                total for total in populations.values() if total is not None),
             "population_par_type": populations,
+            "types_sans_total": types_sans_total(populations),
             # `population_lue` = noeuds rendus par la RECHERCHE, avant le
             # `--limit` ; `issues_scanned` = noeuds analyses apres le
             # `--limit`. `recensement` qualifie la RECHERCHE (population
             # mesuree vs noeuds rendus), pas le nombre de noeuds analyses :
             # un `--limit` qui restreint l'analyse ne rend pas le recensement
             # tronque, et une population NON MESUREE rend `INCONNU` — jamais
-            # `COMPLET` par defaut.
+            # `COMPLET` par defaut. Le verdict se juge **par type** : un
+            # seul type sans total suffit a interdire `COMPLET`.
             "population_lue": lus,
-            "recensement": truncation_verdict(
-                sum(populations.values()), lus),
+            "recensement": census_verdict(populations, lus),
             "concerns_total": sum(len(r.concerns) for r in reports),
             "concerns_unresolved": sum(
                 1 for r in reports for c in r.concerns if c.status != "REPONDU"
@@ -878,8 +899,8 @@ def main(argv: list[str] | None = None) -> int:
     # silence. La recherche GraphQL plafonne a 1 000 resultats par type : une
     # liste lue en dessous de la population mesuree ne porte pas sur toute la
     # fenetre, et la campagne doit le savoir.
-    population = sum(populations.values())
-    verdict_population = truncation_verdict(population, lus)
+    population = sum(total for total in populations.values() if total is not None)
+    verdict_population = census_verdict(populations, lus)
     if verdict_population == "TRONQUE":
         print(
             f"RECENSEMENT TRONQUE : {lus} noeud(s) lu(s) sur une "
@@ -893,13 +914,21 @@ def main(argv: list[str] | None = None) -> int:
         # #20185 : une population non mesuree est un etat PUBLIE. Publier
         # « COMPLET » sur une liste explicite (--issues) ou sur une reponse
         # GraphQL sans `issueCount` dirait « tout est lu » sans mesure.
-        raison = (
-            "liste d'issues explicite (--issues) : la population de la "
-            "fenetre n'est pas mesuree"
-            if args.issues
-            else "la recherche GraphQL n'a pas rendu d'issueCount : la "
+        sans_total = types_sans_total(populations)
+        if args.issues:
+            raison = (
+                "liste d'issues explicite (--issues) : la population de la "
+                "fenetre n'est pas mesuree"
+            )
+        elif sans_total:
+            raison = (
+                f"la recherche GraphQL n'a pas rendu d'issueCount pour le "
+                f"type {', '.join(sans_total)} : la population de ce type "
+                f"n'est pas mesuree"
+            )
+        else:
+            raison = "la recherche GraphQL n'a pas rendu d'issueCount : la "
             "population de la fenetre n'est pas mesuree"
-        )
         print(
             f"RECENSEMENT INCONNU : {raison} -- le verdict de completude "
             f"n'est pas prononce (ni COMPLET ni TRONQUE).",

@@ -335,36 +335,80 @@ query($q: String!, $after: String) {
 SEARCH_CEILING = 1000
 
 
-def search_total(data: dict) -> int:
+def search_total(data: dict) -> int | None:
     """La population totale d'une page de recherche (`search.issueCount`).
 
-    Un reponse sans ce champ (ou non entier) rend 0 : l'absence de mesure
-    n'est jamais un « tout est complet ».
+    **`None` quand la mesure est absente** (champ manquant, ou present mais
+    non entier) ; `0` quand la mesure est presente et vaut zero. Un zero
+    mesure et un total absent ne disent pas la meme chose : le premier est
+    une population **vide**, le second une population **inconnue**.
     """
     search = (data or {}).get("search") or {}
+    if "issueCount" not in search:
+        return None
     try:
-        return int(search.get("issueCount") or 0)
+        return int(search["issueCount"])
     except (TypeError, ValueError):
-        return 0
+        return None
 
 
-def truncation_verdict(total: int, scanned: int) -> str:
+def truncation_verdict(total: int | None, scanned: int) -> str:
     """`COMPLET`, `TRONQUE` ou `INCONNU` — la troncature est un etat PUBLIE.
 
     Une population mesuree plus large que la liste lue signifie que le
     recensement ne porte pas sur toute la fenetre : il doit etre dit, sinon la
     liste passe pour complete alors qu'elle est partielle.
 
-    Une population **non mesuree** (0 : liste explicite `--issues`, ou reponse
-    GraphQL sans `issueCount`) ne vaut ni `COMPLET` ni `TRONQUE` : elle rend
-    `INCONNU`. Publier `COMPLET` sans mesure serait exactement le silence que
-    cet etat existe pour supprimer.
+    Une population **non mesuree** (`None` : liste explicite `--issues`, ou
+    reponse GraphQL sans `issueCount`) ne vaut ni `COMPLET` ni `TRONQUE` :
+    elle rend `INCONNU`. Une population mesuree a **zero** rend `INCONNU`
+    aussi : un zero n'est jamais une preuve de completude. Publier `COMPLET`
+    sans mesure serait exactement le silence que cet etat existe pour
+    supprimer.
     """
     if not total:
         return "INCONNU"
     if scanned < total:
         return "TRONQUE"
     return "COMPLET"
+
+
+def types_sans_total(population_par_type: dict[str, int | None]) -> list[str]:
+    """Les types demandes dont la population n'a pas ete mesuree.
+
+    Un type sans total n'est pas une population vide : c'est une population
+    **inconnue**. La somme des totaux connus ne decrit alors pas la
+    population de la fenetre.
+    """
+    return sorted(kind for kind, total in population_par_type.items()
+                  if total is None)
+
+
+def census_verdict(population_par_type: dict[str, int | None], scanned: int) -> str:
+    """Le verdict de completude se juge **PAR TYPE**, jamais sur une somme.
+
+    `COMPLET` exige que **chaque type demande** porte une population
+    mesuree : une somme de totaux partiels ne decrit pas la fenetre. Le
+    faux vert mesure le 16/12 par l'adjoint (`myia-po-2025:CoursIA-2`) :
+    2 issues mesurees + 1 PR sans `issueCount` donnaient
+    `population_par_type = {'issue': 2}`, `population_lue = 3` et
+    `recensement = COMPLET` — la somme des seuls totaux renseignes etait
+    comparee aux noeuds de **tous** les types.
+
+    Une contradiction (plus de noeuds lus que de noeuds mesures) ne se
+    tranche pas : elle rend `INCONNU`.
+    """
+    if not population_par_type:
+        return "INCONNU"
+    if types_sans_total(population_par_type):
+        return "INCONNU"
+    total = sum(population_par_type.values())
+    if scanned < total:
+        return "TRONQUE"
+    if scanned > total:
+        return "INCONNU"
+    return "COMPLET"
+
 
 # --------------------------------------------------------------------------- #
 # Modele

@@ -49,11 +49,18 @@ def test_la_population_se_lit_dans_la_page_de_recherche():
     assert module.search_total({"search": {"issueCount": 5378}}) == 5378
 
 
-def test_une_page_sans_population_rend_zero_et_non_moins():
-    """Une reponse sans le champ ne doit jamais passer pour « tout est lu »."""
-    assert module.search_total({"search": {"nodes": []}}) == 0
-    assert module.search_total({}) == 0
-    assert module.search_total({"search": {"issueCount": "beaucoup"}}) == 0
+def test_une_page_sans_population_rend_inconnu_et_non_zero():
+    """Une reponse sans le champ ne doit jamais passer pour « tout est lu ».
+
+    La mesure ABSENTE vaut `None`, **pas `0`** : un zero mesure (population
+    vide) et un total absent (population inconnue) ne disent pas la meme
+    chose. Le zero mesurable reste `0`.
+    """
+    assert module.search_total({"search": {"nodes": []}}) is None
+    assert module.search_total({}) is None
+    assert module.search_total({"search": {"issueCount": "beaucoup"}}) is None
+    assert module.search_total({"search": {"issueCount": 0}}) == 0
+    assert module.search_total({"search": {"issueCount": 5378}}) == 5378
 
 
 def test_une_population_superieure_a_la_lue_est_une_troncature():
@@ -230,3 +237,115 @@ def test_le_limit_ne_porte_pas_sur_le_verdict_de_la_recherche(capsys):
 def test_l_organe_nomme_le_plafond_de_pagination():
     """Le plateau est une constante nommee, importee par l'organe."""
     assert organe.SEARCH_CEILING == 1000
+
+
+# --- La completude se juge PAR TYPE (faux vert de la recherche mixte) ---
+
+def _serve_mixed(total_issues: int, nodes_issues: int, nodes_prs: int):
+    """Une recherche mixte : les issues rendent `issueCount`, les PRs non.
+
+    Faux vert mesure par l'adjoint (`myia-po-2025:CoursIA-2`, 16/12) : la
+    somme des **seuls totaux renseigne** (les issues) etait comparee aux
+    noeuds de **tous** les types (issues + PRs).
+    """
+    def fake(args):
+        requete = " ".join(str(a) for a in args)
+        if "is:pr" in requete:
+            return {
+                "data": {
+                    "search": {
+                        "nodes": [{"number": 900 + n} for n in range(nodes_prs)],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    }
+                }
+            }
+        return {
+            "data": {
+                "search": {
+                    "issueCount": total_issues,
+                    "nodes": [{"number": n} for n in range(1, nodes_issues + 1)],
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                }
+            }
+        }
+    return fake
+
+
+def test_le_verdict_par_type_refuse_le_complet_quand_un_type_nest_pas_mesure():
+    """Le coeur pur : le verdict se juge type par type, pas sur une somme."""
+    assert module.census_verdict({"issue": 2, "pr": 1}, 3) == "COMPLET"
+    assert module.census_verdict({"issue": 2, "pr": None}, 3) == "INCONNU"
+    assert module.census_verdict({"issue": 5, "pr": 1}, 3) == "TRONQUE"
+    assert module.census_verdict({}, 0) == "INCONNU"
+    assert module.census_verdict({"issue": 2}, 3) == "INCONNU"
+
+
+def test_les_types_sans_total_sont_nommes():
+    """Un type sans total est nomme : il n'est pas fusionne dans la somme."""
+    assert module.types_sans_total({"issue": 2, "pr": None}) == ["pr"]
+    assert module.types_sans_total({"issue": 2, "pr": 0}) == []
+
+
+def test_un_type_sans_total_interdit_le_recensement_complet(capsys):
+    """Rejeu du faux vert MIXTE mesure par l'adjoint le 16/12.
+
+    2 issues mesurees (`issueCount = 2`, 2 noeuds) + 1 PR dont la reponse ne
+    porte pas `issueCount` (1 noeud) : la somme des totaux renseigne valait 2
+    et les noeuds lus valaient 3 -> l'organe publiait `COMPLET`.
+    """
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = _serve_mixed(2, 2, 1)
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--state", "all", "--since", "2026-09-01", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    capture = capsys.readouterr()
+    sortie = json.loads(capture.out)
+    assert sortie["population_lue"] == 3
+    assert sortie["population_par_type"]["issue"] == 2
+    assert sortie["population_par_type"]["pr"] is None
+    assert sortie["types_sans_total"] == ["pr"]
+    assert sortie["recensement"] != "COMPLET", (
+        "un type sans total interdit `COMPLET` : la somme des totaux "
+        "renseignes ne decrit pas la fenetre")
+    assert sortie["recensement"] == "INCONNU"
+    assert "pr" in capture.err, "la raison nomme le type non mesure"
+
+
+def test_une_recherche_mixte_complete_les_deux_types_est_complete(capsys):
+    """Le contre-temoin : mesures aux deux types, le `COMPLET` tient."""
+    def fake(args):
+        requete = " ".join(str(a) for a in args)
+        if "is:pr" in requete:
+            return {
+                "data": {
+                    "search": {
+                        "issueCount": 1,
+                        "nodes": [{"number": 901}],
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    }
+                }
+            }
+        return _serve_mixed(2, 2, 0)(args)
+
+    _orig_gh = organe.gh_json
+    _orig_load = organe.load_issue
+    try:
+        organe.gh_json = fake
+        organe.load_issue = lambda number, fp=None, classes=None, cutoff=None: (
+            [], "open", None)
+        code = organe.main(["--state", "all", "--since", "2026-09-01", "--json"])
+    finally:
+        organe.gh_json = _orig_gh
+        organe.load_issue = _orig_load
+    assert code == 0
+    sortie = json.loads(capsys.readouterr().out)
+    assert sortie["population_totale"] == 3
+    assert sortie["population_par_type"] == {"issue": 2, "pr": 1}
+    assert sortie["types_sans_total"] == []
+    assert sortie["recensement"] == "COMPLET"
