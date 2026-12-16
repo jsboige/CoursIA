@@ -9,15 +9,20 @@ findings in legacy notebooks therefore do NOT block unrelated PRs.
 
 The module imports `scan_notebook` from `scan_cell_ordering`; we mock it via
 monkeypatch (no real notebook parsing needed) to exercise the gate's pure
-set-difference logic deterministically.
+diff logic deterministically.
 
 Strategy:
-  - high_signatures: NONE / None / scan-error -> empty set; a provided path
-    that does not exist is a usage error (git refs are not file paths) and
-    raises SystemExit (issue #11213); otherwise {(category, message)} filtered
-    to severity == HIGH.
-  - regressions: sorted(head - base), deterministic, base=NONE counts every
-    head HIGH as a regression (new-notebook semantics).
+  - high_signatures: NONE / None -> empty set; a provided path that does not
+    exist is a usage error (git refs are not file paths) and raises SystemExit
+    (issue #11213); otherwise {(category, message)} filtered to severity ==
+    HIGH. A scan error is NOT an empty set: it raises SystemExit (#32114 cas
+    2 — un carnet illisible n'est pas un carnet propre).
+  - regressions: multiplicity-aware (revue NanoClaw P2-1) — une paire dont le
+    compte a crû de base a head est une regression, repetee par le delta
+    positif ; base=NONE compte chaque head HIGH comme regression
+    (new-notebook semantics). With --base-ref, a blob absent at head_path is
+    searched by unique basename in the base tree (#32114 cas 1 — rename : le
+    stock herite est attribue a la destination, jamais reporte comme neuf).
   - main(): exit 0 on no regression, exit 1 + formatted print on regression;
     --base optional (defaults to NONE-equivalent); a --head/--base that is not
     an existing file path -> SystemExit (never "nothing to gate" silently).
