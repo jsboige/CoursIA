@@ -32036,11 +32036,11 @@ d'arrivée naturel. Une noix de plus à grignoter.
 via cache), Python 3 avec `sympy` et `pypdf`. Les annexes C-D lisent des sources en ligne
 (`raw.githubusercontent.com`, `cfsg.axiommath.ai`) à un commit épinglé (annexe C) ou à une empreinte sha256 vérifiée (annexe D), sans
 build supplémentaire. Durée d'exécution : ~2 min une fois le lake construit.",,,,,,,,e7d06c0ae14d708a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,85857942,markdown,fr,071db64b79bd70b9,"# Lean-23 : ERC-20 sous Lean 4 — l'invariant de conservation prouvé
+MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,85857942,markdown,fr,6a89fe4e481a3aad,"# Lean-23 : ERC-20 sous Lean 4 — l'invariant de conservation prouvé
 
-**Navigation** : [Index](../README.md) | [Lean-22 (Galois) <<](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) | [SC-7 SmartContract (Solidity ERC-20) >>](../../SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb)
+**Navigation** : [Index](../README.md) | [Lean-22 (Galois) <<](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | [SC-7 SmartContract (Solidity ERC-20) >>](../../SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb)
 
-Ce notebook presente le lake **`erc20_lean`** de ce dépot (issue #4047, livrable phase 1) : le port formel de l'**invariant de conservation d'un jeton ERC-20** en Lean 4 avec Mathlib. La propriété foncière d'un jeton fongible — aucun token ne peut être créé ou détruit par un `transfer` (seuls `mint`/`burn` le font, symétriquement sur l'offre) — est ici prouvée **mécaniquement** sur une machine à états finie de **trois transitions gardées**.
+Ce notebook presente le lake **`erc20_lean`** de ce dépot (issue #4047) : le port formel de l'**invariant de conservation d'un jeton ERC-20** en Lean 4 avec Mathlib. La propriété foncière d'un jeton fongible — aucun token ne peut être créé ou détruit par un `transfer` (seuls `mint`/`burn` le font, symétriquement sur l'offre) — est ici prouvée **mécaniquement** sur une machine à états finie de **trois transitions gardées**.
 
 Le scénario pédagogique complet : dans `[SC-07-Token-Standards-Python.ipynb](../../SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb)` on **déploie** un jeton ERC-20 sur anvil (Foundry) et on observe les transitions `transfer`/`mint`/`approve` qui font bouger les soldes. La question que ce lake répond : *ces transitions violent-elles jamais l'invariant `Σ balances = totalSupply` ?* La réponse est non, et la preuve Lean 4 de cette propriété est l'objet de cette leçon.
 
@@ -32050,7 +32050,7 @@ Le scénario pédagogique complet : dans `[SC-07-Token-Standards-Python.ipynb](.
 | `ERC20/Ops.lean` | `mint`, `burn`, `transfer` (les 3 transitions gardées) |
 | `ERC20/Invariant.lean` | `mint_preserves_supply`, `burn_preserves_supply`, `transfer_preserves_supply`, `reachable_preserves_invariant` |
 
-Comme dans les notebooks Lean-20 et Lean-21, nous procédons en deux registres : une **simulation Python** qui vérifie numériquement l'invariant sur une grille d'états complets à deux adresses, puis une **lecture directe des sources du lac** (regex sur les `.lean` de `erc20_lean`, code 2.1) -- les énoncés affichés sont recopiés depuis un lac que le compilateur Lean 4 a élaboré au `lake build` (gate `proof-integrity` en CI) ; la commande `lake env lean` reste l'option locale pour rejouer ces `#check`.",,,,,,,,071db64b79bd70b9,,,,,,,,,,,,,,,
+Comme dans les notebooks Lean-20 et Lean-21, nous procédons en deux registres : une **simulation Python** qui vérifie numériquement l'invariant sur une grille d'états complets à deux adresses, puis une **lecture directe des sources du lac** (regex sur les `.lean` de `erc20_lean`, code 2.1) -- les énoncés affichés sont recopiés depuis un lac que le compilateur Lean 4 a élaboré au `lake build` (gate `proof-integrity` en CI) ; la commande `lake env lean` reste l'option locale pour rejouer ces `#check`.",,,,,,,,6a89fe4e481a3aad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,82d5c749,markdown,fr,dba72f0487168d1b,"## 1. L'invariant et la machine à états
 
 Un jeton ERC-20 est une machine à états très simple :
@@ -32489,18 +32489,17 @@ Ce notebook a présenté la formalisation complète de l'invariant de conservati
 3. **Pont SmartContract × erc20_lean** (section 3) — la même propriété encodée en Solidity (`SC-7`) et en Lean (`erc20_lean`), une triple vérification : spec EIP-20 / runtime anvil / preuve mécanique.
 
 **Le livrable n'est pas un algorithme**, c'est une preuve : la garantie que la propriété foncière d'un jeton fongible (les tokens ne sont ni créés ni détruits par les transferts) tient **sur n'importe quelle exécution atteignable**. C'est la valeur ajoutée des méthodes formelles au-delà du testing : on n'a pas observé 10 000 cas, on a **démontré tous les cas** par induction sur la trace.",,,,,,,,6180be1dcc9dc8ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,5e1ba4e1,markdown,fr,9bdab56e648212b0,"## Références
+MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,5e1ba4e1,markdown,fr,44ac813e9516683f,"## Références
 
-- **Issue #4047** — Epic source du lake `erc20_lean` (phase 1 livrée : scaffolding, modèle, transitions gardées, préservation de l'invariant, absence de `sorry`).
-- **Issue #4038** — Roadmap SmartContracts du dépot.
+- **Issue #4047** — source du lake `erc20_lean` (scaffolding, modèle, transitions gardées, préservation de l'invariant, absence de `sorry`).
 - **EIP-20** (F. Vogelsteller, V. Buterin, 2015) — *ERC-20 Token Standard*, Ethereum.
 - **K. Bhargavan et al.**, *Formal Verification of Smart Contracts: Short Paper*, **PLAS@CCS 2016** (Vienna, 24/10/2016, p. 91-96, DOI 10.1145/2993600.2993611) — l'usage pionnier des méthodes formelles sur les smart contracts Bitcoin/Ethereum.
 - **`SC-07-Token-Standards-Python.ipynb`** (`SmartContracts/02-Solidity-Advanced/`) — le pendant Solidity : déploiement réel sur anvil, mécanisme d'allowance (`approve` + `transferFrom`), patterns OpenZeppelin.
 - **Lake `erc20_lean`** (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`) — la version Lean 4 + Mathlib : `ERC20/State.lean` (modèle), `ERC20/Ops.lean` (transitions), `ERC20/Invariant.lean` (préservation).
 - **EPIC #4980** — convention i18n Lean (aggrégateur bilingue inline FR-EN dans `ERC20.lean`, sibling pair dans `ERC20_en.lean`).
 - **Rule C.6** (mandat user 2026-08-19) — préférence pour un compagnon kernel `lean4-wsl` à côté du notebook Python ; le pattern actuel (subprocess `lake env lean`) reste mergeable, le kernel Lean natif est une suite à explorer.
-- Notebooks associés : `[Lean-22 (Galois)](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../Lean-13-Kochen-Specker.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb)`.
-",,,,,,,,9bdab56e648212b0,,,,,,,,,,,,,,,
+- Notebooks associés : `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../Lean-13-Kochen-Specker.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb)`.
+",,,,,,,,44ac813e9516683f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb,enr6_01,markdown,fr,1aeee3c42aa30e4f,"### Pourquoi ces imports ouvrent toute la bibliothèque
 
 Le bloc de gauche **documente** les espaces de noms qu'un projet Mathlib importerait : `Mathlib.Tactic` (les tactiques `ring`, `linarith`, `field_simp`...), `Mathlib.Data.Nat.Basic` (lemmes sur `Nat`), `Mathlib.Algebra` (structures algébriques). **Ce notebook-ci ne les importe pas** : il tourne sous `lean4_jupyter` sans Mathlib, et les exemples Mathlib n'y sont que documentés. En Lean 4, **un import n'est pas un `#include` C** : c'est la déclaration qu'on veut accéder à un module compilé. Dans un projet Lake équipé, `ring` n'existe pas sans `Mathlib.Tactic`, et des lemmes comme `Nat.add_comm` doivent être prouvés à la main sans `Mathlib.Data.Nat`.
@@ -121291,7 +121290,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-glo
 ***
 
 Série [Serre 100](README.md) · En amont : 22 — Vecteurs de Witt, l'arithmétique qui relève Frobenius · Outils : [13 — symboles de Jacobi-Kronecker](13-jacobi-kronecker-reciprocite-II.ipynb) · Versant preuves : [08 — Serre dans Mathlib](08-serre-dans-mathlib-Lean.ipynb). EPIC [#16334](https://github.com/jsboige/CoursIA/issues/16334).",,,,,,,,70c683bd176d668d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-01,markdown,fr,520b30db7042b073,"# 25 - Le groupe de Galois calculé : l'étau des types de décomposition
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-01,markdown,fr,2f0b83abb5358d80,"# 25 - Le groupe de Galois calculé : l'étau des types de décomposition
 
 **Navigation** : [<< 24-hasse-minkowski-principe-local-global](24-hasse-minkowski-principe-local-global.ipynb) | [Index](README.md) | [26-trois-carres-legendre >>](26-trois-carres-legendre.ipynb)
 
@@ -121304,9 +121303,9 @@ La méthode calculée, en arithmétique `stdlib` pure (+ `matplotlib` pour une f
 3. **L'étau** — trois conditions nécessaires (transitivité, types observés, $A_n$) croisent l'énumération des sous-groupes de $S_n$ ; le candidat minimal **est** le groupe, mesuré sur neuf polynômes.
 4. **La résolvante cubique** — la route classique du quartique, croisée avec l'étau : les deux instruments concordent.
 5. **Quintiques** — $S_5$ contre $A_5$ ; la série dérivée **calculée** (Abel-Ruffini en execution) ; Cardano vérifié au $10^{-12}$ près contre les racines numériques.
-6. **Neuf témoins du problème inverse** — $C_3$, $S_3$, $V_4$, $C_4$, $D_4$, $A_4$, $S_4$, $A_5$, $S_5$ réalisés sur $\mathbb{Q}$, et le pont vers le dixième témoin, $M_{23}$, au carnet [Lean-22](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb).
+6. **Neuf témoins du problème inverse** — $C_3$, $S_3$, $V_4$, $C_4$, $D_4$, $A_4$, $S_4$, $A_5$, $S_5$ réalisés sur $\mathbb{Q}$, et le pont vers le dixième témoin, $M_{23}$, au carnet [GALOIS-03](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb).
 
-*Source primaire* : J.-P. Serre, *Topics in Galois Theory*, Second Edition, A K Peters (2008) — le calcul du groupe de Galois y est précisément le geste de ce carnet, poussé ici jusqu'aux quintiques.",,,,,,,,520b30db7042b073,,,,,,,,,,,,,,,
+*Source primaire* : J.-P. Serre, *Topics in Galois Theory*, Second Edition, A K Peters (2008) — le calcul du groupe de Galois y est précisément le geste de ce carnet, poussé ici jusqu'aux quintiques.",,,,,,,,2f0b83abb5358d80,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-02,markdown,fr,b598e9a23676d71e,"## 1. La machine à lire les factorisations
 
 La correspondance de Dedekind (relue au carnet 17) : pour $p$ ne divisant pas le discriminant de $f$, les **degrés des facteurs irréductibles** de $f \bmod p$ sont les **longueurs des cycles** du Frobenius $\mathrm{Frob}_p \in G$. Le carnet 17 utilisait des raccourcis de groupe (par critère d'Euler cubique) ; ici nous avons besoin de l'instrument général : factoriser **n'importe quel** polynôme de degré $\le 5$ sur n'importe quel $\mathbb{F}_p$.
@@ -122021,9 +122020,9 @@ print(""(C_3, ordre 3) au plus grand (S_5, ordre 120). La colonne G ne forme pas
 print(""chaîne d'inclusions pour autant : deux témoins partagent l'ordre 4 sans être"")
 print(""isomorphes (V_4 et C_4). Chaque étiquette est le groupe d'un polynôme"")
 print(""explicite, identifié par la machine de ce carnet."")",,,,,,,,ce6adbd637b033b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-24,markdown,fr,b2c669d1c3272eee,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-24,markdown,fr,3f5e5a99be67cc40,"### Lecture du résultat
 
-La table se lit par ordre croissant : de $C_3$ (ordre 3, le corps cubique cyclique de discriminant $81$) à $S_5$ (ordre 120, l'équation générique) — mais ce n'est **pas** une chaîne d'inclusions. Deux témoins partagent l'ordre 4 sans être isomorphes ($C_4$ et $V_4$), et $D_4$ (ordre 8) n'a aucun plongement dans $A_5$, dont l'ordre 60 n'est pas divisible par 8. Chacun est en revanche le groupe d'un polynôme explicite, identifié par la machine de ce carnet. La colonne « résoluble » coupe net : tout ce qui est sous $S_4$ l'est, les deux groupes $A_5$ et $S_5$ ne le sont pas — la frontière d'Abel-Ruffini traverse **exactement** la table. Le dixième témoin attend le lecteur au carnet [Lean-22](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) : $M_{23}$, groupe simple sporadique d'ordre $10\,200\,960$, réalisé par un polynôme explicite de degré 23 — là où ce carnet s'arrête aux degrés où l'énumération exhaustive des sous-groupes reste un calcul de bureau, la réalisation de $M_{23}$ est un théorème de 2026 refermé le 9 août, et le carnet Lean-22 en exécute la preuve vérifiée par le noyau.",,,,,,,,b2c669d1c3272eee,,,,,,,,,,,,,,,
+La table se lit par ordre croissant : de $C_3$ (ordre 3, le corps cubique cyclique de discriminant $81$) à $S_5$ (ordre 120, l'équation générique) — mais ce n'est **pas** une chaîne d'inclusions. Deux témoins partagent l'ordre 4 sans être isomorphes ($C_4$ et $V_4$), et $D_4$ (ordre 8) n'a aucun plongement dans $A_5$, dont l'ordre 60 n'est pas divisible par 8. Chacun est en revanche le groupe d'un polynôme explicite, identifié par la machine de ce carnet. La colonne « résoluble » coupe net : tout ce qui est sous $S_4$ l'est, les deux groupes $A_5$ et $S_5$ ne le sont pas — la frontière d'Abel-Ruffini traverse **exactement** la table. Le dixième témoin attend le lecteur au carnet [GALOIS-03](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) : $M_{23}$, groupe simple sporadique d'ordre $10\,200\,960$, réalisé par un polynôme explicite de degré 23 — là où ce carnet s'arrête aux degrés où l'énumération exhaustive des sous-groupes reste un calcul de bureau. GALOIS-03 y sépare deux énoncés, à ne pas confondre : que $M_{23}$ est simple d'ordre $10\,200\,960$ y est **prouvé** sous le noyau Lean 4, `#print axioms` affiché ; qu'il est groupe de Galois sur $\mathbb{Q}$ y est **cité** — théorème de 2026, refermé le 9 août, non formalisé — le polynôme explicite étant vérifié computationnellement.",,,,,,,,3f5e5a99be67cc40,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-25,markdown,fr,0cc0860f6f38c373,"## 7. Exemples guidés résolus et exercices
 
 Trois **exemples guidés résolus** (solutions complètes lisibles ligne à ligne), puis trois **exercices à compléter** dans la convention de la série : le squelette s'exécute sans erreur (règle C.1), la solution est l'ajout de l'étudiant.",,,,,,,,0cc0860f6f38c373,,,,,,,,,,,,,,,
@@ -122102,7 +122101,7 @@ for nom in (""x^4-2"", ""x^4+8x+12"", ""x^5+10x^3-10x^2+35x-18""):
     G = VERDICTS[nom][0]
     resultat_exo3 = exo3_longueur_derivee(G)
     print(f""Exercice 3 : {nom} ({etiquette(G)}) -> longueur {resultat_exo3}"")",,,,,,,,2155671fd33b80ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-36,markdown,fr,1fb1d191cc010d6e,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb,c25-36,markdown,fr,a78b80b8a5e26b61,"## Conclusion
 
 Le groupe de Galois, déterminé et pas seulement invoqué :
 
@@ -122113,9 +122112,9 @@ Le groupe de Galois, déterminé et pas seulement invoqué :
 - **Abel-Ruffini exécuté** (§5) : la série dérivée de $S_5$ boucle sur le groupe parfait $A_5$ — calcul exact — tandis que Cardano, vérifié à $10^{-12}$, montre les radicaux traversant $\mathbb{C}$ pour atterrir sur des racines réelles (*casus irreducibilis*) ;
 - **neuf témoins du problème inverse** (§6), du corps cyclique $C_3$ à l'équation générique $S_5$, avec la frontière de solvabilité traversant la table exactement entre $S_4$ et $A_5$.
 
-L'ouverture est celle de Serre : pour identifier les groupes au-delà du degré 5 — et pour en **réaliser** de nouveaux sur $\mathbb{Q}$ — l'énumération exhaustive rend sa place à la méthode de rigidité, et le témoin $M_{23}$ du carnet [Lean-22](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) montre les deux versants réunis : le groupe calculé *et* la preuve vérifiée par le noyau Lean 4.
+L'ouverture est celle de Serre : pour identifier les groupes au-delà du degré 5 — et pour en **réaliser** de nouveaux sur $\mathbb{Q}$ — l'énumération exhaustive rend sa place à la méthode de rigidité, et le témoin $M_{23}$ du carnet [GALOIS-03](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) en montre les deux versants, inégalement établis : le groupe calculé, sa simplicité **prouvée** sous le noyau Lean 4 ; la réalisation sur $\mathbb{Q}$ **citée** (§6).
 
-*Sources* : J.-P. Serre, *Topics in Galois Theory*, 2e éd., A K Peters (2008), leçons 1 et 4 ; J.-P. Serre, *A Course in Arithmetic*, ch. VI pour l'arrière-plan du carnet 17 ; G. Cardano, *Ars Magna* (1545), chap. XI — le casus irreducibilis y est le chapitre que ce carnet exécute.",,,,,,,,1fb1d191cc010d6e,,,,,,,,,,,,,,,
+*Sources* : J.-P. Serre, *Topics in Galois Theory*, 2e éd., A K Peters (2008), leçons 1 et 4 ; J.-P. Serre, *A Course in Arithmetic*, ch. VI pour l'arrière-plan du carnet 17 ; G. Cardano, *Ars Magna* (1545), chap. XI — le casus irreducibilis y est le chapitre que ce carnet exécute.",,,,,,,,a78b80b8a5e26b61,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb,cell-26-00,markdown,fr,a18f5569772a3210,"# 26 - Le théorème des trois carrés de Legendre
 
 **Navigation** : [<< 25-groupe-galois-calcule](25-groupe-galois-calcule.ipynb) | [Index](README.md) | [27-pell-fermat >>](27-pell-fermat.ipynb)
