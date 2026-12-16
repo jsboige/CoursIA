@@ -84,6 +84,9 @@ PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 # Stems hors `STEM_RE` a index de tete (#27170) ou prefixe legacy chiffre (#31805) : formes courtes.
 INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
 LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
+# Stem « mot + index » (`Fiche10-Titre`, #31802) : forme nom de fichier seule,
+# sous `unique_name` -- voir `build_patterns`.
+WORD_INDEX_RE = re.compile(r"^[A-Za-z]+\d+[a-z]?[-_]")
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
@@ -358,6 +361,13 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
                 (f.stem, new_stem),
                 (f.urlencoded, new_stem.replace(" ", "%20")),
             ]
+        elif f.unique_name and WORD_INDEX_RE.match(f.stem):
+            # « mot + index » (#31802) : le nom de fichier SEUL. Le stem nu y
+            # est l'homonyme frequent d'un DOSSIER (`Labs/<nom>/` qui
+            # accueille `<nom>.ipynb`) : un referent de dossier termine par
+            # le stem (`Path('../<nom>')`) le recoifferait en nom de fichier,
+            # chemin mort.
+            pairs.append((f.filename, new_stem + ".ipynb"))
         if old_tail:
             pairs.append((f.abbrev + old_tail,
                           _new_abbrev(f) + _tail_of(new_stem)))
