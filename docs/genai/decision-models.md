@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 # Modèles de décision — relevé et shortlist (issue #18204, Pli 1)
 
@@ -244,11 +244,11 @@ Les modèles de décision posés sur un encodeur (famille `laya`, `Lavoir`, `GLi
 
 | Modèle | Présentation | Source |
 |---|---|---|
-| **JPT-9B** | README 290 lignes : Quick Start avec commandes de service (SGLang recommandé, vLLM, et un mode « sans moteur »), actifs de benchmark publiés (`assets/jevbench.png`, `assets/decision_index.png`, `assets/di_areas.png`), `args.json`. **Aucun carnet ni aucun script dans le dépôt** — 21 fichiers relevés | `kirp/jpt-9b`, relevé firsthand le 2026-12-16 (API HF + README) |
-| **Winnow-12B** | jeu d'évaluation publié : `docs/benchmarks.json` + `docs/BENCHMARKS.md` ; `docs/QUICKSTART.md`, `docs/REASONING.md`, `docs/RUNTIME-PROFILES.md` ; provenance : `release-manifest.json`, `SHA256SUMS`, `docs/assistants/provenance.json`. 43 fichiers relevés, dont 5 `.gguf` (BF16, NVFP4, Q8_0, mmproj, base Gemma). Le serveur de décision vit dans le dépôt compagnon `EldanRing/winnow-inference` (`/v1/systemone`) | `EldanRing/Winnow-12B`, relevé firsthand le 2026-12-16 (API HF + README) |
+| **JPT-9B** | README : Quick Start avec commandes de service (SGLang recommandé, vLLM, et un mode « sans moteur »), actifs de benchmark publiés (`assets/jevbench.png`, `assets/decision_index.png`, `assets/di_areas.png`), `args.json`. **Aucun carnet ni aucun script dans le dépôt** | `kirp/jpt-9b`, relevé firsthand le 2026-12-16 (API HF + README) |
+| **Winnow-12B** | jeu d'évaluation publié : `docs/benchmarks.json` + `docs/BENCHMARKS.md` ; `docs/QUICKSTART.md`, `docs/REASONING.md`, `docs/RUNTIME-PROFILES.md` ; provenance : `release-manifest.json`, `SHA256SUMS`, `docs/assistants/provenance.json`. Les poids : `.gguf` en BF16, NVFP4, Q8_0, mmproj et base Gemma. Le serveur de décision vit dans le dépôt compagnon `EldanRing/winnow-inference` (`/v1/systemone`) | `EldanRing/Winnow-12B`, relevé firsthand le 2026-12-16 (API HF + README) |
 | **JPT-4B** | carnet d'inférence + benchmarks | (à confirmer — non ré-inspecté à ce pli : la carte est sortie de la shortlistoire) |
 | **GLiNER2.5-Decide** | carnet officiel GLiNER + benchmarks zero-shot | github.com/urchade/GLiNER |
-| **Jet v6.2** | (à confirmer) | — (absent de l'édition courante : 374 lignes relevées le 2026-12-16) |
+| **Jet v6.2** | (à confirmer) | — (absent de l'édition courante : 374 entrées relevées le 2026-12-16) |
 
 ### 3.2 Modèles sans présentation reproductible vérifiée
 
@@ -276,7 +276,7 @@ Les modèles de décision posés sur un encodeur (famille `laya`, `Lavoir`, `GLi
 
 **Sortie Pli 1 (mise à jour du 2026-11-10)** : la shortlistoire vérifiée tombe de 5 cartes pressenties à **3 confirmées** — `Surogate Rune 26B-A4B v3` (gated `auto` ; distribution mesurée `.safetensors` le 2026-12-16, voir le tableau ci-dessus), `Winnow-12B` (apache-2.0, non gated), `JPT-9B` (NC). Deux cartes quittent la liste pour des raisons mesurées, pas d'opinion : `JPT-4B` passe sous le seuil de score à la régénération de l'index, `Jet v6.2` en a disparu. La **vérification locale** (rejouer 2-3 benchmarks sur 3 modèles) sort de cette PR et est routée vers une machine GPU 24 Go+.
 
-> **Dérive d'édition mesurée le 2026-12-16** (organe `scripts/genai-stack/decision_index_report.py --top 200 --json`) : l'édition courante est `0.4.1` / base `release-v2.1`, **générée le 2026-12-12**, avec **383 entrées annoncées et 374 lignes rendues** (contre 274 entrées au 2026-11-06). Les **scores des trois cartes confirmées sont inchangés** (`Surogate Rune 26B-A4B v3` 56,42 ; `Winnow-12B` 46,57 ; `JPT-9B` 44,08) ; ce qui a bougé, c'est la profondeur des paliers — rangs relevés : Rune **103/124** (palier 26-35B), Winnow-12B **35/64** (palier 9-12B), JPT-9B **45/64**. Le critère de score (`balanced_skill` ≥ 40) est donc **toujours tenu par les trois**, mais elles ne figurent plus dans le haut de leur palier. La regénération de la shortlistoire n'est pas portée par ce pli (consigne « sans toucher aux totaux ») ; elle est signalée au coordinateur.
+> **Dérive d'édition mesurée le 2026-12-16** (organe `scripts/genai-stack/decision_index_report.py --top 200 --json`) : l'édition courante est `0.4.1` / base `release-v2.1`, **générée le 2026-12-12**, avec **383 entrées annoncées et 374 rendues** (contre 274 entrées au 2026-11-06). Les **scores des trois cartes confirmées sont inchangés** (`Surogate Rune 26B-A4B v3` 56,42 ; `Winnow-12B` 46,57 ; `JPT-9B` 44,08) ; ce qui a bougé, c'est la profondeur des paliers — rangs relevés : Rune **103/124** (palier 26-35B), Winnow-12B **35/64** (palier 9-12B), JPT-9B **45/64**. Le critère de score (`balanced_skill` ≥ 40) est donc **toujours tenu par les trois**, mais elles ne figurent plus dans le haut de leur palier. La regénération de la shortlistoire n'est pas portée par ce pli (consigne « sans toucher aux totaux ») ; elle est signalée au coordinateur.
 
 ## 5. Vérification locale — hors périmètre de cette PR
 
