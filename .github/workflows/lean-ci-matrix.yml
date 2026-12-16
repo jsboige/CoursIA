@@ -296,10 +296,10 @@ on:
       # advisory target-coverage du wrapper n'est pas portee : son audit
       # comparait modules compiles vs cible liste-a-la-main, et la cible est
       # "*" -- l'ecart etait nul par construction.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lake-manifest.json'
       # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
       # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
       # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).
@@ -626,10 +626,10 @@ on:
       # advisory target-coverage du wrapper n'est pas portee : son audit
       # comparait modules compiles vs cible liste-a-la-main, et la cible est
       # "*" -- l'ecart etait nul par construction.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lake-manifest.json'
       # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
       # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
       # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).

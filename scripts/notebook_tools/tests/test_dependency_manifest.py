@@ -259,7 +259,7 @@ def test_render_markdown_mentions_origine_des_motifs(fake_repo: Path):
     ],
 )
 def test_is_dependency_file_reads_both_naming_conventions(name: str, seen: bool):
-    path = f"MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/{name}"
+    path = f"MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/{name}"
     assert dm.is_dependency_file(path) is seen
 
 

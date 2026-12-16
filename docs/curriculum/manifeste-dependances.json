@@ -21957,7 +21957,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [
@@ -21972,15 +21972,15 @@
       },
       "notebook_count": 14,
       "dependency_files": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements-legacy.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-06-Empilements-Cercles-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python-requirements.txt",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python-requirements.txt"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python-requirements-legacy.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python-requirements.txt",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python-requirements.txt"
       ],
       "package_count": 29,
       "requires_python": "",
@@ -24710,8 +24710,8 @@
           "equivalent_spellings": [
             ">=3.8"
           ],
-          "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-06-Empilements-Cercles-Python-requirements.txt",
-          "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-Python-requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
           "occurrences": 4
         }
       ],
@@ -25569,8 +25569,8 @@
           "equivalent_spellings": [
             ">=1.13"
           ],
-          "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
-          "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
           "occurrences": 1
         }
       ],
@@ -25678,8 +25678,8 @@
           "equivalent_spellings": [
             ">=1.14"
           ],
-          "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
-          "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
           "occurrences": 2
         }
       ],
@@ -26053,7 +26053,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -26221,7 +26221,7 @@
         ">=0.15"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
       ],
       "conflict": false
     },
@@ -26620,7 +26620,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -26676,7 +26676,7 @@
         ">=1.3"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
       ],
       "conflict": false
     },
@@ -26731,7 +26731,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -26797,7 +26797,7 @@
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
         "MyIA.AI.Notebooks/Search",
@@ -26842,7 +26842,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -27337,7 +27337,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -27424,7 +27424,7 @@
         ">=0.3"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
       ],
       "conflict": false
     },
@@ -27531,7 +27531,7 @@
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/Search"
       ],
       "conflict": true
@@ -27579,7 +27579,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
@@ -27606,7 +27606,7 @@
         ">=3.2"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
       ],
       "conflict": false
     },
@@ -27636,7 +27636,7 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
       ],
       "conflict": true
     },

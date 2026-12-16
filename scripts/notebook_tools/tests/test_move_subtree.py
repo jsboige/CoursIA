@@ -152,6 +152,24 @@ def test_notebook_refused_when_code_would_change(tmp_path):
     assert plan.refused == [f"{SRC}/Jauge/Jauge-03.ipynb"]
 
 
+def test_citation_figee_notebook_is_skipped_not_refused(tmp_path):
+    """Une citation figee -- sortie enregistree d'un carnet jumeau, epinglee
+    par empreinte -- garde l'ancien chemin : ce carnet n'est ni reecrit ni
+    refuse (ANALYSE-10 C#, delestage #29533)."""
+    p = ("MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/"
+         "ANALYSE-10-Reflexion-Thurston-CSharp.ipynb")
+    assert p in ms.CITATION_FIGEE_FILES
+    files = _base_files()
+    files[p] = _nb(
+        "texte",
+        code='var chemin = "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb";')
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert p not in plan.refused
+    assert p not in {old for old, _o, _n in plan.rewrites.values()}
+    assert (repo / p).read_text(encoding="utf-8") == files[p]
+
+
 def _sorted_registry() -> dict:
     # Une cle du sous-arbre renommee sur place passerait devant `Probas/` :
     # `SciencesCalcul/...` se trie apres `Probas/...`, `Physique/...` avant.
@@ -300,10 +318,12 @@ def test_code_paths_after_apply_and_cli(tmp_path):
                     "commit", "-qm", "fixture"], cwd=repo, check=True)
     script = Path(ms.__file__).resolve()
     dry = subprocess.run([sys.executable, str(script), SRC, DST], cwd=repo,
-                         text=True, capture_output=True, check=True)
+                         text=True, encoding="utf-8", errors="replace",
+                         capture_output=True, check=True)
     assert 'chemins relatifs explicites du code' not in dry.stdout
     run = subprocess.run([sys.executable, str(script), SRC, DST, '--apply'],
-                         cwd=repo, text=True, capture_output=True, check=True)
+                         cwd=repo, text=True, encoding="utf-8", errors="replace",
+                         capture_output=True, check=True)
     assert 'devenus non resolus : 3' in run.stdout
     for name in ('a.cs', 'b.py', 'c.txt'):
         assert f'cellule 2 : ../../outside/{name}' in run.stdout
@@ -344,7 +364,8 @@ def test_fragmented_source_and_incomplete_apply(tmp_path):
                             f"{SRC}/bad.ipynb": '{"cells": [42]}',
                             "MyIA.AI.Notebooks/out/file.cs": "x"})
     run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
-                          SRC, DST, '--apply'], cwd=repo, text=True, capture_output=True)
+                          SRC, DST, '--apply'], cwd=repo, text=True, encoding="utf-8",
+                          errors="replace", capture_output=True)
     assert run.returncode == 0
     assert 'cellule 2 : ../../out/file.cs' in run.stdout
     assert 'controle incomplet' in run.stdout
@@ -377,7 +398,8 @@ def test_direct_paths_and_resolution_errors_in_both_phases(tmp_path):
         except (OSError, RuntimeError, ValueError):
             errors.append(target)
     run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()), SRC, DST,
-                          '--apply'], cwd=repo, text=True, capture_output=True)
+                          '--apply'], cwd=repo, text=True, encoding="utf-8",
+                          errors="replace", capture_output=True)
     assert run.returncode == 0, run.stderr
     assert ('controle incomplet' in run.stdout) == bool(errors)
     assert 'cellule 2 : ../direct.cs' in run.stdout
@@ -421,7 +443,7 @@ def test_moved_literal_components_in_code_and_scanner(tmp_path):
 
     moved = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
                             SRC, DST, '--apply'], cwd=repo, capture_output=True,
-                           text=True, check=True)
+                           text=True, encoding="utf-8", errors="replace", check=True)
     assert moved.stdout.count(f'{DST}/{book} : cellule 2 : {target}') == 1
     assert (repo / DST / book).read_text(encoding='utf-8') == nb
     assert [(t.source, t.target) for t in ms.cited.scan(repo).non_resolus] == [

@@ -553,7 +553,7 @@
     },
     {
       "lake": "knot",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean",
       "display-name": "knot_lean",
       "lake-cache": "true",
       "sorry-baseline": "8",
@@ -562,10 +562,10 @@
       "axiom-fail-on-sorry": "false",
       "axiom-include-i18n-siblings": "true",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/lake-manifest.json",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py"
       ]

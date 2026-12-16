@@ -33,7 +33,7 @@ Un seul palier lettré, 03b, prolonge Jauge-03 dans son propre carnet ; les autr
 
 La section 7 de Jauge-03 quitte le réseau. Dans une théorie de Chern–Simons, la valeur moyenne d'une boucle de Wilson est un invariant de nœud. Le carnet construit une R-matrice et vérifie exactement ses relations : inversibilité, Yang–Baxter, Hecke. Il en tire le polynôme de Jones des nœuds $3_1$, $4_1$ et $5_1$, avec la loi du miroir, puis sa spécialisation aux premiers niveaux de la théorie.
 
-Le carnet [KNOTS-02 — Invariants de nœuds](../../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) calcule les mêmes polynômes par une voie indépendante. Les deux calculs se contrôlent l'un l'autre.
+Le carnet [KNOTS-02 — Invariants de nœuds](../../Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) calcule les mêmes polynômes par une voie indépendante. Les deux calculs se contrôlent l'un l'autre.
 
 ### Autour de 03 : l'énoncé d'existence Yang–Mills
 
@@ -93,7 +93,7 @@ Le jumeau C# de Jauge-03 sème ses tirages avec le générateur de .NET, qui n'e
 
 **Formalisation.** Jauge-01 relève que le théorème de Noether n'est pas formalisé dans Mathlib. L'énoncé d'existence de la section 8 de Jauge-03 est, lui, un objet formel : sa cartographie dit ce qui y est prouvé et ce qui reste hors périmètre.
 
-**Ponts.** [Constructeur](../Constructeur/README.md) relit une conservation comme un énoncé de tâche impossible. La géométrie des rayons de Jauge-04 rejoint les représentations 3D étudiées dans [GenAI/3D](../../../GenAI/3D/README.md). La sous-série [KNOTS](../../../SymbolicAI/Lean/Noeuds/README.md) reprend les invariants de nœuds de la section 7.
+**Ponts.** [Constructeur](../Constructeur/README.md) relit une conservation comme un énoncé de tâche impossible. La géométrie des rayons de Jauge-04 rejoint les représentations 3D étudiées dans [GenAI/3D](../../../GenAI/3D/README.md). La sous-série [KNOTS](../../Mathematiques/Noeuds/README.md) reprend les invariants de nœuds de la section 7.
 
 **Les mêmes groupes, par une autre porte.** La sous-série [Chaînes](../Chaines/README.md) rejoue en arithmétique exacte un compendium qui prétend dériver ces groupes au lieu de les poser. Le double revêtement que Jauge-04 vérifie, $U(\theta + 2\pi) = -U(\theta)$, y est mesuré au bout qubit dans [Chaînes-10](../Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb). La signature un contre trois, que Jauge-04 lit dans le déterminant d'une matrice hermitienne 2×2, est recalculée avec les crochets du groupe de Lorentz dans [Chaînes-11](../Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb). Le groupe de jauge du modèle standard, que Jauge-02 construit facteur par facteur, y apparaît comme la tranche $S(U(2) \times U(3))$, isomorphe à $(SU(2) \times SU(3) \times U(1))/\mathbb{Z}_6$, dans [Chaînes-16](../Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). Enfin l'hypercharge que Jauge-05 retrouve dans les poids d'une génération est lue sur le type de lien $(2,3)$ dans [Chaînes-01](../Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb). Les deux sous-séries ne prouvent pas la même chose : Jauge mesure des identités connues, Chaînes rejoue ce qu'une source non relue affirme, et sépare ce qu'elle mesure de ce qu'elle cite.
 

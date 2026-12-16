@@ -78,6 +78,17 @@ EXCLUDED_FILES = frozenset({
 })
 EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
 
+#: Carnets dont une cellule de code cite l'ancien chemin comme une CITATION
+#: FIGEE : le chemin cite une sortie enregistree d'un carnet jumeau, epinglee
+#: par empreinte (SHA-256), donc il doit rester l'ancien ; la mesure du carnet
+#: suit deja la destination. Ni reecrit ni refuse -- decision nommee, le refus
+#: par defaut reste la regle pour un chemin de code qui viserait l'ancien
+#: emplacement (delestage #29533 : ANALYSE-10 C# epingle la table publiee par
+#: ANALYSE-10-Python, qui cite knot_lean sous Lean/Noeuds).
+CITATION_FIGEE_FILES = frozenset({
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb",
+})
+
 #: Un fichier qui se declare genere dans ses premieres lignes n'est pas edite :
 #: il est liste pour etre regenere par son organe (sinon sa garde de fraicheur
 #: le trouverait desaligne de toute facon).
@@ -321,7 +332,7 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         if under(p, src):
             plan.moves.append((p, transport(p, src, dst)))
     for p in files:
-        if p in EXCLUDED_FILES or p.startswith(EXCLUDED_PREFIXES):
+        if p in EXCLUDED_FILES or p in CITATION_FIGEE_FILES or p.startswith(EXCLUDED_PREFIXES):
             continue
         if Path(p).suffix.lower() not in TEXT_SUFFIXES:
             continue
