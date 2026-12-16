@@ -205,7 +205,7 @@ repos:
           the historical sweep lands tranche by tranche. No CI workflow
           counterpart on purpose: #13097 CI famine — the check runs at commit
           time, zero queue slots.
-        entry: python scripts/check_subprocess_encoding.py
+        entry: python scripts/ci/check_subprocess_encoding.py
         language: system
         pass_filenames: true
         files: '\.(py|ipynb)$'
