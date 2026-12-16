@@ -11,14 +11,14 @@ Sujets de rattrapage 2024 et 2025 du cours « Introduction au Trading Algorithmi
 
 | Notion traitée dans les sujets | Notebook d'accueil |
 |---|---|
-| Ordres au marché / à cours limité, exécution, slippage | [`Python/QC-Py-09-Order-Types.ipynb`](../Python/QC-Py-09-Order-Types.ipynb) |
-| Sélection d'univers, filtrage d'actifs | [`Python/QC-Py-05-Universe-Selection.ipynb`](../Python/QC-Py-05-Universe-Selection.ipynb) |
-| Risque, diversification, pondération, rebalancement | [`Python/QC-Py-10-Risk-Portfolio-Management.ipynb`](../Python/QC-Py-10-Risk-Portfolio-Management.ipynb) |
-| Backtest : métriques de performance (Sharpe, alpha, drawdown) | [`Python/QC-Py-12-Backtesting-Analysis.ipynb`](../Python/QC-Py-12-Backtesting-Analysis.ipynb) |
-| Biais de survie, validité du backtest, surapprentissage du test | [`Python/QC-Py-12b-Backtest-Validity.ipynb`](../Python/QC-Py-12b-Backtest-Validity.ipynb) |
-| Stratégies multi-actifs, paires, arbitrage | [`Python/QC-Py-08-Multi-Asset-Strategies.ipynb`](../Python/QC-Py-08-Multi-Asset-Strategies.ipynb) |
-| Indicateurs techniques, scalping, HFT | [`Python/QC-Py-11-Technical-Indicators.ipynb`](../Python/QC-Py-11-Technical-Indicators.ipynb) |
-| API Lean (`SetStartDate`, `OnData`, warm-up) — section pratique | [`Python/QC-Py-02-Platform-Fundamentals.ipynb`](../Python/QC-Py-02-Platform-Fundamentals.ipynb) et [`GETTING-STARTED.md`](../GETTING-STARTED.md) |
+| Ordres au marché / à cours limité, exécution, slippage | [`Python/QC-Py-09-Order-Types-Python.ipynb`](../Python/QC-Py-09-Order-Types-Python.ipynb) |
+| Sélection d'univers, filtrage d'actifs | [`Python/QC-Py-05-Universe-Selection-Python.ipynb`](../Python/QC-Py-05-Universe-Selection-Python.ipynb) |
+| Risque, diversification, pondération, rebalancement | [`Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb`](../Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb) |
+| Backtest : métriques de performance (Sharpe, alpha, drawdown) | [`Python/QC-Py-12-Backtesting-Analysis-Python.ipynb`](../Python/QC-Py-12-Backtesting-Analysis-Python.ipynb) |
+| Biais de survie, validité du backtest, surapprentissage du test | [`Python/QC-Py-12b-Backtest-Validity-Python.ipynb`](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) |
+| Stratégies multi-actifs, paires, arbitrage | [`Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb`](../Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb) |
+| Indicateurs techniques, scalping, HFT | [`Python/QC-Py-11-Technical-Indicators-Python.ipynb`](../Python/QC-Py-11-Technical-Indicators-Python.ipynb) |
+| API Lean (`SetStartDate`, `OnData`, warm-up) — section pratique | [`Python/QC-Py-02-Platform-Fundamentals-Python.ipynb`](../Python/QC-Py-02-Platform-Fundamentals-Python.ipynb) et [`GETTING-STARTED.md`](../GETTING-STARTED.md) |
 | Analyse technique (prix/volume) en théorie générale | couverte par les indicateurs ci-dessus ; pas de notebook dédié « analyse technique » — signalé, sans place inventée |
 
 ## Notes d'import (28/09/2026)

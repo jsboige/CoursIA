@@ -113,7 +113,7 @@ Les deux dossiers enseignent le même plan sur deux moteurs d'inférence. Aucun 
 | POMDP et maintenance prédictive | [DecPyMC-07c](DecPyMC-07c-POMDP-Python.ipynb) | [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb) |
 | Thompson Sampling par le moteur | traité dans [DecPyMC-07b](DecPyMC-07b-Bandits-Python.ipynb) | [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb) |
 | Passage à l'actuariat | [DecPyMC-08](DecPyMC-08-Actuariat-Capstone-Python.ipynb) | sans jumeau |
-| Face à un prédicteur | sans jumeau | [DecInfer-09](../DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) |
+| Face à un prédicteur | sans jumeau | [ReglesDeDecision-01b](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
 | Formalisation Lean | sans jumeau | compagnons 01b, 01c, 07b |
 
 Ce qui change d'un moteur à l'autre tient à la façon de calculer. Infer.NET compile le modèle en un algorithme de passage de messages et rend une loi a posteriori sans tirage ; PyMC échantillonne et accompagne ses résultats de diagnostics. Sur les étapes 03, 04 et 06, et sur les processus de décision markoviens de l'étape 07, les deux carnets traitent les mêmes exemples et retrouvent les mêmes valeurs.
@@ -166,7 +166,7 @@ Le carnet 05 charge en annexe un module du banc [`voi/`](../voi/README.md), qu'i
 
 **Du calcul d'une politique à son apprentissage.** Le carnet 07 calcule une politique optimale à partir d'un modèle connu. La série [RL](../../../RL/README.md) traite le cas où l'agent doit l'apprendre par interaction.
 
-**Intervenir avant de décider.** [PyMC-05](../../PyMC/PyMC-05-Causal-Inference.ipynb) introduit l'opérateur `do`, et [DecInfer-09](../DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb), écrit en Python, examine ce que devient la règle de décision quand un prédicteur est corrélé au choix.
+**Intervenir avant de décider.** [PyMC-05](../../PyMC/PyMC-05-Causal-Inference.ipynb) introduit l'opérateur `do`, et [ReglesDeDecision-01b](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb), écrit en Python, examine ce que devient la règle de décision quand un prédicteur est corrélé au choix.
 
 ## Ressources — tous niveaux
 

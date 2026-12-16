@@ -52,4 +52,4 @@ Deck de presentation pour la serie **Lean 4** (`SymbolicAI/Lean/`).
 
 - Epic #1240 (refonte slides IA 101)
 - Issue #1242 (creation decks S6-tweety + S7-lean)
-- `GameTheory/social_choice_lean/` : Arrow/Sen/Voting en Lean
+- `GameTheory/SocialChoice/social_choice_core_lean/` : Arrow/Sen/Voting en Lean

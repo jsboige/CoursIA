@@ -56,7 +56,7 @@
     ],
     "SciencesCalcul/Informatique/InformationTheory": [
       "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
-      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
@@ -79,7 +79,7 @@
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
     "QuantConnect/Python": [
-      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb"
+      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
     ],
     "QuantConnect/projects/Research-Executor": [
       "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",

@@ -162,22 +162,22 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Dataset-Workflow.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
