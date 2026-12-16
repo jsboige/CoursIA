@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: f25446691234ef7fdfe01af90a9124d94c1857f6
+csharp_sha: a1b1992087e0c3f595c515d084afcfdf6d062734
+content_python_sha: b6a207022edd683fbb720585613bfc5d31d2d4fc2f40218759e853483a20cbf6
+content_csharp_sha: 4df4e60aa279d984cdb3d2bd148edff6abee6a47715dcfe0b7ba6e62d027a31d
+reason: 'Renommage carnet C# (#31815 tranche Geometry) : navlinks markdown du carnet
+  Python mis a jour + papermill input/output_path du carnet renomme ; cellules de
+  code et sorties inchangees, pas de re-execution due (C.2)'
+audit_kind: manual

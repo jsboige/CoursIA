@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: f6a629d40b3af293085c8b76c6e4aad8bd42cf9f
+csharp_sha: 15ee9829f327a483cddf1f6067502f3dadba124f
+content_python_sha: 354c262c7b762cba7a800d770f7fb62fc11e25ca1c3799dad233b4606c4f5416
+content_csharp_sha: 1d57142012cfa3a5f82636b5de289b915f35256f5ae62b4994b20f7e61d6d80d
+reason: 'Renommage jumeau C# (#31815 tranche Geometry) : navlink markdown mis a jour
+  vers Lean-38-Capstone-Geometry-CSharp ; cellules de code et sorties inchangees,
+  pas de re-execution due (C.2)'
+audit_kind: manual
