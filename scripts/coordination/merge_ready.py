@@ -201,6 +201,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import json
 import os
 import re
@@ -210,9 +211,10 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Iterator, Protocol
 
 # Les modules partages vivent dans scripts/ : grain_tag.py est LE lecteur du
 # tag Grain (un seul lecteur depuis #9485, meme discipline que
@@ -354,6 +356,140 @@ def _repo_relative(path: Path) -> str:
     sous Windows et POSIX -- Python accepte les deux sur les deux OS.
     """
     return path.relative_to(REPO_ROOT).as_posix()
+
+
+# --- Verrou de fetch : mono-observateur entre deux instances d'un meme clone --
+#
+# Mesure du 15/12 (incident #32109, cite par le coordinateur) : deux
+# processus `merge_ready` qui fetchent le MEME clone se disputent la ref
+# `refs/remotes/origin/main`. Le perdant echoue sur
+# `cannot lock ref 'refs/remotes/origin/main'` et sa PR sort en skip
+# (`...-unreadable:fetch`) alors qu'elle est approuvee et clean -- un skip
+# n'est pas un rouge, mais la PR attend une autre passe.
+#
+# Le verrou mono-observateur de la tache planifiee (`CoursIA\merge_ready`,
+# `MultipleInstances = IgnoreNew`) ne couvre QUE la tache : le mode `--pr`
+# manuel du coordinateur est une instance DISTINCTE du meme clone
+# (`D:\CoursIA-wt-merge-ready`), lancee hors de la tache.
+#
+# Le verrou porte sur le FETCH -- la seule ecriture de ref partagee -- et non
+# sur la vie du processus : une passe dure des minutes (la tache a un
+# `ExecutionTimeLimit` de PT72H) et le mode `--pr` doit pouvoir s'inserer
+# entre deux PRs. Il est fail-closed : sans verrou, la PR est ecartee avec un
+# motif NOMME, distinct de `...-unreadable:fetch` -- une collision de
+# verrou n'est pas un registre illisible.
+FETCH_LOCK_TIMEOUT_S = 300.0
+#: Surcharge operateur du delai (secondes), sans toucher au code.
+FETCH_LOCK_TIMEOUT_ENV = "MERGE_READY_FETCH_LOCK_TIMEOUT_S"
+
+
+class FetchLockTimeout(RuntimeError):
+    """Le verrou de fetch n'a pas ete obtenu dans le delai."""
+
+    def __init__(self, path: Path, timeout_s: float) -> None:
+        super().__init__(
+            f"verrou de fetch non obtenu en {timeout_s:g} s : {path}")
+        self.path = path
+        self.timeout_s = timeout_s
+
+
+def _state_dir() -> Path:
+    """Racine d'etat de la machine, hors depot.
+
+    Meme resolution que `scripts/lean/lean_exec.py` : `LOCALAPPDATA`
+    d'abord (Windows), puis `XDG_STATE_HOME` (POSIX), puis `~/.local/state`.
+    """
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        return Path(local)
+    xdg = os.environ.get("XDG_STATE_HOME")
+    if xdg:
+        return Path(xdg)
+    return Path.home() / ".local" / "state"
+
+
+def fetch_lock_path() -> Path:
+    """Chemin du verrou de fetch -- une clef par clone.
+
+    Le nom porte l'empreinte du chemin du clone : deux clones differents ne
+    se disputent pas le meme verrou, et un clone deplace change de clef.
+    """
+    digest = hashlib.sha256(str(REPO_ROOT).encode("utf-8")).hexdigest()[:16]
+    return (_state_dir() / "CoursIA" / "merge_ready"
+            / f"fetch-{digest}.lock")
+
+
+if os.name == "nt":
+    import msvcrt
+
+    def _try_lock(fh) -> bool:
+        try:
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+
+    def _unlock(fh) -> None:
+        try:
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
+
+else:
+    import fcntl
+
+    def _try_lock(fh) -> bool:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError:
+            return False
+
+    def _unlock(fh) -> None:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+
+
+@contextmanager
+def fetch_lock(timeout_s: float = FETCH_LOCK_TIMEOUT_S) -> Iterator[None]:
+    """Verrou exclusif interprocessus autour du fetch partage.
+
+    Le meme couple de primitives que
+    `scripts/coordination/tirage_journal.py::file_lock` (organe deja en
+    service) : acquisition non bloquante, boucle de re-tentative,
+    liberation au `finally` -- un corps qui echoue ne laisse pas le verrou
+    tenu. Le verrou du systeme est rendu a la mort du processus : pas de
+    verrou orphelin a purger.
+
+    Il est pris sur le FICHIER, pas sur le processus : deux threads du meme
+    organe se serialisent aussi.
+
+    `MERGE_READY_FETCH_LOCK_TIMEOUT_S` surcharge le delai (secondes) sans
+    toucher au code ; une valeur illisible est ignoree (le defaut tient).
+    """
+    surcharge = os.environ.get(FETCH_LOCK_TIMEOUT_ENV)
+    if surcharge:
+        try:
+            timeout_s = float(surcharge)
+        except ValueError:
+            pass
+    path = fetch_lock_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(path, "a+b")
+    deadline = time.monotonic() + timeout_s
+    try:
+        while not _try_lock(handle):
+            if time.monotonic() >= deadline:
+                raise FetchLockTimeout(path, timeout_s)
+            time.sleep(0.05)
+        yield
+    finally:
+        _unlock(handle)
+        handle.close()
 
 # Parapluies et branches de campagne GELES par un veto user, exemption des
 # redressements comprise : definition et historique portes par le module
@@ -3537,10 +3673,17 @@ def twin_collision_reason(
     )
     if not touched:
         return None
-    fetch = runner.run(
-        ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
-         f"pull/{pr}/head"]
-    )
+    try:
+        with fetch_lock():
+            fetch = runner.run(
+                ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin",
+                 "main", f"pull/{pr}/head"]
+            )
+    except FetchLockTimeout:
+        # Un autre merge_ready tient le fetch de ce clone : la PR est
+        # ecartee, PAS approuvee -- motif nomme, distinct du registre
+        # illisible (l'attente est faite, elle n'a pas echoue).
+        return "twin-collision-lock-timeout"
     if fetch.returncode != 0:
         if fetch.returncode == TIMEOUT_RC:
             return "twin-collision-timeout"
@@ -3736,10 +3879,14 @@ def twin_attestation_reason(
     if not touched:
         return None
     if base is None:
-        fetch = runner.run(
-            ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
-             f"pull/{pr}/head"]
-        )
+        try:
+            with fetch_lock():
+                fetch = runner.run(
+                    ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin",
+                     "main", f"pull/{pr}/head"]
+                )
+        except FetchLockTimeout:
+            return "twin-attestation-lock-timeout"
         if fetch.returncode != 0:
             if fetch.returncode == TIMEOUT_RC:
                 return "twin-attestation-timeout"
@@ -3817,10 +3964,14 @@ def slot_reservation_reason(
     # donc en skip `slot-collision-unreadable` d'une PR pourtant approuvee a
     # sa tete exacte (mesure du 17/10 : #20468 et #20471, trois passes de
     # suite). Meme geste que `twin_collision_reason` (5bis).
-    fetch = runner.run(
-        ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
-         f"pull/{pr}/head"]
-    )
+    try:
+        with fetch_lock():
+            fetch = runner.run(
+                ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin",
+                 "main", f"pull/{pr}/head"]
+            )
+    except FetchLockTimeout:
+        return "slot-collision-lock-timeout"
     if fetch.returncode != 0:
         if fetch.returncode == TIMEOUT_RC:
             return "slot-collision-timeout"

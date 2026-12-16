@@ -1767,7 +1767,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
     "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/CGTTour.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/FreeWillTheorem.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
@@ -1778,7 +1778,7 @@
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean"
    ],
@@ -2432,6 +2432,7 @@
     "**.ipynb",
     "scripts/notebook_tools/check_obsolete_chat_model.py",
     "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
+    "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -2454,7 +2455,8 @@
     "-m",
     "pytest",
     "-q",
-    "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py"
+    "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
+    "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py"
    ],
    "commenters": []
   }

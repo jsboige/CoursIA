@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: cdaedeba4f4f247946dcdc6a6b19c3dff06db841
+csharp_sha: 00dfc056a6b0bb9586e16b5e6ace61361aba8f86
+content_python_sha: 7250444eb1f199c1512852df4b7df982bfab476b915a06cef5e9d1abb2837858
+content_csharp_sha: a2cb1eb0477f75f40972149fee72201c6c659e76216b40592226b6b347a80bca
+reason: 'markdown-only : fausse phrase du departage corrigee dans les deux jumeaux
+  (d''atteindre -> garantir l''acces a l''etat haut face au blocage de la colonne),
+  variation symetrique Python+CSharp, aucune cellule de code ni sortie touchee'
+audit_kind: manual
