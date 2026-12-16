@@ -165,12 +165,12 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 63 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran.ipynb) | BETA | Non |
 | 64 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb) | BETA | Non |
 | 65 | [GOL-12 — Le modèle de physique : hypergraphe, multiway…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb) | BETA | Non |
-| 66 | [Langlands 01 : formes modulaires — de SL₂(ℤ) aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/01-formes-modulaires-sl2z-hecke.ipynb) | BETA | Non |
-| 67 | [Monstrous Moonshine : l'invariant $j$ et le monstre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/02-monstrous-moonshine-invariant-j.ipynb) | BETA | Non |
-| 68 | [Langlands 03 : la chaîne de modularité — de l'équation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/03-chaine-de-modularite-vers-fermat.ipynb) | BETA | Non |
-| 69 | [Umbral Moonshine : les 24 réseaux de Niemeier et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb) | BETA | Non |
-| 70 | [Szpiro : Pasten 2026 rend N log log N inconditionnel](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb) | BETA | Non |
-| 71 | [Langlands 06 : les opérateurs de Hecke $T_p$ et $U_p$ —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/06-operateurs-de-hecke-natif.ipynb) | BETA | Non |
+| 66 | [Langlands 01 : formes modulaires — de SL₂(ℤ) aux…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb) | BETA | Non |
+| 67 | [Monstrous Moonshine : l'invariant $j$ et le monstre](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb) | BETA | Non |
+| 68 | [Langlands 03 : la chaîne de modularité — de l'équation…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb) | BETA | Non |
+| 69 | [Umbral Moonshine : les 24 réseaux de Niemeier et le…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb) | BETA | Non |
+| 70 | [Szpiro : Pasten 2026 rend N log log N inconditionnel](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/05-szpiro-pasten-2026.ipynb) | BETA | Non |
+| 71 | [Langlands 06 : les opérateurs de Hecke $T_p$ et $U_p$ —…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb) | BETA | Non |
 | 72 | [Lean 1 - Installation et configuration de Lean 4](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | BETA | Non |
 | 73 | [Lean 2 - Types Dependants et Calcul des Constructions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb) | BETA | Non |
 | 74 | [Lean 3 - Propositions et Preuves](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb) | BETA | Non |

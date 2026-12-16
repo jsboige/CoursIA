@@ -431,7 +431,7 @@ def test_detector_fixture_file_does_not_self_flag(tmp_path, capsys):
 
 # --- Lean (#20210) : index derive d'un faux arbre, citations, jumeaux _en ---
 
-HECKE_PROBE = "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/Hecke/Probe.lean"
+HECKE_PROBE = "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/Probe.lean"
 MATH_FR = "MyIA.AI.Notebooks/ML/learning_theory_lean/MathUniverse.lean"
 MATH_EN = "MyIA.AI.Notebooks/ML/learning_theory_lean/MathUniverse_en.lean"
 TEGMARK_AUT = "MyIA.AI.Notebooks/SymbolicAI/Lean/tegmark_muh_lean/MUH/Aut.lean"
@@ -461,8 +461,8 @@ LEAN_TREE = {
         "structure FinRelStruct (α : Type) where\n  rel : Nat\n\n"
         "def EquivStruct (S : FinRelStruct) : Prop := True\n"
     ),
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean": "-- lake hecke (fixture)\n",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/Hecke/Base.lean": "def heckeBaseUnique := 1\n",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean": "-- lake hecke (fixture)\n",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/Base.lean": "def heckeBaseUnique := 1\n",
 }
 
 # Extrait fidele du fichier MathUniverse.lean ajoute par #20111 : en-tete de
