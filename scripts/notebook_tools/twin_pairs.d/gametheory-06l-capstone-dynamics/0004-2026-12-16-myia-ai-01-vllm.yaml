@@ -1,0 +1,12 @@
+date: '2026-12-16'
+by: myia-ai-01:vllm
+python_sha: 7f72c298a167d1d7832fb006e4c5154e7e2c42c8
+csharp_sha: 2b9146a52f825b1c0b07f3e290f35e9b6078af22
+content_python_sha: f78804fafb9457ce26648fc9331d311784733028ec678572fb5d0c8b327196d5
+content_csharp_sha: c9e8d035d66843f116629871db442b006b671174528c8d90c6de6e095b1ebc02
+reason: 'correction de prose des cellules 15 et 17 du carnet Python (revue Hermes
+  du 16/12 : l''inventaire du lake est un releve qui correspond au commit b9b42f21
+  ; la lecture du lake donne cote a cote les occurrences du mot sorry, code et prose
+  confondus, et les sorry en preuve) ; aucune cellule de code, sortie ni metadata
+  modifiee ; jumeau C# inchange'
+audit_kind: manual
