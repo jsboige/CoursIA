@@ -141,6 +141,35 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py'
       # #23423 (mirror of the push path above).
       - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/launchers/launch_capped.sh'
+      # #25366 T4 : quatre fichiers de test qu'AUCUNE jambe ne collectait,
+      # cables dans le bloc pytest partage (les quatre mesures sont
+      # hermetiques : stdlib + pytest, zero reseau, zero Docker, zero GPU).
+      # Sans ces declencheurs, une PR qui ne touche que ces fichiers
+      # n'executerait jamais la suite (le motif #10416) : le declencheur suit
+      # les SOURCES que le test relit, pas seulement le test lui-meme.
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/main.py'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/target_guard.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/validate_syntax.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py'
+      # #31204 (volet b) : le cliquet `census_test_reads_outside_filter`
+      # mesure, pour chaque fichier de test collecte, les fichiers du depot
+      # qu'il lit ET que le filtre `paths:` ne couvre pas. Une PR qui ne
+      # touche que ce fichier ne declenche alors pas la jambe, et le test
+      # qui la relit ne tourne jamais sur la PR qui la casse.
+      # Ces quatre lectures sont des carnets, relus par un test dont c'est
+      # le sujet : deux carnets NLP (test de qualification du curriculum) et
+      # les deux carnets GenAI relus par le test de reouverture claudish
+      # (#32451). Les couvrir fait tourner le test sur la PR qui les casse,
+      # au lieu d'accumuler la dette dans la baseline.
+      # La carte des pages derivees (`lean-notebook-lake-map.md`) reste du
+      # ressort de la baseline : c'est un fichier genere, dont le generateur
+      # est deja dans le filtre (remarque de #32460).
+      - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb'
   workflow_dispatch:
 
 permissions:
@@ -969,6 +998,7 @@ jobs:
             tests \
             scripts/notebook_tools/tests \
             scripts/lean/tests \
+            scripts/coordination/tests \
             scripts/translation/tests \
             scripts/audit/tests \
             scripts/fallacy_detection/tests \
@@ -992,6 +1022,10 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
+            MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
+            MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \
+            scripts/tts_verification/test_mos_protocol.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_trueskill_core.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
@@ -1221,6 +1255,26 @@ jobs:
         if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
         run: |
           python scripts/ci/check_absorbed_path_parity.py --base origin/main
+
+      # #31204 (volet b) : le recensement des fichiers lus par les tests
+      # collectes HORS du filtre `paths:` de ce workflow. Un test qui lit un
+      # fichier que le filtre ne couvre pas n'est declenche par aucune PR qui
+      # ne touche que CE fichier -> le defaut n'est vu qu'au push sur `main`
+      # (incident #31040 : `main` rouge 3 h 47 le 08/12, sentinelle main-red
+      # retenant les fusions). L'organe mesure la classe entiere ; la
+      # baseline tolere les angles morts CONNUS, un angle mort NEUF est rouge
+      # (cliquet, meme forme que le ratchet d'inventaire de #25366).
+      # Mesure 2026-12-15 sur la tete de ce PR : 286 angles morts connus,
+      # 110 tests concernes, 693 lectures mesurees. Le pas est dans CE job :
+      # il entre donc dans les constituants du `PR gate` sans job
+      # supplementaire.
+      - name: Recensement des lectures hors filtre (#31204)
+        if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
+        run: |
+          python scripts/ci/census_test_reads_outside_filter.py \
+            --repo-root . \
+            --ref HEAD \
+            --baseline scripts/tests/baseline_census_reads_outside_filter.json
 
   qc-mcp-lite-tests:
     name: qc-mcp-lite suite (113)
