@@ -13,4 +13,5 @@ n'entrent qu'avec leur provenance et leur licence vérifiées ; sinon, simulatio
 
 | Carnet | Pli | Question |
 |---|---|---|
+| [02 — Populations et motifs](Neurones-02-Populations-et-Motifs-Python.ipynb) | N2 | Comment des millions de neurones forment-ils des motifs ? |
 | [03 — Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) | N3 | Comment mesurer la richesse d'un signal cérébral ? |
