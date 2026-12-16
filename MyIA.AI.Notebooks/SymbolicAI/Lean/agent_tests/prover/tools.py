@@ -804,6 +804,11 @@ class SearchTools:
         """
         decision = admit_discovered_lemma(name, self._filepath)
         if not decision["admitted"]:
+            # #32526: the exact oracle's refusal holds for the whole session;
+            # the verifier refuses a tactic that uses the name before any build.
+            if decision["reason"] == "not_in_environment":
+                self._state.note_absent_lemma(
+                    decision["name"], decision.get("neighbors"))
             if self._trace:
                 self._trace.log(
                     agent="SearchAgent", role="tool",

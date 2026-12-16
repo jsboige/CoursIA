@@ -69,6 +69,11 @@ class ProofState:
     strategy: ProofStrategy = ProofStrategy.EXPLORATION
 
     discovered_lemmas: List[str] = field(default_factory=list)
+    # #32526 (pass 34 trace): {name refused by the exact oracle: nearest real
+    # names}. An admission refusal is a verdict of the session, not of one
+    # call: the verifier refuses a tactic that uses such a name before any
+    # build (workflow.VerifyExecutor). Filled by ``note_absent_lemma`` only.
+    absent_lemma_names: Dict[str, List[str]] = field(default_factory=dict)
     tactic_history: List[TacticAttempt] = field(default_factory=list)
 
     iteration: int = 0
@@ -303,6 +308,22 @@ class ProofState:
         if lemma_info not in self.discovered_lemmas:
             self.discovered_lemmas.append(lemma_info)
         return lemma_id
+
+    def note_absent_lemma(self, name: str, neighbors: Optional[List[str]] = None):
+        """Retient un nom que l'oracle exact a refuse (#32526).
+
+        Seul un refus ``not_in_environment`` de ``lemma_admission`` appelle
+        cette methode : l'environnement de Lean est la source complete qui
+        autorise a dire d'un nom qu'il n'existe pas. Les voisins reels sont
+        gardes avec lui pour que le refus a la soumission les rende.
+        """
+        name = (name or "").strip()
+        if not name:
+            return
+        kept = [item for item in (neighbors or []) if item]
+        known = self.absent_lemma_names.get(name)
+        if not known or (kept and not known):
+            self.absent_lemma_names[name] = kept
 
     def add_verification(self, attempt_id: str, success: bool, output: str,
                          errors: str, exec_time_ms: float = 0.0) -> str:

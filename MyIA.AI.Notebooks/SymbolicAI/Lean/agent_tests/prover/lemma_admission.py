@@ -661,6 +661,175 @@ def absent_names_in_text(text: str, filepath: str) -> Dict[str, List[str]]:
     return found
 
 
+# ── #32526: a name the exact oracle refused is not paid for twice ────────────
+
+#: What a refusal without build writes as ``error_type``. No build ran, so
+#: it is none of the ``error_type`` values ``verify_sorry_replacement``
+#: classifies from a compiler message.
+ABSENT_IDENTIFIER_TYPE = "absent_identifier"
+
+#: Words that open a local binder in Lean 4. A name written right after one
+#: of them, brackets aside, is introduced by the tactic itself and is not
+#: taken from the environment (``have tendsto_summable : ... := ...``,
+#: ``rintro (tendsto_summable : T)``). ``cases``/``rcases``/``with`` are
+#: read as openers too: what follows them is a hypothesis or a constructor,
+#: never a lemma the tactic applies. Over-generous on purpose -- a name
+#: left out costs the build the policy exists to save, a name taken for a
+#: lemma would cost a proof that was right.
+BINDER_WORDS = (
+    "have", "haveI", "let", "set", "pose", "generalize", "suffices",
+    "obtain", "intro", "intros", "rintro", "rcases", "cases", "induction",
+    "rename_i", "next", "case", "fun", "forall", "with",
+)
+
+_BINDER_RE = re.compile(
+    r"(?<![\w'])(?:" + "|".join(BINDER_WORDS) + r")(?![\w'])"
+    r"[(⟨⦃{«\s]*([^\W\d][\w']*)")
+_QUANTIFIER_RE = re.compile(r"[∀∃λΠ][(⟨⦃{«\s]*([^\W\d][\w']*)")
+
+_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
+_BLOCK_COMMENT_RE = re.compile(r"/-(?s:.)*?-/")
+_STRING_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+
+
+def _locally_bound_names(code: str) -> set:
+    """The names ``code`` writes in a binder position."""
+    found = set()
+    for pattern in (_BINDER_RE, _QUANTIFIER_RE):
+        found.update(match.group(1) for match in pattern.finditer(code))
+    return found
+
+
+def refused_names_in_tactic(tactic: str, absent: Dict[str, List[str]],
+                            bound: set = None) -> Dict[str, List[str]]:
+    """``{refused name: nearest real names}`` for the names a tactic uses.
+
+    Measured on the pass 34 trace (#32526): the exact oracle refused
+    ``tendsto_coe_tsum`` twice, 690.3 s before a submission named it, and
+    ``tendsto_summable`` 313.9 s before another named it. Each paid a build
+    (117.97 s, then 25.16 s) to learn what the oracle knew. ``absent`` is the
+    session's record of those refusals (``ProofState.absent_lemma_names``).
+    A refused name the project's own sources write is the caller's to
+    except (``names_in_project_sources``).
+
+    A name is *used* when it is written as a whole token. A longer token is
+    another name (``tendsto_summable'``), and a dotted token is compared
+    whole (``Summable.tendsto``), never cut to a segment. Three exemptions,
+    each leaving the tactic to the build as before: the name is bound in
+    the tactic itself (``have tendsto_summable : T := ...``, anywhere in
+    it -- scope is not parsed); it is among ``bound``, the hypotheses of
+    the proof context (a local hypothesis is no lemma, whatever the
+    oracle says of its name); it is only quoted in a comment or a string.
+    """
+    found: Dict[str, List[str]] = {}
+    if not tactic or not absent:
+        return found
+    code = _STRING_RE.sub(" ", _BLOCK_COMMENT_RE.sub(
+        " ", _LINE_COMMENT_RE.sub(" ", tactic)))
+    local = _locally_bound_names(code)
+    if bound:
+        local.update(bound)
+    for token in _text_name_tokens(code):
+        if token in absent and token not in local and token not in found:
+            found[token] = list(absent[token])
+    return found
+
+
+def refused_names_message(refused: Dict[str, List[str]]) -> str:
+    """The refusal a tactic gets when it names what the oracle refused.
+
+    Pure. It hands back the nearest real names the oracle gave at the
+    refusal, so the correction does not need a new search.
+    """
+    names = ", ".join(f"`{name}`" for name in refused)
+    lines = [
+        "ABSENT IDENTIFIER (no build was run): this tactic uses a name "
+        "Lean's own environment does not hold. The exact oracle already "
+        f"refused it in this session: {names}."
+    ]
+    # Three neighbours, not the refusal's five: ``msg.error`` is cut at 500
+    # characters, and the names must reach the next agent whole.
+    for name, near in refused.items():
+        near = list(near)[:3]
+        if near:
+            lines.append(f"  - `{name}` -> real names nearest to it: "
+                         + ", ".join(f"`{item}`" for item in near))
+        else:
+            lines.append(f"  - `{name}` -> no near name was found in Lean's "
+                         "environment: search again, with other words.")
+    lines.append("Take a real name from search_mathlib or search_via_lsp, "
+                 "or prove that step without it.")
+    return "\n".join(lines)
+
+
+def hypothesis_names(hypotheses) -> set:
+    """The names in ``ProofState.available_hypotheses`` entries.
+
+    ``extract_hypotheses`` writes ``name : type``, ``[name : type]``,
+    ``name``, or a labelled line (``split_ifs: name``, ``case: name``):
+    the name is what stands before the first `` :``, brackets aside.
+    """
+    names = set()
+    for entry in hypotheses or []:
+        text = (entry or "").strip()
+        labelled = re.match(r"(?:split_ifs|case):\s*(.+)", text)
+        if labelled:
+            text = labelled.group(1)
+        text = text.lstrip("[(").strip()
+        name = text.split(" :", 1)[0].split(":", 1)[0].strip()
+        if name:
+            names.add(name)
+    return names
+
+
+def _source_token_re(name: str):
+    """``name`` looked for in a source as a whole token."""
+    return re.compile(r"(?<![\w'])" + re.escape(name) + r"(?![\w'?!])")
+
+
+def names_in_project_sources(names, filepath: str) -> set:
+    """The names of ``names`` that the project's own Lean sources write.
+
+    The exact oracle is complete for Lean's environment and only confirming
+    for the project's declarations: ``scan_local_declarations`` reads no
+    constructor, projection, instance, ``alias``-created or ``private``
+    name. A refused name the project's sources write may be one of those
+    (#32526): the build decides, as before. One they do not write cannot be
+    a declaration of the project, so the refusal is final. The target file
+    is always read, lake or no lake, underscored name or not. An absence
+    that could not be measured refuses nothing: an unreadable source
+    answers "written" for every name. A name written in a comment does not
+    count.
+    """
+    wanted = [name for name in names if name]
+    if not wanted:
+        return set()
+    files: List[Path] = []
+    if filepath:
+        files.append(Path(filepath).resolve())  # read first: a private
+        # name is usable in the file that declares it, nowhere else.
+        try:
+            lake_root, _module = resolve_lake_module(filepath)
+        except Exception:
+            lake_root = None
+        if lake_root:
+            files.extend(path for path in own_lean_files(Path(lake_root))
+                         if path not in files)
+    patterns = [(name, _source_token_re(name)) for name in wanted]
+    written: set = set()
+    for path in files:
+        try:
+            text = blank_comments(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return set(wanted)
+        for name, pattern in patterns:
+            if name not in written and pattern.search(text):
+                written.add(name)
+        if len(written) == len(wanted):
+            break
+    return written
+
+
 def absent_search_entries(text: str, filepath: str) -> List[Dict]:
     """Search-result entries for the names of ``text`` that Lean's
     environment does not hold, an absent name ahead of the results
