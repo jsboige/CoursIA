@@ -21,7 +21,6 @@ Le test de l'organe lui-meme verifie son contrat de ligne de commande
 from __future__ import annotations
 
 import ast
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -79,6 +78,7 @@ def _observations(
     statut_inconnu: int = 403,
     rc_distribution: int = 0,
     statut_cle_distribuee_facade: int = 200,
+    statut_cle_invalide_facade: int = 401,
     statut_cle_distribuee_direct: int | None = 200,
     statut_cle_locale_direct: int | None = 200,
     direct: dict | None = None,
@@ -117,6 +117,7 @@ def _observations(
             "render_envs_check_rc": rc_distribution,
             "derive": ["GenAI: VLLM_API_KEY"] if rc_distribution else [],
             "cle_distribuee_facade_status": statut_cle_distribuee_facade,
+            "cle_invalide_facade_status": statut_cle_invalide_facade,
             "cle_distribuee_direct_status": statut_cle_distribuee_direct,
             "cle_locale_direct_status": statut_cle_locale_direct,
         },
@@ -241,6 +242,18 @@ def test_un_test_de_graine_sans_temoin_est_sans_valeur():
     assert verdict["conditions"]["semantiques_relayees"]["semantiques"]["seed"]["relayee"] is False
 
 
+def test_un_test_de_graine_sans_temoin_repondant_est_sans_valeur():
+    """Temoin absent ou muet : deux textes identiques ne prouvent que le determinisme.
+
+    Faux vert mesure le 2026-12-16 (P2 de la revue NanoClaw) : le temoin
+    manquant passait la ligne finale du verdict.
+    """
+    for temoin in ({}, {"content": None}, {"status": 500}):
+        verdict = module._verdict_seed({"a": {"content": "X"}, "b": {"content": "X"}, "temoin": temoin})
+        assert verdict["relayee"] is False, f"temoin {temoin} ne vaut pas relayage"
+        assert "n'a pas de valeur" in verdict["detail"]
+
+
 def test_chat_template_kwargs_relaye_demande_une_signature_discriminante():
     observations = _observations(chat_avec="texte", chat_sans="texte")
     verdict = module.verifier_conditions(observations)
@@ -260,6 +273,31 @@ def test_une_cle_distribuee_rejetee_par_la_facade_ne_tient_pas_la_condition_4():
     assert verdict["conditions"]["valeur_serveur_alignee"]["tenue"] is False
 
 
+def test_une_facade_qui_accepte_une_cle_invalide_ne_tient_pas_la_condition_4():
+    """Le temoin negatif : un 200 sur une cle invalide prouve l'absence de table.
+
+    Sans lui, la condition 4 ne mesure que la compatibilite de la facade, pas
+    l'alignement de la valeur distribuee (P3 de la revue NanoClaw).
+    """
+    observations = _observations(statut_cle_invalide_facade=200)
+    verdict = module.verifier_conditions(observations)
+    condition = verdict["conditions"]["valeur_serveur_alignee"]
+    assert condition["tenue"] is False
+    assert "non rejete" in condition["detail"]
+
+
+def test_un_temoin_negatif_non_measure_ne_tient_pas_la_condition_4():
+    observations = _observations(statut_cle_invalide_facade=None)
+    verdict = module.verifier_conditions(observations)
+    assert verdict["conditions"]["valeur_serveur_alignee"]["tenue"] is False
+
+
+def test_le_temoin_negatif_rejete_tenient_la_condition_4():
+    observations = _observations(statut_cle_invalide_facade=401)
+    verdict = module.verifier_conditions(observations)
+    assert verdict["conditions"]["valeur_serveur_alignee"]["tenue"] is True
+
+
 def test_le_signal_d_identite_detecte_deux_servings_differents():
     direct = {
         "comparaison": {
@@ -275,6 +313,24 @@ def test_le_signal_d_identite_detecte_deux_servings_differents():
     assert verdict["gate"] == "RENDU", "un signal hors gate ne fait pas basculer le verdict"
 
 
+def test_un_signal_d_identite_non_mesure_ne_vaut_pas_serving_different():
+    """Une voie muette ne prouve pas une difference de serving (P2 de la revue).
+
+    Faux vert mesure le 2026-12-16 : un `content` absent devenait
+    `textes_identiques = False`, donc « SERVING DIFFERENT ».
+    """
+    direct = {
+        "comparaison": {
+            "facade_model_echo": "swift-1.5-27b",
+            "direct_model_echo": None,
+            "textes_identiques": None,
+        }
+    }
+    verdict = module.verifier_conditions(_observations(direct=direct))
+    signal = verdict["signaux"]["identite_serving"]
+    assert signal["verdict"] == "NON MESURE"
+
+
 def test_le_signal_de_derive_consommateur_detecte_la_cle_hors_phase():
     observations = _observations(statut_cle_distribuee_direct=401, statut_cle_locale_direct=200)
     verdict = module.verifier_conditions(observations)
@@ -288,7 +344,7 @@ def test_la_reformulation_restreint_la_condition_2_aux_semantiques_utilisees():
     ]
     observations = _observations(seed_a="un", seed_b="autre", carnets=carnets)
     observations["facade"]["max_completion_tokens"] = {"budget": 12, "usage": {"completion_tokens": 12}}
-    observations["facade"]["max_tokens"] = {"budget": 12, "usage": {"completion_tokens": 9}}
+    observations["facade"]["max_tokens"] = {"budget": 12, "usage": {"completion_tokens": 12}}
     observations["facade"]["stream"] = {"marqueur_fin": True, "deltas_contenu": 7}
     verdict = module.verifier_conditions(observations)
     assert verdict["gate"] == "NON_RENDU", "le gate ecrit dans le document reste le gate"
@@ -302,6 +358,17 @@ def test_la_reformulation_restreint_la_condition_2_aux_semantiques_utilisees():
     ]
     assert reformulation["tenue"] is True
     assert reformulation["gate"] == "RENDU"
+
+
+def test_un_max_tokens_inferieur_au_budget_ne_prouve_pas_le_relayage():
+    """Une reponse arretee avant le budget ne prouve pas que le budget a ete pris.
+
+    P3 de la revue NanoClaw : le predicat `<= budget` confondait
+    « compatible » et « prouve ».
+    """
+    verdict = module._verdict_max_tokens({"budget": 12, "usage": {"completion_tokens": 9}})
+    assert verdict["relayee"] is False
+    assert "pour un budget de 12" in verdict["detail"]
 
 
 def test_un_budget_de_completion_ignore_ne_vingule_pas_la_reformulation():

@@ -65,6 +65,12 @@ DIRECT_DEFAUT = "http://192.168.0.47:5002/v1"
 MODELE_DEFAUT = "swift-1.5-27b"
 ALIAS_DEFAUT = "qwen3.6-35b-a3b"
 MODELE_INCONNU = "modele-inexistant-temoin-claudish"
+#: Temoin negatif de la condition 4 : une cle **volontairement invalide**.
+#: Ce n'est pas un secret — c'est une constante publique du depot, qui doit
+#: etre rejetee par la facade. Un 200 sur cette cle prouverait que la
+#: facade accepte n'importe quelle valeur, et la condition 4 ne mesurerait
+#: plus l'alignement de la valeur distribuee.
+CLE_INVALIDE = "temoin-negatif-cle-invalide-reouverture"
 ENV_GENAI_DEFAUT = "MyIA.AI.Notebooks/GenAI/.env"
 CARNETS_DEFAUT = (
     "MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb",
@@ -243,6 +249,13 @@ def _probe_facade(base: str, modele: str, alias: str, cle: str, timeout: float) 
     inconnu = _post_json(url, _charge(MODELE_INCONNU), cle, timeout)
     inconnu["modele_demande"] = MODELE_INCONNU
     rapport["modele_inconnu"] = inconnu
+
+    # Temoin negatif de la condition 4 : la meme requete avec une cle
+    # volontairement invalide. Elle doit etre rejetee ; un 200 prouverait que
+    # la facade n'a pas de table de valeurs.
+    temoin_negatif = _post_json(url, _charge(modele), CLE_INVALIDE, timeout)
+    temoin_negatif["modele_demande"] = modele
+    rapport["temoin_negatif"] = temoin_negatif
 
     # `chat_template_kwargs` : budget court, le raisonnement du gabarit
     # consomme le budget et laisse `content` a null sans le parametre.
@@ -446,6 +459,7 @@ def _main(argv: list[str] | None = None) -> int:
 
     distribution = _render_envs_check()
     distribution["cle_distribuee_facade_status"] = facade.get("modele_cible", {}).get("status")
+    distribution["cle_invalide_facade_status"] = facade.get("temoin_negatif", {}).get("status")
     distribution["cle_distribuee_direct_status"] = (
         direct.get("avec_cle_distribuee", {}).get("status") if direct else None
     )
@@ -471,9 +485,14 @@ def _main(argv: list[str] | None = None) -> int:
             f"{args.base_url.rstrip('/')}/chat/completions", prompt, cle, args.timeout
         )
         direct["comparaison"]["facade_model_echo"] = reponse_facade.get("model_echo")
+        contenu_facade = reponse_facade.get("content")
+        contenu_direct = direct.get("avec_cle_locale", {}).get("content")
+        # Trois etats : `None` = non mesure. Un echec d'une des deux voies ne
+        # doit pas se lire comme « les deux servings different ».
         direct["comparaison"]["textes_identiques"] = (
-            reponse_facade.get("content") == direct.get("avec_cle_locale", {}).get("content")
-            and reponse_facade.get("content") is not None
+            None
+            if contenu_facade is None or contenu_direct is None
+            else contenu_facade == contenu_direct
         )
 
     observations = {

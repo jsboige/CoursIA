@@ -42,6 +42,16 @@
         "erreur": "claudish: unknown model modele-inexistant-temoin-claudish — not found in any provider catalog or routing map (it was defaulted to the native lane, which this proxy cannot serve: no Anthropic credential) — use provider@model or a configured alias",
         "modele_demande": "modele-inexistant-temoin-claudish"
       },
+      "temoin_negatif": {
+        "status": 401,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "invalid proxy authentication",
+        "modele_demande": "swift-1.5-27b"
+      },
       "chat_template_kwargs": {
         "avec": {
           "status": 200,
@@ -74,12 +84,12 @@
         "a": {
           "status": 200,
           "model_echo": "swift-1.5-27b",
-          "content": "La pluie tomba doucement sur la ville endormie, comme un souffle d'argent sur les toits qui rêvaient.",
+          "content": "La pluie murmure sur les toits de zinc que la ville respire lentement, les yeux fermés.",
           "finish_reason": "stop",
           "usage": {
             "prompt_tokens": 43,
-            "completion_tokens": 29,
-            "total_tokens": 72
+            "completion_tokens": 24,
+            "total_tokens": 67
           },
           "logprobs": null,
           "erreur": null
@@ -87,12 +97,12 @@
         "b": {
           "status": 200,
           "model_echo": "swift-1.5-27b",
-          "content": "La pluie murmure sur les toits de zinc où la ville respire lentement.",
+          "content": "La pluie murmure sur les toits de zinc que la ville serré dans un long soupir d'argent.",
           "finish_reason": "stop",
           "usage": {
             "prompt_tokens": 43,
-            "completion_tokens": 19,
-            "total_tokens": 62
+            "completion_tokens": 25,
+            "total_tokens": 68
           },
           "logprobs": null,
           "erreur": null
@@ -115,12 +125,12 @@
         "choix": {
           "status": 200,
           "model_echo": "swift-1.5-27b",
-          "content": "La pluie murmure sur les toits que la ville a clos ses yeux.",
+          "content": "La pluie murmure sur les toits que la ville a déjà oubliés.",
           "finish_reason": "stop",
           "usage": {
             "prompt_tokens": 43,
-            "completion_tokens": 17,
-            "total_tokens": 60
+            "completion_tokens": 18,
+            "total_tokens": 61
           },
           "logprobs": null,
           "erreur": null
@@ -128,13 +138,13 @@
       },
       "stream": {
         "status": 200,
-        "morceaux": 38,
-        "deltas_contenu": 16,
+        "morceaux": 40,
+        "deltas_contenu": 17,
         "marqueur_fin": true,
         "usage": {
           "prompt_tokens": 43,
-          "completion_tokens": 17,
-          "total_tokens": 60
+          "completion_tokens": 18,
+          "total_tokens": 61
         },
         "model_echo": "swift-1.5-27b"
       },
@@ -148,7 +158,7 @@
         "reponse": {
           "status": 200,
           "model_echo": "swift-1.5-27b",
-          "content": "Je ne peux pas produire de son, mais je peux t",
+          "content": "Je ne peux pas parler à voix haute, mais je peux",
           "finish_reason": "length",
           "usage": {
             "prompt_tokens": 36,
@@ -187,15 +197,15 @@
       "avec_cle_locale": {
         "status": 200,
         "model_echo": "qwen4-35b-a3b",
-        "content": "Un cache KV (Key-Value) stocke les vecteurs *Key* et *Value* des tokens déjà générés afin d'éviter de recalculer l'attention sur toute la séquence à chaque nouvelle étape de décodage, réduisant ainsi la complexité de O(n²) à O(n) par token généré et accélérant considérablement l'inférence autoregressive.",
+        "content": "Le cache KV (Key-Value) stocke les vecteurs de clés et de valeurs des tokens déjà générés afin d'éviter de recalculer l'attention sur toute la séquence à chaque nouvelle étape de décodage, réduisant ainsi la complexité de O(n²) à O(n) par token généré et accélérant considérablement la génération autoregressive.",
         "finish_reason": "stop",
         "usage": {
           "prompt_tokens": 41,
-          "total_tokens": 126,
-          "completion_tokens": 85,
+          "total_tokens": 121,
+          "completion_tokens": 80,
           "prompt_tokens_details": {
-            "cached_tokens": 16,
-            "created_cache_tokens": 16,
+            "cached_tokens": 32,
+            "created_cache_tokens": 0,
             "multimodal_tokens": null
           },
           "completion_tokens_details": {
@@ -227,6 +237,7 @@
         "GenAI: VLLM_API_KEY"
       ],
       "cle_distribuee_facade_status": 200,
+      "cle_invalide_facade_status": 401,
       "cle_distribuee_direct_status": 401,
       "cle_locale_direct_status": 200
     },
@@ -310,9 +321,10 @@
       },
       "valeur_serveur_alignee": {
         "tenue": true,
-        "detail": "cle distribuee acceptee par la facade : HTTP 200",
+        "detail": "cle distribuee acceptee par la facade : HTTP 200 ; temoin negatif (cle invalide) rejete : HTTP 401",
         "preuves": [
-          "cle distribuee acceptee par la facade : HTTP 200"
+          "cle distribuee acceptee par la facade : HTTP 200",
+          "temoin negatif (cle invalide) rejete : HTTP 401"
         ]
       }
     },
@@ -343,11 +355,11 @@
         },
         "max_tokens": {
           "relayee": true,
-          "detail": "completion_tokens = 12 <= budget 12"
+          "detail": "completion_tokens = 12 = budget demande"
         },
         "stream": {
           "relayee": true,
-          "detail": "16 morceau(x) de contenu, marqueur de fin present"
+          "detail": "17 morceau(x) de contenu, marqueur de fin present"
         }
       }
     },

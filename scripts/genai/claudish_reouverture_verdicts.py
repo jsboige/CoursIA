@@ -241,7 +241,15 @@ def _verdict_seed(bloc: dict[str, Any]) -> dict[str, Any]:
             "relayee": False,
             "detail": "deux appels de meme graine ont rendu deux textes differents",
         }
-    if contenu_t is not None and contenu_t == contenu_a:
+    if contenu_t is None:
+        # Temoin absent ou sans reponse : deux textes identiques prouveraient
+        # seulement que le modele est deterministe, et le test serait vide.
+        # C'est un echec de mesure, pas une reussite de relayage.
+        return {
+            "relayee": False,
+            "detail": "temoin sans graine absent ou sans reponse : le test n'a pas de valeur",
+        }
+    if contenu_t == contenu_a:
         return {
             "relayee": False,
             "detail": "temoin sans graine identique : le modele est deterministe, test sans valeur",
@@ -301,17 +309,24 @@ def _verdict_max_completion_tokens(bloc: dict[str, Any]) -> dict[str, Any]:
 
 
 def _verdict_max_tokens(bloc: dict[str, Any]) -> dict[str, Any]:
-    """`max_tokens` est relayee si la reponse n'en depasse pas le budget."""
+    """`max_tokens` est relayee si la reponse s'arrete au budget demande.
+
+    La preuve est arithmetique, comme pour `max_completion_tokens` :
+    `completion_tokens` doit valoir **exactement** le budget demande. Une
+    reponse plus courte ne prouve rien (le modele a pu finir avant) ; une
+    reponse plus longue prouve que le budget a ete ignore. Accepter
+    `<= budget` confondait « compatible » et « prouve ».
+    """
     budget = bloc.get("budget")
     usage = bloc.get("usage") or {}
     mesures = usage.get("completion_tokens")
     if budget is None or mesures is None:
         return {"relayee": False, "detail": "budget ou usage absent de la reponse"}
-    if mesures <= budget:
-        return {"relayee": True, "detail": f"completion_tokens = {mesures} <= budget {budget}"}
+    if mesures == budget:
+        return {"relayee": True, "detail": f"completion_tokens = {mesures} = budget demande"}
     return {
         "relayee": False,
-        "detail": f"completion_tokens = {mesures} > budget {budget}",
+        "detail": f"completion_tokens = {mesures} pour un budget de {budget}",
     }
 
 
@@ -369,18 +384,28 @@ def _condition_3(distribution: dict[str, Any]) -> dict[str, Any]:
 def _condition_4(distribution: dict[str, Any]) -> dict[str, Any]:
     """Condition 4 — la valeur serveur de la passerelle est celle que `master.env` distribue.
 
-    La preuve est operationnelle : la cle distribuee (celle du coffre, lue
-    par l'organe via `agent_keyring.py`) doit etre acceptee par la passerelle.
-    Un 200 prouve que le serveur et la distribution portent la meme valeur.
+    La preuve est operationnelle, et elle est **double** : la cle distribuee
+    (celle du coffre, lue par l'organe via `agent_keyring.py`) doit etre
+    acceptee par la passerelle (200), et une cle **volontairement invalide**
+    doit etre rejetee (401/403). Le seul 200 de la cle distribuee prouverait
+    la compatibilite de la passerelle, pas l'alignement de sa valeur : une
+    passerelle qui accepte n'importe quel Bearer le passerait.
     """
     statut = distribution.get("cle_distribuee_facade_status")
+    statut_invalide = distribution.get("cle_invalide_facade_status")
     detail = f"cle distribuee acceptee par la facade : HTTP {statut}"
     if statut is None:
         detail = "cle distribuee non mesuree contre la facade"
+    if statut_invalide is None:
+        temoin = "temoin negatif (cle invalide) non mesure"
+    elif statut_invalide in (401, 403):
+        temoin = f"temoin negatif (cle invalide) rejete : HTTP {statut_invalide}"
+    else:
+        temoin = f"temoin negatif (cle invalide) non rejete : HTTP {statut_invalide}"
     return {
-        "tenue": statut == 200,
-        "detail": detail,
-        "preuves": [detail],
+        "tenue": statut == 200 and statut_invalide in (401, 403),
+        "detail": f"{detail} ; {temoin}",
+        "preuves": [detail, temoin],
     }
 
 
@@ -401,10 +426,17 @@ def _signal_identite(facade: dict[str, Any], direct: dict[str, Any] | None) -> d
     comparaison = direct.get("comparaison") or {}
     echo_facade = comparaison.get("facade_model_echo")
     echo_direct = comparaison.get("direct_model_echo")
-    identique = bool(comparaison.get("textes_identiques"))
+    brut = comparaison.get("textes_identiques")
+    # Trois etats, pas deux : `None` veut dire « non mesure » (une des deux
+    # voies n'a pas repondu). Confondre « non mesure » et « different »
+    # ferait porter au signal une conclusion que la mesure ne prouve pas.
+    mesure = brut is not None
+    identique = brut is True
     memes_modeles = echo_facade is not None and echo_facade == echo_direct
 
-    if identique and memes_modeles:
+    if not mesure:
+        verdict = "NON MESURE"
+    elif identique and memes_modeles:
         verdict = "SERVING IDENTIQUE"
     elif not identique:
         verdict = "SERVING DIFFERENT"
@@ -415,7 +447,7 @@ def _signal_identite(facade: dict[str, Any], direct: dict[str, Any] | None) -> d
         "verdict": verdict,
         "detail": (
             f"meme prompt, facade echo {echo_facade!r} / voie directe echo {echo_direct!r} ; "
-            f"textes identiques : {identique}"
+            f"textes identiques : {brut if mesure else 'non mesure'}"
         ),
         "preuves": [
             "comparaison de sorties sur prompts identiques (le nom de modele ne prouve pas le serving)"
