@@ -1,7 +1,7 @@
 - name: "Kelly-Companion-Fractional"
   family: QuantConnect
-  python: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-Python.ipynb
-  csharp: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-CSharp.ipynb
+  python: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-Python.ipynb
+  csharp: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "La paire est solver-free by design des DEUX cotes : le critere de Kelly (croissance log g(c·f*), ecart-type du log-capital, Monte-Carlo sur Bernoulli) est le SUJET des deux carnets, pas un substitut a un outil SOTA ; aucun solveur externe n'est accessible ni saute. Cote Python : numpy (tableaux, tirages PCG64) + matplotlib (figure) ; cote C# : BCL seule (tableaux double[], generateur xorshift64* seede, figure SVG construite a la main) -- zero NuGet, zero reseau, zero solveur. Parite semantic : meme contenu mathematique, API idiomatique differente."

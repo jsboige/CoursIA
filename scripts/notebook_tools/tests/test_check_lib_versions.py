@@ -431,35 +431,84 @@ def test_allowlist_suppresses_the_finding_for_the_named_notebook(tmp_path):
 # --------------------------------------------------------------------------
 # Recensement
 # --------------------------------------------------------------------------
-def test_census_returns_rc_zero_and_reports_the_dispersion():
+def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
     """Le recensement range chaque version epinglee sous son classement.
 
-    Deux constats sur le corpus livre : IKVM est converge (une seule version,
-    la canonique) depuis #27787 ; CsvHelper porte encore un ecart declare
-    « a converger », avec son motif -- c'est lui qui garde la mesure de la
-    dispersion capable d'echouer.
+    Deux invariants distincts, donc deux assertions distinctes.
+
+    Sur le **corps livre** : le manifeste ne declare aucune divergence que le
+    corpus ne porte reellement. C'est l'invariant que la convergence de
+    CsvHelper (#32287) a casse : l'entree « 27.1.1 » du manifeste est
+    devenue une divergence fantome, et les deux controles qui la lisaient
+    sont tombes rouges sur `main`.
+
+    Sur une **fixture** : une divergence declaree « a converger » est bien
+    classee `to_converge`, avec son motif ecrit, et la canonique reste
+    `canonique`. Le controle ne depend plus de l'etat du corpus livre : il
+    declare lui-meme l'ecart qu'il veut mesurer. C'etait deja la maniere du
+    controle voisin (fantome declare), qui declare son ecart depuis
+    #27787 ; le present controle emprunteait au contraire une divergence
+    reelle du corpus, et sa relecture dependait donc de la convergence en
+    cours d'une bibliotheque.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
     report = clv.run_census(REPO_ROOT, manifest)
     assert report["mode"] == "census"
     assert not report["errors"]
-    by_library = {lib["library"]: lib for lib in report["libraries"]}
-    ikvm = by_library["IKVM"]
-    assert ikvm["multiple_versions"] is False
-    assert [(row["version"], row["decision"]) for row in ikvm["versions"]] == [
-        ("8.15.0", "canonique")
-    ]
-    csvhelper = by_library["CsvHelper"]
-    assert csvhelper["multiple_versions"] is True, (
-        "CsvHelper a converge : ce controle est a reposer sur une bibliotheque "
-        "encore divergente"
+    # Le manifeste livre ne declare que des divergences reellement presentes.
+    assert report["phantom_divergences"] == []
+    # Le recensement couvre toutes les bibliotheques declarees.
+    recensees = {lib["library"] for lib in report["libraries"]}
+    assert set(manifest.libraries) <= recensees
+
+    # Fixture : deux carnets, l'un sur la version divergente, l'autre sur la
+    # canonique -- c'est la dispersion que le classement doit rendre lisible.
+    repo = tmp_path / "r"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+    git("init")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    (repo / "a.ipynb").write_text(
+        json.dumps(_notebook(['#r "nuget:FixtureLib, 1.0.0"'])), encoding="utf-8"
     )
-    versions = {row["version"]: row for row in csvhelper["versions"]}
-    assert "27.1.1" in versions and "33.0.1" in versions
-    assert versions["27.1.1"]["decision"] == "to_converge"
+    (repo / "b.ipynb").write_text(
+        json.dumps(_notebook(['#r "nuget:FixtureLib, 2.0.0"'])), encoding="utf-8"
+    )
+    git("add", ".")
+    git("commit", "-m", "x")
+
+    fixture = _manifest_with(
+        tmp_path,
+        [
+            {
+                "id": "FixtureLib",
+                "ecosystem": "nuget",
+                "canonical": "2.0.0",
+                "canonical_source": "manifest",
+                "divergences": [
+                    {
+                        "version": "1.0.0",
+                        "decision": "to_converge",
+                        "reason": "ecart declare par la fixture",
+                    }
+                ],
+            }
+        ],
+    )
+    fixture_report = clv.run_census(repo, fixture)
+    fixture_by_library = {lib["library"]: lib for lib in fixture_report["libraries"]}
+    divergee = fixture_by_library["FixtureLib"]
+    assert divergee["multiple_versions"] is True
+    versions = {row["version"]: row for row in divergee["versions"]}
+    assert "1.0.0" in versions and "2.0.0" in versions
+    assert versions["1.0.0"]["decision"] == "to_converge"
     # le classement porte un motif ecrit
-    assert versions["27.1.1"]["reason"].strip()
-    assert versions["33.0.1"]["decision"] == "canonique"
+    assert versions["1.0.0"]["reason"].strip()
+    assert versions["2.0.0"]["decision"] == "canonique"
 
 
 def _liste_a_converger(manifest, bibliotheque):
@@ -475,18 +524,35 @@ def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger(
 ):
     """Un ecart justifie ne doit pas apparaitre dans la liste « a converger ».
 
-    Le manifeste livre n'a plus d'ecart justifie (IKVM 8.14.0 a converge,
-    #27787) : le controle declare donc lui-meme l'ecart justifie, en partant de
-    la seule divergence que le manifeste porte encore, et garde son controle
-    oppose sur la declaration livree.
+    Le manifeste livre ne porte plus aucune divergence (CsvHelper 27.1.1 a
+    converge avec GradeBook, #32287) : le controle declare donc lui-meme
+    l'ecart qu'il mesure, dans un manifeste de fixture, et garde son
+    controle oppose sur cette declaration.
     """
-    manifest = clv.load_manifest(MANIFEST_PATH)
+    manifest = _manifest_with(
+        tmp_path,
+        [
+            {
+                "id": "CsvHelper",
+                "ecosystem": "nuget",
+                "canonical": "33.0.1",
+                "canonical_source": "manifest",
+                "divergences": [
+                    {
+                        "version": "27.1.1",
+                        "decision": "to_converge",
+                        "reason": "ecart declare par la fixture",
+                    }
+                ],
+            }
+        ],
+    )
     declaration = manifest.libraries["CsvHelper"].divergences["27.1.1"]
     assert declaration["decision"] == "to_converge"
     carnet = _write_notebook(tmp_path, "Classe.ipynb", ['#r "nuget: CsvHelper, 27.1.1"'])
     monkeypatch.setattr(clv, "tracked_notebooks", lambda root: [carnet])
 
-    # Declaration livree : l'ecart est a converger, il est liste.
+    # Declaration du fixture : l'ecart est a converger, il est liste.
     assert _liste_a_converger(manifest, "CsvHelper") == [
         f"- **27.1.1** : {carnet.as_posix()}"
     ]
