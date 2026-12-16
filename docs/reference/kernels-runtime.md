@@ -399,7 +399,7 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 | `difflogic-sl12` | 3.13.16 | 2.4.2 | `D:/Dev/venvs/difflogic-sl12/Scripts/python.exe` — **reconstruit le 14/11** ; **noyau lancé, `difflogic.LogicLayer` forward CUDA avec autograd vérifié** |
 | `lean4-wsl` / `python3-wsl` / `python3-wsl-swipl` / `python3-sc16-concrete-wsl` | non-Python (wsl) au 14/11 ; **interpréteurs sondés le 16/12, voir ci-dessous** | - | `wsl.exe -d Ubuntu -- …` |
 
-**Les quatre noyaux WSL, sondés le 16/12.** Le relevé du 14/11 les rangeait en « non-Python (wsl) » sans les lancer. Le 16/12, l'organe les lance (`--timeout 90`) : **aucun ne devient prêt** — `python3-wsl` et `python3-sc16-concrete-wsl` en `timeout` de readiness, `lean4-wsl` et `python3-wsl-swipl` en `startup_error`. Les **interpréteurs** derrière eux répondent pourtant, appelés directement par `wsl -d Ubuntu -- <python> -c …` (la sonde de ce document) :
+**Les quatre noyaux WSL, sondés le 16/12.** Le relevé du 14/11 les rangeait en « non-Python (wsl) » sans les lancer. Le 16/12, l'organe les lance (`--timeout 90`) : **aucun ne devient prêt** — `python3-wsl` et `python3-sc16-concrete-wsl` en `timeout` de readiness, `lean4-wsl` et `python3-wsl-swipl` en `startup_error`. Relancés seuls à `--timeout 240` (2026-12-16T07:32Z), ils rendent **les mêmes quatre statuts** : ce n'est pas une lenteur de démarrage. Les **interpréteurs** derrière eux répondent pourtant, appelés directement par `wsl -d Ubuntu -- <python> -c …` (la sonde de ce document) :
 
 | Kernelspec | Interpréteur (WSL) | Python | numpy |
 |---|---|---|---|
