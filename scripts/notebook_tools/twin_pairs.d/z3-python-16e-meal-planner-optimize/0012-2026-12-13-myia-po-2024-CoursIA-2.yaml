@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: e06c7967795b4b1bbd21bb8bc33b4ff3e47706a4
+csharp_sha: d277796bdcc236cfd51f3689a42732a7b6550fae
+content_python_sha: b9bad96f735bf9fd4e113f8f181830cc7be7ef2c302bb281ccc447c7c614aacd
+content_csharp_sha: 3473e29fba6380a8520603bfefea70411aaddfef6b586c379a2bc701f5928bba
+reason: 'Lecture chiffree du jumeau C# recalee sur les durees mesurees dans les sorties
+  commitees (#31761) : 1245 ms pour le plan D=7, 1,15/20,3/13,8 ms cote C# du 16,
+  0,14/1,8/18,7 ms cote Python du 16 -- markdown-only, aucune cellule de code ni sortie
+  touchee'
+audit_kind: manual

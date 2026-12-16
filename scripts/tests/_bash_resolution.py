@@ -1,4 +1,4 @@
-"""Resolve a bash that actually honors POSIX semantics for the test suite.
+r"""Resolve a bash that actually honors POSIX semantics for the test suite.
 
 `shutil.which("bash")` follows the PATH order, and on some Windows machines
 `C:\Windows\System32` precedes Git-for-Windows -- so `which("bash")` lands on

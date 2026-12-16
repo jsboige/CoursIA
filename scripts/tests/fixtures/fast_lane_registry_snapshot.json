@@ -1767,7 +1767,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
     "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/CGTTour.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/FreeWillTheorem.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
@@ -1778,7 +1778,7 @@
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean"
    ],
@@ -4109,6 +4109,85 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
+   "commenters": []
+  },
+  {
+   "name": "Density-anchor ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "scripts/notebook_tools/tests/test_check_density_anchor.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "Duplicate-sections ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "--fail-on-findings",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "scripts/notebook_tools/tests/test_check_duplicate_sections_cliquet.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ],
