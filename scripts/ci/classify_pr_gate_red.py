@@ -70,6 +70,13 @@ le rerun mais ``gh pr update-branch`` -- le workflow checkout le commit de
 fusion calcule au declenchement de l'evenement, un rerun rejoue le meme commit
 et resterait rouge.
 
+Une jambe rouge dont le **journal** n'a pas pu etre lu sort en ``inconnu``,
+avec la raison : elle ne disparait pas du rapport. Une lecture qui echoue ne
+se lit pas comme une absence de rouge -- la branche base dit la meme chose
+depuis toujours (« je n'ai pas pu lire »), la branche PR le disait moins
+(mesure du 2026-12-16, revue Hermes de #32384 : l'organe rendait « aucun
+test ni check en echec releve » sur une PR qui portait deux jambes rouges).
+
 Le verdict par defaut est **sans consequence** : l'organe mesure et nomme, il
 ne pose aucune retenue et ne bloque aucun merge (``--strict`` ne fait que
 changer le code de sortie).
@@ -148,6 +155,7 @@ except ImportError:  # pragma: no cover - repli quand l'organe est importe en pa
 #: Les noms publics du module pur, reexportes tels quels : les tests et les
 #: appelants existants ne changent pas d'adresse.
 ANSI = _pur.ANSI
+ANSI_ANY = _pur.ANSI_ANY
 FAILED_ID = _pur.FAILED_ID
 GATE_CHECK_ENTRY = _pur.GATE_CHECK_ENTRY
 GATE_CLAUSE_DWELL = _pur.GATE_CLAUSE_DWELL
@@ -157,6 +165,7 @@ GATE_CLAUSE_UNCONCLUDED = _pur.GATE_CLAUSE_UNCONCLUDED
 GREEN = _pur.GREEN
 RED = _pur.RED
 REMEDES = _pur.REMEDES
+REMEDE_JOURNAL_ILLEGIBLE = _pur.REMEDE_JOURNAL_ILLEGIBLE
 RUN_JOB_URL = _pur.RUN_JOB_URL
 VERDICT_DWELL = _pur.VERDICT_DWELL
 VERDICT_INFRA = _pur.VERDICT_INFRA
@@ -164,6 +173,7 @@ _named_checks = _pur._named_checks
 classify = _pur.classify
 classify_checks = _pur.classify_checks
 classify_dwell = _pur.classify_dwell
+classify_unreadable = _pur.classify_unreadable
 parse_dwell = _pur.parse_dwell
 parse_failing_tests = _pur.parse_failing_tests
 parse_gate_checks = _pur.parse_gate_checks
@@ -216,26 +226,34 @@ def fold_latest(legs: list[dict]) -> dict[str, dict]:
     L'import est tente, jamais reimplemente : le fold par nom est la source
     unique du « dernier verdict par nom » (cf. #11808/#11869), et une copie
     divergerait sur les cas de collision de noms et de jambe `skipped`.
+
+    Sans le module voisin, l'organe **echoue** (fail-closed) au lieu de
+    replier : un repli « on garde la premiere jambe rencontree » depend de
+    l'ordre REST, qui n'est pas une garantie, et rend un « PR gate rouge »
+    faux sur un cas ou la jambe la plus recente est verte (mesure du
+    2026-12-16, revue Hermes de #32384 : le repli sans voisin rendait
+    `failure` la ou le voisin rendait `success`).
     """
     try:
         from check_run_state import fold_latest as _fold
-    except ImportError:
-        _fold = None
-    if _fold is not None:
-        return _fold(legs)
-    # Repli fail-closed : sans le module voisin, on garde la derniere jambe
-    # rencontree (l'ordre REST est le plus recent d'abord).
-    best: dict[str, dict] = {}
-    for leg in legs:
-        name = leg.get("name") or "?"
-        if name not in best:
-            best[name] = leg
-    return best
+    except ImportError as exc:
+        raise RuntimeError(
+            "module voisin `scripts/check_run_state.py` absent : le fold par nom "
+            "ne peut pas etre reimplemente (fail-closed) -- "
+            f"{exc}"
+        ) from exc
+    return _fold(legs)
 
 
 def read_job_log(job_id: int) -> str:
-    """Journal d'une job, en texte."""
-    return _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"])
+    """Journal d'une job, en texte, sans sequence d'echappement.
+
+    Les journaux CI **portent** des sequences d'echappement terminal (540
+    d'echappements dans le seul journal d'un shard, mesure du 2026-12-16) :
+    elles sont retirees ici, avant toute lecture, pour qu'un identifiant de
+    test ne soit pas coupe au milieu par une sequence de couleur.
+    """
+    return ANSI_ANY.sub("", _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"]))
 
 
 def read_run(run_id: int) -> dict:
@@ -273,12 +291,19 @@ def failing_tests_of_run(run_id: int, max_jobs: int = MAX_BASE_JOBS) -> tuple[se
 
 
 def run_evidence(
-    run_id: int, max_jobs: int = MAX_BASE_JOBS
+    run_id: int,
+    max_jobs: int = MAX_BASE_JOBS,
+    errors: list[str] | None = None,
 ) -> tuple[set[str], bool, dict]:
     """Preuves d'un run : (tests en echec, le run a-t-il rendu un verdict, checks du gate).
 
     Les trois lectures partagent **un seul** passage de journaux : un shard de
     200 Ko n'est pas lu deux fois pour la meme question.
+
+    ``errors`` receoit, si on le fournit, la raison pour laquelle un journal
+    n'a pas pu etre lu : la base dit alors « je n'ai pas pu lire », jamais
+    « il n'y avait rien » (la branche PR doit dire la meme chose -- mesurage
+    du 2026-12-16 sur la revue Hermes de #32384).
     """
     jobs = read_run_jobs(run_id)
     verdict = bool(jobs)
@@ -290,14 +315,28 @@ def run_evidence(
             continue
         try:
             log = read_job_log(int(job_id))
-        except RuntimeError:
+        except RuntimeError as exc:
             verdict = False
+            if errors is not None:
+                errors.append(f"job {job_id} : {exc}")
             break
         tests.update(parse_failing_tests(log))
         parsed = parse_gate_checks(log)
         for key in checks:
             checks[key].extend(parsed[key])
     return tests, verdict, checks
+
+
+def _base_reason(read_errors: list[str]) -> str:
+    """Pourquoi la base n'a pas rendu de verdict exploitable.
+
+    La base dit **« je n'ai pas pu lire »**, jamais « il n'y avait rien » :
+    c'est la meme regle que la branche PR (revue Hermes de #32384 : les deux
+    branches doivent rendre le meme verdict d'illisibilite).
+    """
+    if read_errors:
+        return "aucun journal de la base lisible : " + " ; ".join(read_errors)
+    return "aucun verdict exploitable dans les runs candidats"
 
 
 def base_runs_for(workflow_path: str, base_branch: str) -> list[int]:
@@ -433,6 +472,7 @@ def analyse(
         run_id = parse_run_id(leg.get("details_url") or "")
         failing: list[str] = []
         log = ""
+        log_error = ""
         checks: dict[str, list[dict]] = {
             "failing": [],
             "timed_out": [],
@@ -441,10 +481,17 @@ def analyse(
         if job_id:
             try:
                 log = read_job_log(job_id)
-            except RuntimeError:
+            except RuntimeError as exc:
+                # Une lecture qui echoue ne se lit PAS comme « rien » : la
+                # jambe est muette, pas verte (revue Hermes de #32384,
+                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
+                # releve » sur une PR qui portait deux jambes rouges).
                 log = ""
-            failing = parse_failing_tests(log)
-            checks = parse_gate_checks(log)
+                log_error = str(exc)
+        else:
+            log_error = "aucun identifiant de job dans l'URL du check-run"
+        failing = parse_failing_tests(log)
+        checks = parse_gate_checks(log)
         pr_tests.extend(failing)
         for key in pr_checks:
             pr_checks[key].extend(checks[key])
@@ -457,6 +504,8 @@ def analyse(
                 "failing_tests": failing,
                 "gate_checks": checks,
                 "dwell": dwell,
+                "journal_illisible": bool(log_error),
+                "raison_illisible": log_error,
                 "url": leg.get("details_url") or "",
             }
         )
@@ -517,9 +566,10 @@ def analyse(
         used: tuple[set[str], bool, dict] | None = None
         used_run: int | None = None
         tried: list[int] = []
+        read_errors: list[str] = []
         for candidate in candidates[:MAX_BASE_RUNS]:
             tried.append(candidate)
-            tests, verdict, checks = run_evidence(candidate)
+            tests, verdict, checks = run_evidence(candidate, errors=read_errors)
             if verdict or tests or checks["failing"] or checks["timed_out"]:
                 used = (tests, verdict, checks)
                 used_run = candidate
@@ -527,7 +577,8 @@ def analyse(
         if used is None:
             base_sources.append(
                 {"workflow": path, "run": None, "verdict": False,
-                 "candidates": tried}
+                 "candidates": tried,
+                 "raison": _base_reason(read_errors)}
             )
             continue
         tests, verdict, checks = used
@@ -539,7 +590,8 @@ def analyse(
             {"workflow": path, "run": used_run, "verdict": verdict,
              "failing_tests": sorted(tests),
              "gate_checks": checks,
-             "candidates": tried}
+             "candidates": tried,
+             "raison": _base_reason(read_errors)}
         )
 
     classification = classify(pr_tests, base_tests, base_verdict)
@@ -550,6 +602,14 @@ def analyse(
     for job in pr_jobs:
         if job.get("dwell"):
             classification.insert(0, classify_dwell(job["name"], job["dwell"]))
+    # Une jambe rouge dont le journal n'a pas pu etre lu sort en `inconnu` :
+    # elle ne peut ni disparaitre (silence presente comme une absence de
+    # rouge) ni etre presente comme un verdict de contenu.
+    for job in pr_jobs:
+        if job.get("journal_illisible"):
+            classification.insert(
+                0, classify_unreadable(job["name"], job["raison_illisible"])
+            )
 
     replay: dict[str, list[str]] = {}
     if with_replay:
@@ -600,6 +660,11 @@ def _print_report(result: dict) -> None:
         print(
             f"  workflow {source['workflow']} — run {source['run']} — "
             + ("verdict rendu" if source["verdict"] else "aucun verdict lisible")
+            + (
+                f" ({source['raison']})"
+                if source.get("raison") and not source["verdict"]
+                else ""
+            )
         )
     print(
         "verdict de la base : "

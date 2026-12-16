@@ -50,6 +50,12 @@ VERDICT_DWELL = "dwell_minuteur"
 #: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
+#: Sequences d'echappement **plus larges** que la couleur : les journaux CI
+#: portent aussi des sequences CSI non-couleur et des sequences OSC (titre de
+#: terminal). Elles peuvent se glisser entre « FAILED » et l'identifiant du
+#: test, et le casser : on les retire toutes avant toute lecture.
+ANSI_ANY = re.compile(r"\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
+
 #: Clauses du verdict du gate (forme emise par `scripts/ci/pr_gate_verdict.py`).
 GATE_CLAUSE_FAILING = re.compile(r"failing checks:\s*(.+?)(?:;|$)", re.S)
 GATE_CLAUSE_TIMEOUT = re.compile(
@@ -115,6 +121,23 @@ REMEDES = {
     ),
 }
 
+#: Le remede d'une jambe rouge dont le **journal** est illisible. Ce n'est pas
+#: le remede du verdict `inconnu` (« rejouer sur la base ») : ici, la base
+#: n'est pas en cause, c'est la lecture qui a echoue.
+#:
+#: Mesure du 2026-12-16 : la branche PR de l'organe avalait l'echec de lecture
+#: (`log = ""`) et rendait « aucun test ni check en echec releve » -- un
+#: **silence** presente comme une absence de rouge. La branche base, elle,
+#: rendait « base ABSENT » : les deux branches ne disaient pas la meme chose
+#: sur la meme situation. Un rouge dont on n'a pas pu lire le journal est
+#: `inconnu`, jamais « rien ».
+REMEDE_JOURNAL_ILLEGIBLE = (
+    "remede : le journal de la jambe rouge n'a pas pu etre lu -- le classer "
+    "n'est pas possible ; relire le journal a la main (`gh run view --job "
+    "<job_id> --log`) ou rejouer la jambe ; NE PAS conclure « rien a corriger » "
+    "sur une lecture qui a echoue"
+)
+
 
 # --------------------------------------------------------------------------
 # Lecture pure (les tests n'ont besoin que d'elle)
@@ -126,9 +149,15 @@ def parse_failing_tests(log: str) -> list[str]:
     une ligne `FAILED chemin::test` est un fait dans n'importe quelle position
     du journal. Les doublons sont elimines, l'ordre du journal est conserve
     (l'ordre de sortie de pytest est l'ordre de decouverte).
+
+    Les sequences d'echappement sont retirees **avant** la lecture : un
+    journal CI colore peut glisser une sequence entre « FAILED » et
+    l'identifiant, et l'identifiant lu serait alors un texte qui n'existe
+    pas dans le depot (mesure du 2026-12-16 : 540 sequences d'echappement
+    dans le seul journal d'un shard).
     """
     seen: dict[str, None] = {}
-    for match in FAILED_ID.finditer(log or ""):
+    for match in FAILED_ID.finditer(ANSI_ANY.sub("", log or "")):
         seen.setdefault(match.group(1), None)
     return list(seen)
 
@@ -153,7 +182,7 @@ def parse_gate_checks(log: str) -> dict:
     Rend ``{"failing": [...], "timed_out": [...], "unconcluded": [...]}`` ;
     chaque entree est ``{"name", "conclusion", "duration", "limit"}``.
     """
-    text = ANSI.sub("", log or "")
+    text = ANSI_ANY.sub("", log or "")
 
     def entries(clause: re.Pattern[str]) -> list[dict]:
         match = clause.search(text)
@@ -253,7 +282,7 @@ def parse_dwell(log: str) -> dict | None:
 
     Rend ``{"head", "age", "floor", "rest"}`` (minutes en chiffres).
     """
-    match = GATE_CLAUSE_DWELL.search(ANSI.sub("", log or ""))
+    match = GATE_CLAUSE_DWELL.search(ANSI_ANY.sub("", log or ""))
     if not match:
         return None
     return {
@@ -278,6 +307,29 @@ def classify_dwell(leg_name: str, dwell: dict) -> dict:
         ),
         "remede": REMEDES[VERDICT_DWELL],
         "cause": "dwell",
+    }
+
+
+def classify_unreadable(leg_name: str, reason: str) -> dict:
+    """Ligne de classification d'une jambe rouge dont le journal est illisible.
+
+    Le verdict est ``inconnu`` : on ne sait pas ce que la jambe porte, donc
+    on ne peut pas dire qu'elle est verte, ni qu'elle est un defaut de la PR.
+    Ce qui compte ici est **l'absence de silence** : une lecture qui echoue
+    ne doit pas se lire comme une absence de rouge (mesure du 2026-12-16 sur
+    la revue Hermes de #32384 : l'organe rendait « aucun test ni check en
+    echec releve » sur une PR qui portait deux jambes rouges).
+    """
+    return {
+        "test": leg_name,
+        "kind": "check",
+        "verdict": "inconnu",
+        "raison": (
+            f"journal de la jambe rouge illisible : {reason} -- la lecture a "
+            "echoue, donc ce qui echoue dans cette jambe reste inconnu"
+        ),
+        "remede": REMEDE_JOURNAL_ILLEGIBLE,
+        "cause": "journal_illisible",
     }
 
 

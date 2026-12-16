@@ -428,3 +428,148 @@ def test_l_organe_reexporte_le_module_pur():
                 "parse_dwell", "classify_dwell", "classify", "summarize",
                 "VERDICT_INFRA", "VERDICT_DWELL", "REMEDES"):
         assert hasattr(organ, nom), f"l'organe ne reexporte plus {nom}"
+
+
+# --------------------------------------------------------------------------
+# Un journal illisible ne se lit pas comme « rien a corriger » (#32384)
+# --------------------------------------------------------------------------
+# Mesure du 2026-12-16 (revue Hermes de #32384, 2 P1) : la branche PR de
+# l'organe avalait l'echec de lecture (`log = ""`) et rendait « aucun test ni
+# check en echec releve » -- un silence presente comme une absence de rouge.
+# La branche base, elle, rendait « base ABSENT » : les deux branches ne
+# disaient pas la meme chose sur la meme situation.
+
+
+def _organe_sur_un_rouge_illisible(monkeypatch) -> None:
+    """Branche le reseau de l'organe sur un rouge dont AUCUN journal n'est lisible."""
+    monkeypatch.setattr(organ, "_gh_json", lambda args: {"head": {"sha": "a" * 40}})
+    monkeypatch.setattr(
+        organ,
+        "read_check_runs",
+        lambda sha: [
+            {
+                "name": "PR gate",
+                "conclusion": "failure",
+                "details_url": (
+                    "https://github.com/jsboige/CoursIA/actions/runs/1/job/2"
+                ),
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        organ,
+        "read_run_jobs",
+        lambda run_id: [{"id": 999, "conclusion": "failure"}],
+    )
+    monkeypatch.setattr(
+        organ,
+        "read_run",
+        lambda run_id: {"path": ".github/workflows/scripts-tests.yml"},
+    )
+    monkeypatch.setattr(organ, "base_runs_for", lambda path, branch: [123])
+
+    def _journal_illisible(job_id: int) -> str:
+        raise RuntimeError(f"gh api .../jobs/{job_id}/logs -> 1 : lecture refusee")
+
+    monkeypatch.setattr(organ, "read_job_log", _journal_illisible)
+
+
+def test_un_journal_illisible_ne_rend_pas_le_rapport_muet(monkeypatch):
+    """Une jambe rouge dont le journal est illisible sort en `inconnu`.
+
+    Elle ne doit ni disparaitre (silence presente comme une absence de
+    rouge) ni etre presente comme un verdict de contenu.
+    """
+    _organe_sur_un_rouge_illisible(monkeypatch)
+    result = organ.analyse(
+        pr=1, base_branch="main", base_ref="origin/main", with_replay=False
+    )
+    verdicts = [row["verdict"] for row in result["classification"]]
+    assert "inconnu" in verdicts, f"la jambe illisible a disparu : {result['classification']}"
+    row = result["classification"][0]
+    assert row["test"] == "PR gate"
+    assert "illisible" in row["raison"]
+    assert row["remede"].startswith("remede : ")
+    assert result["red_jobs"][0]["journal_illisible"] is True
+
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        organ._print_report(result)
+    printed = buffer.getvalue()
+    assert "aucun test ni check en echec releve" not in printed
+    assert "inconnu" in printed
+
+
+def test_la_base_et_la_pr_disent_le_meme_verdict_d_illisibilite(monkeypatch):
+    """Les deux branches rendent la meme chose sur la meme situation.
+
+    La base dit « je n'ai pas pu lire » ; la PR disait « il n'y avait rien ».
+    C'est la seconde phrase qui est fausse (revue Hermes de #32384).
+    """
+    _organe_sur_un_rouge_illisible(monkeypatch)
+    result = organ.analyse(
+        pr=1, base_branch="main", base_ref="origin/main", with_replay=False
+    )
+    base = result["base_sources"][0]
+    assert base["verdict"] is False
+    assert "journal de la base lisible" in base["raison"]
+    assert "lecture refusee" in base["raison"]
+    # La PR, elle, ne pretend plus que rien n'echoue : elle dit inconnu.
+    assert result["classification"][0]["verdict"] == "inconnu"
+
+
+def test_une_jambe_illisible_compte_dans_les_inconnus():
+    row = organ.classify_unreadable("PR gate", "gh api -> 1 : lecture refusee")
+    assert row["verdict"] == "inconnu"
+    assert "illisible" in row["raison"]
+    assert "lecture refusee" in row["raison"]
+    assert organ.summarize([row])["inconnu"] == 1
+
+
+def test_le_lecteur_de_journal_retire_les_sequences_d_echappement(monkeypatch):
+    """Les journaux CI portent des sequences d'echappement terminal.
+
+    Elles sont retirees avant lecture : sinon une sequence glissee entre
+    « FAILED » et l'identifiant produit un identifiant qui n'existe pas dans
+    le depot (mesure : 540 sequences dans le seul journal d'un shard).
+    """
+    monkeypatch.setattr(
+        organ, "_gh", lambda args: "\x1b[31mFAILED x.py::test_y\x1b[0m\n"
+    )
+    log = organ.read_job_log(1)
+    assert "\x1b" not in log
+    assert organ.parse_failing_tests(log) == ["x.py::test_y"]
+
+
+def test_une_sequence_ansi_au_milieu_du_resume_ne_casse_pas_l_identifiant():
+    journal = (
+        "2026-12-16T00:00:00Z \x1b[31mFAILED\x1b[0m "
+        "scripts/tests/test_x.py::test_y\n"
+    )
+    assert organ.parse_failing_tests(journal) == [
+        "scripts/tests/test_x.py::test_y"
+    ]
+
+
+def test_le_repli_du_fold_echoue_en_fermant(monkeypatch):
+    """Sans le module voisin, l'organe **echoue** au lieu de replier.
+
+    Le repli « on garde la premiere jambe rencontree » depend de l'ordre
+    REST, qui n'est pas une garantie : il rendait `failure` la ou le voisin
+    rendait `success` (revue Hermes de #32384, P2).
+    """
+    monkeypatch.setitem(sys.modules, "check_run_state", None)
+    legs = [
+        {
+            "name": "PR gate",
+            "conclusion": "failure",
+            "started_at": "2026-12-15T23:00:00Z",
+            "id": 1,
+        },
+    ]
+    try:
+        organ.fold_latest(legs)
+    except RuntimeError as exc:
+        assert "fail-closed" in str(exc)
+    else:
+        raise AssertionError("le repli doit echouer, pas rendre un fold faux")
