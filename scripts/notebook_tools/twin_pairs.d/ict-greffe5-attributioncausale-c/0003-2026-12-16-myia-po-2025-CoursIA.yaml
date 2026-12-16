@@ -1,0 +1,12 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: b5718f0f5532825cb1ec147dba082a48be1a964a
+csharp_sha: 4d8af38ebaa49235754d4024c6a46a7d1097c2d8
+content_python_sha: ac05d3334b9d0ec3940bdc92316a224225c5f4aa5f20c5637e470beb0f59662c
+content_csharp_sha: ef29ec9a0e24a9ad801d6a8365a29b522f601821c3980341d66dd0e5fb8b2f92
+reason: 'Relu les 25 cellules des deux jumeaux : seules les cellules 22-23 (exercice
+  3) changent, des deux cotes. Enonce aligne (ict.bridges.quasi_experimental, adaptateurs
+  DiD et IV 2SLS) ; stubs C.1 alignes (result_did/result_iv a None, memes TODO, meme
+  sortie finale). Python importe le module reel et a ete re-execute en entier (sorties
+  deplacees) ; C# demande le portage sur BackdoorAdjustment/IvEstimate/CompareEstimators.'
+audit_kind: manual
