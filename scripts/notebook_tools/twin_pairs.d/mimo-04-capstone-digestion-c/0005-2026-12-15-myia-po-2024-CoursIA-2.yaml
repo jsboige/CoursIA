@@ -1,0 +1,11 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA-2
+python_sha: cd8252ebfa8c33585fa9567761cb95b656dc940f
+csharp_sha: 45c5b90af42179de8050222e9d8312f2579e03ae
+content_python_sha: 610c496a18150aa030ce4af4b27976d1db6245222b2491310052de087a8aba33
+content_csharp_sha: bd337eff441b14ba624592a4db644d076d3d042cc484a998d42c7ffab7d19255
+reason: 'Relu les deux jumeaux MIMO-04 : temoin cas (a) et markdown identiques sur
+  les deux faces, comptes accordes (56/57, temoin, cas (a), 4 carnets, 3 muettes).
+  Derive Python annexe (chunking sortie e6735307 contenu identique, timestamps metadata
+  papermill) = effet de bord de la re-execution, sans portee semantique.'
+audit_kind: manual
