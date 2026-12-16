@@ -129,6 +129,8 @@ def merge_ref_repo(tmp_path):
 def _wire(monkeypatch, tools: Path):
     monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
     monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+    monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                        tools / "pedagogy_density_baseline.d")
 
 
 class TestMergeRefGeometry:
