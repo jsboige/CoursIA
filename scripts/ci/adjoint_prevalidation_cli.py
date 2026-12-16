@@ -381,7 +381,7 @@ def _run_pull_request(args: argparse.Namespace) -> int:
 def run(argv: list[str] | None = None) -> int:
     """The gate's CLI: parse argv, route to the mode, render, return the rc.
 
-    ``argv`` defaults to ``sys.argv[1:]\` (argparse's own convention), so
+    ``argv`` defaults to ``sys.argv[1:]`` (argparse's own convention), so
     the organ's call site keeps reading the process arguments.
     """
     o = _O()
