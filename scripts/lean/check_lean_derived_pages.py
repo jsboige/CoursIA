@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Garde des pages derivees de l'arbre Lean (pages regenerees, jamais ecrites a la main).
 
-Parent : #24183 (page `lean-theorem-duplicates.md`) et #23097 (page
-`lean-material-map.md`).
+Parent : #24183 (page `lean-theorem-duplicates.md`), #23097 (page
+`lean-material-map.md`) et #24913 (page `lean-notebook-lake-map.md`).
 
 **Pourquoi ce garde existe** (mesure du 2026-11-03) : le job `Scripts Tests
 (CPU)` execute tous les tests de `scripts/`, donc le test de derive de
@@ -137,6 +137,8 @@ PAGES: tuple[tuple[str, str], ...] = (
      "docs/reference/lean-material-map.md"),
     ("scripts/lean/lean_series_maturity.py",
      "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
+    ("scripts/lean/notebook_lake_map.py",
+     "docs/reference/lean-notebook-lake-map.md"),
 )
 
 # Les generateurs qui lisent l'HISTORIQUE (`git log`, `rev-list`, `blame`), par
@@ -172,8 +174,14 @@ PAGE_MIXTE = "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"
 # pour laquelle interroger la page sur une branche apprend quelque chose :
 # c'est le controle du GENERATEUR (sort-il ? rend-il un verdict ?), pas celui
 # de la page commitee, qui appartient a la base.
+#
+# `notebook_lake_map.py` ne rentre pas dans `lean_*.py` : le generateur et le
+# module feuille qui lit l'arbre suivi (`notebook_lake_map_tree.py`) sont
+# nommes explicitement -- chacun peut faire diverger la page ou casser l'outil.
 MOTIFS_GENERATEURS: tuple[str, ...] = (
     "scripts/lean/lean_*.py",
+    "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/notebook_lake_map_tree.py",
     "scripts/lean/check_lean_derived_pages.py",
 )
 
