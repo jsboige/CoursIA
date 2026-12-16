@@ -175,5 +175,44 @@
     },
     "id": "gen-1793769534-YbMqeQLFhvkeTkmehe0Z",
     "genere_le": "2026-11-04T05:18:58Z"
+  },
+  "swift-1.5-27b": {
+    "text": "```python\ndef choose_move(n: int) -> int:\n    \"\"\"\n    Politique optimale pour le jeu du Counting-to-21.\n\n    Règle : un joueur qui laisse un multiple de 3 jetons à son adversaire\n    perd (l'adversaire ramène toujours à un multiple de 3).\n    Donc :\n      - si n % 3 != 0 : on retire n % 3 jetons (1 ou 2) et on laisse un\n        multiple de 3 à l'adversaire -> position gagnante.\n      - si n % 3 == 0 : toutes les positions sont perdantes ; on prend 1\n        jeton en espérant une erreur de l'adversaire.\n    \"\"\"\n    if n <= 0:\n        return 1\n    r = n % 3\n    if r == 0:\n        return 1\n    return r\n```",
+    "model_returned": "swift-1.5-27b",
+    "finish_reason": "stop",
+    "route": "hub",
+    "usage": {
+      "prompt_tokens": 189,
+      "completion_tokens": 276,
+      "total_tokens": 465
+    },
+    "id": "msg_1797412690836_xjw78dmvc",
+    "genere_le": "2026-12-16T09:18:20Z"
+  },
+  "mini": {
+    "text": "\n\n```python\ndef choose_move(n: int) -> int:\n    r = n % 3\n    return r if r != 0 else 1\n```",
+    "model_returned": "mini",
+    "finish_reason": "stop",
+    "route": "hub",
+    "usage": {
+      "prompt_tokens": 177,
+      "completion_tokens": 742,
+      "total_tokens": 919
+    },
+    "id": "msg_1797412699085_kir0alvc92",
+    "genere_le": "2026-12-16T09:18:37Z"
+  },
+  "frognano-4b": {
+    "text": "\n\n```python\ndef choose_move(n: int) -> int:\n    remainder = n % 3\n    if remainder == 0:\n        return 1\n    return remainder\n```",
+    "model_returned": "frognano-4b",
+    "finish_reason": "stop",
+    "route": "hub",
+    "usage": {
+      "prompt_tokens": 177,
+      "completion_tokens": 772,
+      "total_tokens": 949
+    },
+    "id": "msg_1797412715262_cycvadzzw8d",
+    "genere_le": "2026-12-16T09:18:54Z"
   }
 }
