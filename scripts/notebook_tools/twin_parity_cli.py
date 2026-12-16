@@ -76,9 +76,10 @@ def build_parser(default_registry, description):
                         "avec --update. Sans ce flag (ou --family/--pair), --update refuse.")
     p.add_argument("--by", default=None,
                    help="Auteur de l'audit inscrit dans last_audit.by (ex. "
-                        "'myia-po-2024:CoursIA-2'). Avec --update, la date est "
-                        "TOUJOURS mise a aujourd'hui : sans --by, l'entree garderait "
-                        "l'auteur de l'audit precedent alors que les SHAs sont neufs.")
+                        "'myia-po-2024:CoursIA-2'). OBLIGATOIRE avec --update "
+                        "(#32391) : la date et les SHAs ecrits sont ceux du jour, "
+                        "et l'heritage de l'auteur precedent signait l'attestation "
+                        "au nom d'une autre lane sans que rien ne le signale.")
     p.add_argument("--force", action="store_true",
                    help="Avec --update : outrepasser la detection no-op (cf #9399 "
                         "critere 2). Par defaut, --update REFUSE d'ecrire une "
@@ -307,4 +308,13 @@ def parse_and_validate(p, argv, organ):
         p.error("--ci-strict et --verify-recorded-sha sont deux modes fleet-wide "
                 "read-only avec des sorties JSON disjointes : incompatibles. "
                 "Lancer l'un ou l'autre, pas les deux (le cron les dispatch separement).")
+    # --update sans auteur (#32391) : `update_pair` herite alors `by` du
+    # dernier audit, et l'attestation neuve (SHAs et date du jour) sort signee
+    # d'une autre lane. Mesure le 16/12 sur la tranche 1e de #31809. Le garde
+    # vient apres les autres refus pour que leurs messages restent ceux que
+    # l'agent voit en premier ; la fonction de bibliotheque reste permissive.
+    if args.update and not (args.by or "").strip():
+        p.error("--update exige --by <machine:workspace> (ex. "
+                "--by \"myia-po-2024:CoursIA-2\") : sans lui, l'attestation "
+                "neuve reprendrait l'auteur de l'audit precedent (#32391).")
     return args
