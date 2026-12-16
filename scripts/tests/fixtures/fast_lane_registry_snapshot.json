@@ -3875,6 +3875,51 @@
     "-q"
    ],
    "commenters": []
+  },
+  {
+   "name": "Palier advisory (base vs PR, #32039)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_pr_palier.py",
+    "--base",
+    "{base_ref}",
+    "--ratchet",
+    "--json",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/notebook_tools/check_pr_palier.py",
+    "scripts/notebook_tools/tests/test_check_pr_palier.py",
+    "scripts/notebook_tools/count_exercises.py",
+    "scripts/notebook_tools/exercises_count_decision.py",
+    "scripts/notebook_tools/check_credited_examples.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "-m",
+    "pytest",
+    "scripts/notebook_tools/tests/test_check_pr_palier.py",
+    "-q"
+   ],
+   "commenters": []
   }
  ],
  "TRANCHE54": [

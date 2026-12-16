@@ -33,3 +33,27 @@ guards:
     iterates_paths: true
     iterate_paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
     pre_argv: ["python", "-m", "pytest", "scripts/notebook_tools/tests/test_check_pr_exercises.py", "-q"]
+  # Palier advisory (base vs PR, #32039 prop 2). Membrane de la forme 4 : le
+  # palier (exemple guide credite ou cellule intermediaire travaillee avant le
+  # premier exercice non resolu d'une section) est exige par section ; seuls les
+  # findings NOUVEAU vs la base portent le label `palier-manquant`, le stock
+  # herite reste dans le payload (ratchet.inherited) sans porter le label.
+  # Advisory : exit 0 toujours, le signal est le label. L'organe consomme la
+  # detection d'exercices de count_exercises / exercises_count_decision
+  # (is_stub_code, decide_exercises, code_cell_mentions_exercise) au lieu de la
+  # reimplementer ; le faux positif mesure (cellule travaillee Rust classee a
+  # tort en stub : `_body_computes_result` ne reconnait pas le calcul de
+  # resultat en Rust) est corrige dans `_is_intermediate_cell` (cellule
+  # substantielle > 4 lignes = palier, l'espace d'ecriture d'un stub est compact).
+  -
+    name: "Palier advisory (base vs PR, #32039)"
+    argv: ["python", "scripts/notebook_tools/check_pr_palier.py", "--base", "{base_ref}", "--ratchet", "--json", "--paths", "{changed_paths}"]
+    source: "native"
+    paths: ["scripts/notebook_tools/check_pr_palier.py", "scripts/notebook_tools/tests/test_check_pr_palier.py", "scripts/notebook_tools/count_exercises.py", "scripts/notebook_tools/exercises_count_decision.py", "scripts/notebook_tools/check_credited_examples.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: false
+    iterates_paths: true
+    iterate_paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
+    pre_argv: ["python", "-m", "pytest", "scripts/notebook_tools/tests/test_check_pr_palier.py", "-q"]
