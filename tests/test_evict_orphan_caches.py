@@ -1518,21 +1518,76 @@ class TestSweepFrequencyGate(unittest.TestCase):
         self.assertFalse(eoc._swept_too_recently(last, self._NOW, 0))
         self.assertFalse(eoc._swept_too_recently(last, self._NOW, -5))
 
-    def test_the_current_run_is_left_out_of_the_lookup(self):
-        older = _iso(self._NOW - _dt.timedelta(hours=9))
-        runs = [{"id": 111, "updated_at": _iso(self._NOW)},
-                {"id": 222, "updated_at": older}]
-        self.assertEqual(eoc._pick_last_success(runs, 111), older)
-        # Sans identifiant de run courant (appel local) : le plus recent.
-        self.assertEqual(eoc._pick_last_success(runs, None), _iso(self._NOW))
+    def test_the_witness_is_the_most_recent_artifact_created_at(self):
+        t0 = _iso(self._NOW - _dt.timedelta(hours=9))
+        t1 = _iso(self._NOW)
+        artifacts = [{"created_at": t0, "expired": False},
+                     {"created_at": t1, "expired": False}]
+        self.assertEqual(eoc._pick_last_witness(artifacts), t1)
 
-    def test_a_run_without_updated_at_falls_back_to_created_at(self):
-        created = _iso(self._NOW - _dt.timedelta(hours=3))
-        runs = [{"id": 111, "created_at": created}]
-        self.assertEqual(eoc._pick_last_success(runs, 999), created)
+    def test_an_expired_or_undated_artifact_is_ignored(self):
+        live = _iso(self._NOW - _dt.timedelta(hours=2))
+        artifacts = [{"created_at": _iso(self._NOW), "expired": True},
+                     {"created_at": live, "expired": False},
+                     {"expired": False}]
+        self.assertEqual(eoc._pick_last_witness(artifacts), live)
 
-    def test_no_previous_run_gives_an_empty_date(self):
-        self.assertEqual(eoc._pick_last_success([], 999), "")
+    def test_no_witness_gives_an_empty_date(self):
+        self.assertEqual(eoc._pick_last_witness([]), "")
+
+    def test_a_recent_skip_does_not_rearm_the_gate(self):
+        # Rejeu de la reserve Hermes (#32502, review 19:38Z) : vrai balayage a
+        # T0 (temoin depose) ; un passage saute a T0+10 ne depose AUCUN temoin
+        # (meme condition `if:` que Apply) ; le cron a T0+55 doit passer, alors
+        # que l'historique des runs voyait le saut en `success`.
+        t0 = self._NOW - _dt.timedelta(minutes=55)
+        artifacts = [{"created_at": _iso(t0), "expired": False}]
+        last = eoc._pick_last_witness(artifacts)
+        self.assertEqual(last, _iso(t0))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+        # Juste apres le vrai balayage, la porte est bien fermee.
+        self.assertTrue(
+            eoc._swept_too_recently(last, t0 + _dt.timedelta(minutes=10), 50)
+        )
+
+    def test_the_witness_lookup_reads_the_named_artifacts(self):
+        t0 = _iso(self._NOW - _dt.timedelta(hours=1))
+        payload = json.dumps({
+            "total_count": 1,
+            "artifacts": [{"created_at": t0, "expired": False}],
+            # Un run `success` plus recent (un saut) ne doit pas compter : la
+            # lecture ne prend que les artefacts.
+            "workflow_runs": [{"id": 9, "updated_at": _iso(self._NOW)}],
+        })
+        with mock.patch.object(eoc.urllib.request, "urlopen",
+                               return_value=io.StringIO(payload)) as op:
+            at = eoc._last_sweep_witness_at("o/r", None)
+        self.assertEqual(at, t0)
+        url = op.call_args[0][0].full_url
+        self.assertIn("/actions/artifacts", url)
+        self.assertIn("name=evict-last-sweep", url)
+
+    def test_the_witness_lookup_follows_pagination(self):
+        # L'ordre de l'API n'est pas garanti : on lit toutes les pages et on
+        # garde le maximum des dates.
+        t0 = _iso(self._NOW - _dt.timedelta(minutes=20))
+        t1 = _iso(self._NOW - _dt.timedelta(minutes=5))
+        p1 = json.dumps({"artifacts": [{"created_at": t0, "expired": False}]})
+        p2 = json.dumps({"artifacts": [{"created_at": t1, "expired": False}]})
+
+        class _Resp(io.StringIO):
+            def __init__(self, body, link=None):
+                super().__init__(body)
+                self.headers = {"Link": link} if link else {}
+
+        r1 = _Resp(p1, '<https://api.github.com/repos/o/r/actions/artifacts'
+                       '?name=evict-last-sweep&per_page=100&page=2>; rel="next"')
+        r2 = _Resp(p2)
+        with mock.patch.object(eoc.urllib.request, "urlopen",
+                               side_effect=[r1, r2]) as op:
+            at = eoc._last_sweep_witness_at("o/r", None)
+        self.assertEqual(at, t1)
+        self.assertEqual(op.call_count, 2)
 
     def test_an_unreadable_history_is_unknown_not_empty(self):
         # Une erreur reseau ou HTTP n'est pas « aucun passage » : la porte doit
@@ -1543,8 +1598,7 @@ class TestSweepFrequencyGate(unittest.TestCase):
                 with mock.patch.object(eoc.urllib.request, "urlopen",
                                        side_effect=failure):
                     with contextlib.redirect_stderr(io.StringIO()) as err:
-                        at = eoc._last_successful_sweep_at("o/r", None,
-                                                           "evict.yml", 1)
+                        at = eoc._last_sweep_witness_at("o/r", None)
                 self.assertIsNone(at)
                 self.assertIn("porte de frequence reste ouverte", err.getvalue())
 
@@ -1560,13 +1614,12 @@ class TestSweepFrequencyGate(unittest.TestCase):
 
     def test_a_closed_gate_exits_3_before_reading_the_store(self):
         recent = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=10)
-        with mock.patch.object(eoc, "_last_successful_sweep_at",
+        with mock.patch.object(eoc, "_last_sweep_witness_at",
                                return_value=_iso(recent)):
             with mock.patch.object(eoc, "_list_caches",
                                    side_effect=AssertionError("magasin lu")):
                 rc, out, _ = self._main_quietly(
-                    ["evict", "--json", "--min-sweep-interval-minutes", "50",
-                     "--sweep-workflow-file", "evict-orphan-caches.yml"])
+                    ["evict", "--json", "--min-sweep-interval-minutes", "50"])
         self.assertEqual(rc, 3)
         payload = json.loads(out)
         self.assertEqual(payload["skipped"], "swept_too_recently")
@@ -1574,7 +1627,7 @@ class TestSweepFrequencyGate(unittest.TestCase):
         self.assertEqual(payload["min_sweep_interval_minutes"], 50)
 
     def test_an_open_gate_reads_the_store(self):
-        with mock.patch.object(eoc, "_last_successful_sweep_at", return_value=""):
+        with mock.patch.object(eoc, "_last_sweep_witness_at", return_value=""):
             with mock.patch.object(eoc, "_list_caches", return_value=[]) as listing:
                 rc, _, _ = self._main_quietly(
                     ["evict", "--json", "--min-sweep-interval-minutes", "50",
@@ -1584,32 +1637,19 @@ class TestSweepFrequencyGate(unittest.TestCase):
 
     def test_without_the_interval_the_gate_is_not_consulted(self):
         # Defaut = 0 : le comportement d'un appel local (sans workflow) est inchangé.
-        with mock.patch.object(eoc, "_last_successful_sweep_at",
+        with mock.patch.object(eoc, "_last_sweep_witness_at",
                                side_effect=AssertionError("porte consultee")):
             with mock.patch.object(eoc, "_list_caches", return_value=[]):
                 rc, _, _ = self._main_quietly(
                     ["evict", "--json", "--no-dedupe", "--no-orphan-branch"])
         self.assertEqual(rc, 0)
 
-    def test_the_gate_is_the_default_off_and_the_file_is_derived(self):
-        # $GITHUB_WORKFLOW_REF = owner/repo/.github/workflows/<fichier>@<ref>.
-        saved = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_WORKFLOW_REF")}
+    def test_the_gate_is_the_default_off(self):
+        old_argv, sys.argv = sys.argv, ["evict"]
         try:
-            os.environ.pop("GITHUB_RUN_ID", None)
-            os.environ.pop("GITHUB_WORKFLOW_REF", None)
-            self.assertIsNone(eoc._env_int("GITHUB_RUN_ID"))
-            self.assertEqual(eoc._workflow_file_from_env(), "")
-            os.environ["GITHUB_RUN_ID"] = "49739611596"
-            os.environ["GITHUB_WORKFLOW_REF"] = (
-                "jsboige/CoursIA/.github/workflows/evict-orphan-caches.yml@refs/heads/main")
-            self.assertEqual(eoc._env_int("GITHUB_RUN_ID"), 49739611596)
-            self.assertEqual(eoc._workflow_file_from_env(), "evict-orphan-caches.yml")
+            self.assertEqual(eoc._parse_args().min_sweep_interval_minutes, 0)
         finally:
-            for k, v in saved.items():
-                if v is None:
-                    os.environ.pop(k, None)
-                else:
-                    os.environ[k] = v
+            sys.argv = old_argv
 
 
 class TestWorkflowContract(unittest.TestCase):
@@ -1644,8 +1684,23 @@ class TestWorkflowContract(unittest.TestCase):
         text = self._text()
         self.assertIn('if [ "$rc" = "3" ]; then', text)
         self.assertIn('echo "skip=true" >> "$GITHUB_OUTPUT"', text)
-        # Le DELETE et les tests sautent ensemble.
-        self.assertEqual(text.count("if: steps.dry.outputs.skip != 'true'"), 2)
+        # Le DELETE, le temoin et les tests sautent ensemble.
+        self.assertEqual(text.count("if: steps.dry.outputs.skip != 'true'"), 3)
+
+    def test_a_skipped_pass_deposes_no_witness(self):
+        # Le temoin du dernier balayage reel n'est depose que porte ouverte :
+        # une porte fermee n'ecrit pas d'artefact, donc un saut ne re-arme pas
+        # la porte (reserve Hermes #32502).
+        text = self._text()
+        start = text.index("name: Witness of the last real sweep")
+        block = text[start:text.index("name: evict-last-sweep", start)]
+        self.assertIn("if: steps.dry.outputs.skip != 'true'", block)
+        self.assertIn("uses: actions/upload-artifact@v4", block)
+        self.assertIn("name: evict-last-sweep", text)
+        # Le script lit ce nom : les deux cotes portent le meme temoin.
+        with open(eoc.__file__, encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn('SWEEP_WITNESS_ARTIFACT = "evict-last-sweep"', script)
 
 
 if __name__ == "__main__":

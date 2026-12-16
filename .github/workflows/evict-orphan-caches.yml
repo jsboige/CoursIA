@@ -61,11 +61,18 @@ name: Evict orphan Actions caches
 # 16:16Z : 29 overlays pour 6,9 Go, aucune entree lake-*, neuf heures apres
 # le dernier passage). Le workflow_run CodeQL revient donc, mais BORNE : la
 # porte de frequence du script (--min-sweep-interval-minutes) saute le
-# passage (exit 3) quand le dernier balayage reussi date de moins de 50 min.
+# passage (exit 3) quand le dernier balayage reel date de moins de 50 min.
 # C'est la meme borne de frequence que celle du cron, sans dependre du
 # planificateur ; un passage saute ne coute qu'un appel API. Le motif de
 # #25510 (quota d'installation, ~15 runs/h) ne se reproduit pas : seuls les
 # runs de CodeQL sur main declenchent, et au plus un balayage par intervalle.
+#
+# Temoin du dernier balayage REEL (artefact `evict-last-sweep`) : un passage
+# saute sort en exit 3 que ce workflow convertit en run `success` -- lire le
+# dernier run `success` re-armerait la porte a chaque saut (CodeQL en produit
+# un toutes les ~18 min en periode dense). L'artefact n'est depose que par
+# les steps qui tournent porte ouverte ; la porte du script lit son
+# `created_at`, donc un saut ne re-arme rien.
 
 on:
   # #25510 T-G elargi (mesure quota 12/11) : le push + le workflow_run CodeQL
@@ -155,9 +162,10 @@ jobs:
             --json > /tmp/evict_dry.json || rc=$?
           echo "DRY-RUN SUMMARY:"
           cat /tmp/evict_dry.json
-          # exit 3 = porte de frequence fermee : le dernier balayage reussi
+          # exit 3 = porte de frequence fermee : le dernier balayage reel
           # date de moins de MIN_SWEEP_INTERVAL_MINUTES. Rien a faire, le run
-          # reussit sans toucher au magasin ; les deux steps suivants sautent.
+          # reussit sans toucher au magasin ; les steps suivants sautent, et
+          # aucun temoin n'est depose (la porte ne se re-arme pas d'un saut).
           if [ "$rc" = "3" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -181,6 +189,18 @@ jobs:
             exit 0
           fi
           echo "Supprime $EVICTABLE caches orphelins."
+
+      # #27727 tranche 2 : temoin du dernier balayage REEL. Meme condition que
+      # Apply : un passage saute n'en depose aucun. Le contenu est le rapport
+      # --apply ; la date qui compte est le `created_at` de l'artefact.
+      - name: Witness of the last real sweep
+        if: steps.dry.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evict-last-sweep
+          path: /tmp/evict_apply.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Tests invariants (regex + classification)
         if: steps.dry.outputs.skip != 'true'
