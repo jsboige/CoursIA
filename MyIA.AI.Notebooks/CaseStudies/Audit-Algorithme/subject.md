@@ -32,7 +32,7 @@ l'auditeur. Confirmer n'est pas votre travail ; **établir** l'est le vôtre.
 | Dossiers | `data/demandes_credit.csv` | 1200 demandes **synthétiques**, graine `20261130` |
 | Recette du jeu | `data/generer_demandes_credit.py` | générateur documenté, structure causale écrite |
 | Carnet de travail | `student/Audit-Algorithme-Python.ipynb` | le dossier à compléter, trois exercices |
-| Référence | `solution/Audit-Algorithme-Python.ipynb` | le dossier résolu, sorties exécutées |
+| Référence | `solution/CaseStudy-01-Audit-Algorithme-Python.ipynb` | le dossier résolu, sorties exécutées |
 
 Le jeu étant synthétique, sa structure causale est **lisible** : le générateur
 dit quels écarts ont été posés et par quel canal. C'est ce qui rend l'exercice
@@ -92,6 +92,6 @@ ne l'est pas.
 
 Le carnet étudiant s'exécute de bout en bout ; les trois exercices impriment
 un message tant qu'ils ne sont pas traités (aucune erreur volontaire, règle
-C.1). Confrontez votre version au [corrigé](solution/Audit-Algorithme-Python.ipynb)
+C.1). Confrontez votre version au [corrigé](solution/CaseStudy-01-Audit-Algorithme-Python.ipynb)
 après avoir écrit vos propres conclusions, jamais avant : un audit dont on
 connaît la réponse n'est plus un audit.
