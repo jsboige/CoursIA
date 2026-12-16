@@ -1,0 +1,367 @@
+{
+  "issue": 14926,
+  "organe": "scripts/genai/check_claudish_reouverture.py",
+  "observations": {
+    "facade": {
+      "base_url": "https://models.myia.io/v1",
+      "modele_cible": {
+        "status": 200,
+        "model_echo": "swift-1.5-27b",
+        "content": "OK",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 29,
+          "completion_tokens": 2,
+          "total_tokens": 31
+        },
+        "logprobs": null,
+        "erreur": null,
+        "modele_demande": "swift-1.5-27b"
+      },
+      "modele_alias": {
+        "status": 200,
+        "model_echo": "swift-1.5-27b",
+        "content": "OK",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 29,
+          "completion_tokens": 2,
+          "total_tokens": 31
+        },
+        "logprobs": null,
+        "erreur": null,
+        "modele_demande": "qwen3.6-35b-a3b"
+      },
+      "modele_inconnu": {
+        "status": 403,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "claudish: unknown model modele-inexistant-temoin-claudish — not found in any provider catalog or routing map (it was defaulted to the native lane, which this proxy cannot serve: no Anthropic credential) — use provider@model or a configured alias",
+        "modele_demande": "modele-inexistant-temoin-claudish"
+      },
+      "chat_template_kwargs": {
+        "avec": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "OK",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 29,
+            "completion_tokens": 2,
+            "total_tokens": 31
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "sans": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 28,
+            "completion_tokens": 5,
+            "total_tokens": 33
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "seed": {
+        "a": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie tomba doucement sur la ville endormie, comme un souffle d'argent sur les toits qui rêvaient.",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 29,
+            "total_tokens": 72
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "b": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie murmure sur les toits de zinc où la ville respire lentement.",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 19,
+            "total_tokens": 62
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "temoin": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie murmure sur les toits que la ville a clos ses yeux.",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "total_tokens": 60
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "logprobs": {
+        "choix": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie murmure sur les toits que la ville a clos ses yeux.",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "total_tokens": 60
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "stream": {
+        "status": 200,
+        "morceaux": 38,
+        "deltas_contenu": 16,
+        "marqueur_fin": true,
+        "usage": {
+          "prompt_tokens": 43,
+          "completion_tokens": 17,
+          "total_tokens": 60
+        },
+        "model_echo": "swift-1.5-27b"
+      },
+      "max_completion_tokens": {
+        "budget": 12,
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 12,
+          "total_tokens": 48
+        },
+        "reponse": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "Je ne peux pas produire de son, mais je peux t",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 36,
+            "completion_tokens": 12,
+            "total_tokens": 48
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "max_tokens": {
+        "budget": 12,
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 12,
+          "total_tokens": 48
+        },
+        "reponse": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "Je ne peux pas produire de son, mais je peux t",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 36,
+            "completion_tokens": 12,
+            "total_tokens": 48
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      }
+    },
+    "direct": {
+      "base_url": "http://192.168.0.47:5002/v1",
+      "modele_demande": "swift-1.5-27b",
+      "avec_cle_locale": {
+        "status": 200,
+        "model_echo": "qwen4-35b-a3b",
+        "content": "Un cache KV (Key-Value) stocke les vecteurs *Key* et *Value* des tokens déjà générés afin d'éviter de recalculer l'attention sur toute la séquence à chaque nouvelle étape de décodage, réduisant ainsi la complexité de O(n²) à O(n) par token généré et accélérant considérablement l'inférence autoregressive.",
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 41,
+          "total_tokens": 126,
+          "completion_tokens": 85,
+          "prompt_tokens_details": {
+            "cached_tokens": 16,
+            "created_cache_tokens": 16,
+            "multimodal_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "logprobs": null,
+        "erreur": null
+      },
+      "avec_cle_distribuee": {
+        "status": 401,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "Unauthorized"
+      },
+      "comparaison": {
+        "direct_model_echo": "qwen4-35b-a3b",
+        "facade_model_echo": "swift-1.5-27b",
+        "textes_identiques": false
+      }
+    },
+    "distribution": {
+      "render_envs_check_rc": 1,
+      "derive": [
+        "GenAI: HF_TOKEN",
+        "GenAI: VLLM_API_KEY"
+      ],
+      "cle_distribuee_facade_status": 200,
+      "cle_distribuee_direct_status": 401,
+      "cle_locale_direct_status": 200
+    },
+    "notebooks": [
+      {
+        "chemin": "MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb",
+        "present": true,
+        "cellules_code": 13,
+        "cles_api": [
+          "chat_template_kwargs",
+          "max_tokens",
+          "stream",
+          "stream_options",
+          "temperature"
+        ],
+        "semantiques_utilisees": [
+          "chat_template_kwargs"
+        ],
+        "erreurs": []
+      },
+      {
+        "chemin": "MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb",
+        "present": true,
+        "cellules_code": 15,
+        "cles_api": [
+          "chat_template_kwargs",
+          "max_completion_tokens",
+          "stream",
+          "temperature"
+        ],
+        "semantiques_utilisees": [
+          "chat_template_kwargs"
+        ],
+        "erreurs": []
+      }
+    ],
+    "semantiques_close": [
+      "chat_template_kwargs",
+      "seed",
+      "logprobs"
+    ]
+  },
+  "verdict": {
+    "conditions": {
+      "modeles_vises_hors_repli": {
+        "tenue": true,
+        "detail": "modele swift-1.5-27b : HTTP 200, echo 'swift-1.5-27b', modele inconnu rejete (HTTP 403)",
+        "preuves": [
+          "POST /v1/chat/completions modele=swift-1.5-27b -> 200, echo='swift-1.5-27b'"
+        ]
+      },
+      "semantiques_relayees": {
+        "tenue": false,
+        "detail": "chat_template_kwargs : content nul sans le parametre, non nul avec : signature discriminante ; seed : deux appels de meme graine ont rendu deux textes differents ; logprobs : cle logprobs presente mais null : presence sans valeur",
+        "preuves": [
+          "chat_template_kwargs : content nul sans le parametre, non nul avec : signature discriminante",
+          "seed : deux appels de meme graine ont rendu deux textes differents",
+          "logprobs : cle logprobs presente mais null : presence sans valeur"
+        ],
+        "semantiques": {
+          "chat_template_kwargs": {
+            "relayee": true,
+            "detail": "content nul sans le parametre, non nul avec : signature discriminante"
+          },
+          "seed": {
+            "relayee": false,
+            "detail": "deux appels de meme graine ont rendu deux textes differents"
+          },
+          "logprobs": {
+            "relayee": false,
+            "detail": "cle logprobs presente mais null : presence sans valeur"
+          }
+        }
+      },
+      "distribution_en_phase": {
+        "tenue": false,
+        "detail": "render_envs.py --check : rc=1 ; derive : GenAI: HF_TOKEN, GenAI: VLLM_API_KEY",
+        "preuves": [
+          "render_envs.py --check : rc=1 ; derive : GenAI: HF_TOKEN, GenAI: VLLM_API_KEY"
+        ]
+      },
+      "valeur_serveur_alignee": {
+        "tenue": true,
+        "detail": "cle distribuee acceptee par la facade : HTTP 200",
+        "preuves": [
+          "cle distribuee acceptee par la facade : HTTP 200"
+        ]
+      }
+    },
+    "gate": "NON_RENDU",
+    "conditions_non_tenues": [
+      "semantiques_relayees",
+      "distribution_en_phase"
+    ],
+    "signaux": {
+      "identite_serving": {
+        "verdict": "SERVING DIFFERENT",
+        "detail": "meme prompt, facade echo 'swift-1.5-27b' / voie directe echo 'qwen4-35b-a3b' ; textes identiques : False",
+        "preuves": [
+          "comparaison de sorties sur prompts identiques (le nom de modele ne prouve pas le serving)"
+        ]
+      },
+      "derive_consommateur": {
+        "verdict": "CLE LOCALE HORS PHASE",
+        "detail": "cle distribuee sur la voie directe : HTTP 401 ; cle locale : HTTP 200",
+        "preuves": [
+          "cle distribuee sur la voie directe : HTTP 401 ; cle locale : HTTP 200"
+        ]
+      },
+      "parametres_hors_liste": {
+        "max_completion_tokens": {
+          "relayee": true,
+          "detail": "completion_tokens = 12 = budget demande"
+        },
+        "max_tokens": {
+          "relayee": true,
+          "detail": "completion_tokens = 12 <= budget 12"
+        },
+        "stream": {
+          "relayee": true,
+          "detail": "16 morceau(x) de contenu, marqueur de fin present"
+        }
+      }
+    },
+    "reformulation": {
+      "applicable": true,
+      "semantiques_utilisees": [
+        "chat_template_kwargs",
+        "max_completion_tokens",
+        "max_tokens",
+        "stream"
+      ],
+      "tenue": true,
+      "detail": "semantiques reellement utilisees par les carnets vises : chat_template_kwargs, max_completion_tokens, max_tokens, stream ; non relayees parmi elles : aucune",
+      "gate": "RENDU"
+    }
+  }
+}
