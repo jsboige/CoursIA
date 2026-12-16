@@ -67,6 +67,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import random
 import subprocess
 import sys
@@ -83,8 +84,12 @@ CHAIN_ID = 31337
 URL = f"http://127.0.0.1:{PORT}"
 MNEMONIC = "test test test test test test test test test test test junk"
 SOLC_VERSION = "0.8.28"
-OLLAMA_BASE = "http://localhost:11434/v1"
-MODEL_ID = "qwen2.5:7b"          # Qwen2.5-7B-Instruct Q4_K_M (amendement 2026-09-12T04:25Z)
+OLLAMA_BASE = os.environ.get("SC2B_LLM_BASE_URL", "https://models.myia.io/v1")
+MODEL_ID = os.environ.get("SC2B_MODEL_ID", "qwen3.6-35b-a3b")
+# Le flagship est servi par la facade claudish (OpenAI-compatible) ; la cle
+# dédiée vient de l'environnement (coffre partage -> .env gitignore), jamais
+# d'un litteral dans le depot.
+CLAUDISH_PROXY_KEY_ENV = "CLAUDISH_PROXY_KEY"
 QUORUM = 2
 N_EPISODES = 20
 PLAFOND_APPELS = 600
@@ -315,8 +320,15 @@ def comptabiliser(appels: int, jetons: int):
 
 def config_llm():
     from config.providers import ProviderConfig, ProviderType
+    cle = os.environ.get(CLAUDISH_PROXY_KEY_ENV, "")
+    if not cle:
+        raise RuntimeError(
+            f"{CLAUDISH_PROXY_KEY_ENV} absente de l'environnement : le "
+            "flagship se sert par la facade claudish, la cle vient du coffre "
+            "partage (scripts/secrets/agent_keyring.py) et n'est jamais "
+            "codee en dur")
     return ProviderConfig(provider=ProviderType.VLLM, model=MODEL_ID,
-                          base_url=OLLAMA_BASE)
+                          base_url=OLLAMA_BASE, api_key=cle)
 
 
 def construire_agent(nom, instruction, tools=(), sub_agents=()):
