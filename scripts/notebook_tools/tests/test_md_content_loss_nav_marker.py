@@ -33,7 +33,7 @@ import detect_md_content_loss as dml  # noqa: E402
 # README de la RACINE du depot, donc la cible est VIVANTE a la base -- sans quoi
 # la regle (e1) la classerait « reparee » (cible morte) au lieu de perdue. C'est
 # exactement la geometrie de #17392.
-NB_REL = "A/B/C/D/AgD-06-First-Agent-Python.ipynb"
+NB_REL = "A/B/C/D/Lab6-First-Agent.ipynb"
 
 # Prose constante entre base et head : la chute de volume vient des SEULS liens
 # de navigation retires (le notebook doit rester au-dessus du seuil de 75 %,
