@@ -1,6 +1,6 @@
 # Claude Code Extension Points
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 ## Agents (`.claude/agents/`)
 
@@ -47,14 +47,14 @@ Agents are auto-discovered by Claude Code. Each has YAML frontmatter with model,
 
 **Auto-chargées à chaque session, sauf celles portant un frontmatter `paths:`** (voir [CLAUDE.md §Règles modulaires](../../CLAUDE.md)) — leur contenu est déjà en contexte pour un agent en cours de travail. Cet inventaire sert à qui lit le dépôt sans session active, ou cherche quelle règle porte quel sujet.
 
-**Troisième mode, depuis #29600 : le pointeur.** Une règle dont le corps ne sert qu'à un rôle garde un fichier court dans `.claude/rules/` — le pointeur, auto-chargé, qui dit quand charger le corps — et son corps vit dans un skill `.claude/skills/<nom>/SKILL.md`, chargé par ce rôle. Le pointeur garde le nom de fichier dans l'inventaire ci-dessous, donc les liens vers l'ancienne règle continuent de résoudre.
+**Troisième mode, depuis #29600 : le pointeur.** Une règle dont le corps ne sert qu'à un rôle garde un fichier court dans `.claude/rules/` — le pointeur, auto-chargé, qui dit quand charger le corps — et son corps vit dans un skill `.claude/skills/<nom>/SKILL.md`, chargé par ce rôle. Le pointeur garde le nom de fichier dans l'inventaire ci-dessous, donc les liens vers l'ancienne règle continuent de résoudre. Depuis la tranche 5b (2026-12-15), deux règles de review suivent ce mode en fichiers frères : `student-pr-reviews` et `feedback_comment_action_link` gardent un pointeur auto-chargé, leur corps vit dans [`.claude/skills/pr-review/`](../../.claude/skills/pr-review/SKILL.md), chargé par le reviewer avec le skill `/pr-review` ; dans le même geste, `organ-first-implementation` devient path-gatée (`MyIA.AI.Notebooks/**`) et entre dans la famille Notebooks du tableau ci-dessous.
 
 Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute règle présente sur disque doit figurer dans la table ci-dessous, toute règle path-gatée doit être annoncée dans le bloc « Règles modulaires » du `CLAUDE.md`, et aucune entrée ne doit pointer vers une règle absente du disque.
 
 | Règle | Ce qu'elle porte |
 |---|---|
 | `git-workflow` | branches, messages de commit, périmètre force-push, scan de branche orpheline |
-| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source |
+| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source ; fichiers frères du skill depuis la tranche 5b : `student-pr-reviews`, `feedback_comment_action_link` |
 | `anti-regression` | patterns red-flag, protocole avant suppression de preuve/implémentation |
 | `notebook-conventions` | structure, exécution kernel, C.1-C.5 |
 | `exercise-example-labeling` | classification par contenu, fin du flip-flop exercice/exemple |
@@ -62,7 +62,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `lean-i18n` | docstrings FR + siblings EN `*_en.lean`, checker `check_i18n_siblings.py` (gatée `**/*.lean`) |
 | `genai-config` | services, env, scripts, architecture GenAI |
 | `wsl-kernels` | kernels WSL (`GameTheory/**`, `Lean/**`) |
-| `student-pr-reviews` | anti-fuite soutenance, review bienveillante |
+| `student-pr-reviews` | **pointeur** (tranche 5b) : corps dans le fichier frère [`student-pr-reviews.md`](../../.claude/skills/pr-review/student-pr-reviews.md) du skill `/pr-review` — anti-fuite soutenance (gardée dans le pointeur), review bienveillante |
 | `public-contribution-triage` | accueil, triage et escalade des issues/PRs publiques |
 | `lean-merge-discipline` | gates de merge propres au Lean |
 | `lean-lakes-doctrine` | lakes Lean : le site suit le consommateur, partage par jonction Mathlib et CI (gatée `**/*.lean`) |
@@ -87,8 +87,8 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `codeql-suppressions-inertes` | un commentaire `# codeql[rule-id]` est inerte sur ce dépôt (default setup) |
 | `results-artifact-policy` | artefacts de `scripts/results/` : barre de 512 000 octets par artefact nouveau, série complète hors dépôt |
 | `gh-posting-hygiene` | jamais `-f body=@fichier` (chaîne littérale) : `--input` / `--body-file`, garde post-POST (longueur + piège payload JSON) |
-| `feedback_comment_action_link` | tout commentaire de diagnostic infra sur une PR porte une action concrète dans le même cycle, sinon reste sur le dashboard |
-| `organ-first-implementation` | nommer l'organe natif d'une autre série avant de réimplémenter (5 questions dans le body) |
+| `feedback_comment_action_link` | **pointeur** (tranche 5b) : corps dans le fichier frère [`feedback_comment_action_link.md`](../../.claude/skills/pr-review/feedback_comment_action_link.md) du skill `/pr-review` — tout commentaire de diagnostic infra sur une PR porte une action concrète dans le même cycle, sinon reste sur le dashboard |
+| `organ-first-implementation` | nommer l'organe natif d'une autre série avant de réimplémenter (5 questions dans le body) (gatée `MyIA.AI.Notebooks/**` depuis la tranche 5b) |
 | `submodule-maintenance` | les cinq sous-modules : mesure de dérive du gitlink, états de gate, droits `gh`, ordre du bump |
 
 ### Ce que porte chaque famille de règles path-gatées
@@ -97,7 +97,7 @@ Table déportée de `CLAUDE.md` §Règles modulaires (tranche #11554, verdict de
 
 | Domaine | Règles path-gatées | Ce qu'un lecteur doit savoir sans les avoir chargées |
 |---|---|---|
-| Notebooks | `notebook-conventions` · `cell-interpretation-ordering` · `exercise-example-labeling` · `three-exercises-per-notebook` · `consecutive-code-cells` · `audit-cross-source-distillation` · `notebook-accretion-numbering` | C.1/C.2/C.3 sont précisés au `CLAUDE.md` §C. Un notebook **ne se renomme pas sans un argument pédagogique écrit** (`notebook-accretion-numbering`) ; un finding d'audit automatisé **se re-vérifie avant tout fix** (`audit-reassessment`, ~60 % de faux positifs) ; la **sortie** d'un audit va au dashboard, jamais dans l'arbre (`audit-cross-source-distillation`, déjà porté par §A). |
+| Notebooks | `notebook-conventions` · `cell-interpretation-ordering` · `exercise-example-labeling` · `three-exercises-per-notebook` · `consecutive-code-cells` · `audit-cross-source-distillation` · `notebook-accretion-numbering` · `organ-first-implementation` | C.1/C.2/C.3 sont précisés au `CLAUDE.md` §C. Un notebook **ne se renomme pas sans un argument pédagogique écrit** (`notebook-accretion-numbering`) ; un finding d'audit automatisé **se re-vérifie avant tout fix** (`audit-reassessment`, ~60 % de faux positifs) ; la **sortie** d'un audit va au dashboard, jamais dans l'arbre (`audit-cross-source-distillation`, déjà porté par §A) ; avant d'implémenter une opération qu'une autre série pourrait posséder, **nommer l'organe natif** — les 5 questions de [`organ-first-implementation.md`](../../.claude/rules/organ-first-implementation.md) dans le body de la PR, sinon `CHANGES_REQUESTED` (organe : `scripts/audit/detect_organ_duplication.py`). |
 | Catalogue & README | `catalog-pr-hygiene` · `readme-french-first` | **Le catalogue appartient à l'automatisation** : `COURSE_CATALOG.generated.*` et les blocs `CATALOG-STATUS` ne se régénèrent JAMAIS à la main sur une branche feature — laisser byte-identique à `main`. Toute prose de doc **ajoutée ou réécrite** est en français, même dans un fichier anglais. |
 | Artefacts de résultats | `results-artifact-policy` | **Nouveau fichier de `scripts/results/` > 512 Ko = bloqué par CI** (#15890) : committer l'agrégé falsifiable (biais signés, p-values DM, preuves de folds), les séries complètes vont hors dépôt (GDrive) avec le chemin cité dans le body. Artefacts déjà sur main : grandfathered, aucune réécriture d'historique. |
 | GenAI | `genai-config` | — |
@@ -109,6 +109,18 @@ Table déportée de `CLAUDE.md` §Règles modulaires (tranche #11554, verdict de
 | Code style | `code-style` | Pas d'emoji (code, fichiers générés, **messages de commit**) ; PEP 8 + type hints (Python 3.10+) ; .NET 9 ; notebooks committés avec leurs sorties. Le précis reste au `CLAUDE.md` §E. |
 
 **Deux classes, et la distinction change ce qu'un agent a en contexte.** Les règles **path-gated** (celles qui portent un frontmatter `paths:`) ne se chargent que si la session touche les fichiers visés ; toutes les autres sont **auto-chargées** à chaque session. **La liste des path-gated ne se recopie pas ici** : elle se recalcule, et une copie en dur diverge au premier ajout/rétraction d'un frontmatter — `grep -l '^paths:' .claude/rules/*.md` est la source, pas cette phrase.
+
+### Déporté de `.claude/rules/pr-review-discipline.md` — amincissement #29600, tranche 5b (2026-12-15)
+
+Passages retirés du fichier auto-chargé (base `220608ed958`), recopiés verbatim avec leur numéro de ligne d'origine. Le pointeur garde la règle HARD, le renvoi au skill et l'exception ; partent la provenance de la décision de chargement et la note de fidélité du déplacement. Le texte intégral du skill avant la tranche 5b vit dans [pr-review-context.md §Levier 1](pr-review-context.md#slim-29600-review-tranche5b).
+
+#### slim-29600-pr-review-chargement-a-la-demande
+
+Ligne(s) 13 d'origine, verbatim :
+
+```text
+Chargement à la demande : décision de harnais de la campagne d'amincissement #29600 (mandat user du 03/12 10:07Z). Le corps déplacé est identique, hormis le préfixe relatif de ses liens (le skill est un niveau plus profond) ; seule l'injection automatique cesse.
+```
 
 ## Model Selection Strategy
 
