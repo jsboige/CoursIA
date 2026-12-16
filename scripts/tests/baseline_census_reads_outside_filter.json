@@ -1138,6 +1138,21 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-material-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-theorem-duplicates.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/reference/pyodide-eligibilite.md",
       "resolution": "racine"
     },
