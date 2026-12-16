@@ -16,6 +16,18 @@ Schema hub lu : ``generated_at`` UTC et ``lanes`` (ou ``sieges``), indexe par
 ``6h`` et ``24h``; chaque fenetre porte ``requests``, ``output_tokens``,
 ``providers``, ``errors`` et ``last_request``. Les champs supplementaires sont
 conserves dans le JSON d'archive, pas interpretes comme preuve de trafic.
+
+Le producteur est l'exporteur claudish ``hub-traffic/1`` (claudish#1731). Trois
+regles de ce schema sont lues ici (#32472) :
+
+* une cle dont la machine ou le workspace est inconnu du proxy (``(none)``,
+  ``(unknown)``, ``unknown``) est un compartiment de trafic non attribue, pas
+  une lane : il est resume a part et ne recoit jamais un des quatre etats ;
+* ``coverage`` (par fenetre ``w2h``/``w6h``/``w24h``) et ``known_biases`` sont
+  portes dans ``sources.hub`` ;
+* une lane absente d'un hub frais n'est comptee a zero que si la fenetre est
+  lue, sa machine observee et non aveugle, et qu'aucun trafic non attribue ne
+  peut lui revenir; sinon son trafic reste inconnu, avec le motif.
 """
 from __future__ import annotations
 
@@ -44,7 +56,13 @@ HUB_ACTIVITY_THRESHOLD = 0
 # assimilable a un silence ordinaire lorsqu'elle est encore dans les 24 h.
 HUB_CUTOVERS = (datetime(2026, 12, 13, 18, 4, tzinfo=timezone.utc),)
 MAX_GRAPHQL_CALLS = 3
-MAX_MARKDOWN_LANES = 49
+#: 48 lignes de lanes : la page garde une ligne pour le trafic hub non
+#: attribue et reste sous soixante lignes.
+MAX_MARKDOWN_LANES = 48
+#: Parties de cle hub qui ne designent aucune lane. `(none)` : colonne nulle
+#: (libelle de usage-query) ; `(unknown)` : workspace nul normalise par le
+#: store claudish ; `unknown` : en-tete client absent (client-attribution.ts).
+UNATTRIBUTED_PARTS = frozenset({"(none)", "(unknown)", "unknown", "none", ""})
 #: `gh` est un binaire console. Sous `pythonw.exe` (tache planifiee, sans
 #: console), chaque appel ouvre sa propre fenetre clignotante : le drapeau
 #: `CREATE_NO_WINDOW` la supprime. Valeur neutre hors Windows (0).
@@ -275,12 +293,147 @@ def read_hub(path: Path, now: datetime) -> dict[str, Any]:
                 or any(not isinstance(name, str) or not isinstance(value, dict)
                        for name, value in lanes.items())):
             raise ValueError("le champ lanes/sieges doit associer des noms a des objets")
+        schema = data.get("schema")
+        biases = data.get("known_biases")
         return {"status": "FRAIS", "reason": None, "path": str(path),
                 "generated_at": generated.isoformat().replace("+00:00", "Z"),
                 "age_seconds": int(age.total_seconds()), "roster_complete": data.get("roster_complete") is True,
+                "schema": schema if isinstance(schema, str) else None,
+                "coverage": _coverage_summary(data.get("coverage")),
+                "known_biases": ([item for item in biases if isinstance(item, str)]
+                                 if isinstance(biases, list) else []),
                 "lanes": lanes}
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         return {"status": "INCONNU", "reason": f"invalide: {exc}", "path": str(path), "lanes": {}}
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _coverage_summary(raw: Any) -> dict[str, dict[str, Any]]:
+    """Resume la couverture hub par fenetre (2h/6h/24h), sans les racines locales.
+
+    ``hub-traffic/1`` nomme ses fenetres ``w2h``/``w6h``/``w24h``. Un champ
+    absent ou mal type reste ``None`` : il ne vaut jamais couverture.
+
+    Le magasin du hub publie ``blind: []`` par defaut et ne le remplit que
+    lorsqu'une flotte est declaree (``fleet``) : sans flotte, la liste vide
+    veut dire « non mesure », jamais « aucune machine aveugle ». Elle est
+    alors ramenee a ``None``.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    summary: dict[str, dict[str, Any]] = {}
+    for hours in WINDOWS_HOURS:
+        window = raw.get(f"w{hours}h", raw.get(f"{hours}h"))
+        if not isinstance(window, dict):
+            continue
+        blind = window.get("blind")
+        fleet = window.get("fleet")
+        blind_machines = None
+        if isinstance(blind, list) and isinstance(fleet, list):
+            blind_machines = sorted(
+                str(item.get("machine")) if isinstance(item, dict) else str(item)
+                for item in blind
+            )
+        summary[f"{hours}h"] = {
+            "since": window.get("since") if isinstance(window.get("since"), str) else None,
+            "until": window.get("until") if isinstance(window.get("until"), str) else None,
+            "lines": window.get("lines") if _is_count(window.get("lines")) else None,
+            "parse_errors": window.get("parse_errors") if _is_count(window.get("parse_errors")) else None,
+            "first_ts": window.get("first_ts") if isinstance(window.get("first_ts"), str) else None,
+            "last_ts": window.get("last_ts") if isinstance(window.get("last_ts"), str) else None,
+            "fleet": sorted(str(item) for item in fleet) if isinstance(fleet, list) else None,
+            "blind": blind_machines,
+        }
+    return summary
+
+
+def hub_key_parts(name: str) -> tuple[str, str]:
+    """Separe une cle hub ``machine:workspace`` (workspace vide sans ``:``)."""
+    machine, separator, workspace = name.partition(":")
+    return machine.strip(), workspace.strip() if separator else ""
+
+
+def is_unattributed_bucket(name: str) -> bool:
+    """Vrai si la cle hub ne designe aucune lane (machine ou workspace inconnu)."""
+    machine, workspace = hub_key_parts(name)
+    return machine.lower() in UNATTRIBUTED_PARTS or workspace.lower() in UNATTRIBUTED_PARTS
+
+
+def partition_hub_lanes(hub_lanes: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Separe les lanes attribuees des compartiments de trafic non attribue."""
+    attributed: dict[str, Any] = {}
+    unattributed: dict[str, Any] = {}
+    for name, value in hub_lanes.items():
+        (unattributed if is_unattributed_bucket(name) else attributed)[name] = value
+    return attributed, unattributed
+
+
+def _absent_lane_requests(lane: str, hours: int, hub: dict[str, Any], attributed: dict[str, Any],
+                          unattributed: dict[str, Any]) -> tuple[int | None, str]:
+    """Trafic d'une lane absente d'un hub frais : zero mesure, ou inconnu avec motif.
+
+    Zero seulement si la fenetre est lue sans erreur de lecture, si la machine
+    de la lane est observee et non aveugle, et si aucun compartiment non
+    attribue de cette machine (ni compartiment sans machine) n'a de trafic.
+    Une machine est observee quand la flotte declaree la nomme hors des
+    aveugles, ou, sans flotte, quand une lane attribuee de cette machine a du
+    trafic dans la fenetre.
+    """
+    coverage = hub.get("coverage", {}).get(f"{hours}h")
+    if not coverage or not coverage.get("lines") or coverage.get("parse_errors") != 0:
+        return None, "hub_window_not_covered"
+    machine, _workspace = hub_key_parts(lane)
+    blind = coverage.get("blind")
+    if blind is not None and machine in blind:
+        return None, "hub_machine_blind"
+    for name, bucket in unattributed.items():
+        bucket_machine, _ = hub_key_parts(name)
+        if bucket_machine.lower() in UNATTRIBUTED_PARTS or bucket_machine == machine:
+            value = _requests_for(bucket, hours)
+            if value is None or value > 0:
+                return None, "hub_traffic_unattributable"
+    fleet = coverage.get("fleet") or []
+    observed = machine in fleet or any(
+        (_requests_for(value, hours) or 0) > 0
+        for name, value in attributed.items() if hub_key_parts(name)[0] == machine
+    )
+    if not observed:
+        return None, "hub_machine_not_observed"
+    return 0, "absent_from_covered_hub"
+
+
+def _unattributed_summary(attributed: dict[str, Any], unattributed: dict[str, Any]) -> dict[str, Any]:
+    """Resume le trafic non attribue : requetes par fenetre, part et machines sur 6 h."""
+    def total(lanes: dict[str, Any], hours: int) -> int | None:
+        values = [_requests_for(value, hours) for value in lanes.values()]
+        return None if any(value is None for value in values) else sum(values)
+
+    requests = {f"{hours}h": total(unattributed, hours) for hours in WINDOWS_HOURS}
+    totals = {}
+    for hours in WINDOWS_HOURS:
+        unattributed_total = requests[f"{hours}h"]
+        attributed_total = total(attributed, hours)
+        totals[f"{hours}h"] = (None if unattributed_total is None or attributed_total is None
+                               else unattributed_total + attributed_total)
+    by_machine: dict[str, int] = {}
+    for name, value in unattributed.items():
+        machine = hub_key_parts(name)[0] or "(none)"
+        count = _requests_for(value, 6)
+        if count is not None:
+            by_machine[machine] = by_machine.get(machine, 0) + count
+    share = None
+    if requests["6h"] is not None and totals["6h"]:
+        share = round(requests["6h"] / totals["6h"], 3)
+    return {
+        "buckets": sorted(unattributed),
+        "requests": requests,
+        "hub_total_requests": totals,
+        "share_6h": share,
+        "by_machine_6h": dict(sorted(by_machine.items(), key=lambda item: (-item[1], item[0]))),
+    }
 
 
 def _requests_for(hub_lane: dict[str, Any], hours: int) -> int | None:
@@ -308,7 +461,7 @@ def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]
     lanes.update(part.strip() for part in explicit.split(",") if part.strip())
     lanes.update(seat.pr_seat(pr) for pr in prs)
     if hub["status"] == "FRAIS":
-        lanes.update(hub["lanes"])
+        lanes.update(partition_hub_lanes(hub["lanes"])[0])
     return sorted(lanes)
 
 
@@ -337,19 +490,31 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
         created_at = parse_utc(created)
         if created_at > latest_pr_created.get(lane, datetime.min.replace(tzinfo=timezone.utc)):
             latest_pr_created[lane] = created_at
+    hub_fresh = hub["status"] == "FRAIS"
+    attributed, unattributed = partition_hub_lanes(hub["lanes"]) if hub_fresh else ({}, {})
     rows: dict[str, Any] = {}
     for lane in lanes:
-        hub_lane = hub["lanes"].get(lane, {}) if hub["status"] == "FRAIS" else {}
+        present = lane in attributed
+        hub_lane = attributed.get(lane, {})
         window_rows = {f"{hours}h": counts[str(hours)].get(
             lane, {"created": 0, "opened": 0, "merged": 0})
                        for hours in WINDOWS_HOURS}
-        requests = {f"{hours}h": _requests_for(hub_lane, hours) for hours in WINDOWS_HOURS}
+        requests: dict[str, int | None] = {}
+        absent_reasons: dict[str, str] = {}
+        for hours in WINDOWS_HOURS:
+            if hub_fresh and not present:
+                requests[f"{hours}h"], absent_reasons[f"{hours}h"] = _absent_lane_requests(
+                    lane, hours, hub, attributed, unattributed)
+            else:
+                requests[f"{hours}h"] = _requests_for(hub_lane, hours)
         github_activity_6h = (
             window_rows["6h"]["created"] > 0 or window_rows["6h"]["merged"] > 0
         )
         traffic_6h = requests["6h"]
-        if hub["status"] != "FRAIS" or traffic_6h is None:
+        if not hub_fresh or traffic_6h is None:
             status, status_reason = _github_only_status(window_rows["6h"])
+            # Hub frais mais lane absente : le motif dit pourquoi le hub ne tranche pas.
+            status_reason = absent_reasons.get("6h", status_reason)
         elif github_activity_6h:
             status, status_reason = "PRODUIT", "github_pr_created_or_merged"
         elif traffic_6h > activity_threshold:
@@ -357,11 +522,13 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
         elif cutover_windows["6h"]:
             status, status_reason = "INCONNU", "hub_cutover_window"
         else:
-            status, status_reason = "SILENCIEUX", "zero_hub_requests"
+            status, status_reason = "SILENCIEUX", absent_reasons.get("6h", "zero_hub_requests")
         last_pr = latest_pr_created.get(lane)
         rows[lane] = {
             "role": seat.role_of(lane), "status": status, "status_reason": status_reason,
             "prs": window_rows, "hub_requests": requests,
+            "hub_presence": ("present" if present else "absent") if hub_fresh else None,
+            "hub_absent_reasons": absent_reasons or None,
             "last_pr_observed_at": last_pr.isoformat().replace("+00:00", "Z") if last_pr else None,
             "hub_output_tokens_6h": _output_tokens_for(hub_lane, 6),
             "hub_cutover_windows": [f"{hours}h" for hours in WINDOWS_HOURS
@@ -387,6 +554,7 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
             "hub": {key: value for key, value in hub.items() if key != "lanes"},
         },
         "lane_roster_complete": hub["status"] == "FRAIS" and hub.get("roster_complete") is True,
+        "hub_unattributed": _unattributed_summary(attributed, unattributed) if hub_fresh else None,
         "lanes": rows,
     }
 
@@ -408,11 +576,35 @@ def render_markdown(feed: dict[str, Any]) -> str:
         rows, feed["sources"]["hub"]["status"] == "FRAIS",
         feed["activity_threshold_requests_6h"],
     )
+    hub_source = feed["sources"]["hub"]
+    hub_detail = ""
+    coverage_6h = (hub_source.get("coverage") or {}).get("6h")
+    if hub_source["status"] == "FRAIS":
+        schema = hub_source.get("schema") or "schéma non déclaré"
+        if coverage_6h:
+            lines_6h = "?" if coverage_6h.get("lines") is None else coverage_6h["lines"]
+            blind = coverage_6h.get("blind")
+            blind_text = "non mesuré" if blind is None else (", ".join(blind) or "aucune")
+            hub_detail = f" ({schema} ; 6 h : {lines_6h} lignes lues, machines aveugles : {blind_text})"
+        else:
+            hub_detail = f" ({schema} ; couverture non publiée)"
     lines = [f"Production par lane — {feed['generated_at']} UTC",
-             f"Sources : GitHub {feed['sources']['github']['status']} ; hub {feed['sources']['hub']['status']}",
+             f"Sources : GitHub {feed['sources']['github']['status']} ; hub {hub_source['status']}{hub_detail}",
              f"Roster complet : {'oui' if feed['lane_roster_complete'] else 'non (lanes connues seulement)'}",
-             f"Fenêtre de bascule hub : {cutover_summary}", cluster_summary,
-             "", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Tokens sortants 6 h | Dernière PR observée (UTC) | Bascule |",
+             f"Fenêtre de bascule hub : {cutover_summary}", cluster_summary]
+    unattributed = feed.get("hub_unattributed")
+    if unattributed and unattributed["buckets"]:
+        requests_6h = unattributed["requests"]["6h"]
+        total_6h = unattributed["hub_total_requests"]["6h"]
+        share = unattributed["share_6h"]
+        share_text = "" if share is None else f" ({share * 100:.1f} %)".replace(".", ",")
+        machines = ", ".join(f"{machine} {count}" for machine, count in unattributed["by_machine_6h"].items())
+        lines.append(
+            f"Trafic hub non attribué 6 h : {'?' if requests_6h is None else requests_6h} req. "
+            f"sur {'?' if total_6h is None else total_6h}{share_text} — {machines or 'aucune machine'} ; "
+            "ces compartiments ne sont pas des lanes."
+        )
+    lines += ["", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Tokens sortants 6 h | Dernière PR observée (UTC) | Bascule |",
              "|---|---|---|---:|---:|---:|---:|---:|---|---|"]
     for lane, row in entries[:MAX_MARKDOWN_LANES]:
         created_counts = "/".join(str(row["prs"][f"{h}h"]["created"]) for h in WINDOWS_HOURS)
