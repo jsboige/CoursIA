@@ -943,7 +943,7 @@
     },
     {
       "test": "scripts/tests/test_chemins_series_perimes.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
       "resolution": "racine"
     },
     {
