@@ -77,13 +77,8 @@
       "ecosystem": "nuget",
       "canonical": "33.0.1",
       "canonical_source": "manifest",
-      "divergences": [
-        {
-          "version": "27.1.1",
-          "decision": "to_converge",
-          "reason": "Ecart non justifie : aucune dependance documentee a CsvHelper 27.x dans le depot, donc l'ecart est classe « a converger ». Suivi : #27787."
-        }
-      ]
+      "divergences": [],
+      "note": "Converge vers 33.0.1 (#27787) : le dernier pin 27.1.1 (GradeBook) a monte avec #32287 (2026-12-15). L'entree de divergence 27.1.1 est retiree -- le recensement la signalait comme fantome (« Divergences declarees mais absentes du depot »), et la declaration doit suivre la convergence, pas la survivre."
     },
     {
       "id": "mealpy",
