@@ -9781,13 +9781,18 @@ print(""Pour lancer le build complet (validation formelle) :"")
 print(f""  wsl -d Ubuntu -- bash -lc \""cd {REPO_RELATIVE_PROJECT} && lake build Grothendieck\"""")
 print()
 print(""Note : le contenu pedagogique du notebook (display_lean_module) fonctionne sans build."")",,,,,,,,aca2bf6ce50759b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section1,markdown,fr,5389855ef0bda8f5,"## 1. Catégories et foncteurs : la fondation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section1,markdown,fr,d4336c39939445ca,"## 1. Catégories et foncteurs : la fondation
 
 Tout le langage grothendieckien repose sur la théorie des catégories. Une **catégorie** est un type d'objets muni de morphismes composables avec identites. Un **foncteur** entre deux catégories preserve cette structure. Mathlib formalise ces notions dans `Mathlib.CategoryTheory.*`.
 
+Une image concrète du foncteur, avant Yoneda. Entre ensembles, les morphismes sont toutes les fonctions ; entre espaces vectoriels sur un corps fixé, ce sont seulement les transformations linéaires — des matrices, dont la composition est le produit. Le **foncteur d’oubli** que donne Senia Sheydvasser part de là : il envoie un espace vectoriel sur l’ensemble sous-jacent, et une transformation linéaire sur la fonction qu’elle définit — le cas le plus simple d’un foncteur qui oublie une structure tout en préservant la composition. L’article ne parle pas de Yoneda : il donne les exemples qui rendent l’énoncé lisible. La rampe complète (objets initiaux et finaux, propriétés universelles) est dans `GROTH-04-Companion-Lean.ipynb`.
+
+> *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/thinking-categorically*
+> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-06-13_thinking-categorically.html*
+
 Le foncteur le plus important pour Grothendieck est probablement le **plongement de Yoneda** : il identifie chaque objet `c` d'une catégorie `C` au foncteur `Hom(-, c)`. Cette identification, en apparence anodine, est le moteur de l'enonce ""un schema est un foncteur representable sur la catégorie des anneaux"" (la définition fonctorielle des schemas, parallele a la définition geometrique).
 
-> *« I had no idea this was true, but functors were defined before categories. »* -- R. Borcherds [2:36:35] -- anecdote historique pour cette fondation : les foncteurs précèdent le langage qui les théorise, exactement comme les formes modulaires précèdent leur interprétation géométrique.",,,,,,,,5389855ef0bda8f5,,,,,,,,,,,,,,,
+> *« I had no idea this was true, but functors were defined before categories. »* -- R. Borcherds [2:36:35] -- anecdote historique pour cette fondation : les foncteurs précèdent le langage qui les théorise, exactement comme les formes modulaires précèdent leur interprétation géométrique.",,,,,,,,d4336c39939445ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-check-functor-yoneda,code,fr,80d341931d2ce882,"# Verification : Functor et yoneda dans Mathlib
 display_lean_module('MathlibMap', highlight=[1, 2, 3, 4, 5])",,,,,,,,80d341931d2ce882,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-interp-functor,markdown,fr,50b56b25f4cb36f8,"### Interpretation : Functor et yoneda
@@ -10893,9 +10898,9 @@ Ce notebook a explore les modules pedagogiques du projet `grothendieck_lean/`, e
 ***
 
 **Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../README.md)",,,,,,,,888bf16de108d939,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,9d1a5ba483e06f53,"# Lean-16 - Conway, l'homme et l'oeuvre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,c91d69e83c6f57c8,"# Lean-16 - Conway, l'homme et l'oeuvre
 
-**Navigation** : [<< GROTH-02 Tribute](Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [GOL-01 Game of Life >>](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb)
+**Navigation** : [<< GROTH-02 Tribute](Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [Jumeau C# →](Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | [GOL-01 Game of Life >>](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Lean-39-Capstone-GOL](Lean-39-Capstone-GOL.ipynb)
 
 > *""Conway n'aimait pas qu'on le reduise a ce qu'il avait de plus connu comme le Game of Life,
 > alors qu'il a des résultats beaucoup plus profonds.""*
@@ -10950,7 +10955,7 @@ en lisant et en compilant les fichiers `.lean` du depot (single source of truth)
    - 2.4 Noeuds | 2.4b Pavages (critere + orbifold) | 2.5 Doomsday | 2.6 Look-and-Say
    - 2.7 FRACTRAN | 2.7b 15-théorème | 2.8 Ange | 2.9 Sprouts et libre arbitre
 3. Premières noix crackees : exécution des `.lean` réels (Doomsday, Look-and-Say, Nim, Ange, Life, CGT)
-4. Trois exercices",,,,,,,,9d1a5ba483e06f53,,,,,,,,,,,,,,,
+4. Trois exercices",,,,,,,,c91d69e83c6f57c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,b698abc9,markdown,fr,48c112f21939d247,"## 1. Biographie et style singulier
 
 Ne a Liverpool le 26 decembre 1937, John Horton Conway etudie a **Cambridge** (Gonville & Caius
@@ -11012,7 +11017,7 @@ socle de toute la **théorie des jeux combinatoires** (valeurs, temperatures, th
 Ways*). Donald Knuth a popularise l'idee dans son roman mathematique *Surreal Numbers* (1974), ou il
 forge d'ailleurs le terme ""surreal"".
 ",,,,,,,,d09ac858d22077b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,9dfb3c5c,markdown,fr,62b8cac4f4f44ac1,"### 2.2 Groupes de Conway, le Monstre et le Monstrous Moonshine
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,9dfb3c5c,markdown,fr,5681b14266f81c8f,"### 2.2 Groupes de Conway, le Monstre et le Monstrous Moonshine
 
 **Les groupes de Conway.** En 1968, Conway etudie les symetries du **reseau de Leech** $\Lambda_{24}$
 (cf. 2.3) et calcule son groupe d'automorphismes $\mathrm{Co}_0 = \mathrm{Aut}(\Lambda_{24})$, d'ordre
@@ -11047,9 +11052,9 @@ graduees redonnent exactement les coefficients de $j$. Richard **Borcherds** dé
 Ce pont inattendu entre théorie des groupes finis et formes modulaires reste l'un des grands mysteres
 feconds des mathematiques contemporaines.
 
-> Le calcul de ce pont fait l'objet du notebook dedie [Langlands/02 -- Monstrous Moonshine : l'invariant j et le monstre](Langlands/02-monstrous-moonshine-invariant-j.ipynb) : series d'Eisenstein, coefficients de j, decompositions de McKay verifiees par recherche exacte et valeurs speciales.
+> Le calcul de ce pont fait l'objet du notebook dedie [Langlands/02 -- Monstrous Moonshine : l'invariant j et le monstre](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb) : series d'Eisenstein, coefficients de j, decompositions de McKay verifiees par recherche exacte et valeurs speciales.
 
-> *« There are 26 dimensions in bosonic string theory. »* -- R. Borcherds [50:24] -- la coïncidence qui relie le Monstre aux cordes bosoniques : 26 dimensions pour la théorie, dont 24 transverses, exactement la graduation où vivent les séries d'Eisenstein et le moonshine (cf. `../Langlands/02-monstrous-moonshine-invariant-j.ipynb`).",,,,,,,,62b8cac4f4f44ac1,,,,,,,,,,,,,,,
+> *« There are 26 dimensions in bosonic string theory. »* -- R. Borcherds [50:24] -- la coïncidence qui relie le Monstre aux cordes bosoniques : 26 dimensions pour la théorie, dont 24 transverses, exactement la graduation où vivent les séries d'Eisenstein et le moonshine (cf. `../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb`).",,,,,,,,5681b14266f81c8f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,21bb5fe1,markdown,fr,65ce0e0e85352543,"### 2.3 Reseau de Leech et empilement de spheres
 
 Le **reseau de Leech** $\Lambda_{24}$ est un reseau exceptionnel de dimension 24, **pair, unimodulaire
@@ -34660,7 +34665,7 @@ La sortie du kernel doit rendre trois faits indépendants mais articulés :
 Les lignes `#print axioms` doivent montrer l'empreinte standard `[propext, Classical.choice, Quot.sound]`, sans `sorryAx`. Le certificat final est plus concret : `weight_is_ternary` borne chaque poids à `{-1, 0, 1}`, `score_and` reconstruit la table de vérité en dimension 2, et les deux théorèmes de signe certifient les compositions `AND` et `NAND`.
 
 Cette section ne prouve pas qu'un modèle neuronal implémente spontanément une transformée de Walsh. Elle établit seulement, dans le noyau Lean, les identités finies utilisées pour analyser ou certifier une représentation spectrale booléenne.",,,,,,,,75a43a6e7465a167,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,7ff2dccb,markdown,fr,0537d03423e9a0e2,"### Le dialogue des deux styles : la marée montante et les correspondances surprenantes
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,7ff2dccb,markdown,fr,e390ea8e3882872e,"### Le dialogue des deux styles : la marée montante et les correspondances surprenantes
 
 La section qui précède a présenté la **marée montante** du côté de Grothendieck — et ses fragilités. Il manque le second style, celui que Serre lui oppose explicitement dans l'entretien du Collège de France (2019) : non pas une variante du premier, mais un **autre critère** de ce qui fait une belle théorie.
 
@@ -34678,11 +34683,11 @@ Le même attrait, dit une seconde fois et en une phrase, à propos du programme 
 
 > « Ce qui m'a le plus frappé de tout, c'est vraiment ce qu'on appelle le programme de Langlands […] c'est vraiment faire des connexions. **Je ne connais personne qui fait des connexions aussi étonnantes.** » *(Serre, Plaisir des mathématiques, IHP, [30:37]–[31:03])*
 
-**Ce que ce dialogue éclaire dans ce dépôt.** Les deux styles ne sont pas deux esthétiques sans rapport : ils se **partagent le travail**. La marée montante fournit le **langage** — schémas, sites, faisceaux, et jusqu'aux représentations galoisiennes dans lesquelles s'énonce la modularité ; les correspondances surprenantes fournissent les **trouvailles** que ce langage ne dicte pas. Le cas d'école est déjà dans le dépôt : la route de Fermat par la courbe de Frey ([Langlands 06](../Langlands/06-operateurs-de-hecke-natif.ipynb), section 8) n'est pas une marée — c'est un enchaînement de trouvailles (une courbe fabriquée pour l'occasion, un niveau abaissé à 2, un espace nul), dont chacune a l'air d'un coup de foudre et non d'un développement logique. Le langage de Grothendieck est le **support** de ces trouvailles, jamais leur source — et c'est très exactement la distinction que Serre trace ici.
+**Ce que ce dialogue éclaire dans ce dépôt.** Les deux styles ne sont pas deux esthétiques sans rapport : ils se **partagent le travail**. La marée montante fournit le **langage** — schémas, sites, faisceaux, et jusqu'aux représentations galoisiennes dans lesquelles s'énonce la modularité ; les correspondances surprenantes fournissent les **trouvailles** que ce langage ne dicte pas. Le cas d'école est déjà dans le dépôt : la route de Fermat par la courbe de Frey ([Langlands 06](../../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb), section 8) n'est pas une marée — c'est un enchaînement de trouvailles (une courbe fabriquée pour l'occasion, un niveau abaissé à 2, un espace nul), dont chacune a l'air d'un coup de foudre et non d'un développement logique. Le langage de Grothendieck est le **support** de ces trouvailles, jamais leur source — et c'est très exactement la distinction que Serre trace ici.
 
 *Sources* : deux transcriptions hors dépôt, gisement partagé `G:\Mon Drive\MyIA\IA\Bibliographie IA\NumberTheory\` — `2019 - Serre & Connes - Correspondance Grothendieck-Serre (College de France, transcription YouTube pOv-ygSynRI).md` et `2026 - Serre - Plaisir des mathematiques (IHP, transcription YouTube tNtoTzGltak).md`. Citations issues d'une transcription automatique (noms propres corrigés : Grothendieck, Weil, Connes). Première vague de distillation : #17889 (PR #17943). Grain 4 de l'Epic de consolidation [#17969](https://github.com/jsboige/CoursIA/issues/17969).
-",,,,,,,,0537d03423e9a0e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,monodromie-window,markdown,fr,29dd99c4c69b723f,"### 7-bis. Fenêtre : la monodromie, cœur caché de la géométrie algébrique
+",,,,,,,,e390ea8e3882872e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,monodromie-window,markdown,fr,ad01a33a95650c00,"### 7-bis. Fenêtre : la monodromie, cœur caché de la géométrie algébrique
 
 > *Greffe de distillation (#19333-G.β) : « Trefoil knots in algebraic geometry », hidden-phenomena, 03/10/2026 — article du gisement bibliographique `Hidden-Phenomena/`.*
 > **Provenance ancrée** — les attributions de cette fenêtre sont vérifiées sur la *capture HTML complète* de l'article déposée au gisement `Hidden-Phenomena/`, et non sur la copie PDF du 18/10, dégradée (six pages utiles, aucune occurrence de `torus`, `cone`, `Milnor`, `cuspidal`, `Alexander`, `monodromy`). Sections qui portent chaque phrase : § *The cuspidal cubic, over the complex numbers* pour `y² = x³` et son cusp ; § *The cone on the trefoil knot* pour la torsion du tore et le trèfle ; § *Epilogue: advanced algebraic geometry* pour le polynôme d'Alexander (racines de l'unité) et la **quasi-unipotence de la monodromie**, théorème attribué à Grothendieck et que l'article nomme explicitement.
@@ -34691,8 +34696,8 @@ Le tableau ci-dessus range la géométrie anabelienne au rayon des absents — e
 
 Le théorème structurel est de Grothendieck (SGA 7) : la monodromie d'une famille lisse au-dessus d'un disque épointé est **quasi-unipotente** — un certain pouvoir de la transformation est unipotent, autrement dit toutes ses valeurs propres sont des racines de l'unité. C'est un résultat de finitude remarquable : quelle que soit la famille, la boucle ne peut engendrer qu'une torsion d'ordre fini ou quasi fini. Deligne en a fait l'arme centrale de *Weil II* (1980) : c'est en contrôlant la monodromie ℓ-adique qu'il porte l'analogie de Riemann sur les corps finis. Le polynôme d'Alexander du trèfle est précisément le polynôme caractéristique de cette action.
 
-**État mesuré (18/10/2026)** : la série Lean manipule la monodromie sans jamais l'introduire — 4 occurrences d'usage ([Lean-22](../Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) ×1, [Lean-28](../Lean-28-Complex-Structure-S6.ipynb) ×2 — le triangle (3,4,∞) « fournit les monodromies » qui donnent la présentation de π₁ — et [Riemann200/README](../Riemann200/README.md) ×1), zéro définition. Mathlib 4 ne formalise pas davantage la quasi-unipotence : du hors-scope cohérent avec la table ci-dessus. La première marche — groupe fondamental d'un plan épointé, action de monodromie d'un exemple explicite, quasi-unipotence calculée — est ouverte en grain dédié : [#21308](https://github.com/jsboige/CoursIA/issues/21308).
-",,,,,,,,29dd99c4c69b723f,,,,,,,,,,,,,,,
+**État mesuré (18/10/2026)** : la série Lean manipule la monodromie sans jamais l'introduire — 4 occurrences d'usage ([Lean-22](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) ×1, [Lean-28](../Lean-28-Complex-Structure-S6.ipynb) ×2 — le triangle (3,4,∞) « fournit les monodromies » qui donnent la présentation de π₁ — et [Riemann200/README](../Riemann200/README.md) ×1), zéro définition. Mathlib 4 ne formalise pas davantage la quasi-unipotence : du hors-scope cohérent avec la table ci-dessus. La première marche — groupe fondamental d'un plan épointé, action de monodromie d'un exemple explicite, quasi-unipotence calculée — est ouverte en grain dédié : [#21308](https://github.com/jsboige/CoursIA/issues/21308).
+",,,,,,,,ad01a33a95650c00,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb,c34d70af,markdown,fr,f05f05ea48376cea,"### Lecture des 21 vérifications : l'index est vivant, pas déclaré
 
 La sortie énumère les `#check` que `MathlibMap.lean` fait passer au noyau — les noms effectivement présents dans le Mathlib vendu au moment du build. Lisez la structure de la liste : les premières entrées (`yoneda`, `coyoneda`) attestent le socle de théorie des catégories ; viennent ensuite la hiérarchie cribles puis topologies de Grothendieck (`trivial`, `discrete`, `dense` — les trois topologies extrémales du cours) ; puis les faisceaux (`IsSheaf`, `IsSeparated`, `TopCat.Sheaf`) ; enfin le monde des schémas (`Scheme`, `Spec`, `Γ` le foncteur des sections globales, les deux foncteurs d'oubli vers `TopCat` et `LocallyRingedSpace`, et trois classes de morphismes — `AlgebraicGeometry.Etale`, `Smooth`, `IsSeparated`). Ce qui fait la valeur de cet index : chaque entrée a été **vérifiée par compilation**, pas copiée d'une documentation — si une future version de Mathlib renomme `Scheme.Γ`, le `#check` correspondant passera au rouge et signalera la divergence immédiatement. Les absents (ce que Mathlib n'a pas encore) restent documentés dans le module lui-même, section « ce que Mathlib a et n'a pas encore ».",,,,,,,,f05f05ea48376cea,,,,,,,,,,,,,,,
@@ -44733,9 +44738,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,fb9a4293,markdown,fr,d1161e82feaabb43,"## 7. Ce que le lake `hecke_lean` formalise, et ce qui reste
 
 Le lake voisin (`SymbolicAI/Lean/Langlands/hecke_lean/`) est le socle formel de cette série. Énumérons ce qu'il expose, pour donner à chaque calcul du carnet son pendant démontré.",,,,,,,,d1161e82feaabb43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,7b042401,code,fr,3f4ec037f856ac9b,"from pathlib import Path
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,7b042401,code,fr,6bea7ba8a26eb58d,"from pathlib import Path
 
 def trouve_lake():
+    # Le lac hecke_lean est cherche depuis le dossier courant, puis depuis le
+    # dossier donne par LANGLANDS_LAKE_ROOT s'il est defini : dans chaque cas on
+    # remonte les dossiers parents jusqu'au dossier du lac.
     import os
     starts = [Path.cwd()] + ([Path(os.environ[""LANGLANDS_LAKE_ROOT""])] if os.environ.get(""LANGLANDS_LAKE_ROOT"") else [])
     for start in starts:
@@ -44745,6 +44753,9 @@ def trouve_lake():
                 return p
     raise FileNotFoundError(""hecke_lean introuvable"")
 
+# Inventaire des declarations (def, theorem, lemma) de deux fichiers du lac :
+# sont affichees celles qui contiennent coeffHeckeT, ou l'un des mots-cles
+# Hecke / Frey / Gamma0 / coset.
 lake = trouve_lake()
 for rel in (""Hecke/HeckeOperator.lean"", ""Hecke/FltRoute.lean""):
     chemin = lake / rel
@@ -44754,7 +44765,7 @@ for rel in (""Hecke/HeckeOperator.lean"", ""Hecke/FltRoute.lean""):
         if s.startswith((""def "", ""theorem "", ""lemma "")) and ""coeffHeckeT"" in s or \
            s.startswith((""def "", ""theorem "", ""lemma "")) and any(
                w in s for w in (""hecke"", ""frey"", ""Hecke"", ""Frey"", ""Gamma0"", ""coset"")):
-            print(""  "", s.split(""("")[0].split("":"")[0].strip())",,,,,,,,3f4ec037f856ac9b,,,,,,,,,,,,,,,
+            print(""  "", s.split(""("")[0].split("":"")[0].strip())",,,,,,,,6bea7ba8a26eb58d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,210127d1,markdown,fr,e08796ab9214e9c7,"La symétrie des deux mondes : dans ce carnet, `hecke_Tp_coeffs` **calcule** $(T_p f)_n = a(np) + p^{k-1} a(n/p)$ sur des exemples ; dans le lake, `coeffHeckeT` **démontre** la même formule pour toute forme, avec `heckeMatrix`/`heckeDiagMatrix` comme représentants explicites de l'action. La sortie énumère 40 déclarations dans `Hecke/HeckeOperator.lean` — de `heckeMatrix` à `coeffHeckeU_smul`, dont `coeffHeckeT` et ses lemmes de lecture `coeffHeckeT_apply`, `coeffHeckeT_of_dvd`, `coeffHeckeT_of_not_dvd` — et 7 dans `Hecke/FltRoute.lean` (`freyCurve`, `frey_congr_mod_eight`, `gamma0_two_index_eq_three`, `s2_gamma0_2_eq_zero`...). Ce qui reste hors du lake : la modularité elle-même (le pont de la section 6), la chaîne Ribet–Wiles vers Fermat — la preuve formalisée publiée en 2026 l'a traversée en entier ; le dépôt en porte les morceaux choisis.",,,,,,,,e08796ab9214e9c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,a9a345d0,markdown,fr,c61a8471856ca655,"## 8. Exercices
 
@@ -45417,9 +45428,12 @@ Le lake assemble les maillons 1, 4 et 5 et **admet nommément** 2 et 3 — exact
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb,cell-16,markdown,fr,493a263b3152988b,"## 5. Le lake `hecke_lean` — démontré vs admis
 
 Le fichier [`Hecke/FltRoute.lean`](hecke_lean/Hecke/FltRoute.lean) du lake compagnon porte la version formelle de la route. Lisons ce qu'il déclare — et comptons les `sorry`, pour savoir si la preuve est complète :",,,,,,,,493a263b3152988b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb,cell-17,code,fr,018707c3d33ad297,"from pathlib import Path
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb,cell-17,code,fr,75012da089ad5fc0,"from pathlib import Path
 
 def trouve_lake():
+    # Le lac hecke_lean est cherche depuis le dossier courant, puis depuis le
+    # dossier donne par LANGLANDS_LAKE_ROOT s'il est defini : dans chaque cas on
+    # remonte les dossiers parents jusqu'au dossier du lac.
     import os
     starts = [Path.cwd()] + ([Path(os.environ[""LANGLANDS_LAKE_ROOT""])] if os.environ.get(""LANGLANDS_LAKE_ROOT"") else [])
     for start in starts:
@@ -45429,6 +45443,8 @@ def trouve_lake():
                 return p
     raise FileNotFoundError(""hecke_lean introuvable"")
 
+# Inventaire ligne par ligne des declarations de FltRoute.lean, puis nombre de
+# lignes du fichier contenant le mot sorry (compte naif, propre a ce carnet).
 lake = trouve_lake()
 flt = lake / ""Hecke"" / ""FltRoute.lean""
 lignes = flt.read_text(encoding=""utf-8"").splitlines()
@@ -45446,7 +45462,7 @@ nb_sorry = sum(""sorry"" in l for l in lignes)
 print(f""occurrences de 'sorry' dans le fichier : {nb_sorry}"")
 print()
 print(""Le lake demontre : l'indice 3, S_2(Gamma_0(2)) = 0, l'assemblage final."")
-print(""Le lake admet (hypotheses explicites de flt_of_full_route) : Wiles, Ribet."")",,,,,,,,018707c3d33ad297,,,,,,,,,,,,,,,
+print(""Le lake admet (hypotheses explicites de flt_of_full_route) : Wiles, Ribet."")",,,,,,,,75012da089ad5fc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb,cell-18,markdown,fr,2bcd006e11b460a7,"**Lecture — la symétrie des deux mondes.** Ce carnet **calcule** ce que le lake **démontre** : l'indice 3 sort de l'énumération des cosets ici, de la bijection `cosetToProj` là ; le discriminant $16(abc)^{2p}$ sort des invariants $b$ ici, la courbe `freyCurve` est une `WeierstrassCurve` là. Et le lake est honnête sur ses limites : `flt_of_full_route` prend en **hypothèses** les étapes 2 et 5 de la route (la modularité de Wiles et la descente de Ribet) — il ne prétend pas avoir formalisé la preuve de Fermat, il en formalise l'*architecture*, avec les deux théorèmes du XXᵉ siècle explicitement admis. Zéro `sorry` : ce qui est démontré l'est complètement.",,,,,,,,2bcd006e11b460a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb,cell-19,markdown,fr,a5aee269798375f7,"## 6. Épilogue — ce que la chaîne a changé
 
@@ -58877,7 +58893,7 @@ et un pont vers le Monstre. L'escalier ne remplace pas la sous-série — il dit
 - pour la direction orthogonale — la marée de Grothendieck contre les voies
   surprenantes : [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section « Les
   limites de la marée ».",,,,,,,,94faf2af89ce39a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,49bb51d9,markdown,fr,6f70b51a788b5dbd,"# Lean-21 : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et digestion)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,49bb51d9,markdown,fr,85a8ce14c200b59e,"# Lean-21 : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et digestion)
 
 **Série** : [SymbolicAI/Lean](README.md) — entrée/sortie de la sous-série [MIMO](MIMO/README.md).
 
@@ -58885,8 +58901,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,49bb51d9,ma
 
 **Carnets visés** : `MIMO-01-Descente-Budget-Lean-Python` → `MIMO-04-Capstone-Digestion-Python` (quatre carnets), avec leur lac compagnon [`mimo_lean/`](mimo_lean/README.md) (0 sorry, kernel `lean4-wsl`).
 
-**Pourquoi un escalier** : la sous-série MIMO déplace 21c/21/21b dans un dossier `MIMO/` ([PR #20371](https://github.com/jsboige/CoursIA/pull/20371), EPIC #17545). Sans carnet d'entrée, la descente est inatteignable depuis la série principale. Ce capstone suit la convention tenue par Lean-20 (vers `Analyse/`), Lean-37 (vers `Serre100/`), Lean-38 (vers `Geometry/`), Lean-39 (vers `JeuDeLaVie/`) et Lean-29 (vers `Langlands/`) : table de routage, prérequis, surface mesurée, et exercices qui confrontent la promesse à l'exécution.
-",,,,,,,,6f70b51a788b5dbd,,,,,,,,,,,,,,,
+**Pourquoi un escalier** : la sous-série MIMO regroupe 21c/21/21b dans un dossier `MIMO/`. Sans carnet d'entrée, la descente est inatteignable depuis la série principale. Ce capstone suit la convention tenue par Lean-20 (vers `Analyse/`), Lean-37 (vers `Serre100/`), Lean-38 (vers `Geometry/`), Lean-39 (vers `JeuDeLaVie/`) et Lean-29 (vers `Langlands/`) : table de routage, prérequis, surface mesurée, et exercices qui confrontent la promesse à l'exécution.",,,,,,,,85a8ce14c200b59e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,53eefd26,markdown,fr,781efc33a873001f,"## 1. Le geste : la détection MIMO par flips de coordonnées
 
 Papailiopoulos (2026) pose la détection MIMO comme une **descente sur un paysage de coût** : à chaque pas, on flippe la coordonnée la plus prometteuse, on mesure la décroissance du coût, et on s'arrête quand la décroissance n'est plus garantie par le budget restant. Le seuil `2·log N` (en bits) provient de l'union bound sur la queue gaussienne de l'estimateur LMMSE.
@@ -59055,7 +59070,7 @@ L'écart 56 / 57 est **réel**, et il est instrumenté : l'organe canonique `scr
 
 La leçon tient : **ne pas se fier au seul chiffre d'un organe**. Croiser avec un `grep` direct sur `mimo_lean/` pour la mesure brute, citer l'instrument **réellement présent dans l'arbre** pour la mesure reproductible. L'écart 56 / 57 est documenté dans la PR de digestion de MIMO-04.
 ",,,,,,,,a5a11b923e9d2fdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,0e81eb67,markdown,fr,e6d11597cb29e76d,"## 6. Itinéraire de lecture : trois parcours au choix
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,0e81eb67,markdown,fr,27bb0cc897761bf9,"## 6. Itinéraire de lecture : trois parcours au choix
 
 Trois parcours sont possibles, selon le temps et la curiosité :
 
@@ -59063,8 +59078,8 @@ Trois parcours sont possibles, selon le temps et la curiosité :
 2. **Curieux (2h30)** : `MIMO-01` → `MIMO-02` (le seuil et la simulation). On quitte en ayant vu le seuil `2·log N` confrontée au Monte-Carlo.
 3. **Formel (3h+)** : `MIMO-01` → `MIMO-02` → `MIMO-03` (le lac en kernel Lean) → `MIMO-04` (la digestion). On quitte en ayant vu la boucle complète : algorithme, simulation, preuve, et re-mesure.
 
-Le parcours principal reprend ensuite à [Lean-22 — Galois](Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb) (sous-série Galois) ou à [Langlands 06 — opérateurs de Hecke](Langlands/06-operateurs-de-hecke-natif.ipynb) (sous-série Langlands).
-",,,,,,,,e6d11597cb29e76d,,,,,,,,,,,,,,,
+Le parcours principal reprend ensuite à [Lean-22 — Galois](../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) (sous-série Galois) ou à [Langlands 06 — opérateurs de Hecke](../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb) (sous-série Langlands).
+",,,,,,,,27bb0cc897761bf9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,64eca5b6,markdown,fr,8349dda7175a8f6c,"## 7. Trois exercices
 
 **Exercice 1 — reproduire le seuil `2·log N`** : reprendre la cellule Monte-Carlo de MIMO-02 et vérifier que la probabilité d'échappement du bruit suit `e^{−n·p}` à `n` croissant pour `p = 0.05`, `0.1`, `0.2`. Tracer la courbe et citer le seuil en bits.
@@ -69025,7 +69040,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/07-zeros-fonctions-l-gaps-gue.ipynb,1
 - **M. L. Mehta**, *Random Matrices* — l'ensemble gaussien unitaire (GUE), la loi de Wigner $p(s) = \tfrac{32}{\pi^2}\, s^2\, e^{-4s^2/\pi}$ et la répulsion des petits gaps.
 - **A. Odlyzko**, *On the distribution of spacings between zeros of the zeta function* (1987) — la référence numérique sur la statistique des gaps et le couplage GUE.
 - **D. Goldfeld**, *Automorphic forms and L-functions* — la formule de Dirichlet pour le comptage des zéros de $L(s, \chi)$ modulo $q$.",,,,,,,,f80765a1b35f9ced,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,c1c46354,markdown,fr,a5aff992a15d3fd0,"# Serre dans Mathlib — tour guidé des cinq monuments
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,c1c46354,markdown,fr,46a5554f81122346,"# Serre dans Mathlib — tour guidé des cinq monuments
 
 **Navigation** : [↑ Lean-37 — capstone de la série Lean](../Lean-37-Capstone-Serre100.ipynb) | [<< 07-zeros-fonctions-l-gaps-gue](07-zeros-fonctions-l-gaps-gue.ipynb) | [Index](README.md) | [09-congruences-tau-lacunarite-delta >>](09-congruences-tau-lacunarite-delta.ipynb)
 
@@ -69051,7 +69066,7 @@ station 4), et **deux** aucune (stations 2 et 5).
 
 **Prérequis** : le kernel `lean4-wsl` partage **un** environnement Lean entre
 toutes les cellules — les `import` ne sont légaux qu'en tête de session,
-dans la première cellule de code (pattern du carnet [Langlands 06](../Langlands/06-operateurs-de-hecke-natif.ipynb), ex-Lean-29).",,,,,,,,a5aff992a15d3fd0,,,,,,,,,,,,,,,
+dans la première cellule de code (pattern du carnet [Langlands 06](../../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb), ex-Lean-29).",,,,,,,,46a5554f81122346,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,8ec4410c,markdown,fr,4ca25c9926a36b77,"## Mise en route
 
 Le module compagnon `Serre100.Tour` (dans [`serre100_lean/`](serre100_lean/))
@@ -97131,9 +97146,9 @@ faire toucher la fenêtre du doigt ; un témoin PPT **intriqué** emprunté à u
     l'indice de rupture d'intrication. Copie archivée :
     `G:\Mon Drive\MyIA\IA\Bibliographie IA\Physics\2015 - Lami Giovannetti - Entanglement-Breaking Indices (arXiv 1411.2517).pdf`.
 ",,,,,,,,48b1d2ac3260b043,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md00,markdown,fr,de5975a28349e4ab,"# Lean-15 : Grothendieck en images (twin C# .NET)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md00,markdown,fr,668739c46da346fa,"# Lean-15 : Grothendieck en images (twin C# .NET)
 
-> **Twin C# .NET de `SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb`** (issue #29488). Kernel `.net-csharp`. Memes figures, memes calculs, memes valeurs tracees : le C# les recalcule, les imprime et les asserte contre leurs references. Le dessin est un SVG ecrit a la main (`PlanVue`, `Figures.Rendre`), rendu par le formateur `image/svg+xml` -- aucune bibliotheque graphique, aucun paquet NuGet : la bibliotheque de base du .NET seule.
+> **Twin C# .NET de `SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb`**. Kernel `.net-csharp`. Memes figures, memes calculs, memes valeurs tracees : le C# les recalcule, les imprime et les asserte contre leurs references. Le dessin est un SVG ecrit a la main (`PlanVue`, `Figures.Rendre`), rendu par le formateur `image/svg+xml` -- aucune bibliotheque graphique, aucun paquet NuGet : la bibliotheque de base du .NET seule.
 
 **Navigation** : [Version Python](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | [<< GROTH-04 Companion formel](Grothendieck/GROTH-04-Companion-Lean.ipynb) | [Index](README.md) | [Lean-15b Monodromie >>](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb)
 
@@ -97150,11 +97165,11 @@ Le depot porte deja six carnets sur ce corpus, plus une greffe croisee :
 | `GROTH-04` | le companion formel natif (kernel `lean4-wsl`) |
 | `Serre100/01..15` | la descente arithmetique : corps finis, fonctions L, cohomologie, table de caracteres, reciprocite quadratique (15 carnets, lake `serre100_lean`) |
 | `Langlands/01..02` | l'horizon : formes modulaires `SL(2,Z)/Hecke`, moonshine monstrueuse et invariant `j` (2 carnets) |
-| `Geometry/02-From-Equation-To-Proof` | la greffe de la preuve : sur deux cellules-pivots, les encadres *Pour aller plus loin -- Surviving proofs* commentent l'echec et le contre-exemple a la lumiere de Sheydvasser (PR #17912) |
+| `Geometry/02-From-Equation-To-Proof` | la greffe de la preuve : sur deux cellules-pivots, les encadres *Pour aller plus loin -- Surviving proofs* commentent l'echec et le contre-exemple a la lumiere de Sheydvasser |
 
 Aucun des six ne **montre** ce dont il parle au sens ou ce carnet l'entend. Les trois premiers affichent du code Lean, posent des questions ou compilent des enonces. Les carnets Serre100 partent de l'arithmetique des corps finis pour remonter aux memes structures. Les carnets Langlands prennent la thematique de plus loin encore : la correspondance elle-meme. Geo-02 deplace l'intuition sur deux cellules d'un carnet de geometrie. Or les objets de Grothendieck -- cribles, sites, faisceaux -- sont des objets **geometriques**, et l'intuition qui les rend maniables se transmet mal par une liste de theoremes.
 
-Les figures qui suivent s'inspirent directement de ces cinq sources : la **condition de recollement** (section 4) prend son exemple arithmetique dans `Serre100/03-cohomologie-cech-espaces-finis` ; le **lemme de Yoneda** (section 5) admet un equivalent sur les **categories finies** dans `Serre100/04-lemme-yoneda-categories-finies` ; la **methode de l'echec et du contre-exemple** qui sous-tend les sections 1 a 6 est documentee in situ dans `Geometry-02` par les articles 1 et 2 de *Surviving proofs* (Sheydvasser, 05 et 12 septembre 2026), greffes Art 1 et Art 2 deposees par #17912.
+Les figures qui suivent s'inspirent directement de ces cinq sources : la **condition de recollement** (section 4) prend son exemple arithmetique dans `Serre100/03-cohomologie-cech-espaces-finis` ; le **lemme de Yoneda** (section 5) admet un equivalent sur les **categories finies** dans `Serre100/04-lemme-yoneda-categories-finies` ; la **methode de l'echec et du contre-exemple** qui sous-tend les sections 1 a 6 est documentee in situ dans `Geometry-02` par les articles 1 et 2 de *Surviving proofs* (Sheydvasser, 05 et 12 septembre 2026), greffes Art 1 et Art 2.
 
 Ce carnet prend le probleme par l'autre bout : **une figure par abstraction**, dessinee en C# (un SVG ecrit a la main), sans dependance au lake ni a un kernel Lean. Il ne remplace pas les trois autres, il les rend lisibles.
 
@@ -97177,7 +97192,7 @@ Chaque section suit le meme rythme : une figure, puis sa lecture.
 ***
 
 **Prerequis** : kernel .NET (C#), bibliotheque de base seule. Aucun lacet, aucun acces reseau.
-",,,,,,,,de5975a28349e4ab,,,,,,,,,,,,,,,
+",,,,,,,,668739c46da346fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md01,markdown,fr,ffe4c8e09b6bc1e8,"## Mise en place
 
 Deux conventions valent pour toutes les figures du carnet.
@@ -99021,19 +99036,19 @@ Console.WriteLine(""Critere general : la famille couvre si et seulement si le pg
 Console.WriteLine(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."");
 Console.WriteLine(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."");
 ",,,,,,,,ab2f143cf70db09e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,ea36bc061cb39c70,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,e9610bae9b21bb98,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
 | # | Mouvement | Briques | Ce que le lecteur voit |
 |---|---|---|---|
-| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
+| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](../../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) (contre-exemple Terjanian), [Serre100/08](Serre100/08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
-| 4 | **Les correspondances** -- le charme | [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
+| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb), [04](Serre100/04-lemme-yoneda-categories-finies.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,ea36bc061cb39c70,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,e9610bae9b21bb98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,cd37,code,fr,04c9ab9d4442b273,"
 // V1 -- Les deux styles : la maree montante et le pont vertical.
 var ax1 = new PlanVue(39.4, 76.0, 611.5, 611.5, ""La maree montante : la generalite qui dissout"")
@@ -99344,15 +99359,15 @@ Verif.Exige(heegner.Length == 9 && heegner[8] == 163, ""neuf discriminants, le d
 
 display(Figures.Rendre(12.4, 6.4, ""V3 - Neuf nombres, quatre carres : le charme, calcule"", ax1, ax2));
 ",,,,,,,,9d46d29d66353f2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md42,markdown,fr,756619f74f5683e8,"**Le charme, ce sont des nombres qui ne pouvaient pas ne pas etre lies -- et C# les calcule.** Les neuf discriminants de Heegner (nombre de classes 1, demontre par Heegner puis Stark ; briques [Serre100/11](Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) a [14](Serre100/14-formes-quadratiques-composition-gauss.ipynb)) portent une signature calculable : pour -163, $e^{\pi\sqrt{163}}$ s'approche de l'entier 262537412640768744 a douze decimales pres -- le fameux nombre de Ramanujan, affiche par la cellule ci-dessus avec 50 chiffres. A droite, le theoreme des quatre carres (Lagrange, 1770 ; brique [Serre100/15](Serre100/15-quatre-carres-lagrange.ipynb)) : chaque barre atteint sa hauteur n en empilant quatre carres -- les nombres affiches dans les barres sont les racines -- et la cellule verifie les cent premiers entiers, pas seulement les seize dessines.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md42,markdown,fr,496c7c129b76a7d8,"**Le charme, ce sont des nombres qui ne pouvaient pas ne pas etre lies -- et C# les calcule.** Les neuf discriminants de Heegner (nombre de classes 1, demontre par Heegner puis Stark ; briques [Serre100/11](Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) a [14](Serre100/14-formes-quadratiques-composition-gauss.ipynb)) portent une signature calculable : pour -163, $e^{\pi\sqrt{163}}$ s'approche de l'entier 262537412640768744 a douze decimales pres -- le fameux nombre de Ramanujan, affiche par la cellule ci-dessus avec 50 chiffres. A droite, le theoreme des quatre carres (Lagrange, 1770 ; brique [Serre100/15](Serre100/15-quatre-carres-lagrange.ipynb)) : chaque barre atteint sa hauteur n en empilant quatre carres -- les nombres affiches dans les barres sont les racines -- et la cellule verifie les cent premiers entiers, pas seulement les seize dessines.
 
-C'est la definition operative du mouvement 4 : **la liberte du calcul, calculer ce que Lean enonce.** Les q-expansions exactes de [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), l'invariant j du [Moonshine](Langlands/02-monstrous-moonshine-invariant-j.ipynb), les tables de caracteres -- le depot les fait executer, jamais recopier. Un temoin se verifie ; une table se derive.",,,,,,,,756619f74f5683e8,,,,,,,,,,,,,,,
+C'est la definition operative du mouvement 4 : **la liberte du calcul, calculer ce que Lean enonce.** Les q-expansions exactes de [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb), l'invariant j du [Moonshine](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), les tables de caracteres -- le depot les fait executer, jamais recopier. Un temoin se verifie ; une table se derive.",,,,,,,,496c7c129b76a7d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md43,markdown,fr,0d16b7f415985be9,"### Sortie du fil
 
 Le cinquieme mouvement attend le lecteur : les memes outils que ce carnet dessine, mais *executes*. La cohomologie de Cech et le lemme de Yoneda, calcules sur des objets finis, dans [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb) et [04](Serre100/04-lemme-yoneda-categories-finies.ipynb) ; les lakes `grothendieck_lean` et `hecke_lean`, qui portent les enonces en Lean ; enfin le rite de sortie, [Lean-37](Lean-37-Capstone-Serre100.ipynb). La maree avait construit le langage ; le pont le rend calculable -- et le capstone serre la main des deux styles.
 
 **Navigation** : [Index de la serie](README.md) | [GROTH-03 Atelier](Grothendieck/GROTH-03-Atelier-Python.ipynb) | [Lean-15b Monodromie >>](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | [Lean-37 Capstone](Lean-37-Capstone-Serre100.ipynb)",,,,,,,,0d16b7f415985be9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c00,markdown,fr,8682491fb3e19745,"# Lean-15 : Grothendieck en images
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c00,markdown,fr,0f1cbcc32184204f,"# Lean-15 : Grothendieck en images
 
 **Navigation** : [<< GROTH-04 Companion formel](Grothendieck/GROTH-04-Companion-Lean.ipynb) | [Index](README.md) | [Lean-15b Monodromie >>](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | [Version C#](Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb)
 
@@ -99367,11 +99382,11 @@ Le depot porte deja six carnets sur ce corpus, plus une greffe croisee :
 | `GROTH-04` | le companion formel natif (kernel `lean4-wsl`) |
 | `Serre100/01..15` | la descente arithmetique : corps finis, fonctions L, cohomologie, table de caracteres, reciprocite quadratique (15 carnets, lake `serre100_lean`) |
 | `Langlands/01..02` | l'horizon : formes modulaires `SL(2,Z)/Hecke`, moonshine monstrueuse et invariant `j` (2 carnets) |
-| `Geometry/02-From-Equation-To-Proof` | la greffe de la preuve : sur deux cellules-pivots, les encadres *Pour aller plus loin -- Surviving proofs* commentent l'echec et le contre-exemple a la lumiere de Sheydvasser (PR #17912) |
+| `Geometry/02-From-Equation-To-Proof` | la greffe de la preuve : sur deux cellules-pivots, les encadres *Pour aller plus loin -- Surviving proofs* commentent l'echec et le contre-exemple a la lumiere de Sheydvasser |
 
 Aucun des six ne **montre** ce dont il parle au sens ou ce carnet l'entend. Les trois premiers affichent du code Lean, posent des questions ou compilent des enonces. Les carnets Serre100 partent de l'arithmetique des corps finis pour remonter aux memes structures. Les carnets Langlands prennent la thematique de plus loin encore : la correspondance elle-meme. Geo-02 deplace l'intuition sur deux cellules d'un carnet de geometrie. Or les objets de Grothendieck -- cribles, sites, faisceaux -- sont des objets **geometriques**, et l'intuition qui les rend maniables se transmet mal par une liste de theoremes.
 
-Les figures qui suivent s'inspirent directement de ces cinq sources : la **condition de recollement** (section 4) prend son exemple arithmetique dans `Serre100/03-cohomologie-cech-espaces-finis` ; le **lemme de Yoneda** (section 5) admet un equivalent sur les **categories finies** dans `Serre100/04-lemme-yoneda-categories-finies` ; la **methode de l'echec et du contre-exemple** qui sous-tend les sections 1 a 6 est documentee in situ dans `Geometry-02` par les articles 1 et 2 de *Surviving proofs* (Sheydvasser, 05 et 12 septembre 2026), greffes Art 1 et Art 2 deposees par #17912.
+Les figures qui suivent s'inspirent directement de ces cinq sources : la **condition de recollement** (section 4) prend son exemple arithmetique dans `Serre100/03-cohomologie-cech-espaces-finis` ; le **lemme de Yoneda** (section 5) admet un equivalent sur les **categories finies** dans `Serre100/04-lemme-yoneda-categories-finies` ; la **methode de l'echec et du contre-exemple** qui sous-tend les sections 1 a 6 est documentee in situ dans `Geometry-02` par les articles 1 et 2 de *Surviving proofs* (Sheydvasser, 05 et 12 septembre 2026), greffes Art 1 et Art 2.
 
 Ce carnet prend le probleme par l'autre bout : **une figure par abstraction**, dessinee en Python, sans dependance au lake ni a un kernel Lean. Il ne remplace pas les trois autres, il les rend lisibles.
 
@@ -99393,7 +99408,7 @@ Chaque section suit le meme rythme : une figure, puis sa lecture.
 
 ***
 
-**Prerequis** : Python (numpy, matplotlib). Aucun lacet, aucun acces reseau.",,,,,,,,8682491fb3e19745,,,,,,,,,,,,,,,
+**Prerequis** : Python (numpy, matplotlib). Aucun lacet, aucun acces reseau.",,,,,,,,0f1cbcc32184204f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c01,markdown,fr,076be692db6bee73,"## Mise en place
 
 Deux conventions valent pour toutes les figures du carnet.
@@ -100398,19 +100413,19 @@ print(""Deux ouverts suffisent : D(2) union D(3) couvre Spec Z entier."")
 print(""Critere general : la famille couvre si et seulement si le pgcd vaut 1,"")
 print(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."")
 print(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."")",,,,,,,,8d7bbe9216764ff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,ea36bc061cb39c70,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,e9610bae9b21bb98,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
 | # | Mouvement | Briques | Ce que le lecteur voit |
 |---|---|---|---|
-| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
+| 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](../../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) (contre-exemple Terjanian), [Serre100/08](Serre100/08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
-| 4 | **Les correspondances** -- le charme | [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
+| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](Serre100/15-quatre-carres-lagrange.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb), [04](Serre100/04-lemme-yoneda-categories-finies.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,ea36bc061cb39c70,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,e9610bae9b21bb98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c37,code,fr,984e07b50eb81789,"fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 6.4))
 
 # --- Panneau gauche : la maree montante (le style de Grothendieck) ---
@@ -100582,9 +100597,9 @@ fig.suptitle(""V3 -- Neuf nombres, quatre carres : le charme, calcule"",
              fontsize=12, fontweight=""bold"")
 fig.tight_layout(rect=(0, 0, 1, 0.955))
 plt.show()",,,,,,,,dbccac932e09d0b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c42,markdown,fr,2ac177e87ca530b9,"**Le charme, ce sont des nombres qui ne pouvaient pas ne pas etre lies -- et Python les calcule.** Les neuf discriminants de Heegner (nombre de classes 1, demontre par Heegner puis Stark ; briques [Serre100/11](Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) a [14](Serre100/14-formes-quadratiques-composition-gauss.ipynb)) portent une signature calculable : pour -163, $e^{\pi\sqrt{163}}$ s'approche de l'entier 262537412640768744 a douze decimales pres -- le fameux nombre de Ramanujan, affiche par la cellule ci-dessus avec 50 chiffres. A droite, le theoreme des quatre carres (Lagrange, 1770 ; brique [Serre100/15](Serre100/15-quatre-carres-lagrange.ipynb)) : chaque barre atteint sa hauteur n en empilant quatre carres -- les nombres affiches dans les barres sont les racines -- et la cellule verifie les cent premiers entiers, pas seulement les seize dessines.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c42,markdown,fr,9b6e395a2854a622,"**Le charme, ce sont des nombres qui ne pouvaient pas ne pas etre lies -- et Python les calcule.** Les neuf discriminants de Heegner (nombre de classes 1, demontre par Heegner puis Stark ; briques [Serre100/11](Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) a [14](Serre100/14-formes-quadratiques-composition-gauss.ipynb)) portent une signature calculable : pour -163, $e^{\pi\sqrt{163}}$ s'approche de l'entier 262537412640768744 a douze decimales pres -- le fameux nombre de Ramanujan, affiche par la cellule ci-dessus avec 50 chiffres. A droite, le theoreme des quatre carres (Lagrange, 1770 ; brique [Serre100/15](Serre100/15-quatre-carres-lagrange.ipynb)) : chaque barre atteint sa hauteur n en empilant quatre carres -- les nombres affiches dans les barres sont les racines -- et la cellule verifie les cent premiers entiers, pas seulement les seize dessines.
 
-C'est la definition operative du mouvement 4 : **la liberte Python, calculer ce que Lean enonce.** Les q-expansions exactes de [Langlands 01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), l'invariant j du [Moonshine](Langlands/02-monstrous-moonshine-invariant-j.ipynb), les tables de caracteres -- le depot les fait executer, jamais recopier. Un temoin se verifie ; une table se derive.",,,,,,,,2ac177e87ca530b9,,,,,,,,,,,,,,,
+C'est la definition operative du mouvement 4 : **la liberte Python, calculer ce que Lean enonce.** Les q-expansions exactes de [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb), l'invariant j du [Moonshine](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), les tables de caracteres -- le depot les fait executer, jamais recopier. Un temoin se verifie ; une table se derive.",,,,,,,,9b6e395a2854a622,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c43,markdown,fr,0d16b7f415985be9,"### Sortie du fil
 
 Le cinquieme mouvement attend le lecteur : les memes outils que ce carnet dessine, mais *executes*. La cohomologie de Cech et le lemme de Yoneda, calcules sur des objets finis, dans [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb) et [04](Serre100/04-lemme-yoneda-categories-finies.ipynb) ; les lakes `grothendieck_lean` et `hecke_lean`, qui portent les enonces en Lean ; enfin le rite de sortie, [Lean-37](Lean-37-Capstone-Serre100.ipynb). La maree avait construit le langage ; le pont le rend calculable -- et le capstone serre la main des deux styles.
@@ -116472,7 +116487,9 @@ La biconditionnelle `P S.X₂ ↔ P S.X₁ ∧ P S.X₃` affichée est le « deu
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,cell-lecture-station2,markdown,fr,dff61a3c259d418e,"L'`example` de la règle de Leibniz passe sans erreur, et le `#check` affirme que la dérivée de Serre préserve l'holomorphie sur le demi-plan (`MDiff`) ; la préservation de la modularité elle-même reste le TODO signalé plus haut.
 
 Sur le produit, le poids se répartit : pour `F` et `G` holomorphes (`MDiff`), la dérivée de poids `k₁ + k₂` de `F * G` se scinde en la dérivée de poids `k₁` de `F` et celle de poids `k₂` de `G`, ce que l'`example` de Leibniz vérifie.",,,,,,,,dff61a3c259d418e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,cell-lecture-station3,markdown,fr,809ed6b9843848ab,"Les deux `#check` exposent le type des relations `HE` et `adE`, et le `decide` se clôt sans erreur : le coefficient `cartanA2 0 1` vaut bien −1, celui que `HE (0, 1)` place devant `E 1`.",,,,,,,,809ed6b9843848ab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,cell-lecture-station3,markdown,fr,f3671fb46acc8a32,"Les deux `#check` exposent le type des relations `HE` et `adE`, et le `decide` se clôt sans erreur : le coefficient `cartanA2 0 1` vaut bien −1, celui que `HE (0, 1)` place devant `E 1`.
+
+Sur `A2`, la lecture est concrète : `HE (0, 1)` est la relation `[H 0, E 1] = (-1) • E 1`, et `adE (0, 1)` encode la relation de Serre `(ad E 0) ^ (1 - CM 0 1) E 1 = 0`, d'ordre 2 puisque `cartanA2 0 1 = -1`.",,,,,,,,f3671fb46acc8a32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb,cell-lecture-station4,markdown,fr,46131e6aeb56b324,"La sortie énonce le critère de Serre — anneau principal avec un unique idéal premier non nul — flanqué de deux lemmes d'existence valables dans tout DVR : un irréductible (une uniformisante) et un premier.
 
 L'`example` passe sans erreur : l'équivalence s'applique telle quelle à tout anneau intègre `R`. L'énoncé affiché ne mentionne aucune valuation, seulement des idéaux.",,,,,,,,46131e6aeb56b324,,,,,,,,,,,,,,,
@@ -124199,13 +124216,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb,31-25,ma
 **Verdict SOTA.** Le carnet utilise les objets réels du sujet : arithmétique exacte, énumération exhaustive de boîtes finies, graphe d'incidence du plan projectif, réseau A₃. Il ne remplace pas la cohomologie de SL₃(ℤ) par une maquette : il mesure des modèles finis et déclare le résultat complet comme cité. La seule limitation de source est la lettre manuscrite, dont le corps n'est pas exploité.
 
 **Ce que le carnet ajoute.** Une correction mesurée du jeu d'ordres annoncé pour SL₂, une vérification du rang cyclomatique q³ sur trois corps, et une visualisation 3D des vecteurs minimaux de A₃ qui rend concret le squelette de dimension 3.",,,,,,,,a4509193cb309835,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb,37e87bd8,markdown,fr,1d30b21c03137461,"## 10. Ponts de la série et côté Lean
+MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb,37e87bd8,markdown,fr,abf46e59ea3367ed,"## 10. Ponts de la série et côté Lean
 
 **Ponts internes.** Le carnet 19 fournit l'arbre de Farey et la signature de SL₂(ℤ) ; le carnet 20c fournit la cohomologie calculée de petits groupes ; le carnet 09 fournit le 691 de Ramanujan, que l'on retrouve au numérateur de B₁₂. Le pont de Bernoulli de la série est aussi porté côté Lean par `serre100_lean/Serre100/MZVFinies.lean:41`. L'issue jumelle R-13 (#25100) traite le versant valeurs spéciales de ζ du même événement IHES.
 
-**Côté Lean/Mathlib.** La définition générale `Matrix.SpecialLinearGroup` est utilisée dans le dépôt pour SL₂(ℤ) (`MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/Hecke/FltRoute.lean:63`). En revanche, aucune formalisation locale de SL(3, ℤ), du rétracte X_n ou de la cohomologie de Soulé n'existe : ce carnet ne revendique donc aucune preuve Lean, et le versant preuves de la série reste le carnet 08.
+**Côté Lean/Mathlib.** La définition générale `Matrix.SpecialLinearGroup` est utilisée dans le dépôt pour SL₂(ℤ) (`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/FltRoute.lean:63`). En revanche, aucune formalisation locale de SL(3, ℤ), du rétracte X_n ou de la cohomologie de Soulé n'existe : ce carnet ne revendique donc aucune preuve Lean, et le versant preuves de la série reste le carnet 08.
 
-**Retour à la série.** La chaîne des distillations Serre100 se lit depuis le [README de la série Lean](../README.md) : l'escalier d'entrée en est le capstone [Lean-37](../Lean-37-Capstone-Serre100.ipynb), qui route vers les carnets fondateurs et mesure la surface de la sous-série plutôt qu'il ne la déclare.",,,,,,,,1d30b21c03137461,,,,,,,,,,,,,,,
+**Retour à la série.** La chaîne des distillations Serre100 se lit depuis le [README de la série Lean](../README.md) : l'escalier d'entrée en est le capstone [Lean-37](../Lean-37-Capstone-Serre100.ipynb), qui route vers les carnets fondateurs et mesure la surface de la sous-série plutôt qu'il ne la déclare.",,,,,,,,abf46e59ea3367ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb,31-26,markdown,fr,07146c446ae78d2e,"## Sources et statut
 
 - C. Soulé, *Groupes arithmétiques et K-théorie des anneaux d'entiers de corps de nombres*, thèse de doctorat d'État, Université Paris VII, juin 1978, section 1.2.1. Copie archivée : `G:/Mon Drive/MyIA/IA/Bibliographie IA/NumberTheory/1978 - Soule - Groupes arithmetiques et K-theorie des anneaux d entiers de corps de nombres (These d Etat, ihes.fr These_Christophe_Soule).pdf`.
@@ -124328,3 +124345,18 @@ calculerait.
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,lec-galois-01-c02,markdown,fr,2a52b4e7ca79f786,"### Lecture de l'import
 
 Les trois modules répondent chacun par la signature d'un de leurs énoncés : le noyau les a compilés et typés, le lake est prêt. La dernière ligne énonce l'ordre de M₂₃ sous forme d'égalité — la section 2 le recalculera indépendamment à partir de sa factorisation.",,,,,,,,2a52b4e7ca79f786,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb,2cf0d89b,markdown,fr,9642007b74f68d7f,"### Un contemporain : la distance, et le détour par les topos
+
+La section précédente s'est close sur ses sources. On change ici de témoin et de registre : Richard Borcherds (médaille Fields) ne parle plus de méthode ni de goût, mais de la **distance** à laquelle le travail de Grothendieck se situe.
+
+> « I sort of think, well, you know, I could have proved that guy's theorem if I'd just been a bit smarter or worked a bit harder. And then there are other mathematicians, I look at their work and I realize there's just no way I could possibly have done that no matter how hard I worked. And, you know, Grothendieck's one of them and, you know, there are a few others, like John Thompson's work on finite groups I could just never have done and Andrew Wiles' work on Fermat's last theorem I just couldn't possibly have done. » *(Borcherds, [01:50:30]‑[01:51:06])*
+
+En français : il y a des mathématiciens dont on se dit qu'on aurait pu démontrer le théorème en étant un peu plus malin ou en travaillant un peu plus ; et il y en a d'autres dont on regarde le travail en sachant qu'aucun effort n'y aurait suffi. Grothendieck est l'un d'eux. La suite n'est pas un palmarès : Borcherds dit « a few others » et donne deux exemples, les groupes finis de John Thompson et le dernier théorème de Fermat d'Andrew Wiles — des travaux qu'il n'aurait, dit-il, jamais pu faire.
+
+Le même entretien donne la raison technique de ce que ce carnet appelle « le langage ». À une question sur l'usage des **topos** comme théorie unificatrice, Borcherds rappelle ce que l'objet est devenu, puis ce qu'il permet :
+
+> « So topos is this construction that Alexander Grothendieck came up with, and it was shortly afterwards realized by Lawvere, I think, that a topos is really a sort of, almost a sort of intuitionistic model of set theory, or a weak version of set theory. So you can in fact do most mathematics inside a suitable topos. And in fact this is almost one theme of Grothendieck's algebraic geometry, that anything you can do in mathematics you should try and do in an arbitrary topos and that gives you a sort of way of generalizing lots of theorems. » *(Borcherds, [01:49:40]‑[01:50:20])*
+
+C'est le trajet que ce carnet suit dans l'ordre de ses sections : `GrothendieckTopology` et `Sieve` en section 2, `Sheaf` en section 3, puis `Scheme.zariskiTopology` en section 5. Ce sont des objets construits pour la géométrie algébrique : la lecture intuitionniste vient après, et d'un autre, Lawvere. Le topos est un outil de géométrie avant d'être un modèle de théorie des ensembles ; ce carnet s'en tient là et ne développe pas la relecture logique. La marée montante produit donc ici un effet qu'elle ne visait pas : le mot que Serre opposait à Grothendieck dans la section précédente — *logique* — revient par les topos, mais de l'extérieur.
+
+*Source* : transcription hors dépôt, gisement partagé `G:\Mon Drive\MyIA\IA\Bibliographie IA\NumberTheory\` — `2026 - Jaimungal & Borcherds - Monster Group, String Theory, Moonshine (Theories of Everything, transcription YouTube xu15ZbxxnUQ).srt`, entretien <https://www.youtube.com/watch?v=xu15ZbxxnUQ>. L'anglais est donné tel que parlé, puis traduit ; la reconnaissance vocale écrit « Garthendieck », le nom est rétabli, et les horodatages sont ceux de la piste publique en-US. La transcription du gisement, elle, est inutilisable sur le passage cité : produite par Whisper large-v3-turbo en fenêtres de dix minutes, elle boucle à sa onzième jonction sur « you can do the topos » (01:49:58‑01:50:07) et superpose ensuite une traduction automatique française (01:50:00‑01:50:29) — d'où la citation prise sur la piste publique. Voir [#23988](https://github.com/jsboige/CoursIA/issues/23988).",,,,,,,,9642007b74f68d7f,,,,,,,,,,,,,,,
