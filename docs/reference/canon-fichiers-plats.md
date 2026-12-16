@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 # Canon des répertoires à fichiers plats
 
