@@ -87,6 +87,8 @@ class TestCheckOrphans:
         _write_baseline(tools, {"notebookA.ipynb": 1.0, "gone.ipynb": 2.0})
         monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
         monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+        monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                            tools / "pedagogy_density_baseline.d")
         assert pd._check_orphans() == 1
 
     def test_clean_when_no_orphan(self, _fixture_repo, monkeypatch):
@@ -94,6 +96,8 @@ class TestCheckOrphans:
         _write_baseline(tools, {"notebookA.ipynb": 1.0})
         monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
         monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+        monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                            tools / "pedagogy_density_baseline.d")
         assert pd._check_orphans() == 0
 
     def test_cli_flag_routes_to_check_orphans(self, _fixture_repo, monkeypatch, capsys):
@@ -101,6 +105,8 @@ class TestCheckOrphans:
         _write_baseline(tools, {"notebookA.ipynb": 1.0, "gone.ipynb": 2.0})
         monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
         monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+        monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                            tools / "pedagogy_density_baseline.d")
         assert pd.main(["--check-orphans"]) == 1
         out = capsys.readouterr().out
         # #16122 -- the finding now carries its DIRECTION, so the message names
@@ -202,6 +208,8 @@ def _wire(monkeypatch, tools):
     """Point the module at the fixture repo."""
     monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
     monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+    monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                        tools / "pedagogy_density_baseline.d")
 
 
 class TestCheckOrphansBothDirections:
@@ -363,6 +371,8 @@ class TestNonAsciiPathsAreNotOrphans:
         _write_baseline(tools, {"café.ipynb": 1.0})
         monkeypatch.setattr(pd, "_TOOLS_DIR", tools)
         monkeypatch.setattr(pd, "BASELINE_FILE", tools / "pedagogy_density_baseline.json")
+        monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                            tools / "pedagogy_density_baseline.d")
         assert pd._check_orphans() == 0
 
     def test_git_listing_carries_no_escaping(self, _accented_repo, monkeypatch):
