@@ -615,7 +615,9 @@ if __name__ == "__main__":
 
 
 def test_purete_temoin_le_detecteur_accepte_un_module_pur():
-    pur = """
+    # Chaine brute : le temoin contient un litteral brut (r"^#+\s*") dont la
+    # barre oblique appartient au contenu, pas a cette chaine-ci.
+    pur = r"""
 import re
 
 
