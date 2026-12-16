@@ -194,6 +194,12 @@ def _code(source: str) -> dict:
 _MED_DANGLING = [_md("## 1. A"), _md("Voici le code :"), _md("## 2. B")]
 _MED_INTERP = [_md("## 1. A"), _md("On observe que la valeur descend."),
                _code("x = 1")]
+# P2-1 (revue NanoClaw, tete bdd9d655) : les deux messages MED sont des chaines
+# constantes (scan_cell_ordering.py l.522-548) -- un 2e DANGLING_INTRO porte la
+# MEME paire (category, message) que le premier. Une comparaison par ensemble le
+# garderait muet ; le cliquet compare les multiplicites.
+_MED_DANGLING_X2 = [_md("## 1. A"), _md("Voici le code :"), _md("## 2. B"),
+                    _md("Voici le code :"), _md("## 3. C")]
 
 
 class TestMedAdvisoryLeg:
@@ -261,10 +267,71 @@ class TestMedAdvisoryLeg:
                      "--head", str(head)]) == 0
 
     def test_signatures_from_ref_defaults_to_high(self, monkeypatch, tmp_path):
-        # Le wrapper HIGH garde sa semantique d'origine (#22209).
+        # P3 (revue NanoClaw) : l'ancienne sonde utilisait une ref dont le blob
+        # est absent (git show echoue, les deux niveaux rendent l'ensemble vide
+        # -- le test ne pouvait pas echouer). Des blobs reels desormais : un
+        # depot temporaire dont le carnet porte un constat HIGH ; le wrapper doit
+        # rendre l'ensemble HIGH, un wrapper bascule vers MED rendrait l'ensemble
+        # MED (vide pour ce carnet) a la place.
+        import subprocess
+
         import cell_order_ci
 
-        _fake_git_show(monkeypatch, rc=128, blob=b"fatal")
-        head = _write(tmp_path / "d.ipynb", _MED_DANGLING)
-        assert cell_order_ci.high_signatures_from_ref(
-            "origin/main", str(head)) == set()
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        _write(repo / "nb.ipynb", _BAD)
+        git = ["git", "-C", str(repo)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "nb.ipynb"], check=True)
+        subprocess.run(git + ["-c", "user.email=t@t", "-c", "user.name=t",
+                              "commit", "-qm", "fixture"], check=True)
+        monkeypatch.setattr(cell_order_ci, "REPO_ROOT", repo)
+        sigs = cell_order_ci.high_signatures_from_ref("HEAD", "nb.ipynb")
+        assert any(cat == "SECTION_ORDER" for cat, _ in sigs)
+        assert cell_order_ci.signatures_from_ref("HEAD", "nb.ipynb") == sigs
+
+
+class TestMedMultiplicity:
+    """P2-1 (revue NanoClaw) : un 2e constat d'une categorie deja en stock herite
+    est un constat NOUVEAU -- la comparaison est par multiplicite, pas par
+    ensemble (les messages MED sont des chaines constantes)."""
+
+    def test_aggravated_same_category_is_reported(self, tmp_path):
+        # Base : 1 DANGLING_INTRO herite. Tete : 2. La partie positive
+        # (2 - 1) est une regression -- le critere 1 tient au-dela de la
+        # premiere occurrence de chaque categorie.
+        base = _write(tmp_path / "base.ipynb", _MED_DANGLING)
+        head = _write(tmp_path / "head.ipynb", _MED_DANGLING_X2)
+        regs = regressions(str(base), str(head), "MED")
+        assert len(regs) == 1
+        assert regs[0][0] == "DANGLING_INTRO"
+
+    def test_aggravated_same_category_from_ref_mode(self, monkeypatch, tmp_path):
+        # Memme cliquet via --base-ref (l'entree de la voie rapide).
+        import cell_order_ci
+
+        _fake_git_show(monkeypatch, rc=0, blob=_nb_bytes(_MED_DANGLING))
+        head = _write(tmp_path / "d.ipynb", _MED_DANGLING_X2)
+        assert main(["--base-ref", "origin/main", "--severity", "MED",
+                     "--head", str(head)]) == 1
+
+
+class TestMedSignalIsTested:
+    """P2-3 (revue NanoClaw) : la seule sortie de la jambe advisory est stdout --
+    un mutant 'ne rien imprimer' ne doit pas survivre."""
+
+    def test_new_med_finding_is_printed(self, tmp_path, capsys):
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert main(["--base", "NONE", "--severity", "MED",
+                     "--head", str(p)]) == 1
+        out = capsys.readouterr().out
+        assert "REGRESSION" in out
+        assert "DANGLING_INTRO" in out
+
+    def test_advisory_prints_findings_and_exits_zero(self, tmp_path, capsys):
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert main(["--base", "NONE", "--severity", "MED", "--advisory",
+                     "--head", str(p)]) == 0
+        out = capsys.readouterr().out
+        assert "ADVISORY" in out
+        assert "DANGLING_INTRO" in out

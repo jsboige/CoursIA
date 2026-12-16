@@ -10,7 +10,10 @@ an empty base, every HIGH finding counts as a regression.
 
 A finding's identity is its (category, message) pair -- the message embeds the
 offending section/exercise numbers, so it is specific enough that moving a bug
-around does not mask a newly introduced one.
+around does not mask a newly introduced one. The ratchet compares the pair
+MULTIPLICITIES (a counter per pair), not the pair sets, so a second occurrence
+of a category already in the inherited stock is still a regression (see the
+--severity note below).
 
 Usage:
     cell_order_ci.py --base <base.ipynb|NONE> --head <head.ipynb>
@@ -33,12 +36,20 @@ mutually exclusive.
 --severity (#32038, T4 de #31426) selects the severity the ratchet judges:
 default HIGH (the blocking leg, unchanged); `MED` targets the DANGLING_INTRO /
 INTERP_BEFORE_CODE findings that the HIGH-only wrapper never saw. The ratchet
-semantics are identical at every severity: only findings NEW in head (absent
-from base) are reported, never the inherited stock.
+semantics are identical at every severity: only findings NEW in head are
+reported, never the inherited stock. "New" is measured per (category, message)
+MULTIPLICITY -- the positive part of head - base counts per pair -- so a second
+DANGLING_INTRO added to a notebook that already inherits one IS a regression.
+This matters because the two MED messages are constant strings (scan_cell_ordering
+.py): a set comparison would keep the second occurrence silent (NanoClaw review
+P2 on head bdd9d655).
 
 --advisory (#32038) makes the leg signal-only: findings are printed, the exit
-code stays 0. It is the mode the fast-lane advisory guard uses; the guard is
-also declared non-blocking, so the verdict is published without ever gating.
+code stays 0. The fast-lane guard does NOT pass it (NanoClaw review P2): with
+`blocking: false` in the registry, a non-zero rc already renders as a neutral
+"signale (advisory)" verdict that is readable in the checks list, while rc 0
+would render a green "OK" over a published finding. The flag remains for
+signal-only runs.
 
 Exit codes:
     0 - no new findings at the chosen severity, or --advisory (signal only)
@@ -49,6 +60,7 @@ import argparse
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -87,6 +99,52 @@ def _signatures_of_file(p: Path, severity: str) -> set[tuple[str, str]]:
     return {(f["category"], f["message"]) for f in rep["findings"] if f["severity"] == severity}
 
 
+def _signature_counts_of_file(p: Path, severity: str) -> Counter:
+    rep = scan_notebook(p)
+    if rep.get("error"):
+        return Counter()
+    return Counter((f["category"], f["message"]) for f in rep["findings"]
+                   if f["severity"] == severity)
+
+
+def signature_counts(path: str | None, severity: str = "HIGH") -> Counter:
+    """Multiset of (category, message) for findings at `severity`.
+
+    Same contract as `signatures` (None/"NONE" -> empty, missing path ->
+    SystemExit), but the multiplicity of each pair is preserved. The ratchet
+    compares these counters so that a second occurrence of a category already
+    in the inherited stock is a regression: the two MED messages are constant
+    strings, so a set comparison would keep it silent (NanoClaw review P2).
+    """
+    if not path or path == "NONE":
+        return Counter()
+    p = Path(path)
+    if not p.exists():
+        raise SystemExit(
+            "cell_order_ci: --base/--head attend un CHEMIN de fichier, "
+            f"reçu {path!r} qui n'existe pas (une ref git ne convient pas)"
+        )
+    return _signature_counts_of_file(p, severity)
+
+
+def signature_counts_from_ref(ref: str, head_path: str,
+                              severity: str = "HIGH") -> Counter:
+    """Counter counterpart of `signatures_from_ref` (#22209 + multiplicity)."""
+    proc = subprocess.run(
+        ["git", "show", f"{ref}:{head_path}"],
+        cwd=REPO_ROOT, capture_output=True,
+    )
+    if proc.returncode != 0:
+        return Counter()
+    tmp = tempfile.NamedTemporaryFile(suffix=".ipynb", delete=False)
+    try:
+        tmp.write(proc.stdout)
+        tmp.close()
+        return _signature_counts_of_file(Path(tmp.name), severity)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
 def signatures_from_ref(ref: str, head_path: str, severity: str = "HIGH") -> set[tuple[str, str]]:
     """Base signature set read from the git blob `<ref>:<head_path>` (#22209).
 
@@ -116,12 +174,34 @@ def high_signatures_from_ref(ref: str, head_path: str) -> set[tuple[str, str]]:
     return signatures_from_ref(ref, head_path, "HIGH")
 
 
+def _positive_delta(base: Counter, head: Counter) -> list[tuple[str, str]]:
+    """Pairs of head minus base, each repeated by its positive multiplicity.
+
+    Counter subtraction keeps only positive counts, so a pair whose count grew
+    from base to head is reported once per added occurrence; a pair that shrank
+    or stayed flat is not reported at all.
+    """
+    delta = head - base
+    return sorted(pair for pair, n in delta.items() for _ in range(n))
+
+
 def regressions(base_path: str | None, head_path: str | None,
                 severity: str = "HIGH") -> list[tuple[str, str]]:
-    """Findings at `severity` present in head but not in base (sorted)."""
-    base = signatures(base_path, severity)
-    head = signatures(head_path, severity)
-    return sorted(head - base)
+    """Findings at `severity` present in head but not in base (sorted).
+
+    Multiplicity-aware (NanoClaw review P2): a pair whose count grew from base
+    to head is a regression, repeated by the positive delta -- so a notebook
+    that adds a second DANGLING_INTRO to one already inherited is reported.
+    """
+    return _positive_delta(signature_counts(base_path, severity),
+                           signature_counts(head_path, severity))
+
+
+def regressions_from_ref(ref: str, head_path: str,
+                         severity: str = "HIGH") -> list[tuple[str, str]]:
+    """`regressions` with the base read from the git blob (see #22209)."""
+    return _positive_delta(signature_counts_from_ref(ref, head_path, severity),
+                           signature_counts(head_path, severity))
 
 
 def main(argv=None) -> int:
@@ -140,9 +220,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.base_ref:
-        base = signatures_from_ref(args.base_ref, args.head, args.severity)
-        head = signatures(args.head, args.severity)
-        new = sorted(head - base)
+        new = regressions_from_ref(args.base_ref, args.head, args.severity)
     else:
         new = regressions(args.base, args.head, args.severity)
     if not new:

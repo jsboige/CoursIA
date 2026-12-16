@@ -1,6 +1,6 @@
 # TRANCHE55 -- genere depuis scripts/ci/fast_lane_registry.py (#28117), ne pas editer a la main sans relire le chargeur.
 #
-# TRANCHE 55 -- fraicheur du manifeste des dependances (#27544).
+# TRANCHE 55 -- fraicheur du manifeste des dependances (#27544) + ratchet cell-ordering MED (#32038).
 #
 # Garde NATIF : aucun workflow d'origine. Le manifeste des dependances
 # ('docs/curriculum/manifeste-dependances.{md,json}') est un artefact
@@ -47,15 +47,17 @@ guards:
   # #32038 (T4 de #31426) : jambe ADVISORY du cliquet cell-ordering, sur les
   # constats MED (DANGLING_INTRO, INTERP_BEFORE_CODE) que le filtre HIGH de la
   # jambe bloquante (TRANCHE39) ne voit jamais. La PR est jugee sur les MED
-  # NOUVEAUX de ses carnets changes, jamais sur le stock herite (critere 2) ;
-  # la jambe HIGH bloquante reste inchangee (critere 3). --advisory : rc 0, le
-  # constat est publie dans le check-run sans jamais gating ; le garde est
-  # aussi non bloquant (double filet, semantique 'advisory' du nom comme
-  # tranche59). Place ici (famille advisory) et non en TRANCHE39 : un test
-  # fige TRANCHE39 a son seul garde cell-order (len(TRANCHE39) == 1).
+  # NOUVEAUX de ses carnets changes (multiplicites : un 2e constat d'une
+  # categorie deja en stock est un constat nouveau), jamais sur le stock herite
+  # (critere 2) ; la jambe HIGH bloquante reste inchangee (critere 3). Pas de
+  # --advisory dans argv (revue NanoClaw P2) : blocking: false suffit -- rc 1
+  # sur un garde non bloquant rend 'neutral' ("signale (advisory)"), lisible dans
+  # la liste des checks ; rc 0 force un verdict vert "OK" au-dessus d'un constat
+  # publie. Place ici (famille advisory) et non en TRANCHE39 : un test fige
+  # TRANCHE39 a son seul garde cell-order (len(TRANCHE39) == 1).
   -
     name: "Cell-ordering MED advisory ratchet (base vs PR)"
-    argv: ["python", "scripts/notebook_tools/cell_order_ci.py", "--base-ref", "{base_ref}", "--severity", "MED", "--advisory", "--head", "{changed_paths}"]
+    argv: ["python", "scripts/notebook_tools/cell_order_ci.py", "--base-ref", "{base_ref}", "--severity", "MED", "--head", "{changed_paths}"]
     source: "native"
     paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/scan_cell_ordering.py", "scripts/notebook_tools/cell_order_ci.py", "scripts/ci/fast_lane_registry.d/tranche55.yaml"]
     blocking: false

@@ -3805,7 +3805,6 @@
     "{base_ref}",
     "--severity",
     "MED",
-    "--advisory",
     "--head",
     "{changed_paths}"
    ],
