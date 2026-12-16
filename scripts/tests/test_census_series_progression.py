@@ -294,10 +294,16 @@ def test_rename_sans_rapport_ne_masque_pas_un_lien_qualifie(tmp_path: Path) -> N
 
 # --- les deux formes de sous-serie (doctrine §4ter, #29933) ------------------
 #
-# Le recensement doit distinguer la forme A (sous-domaine : l'escalier entre tot
-# dans la serie mere, le capstone de fin est un defaut) de la forme B (banc de
-# recherche : le capstone de fin est admis). Une sous-serie non classee garde la
-# lecture par defaut — la forme A est le cas general — et doit etre signalee.
+# Le recensement distingue la forme A (sous-domaine : l'escalier entre tot dans
+# la serie mere, le capstone de fin est un defaut) de la forme B (banc de
+# recherche : le capstone de fin est admis) — pour une sous-serie NEE EX NIHILO
+# seulement. Une sous-serie nee d'une descente garde le palier de la descente,
+# quelle que soit sa forme. Une sous-serie non classee garde la lecture par
+# defaut — la forme A est le cas general — et doit etre signalee.
+#
+# Portee du detecteur : le fixture ne contient que des capstones nes d'une
+# descente (`git mv`), comme tout ce que `find_capstones` sait voir. Le cas
+# admis est donc exerce sur un `SeriesReport` construit sans chemin d'origine.
 
 
 def test_registre_des_formes_classe_les_sous_series_connues() -> None:
@@ -306,7 +312,6 @@ def test_registre_des_formes_classe_les_sous_series_connues() -> None:
     assert forme_de("MyIA.AI.Notebooks/Probas/Causalite") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/RL/PostTraining") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications") == FORME_MIXTE
-    # La cle la plus specifique prime : Percolation est B, pas « mixte ».
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications/Percolation") == FORME_B
 
 
@@ -315,25 +320,64 @@ def test_une_sous_serie_inconnue_nest_pas_classee() -> None:
     assert forme_de("MyIA.AI.Notebooks/GameTheory/SocialChoice") is None
 
 
-def test_seule_la_forme_b_admet_l_escalier_en_fin() -> None:
-    assert escalier_admis(FORME_B) is True
-    assert escalier_admis(FORME_A) is False
-    assert escalier_admis(FORME_MIXTE) is False
-    assert escalier_admis(None) is False
+def test_la_cle_la_plus_specifique_prime_entre_deux_cles_qui_correspondent(
+        monkeypatch) -> None:
+    # Deux cles du registre correspondent toutes deux au chemin, chacune par
+    # un suffixe de segment entier : seule la plus longue doit l'emporter.
+    # Avec les six cles reelles, une seule cle correspond a un chemin donne :
+    # ce tri n'y est jamais decide, il faut donc deux cles imbriquees ici.
+    import subseries_forms
+
+    monkeypatch.setattr(subseries_forms, "SUB_SERIES_FORMS",
+                        {"Applications": FORME_A, "Probas/Applications": FORME_B})
+    assert forme_de("MyIA.AI.Notebooks/Probas/Applications") == FORME_B
+    assert forme_de("Autre/Applications") == FORME_A
 
 
-def test_capstone_de_forme_b_nest_pas_un_defaut(repo: Path, monkeypatch) -> None:
+def test_seule_la_forme_b_nee_ex_nihilo_admet_l_escalier_en_fin() -> None:
+    assert escalier_admis(FORME_B, nee_d_une_descente=False) is True
+    # Ne d'une descente : la sous-serie garde le palier de la descente, la
+    # forme ne decide pas.
+    assert escalier_admis(FORME_B, nee_d_une_descente=True) is False
+    assert escalier_admis(FORME_A, nee_d_une_descente=False) is False
+    # `mixte` n'est pas une forme de la doctrine : lecture conservatrice.
+    assert escalier_admis(FORME_MIXTE, nee_d_une_descente=False) is False
+    assert escalier_admis(None, nee_d_une_descente=False) is False
+
+
+def test_le_detecteur_ne_rend_que_des_capstones_nes_d_une_descente(
+        repo: Path) -> None:
+    import census_series_progression as mod
+
+    (alpha,) = mod.census(repo, {"Alpha"})
+    assert [(c.path, c.nee_d_une_descente) for c in alpha.capstones] == [
+        ("Alpha/Deep/Alpha-06.ipynb", True)]
+    # Alpha-07 a ete cree en place dans la sous-serie : sans chemin d'origine,
+    # il n'est pas rendu, et `admis` ne peut pas etre vrai par le recensement.
+    assert all(c.origin_path is not None and c.admis is False
+               for c in alpha.capstones)
+
+
+def test_capstone_de_forme_b_ne_d_une_descente_reste_un_defaut(
+        repo: Path, monkeypatch) -> None:
     import census_series_progression as mod
 
     monkeypatch.setattr(mod, "forme_de",
                         lambda d: FORME_B if d == "Alpha/Deep" else None)
     (alpha,) = mod.census(repo, {"Alpha"})
-    assert alpha.capstones[0].admis is True
-    assert alpha.capstones_defauts == []
-    # 5 defauts avant (1 capstone + 1 accretion + 1 trou + 2 sous-series
-    # minuscules) : le capstone admis ne compte plus.
-    assert alpha.severity == 4
-    assert "1 admis (forme B)" in alpha.synthesis()
+    assert alpha.capstones[0].forme == FORME_B
+    assert alpha.capstones[0].admis is False
+    assert len(alpha.capstones_defauts) == 1
+    # 5 defauts (1 capstone + 1 accretion + 1 trou + 2 sous-series minuscules) :
+    # la forme B n'en retire aucun, le capstone est ne d'une descente.
+    assert alpha.severity == 5
+    assert alpha.synthesis() == ("1 capstone(s) en defaut, "
+                                 "1 sequence(s) d'accretions, 1 trou(s), "
+                                 "2 sous-serie(s) minuscule(s)")
+    rendu = mod.render_text([alpha])
+    assert "Alpha/Deep (forme B)" in rendu
+    assert "[ne d'une descente : la forme ne decide pas, defaut]" in rendu
+    assert "[escalier en fin admis" not in rendu
 
 
 def test_capstone_de_forme_a_reste_un_defaut(repo: Path, monkeypatch) -> None:
@@ -346,6 +390,31 @@ def test_capstone_de_forme_a_reste_un_defaut(repo: Path, monkeypatch) -> None:
     assert len(alpha.capstones_defauts) == 1
     assert alpha.severity == 5
     assert "1 capstone(s)" in alpha.synthesis()
+    # La forme A est le cas general : le rendu n'ajoute aucune marque.
+    assert "[ne d'une descente" not in mod.render_text([alpha])
+
+
+def test_capstone_de_forme_b_ne_ex_nihilo_est_admis() -> None:
+    import census_series_progression as mod
+
+    capstone = mod.Capstone(path="Alpha/Deep/Alpha-09-Deep.ipynb",
+                            current_number="09", origin_number=None,
+                            origin_path=None, subseries="Alpha/Deep",
+                            forme=FORME_B)
+    assert capstone.nee_d_une_descente is False
+    assert capstone.admis is True
+    rapport = mod.SeriesReport(series="Alpha", root="Alpha", capstones=[capstone])
+    assert rapport.capstones_defauts == []
+    assert rapport.severity == 0
+    # Le defaut est compte a zero, l'admis est dit a part.
+    assert rapport.synthesis() == "0 capstone(s) en defaut, 1 admis (forme B)"
+    rendu = mod.render_text([rapport])
+    assert "[escalier en fin admis, forme B]" in rendu
+    record = mod.to_json(rapport)
+    assert record["severity"] == 0
+    assert record["capstones_defauts"] == []
+    assert record["capstones"][0]["admis"] is True
+    assert record["capstones"][0]["nee_d_une_descente"] is False
 
 
 def test_sous_serie_non_classee_est_signalee(repo: Path) -> None:
@@ -358,12 +427,25 @@ def test_sous_serie_non_classee_est_signalee(repo: Path) -> None:
     assert alpha.severity == 5
 
 
-def test_le_rendu_signale_le_capstone_admis(repo: Path, monkeypatch) -> None:
+def test_la_sortie_json_porte_la_severite_et_les_capstones_en_defaut(
+        repo: Path, monkeypatch, capsys) -> None:
     import census_series_progression as mod
 
     monkeypatch.setattr(mod, "forme_de",
                         lambda d: FORME_B if d == "Alpha/Deep" else None)
-    (alpha,) = mod.census(repo, {"Alpha"})
-    rendu = mod.render_text([alpha])
-    assert "[escalier en fin admis, forme B]" in rendu
-    assert "Alpha/Deep (forme B)" in rendu
+    monkeypatch.setattr(sys, "argv",
+                        ["census_series_progression", "--repo", str(repo),
+                         "--json"])
+    assert mod.main() == 0
+    series = {s["series"]: s
+              for s in json.loads(capsys.readouterr().out)["series"]}
+    alpha = series["Alpha"]
+    capstone = alpha["capstones"][0]
+    assert capstone["nee_d_une_descente"] is True
+    assert capstone["admis"] is False
+    # Ce qu'`asdict` seul ne portait pas : la severite et la liste des capstones
+    # qui restent un defaut, identiques au rendu texte.
+    assert alpha["severity"] == 5
+    assert alpha["capstones_defauts"] == ["Alpha/Deep/Alpha-06.ipynb"]
+    assert series["Beta"]["severity"] == 0
+    assert series["Beta"]["capstones_defauts"] == []

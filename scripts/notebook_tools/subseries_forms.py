@@ -5,6 +5,12 @@ La doctrine des deux formes est dans `.claude/rules/notebook-accretion-numbering
 numérotation de la série mère ; pour une forme B, un capstone en fin de
 numérotation est **admis** et ne constitue pas un défaut.
 
+**Ce que l'exemption couvre exactement** : une sous-série **née ex nihilo**.
+Une sous-série née d'une descente garde le palier de la descente, quelle que
+soit sa forme — son capstone n'est pas renvoyé à la fin (§4ter, dernier
+alinéa) : pour elle la forme ne décide rien, et un escalier en fin reste un
+défaut. `escalier_admis` porte donc les deux conditions, et rien d'autre.
+
 Ce module est la partie lisible par machine de l'analyse des formes (issue
 #29933, commentaire « Livrable 1 » du 2026-12-05). Les conclusions de cette
 analyse restent une **proposition de lecture** : l'arbitrage appartient au
@@ -21,6 +27,13 @@ from __future__ import annotations
 
 FORME_A = "A"
 FORME_B = "B"
+# `mixte` n'est PAS une forme de la doctrine : §4ter n'en connait que deux.
+# C'est l'etat d'une sous-serie dont les carnets ne se lisent pas d'une seule
+# forme (`Probas/Applications`, analyse du 05/12). La doctrine ne tranche pas
+# pour elle : l'organe prend la lecture conservatrice, pas d'exemption
+# (`escalier_admis` rend Faux), jusqu'a ce que le registre la scinde en entrees
+# de forme distincte — la cle la plus specifique prime, `Percolation` (forme B)
+# est ainsi rangee sous `Applications` (mixte).
 FORME_MIXTE = "mixte"
 
 FORMES = (FORME_A, FORME_B, FORME_MIXTE)
@@ -55,11 +68,18 @@ def forme_de(subseries: str) -> str | None:
     return None
 
 
-def escalier_admis(forme: str | None) -> bool:
-    """Vrai si l'escalier en fin de numérotation est admis pour cette forme.
+def escalier_admis(forme: str | None, *, nee_d_une_descente: bool) -> bool:
+    """Vrai si l'escalier en fin de numérotation est admis (doctrine §4ter).
 
-    La forme B est la seule pour laquelle un capstone de fin est accepté
-    (doctrine §4ter) ; une sous-série non classée garde la lecture par défaut
-    (forme A, le cas général) : le capstone reste un défaut à signaler.
+    Deux conditions, toutes deux nécessaires :
+
+    - la sous-série est de **forme B**, la seule pour laquelle un capstone de
+      fin est accepté ; une sous-série non classée garde la lecture par défaut
+      (forme A, le cas général) et `mixte` n'est pas tranché par la doctrine ;
+    - elle est **née ex nihilo** (`nee_d_une_descente` faux). Née d'une
+      descente, elle garde le palier de la descente quelle que soit sa forme.
+
+    Le paramètre est obligatoire et nommé : l'appelant doit dire laquelle des
+    deux naissances il mesure, la forme seule ne suffit pas.
     """
-    return forme == FORME_B
+    return forme == FORME_B and not nee_d_une_descente
