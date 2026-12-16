@@ -83,11 +83,15 @@ class TestHighSignatures:
         with pytest.raises(SystemExit, match="n'existe pas"):
             ci.high_signatures(str(tmp_path / "does_not_exist.ipynb"))
 
-    def test_scan_error_returns_empty(self, monkeypatch, tmp_path):
+    def test_scan_error_raises_not_empty(self, monkeypatch, tmp_path):
+        # Réserve #32114 (cas 2) : une erreur de scan n'est jamais « aucun
+        # constat ». high_signatures lève au lieu de rendre un ensemble vide --
+        # un carnet illisible ne doit pas passer le gate en silence.
         nb = tmp_path / "nb.ipynb"
         nb.write_text("{}")
         _mock_scan(monkeypatch, [], error="json decode failed")
-        assert ci.high_signatures(str(nb)) == set()
+        with pytest.raises(SystemExit, match="scan impossible"):
+            ci.high_signatures(str(nb))
 
     def test_filters_to_high_severity_only(self, monkeypatch, tmp_path):
         nb = tmp_path / "nb.ipynb"
@@ -183,15 +187,18 @@ class TestRegressions:
         out = ci.regressions(None, str(nb))
         assert out == [("alpha", "aa"), ("mid", "mm"), ("zeta", "zz")]
 
-    def test_duplicate_findings_collapsed(self, monkeypatch, tmp_path):
-        # Set semantics: the same (category, message) twice -> one entry.
+    def test_duplicate_findings_counted_by_multiplicity(self, monkeypatch, tmp_path):
+        # P2-1 (revue NanoClaw) : les messages MED sont des chaines constantes,
+        # donc deux occurrences de la meme paire sont DEUX regressions
+        # (multiplicite), pas une entree fusionnee par un ensemble. Carnet neuf
+        # (base NONE) + deux constats identiques : les deux comptent.
         nb = tmp_path / "nb.ipynb"
         nb.write_text("{}")
         _mock_scan(monkeypatch, [
             _finding("c", "dup"),
             _finding("c", "dup"),
         ])
-        assert ci.regressions(None, str(nb)) == [("c", "dup")]
+        assert ci.regressions(None, str(nb)) == [("c", "dup"), ("c", "dup")]
 
 
 # ── main() ──────────────────────────────────────────────────────────────────

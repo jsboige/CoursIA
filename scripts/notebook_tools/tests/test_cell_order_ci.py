@@ -76,11 +76,15 @@ class TestRegressions:
         head = _write(tmp_path / "head.ipynb", _CLEAN)
         assert regressions(str(base), str(head)) == []
 
-    def test_malformed_head_is_graceful(self, tmp_path):
+    def test_malformed_head_raises_not_silent_clean(self, tmp_path):
+        # Réserve #32114 (cas 2) : une tête illisible n'est PAS « scan propre ».
+        # Le gate refuse de rapporter « aucune régression » sur un carnet qu'il
+        # ne peut pas lire -- sinon une tête corrompue passerait en silence.
         base = _write(tmp_path / "base.ipynb", _CLEAN)
         head = tmp_path / "head.ipynb"
         head.write_text("{not json", encoding="utf-8")
-        assert regressions(str(base), str(head)) == []
+        with pytest.raises(SystemExit, match="scan impossible"):
+            regressions(str(base), str(head))
 
 
 class TestMainExitCodes:
@@ -140,6 +144,38 @@ class TestBaseRefMode:
             "origin/main", str(head)) == set()
         assert main(["--base-ref", "origin/main", "--head", str(head)]) == 1
 
+    def test_renamed_notebook_attributes_inherited_stock(self, monkeypatch, tmp_path):
+        # Réserve #32114 (cas 1) : un carnet déplacé (renommé) entre la base et
+        # la PR a son ancien chemin dans la ref sous le même basename. La sonde
+        # doit lire le blob de l'ancien chemin (stock hérité imputé) plutôt que
+        # de rapporter le stock comme « nouveau ».
+        import cell_order_ci
+        import subprocess as _sp
+
+        basename = "MIMO-04-Capstone-Digestion-Python.ipynb"
+        old_path = f"SymbolicAI/Lean/MIMO/{basename}"
+        blob = _nb_bytes(_BAD)  # la base porte le stock hérité (HIGH)
+
+        calls = []
+
+        def fake_run(args, **kwargs):
+            calls.append(args)
+            if args[:2] == ["git", "show"]:
+                if args[2] == f"origin/main:{old_path}":
+                    return _sp.CompletedProcess(args, 0, blob, b"")
+                return _sp.CompletedProcess(args, 128, b"", b"fatal: path not in ref")
+            if args[:2] == ["git", "ls-tree"]:
+                return _sp.CompletedProcess(args, 0, (old_path + "\n").encode(), b"")
+            raise AssertionError(f"unexpected subprocess call: {args}")
+
+        monkeypatch.setattr(cell_order_ci.subprocess, "run", fake_run)
+        # La tête (working tree) porte le même basename que l'ancien chemin.
+        head = _write(tmp_path / basename, _BAD)
+        # Stock hérité (même HIGH en base et en tête) -> pas de régression (rc 0).
+        assert main(["--base-ref", "origin/main", "--head", str(head)]) == 0
+        # Preuve que la détection de renommage a lu l'ancien chemin.
+        assert ["git", "show", f"origin/main:{old_path}"] in calls
+
     def test_blob_present_is_scanned_as_base(self, monkeypatch, tmp_path):
         # La base portait deja le defect, la tete l'a corrigee -> pas de
         # regression : le blob EST la base, pas un fichier vide.
@@ -156,14 +192,16 @@ class TestBaseRefMode:
         head = _write(tmp_path / "h.ipynb", _BAD)
         assert main(["--base-ref", "origin/main", "--head", str(head)]) == 1
 
-    def test_blob_unreadable_yields_empty_base(self, monkeypatch, tmp_path):
-        # Blob present mais illisible (JSON casse) : meme grace que
-        # high_signatures sur un fichier illisible -- base vide, pas d'echec.
+    def test_blob_unreadable_raises_not_empty_base(self, monkeypatch, tmp_path):
+        # Réserve #32114 (cas 2) : un blob de base illisible (JSON casse) n'est
+        # pas une base vide. Le gate refuse d'imputer le stock hérité sur une
+        # base qu'il ne peut pas lire -- il lève au lieu de rapporter « propre ».
         import cell_order_ci
 
         _fake_git_show(monkeypatch, rc=0, blob=b"{not json")
         head = _write(tmp_path / "h.ipynb", _BAD)
-        assert main(["--base-ref", "origin/main", "--head", str(head)]) == 1
+        with pytest.raises(SystemExit, match="scan impossible"):
+            main(["--base-ref", "origin/main", "--head", str(head)])
 
     def test_git_show_reads_the_head_path_under_the_ref(self, monkeypatch, tmp_path):
         import cell_order_ci

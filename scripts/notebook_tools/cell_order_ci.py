@@ -29,9 +29,14 @@ accepted non-path value for --base; it means "new notebook, no base".
 the base revision is read from the git blob `<ref>:<head path>`, reproducing
 the loop the standalone workflow ran (`git show "$BASE:$nb"`). A blob absent
 from the ref means "new notebook": the base signature set is empty, exactly the
-`NONE` semantics of the original loop (`git cat-file -e` guard). The fast lane
-passes `{base_ref}` = `origin/<base branch>`; `--base` and `--base-ref` are
-mutually exclusive.
+`NONE` semantics of the original loop (`git cat-file -e` guard). A blob absent
+because the notebook was MOVED (renamed) between the ref and the PR is detected
+by basename (#32114, case 1): the old path's blob becomes the base, so the
+inherited stock is attributed instead of announced as new findings. An
+unreadable notebook (broken JSON / non-UTF-8 / IO) is never read as "clean" --
+it raises (reserve #32114, case 2), because "scan impossible" must not pass a
+corrupted head silently. The fast lane passes `{base_ref}` = `origin/<base
+branch>`; `--base` and `--base-ref` are mutually exclusive.
 
 --severity (#32038, T4 de #31426) selects the severity the ratchet judges:
 default HIGH (the blocking leg, unchanged); `MED` targets the DANGLING_INTRO /
@@ -54,6 +59,9 @@ signal-only runs.
 Exit codes:
     0 - no new findings at the chosen severity, or --advisory (signal only)
     1 - one or more NEW findings introduced by head (regression), non-advisory
+    nonzero (SystemExit) - scan impossible (unreadable notebook) or unreadable
+        base blob: the gate refuses to report "clean" or "no regression" over
+        an input it could not read (#32114, case 2).
 """
 
 import argparse
@@ -95,14 +103,26 @@ def high_signatures(path: str | None) -> set[tuple[str, str]]:
 def _signatures_of_file(p: Path, severity: str) -> set[tuple[str, str]]:
     rep = scan_notebook(p)
     if rep.get("error"):
-        return set()
+        # Réserve #32114 (cas 2) : une erreur de scan ne se lit JAMAIS comme
+        # « aucun constat ». Un carnet illisible (JSON cassé, non-UTF-8, IO)
+        # rend le scan IMPOSSIBLE, pas propre -- le rapporter comme propre
+        # laisserait une tête corrompue passer le gate en silence (fail-open).
+        raise SystemExit(
+            f"cell_order_ci: scan impossible pour {p} ({rep['error']}) -- un "
+            "carnet illisible n'est pas un carnet propre"
+        )
     return {(f["category"], f["message"]) for f in rep["findings"] if f["severity"] == severity}
 
 
 def _signature_counts_of_file(p: Path, severity: str) -> Counter:
     rep = scan_notebook(p)
     if rep.get("error"):
-        return Counter()
+        # Réserve #32114 (cas 2) : voir _signatures_of_file -- « scan impossible »
+        # n'est jamais « scan propre ».
+        raise SystemExit(
+            f"cell_order_ci: scan impossible pour {p} ({rep['error']}) -- un "
+            "carnet illisible n'est pas un carnet propre"
+        )
     return Counter((f["category"], f["message"]) for f in rep["findings"]
                    if f["severity"] == severity)
 
@@ -127,6 +147,32 @@ def signature_counts(path: str | None, severity: str = "HIGH") -> Counter:
     return _signature_counts_of_file(p, severity)
 
 
+def _find_renamed_blob(ref: str, head_path: str) -> str | None:
+    """Locate `head_path`'s basename in `ref` at a unique different path.
+
+    Un carnet déplacé (renommé) entre la ref de base et la PR n'a pas de blob
+    à `<ref>:<head_path>`, mais son ancien chemin vit dans la ref sous le même
+    basename (réserve #32114, cas 1). Lire le renommage comme « fichier neuf »
+    (base vide) annoncerait le stock hérité comme constats nouveaux. Renvoie
+    l'ancien chemin pour que le stock soit imputé. Renvoie None quand le
+    basename est absent (fichier réellement neuf) ou ambigu (plusieurs
+    candidats) : les deux retombent sur la sémantique « carnet neuf » à base
+    vide plutôt que de deviner.
+    """
+    proc = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", ref],
+        cwd=REPO_ROOT, capture_output=True,
+    )
+    if proc.returncode != 0:
+        return None
+    basename = Path(head_path).name
+    matches = [
+        line for line in proc.stdout.decode("utf-8", "replace").splitlines()
+        if line != head_path and Path(line).name == basename
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def signature_counts_from_ref(ref: str, head_path: str,
                               severity: str = "HIGH") -> Counter:
     """Counter counterpart of `signatures_from_ref` (#22209 + multiplicity)."""
@@ -135,7 +181,21 @@ def signature_counts_from_ref(ref: str, head_path: str,
         cwd=REPO_ROOT, capture_output=True,
     )
     if proc.returncode != 0:
-        return Counter()
+        # Blob absent de <ref>:<head_path> : fichier neuf OU carnet déplacé.
+        # Un renommage ne se lit pas « neuf » -- sinon le stock hérité est
+        # annoncé comme nouveau (réserve #32114, cas 1). Détection par basename.
+        renamed = _find_renamed_blob(ref, head_path)
+        if renamed is None:
+            return Counter()  # fichier réellement neuf : base vide (contrat).
+        proc = subprocess.run(
+            ["git", "show", f"{ref}:{renamed}"],
+            cwd=REPO_ROOT, capture_output=True,
+        )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"cell_order_ci: base blob {ref}:{renamed} (rename target of "
+                f"{head_path}) illisible -- refus d'imputer le stock hérité"
+            )
     tmp = tempfile.NamedTemporaryFile(suffix=".ipynb", delete=False)
     try:
         tmp.write(proc.stdout)
@@ -150,16 +210,30 @@ def signatures_from_ref(ref: str, head_path: str, severity: str = "HIGH") -> set
 
     Fidelity to the standalone workflow's loop: `git cat-file -e "$BASE:$nb"`
     decided base-vs-new-file, and a blob absent from the base ref means a NEW
-    notebook (empty base -- every finding at `severity` counts). An unreadable
-    blob (unreadable JSON) yields the empty set too, same as `signatures` on
-    an unreadable base file.
+    notebook (empty base -- every finding at `severity` counts). A blob absent
+    because the notebook was MOVED (renamed) is detected by basename (#32114,
+    case 1) so the inherited stock is attributed instead of announced as new.
+    An unreadable blob raises (reserve #32114, case 2) -- it is never read as
+    an empty/clean base.
     """
     proc = subprocess.run(
         ["git", "show", f"{ref}:{head_path}"],
         cwd=REPO_ROOT, capture_output=True,
     )
     if proc.returncode != 0:
-        return set()
+        # Blob absent : fichier neuf OU carnet déplacé (réserve #32114, cas 1).
+        renamed = _find_renamed_blob(ref, head_path)
+        if renamed is None:
+            return set()  # fichier réellement neuf : base vide (contrat).
+        proc = subprocess.run(
+            ["git", "show", f"{ref}:{renamed}"],
+            cwd=REPO_ROOT, capture_output=True,
+        )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"cell_order_ci: base blob {ref}:{renamed} (rename target of "
+                f"{head_path}) illisible -- refus d'imputer le stock hérité"
+            )
     tmp = tempfile.NamedTemporaryFile(suffix=".ipynb", delete=False)
     try:
         tmp.write(proc.stdout)
