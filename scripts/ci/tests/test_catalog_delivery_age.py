@@ -17,6 +17,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -80,6 +81,116 @@ def test_le_dernier_atterrissage_est_relu_dans_le_depot(repo: Path) -> None:
 
 def test_un_sujet_qui_ne_correspond_pas_ne_produit_pas_atterrissage(repo: Path) -> None:
     assert organ.last_landing_date(str(repo), "main", pattern="chore(autre)") is None
+
+
+def test_le_titre_long_du_vehicule_est_un_sujet_d_atterrissage(repo: Path) -> None:
+    # Suffixe verifie du vehicule #31479 : le titre long reste un atterrissage.
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (long-lived PR)",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(hours=1)).date()
+
+
+def test_un_corps_qui_cite_le_titre_n_est_pas_un_atterrissage(repo: Path) -> None:
+    # Contre-exemple 1 : le commit ne fait que CITER le titre du vehicule dans
+    # son corps. `--grep` de git filtrerait sur le message complet et lirait
+    # ce commit comme un atterrissage recent ; la date VIEILLE doit rester
+    # celle qui est retenue.
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "docs(catalog): note sur la publication quotidienne",
+        "-m",
+        "Ce commit cite chore(catalog): scheduled auto-regenerate dans son corps.",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(days=5)).date()
+
+
+def test_un_revert_qui_cite_le_titre_n_est_pas_un_atterrissage(repo: Path) -> None:
+    # Contre-exemple 2 : un `Revert` qui reporterait le titre du vehicule
+    # n'est pas un atterrissage de la livraison.
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        'Revert "chore(catalog): scheduled auto-regenerate (#31479)"',
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(days=5)).date()
+
+
+def test_le_verdict_ne_pas_promettre_une_mention(repo: Path) -> None:
+    # Le verdict, lui, doit rester « promesse rompue » : c'est la consequence
+    # observable du defaut mesure (le corps qui cite le titre faisait passer
+    # une livraison vieille de cinq jours en « PROMISE KEPT »).
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "docs(catalog): note sur la publication quotidienne",
+        "-m",
+        "Ce commit cite chore(catalog): scheduled auto-regenerate dans son corps.",
+        when=NOW - timedelta(hours=1),
+    )
+    code = organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "main",
+            "--max-age-days",
+            "2",
+            "--now",
+            NOW.isoformat(),
+            "--json",
+        ]
+    )
+    assert code == organ.EXIT_BROKEN
+
+
+def test_git_absent_rend_le_code_2_promis(
+    repo: Path,
+    monkeypatch,
+    capsys,
+) -> None:
+    # Un git absent leve une OSError ; sans conversion, le code 2 promis
+    # (fail-CLOSED) ne serait pas rendu.
+    def _boom(*args, **kwargs):
+        raise FileNotFoundError("git introuvable")
+
+    monkeypatch.setattr(organ, "subprocess", SimpleNamespace(run=_boom))
+    code = organ.main(
+        [
+            "--repo",
+            str(repo),
+            "--ref",
+            "main",
+            "--now",
+            NOW.isoformat(),
+        ]
+    )
+    assert code == organ.EXIT_INSTRUMENT
+    assert "mesure impossible" in capsys.readouterr().out
 
 
 def test_promesse_tenue_quand_le_dernier_atterrissage_est_recent() -> None:
