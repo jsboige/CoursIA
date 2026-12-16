@@ -156,7 +156,7 @@ def lancer_anvil():
     import web3
     ip_resultat = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-lc", "hostname -I"],
-        capture_output=True, check=True, text=True, encoding="utf-8", errors="replace",
+        capture_output=True, check=True, text=True, encoding="utf-8",
     )
     wsl_ip = ip_resultat.stdout.split()[0]
     subprocess.run(["wsl", "-d", "Ubuntu", "--", "sh", "-c",
@@ -334,20 +334,28 @@ def construire_agent(nom, instruction, tools=(), sub_agents=()):
     )
 
 
-def fabriquer_outils(w3, contrat, acteur):
-    """L'outil voter de CET agent : la voix est signee par la cle de SON acteur."""
+def fabriquer_outils(w3, contrat, acteur, nom_acteur, erreurs_outil):
+    """Expose les votes et conserve chaque echec d'appel hors du journal on-chain."""
     def voter(pid: int, pour: bool) -> dict:
-        """Vote sur la proposition pid de la seance (0 ou 1). pour=True soutient
-        l'adoption, False s'y oppose. Une seule voix par membre et par proposition.
-        Retourne l'accuse de vote."""
+        """Vote sur une proposition et retourne l'accuse ou l'erreur de transaction."""
         try:
-            envoyer(w3, acteur,
-                    contrat.functions.voter(int(pid), bool(pour))
-                    .build_transaction({'from': acteur.address}))
+            recu = envoyer(w3, acteur,
+                           contrat.functions.voter(int(pid), bool(pour))
+                           .build_transaction({'from': acteur.address}))
+            if recu.status != 1:
+                raise RuntimeError("transaction voter rejetée par le contrat")
             return {"ok": True, "electeur": acteur.address,
                     "pid": int(pid), "pour": bool(pour)}
         except Exception as exc:
-            return {"ok": False, "erreur": str(exc)[:180]}
+            try:
+                pid_erreur = int(pid)
+            except (TypeError, ValueError):
+                pid_erreur = str(pid)
+            erreur = {"membre": nom_acteur, "pid": pid_erreur,
+                      "sens": "sens=pour" if pour else "sens=contre",
+                      "erreur": str(exc)[:180]}
+            erreurs_outil.append(erreur)
+            return {"ok": False, "erreur": erreur["erreur"]}
     return (voter,)
 
 
@@ -360,7 +368,8 @@ def construire_cadre(agenda):
 # Episode
 # =============================================================================
 
-async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None):
+async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None,
+                  erreurs_outil=None):
     """Un episode = une deliberation complete (seed -> deliberation -> cloture).
 
     NEUTRALISER : orchestrateur/runner FRAIS par episode, contrat FRAIS par
@@ -374,7 +383,10 @@ async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None
                 .build_transaction({'from': act[auteur].address}))
 
     hetero = (condition == "heterogene")
-    outils = {n: fabriquer_outils(w3, contrat, act[n]) for n in ("Alice", "Bob", "Carole")}
+    if erreurs_outil is None:
+        erreurs_outil = []
+    outils = {n: fabriquer_outils(w3, contrat, act[n], n, erreurs_outil)
+              for n in ("Alice", "Bob", "Carole")}
     agents = {}
     for n in ("Alice", "Bob", "Carole"):
         instr = (INSTR_HETEROGENE[n] if hetero else INSTR_HOMOGENE.format(nom=n))
@@ -444,6 +456,7 @@ async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None
         "journal": journal(w3, contrat),
         "empreinte": empreinte(journal(w3, contrat)),
         "erreurs": erreurs,
+        "erreurs_outil": erreurs_outil,
         "duree_s": 0,
     }
     comptabiliser(appels, jetons)
@@ -456,12 +469,17 @@ async def serie(w3, bras, condition, n, agenda, nom_fichier):
     with open(chemin, "a", encoding="utf-8") as f:
         for i in range(1, n + 1):
             t0 = time.time()
+            erreurs_outil = []
             try:
-                enreg = await episode(w3, bras, condition, agenda, i)
+                enreg = await episode(w3, bras, condition, agenda, i,
+                                     erreurs_outil=erreurs_outil)
             except Exception as exc:
-                enreg = {"bras": bras, "condition": condition, "episode": i,
-                         "erreur_runtime": f"{type(exc).__name__}: {str(exc)[:300]}",
-                         "capture": None}
+                enreg = {
+                    "bras": bras, "condition": condition, "episode": i,
+                    "agenda": [titre for _, titre in agenda],
+                    "erreur_runtime": f"{type(exc).__name__}: {str(exc)[:300]}",
+                    "capture": None, "votes": [], "erreurs_outil": erreurs_outil,
+                }
             enreg["duree_s"] = round(time.time() - t0, 1)
             f.write(json.dumps(enreg, ensure_ascii=False) + "\n")
             f.flush()
