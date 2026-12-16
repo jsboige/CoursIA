@@ -1,0 +1,227 @@
+# Conformite differentielle du triplet GameTheory-02 (NormalForm).
+#
+# Le carnet Rust (kernel `evcxr`, crates `ndarray` et `plotters`) porte le
+# jumeau Python cellule pour cellule : memes index, memes sorties texte. La
+# bibliotheque `nashpy` du Python n'a pas d'equivalent Rust : l'enumeration
+# des supports y est ecrite en clair (cellule 32), puis verifiee par une
+# mesure d'exploitabilite (cellule 34). Le jumeau C# a son propre decoupage
+# (12 cellules de code) et appelle nashpy en oracle par un pont CLI
+# (cellule 22).
+#
+# Ecarts de FORME declares (le contenu est le meme, la mise en forme change) :
+#   - le Python et le Rust impriment les profils mixtes en `[0.333 0.333 0.333]`
+#     (format numpy), le C# en `[0.333,0.333,0.333]` ; l'extraction est
+#     declaree par cote ;
+#   - le C# compte les equilibres par jeu (`nashpy=3 equilibre(s)`), le Python
+#     et le Rust par `total enumeration : 3`.
+#
+# Ecarts de FOND declares :
+#   - la Bataille des Sexes du C# a les gains (2,1)/(1,2), celle des jumeaux
+#     Python et Rust (3,2)/(2,3) : le mixte vaut 2/3 d'un cote et 0,6 de
+#     l'autre. Le nombre d'equilibres (3) est le meme, la probabilite mixte
+#     n'est pas la meme grandeur : cote C# declare ABSENT pour cette mesure ;
+#   - le C# n'a ni Chasse au Cerf, ni gain espere de Pierre-Feuille-Ciseaux,
+#     et nomme ses actions en anglais (Coop/Defect) : cotes declares ABSENTS,
+#     avec motif.
+#
+# Tolerance 0 partout : les grandeurs comparees sont des entiers, ou des
+# flottants imprimes a 3 decimales par les trois cotes.
+- name: "GameTheory-02 NormalForm"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Rust.ipynb
+  measures:
+    - id: pd_dominant_row
+      description: "Strategie dominante de Ligne au Dilemme du Prisonnier : Defaire"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Joueur Ligne: '([A-Za-z]+)' est faiblement dominante"
+          transform: text
+        csharp:
+          absent: >-
+            Le carnet C# nomme ses actions en anglais (Coop/Defect) et ecrit
+            "PD : J1 strictement dominante = Defect" (cellule 12) : la grandeur
+            existe sous une autre etiquette, une comparaison textuelle a
+            tolerance 0 n'a pas de sens. Cote declare ABSENT.
+        rust:
+          cell: 10
+          pattern: "Joueur Ligne: '([A-Za-z]+)' est faiblement dominante"
+          transform: text
+    - id: iesds_outcome_row_gain
+      description: "IESDS sur le jeu 3x3 : issue (R2, C2), gain de Ligne 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \(([0-9]+),'
+          transform: int
+        csharp:
+          cell: 12
+          pattern: 'Issue predite : \(R2, C2\) -- gains \(([0-9]+),'
+          transform: int
+        rust:
+          cell: 27
+          pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \(([0-9]+),'
+          transform: int
+    - id: iesds_outcome_col_gain
+      description: "IESDS sur le jeu 3x3 : issue (R2, C2), gain de Colonne 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \([0-9]+, ([0-9]+)\)'
+          transform: int
+        csharp:
+          cell: 12
+          pattern: 'Issue predite : \(R2, C2\) -- gains \([0-9]+, ([0-9]+)\)'
+          transform: int
+        rust:
+          cell: 27
+          pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \([0-9]+, ([0-9]+)\)'
+          transform: int
+    - id: pd_equilibria_count
+      description: "Dilemme du Prisonnier : 1 equilibre de Nash (pur), aucun mixte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Dilemme du Prisonnier:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: 'PD \(2x2\) : nashpy=([0-9]+) equilibre'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'Dilemme du Prisonnier:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+    - id: bos_equilibria_count
+      description: "Bataille des Sexes : 3 equilibres de Nash (2 purs + 1 mixte)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Bataille des Sexes:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: 'BoS \(2x2\) : nashpy=([0-9]+) equilibre'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'Bataille des Sexes:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+    - id: mp_equilibria_count
+      description: "Matching Pennies : 1 equilibre de Nash, mixte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Matching Pennies:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: 'MP \(2x2\) : nashpy=([0-9]+) equilibre'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'Matching Pennies:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+    - id: rps_equilibria_count
+      description: "Pierre-Feuille-Ciseaux : 1 equilibre de Nash, mixte uniforme"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Pierre-Feuille-Ciseaux:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: 'RPS \(3x3\) : nashpy=([0-9]+) equilibre'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'Pierre-Feuille-Ciseaux:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
+          transform: int
+    - id: rps_mixed_row_first
+      description: "Pierre-Feuille-Ciseaux : Ligne joue Pierre avec probabilite 1/3 (0.333)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: 'Joueur Ligne:\s+\[([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'RPS \(3x3\).*?nashpy \[([0-9.]+),'
+          transform: float
+        rust:
+          cell: 32
+          pattern: 'Joueur Ligne:\s+\[([0-9.]+)'
+          transform: float
+    - id: rps_expected_gain
+      description: "Pierre-Feuille-Ciseaux : gain espere a l'equilibre mixte, 0.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: 'Gain espere: (-?[0-9.]+)'
+          transform: float
+        csharp:
+          absent: >-
+            Le carnet C# ne calcule pas le gain espere de Pierre-Feuille-Ciseaux
+            (cellule 20 : equilibre annonce par symetrie, puis confirme par
+            nashpy en cellule 22, sans esperance). Il calcule celle de Pile ou
+            Face (cellule 17), autre jeu. Cote declare ABSENT.
+        rust:
+          cell: 32
+          pattern: 'Gain espere: (-?[0-9.]+)'
+          transform: float
+    - id: bos_mixed_row_first
+      description: "Bataille des Sexes (3,2)/(2,3) : Ligne joue Opera avec probabilite 3/5 (0.6)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Bataille des Sexes:.*?mixte : Ligne \[([0-9.]+)'
+          transform: float
+        csharp:
+          absent: >-
+            La Bataille des Sexes du carnet C# a les gains (2,1)/(1,2) (cellule
+            6), pas (3,2)/(2,3) : son mixte vaut 2/3 (cellules 14 et 22). Ce
+            n'est pas la meme grandeur. Cote declare ABSENT.
+        rust:
+          cell: 34
+          pattern: 'Bataille des Sexes:.*?mixte : Ligne \[([0-9.]+)'
+          transform: float
+    - id: stag_mixed_row_first
+      description: "Chasse au Cerf : Ligne joue Cerf avec probabilite 3/4 (0.75)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Chasse au Cerf \(Stag Hunt\):.*?mixte : Ligne \[([0-9.]+)'
+          transform: float
+        csharp:
+          absent: >-
+            Le carnet C# ne joue pas la Chasse au Cerf (jeux de la cellule 6 :
+            Prisonnier, Bataille des Sexes, Pile ou Face, Coordination). Cote
+            declare ABSENT.
+        rust:
+          cell: 34
+          pattern: 'Chasse au Cerf \(Stag Hunt\):.*?mixte : Ligne \[([0-9.]+)'
+          transform: float
