@@ -66,7 +66,10 @@
 #   - un compteur VIEUX au-dessus du seuil = NOTE, pas rouge : la boucle de
 #     rafraichissement est arretee, c'est une autre cause ;
 #   - etat illisible = NOTE, jamais rouge : l'absence du miroir ici ne prouve
-#     rien sur le miroir ailleurs (discipline anti-FP).
+#     rien sur le miroir ailleurs (discipline anti-FP) ;
+#   - scripts du slot en retard sur `main` (#31373) = AVERTISSEMENT nommant
+#     l'hote et le geste de reconstruction (organe
+#     `scripts/ci/check_runner_image_drift.py`, dernier pas du job).
 name: Mirror state advisory (PR)
 
 on:
@@ -133,3 +136,45 @@ jobs:
             exit 1
           fi
           echo "miroir : aucun gel constate ($fails echec(s) consecutif(s), seuil $seuil)."
+      # Scripts embarques du slot en retard sur `main` (#31373). Meme surface,
+      # meme slot, meme absence de checkout : ce qui s'execute dans le slot
+      # (`/opt/runner`) et ce que porte l'image (`/opt/runner-dist`) sont
+      # compares a `main`. Cas fondateur, po-2025 le 15/12 : image construite
+      # sur l'epingle du 26/10, sans l'export d'alternates de #22760 ; le garde
+      # `assert_image_fresh` compare l'image a l'epingle, jamais a `main`, et
+      # rendait « fraiche ». Sur les deux slots, 540 jobs sur 3 945 a plus de
+      # 3 fois leur mediane depuis le 03/12, checkout dominant sur chaque job
+      # lent releve.
+      #
+      # AVERTISSEMENT, pas rouge : le retard est un etat de l'HOTE, que
+      # l'auteur de la PR ne peut pas corriger, et un correctif d'entrypoint
+      # merge laisse chaque hote en retard jusqu'a sa reconstruction. Le rendre
+      # rouge est une decision du coordinateur, pas de cet organe.
+      # `if: always()` : un miroir fige (pas precedent rouge) ne doit pas
+      # masquer ce constat.
+      - name: Scripts du slot face a main
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set +e
+          url="https://raw.githubusercontent.com/jsboige/CoursIA/${{ github.event.pull_request.head.sha }}/scripts/ci/check_runner_image_drift.py"
+          dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
+          if ! curl -fsSL --max-time 60 "$url" -o "$dest"; then
+            echo "::error::organe introuvable a son chemin canonique ($url). Contrat : l'organe doit rester a scripts/ci/check_runner_image_drift.py."
+            exit 1
+          fi
+          report=$(python3 "$dest")
+          rc=$?
+          set -e
+          printf '%s\n' "$report"
+          if [ "$rc" -eq 1 ]; then
+            last=$(printf '%s\n' "$report" | tail -n 1)
+            echo "::warning title=Scripts du runner en retard sur main::$last"
+            {
+              echo "### Scripts du runner en retard sur main (#31373)"
+              echo
+              printf '%s\n' "$report" | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" -ne 0 ]; then
+            echo "scripts du slot : non mesure (rc=$rc) -- une lecture ratee n'est pas une fraicheur mesuree."
+          fi
