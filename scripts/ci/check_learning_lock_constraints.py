@@ -23,6 +23,39 @@ Il ne juge pas la politique de l'image (faut-il garder `semantic-kernel` ?) :
 il constate l'etat du verrou et rend la contrainte explicite. La decision
 d'architecture appartient au coordinateur et a l'user.
 
+Second axe : la derive du verrou par rapport a ses sources (#32215)
+--------------------------------------------------------------------
+Les regles R1 a R4 portent sur **un triplet de paquets** du verrou
+(`semantic-kernel -> openapi-core -> werkzeug`). Elles ne disent rien du
+reste du verrou, et en particulier rien de sa **fidelite a ses sources** :
+le verrou s'enregistre lui-meme dans son en-tete
+
+    # requirements-learning.txt   sha256 : 0fa2aafd...
+    # manifeste-dependances.json sha256 : 83a68b8c...
+
+c'est-a-dire qu'il **declare** etre la projection de ces deux fichiers.
+Mesure du 2026-12-16 sur les fichiers de `main` (`bf83e7170a1a`) : les
+deux empreintes enregistrees sont perimees, et **huit** exigences du
+fichier d'exigences n'ont aucun epinglage dans le verrou
+(`flipper`, `folium`, `geopandas`, `pyproj`, `rasterio`, `realalg`,
+`shapely`, `xgboost`) — les trois derniers etant importes par les carnets
+SIG, qui s'arretent a la cellule 1 dans l'image construite le 2026-12-15.
+Le garde-fou rendait `VERDICT : OK` sur ce verrou : il etait aveugle a la
+derive, parce qu'il ne la regardait pas.
+
+Trois classes de derive, ajoutees a la meme lecture :
+
+* **R5** -- l'empreinte d'une source enregistree ne correspond plus au
+  fichier courant : le verrou n'est plus la projection de ses sources.
+* **R6** -- une exigence du fichier d'exigences n'a pas d'epinglage dans
+  le verrou : l'image n'installera pas ce paquet.
+* **R7** -- le verrou epingle une version que le fichier d'exigences fixe
+  autrement : les deux ne decrivent pas le meme etat.
+
+Ces trois lectures sont **hermetiques** (empreintes et versions epinglees
+seules, aucun acces reseau) et **rejouables** : les temoins sont dans
+`scripts/tests/test_check_learning_lock_constraints.py`.
+
 La matrice des bornes amont
 ----------------------------
 Toutes les bornes ci-dessous sont **mesurees**, pas supposees : elles sont
@@ -55,6 +88,7 @@ USAGE
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -89,6 +123,31 @@ WATCHED = ("werkzeug", "openapi-core", "semantic-kernel")
 
 _PIN = re.compile(r"^(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)==(?P<version>[^\s\\]+)")
 
+#: Les deux sources dont le verrou **enregistre l'empreinte** dans son
+#: en-tete : c'est le contrat meme du verrou (« GENERE par uv, a partir de
+#: requirements-learning.txt, lui-meme projection du manifeste consolide »).
+#: Un verrou qui ne declare pas ses sources n'est pas comparable a elles.
+SOURCE_ROOTS = {
+    "requirements-learning.txt": REPO_ROOT / "docker-configurations" / "notebook-runner",
+    "manifeste-dependances.json": REPO_ROOT / "docs" / "curriculum",
+}
+
+#: Politique declaree de l'image : les paquets installes par un pas `pip`
+#: separe sont **absents du verrou** par construction -- ils ne doivent pas
+#: etre comptes comme des exigences non epinglees.
+DEFAULT_POLICY = (
+    REPO_ROOT / "docker-configurations" / "notebook-runner" / "learning_image_policy.json"
+)
+
+#: Une exigence du fichier d'exigences : `nom` puis, facultativement, le
+#: specificateur (`>=1.0`, `==1.26.0`).
+_REQ = re.compile(r"^(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)\s*(?P<spec>[<>=!~].*)?$")
+
+#: Une ligne d'en-tete du verrou : `# <fichier> sha256 : <empreinte>`.
+_FINGERPRINT = re.compile(
+    r"^#\s*(?P<what>[A-Za-z0-9][A-Za-z0-9._-]*)\s+sha256\s*:\s*(?P<digest>[0-9a-f]{64})\s*$"
+)
+
 
 def _normalize(name: str) -> str:
     """Nom de paquet normalise (PEP 503)."""
@@ -112,6 +171,208 @@ def parse_lock(text: str) -> dict[str, str]:
         if match:
             pinned[_normalize(match.group("name"))] = match.group("version")
     return pinned
+
+
+def parse_requirements(text: str) -> dict[str, str]:
+    """Exigences directes d'un fichier d'exigences : nom -> specificateur.
+
+    Les commentaires (`#`), les options de pip (`--index-url`, `-r ...`) et
+    les lignes vides sont ignores ; le nom est normalise (PEP 503). Le
+    specificateur est vide quand l'exigence n'en porte pas.
+    """
+    requirements: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or line.startswith("-"):
+            continue
+        match = _REQ.match(line)
+        if not match:
+            continue
+        requirements[_normalize(match.group("name"))] = (match.group("spec") or "").strip()
+    return requirements
+
+
+def parse_recorded_fingerprints(text: str) -> dict[str, str]:
+    """Empreintes que le verrou **enregistre** pour ses sources.
+
+    Le verrou uv ecrit dans son en-tete une ligne par source :
+
+        # requirements-learning.txt   sha256 : 0fa2aafd...
+
+    C'est la declaration meme du contrat « le verrou est la projection de
+    ces sources » : sans ces lignes, le verrou n'est comparable a rien.
+    """
+    recorded: dict[str, str] = {}
+    for line in text.splitlines():
+        match = _FINGERPRINT.match(line.strip())
+        if match:
+            recorded[match.group("what")] = match.group("digest")
+    return recorded
+
+
+def _sha256_of_file(path: Path) -> str:
+    """SHA-256 du contenu d'un fichier (lecture par blocs)."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _resolve_source(name: str) -> Path | None:
+    """Retrouve le chemin d'une source nommee dans l'en-tete du verrou."""
+    root = SOURCE_ROOTS.get(name)
+    if root is not None:
+        candidate = root / name
+        return candidate if candidate.is_file() else None
+    for directory in SOURCE_ROOTS.values():
+        candidate = directory / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _policy_exemptions(policy_path: Path) -> set[str]:
+    """Paquets dont l'absence dans le verrou est **voulue** par la politique.
+
+    `pip_installed` : installes par un pas `pip` separe, donc absents du
+    verrou par construction. `exclude` : ecarte du manifeste, donc absents
+    du fichier d'exigences.
+    """
+    exempt: set[str] = set()
+    if not policy_path.is_file():
+        return exempt
+    try:
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return exempt
+    for section in ("pip_installed", "exclude"):
+        for entry in policy.get(section, []):
+            package = entry.get("package")
+            if package:
+                exempt.add(_normalize(package))
+    return exempt
+
+
+def classify_drift(
+    pinned: dict[str, str],
+    recorded: dict[str, str],
+    requirements: dict[str, str],
+    current_digests: dict[str, str],
+    exempt: set[str],
+) -> dict:
+    """Verdict de derive du verrou par rapport a ses sources. Fonction pure.
+
+    Trois classes, jamais melangees :
+
+    * **R5** -- l'empreinte d'une source enregistree dans l'en-tete du
+      verrou ne correspond plus au fichier courant : le verrou n'est plus
+      la projection de ses sources.
+    * **R6** -- une exigence du fichier d'exigences n'a pas d'epinglage
+      dans le verrou : l'image n'installera pas ce paquet.
+    * **R7** -- le verrou epingle une version que le fichier d'exigences
+      fixe autrement : les deux ne decrivent pas le meme etat.
+
+    Retourne `{"errors": [...], "warnings": [...], "notes": [...]}`.
+    """
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    notes: list[dict] = []
+
+    # R5 -- derive des sources.
+    for name in sorted(recorded):
+        current = current_digests.get(name)
+        if current is None:
+            warnings.append(
+                {
+                    "rule": "R5",
+                    "summary": f"source `{name}` introuvable : derive non mesurable",
+                    "detail": (
+                        f"l'en-tete du verrou enregistre l'empreinte de `{name}`, "
+                        "mais le fichier n'est pas a la place attendue : la derive "
+                        "ne peut pas etre mesuree, elle n'est pas pour autant "
+                        "absente."
+                    ),
+                }
+            )
+            continue
+        if current != recorded[name]:
+            errors.append(
+                {
+                    "rule": "R5",
+                    "summary": (
+                        f"le verrou n'est plus la projection de `{name}` "
+                        "(empreinte perimee)"
+                    ),
+                    "detail": (
+                        f"l'en-tete du verrou enregistre `{name}` = "
+                        f"`{recorded[name]}`, le fichier courant vaut `{current}`. "
+                        "Le verrou a ete regenere avant la derniere modification de "
+                        "sa source : l'image installe un etat qui n'est plus celui "
+                        "du fichier d'exigences."
+                    ),
+                }
+            )
+
+    # R6 -- exigences non epinglees.
+    missing = sorted(
+        name for name in requirements if name not in pinned and name not in exempt
+    )
+    if missing:
+        errors.append(
+            {
+                "rule": "R6",
+                "summary": (
+                    f"{len(missing)} exigence(s) du fichier d'exigences sans "
+                    "epinglage dans le verrou"
+                ),
+                "detail": (
+                    "paquets absents du verrou : " + ", ".join(missing) + ". "
+                    "L'image installe le verrou : ces paquets n'y seront pas, et "
+                    "les carnets qui les importent s'arretent a la premiere cellule "
+                    "qui les utilise."
+                ),
+            }
+        )
+
+    # R7 -- epinglage contredit par le fichier d'exigences.
+    contradicted = []
+    for name, spec in sorted(requirements.items()):
+        if not spec.startswith("==") or name not in pinned or name in exempt:
+            continue
+        wanted = spec[2:].strip()
+        if pinned[name] != wanted:
+            contradicted.append((name, wanted, pinned[name]))
+    if contradicted:
+        detail = ", ".join(
+            f"`{name}` exige `=={wanted}`, le verrou epingle `=={got}`"
+            for name, wanted, got in contradicted
+        )
+        errors.append(
+            {
+                "rule": "R7",
+                "summary": (
+                    f"{len(contradicted)} version(s) epinglee(s) contredite(s) par "
+                    "le fichier d'exigences"
+                ),
+                "detail": detail + ". Le verrou et le fichier d'exigences ne decrivent pas le meme etat.",
+            }
+        )
+
+    if not recorded:
+        notes.append(
+            {
+                "rule": "N3",
+                "summary": "le verrou n'enregistre pas les empreintes de ses sources",
+                "detail": (
+                    "l'en-tete ne porte aucune ligne `sha256` : ce verrou n'est pas "
+                    "comparable a ses sources, la derive n'est donc pas mesuree "
+                    "(elle n'est pas pour autant absente)."
+                ),
+            }
+        )
+
+    return {"errors": errors, "warnings": warnings, "notes": notes}
 
 
 def _classify(pinned: dict[str, str]) -> dict:
@@ -257,6 +518,32 @@ def _classify(pinned: dict[str, str]) -> dict:
     return {"errors": errors, "warnings": warnings, "notes": notes}
 
 
+def _drift_verdict(lock_text: str, pinned: dict[str, str]) -> dict:
+    """Verdict de derive du verrou, mesure sur disque.
+
+    Le verrou declare ses sources dans son en-tete (empreintes) ; ce sont ces
+    sources, et elles seules, qui sont comparees au courant. Un verrou qui
+    ne declare rien n'est compare a rien : le verdict est vide, et une note
+    le dit.
+    """
+    recorded = parse_recorded_fingerprints(lock_text)
+    if not recorded:
+        return {"errors": [], "warnings": [], "notes": []}
+
+    current_digests: dict[str, str] = {}
+    requirements: dict[str, str] = {}
+    for name in recorded:
+        path = _resolve_source(name)
+        if path is None:
+            continue
+        current_digests[name] = _sha256_of_file(path)
+        if name.endswith(".txt"):
+            requirements = parse_requirements(path.read_text(encoding="utf-8"))
+
+    exempt = _policy_exemptions(DEFAULT_POLICY)
+    return classify_drift(pinned, recorded, requirements, current_digests, exempt)
+
+
 def _matrix_rows() -> list[dict]:
     """La matrice des bornes amont, avec sa source, pour l'affichage."""
     return [
@@ -330,6 +617,10 @@ def main(argv: list[str] | None = None) -> int:
 
     pinned = parse_lock(args.lock.read_text(encoding="utf-8"))
     verdict = _classify(pinned)
+    drift = _drift_verdict(args.lock.read_text(encoding="utf-8"), pinned)
+    verdict["errors"].extend(drift["errors"])
+    verdict["warnings"].extend(drift["warnings"])
+    verdict["notes"].extend(drift["notes"])
     facts = {name: pinned.get(name) for name in WATCHED}
 
     if args.json:

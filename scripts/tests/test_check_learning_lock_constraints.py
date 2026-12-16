@@ -7,6 +7,12 @@ Ce teste verrouille les quatre regles du garde-fou (R1 a R4) sur des
 combinaisons synthetiques, et verifie que le verrou **commite** reste
 coherent (regle R1/R2/R3).
 
+Il verrouille aussi le second axe du garde-fou (#32215) : la **derive** du
+verrou par rapport a ses sources (R5, R6, R7). Ces trois lectures sont
+hermetiques -- empreintes et versions epinglees seules, aucun acces reseau --
+et leur temoin est un jeu de **fixtures** (verrou, fichier d'exigences et
+policy ecrits dans un dossier temporaire), jamais le fichier du depot.
+
 Chargement du module : meme mecanisme que `test_check_eol_blobs.py` (le
 script n'est pas dans un package).
 """
@@ -179,3 +185,201 @@ def test_cli_json_est_parseable(tmp_path: Path) -> None:
 
 def test_cli_verrou_absent_sort_2(tmp_path: Path) -> None:
     assert mod.main(["--lock", str(tmp_path / "absent.txt")]) == 2
+
+
+# --- Second axe : la derive du verrou par rapport a ses sources (#32215) ---
+
+
+def _fixture(
+    requirements: str,
+    pins: str,
+    recorded: dict[str, str] | None = None,
+    exempt: set[str] | None = None,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], dict[str, str], set[str]]:
+    """Fabrique les entrees du verdict de derive.
+
+    `recorded` : les sources que le verrou **enregistre** dans son en-tete
+    (nom de fichier -> empreinte). `None` = un verrou qui ne declare rien.
+    """
+    requirements_map = mod.parse_requirements(requirements)
+    pinned = mod.parse_lock(pins)
+    recorded_map = dict(recorded or {})
+    current = dict(recorded_map)
+    return pinned, recorded_map, requirements_map, current, set(exempt or set())
+
+
+def test_parse_requirements_lit_les_exigences_avec_leurs_specificateurs() -> None:
+    requirements = mod.parse_requirements(
+        "# commentaire\ngeopandas>=1.0\nnumpy>=1.24,<2.0\nagent-framework-core==1.26.0\n"
+    )
+    assert requirements["geopandas"] == ">=1.0"
+    assert requirements["numpy"] == ">=1.24,<2.0"
+    assert requirements["agent-framework-core"] == "==1.26.0"
+
+
+def test_parse_requirements_ignore_les_commentaires_et_les_options_pip() -> None:
+    requirements = mod.parse_requirements(
+        "--index-url https://pypi.org/simple\n# geopandas>=1.0\nflask>=3.0  # comment\n"
+    )
+    assert requirements == {"flask": ">=3.0"}
+
+
+def test_parse_recorded_fingerprints_lit_les_empreintes_de_l_en_tete() -> None:
+    recorded = mod.parse_recorded_fingerprints(
+        "# manifeste-dependances.json sha256 : " + ("a" * 64) + "\n"
+        "# requirements-learning.txt   sha256 : " + ("b" * 64) + "\n"
+        "# autre ligne sans empreinte\n"
+    )
+    assert recorded == {
+        "manifeste-dependances.json": "a" * 64,
+        "requirements-learning.txt": "b" * 64,
+    }
+
+
+def test_r5_detecte_une_empreinte_perimee() -> None:
+    """Le verrou n'est plus la projection de sa source : c'est R5."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "geopandas>=1.0\n",
+        "geopandas==1.0.0\n",
+        recorded={"requirements-learning.txt": "a" * 64},
+    )
+    current["requirements-learning.txt"] = "b" * 64
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    rules = {entry["rule"] for entry in verdict["errors"]}
+    assert "R5" in rules
+
+
+def test_r5_ne_declenche_pas_Quand_les_empreintes_sont_conformes() -> None:
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "geopandas>=1.0\n",
+        "geopandas==1.0.0\n",
+        recorded={"requirements-learning.txt": "a" * 64},
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    rules = {entry["rule"] for entry in verdict["errors"]}
+    assert "R5" not in rules
+
+
+def test_r6_nomme_les_exigences_non_epinglees() -> None:
+    """Une exigence sans epinglage : l'image ne l'installera pas."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "geopandas>=1.0\nshapely>=2.0\n",
+        "geopandas==1.0.0\n",
+        recorded={"requirements-learning.txt": "a" * 64},
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R6"]
+    assert errors, verdict
+    assert "shapely" in errors[0]["detail"]
+    assert "geopandas" not in errors[0]["detail"]
+
+
+def test_r6_ignore_les_paquets_installes_par_un_pas_separe(tmp_path: Path) -> None:
+    """`pip_installed` est absent du verrou par construction : pas R6."""
+    policy_path = tmp_path / "learning_image_policy.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "pip_installed": [
+                    {"package": "python-constraint", "motif": "sdist non PEP 625"},
+                ],
+                "exclude": [{"package": "pyphi", "motif": "requires-python <3.10"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    exempt = mod._policy_exemptions(policy_path)
+    assert exempt == {"python-constraint", "pyphi"}
+    pinned, recorded, requirements, current, _ = _fixture(
+        "python-constraint>=1.4.0\n",
+        "",
+        recorded={"requirements-learning.txt": "a" * 64},
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    rules = {entry["rule"] for entry in verdict["errors"]}
+    assert "R6" not in rules
+
+
+def test_r7_signale_un_epinglage_contredit() -> None:
+    """Le `.txt` exige une version, le verrou en epingle une autre."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "agent-framework-core==1.26.0\n",
+        "agent-framework-core==1.25.0\n",
+        recorded={"requirements-learning.txt": "a" * 64},
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R7"]
+    assert errors, verdict
+    assert "1.26.0" in errors[0]["detail"]
+    assert "1.25.0" in errors[0]["detail"]
+
+
+def test_un_verrou_sans_empreintes_ne_produit_pas_de_verdict_de_derive() -> None:
+    """Un verrou qui ne declare pas ses sources n'est compare a rien."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "geopandas>=1.0\n", "geopandas==1.0.0\n", recorded=None
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    assert verdict["errors"] == []
+    notes = {entry["rule"] for entry in verdict["notes"]}
+    assert "N3" in notes
+
+
+def test_la_derive_se_measure_de_bout_en_bout_sur_un_dossier_temporaire(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Temoin de bout en bout : sources, verrou et policy ecrits sur disque.
+
+    Les racines de sources et la policy sont remplacees par des chemins
+    temporaires : le test ne lit aucun fichier du depot.
+    """
+    source_dir = tmp_path / "notebook-runner"
+    source_dir.mkdir()
+    requirements_path = source_dir / "requirements-learning.txt"
+    requirements_path.write_text("geopandas>=1.0\nshapely>=2.0\n", encoding="utf-8")
+
+    policy_path = source_dir / "learning_image_policy.json"
+    policy_path.write_text("{}", encoding="utf-8")
+
+    digest = mod._sha256_of_file(requirements_path)
+    lock_path = tmp_path / "lock.txt"
+    lock_path.write_text(
+        f"# requirements-learning.txt sha256 : {digest}\n"
+        "geopandas==1.0.0\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(mod, "SOURCE_ROOTS", {"requirements-learning.txt": source_dir})
+    monkeypatch.setattr(mod, "DEFAULT_POLICY", policy_path)
+
+    lock_text = lock_path.read_text(encoding="utf-8")
+    verdict = mod._drift_verdict(lock_text, mod.parse_lock(lock_text))
+    rules = {entry["rule"] for entry in verdict["errors"]}
+    assert "R5" not in rules
+    assert "R6" in rules
+    r6 = [entry for entry in verdict["errors"] if entry["rule"] == "R6"][0]
+    assert "shapely" in r6["detail"]
+
+
+def test_le_verrou_commite_enregistre_les_empreintes_de_ces_deux_sources() -> None:
+    """Le contrat « le verrou est la projection de ses sources » est ecrit."""
+    lock = mod.DEFAULT_LOCK
+    assert lock.is_file(), f"verrou absent : {lock}"
+    recorded = mod.parse_recorded_fingerprints(lock.read_text(encoding="utf-8"))
+    assert "requirements-learning.txt" in recorded
+    assert "manifeste-dependances.json" in recorded
+
+
+def test_le_verdict_de_derive_du_verrou_commite_est_calcule() -> None:
+    """Le verdict de derive est calcule sur le verrou commite.
+
+    Le contenu du verdict (KO ou pas) depend de l'etat du depot et change
+    quand le verrou est regenere : le test ne l'assert pas. Il verifie que
+    la lecture a lieu et que chaque entree porte ses trois champs.
+    """
+    lock = mod.DEFAULT_LOCK
+    pinned = mod.parse_lock(lock.read_text(encoding="utf-8"))
+    verdict = mod._drift_verdict(lock.read_text(encoding="utf-8"), pinned)
+    assert set(verdict) == {"errors", "warnings", "notes"}
+    for entry in verdict["errors"] + verdict["warnings"] + verdict["notes"]:
+        assert entry["rule"] and entry["summary"] and entry["detail"]

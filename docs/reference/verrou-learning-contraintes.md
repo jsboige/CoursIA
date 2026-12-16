@@ -1,9 +1,10 @@
 # Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
 
-> REFERENCE — vivante — dernière révision 2026-12-11
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 **Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
-**Mesure** : 2026-12-11, bornes amont lues dans le `requires_dist` publie sur PyPI.
+**Second axe** : [#32215](https://github.com/jsboige/CoursIA/issues/32215) (derive du verrou par rapport a ses sources).
+**Mesure** : 2026-12-11, bornes amont lues dans le `requires_dist` publie sur PyPI ; derive des sources re-mesuree le 2026-12-16.
 **Garde-fou** : [`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py).
 
 Ce document etablit **ce qui bloque**, avec les sources, et **ce qui serait un contournement** plutot qu'une resolution. Il ne decide pas : le retrait de `semantic-kernel` du projet de l'image est une decision de contenu, elle appartient au coordinateur et a l'user.
@@ -90,6 +91,35 @@ python scripts/ci/check_learning_lock_constraints.py --matrix  # la matrice mesu
 | R4 | avertissement | `werkzeug<3.1.4` — exposition `CVE-2025-66221`, avec sa portee reelle |
 
 Le garde est cable dans le workflow de l'image (`Construire et executer les 7 temoins`), **avant** la construction : une hausse proposee qui viole R1/R2/R3 echoue immediatement, avec la cause nommee, au lieu d'echouer plus tard dans la resolution. Ses tests sont dans [`scripts/tests/test_check_learning_lock_constraints.py`](../../scripts/tests/test_check_learning_lock_constraints.py).
+
+### 6.1 Le second axe : la derive du verrou par rapport a ses sources (#32215)
+
+R1 a R4 portent sur un **triplet** de paquets. Elles ne disent rien de la **fidelite du verrou a ses sources**, alors que le verrou declare lui-meme ce contrat dans son en-tete :
+
+```text
+# manifeste-dependances.json sha256 : 83a68b8c...
+# requirements-learning.txt   sha256 : 0fa2aafd...
+```
+
+Le garde lit ces empreintes, les recalcule sur les fichiers courants, et en compare trois choses :
+
+| Regle | Classe | Ce qu'elle attrape |
+|---|---|---|
+| R5 | erreur | l'empreinte d'une source enregistree ne correspond plus au fichier courant : le verrou n'est plus la projection de ses sources |
+| R6 | erreur | une exigence du fichier d'exigences n'a aucun epinglage dans le verrou : l'image ne l'installera pas |
+| R7 | erreur | le verrou epingle une version que le fichier d'exigences fixe autrement : les deux ne decrivent pas le meme etat |
+
+**Mesure du 2026-12-16 sur les fichiers de `main` (`bf83e7170a1a`)** : les deux empreintes enregistrees sont perimees (`83a68b8c…` et `0fa2aafd…` contre `c2965d64…` et `b507df86…` pour les fichiers courants), et **huit** exigences du fichier d'exigences n'ont aucun epinglage dans le verrou :
+
+```text
+flipper, folium, geopandas, pyproj, rasterio, realalg, shapely, xgboost
+```
+
+Les trois dernieres sont importees par les carnets SIG, qui s'arretent a la cellule 1 dans l'image construite le 2026-12-15. Le garde rendait `VERDICT : OK` sur ce verrou : il etait aveugle a la derive, parce qu'il ne la regardait pas.
+
+**Ce que la correction ne fait pas.** Elle ne regenere pas le verrou : la regenereation (recipe du §7) est lourde (`uv pip compile`) et son resultat depend de decisions de contenu qui ne sont pas de la regie d'un garde-fou — notamment l'arbitrage `pyarrow>=26` / `numpy<2`, invisible a tout resolveur (`importlib.metadata.requires('pyarrow')` vaut `None` dans l'image). La regenereation et cet arbitrage appartiennent au coordinateur et a l'owner de l'image.
+
+**Consequence de cablage.** Le garde ne s'execute que dans le workflow de l'image, dont les declencheurs sont limites aux chemins du Dockerfile, de la policy, du `.txt`, du `.lock`, des temoins et du manifeste. Une PR qui ne touche que les scripts (comme celle-ci) ne le declenche pas ; en revanche, la prochaine modification du `.txt` ou du `.lock` **fera** echouer le garde tant que le verrou n'est pas regenere — avec la cause nommee, ce qui est l'effet cherche.
 
 ## 7. Regenerer le verrou (quand la voie est ouverte)
 
