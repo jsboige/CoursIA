@@ -155,6 +155,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "scripts/secrets/tests",
         "scripts/notebook_tools/tests",
         "scripts/lean/tests",
+        # scripts/coordination/tests : suite neuve de #32251 (tapis des
+        # portages Rust) -- tests purs, stdlib + pytest seuls, aucun reseau
+        # et aucun `gh` (le corpus du pool est construit a la main ; le seul
+        # test qui lit le depot verifie un invariant, pas un compte fige).
+        "scripts/coordination/tests",
         "scripts/translation/tests",
         "scripts/audit/tests",
         # scripts/fallacy_detection/tests : dir entier (#17580) — la garde
@@ -330,6 +335,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+        # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
+        # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
+        # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts
+        # (test_target_guard), 19 verts (test_validate_syntax), 22 verts
+        # (test_mos_protocol). Cibles-FICHIER : ni pytest.ini ni dossier --
+        # une cible fichier ne couvre aucun testpath (cf. le cas
+        # matching-cv/test_fairness.py plus haut).
+        "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py",
+        "scripts/tts_verification/test_mos_protocol.py",
     ],
     ".github/workflows/ml-tests.yml": [
         "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/tests",

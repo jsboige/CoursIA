@@ -1,0 +1,38 @@
+# Manifeste des decisions de la couche tete du skill `variation-protocol`.
+# Chaque ligne doit apparaitre TELLE QUELLE dans le SKILL.md allege ; sinon
+# `check_slim_preservation.py` rend exit 1 (DECISION ABSENTE).
+# Le commentaire de tete indique le numero de ligne dans le SKILL.md de base
+# (220608ed95852) d'ou la decision vient.
+
+# §1 — le tag (base L11-L17)
+Grain: <TIER>/<GENRE> — lane <machine:workspace> — prev: <TIER>/<GENRE> #<PR>
+Le genre déclaré dans `prev:` n'est PAS la clé d'adjacence
+# §1 — TIER, litmus (base L19-L27)
+résultat/capacité qui n'existait pas
+**« Pourrais-je en générer une douzaine en scannant l'instance suivante ? »**
+# §1 — GENRE, enumeration close et partition (base L31-L48)
+`lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `slides` · `docs` · `guard` · `refactor` · `ledger` · `readme` · `test` · `tooling` · `research-code`.
+**CONTENU**
+**META**
+**`slides`** : CONTENU si le grain écrit ou enrichit le deck
+Entrer dans la liste LIGHT de G-VAR-3 se mesure
+# §1 — grain REPAIR (base L50-L58)
+### Grain REPAIR — hérite du genre de la PR qu'il répare
+# §2 — les trois gates (base L60-L84)
+**G-VAR-1 — Plat principal DEEP, dans un genre de CONTENU.**
+**Consolider est du DEEP, et la priorité se règle au tapis**
+**La sécheresse se mesure**
+**G-VAR-2 — Budget LIGHT proportionnel : `max(1, grains_mergés_du_jour // 3)`**
+**G-VAR-3 — Pas deux fois le même GENRE LIGHT consécutif.**
+**Exception MED/DEEP mesurable (#14357)**
+**Exemption de lane (#26988, décision user Q194 a du 16/11/2026)**
+# §3 — merge-gate coordinateur (base L86-L110)
+**HOLD** : citer la sortie de `variation_light_cap.py`
+**Ne jamais tenir une LIGHT plus d'une journée**
+Le HOLD est **attaché à la candidate**, jamais à la cadence de sa lane.
+# §4 — provisionnement (base L112-L132)
+**Le tirage est la voie par défaut**
+**Dissocie admission et production**
+# §5 — auto-detection (base L134-L142)
+« ce grain est-il générable-en-série (LIGHT) ET (budget épuisé OU même-genre-que-le-précédent) ? »
+« qu'est-ce que ce cycle a ajouté au dépôt qu'un lecteur ou un étudiant puisse utiliser ? »
