@@ -1,0 +1,61 @@
+{
+ "_meta": {
+  "objet": "Sonde du hub local avant la generation de la section 5ter : budget de sortie et alias servis. Releve brut, non relu par le carnet, n'entre dans aucun resultat.",
+  "requete": "STRATEGY_PROMPT de la cellule de generation 5ter, a l'identique ; temperature 0.2 ; max_tokens 700 ; un appel par modele, POST /v1/chat/completions du hub.",
+  "champs": "model = nom du modele qui a repondu (champ model de la reponse) ; usage = releve du fournisseur ; s = duree de l'appel en secondes ; finish = finish_reason ; len = longueur du contenu visible ; has_reasoning = presence d'un raisonnement separe ; text = contenu visible (tronque a 900 caracteres par la sonde, aucun ne l'est ici).",
+  "horodatage": "2026-12-16T09:09:59Z, heure de modification du fichier de releve. Elle n'est pas ecrite par le producteur au moment de l'appel, contrairement a genere_le dans counting_to_21.json, et la sonde n'a enregistre aucun identifiant de reponse.",
+  "lecture": "qwen3.6-35b-a3b est servi par swift-1.5-27b (model) ; frognano-4b consomme 668 tokens de sortie sur 700 et finit sur stop."
+ },
+ "swift-1.5-27b": {
+  "model": "swift-1.5-27b",
+  "usage": {
+   "prompt_tokens": 189,
+   "completion_tokens": 325,
+   "total_tokens": 514
+  },
+  "s": 6.7,
+  "finish": "stop",
+  "len": 774,
+  "has_reasoning": true,
+  "text": "```python\ndef choose_move(n: int) -> int:\n    \"\"\"\n    Politique gagnante au jeu du Counting-to-21.\n\n    Règles : un tas de n jetons (n >= 1) ; chaque joueur retire 1 ou 2 jetons ;\n    celui qui prend le dernier jeton gagne.\n\n    Analyse :\n      - n % 3 == 0 : position perdante pour le joueur au tour (quel que soit\n        le coup joué, l'adversaire ramène toujours à un multiple de 3).\n      - n % 3 == 1 ou 2 : position gagnante en retirant exactement n % 3\n        jetons, ce qui laisse un multiple de 3 à l'adversaire.\n\n    La fonction renvoie donc n % 3 lorsqu'il est non nul, et 1 sinon\n    (aucun coup ne sauve la partie, on joue alors 1 en attendant une erreur\n    de l'adversaire).\n    \"\"\"\n    reste = n % 3\n    if reste == 0:\n        return 1\n    return reste\n```"
+ },
+ "qwen3.6-35b-a3b": {
+  "model": "swift-1.5-27b",
+  "usage": {
+   "prompt_tokens": 189,
+   "completion_tokens": 345,
+   "total_tokens": 534
+  },
+  "s": 5.8,
+  "finish": "stop",
+  "len": 817,
+  "has_reasoning": true,
+  "text": "```python\ndef choose_move(n: int) -> int:\n    \"\"\"\n    Politique de jeu optimale pour le Counting-to-21.\n\n    Règles : un tas de n jetons (n >= 1) ; chaque joueur retire 1 ou 2 jetons ;\n    celui qui prend le dernier jeton gagne.\n\n    Analyse :\n      - n % 3 == 0 : position perdante pour le joueur au tour (tous les coups\n        mènent à n-1 ou n-2, qui sont des positions gagnantes pour l'adversaire).\n        On joue alors 1 (ou 2) en attendant une erreur de l'adversaire.\n      - n % 3 == 1 ou 2 : position gagnante ; on retire n % 3 jetons (soit 1,\n        soit 2) pour laisser un multiple de 3 à l'adversaire.\n\n    La fonction est pure : aucune entrée/sortie, aucun import, aucun appel\n    externe. Elle renvoie toujours 1 ou 2.\n    \"\"\"\n    reste = n % 3\n    if reste == 0:\n        return 1\n    return reste\n```"
+ },
+ "mini": {
+  "model": "mini",
+  "usage": {
+   "prompt_tokens": 177,
+   "completion_tokens": 383,
+   "total_tokens": 560
+  },
+  "s": 9.3,
+  "finish": "stop",
+  "len": 114,
+  "has_reasoning": true,
+  "text": "\n\n```python\ndef choose_move(n: int) -> int:\n    if n % 3 == 0:\n        return 1\n    else:\n        return n % 3\n```"
+ },
+ "frognano-4b": {
+  "model": "frognano-4b",
+  "usage": {
+   "prompt_tokens": 177,
+   "completion_tokens": 668,
+   "total_tokens": 845
+  },
+  "s": 15.4,
+  "finish": "stop",
+  "len": 100,
+  "has_reasoning": true,
+  "text": "\n\n```python\ndef choose_move(n: int) -> int:\n    if n % 3 == 0:\n        return 1\n    return n % 3\n```"
+ }
+}
