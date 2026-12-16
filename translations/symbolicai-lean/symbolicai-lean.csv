@@ -32793,14 +32793,14 @@ est celle du manuel ; `isConnected_univ` fait le pont. Les grands théorèmes du
 continue d'un connexe, connexité de ℝ, des intervalles) vivent plus haut dans la hiérarchie
 (`Mathlib.Topology.Connected.PathConnected`, `Mathlib.Topology.Instances.Real`) et restent dans
 les chapitres suivants du cours — voir « pour aller plus loin ».",,,,,,,,30f532c63a41226c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb,d7d56a2f,markdown,fr,8445a3a7fdd1394d,"## 6. Ce qui est hors-scope de cet hommage
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb,d7d56a2f,markdown,fr,674afeebaff52622,"## 6. Ce qui est hors-scope de cet hommage
 
 Le manuel de Munkres couvre bien plus que ces cinq chapitres — et la carrière de Munkres aussi.
 Sont hors scope de ce Tribute :
 
 - **La topologie algébrique** (groupe fondamental, revêtements — Munkres, *Elements of Algebraic
   Topology*, 1984) : la série à ce sujet vit dans le dépôt avec `knot_lean` et le notebook
-  [Lean-17a-Knots](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) ;
+  [Lean-17a-Knots](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) ;
 - **Les variétés et l'analyse sur variétés** (*Analysis on Manifolds*, 1991) — le Munkres
   topologue **différentiel** de *Elementary Differential Topology* (1966), un autre livre que le
   manuel général ;
@@ -32809,7 +32809,7 @@ Sont hors scope de ce Tribute :
 
 Le lake dédié de topologie « à la Munkres » (identités adhérence/intérieur en lemmes nommés) est
 une **phase 2 gated** (issue #12600) : si la review du Tribute en montre le besoin, il viendra en
-PR séparée.",,,,,,,,8445a3a7fdd1394d,,,,,,,,,,,,,,,
+PR séparée.",,,,,,,,674afeebaff52622,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb,2af94768,markdown,fr,355d9005e2a87a5a,"## 7. Exercices
 
 Trois exercices dans l'esprit du manuel : appliquer les axiomes, utiliser la définition, prouver
@@ -39256,7 +39256,7 @@ La grille de l'Epic #13106 demande a chaque digestion dix documents :
 **Methode.** Chaque case de la matrice pilote x point porte un verdict (`PRESENT`, `PARTIAL`, `ABSENT`) et, sauf `ABSENT`, une **ancre** : une phrase exacte du fichier-pilote qui justifie le verdict. Le verdict est un jugement de lecture ; l'ancre est sa preuve, et elle est **re-verifiee a chaque execution** contre le fichier sur disque. Une ancre qui disparait (le carnet a ete reecrit) degrade la case en `STALE` -- la synthese ne peut pas mentir silencieusement sur un pilote qui a change.
 
 Le point 10 est lu strictement : des « questions pour la revue humaine » valent `PARTIAL` ; seul un relecteur **nomme** ayant relu vaut `PRESENT`.",,,,,,,,6cbfd8bf414c8c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,a79e28f8,code,fr,c9d25eb20484d3d4,"# Code 1.1 -- Les pilotes, leurs fichiers, et l'etat d'execution des carnets
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,a79e28f8,code,fr,42c86c9433a19253,"# Code 1.1 -- Les pilotes, leurs fichiers, et l'etat d'execution des carnets
 #
 # Le carnet s'execute depuis son dossier (Analyse/) ; la racine du depot est 4 niveaux au-dessus.
 
@@ -39695,70 +39695,70 @@ EVIDENCE = [
 ""KNOT"",
 1,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""### Prouvés (axiomes `[propext, Quot.sound]` seulement, pas `sorryAx`)""
 ],
 [
 ""KNOT"",
 2,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""les priorités mathématiques appartiennent à Fox, Reidemeister, Piccirillo""
 ],
 [
 ""KNOT"",
 3,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""## Place dans l'écosystème — nouveauté réelle (digestion #13106, point 3)""
 ],
 [
 ""KNOT"",
 4,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""## Dépendances externes""
 ],
 [
 ""KNOT"",
 5,
 ""PARTIAL"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""### Ce qui est acquis""
 ],
 [
 ""KNOT"",
 6,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""Historique (certifié, par contre-exemples prouvés)""
 ],
 [
 ""KNOT"",
 7,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""### Leçons méthodologiques — chemin de découverte vs reconstruction""
 ],
 [
 ""KNOT"",
 8,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""### Scaffolding (sorry, cible formelle)""
 ],
 [
 ""KNOT"",
 9,
 ""PRESENT"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""## Raccord au corpus et transmission (digestion #13106, points 9-10)""
 ],
 [
 ""KNOT"",
 10,
 ""PARTIAL"",
-""MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md"",
+""MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md"",
 ""aucune revue humaine nommée du lake entier""
 ],
 [
@@ -39853,7 +39853,7 @@ for f in fichiers:
         print(f""{f:<72} MANQUANT"")
         continue
     t, ex, er = etat_carnet(p)
-    print(f""{f:<72} {t:<9} {ex or '-':>7} {'-' if er is None else er:>4}"")",,,,,,,,c9d25eb20484d3d4,,,,,,,,,,,,,,,
+    print(f""{f:<72} {t:<9} {ex or '-':>7} {'-' if er is None else er:>4}"")",,,,,,,,42c86c9433a19253,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,d0dd01f2,markdown,fr,592aeeb3e121eee1,"### Lecture du resultat
 
 La table ci-dessus est l'inventaire physique : chaque fichier-pilote existe sur `main`, et pour les carnets on lit combien de cellules de code portent une execution et combien de sorties sont des erreurs. C'est le niveau « verifie » de Tao -- la condition minimale. Un pilote dont le carnet ne s'executerait pas serait disqualifie avant meme la grille ; la suite ne mesure que ce qui a passe ce premier filtre.",,,,,,,,592aeeb3e121eee1,,,,,,,,,,,,,,,
@@ -49669,12 +49669,12 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Py
 
 Relisons le parcours dans le langage de la section 2 bis : tout ce carnet est l'explicitation d'un unique homomorphisme `π₁(ℂ*, 1) ≅ ℤ → S₂`. La fibre (section 1) est l'ensemble où l'action vit ; le relèvement (section 2) calcule l'image du générateur ; l'involution (section 3) est cette image ; l'ordre 2 (section 4) est sa signification arithmétique. Généraliser à `z ↦ zⁿ` remplace `S₂` par le groupe cyclique engendré par un n-cycle — c'est exactement ce que les exercices font mesurer.
 ",,,,,,,,22d0184ecb7b0698,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,suite,markdown,fr,540d365e7dace2f1,"## 7. Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,suite,markdown,fr,9f17e8d6f39ce458,"## 7. Pour aller plus loin
 
-- **Le pont trèfle** : la même monodromie tord le tore au-dessus de la cubique cuspidale `y² = x³` et fabrique le nœud trèfle — déroulé côté preuves dans [knot_lean](Noeuds/) via la greffe #19356.
+- **Le pont trèfle** : la même monodromie tord le tore au-dessus de la cubique cuspidale `y² = x³` et fabrique le nœud trèfle — déroulé côté preuves dans [knot_lean](../../SciencesCalcul/Mathematiques/Noeuds/) via la greffe #19356.
 - **La fenêtre 7-bis** de [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) situe la monodromie dans le paysage Grothendieck (Weil II, polynôme d'Alexander).
 - **SGA 7, XII** : l'énoncé original de la quasi-unipotence, et *Weil II* (Deligne 1980) pour son rôle central.
-",,,,,,,,540d365e7dace2f1,,,,,,,,,,,,,,,
+",,,,,,,,9f17e8d6f39ce458,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,exercices,markdown,fr,97394c27719ad301,"## 8. Exercices
 
 Trois exercices prolongent le carnet sur la couverture `z ↦ z³` puis sur la lecture générale.
@@ -49717,15 +49717,15 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Py
 resultat = None  # TODO etudiant
 print('Exercice a completer')
 ",,,,,,,,6dd15f39a5576275,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d0454e84,markdown,fr,1df9e5406c6a9f73,"# Lean-17 : le pont Conway — du Game of Life (16) à la théorie des nœuds (KNOTS-01/02/03)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d0454e84,markdown,fr,36d78b805b4aed17,"# Lean-17 : le pont Conway — du Game of Life (16) à la théorie des nœuds (KNOTS-01/02/03)
 
-**Navigation** : [<< GOL-09 Perplexité](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) · [Lean-17a Nœuds et preuve de Piccirillo](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) · [Lean-17b Invariants](Noeuds/KNOTS-02-Invariants-Python.ipynb) · [Lean-17c Companion formel](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) · [Lean-19 Détection MIMO >>](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Sommaire série](README.md)
+**Navigation** : [Version C#](Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) · [<< GOL-09 Perplexité](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) · [Lean-39 Capstone GOL](Lean-39-Capstone-GOL.ipynb) · [Lean-17a Nœuds et preuve de Piccirillo](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) · [Lean-17b Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) · [Lean-17c Companion formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) · [Lean-19 Détection MIMO >>](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Sommaire série](README.md)
 
-> **Ce carnet est l'escalier.** Après la descente KNOTS (#19572, prévu : `17a/b/c` -> `KNOTS-01/02/03` dans `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/`), un lecteur qui parcourt la série principale dans l'ordre saute de **GOL-07** à **Lean-20** sans rencontrer ni le Game of Life de Conway ni la théorie des nœuds. Ce carnet occupe le trou, et indique le chemin vers `Noeuds/`.
+> **Ce carnet est l'escalier.** Après la descente KNOTS (#19572, prévu : `17a/b/c` -> `KNOTS-01/02/03` dans `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`), un lecteur qui parcourt la série principale dans l'ordre saute de **GOL-07** à **Lean-20** sans rencontrer ni le Game of Life de Conway ni la théorie des nœuds. Ce carnet occupe le trou, et indique le chemin vers `Noeuds/`.
 
-**Pourquoi ce carnet existe.** La série 16 honore Conway par le Game of Life et ses canons, FRACTRAN, le théorème du libre arbitre, et la preuve de correction Hashlife. La série 17a/b/c — bientôt `KNOTS-01/02/03` — honore Conway par le **nœud de Conway** (11n34) que Lisa Piccirillo a montré ne pas être slice. Les deux, en apparence éloignés, mais le même Conway relie les deux par une **opération de mutation** qui, du Game of Life aux nœuds, garde la même signature : *échange d'une moitié par son image miroir, invariance du squelette*.
-",,,,,,,,1df9e5406c6a9f73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,1d7cf97f,markdown,fr,c5007a8d7f2f27a5,"## 1. Les deux Conway
+**Pourquoi ce carnet existe.** La série 16 honore Conway par le Game of Life et ses canons, FRACTRAN, le théorème du libre arbitre, et la preuve de correction Hashlife. La série 17a/b/c — bientôt `KNOTS-01/02/03` — honore Conway par le **nœud de Conway** (11n34) que Lisa Piccirillo a montré ne pas être slice. Les deux, en apparence éloignés, mais le même Conway relie les deux par une **opération de mutation** qui, du Game of Life aux nœuds, garde la même signature : *échange d'une moitié par son image miroir*. Cette copie par moitié ne préserve aucune statistique globale — sur le planeur, la population passe de 5 à 8 (§2) —, à la différence de la symétrie axiale complète, qui conserve la population.
+",,,,,,,,36d78b805b4aed17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,1d7cf97f,markdown,fr,d17bf5559389b9f9,"## 1. Les deux Conway
 
 **John Horton Conway** (1937–2020) a laissé une empreinte dans des domaines apparemment éloignés. La série 16 célèbre le **Conway automate cellulaire** : le Game of Life, sa règle B3/S23, le bloc, le planeur, le Gemini de Wade, et la preuve de correction de l'algorithme de Gosper (Hashlife). La série 17a/b/c célèbre un autre Conway : le **nœud de Conway** K11n34 — un mutant du **Kinoshita–Terasaka** K11n42, et un invariant homologique (le **polynôme d'Alexander**) qui, dans ce cas, ne les distingue pas.
 
@@ -49733,10 +49733,10 @@ Le pont entre les deux vit dans une **opération** que Conway a explicitement in
 
 | Domaine | Opération | Effet |
 | --- | --- | --- |
-| Game of Life | **Mutation par inversion** (un motif coupé en deux, retourné) | motif différent : ni la densité ni les statistiques par colonne ne sont préservées (la densité du planeur, mesurée en §2, diffère de l'originale) |
+| Game of Life | **Mutation par inversion** (un motif coupé en deux, retourné) | motif différent : ni la population totale ni les populations par colonne ne sont préservées (la population du planeur, mesurée en §2, diffère de l'originale) |
 | Théorie des nœuds | **Mutation de Conway** (un 2-sphère coupe le nœud en deux, l'une est retournée) | nœud mutant : même polynôme d'Alexander, sliceness éventuellement différente |
 
-La cellule 7 ci-dessous illustre cette opération sur le couple 11n34/11n42.",,,,,,,,c5007a8d7f2f27a5,,,,,,,,,,,,,,,
+La cellule 7 ci-dessous illustre cette opération sur le couple 11n34/11n42.",,,,,,,,d17bf5559389b9f9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,0bc95c11,markdown,fr,02de4417fe9054ec,"## 2. Le Game of Life (Conway, 1970) — la mutation cellulaire
 
 Le Game of Life est un automate cellulaire à 2 états sur $\mathbb{Z}^2$ : une cellule **naît** si elle a exactement 3 voisines vivantes (B3), **survit** si elle en a 2 ou 3 (S23), et meurt sinon. Conway a montré que le Life est Turing-complet.
@@ -49865,15 +49865,15 @@ else:
     print(""Ces deux noeuds sont mutants de Conway : meme Alexander, meme volume,"")
     print(""mais sliceness differente. Voir KNOTS-01/02/03 pour la preuve complete."")
 ",,,,,,,,83e59a010d84afb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,20e78d93,markdown,fr,62e0b002c27ff0ef,"## 4. Le pont : la mutation comme signature de Conway
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,20e78d93,markdown,fr,56901954964c42f7,"## 4. Le pont : la mutation comme signature de Conway
 
 L'opération de **mutation** apparaît dans les deux domaines — avec le même **geste** (couper en deux, retourner une moitié), mais des algèbres différentes :
 
-1. **Life** : un motif rectangulaire est coupé en deux par un miroir. La moitié droite est remplacée par l'image miroir de la moitié gauche. Cette copie par moitié ne préserve **aucune** statistique globale : sur le glider, la densité passe de 5 à 8, les populations par colonne de `[1, 2, 2, 0, 0]` à `[1, 2, 2, 2, 1]`, et la *bounding box* s'élargit de 3 à 5 colonnes. Conway et ses successeurs (notamment le *wickstretcher* de Hickerson) ont utilisé cette opération pour construire des puffers.
+1. **Life** : un motif rectangulaire est coupé en deux par un miroir. La moitié droite est remplacée par l'image miroir de la moitié gauche. Cette copie par moitié ne conserve ni la population totale ni les statistiques par colonne : sur le glider, la population passe de 5 à 8, les populations par colonne de `[1, 2, 2, 0, 0]` à `[1, 2, 2, 2, 1]`, et la *bounding box* s'élargit de 3 à 5 colonnes. Conway et ses successeurs (notamment le *wickstretcher* de Hickerson) ont utilisé cette opération pour construire des puffers.
 
 2. **Théorie des nœuds** : un 2-sphère $S^2$ intersecte un nœud en 4 points. Le **miroir** du tangle intérieur (chacun des 4 arcs est retourné) donne un autre nœud. Le polynôme d'Alexander est invariant par cette mutation : K11n34 et K11n42 ont même Δ(t)=1, même volume, même genre de Heegaard — mais sliceness opposée.
 
-**Le pont structurel** : le geste est commun, l'algèbre ne l'est pas. La mutation de Conway sur les nœuds est *involutive* (la mutation de la mutation redonne l'original) et préserve une **famille d'invariants faibles** (Alexander, volume) tout en changeant une **propriété plus profonde** (sliceness lisse). En Life, la copie par moitié est **ni involutive ni préservante** — c'est une projection qui écrase la moitié droite (densité du glider : 5 → 8) ; son pendant involutif, qui préserve la densité, est la **symétrie axiale complète** (`life_mutation_axial`, cellule 3). Les invariants du miroir plein ne se transportent pas à la copie par moitié.",,,,,,,,62e0b002c27ff0ef,,,,,,,,,,,,,,,
+**Le pont structurel** : le geste est commun, l'algèbre ne l'est pas. La mutation de Conway sur les nœuds est *involutive* (la mutation de la mutation redonne l'original) et préserve une **famille d'invariants faibles** (Alexander, volume) tout en changeant une **propriété plus profonde** (sliceness lisse). En Life, la copie par moitié est **ni involutive ni préservante** — c'est une projection qui écrase la moitié droite (population du glider : 5 → 8) ; son pendant involutif, qui préserve la population, est la **symétrie axiale complète** (`life_mutation_axial`, cellule 3). Les invariants du miroir plein ne se transportent pas à la copie par moitié.",,,,,,,,56901954964c42f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,76a71506,code,fr,42cc7ce09d4fcea5,"def conway_mutation_tangle_visual():
     """"""Visualisation schematique d'une mutation de Conway sur un tangle a 4 brins.""""""
     # Un tangle horizontal a 4 brins ; les colonnes 4-5 (zone de mutation)
@@ -49917,25 +49917,25 @@ print(""Note : la mutation de Conway est involutive -- appliquer deux fois la mu
 print(""sur le meme tangle redonne l'original. Les invariants polynomiaux (Alexander,"")
 print(""Jones, HOMFLY) sont preserves, mais la sliceness lisse peut changer."")
 ",,,,,,,,42cc7ce09d4fcea5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,b7cea9b6,markdown,fr,99d56839e5e571d4,"## 5. Vers KNOTS-01/02/03 : la suite de la série
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,b7cea9b6,markdown,fr,2868d06ecca46b0e,"## 5. Vers KNOTS-01/02/03 : la suite de la série
 
 Ce carnet est volontairement court. La suite — la **vraie** théorie des nœuds assistée par Lean — vit dans trois carnets :
 
-- **[KNOTS-01 : Conway, les Nœuds et la preuve de Piccirillo](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)** (anciennement `Lean-17a-...`) — la définition formelle d'un nœud, l'invariant de tricolorabilité de Fox, la classification des 7 premiers nœuds par nombre de croisements, et le théorème de **non-sliceness** de K11n34 (vs K11n42) via la construction de Piccirillo.
-- **[KNOTS-02 : Invariants et PD-codes](Noeuds/KNOTS-02-Invariants-Python.ipynb)** (anciennement `Lean-17b-...`) — PD-codes, mouvements de Reidemeister, polynôme d'Alexander calculé par la matrice de Seifert, et la *mesure directe* des invariants `volume` et `is_alternating` via SnapPy 3.3.2.
-- **[KNOTS-03 : Companion formel](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb)** (anciennement `Lean-17c-...`) — les preuves formelles Lean de certains résultats : mouvements de Reidemeister, invariance du nombre d'enlacement, et lemmes du polynôme d'Alexander.
+- **[KNOTS-01 : Conway, les Nœuds et la preuve de Piccirillo](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)** (anciennement `Lean-17a-...`) — la définition formelle d'un nœud, l'invariant de tricolorabilité de Fox, la classification des 7 premiers nœuds par nombre de croisements, et le théorème de **non-sliceness** de K11n34 (vs K11n42) via la construction de Piccirillo.
+- **[KNOTS-02 : Invariants et PD-codes](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb)** (anciennement `Lean-17b-...`) — PD-codes, mouvements de Reidemeister, polynôme d'Alexander calculé par la matrice de Seifert, et la *mesure directe* des invariants `volume` et `is_alternating` via SnapPy 3.3.2.
+- **[KNOTS-03 : Companion formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb)** (anciennement `Lean-17c-...`) — les preuves formelles Lean de certains résultats : mouvements de Reidemeister, invariance du nombre d'enlacement, et lemmes du polynôme d'Alexander.
 
-**Après la descente KNOTS (#19572)**, ces trois carnets quittent `MyIA.AI.Notebooks/SymbolicAI/Lean/` pour `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/`. **Ce carnet (`Lean-17-...`) reste** dans la série principale comme portail d'orientation : il est la marche que le lecteur rencontre en parcourant Lean-01 → GOL-07 → Lean-17 → Lean-20, et qui le renvoie à `Noeuds/`.
-",,,,,,,,99d56839e5e571d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d922e41c,markdown,fr,3aeb6c856b6ffa59,"## 6. Exercices
+**Après la descente KNOTS (#19572)**, ces trois carnets quittent `MyIA.AI.Notebooks/SymbolicAI/Lean/` pour `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`. **Ce carnet (`Lean-17-...`) reste** dans la série principale comme portail d'orientation : il est la marche que le lecteur rencontre en parcourant Lean-01 → GOL-07 → Lean-17 → Lean-20, et qui le renvoie à `Noeuds/`.
+",,,,,,,,2868d06ecca46b0e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d922e41c,markdown,fr,95ea4661622d3cc0,"## 6. Exercices
 
 Trois exercices pour reprendre les idées du carnet. Les stubs sont **volontairement** non complétés (règle C.1 : pas de `raise NotImplementedError`, le carnet doit s'exécuter de bout en bout).
 
-**Exercice 1 — Mutation dans une grille 2D.** Écrire une fonction `grid_mutation_signature(grid, axis)` qui renvoie un *tuple* `(density_left, density_right)` caractérisant la signature d'une mutation. Vérifier que la copie par moitié (`life_mutation`) ne préserve **pas** la densité totale (glider : 5 → 8) alors que la symétrie axiale (`life_mutation_axial`) la préserve.
+**Exercice 1 — Mutation dans une grille 2D.** Écrire une fonction `grid_mutation_signature(grid, axis)` qui renvoie un *tuple* `(population_left, population_right)` caractérisant la signature d'une mutation. Vérifier que la copie par moitié (`life_mutation`) ne préserve **pas** la population totale (glider : 5 → 8) alors que la symétrie axiale (`life_mutation_axial`) la préserve.
 
 **Exercice 2 — Reconnaissance d'un mutant.** Étant donné deux nœuds (représentés par leur `name` KnotInfo), vérifier qu'ils ont le même polynôme d'Alexander et un volume égal (à $10^{-3}$ près). Cas test : K11n34 et K11n42.
 
-**Exercice 3 — Le pont conceptuel.** Écrire une fonction `mutation_signature_life_knot()` qui prend une chaîne décrivant l'opération (`""life_mirror""` ou `""knot_mutation""`) et renvoie un dict Python `{domain, operation, invariant_preserved, invariant_broken}`. C'est l'illustration textuelle du tableau de la section 4.",,,,,,,,3aeb6c856b6ffa59,,,,,,,,,,,,,,,
+**Exercice 3 — Le pont conceptuel.** Écrire une fonction `mutation_signature_life_knot()` qui prend une chaîne décrivant l'opération (`""life_mirror""` ou `""knot_mutation""`) et renvoie un dict Python `{domain, operation, invariant_preserved, invariant_broken}`. C'est l'illustration textuelle du tableau de la section 4.",,,,,,,,95ea4661622d3cc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,9f24ec4d,code,fr,1e99d5ad57621d70,"def grid_mutation_signature(grid, axis='vertical'):
     """"""Exercice 1 : signature d'une mutation sur grille 2D.
 
@@ -49995,7 +49995,7 @@ sig_knot = mutation_signature_life_knot('knot_mutation')
 print(f""Life : {sig_life}"")
 print(f""Knot : {sig_knot}"")
 ",,,,,,,,895d0fc8a1661fe0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,e3b6bf56,markdown,fr,14a6a00b6a4baa31,"## 7. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,e3b6bf56,markdown,fr,628a4a7c19ffb745,"## 7. Conclusion
 
 Ce carnet n'enseigne pas la théorie des nœuds : il indique **où** la trouver. Sa raison d'être est d'éviter le saut pédagogique entre **GOL-07** (Hashlife) et **Lean-20** (capstone digestion Tao) — saut que la descente KNOTS a créé. Le lecteur qui arrive ici comprend qu'il y a une marche à gravir (KNOTS-01/02/03), et qu'elle porte le nom de Conway, comme toute la série 16.
 
@@ -50005,12 +50005,12 @@ Ce carnet n'enseigne pas la théorie des nœuds : il indique **où** la trouver.
 - Lisa Piccirillo, *The Conway knot is not slice*, Ann. Math. 2020.
 
 **Carnets en aval** :
-- KNOTS-01 : [Lean-17a-Knots-Conway-Proofs](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
-- KNOTS-02 : [Lean-17b-Knots-Invariants-Companion](Noeuds/KNOTS-02-Invariants-Python.ipynb)
-- KNOTS-03 : [Lean-17c-Knots-Companion-Formel](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb)
+- KNOTS-01 : [Lean-17a-Knots-Conway-Proofs](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
+- KNOTS-02 : [Lean-17b-Knots-Invariants-Companion](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb)
+- KNOTS-03 : [Lean-17c-Knots-Companion-Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb)
 
 **Carnet suivant dans la série principale** : [Lean-20 Capstone Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb).
-",,,,,,,,14a6a00b6a4baa31,,,,,,,,,,,,,,,
+",,,,,,,,628a4a7c19ffb745,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,12ec8451,markdown,fr,5d5ad10a22e56442,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
 
 **Navigation** : [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](Lean-19c-Borne-Bernstein-Python.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md) | [jumeau C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb)
@@ -50905,7 +50905,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-Pyth
     # Indice : le HDI s'elargit avec le niveau, le rapport suit -- regarder le sens de variation
     pass
 ",,,,,,,,736ce67a8822a77c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,b2ccc48358c41692,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,1920e46dead4b920,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
 **Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](Analyse/README.md)
 
@@ -50913,7 +50913,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 ***
 
@@ -50924,7 +50924,7 @@ Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE*
 **Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `python3`, bibliothèque standard seule.
 
 **Jumeau C#** : [Lean-20-Capstone-Digestions-Tao-CSharp](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
-",,,,,,,,b2ccc48358c41692,,,,,,,,,,,,,,,
+",,,,,,,,1920e46dead4b920,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,cc97422f,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
@@ -95722,9 +95722,9 @@ d'une PR Lean est le runner CI. Les six énoncés amont sont cités depuis le fi
 ***
 
 **Navigation** : [<< Lean-13e Libre Arbitre](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) | [Index](README.md) | [Lean-13g CGLMP >>](Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb)",,,,,,,,38903fe5e476684b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb,59340c86,markdown,fr,f311d1784786ba50,"# Lean-13g : CGLMP — les mesures optimales sur états maximalement intriqués (digest OQP 27)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb,59340c86,markdown,fr,1658e60665cb339d,"# Lean-13g : CGLMP — les mesures optimales sur états maximalement intriqués (digest OQP 27)
 
-**Navigation** : [<< Lean-13f Corrélation Bell vide](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | [Index](README.md) | [Lean-13h Maps PPT](Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb) | [Lean-17a Noeuds >>](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
+**Navigation** : [<< Lean-13f Corrélation Bell vide](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | [Index](README.md) | [Lean-13h Maps PPT](Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb) | [Lean-17a Noeuds >>](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
 
 La série 13 a construit la frontière quantique de Bell étage par étage : CHSH en d = 2
 ([Lean-13b](Lean-13b-CHSH-Tsirelson-Native.ipynb), [13c](Lean-13c-CHSH-Landau-Saturation.ipynb),
@@ -95744,7 +95744,7 @@ uniforme, et énonce les contre-résultats en grande dimension.
 projet PSI). Les faits sont étiquetés **Mesuré** (reproduit par exécution locale, ce carnet)
 ou **Cité** (énoncé du papier ou de sa formalisation, référencé par numéro). Le papier est
 archivé au gisement partagé (section Références) ; aucun PDF n'entre dans le dépôt.
-",,,,,,,,f311d1784786ba50,,,,,,,,,,,,,,,
+",,,,,,,,1658e60665cb339d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb,283d7350,markdown,fr,a91a9ebf03b30817,"## 1. Objectifs et position dans la série
 
 | Carnet | Ce qu'il établit | Dimension |
@@ -96336,10 +96336,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.i
    [Lean-13f](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) (digest OQP 12, patron
    de ce carnet).
 ",,,,,,,,158971442ce06abb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb,ec03048c,markdown,fr,d284ba7b355f95fc,"***
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb,ec03048c,markdown,fr,55774e759687627f,"***
 
-**Navigation** : [<< Lean-13f Corrélation Bell vide](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | [Index](README.md) | [Lean-13h Maps PPT](Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb) | [Lean-17a Noeuds >>](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
-",,,,,,,,d284ba7b355f95fc,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-13f Corrélation Bell vide](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | [Index](README.md) | [Lean-13h Maps PPT](Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb) | [Lean-17a Noeuds >>](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
+",,,,,,,,55774e759687627f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb,34e77d98,markdown,fr,fcc2bbfea768aa9e,"# Lean-13h : Maps PPT et la borne 2(d−1) — OQP 38
 
 **Navigation** : [<< Lean-13g CGLMP](Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb) | [Index](README.md) | [Lean-17a Noeuds >>](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)
@@ -102508,7 +102508,7 @@ Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBet
 // Surcharge avec les niveaux de crédibilité par défaut.
 Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBeta, int n, double p) =>
     SweepCredLevelsExo(priorAlpha, priorBeta, n, p, new[] { 0.80, 0.90, 0.95, 0.99 });",,,,,,,,d5ea46a3232835f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,6ed4657ee1f33b87,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,5dc3dc20e994262a,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
 **Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](Analyse/README.md)
 
@@ -102516,7 +102516,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,c
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 [Version Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 
@@ -102526,7 +102526,7 @@ Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE*
 
 **Le fil de la sous-série n'est pas l'analyse, c'est la digestion.** Ses quatre carnets digèrent le travail formel de Terence Tao : la preuve de la conjecture de Sendov (L. Mazur, 2026), qu'il a digérée et formalisée ; son manuel *Analysis I*, écrit en Lean ; la conjecture PFR, prouvée avec T. Gowers, B. Green et F. Manners. Les deux premiers relèvent de l'analyse, pas les deux derniers : PFR est un théorème de combinatoire additive, prouvé par une méthode entropique. Les carnets se rangent d'ailleurs eux-mêmes sous « Digestions de résultats profonds », un nom plus juste que celui du dossier.
 
-**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,6ed4657ee1f33b87,,,,,,,,,,,,,,,
+**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,5dc3dc20e994262a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-001,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
