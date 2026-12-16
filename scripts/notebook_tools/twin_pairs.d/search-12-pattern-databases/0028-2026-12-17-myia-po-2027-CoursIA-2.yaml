@@ -1,0 +1,9 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA-2
+python_sha: 41c4b966cb0b9c70a13c859bc6f02a7b0810208a
+csharp_sha: 54ae743616cfffa7270535c43083ad59e6db1566
+content_python_sha: 9d1f34e2f13a1d896ec835a5947b8d762e983ad57cc0facf46a4616c406b65dc
+content_csharp_sha: 2eab37990b55448aa09db978ae5d710625f76c9cd140fe6251a10656c457ecd3
+reason: 'remediation DRIFT post-merge #32401 (MIMO voie B) -- attestation a la tete
+  fusionnee fc72fe940dcd'
+audit_kind: manual
