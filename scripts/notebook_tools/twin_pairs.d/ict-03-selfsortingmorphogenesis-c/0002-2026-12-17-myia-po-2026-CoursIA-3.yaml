@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA-3
+python_sha: 714fa0f7f33f08b35b7c8736c22ac441942f6fd8
+csharp_sha: d0ff72396a44d9ad37a12217e28f01fa6d9dd26f
+content_python_sha: b2313942150e9e0a759c8f3549e42194c1b3640e5bda43d600ecc64f7c7237d9
+content_csharp_sha: ba77fbe16734216ab79d378b09aa132f745e3260a6215a58f726b19b3cb848d7
+reason: 'Manual review of the Python-only non-structural reference delta: the sole
+  notebook change cites the archived transcript with verified timestamps and checksum;
+  no model, calculation, output, or result claim changed. The C# paired notebook remains
+  unchanged, and the added interview is explicitly contextual rather than evidence
+  for the local model.'
+audit_kind: manual
