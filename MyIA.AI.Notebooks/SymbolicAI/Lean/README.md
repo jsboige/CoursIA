@@ -152,9 +152,9 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
 | 17 | [Lean-17-Conway-Bridge-to-Knots-Python](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Version C#](Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) | **Portail/escalier** : le pont entre Conway (16) et KNOTS-01/02/03 (17a/b/c). La mutation de moitié du planeur Life modifie la population (5 → 8) ; elle se distingue de la symétrie axiale complète. Le couple Conway/Kinoshita–Terasaka partage Δ(t)=1 mais diffère par la sliceness lisse : K11n34 est topologiquement slice, mais pas slice lisse. Le Python illustre les nœuds avec SnapPy ; le port C# BCL recalcule les mesures Life et cite les faits topologiques. Stubs d'exercices C.1 | 30 min |
-| KNOTS-01 | [Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | Conway, les nœuds et la preuve de Piccirillo : le noeud de Conway (11n34), slice-genre et nombre de dénouement, contexte de la preuve (Piccirillo 2020, le noeud de Conway n'est pas slice) - hommage narratif | 40 min |
-| KNOTS-02 | [Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | Invariants de nœuds : PD-codes, mouvements de Reidemeister, tricolorabilité de Fox, diagrammes bien formés - companion `knot_lean` (transfer forward #3000 sorry-free + backward #3124 partiel) | 60 min |
-| KNOTS-03 | [Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | Companion formel du lake `knot_lean` en kernel python3 (kernel lean4-wsl gelé #11874) : les modules que Lean-17 ne cite pas (Basic, Invariant, Reidemeister) interrogés par leurs déclarations réelles, murs nommés R2/R3, sorries réels (14) vs prose, miroir i18n byte-identique attesté par l'instrument canonique | 40 min |
+| KNOTS-01 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | Conway, les nœuds et la preuve de Piccirillo : le noeud de Conway (11n34), slice-genre et nombre de dénouement, contexte de la preuve (Piccirillo 2020, le noeud de Conway n'est pas slice) - hommage narratif | 40 min |
+| KNOTS-02 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | Invariants de nœuds : PD-codes, mouvements de Reidemeister, tricolorabilité de Fox, diagrammes bien formés - companion `knot_lean` (transfer forward #3000 sorry-free + backward #3124 partiel) | 60 min |
+| KNOTS-03 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | Companion formel du lake `knot_lean` en kernel python3 (kernel lean4-wsl gelé #11874) : les modules que Lean-17 ne cite pas (Basic, Invariant, Reidemeister) interrogés par leurs déclarations réelles, murs nommés R2/R3, sorries réels (14) vs prose, miroir i18n byte-identique attesté par l'instrument canonique | 40 min |
 
 ### Annexe méthodologique : bornes de concentration et inférence bayésienne (détection MIMO)
 
@@ -328,9 +328,9 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | GOL-08 | [JeuDeLaVie/GOL-08-Loi-II-Translateur-Life](JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`) |
 | GOL-09 | [JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
 | 17 | [Lean-17-Conway-Bridge-to-Knots-Python](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
-| KNOTS-01 | [Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | 14 | 5 | **NOUVEAU** (kernel `python3-lean`) |
-| KNOTS-02 | [Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | 27 | 5 | **NOUVEAU** (kernel `python3`) |
-| KNOTS-03 | [Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
+| KNOTS-01 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | 14 | 5 | **NOUVEAU** (kernel `python3-lean`) |
+| KNOTS-02 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | 27 | 5 | **NOUVEAU** (kernel `python3`) |
+| KNOTS-03 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19 | [Lean-19-Detection-MIMO-Index-Python](Lean-19-Detection-MIMO-Index-Python.ipynb) | 7 | 3 | **NOUVEAU** |
 | 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19c | [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
@@ -578,9 +578,7 @@ Lean/
 ├── Lean-13d-CHSH-Indeterminisme-Native.ipynb # Lean4 (WSL) kernel - pont CHSH <-> libre arbitre : modèle local déterministe, frontière état par état, conclusion d'indéterminisme
 ├── Lean-14-Finiteness-Derivatives.ipynb # Python kernel - dérivées symboliques de Brzozowski (finitude, matching linéaire)
 ├── Lean-14b-Finiteness-Lean-Companion.ipynb # Lean kernel - companion natif du lake finiteness_lean (7 déclarations citées)
-├── Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb # Python kernel - Conway, les nœuds et la preuve de Piccirillo (noeud de Conway)
-├── Noeuds/KNOTS-02-Invariants-Python.ipynb # Python kernel - invariants de nœuds (PD-codes, Reidemeister, Fox tricolorability), compagnon knot_lean
-├── Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb # Python kernel - companion formel knot_lean (modules non cités par 17b, murs R2/R3, miroir i18n)
+# Noeuds/ — déplacée sous SciencesCalcul/Mathematiques/Noeuds/, avec son lac knot_lean : Conway/Piccirillo, invariants et companion formel — [README](../../SciencesCalcul/Mathematiques/Noeuds/README.md)
 ├── Lean-20-Capstone-Digestions-Tao-Python.ipynb # Python kernel - escalier capstone vers la sous-série ANALYSE : digestion du travail formel de T. Tao, règle de chaîne, distance de Ruzsa
 ├── VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb # Python kernel - invariant ERC-20 (lecture statique du lake erc20_lean, Monte-Carlo)
 ├── VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb # Lean4 (WSL) kernel - ERC-20 natif (17 déclarations résolues par le kernel)
