@@ -8,7 +8,7 @@ pagetitle: "PhysiqueML — apprendre avec les lois physiques"
 
 ## Provenance et résultats honnêtes
 
-Le point de départ est le dépôt [Physics ML: The Classic Examples](https://github.com/ktgster/physics-informed-ml), dont le README et les sources sont archivés dans le gisement documentaire partagé. Ce dépôt amont est publié sous licence MIT. Son README signale aussi une adaptation de l'exemple « spiral » de `torchdiffeq` (copyright 2018 Ricky Tian Qi Chen, MIT) ; si cette adaptation est reprise dans un carnet CoursIA, son avis tiers doit accompagner ce carnet. La licence amont ne remplace ni les crédits aux auteurs des méthodes ni les avis de tiers.
+Le point de départ est le dépôt [Physics ML: The Classic Examples](https://github.com/ktgster/physics-informed-ml), dont le README et les sources de référence sont conservés hors du dépôt pour vérifier leur provenance. Ce dépôt amont est publié sous licence MIT. Son README signale aussi une adaptation de l'exemple « spiral » de `torchdiffeq` (copyright 2018 Ricky Tian Qi Chen, MIT) ; si cette adaptation est reprise dans un carnet CoursIA, son avis tiers doit accompagner ce carnet. La licence amont ne remplace ni les crédits aux auteurs des méthodes ni les avis de tiers.
 
 Les résultats présentés ici sont rejoués dans CoursIA avant publication ; ils ne sont pas repris comme s'ils avaient été mesurés dans notre environnement. Chaque carnet se termine par une lecture explicite de **ce que l'expérience permet de conclure**, notamment lorsque la méthode sous-performe ou que le résultat diffère de la source. Une concordance sur un exemple ne vaut pas validation générale de la méthode. Les conditions, paramètres, sorties et limites doivent rester visibles.
 
