@@ -14,6 +14,8 @@ Les extraits de journaux sont ceux, verbatim, lus dans les runs du 16/12
 (shard `Scripts Tests (CPU) (1)` du run 49669614468, tete `f0b2a188`).
 """
 
+import contextlib
+import io
 import pathlib
 import sys
 
@@ -150,3 +152,59 @@ def test_le_help_rend_un_code_nul_avec_usage():
         assert exit_code.code == 0
     else:
         raise AssertionError("--help doit quitter sur SystemExit")
+
+
+def test_le_rapport_affiche_le_remede():
+    """La sortie lue par l'agent doit porter le remede, pas seulement le verdict.
+
+    L'organe est lu par un tiers qui ne lit pas le code : un remede present
+    dans le JSON mais absent de l'ecran ne remede rien.
+    """
+    rows = organ.classify([TEST_UN], {TEST_UN}, base_verdict=True)
+    result = {
+        "pr": 1,
+        "head": "0" * 40,
+        "base_branch": "main",
+        "base_sources": [],
+        "base_verdict": True,
+        "classification": rows,
+        "counts": organ.summarize(rows),
+        "base_failing_tests": [],
+        "replay": {},
+    }
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        organ._print_report(result)
+    printed = buffer.getvalue()
+    assert "update-branch" in printed
+    assert "herite_de_la_base" in printed
+
+
+def test_le_remede_du_rouge_herite_est_update_branch_pas_un_rerun():
+    """Le remede du rouge `herite_de_la_base` est `gh pr update-branch`.
+
+    Mesure du 2026-12-16 (DM du coordinateur, 02:42Z) : `scripts-tests.yml`
+    checkout le commit de fusion calcule au declenchement de l'evenement ;
+    un rerun seul rejoue le MEME commit et resterait rouge. La fusion de base
+    sans conflit ne rearme pas le DWELL (git-workflow §9).
+
+    L'organe doit donc nommer le remede, pas seulement classer le verdict.
+    """
+    rows = organ.classify([TEST_UN], {TEST_UN}, base_verdict=True)
+    remede = rows[0]["remede"]
+    assert "update-branch" in remede
+    assert "rerun" in remede  # le texte explique pourquoi le rerun ne suffit pas
+
+
+def test_chaque_verdict_porte_son_remede():
+    """Les trois verdicts portent un remede distinct et non vide.
+
+    Un verdict sans remede rendrait l'organe muet sur le geste a faire --
+    exactement la faute que la relecture du coordinateur a relevee.
+    """
+    rows = organ.classify([TEST_UN, TEST_DEUX], {TEST_UN}, base_verdict=True)
+    remedes = {row["verdict"]: row["remede"] for row in rows}
+    assert set(remedes) == {"herite_de_la_base", "candidat_introduit_par_la_pr"}
+    for remede in remedes.values():
+        assert remede.startswith("remede : ")
+    assert remedes["herite_de_la_base"] != remedes["candidat_introduit_par_la_pr"]

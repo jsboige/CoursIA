@@ -50,6 +50,12 @@ Chaque test en echec de la PR est classe :
 ``inconnu``
     ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
 
+Chaque ligne porte aussi le **REMEDE** (``remede`` en JSON) : ce qu'il faut
+faire quand le gate est rouge. Pour ``herite_de_la_base``, le remede n'est pas
+le rerun mais ``gh pr update-branch`` -- le workflow checkout le commit de
+fusion calcule au declenchement de l'evenement, un rerun rejoue le meme commit
+et resterait rouge.
+
 Le verdict par defaut est **sans consequence** : l'organe mesure et nomme, il
 ne pose aucune retenue et ne bloque aucun merge (``--strict`` ne fait que
 changer le code de sortie).
@@ -89,6 +95,32 @@ RUN_JOB_URL = re.compile(r"/actions/runs/(\d+)(?:/job/(\d+))?")
 MAX_BASE_JOBS = 6
 #: Delai d'un rejeu local, en secondes.
 REPLAY_TIMEOUT = 1800
+
+#: Le REMEDE par verdict : ce qu'il faut faire quand le gate est rouge.
+#:
+#: Le cas `herite_de_la_base` est le plus utile, et son remede n'est pas
+#: evident : `scripts-tests.yml` checkout le commit de fusion calcule au
+#: declenchement de l'evenement, donc un rerun seul rejoue le MEME commit et
+#: resterait rouge (mesure du 2026-12-16, sur #32293 / #32367 / #32344 apres
+#: le merge de #32372). Le remede est `gh pr update-branch` : la fusion de
+#: base sans conflit ne rearme pas le DWELL et ne perime pas les approbations
+#: (git-workflow §9).
+REMEDES = {
+    "herite_de_la_base": (
+        "remede : `gh pr update-branch` -- le workflow checkout le commit de "
+        "fusion calcule au declenchement de l'evenement ; un rerun seul rejoue "
+        "le meme commit et resterait rouge (fusion de base sans conflit : le "
+        "DWELL n'est pas rearme, git-workflow §9)"
+    ),
+    "candidat_introduit_par_la_pr": (
+        "remede : corriger la cause dans la PR et rejouer -- le test echoue "
+        "avec la PR et pas sans elle"
+    ),
+    "inconnu": (
+        "remede : `--replay` (rejeu local sur la base) pour trancher ; "
+        "`--strict` ne fait alors que changer le code de sortie"
+    ),
+}
 
 
 def _add_sibling_paths() -> None:
@@ -187,7 +219,14 @@ def classify(
         else:
             verdict = "inconnu"
             reason = "la base n'a pas rendu de verdict exploitable sur ce test"
-        out.append({"test": test_id, "verdict": verdict, "raison": reason})
+        out.append(
+            {
+                "test": test_id,
+                "verdict": verdict,
+                "raison": reason,
+                "remede": REMEDES[verdict],
+            }
+        )
     return out
 
 
@@ -470,6 +509,7 @@ def analyse(
             if row["test"] in base_failures:
                 row["verdict"] = "herite_de_la_base"
                 row["raison"] = "le rejeu sur la base reproduit le meme echec"
+                row["remede"] = REMEDES["herite_de_la_base"]
             elif row["verdict"] == "candidat_introduit_par_la_pr":
                 row["raison"] = (
                     "le rejeu sur la base ne reproduit pas l'echec : le test "
@@ -509,6 +549,7 @@ def _print_report(result: dict) -> None:
     for row in result["classification"]:
         print(f"  [{row['verdict']}] {row['test']}")
         print(f"      {row['raison']}")
+        print(f"      {row.get('remede') or REMEDES.get(row['verdict'], '')}")
     print(
         "compte : "
         + ", ".join(f"{key} = {value}" for key, value in counts.items())
