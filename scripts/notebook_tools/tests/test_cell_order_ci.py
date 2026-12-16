@@ -225,26 +225,26 @@ class TestBaseRefMode:
         repo = tmp_path / "repo"
         (repo / "old").mkdir(parents=True)
 
-        def git(*args: str) -> _sp.CompletedProcess:
+        def _git(*args: str) -> _sp.CompletedProcess:
             return _sp.run(["git", "-C", str(repo), *args],
                            capture_output=True, check=True)
 
-        git("init", "-q")
-        git("config", "user.email", "test@example")
-        git("config", "user.name", "test")
-        git("config", "core.quotePath", "true")
+        _git("init", "-q")
+        _git("config", "user.email", "test@example")
+        _git("config", "user.name", "test")
+        _git("config", "core.quotePath", "true")
         (repo / "old" / "same.ipynb").write_bytes(_nb_bytes(_BAD))
-        git("add", "-A")
-        git("commit", "-qm", "base")
+        _git("add", "-A")
+        _git("commit", "-qm", "base")
 
         # Deplacement vers une destination accentuee (contenu identique -> R100).
         (repo / "Sciences").mkdir()
         (repo / "Sciences" / "Algèbre").mkdir()
-        git("mv", "old/same.ipynb", "Sciences/Algèbre/same.ipynb")
-        git("commit", "-qm", "move")
+        _git("mv", "old/same.ipynb", "Sciences/Algèbre/same.ipynb")
+        _git("commit", "-qm", "move")
 
-        base_ref = git("rev-parse", "HEAD~1").stdout.decode().strip()
-        return repo, git, base_ref, "Sciences/Algèbre/same.ipynb"
+        base_ref = _git("rev-parse", "HEAD~1").stdout.decode().strip()
+        return repo, _git, base_ref, "Sciences/Algèbre/same.ipynb"
 
     def test_renamed_blob_accented_destination_recognized(self, tmp_path, monkeypatch):
         # Contre-epreuve adjoint (reserve #32114) -- TEMOIN GIT REEL : avec
@@ -253,20 +253,17 @@ class TestBaseRefMode:
         # comparaison texte echouerait : le stock hérité serait traité comme
         # neuf. Le -z rend les chemins bruts.
         import cell_order_ci
-        import subprocess as _sp
 
-        repo, git, base_ref, head_path = self._make_moved_accented_repo(tmp_path)
+        repo, _git, base_ref, head_path = self._make_moved_accented_repo(tmp_path)
 
         # Le temoin du piege : sans -z, la destination est quotee en octal.
-        plain = _sp.run(["git", "-C", str(repo), "diff", "--name-status",
-                         "-M", base_ref, "HEAD"], capture_output=True, check=True)
+        plain = _git("diff", "--name-status", "-M", base_ref, "HEAD")
         plain_text = plain.stdout.decode("utf-8", "replace")
         assert "\\303" in plain_text, (
             "le temoin suppose core.quotePath=true : la destination accentuee "
             f"doit etre quotee en octal, recu {plain_text!r}")
         # Avec -z, le chemin brut est rendu.
-        z = _sp.run(["git", "-C", str(repo), "diff", "--name-status",
-                     "-M", "-z", base_ref, "HEAD"], capture_output=True, check=True)
+        z = _git("diff", "--name-status", "-M", "-z", base_ref, "HEAD")
         assert head_path in z.stdout.decode("utf-8")
 
         # La sonde recoit le renommage malgre la destination accentuee.
