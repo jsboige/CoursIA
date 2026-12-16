@@ -49,6 +49,14 @@ Chaque test en echec de la PR est classe :
     ``--replay``, le rejeu sur la base tranche.
 ``inconnu``
     ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
+``infra_pas_contenu``
+    le rouge **n'est pas** un echec de contenu : le gate nomme un check mort
+    sans verdict (mur de temps declare, annulation, runner perdu). Mesure du
+    2026-12-16 sur le rouge reel de #32389 : « checks that hit their declared
+    timeout-minutes: Scripts Tests (CPU) (2) (cancelled, 47m29s, declared
+    timeout-minutes: 44) » — aucun test n'y est nomme, et un organe limite aux
+    identifiants pytest y reste muet. Le remede est alors celui que le gate
+    lui-meme ecrit : relancer la jambe **enfant**, jamais le gate (#15905).
 
 Chaque ligne porte aussi le **REMEDE** (``remede`` en JSON) : ce qu'il faut
 faire quand le gate est rouge. Pour ``herite_de_la_base``, le remede n'est pas
@@ -91,6 +99,38 @@ FAILED_ID = re.compile(r"\b(?:FAILED|ERROR)\s+([^\s:]+\.py::[^\s]+)")
 #: Run et job encodes dans l'URL d'un check-run : ``/actions/runs/<run>/job/<job>``.
 RUN_JOB_URL = re.compile(r"/actions/runs/(\d+)(?:/job/(\d+))?")
 
+#: Verdict d'un rouge qui n'est **pas** un echec de contenu.
+#:
+#: Mesure du 2026-12-16 sur le rouge reel de #32389 : le `PR gate` y a echoue
+#: sur « checks that hit their declared timeout-minutes: Scripts Tests (CPU) (2)
+#: (cancelled, 47m29s, declared timeout-minutes: 44) ». Aucun test en echec
+#: n'y est nomme : la jambe est morte d'infra (mur de temps), pas de code. Un
+#: organe limite aux identifiants pytest y reste **muet** -- c'est ce qui a ete
+#: mesure avant correction (classification vide sur un rouge reel).
+VERDICT_INFRA = "infra_pas_contenu"
+
+#: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+#: Clauses du verdict du gate (forme emise par `scripts/ci/pr_gate_verdict.py`).
+GATE_CLAUSE_FAILING = re.compile(r"failing checks:\s*(.+?)(?:;|$)", re.S)
+GATE_CLAUSE_TIMEOUT = re.compile(
+    r"checks that hit their declared timeout-minutes:\s*(.+?)\s*--\s*rerunning the gate",
+    re.S,
+)
+GATE_CLAUSE_UNCONCLUDED = re.compile(
+    r"checks that never concluded \(.*?\):\s*(.+?)(?:;|$)", re.S
+)
+#: Entree de check annotee par le gate : ``<nom> (<conclusion>, <duree>)`` --
+#: la forme exacte est celle de `pr_gate_verdict.py` (``classify`` l'ecrit,
+#: ``_UNCONCLUDED_ENTRY_RE`` la relit).
+GATE_CHECK_ENTRY = re.compile(
+    r"(?:^|;\s*|,\s*)(?P<name>[^,;]+?)\s*\("
+    r"(?P<conclusion>cancelled|timed_out|stale|startup_failure|failure|action_required)"
+    r"(?:,\s*(?P<duration>\d+m\d{2}s|\d+h\d{2}m))?"
+    r"(?:,\s*declared timeout-minutes:\s*(?P<limit>\d+))?\)"
+)
+
 #: Borne de travail : combien de jambes rouges de la base on ouvre.
 MAX_BASE_JOBS = 6
 #: Delai d'un rejeu local, en secondes.
@@ -119,6 +159,11 @@ REMEDES = {
     "inconnu": (
         "remede : `--replay` (rejeu local sur la base) pour trancher ; "
         "`--strict` ne fait alors que changer le code de sortie"
+    ),
+    VERDICT_INFRA: (
+        "remede : relancer la jambe ENFANT (`gh run rerun <run_id de l'enfant>`), "
+        "jamais le gate -- le gate relit le meme check-run fige, il ne rejoue "
+        "rien (#15905) ; le journal du gate nomme lui-meme ce remede"
     ),
 }
 
@@ -178,6 +223,115 @@ def parse_failing_tests(log: str) -> list[str]:
     return list(seen)
 
 
+def parse_gate_checks(log: str) -> dict:
+    """Checks que le gate nomme dans son propre verdict.
+
+    Le gate ne tient pas de tests en echec : il tient des **CHECKS** en echec.
+    Les trois clauses qu'il emet (`scripts/ci/pr_gate_verdict.py`, ligne 553 et
+    suivantes) sont relues ici :
+
+    * ``failing checks: A, B`` -- des checks rouges de contenu ;
+    * ``checks that hit their declared timeout-minutes: C (cancelled, 47m29s,
+      declared timeout-minutes: 44)`` -- un check mort de son mur ;
+    * ``checks that never concluded (...): D`` -- un check annule sans verdict.
+
+    Les deux dernieres formes ne sont **pas** des echecs de contenu : aucun
+    test n'a echoue, le code de la PR n'est pas mis en cause. Les separer est
+    ce qui manquait a l'organe (mesure du 2026-12-16 sur #32389 : la
+    classification etait vide sur un rouge reel).
+
+    Rend ``{"failing": [...], "timed_out": [...], "unconcluded": [...]}`` ;
+    chaque entree est ``{"name", "conclusion", "duration", "limit"}``.
+    """
+    text = ANSI.sub("", log or "")
+
+    def entries(clause: re.Pattern[str]) -> list[dict]:
+        match = clause.search(text)
+        if not match:
+            return []
+        out: list[dict] = []
+        for entry in GATE_CHECK_ENTRY.finditer(match.group(1)):
+            out.append(
+                {
+                    "name": entry.group("name").strip(),
+                    "conclusion": entry.group("conclusion"),
+                    "duration": entry.group("duration") or "",
+                    "limit": entry.group("limit") or "",
+                }
+            )
+        return out
+
+    return {
+        "failing": entries(GATE_CLAUSE_FAILING),
+        "timed_out": entries(GATE_CLAUSE_TIMEOUT),
+        "unconcluded": entries(GATE_CLAUSE_UNCONCLUDED),
+    }
+
+
+def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> list[dict]:
+    """Classe les CHECKS rouges que le gate nomme, quand il n'y a pas de test.
+
+    Trois cas, dans cet ordre :
+
+    * le check est mort sans verdict (mur de temps, annulation) : le rouge
+      n'est **pas** de contenu -- ``infra_pas_contenu``, et le remede est
+      celui que le gate lui-meme ecrit ;
+    * le meme check est rouge dans le run de la base : ``herite_de_la_base`` ;
+    * sinon, si la base a rendu un verdict : ``candidat_introduit_par_la_pr`` ;
+    * sinon : ``inconnu``.
+    """
+    base_names = {
+        entry["name"]
+        for key in ("failing", "timed_out", "unconcluded")
+        for entry in base_checks.get(key, [])
+    }
+    rows: list[dict] = []
+    for key in ("timed_out", "unconcluded"):
+        for entry in pr_checks.get(key, []):
+            rows.append(
+                {
+                    "test": entry["name"],
+                    "kind": "check",
+                    "verdict": VERDICT_INFRA,
+                    "raison": (
+                        f"le gate nomme « {entry['name']} » ({entry['conclusion']}"
+                        + (f", {entry['duration']}" if entry["duration"] else "")
+                        + (f", timeout declare {entry['limit']} min"
+                           if entry["limit"] else "")
+                        + ") sans verdict de contenu : la jambe est morte "
+                        "d'infra, aucun test n'a echoue"
+                    ),
+                    "remede": REMEDES[VERDICT_INFRA],
+                    "cause": entry["conclusion"],
+                }
+            )
+    for entry in pr_checks.get("failing", []):
+        name = entry["name"]
+        if name in base_names:
+            verdict = "herite_de_la_base"
+            reason = "le meme check est rouge dans le run de la base"
+        elif base_verdict:
+            verdict = "candidat_introduit_par_la_pr"
+            reason = (
+                "le check est rouge ici et ne l'est pas dans le run de la base ; "
+                "la base a pu ne pas l'exercer -- le rejeu local tranche"
+            )
+        else:
+            verdict = "inconnu"
+            reason = "la base n'a pas rendu de verdict exploitable sur ce check"
+        rows.append(
+            {
+                "test": name,
+                "kind": "check",
+                "verdict": verdict,
+                "raison": reason,
+                "remede": REMEDES[verdict],
+                "cause": entry["conclusion"],
+            }
+        )
+    return rows
+
+
 def parse_run_id(details_url: str) -> int | None:
     """Identifiant de run dans l'URL d'un check-run, ou None."""
     match = RUN_JOB_URL.search(details_url or "")
@@ -222,6 +376,7 @@ def classify(
         out.append(
             {
                 "test": test_id,
+                "kind": "test",
                 "verdict": verdict,
                 "raison": reason,
                 "remede": REMEDES[verdict],
@@ -236,6 +391,7 @@ def summarize(classification: list[dict]) -> dict:
         "herite_de_la_base": 0,
         "candidat_introduit_par_la_pr": 0,
         "inconnu": 0,
+        VERDICT_INFRA: 0,
     }
     for row in classification:
         counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1
@@ -314,19 +470,36 @@ def failing_tests_of_run(run_id: int, max_jobs: int = MAX_BASE_JOBS) -> tuple[se
     d'echec de test. La lecture est bornee par ``max_jobs`` : un run de la base
     peut avoir plusieurs jambes rouges, et un journal de shard pese 200 Ko.
     """
+    tests, verdict, _checks = run_evidence(run_id, max_jobs)
+    return tests, verdict
+
+
+def run_evidence(
+    run_id: int, max_jobs: int = MAX_BASE_JOBS
+) -> tuple[set[str], bool, dict]:
+    """Preuves d'un run : (tests en echec, le run a-t-il rendu un verdict, checks du gate).
+
+    Les trois lectures partagent **un seul** passage de journaux : un shard de
+    200 Ko n'est pas lu deux fois pour la meme question.
+    """
     jobs = read_run_jobs(run_id)
     verdict = bool(jobs)
     tests: set[str] = set()
+    checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
     for job in [job for job in jobs if (job.get("conclusion") or "") in RED][:max_jobs]:
         job_id = job.get("id")
         if not job_id:
             continue
         try:
-            tests.update(parse_failing_tests(read_job_log(int(job_id))))
+            log = read_job_log(int(job_id))
         except RuntimeError:
             verdict = False
             break
-    return tests, verdict
+        tests.update(parse_failing_tests(log))
+        parsed = parse_gate_checks(log)
+        for key in checks:
+            checks[key].extend(parsed[key])
+    return tests, verdict, checks
 
 
 def base_run_for(workflow_path: str, base_branch: str) -> int | None:
@@ -439,22 +612,37 @@ def analyse(
 
     pr_tests: list[str] = []
     pr_jobs: list[dict] = []
+    pr_checks: dict[str, list[dict]] = {
+        "failing": [],
+        "timed_out": [],
+        "unconcluded": [],
+    }
     for name, leg in sorted(reds.items()):
         job_id = parse_job_id(leg.get("details_url") or "")
         run_id = parse_run_id(leg.get("details_url") or "")
         failing: list[str] = []
+        checks: dict[str, list[dict]] = {
+            "failing": [],
+            "timed_out": [],
+            "unconcluded": [],
+        }
         if job_id:
             try:
-                failing = parse_failing_tests(read_job_log(job_id))
+                log = read_job_log(job_id)
             except RuntimeError:
-                failing = []
+                log = ""
+            failing = parse_failing_tests(log)
+            checks = parse_gate_checks(log)
         pr_tests.extend(failing)
+        for key in pr_checks:
+            pr_checks[key].extend(checks[key])
         pr_jobs.append(
             {
                 "name": name,
                 "job_id": job_id,
                 "run_id": run_id,
                 "failing_tests": failing,
+                "gate_checks": checks,
                 "url": leg.get("details_url") or "",
             }
         )
@@ -467,6 +655,11 @@ def analyse(
     base_tests: set[str] = set()
     base_verdict = False
     base_sources: list[dict] = []
+    base_checks: dict[str, list[dict]] = {
+        "failing": [],
+        "timed_out": [],
+        "unconcluded": [],
+    }
     workflows: list[str] = []
     for job in pr_jobs:
         if not job["run_id"]:
@@ -484,15 +677,19 @@ def analyse(
         if not base_run:
             base_sources.append({"workflow": path, "run": None, "verdict": False})
             continue
-        tests, verdict = failing_tests_of_run(base_run)
+        tests, verdict, checks = run_evidence(base_run)
         base_tests |= tests
         base_verdict = base_verdict or verdict
+        for key in base_checks:
+            base_checks[key].extend(checks[key])
         base_sources.append(
             {"workflow": path, "run": base_run, "verdict": verdict,
-             "failing_tests": sorted(tests)}
+             "failing_tests": sorted(tests),
+             "gate_checks": checks}
         )
 
     classification = classify(pr_tests, base_tests, base_verdict)
+    classification += classify_checks(pr_checks, base_checks, base_verdict)
 
     replay: dict[str, list[str]] = {}
     if with_replay:
@@ -500,10 +697,15 @@ def analyse(
             row["test"].split("::", 1)[0]
             for row in classification
             if row["verdict"] != "herite_de_la_base"
+            and row.get("kind") == "test"
         }
         replay = replay_on_base(base_ref, sorted(candidates))
         for row in classification:
             if row["verdict"] == "herite_de_la_base":
+                continue
+            if row.get("kind") != "test":
+                # Un check n'a pas de fichier de test a rejouer : le rejeu ne
+                # peut rien dire de lui (il est tranche par la lecture du gate).
                 continue
             base_failures = replay.get(row["test"].split("::", 1)[0], [])
             if row["test"] in base_failures:
@@ -544,7 +746,9 @@ def _print_report(result: dict) -> None:
         + ("rendu" if result["base_verdict"] else "ABSENT (aucune base exploitable)")
     )
     if not result["classification"]:
-        print("aucun test en echec releve sur les jambes rouges de la PR")
+        print(
+            "aucun test ni check en echec releve sur les jambes rouges de la PR"
+        )
         return
     for row in result["classification"]:
         print(f"  [{row['verdict']}] {row['test']}")

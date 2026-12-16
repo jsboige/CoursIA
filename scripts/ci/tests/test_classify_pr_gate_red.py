@@ -208,3 +208,117 @@ def test_chaque_verdict_porte_son_remede():
     for remede in remedes.values():
         assert remede.startswith("remede : ")
     assert remedes["herite_de_la_base"] != remedes["candidat_introduit_par_la_pr"]
+
+
+# --------------------------------------------------------------------------
+# Le gate nomme des CHECKS, pas des tests -- cas reel mesure le 16/12 (#32389)
+# --------------------------------------------------------------------------
+#: Verbatim de la ligne de verdict du `PR gate` du run 49696575279 (job
+#: 153083214088), lue le 2026-12-16 a 02:53Z sur le rouge de #32389. Le gate y
+#: nomme un check mort de son mur declare, et AUCUN test en echec.
+JOURNAL_GATE_REEL = """2026-12-16T02:46:09.3762058Z ##[error][pr-gate] FAIL -- checks that hit their declared timeout-minutes: Scripts Tests (CPU) (2) (cancelled, 47m29s, declared timeout-minutes: 44) -- rerunning the gate re-reads the same frozen check-run: rerun the CHILD run that owns the job (gh run rerun <id>), never the gate (#15905)
+2026-12-16T02:46:09.3801187Z [pr-gate] FAIL -- checks that hit their declared timeout-minutes: Scripts Tests (CPU) (2) (cancelled, 47m29s, declared timeout-minutes: 44) -- rerunning the gate re-reads the same frozen check-run: rerun the CHILD run that owns the job (gh run rerun <id>), never the gate (#15905)
+"""
+
+
+def test_le_verdict_du_gate_nomme_le_check_mort():
+    """Le gate nomme un CHECK, pas un test : le parsing doit le lire.
+
+    Controle negatif du controle positif : le journal reel ne contient
+    aucun identifiant pytest, donc un organe limite aux tests y est muet.
+    """
+    assert organ.parse_failing_tests(JOURNAL_GATE_REEL) == []
+    checks = organ.parse_gate_checks(JOURNAL_GATE_REEL)
+    assert len(checks["timed_out"]) == 1
+    entry = checks["timed_out"][0]
+    assert entry["name"] == "Scripts Tests (CPU) (2)"
+    assert entry["conclusion"] == "cancelled"
+    assert entry["duration"] == "47m29s"
+    assert entry["limit"] == "44"
+    assert checks["failing"] == []
+    assert checks["unconcluded"] == []
+
+
+def test_un_check_mort_sans_verdict_est_classe_infra_pas_contenu():
+    """Un check mort de son mur n'est pas un echec de contenu.
+
+    C'est le cas mesure sur le rouge reel de #32389 : le verdict est
+    `infra_pas_contenu`, et son remede est le rerun de la jambe ENFANT --
+    jamais celui du gate (le gate relit le meme check-run fige, #15905).
+    """
+    checks = organ.parse_gate_checks(JOURNAL_GATE_REEL)
+    rows = organ.classify_checks(checks, {"failing": [], "timed_out": [], "unconcluded": []}, True)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["verdict"] == organ.VERDICT_INFRA
+    assert row["test"] == "Scripts Tests (CPU) (2)"
+    assert "timeout declare 44 min" in row["raison"]
+    assert "gh run rerun" in row["remede"]
+    assert "jamais le gate" in row["remede"]
+
+
+def test_le_compte_par_verdict_connait_le_verdict_infra():
+    rows = organ.classify_checks(
+        organ.parse_gate_checks(JOURNAL_GATE_REEL),
+        {"failing": [], "timed_out": [], "unconcluded": []},
+        True,
+    )
+    counts = organ.summarize(rows)
+    assert counts[organ.VERDICT_INFRA] == 1
+
+
+def test_un_check_rouge_des_deux_cotes_est_herite():
+    """Meme check rouge sur la PR et sur la base : le rouge n'est pas a la PR."""
+    pr = {"failing": [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure",
+                       "duration": "1m2s", "limit": ""}], "timed_out": [], "unconcluded": []}
+    base = {"failing": [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure",
+                         "duration": "1m2s", "limit": ""}], "timed_out": [], "unconcluded": []}
+    rows = organ.classify_checks(pr, base, True)
+    assert [row["verdict"] for row in rows] == ["herite_de_la_base"]
+    assert "update-branch" in rows[0]["remede"]
+
+
+def test_un_check_rouge_seulement_ici_est_un_candidat():
+    pr = {"failing": [{"name": "Scripts Tests (CPU) (3)", "conclusion": "failure",
+                       "duration": "1m2s", "limit": ""}], "timed_out": [], "unconcluded": []}
+    base = {"failing": [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure",
+                         "duration": "1m2s", "limit": ""}], "timed_out": [], "unconcluded": []}
+    rows = organ.classify_checks(pr, base, True)
+    assert [row["verdict"] for row in rows] == ["candidat_introduit_par_la_pr"]
+
+
+def test_les_codes_ansi_du_journal_ne_brouillent_pas_la_lecture():
+    """Le journal du gate porte des codes couleur autour de ses segments."""
+    log = (
+        "2026-12-16T02:46:09.3762058Z \x1b[36;1m[pr-gate]\x1b[0m "
+        "\x1b[36;1mFAIL -- \x1b[0mfailing checks: Validation notebooks (PR) "
+        "(failure, 3m04s)\n"
+    )
+    checks = organ.parse_gate_checks(log)
+    assert checks["failing"][0]["name"] == "Validation notebooks (PR)"
+    assert checks["failing"][0]["conclusion"] == "failure"
+
+
+def test_un_check_annule_sans_verdict_est_aussi_infra():
+    """« checks that never concluded » : annule sans verdict, pas un echec."""
+    log = (
+        "[pr-gate] FAIL -- checks that never concluded (rerun the CHILD run -- "
+        "the cause is not established from the check-run alone): "
+        "Scripts Tests (CPU) (2) (cancelled, 12m03s)\n"
+    )
+    checks = organ.parse_gate_checks(log)
+    assert checks["unconcluded"][0]["name"] == "Scripts Tests (CPU) (2)"
+    rows = organ.classify_checks(checks, {"failing": [], "timed_out": [], "unconcluded": []}, True)
+    assert rows[0]["verdict"] == organ.VERDICT_INFRA
+
+
+def test_le_rejeu_ne_porte_sur_que_les_tests():
+    """Un check n'a pas de fichier de test : le rejeu local ne peut rien dire."""
+    checks = organ.parse_gate_checks(JOURNAL_GATE_REEL)
+    rows = organ.classify_checks(checks, {"failing": [], "timed_out": [], "unconcluded": []}, True)
+    candidats = {
+        row["test"].split("::", 1)[0]
+        for row in rows
+        if row["verdict"] != "herite_de_la_base" and row.get("kind") == "test"
+    }
+    assert candidats == set()
