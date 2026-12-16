@@ -14,7 +14,7 @@ Ce tableau est un **signal**, pas un verdict : retirer, fusionner ou deplacer un
 |---|---|---|---|---|---|
 | `arrow` | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean` | `arrow_impossibility` | `MyIA.AI.Notebooks/GameTheory/lean_game_defs` | 0.27 | `arrow` |
 | `sen_impossibility` | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean` | `sen_impossibility` | `MyIA.AI.Notebooks/GameTheory/lean_game_defs` | 0.29 | `sen` |
-| `one_sub_pow_le_exp` | `MyIA.AI.Notebooks/ML/learning_theory_lean` | `one_sub_pow_le_exp_mul` | `MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean` | 0.46 | `exp`, `le`, `one`, `pow`, `sub` |
+| `one_sub_pow_le_exp` | `MyIA.AI.Notebooks/ML/learning_theory_lean` | `one_sub_pow_le_exp_mul` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean` | 0.43 | `exp`, `le`, `one`, `pow`, `sub` |
 
 ### Paires faibles — terme de nom commun, docstrings eloignees
 
@@ -33,7 +33,7 @@ Detail des paires (fichier et declaration) :
 
 - **1.00** -- `arrow` (MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean) et `arrow_impossibility` (MyIA.AI.Notebooks/GameTheory/lean_game_defs/SocialChoice.lean) -- nom 1.00 / docstring 0.27 / enonce 0.08 / termes arrow
 - **1.00** -- `sen_impossibility` (MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Sen.lean) et `sen_impossibility` (MyIA.AI.Notebooks/GameTheory/lean_game_defs/SocialChoice.lean) -- nom 1.00 / docstring 0.29 / enonce 0.09 / termes sen
-- **1.00** -- `one_sub_pow_le_exp` (MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound.lean) et `one_sub_pow_le_exp_mul` (MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Converse.lean) -- nom 1.00 / docstring 0.46 / enonce 0.33 / termes exp, le, one, pow, sub
+- **1.00** -- `one_sub_pow_le_exp` (MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound.lean) et `one_sub_pow_le_exp_mul` (MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse.lean) -- nom 1.00 / docstring 0.43 / enonce 0.33 / termes exp, le, one, pow, sub
 - **1.00** -- `jumpCapturedF_reconstruction_of_still_life` (MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/HashlifeMarginFragment.lean) et `reconstruction` (MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/Sensitivity/Fourier.lean) -- nom 1.00 / docstring 0.03 / enonce 0.00 / termes reconstruction
 - **1.00** -- `jumpCapturedF_reconstruction_of_period` (MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/HashlifeMarginFragment.lean) et `reconstruction` (MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/Sensitivity/Fourier.lean) -- nom 1.00 / docstring 0.03 / enonce 0.00 / termes reconstruction
 - **1.00** -- `jumpCapturedF_reconstruction_of_period_mod` (MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/HashlifeMarginFragment.lean) et `reconstruction` (MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/Sensitivity/Fourier.lean) -- nom 1.00 / docstring 0.03 / enonce 0.00 / termes reconstruction
