@@ -361,11 +361,16 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/curriculum/trading.md",
     PYODIDE_MD,
     PYODIDE_TSV,
+    "docs/reference/lean-theorem-duplicates.md",
+    "docs/reference/lean-material-map.md",
+    "docs/reference/lean-notebook-lake-map.md",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
     "chemin-exact-ia-symbolique", "chemin-exact-recherche", "chemin-exact-trading",
     "census-pyodide-md", "census-pyodide-tsv",
+    "page-lean-theorem-duplicates", "page-lean-material-map",
+    "page-lean-notebook-lake-map",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
@@ -378,8 +383,10 @@ def test_un_artefact_derive_est_exclu(chemin):
     "docs/reference/genai-services.md",
     "docs/reference/rename-ledger.tsv",
     "scripts/results/arxiv_rescan_2026-09-27.json",
+    "docs/reference/lean-material-map-notes.md",
 ], ids=[
     "page-voisine", "reference-voisine", "rename-ledger", "artefact-date",
+    "page-lean-voisine",
 ])
 def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     """TEMOIN NEGATIF : l'exclusion des derives ne deborde pas sur les
@@ -403,11 +410,13 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+    ".github/workflows/manifest-description-visuelle-gate.yml",
+    "scripts/notebook_tools/detect_manifest_field.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",
     "rapport-gele", "artefact-date", "fixtures-figees", "organe-soeur",
     "test-organe-soeur", "test-outil-renommage", "registre-exemptions",
-    "baseline-citations",
+    "baseline-citations", "mention-generique-glob", "mention-generique-code",
 ])
 def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     """Un registre d'historique porte par DEFINITION des chemins passes : le
@@ -428,13 +437,14 @@ def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     "scripts/tests/baseline_nb_nav_coverage.json",
     "scripts/tests/baseline_cited_paths_un_autre.json",
     "scripts/ci/extraction_orphans_un_autre.py",
+    "scripts/notebook_tools/detect_manifest_field_un_autre.py",
 ], ids=[
     "consommateur-vivant", "suffixe-plan-hors-chemin-exact",
     "suffixe-plan-n-importe-ou", "rapport-voisin", "fixture-non-snapshot",
     "results-sans-date", "date-hors-results",
     "outil-renommage", "test-voisin-de-l-outil-renommage",
     "baseline-navigation-vivante", "baseline-citations-voisine",
-    "registre-exemptions-voisin",
+    "registre-exemptions-voisin", "mention-generique-voisine",
 ])
 def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     """TEMOIN NEGATIF : l'exemption est BORNEE (chemin exact pour le plan,

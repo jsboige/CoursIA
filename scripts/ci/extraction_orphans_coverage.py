@@ -79,6 +79,15 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/curriculum/trading.md",
     "docs/reference/pyodide-eligibilite.md",
     "docs/reference/pyodide-refus.tsv",
+    # Les trois pages Lean derivees de docs/reference (#28841 t2, #30822) :
+    # regenerees sur main par derived-pages-cron.yml ; une branche qui deplace
+    # un carnet ne les aligne pas (meme regle que le census Pyodide). Mesure
+    # #17417 : `lean-notebook-lake-map.md` citait encore
+    # `SymbolicAI/SymbolicLearning/SL-01b-...` (1 constat). `Lean/README.md`
+    # n'est pas ajoute : la garde le garde comme temoin negatif.
+    "docs/reference/lean-theorem-duplicates.md",
+    "docs/reference/lean-material-map.md",
+    "docs/reference/lean-notebook-lake-map.md",
 })
 
 
@@ -134,6 +143,42 @@ EXCLUDED_FILES = frozenset({
     # Faux positif mesure sur #31902 (forme `tail`, 2 constats).
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+})
+
+
+# Mentions GENERIQUES d'une queue partagee (mesurees sur #17417, deplacement de
+# SymbolicAI/SymbolicLearning : 38 constats, forme `tail`). La queue
+# `readme/MANIFEST.md` (ou `_archive/README.md`) est portee par plusieurs
+# fichiers de l'arbre ; ces consommateurs la citent SANS designer le fichier
+# deplace : glob `**/assets/readme/MANIFEST.md`, commentaires/exemples de
+# doc et de test, MANIFESTs de series voisines, scripts d'archive, rapport
+# d'audit. Aucune edition honnete ne les fait resoudre ; chemins exacts, pour
+# que le reste de chaque fichier ne perde pas la garde des autres deplacements.
+GENERIC_TAIL_MENTIONS = frozenset({
+    ".github/workflows/manifest-description-visuelle-gate.yml",
+    "MyIA.AI.Notebooks/GenAI/Video/assets/readme/MANIFEST.md",
+    "MyIA.AI.Notebooks/Probas/assets/readme/MANIFEST.md",
+    "MyIA.AI.Notebooks/README.md",
+    "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/assets/readme/MANIFEST.md",
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/README.md",
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md",
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6003.md",
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6008.md",
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6014.md",
+    "docs/audit/workflow-path-filters/latest.json",
+    "docs/ict/ict14-freenergy-note-de-conception.md",
+    "scripts/ci/check_extraction_orphans.py",
+    "scripts/notebook_tools/README.md",
+    "scripts/notebook_tools/_archive/c786_insert_lean_descvisuelle.py",
+    "scripts/notebook_tools/check_prose_quantitative_claims.py",
+    "scripts/notebook_tools/detect_cjk_residue.py",
+    "scripts/notebook_tools/detect_manifest_field.py",
+    "scripts/notebook_tools/detect_paragraph_length.py",
+    "scripts/notebook_tools/tests/test_check_readme_series_form.py",
+    "scripts/notebook_tools/tests/test_detect_manifest_field.py",
+    "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py",
+    "scripts/tests/test_check_extraction_orphans.py",
+    "scripts/tests/test_extraction_orphans_coverage.py",
 })
 
 
@@ -291,7 +336,8 @@ def is_historical_record(path: str, today: date) -> bool:
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus, ni, par chemin exact,
     le test de l'outil de renommage, le registre d'exemptions de cette garde
-    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES).
+    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES), ni les
+    mentions generiques d'une queue partagee (GENERIC_TAIL_MENTIONS).
 
     Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
     (cf. is_dated_results_artifact, qui recoit le jour courant -- injecte
@@ -308,7 +354,7 @@ def is_historical_record(path: str, today: date) -> bool:
         return True
     if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
         return True
-    return path in EXCLUDED_FILES
+    return path in EXCLUDED_FILES or path in GENERIC_TAIL_MENTIONS
 
 
 def notebook_living_text(blob: str) -> str:
