@@ -21,6 +21,29 @@ analyse = charger("sc2b_analyse_agentique", DOSSIER / "sc2b_analyse.py")
 experience = charger("sc2b_experience_agentique", DOSSIER / "sc2b_experience.py")
 
 
+def test_facade_route_l_alias_servi_par_le_moteur_qwen4(monkeypatch):
+    monkeypatch.setenv("CLAUDISH_BASE_URL", "https://models.example.invalid/v1")
+    monkeypatch.setenv("CLAUDISH_PROXY_KEY", "test-key-not-a-secret")
+
+    config = experience.config_llm()
+
+    assert config.model == "qwen3.6-35b-a3b"
+    assert config.base_url == "https://models.example.invalid/v1"
+    assert config.api_key == "test-key-not-a-secret"
+
+
+def test_facade_refuse_configuration_incomplete(monkeypatch):
+    monkeypatch.setenv("CLAUDISH_BASE_URL", "https://models.example.invalid/v1")
+    monkeypatch.delenv("CLAUDISH_PROXY_KEY", raising=False)
+
+    try:
+        experience.config_llm()
+    except ValueError as exc:
+        assert "CLAUDISH_BASE_URL et CLAUDISH_PROXY_KEY" in str(exc)
+    else:
+        raise AssertionError("Une configuration Claudish incomplète doit être refusée")
+
+
 def test_ecarts_reference_et_erreurs_outil_sont_separes():
     episodes = [
         {
