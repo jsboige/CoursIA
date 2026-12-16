@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19187,
-            "densite": 1598,
+            "prose_chars": 19196,
+            "densite": 1599,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -98,7 +98,7 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20184,
+            "prose_chars": 20193,
             "densite": 1682,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
@@ -111,27 +111,53 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
-            "prerequis": 3,
+            "prerequis": 2,
             "outillage": 2,
             "autonomie": 3
           },
-          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
+          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 19,
-            "cellules_md": 34,
-            "prose_chars": 41356,
-            "densite": 2176,
+            "cellules_code": 16,
+            "cellules_md": 30,
+            "prose_chars": 29985,
+            "densite": 1874,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
               "api": false,
-              "cloud": false,
               "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). Forward/Viterbi sont C# ; Python.NET et CPython donnent accès aux vrais témoins hmmlearn/NLTK et ajoutent une configuration tierce (O3).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 16,
+            "cellules_md": 30,
+            "prose_chars": 29937,
+            "densite": 1871,
+            "densite_plancher": 1200,
+            "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
               "wsl": false
             }
           }
@@ -150,8 +176,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29809,
-            "densite": 1753,
+            "prose_chars": 29850,
+            "densite": 1755,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -176,8 +202,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 29874,
-            "densite": 1757,
+            "prose_chars": 29915,
+            "densite": 1759,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -189,49 +215,23 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
-            "prerequis": 2,
+            "prerequis": 3,
             "outillage": 2,
             "autonomie": 3
           },
-          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
+          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 29998,
-            "densite": 1874,
+            "cellules_code": 19,
+            "cellules_md": 34,
+            "prose_chars": 41376,
+            "densite": 2177,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
-            "exigences": {
-              "api": false,
-              "gpu": false,
-              "cloud": false,
-              "wsl": false
-            }
-          }
-        },
-        {
-          "path": "MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb",
-          "difficulte": "D3",
-          "recherche": "R2",
-          "criteres": {
-            "prerequis": 2,
-            "outillage": 3,
-            "autonomie": 3
-          },
-          "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). Forward/Viterbi sont C# ; Python.NET et CPython donnent accès aux vrais témoins hmmlearn/NLTK et ajoutent une configuration tierce (O3).",
-          "mesures": {
-            "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 29950,
-            "densite": 1871,
-            "densite_plancher": 1200,
-            "kernel": ".NET (C#)",
             "exigences": {
               "api": false,
               "gpu": false,
@@ -254,8 +254,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19802,
-            "densite": 1414,
+            "prose_chars": 19817,
+            "densite": 1415,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 32,
-            "prose_chars": 20318,
-            "densite": 1269,
+            "prose_chars": 20346,
+            "densite": 1271,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -514,8 +514,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16870,
-            "densite": 1533,
+            "prose_chars": 17247,
+            "densite": 1567,
             "densite_plancher": 1200,
             "kernel": "Python3",
             "exigences": {
@@ -540,10 +540,36 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16517,
-            "densite": 1501,
+            "prose_chars": 16931,
+            "densite": 1539,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 2
+          },
+          "justification": "Les exercices 'regrouper les sens par catégorie', 'classer des paires selon une mesure' et 'écarter les mots affectifs niés' adaptent des fonctions guidées par un indice ; le troisième demande en plus de construire un contre-exemple à la fenêtre de négation (A2). La hiérarchie de WordNet, les mesures à contenu informationnel (Resnik, Lin) et la PPMI du carnet 07 forment des prérequis de licence (P2). La confrontation entre similarité de dictionnaire et similarité distributionnelle rend des écarts mesurés sur un vocabulaire fixé ; elle ne pose pas de question ouverte (R1). NLTK, le corpus WordNet et le module multilingue OMW sont effectivement invoqués et à télécharger (O2).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 15,
+            "cellules_md": 27,
+            "prose_chars": 31444,
+            "densite": 2096,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
             "exigences": {
               "api": false,
               "gpu": false,

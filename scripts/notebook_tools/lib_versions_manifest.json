@@ -77,13 +77,7 @@
       "ecosystem": "nuget",
       "canonical": "33.0.1",
       "canonical_source": "manifest",
-      "divergences": [
-        {
-          "version": "27.1.1",
-          "decision": "to_converge",
-          "reason": "Ecart non justifie : aucune dependance documentee a CsvHelper 27.x dans le depot, donc l'ecart est classe « a converger ». Suivi : #27787."
-        }
-      ]
+      "divergences": []
     },
     {
       "id": "mealpy",
