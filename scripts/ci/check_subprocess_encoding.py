@@ -76,10 +76,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # T3-c (#25366) : le probe a ete reloge dans scripts/audit/.
-sys.path.insert(0, str(Path(__file__).resolve().parent / "audit"))
+# #13737 T6 : ce module vit dans scripts/ci/, le probe est un cran plus haut.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
 import git_index_renames  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Vendored / external subtrees: outside the audit of production code
 # (same perimeter as lean-i18n.md and the #13140 sweep).
