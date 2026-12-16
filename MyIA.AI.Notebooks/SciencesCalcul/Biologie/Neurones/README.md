@@ -13,4 +13,5 @@ n'entrent qu'avec leur provenance et leur licence vérifiées ; sinon, simulatio
 
 | Carnet | Pli | Question |
 |---|---|---|
+| [01 — Le neurone en Python](Neurones-01-Le-Neurone-Python.ipynb) | N1 | Comment modéliser l'excitabilité et le seuil d'un neurone ? |
 | [03 — Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) | N3 | Comment mesurer la richesse d'un signal cérébral ? |
