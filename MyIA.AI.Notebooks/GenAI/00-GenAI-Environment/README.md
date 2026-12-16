@@ -45,7 +45,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 | 8 | [GenAIEnv-00-8-Admission-et-charge-partagee-Python](GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | Admettre ou refuser un job sur un poste partagé : la charge de commit de l'hôte, la marge qui reste, et la trace du refus |
 | 9 | [GenAIEnv-00-9-File-de-reservation-et-equite-Python](GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | Partager une carte GPU entre plusieurs agents : l'ordre de service de la file, le verdict de la porte et le routage vers une autre machine |
 
-Les deux derniers carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** (le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation). **La suite se lit 00-8 puis 00-9** : le carnet 00-8 est livré par la PR #32499, celle qui pose la porte d'admission ; il est donc annoncé ici avant d'arriver sur `main`. Ils ne sont pas nécessaires à un poste mono-utilisateur : ils s'adressent à une flotte d'agents qui se partagent le même matériel.
+Les deux derniers carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** (le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation). **La suite se lit 00-8 puis 00-9** : la porte d'admission d'abord, la file de réservation ensuite. Ils ne sont pas nécessaires à un poste mono-utilisateur : ils s'adressent à une flotte d'agents qui se partagent le même matériel.
 
 ## Approfondissements
 
