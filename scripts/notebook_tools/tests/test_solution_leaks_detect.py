@@ -615,7 +615,7 @@ if __name__ == "__main__":
 
 
 def test_purete_temoin_le_detecteur_accepte_un_module_pur():
-    pur = """
+    pur = r"""
 import re
 
 
