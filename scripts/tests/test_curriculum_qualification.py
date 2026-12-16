@@ -93,6 +93,7 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb',
     'MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb',
     'MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb',
+    'MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
 _NLP_PILOT_COMPANIONS = frozenset(
     path.removesuffix(".ipynb") + "-CSharp.ipynb" for path in _NLP_PILOT_SOURCES

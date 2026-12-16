@@ -6,7 +6,7 @@ Comment transformer un texte en objets que l'on peut analyser, comparer ou class
 
 Le parcours s'adresse aux étudiants et enseignants connaissant Python et les probabilités élémentaires. Le calcul matriciel et les gradients deviennent utiles pour les représentations et les modèles appris ; les carnets en explicitent les opérations. Les expériences fonctionnent sur CPU, sans clé d'API. Le [support de cours TAL](../../slides/09-traitement-automatique-langues/slides.md) situe ces fondations dans le passage aux modèles de langage modernes.
 
-**Un parcours principal numéroté, avec un compagnon de service.** Les carnets 01 à 11 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le dossier [gateway](gateway/README.md) contient un carnet distinct, hmm-viterbi-service.ipynb : il expose par HTTP le décodage Viterbi et l’algorithme avant du carnet 03, sans ajouter une étape au parcours étudiant. Ce service suit le motif des passerelles expérimentales d’autres séries ; il ne remplace ni le carnet pédagogique ni son jumeau C#.
+**Un parcours principal numéroté, avec un compagnon de service.** Les carnets 01 à 12 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le dossier [gateway](gateway/README.md) contient un carnet distinct, hmm-viterbi-service.ipynb : il expose par HTTP le décodage Viterbi et l’algorithme avant du carnet 03, sans ajouter une étape au parcours étudiant. Ce service suit le motif des passerelles expérimentales d’autres séries ; il ne remplace ni le carnet pédagogique ni son jumeau C#.
 
 ## Comment lire ce README — Découverte
 
@@ -33,6 +33,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | 09 | [FastText et sous-mots](09-FastText-Subword-Vectors.ipynb) | Composer un vecteur à partir de fragments de caractères pour représenter un mot absent de l'entraînement. | Licence ; après 08. | Distinguer régularité morphologique et proximité de sens. |
 | 10 | [Classification Naive Bayes](10-Classement-Texte-NaiveBayes-FromScratch.ipynb) | Classer un document à partir des probabilités de ses mots ; mesurer l'effet du lissage et vérifier les prédictions avec scikit-learn. | Licence ; estimation et lissage de 02. | Contrôler la séparation entraînement/test. |
 | 11 | [Classification par régression logistique](11-Classement-Texte-RegressionLogistique-FromScratch.ipynb) | Apprendre directement une frontière de décision avec softmax et entropie croisée ; tester la régularisation. | Licence ; après 10, matrices et gradient. | Comparer précision, prédictions et paramètres séparément. |
+| 12 | [Sens lexicaux et similarité WordNet](12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb) | Séparer un mot de ses sens, calculer six similarités sur la hiérarchie de WordNet et repérer les cas où elles ne mesurent rien ; confronter ce lexique au PPMI de 07 et à des étiquettes affectives. | Licence ; après 07. | Lire les sens retenus avant de croire un score. |
 
 ### Le fil du parcours — Licence
 
@@ -41,6 +42,8 @@ Le premier changement de perspective est celui du **contexte**. Une étiquette a
 Le second changement porte sur la **représentation**. Une fréquence brute favorise les mots omniprésents, souvent peu utiles à une recherche. TF-IDF et BM25 corrigent cette pondération en 06. Les cooccurrences de 07 font du contexte un vecteur ; [le notebook Python](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb) construit la matrice, le PPMI et la géométrie par NumPy, tandis que [son jumeau C#](07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb) utilise MathNet.Numerics pour la SVD. 08 apprend ces vecteurs par optimisation ; 09 partage des fragments entre mots pour traiter des formes jamais vues. Une proximité calculée peut ainsi venir d'un contexte commun ou d'une ressemblance morphologique : le contrôle choisi doit permettre de les distinguer.
 
 Enfin, 10 et 11 relient représentation et décision. Naive Bayes ([Python](10-Classement-Texte-NaiveBayes-FromScratch.ipynb) · [C#](10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb)) estime un modèle des mots dans chaque classe ; la régression logistique apprend directement les probabilités des classes. Le jumeau C# appelle le témoin scikit-learn via Python.NET. Les implémentations explicites et leurs témoins de bibliothèque permettent d'examiner la vraisemblance, le lissage, l'optimisation et les erreurs sans les confondre.
+
+Le carnet 12 ([Python](12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb)) prend le contrepied des vecteurs appris : un inventaire de sens rédigé par des lexicographes, WordNet, interrogé par NLTK. Il montre que six mesures de similarité peuvent ordonner les mêmes paires différemment, qu'un score entre mots dépend du sens retenu, et que le lexique et le PPMI de 07 ne répondent pas à la même question. La dernière partie sépare la catégorie lexicale d'un mot affectif de l'émotion exprimée par une phrase.
 
 ## Approfondissements — Licence
 
@@ -57,6 +60,7 @@ Créer un environnement Python 3.10 ou ultérieur et le sélectionner comme noya
 | Calculs et figures | `numpy`, `pandas`, `matplotlib`, IPython/Jupyter |
 | Pipeline français de 01 | `spacy` et modèle `fr_core_news_sm` |
 | Probabilités et grammaires | `nltk` pour 02, 03 et 04 ; `hmmlearn` pour le témoin de 03 |
+| Sens lexicaux de 12 | `nltk` et ses ressources `wordnet`, `omw-1.4`, `wordnet_ic`, téléchargées par la première cellule |
 | Étiquetage de 05 | `scikit-learn`, `sklearn-crfsuite`, `seqeval` |
 | Classification de 10–11 | `scikit-learn` |
 

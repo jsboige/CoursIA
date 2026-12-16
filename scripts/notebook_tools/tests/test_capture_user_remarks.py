@@ -79,7 +79,7 @@ class Normalize(unittest.TestCase):
 class ResolveNotebooks(unittest.TestCase):
     def setUp(self):
         self.index = [
-            "QuantConnect/Python/QC-Py-02-Platform-Fundamentals.ipynb",
+            "QuantConnect/Python/QC-Py-02-Platform-Fundamentals-Python.ipynb",
             "QuantConnect/Python/QC-Py-20-Bitcoin-Strategy.ipynb",
             "GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
         ]
