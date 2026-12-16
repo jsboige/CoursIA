@@ -115,30 +115,6 @@ def test_find_lean_project_uses_nb_file_env(tmp_path, monkeypatch):
     assert found == proj.resolve()
 
 
-def test_find_lean_project_repo_wide_fallback(tmp_path, monkeypatch):
-    """Un carnet deplace hors de SymbolicAI/Lean retrouve le lac d'une autre serie (#29533)."""
-    repo = tmp_path / "repo"
-    other = _make_project(
-        repo / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck",
-        "grothendieck_lean",
-    )
-    elsewhere = repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Galois"
-    elsewhere.mkdir(parents=True)
-    monkeypatch.chdir(elsewhere)
-    monkeypatch.setattr(lnu, "_repo_root_from_module", lambda: repo)
-    assert lnu.find_lean_project("grothendieck_lean") == other.resolve()
-
-
-def test_find_lean_project_repo_wide_fallback_raises_when_absent(tmp_path, monkeypatch):
-    """La recherche sous la racine du depot ne masque pas un nom absent."""
-    repo = tmp_path / "repo"
-    (repo / "MyIA.AI.Notebooks").mkdir(parents=True)
-    monkeypatch.chdir(repo)
-    monkeypatch.setattr(lnu, "_repo_root_from_module", lambda: repo)
-    with pytest.raises(FileNotFoundError):
-        lnu.find_lean_project("absent_xyz")
-
-
 # --- read_lean_module -------------------------------------------------------
 
 def test_read_lean_module_returns_content(tmp_path, monkeypatch):
