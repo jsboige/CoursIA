@@ -25,7 +25,6 @@
     "scripts/ci/gh_queue_health.py",
     "scripts/ci/heavy_batch.py",
     "scripts/ci/install_overflow_trigger_task.py",
-    "scripts/ci/measure_runner_demand.py",
     "scripts/ci/merge_dwell.py",
     "scripts/ci/regen_quarto_render.py",
     "scripts/ci/run_guarded.py",
