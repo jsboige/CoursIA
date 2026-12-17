@@ -209,6 +209,36 @@ silencieux.
   ete refuse -- c'est-a-dire `evictable == 0 and refused > 0`, le cas
   d'idempotence d'un second passage.
 - exit 2 : l'API caches est injoignable ou rend une erreur HTTP.
+- exit 3 : porte de frequence fermee (`--min-sweep-interval-minutes`) -- le
+  dernier balayage reel s'est termine il y a moins que l'intervalle demande ;
+  rien n'a ete lu ni supprime, et le workflow saute le passage sans erreur.
+
+## Porte de frequence (#27727 tranche 2, mesure du 2026-12-16)
+
+Le cron horaire du workflow est servi avec des heures de retard par le
+planificateur : 40 runs du 26/11 au 16/12 (19,5 jours) au lieu d'un par heure,
+intervalles de 5 a 26 h. Entre deux passages, les overlays CodeQL de `main`
+(une copie par langue et par push : javascript ~55 Mo, csharp ~102 Mo,
+python ~540 Mo) remplissent le quota et evincent les caches `lake-*` -- releve
+du 16/12 16:16Z, neuf heures apres le dernier passage : 29 overlays pour
+6,9 Go sur 10 Go, aucune entree `lake-*`. Le workflow se declenche donc aussi
+a la fin du workflow `CodeQL` sur `main`, et cette porte le garde a au plus
+un balayage par intervalle -- la frequence que #25510 demandait en retirant
+les declencheurs par push (quota d'installation).
+
+Le temoin du dernier balayage est l'artefact `SWEEP_WITNESS_ARTIFACT`
+(`evict-last-sweep`), depose par le workflow a la fin d'un passage qui a
+REELLEMENT execute ses etapes. Un passage saute par la porte sort en exit 3
+que le workflow convertit en run `success` : l'historique des runs ne
+distingue pas un saut d'un balayage, et lire le dernier run `success`
+re-armerait la porte a chaque saut (CodeQL en produit un toutes les ~18 min
+en periode dense -> le balayage reel peut etre repousse des heures). Le
+temoin n'existe que pour un vrai passage : la date lue est son `created_at`.
+
+Asymetrie voulue : les passes d'eviction sont fail-CLOSED (une lecture
+impossible n'evince rien) ; la porte, elle, est fail-OPEN -- une lecture
+impossible du dernier passage n'arrete PAS le balayage, car c'est le balayage
+qui protege le quota.
 
 ## See also
 
@@ -266,6 +296,12 @@ CODEQL_TRAP_RE = re.compile(
 
 # Header documente par l'API GitHub Actions caches.
 GITHUB_API_VERSION = "2022-11-28"
+
+# #27727 tranche 2 : artefact temoin depose par le workflow a la fin d'un
+# balayage qui a REELLEMENT execute ses etapes. Un passage saute par la porte
+# (exit 3) n'en depose pas ; l'historique des runs, lui, le voit en `success`.
+# La porte de frequence lit la date de ce temoin, pas celle des runs.
+SWEEP_WITNESS_ARTIFACT = "evict-last-sweep"
 
 # #19658 : familles de cles content-addressees dont la duplication entre
 # scopes de branche est de la redondance pure. Mesure du 2026-10-25 : 76
@@ -458,6 +494,17 @@ def _parse_args() -> argparse.Namespace:
         default="main",
         help="Branch reference for ancestry check (default: main).",
     )
+    p.add_argument(
+        "--min-sweep-interval-minutes",
+        type=float,
+        default=0,
+        help="Skip the sweep (exit 3) when the last real sweep (dated by its "
+        "witness artifact) completed less than this many minutes ago (default: "
+        "0 disables). #27727 tranche 2: the sweep is also triggered at the end "
+        "of the CodeQL workflow, and this gate keeps it at most one passage per "
+        "interval -- the frequency #25510 asked for when it removed the "
+        "per-push triggers (installation API quota).",
+    )
     return p.parse_args()
 
 
@@ -493,6 +540,84 @@ def _next_link(link_header: str | None) -> str | None:
             url = seg.split(";")[0].strip().strip("<>")
             return url
     return None
+
+
+def _pick_last_witness(artifacts: list[dict[str, Any]]) -> str:
+    """`created_at` du temoin de balayage le plus recent non expire ; '' s'il n'y en a aucun.
+
+    #27727 tranche 2 : seul un passage qui a REELLEMENT execute ses etapes
+    depose l'artefact `SWEEP_WITNESS_ARTIFACT` ; un passage saute par la porte
+    (exit 3, converti en run `success` par le workflow) n'en depose aucun.
+    L'historique des runs ne distingue pas un saut d'un balayage -- le temoin,
+    si.
+    """
+    dated: list[tuple[datetime, str]] = []
+    for artifact in artifacts:
+        if artifact.get("expired"):
+            continue
+        at = artifact.get("created_at") or artifact.get("updated_at")
+        if not at:
+            continue
+        try:
+            dated.append((_parse_iso(str(at)), str(at)))
+        except ValueError:
+            continue
+    return max(dated)[1] if dated else ""
+
+
+def _last_sweep_witness_at(repo: str, token: str | None) -> Optional[str]:
+    """Date (ISO) du dernier balayage reel, lue sur son artefact temoin ; '' si aucun, None si inconnaissable.
+
+    None n'est pas « aucun passage » : c'est « je ne sais pas », et
+    `_swept_too_recently` traite l'inconnu comme une porte ouverte. Toutes les
+    pages sont lues : l'ordre rendu par l'API n'est pas garanti (releve du
+    16/12 : 20:33, 20:30, 20:31), et la date retenue est le maximum.
+    """
+    url = (
+        f"https://api.github.com/repos/{repo}/actions/artifacts"
+        f"?name={SWEEP_WITNESS_ARTIFACT}&per_page=100"
+    )
+    artifacts: list[dict[str, Any]] = []
+    while url:
+        req = urllib.request.Request(url, headers=_gh_headers(token))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                payload = json.load(resp)
+                link = None
+                headers = getattr(resp, "headers", None)
+                if headers is not None:
+                    for k, v in headers.items():
+                        if k.lower() == "link":
+                            link = v
+        except (urllib.error.HTTPError, urllib.error.URLError, OSError) as e:
+            print(
+                f"[WARN] GET {url} -> {getattr(e, 'code', repr(e))} : date du dernier "
+                f"balayage inconnue, la porte de frequence reste ouverte.",
+                file=sys.stderr,
+            )
+            return None
+        artifacts.extend(payload.get("artifacts", []))
+        url = _next_link(link) or ""
+    return _pick_last_witness(artifacts)
+
+
+def _swept_too_recently(
+    last_success_at: Optional[str],
+    now: datetime,
+    min_interval_minutes: float,
+) -> bool:
+    """True ssi le dernier balayage reel s'est termine il y a moins que l'intervalle.
+
+    L'argument `last_success_at` est la date du temoin de balayage
+    (`_last_sweep_witness_at`). Une date inconnue (`None`), absente (`''`) et un
+    intervalle nul ou negatif rendent False : la porte est fail-OPEN (cf.
+    module, section « Porte de frequence »). Limite incluse : un passage qui
+    s'est termine exactement un intervalle plus tot laisse la porte ouverte.
+    """
+    if not last_success_at or min_interval_minutes <= 0:
+        return False
+    last = _parse_iso(str(last_success_at))
+    return (now - last) < timedelta(minutes=min_interval_minutes)
 
 
 def _pr_number_from_ref(ref: str) -> int | None:
@@ -1292,6 +1417,29 @@ def main() -> int:
             "anonyme. Positionner GH_TOKEN avant --apply.",
             file=sys.stderr,
         )
+
+    if args.min_sweep_interval_minutes > 0:
+        # #27727 tranche 2 : porte de frequence, avant toute lecture du magasin.
+        # Date lue sur l'artefact temoin : un saut ne re-arme pas la porte.
+        last = _last_sweep_witness_at(args.repo, token)
+        if _swept_too_recently(
+            last, datetime.now(timezone.utc), args.min_sweep_interval_minutes
+        ):
+            gate = {
+                "skipped": "swept_too_recently",
+                "last_success_at": last,
+                "min_sweep_interval_minutes": args.min_sweep_interval_minutes,
+                "applied": False,
+            }
+            if args.json:
+                json.dump(gate, sys.stdout, indent=1)
+                sys.stdout.write("\n")
+            else:
+                print(
+                    f"[SKIP] dernier balayage reussi trop recent ({last}) : "
+                    f"passage saute."
+                )
+            return 3
 
     caches = _list_caches(args.repo, token)
     records = [

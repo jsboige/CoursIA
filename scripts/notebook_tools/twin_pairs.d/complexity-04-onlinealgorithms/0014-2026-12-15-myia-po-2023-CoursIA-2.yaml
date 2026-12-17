@@ -1,0 +1,18 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: 536c4d1cbf7b843291104cc0ab8792acfc910658
+csharp_sha: cc3fc8d2d853f22c36cf388b6baefc12d2cfa79b
+content_python_sha: e54bf4f75aa4ba44d1184f96e8bb0810b0747ad40feaa7fb70a7d19c3106c413
+content_csharp_sha: 9a4a2657392f762be666593e4b4736e63faa19e2e5d7b9862ce054f9eb847e5c
+rust_sha: 16e717466c0510cf076d5c6bcb17212bbb976c93
+content_rust_sha: 341a31279879e7c0d0412b6a0075c2f44d7bff72f37f0e6351d1c87a48b3ec35
+reason: 'Correction markdown seule sur le jumeau Rust (reserve Hermes 1, seconde occurrence)
+  : la cellule 10 citait 1,47 — valeur portee depuis le jumeau Python (mesure propre
+  1,4746) — alors que la sortie de ce carnet (cellule 6) donne 1.4905 ; remplacee
+  par 1,4905. Face Python inchangée depuis l''attestation 0013 (sa mesure propre reste
+  1,4746, donc « 1,47 » y est correct) ; face C# inchangée. Les trois carnets relus
+  firsthand : Python cellule 10/20/21 (1,47 / 1,4746 / 1,4678), Rust cellule 6 sortie
+  (1.4905 / 1.4778) et cellules 10/20/21, C# cellule 20 sortie (1.5342). Markdown
+  seul, execution_count nul, aucune sortie touchee (C.3). L''ecart entre jumeaux est
+  la graine aleatoire, declaree ALÉA sur les deux faces.'
+audit_kind: manual
