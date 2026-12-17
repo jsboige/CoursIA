@@ -1429,7 +1429,7 @@ def test_update_pair_no_op_when_content_sha_matches(tmp_path, monkeypatch):
     monkeypatch.setattr(ct, "_content_sha", lambda rr, p, git_ref="HEAD": cpy if p == "X.ipynb" else ccs)
     # Discrimination reachability (#11919) : recorded == courant (meme SHA),
     # donc trivialement accessible depuis HEAD. Pas un orphelin.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == sha_py, "cur_py should match the recorded git blob SHA"
@@ -1507,7 +1507,7 @@ def test_update_pair_metadata_only_drift_is_noop(tmp_path, monkeypatch):
     # commit qui le porte est ancetre de HEAD). C'est ce qui distingue
     # metadata-only drift d'un orphelin par squash (#11919) -- les deux cas
     # ont la meme signature `rec_X != cur_X`, differencies par reachability.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == "1" * 40, "git blob SHA moved (metadata-only change)"
@@ -1577,7 +1577,7 @@ def test_update_pair_no_op_via_git_blob_sha_fallback(tmp_path, monkeypatch):
     monkeypatch.setattr(ct, "_content_sha", lambda rr, p, git_ref="HEAD": None)
     # Discrimination reachability (#11919) : recorded == courant (meme SHA),
     # donc trivialement accessible depuis HEAD.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == "a" * 40

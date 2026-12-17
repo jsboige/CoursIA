@@ -662,9 +662,9 @@ def test_l_organe_pose_la_sonde_de_joignabilite_seulement_ou_elle_porte(tmp_path
     poses: list[str] = []
     reel = ctp._blob_ancestor_in
 
-    def espion(repo_root, blob_sha, ref="HEAD"):
+    def espion(repo_root, blob_sha, ref="HEAD", rel_path=None):
         poses.append(blob_sha)
-        return reel(repo_root, blob_sha, ref)
+        return reel(repo_root, blob_sha, ref, rel_path=rel_path)
 
     ctp._blob_ancestor_in = espion
     try:
@@ -699,9 +699,9 @@ def test_l_organe_ne_pose_la_sonde_pour_une_paire_legacy(tmp_path):
     poses: list[str] = []
     reel = ctp._blob_ancestor_in
 
-    def espion(repo_root, blob_sha, ref="HEAD"):
+    def espion(repo_root, blob_sha, ref="HEAD", rel_path=None):
         poses.append(blob_sha)
-        return reel(repo_root, blob_sha, ref)
+        return reel(repo_root, blob_sha, ref, rel_path=rel_path)
 
     ctp._blob_ancestor_in = espion
     try:

@@ -80,3 +80,36 @@ def test_memo_follows_the_resolved_commit(tmp_path):
     blob_v3 = _git(clone, "rev-parse", "HEAD:extra.txt")
 
     assert ctp._blob_ancestor_in(clone, blob_v3), "memo perime apres un nouveau commit"
+
+
+def test_sonde_restreinte_au_chemin_sans_parcours_de_l_historique(tmp_path,
+                                                                  monkeypatch):
+    """La sonde restreinte au chemin voit le blob d'un commit ancetre, sans
+    telecharger le blob et sans parcourir tout l'historique (#32699).
+
+    Le parcours de tout l'historique coutait 144 s sur un clone partiel la
+    ou le chemin coutait 5 s : la sonde restreinte est posee EN PREMIER, et
+    l'historique entier n'est parcouru que si le chemin ne voit pas le blob.
+    """
+    clone, blob_v1, blob_v2 = _partial_clone(tmp_path)
+    packs_before = _packs(clone)
+    appels: list[list[str]] = []
+    vrai_run_git = ctp._run_git
+
+    def faux_run_git(args, **kwargs):
+        appels.append(list(args))
+        return vrai_run_git(args, **kwargs)
+
+    monkeypatch.setattr(ctp, "_run_git", faux_run_git)
+
+    assert ctp._blob_ancestor_in(clone, blob_v1, rel_path="nb.ipynb"), (
+        "le blob d'un commit ancetre n'a pas ete vu par la sonde du chemin")
+    assert ctp._blob_ancestor_in(clone, blob_v2, rel_path="nb.ipynb"), (
+        "le blob du commit courant n'a pas ete vu par la sonde du chemin")
+
+    rev_list = [a for a in appels if a[1] == "rev-list"]
+    assert rev_list, "aucune sonde de joignabilite n'a ete posee"
+    assert all("--" in a for a in rev_list), (
+        f"l'historique entier a ete parcouru : {rev_list}")
+    assert _packs(clone) == packs_before, (
+        "la sonde du chemin a rapatrie des blobs : le clone partiel se remplit")
