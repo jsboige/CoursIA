@@ -4,7 +4,9 @@ python_sha: 290c2283317036672d6b32fcfde7d257b1a8e27f
 csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
 content_python_sha: 2b03f550fabeb7ac2a042b941d30ec7a88a78e1707bd469c27ef5c8dd3a67f39
 content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
-reason: 'tranche B audit #32488 cote Python seul : F3 renvoi 01b, F4 unknown deterministe,
+reason: 'tranche B audit #32488 cote Python seul : F3 renvoi 01b, F4 fragment non
+  lineaire avec timeout (resultat observe unknown ; distinction verite mathematique
+  1000003 = 3 mod 4 donc unsat / resultat observe ; le timeout ne garantit pas unknown),
   F5 figures ; re-execution papermill ; twin C# intact, asymetrie unilaterale par
   contenu'
 audit_kind: manual
