@@ -47,6 +47,16 @@ WINDOW = 3
 # pas classable par cet organe -- il se tait plutot que de deviner.
 _TIME_UNITS = {"ms", "s", "sec"}
 
+# Conversion vers une unite commune (ms) avant comparaison (revu #32527) :
+# « 1 s » vaut 1000 ms -- minimiser les nombres bruts donnerait 1 < 500
+# et proclamerait vainqueur un entite dont « 1 s » est plus lent qu'un
+# « 500 ms ». Les unites doivent etre normalisees avant le minimum.
+_UNIT_TO_MS = {"ms": 1.0, "s": 1000.0, "sec": 1000.0}
+
+# Statuts d'echec : une entite en echec n'est pas candidate a la victoire
+# (revu #32527). SAT/UNSAT/OK sont des resultats valides.
+_FAIL_STATUSES = {"FAIL", "ERROR", "TIMEOUT"}
+
 # En-tete de colonne « vainqueur » (acccents retires par _deaccent).
 _WINNER_HEADER_RE = re.compile(
     r"^(vainqueur|vainqueure|winner|gagnant|gagnante)\b", re.IGNORECASE
@@ -55,22 +65,28 @@ _WINNER_HEADER_RE = re.compile(
 # Ligne de vainqueur explicite calculee par le carnet lui-meme :
 #   - Pigeonhole (UNSAT): MiniSat le plus rapide (335.42ms)
 #   - Latin Square 13x13: CaDiCaL le plus rapide (2.62ms)
+# « le plus lent » n'est PAS une formulation de victoire (revue #32527) :
+# elle designe l'entite la plus lente, l'inverse du vainqueur.
 _EXPLICIT_WINNER_RE = re.compile(
     r"^\s*[-*]?\s*(?P<instance>.+?)\s*:\s*(?P<entity>.+?)\s+"
-    r"le plus (?:rapide|lent|lente|precis|precie|exact)\b",
+    r"le plus (?:rapide|precis|precie|exact)\b",
     re.IGNORECASE,
 )
-# Formes verbees : « X gagne », « X remporte », « X wins ».
+# Formes verbees : « X gagne », « X remporte », « X wins » (la forme
+# documentee « wins » doit matcher -- revu #32527 : « winne?rs? » seul
+# exigeait le double n de « winner »).
 _EXPLICIT_WINNER_VERB_RE = re.compile(
     r"^\s*[-*]?\s*(?P<instance>.+?)\s*:\s*(?P<entity>.+?)\s+"
-    r"(?:gagne|remporte|winne?rs?)\b",
+    r"(?:gagne|remporte|wins|winne?rs?)\b",
     re.IGNORECASE,
 )
 
 # Ligne de metrique par entite, sous un en-tete de groupe :
 #     cadical195  : UNSAT   425.60ms
+# Le statut est capture (revu #32527) : FAIL/ERROR/TIMEOUT sont exclus
+# de la victoire (une entite en echec ne peut pas etre « la plus rapide »).
 _METRIC_ROW_RE = re.compile(
-    r"^\s+(?P<entity>\S+)\s*:\s*(?:SAT|UNSAT|OK|FAIL|ERROR|TIMEOUT)?\s*"
+    r"^\s+(?P<entity>\S+)\s*:\s*(?P<status>SAT|UNSAT|OK|FAIL|ERROR|TIMEOUT)?\s*"
     r"(?P<value>\d+(?:[.,]\d+)?)\s*(?P<unit>ms|sec|s)?\s*$",
     re.IGNORECASE,
 )
@@ -138,14 +154,34 @@ def instance_tokens(s: str) -> set[str]:
     return {t for t in tokens if len(t) >= 3 and t not in _STOP_TOKENS}
 
 
+def _qualifier_tokens(tokens: set[str]) -> set[str]:
+    """Tokens porteurs d'un qualificatif numerique (« 9x9 », « 13x13 »,
+    « 35-queens ») : ils designent la taille ou la version d'une instance."""
+    return {t for t in tokens if any(c.isdigit() for c in t)}
+
+
 def instances_match(claim_instance: str, evidence_instance: str) -> bool:
     """Deux instances designent-elles la meme chose ? (intersection de
-    tokens significatifs ; un ensemble vide ne matche jamais.)"""
+    tokens significatifs ; un ensemble vide ne matche jamais.)
+
+    Correspondance precise (revu #32527) : si les deux instances portent
+    des qualificatifs numeriques DIFFERENTS (« Latin Square 9x9 » contre
+    « Latin Square 13x13 »), ce sont deux instances distinctes -- on ne
+    melange pas les groupes, meme si le nom de famille est partage. Un
+    qualificatif d'un seul cote (« Pigeonhole 9->8 » contre « Pigeonhole »)
+    n'est pas un conflit : le rapprochement flou reste permis.
+    """
     a = instance_tokens(claim_instance)
     b = instance_tokens(evidence_instance)
     if not a or not b:
         return False
-    return bool(a & b)
+    if not (a & b):
+        return False
+    qa = _qualifier_tokens(a)
+    qb = _qualifier_tokens(b)
+    if qa and qb and qa.isdisjoint(qb):
+        return False
+    return True
 
 
 def _strip_fenced_blocks(src: str) -> str:
@@ -268,6 +304,7 @@ def extract_evidence(output: str, cell_idx: int) -> list[dict]:
             m = _METRIC_ROW_RE.match(line)
             if m and current_instance is not None:
                 unit = (m.group("unit") or "").lower() or None
+                status = (m.group("status") or "").upper() or None
                 evidence.append({
                     "kind": "metric",
                     "cell_idx": cell_idx,
@@ -275,21 +312,33 @@ def extract_evidence(output: str, cell_idx: int) -> list[dict]:
                     "entity": m.group("entity"),
                     "value": _parse_value(m.group("value")),
                     "unit": unit,
+                    "status": status,
                 })
     return evidence
 
 
 def _best_entity(metrics: list[dict]) -> str | None:
     """Meilleure entite d'un groupe de metriques. Ne rend une reponse que
-    si toutes les metriques sont des temps (donc au minimum) et s'il n'y
-    a pas d'egalite -- sinon l'organe se tait."""
-    if not metrics:
+    si les metriques valides sont toutes des temps (donc au minimum) et
+    s'il n'y a pas d'egalite -- sinon l'organe se tait.
+
+    Les statuts d'echec (FAIL/ERROR/TIMEOUT) sont exclus de la course
+    (revu #32527) : une entite en echec ne peut pas etre « la plus
+    rapide ». Les unites sont normalisees en ms avant comparaison :
+    « 1 s » (1000 ms) ne bat pas « 500 ms ».
+    """
+    valid = [
+        m for m in metrics
+        if (m.get("status") or "") not in _FAIL_STATUSES
+    ]
+    if not valid:
         return None
-    for m in metrics:
+    for m in valid:
         if m["unit"] not in _TIME_UNITS:
             return None
-    best = min(m["value"] for m in metrics)
-    winners = {m["entity"] for m in metrics if m["value"] == best}
+    values = [m["value"] * _UNIT_TO_MS[m["unit"]] for m in valid]
+    best = min(values)
+    winners = {m["entity"] for m, v in zip(valid, values) if v == best}
     if len(winners) != 1:
         return None
     return winners.pop()
@@ -303,29 +352,41 @@ def compare_claims(claims: list[dict], evidence: list[dict]) -> list[dict]:
     preuve, l'affirmation n'est PAS signalee (precision > rappel en
     tranche 1). Une contradiction = le vainqueur declare n'est pas le
     vainqueur de la sortie.
+
+    Abstention (revu #32527) : si plusieurs preuves explicites matchent
+    avec des winners DIFFERENTS, l'affirmation est ambigue -- on se
+    tait. De meme, le calcul ne melange pas les groupes : il exige un
+    seul groupe d'instances matchant (zero ou deux groupes = abstention).
     """
     findings: list[dict] = []
     for claim in claims:
         actual: str | None = None
         source: str | None = None
-        for ev in evidence:
-            if (
-                ev["kind"] == "explicit"
-                and instances_match(claim["instance"], ev["instance"])
-            ):
-                actual = ev["entity"]
+        explicit = [
+            ev for ev in evidence
+            if ev["kind"] == "explicit"
+            and instances_match(claim["instance"], ev["instance"])
+        ]
+        if explicit:
+            entities = {normalize_entity(ev["entity"]) for ev in explicit}
+            if len(entities) == 1:
+                actual = explicit[0]["entity"]
                 source = "explicit"
-                break
-        if actual is None:
-            groups = [
-                ev for ev in evidence
-                if ev["kind"] == "metric"
-                and instances_match(claim["instance"], ev["instance"])
-            ]
-            best = _best_entity(groups)
-            if best is not None:
-                actual = best
-                source = "computed"
+            # Sinon : plusieurs winners explicites distincts -> ambigu, silence.
+        if actual is None and not explicit:
+            groups: dict[str, list[dict]] = {}
+            for ev in evidence:
+                if (
+                    ev["kind"] == "metric"
+                    and instances_match(claim["instance"], ev["instance"])
+                ):
+                    groups.setdefault(ev["instance"], []).append(ev)
+            if len(groups) == 1:
+                best = _best_entity(next(iter(groups.values())))
+                if best is not None:
+                    actual = best
+                    source = "computed"
+            # Sinon : zero ou plusieurs groupes -> on ne melange pas.
         if actual is None:
             continue
         if normalize_entity(actual) == claim["declared_norm"]:

@@ -390,3 +390,158 @@ def test_cli_exit_codes(tmp_path: Path) -> None:
         assert cli.main() == 2
     finally:
         sys.argv = old
+
+
+# ---------------------------------------------------------------------------
+# Témoin 13 : contre-exemples de la revue #32527 (review 6383381895) --
+# chaque temoin rouge sur l'organe d'avant correction.
+# ---------------------------------------------------------------------------
+
+def test_time_unit_normalization_seconds_vs_ms() -> None:
+    # Contre-exemple 1 : A 1 s, B 500 ms. Le minimum brut (1 < 500)
+    # proclamerait A ; normalise en ms, B (500) bat A (1000).
+    nb = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "    solverA : UNSAT  1.00s\n"
+                "    solverB : UNSAT  500.00ms\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverA |\n"),
+        ]
+    }
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["source"] == "computed"
+    assert normalize_entity(f["actual"]) == "solverb"
+    # La table coherent (B declare) reste propre : 1 s != 500 ms en ms.
+    nb_ok = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "    solverA : UNSAT  1.00s\n"
+                "    solverB : UNSAT  500.00ms\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverB |\n"),
+        ]
+    }
+    assert check_notebook(nb_ok)["verdict"] == "CLEAN"
+
+
+def test_failed_metrics_excluded_from_victory() -> None:
+    # Contre-exemple 1 (statut) : le statut etait perdu par la regex --
+    # un TIMEOUT a 1 ms ne doit pas battre un UNSAT a 500 ms.
+    nb = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "    solverA : TIMEOUT    1.00ms\n"
+                "    solverB : UNSAT    500.00ms\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverA |\n"),
+        ]
+    }
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert normalize_entity(f["actual"]) == "solverb"
+    # Un groupe ou seul un echec existe : aucune victoire classable.
+    nb_all_fail = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "    solverA : FAIL  1.00ms\n"
+                "    solverB : ERROR 2.00ms\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverA |\n"),
+        ]
+    }
+    assert check_notebook(nb_all_fail)["verdict"] == "CLEAN"
+
+
+def test_slowest_is_not_winner_evidence() -> None:
+    # Contre-exemple 2 : « Bench : A le plus lent » n'est PAS une preuve
+    # de victoire pour A. Avant correction, la table declarant B etait
+    # contredite (faux positif) ; apres, aucune preuve -> silence.
+    nb = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "- Bench: SolverA le plus lent\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverB |\n"),
+        ]
+    }
+    result = check_notebook(nb)
+    assert result["verdict"] == "CLEAN"
+    assert result["findings"] == []
+
+
+def test_wins_verb_form_is_evidence() -> None:
+    # La forme documentee « X wins » doit matcher (revu #32527 :
+    # « winne?rs? » seul exigeait le double n de « winner »).
+    nb = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Bench (UNSAT) ---\n"
+                "- Bench: SolverA wins\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Bench | SolverB |\n"),
+        ]
+    }
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["source"] == "explicit"
+    assert normalize_entity(f["actual"]) == "solvera"
+
+
+def test_multi_group_instances_not_mixed() -> None:
+    # Contre-exemple 3 : « Latin Square 9x9: A » et « Latin Square
+    # 13x13: B » -- le premier match ne doit pas etre attribue aux deux
+    # instances. Avant correction, la ligne 13x13 etait contredite par
+    # la preuve 9x9 (faux positif).
+    nb = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Latin Square 9x9 ---\n"
+                "- Latin Square 9x9: SolverA le plus rapide\n"
+                "--- Test 2: Latin Square 13x13 ---\n"
+                "- Latin Square 13x13: SolverB le plus rapide\n"
+            ),
+            _md_cell(
+                "| Test | Vainqueur |\n|---|---|\n"
+                "| Latin Square 9x9 | SolverA |\n"
+                "| Latin Square 13x13 | SolverB |\n"
+            ),
+        ]
+    }
+    result = check_notebook(nb)
+    assert result["verdict"] == "CLEAN"
+    # Instance generique (sans qualificatif) : les deux preuves
+    # matchent avec des winners distincts -> ambigu -> abstention.
+    nb_generic = {
+        "cells": [
+            _stream_cell(
+                "--- Test 1: Latin Square 9x9 ---\n"
+                "- Latin Square 9x9: SolverA le plus rapide\n"
+                "--- Test 2: Latin Square 13x13 ---\n"
+                "- Latin Square 13x13: SolverB le plus rapide\n"
+            ),
+            _md_cell("| Test | Vainqueur |\n|---|---|\n| Latin Square | SolverC |\n"),
+        ]
+    }
+    result = check_notebook(nb_generic)
+    assert result["verdict"] == "CLEAN"
+    assert result["findings"] == []
+
+
+def test_instance_matching_rejects_conflicting_qualifiers() -> None:
+    # Correspondance precise : des qualificatifs numeriques differents
+    # sont deux instances distinctes, meme avec le meme nom de famille.
+    assert not instances_match("Latin Square 9x9", "Latin Square 13x13")
+    assert not instances_match("35-Queens", "36-Queens")
+    # Un qualificatif d'un seul cote n'est pas un conflit (flou permis).
+    assert instances_match("Pigeonhole 9->8 (UNSAT)", "Pigeonhole (UNSAT)")
+    assert instances_match("Latin Square 13x13", "Latin Square 13x13 (SAT)")
