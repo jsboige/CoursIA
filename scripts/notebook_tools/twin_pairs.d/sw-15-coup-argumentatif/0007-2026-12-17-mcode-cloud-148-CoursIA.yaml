@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: mcode-cloud-148:CoursIA
+python_sha: faa8f07ca5fe41fe0c4082c76928e5b179db9373
+csharp_sha: 03f9fc2ce9e8878b3f61b4ec47da49a2506a12ba
+content_python_sha: 37a9258dc7c5be9ce0f4dc92184b6715adf2c05e76ea6c21f60963e4fd6ee723
+content_csharp_sha: a251bdd744a335854ff287e7b9c3611bfbbb1c4e7fe3319d40830f8ab0e9cebd
+reason: 'Quatre exemples guides inseres devant les exercices de SW-15 (palier #32500)
+  ; markdown seul, aucune cellule de code ni sortie touchee, le carnet n''a pas ete
+  re-execute.'
+audit_kind: manual
