@@ -4,8 +4,9 @@
 scripts/fallacy_detection/branch_detection_verdict.py est la COUCHE DE VERDICT de
 l'organe scripts/fallacy_detection/baseline_branch_detection.py : elle recoit des
 textes et des structures DEJA lues et rend des structures. Ce module ne parle a
-personne -- ni disque, ni reseau, ni horloge, ni journal, ni print, ni sys.exit ;
-un test le verifie sur son ARBRE SYNTAXTIQUE, avec son temoin negatif.
+personne -- ni disque, ni reseau, ni horloge, ni journal, ni print, ni SystemExit,
+ni sys.exit : ses refus levent `Refus`, et l'organe les convertit en `SystemExit`
+a sa frontiere. Un test le verifie sur son ARBRE SYNTAXTIQUE, avec son temoin negatif.
 
 Le module importe random uniquement pour la baseline aleatoire, qui tire son
 generateur d'une graine textuelle (graine, tirage, pli) : aucun tirage ne lit
@@ -55,7 +56,7 @@ def test_detect_schema_reconnait_les_deux_taxonomies_et_refuse_le_reste():
     # Le BOM en tete de premiere colonne ne empeche pas la reconnaissance.
     schema_v = bdv.detect_schema(["family_fr", "title_fr", "description_fr", "pk"])
     assert schema_v["family"] == "family_fr" and schema_v["key"] == "pk"
-    with pytest.raises(SystemExit) as excinfo:
+    with pytest.raises(bdv.Refus) as excinfo:
         bdv.detect_schema(["a", "b"])
     assert "schema inconnu" in str(excinfo.value)
 
@@ -108,7 +109,7 @@ def test_plis_naifs_stratifies_par_etiquette():
 def test_plis_refusent_moins_de_deux_plis():
     items = _items([("A", "s1")])
     for fonction in (bdv.grouped_folds, bdv.stratified_folds):
-        with pytest.raises(SystemExit) as excinfo:
+        with pytest.raises(bdv.Refus) as excinfo:
             fonction(items, 1)
         assert "Nombre de plis invalide" in str(excinfo.value)
 
@@ -118,7 +119,7 @@ def test_plis_refusent_moins_de_deux_plis():
 
 def test_require_measurable_refuse_en_nommant_le_deficit():
     support = Counter({f"noeud-{i}": 1 for i in range(280)})
-    with pytest.raises(SystemExit) as excinfo:
+    with pytest.raises(bdv.Refus) as excinfo:
         bdv.require_measurable(support, "node")
     message = str(excinfo.value)
     assert "non mesurable" in message and "280 etiquettes" in message
@@ -127,7 +128,7 @@ def test_require_measurable_refuse_en_nommant_le_deficit():
 
 def test_require_measurable_accepte_au_plancher():
     assert bdv.require_measurable(Counter({"A": 20, "B": 2}), "branch") is None
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.require_measurable(Counter({"A": 20, "B": 1}), "branch")
 
 
@@ -148,9 +149,9 @@ def test_macro_f1_etiquette_inventee_dilue():
 
 
 def test_macro_f1_sans_label_refuse():
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.macro_f1([], [])
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.macro_f1_reference([], [])
 
 
@@ -193,7 +194,7 @@ def test_quantile_interpolation_lineaire():
     assert bdv.quantile(valeurs, 1.0) == 30.0
     assert bdv.quantile(valeurs, 0.5) == 15.0
     assert bdv.quantile(valeurs, 0.25) == pytest.approx(7.5)
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.quantile([], 0.5)
 
 
@@ -203,7 +204,7 @@ def test_quantile_interpolation_lineaire():
 def test_predictor_majority_ex_aequo_alphabetique():
     items = [{"text": "x", "label": "b"}, {"text": "y", "label": "a"}]
     assert bdv.predictor_majority(items, items, 0) == ["a", "a"]
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.predictor_majority([], items, 0)
 
 
@@ -216,7 +217,7 @@ def test_predictor_random_reproductible_par_graine_et_pli():
     assert premier == second
     assert premier != autre
     assert set(premier) <= {"A", "B"}
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.predictor_random(1, 1, 0)([], test, 0)
 
 
@@ -233,9 +234,9 @@ def test_tfidf_centroids_predict_indexe_equivalent_a_la_reference():
     for vecteur in ({0: 1.0}, {1: 1.0}, {2: 1.0}, {0: 0.5, 1: 0.5}, {}):
         assert (bdv.TfidfCentroids.predict_indexed(vecteur, centroids, index)
                 == bdv.TfidfCentroids.predict(vecteur, centroids))
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.TfidfCentroids.predict({0: 1.0}, {})
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         bdv.TfidfCentroids.predict_indexed({0: 1.0}, {}, {})
 
 
@@ -259,7 +260,7 @@ def test_make_rules_predictor_couverture_ponderee_et_ordre_des_etiquettes():
     predict_inverse = bdv.make_rules_predictor(lexicon, poids, ["B", "A"])
     assert predict_inverse("beta") == "B"
     vide = bdv.make_rules_predictor({}, {}, [])
-    with pytest.raises(SystemExit):
+    with pytest.raises(bdv.Refus):
         vide("alpha")
 
 
@@ -324,7 +325,7 @@ MODULES_INTERDITS = {
 }
 
 APPELS_INTERDITS = {
-    "print", "open", "input", "exit", "quit", "eval", "exec", "compile",
+    "print", "open", "input", "exit", "SystemExit", "quit", "eval", "exec", "compile",
     "breakpoint", "__import__", "system", "Popen", "sleep", "read_text",
     "write_text", "read_bytes", "write_bytes", "exists", "is_file", "is_dir",
     "mkdir", "unlink", "rmdir", "rename", "replace", "iterdir", "rglob", "glob",
@@ -349,6 +350,10 @@ def _violations(source: str) -> list[str]:
             nom = ast.unparse(noeud.func)
             if nom in APPELS_INTERDITS or nom.endswith(".exit"):
                 fautes.append("appel " + nom + "()")
+        elif isinstance(noeud, ast.Raise) and noeud.exc is not None:
+            cible = ast.unparse(noeud.exc)
+            if cible in ("SystemExit", "exit") or cible.endswith(".exit"):
+                fautes.append("refus " + cible)
         elif isinstance(noeud, ast.Attribute):
             if (isinstance(noeud.value, ast.Name)
                     and noeud.value.id in MODULES_INTERDITS):
@@ -382,17 +387,16 @@ def test_le_module_n_importe_jamais_l_organe():
 
 
 def test_le_module_ne_rend_aucun_code_de_sortie():
-    """Le module ne termine aucun processus : pas de sys, pas de sys.exit.
+    """Le module ne termine aucun processus : ni SystemExit, ni sys.exit.
 
-    Les refus gardent la forme d'origine de l'organe -- un raise SystemExit portant
-    le message -- pour que le comportement observable reste identique ; le module
-    n'importe pas sys et ne rend aucun code de sortie.
+    Ses refus levent `Refus`, une exception ordinaire portant le message ; l'organe
+    la convertit en SystemExit a sa frontiere, pour que le comportement observable
+    reste identique. Le module ne porte donc aucun code de sortie.
     """
-    arbre = ast.parse(MODULE_PATH.read_text(encoding="utf-8"))
-    for noeud in ast.walk(arbre):
-        if isinstance(noeud, ast.Call):
-            assert not ast.unparse(noeud.func).endswith(".exit")
-    with pytest.raises(SystemExit) as excinfo:
+    fautes = _violations(MODULE_PATH.read_text(encoding="utf-8"))
+    assert not any("SystemExit" in faute or ".exit" in faute for faute in fautes)
+    assert not issubclass(bdv.Refus, SystemExit)
+    with pytest.raises(bdv.Refus) as excinfo:
         bdv.quantile([], 1.0)
     assert "serie vide" in str(excinfo.value)
 
@@ -414,10 +418,12 @@ def test_le_detecteur_de_purete_mord():
         + "    subprocess.run([])" + chr(10)
         + "def c():" + chr(10)
         + "    sys.exit(2)" + chr(10)
+        + "    raise SystemExit('refus')" + chr(10)
         + "print('au niveau module')" + chr(10)
     )
     for attendu in ("import subprocess", "appel open()", "acces subprocess.run",
-                    "appel sys.exit()", "effet au niveau module (ligne 9)"):
+                    "appel sys.exit()", "appel SystemExit()",
+                    "effet au niveau module (ligne 10)"):
         assert attendu in fautes
 
 
@@ -425,11 +431,21 @@ def test_le_detecteur_de_purete_mord():
 
 
 def test_l_organe_expose_les_noms_extraits_et_les_memes_objets():
-    for nom in NOMS_DEPLACES + ("TfidfCentroids", "TOKEN_RE",
-                                "MIN_EXAMPLES_PER_LABEL", "TAXONOMY_SCHEMAS"):
+    """Les constantes restent les memes objets ; les fonctions sont enveloppees.
+
+    L'enveloppe de l'organe convertit `Refus` en `SystemExit` : elle n'est donc plus
+    l'objet du module, mais elle l'enveloppe (`__wrapped__`) sous le meme nom.
+    """
+    for nom in ("TOKEN_RE", "MIN_EXAMPLES_PER_LABEL", "TAXONOMY_SCHEMAS"):
         assert hasattr(bbd, nom), nom
         assert hasattr(bdv, nom), nom
         assert getattr(bbd, nom) is getattr(bdv, nom), nom
+    for nom in NOMS_DEPLACES:
+        assert hasattr(bbd, nom), nom
+        assert hasattr(bdv, nom), nom
+        assert bbd.__dict__[nom].__wrapped__ is getattr(bdv, nom), nom
+    assert hasattr(bbd, "TfidfCentroids") and hasattr(bdv, "TfidfCentroids")
+    assert issubclass(bbd.TfidfCentroids, bdv.TfidfCentroids)
 
 
 def test_l_organe_ne_redefinit_plus_les_fonctions_deplacees():
@@ -451,3 +467,36 @@ def test_l_organe_garde_les_effets_et_les_reexporte():
         assert nom in definies, nom
     assert bbd.sha256_of.__module__ == "baseline_branch_detection"
     assert bbd.grouped_folds.__module__ == "branch_detection_verdict"
+
+
+def test_l_organe_convertit_refus_en_systemexit_au_message_identique():
+    """Tout appelant de l'organe voit le meme SystemExit qu'avant l'extraction.
+
+    Le controle porte sur des fonctions REEXPORTEES appelees directement (pas
+    seulement via `main`) : refus de plis, refus du niveau non mesurable, predicteur
+    retourne qui refuse, et methodes de classe. Le message doit etre identique au
+    caractere pres, et l'exception vue de l'exterieur un SystemExit.
+    """
+    items = [{"text": "x", "label": "A", "group": "s"}]
+    cas = [
+        lambda m: m.quantile([], 0.5),
+        lambda m: m.grouped_folds(items, 1),
+        lambda m: m.stratified_folds(items, 1),
+        lambda m: m.require_measurable(Counter({"A": 1}), "branch"),
+        lambda m: m.detect_schema(["a", "b"]),
+        lambda m: m.macro_f1([], []),
+        lambda m: m.macro_f1_reference([], []),
+        lambda m: m.predictor_majority([], items, 0),
+        lambda m: m.predictor_random(1, 1, 0)([], items, 0),
+        lambda m: m.make_rules_predictor({}, {}, [])("texte"),
+        lambda m: m.TfidfCentroids.predict({0: 1.0}, {}),
+        lambda m: m.TfidfCentroids.predict_indexed({0: 1.0}, {}, {}),
+    ]
+    for cas_fn in cas:
+        with pytest.raises(bdv.Refus) as direct:
+            cas_fn(bdv)
+        with pytest.raises(SystemExit) as organe:
+            cas_fn(bbd)
+        assert str(organe.value) == str(direct.value)
+        assert not isinstance(organe.value, bdv.Refus)
+    assert bbd.Refus is bdv.Refus

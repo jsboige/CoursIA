@@ -27,9 +27,10 @@ des rapports JSON et markdown, `main` et ses codes de sortie. `sha256_of` lit un
 fichier : elle n'est PAS pure et reste dans l'organe.
 
 Le module ne parle a personne : ni disque, ni reseau, ni horloge, ni journal, ni
-`print`, ni `sys.exit`. Les refus gardent leur forme d'origine -- un `raise SystemExit`
-portant le message de l'organe -- pour que le comportement observable de l'organe
-reste identique ; le module ne rend aucun code de sortie et n'importe pas `sys`.
+`print`, ni `SystemExit`, ni `sys.exit`. Ses refus levent `Refus`, une exception
+ordinaire portant le message de l'organe ; l'organe la convertit en `SystemExit` a sa
+frontiere, pour que le comportement observable reste identique. Le module ne rend
+aucun code de sortie et n'importe pas `sys`.
 
 La fleche est a sens unique : l'organe importe ce module, ce module n'importe
 jamais l'organe.
@@ -47,6 +48,14 @@ TOKEN_RE = re.compile(r"[0-9a-zà-öø-ÿ]+")
 
 #: Support minimal par etiquette : en dessous, la macro-F1 mesure le tirage.
 MIN_EXAMPLES_PER_LABEL = 2
+
+
+class Refus(Exception):
+    """Refus d'une decision impossible : exception ordinaire, sans code de sortie.
+
+    L'organe la rattrape a sa frontiere et la relance en `SystemExit` avec le meme
+    message : un module de decision pur ne porte aucun code de sortie.
+    """
 
 
 def tokenize(text: str) -> list[str]:
@@ -67,7 +76,7 @@ def require_measurable(support: Counter, level: str, floor: int = MIN_EXAMPLES_P
         return
     minimum = min(support.values())
     examples = ", ".join(f"{label} ({n})" for label, n in sorted(deficits.items())[:5])
-    raise SystemExit(
+    raise Refus(
         f"Niveau '{level}' non mesurable sur ce corpus : {len(support)} etiquettes, "
         f"{len(deficits)} sous le plancher de {floor} paires, support minimal "
         f"{minimum} (support maximal {max(support.values())}). "
@@ -87,7 +96,7 @@ def grouped_folds(items: list[dict], n_folds: int) -> list[list[int]]:
     meme corpus rende toujours les memes plis.
     """
     if n_folds < 2:
-        raise SystemExit(f"Nombre de plis invalide : {n_folds} (minimum 2).")
+        raise Refus(f"Nombre de plis invalide : {n_folds} (minimum 2).")
     by_group: dict[str, list[int]] = {}
     for index, item in enumerate(items):
         by_group.setdefault(item["group"], []).append(index)
@@ -110,7 +119,7 @@ def stratified_folds(items: list[dict], n_folds: int) -> list[list[int]]:
     la pour etre utilise comme protocole, mais pour etre l'**objet** de la mesure.
     """
     if n_folds < 2:
-        raise SystemExit(f"Nombre de plis invalide : {n_folds} (minimum 2).")
+        raise Refus(f"Nombre de plis invalide : {n_folds} (minimum 2).")
     by_label: dict[str, list[int]] = {}
     for index, item in enumerate(items):
         by_label.setdefault(item["label"], []).append(index)
@@ -142,7 +151,7 @@ def macro_f1(y_true: list[str], y_pred: list[str]) -> tuple[float, dict[str, flo
     """
     labels = sorted(set(y_true) | set(y_pred))
     if not labels:
-        raise SystemExit("macro_f1 : aucun label a evaluer.")
+        raise Refus("macro_f1 : aucun label a evaluer.")
     true_positives: Counter = Counter()
     false_positives: Counter = Counter()
     false_negatives: Counter = Counter()
@@ -171,7 +180,7 @@ def macro_f1_reference(y_true: list[str], y_pred: list[str]) -> tuple[float, dic
     """
     labels = sorted(set(y_true) | set(y_pred))
     if not labels:
-        raise SystemExit("macro_f1 : aucun label a evaluer.")
+        raise Refus("macro_f1 : aucun label a evaluer.")
     pairs = list(zip(y_true, y_pred))
     per_label: dict[str, float] = {}
     for label in labels:
@@ -258,7 +267,7 @@ class TfidfCentroids:
             if best_score is None or score > best_score:
                 best_label, best_score = label, score
         if best_label is None:
-            raise SystemExit("Aucun centroide : entrainement vide.")
+            raise Refus("Aucun centroide : entrainement vide.")
         return best_label
 
     @staticmethod
@@ -280,7 +289,7 @@ class TfidfCentroids:
         la meilleure) : les deux versions rendent le meme label, au bit pres.
         """
         if not centroids:
-            raise SystemExit("Aucun centroide : entrainement vide.")
+            raise Refus("Aucun centroide : entrainement vide.")
         # Produits regroupes par etiquette, dans l'ordre des features du vecteur,
         # puis cumules par `math.fsum` : meme somme, meme ordre, et un arrondi exact
         # qui ne depend pas de la version de CPython (voir `macro_f1`).
@@ -340,7 +349,7 @@ def predictor_majority(train_items: list[dict], test_items: list[dict], _fold: i
     """Baseline majoritaire : l'etiquette la plus frequente de l'entrainement (ex aequo : ordre alphabetique)."""
     counts = Counter(item["label"] for item in train_items)
     if not counts:
-        raise SystemExit("Baseline majoritaire : entrainement vide.")
+        raise Refus("Baseline majoritaire : entrainement vide.")
     label = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     return [label] * len(test_items)
 
@@ -350,7 +359,7 @@ def predictor_random(seed: int, draws: int, draw: int):
     def predict(train_items: list[dict], test_items: list[dict], fold: int) -> list[str]:
         labels = sorted(set(item["label"] for item in train_items))
         if not labels:
-            raise SystemExit("Baseline aleatoire : entrainement vide.")
+            raise Refus("Baseline aleatoire : entrainement vide.")
         # Graine textuelle : `random.Random` n'accepte pas de tuple, et une graine
         # derivee de (graine, tirage, pli) garde la reproductibilite par pli.
         rng = random.Random(f"{seed}:{draw}:{fold}")
@@ -370,7 +379,7 @@ def predictor_lexical(train_items: list[dict], test_items: list[dict], _fold: in
 def quantile(sorted_values: list[float], fraction: float) -> float:
     """Quantile par interpolation lineaire (convention `statistics.quantiles`)."""
     if not sorted_values:
-        raise SystemExit("quantile : serie vide.")
+        raise Refus("quantile : serie vide.")
     position = fraction * (len(sorted_values) - 1)
     low = math.floor(position)
     high = math.ceil(position)
@@ -395,7 +404,7 @@ def detect_schema(fieldnames: list[str]) -> dict:
     for schema in TAXONOMY_SCHEMAS:
         if set(schema.values()) <= names:
             return schema
-    raise SystemExit(
+    raise Refus(
         f"Taxonomie de schema inconnu : colonnes {sorted(names)[:6]}... "
         "Attendu les colonnes d'une taxonomie Argumentum (sophismes ou vertus)."
     )
@@ -460,7 +469,7 @@ def make_rules_predictor(lexicon: dict[str, set[str]], weights: dict[str, float]
             if best_score is None or score > best_score:
                 best_label, best_score = label, score
         if best_label is None:
-            raise SystemExit("Baseline a regles : aucune famille candidate.")
+            raise Refus("Baseline a regles : aucune famille candidate.")
         return best_label
     return predict_one
 

@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import hashlib
 import json
 import math
@@ -64,6 +65,7 @@ from pathlib import Path
 if __package__:
     from .branch_detection_verdict import (
         MIN_EXAMPLES_PER_LABEL,
+        Refus,
         TAXONOMY_SCHEMAS,
         TOKEN_RE,
         TfidfCentroids,
@@ -88,6 +90,7 @@ if __package__:
 else:
     from branch_detection_verdict import (
         MIN_EXAMPLES_PER_LABEL,
+        Refus,
         TAXONOMY_SCHEMAS,
         TOKEN_RE,
         TfidfCentroids,
@@ -109,6 +112,62 @@ else:
         stratified_folds,
         tokenize,
     )
+
+
+
+#: Les refus du module pur (`Refus`) redeviennent, a la frontiere de l'organe, les
+#: `SystemExit` que l'organe portait avant l'extraction : tout appelant -- y compris
+#: celui qui appelle directement une fonction reexportee -- voit exactement la meme
+#: exception et le meme message.
+def _enveloppe(fonction):
+    """Enveloppe mince : convertit `Refus` en `SystemExit`, sans changer le message."""
+    @functools.wraps(fonction)
+    def appel(*args, **kwargs):
+        try:
+            resultat = fonction(*args, **kwargs)
+        except Refus as refus:
+            raise SystemExit(str(refus)) from None
+        if callable(resultat) and not isinstance(resultat, type):
+            return _enveloppe(resultat)
+        return resultat
+    return appel
+
+
+def _enveloppe_classe(classe):
+    """Sous-classe mince : ses methodes convertissent `Refus` en `SystemExit`."""
+    membres = {}
+    for nom, membre in vars(classe).items():
+        if nom.startswith("_"):
+            continue
+        if isinstance(membre, staticmethod):
+            membres[nom] = staticmethod(_enveloppe(membre.__func__))
+        elif isinstance(membre, classmethod):
+            membres[nom] = classmethod(_enveloppe(membre.__func__))
+        elif callable(membre):
+            membres[nom] = _enveloppe(membre)
+    return type(classe.__name__, (classe,), {"__module__": classe.__module__, **membres})
+
+
+#: Les noms reexportes sont enveloppes : la conversion se fait ici, pas dans `main`,
+#: pour qu'un appel direct a une fonction reexportee rende le meme `SystemExit`.
+TfidfCentroids = _enveloppe_classe(TfidfCentroids)
+detect_schema = _enveloppe(detect_schema)
+evaluate = _enveloppe(evaluate)
+evaluate_whole = _enveloppe(evaluate_whole)
+grouped_folds = _enveloppe(grouped_folds)
+idf_over_families = _enveloppe(idf_over_families)
+macro_f1 = _enveloppe(macro_f1)
+macro_f1_reference = _enveloppe(macro_f1_reference)
+make_rules_predictor = _enveloppe(make_rules_predictor)
+node_pk_of = _enveloppe(node_pk_of)
+predictor_lexical = _enveloppe(predictor_lexical)
+predictor_majority = _enveloppe(predictor_majority)
+predictor_random = _enveloppe(predictor_random)
+quantile = _enveloppe(quantile)
+render_report = _enveloppe(render_report)
+require_measurable = _enveloppe(require_measurable)
+stratified_folds = _enveloppe(stratified_folds)
+tokenize = _enveloppe(tokenize)
 
 
 #: Champs du corpus enseignant, par niveau de mesure.
