@@ -152,6 +152,17 @@ try:
 except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
 
+# --------------------------------------------------------------------------
+# Les DECISIONS : jambes rouges, rejeu sur la base (module pur)
+# --------------------------------------------------------------------------
+# #26364 (cible T7) : les decisions sortent dans un module pur ; l'organe
+# garde les EFFETS (appels `gh`, rejeu local, rapport, code de sortie). Le
+# module n'importe JAMAIS l'organe : la dependance va dans un seul sens.
+try:
+    import pr_gate_red_decide as _decide
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_decide as _decide  # type: ignore[no-redef]
+
 #: Les noms publics du module pur, reexportes tels quels : les tests et les
 #: appelants existants ne changent pas d'adresse.
 ANSI = _pur.ANSI
@@ -454,61 +465,7 @@ def analyse(
         raise RuntimeError(f"PR {pr} : tete introuvable")
 
     legs = fold_latest(read_check_runs(sha))
-    reds = {
-        name: leg
-        for name, leg in legs.items()
-        if (leg.get("conclusion") or "").lower() in RED
-    }
-
-    pr_tests: list[str] = []
-    pr_jobs: list[dict] = []
-    pr_checks: dict[str, list[dict]] = {
-        "failing": [],
-        "timed_out": [],
-        "unconcluded": [],
-    }
-    for name, leg in sorted(reds.items()):
-        job_id = parse_job_id(leg.get("details_url") or "")
-        run_id = parse_run_id(leg.get("details_url") or "")
-        failing: list[str] = []
-        log = ""
-        log_error = ""
-        checks: dict[str, list[dict]] = {
-            "failing": [],
-            "timed_out": [],
-            "unconcluded": [],
-        }
-        if job_id:
-            try:
-                log = read_job_log(job_id)
-            except RuntimeError as exc:
-                # Une lecture qui echoue ne se lit PAS comme « rien » : la
-                # jambe est muette, pas verte (revue Hermes de #32384,
-                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
-                # releve » sur une PR qui portait deux jambes rouges).
-                log = ""
-                log_error = str(exc)
-        else:
-            log_error = "aucun identifiant de job dans l'URL du check-run"
-        failing = parse_failing_tests(log)
-        checks = parse_gate_checks(log)
-        pr_tests.extend(failing)
-        for key in pr_checks:
-            pr_checks[key].extend(checks[key])
-        dwell = parse_dwell(log)
-        pr_jobs.append(
-            {
-                "name": name,
-                "job_id": job_id,
-                "run_id": run_id,
-                "failing_tests": failing,
-                "gate_checks": checks,
-                "dwell": dwell,
-                "journal_illisible": bool(log_error),
-                "raison_illisible": log_error,
-                "url": leg.get("details_url") or "",
-            }
-        )
+    pr_tests, pr_checks, pr_jobs = _decide.collect_red_legs(legs, read_job_log)
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
     # run le plus recent sur la branche de base. Les jeux d'echecs de la base
@@ -620,23 +577,7 @@ def analyse(
             and row.get("kind") == "test"
         }
         replay = replay_on_base(base_ref, sorted(candidates))
-        for row in classification:
-            if row["verdict"] == "herite_de_la_base":
-                continue
-            if row.get("kind") != "test":
-                # Un check n'a pas de fichier de test a rejouer : le rejeu ne
-                # peut rien dire de lui (il est tranche par la lecture du gate).
-                continue
-            base_failures = replay.get(row["test"].split("::", 1)[0], [])
-            if row["test"] in base_failures:
-                row["verdict"] = "herite_de_la_base"
-                row["raison"] = "le rejeu sur la base reproduit le meme echec"
-                row["remede"] = REMEDES["herite_de_la_base"]
-            elif row["verdict"] == "candidat_introduit_par_la_pr":
-                row["raison"] = (
-                    "le rejeu sur la base ne reproduit pas l'echec : le test "
-                    "echoue seulement avec la PR"
-                )
+        _decide.apply_replay(classification, replay)
 
     return {
         "pr": pr,
