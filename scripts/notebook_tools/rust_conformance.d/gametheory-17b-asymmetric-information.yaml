@@ -1,0 +1,774 @@
+- name: "GameTheory-17b-Asymmetric-Information C#"
+  family: "GameTheory/GameTheory-17-MultiAgent-RL"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb
+  measures:
+    - id: initialisation
+      description: "Cellule 1 : bannière d'initialisation, préfixe commun aux deux messages"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Environnement prêt :)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(Environnement prêt :)"
+          transform: "text"
+    - id: akerlof_pi_min
+      description: "Cellule 3 : seuil analytique du pooling, pi_min arrondi à trois décimales (0.333)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Seuil analytique : pi_min = (0\\.333)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "Seuil analytique : pi_min = (0\\.333)"
+          transform: "float"
+    - id: akerlof_results_0
+      description: "Cellule 3 : ligne 0 de akerlof_results (scénario, prior, régime, participants, bornes, valeur conditionnelle), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^0\\s+faible part de H\\s+(0\\.200000)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+1\\s+seuil exact.*?\\n0\\s+3\\.0\\s+True\\s+3\\.0"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^0 \\| faible part de H \\| (0\\.200000) \\| lemons_only \\| \\(L,\\) \\| 1\\.0 \\| 3\\.0 \\| True \\| 3\\.0"
+          transform: "float"
+    - id: akerlof_results_1
+      description: "Cellule 3 : ligne 1 de akerlof_results (scénario, prior, régime, participants, bornes, valeur conditionnelle), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^1\\s+seuil exact\\s+(0\\.333333)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+2\\s+seuil exact.*?\\n1\\s+3\\.0\\s+True\\s+3\\.0"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^1 \\| seuil exact \\| (0\\.333333) \\| lemons_only \\| \\(L,\\) \\| 1\\.0 \\| 3\\.0 \\| True \\| 3\\.0"
+          transform: "float"
+    - id: akerlof_results_2
+      description: "Cellule 3 : ligne 2 de akerlof_results (scénario, prior, régime, participants, bornes, valeur conditionnelle), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^2\\s+seuil exact\\s+(0\\.333333)\\s+pooling\\s+\\(L, H\\)\\s+5\\.0\\s+3\\s+forte part de H.*?\\n2\\s+5\\.0\\s+True\\s+5\\.0"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^2 \\| seuil exact \\| (0\\.333333) \\| pooling \\| \\(L, H\\) \\| 5\\.0 \\| 5\\.0 \\| True \\| 5\\.0"
+          transform: "float"
+    - id: akerlof_results_3
+      description: "Cellule 3 : ligne 3 de akerlof_results (scénario, prior, régime, participants, bornes, valeur conditionnelle), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^3\\s+forte part de H\\s+(0\\.500000)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+4\\s+forte part de H.*?\\n3\\s+3\\.0\\s+True\\s+3\\.0"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^3 \\| forte part de H \\| (0\\.500000) \\| lemons_only \\| \\(L,\\) \\| 1\\.0 \\| 3\\.0 \\| True \\| 3\\.0"
+          transform: "float"
+    - id: akerlof_results_4
+      description: "Cellule 3 : ligne 4 de akerlof_results (scénario, prior, régime, participants, bornes, valeur conditionnelle), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^4\\s+forte part de H\\s+(0\\.500000)\\s+pooling\\s+\\(L, H\\)\\s+5\\.0\\s+5\\s+aucun échange.*?\\n4\\s+6\\.0\\s+True\\s+6\\.0"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^4 \\| forte part de H \\| (0\\.500000) \\| pooling \\| \\(L, H\\) \\| 5\\.0 \\| 6\\.0 \\| True \\| 6\\.0"
+          transform: "float"
+    - id: akerlof_results_5
+      description: "Cellule 3 : ligne 5 de akerlof_results (aucun échange, no_trade, bornes NaN), capture du prior"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^5\\s+aucun échange\\s+(0\\.500000)\\s+no_trade\\s+\\(\\)\\s+NaN\\s+.*?\\n5\\s+NaN\\s+NaN\\s+NaN"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "(?m)^5 \\| aucun échange \\| (0\\.500000) \\| no_trade \\| \\(\\) \\| NaN \\| NaN \\| NaN \\| NaN"
+          transform: "float"
+    - id: figure_akerlof_panneau_gauche
+      description: "Cellule 3 : tableau du panneau gauche (grille des priors, valeur du pooling contre c_H = 5, ligne du seuil exact). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans table de grandeurs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans table de grandeurs"
+          cell: 3
+        rust:
+          cell: 3
+          pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées\\) :\\n \\| pi \\| valeur du pooling \\| c_H \\| pooling possible \\| repère\\n(?:.*\\n){4}4 \\| (0\\.333) \\| 5\\.000 \\| 5\\.0 \\| True \\| seuil exact"
+          transform: "float"
+    - id: figure_akerlof_panneau_droit
+      description: "Cellule 3 : tableau du panneau droit (plages de priors, compatibilité lemons_only et pooling, nombre de régimes). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans table de grandeurs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans table de grandeurs"
+          cell: 3
+        rust:
+          cell: 3
+          pattern: "Figure du carnet Python, panneau droit \\(tableau des grandeurs tracées\\) :\\n \\| plage de pi \\| lemons_only \\| pooling \\| nombre_regimes\\n0 \\| pi < pi_min \\| True \\| False \\| (1)\\n1 \\| pi = pi_min \\(seuil exact\\) \\| True \\| True \\| 2\\n2 \\| pi > pi_min \\| True \\| True \\| 2"
+          transform: "int"
+    - id: exercice_1
+      description: "Cellule 6 : message du squelette de l'exercice 1 (classement des régimes d'Akerlof), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 8 : message du squelette de l'exercice 2 (seuil numérique), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 10 : message du squelette de l'exercice 3 (pooling singleton), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: spence_intervalle_ic
+      description: "Cellule 12 : intervalle séparateur IC sans IR contraignante, borne basse (3.0, borne haute 6.0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Intervalle IC sans IR contraignante : \\[(3\\.0), 6\\.0\\]"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "Intervalle IC sans IR contraignante : \\[(3\\.0), 6\\.0\\]"
+          transform: "float"
+    - id: spence_bande_separatrice
+      description: "Cellule 12 : bande séparatrice IC et borne de Riley. Tableau propre au Rust, côté Python absent : le carnet Python les trace dans sa figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python les trace dans sa figure PNG"
+          cell: 12
+        rust:
+          cell: 12
+          pattern: "Bande séparatrice IC : \\[3\\.0, 6\\.0\\] ; borne de Riley : s_H = (3\\.0)"
+          transform: "float"
+    - id: spence_figure_panneau_gauche
+      description: "Cellule 12 : tableau du panneau gauche (salaire requis par signal et par option extérieure, single-crossing). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans table de grandeurs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans table de grandeurs"
+          cell: 12
+        rust:
+          cell: 12
+          pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées\\) :\\n \\| signal s \\| w de L \\(u = 2\\.0\\) \\| w de H \\(u = 2\\.0\\) \\| w de L \\(u = 3\\.0\\) \\| w de H \\(u = 3\\.0\\) \\| w de L \\(u = 4\\.0\\) \\| w de H \\(u = 4\\.0\\)\\n(?:.*\\n){7}7 \\| 7\\.0 \\| 9\\.0 \\| 5\\.5 \\| 10\\.0 \\| 6\\.5 \\| 11\\.0 \\| (7\\.5)"
+          transform: "float"
+    - id: spence_figure_panneau_droit
+      description: "Cellule 12 : ligne du panneau droit (segments par option extérieure, borne de Riley, intervalle vide à 4.0). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans texte équivalent"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans texte équivalent"
+          cell: 12
+        rust:
+          cell: 12
+          pattern: "Figure du carnet Python, panneau droit : un segment par option extérieure de H \\(lignes de spence_results, de signal_high_lower a signal_high_upper\\) ; borne de Riley au point \\(s_H = (3\\.0), option extérieure = 0\\.0\\) ; intervalle vide au point \\(s_H = 4\\.0, option extérieure = 4\\.0\\)\\."
+          transform: "float"
+    - id: spence_ic_ir_0
+      description: "Cellule 12 : ligne 0 de ic_ir_at_riley (IC_H), capture du membre gauche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^0\\s+IC_H\\s+(3\\.5)\\s+2\\.0\\s+True"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^0 \\| IC_H \\| (3\\.5) \\| 2\\.0 \\| True"
+          transform: "float"
+    - id: spence_ic_ir_1
+      description: "Cellule 12 : ligne 1 de ic_ir_at_riley (IC_L), capture du membre gauche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^1\\s+IC_L\\s+(2\\.0)\\s+2\\.0\\s+True"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^1 \\| IC_L \\| (2\\.0) \\| 2\\.0 \\| True"
+          transform: "float"
+    - id: spence_ic_ir_2
+      description: "Cellule 12 : ligne 2 de ic_ir_at_riley (IR_H), capture du membre gauche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^2\\s+IR_H\\s+(3\\.5)\\s+0\\.0\\s+True"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^2 \\| IR_H \\| (3\\.5) \\| 0\\.0 \\| True"
+          transform: "float"
+    - id: spence_ic_ir_3
+      description: "Cellule 12 : ligne 3 de ic_ir_at_riley (IR_L), capture du membre gauche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^3\\s+IR_L\\s+(2\\.0)\\s+1\\.0\\s+True"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^3 \\| IR_L \\| (2\\.0) \\| 1\\.0 \\| True"
+          transform: "float"
+    - id: spence_results_0
+      description: "Cellule 12 : ligne 0 de spence_results (option extérieure 0.0), capture de signal_high_lower"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^0\\s+0\\.0\\s+0\\.0\\s+(3\\.0)\\s+6\\.0\\s+.*?\\n0\\s+3\\.0\\s+NaN"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^0 \\| 0\\.0 \\| 0\\.0 \\| (3\\.0) \\| 6\\.0 \\| 3\\.0 \\| NaN"
+          transform: "float"
+    - id: spence_results_1
+      description: "Cellule 12 : ligne 1 de spence_results (option extérieure 3.0), capture de signal_high_lower"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^1\\s+3\\.0\\s+0\\.0\\s+(3\\.0)\\s+4\\.0\\s+.*?\\n1\\s+3\\.0\\s+NaN"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "(?m)^1 \\| 3\\.0 \\| 0\\.0 \\| (3\\.0) \\| 4\\.0 \\| 3\\.0 \\| NaN"
+          transform: "float"
+    - id: spence_results_2
+      description: "Cellule 12 : ligne 2 de spence_results (option extérieure 4.0) : intervalle vide"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^2\\s+4\\.0\\s+NaN\\s+NaN\\s+NaN\\s+.*?\\n2\\s+NaN\\s+(vide)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^2 \\| 4\\.0 \\| NaN \\| NaN \\| NaN \\| NaN \\| (vide)"
+          transform: "text"
+    - id: exercice_4_5
+      description: "Cellule 15 : message du squelette des exercices 4 et 5 (Spence), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: rs_deviations
+      description: "Cellule 17 : nombre de déviations profitables sur la grille finie (319)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Déviations profitables : (319) ; cream-skimming L seul : 176"
+          transform: "int"
+        rust:
+          cell: 17
+          pattern: "Déviations profitables : (319) ; cream-skimming L seul : 176"
+          transform: "int"
+    - id: rs_cream_skimming
+      description: "Cellule 17 : déviations profitables qui attirent uniquement L (176)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "cream-skimming L seul : (176)"
+          transform: "int"
+        rust:
+          cell: 17
+          pattern: "cream-skimming L seul : (176)"
+          transform: "int"
+    - id: rs_meilleure
+      description: "Cellule 17 : meilleure déviation L seul : couverture 0.90, prime 2.15, profit 1.430"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Meilleure déviation L seul : couverture=(0\\.90), prime=2\\.15, profit=1\\.430"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "Meilleure déviation L seul : couverture=(0\\.90), prime=2\\.15, profit=1\\.430"
+          transform: "float"
+    - id: rs_break_even
+      description: "Cellule 17 : lignes break-even (prime équitable par type pour cinq couvertures). Tableau propre au Rust, côté Python absent : le carnet Python les trace en lignes pointillées dans sa figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python les trace en lignes pointillées dans sa figure PNG"
+          cell: 17
+        rust:
+          cell: 17
+          pattern: "Figure du carnet Python \\(tableau des grandeurs tracées\\), lignes break-even :\\n \\| couverture \\| prime break-even L \\| prime break-even H\\n0 \\| 0\\.00 \\| 0\\.00 \\| 0\\.00\\n1 \\| 0\\.25 \\| 0\\.20 \\| 0\\.60\\n2 \\| 0\\.50 \\| 0\\.40 \\| 1\\.20\\n3 \\| 0\\.75 \\| 0\\.60 \\| 1\\.80\\n4 \\| 1\\.00 \\| 0\\.80 \\| (2\\.40)"
+          transform: "float"
+    - id: rs_contrats_equitables
+      description: "Cellule 17 : contrats équitables candidats (couverture 0.10, prime 0.08 ; couverture 1.00, prime 2.40). Tableau propre au Rust, côté Python absent : le carnet Python les trace en croix noires dans sa figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python les trace en croix noires dans sa figure PNG"
+          cell: 17
+        rust:
+          cell: 17
+          pattern: "Contrats équitables candidats \\(croix noires du carnet Python\\) : couverture=0\\.10, prime=(0\\.08) ; couverture=1\\.00, prime=2\\.40"
+          transform: "float"
+    - id: rs_resume_couverture
+      description: "Cellule 17 : résumé des déviations par couverture (18 lignes ; capture du profit maximal de la couverture 0.90). Tableau propre au Rust, côté Python absent : le carnet Python trace un nuage de points sans table équivalente"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace un nuage de points sans table équivalente"
+          cell: 17
+        rust:
+          cell: 17
+          pattern: "Figure du carnet Python, nuage des déviations \\(tableau des grandeurs tracées, résumé par couverture\\) :\\n \\| couverture \\| deviations \\| dont L seul \\| prime min \\| prime max \\| profit min \\| profit max\\n(?:.*\\n){15}15 \\| 0\\.90 \\| 22 \\| 1 \\| 1\\.10 \\| 2\\.15 \\| 0\\.02 \\| (1\\.43)"
+          transform: "float"
+    - id: rs_tete_0
+      description: "Cellule 17 : ligne 0 de deviation_frame.head(10) (couverture 0.15, prime 0.15), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^0\\s+0\\.15\\s+0\\.15\\s+True\\s+False\\s+(0\\.03)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^0 \\| 0\\.15 \\| 0\\.15 \\| True \\| False \\| (0\\.03)"
+          transform: "float"
+    - id: rs_tete_1
+      description: "Cellule 17 : ligne 1 de deviation_frame.head(10) (couverture 0.15, prime 0.20), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^1\\s+0\\.15\\s+0\\.20\\s+True\\s+False\\s+(0\\.08)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^1 \\| 0\\.15 \\| 0\\.20 \\| True \\| False \\| (0\\.08)"
+          transform: "float"
+    - id: rs_tete_2
+      description: "Cellule 17 : ligne 2 de deviation_frame.head(10) (couverture 0.15, prime 0.25), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^2\\s+0\\.15\\s+0\\.25\\s+True\\s+False\\s+(0\\.13)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^2 \\| 0\\.15 \\| 0\\.25 \\| True \\| False \\| (0\\.13)"
+          transform: "float"
+    - id: rs_tete_3
+      description: "Cellule 17 : ligne 3 de deviation_frame.head(10) (couverture 0.15, prime 0.30), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^3\\s+0\\.15\\s+0\\.30\\s+True\\s+False\\s+(0\\.18)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^3 \\| 0\\.15 \\| 0\\.30 \\| True \\| False \\| (0\\.18)"
+          transform: "float"
+    - id: rs_tete_4
+      description: "Cellule 17 : ligne 4 de deviation_frame.head(10) (couverture 0.20, prime 0.20), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^4\\s+0\\.20\\s+0\\.20\\s+True\\s+False\\s+(0\\.04)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^4 \\| 0\\.20 \\| 0\\.20 \\| True \\| False \\| (0\\.04)"
+          transform: "float"
+    - id: rs_tete_5
+      description: "Cellule 17 : ligne 5 de deviation_frame.head(10) (couverture 0.20, prime 0.25), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^5\\s+0\\.20\\s+0\\.25\\s+True\\s+False\\s+(0\\.09)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^5 \\| 0\\.20 \\| 0\\.25 \\| True \\| False \\| (0\\.09)"
+          transform: "float"
+    - id: rs_tete_6
+      description: "Cellule 17 : ligne 6 de deviation_frame.head(10) (couverture 0.20, prime 0.30), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^6\\s+0\\.20\\s+0\\.30\\s+True\\s+False\\s+(0\\.14)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^6 \\| 0\\.20 \\| 0\\.30 \\| True \\| False \\| (0\\.14)"
+          transform: "float"
+    - id: rs_tete_7
+      description: "Cellule 17 : ligne 7 de deviation_frame.head(10) (couverture 0.20, prime 0.35), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^7\\s+0\\.20\\s+0\\.35\\s+True\\s+False\\s+(0\\.19)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^7 \\| 0\\.20 \\| 0\\.35 \\| True \\| False \\| (0\\.19)"
+          transform: "float"
+    - id: rs_tete_8
+      description: "Cellule 17 : ligne 8 de deviation_frame.head(10) (couverture 0.20, prime 0.40), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^8\\s+0\\.20\\s+0\\.40\\s+True\\s+False\\s+(0\\.24)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^8 \\| 0\\.20 \\| 0\\.40 \\| True \\| False \\| (0\\.24)"
+          transform: "float"
+    - id: rs_tete_9
+      description: "Cellule 17 : ligne 9 de deviation_frame.head(10) (couverture 0.20, prime 0.45), capture du profit conditionnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m)^9\\s+0\\.20\\s+0\\.45\\s+True\\s+False\\s+(0\\.29)"
+          transform: "float"
+        rust:
+          cell: 17
+          pattern: "(?m)^9 \\| 0\\.20 \\| 0\\.45 \\| True \\| False \\| (0\\.29)"
+          transform: "float"
+    - id: exercice_6_7
+      description: "Cellule 20 : message du squelette des exercices 6 et 7 (Rothschild–Stiglitz), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: wilson_menus
+      description: "Cellule 22 : nombre de menus anticipatifs retenus sur la grille de 12 contrats (9)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "Menus anticipatifs retenus : (9) sur une grille finie de 12 contrats"
+          transform: "int"
+        rust:
+          cell: 22
+          pattern: "Menus anticipatifs retenus : (9) sur une grille finie de 12 contrats"
+          transform: "int"
+    - id: wilson_exemple
+      description: "Cellule 22 : exemple avant/après : nombre de retraits (2), profit final entrant 1.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "Exemple avant/après : (2) retrait\\(s\\), profit final entrant=1\\.000"
+          transform: "int"
+        rust:
+          cell: 22
+          pattern: "Exemple avant/après : (2) retrait\\(s\\), profit final entrant=1\\.000"
+          transform: "int"
+    - id: wilson_trace_0
+      description: "Cellule 22 : ligne 0 de trace_frame (tour 0, contrats offerts, choix L/H, retraits), capture du nombre de contrats offerts"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^0\\s+0\\s+(3)\\s+\\(0\\.75, 0\\.4\\)\\s+\\(0\\.75, 0\\.4\\)\\s+\\[\\(0\\.75, 0\\.4\\)\\]"
+          transform: "int"
+        rust:
+          cell: 22
+          pattern: "(?m)^0 \\| 0 \\| (3) \\| \\(0\\.75, 0\\.4\\) \\| \\(0\\.75, 0\\.4\\) \\| \\[\\(0\\.75, 0\\.4\\)\\]"
+          transform: "int"
+    - id: wilson_trace_1
+      description: "Cellule 22 : ligne 1 de trace_frame (tour 1, contrats offerts, choix L/H, retraits), capture du nombre de contrats offerts"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^1\\s+1\\s+(2)\\s+\\(0\\.5, 0\\.4\\)\\s+\\(0\\.5, 0\\.4\\)\\s+\\[\\(0\\.5, 0\\.4\\)\\]"
+          transform: "int"
+        rust:
+          cell: 22
+          pattern: "(?m)^1 \\| 1 \\| (2) \\| \\(0\\.5, 0\\.4\\) \\| \\(0\\.5, 0\\.4\\) \\| \\[\\(0\\.5, 0\\.4\\)\\]"
+          transform: "int"
+    - id: wilson_trace_2
+      description: "Cellule 22 : ligne 2 de trace_frame (tour 2, contrats offerts, choix L/H, retraits), capture du nombre de contrats offerts"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^2\\s+2\\s+(1)\\s+\\(0\\.5, 1\\.6\\)\\s+\\(0\\.5, 1\\.6\\)\\s+\\[\\]"
+          transform: "int"
+        rust:
+          cell: 22
+          pattern: "(?m)^2 \\| 2 \\| (1) \\| \\(0\\.5, 1\\.6\\) \\| \\(0\\.5, 1\\.6\\) \\| \\[\\]"
+          transform: "int"
+    - id: wilson_panneau_gauche
+      description: "Cellule 22 : tableau du panneau gauche (menus retenus : profit agrégé, subvention croisée, indicateur). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans table de grandeurs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans table de grandeurs"
+          cell: 22
+        rust:
+          cell: 22
+          pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées, menus retenus\\) :\\n \\| profit_agrege \\| subvention_croisee \\| subvention_0_1\\n(?:.*\\n){8}8 \\| (0\\.3) \\| True \\| 1"
+          transform: "float"
+    - id: wilson_panneau_droit
+      description: "Cellule 22 : tableau du panneau droit (situation avant réaction et après le point fixe de retrait). Tableau propre au Rust, côté Python absent : le carnet Python trace une figure PNG sans table de grandeurs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python trace une figure PNG sans table de grandeurs"
+          cell: 22
+        rust:
+          cell: 22
+          pattern: "Figure du carnet Python, panneau droit \\(tableau des grandeurs tracées\\) :\\n \\| situation \\| menu \\| choix_L \\| choix_H \\| entrant\\n0 \\| avant réaction \\| \\[\\(0\\.5, 0\\.4\\), \\(0\\.75, 0\\.4\\), \\(0\\.5, 1\\.6\\)\\] \\| \\(0\\.75, 0\\.4\\) \\| \\(0\\.75, 0\\.4\\) \\| \\(0\\.5, 1\\.6\\)\\n1 \\| après le point fixe de retrait \\| \\[\\(0\\.5, 1\\.6\\)\\] \\| \\(0\\.5, 1\\.6\\) \\| \\(0\\.5, 1\\.6\\) \\| \\(0\\.5, (1\\.6)\\)"
+          transform: "float"
+    - id: wilson_contrats_retires
+      description: "Cellule 22 : ligne des contrats retirés dans l'exemple avant/après. Tableau propre au Rust, côté Python absent : le carnet Python marque les retraits par des croix dans sa figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python marque les retraits par des croix dans sa figure PNG"
+          cell: 22
+        rust:
+          cell: 22
+          pattern: "Contrats retirés : \\[\\(0\\.75, 0\\.4\\), \\(0\\.5, (0\\.4)\\)\\]"
+          transform: "float"
+    - id: wilson_menu_summary_0
+      description: "Cellule 22 : ligne 0 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^0\\s+\\[\\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n0\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^0 \\| \\[\\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_1
+      description: "Cellule 22 : ligne 1 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^1\\s+\\[\\(0\\.25, 0\\.4\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n1\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^1 \\| \\[\\(0\\.25, 0\\.4\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_2
+      description: "Cellule 22 : ligne 2 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^2\\s+\\[\\(0\\.25, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n2\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^2 \\| \\[\\(0\\.25, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_3
+      description: "Cellule 22 : ligne 3 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^3\\s+\\[\\(0\\.25, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n3\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^3 \\| \\[\\(0\\.25, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_4
+      description: "Cellule 22 : ligne 4 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^4\\s+\\[\\(0\\.25, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n4\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^4 \\| \\[\\(0\\.25, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_5
+      description: "Cellule 22 : ligne 5 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^5\\s+\\[\\(0\\.5, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n5\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^5 \\| \\[\\(0\\.5, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_6
+      description: "Cellule 22 : ligne 6 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^6\\s+\\[\\(0\\.5, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n6\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^6 \\| \\[\\(0\\.5, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_7
+      description: "Cellule 22 : ligne 7 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^7\\s+\\[\\(0\\.5, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n7\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^7 \\| \\[\\(0\\.5, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: wilson_menu_summary_8
+      description: "Cellule 22 : ligne 8 de menu_summary.head(10) (menu, choix L/H, profit agrégé 0.3, subvention croisée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^8\\s+\\[\\(0\\.75, 1\\.2\\), \\(0\\.75, 1\\.6\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n8\\s+True"
+          transform: "float"
+        rust:
+          cell: 22
+          pattern: "(?m)^8 \\| \\[\\(0\\.75, 1\\.2\\), \\(0\\.75, 1\\.6\\)\\] \\| \\(0\\.75, 1\\.2\\) \\| \\(0\\.75, 1\\.2\\) \\| (0\\.3) \\| True"
+          transform: "float"
+    - id: exercice_8_9
+      description: "Cellule 24 : message du squelette des exercices 8 et 9 (règle anticipative), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"

@@ -12,7 +12,7 @@ Le fil relie le capstone 17 aux deux arcs de la sous-série. L'arc information a
 
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
-| 17b | [Information asymétrique](GameTheory-17b-Asymmetric-Information-Python.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild–Stiglitz (screening), Wilson–Miyazaki | Python | Licence |
+| 17b | [Information asymétrique](GameTheory-17b-Asymmetric-Information-Python.ipynb) · [Rust](GameTheory-17b-Asymmetric-Information-Rust.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild–Stiglitz (screening), Wilson–Miyazaki | Python | Licence |
 | 17c | [Certificat d'Akerlof en Lean](GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) | Le certificat du lake `asymmetric_information_lean` exécuté : seuil de pooling exact, monotonie, spirale de prix | Lean | Recherche |
 | 17d | [Screening et signaling en Lean](GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) | Les autres modules du même lake : non-existence de Rothschild–Stiglitz, intervalle séparateur de Spence et minimalité de Riley, Wilson–Miyazaki, pont bayésien | Lean | Recherche |
 | 17e | [Persuasion bayésienne](GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [C#](GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
