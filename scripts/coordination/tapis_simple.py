@@ -47,6 +47,12 @@ ecrit. Le texte du tirage est rendu par ``tapis_simple_texte.py`` (extraction
 pour tenir le plafond des lignes), re-exporte ici sous ``texte``. La ligne de
 commande reste celle-ci, qui delegue.
 
+La couche de **decision** -- dates, predicats, echeances, cle de tri, tirage
+conservatif, historique, decisions du Project, garde du tampon, couverture --
+vit dans ``tapis_simple_decision.py``, un module pur re-exporte ici sous ses
+anciens noms. L'organe MESURE (disque, reseau, horloge, siege de fusion, alarme)
+et lui passe ce qu'il a lu.
+
 L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
 remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
 de 50, reprise la ou elle s'est arretee), puis, a chaque tirage, les seules PR
@@ -69,17 +75,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
-
-try:
-    import service_effectif
-except ImportError:  # importe en paquet : coordination.tapis_simple
-    from coordination import service_effectif
 
 try:
     import tapis_tampon
@@ -116,19 +116,55 @@ except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_alarme
     from coordination import seat_production
 
-DEPOT = "jsboige/CoursIA"
+try:
+    # La couche de DECISION du tapis (pure : ni disque, ni reseau, ni horloge).
+    # L'organe la re-exporte sous ses anciens noms et garde les enveloppes qui
+    # lui passent l'horloge, le siege de fusion, la mesure d'alarme et les
+    # types d'erreur de lecture des pages. La fleche est a sens unique.
+    import tapis_simple_decision
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_simple_decision
+
+# Les labels propres au tirage (urne de cloture, pause) restent dans l'organe :
+# ils filtrent les issues lues, ils ne decident pas de l'ordre.
 LABELS_URNE = {"candidate-delivered"}
 LABELS_PAUSE = {"pause"}
-LABEL_CONSOLIDATION = "consolidation"
-CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|parapluie)\b")
-PAGE = 50
-PAGES_REPLI = (20, 5)
-MARGE_FILIGRANE_H = 2
-RECENTES_J = 7
-SAUVER_TOUTES = 20
 
-# lire_page(ordre, curseur, taille) -> (noeuds, pageInfo) ; leve en cas de panne.
-LirePage = Callable[[str, "str | None", int], "tuple[list[dict], dict]"]
+# --- re-exports de la couche de decision (tapis_simple_decision) -------------
+# L'organe garde la MESURE (disque, reseau, horloge, siege de fusion, alarme) et
+# re-exporte ici la DECISION sous ses anciens noms : appelants et suites sont
+# inchanges. Les constantes ont une seule source, le module pur.
+DEPOT = tapis_simple_decision.DEPOT
+LABEL_CONSOLIDATION = tapis_simple_decision.LABEL_CONSOLIDATION
+CONTENEUR_RE = tapis_simple_decision.CONTENEUR_RE
+PAGE = tapis_simple_decision.PAGE
+PAGES_REPLI = tapis_simple_decision.PAGES_REPLI
+MARGE_FILIGRANE_H = tapis_simple_decision.MARGE_FILIGRANE_H
+RECENTES_J = tapis_simple_decision.RECENTES_J
+SAUVER_TOUTES = tapis_simple_decision.SAUVER_TOUTES
+LirePage = tapis_simple_decision.LirePage
+JAMAIS = tapis_simple_decision.JAMAIS
+CADENCE_DEFAUT_J = tapis_simple_decision.CADENCE_DEFAUT_J
+CHAMP_PROCHAIN = tapis_simple_decision.CHAMP_PROCHAIN
+CHAMP_CADENCE = tapis_simple_decision.CHAMP_CADENCE
+CHAMP_RESTANTS = tapis_simple_decision.CHAMP_RESTANTS
+CADENCE_MIN = tapis_simple_decision.CADENCE_MIN
+VIEILLE_JOURS = tapis_simple_decision.VIEILLE_JOURS
+plus_jours = tapis_simple_decision.plus_jours
+moins_heures = tapis_simple_decision.moins_heures
+jours_entre = tapis_simple_decision.jours_entre
+cibles_de_pr = tapis_simple_decision.cibles_de_pr
+historique_vide = tapis_simple_decision.historique_vide
+historique_exact = tapis_simple_decision.historique_exact
+est_conteneur = tapis_simple_decision.est_conteneur
+est_consolidation = tapis_simple_decision.est_consolidation
+attente = tapis_simple_decision.attente
+echeance_de = tapis_simple_decision.echeance_de
+cle_de_tri = tapis_simple_decision.cle_de_tri
+echeance = tapis_simple_decision.echeance
+index_prs_ouvertes = tapis_simple_decision.index_prs_ouvertes
+decisions_des_items = tapis_simple_decision.decisions_des_items
+verifier_decision = tapis_simple_decision.verifier_decision
 
 
 def maintenant_iso() -> str:
@@ -142,42 +178,7 @@ def store_dir() -> Path:
     return Path(base) / "CoursIA" / "tapis_simple"
 
 
-JAMAIS = "2099-12-31"
-
-
-def plus_jours(iso: str, jours: int) -> str:
-    d = datetime.strptime(iso[:10], "%Y-%m-%d") + timedelta(days=int(jours))
-    return d.strftime("%Y-%m-%dT00:00:00Z")
-
-
-def moins_heures(iso: str, heures: int) -> str:
-    d = datetime.strptime(iso[:19], "%Y-%m-%dT%H:%M:%S") - timedelta(hours=int(heures))
-    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def jours_entre(debut: str, fin: str) -> float:
-    a = datetime.strptime(debut[:19], "%Y-%m-%dT%H:%M:%S")
-    b = datetime.strptime(fin[:19], "%Y-%m-%dT%H:%M:%S")
-    return round((b - a).total_seconds() / 86400.0, 1)
-
-
-# --- ce qui fait d'une PR une PR effective pour une issue ---------------------
-
-def cibles_de_pr(pr: dict) -> set[int]:
-    """Les issues qu'une PR vise -- le canon, defini une seule fois dans
-    ``service_effectif`` (#29540, T1) : ``#N`` du titre, reference fermante ou
-    ``Part of`` du corps, liens de fermeture GitHub. Une simple mention dans le
-    corps ne compte pas. Ce nom reste l'entree historique du module."""
-    return service_effectif.cibles_de_pr(pr)
-
-
 # --- l'historique des PR fusionnees ------------------------------------------
-
-def historique_vide() -> dict:
-    return {"version": 2, "filigrane": None, "prs_lues": 0, "erreur": None,
-            "remontee": {"curseur": None, "jusqu_a": None, "complete": False},
-            "par_issue": {}, "recentes": {}}
-
 
 def lire_historique(dossier: Path) -> dict:
     etat = historique_vide()
@@ -208,34 +209,26 @@ def ecrire_historique(dossier: Path, etat: dict) -> None:
     tmp.replace(dossier / "historique.json")
 
 
+# L'enveloppe de ``noter`` : le module decide ce qui se range, l'organe
+# attribue le siege de fusion (canon ``seat_production.pr_seat``, jamais devine).
 def noter(etat: dict, pr: dict, maintenant: str) -> None:
     """Range une PR lue : pour chaque issue visee, la fusion la plus recente.
 
     L'ecriture du cache ``par_issue`` est celle du canon (``service_effectif.noter``,
-    #29540 T1) ; ce module ne tient plus que la liste des fusions recentes, qui
-    sert a la mesure de concentration et n'est pas une avancee."""
-    quand = pr.get("mergedAt")
-    if not quand:
-        return
-    cibles = service_effectif.noter(etat["par_issue"], pr)
-    if cibles and quand >= plus_jours(maintenant, -RECENTES_J):
-        # Le siege de la fusion est garde pour l'alarme de monoculture
-        # (#29540, T3-b) : canon ``seat_production.pr_seat``, jamais devine.
-        # Les entrees de l'ancienne forme (2-tuplet) sont lues par
-        # ``tapis_alarme.mesurer`` (``sieges_inconnus``).
-        etat["recentes"][int(pr["number"])] = [quand, sorted(cibles),
-                                               seat_production.pr_seat(pr)]
+    #29540 T1) ; la decision vit dans ``tapis_simple_decision.noter``."""
+    return tapis_simple_decision.noter(etat, pr, maintenant,
+                                       siege_de=seat_production.pr_seat)
+
+
+# Les types d'erreur que la lecture des pages peut lever : ``subprocess`` est du
+# domaine de la mesure, pas de la decision -- l'organe les passe au module.
+_ERREURS_PAGE = (subprocess.SubprocessError, OSError, ValueError, KeyError)
 
 
 def _page(lire_page: LirePage, ordre: str, curseur: str | None) -> tuple[list[dict], dict]:
     """Une page, en repliant sa taille si elle echoue (502 sur les corps longs)."""
-    derniere: Exception | None = None
-    for taille in (PAGE, *PAGES_REPLI):
-        try:
-            return lire_page(ordre, curseur, taille)
-        except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
-            derniere = exc
-    raise ValueError(f"page {ordre} illisible : {derniere}")
+    return tapis_simple_decision._page(lire_page, ordre, curseur,
+                                       erreurs=_ERREURS_PAGE)
 
 
 def mettre_a_jour(etat: dict, lire_page: LirePage, limite_creation: str, maintenant: str,
@@ -243,130 +236,15 @@ def mettre_a_jour(etat: dict, lire_page: LirePage, limite_creation: str, mainten
                   sauver: Callable[[dict], None] | None = None) -> int:
     """Met l'historique a jour ; rend le nombre de pages lues. Une panne se note dans
     ``etat['erreur']`` et n'interrompt pas le tirage."""
-    pages = 0
-    etat["erreur"] = None
-    # 1. le recent : les PR modifiees depuis le filigrane. Au premier passage, une
-    #    seule page fixe le filigrane ; la remontee couvre le reste.
-    seuil = moins_heures(etat["filigrane"], MARGE_FILIGRANE_H) if etat["filigrane"] else None
-    nouveau = etat["filigrane"]
-    curseur = None
-    try:
-        while pages < pages_max:
-            noeuds, info = _page(lire_page, "UPDATED_AT", curseur)
-            pages += 1
-            for pr in noeuds:
-                noter(etat, pr, maintenant)
-                etat["prs_lues"] += 1
-                if (pr.get("updatedAt") or "") > (nouveau or ""):
-                    nouveau = pr["updatedAt"]
-            fin = (seuil is None or not info.get("hasNextPage")
-                   or (noeuds and (noeuds[-1].get("updatedAt") or "") < seuil))
-            if fin:
-                etat["filigrane"] = nouveau
-                break
-            curseur = info.get("endCursor")
-        # 2. la remontee : toutes les PR creees jusqu'a la plus vieille issue ouverte.
-        r = etat["remontee"]
-        while not r["complete"] and pages < pages_max:
-            noeuds, info = _page(lire_page, "CREATED_AT", r["curseur"])
-            pages += 1
-            for pr in noeuds:
-                noter(etat, pr, maintenant)
-                etat["prs_lues"] += 1
-            if noeuds:
-                r["jusqu_a"] = noeuds[-1].get("createdAt") or r["jusqu_a"]
-            r["curseur"] = info.get("endCursor") or r["curseur"]
-            if not info.get("hasNextPage") or (r["jusqu_a"] or "9") < limite_creation:
-                r["complete"] = True
-            if sauver and pages % SAUVER_TOUTES == 0:
-                sauver(etat)
-    except ValueError as exc:
-        etat["erreur"] = str(exc)
-    garde = plus_jours(maintenant, -RECENTES_J)
-    etat["recentes"] = {k: v for k, v in etat["recentes"].items() if v[0] >= garde}
-    return pages
-
-
-def historique_exact(etat: dict, issue: dict) -> bool:
-    """Toutes les PR qui peuvent viser l'issue ont-elles ete lues ?"""
-    r = etat["remontee"]
-    if r["complete"]:
-        return True
-    return bool(r["jusqu_a"]) and (issue.get("createdAt") or "") >= r["jusqu_a"]
+    return tapis_simple_decision.mettre_a_jour(
+        etat, lire_page, limite_creation, maintenant, pages_max, sauver,
+        siege_de=seat_production.pr_seat, erreurs=_ERREURS_PAGE)
 
 
 # --- l'ordre -----------------------------------------------------------------
 
-def est_conteneur(issue: dict) -> bool:
-    labels = {lab.lower() for lab in issue.get("labels_noms", [])}
-    return "epic" in labels or bool(CONTENEUR_RE.search(issue.get("title") or ""))
-
-
-def est_consolidation(issue: dict) -> bool:
-    return LABEL_CONSOLIDATION in {lab.lower() for lab in issue.get("labels_noms", [])}
-
-
-def attente(issue: dict, par_issue: dict[int, list],
-            parents: dict[int, int | None] | None = None) -> tuple[str, int | None]:
-    """Depuis quand l'issue attend -- le canon ``service_effectif.attente``
-    (#29540, T1) : sa derniere PR effective, ou celle d'une de ses filles
-    (mandat du 19/11), sinon sa creation. ``parents`` (fille -> parent) vient de
-    ``lister_parents`` ; sans elle, seule la PR de l'issue compte."""
-    return service_effectif.attente(issue, par_issue, parents)
-
-
-CADENCE_DEFAUT_J = 7
-
-
-def echeance_de(issue: dict, par_issue: dict[int, list],
-               parents: dict[int, int | None] | None = None,
-               decision: dict | None = None) -> str:
-    """L'echeance de l'issue, a minuit (D.2 de #29540) :
-    ``max(tampon.prochain, base + cadence)``. La base est son attente -- derniere
-    PR effective, ou celle d'une fille, sinon creation ; la cadence est celle du
-    tampon, sinon ``CADENCE_DEFAUT_J``. Le tampon deplace l'echeance ; il ne
-    compte jamais comme avancee."""
-    base, _ = attente(issue, par_issue, parents)
-    decision = decision or {}
-    e = plus_jours(base, int(decision.get("cadence") or CADENCE_DEFAUT_J))
-    prochain = decision.get("prochain")
-    if prochain:
-        e = max(e, str(prochain)[:10] + "T00:00:00Z")
-    return e
-
-
-def cle_de_tri(issue: dict, par_issue: dict[int, list],
-               parents: dict[int, int | None] | None = None,
-               decisions: dict[int, dict] | None = None) -> tuple[str, int, str, int]:
-    """Le jour de l'echeance, puis la consolidation, puis la creation (D.2)."""
-    e = echeance_de(issue, par_issue, parents, (decisions or {}).get(issue["number"]))
-    return (e[:10], 0 if est_consolidation(issue) else 1,
-            issue.get("createdAt") or "", issue["number"])
-
-
-def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
-    """Date avant laquelle le tampon retient l'issue, ou ``None`` (D.2, ``retenue``).
-
-    Seule la date de reprise retient : ``prochain:`` encore devant la derniere PR
-    effective, ou ``attend:``, qui pose la sentinelle -- ``attend:`` n'est pas lu
-    ici : ``tapis_tampon.decision`` le traduit en ``prochain: JAMAIS`` tant que sa
-    condition est ouverte, et ne pose aucun ``prochain`` quand elle est levee ;
-    il arrive donc dans le champ ``prochain``, le seul que cette fonction lise.
-    Une date ``prochain`` qu'une PR effective a rattrapee ne retient plus. La
-    ``cadence`` ne retient jamais : elle deplace l'echeance (``echeance_de``) --
-    une issue avancee dans sa cadence reste servable, apres toutes les echues
-    (D.4). Le tampon ne donne aucune priorite : echue, l'issue reprend sa place.
-    """
-    if not decision:
-        return None
-    prochain = decision.get("prochain")
-    if prochain:
-        p = str(prochain)[:10] + "T00:00:00Z"
-        if not derniere_pr or derniere_pr < p:
-            return p
-    return None
-
-
+# L'enveloppe de ``ordonner`` : l'organe fournit l'horloge quand l'appelant ne
+# l'a pas passee (comportement historique) ; le module decide tout le reste.
 def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneurs: int = 15,
              decisions: dict[int, dict] | None = None, maintenant: str | None = None,
              exact: Callable[[dict], bool] | None = None,
@@ -380,50 +258,9 @@ def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneur
     Les listes suivent l'echeance (D.2) : une issue non echue n'y entre donc
     qu'apres toutes les echues de sa liste, et seulement s'il reste de la place
     (D.4, tirage conservatif). Chaque entree porte ``echeance`` et ``echue``."""
-    decisions = decisions or {}
-    maintenant = maintenant or maintenant_iso()
-    exact = exact or (lambda it: True)
-    prs_ouvertes = prs_ouvertes or {}
-    servis: list[dict] = []
-    conteneurs: list[dict] = []
-    retenues: list[int] = []
-    for it in sorted(issues, key=lambda i: cle_de_tri(i, par_issue, parents, decisions)):
-        num = it["number"]
-        depuis, pr = attente(it, par_issue, parents)
-        derniere = depuis if pr is not None else None
-        e = echeance(decisions.get(num), derniere)
-        if e is not None and e > maintenant:
-            retenues.append(num)
-            continue
-        if len(servis) >= n and len(conteneurs) >= n_conteneurs:
-            continue
-        d = decisions.get(num) or {}
-        ech = echeance_de(it, par_issue, parents, d)
-        entree = {"numero": num, "titre": it.get("title") or "",
-                  "attente_depuis": depuis, "attente_jours": jours_entre(depuis, maintenant),
-                  "echeance": ech, "echue": ech <= maintenant,
-                  "source": f"PR #{pr}" if pr is not None else "creation",
-                  "derniere_pr_effective": ({"numero": pr, "fusion": depuis}
-                                            if pr is not None else None),
-                  "derniere_visite": derniere,
-                  "creee": it.get("createdAt") or "",
-                  "consolidation": est_consolidation(it),
-                  "conteneur": est_conteneur(it), "historique_exact": exact(it),
-                  "prs_ouvertes": sorted(prs_ouvertes.get(num, [])),
-                  "cadence": d.get("cadence"), "restants": d.get("restants"),
-                  "labels": it.get("labels_noms", [])}
-        cible, borne = (conteneurs, n_conteneurs) if entree["conteneur"] else (servis, n)
-        if len(cible) < borne:
-            cible.append(entree)
-    return servis, conteneurs, retenues
-
-
-def index_prs_ouvertes(prs: list[dict]) -> dict[int, list[int]]:
-    out: dict[int, list[int]] = {}
-    for pr in prs:
-        for n in cibles_de_pr(pr):
-            out.setdefault(n, []).append(int(pr["number"]))
-    return out
+    return tapis_simple_decision.ordonner(
+        issues, par_issue, n, n_conteneurs, decisions,
+        maintenant or maintenant_iso(), exact, prs_ouvertes, parents)
 
 
 # --- lectures GitHub ---------------------------------------------------------
@@ -501,13 +338,6 @@ def lister_prs_ouvertes_gh() -> list[dict] | None:
 # CADENCE_MIN jours n'est acceptee qu'avec ``--consolidation``. Les cas chauds ne
 # passent pas par le tapis : le coordinateur les place a la main dans ses files.
 
-CHAMP_PROCHAIN = "Prochain tirage"
-CHAMP_CADENCE = "Cadence (j)"
-CHAMP_RESTANTS = "Grains restants"
-CADENCE_MIN = 7
-VIEILLE_JOURS = 14
-
-
 def projet_cible() -> tuple[str, int] | None:
     """Le Project des decisions, ``proprietaire/numero`` (env ``TAPIS_PROJET`` ou ``projet.txt``)."""
     v = os.environ.get("TAPIS_PROJET", "")
@@ -541,26 +371,6 @@ _Q_ITEMS = """query($o:String!,$n:Int!,$a:String){ user(login:$o){ projectV2(num
  } } } } } } }"""
 
 
-def decisions_des_items(noeuds: list[dict]) -> dict[int, dict]:
-    """Les decisions par issue du depot, depuis les noeuds ``items`` du Project."""
-    cles = {CHAMP_PROCHAIN: "prochain", CHAMP_CADENCE: "cadence", CHAMP_RESTANTS: "restants"}
-    out: dict[int, dict] = {}
-    for nd in noeuds:
-        c = nd.get("content") or {}
-        if (c.get("repository") or {}).get("nameWithOwner") != DEPOT or "number" not in c:
-            continue
-        d: dict = {}
-        for fv in (nd.get("fieldValues") or {}).get("nodes") or []:
-            cle = cles.get((fv.get("field") or {}).get("name", ""))
-            if cle == "prochain" and fv.get("date"):
-                d[cle] = fv["date"]
-            elif cle and fv.get("number") is not None:
-                d[cle] = int(fv["number"])
-        if d:
-            out[int(c["number"])] = d
-    return out
-
-
 def lire_decisions_gh(proprio: str, numero: int) -> dict[int, dict] | None:
     noeuds: list[dict] = []
     curseur = None
@@ -578,20 +388,6 @@ def lire_decisions_gh(proprio: str, numero: int) -> dict[int, dict] | None:
     return decisions_des_items(noeuds)
 
 
-def verifier_decision(prochain: str | None, cadence: int | None, consolidation: bool,
-                      aujourd_hui: str) -> str | None:
-    """Rend le motif du refus, ou ``None`` : rien sous CADENCE_MIN jours sans ``--consolidation``."""
-    if consolidation:
-        return None
-    if cadence is not None and 0 < cadence < CADENCE_MIN:
-        return (f"cadence {cadence} j < {CADENCE_MIN} j : reservee aux issues de "
-                "consolidation (--consolidation) ; un cas chaud va dans une file manuelle")
-    if prochain and prochain != JAMAIS and prochain < plus_jours(aujourd_hui, CADENCE_MIN)[:10]:
-        return (f"prochain tirage {prochain} a moins de {CADENCE_MIN} j : reserve a la "
-                "consolidation (--consolidation) ; un cas chaud va dans une file manuelle")
-    return None
-
-
 # --- couverture : le tapis atteint-il les issues en souffrance ? ---------------
 
 def concentration(etat: dict, maintenant: str, heures: int = 24,
@@ -605,6 +401,9 @@ def concentration(etat: dict, maintenant: str, heures: int = 24,
     return tapis_alarme.mesurer(etat["recentes"], maintenant, heures, parents)
 
 
+# L'enveloppe de ``couverture`` : l'organe fournit la mesure d'alarme
+# (``concentration``, delegation a ``tapis_alarme.mesurer``) ; le module decide
+# le reste (actives, attentes, recentes, historique, cadences).
 def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: list[dict],
                decisions: dict[int, dict], maintenant: str,
                parents: dict[int, int | None] | None = None) -> dict:
@@ -612,32 +411,9 @@ def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: l
     part d'issues recentes en tete (« le servicing d'issues récentes uniquement »).
     ``parents`` : meme table que ``ordonner``, pour que la couverture voie la PR
     d'une fille comme une avancee de son parent."""
-    limite = plus_jours(maintenant, -VIEILLE_JOURS)
-    tenues = set(retenues)
-    actives = [it for it in servables if it["number"] not in tenues]
-    par_issue = etat["par_issue"]
-    sans_pr = sum(1 for it in actives if attente(it, par_issue, parents)[1] is None)
-    longue = sum(1 for it in actives if attente(it, par_issue, parents)[0] < limite)
-    tete = min(actives, key=lambda i: cle_de_tri(i, par_issue, parents)) if actives else None
-    courtes = sorted(n for n, d in decisions.items()
-                     if d.get("cadence") and d["cadence"] < CADENCE_MIN)
-    r = etat["remontee"]
-    return {"actives": len(actives), "sans_pr_effective": sans_pr,
-            "attente_plus_de_14j": longue, "retenues": len(tenues),
-            "plus_longue_attente": ({"numero": tete["number"],
-                                     "depuis": attente(tete, par_issue, parents)[0],
-                                     "source": ("creation" if attente(tete, par_issue, parents)[1] is None
-                                                else f"PR #{attente(tete, par_issue, parents)[1]}")}
-                                    if tete else None),
-            "grains_crees_depuis_14j": sum(1 for g in grains if g["creee"] >= limite),
-            "grains": len(grains),
-            "historique": {"complet": bool(r["complete"]), "jusqu_a": r["jusqu_a"],
-                           "filigrane": etat["filigrane"], "prs_lues": etat["prs_lues"],
-                           "erreur": etat["erreur"],
-                           "non_exactes": sum(1 for it in actives
-                                              if not historique_exact(etat, it))},
-            "monoculture": concentration(etat, maintenant, parents=parents),
-            "decisions": len(decisions), "cadences_sous_7j": courtes}
+    return tapis_simple_decision.couverture(
+        servables, etat, retenues, grains, decisions, maintenant, parents,
+        concentration=concentration)
 
 
 # --- commandes ---------------------------------------------------------------
