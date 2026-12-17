@@ -260,6 +260,42 @@ def test_chat_template_kwargs_relaye_demande_une_signature_discriminante():
     assert verdict["conditions"]["semantiques_relayees"]["semantiques"]["chat_template_kwargs"]["relayee"] is False
 
 
+def test_un_temoin_muet_ne_demontre_pas_une_signature_discriminante():
+    """Un appel qui n'a pas repondu ne rend aucun `content`.
+
+    L'absence de contenu vient alors de l'ECHEC de l'appel, pas du
+    parametre : le temoin muet ne demontre aucune signature. Reserve du
+    secretaire (2026-12-17 23:48Z) : un temoin sans reponse (status nul,
+    erreur reseau) passait pour une signature discriminante.
+    """
+    for sans in (
+        {"status": None},
+        {"status": None, "erreur": "TimeoutError: timeout"},
+        {"status": 500},
+        {},
+    ):
+        verdict = module._verdict_chat_template_kwargs(
+            {"avec": {"status": 200, "content": "Le ciel est bleu"}, "sans": sans}
+        )
+        assert verdict["relayee"] is False, f"temoin {sans} ne vaut pas relayage"
+        assert "n'a pas repondu" in verdict["detail"]
+
+
+def test_une_signature_discriminante_exige_deux_appels_repondus():
+    """Les deux appels repondus en 200 : la signature reste демontrable.
+
+    Le temoin de l'artefact du 2026-12-16 (`sans` : status 200, content
+    null ; `avec` : status 200, content non vide) doit continuer a valoir.
+    """
+    verdict = module._verdict_chat_template_kwargs(
+        {
+            "avec": {"status": 200, "content": "OK"},
+            "sans": {"status": 200, "content": None},
+        }
+    )
+    assert verdict["relayee"] is True
+
+
 def test_une_derive_de_distribution_ne_tient_pas_la_condition_3():
     observations = _observations(rc_distribution=1)
     verdict = module.verifier_conditions(observations)

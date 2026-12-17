@@ -196,9 +196,25 @@ def _verdict_chat_template_kwargs(bloc: dict[str, Any]) -> dict[str, Any]:
     et non nul avec. Une reponse non vide dans les deux cas, sans difference,
     ne prouve rien (le gate demande une demonstration, pas une absence
     d'erreur).
+
+    Les DEUX appels doivent avoir repondu (HTTP 200) : un appel qui n'a pas
+    repondu (`status` nul : reseau, TLS, DNS ; ou un statut d'erreur) ne rend
+    aucun `content`, et l'absence de contenu serait alors imputee au
+    parametre alors qu'elle vient de l'echec de l'appel. Un temoin muet ne
+    demontre pas une signature discriminante.
     """
     avec = bloc.get("avec") or {}
     sans = bloc.get("sans") or {}
+    for _nom, _appel in (("avec", avec), ("sans", sans)):
+        if _appel.get("status") != 200:
+            return {
+                "relayee": False,
+                "detail": (
+                    f"l'appel {_nom} n'a pas repondu (status "
+                    f"{_appel.get('status')!r}) : le temoin ne demontre aucune "
+                    "signature discriminante"
+                ),
+            }
     contenu_avec = avec.get("content")
     contenu_sans = sans.get("content")
     non_vide_avec = isinstance(contenu_avec, str) and contenu_avec.strip() != ""
