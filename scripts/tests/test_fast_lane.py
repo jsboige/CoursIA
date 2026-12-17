@@ -1718,16 +1718,24 @@ def test_le_registre_passe_l_inventaire_et_la_baseline_du_ratchet():
     la liste de `paths` du test d'absorption ne les couvre pas.
     """
     guard = TRANCHE5[0]
-    assert "--inventory" in guard.argv, (
+    import run_testpaths_and_scripts_root_guards as combined_guard
+
+    assert guard.argv == [
+        "python",
+        "scripts/ci/run_testpaths_and_scripts_root_guards.py",
+    ], f"le garde doit lancer son wrapper fusionné, obtenu {guard.argv}"
+    testpaths_args = combined_guard.TESTPATHS_ARGS
+    assert "--inventory" in testpaths_args, (
         f"`{guard.name}` sans --inventory : les sens d'inventaire ne sont "
-        f"plus calcules et le ratchet de dette devient muet (argv={guard.argv})"
+        f"plus calcules et le ratchet de dette devient muet "
+        f"(args={testpaths_args})"
     )
-    assert "--baseline" in guard.argv, (
+    assert "--baseline" in testpaths_args, (
         f"`{guard.name}` sans --baseline : la dette connue redevient du "
         f"NOUVEAU et chaque PR rougit sur les findings deja enregistres"
     )
-    i = guard.argv.index("--baseline")
-    baseline_rel = guard.argv[i + 1]
+    i = testpaths_args.index("--baseline")
+    baseline_rel = testpaths_args[i + 1]
     assert baseline_rel == "scripts/tests/baseline_testpaths_inventory.json", (
         f"le ratchet doit lire la baseline de dette enregistree, obtenu "
         f"`{baseline_rel}`"
