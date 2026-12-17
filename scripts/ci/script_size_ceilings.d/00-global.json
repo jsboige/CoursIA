@@ -33,7 +33,6 @@
     "scripts/ci/run_guarded.py",
     "scripts/ci/tests/test_advisory_sticky.py",
     "scripts/ci/update_stale_pr_branches.py",
-    "scripts/ci/variation_adjacency_guard.py",
     "scripts/coordination/anti_entropy_register.py",
     "scripts/coordination/belt_service_balance.py",
     "scripts/coordination/detect_family_recurrence.py",
