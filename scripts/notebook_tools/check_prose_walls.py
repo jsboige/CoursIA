@@ -19,22 +19,37 @@ caracteres (defaut 4000), a l'exclusion de :
     points de controle de serie, et les jumeaux ``_en`` (sibling anglais d'un
     carnet FR) sont exclus du perimetre.
 
+Les comptes du constat sont emboites : tous ceux qui suivent la ligne
+« au moins ``min_cells`` cellules » (defaut 15) portent sur **cette population**,
+pas sur l'ensemble des carnets lus (le compte « un mur au moins » du constat,
+297, n'est atteint que sur elle ; sur tous les carnets lus il vaut 299).
+
 Les **trois criteres** d'un carnet complique sont :
 
-  1. au moins un mur de prose ;
+  1. **deux murs de prose ou plus** : la ligne « trois criteres » du constat
+     prolonge la ligne « 2 murs+ et 60 000 caracteres », elle ne repart pas
+     d'un seul mur (avec un seul mur, le compte rejoue a 21 au lieu de 5) ;
   2. la premiere image situee a ``image_threshold`` (defaut 40 %) du carnet ou
-     plus loin : le carnet est textuel avant sa premiere figure ;
+     plus loin : le carnet est textuel avant sa premiere figure. La position se
+     lit par **rang de cellule** (``--image-position cells``, defaut : rang de
+     la cellule / nombre de cellules) ; ``--image-position chars`` la lit par
+     cumul de caracteres ;
   3. un total de ``size_threshold`` (defaut 60000) caracteres ou plus.
 
-Lecture seule, fichiers suivis par git seulement, ``--json``. ``--self-test``
-porte les controles positifs/negatifs de l'acceptance (une cellule de 4001
-caracteres = un mur ; un enonce d'exercice et un carnet ``_en`` = non comptes)
-sans dependre d'un depot.
+Lecture seule, fichiers suivis par git seulement, ``--json``. ``--ref <commit>``
+rejoue le census sur les blobs d'un commit, sans extraction de l'arbre : c'est
+ainsi que le constat se compare a son commit de mesure. ``--self-test`` porte
+les controles positifs/negatifs de l'acceptance (une cellule de 4001 caracteres
+= un mur ; un enonce d'exercice, un carnet ``_en`` et un carnet de moins de
+``min_cells`` cellules = non comptes) sans dependre d'un depot.
 
 Usage
 -----
     # Census du depot (fichiers suivis), sortie JSON
     python check_prose_walls.py --all --json
+
+    # Census rejoue sur le commit du constat (blobs, sans extraction)
+    python check_prose_walls.py --all --ref 51513d8d3d03 --json
 
     # Census d'un sous-arbre (pas de git requis)
     python check_prose_walls.py --root MyIA.AI.Notebooks/Sudoku --json
@@ -76,6 +91,9 @@ DEFAULT_MIN_WALL_CHARS = 4000   # « plus de 4000 caracteres »
 DEFAULT_MIN_CELLS = 15          # « d'au moins 15 cellules »
 DEFAULT_IMAGE_THRESHOLD = 0.40  # « premiere image a 40 % du carnet ou plus »
 DEFAULT_SIZE_THRESHOLD = 60000  # « 60 000 caracteres ou plus »
+THREE_CRITERIA_MIN_WALLS = 2    # « trois criteres » prolonge la ligne « 2 murs+ »
+IMAGE_POSITIONS = ("cells", "chars")
+DEFAULT_IMAGE_POSITION = "cells"
 
 # Enonce d'exercice (derogation #17777) : une cellule markdown dont un titre
 # porte « Exercice N ». L'enonce est legitime, il ne compte pas comme mur.
@@ -106,11 +124,17 @@ class NotebookStats:
     walls: int = 0
     strata_headings: list[dict] = field(default_factory=list)
     strata_inversions: list[dict] = field(default_factory=list)
-    first_image_frac: float | None = None  # None = aucune image
+    # Position de la premiere image, par base de mesure (cf IMAGE_POSITIONS) ;
+    # dictionnaire vide = aucune image.
+    first_image: dict[str, float] = field(default_factory=dict)
 
     @property
     def has_image(self) -> bool:
-        return self.first_image_frac is not None
+        return bool(self.first_image)
+
+    def image_at(self, threshold: float, position: str) -> bool:
+        """Vrai si la premiere image est a ``threshold`` du carnet ou plus loin."""
+        return self.has_image and self.first_image[position] >= threshold
 
 
 def _cell_source(cell: dict) -> str:
@@ -150,12 +174,29 @@ def _is_wall(md_source: str, min_wall_chars: int) -> bool:
     return True
 
 
-def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookStats:
-    """Mesure un carnet; rend ses stats avec ``read=False`` si le fichier est illisible."""
+def first_image_position(cells: list[dict], sources: list[str]) -> dict[str, float]:
+    """Position de la premiere image en fraction du carnet, dans les deux bases.
+
+    ``cells`` : rang de la cellule porteuse / nombre de cellules ;
+    ``chars`` : caracteres des cellules qui la precedent / total du carnet.
+    Rend un dictionnaire vide quand le carnet n'a aucune image.
+    """
+    total = sum(len(s) for s in sources) or 1
+    cumulative = 0
+    for index, (cell, source) in enumerate(zip(cells, sources)):
+        if _cell_has_image(cell):
+            return {"cells": index / (len(cells) or 1), "chars": cumulative / total}
+        cumulative += len(source)
+    return {}
+
+
+def measure_source(data: bytes | str, rel: Path, min_wall_chars: int) -> NotebookStats:
+    """Mesure le contenu d'un carnet ; ``read=False`` s'il ne se decode pas."""
     stats = NotebookStats(path=rel.as_posix())
     try:
-        nb = json.loads(nb_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        text = data.decode("utf-8") if isinstance(data, bytes) else data
+        nb = json.loads(text)
+    except (UnicodeDecodeError, json.JSONDecodeError):
         return stats  # read=False : compte dans « suivis », pas dans « lus »
     cells = nb.get("cells", [])
     stats.read = True
@@ -166,19 +207,21 @@ def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookS
     sources = [_cell_source(c) for c in cells]
     stats.total_chars = sum(len(s) for s in sources)
 
-    for c in cells:
-        if c.get("cell_type") == "markdown" and _is_wall(_cell_source(c), min_wall_chars):
+    for c, s in zip(cells, sources):
+        if c.get("cell_type") == "markdown" and _is_wall(s, min_wall_chars):
             stats.walls += 1
 
-    # Position de la premiere image, en fraction du carnet (cumul de caracteres).
-    cum = 0
-    total = stats.total_chars or 1
-    for c, s in zip(cells, sources):
-        if _cell_has_image(c):
-            stats.first_image_frac = cum / total
-            break
-        cum += len(s)
+    stats.first_image = first_image_position(cells, sources)
     return stats
+
+
+def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookStats:
+    """Mesure un carnet; rend ses stats avec ``read=False`` si le fichier est illisible."""
+    try:
+        data = nb_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return NotebookStats(path=rel.as_posix())
+    return measure_source(data, rel, min_wall_chars)
 
 
 def collect_notebooks(root: Path, tracked_only: bool) -> list[tuple[Path, Path]]:
@@ -208,6 +251,44 @@ def collect_notebooks(root: Path, tracked_only: bool) -> list[tuple[Path, Path]]
     return picked
 
 
+def measure_ref(root: Path, ref: str, min_wall_chars: int) -> list[NotebookStats]:
+    """Mesure les carnets du perimetre tels qu'ils sont au commit ``ref``.
+
+    Lit les blobs par ``git ls-tree`` + ``git cat-file --batch`` : aucun fichier
+    de l'arbre de travail n'est lu ni ecrit. Leve ``subprocess.CalledProcessError``
+    si ``ref`` ne se resout pas.
+    """
+    listing = _git(root, "ls-tree", "-r", "-z", ref).decode("utf-8")
+    entries: list[tuple[str, str]] = []
+    for record in listing.split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        _mode, kind, sha = meta.split()
+        if kind == "blob" and path.endswith(".ipynb") and not _path_excluded(Path(path)):
+            entries.append((path, sha))
+
+    results: list[NotebookStats] = []
+    proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        for path, sha in entries:
+            proc.stdin.write(f"{sha}\n".encode())
+            proc.stdin.flush()
+            header = proc.stdout.readline().decode().split()
+            if len(header) != 3:  # « <sha> missing » : blob absent du depot
+                results.append(NotebookStats(path=path))
+                continue
+            data = proc.stdout.read(int(header[2]))
+            proc.stdout.read(1)  # saut de ligne final de chaque enregistrement
+            results.append(measure_source(data, Path(path), min_wall_chars))
+    finally:
+        proc.stdin.close()
+        proc.stdout.close()
+        proc.wait()
+    return results
+
+
 def census(
     root: Path,
     *,
@@ -216,34 +297,45 @@ def census(
     min_cells: int,
     image_threshold: float,
     size_threshold: int,
+    image_position: str = DEFAULT_IMAGE_POSITION,
+    ref: str | None = None,
 ) -> dict:
-    """Tourne le census et assemble les six comptes du constat."""
-    results: list[NotebookStats] = []
-    for abs_p, rel in collect_notebooks(root, tracked_only):
-        st = measure_notebook(abs_p, rel, min_wall_chars)
-        results.append(st)
+    """Tourne le census et assemble les comptes emboites du constat.
+
+    ``ref`` : mesurer les blobs de ce commit plutot que l'arbre de travail.
+    """
+    if image_position not in IMAGE_POSITIONS:
+        raise ValueError(f"image_position inconnue : {image_position!r}")
+    if ref is not None:
+        results = measure_ref(root, ref, min_wall_chars)
+    else:
+        results = [measure_notebook(abs_p, rel, min_wall_chars)
+                   for abs_p, rel in collect_notebooks(root, tracked_only)]
 
     tracked = len(results)
     read = [s for s in results if s.read]
-    min_cells_n = sum(1 for s in read if s.n_cells >= min_cells)
-    one_wall = sum(1 for s in read if s.walls >= 1)
-    two_walls = sum(1 for s in read if s.walls >= 2)
-    two_walls_size = sum(1 for s in read if s.walls >= 2 and s.total_chars >= size_threshold)
-    first_image = sum(1 for s in read if s.has_image and s.first_image_frac >= image_threshold)
+    # Les comptes qui suivent « au moins min_cells cellules » portent sur cette
+    # population (lignes emboitees du constat), pas sur tous les carnets lus.
+    population = [s for s in read if s.n_cells >= min_cells]
+    one_wall = sum(1 for s in population if s.walls >= 1)
+    two_walls = sum(1 for s in population if s.walls >= 2)
+    two_walls_size = sum(1 for s in population
+                         if s.walls >= 2 and s.total_chars >= size_threshold)
+    first_image = sum(1 for s in population if s.image_at(image_threshold, image_position))
     first_image_size = sum(
-        1 for s in read
-        if s.has_image and s.first_image_frac >= image_threshold and s.total_chars >= size_threshold
+        1 for s in population
+        if s.image_at(image_threshold, image_position) and s.total_chars >= size_threshold
     )
-    no_image = sum(1 for s in read if not s.has_image)
+    no_image = sum(1 for s in population if not s.has_image)
     # La liste ordonnée des « 2 murs+ et >= size_threshold » : c'est la liste
     # que le plan de fournées de la consolidation #18703 consomme.
     two_walls_size_list = sorted(
-        s.path for s in read if s.walls >= 2 and s.total_chars >= size_threshold
+        s.path for s in population if s.walls >= 2 and s.total_chars >= size_threshold
     )
     three = [
-        s.path for s in read
-        if s.walls >= 1
-        and s.has_image and s.first_image_frac >= image_threshold
+        s.path for s in population
+        if s.walls >= THREE_CRITERIA_MIN_WALLS
+        and s.image_at(image_threshold, image_position)
         and s.total_chars >= size_threshold
     ]
 
@@ -252,11 +344,15 @@ def census(
             "min_wall_chars": min_wall_chars,
             "min_cells": min_cells,
             "image_threshold": image_threshold,
+            "image_position": image_position,
             "size_threshold": size_threshold,
+            "three_criteria_min_walls": THREE_CRITERIA_MIN_WALLS,
+            "population": "min_cells",
         },
+        "ref": ref,
         "tracked": tracked,
         "read": len(read),
-        "min_cells": min_cells_n,
+        "min_cells": len(population),
         "one_wall": one_wall,
         "two_walls": two_walls,
         "two_walls_and_size": two_walls_size,
@@ -292,6 +388,16 @@ def _write_nb(dir_path: Path, name: str, cells: list[tuple[str, str]]) -> Path:
     return p
 
 
+def _padded(cells: list[tuple[str, str]], n_cells: int = DEFAULT_MIN_CELLS) -> list[tuple[str, str]]:
+    """Complete ``cells`` par des cellules courtes jusqu'a ``n_cells`` cellules.
+
+    Les comptes du constat portent sur les carnets d'au moins ``min_cells``
+    cellules : un controle d'une seule cellule serait hors population, et son
+    verdict ne dirait rien du critere qu'il est cense tester.
+    """
+    return list(cells) + [("markdown", "suite")] * max(0, n_cells - len(cells))
+
+
 def self_test() -> int:
     wall_text = "x" * (DEFAULT_MIN_WALL_CHARS + 1)  # 4001 caracteres
     with tempfile.TemporaryDirectory() as tmp:
@@ -301,9 +407,12 @@ def self_test() -> int:
         invalid_json = root / "b-invalid-json.ipynb"
         invalid_json.write_text("{", encoding="utf-8")
         # Controle POSITIF : une cellule markdown de 4001 caracteres = un mur.
-        _write_nb(root, "positive.ipynb", [("markdown", wall_text)])
+        _write_nb(root, "positive.ipynb", _padded([("markdown", wall_text)]))
         # Controle NEGATIF 1 : un enonce « ## Exercice 1 » de 4001 car. = pas de mur.
-        _write_nb(root, "exercise.ipynb", [("markdown", "## Exercice 1\n" + wall_text)])
+        _write_nb(root, "exercise.ipynb", _padded([("markdown", "## Exercice 1\n" + wall_text)]))
+        # Controle NEGATIF 3 : le meme mur dans un carnet d'une seule cellule est
+        # hors population (moins de min_cells cellules) : il ne compte pas.
+        _write_nb(root, "short.ipynb", [("markdown", wall_text)])
         # Apres les deux fichiers illisibles, un notebook valide doit etre lu.
         _write_nb(
             root, "z-after-invalid.ipynb",
@@ -327,7 +436,7 @@ def self_test() -> int:
         # Isoler le controle du jumeau anglais du jeu de recuperation illisible.
         twin_root = root / "twin-check"
         twin_root.mkdir()
-        _write_nb(twin_root, "twin_en.ipynb", [("markdown", wall_text)])
+        _write_nb(twin_root, "twin_en.ipynb", _padded([("markdown", wall_text)]))
         twin_out = census(
             twin_root, tracked_only=False,
             min_wall_chars=DEFAULT_MIN_WALL_CHARS,
@@ -340,17 +449,18 @@ def self_test() -> int:
         ("perimetre exclut le jumeau _en",
          twin_out["tracked"] == 0,
          f"tracked={twin_out['tracked']} (attendu 0)"),
-        ("controle positif : 4001 car. = 1 mur",
+        ("controle positif : 4001 car. = 1 mur, carnet court hors population",
          out["one_wall"] == 1,
-         f"one_wall={out['one_wall']} (attendu 1)"),
+         f"one_wall={out['one_wall']} (attendu 1 : positive.ipynb seul ; "
+         f"short.ipynb a moins de {DEFAULT_MIN_CELLS} cellules)"),
         ("controle negatif : enonce d'exercice non compté",
          out["two_walls"] == 0,
          f"two_walls={out['two_walls']} (attendu 0)"),
         ("fichiers illisibles : read=false et poursuite du census",
          all(not stats.read for stats in unreadable)
-         and out["tracked"] == 5 and out["read"] == 3 and out["min_cells"] == 1,
+         and out["tracked"] == 6 and out["read"] == 4 and out["min_cells"] == 3,
          f"unreadable={[stats.read for stats in unreadable]}, tracked={out['tracked']} "
-         f"(attendu 5), read={out['read']} (attendu 3), min_cells={out['min_cells']} (attendu 1)"),
+         f"(attendu 6), read={out['read']} (attendu 4), min_cells={out['min_cells']} (attendu 3)"),
     ]
     ok = True
     for label, passed, detail in checks:
@@ -413,21 +523,15 @@ def _git(root: Path, *args: str) -> bytes:
 
 
 def _revision_stats(root: Path, ref: str, path: str, present: bool,
-                    min_wall_chars: int) -> dict | None:
+                    min_wall_chars: int,
+                    image_position: str = DEFAULT_IMAGE_POSITION) -> dict | None:
     """Mesure un blob existant ; une absence attestée reste distincte d'une erreur."""
     if not present:
         return None
     nb = json.loads(_git(root, "show", f"{ref}:{path}"))
     cells = nb["cells"]
     sources = [_cell_source(c) for c in cells]
-    total = sum(map(len, sources)) or 1
-    cumulative = 0
-    image = None
-    for cell, source in zip(cells, sources):
-        if _cell_has_image(cell):
-            image = cumulative / total
-            break
-        cumulative += len(source)
+    image = first_image_position(cells, sources).get(image_position)
     headings = strata(cells)
     return {"walls": sum(_is_wall(s, min_wall_chars) for c, s in zip(cells, sources)
                          if c.get("cell_type") == "markdown"),
@@ -435,7 +539,8 @@ def _revision_stats(root: Path, ref: str, path: str, present: bool,
             "inversions": strata_inversions(headings)}
 
 
-def delta(root: Path, base: str, head: str, min_wall_chars: int) -> dict:
+def delta(root: Path, base: str, head: str, min_wall_chars: int,
+          image_position: str = DEFAULT_IMAGE_POSITION) -> dict:
     """Compare les blobs du diff, y compris les ajouts et suppressions."""
     merge_base = _git(root, "merge-base", base, head).decode().strip()
     raw = _git(root, "diff", "--name-status", "--no-renames", "-z",
@@ -444,8 +549,10 @@ def delta(root: Path, base: str, head: str, min_wall_chars: int) -> dict:
     for status, path in zip(raw[0::2], raw[1::2]):
         if not path:
             continue
-        before = _revision_stats(root, merge_base, path, status != "A", min_wall_chars)
-        after = _revision_stats(root, head, path, status != "D", min_wall_chars)
+        before = _revision_stats(root, merge_base, path, status != "A", min_wall_chars,
+                                 image_position)
+        after = _revision_stats(root, head, path, status != "D", min_wall_chars,
+                                image_position)
         movements = []
         if before is not None and after is not None:
             remaining = list(after["strata"])
@@ -495,13 +602,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--min-cells", type=int, default=DEFAULT_MIN_CELLS)
     ap.add_argument("--image-threshold", type=float, default=DEFAULT_IMAGE_THRESHOLD)
     ap.add_argument("--size-threshold", type=int, default=DEFAULT_SIZE_THRESHOLD)
+    ap.add_argument("--image-position", choices=IMAGE_POSITIONS, default=DEFAULT_IMAGE_POSITION,
+                    help="base de la position de la 1re image : rang de cellule (defaut) "
+                         "ou cumul de caracteres")
+    ap.add_argument("--ref", default=None,
+                    help="rejouer le census sur les blobs de ce commit (sans extraction)")
     args = ap.parse_args(argv)
 
+    if args.ref is not None and (args.root is not None or args.self_test or args.delta):
+        print("--ref ne se combine qu'avec le census du depot (--all ou sans mode)",
+              file=sys.stderr)
+        return 2
     if args.self_test:
         return self_test()
     if args.delta:
         try:
-            out = delta(_REPO_ROOT, args.base, args.head, args.min_wall_chars)
+            out = delta(_REPO_ROOT, args.base, args.head, args.min_wall_chars,
+                        args.image_position)
         except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as exc:
             print(f"delta non mesuré : {exc}", file=sys.stderr)
             return 2
@@ -515,26 +632,36 @@ def main(argv: list[str] | None = None) -> int:
         root = _REPO_ROOT
         tracked_only = True
 
-    out = census(
-        root,
-        tracked_only=tracked_only,
-        min_wall_chars=args.min_wall_chars,
-        min_cells=args.min_cells,
-        image_threshold=args.image_threshold,
-        size_threshold=args.size_threshold,
-    )
+    try:
+        out = census(
+            root,
+            tracked_only=tracked_only,
+            min_wall_chars=args.min_wall_chars,
+            min_cells=args.min_cells,
+            image_threshold=args.image_threshold,
+            size_threshold=args.size_threshold,
+            image_position=args.image_position,
+            ref=args.ref,
+        )
+    except (subprocess.CalledProcessError, OSError) as exc:
+        print(f"census non mesuré : {exc}", file=sys.stderr)
+        return 2
 
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
+        crit = out["criteria"]
         print(
             f"carnets suivis {out['tracked']} · lus {out['read']} · "
-            f"≥{out['criteria']['min_cells']} cellules {out['min_cells']}\n"
+            f"≥{crit['min_cells']} cellules {out['min_cells']} "
+            f"(population des comptes suivants)\n"
             f"1 mur au moins {out['one_wall']} · 2 murs+ {out['two_walls']} · "
-            f"2 murs+ et {out['criteria']['size_threshold']} car. {out['two_walls_and_size']}\n"
-            f"1re image ≥{int(out['criteria']['image_threshold']*100)}% "
-            f"{out['first_image_at_threshold']} · sans image {out['no_image']}\n"
-            f"3 criteres reunis {out['three_criteria']}"
+            f"2 murs+ et {crit['size_threshold']} car. {out['two_walls_and_size']}\n"
+            f"1re image ≥{int(crit['image_threshold']*100)}% ({crit['image_position']}) "
+            f"{out['first_image_at_threshold']} · et {crit['size_threshold']} car. "
+            f"{out['first_image_at_threshold_and_size']} · sans image {out['no_image']}\n"
+            f"3 criteres reunis ({crit['three_criteria_min_walls']} murs+) "
+            f"{out['three_criteria']}"
         )
     return 0
 

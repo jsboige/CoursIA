@@ -37,12 +37,33 @@ services:
       - type: bind
         source: ${WHISPER_MODELS_PATH:-./models}
         target: /Whisper-WebUI/models
+      # #31488 : l'amont (jhj0517/Whisper-WebUI) lit ET ecrit le meme fichier.
+      #   modules/utils/paths.py :
+      #     CONFIGS_DIR = WEBUI_DIR/configs
+      #     DEFAULT_PARAMETERS_CONFIG_PATH = CONFIGS_DIR/default_parameters.yaml
+      #   modules/whisper/base_transcription_pipeline.py (cache_parameters) :
+      #     load_yaml(DEFAULT_PARAMETERS_CONFIG_PATH) ... save_yaml(..., meme chemin)
+      # Monte en bind sur /Whisper-WebUI/configs, ce fichier etait le
+      # receptacle de l'ecriture : le fichier du depot se recouvrait de l'etat
+      # de la derniere execution (max_new_tokens: null -> max_new_tokens: 3),
+      # c'est-a-dire une limite appliquee a tous les utilisateurs suivants.
+      # Le dossier des configs du depot devient une REFERENCE en lecture seule,
+      # montee ailleurs ; le chemin que l'amont ecrit devient un volume nomme,
+      # amorce depuis la reference par entrypoint.sh.
       - type: bind
         source: ${WHISPER_CONFIGS_PATH:-./configs}
+        target: /Whisper-WebUI/reference
+        read_only: true
+      - type: volume
+        source: whisper-webui-configs
         target: /Whisper-WebUI/configs
       - type: bind
         source: ${WHISPER_OUTPUTS_PATH:-../../shared/outputs/audio}
         target: /Whisper-WebUI/outputs
+      - type: bind
+        source: ./entrypoint.sh
+        target: /entrypoint.sh
+        read_only: true
 
     environment:
       - CUDA_DEVICE_ORDER=PCI_BUS_ID
@@ -51,7 +72,11 @@ services:
       - TZ=${TZ:-Europe/Paris}
       - HF_TOKEN=${HF_TOKEN:-}
 
-    entrypoint:
+    # L'entrypoint amorce le volume de runtime depuis la reference, puis
+    # lance l'application avec les arguments ci-dessous (#31488).
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+
+    command:
       - python
       - app.py
       - --server_port
@@ -88,3 +113,9 @@ networks:
   whisper-network:
     driver: bridge
     name: whisper-network
+
+# #31488 : l'etat de la derniere execution ecrit par l'amont vit dans ce
+# volume ; le dossier des configs du depot reste une reference en lecture seule.
+volumes:
+  whisper-webui-configs:
+    name: whisper-webui-configs
