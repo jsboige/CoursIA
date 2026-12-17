@@ -378,3 +378,93 @@ def test_le_rejeu_local_est_importe_et_non_recopie(monkeypatch):
     monkeypatch.setattr(organ._replay, "replay_on_base", faux)
     assert organ.replay_on_base("origin/main", ["a.py"]) == {"a.py": []}
     assert appels["args"] == ("origin/main", ["a.py"], organ.REPLAY_TIMEOUT)
+
+
+# --------------------------------------------------------------------------
+# Le chemin mixte : rouge recent illisible + vert ancien lisible
+# --------------------------------------------------------------------------
+# Revue du coordinateur sur #32409 (2026-12-17) : « pick_base_run saute le
+# rouge dont le journal est illisible, puis accepte un vert plus ancien.
+# [...] Le test nouvellement en echec est donc encore imputé au candidat sans
+# signaler la lecture perdue. »
+#
+# Le chemin est ici rejoue **par le vrai `pick_base_run`** : la selection
+# des candidats (rouges d'abord, le plus recent d'abord) et la lecture des
+# preuves ne sont pas simulees.
+
+
+RUN_ROUGE_RECENT = 49669614470
+RUN_VERT_ANCIEN = 49669614460
+
+
+def _branche_le_chemin_mixte(monkeypatch) -> None:
+    """Branche l'organe sur le chemin mixte : le rouge recent est illisible.
+
+    Le **vrai** `pick_base_run` est utilise : il voit les deux candidats
+    (le rouge recent, puis le vert ancien), eprouve le rouge, ne peut pas
+    lire son journal, et accepte le vert.
+    """
+    monkeypatch.setattr(organ, "read_run", lambda run_id: RUN_FICTIF)
+    monkeypatch.setattr(organ, "read_run_jobs", lambda run_id: JOBS_FICTIFS)
+    monkeypatch.setattr(organ, "read_job_log", lambda job_id: JOURNAL_SHARD_REEL)
+    monkeypatch.setattr(
+        organ,
+        "base_runs_for",
+        lambda path, branch, before=None, **kwargs: [RUN_ROUGE_RECENT, RUN_VERT_ANCIEN],
+    )
+
+    def faux_run_evidence(run_id, max_jobs=None, errors=None, **kwargs):
+        if run_id == RUN_ROUGE_RECENT:
+            # Le journal du rouge recent ne peut pas etre lu.
+            if errors is not None:
+                errors.append(f"job 152989907902 : journal illisible")
+            return set(), False, {"failing": [], "timed_out": [], "unconcluded": []}
+        # Le vert ancien est lisible : il rend un verdict (rien n'y echoue).
+        return set(), True, {"failing": [], "timed_out": [], "unconcluded": []}
+
+    monkeypatch.setattr(organ, "run_evidence", faux_run_evidence)
+
+
+def test_le_chemin_mixte_n_impute_pas_sur_le_silence(monkeypatch):
+    """Une lecture de base perdue **suspend** l'imputation « candidat ».
+
+    Le vert ancien a rendu un verdict, mais le rouge **plus recent** n'a pas
+    pu etre lu : son echec -- le meme que celui de la PR -- est peut-etre
+    exactement ce qui est recherche. Imputer « candidat » sur ce silence
+    accuserait la PR d'un echec que la base n'a pas pu montrer.
+    """
+    _branche_le_chemin_mixte(monkeypatch)
+    result = organ.analyse_run(49669614468, "main")
+    verdicts = {row["test"]: row["verdict"] for row in result["classification"]}
+    assert verdicts[TEST_UN] == "inconnu", (
+        "le test est encore impute au candidat sur une base incomplete : "
+        f"{result['classification']}"
+    )
+    assert verdicts[TEST_DEUX] == "inconnu"
+
+
+def test_le_chemin_mixte_perte_la_lecture_dans_le_json(monkeypatch):
+    """La lecture perdue est portee par le JSON : elle ne se perd pas."""
+    _branche_le_chemin_mixte(monkeypatch)
+    result = organ.analyse_run(49669614468, "main")
+    assert result["base_read_errors"], "la lecture perdue n'est pas dans le JSON"
+    assert "journal illisible" in " ".join(result["base_read_errors"])
+    assert result["base_lecture"] == "incomplete"
+    source = result["base_sources"][0]
+    assert source["verdict"] is True
+    assert source["read_errors"]
+    assert "lecture" in source["raison"]
+
+
+def test_le_chemin_mixte_perte_la_lecture_dans_le_texte(monkeypatch, capsys):
+    """La lecture perdue est rendue en texte, meme quand la base a un verdict.
+
+    Le masquage etait le point de la revue : la raison n'etait rendue que
+    « si la base n'avait pas rendu de verdict ».
+    """
+    _branche_le_chemin_mixte(monkeypatch)
+    result = organ.analyse_run(49669614468, "main")
+    organ._print_report(result)
+    printed = capsys.readouterr().out
+    assert "journal illisible" in printed
+    assert "INCOMPLETE" in printed

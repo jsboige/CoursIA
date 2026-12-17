@@ -32,13 +32,25 @@ GREEN = _pur.GREEN
 MAX_BASE_RUNS = 4
 
 
-def base_reason(read_errors: list[str]) -> str:
+def base_reason(read_errors: list[str], verdict: bool | None = None) -> str:
     """La raison pour laquelle la base ne dit rien.
 
     Une base muette doit dire **pourquoi** elle est muette : « je n'ai pas
     pu lire » n'est jamais « il n'y avait rien ».
+
+    ``verdict`` distingue les deux silences : une base **sans** verdict (rien
+    de lisible) et une base **avec** verdict mais une lecture candidate
+    perdue. Dans le second cas, le verdict ne couvre pas la lecture perdue :
+    le dire evite de lire le silence de la base comme une absence d'echec
+    (revue du coordinateur sur #32409, 2026-12-17).
     """
     if read_errors:
+        if verdict:
+            return (
+                "verdict de base rendu, mais une lecture candidate a echoue "
+                "-- son silence ne vaut pas absence d'echec : "
+                + " ; ".join(read_errors)
+            )
         return "aucun journal de la base lisible : " + " ; ".join(read_errors)
     return "aucun verdict exploitable dans les runs candidats"
 

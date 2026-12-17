@@ -84,20 +84,23 @@ Le verdict par defaut est **sans consequence** : l'organe mesure et nomme, il
 ne pose aucune retenue et ne bloque aucun merge (``--strict`` ne fait que
 changer le code de sortie).
 
-Trois moities
--------------
+Cinq moities
+------------
 La **lecture et le classement** vivent dans le module pur
 ``scripts/ci/pr_gate_red_classify.py`` : il lit un texte (le verdict du gate,
 un journal pytest) et rend des donnees -- il ne parle ni au reseau, ni au
 disque, ni a l'horloge, ni au journal, et n'importe jamais l'organe. Le
 **rejeu local** (worktree jetable + pytest) est isole dans
 ``scripts/ci/pr_gate_red_replay.py`` : il ecrit sur le depot, la ou l'organe
-ne fait que lire GitHub. L'organe garde le reste : lecture des check-runs,
-des runs et de leurs jobs, rapport, code de sortie.
+ne fait que lire GitHub. Le **choix de la base**, le **mode run**, la
+**lecture paginee des jambes** et le **rendu en texte** ont chacun leur
+module (`pr_gate_red_base.py`, `pr_gate_red_run.py`, `pr_gate_red_jobs.py`,
+`pr_gate_red_report.py`). L'organe garde le reste : lecture des check-runs
+et des runs, calcul, code de sortie.
 
 La scission est nee du **cliquet de taille** : l'organe mesurait 960 lignes,
-au-dela du plafond des scripts neufs (800 lignes). Les trois moities restent
-sous le plafond, sans epinglage (`scripts/tests/test_script_size_ratchet.py`).
+au-dela du plafond des scripts neufs (800 lignes). Les moities restent sous
+le plafond, sans epinglage (`scripts/tests/test_script_size_ratchet.py`).
 
 Usage
 -----
@@ -187,6 +190,22 @@ except ImportError:  # pragma: no cover - repli quand l'organe est importe en pa
 
 #: Borne de travail : combien de runs candidats de la base on essaie.
 MAX_BASE_RUNS = _base.MAX_BASE_RUNS
+
+#: La lecture des jambes d'un run est **paginee** et isolee : elle vit dans
+#: son module, comme le choix de la base et le mode run. L'organe ne fait
+#: que le relayer en passant ses lectures -- la dependance va dans un seul
+#: sens.
+try:
+    import pr_gate_red_jobs as _jobs
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_jobs as _jobs  # type: ignore[no-redef]
+
+#: Le rendu en texte est isole : l'organe lit GitHub et rend des donnees,
+#: le module de rendu les imprime. La dependance va dans un seul sens.
+try:
+    import pr_gate_red_report as _report
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_report as _report  # type: ignore[no-redef]
 #: Le rejeu local (worktree jetable + pytest) est isole : il ecrit sur le
 #: depot, la ou l'organe ne fait que lire GitHub. Le module est **importe**,
 #: jamais recopie.
@@ -319,18 +338,18 @@ def read_run(run_id: int) -> dict:
 
 
 def read_run_jobs(run_id: int) -> list[dict]:
-    """Jambes d'un run.
+    """Jambes d'un run, lues **page par page**.
 
-    L'endpoint « get a workflow run » ne rend **pas** la liste des jambes :
+    L'endpoint "get a workflow run" ne rend **pas** la liste des jambes :
     il faut l'endpoint dedie aux jobs. Sans lui, la base parait muette.
+
+    La lecture est paginee : l'endpoint rend 100 jobs par page, et une
+    lecture sans pagination perdait les jambes au-dela -- avec elles,
+    l'echec qu'elles portaient (revue du coordinateur sur #32409, 2026-12-17 :
+    "un seul echec en 101e position disparait"). Au-dela de la borne, la
+    troncature est **signalee** : l'inventaire n'est pas rendu comme complet.
     """
-    payload = _gh_json(
-        [f"repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100"]
-    )
-    if not isinstance(payload, dict):
-        return []
-    jobs = payload.get("jobs") or []
-    return [job for job in jobs if isinstance(job, dict)]
+    return _jobs.read_run_jobs(sys.modules[__name__], run_id)
 
 
 def failing_tests_of_run(run_id: int, max_jobs: int = MAX_BASE_JOBS) -> tuple[set[str], bool]:
@@ -354,31 +373,17 @@ def run_evidence(
     Les trois lectures partagent **un seul** passage de journaux : un shard de
     200 Ko n'est pas lu deux fois pour la meme question.
 
-    ``errors`` receoit, si on le fournit, la raison pour laquelle un journal
-    n'a pas pu etre lu : la base dit alors « je n'ai pas pu lire », jamais
-    « il n'y avait rien » (la branche PR doit dire la meme chose -- mesurage
+    ``errors`` recoit, si on le fournit, la raison pour laquelle un journal
+    n'a pas pu etre lu : la base dit alors "je n'ai pas pu lire", jamais
+    "il n'y avait rien" (la branche PR doit dire la meme chose -- mesurage
     du 2026-12-16 sur la revue Hermes de #32384).
+
+    Un inventaire **tronque** ne rend aucun verdict : les jambes non lues
+    peuvent porter l'echec, donc le silence du run ne prouve rien.
     """
-    jobs = read_run_jobs(run_id)
-    verdict = bool(jobs)
-    tests: set[str] = set()
-    checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
-    for job in [job for job in jobs if (job.get("conclusion") or "") in RED][:max_jobs]:
-        job_id = job.get("id")
-        if not job_id:
-            continue
-        try:
-            log = read_job_log(int(job_id))
-        except RuntimeError as exc:
-            verdict = False
-            if errors is not None:
-                errors.append(f"job {job_id} : {exc}")
-            break
-        tests.update(parse_failing_tests(log))
-        parsed = parse_gate_checks(log)
-        for key in checks:
-            checks[key].extend(parsed[key])
-    return tests, verdict, checks
+    return _jobs.run_evidence(
+        sys.modules[__name__], run_id, max_jobs=max_jobs, errors=errors
+    )
 
 
 #: La raison d'une base muette : « je n'ai pas pu lire », jamais « il n'y avait
@@ -533,6 +538,7 @@ def analyse(
     base_tests: set[str] = set()
     base_verdict = False
     base_sources: list[dict] = []
+    base_read_errors: list[str] = []
     base_checks: dict[str, list[dict]] = {
         "failing": [],
         "timed_out": [],
@@ -573,10 +579,16 @@ def analyse(
     for path in workflows:
         read_errors: list[str] = []
         used, used_run, tried = pick_base_run(path, base_branch, errors=read_errors)
+        # Les lectures perdues sont portees jusqu'au classement : une base
+        # qui a rendu un verdict mais perdu une lecture candidate ne couvre
+        # pas la lecture perdue -- imputer « candidat » sur ce silence
+        # serait accuser la PR d'un echec que la base n'a pas pu montrer.
+        base_read_errors.extend(read_errors)
         if used is None:
             base_sources.append(
                 {"workflow": path, "run": None, "verdict": False,
                  "candidates": tried,
+                 "read_errors": list(read_errors),
                  "raison": _base_reason(read_errors)}
             )
             continue
@@ -590,11 +602,14 @@ def analyse(
              "failing_tests": sorted(tests),
              "gate_checks": checks,
              "candidates": tried,
-             "raison": _base_reason(read_errors)}
+             "read_errors": list(read_errors),
+             "raison": _base_reason(read_errors, verdict)}
         )
 
-    classification = classify(pr_tests, base_tests, base_verdict)
-    classification += classify_checks(pr_checks, base_checks, base_verdict)
+    classification = classify(pr_tests, base_tests, base_verdict, base_read_errors)
+    classification += classify_checks(
+        pr_checks, base_checks, base_verdict, base_read_errors
+    )
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
@@ -645,6 +660,8 @@ def analyse(
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),
         "base_verdict": base_verdict,
+        "base_read_errors": base_read_errors,
+        "base_lecture": "incomplete" if base_read_errors else "lisible",
         "classification": classification,
         "counts": summarize(classification),
         "replay": replay,
@@ -665,58 +682,9 @@ def analyse_run(run_id: int, base_branch: str) -> dict:
     return _analyse_run(run_id, base_branch, sys.modules[__name__])
 
 
-def _print_report(result: dict) -> None:
-    counts = result["counts"]
-    if result.get("mode") == "run":
-        print(
-            f"run {result['run']} — workflow {result['workflow']} — "
-            f"tete {result['head'][:12]}"
-        )
-        print(
-            f"evenement {result['event']} — conclusion {result['conclusion']} "
-            f"— cree le {result['created_at']}"
-        )
-    else:
-        print(f"PR #{result['pr']} — tete {result['head'][:12]}")
-    print(f"base : branche {result['base_branch']}")
-    for source in result["base_sources"]:
-        chrono = source.get("chrono")
-        print(
-            f"  workflow {source['workflow']} — run {source['run']} — "
-            + ("verdict rendu" if source["verdict"] else "aucun verdict lisible")
-            + (f" — base {chrono}" if chrono else "")
-            + (
-                f" ({source['raison']})"
-                if source.get("raison") and not source["verdict"]
-                else ""
-            )
-        )
-    print(
-        "verdict de la base : "
-        + ("rendu" if result["base_verdict"] else "ABSENT (aucune base exploitable)")
-    )
-    if result.get("mode") == "run":
-        print(
-            "en mode run, le verdict `candidat_introduit_par_la_pr` se lit "
-            "« candidat introduit par ce run »"
-        )
-    if not result["classification"]:
-        # La formulation ne double pas le mot « de » : « ... jambes rouges du
-        # run » et « ... jambes rouges de la PR » se lisent, la concatenation
-        # brute « de » + « du run » ne se lisait pas.
-        print(
-            "aucun test ni check en echec releve sur les jambes rouges "
-            + ("du run" if result.get("mode") == "run" else "de la PR")
-        )
-        return
-    for row in result["classification"]:
-        print(f"  [{row['verdict']}] {row['test']}")
-        print(f"      {row['raison']}")
-        print(f"      {row.get('remede') or REMEDES.get(row['verdict'], '')}")
-    print(
-        "compte : "
-        + ", ".join(f"{key} = {value}" for key, value in counts.items())
-    )
+#: Le rendu en texte est isole dans son module ; le nom public reste le
+#: meme (les tests et les appelants existants ne changent pas d'adresse).
+_print_report = _report.print_report
 
 
 def main(argv: list[str] | None = None) -> int:

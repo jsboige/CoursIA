@@ -138,6 +138,40 @@ REMEDE_JOURNAL_ILLEGIBLE = (
     "sur une lecture qui a echoue"
 )
 
+#: Le remede d'une base **incomplete** : la base a rendu un verdict, mais une
+#: lecture candidate a echoue. Le verdict ne couvre pas la lecture perdue, et
+#: le silence de la base ne vaut pas absence d'echec.
+REMEDE_BASE_INCOMPLETE = (
+    "remede : une lecture de la base a echoue -- le silence de la base ne "
+    "prouve pas que le test n'y echouait pas ; relire le run rouge le plus "
+    "recent de la branche de base (`gh run view <run_id> --log`) et rejouer "
+    "(`--replay`) pour trancher"
+)
+
+#: Le remede d'un inventaire de jambes **tronque** : ce n'est pas un defaut du
+#: code, c'est une lecture incomplete.
+REMEDE_TRONCATURE = (
+    "remede : l'inventaire des jambes du run a depasse la borne de lecture -- "
+    "des jambes non lues peuvent porter l'echec ; relire le run a la main "
+    "(`gh run view <run_id> --json jobs`) ; NE PAS conclure « rien a corriger » "
+    "sur un inventaire tronque"
+)
+
+
+def base_incomplete_reason(base_read_errors: list[str]) -> str:
+    """La raison d'une base incomplete : la liste des lectures perdues.
+
+    Une base qui a rendu un verdict **et** perdu une lecture candidate ne
+    couvre pas la lecture perdue : son silence ne prouve rien. C'est la
+    raison de ne pas imputer un echec sur une base incomplete (revue du
+    coordinateur sur #32409, 2026-12-17 : « le test nouvellement en echec
+    est donc encore imputé au candidat sans signaler la lecture perdue »).
+    """
+    return (
+        "une lecture de la base a echoue -- son silence ne vaut pas absence "
+        "d'echec : " + " ; ".join(base_read_errors)
+    )
+
 
 # --------------------------------------------------------------------------
 # Lecture pure (les tests n'ont besoin que d'elle)
@@ -207,7 +241,12 @@ def parse_gate_checks(log: str) -> dict:
     }
 
 
-def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> list[dict]:
+def classify_checks(
+    pr_checks: dict,
+    base_checks: dict,
+    base_verdict: bool,
+    base_read_errors: list[str] | None = None,
+) -> list[dict]:
     """Classe les CHECKS rouges que le gate nomme, quand il n'y a pas de test.
 
     Quatre cas, dans cet ordre :
@@ -228,6 +267,12 @@ def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> l
     enverrait une lane corriger un defaut qui lui appartient pas (mesure du
     2026-12-16 sur le rouge de #32384 : le test en echec est **herite** de
     la base, la clause de check, elle, n'a rien a comparer).
+
+    ``base_read_errors`` porte les lectures de base **perdues** : une base
+    qui a rendu un verdict mais perdu une lecture candidate ne couvre pas la
+    lecture perdue -- l'imputation « candidat » y est suspendue, et le
+    verdict porte la raison de la perte (revue du coordinateur sur #32409,
+    2026-12-17).
     """
     base_names = {
         entry["name"]
@@ -262,12 +307,15 @@ def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> l
         if name in base_names:
             verdict = "herite_de_la_base"
             reason = "le meme check est rouge dans le run de la base"
-        elif base_verdict and base_rendered:
+        elif base_verdict and base_rendered and not base_read_errors:
             verdict = "candidat_introduit_par_la_pr"
             reason = (
                 "le check est rouge ici et ne l'est pas dans le run de la base ; "
                 "la base a pu ne pas l'exercer -- le rejeu local tranche"
             )
+        elif base_read_errors:
+            verdict = "inconnu"
+            reason = base_incomplete_reason(base_read_errors)
         elif not base_rendered:
             verdict = "inconnu"
             reason = (
@@ -277,13 +325,18 @@ def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> l
         else:
             verdict = "inconnu"
             reason = "la base n'a pas rendu de verdict exploitable sur ce check"
+        remede = (
+            REMEDE_BASE_INCOMPLETE
+            if verdict == "inconnu" and base_read_errors
+            else REMEDES[verdict]
+        )
         rows.append(
             {
                 "test": name,
                 "kind": "check",
                 "verdict": verdict,
                 "raison": reason,
-                "remede": REMEDES[verdict],
+                "remede": remede,
                 "cause": entry["conclusion"],
             }
         )
@@ -382,37 +435,73 @@ def classify(
     pr_tests: list[str],
     base_tests: set[str],
     base_verdict: bool,
+    base_read_errors: list[str] | None = None,
 ) -> list[dict]:
     """Classe chaque identifiant de test en echec de la PR.
 
     ``base_verdict`` dit si le run de la base a **rendu** un verdict (au moins
     une rouge lue, ou un run vert lu) : sans verdict de base, l'absence d'un
     test dans le jeu d'echecs ne prouve rien et le test reste ``inconnu``.
+
+    ``base_read_errors`` porte les lectures de base **perdues**. Une base
+    qui a rendu un verdict *et* perdu une lecture candidate ne couvre pas la
+    lecture perdue : imputer « candidat » sur ce silence serait accuser la PR
+    d'un echec que la base n'a pas pu montrer (revue du coordinateur sur
+    #32409, 2026-12-17 : le chemin « rouge recent illisible + vert ancien
+    lisible » imputait encore le test au candidat). Le verdict passe alors
+    en ``inconnu``, avec la raison de la perte.
     """
     out: list[dict] = []
     for test_id in pr_tests:
         if test_id in base_tests:
             verdict = "herite_de_la_base"
             reason = "le meme test echoue dans le run de la base"
-        elif base_verdict:
+        elif base_verdict and not base_read_errors:
             verdict = "candidat_introduit_par_la_pr"
             reason = (
                 "le test echoue ici et n'apparait pas dans les echecs de la base ; "
                 "la base a pu ne pas exercer ce fichier -- le rejeu local tranche"
             )
+        elif base_read_errors:
+            verdict = "inconnu"
+            reason = base_incomplete_reason(base_read_errors)
         else:
             verdict = "inconnu"
             reason = "la base n'a pas rendu de verdict exploitable sur ce test"
+        remede = (
+            REMEDE_BASE_INCOMPLETE
+            if verdict == "inconnu" and base_read_errors
+            else REMEDES[verdict]
+        )
         out.append(
             {
                 "test": test_id,
                 "kind": "test",
                 "verdict": verdict,
                 "raison": reason,
-                "remede": REMEDES[verdict],
+                "remede": remede,
             }
         )
     return out
+
+
+def classify_tronque(leg_name: str, raison: str) -> dict:
+    """Ligne de classification d'un inventaire de jambes **tronque**.
+
+    Le verdict est ``inconnu`` : les jambes non lues peuvent porter l'echec,
+    donc l'inventaire lu ne prouve ni l'absence ni la presence d'un rouge.
+    """
+    return {
+        "test": leg_name,
+        "kind": "check",
+        "verdict": "inconnu",
+        "raison": (
+            f"inventaire des jambes tronque a la borne de lecture : {raison} "
+            "-- des jambes non lues peuvent porter l'echec"
+        ),
+        "remede": REMEDE_TRONCATURE,
+        "cause": "inventaire_tronque",
+    }
 
 
 def classify_legs(
@@ -420,6 +509,7 @@ def classify_legs(
     base_tests: set[str],
     base_verdict: bool,
     base_checks: dict,
+    base_read_errors: list[str] | None = None,
 ) -> list[dict]:
     """Classe les jambes rouges a partir de leurs journaux, deja lus.
 
@@ -432,6 +522,9 @@ def classify_legs(
     L'ordre de restitution est celui du mode PR : les tests, puis les checks
     du gate, puis le minuteur de DWELL en tete (il dit explicitement qu'il n'y
     a rien a corriger dans le code).
+
+    ``base_read_errors`` est relaie au classement : une lecture de base
+    perdue suspend l'imputation « candidat » (cf. `classify`).
     """
     tests: list[str] = []
     checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
@@ -445,8 +538,10 @@ def classify_legs(
         dwell = parse_dwell(log)
         if dwell:
             dwells.append((leg.get("name") or "", dwell))
-    classification = classify(tests, base_tests, base_verdict)
-    classification += classify_checks(checks, base_checks, base_verdict)
+    classification = classify(tests, base_tests, base_verdict, base_read_errors)
+    classification += classify_checks(
+        checks, base_checks, base_verdict, base_read_errors
+    )
     for name, dwell in dwells:
         classification.insert(0, classify_dwell(name, dwell))
     return classification

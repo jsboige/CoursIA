@@ -40,9 +40,15 @@ try:
 except ImportError:  # pragma: no cover - repli quand le module est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
 
+try:
+    import pr_gate_red_jobs as _jobs
+except ImportError:  # pragma: no cover - repli quand le module est importe en paquet
+    from scripts.ci import pr_gate_red_jobs as _jobs  # type: ignore[no-redef]
+
 #: Le vocabulaire des verdicts vient du module pur, jamais d'une copie.
 RED = _pur.RED
 classify_legs = _pur.classify_legs
+classify_tronque = _pur.classify_tronque
 classify_unreadable = _pur.classify_unreadable
 parse_dwell = _pur.parse_dwell
 parse_failing_tests = _pur.parse_failing_tests
@@ -64,7 +70,16 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
 
     legs: list[dict] = []
     run_jobs: list[dict] = []
-    for job in lectures.read_run_jobs(run_id):
+    # Un inventaire de jambes **tronque** ne se lit pas comme un inventaire
+    # complet : les jambes non lues peuvent porter l'echec. Les jambes lues
+    # sont quand meme classees, et la troncature est dite.
+    troncature = ""
+    try:
+        jobs_run = list(lectures.read_run_jobs(run_id))
+    except _jobs.InventaireTronque as exc:
+        jobs_run = list(exc.jobs)
+        troncature = str(exc)
+    for job in jobs_run:
         if (job.get("conclusion") or "") not in RED:
             continue
         job_id = job.get("id")
@@ -103,6 +118,7 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
         "unconcluded": [],
     }
     base_sources: list[dict] = []
+    base_read_errors: list[str] = []
     head_sha = run.get("head_sha") or ""
     if workflow:
         # La raison de base n'est jamais jetee : le mode PR la rend deja
@@ -150,6 +166,7 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
             base_sources.append(
                 {"workflow": workflow, "run": None, "verdict": False,
                  "candidates": tried, "chrono": "absente",
+                 "read_errors": list(read_errors),
                  "raison": lectures.base_reason(read_errors)}
             )
         else:
@@ -162,12 +179,22 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
                 {"workflow": workflow, "run": used_run, "verdict": verdict,
                  "failing_tests": sorted(tests), "gate_checks": checks,
                  "candidates": tried, "chrono": chrono,
-                 "raison": lectures.base_reason(read_errors)}
+                 "read_errors": list(read_errors),
+                 "raison": lectures.base_reason(read_errors, verdict)}
             )
     else:
         base_sources.append({"workflow": "", "run": None, "verdict": False})
 
-    classification = classify_legs(legs, base_tests, base_verdict, base_checks)
+    # Les lectures de base **perdues** sont portees jusqu'au classement : une
+    # base qui a rendu un verdict mais perdu une lecture candidate ne couvre
+    # pas la lecture perdue -- imputer « candidat » sur ce silence serait
+    # accuser la PR d'un echec que la base n'a pas pu montrer (revue du
+    # coordinateur sur #32409, 2026-12-17).
+    base_read_errors = list(dict.fromkeys(read_errors)) if workflow else []
+
+    classification = classify_legs(
+        legs, base_tests, base_verdict, base_checks, base_read_errors
+    )
     # Une jambe rouge dont le journal n'a pas pu etre lu sort en `inconnu` :
     # elle ne peut ni disparaitre ni se lire comme un verdict de contenu.
     for job in run_jobs:
@@ -175,6 +202,11 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
             classification.insert(
                 0, classify_unreadable(job["name"], job["raison_illisible"])
             )
+    # Un inventaire tronque ne se lit pas comme un inventaire complet.
+    if troncature:
+        classification.insert(
+            0, classify_tronque(f"inventaire du run {run_id}", troncature)
+        )
 
     # Le remede `gh pr update-branch` parle d'une PR : sur un run de `push`
     # sur la base, il ne veut rien dire (revue NanoClaw de #32409, P3).
@@ -201,6 +233,10 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),
         "base_verdict": base_verdict,
+        "base_read_errors": base_read_errors,
+        "base_lecture": "incomplete" if base_read_errors else "lisible",
+        "jobs_tronques": bool(troncature),
+        "troncature": troncature,
         "classification": classification,
         "counts": summarize(classification),
     }
