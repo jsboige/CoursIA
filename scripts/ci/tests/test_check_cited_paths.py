@@ -603,8 +603,12 @@ def test_diff_dette_heritee_apres_deplacement_source_reecrit(depot, capsys):
     # Temoin : git ne voit pas de renommage (c'est la condition du cas).
     # `-M` nomme aussi un renommage PARTIEL (`R087`) : la condition du cas
     # est l'absence de TOUT renommage, pas l'absence de `R100` seul.
+    # `git diff --name-status` EMET des chemins : le citement est desactive
+    # (`core.quotePath=false`), sinon un chemin non ASCII sort cite et
+    # l'organe de quoting le refuse (invariant `quote_path_lint`).
     det = subprocess.check_output(
-        ["git", "-C", str(depot), "diff", "--name-status", "-M", base, "HEAD"],
+        ["git", "-C", str(depot), "-c", "core.quotePath=false",
+         "diff", "--name-status", "-M", base, "HEAD"],
         encoding="utf-8")
     assert not any(l.startswith("R") for l in det.splitlines()), det
     assert "docs/nouveau.md" in det
