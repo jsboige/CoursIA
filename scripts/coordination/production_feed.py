@@ -317,10 +317,8 @@ def _coverage_summary(raw: Any) -> dict[str, dict[str, Any]]:
     ``hub-traffic/1`` nomme ses fenetres ``w2h``/``w6h``/``w24h``. Un champ
     absent ou mal type reste ``None`` : il ne vaut jamais couverture.
 
-    Le magasin du hub publie ``blind: []`` par defaut et ne le remplit que
-    lorsqu'une flotte est declaree (``fleet``) : sans flotte, la liste vide
-    veut dire « non mesure », jamais « aucune machine aveugle ». Elle est
-    alors ramenee a ``None``.
+    ``blind: null`` signifie non mesure ; une liste, meme vide, est mesuree.
+    Le motif eventuel est conserve sans recopier les chemins des sources.
     """
     if not isinstance(raw, dict):
         return {}
@@ -332,11 +330,10 @@ def _coverage_summary(raw: Any) -> dict[str, dict[str, Any]]:
         blind = window.get("blind")
         fleet = window.get("fleet")
         blind_machines = None
-        if isinstance(blind, list) and isinstance(fleet, list):
-            blind_machines = sorted(
-                str(item.get("machine")) if isinstance(item, dict) else str(item)
-                for item in blind
-            )
+        if isinstance(blind, list):
+            names = [item.get("machine") if isinstance(item, dict) else item for item in blind]
+            if all(isinstance(name, str) and name.strip() for name in names):
+                blind_machines = sorted(names)
         summary[f"{hours}h"] = {
             "since": window.get("since") if isinstance(window.get("since"), str) else None,
             "until": window.get("until") if isinstance(window.get("until"), str) else None,
@@ -346,6 +343,7 @@ def _coverage_summary(raw: Any) -> dict[str, dict[str, Any]]:
             "last_ts": window.get("last_ts") if isinstance(window.get("last_ts"), str) else None,
             "fleet": sorted(str(item) for item in fleet) if isinstance(fleet, list) else None,
             "blind": blind_machines,
+            "blind_reason": window.get("blind_reason") if isinstance(window.get("blind_reason"), str) else None,
         }
     return summary
 
@@ -386,19 +384,20 @@ def _absent_lane_requests(lane: str, hours: int, hub: dict[str, Any], attributed
     if not coverage or not coverage.get("lines") or coverage.get("parse_errors") != 0:
         return None, "hub_window_not_covered"
     machine, _workspace = hub_key_parts(lane)
+    machine = machine.casefold()
     blind = coverage.get("blind")
-    if blind is not None and machine in blind:
+    if blind is not None and machine in {name.casefold() for name in blind}:
         return None, "hub_machine_blind"
     for name, bucket in unattributed.items():
         bucket_machine, _ = hub_key_parts(name)
-        if bucket_machine.lower() in UNATTRIBUTED_PARTS or bucket_machine == machine:
+        if bucket_machine.casefold() in UNATTRIBUTED_PARTS or bucket_machine.casefold() == machine:
             value = _requests_for(bucket, hours)
             if value is None or value > 0:
                 return None, "hub_traffic_unattributable"
     fleet = coverage.get("fleet") or []
-    observed = machine in fleet or any(
+    observed = (blind is not None and machine in {name.casefold() for name in fleet}) or any(
         (_requests_for(value, hours) or 0) > 0
-        for name, value in attributed.items() if hub_key_parts(name)[0] == machine
+        for name, value in attributed.items() if hub_key_parts(name)[0].casefold() == machine
     )
     if not observed:
         return None, "hub_machine_not_observed"
@@ -433,6 +432,7 @@ def _unattributed_summary(attributed: dict[str, Any], unattributed: dict[str, An
         "hub_total_requests": totals,
         "share_6h": share,
         "by_machine_6h": dict(sorted(by_machine.items(), key=lambda item: (-item[1], item[0]))),
+        "by_machine_6h_partial": requests["6h"] is None,
     }
 
 
@@ -599,6 +599,8 @@ def render_markdown(feed: dict[str, Any]) -> str:
         share = unattributed["share_6h"]
         share_text = "" if share is None else f" ({share * 100:.1f} %)".replace(".", ",")
         machines = ", ".join(f"{machine} {count}" for machine, count in unattributed["by_machine_6h"].items())
+        if unattributed["by_machine_6h_partial"]:
+            machines = f"ventilation partielle : {machines or '?'}"
         lines.append(
             f"Trafic hub non attribué 6 h : {'?' if requests_6h is None else requests_6h} req. "
             f"sur {'?' if total_6h is None else total_6h}{share_text} — {machines or 'aucune machine'} ; "

@@ -389,24 +389,24 @@ def test_hub_traffic_v1_schema_coverage_and_biases_are_carried(tmp_path):
 
     assert source["schema"] == "hub-traffic/1"
     assert source["coverage"]["6h"]["lines"] == 1200
-    # Sans flotte declaree, le magasin publie ``blind: []`` par defaut : non mesure.
-    assert source["coverage"]["6h"]["blind"] is None
+    # Le nouveau contrat reserve null a une couverture non mesuree.
+    assert source["coverage"]["6h"]["blind"] == []
     assert "root" not in json.dumps(source["coverage"])
     assert source["known_biases"] == ["A machine whose ledger root is not ingested is BLIND, not idle."]
-    assert "hub FRAIS (hub-traffic/1 ; 6 h : 1200 lignes lues, machines aveugles : non mesuré)" in markdown
+    assert "hub FRAIS (hub-traffic/1 ; 6 h : 1200 lignes lues, machines aveugles : aucune)" in markdown
     assert "Trafic hub non attribué 6 h : 2 req. sur 2 (100,0 %) — myia-po-2025 2" in markdown
     assert "myia-po-2025:(unknown)" not in markdown
 
 
-def test_empty_blind_list_means_none_blind_only_when_the_fleet_is_declared(tmp_path):
+def test_empty_blind_list_is_measured_with_or_without_fleet(tmp_path):
     lanes = {"myia-po-2026:CoursIA": v1_lane(1, 2, 3)}
     declared = feed.build_feed(NOW, [], read_v1(tmp_path, lanes, fleet=["myia-po-2026"]), hub_cutovers=())
     undeclared = feed.build_feed(NOW, [], read_v1(tmp_path, lanes), hub_cutovers=())
 
     assert declared["sources"]["hub"]["coverage"]["6h"]["blind"] == []
     assert "machines aveugles : aucune)" in feed.render_markdown(declared)
-    assert undeclared["sources"]["hub"]["coverage"]["6h"]["blind"] is None
-    assert "machines aveugles : non mesuré)" in feed.render_markdown(undeclared)
+    assert undeclared["sources"]["hub"]["coverage"]["6h"]["blind"] == []
+    assert "machines aveugles : aucune)" in feed.render_markdown(undeclared)
 
 
 def test_absent_lane_is_unknown_when_its_machine_has_unattributed_traffic(tmp_path):
@@ -464,3 +464,41 @@ def test_markdown_stays_below_sixty_lines_with_the_unattributed_line(tmp_path):
     markdown = feed.render_markdown(feed.build_feed(NOW, [], read_v1(tmp_path, lanes), hub_cutovers=()))
     assert len(markdown.splitlines()) < 60
     assert "Trafic hub non attribué 6 h" in markdown
+
+
+def test_coverage_null_empty_and_nonempty_without_fleet():
+    summary = feed._coverage_summary({
+        "w2h": {"blind": None, "blind_reason": "fleet_not_configured"},
+        "w6h": {"blind": []},
+        "w24h": {"blind": [{"machine": "MYIA-PO-2027"}]},
+    })
+    assert summary["2h"]["blind"] is None
+    assert summary["2h"]["blind_reason"] == "fleet_not_configured"
+    assert summary["6h"]["blind"] == []
+    assert summary["24h"]["blind"] == ["MYIA-PO-2027"]
+
+
+def test_absent_lane_does_not_infer_fleet_without_blind_measurement():
+    hub = {"coverage": {"6h": {"lines": 1200, "parse_errors": 0,
+                               "fleet": ["MYIA-PO-2026"], "blind": None}}}
+    assert feed._absent_lane_requests("myia-po-2026:CoursIA", 6, hub, {}, {}) == (
+        None, "hub_machine_not_observed")
+    hub["coverage"]["6h"]["blind"] = []
+    assert feed._absent_lane_requests("myia-po-2026:CoursIA", 6, hub, {}, {}) == (
+        0, "absent_from_covered_hub")
+    hub["coverage"]["6h"]["blind"] = ["MYIA-PO-2026"]
+    assert feed._absent_lane_requests("myia-po-2026:CoursIA", 6, hub, {}, {}) == (
+        None, "hub_machine_blind")
+
+
+def test_unattributed_machine_case_and_partial_summary(tmp_path):
+    bad = v1_lane(0, 0, 0)
+    bad["windows"]["6h"]["requests"] = None
+    hub = read_v1(tmp_path, {"MYIA-PO-2026:(unknown)": v1_lane(1, 12, 12),
+                             "myia-po-2025:(unknown)": bad},
+                  fleet=["myia-po-2026"])
+    result = feed.build_feed(NOW, [], hub, hub_cutovers=())
+    assert result["lanes"]["myia-po-2026:CoursIA"]["hub_requests"]["6h"] is None
+    assert result["lanes"]["myia-po-2026:CoursIA"]["status_reason"] == "hub_traffic_unattributable"
+    assert result["hub_unattributed"]["by_machine_6h_partial"] is True
+    assert "ventilation partielle" in feed.render_markdown(result)
