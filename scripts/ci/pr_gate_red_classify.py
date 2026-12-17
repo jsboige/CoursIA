@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Lecture et classification PURES des verdicts du `PR gate`.
+
+Ce module est la **moitie pure** de `scripts/ci/classify_pr_gate_red.py` :
+il ne parle ni au reseau, ni au disque, ni a l'horloge, ni au journal. Il
+lit un **texte** (le verdict du gate, un journal pytest) et rend des
+**donnees** (les checks que le gate nomme, la ligne de classement, le compte
+par verdict). L'organe reste le seul qui parle a GitHub et qui rejoue.
+
+Pourquoi la scission (mesure du 2026-12-16) : l'organe mesurait **960
+lignes**, au-dela du plafond des scripts neufs (800 lignes,
+`scripts/tests/test_script_size_ratchet.py`). La scission suit la direction
+du depot -- la COUCHE de lecture sort en module pur (cf. #31841, #31842) --
+et elle laisse les deux moities sous le plafond, sans epinglage : le module
+(~390 lignes) et l'organe (~640 lignes).
+
+Le module n'importe JAMAIS l'organe : la dependance va dans un seul sens.
+"""
+from __future__ import annotations
+
+import re
+
+RED = {"failure", "timed_out"}
+GREEN = {"success", "neutral", "skipped"}
+
+#: Identifiant de test dans un journal pytest : ``FAILED chemin/fichier.py::nom``.
+FAILED_ID = re.compile(r"\b(?:FAILED|ERROR)\s+([^\s:]+\.py::[^\s]+)")
+#: Run et job encodes dans l'URL d'un check-run : ``/actions/runs/<run>/job/<job>``.
+RUN_JOB_URL = re.compile(r"/actions/runs/(\d+)(?:/job/(\d+))?")
+
+#: Verdict d'un rouge qui n'est **pas** un echec de contenu.
+#:
+#: Mesure du 2026-12-16 sur le rouge reel de #32389 : le `PR gate` y a echoue
+#: sur « checks that hit their declared timeout-minutes: Scripts Tests (CPU) (2)
+#: (cancelled, 47m29s, declared timeout-minutes: 44) ». Aucun test en echec
+#: n'y est nomme : la jambe est morte d'infra (mur de temps), pas de code. Un
+#: organe limite aux identifiants pytest y reste **muet** -- c'est ce qui a ete
+#: mesure avant correction (classification vide sur un rouge reel).
+VERDICT_INFRA = "infra_pas_contenu"
+
+#: Verdict d'un rouge qui n'est **pas** un defaut : le plancher de DWELL.
+#:
+#: Mesure du 2026-12-16 sur le rouge reel de #32390 (run 49700853648, job
+#: 153110441702) : « DWELL -- tete du 2026-12-16T02:17:38Z, 42 min -- plancher
+#: 120 min, reste 78 min ». C'est un **minuteur**, dit le gate lui-meme :
+#: « rien a corriger dans le code ». Un organe qui ne lit que les clauses
+#: `FAIL --` y reste muet.
+VERDICT_DWELL = "dwell_minuteur"
+
+#: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+#: Sequences d'echappement **plus larges** que la couleur : les journaux CI
+#: portent aussi des sequences CSI non-couleur et des sequences OSC (titre de
+#: terminal). Elles peuvent se glisser entre « FAILED » et l'identifiant du
+#: test, et le casser : on les retire toutes avant toute lecture.
+ANSI_ANY = re.compile(r"\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
+
+#: Clauses du verdict du gate (forme emise par `scripts/ci/pr_gate_verdict.py`).
+GATE_CLAUSE_FAILING = re.compile(r"failing checks:\s*(.+?)(?:;|$)", re.S)
+GATE_CLAUSE_TIMEOUT = re.compile(
+    r"checks that hit their declared timeout-minutes:\s*(.+?)\s*--\s*rerunning the gate",
+    re.S,
+)
+GATE_CLAUSE_UNCONCLUDED = re.compile(
+    r"checks that never concluded \(.*?\):\s*(.+?)(?:;|$)", re.S
+)
+#: Entree de check annotee par le gate : ``<nom> (<conclusion>, <duree>)`` --
+#: la forme exacte est celle de `pr_gate_verdict.py` (``classify`` l'ecrit,
+#: ``_UNCONCLUDED_ENTRY_RE`` la relit).
+GATE_CHECK_ENTRY = re.compile(
+    r"(?:^|;\s*|,\s*)(?P<name>[^,;]+?)\s*\("
+    r"(?P<conclusion>cancelled|timed_out|stale|startup_failure|failure|action_required)"
+    r"(?:,\s*(?P<duration>\d+m\d{2}s|\d+h\d{2}m))?"
+    r"(?:,\s*declared timeout-minutes:\s*(?P<limit>\d+))?\)"
+)
+#: Clause de DWELL du gate : « DWELL -- tete du <horodatage>, <age> min --
+#: plancher <plancher> min, reste <reste> min ».
+GATE_CLAUSE_DWELL = re.compile(
+    r"DWELL -- tete du (?P<head>[^,]+), (?P<age>\d+) min -- "
+    r"plancher (?P<floor>\d+) min, reste (?P<rest>\d+) min"
+)
+
+
+#: Le REMEDE par verdict : ce qu'il faut faire quand le gate est rouge.
+#:
+#: Le cas `herite_de_la_base` est le plus utile, et son remede n'est pas
+#: evident : `scripts-tests.yml` checkout le commit de fusion calcule au
+#: declenchement de l'evenement, donc un rerun seul rejoue le MEME commit et
+#: resterait rouge (mesure du 2026-12-16, sur #32293 / #32367 / #32344 apres
+#: le merge de #32372). Le remede est `gh pr update-branch` : la fusion de
+#: base sans conflit ne rearme pas le DWELL et ne perime pas les approbations
+#: (git-workflow §9).
+REMEDES = {
+    "herite_de_la_base": (
+        "remede : `gh pr update-branch` -- le workflow checkout le commit de "
+        "fusion calcule au declenchement de l'evenement ; un rerun seul rejoue "
+        "le meme commit et resterait rouge (fusion de base sans conflit : le "
+        "DWELL n'est pas rearme, git-workflow §9)"
+    ),
+    "candidat_introduit_par_la_pr": (
+        "remede : corriger la cause dans la PR et rejouer -- le test echoue "
+        "avec la PR et pas sans elle"
+    ),
+    "inconnu": (
+        "remede : `--replay` (rejeu local sur la base) pour trancher ; "
+        "`--strict` ne fait alors que changer le code de sortie"
+    ),
+    VERDICT_INFRA: (
+        "remede : relancer la jambe ENFANT (`gh run rerun <run_id de l'enfant>`), "
+        "jamais le gate -- le gate relit le meme check-run fige, il ne rejoue "
+        "rien (#15905) ; le journal du gate nomme lui-meme ce remede"
+    ),
+    VERDICT_DWELL: (
+        "remede : rien a corriger dans le code -- c'est un minuteur "
+        "(plancher d'age de tete) ; la lane enchaîne un autre grain, la "
+        "candidate attend ; le gate se re-agregera au balayage suivant "
+        "(`pr-gate-stale-sweep.yml`), ou immediatement en relancant le job "
+        "lui-meme (`gh run rerun <run_id> --job <job_id>`) ; urgence (main "
+        "rouge) : poser le label `merge-dwell-waived` sur la PR"
+    ),
+}
+
+#: Le remede d'une jambe rouge dont le **journal** est illisible. Ce n'est pas
+#: le remede du verdict `inconnu` (« rejouer sur la base ») : ici, la base
+#: n'est pas en cause, c'est la lecture qui a echoue.
+#:
+#: Mesure du 2026-12-16 : la branche PR de l'organe avalait l'echec de lecture
+#: (`log = ""`) et rendait « aucun test ni check en echec releve » -- un
+#: **silence** presente comme une absence de rouge. La branche base, elle,
+#: rendait « base ABSENT » : les deux branches ne disaient pas la meme chose
+#: sur la meme situation. Un rouge dont on n'a pas pu lire le journal est
+#: `inconnu`, jamais « rien ».
+REMEDE_JOURNAL_ILLEGIBLE = (
+    "remede : le journal de la jambe rouge n'a pas pu etre lu -- le classer "
+    "n'est pas possible ; relire le journal a la main (`gh run view --job "
+    "<job_id> --log`) ou rejouer la jambe ; NE PAS conclure « rien a corriger » "
+    "sur une lecture qui a echoue"
+)
+
+
+# --------------------------------------------------------------------------
+# Lecture pure (les tests n'ont besoin que d'elle)
+# --------------------------------------------------------------------------
+def parse_failing_tests(log: str) -> list[str]:
+    """Identifiants de tests en echec dans un journal pytest.
+
+    On lit la section `short test summary info`, mais on ne s'y limite pas :
+    une ligne `FAILED chemin::test` est un fait dans n'importe quelle position
+    du journal. Les doublons sont elimines, l'ordre du journal est conserve
+    (l'ordre de sortie de pytest est l'ordre de decouverte).
+
+    Les sequences d'echappement sont retirees **avant** la lecture : un
+    journal CI colore peut glisser une sequence entre « FAILED » et
+    l'identifiant, et l'identifiant lu serait alors un texte qui n'existe
+    pas dans le depot (mesure du 2026-12-16 : 540 sequences d'echappement
+    dans le seul journal d'un shard).
+    """
+    seen: dict[str, None] = {}
+    for match in FAILED_ID.finditer(ANSI_ANY.sub("", log or "")):
+        seen.setdefault(match.group(1), None)
+    return list(seen)
+
+
+def parse_gate_checks(log: str) -> dict:
+    """Checks que le gate nomme dans son propre verdict.
+
+    Le gate ne tient pas de tests en echec : il tient des **CHECKS** en echec.
+    Les trois clauses qu'il emet (`scripts/ci/pr_gate_verdict.py`, ligne 553 et
+    suivantes) sont relues ici :
+
+    * ``failing checks: A, B`` -- des checks rouges de contenu ;
+    * ``checks that hit their declared timeout-minutes: C (cancelled, 47m29s,
+      declared timeout-minutes: 44)`` -- un check mort de son mur ;
+    * ``checks that never concluded (...): D`` -- un check annule sans verdict.
+
+    Les deux dernieres formes ne sont **pas** des echecs de contenu : aucun
+    test n'a echoue, le code de la PR n'est pas mis en cause. Les separer est
+    ce qui manquait a l'organe (mesure du 2026-12-16 sur #32389 : la
+    classification etait vide sur un rouge reel).
+
+    Rend ``{"failing": [...], "timed_out": [...], "unconcluded": [...]}`` ;
+    chaque entree est ``{"name", "conclusion", "duration", "limit"}``.
+    """
+    text = ANSI_ANY.sub("", log or "")
+
+    def entries(clause: re.Pattern[str]) -> list[dict]:
+        match = clause.search(text)
+        if not match:
+            return []
+        out: list[dict] = []
+        for entry in GATE_CHECK_ENTRY.finditer(match.group(1)):
+            out.append(
+                {
+                    "name": entry.group("name").strip(),
+                    "conclusion": entry.group("conclusion"),
+                    "duration": entry.group("duration") or "",
+                    "limit": entry.group("limit") or "",
+                }
+            )
+        return out
+
+    return {
+        "failing": entries(GATE_CLAUSE_FAILING),
+        "timed_out": entries(GATE_CLAUSE_TIMEOUT),
+        "unconcluded": entries(GATE_CLAUSE_UNCONCLUDED),
+    }
+
+
+def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> list[dict]:
+    """Classe les CHECKS rouges que le gate nomme, quand il n'y a pas de test.
+
+    Trois cas, dans cet ordre :
+
+    * le check est mort sans verdict (mur de temps, annulation) : le rouge
+      n'est **pas** de contenu -- ``infra_pas_contenu``, et le remede est
+      celui que le gate lui-meme ecrit ;
+    * le meme check est rouge dans le run de la base : ``herite_de_la_base`` ;
+    * sinon, si la base a rendu un verdict : ``candidat_introduit_par_la_pr`` ;
+    * sinon : ``inconnu``.
+    """
+    base_names = {
+        entry["name"]
+        for key in ("failing", "timed_out", "unconcluded")
+        for entry in base_checks.get(key, [])
+    }
+    rows: list[dict] = []
+    for key in ("timed_out", "unconcluded"):
+        for entry in pr_checks.get(key, []):
+            rows.append(
+                {
+                    "test": entry["name"],
+                    "kind": "check",
+                    "verdict": VERDICT_INFRA,
+                    "raison": (
+                        f"le gate nomme « {entry['name']} » ({entry['conclusion']}"
+                        + (f", {entry['duration']}" if entry["duration"] else "")
+                        + (f", timeout declare {entry['limit']} min"
+                           if entry["limit"] else "")
+                        + ") sans verdict de contenu : la jambe est morte "
+                        "d'infra, aucun test n'a echoue"
+                    ),
+                    "remede": REMEDES[VERDICT_INFRA],
+                    "cause": entry["conclusion"],
+                }
+            )
+    for entry in pr_checks.get("failing", []):
+        name = entry["name"]
+        if name in base_names:
+            verdict = "herite_de_la_base"
+            reason = "le meme check est rouge dans le run de la base"
+        elif base_verdict:
+            verdict = "candidat_introduit_par_la_pr"
+            reason = (
+                "le check est rouge ici et ne l'est pas dans le run de la base ; "
+                "la base a pu ne pas l'exercer -- le rejeu local tranche"
+            )
+        else:
+            verdict = "inconnu"
+            reason = "la base n'a pas rendu de verdict exploitable sur ce check"
+        rows.append(
+            {
+                "test": name,
+                "kind": "check",
+                "verdict": verdict,
+                "raison": reason,
+                "remede": REMEDES[verdict],
+                "cause": entry["conclusion"],
+            }
+        )
+    return rows
+
+
+def parse_dwell(log: str) -> dict | None:
+    """Minuteur de DWELL annonce par le gate, ou None.
+
+    Le gate emet une forme de verdict propre pour le plancher d'age de tete
+    (le vocabulaire « PASS -- », « FAIL -- », « DWELL -- » est porte par
+    `scripts/ci/pr_gate_main.py`). Un rouge de DWELL n'est pas un defaut :
+    le gate l'ecrit « rien a corriger dans le code : cette jambe est un
+    minuteur ».
+
+    Rend ``{"head", "age", "floor", "rest"}`` (minutes en chiffres).
+    """
+    match = GATE_CLAUSE_DWELL.search(ANSI_ANY.sub("", log or ""))
+    if not match:
+        return None
+    return {
+        "head": match.group("head"),
+        "age": int(match.group("age")),
+        "floor": int(match.group("floor")),
+        "rest": int(match.group("rest")),
+    }
+
+
+def classify_dwell(leg_name: str, dwell: dict) -> dict:
+    """Ligne de classification d'un rouge de DWELL."""
+    return {
+        "test": leg_name,
+        "kind": "dwell",
+        "verdict": VERDICT_DWELL,
+        "raison": (
+            f"le gate annonce un plancher de DWELL : tete du {dwell['head']}, "
+            f"age {dwell['age']} min, plancher {dwell['floor']} min, reste "
+            f"{dwell['rest']} min -- ce n'est pas un defaut de code, c'est un "
+            "minuteur d'age de tete"
+        ),
+        "remede": REMEDES[VERDICT_DWELL],
+        "cause": "dwell",
+    }
+
+
+def classify_unreadable(leg_name: str, reason: str) -> dict:
+    """Ligne de classification d'une jambe rouge dont le journal est illisible.
+
+    Le verdict est ``inconnu`` : on ne sait pas ce que la jambe porte, donc
+    on ne peut pas dire qu'elle est verte, ni qu'elle est un defaut de la PR.
+    Ce qui compte ici est **l'absence de silence** : une lecture qui echoue
+    ne doit pas se lire comme une absence de rouge (mesure du 2026-12-16 sur
+    la revue Hermes de #32384 : l'organe rendait « aucun test ni check en
+    echec releve » sur une PR qui portait deux jambes rouges).
+    """
+    return {
+        "test": leg_name,
+        "kind": "check",
+        "verdict": "inconnu",
+        "raison": (
+            f"journal de la jambe rouge illisible : {reason} -- la lecture a "
+            "echoue, donc ce qui echoue dans cette jambe reste inconnu"
+        ),
+        "remede": REMEDE_JOURNAL_ILLEGIBLE,
+        "cause": "journal_illisible",
+    }
+
+
+def _named_checks(pr_checks: dict) -> list[str]:
+    """Noms des checks que le gate nomme, tous formes confondues."""
+    names: list[str] = []
+    for key in ("failing", "timed_out", "unconcluded"):
+        for entry in pr_checks.get(key, []):
+            if entry["name"] not in names:
+                names.append(entry["name"])
+    return names
+
+
+def parse_run_id(details_url: str) -> int | None:
+    """Identifiant de run dans l'URL d'un check-run, ou None."""
+    match = RUN_JOB_URL.search(details_url or "")
+    if not match:
+        return None
+    return int(match.group(1))
+
+
+def parse_job_id(details_url: str) -> int | None:
+    """Identifiant de job dans l'URL d'un check-run, ou None."""
+    match = RUN_JOB_URL.search(details_url or "")
+    if not match or not match.group(2):
+        return None
+    return int(match.group(2))
+
+
+def classify(
+    pr_tests: list[str],
+    base_tests: set[str],
+    base_verdict: bool,
+) -> list[dict]:
+    """Classe chaque identifiant de test en echec de la PR.
+
+    ``base_verdict`` dit si le run de la base a **rendu** un verdict (au moins
+    une rouge lue, ou un run vert lu) : sans verdict de base, l'absence d'un
+    test dans le jeu d'echecs ne prouve rien et le test reste ``inconnu``.
+    """
+    out: list[dict] = []
+    for test_id in pr_tests:
+        if test_id in base_tests:
+            verdict = "herite_de_la_base"
+            reason = "le meme test echoue dans le run de la base"
+        elif base_verdict:
+            verdict = "candidat_introduit_par_la_pr"
+            reason = (
+                "le test echoue ici et n'apparait pas dans les echecs de la base ; "
+                "la base a pu ne pas exercer ce fichier -- le rejeu local tranche"
+            )
+        else:
+            verdict = "inconnu"
+            reason = "la base n'a pas rendu de verdict exploitable sur ce test"
+        out.append(
+            {
+                "test": test_id,
+                "kind": "test",
+                "verdict": verdict,
+                "raison": reason,
+                "remede": REMEDES[verdict],
+            }
+        )
+    return out
+
+
+def summarize(classification: list[dict]) -> dict:
+    """Compte par verdict, dans un ordre stable."""
+    counts = {
+        "herite_de_la_base": 0,
+        "candidat_introduit_par_la_pr": 0,
+        "inconnu": 0,
+        VERDICT_INFRA: 0,
+        VERDICT_DWELL: 0,
+    }
+    for row in classification:
+        counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1
+    return counts
