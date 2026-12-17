@@ -38,7 +38,7 @@ Vérification cell-by-cell (manuelle) pour distinguer MISPLACED vs LEGIT :
 | 15 | QC-Py-20-ML-Regression-Prediction-Python.ipynb | cell[65] | LEGIT | closing_interp_immediately_after_last_code |
 | 16 | QC-Py-24-Autoencoders-Anomaly-Python.ipynb | cell[50] | LEGIT | closing_interp_immediately_after_last_code |
 | 17 | App-12b-ConnectFour-Python.ipynb | cell[55] | LEGIT | closing_interp_immediately_after_last_code |
-| 18 | Search-10-SymbolicAutomata.ipynb | cell[88] | LEGIT | closing_interp_immediately_after_last_code |
+| 18 | Search-10-SymbolicAutomata-Python.ipynb | cell[88] | LEGIT | closing_interp_immediately_after_last_code |
 | 19 | **Sudoku-03-Genetic-Csharp.ipynb** | **cell[27]** | **POSSIBLE_MISPLACED** | last_code_cell_then_interp_then_only_conclusion (= ORPHAN au sens strict, à vérifier manuellement) |
 | 20 | Sudoku-05-PSO-Csharp.ipynb | cell[31] | LEGIT | closing_interp_immediately_after_last_code |
 | 21 | SC-1-Setup-Foundry.ipynb | cell[21] | LEGIT | closing_interp_immediately_after_last_code |
@@ -264,9 +264,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `Search-10-SymbolicAutomata.ipynb` cell[88]
+### `Search-10-SymbolicAutomata-Python.ipynb` cell[88]
 
-- **Chemin** : `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb`
 - **idx** : 88 / 91 total cells
 - **prev_code_idx** : 87 (seul code avant l'interp)
 - **is_last_cell** : False
