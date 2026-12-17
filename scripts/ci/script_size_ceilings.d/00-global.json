@@ -7,7 +7,6 @@
   "known_large": [
     "scripts/audit/check_cost_metadata.py",
     "scripts/audit/check_distillation_archival_order.py",
-    "scripts/bibliography/scan_cited_identifiers.py",
     "scripts/check_docs_links.py",
     "scripts/check_markdown_claims_output.py",
     "scripts/check_pr_path_collisions.py",
