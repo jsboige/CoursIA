@@ -295,3 +295,36 @@ def test_la_sortie_json_est_lisible_par_la_machine(repo: Path, capsys) -> None:
     payload = json.loads(capsys.readouterr().out.strip())
     assert payload["verdict"] == "PROMISE BROKEN"
     assert payload["max_age_days"] == 2.0
+
+
+def test_le_workflow_distingue_le_code_127_de_la_promesse_rompue() -> None:
+    """127 = outil absent : instrument incomplet, PAS promesse rompue.
+
+    Le pas du cron lit le code de retour de l'organe. Si 127 (commande
+    introuvable) tombait dans la branche « promesse rompue », un defaut
+    d'outillage serait diagnostique comme une defaillance de publication --
+    le faux le plus couteux de cet instrument.
+    """
+    racine = Path(__file__).resolve().parents[3]
+    workflow = (racine / ".github/workflows/catalog-cron.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "The daily promise -- did the last delivery land?" in workflow
+    bloc = workflow.split("The daily promise -- did the last delivery land?", 1)[1]
+    bloc = bloc.split("\n      - name:", 1)[0]
+
+    paires: list[tuple[str, str]] = []
+    condition = ""
+    for ligne in bloc.splitlines():
+        epure = ligne.strip()
+        if epure.startswith("if ") and epure.endswith("then"):
+            condition = epure
+        elif "::error title=Catalog promise::" in epure:
+            paires.append((condition, epure))
+
+    assert len(paires) == 2, "le pas doit distinguer deux diagnostics"
+    (condition_incomplet, message_incomplet), (condition_rompu, message_rompu) = paires
+    assert "instrument incomplet" in message_incomplet
+    assert "ne tient pas sa promesse" in message_rompu
+    assert "127" in condition_incomplet, "le code 127 doit etre lu comme un instrument incomplet"
+    assert "127" not in condition_rompu, "le code 127 ne doit pas etre lu comme une promesse rompue"

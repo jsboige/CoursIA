@@ -697,7 +697,9 @@ jobs:
           python3 scripts/ci/catalog_delivery_age.py --ref origin/main --max-age-days 2 --json > promise.json
           rc=$?
           cat promise.json
-          if [ "$rc" -eq 2 ]; then
+          # 127 = the tool itself is missing (command not found): the promise
+          # was NOT measured. It must not be read as a broken promise.
+          if [ "$rc" -eq 2 ] || [ "$rc" -eq 127 ]; then
             echo "::error title=Catalog promise::instrument incomplet -- la promesse n'a pas ete mesuree (voir ci-dessus)."
             exit 1
           fi
