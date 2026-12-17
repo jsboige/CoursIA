@@ -1,5 +1,7 @@
 # Recensement durable — substrats de recherche de la ligue QC
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Périmètre** : `MyIA.AI.Notebooks/QuantConnect/research/` + `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`
 
 **Issue** : [#26318](https://github.com/jsboige/CoursIA/issues/26318) (sous-grain **D4** de [#24282](https://github.com/jsboige/CoursIA/issues/24282), programme de mesure de la ligue [#19821](https://github.com/jsboige/CoursIA/issues/19821), protocole [#22828](https://github.com/jsboige/CoursIA/issues/22828))

@@ -204,6 +204,43 @@ def test_attestation_perimee_vie_le_descripteur_touche(tmp_path):
     assert any("python" in detail for detail in report["pairs"][0]["details"])
 
 
+def _rename_pair(repo: Path, new_slug: str) -> None:
+    """Renomme la paire et re-atteste ses blobs aux nouveaux chemins."""
+    _git(repo, "checkout", "-b", "feature")
+    _git(repo, "mv", f"{REGISTRY}/{PAIR}.yaml", f"{REGISTRY}/{new_slug}.yaml")
+    _git(repo, "mv", f"{REGISTRY}/{PAIR}", f"{REGISTRY}/{new_slug}")
+    for old, new in ((PY_PATH, PY_PATH.replace("Pair-X", "Pair-Y")),
+                     (CS_PATH, CS_PATH.replace("Pair-X", "Pair-Y"))):
+        _git(repo, "mv", old, new)
+    _write(repo, f"{REGISTRY}/{new_slug}.yaml",
+           _descriptor().replace("Pair-X", "Pair-Y"))
+    _write(repo, f"{REGISTRY}/{new_slug}/0002-2026-11-23-test.yaml",
+           _attestation(
+               _git(repo, "hash-object", PY_PATH.replace("Pair-X", "Pair-Y")),
+               _git(repo, "hash-object", CS_PATH.replace("Pair-X", "Pair-Y"))))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "carnets et registre renommes, paire re-attestee")
+
+
+def test_descripteur_renomme_est_verifie_sous_son_nouveau_nom(tmp_path):
+    """Regression #32003 : l'ancienne extremite du `git mv` ne porte aucune
+    paire dans l'arbre de fusion ; la destination, elle, garde son audit."""
+    repo = _make_repo(tmp_path)
+    _rename_pair(repo, "pair-y")
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "OK", report
+    assert [p["pair"] for p in report["pairs"]] == ["pair-y"]
+
+
+def test_suppression_du_descripteur_reste_nodesc(tmp_path):
+    repo = _make_repo(tmp_path)
+    _git(repo, "checkout", "-b", "feature")
+    _git(repo, "rm", f"{REGISTRY}/{PAIR}.yaml")
+    _git(repo, "commit", "-m", "descripteur supprime")
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "NODESC", report
+
+
 def test_le_schema_touche_avec_une_vraie_paire_ne_produit_pas_de_faux_nodesc(tmp_path):
     """Regression #28276 : `_schema.yaml` est de la DOCUMENTATION.
 

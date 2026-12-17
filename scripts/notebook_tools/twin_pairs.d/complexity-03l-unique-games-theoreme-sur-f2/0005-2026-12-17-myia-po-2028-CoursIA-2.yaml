@@ -1,0 +1,17 @@
+date: '2026-12-17'
+by: myia-po-2028:CoursIA-2
+python_sha: a40032c935d21b418ba98fa0eb66376fe772a073
+csharp_sha: e2d293560d0b770b2827b928e99faf517d3b40e7
+content_python_sha: 70ea2d26e566c8573533753fd6335140bf4b15f058d037f9c761edb2e8735397
+content_csharp_sha: f0c677c92289e38b18440e523ec6abf0c16f8abf185eda02738e850c196724fb
+rust_sha: df20ac09a51f7d29c4947dab12965c8c777a093d
+content_rust_sha: ab89b857686beda23ff017cd3b943bf6646979bc09042b8e49c57618ec8ae926
+reason: 'Couche d''assertions executables ajoutee au jumeau C# seule (#30876, critere
+  1 de la relecture 14/12) : helper Verifier (cellule 2) + assertions sur les grandeurs
+  determinees par enumeration (cellules 4, 6, 11, 16, 21, 24, 26), references = known_differences
+  du pair et registre rust_conformance.d. Re-execution complete du 2026-12-17 (13/13
+  cellules, 0 erreur, kernel .net-csharp) : sorties byte-identiques au committe a
+  la exception de la duree du chronometre (7,32 s contre 3,88 s, variance machine
+  deja declaree en known_differences). Jumeaux Python et Rust inchanges (grep assert/Verifier
+  : 0 occurrence). Asymetrie lue firsthand, raison nommee.'
+audit_kind: manual
