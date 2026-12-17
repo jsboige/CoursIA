@@ -1,0 +1,23 @@
+{
+  "notebooks": {
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb": 1461.0,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb": 2700.7,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb": 3203.143,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb": 1337.357,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb": 2459.0,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb": 2100.5,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb": 1546.462,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb": 2005.833,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb": 1352.5,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb": 814.571,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb": 712.125,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb": 1415.125,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb": 1194.444,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-12-AutoInteractive-CSharp.ipynb": 1783.8,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb": 1432.933,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb": 1427.125,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb": 1307.3,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb": 1310.625,
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb": 714.429
+  }
+}

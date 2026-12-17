@@ -1,6 +1,6 @@
 # Compteurs de notebooks — catalogue / outil / disque
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 **Date** : 2026-08-07
 **Issue** : [#9857](https://github.com/jsboige/CoursIA/issues/9857)

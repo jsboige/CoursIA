@@ -352,8 +352,9 @@ class TestNonAsciiPathsAreNotOrphans:
     """A tracked non-ASCII path must never be reported as an orphan.
 
     Measured on the real repo (2026-08-31): without the fix the organ counted
-    48 orphans, with it 47 -- the 48th being the tracked notebook
-    ``GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb``.
+    48 orphans, with it 47 -- the 48th being a tracked notebook of the
+    SemanticKernel series whose path carried accents (renamed without accents
+    by the #31806 canon; the fixture below rebuilds such a path synthetically).
     A count that depends on the reader's git config is not a measurement, and
     a CI gate wired to it would disagree with itself across machines.
     """
