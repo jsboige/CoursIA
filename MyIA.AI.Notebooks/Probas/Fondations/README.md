@@ -16,8 +16,8 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 
 | Expérience | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| Sommes indépendantes | [Python](Probas-CLT-Theoreme-Central-Limite.ipynb) · [C#](Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb) | Comparer une fonction de répartition empirique à la gaussienne par leur écart maximal, puis changer la loi des termes de la somme. | Licence | Que devient la normalisation si la variance est infinie ? |
-| Tirages dépendants | [Python](Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb) · [C#](Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) | Construire un pas d'acceptation de Metropolis–Hastings et un échantillonneur de Gibbs ; mesurer corrélation et taille effective d'échantillon. | Licence avancée | Pourquoi plusieurs chaînes sont-elles nécessaires ? |
+| Sommes indépendantes | [Python](Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) · [C#](Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb) | Comparer une fonction de répartition empirique à la gaussienne par leur écart maximal, puis changer la loi des termes de la somme. | Licence | Que devient la normalisation si la variance est infinie ? |
+| Tirages dépendants | [Python](Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) · [C#](Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) | Construire un pas d'acceptation de Metropolis–Hastings et un échantillonneur de Gibbs ; mesurer corrélation et taille effective d'échantillon. | Licence avancée | Pourquoi plusieurs chaînes sont-elles nécessaires ? |
 
 ## Approfondissements — master
 

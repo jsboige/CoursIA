@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/tapis_simple.py",
+  "lines": 817,
+  "note": "T3-b -- alarme de monoculture du tapis (#29540, D.4 point 4) : cette PR greffe l'alarme sur le tirage. Le verdict vit dans le module neuf `scripts/coordination/tapis_alarme.py` (163 lignes, sous le plafond des scripts neufs : aucune epingle) ; ce qui reste dans `tapis_simple.py` est la glue d'integration : import de `tapis_alarme`/`seat_production`, conservation du siege de fusion dans `noter()` (canon `seat_production.pr_seat`, jamais devine), delegation de `concentration()` a `tapis_alarme.mesurer` (la logique Counter quitte le script), exclusion de l'issue ou de la famille fautive au tirage jusqu'au retour sous le seuil, et le bloc `alarme` dans la sortie du tirage. 791 -> 817 lignes (+26) : la glue EST l'integration, la scinder disperse la cohesion du tirage sans rien gagner cote cliquet. Epingle a la mesure de l'arbre de la PR : 817 lignes."
+}

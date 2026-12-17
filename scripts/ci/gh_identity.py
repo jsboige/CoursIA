@@ -192,6 +192,61 @@ def is_accepted_dossier_author(author: dict) -> bool:
     return normalize_author_login(author) in ACCEPTED_DOSSIER_AUTHORS
 
 
+def is_fleet_app_login(login: str) -> bool:
+    """Le login est-il celui d'une App de lane de la flotte ?
+
+    GitHub rend une App de lane sous trois formes selon la surface :
+    `app/coursia-lane-po-2028` (auteur d'une PR), `coursia-lane-po-2028[bot]`
+    (REST) et `coursia-lane-po-2028` (GraphQL, sans le suffixe). Les deux
+    decorations sont retirees avant la comparaison au prefixe canonique, qui
+    se termine par un tiret : `coursia-laneur-...` ne le partage pas et reste
+    etranger.
+
+    Point de passage UNIQUE : les organes qui bornent le perimetre « flotte »
+    d'une PR (`check_creation_provenance.py`, `simulate_creation_budget.py`)
+    passent par ici, jamais par une copie locale du roster -- une copie
+    diverge au premier changement de lanes. Mesure du 14/12 : 36 des 93 PRs
+    ouvertes sont portees par une App de lane ; sans cette normalisation, la
+    garde de provenance les sortait du perimetre **sans les verifier**.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        candidat = candidat[len("app/"):]
+    if candidat.endswith("[bot]"):
+        candidat = candidat[: -len("[bot]")]
+    return candidat.startswith(APP_LOGIN_PREFIX)
+
+
+def canonical_login(login: str) -> str:
+    """Forme de LECTURE d'un login -> forme CANONIQUE du depot.
+
+    Une meme App se lit sous trois formes : `app/<slug>` (auteur d'une PR
+    lu par le client `gh`), `<slug>` (GraphQL) et `<slug>[bot]` (REST).
+    Seule la forme REST est celle que portent les tables du depot
+    (`seat_app_login()`, `known_fleet_logins()`).
+
+    La normalisation porte sur la DECORATION de la surface (`app/`) : elle
+    ne deduit jamais le suffixe `[bot]` d'un login nu, car un compte
+    UTILISATEUR nomme comme le slug de l'App doit rester distinguable
+    (cf `normalize_author_login`, qui, lui, s'appuie sur le TYPE de
+    l'acteur).
+
+    Point de passage UNIQUE : un organe qui compare un auteur a une App de
+    siege passe par ici, jamais par une copie locale de la forme. Mesure
+    du 16/12 (#32416) : le client `gh` rend `app/coursia-lane-po-2027`,
+    la garde d'identite d'ouverture des PRs comparait cette forme a
+    `coursia-lane-po-2027[bot]` et classait IDENTITE-INCONNUE chaque PR
+    conforme.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        slug = candidat[len("app/"):].strip()
+        if slug and not slug.endswith("[bot]"):
+            slug += "[bot]"
+        return slug
+    return candidat
+
+
 RATE_LIMIT_RE = re.compile(r"rate limit", re.IGNORECASE)
 
 

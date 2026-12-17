@@ -154,7 +154,7 @@ def build_revision_counts() -> dict[str, int]:
 
     Limite a la branche courante (HEAD) pour eviter le sur-comptage des
     PR branches jamais mergees (cf. mesure : --all = 65, HEAD = 33 sur
-    QC-Py-26-LLM-Trading-Signals.ipynb). Utilise ``git log --name-only``
+    QC-Py-26-LLM-Trading-Signals-Python.ipynb). Utilise ``git log --name-only``
     pour lister tous les fichiers touches par chaque commit (limite aux
     .ipynb). Plus rapide que N appels a ``git log --follow`` individuels
     (mesure : 1 appel global = ~3s pour 125k commits sur CoursIA).

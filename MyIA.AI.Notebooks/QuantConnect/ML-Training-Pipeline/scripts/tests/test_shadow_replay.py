@@ -19,12 +19,14 @@ import pytest
 
 from shadow_replay import (
     _before_launch,
+    append_retired,
     append_row,
     due,
     fingerprint,
     freeze,
     ingest_qc,
     load_registry,
+    load_retired,
     load_rows,
     main,
     metrics,
@@ -41,8 +43,10 @@ from shadow_replay import (
     qc_publication_witness,
     replay_local,
     save_registry,
+    save_retired,
     us_equity_closures,
     validate,
+    validate_retired,
 )
 
 SHA = "a" * 40
@@ -127,6 +131,87 @@ def test_due_skips_done_month_and_not_yet_frozen():
     assert [c["id"] for c in due(candidates, rows, "2026-11-02")] == ["demo-v1"]
     assert [c["id"] for c in due(candidates, [_row()], "2026-11-20")] == ["late-v1"]
     assert [c["id"] for c in due(candidates, [_row()], "2026-12-01")] == ["demo-v1", "late-v1"]
+
+
+# ---------------------------------------------------------------- candidates retirees
+
+def _retired_entry(cid: str, **overrides) -> dict:
+    entry = {"id": cid, "reason": "projet QC dans l'espace sponsorise", "issue": "#28997",
+             "date": "2026-12-15"}
+    entry.update(overrides)
+    return entry
+
+
+def test_due_exclut_les_candidates_retirees():
+    # La candidate retiree reste au registre et reste gelee : seule la liste l'exclut du plan.
+    candidates = _frozen()
+    freeze(candidates, id="qc-v1", kind="qc", sha=SHA, frozen_on="2026-10-02",
+           entrypoint="qcproj:4242", params={}, fee_model="5bps notional")
+    retired = [_retired_entry("demo-v1")]
+    assert [c["id"] for c in due(candidates, [], "2026-12-01", retired)] == ["qc-v1"]
+    assert [c["id"] for c in due(candidates, [], "2026-12-01")] == ["demo-v1", "qc-v1"]
+
+
+def test_validate_retired_refuse_une_candidate_absente_du_registre():
+    candidates = _frozen()
+    problems = validate_retired([_retired_entry("absent-v1")], candidates)
+    assert any("absente du registre" in p for p in problems)
+    assert validate_retired([_retired_entry("demo-v1")], candidates) == []
+
+
+def test_validate_retired_refuse_un_champ_manquant_et_un_double():
+    candidates = _frozen()
+    incomplete = _retired_entry("demo-v1")
+    del incomplete["issue"]
+    problems = validate_retired([incomplete, _retired_entry("demo-v1")], candidates)
+    assert any("champ manquant" in p for p in problems)
+    assert any("deux fois" in p for p in problems)
+
+
+def test_append_retired_est_en_ajout_seul(tmp_path):
+    path = tmp_path / "retired.json"
+    candidates = _frozen()
+    freeze(candidates, id="qc-v1", kind="qc", sha=SHA, frozen_on="2026-10-02",
+           entrypoint="qcproj:4242", params={}, fee_model="5bps notional")
+    append_retired(path, _retired_entry("demo-v1"), candidates)
+    first = path.read_text(encoding="utf-8")
+    append_retired(path, _retired_entry("qc-v1", issue="#31996"), candidates)
+    second = path.read_text(encoding="utf-8")
+    # Ce qui etait deja ecrit ne bouge pas : la liste ne s'ecrit qu'en ajout.
+    assert second.startswith(first[:first.index("}") + 1])
+    entries = load_retired(path)
+    assert entries[0] == _retired_entry("demo-v1")
+    assert [e["id"] for e in entries] == ["demo-v1", "qc-v1"]
+
+
+def test_append_retired_refuse_un_id_absent_du_registre_ou_deja_retire(tmp_path):
+    path = tmp_path / "retired.json"
+    candidates = _frozen()
+    with pytest.raises(ValueError, match="absente du registre"):
+        append_retired(path, _retired_entry("absent-v1"), candidates)
+    append_retired(path, _retired_entry("demo-v1"), candidates)
+    with pytest.raises(ValueError, match="already retired"):
+        append_retired(path, _retired_entry("demo-v1"), candidates)
+
+
+def test_le_cli_exclut_les_candidates_retirees_du_rejeu(tmp_path, capsys):
+    reg = tmp_path / "registry.json"
+    save_registry(reg, _frozen())
+    save_retired(tmp_path / "retired.json", [_retired_entry("demo-v1")])
+    rc = main(["--registry", str(reg), "--csv", str(tmp_path / "passes.csv"),
+               "due", "--pass-date", "2026-12-01"])
+    assert rc == 0
+    assert capsys.readouterr().out.strip() == ""
+
+
+def test_le_cli_refuse_une_liste_de_retirees_invalide(tmp_path, capsys):
+    reg = tmp_path / "registry.json"
+    save_registry(reg, _frozen())
+    save_retired(tmp_path / "retired.json", [_retired_entry("absent-v1")])
+    rc = main(["--registry", str(reg), "--csv", str(tmp_path / "passes.csv"),
+               "due", "--pass-date", "2026-12-01"])
+    assert rc == 1
+    assert "absente du registre" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- metriques

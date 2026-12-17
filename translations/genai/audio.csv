@@ -26164,7 +26164,7 @@ Ce notebook a presente un pipeline complet de composition musicale assistee par 
 - Les transitions automatiques ne tiennent pas compte du tempo ou de l'harmonie
 
 **Prochaine étape** : Synchroniser audio et video dans le notebook Audio-04-04-Audio-Video-Sync-Python",,,,,,,,e303057f6d7a0641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,e88ba9baaeff89fe,"# Synchronisation Audio-Video (Passerelle)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-header,markdown,fr,a056132a8ec24971,"# Synchronisation Audio-Video (Passerelle)
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications  
@@ -26190,7 +26190,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Pytho
 
 > **Note** : Ce notebook est la **passerelle** entre la série Audio et la série Video. Il utilise des techniques audio pour enrichir du contenu video. La série Video (`Video/01-Foundation/`) approfondit la generation et l'edition video.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Série Video >>](../../Video/01-Foundation/01-1-Video-Operations-Basics.ipynb)",,,,,,,,e88ba9baaeff89fe,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-03-Music-Composition-Workflow-Python.ipynb) | [Suivant >>](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) | [Série Video >>](../../Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb)",,,,,,,,a056132a8ec24971,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-params,code,fr,fc0e422c6c6f52e6,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -27340,7 +27340,7 @@ Cette section permet d'experimenter librement avec le pipeline de synchronisatio
 
 > **Note** : En mode batch (Papermill), cette section est automatiquement desactivee pour éviter les blocages.",,,,,,,,8ee2255bcaef6bd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,plo6axs73t,markdown,fr,c4765942892b9bd0,"Le module de statistiques recapitule les résultats de la session : videos créées, pistes audio generees, durées traitees et ressources consommees par chaque étape du pipeline de synchronisation.",,,,,,,,c4765942892b9bd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-stats,code,fr,ceab08ff19174e85,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,cell-stats,code,fr,2f3fde7b54717f8e,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -27372,10 +27372,10 @@ print(f""  02-Advanced   : Chatterbox, XTTS, MusicGen, Demucs"")
 print(f""  03-Orchestration : Multi-modeles, pipelines, voix temps reel"")
 print(f""  04-Applications  : Contenu educatif, transcription, composition, A/V sync"")
 print(f""\nPROCHAINE SERIE"")
-print(f""  -> Video/01-Foundation/01-1-Video-Operations-Basics.ipynb"")
+print(f""  -> Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb"")
 
 print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,ceab08ff19174e85,,,,,,,,,,,,,,,
+",,,,,,,,2f3fde7b54717f8e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb,aecdaa84,markdown,fr,3821d018e02d8d37,"### Interprétation : Session completee
 
 Cette session a demontre l'integration complete du pipeline audio-video :

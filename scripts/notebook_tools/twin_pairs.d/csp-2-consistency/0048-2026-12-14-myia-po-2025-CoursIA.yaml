@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2025:CoursIA
+python_sha: ed34882d402150643da8e97e968cc90659db8e91
+csharp_sha: 1a256591f559a6fc1793fbd81de1ce3deb44ba84
+content_python_sha: c3b1a23e68e94a8a1d23f60001c62050e3aa29c7a973bdea5f62ce0ac1f5bb34
+content_csharp_sha: 1a0c1a01d84d7426f74fc6e01723bb3b8416d3156d89da69b405fd98db687e78
+rust_sha: 4ded40af7b0cd0ea912b899803331db29fcf4821
+content_rust_sha: 7b98a6746db1897b57fa977ebb65fef75f700b8788686c5fb784fcb6f5735401
+reason: Ajout du meme renvoi Markdown vers CSP-03 section 6 en Python et Rust ; le
+  jumeau C# a HEAD conserve sa navigation existante et son ajout equivalent reste
+  hors de ce commit. Aucun code ni resultat modifie ; les differences pedagogiques
+  precedemment declarees demeurent.
+audit_kind: manual
