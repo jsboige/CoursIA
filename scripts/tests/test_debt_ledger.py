@@ -1931,7 +1931,10 @@ def _gpu_state(tmp_path):
     return state_dir
 
 
-def _append_hold(state_dir, *, observed_at="2026-09-17T19:00:00Z", **fields):
+def _append_hold(state_dir, *, observed_at="2026-09-17T18:00:00Z", **fields):
+    # #32537 : la fenetre d'une observation `held` commence a sa PUBLICATION
+    # (une reservation est PRE-RUN). L'instant par defaut est donc aligne sur
+    # `started_at`, et l'ecart reste inferieur a la tolerance d'horloge.
     payload = {
         "state": "held",
         "holder": "myia-ai-01:CoursIA-2",
@@ -2639,7 +2642,7 @@ def test_publish_git_two_machines_two_files_no_conflict(tmp_path):
     }
     assert dl.main([
         "append", "--ledger", dl.GPU_RESERVATION, "--entity", "myia-po-2025#gpu0",
-        "--actor", "myia-po-2025:CoursIA-2", "--observed-at", "2026-09-17T19:10:00Z",
+        "--actor", "myia-po-2025:CoursIA-2", "--observed-at", "2026-09-17T19:00:00Z",
         "--evidence", "nvidia-smi", "--confidence", "high",
         "--fields-json", json.dumps(payload_b),
         "--state-dir", str(state_b), "--quiet",
@@ -2898,7 +2901,7 @@ def _append_gpu_hold(state_dir, entity, **fields):
     return dl.main(
         [
             "append", "--ledger", dl.GPU_RESERVATION, "--entity", entity,
-            "--actor", "myia-ai-01:CoursIA-2", "--observed-at", "2026-09-17T19:00:00Z",
+            "--actor", "myia-ai-01:CoursIA-2", "--observed-at", "2026-09-17T18:00:00Z",
             "--evidence", "nvidia-smi", "--confidence", "high",
             "--fields-json", json.dumps(payload), "--state-dir", str(state_dir), "--quiet",
         ]

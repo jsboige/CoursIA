@@ -1,6 +1,6 @@
 # GPU Reservation Ledger — protocole de la flotte
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 > **Tenancier** : `myia-ai-01:CoursIA-2` (mandat user 2026-09-18, mandat régisseur GPU 2026-10-05).
 > **Code source** : `scripts/coordination/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
@@ -128,6 +128,18 @@ Avant `nvidia-smi` (ou tout autre lancement GPU) :
 2. **CUDA devices** : `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<n>` sur la commande elle-même. Ne pas se fier au seul `CUDA_VISIBLE_DEVICES` (variable d'env du shell sans ordre PCI = risque d'allocation ambigu).
 3. **Ledger entry** : publier `[OBS]` (`state: held`) dans la **référence** (dépôt privé `jsboige/coursia-gpu-ledger`, branche `ops/gpu-ledger` ; le dashboard dédié en reçoit la copie) **avant** le geste de lancement (pas après — sinon collision possible). Publier `[OBS]` (`state: released`) à la fin du run, avec `workload` court et `expected_end` réel. **Construire les deux avec `debt_ledger.py append`**, puis publier par `debt_ledger.py publish --git` (moyen livré par #22755) : un envelope écrit à la main est rejeté au fold (les deux causes ci-dessus), et une libération rejetée laisse la ligne **`held` sur un device libre**.
 4. **GPU 0/1 réservé** : les GPU 0 et 1 de ai-01 portent le vLLM de la flotte et **ne se réservent pas**. Le GPU 2 est le seul slot GPU de cette machine pour les expériences.
+
+### L'observation `held` est PRE-RUN — l'organe refuse l'annonce tardive (#32537)
+
+La garde 3 ci-dessus exige la réservation **avant** le lancement. L'organe l'applique désormais au **build** : `debt_ledger.py append` refuse une observation `held` dont la fenêtre (`started_at`) commence **avant** sa publication (`observed_at`) — code de sortie 1, motif `PRE_RUN_HOLD` nommé, **rien n'est écrit** (l'appelant corrige l'enveloppe et republie).
+
+- **Pourquoi au build** : c'est là que l'écart se produit. Une enveloppe **déjà publiée** reste lisible et le contrat de la gate ne bouge pas (une règle de refus à la lecture rendrait le registre entier illisible) ; mais une annonce tardive n'a plus de forme écrite possible.
+- **Le renouvellement est admis** : ré-annoncer une fenêtre **déjà annoncée** par le poste local (spool + archives) ne réserve rien de neuf — la flotte connaît déjà cette occupation — et le refuser empêcherait la libération du device. L'identité d'une fenêtre est le couple `(holder, started_at)`.
+- **Tolérance d'horloge** : 60 s (`CLOCK_SKEW_SECONDS`), pour absorber le décalage entre l'horloge qui annonce et celle qui publie.
+
+**Mesure sur le registre réel** (154 enveloppes `held` publiées, relevée le 2026-12-17) : 20 fenêtres encore futures à la publication (réservations pre-run), 4 écarts de quelques secondes, **11 annonces tardives** — dont 7 premières annonces d'une fenêtre déjà commencée (le cas à interdire) et 4 renouvellements (le cas à admettre). Incident fondateur : la chaîne 8B du 2026-12-16, lancée à 08:32:24Z, observation `held` publiée à 21:17Z — 12 h 44 de retard, et rien ne le disait.
+
+La décision est dans `scripts/coordination/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` (deux tests échouent sur l'organe d'avant le correctif, ils passent après).
 
 ## Périmètre du tenancier
 
@@ -407,3 +419,4 @@ L'observation `[OBS]` d'un slot gpu0/gpu1 sur ai-01 est **interdite** : ces slot
 
 - **6e livrable (PR #21684)** : canonicalisation de la clé machine au niveau outil (`canonical_machine()`) -- alias vers le nom canonique du roster, machine hors roster refusée, digest historique accepté pour ne perdre aucune observation ; la règle de protocole correspondante est reprise dans la section « La clé machine est canonicalisée ».
 - **7e livrable (2026-10-25)** : la topologie du 2026-10-08 (six lignes « à confirmer ») est remplacée par des **cartes device mesurées** — modèle, VRAM réelle, indice `CUDA_VISIBLE_DEVICES`, lanes autorisées, date et source de la mesure, pour quatre sièges (`po-2023` deux devices, `po-2025`, `po-2027`, `po-2028`) plus les trois devices d'ai-01. Deux sièges restent **sans carte** (`po-2024`, `po-2026`) et sont listés comme tels. Deux règles mesurées entrent au protocole : l'indice `CUDA_VISIBLE_DEVICES` peut être **l'inverse** de l'ordre `nvidia-smi` (mesure po-2023, l'identité d'un device se lit côté torch), et un siège sans carte n'est **pas** un siège libre. Le **seuil des 15 min** qui conditionnait l'observation est **proposé** pour être remplacé par « durée annoncée » — un run court répété est indiscernable d'un siège silencieux (proposition mesurée de `myia-po-2023`, **en attente d'arbitrage du coordinateur sur #16737, non appliquée** : le seuil des 15 min reste la règle tant que l'arbitrage n'est pas rendu).
+- **8e livrable (#32537, 2026-12-17)** : la règle PRE-RUN devient **opposable** — `debt_ledger.py append` refuse l'observation `held` d'une fenêtre déjà commencée (rien n'est écrit), admet le renouvellement d'une fenêtre déjà annoncée par le poste local, et laisse la **lecture** inchangée. Mesure sur le registre réel : 154 enveloppes `held`, 11 annonces tardives, 4 renouvellements. La règle correspondante entre dans le protocole (section « L'observation `held` est PRE-RUN »).
