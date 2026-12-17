@@ -39,7 +39,6 @@
     "scripts/coordination/detect_family_recurrence.py",
     "scripts/coordination/gh_snapshot.py",
     "scripts/coordination/merge_ready.py",
-    "scripts/coordination/series_saturation.py",
     "scripts/coordination/session_hygiene.py",
     "scripts/fallacy_detection/baseline_branch_detection.py",
     "scripts/fallacy_detection/tests/test_generate_teacher_corpus.py",
