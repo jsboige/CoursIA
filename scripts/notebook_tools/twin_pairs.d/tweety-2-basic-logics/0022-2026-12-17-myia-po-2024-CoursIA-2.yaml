@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA-2
+python_sha: 0a880f5696f5b31424702e9575ee04df5a825982
+csharp_sha: 83ae06aad60f2a58f5190b54b46f476283e7b289
+content_python_sha: 99e6f9280eca0537f54d85e3816665e4df5393cea2bd1aad9cf4eadb08ed8c1c
+content_csharp_sha: 8e155e658f51c2747e533134b9366729b0f4db89c2640b2c9bd6c842ef227e19
+reason: 'Revue myia-ai-01 sur #32549 (review 6386685972) : markdown seul cote Python,
+  cellule 23 -- retrait de la generalisation de stabilite inter-machines et des temps
+  et marges figes du benchmark ; la marge et le classement se lisent desormais dans
+  la sortie dynamique de la cellule. Lecture firsthand des deux cotes : blob C# identique
+  a origin/main et a d audit precedent (83ae06aa), diff vide ; cote Python 0 cellule
+  de code, 0 sortie, 0 execution_count (seule la cellule markdown 23 bouge). Aucune
+  re-execution due (C.2/C.3). Residu tranche B : reexecution de c22 et diagnostic
+  de derive.'
+audit_kind: manual
