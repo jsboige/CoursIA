@@ -152,16 +152,48 @@ jobs:
       # rouge est une decision du coordinateur, pas de cet organe.
       # `if: always()` : un miroir fige (pas precedent rouge) ne doit pas
       # masquer ce constat.
+      #
+      # L'organe est epingle a la tete de PR ; sur une tete anterieure a #32369
+      # il n'y existe pas encore (404) : repli sur la base de la PR puis sur
+      # main, et si l'organe reste illisible, NOTE sans rouge (#32529).
       - name: Scripts du slot face a main
         if: always()
         timeout-minutes: 2
         run: |
           set +e
-          url="https://raw.githubusercontent.com/jsboige/CoursIA/${{ github.event.pull_request.head.sha }}/scripts/ci/check_runner_image_drift.py"
+          organe="scripts/ci/check_runner_image_drift.py"
           dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
-          if ! curl -fsSL --max-time 60 "$url" -o "$dest"; then
-            echo "::error::organe introuvable a son chemin canonique ($url). Contrat : l'organe doit rester a scripts/ci/check_runner_image_drift.py."
-            exit 1
+          raw="https://raw.githubusercontent.com/jsboige/CoursIA"
+          head_sha="${{ github.event.pull_request.head.sha }}"
+          base_sha="${{ github.event.pull_request.base.sha }}"
+          # L'organe mesure les scripts du slot, pas le contenu de la PR. Une
+          # tete anterieure a #32369 ne le porte pas encore : le 404 a la tete
+          # n'est pas un constat sur l'hote. On le charge alors sur la base de
+          # la PR, puis sur main ; s'il reste illisible, NOTE, jamais rouge
+          # (contrat du workflow : etat illisible = NOTE).
+          url=""
+          head_url="$raw/$head_sha/$organe"
+          if curl -fsSL --max-time 60 "$head_url" -o "$dest"; then
+            url="$head_url"
+          else
+            for ref in "$base_sha" "main"; do
+              candidate="$raw/$ref/$organe"
+              if curl -fsSL --max-time 60 "$candidate" -o "$dest"; then
+                url="$candidate"
+                echo "::notice title=Scripts du slot face a main::organe absent a la tete de PR ($head_sha) ; charge sur $ref."
+                break
+              fi
+            done
+          fi
+          if [ -z "$url" ]; then
+            note="NOTE : organe introuvable a son chemin canonique ($organe) sur la tete ($head_sha), la base ($base_sha) et main -- etat illisible, aucun constat sur le miroir ni sur l'hote."
+            echo "::notice title=Scripts du slot face a main::$note"
+            {
+              echo "### Scripts du runner en retard sur main (#31373)"
+              echo
+              echo "- $note"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           report=$(python3 "$dest")
           rc=$?
