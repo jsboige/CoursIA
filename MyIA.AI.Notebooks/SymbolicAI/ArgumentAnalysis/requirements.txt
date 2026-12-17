@@ -57,6 +57,7 @@ python-sat==1.9.dev25
 python-dotenv==1.2.4           # .env file loading
 nest-asyncio==1.6.0            # Async in Jupyter
 requests==2.34.2               # HTTP calls
+pandas==3.0.6                  # TaxonomySophismDetector and its tests
 
 # Outillage de l'env dedie (kernel + witnesses de la serie).
 # Mêmes pins que le lock de l'image d'apprentissage.

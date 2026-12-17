@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/tapis_simple.py",
+  "lines": 593,
+  "note": "T7 (#26364) — la couche de décision du tapis simple sort dans le module pur `scripts/coordination/tapis_simple_decision.py` (411 lignes, sous le plafond des scripts neufs : aucune épingle). Ce qui reste dans `tapis_simple.py` est la glue d'intégration : `tirer` (lecture et écriture de l'historique, appels GitHub, horloge, persistance de l'alarme), `concentration` (délégation à `tapis_alarme.mesurer`), et les enveloppes qui fournissent l'horloge, le siège de fusion et les types d'erreur des pages. 817 -> 593 lignes (-224) : le plafond descend d'autant que le script, comme l'exige le cliquet. Épingle à la mesure de l'arbre de la PR : 593 lignes."
+}
