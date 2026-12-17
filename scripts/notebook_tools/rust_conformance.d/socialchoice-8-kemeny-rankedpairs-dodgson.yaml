@@ -1,0 +1,513 @@
+- name: "SocialChoice-8 Kemeny-RankedPairs-Dodgson"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb
+  measures:
+    - id: configuration
+      description: "Cellule 2 : configuration"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(Configuration OK : SocialChoice 08 - Kemeny, Ranked Pairs, Dodgson)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(Configuration OK : SocialChoice 08 - Kemeny, Ranked Pairs, Dodgson)"
+          transform: "text"
+    - id: kemeny_score_5
+      description: "Cellule 5 : kemeny_score_5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "Kemeny score max : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 5
+          pattern: "Kemeny score max : (\\d+)"
+          transform: "int"
+    - id: kemeny_classements_5
+      description: "Cellule 5 : kemeny_classements_5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(Classements optimaux \\(\\d+\\) :\\n(?:  [A-C] > [A-C] > [A-C]\\n)+)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(Classements optimaux \\(\\d+\\) :\\n(?:  [A-C] > [A-C] > [A-C]\\n)+)"
+          transform: "text"
+    - id: kemeny_winners_5_a
+      description: "Cellule 5 : kemeny_winners_5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "Kemeny winners : \\['?(A)'?"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "Kemeny winners : \\['?(A)'?"
+          transform: "text"
+    - id: kemeny_winners_5_b
+      description: "Cellule 5 : kemeny_winners_5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "Kemeny winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "Kemeny winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+    - id: kemeny_winners_5_c
+      description: "Cellule 5 : kemeny_winners_5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "Kemeny winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "Kemeny winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+    - id: kemeny_score_7
+      description: "Cellule 7 : kemeny_score_7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Kemeny score max : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "Kemeny score max : (\\d+)"
+          transform: "int"
+    - id: kemeny_classements_7
+      description: "Cellule 7 : kemeny_classements_7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(Classements optimaux \\(\\d+\\) :\\n(?:  [A-C] > [A-C] > [A-C]\\n)+)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(Classements optimaux \\(\\d+\\) :\\n(?:  [A-C] > [A-C] > [A-C]\\n)+)"
+          transform: "text"
+    - id: kemeny_winners_7_b
+      description: "Cellule 7 : kemeny_winners_7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Kemeny winners : \\['?(B)'?"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Kemeny winners : \\['?(B)'?"
+          transform: "text"
+    - id: rp_divergent
+      description: "Cellule 10 : rp_divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "PROFIL DIVERGENT : Ranked Pairs.*?Ranked Pairs order : ([A-C] > [A-C] > [A-C])"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "PROFIL DIVERGENT : Ranked Pairs.*?Ranked Pairs order : ([A-C] > [A-C] > [A-C])"
+          transform: "text"
+    - id: rp_winners_divergent_b
+      description: "Cellule 10 : rp_winners_divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "PROFIL DIVERGENT : Ranked Pairs.*?Ranked Pairs winners : \\['?(B)'?"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "PROFIL DIVERGENT : Ranked Pairs.*?Ranked Pairs winners : \\['?(B)'?"
+          transform: "text"
+    - id: rp_de_condorcet
+      description: "Cellule 10 : rp_de_condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "PROFIL DE CONDORCET : Ranked Pairs.*?Ranked Pairs order : ([A-C] > [A-C] > [A-C])"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "PROFIL DE CONDORCET : Ranked Pairs.*?Ranked Pairs order : ([A-C] > [A-C] > [A-C])"
+          transform: "text"
+    - id: rp_winners_de_condorcet_a
+      description: "Cellule 10 : rp_winners_de_condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "PROFIL DE CONDORCET : Ranked Pairs.*?Ranked Pairs winners : \\['?(A)'?"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "PROFIL DE CONDORCET : Ranked Pairs.*?Ranked Pairs winners : \\['?(A)'?"
+          transform: "text"
+    - id: dodgson_divergent_a
+      description: "Cellule 13 : dodgson_divergent_a"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(A\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(A\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_divergent_b
+      description: "Cellule 13 : dodgson_divergent_b"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(B\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(B\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_divergent_c
+      description: "Cellule 13 : dodgson_divergent_c"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(C\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson score\\(C\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_winners_divergent_b
+      description: "Cellule 13 : dodgson_winners_divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson winners : \\['?(B)'?"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DIVERGENT.*?Dodgson winners : \\['?(B)'?"
+          transform: "text"
+    - id: dodgson_de_condorcet_a
+      description: "Cellule 13 : dodgson_de_condorcet_a"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(A\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(A\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_de_condorcet_b
+      description: "Cellule 13 : dodgson_de_condorcet_b"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(B\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(B\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_de_condorcet_c
+      description: "Cellule 13 : dodgson_de_condorcet_c"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(C\\) = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson score\\(C\\) = (\\d+)"
+          transform: "int"
+    - id: dodgson_winners_de_condorcet_a
+      description: "Cellule 13 : dodgson_winners_de_condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?(A)'?"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?(A)'?"
+          transform: "text"
+    - id: dodgson_winners_de_condorcet_b
+      description: "Cellule 13 : dodgson_winners_de_condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+    - id: dodgson_winners_de_condorcet_c
+      description: "Cellule 13 : dodgson_winners_de_condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "DODGSON SUR LE PROFIL DE CONDORCET.*?Dodgson winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+    - id: z3_disponible
+      description: "Cellule 16 : z3_disponible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(z3 disponible pour encodage Kemeny winner)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(z3 disponible pour encodage Kemeny winner)"
+          transform: "text"
+    - id: z3_divergent_status
+      description: "Cellule 18 : z3_divergent_status"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Status : (\\w+)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Status : (\\w+)"
+          transform: "text"
+    - id: z3_divergent_score
+      description: "Cellule 18 : z3_divergent_score"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Score optimal : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Score optimal : (\\d+)"
+          transform: "int"
+    - id: z3_divergent_winners_b
+      description: "Cellule 18 : z3_divergent_winners"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Kemeny winners : \\['?(B)'?"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Kemeny winners : \\['?(B)'?"
+          transform: "text"
+    - id: z3_divergent_controle
+      description: "Cellule 18 : z3_divergent_controle, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Controle enumeration vs Z3"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil divergent\\).*?Controle enumeration vs Z3 : (enumeration = \\d+, Z3 = \\d+, concordant = True)"
+          transform: "text"
+    - id: z3_de_condorcet_status
+      description: "Cellule 18 : z3_de_condorcet_status"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Status : (\\w+)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Status : (\\w+)"
+          transform: "text"
+    - id: z3_de_condorcet_score
+      description: "Cellule 18 : z3_de_condorcet_score"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Score optimal : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Score optimal : (\\d+)"
+          transform: "int"
+    - id: z3_de_condorcet_winners_a
+      description: "Cellule 18 : z3_de_condorcet_winners"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?(A)'?"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?(A)'?"
+          transform: "text"
+    - id: z3_de_condorcet_winners_b
+      description: "Cellule 18 : z3_de_condorcet_winners"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?\\w'?,\\s*'?(B)'?"
+          transform: "text"
+    - id: z3_de_condorcet_winners_c
+      description: "Cellule 18 : z3_de_condorcet_winners"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Kemeny winners : \\['?\\w'?,\\s*'?\\w'?,\\s*'?(C)'?"
+          transform: "text"
+    - id: z3_de_condorcet_controle
+      description: "Cellule 18 : z3_de_condorcet_controle, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Controle enumeration vs Z3"
+        rust:
+          cell: 18
+          pattern: "KEMENY VIA Z3 \\(profil de Condorcet\\).*?Controle enumeration vs Z3 : (enumeration = \\d+, Z3 = \\d+, concordant = True)"
+          transform: "text"
+    - id: profil_graine
+      description: "Cellule 23 : profil_graine, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Profil aleatoire"
+        rust:
+          cell: 23
+          pattern: "(Profil aleatoire \\(4 electeurs[^\\n]+)"
+          transform: "text"
+    - id: reproductibilite
+      description: "Cellule 23 : reproductibilite, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Deux appels avec la meme graine"
+        rust:
+          cell: 23
+          pattern: "(Deux appels avec la meme graine donnent le meme profil : True)"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 25 : message exercice 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 28 : exercice_2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Exercice 2 a completer)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(Exercice 2 a completer)"
+          transform: "text"
+    - id: exercice_2_appel
+      description: "Cellule 28 : exercice_2_appel, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Copeland winner : (non calcule)"
+        rust:
+          cell: 28
+          pattern: "(RP winners : \\[B\\]\\nCopeland winner : \\(non calcule\\)\\nAccord : False)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 30 : exercice_3, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Exercice 3 a completer"
+        rust:
+          cell: 30
+          pattern: "(Exercice 3 a completer[^\\n]+)"
+          transform: "text"
