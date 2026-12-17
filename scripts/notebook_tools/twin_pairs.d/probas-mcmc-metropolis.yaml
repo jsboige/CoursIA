@@ -1,7 +1,7 @@
 - name: Probas-MCMC Metropolis
   family: Probas/Fondations
-  python: MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb
+  python: MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets enseignent MH et Gibbs en les construisant ; MathNet et NumPy fournissent les primitives statistiques adaptées."

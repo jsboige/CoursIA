@@ -1,7 +1,7 @@
 # Service Kernel Gateway — HMM / Viterbi
 
 Exposition REST du **decodage de Viterbi** (et de l'algorithme de l'avant) du
-carnet phare [05-HMM-Viterbi.ipynb](../05-HMM-Viterbi.ipynb) — raisonnement
+carnet phare [03-HMM-Viterbi.ipynb](../03-HMM-Viterbi.ipynb) — raisonnement
 probabiliste sur la duree, ch. 14 d'AIMA.
 
 Feuille de service du **pli 1** de l'Epic AIMA-Gateway [#19571](https://github.com/jsboige/CoursIA/issues/19571).

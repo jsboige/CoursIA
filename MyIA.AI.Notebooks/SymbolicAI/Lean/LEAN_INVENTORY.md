@@ -225,8 +225,11 @@ pour l'identification `23T5 = M23` que la couche proof-assistant ne reproduit pa
   tactique, 0 `native_decide`, 0 `axiom` déclaré. `Sporadic.card_M23` et
   `Sporadic.simple_M23` prouvés par chaîne de stabilisateurs à certificats
   (Schreier–Sims matérialisé).
-- **Notebook câblé** : Galois/GALOIS-03-Probleme-Inverse-M23-Python.
-- **Suivi** : préprint #2608.08538 (cf. `Galois/galois_lean/README.md`).
+- **Emplacement** : depuis le déplacement du 2026-12-16 (#29533), la série Galois et son lac
+  vivent sous `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` — hors du périmètre
+  `SymbolicAI/Lean/` que couvre cet inventaire ; l'entrée est conservée pour la traçabilité.
+- **Notebook câblé** : `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb`.
+- **Suivi** : préprint #2608.08538 (cf. `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/README.md`).
 - **i18n** : EN-sibling à venir (EPIC #4980).
 - **Caveat build** : `lakefile.toml` utilise la forme **bare** + agrégateur racine (la
   forme `globs = #[Galois.*]` déclenche un quirk trace *job-computation* sous lake
