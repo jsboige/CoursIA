@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA-2
+python_sha: 6a8b7179024ec120f045876a4d1a067a96b54a49
+csharp_sha: 491679b0bd8df2cd5c4848f791514d9357d58108
+content_python_sha: c7cc0b1ed9717ca97deaa18f941261d532ec89d00b64b4cfbedca4d687f6af66
+content_csharp_sha: bfbfab80fe942e2b3d01cc6f3011acec58b264c3d8d954df4a1421ad4c550924
+reason: 'Relee firsthand apres la reallocation #32401 : les deux cotes balayent desormais
+  le dossier plat SciencesCalcul/Informatique/InformationTheory pour MIMO-0[123]-*
+  et excluent le capstone MIMO-04 de son propre balayage. Sorties accordees : 4 carnets
+  (MIMO-01 C#, MIMO-01 Python, MIMO-02, MIMO-03), meme table d''exposition de Descent.lean,
+  meme TOTAL 56/57 et meme ecart Lmmse. Rescelage en derniere operation (cf #8957).'
+audit_kind: manual
