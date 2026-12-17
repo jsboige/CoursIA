@@ -1,0 +1,168 @@
+- name: "Coalitions-02 Assistance Games"
+  family: "GameTheory/Coalitions"
+  python: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Rust.ipynb
+  measures:
+    - id: initialisation
+      description: "Cellule 1 : titre commun de l'initialisation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Assistance Games 2026)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(Assistance Games 2026)"
+          transform: "text"
+    - id: instance
+      description: "Cellule 3 : instance jouet (actions, recompenses, sequence theta) identique, sortie entiere"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: oracle
+      description: "Cellule 5 : oracle exact sur la sequence citee, sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exp3_moyenne
+      description: "Cellule 7 : gain cumule moyen d'EXP3 sur 10 graines (Python 10.218, Rust 10.260), tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre"
+      tolerance: 0.63
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "10 seeds = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 7
+          pattern: "10 seeds = ([\\d.]+)"
+          transform: "float"
+    - id: oracle_exp3
+      description: "Cellule 7 : gain cumule de l'oracle en hindsight sur la sequence citee (deterministe, 14.000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Oracle cumulé = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 7
+          pattern: "Oracle cumule = ([\\d.]+)"
+          transform: "float"
+    - id: regret_exp3
+      description: "Cellule 7 : regret empirique d'EXP3 a T = 20 (Python 3.782, Rust 3.740), tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre"
+      tolerance: 0.63
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "regret empirique = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 7
+          pattern: "regret empirique = ([\\d.]+)"
+          transform: "float"
+    - id: regret_10
+      description: "Cellule 9 : regret empirique moyen d'EXP3 a T = 10 sur 10 graines, tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre (ecart-type Python 0.487 a ce horizon)"
+      tolerance: 0.47
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "T=\\s*10 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "T=\\s*10 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+    - id: regret_20
+      description: "Cellule 9 : regret empirique moyen d'EXP3 a T = 20 sur 10 graines, tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre (ecart-type Python 0.661 a ce horizon)"
+      tolerance: 0.63
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "T=\\s*20 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "T=\\s*20 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+    - id: regret_40
+      description: "Cellule 9 : regret empirique moyen d'EXP3 a T = 40 sur 10 graines, tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre (ecart-type Python 1.212 a ce horizon)"
+      tolerance: 1.16
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "T=\\s*40 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "T=\\s*40 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+    - id: regret_80
+      description: "Cellule 9 : regret empirique moyen d'EXP3 a T = 80 sur 10 graines, tolerance = trois erreurs standards de la moyenne sur 10 graines, depuis l'ecart-type imprime par le Python (3 x sd / racine de 10) ; les tirages de l'apprenant diffèrent d'un generateur a l'autre (ecart-type Python 1.839 a ce horizon)"
+      tolerance: 1.75
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "T=\\s*80 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "T=\\s*80 \\| regret empirique = ([\\d.]+)"
+          transform: "float"
+    - id: exercice_11
+      description: "Cellule 11 : message du squelette de l'exercice 1 (Rust seul : le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 11
+          pattern: "(Exercice a completer[^\\n]*)"
+          transform: "text"
+    - id: exercice_12
+      description: "Cellule 12 : message du squelette de l'exercice 2 (Rust seul : le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 12
+          pattern: "(Exercice a completer[^\\n]*)"
+          transform: "text"
+    - id: exercice_13
+      description: "Cellule 13 : message du squelette de l'exercice 3 (Rust seul : le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 13
+          pattern: "(Exercice a completer[^\\n]*)"
+          transform: "text"
