@@ -143,18 +143,40 @@ def quota_bucket_prose(family: str) -> str:
     return QUOTA_BUCKET_PROSE.get(family, QUOTA_BUCKET_PROSE["installation"])
 
 
-def fork_outcome() -> Outcome:
+def fork_outcome(
+    skipped: "int | None" = None,
+    total: "int | None" = None,
+    scope: str = "",
+) -> Outcome:
     """Le verdict du court-circuit de PR de fork (#10072).
 
     Le succes est un signal d'ADMISSION, pas une mesure : le verdict le
     dit sur les deux surfaces au lieu de rendre un PASS nu.
+
+    #30481 (C1) : le message NOMBRE ce que la porte n'a pas execute.
+    `skipped` est le nombre de workflows SAUTES, `total` le nombre de
+    workflows CONCLUS, `scope` le PERIMETRE de ce compte ("of this fork"
+    quand les runs sont attribuables au fork, "on this head" sinon).
+    L'ancien message ("no workflows counted") se lisait comme une absence
+    de mesure : il etait exact et muet -- le lecteur ne pouvait pas
+    distinguer « rien n'a ete compte » de « tout a ete saute ». Un compte
+    illisible (`None`) se dit comme tel : on ne fabrique pas un nombre.
+
+    La porte ne change pas de politique : le code reste 0 (une PR de
+    fork reste mergeable, #10072). Seule la LECTURE du message change.
     """
+    if skipped is None or total is None:
+        counted = "skipped-workflow count unreadable"
+    else:
+        counted = (
+            f"{skipped} of {total} concluded workflows {scope} were skipped"
+        )
     return Outcome(
         code=0,
         kind=KIND_FORK,
         detail=(
             "fork PR short-circuit (issue #10072); "
-            "CI not measured, no workflows counted."
+            f"CI not measured, {counted}."
         ),
     )
 
