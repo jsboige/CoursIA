@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA-3
+python_sha: e94b1d83002bb35b1e11c9c99bbe9511f93bd021
+csharp_sha: d0ff72396a44d9ad37a12217e28f01fa6d9dd26f
+content_python_sha: 23937c0eeb220dc831be1569abcf99aae835c7167daec01833e6dfa050e4bf1c
+content_csharp_sha: ba77fbe16734216ab79d378b09aa132f745e3260a6215a58f726b19b3cb848d7
+reason: 'Manual review of the final citation-only delta from the prior attested head:
+  the Python notebook adds a public transcript note with verified timestamps, a short
+  exact quotation, and the archive checksum. The C# twin remains unchanged; no code,
+  outputs, model behavior, or result claims changed.'
+audit_kind: manual
