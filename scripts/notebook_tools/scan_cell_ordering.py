@@ -44,7 +44,7 @@ Every finding cites the offending text so it is spot-checkable.
 
 Usage:
     python scan_cell_ordering.py <notebook.ipynb>
-    python scan_cell_ordering.py --family SymbolicAI/SymbolicLearning
+    python scan_cell_ordering.py --family ML/ApprentissageSymbolique
     python scan_cell_ordering.py --all
     python scan_cell_ordering.py --all --json
     python scan_cell_ordering.py --all --severity HIGH   # filter
@@ -608,7 +608,7 @@ def _rel(path: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Scan notebooks for cell-ordering / enchainement problems.")
     ap.add_argument("notebook", nargs="?", help="single notebook path")
-    ap.add_argument("--family", help="scan a family dir under MyIA.AI.Notebooks/ (e.g. SymbolicAI/SymbolicLearning)")
+    ap.add_argument("--family", help="scan a family dir under MyIA.AI.Notebooks/ (e.g. ML/ApprentissageSymbolique)")
     ap.add_argument("--all", action="store_true", help="scan all pedagogical notebooks")
     ap.add_argument("--json", action="store_true", help="JSON output")
     ap.add_argument("--severity", choices=["LOW", "MED", "HIGH"], help="only show findings at/above this severity")

@@ -173,6 +173,11 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/research.ipynb",
       "resolution": "racine"
     },
@@ -204,11 +209,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -963,7 +963,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
       "resolution": "racine"
     },
     {
@@ -973,7 +973,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
       "resolution": "racine"
     },
     {
@@ -1038,6 +1038,11 @@
     },
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/lean-theorem-duplicates.md",
       "resolution": "racine"
     },
@@ -1049,11 +1054,6 @@
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/pyodide-refus.tsv",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
-      "path": "docs/reference/lean-notebook-lake-map.md",
       "resolution": "racine"
     },
     {
@@ -1134,6 +1134,21 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/trading.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-material-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-theorem-duplicates.md",
       "resolution": "racine"
     },
     {

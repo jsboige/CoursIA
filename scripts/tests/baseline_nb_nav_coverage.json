@@ -147,15 +147,15 @@
       "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
       "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
     ],
-    "SymbolicAI/SymbolicLearning": [
-      "SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
-      "SymbolicAI/SymbolicLearning/SL-14-AIFeynman-Discover-Equations-Python.ipynb"
+    "ML/ApprentissageSymbolique": [
+      "ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb"
     ],
     "cross-series/AgentSystems": [
       "cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-CSharp.ipynb"

@@ -235,6 +235,18 @@ def run_check(base_url: str = DEFAULT_BASE_URL,
               timeout: float = TIMEOUT_SECONDS) -> CheckResult:
     """Execute la passe complete : pages critiques -> liens internes -> status."""
     result = CheckResult()
+    # #31712 : une borne negative est rejetee AVANT la premiere requete HTTP.
+    # Elle agirait sinon comme une fin de slice Python -- sorted(links)[:N]
+    # eliminerait silencieusement les |N| derniers liens au lieu de sonder
+    # 0 -- et le rapport serait incomplet sans que rien ne le dise. Le
+    # diagnostic nomme l'option et sa valeur ; le rapport reste structure
+    # (mode JSON) et le code de sortie demeure l'instrument (rc 2).
+    if max_links < 0:
+        result.instrument_errors.append(
+            f"invalid --max-links: {max_links} is negative; a negative bound "
+            f"would silently drop the last {abs(max_links)} extracted links "
+            f"(Python slice semantics). Use 0 or a positive bound.")
+        return result
     base = base_url.rstrip("/")
     links: dict[str, set[str]] = {}
     for page in pages:
