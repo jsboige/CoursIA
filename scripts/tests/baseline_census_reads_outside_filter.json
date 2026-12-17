@@ -767,11 +767,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/tests/test_check_issue_concerns.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/tests/test_check_kernel_suffix_canon.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb",
       "resolution": "racine"
@@ -796,12 +791,7 @@
       "path": "MyIA.AI.Notebooks/GenAI/FineTuning/README.md",
       "resolution": "racine"
     },
-    {
-      "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
-      "resolution": "racine"
-    },
-    {
+        {
       "test": "scripts/tests/test_check_lane_claim.py",
       "path": "MyIA.AI.Notebooks/GenAI/README.md",
       "resolution": "racine"
@@ -1426,12 +1416,7 @@
       "path": "docs/ledgers/12204-ict-chantier-1-a2.md",
       "resolution": "racine"
     },
-    {
-      "test": "tests/test_rag02_sona_protocol.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
-      "resolution": "racine"
-    },
-    {
+        {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
       "resolution": "racine"
