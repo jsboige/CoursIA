@@ -4,9 +4,9 @@ pagetitle: "Probas - Programmation Probabiliste"
 
 <!-- CATALOG-STATUS
 series: Probas
-pedagogical_count: 115
-breakdown: DecisionTheory=31, Infer=22, PyMC=22, Applications=20, Causalite=15, Fondations=4, root=1
-maturity: BETA=113, ALPHA=1, DRAFT=1
+pedagogical_count: 119
+breakdown: DecisionTheory=32, Infer=23, PyMC=22, Applications=21, Causalite=16, Fondations=4, root=1
+maturity: BETA=117, ALPHA=1, DRAFT=1
 -->
 
 # Programmation probabiliste — des observations à la décision
