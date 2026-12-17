@@ -15,7 +15,6 @@
     "scripts/check_testpaths_coverage.py",
     "scripts/ci/advisory_sticky.py",
     "scripts/ci/body_consuming_guards.py",
-    "scripts/ci/check_dns_rate.py",
     "scripts/ci/check_issue_concerns.py",
     "scripts/ci/check_runner_starvation.py",
     "scripts/ci/check_self_hosted_runner_policy.py",
