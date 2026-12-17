@@ -237,6 +237,13 @@ def test_multi_cli_batch_prepares_each_calibration_target(
     original = target.read_bytes()
     seen = []
 
+    class FakeTrace:
+        def __init__(self, **kwargs):
+            pass
+
+        def save(self, name):
+            pass
+
     class FakeProver:
         def __init__(self, **kwargs):
             pass
@@ -245,6 +252,7 @@ def test_multi_cli_batch_prepares_each_calibration_target(
             seen.append(Path(demo["file"]).read_bytes())
             return {"success": False, "iterations": 1, "total_s": 0.0}
 
+    monkeypatch.setattr(launcher, "TraceLogger", FakeTrace)
     monkeypatch.setattr(launcher, "AutonomousProver", FakeProver)
     monkeypatch.setattr(launcher, "DEMOS", {39: _demo(target)})
     results = launcher._run_batch([39], provider="offline", max_iterations=1)
