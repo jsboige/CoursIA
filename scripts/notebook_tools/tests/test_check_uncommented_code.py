@@ -488,4 +488,32 @@ def test_vrai_carnet_neuf_reste_juge_en_entier(monkeypatch):
     rows = organ.compare("BASE", ["nouveau/Neuf.ipynb"], renames={})
     assert len(rows) == 1
     assert rows[0]["new_notebook"] is True
+
+
+def test_artefact_genere_hors_corpus_non_juge(monkeypatch):
+    # #31806 : le renommage `Notebook-Generated` ->
+    # `SemanticKernel-99-Notebook-Generated-Python` n'est plus reconnu comme
+    # un renommage par git (mesure : encore `A` a `-M40`). Sans exclusion,
+    # les cellules preexistantes de l'artefact etaient re-jugees comme
+    # neuves. Le motif est celui du socle nav-chain : le controle negatif
+    # joint prouve qu'un carnet ordinaire reste juge dans le meme diff.
+    monkeypatch.setattr(organ, "read_notebook_at", _fake_reader(
+        heads={
+            "MyIA.AI.Notebooks/GenAI/SemanticKernel/"
+            "SemanticKernel-99-Notebook-Generated-Python.ipynb":
+                _notebook(_cell(*BODY_12)),
+            "MyIA.AI.Notebooks/GenAI/SemanticKernel/"
+            "SemanticKernel-42-Ordinaire-Python.ipynb":
+                _notebook(_cell(*BODY_12)),
+        },
+        bases={},
+    ))
+    rows = organ.compare("BASE", [
+        "MyIA.AI.Notebooks/GenAI/SemanticKernel/"
+        "SemanticKernel-99-Notebook-Generated-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/SemanticKernel/"
+        "SemanticKernel-42-Ordinaire-Python.ipynb",
+    ], renames={})
+    assert [row["notebook"].rsplit("/", 1)[-1] for row in rows] == [
+        "SemanticKernel-42-Ordinaire-Python.ipynb"], rows
     assert len(rows[0]["cells"]) == 1

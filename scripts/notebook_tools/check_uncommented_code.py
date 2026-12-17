@@ -115,6 +115,18 @@ from check_output_failure_text import (
 )
 from check_output_flood import _cell_key
 
+# Le motif « artefact genere » n'a qu'UNE source : le socle nav-chain
+# (`nav_chain_keys.ARTIFACT_RE`, mesure du 2026-11-29 sur `Notebook-Generated`,
+# `Notebook-Template`, `Workbook-Template`, `Workbook-Template-Python`,
+# `*-output-*`). Le code d'un artefact est la SORTIE d'un generateur : le
+# commenter reviendrait a commenter un fichier genere, et la regeneration
+# suivante effacerait les commentaires. #31806 : le renommage
+# `Notebook-Generated` -> `SemanticKernel-99-Notebook-Generated-Python` a
+# change le contenu au point que git ne le reconnait plus comme un renommage
+# (mesure : encore `A` a `-M40`) ; le carnet apparaissait « neuf » et ses
+# cellules preexistantes etaient re-jugees.
+from nav_chain_keys import ARTIFACT_RE
+
 
 def renamed_notebooks(base, head="HEAD", cwd=None):
     """{chemin a la tete: chemin a la base} pour les carnets RENOMMES.
@@ -357,6 +369,11 @@ def compare(base_ref: str, paths: list[str], cwd: str | None = None,
     renames = renames or {}
     rows: list[dict] = []
     for path in paths:
+        # Artefact genere (gabarit/sortie) : hors corpus, non juge -- son
+        # code est la SORTIE d'un generateur, pas de la prose a commenter.
+        # Motif partage : nav_chain_keys.ARTIFACT_RE.
+        if ARTIFACT_RE.search(Path(path).stem):
+            continue
         head_notebook = read_notebook_at(None, path, cwd=cwd)
         if head_notebook is None:
             continue

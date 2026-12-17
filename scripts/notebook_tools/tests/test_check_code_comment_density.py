@@ -329,6 +329,41 @@ def test_rename_reads_base_at_origin_not_as_addition(tmp_path):
     assert rows[0]["verdict"] == "ALREADY_BELOW", rows[0]
 
 
+def test_generated_artifact_hors_corpus_non_juge(tmp_path):
+    """#31806 : un artefact genere n'est pas juge, meme ajoute a 0 %.
+
+    Le renommage `Notebook-Generated` ->
+    `SemanticKernel-99-Notebook-Generated-Python` a change le contenu au
+    point que git ne le reconnait plus comme un renommage (mesure : encore
+    `A` a `-M40`). L'artefact apparaissait donc « ajoute » et rougissait a
+    0 %, alors qu'il vit hors corpus (ledger #18741) et que son contenu est
+    la SORTIE d'un generateur. Le motif d'exclusion est celui du socle
+    nav-chain (`nav_chain_keys.ARTIFACT_RE`) : le controle negatif joint
+    prouve qu'un carnet ordinaire a 0 % reste rouge dans le meme diff.
+    """
+    src = "\n".join(["import math"] +
+                    [f"v{i} = math.sqrt({i}) + {i} * 2"
+                     for i in range(44)]) + "\n"
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "README.md").write_text("base\n", encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base")
+    _write_nb(tmp_path /
+              "SemanticKernel-99-Notebook-Generated-Python.ipynb", src)
+    _write_nb(tmp_path / "SemanticKernel-42-Ordinaire-Python.ipynb", src)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "ajout")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    assert pairs == [("SemanticKernel-42-Ordinaire-Python.ipynb",
+                      "SemanticKernel-42-Ordinaire-Python.ipynb")], pairs
+
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows[0]["added"] is True, rows[0]
+    assert rows[0]["verdict"] == "RED", rows[0]
+
+
 def test_base_without_code_is_red_not_typeerror():
     """Base sans ligne de code + tete sous le seuil : RED, pas TypeError.
 

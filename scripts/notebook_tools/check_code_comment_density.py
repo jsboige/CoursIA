@@ -113,6 +113,18 @@ except ImportError:  # l'organe importe depuis un dossier hors du sien
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import comment_density_classify  # type: ignore[no-redef]
 
+# Le motif « artefact genere » n'a qu'UNE source : le socle nav-chain
+# (`nav_chain_keys.ARTIFACT_RE`, mesure du 2026-11-29 sur `Notebook-Generated`,
+# `Notebook-Template`, `Workbook-Template`, `Workbook-Template-Python`,
+# `*-output-*`). Le contenu d'un artefact est la SORTIE d'un generateur : le
+# commenter reviendrait a commenter un fichier genere, et la regeneration
+# suivante effacerait les commentaires. #31806 : le renommage
+# `Notebook-Generated` -> `SemanticKernel-99-Notebook-Generated-Python` a
+# change le contenu au point que git ne le reconnait plus comme un renommage
+# (mesure : encore `A` a `-M40`) ; l'artefact apparaissait donc « ajoute » et
+# rougissait a 0 %.
+from nav_chain_keys import ARTIFACT_RE
+
 # Les classes de ligne et les seuils du ratchet ont UNE source : le module de
 # classification. L'organe les REPARTIT -- aucune copie, aucune reecriture.
 CODE = comment_density_classify.CODE
@@ -366,6 +378,11 @@ def diff_notebooks(base, head="HEAD", cwd=None):
         if not target_posix:
             continue
         if any(m in "/" + target_posix for m in EXCLUDE_MARKERS):
+            continue
+        if ARTIFACT_RE.search(Path(target_posix).stem):
+            # Artefact genere (gabarit/sortie) : hors corpus, non juge --
+            # meme exclusion de livraison que EXCLUDE_MARKERS, source du
+            # motif dans nav_chain_keys.ARTIFACT_RE.
             continue
         pairs.append((target_posix, origin_posix))
     return sorted(pairs)
