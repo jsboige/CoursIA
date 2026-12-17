@@ -1,0 +1,7 @@
+date: '2026-12-04'
+by: myia-po-2024:CoursIA-2
+python_sha: 192ea7efafa66e62490e6dc42dc8c7aadc321484
+csharp_sha: 37b6da3f34d2fbbf57ecf0b75772ac034fa13cfd
+content_python_sha: 96be313d387453c0639d0c11bfb2a9fac912bbec95e9fb2c226c02eba356766d
+content_csharp_sha: e62f2313605931732e9c06f6780baf1c5e5a0923e460b0b57754a567d4173b0d
+reason: 'Scellee par la PR #30425 (04/12) : unique changement cote 36h = la cellule de navigation (>> ICT-37 -> >> ICT-36i, markdown seul, exception C.2) ; aucune cellule de code ni sortie touchee, execution_count 1..14 inchangees base-tete ; jumeau C# byte-identique a main (37b6da3f). --update en DERNIERE operation (cf #8957).'

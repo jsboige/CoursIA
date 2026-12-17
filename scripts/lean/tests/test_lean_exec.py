@@ -2188,7 +2188,8 @@ def test_posix_population_real_live_and_zombie(tmp_path):
         deadline = time.monotonic() + 5
         while True:
             p = subprocess.run(["ps", "-o", "stat=,comm=", "-p", f"{live.pid},{dead.pid}"],
-                               capture_output=True, text=True, check=True)
+                               capture_output=True, text=True, check=True,
+                               encoding="utf-8", errors="replace")
             rows = p.stdout.splitlines()
             if len(rows) == 2 and any(row.strip().startswith("Z") for row in rows):
                 break
@@ -2201,3 +2202,97 @@ def test_posix_population_real_live_and_zombie(tmp_path):
         live.terminate()
         live.wait(timeout=5)
         dead.wait(timeout=5)
+
+
+# ---------------------------------------------------------------------------
+# L'horloge de la mesure : une duree ne vient jamais de l'horloge murale
+# (#31379)
+# ---------------------------------------------------------------------------
+
+#: L'enfant dort 3 s : il survit au premier tour de supervision (2 s), donc
+#: le controle de timeout est exerce au moins une fois.
+SLEEP3_CMD = [PY, "-c", "import time; time.sleep(3)"]
+
+
+class _TempsFaux:
+    """Proxy du module `time` : seule l'horloge murale est simulee.
+
+    Le module `time` reste intact pour le reste du processus : seule la vue
+    que l'organe consulte est remplacee, et c'est elle qu'il utilise pour
+    dater comme pour mesurer.
+    """
+
+    def __init__(self, horloge_murale):
+        self._horloge_murale = horloge_murale
+
+    def time(self) -> float:
+        return self._horloge_murale()
+
+    def __getattr__(self, nom):
+        return getattr(time, nom)
+
+
+class _HorlogeMurale:
+    """Horloge murale injectee : sa valeur change apres la premiere lecture.
+
+    C'est ce que fait une horloge NTP qui recule, ou une VM hebergee dont
+    l'horloge bondit apres une reprise (#31379).
+    """
+
+    def __init__(self, premiere: float, suivantes: float):
+        self.premiere = premiere
+        self.suivantes = suivantes
+        self.appels = 0
+
+    def __call__(self) -> float:
+        self.appels += 1
+        return self.premiere if self.appels == 1 else self.suivantes
+
+
+def test_la_duree_ne_devient_jamais_negative_quand_l_horloge_recule(
+        monkeypatch, neutralized_native_pop, tmp_path):
+    """L'horloge murale recule de 0,2 s pendant le run : la duree reste
+    positive et vaut le temps reellement ecoule (#31379).
+
+    L'organe mesure a l'horloge monotone ; l'horloge murale ne date plus que
+    le run. Avant la correction, la duree rendue valait -0,2 s (mesure du
+    run 48205963183, job 147969813394) et la jambe `Scripts Tests (CPU) (1)`
+    rougissait sur le temoin de contrat.
+    """
+    horloge = _HorlogeMurale(premiere=1_000_000.0, suivantes=999_999.8)
+    monkeypatch.setattr(le, "time", _TempsFaux(horloge))
+    state = tmp_path / "state"
+    monkeypatch.setenv("LEAN_EXEC_STATE_DIR", str(state))
+    monkeypatch.setenv("LEAN_EXEC_WSL", "off")
+    for cle, valeur in NEUTRAL_RESOURCE_GATE.items():
+        monkeypatch.setenv(cle, valeur)
+    rc = le.run_command(SLEEP3_CMD, timeout_s=30, as_json=True)
+    res = json.loads((state / "last_run.json").read_text("utf-8"))
+    assert rc == le.EXIT_OK, res
+    assert res["status"] == "ok", res
+    assert res["duration_s"] >= 1.0, (
+        f"duree rendue {res['duration_s']} : l'horloge murale a recule et "
+        "n'a pas le droit entrer dans la mesure")
+
+
+def test_un_bond_de_l_horloge_n_expire_pas_un_run_sain(
+        monkeypatch, neutralized_native_pop, tmp_path):
+    """L'horloge murale bondit d'une heure : le timeout ne se déclenche pas.
+
+    Le controle de timeout partage la meme horloge que la duree : avant la
+    correction, un saut en avant de l'horloge expirait un run parfaitement
+    sain, et un saut en arriere le laissait depasser son budget.
+    """
+    horloge = _HorlogeMurale(premiere=1_000_000.0, suivantes=1_003_600.0)
+    monkeypatch.setattr(le, "time", _TempsFaux(horloge))
+    state = tmp_path / "state"
+    monkeypatch.setenv("LEAN_EXEC_STATE_DIR", str(state))
+    monkeypatch.setenv("LEAN_EXEC_WSL", "off")
+    for cle, valeur in NEUTRAL_RESOURCE_GATE.items():
+        monkeypatch.setenv(cle, valeur)
+    rc = le.run_command(SLEEP3_CMD, timeout_s=10, as_json=True)
+    res = json.loads((state / "last_run.json").read_text("utf-8"))
+    assert rc == le.EXIT_OK, (
+        f"le run a expire alors que le timeout est de 10 s : {res}")
+    assert res["status"] == "ok", res
+    assert res["duration_s"] >= 1.0, res["duration_s"]

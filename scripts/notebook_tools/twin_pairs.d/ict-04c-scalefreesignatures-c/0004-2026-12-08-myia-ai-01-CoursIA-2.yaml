@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: fe3e219e039e27e9e4fee18b837aa1bdcd7420bd
+csharp_sha: f16e2c429ca890c31a2769dff19709b907b189ea
+content_python_sha: 983fd9c10190e2bd34c15f2473ef27414ad2509bb688579f9aa8665f020dd41e
+content_csharp_sha: 0b326dbc776c76fca72bc36d94b2ceb47863479b26bdad0c2bfa67d018b3fe14
+reason: 'Quatrieme attestation de la paire : le carnet C# porte desormais son identifiant
+  stable metadata.coursia.id (nb-cf093966d0), impose par le cliquet #30906 sur les
+  carnets ajoutes par une PR. Le deplacement est purement metadonnee (le blob bouge,
+  le contenu et les sorties sont inchanges : aucune cellule code touchee, aucune re-execution).
+  L identifiant est unique dans l arbre et la parite de contenu reste mesuree identique.'
+audit_kind: manual

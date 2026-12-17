@@ -1,0 +1,10 @@
+- name: Geometry-05 Pont formel
+  family: SciencesCalcul/Mathematiques/Geometry
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  known_differences:
+    - "La version C# dérive la base de cet idéal et exécute la division lexicographique sur les rationnels exacts de la BCL ; elle ne prétend pas porter le calcul général de bases de SymPy."
+    - "Le cisaillement conserve le paramètre symbolique comme dans la sortie Python, puis le carnet C# l'évalue également à a=1. Les racines complexes sont citées et vérifiées, sans solveur général."
+    - "Comme en Python, le module Lean est lu comme texte ; aucun contrôle par le noyau n'est exécuté dans le carnet."

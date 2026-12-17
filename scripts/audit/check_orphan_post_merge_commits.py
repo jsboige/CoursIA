@@ -40,6 +40,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shlex
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -113,8 +115,11 @@ def files_touched(repo: Path, shas: Iterable[str]) -> list[str]:
     """Union des chemins touches par les commits donnes."""
     paths: set[str] = set()
     for sha in shas:
-        out = run_git(repo, "show", "--pretty=", "--name-only", sha)
-        paths.update(p for p in out.splitlines() if p.strip())
+        proc = subprocess.run(["git", "show", "--pretty=", "--name-only", "-z", sha],
+                              cwd=repo, capture_output=True)
+        if proc.returncode:
+            raise GitError(f"git show -> {proc.returncode}: {os.fsdecode(proc.stderr).strip()}")
+        paths.update(os.fsdecode(p) for p in proc.stdout.split(b"\0") if p)
     return sorted(paths)
 
 
@@ -130,7 +135,8 @@ def content_missing_from_base(
     if not paths:
         return False
     proc = subprocess.run(
-        ["git", "-C", str(repo), "diff", "--quiet", base_ref, branch_ref, "--", *paths],
+        ["git", "--literal-pathspecs", "diff", "--quiet", base_ref, branch_ref, "--", *paths],
+        cwd=repo,
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
     )
@@ -244,13 +250,9 @@ def format_report(results: list[dict]) -> str:
             lines.append(f"        + {c['sha'][:9]}  {c['committed_at']}  {c['subject'][:60]}")
         for p in r["paths"]:
             lines.append(f"          ~ {p}")
-        lines.append(
-            "        verifier : git diff {base} {branch} -- {paths}".format(
-                base=r.get("base_ref", "origin/main"),
-                branch=r["branch_ref"],
-                paths=" ".join(r["paths"][:3]),
-            )
-        )
+        command = ["git", "--literal-pathspecs", "diff", r.get("base_ref", "origin/main"),
+                   r["branch_ref"], "--", *r["paths"][:3]]
+        lines.append("        verifier : " + shlex.join(command))
         lines.append("")
 
     lines.append(
@@ -310,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             Path(args.json_out).write_text(
                 json.dumps({"results": results}, indent=2, ensure_ascii=False),
-                encoding="utf-8",
+                encoding="utf-8", errors="backslashreplace",
             )
         except OSError as exc:
             print(f"ERREUR: --json-out non ecrivable: {exc}", file=sys.stderr)

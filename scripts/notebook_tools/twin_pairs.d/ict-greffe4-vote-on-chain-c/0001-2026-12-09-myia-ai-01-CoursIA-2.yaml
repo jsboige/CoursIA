@@ -1,0 +1,14 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: d5e625382f0121ac41e449b3b912b945da76bf41
+csharp_sha: f84f7b160c45eef84a0ecc2ef375eb6ac8c178e2
+content_python_sha: 0dbfc8f138defafead97853a1f8535ecce70511ad04452a59b2afe68c7ba54ab
+content_csharp_sha: 9b9868078fd8eddf754773b5c5ba36cf6cda57c15a95ee75fab8dd3bea1e914b
+reason: 'Premiere attestation de la paire (carnet C# nouveau) : lecture des deux cotes
+  le 2026-12-09 -- cote Python 29 cellules / 10 de code, inchange hors le lien [Version
+  C#] en cellule 0 ; cote C# 29 cellules / 10 de code, 10 executees sur kernel .net-csharp
+  sans erreur ni avertissement, 8 des 10 sorties identiques au jumeau Python (fins
+  de ligne normalisees), ecarts documents en known_differences (format de rapport
+  forge-std, germe aleatoire du fuzzer) ; projet Foundry greffe4-vote consomme des
+  deux cotes.'
+audit_kind: manual

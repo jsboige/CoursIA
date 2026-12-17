@@ -21,6 +21,37 @@ environment variables, never via cwd --
                         one name per line (#21905)
   FAIL_ON_SORRY         'true' (default) gates on transitive sorryAx
   INCLUDE_I18N_SIBLINGS 'true' keeps `_en` siblings in the '*' derivation
+  AXIOM_DECLARATIONS    comma-separated namespace-qualified declaration names
+                        PINNED by the caller (manifest key
+                        `axiom-declarations`, opt-in). Empty (default) =
+                        the enumeration alone, the historical rule.
+
+A pin closes a blind spot the enumeration cannot: the enumeration only sees
+what a module DECLARES, so a live `#print axioms <decl>` command is never
+run -- a command is neither a declaration nor a `sorry` token. That empties
+a witness file (imports plus commands) of anything auditable, and leaves a
+command naming an imported theorem equally unexecuted. With a pin, a module
+probes its enumeration PLUS the pinned names its OWN source names by a
+`#print axioms` command (`lean_server.print_axioms_commands` +
+`declarations_named_by_commands`), through
+`LeanVerifier.check_axioms(module, witness_declarations=[...])`: the witness
+commands are EXECUTED and become gated, and nothing enumerated is dropped.
+
+Why the pin is filtered per module: each probe is `import <module>` + the
+commands, so a name resolves only if that module's imports bring it in. A
+list applied to every module would fail closed on the ones that never
+carried the command. A pin carried by NO target module is a dead
+configuration (typo, renamed declaration, command moved): it fails the run
+rather than pass as "pinned".
+
+A witness file kept OUT of the lib globs breaks that premise (#29546): the
+`Check.lean` of the `kls` and `sensitivity` lakes is deliberately not built,
+so it has no olean and `import Check` cannot resolve -- measured on CI as
+`<stdin>:1:0: error: unknown module prefix 'Check'`,
+`build_failed_returncode_1`, the moment those two lakes got their pins. For
+such a module the probe executes THE FILE (`lake env lean Check.lean`), the
+way its notebook already runs it: the `#print axioms` commands are the
+surface to gate, and the module's other commands are the lake's business.
 
 The step also REPORTS the i18n surface it did (or did not) inspect: the
 `_en` modules are derived from the same `filter_i18n_siblings` call, and
@@ -46,8 +77,9 @@ Both roots come from GITHUB_WORKSPACE + PROJECT_PATH, never from the cwd
 check_target_coverage are imported lazily from the repo checkout.
 
 Exit 0 = no forbidden axioms (and no transitive sorryAx when gated).
-Exit 1 = violation, source gap, or lake-level vacuity -- see per-module
-breakdown printed above.
+Exit 1 = violation, source gap, lake-level vacuity, a pin no target module
+carries, or a pinned witness command the probe never MEASURED -- see the
+per-module breakdown printed above.
 """
 
 import os
@@ -159,6 +191,18 @@ display_name = os.environ["DISPLAY_NAME"]
 
 fail_on_sorry = os.environ.get("FAIL_ON_SORRY", "true").strip().lower() == "true"
 
+# Declarations epinglees par le manifeste (`axiom-declarations`) : les
+# commandes `#print axioms` qu'un module porte ne sont ni une declaration ni
+# un `sorry`, donc l'enumeration ne les execute jamais. Une pin est sondee
+# pour les modules dont la SOURCE nomme la commande, EN PLUS de leur
+# enumeration -- jamais a sa place.
+pinned_declarations = [d.strip() for d in
+                       os.environ.get("AXIOM_DECLARATIONS", "").split(",")
+                       if d.strip()]
+# Compteur par pin : une pin qu'aucun module cible ne porte est une
+# configuration morte et fait echouer la jambe (plus bas).
+pinned_carried = {d: 0 for d in pinned_declarations}
+
 verifier = LeanVerifier()
 verifier.project_dir = str(project_path)
 
@@ -170,6 +214,14 @@ print(f"=== Proof integrity axiom check ({display_name}) ===")
 print(f"Project: {project_path}")
 print(f"Gate on sorry: {'yes' if fail_on_sorry else 'no (reported, not gated)'}")
 print(f"Modules: {modules}")
+if pinned_declarations:
+    print(f"Pinned declarations (axiom-declarations): "
+          f"{len(pinned_declarations)} -> {pinned_declarations}")
+    print("  A pin is probed for a module only when that module's source "
+          "names it by a live `#print axioms` command: the witness commands "
+          "are EXECUTED and gated, IN ADDITION to the module's enumeration "
+          "(never instead of it). A pin no target module carries fails the "
+          "run.")
 if i18n_siblings:
     _shown = i18n_siblings[:12]
     _omitted = len(i18n_siblings) - len(_shown)
@@ -186,6 +238,14 @@ print(f"Additional allow-list: {allow if allow else '(none)'}")
 print()
 for mod in modules:
     print(f"--- Module {mod} ---")
+    # Les pins ne passent a `check_axioms` que lorsqu'elles sont non vides :
+    # le kwargs absent garde la regle historique (enumeration du source) et
+    # la signature minimale que les bancs de test du step remplacent. Le
+    # moteur ne sonde que les pins que CE module nomme par une commande
+    # `#print axioms` vivante (meme racine de lac que l'enumeration).
+    probe_kwargs = {}
+    if pinned_declarations:
+        probe_kwargs["witness_declarations"] = pinned_declarations
     result = verifier.check_axioms(
         mod,
         whitelist=[
@@ -203,10 +263,53 @@ for mod in modules:
         # A CI gate wants True by default so a transitive sorryAx fails
         # the run -- but a lake with acknowledged open sorries opts out
         # via `fail-on-sorry: false` rather than staying permanently red.
+        **probe_kwargs,
     )
+    carried = result.get("witness_declarations") or []
+    for pin in carried:
+        if pin in pinned_carried:
+            pinned_carried[pin] += 1
+    # Un module temoin hors des globs de la lib n'a pas d'olean : `import
+    # <module>` ne resout rien, la sonde execute alors LE FICHIER (#29546).
+    # Le log doit le dire -- sinon un echec de fichier se lit comme un echec
+    # d'import, et le prochain lecteur refait le diagnostic.
+    probe_file = result.get("witness_probe_file")
+    if probe_file:
+        print(f"  witness file executed (module hors globs de la lib, sans "
+              f"olean) : {probe_file}")
     n_decls = len(result["declarations"])
     total_enumerated += n_decls
-    print(f"  declarations: {n_decls} enumerated")
+    if result.get("witness_unmeasured"):
+        # La sonde a bien tourne (rc 0) mais une pin portee n'a laisse AUCUNE
+        # ligne de verdict : Lean ne l'a pas executee (#29546, garde R1). La
+        # mesure est INCOMPLETE -- l'ecrire « sonde a échoué » la confondrait
+        # avec un build rouge, et l'ecrire « 0 probed » la ferait passer pour
+        # une mesure propre a zero.
+        print(f"  declarations: (mesure incomplète -- "
+              f"{len(result['witness_unmeasured'])}/{len(carried)} pinned "
+              f"witness command(s) carried by the source without a verdict "
+              f"in the probe output)")
+    elif result.get("error"):
+        # Une sonde qui a echoue n'a rien mesure (#29362). Compter ses noms
+        # comme « 0 probed » ferait passer un nom epingle qui ne resout pas
+        # -- donc un build rouge -- pour une mesure propre a zero.
+        print(f"  declarations: (non mesuré -- la sonde a échoué, "
+              f"{len(carried)} pinned declaration(s) carried)")
+    elif carried:
+        # Le compte dit ses deux parts : une pin ne se lit ni comme une
+        # declaration de plus du module, ni comme un remplacement de
+        # l'enumeration.
+        enumerated_part = len([d for d in result["declarations"]
+                               if d not in set(carried)])
+        print(f"  declarations: {n_decls} probed ({enumerated_part} "
+              f"enumerated + {n_decls - enumerated_part} witness "
+              f"command(s) pinned)")
+    elif pinned_declarations:
+        print(f"  declarations: {n_decls} enumerated (this module's source "
+              f"names none of the {len(pinned_declarations)} pinned "
+              f"declaration(s))")
+    else:
+        print(f"  declarations: {n_decls} enumerated")
     # Criterion 1 (#8782): render WHICH declarations were audited, not
     # only the count. A bare count hides both directions of the blind
     # spot -- a module that enumerated zero decls (a gate that inspected
@@ -225,7 +328,38 @@ for mod in modules:
             omitted = len(decls) - 12 - (len(tail) if tail else 0)
             parts.append(f" ... (+{omitted} more)" if not tail
                          else f" ... (+{omitted} more) ... {', '.join(tail)}")
-        print(f"  enumerated decls: {''.join(parts)}")
+        label = "probed decls" if carried else "enumerated decls"
+        print(f"  {label}: {''.join(parts)}")
+        if carried:
+            # Nommer les commandes temoins executees, separement du sample :
+            # c'est la seule ligne qui prouve que la commande du fichier a
+            # tourne (elle etait invisible a l'enumeration avant #29362).
+            #
+            # "executees" distingue PORTEES de MESUREES : en mode fichier, la
+            # liste des portees vient de l'analyseur textuel, celle des mesurees
+            # des lignes de verdict que Lean a reellement imprimees. Les deux
+            # listes sont rendues separement : une pin portee mais non
+            # mesuree (un `#exit` au-dessus, une commande dans une chaine
+            # multi-lignes) doit se lire comme un trou de mesure, pas comme
+            # une commande qui a tourne (#29546, reserve P3 de la revue
+            # NanoClaw). Le moteur la refuse (champ `error`), donc la jambe
+            # est rouge.
+            measured = result.get("witness_measured")
+            if measured is None:
+                # Banc de test / stub : le moteur ne connait pas cette notion.
+                measured = carried
+            unmeasured = [d for d in carried if d not in measured]
+            if unmeasured:
+                print(f"  pinned witness commands (carried by the source, "
+                      f"NOT measured): {', '.join(unmeasured)}")
+                print(f"  pinned witness commands (measured): "
+                      f"{', '.join(measured) if measured else '(none)'}")
+            else:
+                print(f"  pinned witness commands (executed): {', '.join(carried)}")
+    elif result.get("error"):
+        # Pas « non applicable » : la porte a bien ete interrogee, c'est la
+        # sonde qui a echoue -- le bloc `error:` ci-dessous en nomme la cause.
+        print("  decls: (non mesuré -- échec de build/lookup, voir `error`)")
     else:
         print(f"  enumerated decls: (none -- module is 'non applicable', "
               f"a gate that inspected nothing)")
@@ -236,7 +370,13 @@ for mod in modules:
     # measurements. Printing them bare made a dead build read as
     # "no forbidden axioms, no sorry" (ai-01 c.1044 on #10486: the gate
     # said "couldn't measure", not "clean despite flake"). Say so.
-    if result.get("error"):
+    #
+    # La garde R1 (une pin portee non mesuree) n'est PAS de ce cas : la
+    # sonde a reussi (rc 0), les axiomes sont MESURES, c'est la COUVERTURE
+    # qui est incomplete. Confondre les deux dirait « rien mesure » alors que
+    # les axiomes sont la -- et le trou serait cache derriere la bonne
+    # nouvelle.
+    if result.get("error") and not result.get("witness_unmeasured"):
         print(f"  axioms: (non mesuré -- échec de lookup, see error below)")
         print(f"  forbidden: (non mesuré -- échec de lookup)")
         print(f"  has_sorry: (non mesuré -- échec de lookup)")
@@ -297,8 +437,12 @@ for mod in modules:
     # lake level (below) so a lake whose EVERY module is zero-decl is
     # still caught without an exclusion list (ai-01: a list rots and
     # does not scale to 20 lakes).
+    # Sur le chemin d'erreur le module est deja en echec (`success` faux) et
+    # le bloc `error:` nomme la cause ; l'appeler ici « source gap » la
+    # renommerait en un defaut de resolution qu'il n'est pas.
     empty_reason = result.get("empty_reason")
-    if n_decls == 0 and empty_reason != "declaration_free_module":
+    if (n_decls == 0 and empty_reason != "declaration_free_module"
+            and not result.get("error")):
         module_ok = False
         print(f"  FAIL: no declarations enumerated -- source gap "
               f"(empty_reason={empty_reason})")
@@ -320,11 +464,83 @@ for mod in modules:
 # individual root aggregators (handled above via empty_reason). Neutre
 # for lean-knot.yml / lean-conway.yml: none of their target modules
 # enumerate zero.
-if total_enumerated == 0:
+#
+# The rule now distinguishes WHY every module came back empty, because
+# two different lakes looked identical to it (measured on #29362, the
+# option D split of `differential_lean`):
+#
+#   - a lake where the empty enumeration is UNEXPLAINED -- the class the
+#     guard exists for (a target-modules / module-resolution gap);
+#   - a lake whose every module is POSITIVELY classified
+#     `declaration_free_module` by `_classify_empty_enumeration` -- a
+#     build-witness lake: after the split, `differential_lean` keeps only
+#     `DifferentialTour` and `DifferentialTour_en`, 3 imports each, no
+#     declaration by design. Its gate has no declaration to enumerate,
+#     and the old rule would have kept that leg red for EVERY future PR
+#     touching the gate (self-cover dispatches all lakes).
+#
+#     What this NOTE does NOT say is that the lake has nothing to
+#     inspect. The witness files carry live `#print axioms` commands (3
+#     per sibling in `DifferentialTour`): a command is
+#     neither `_DECL_HEAD_RE` nor `_BARE_SORRY_RE`, so the classifier
+#     reads the file as declaration-free and this gate never runs those
+#     commands -- it probes `check_axioms(module)`, never `lake env lean`
+#     on the witness file. The vacuity measured here is the vacuity of
+#     the ENUMERATION. The enumeration was already zero before the split
+#     (4 modules, 0 declaration); the split only lifted the suspension
+#     and made the zero visible.
+#
+#     The way OUT of this NOTE is the manifest key `axiom-declarations`
+#     (`AXIOM_DECLARATIONS`, above): a lake that pins its witness commands
+#     does not reach it -- each module then probes, on top of its
+#     enumeration, the pinned names its OWN source names by a live
+#     `#print axioms` command, so the commands are gated instead of
+#     described. A lake without the key keeps the NOTE and what it says:
+#     its witness commands are not run.
+#
+# The classification is a MEASUREMENT on the parsed module, not an
+# exclusion list -- the objection that sank the per-lake list at module
+# level (ai-01: "a list rots and does not scale to 20 lakes") does not
+# apply here, since nothing is named. Two cases still fail: an EMPTY
+# module list (an explicit `target-modules: ""` -- the gate really
+# inspected nothing; the `*` derivation already exits earlier), and a
+# lake where a zero declaration is NOT declared free by design (already
+# a per-module FAIL above; kept here so the lake-level wording names the
+# same cause if that per-module branch is ever relaxed).
+if pinned_declarations:
+    # Une pin qu'aucun module cible ne porte est une configuration morte :
+    # le manifeste affirme garder une commande temoin que rien n'execute.
+    # Rouge, pas NOTE -- sinon une faute de frappe se lirait comme une pin
+    # active, exactement le silence que #29362 corrige.
+    inert = [d for d, n in pinned_carried.items() if not n]
+    if inert:
+        all_clean = False
+        print(f"FAIL: {len(inert)} pinned declaration(s) carried by NO "
+              f"target module -- the manifest pins a witness command no "
+              f"source names (typo, renamed declaration, or the command "
+              f"moved to another lake): {', '.join(inert)}")
+if total_enumerated == 0 and not modules:
+    all_clean = False
+    print("FAIL: lake-level non-vacuity -- the target-module list is "
+          "EMPTY, so the gate inspected nothing (check target-modules / "
+          "module resolution).")
+elif total_enumerated == 0 and len(zero_decl_design) != len(modules):
     all_clean = False
     print(f"FAIL: lake-level non-vacuity -- all {len(modules)} "
-          f"module(s) enumerated zero declarations (the gate inspected "
-          f"nothing; check target-modules / module resolution).")
+          f"module(s) enumerated zero declarations, and "
+          f"{len(modules) - len(zero_decl_design)} of them are not "
+          f"declaration-free by design (the gate inspected nothing; "
+          f"check target-modules / module resolution).")
+elif total_enumerated == 0:
+    print(f"NOTE: lake-level vacuity by design -- all {len(modules)} "
+          f"module(s) are declaration-free modules (a build-witness "
+          f"lake: this gate has no declaration to enumerate -- it does "
+          f"not run the `#print axioms` commands the witness files "
+          f"may carry; to have them executed and gated, pin them with "
+          f"the manifest key `axiom-declarations`). Non-fatal, and not "
+          f"a relaxation of the "
+          f"sorry/axiom rule: a declaration landing in one of them "
+          f"re-arms the gate on the next run.")
 
 print()
 if zero_decl_design:
@@ -343,7 +559,8 @@ else:
     print("FAIL: see per-module breakdown above "
           "(`error:` for build/lookup failures, "
           "`empty_reason` != declaration_free_module for a source gap, "
-          "lake-level non-vacuity if every module enumerated zero, "
+          "lake-level non-vacuity if the module list is empty or if a "
+          "zero enumeration is not declaration-free by design, "
           "`forbidden:` for axiom violations"
           + (", `has_sorry:` for sorryAx)." if fail_on_sorry else ")."))
     sys.exit(1)

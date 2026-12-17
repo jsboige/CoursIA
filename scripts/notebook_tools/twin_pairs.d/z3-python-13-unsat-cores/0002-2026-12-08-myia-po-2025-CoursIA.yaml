@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2025:CoursIA
+python_sha: bc57b410f81e5ccf43ad28a8e961a79284a1ff08
+csharp_sha: c6d44a8b99d276bac5a4a4e3f82024cb0bca85b3
+content_python_sha: bbaded0975e227a9b9432d4f599430c6e3b0a5aa5a8bca74680c3bf9d5bb6d84
+content_csharp_sha: 7c445ea8925e3c898dcc270685a93e1475b952192dcf156c1496071ff78a268e
+reason: Trois lectures C# ajoutées après les sorties correspondantes ; Python et code
+  C# inchangés, divergence pédagogique réduite sans prétendre comparer toutes les
+  sorties.
+audit_kind: manual

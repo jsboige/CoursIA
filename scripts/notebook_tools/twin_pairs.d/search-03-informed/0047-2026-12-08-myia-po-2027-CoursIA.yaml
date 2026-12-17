@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: f17e17d0ee62bc1a02387532b03cd2b91b6385ef
+csharp_sha: 5b5b1c5f5223668bee8b5bbf75e0d5be52304f7e
+content_python_sha: 63fc1a0b47b4199ae2ded6f6a6d85a92c48011adeaf9094f6578ed847327fa03
+content_csharp_sha: 20ba8536a810f46fe5239bf07fc8129a95adecb7517dad456254260b7ca1498e
+reason: 'R4 ai-01 sur #31128 : la duree extrapolee du taquin 15 n''est plus citee
+  comme valeur de passe (ordre de grandeur + plage observee 0,76 a 1,75 + renvoi a
+  la sortie), seule la cellule 66 change ; re-execution complete du carnet Python
+  (37/37 cellules, 0 erreur). Le jumeau C# est byte-identique a main : aucune mesure
+  cote C# n''est due. --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

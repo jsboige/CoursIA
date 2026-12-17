@@ -1,0 +1,29 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 3808e3f09fb027b1087f49efaf52ba57b20183ce
+csharp_sha: 53a794a366af788eee2f3227c943d7996479af7e
+content_python_sha: 37a6b0a6efead4425962b4589da4dbca580d9fb5fc65a731023e284df4af0fa1
+content_csharp_sha: 92675675f91610441e57260d09f35f800d474fc6878be8442789908b03277c2e
+reason: 'Attestation manuelle apres edition des DEUX jumeaux (issue #29882, item 2,
+  lockstep -- rattrapage de l entree 0043) : cote C#, nouvelle section 5.2 (cellules
+  adm-critere, adm-mesure, adm-lecture ; 36 -> 39 cellules, 18 -> 19 cellules de code,
+  re-execution Papermill 19/19, 0 erreur, sorties commitees) et 4 retouches markdown
+  (cellules 0, 3, 5, 9). Les deux carnets ont ete relus a la tete de la PR. (1) Mesure
+  sur l instance C# (13 villes, 20 aretes) : identite franceGraph / villesQG (40 arcs
+  orientes, 0 ecart) ; coordonnees saisies contre centroides geo.api.gouv.fr (max
+  2,75 km, moyenne 1,18 km sur 13 villes, Brest 29019 inclus) ; admissibilite 156
+  paires, 0 violation sous deux jeux (marge mini -10,56 km puis -11,93 km, Rennes
+  -> Nantes) ; consistance 520 couples (arc, but), 0 violation ; controle negatif
+  2 x h : 152 violations sur 156, 149 sur 520 ; A* from-scratch (cellule 10) == Dijkstra
+  QuikGraph sur les 156 paires. (2) Cote Python : markdown uniquement -- le paragraphe
+  Portee de la cellule lon-scale-lecture renvoie a la mesure C# ; aucune cellule de
+  code touchee, aucune sortie modifiee. (3) Organe : DijkstraShortestPathAlgorithm
+  de QuikGraph cote C# (lib chargee cellule 15, graphe villesQG cellule 16), heapq
+  from-scratch cote Python (cellules 10 et 13) -- ecart de methode assume, conforme
+  a bridge_verdict_reason. (4) Ecarts de contenu qui restent : la mesure de lon_scale
+  (parties 2 et 3 de la cellule 13 Python) n a pas de jumeau C# (formule exacte, rien
+  a mesurer) ; la mesure C# ajoute le controle negatif, la marge par arete et l egalite
+  A* / Dijkstra ; les instances restent differentes (12 villes / 18 aretes contre
+  13 villes / 20 aretes). Aucune contradiction entre les jumeaux. Attestation (les
+  deux blobs se deplacent), pas reparation. --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

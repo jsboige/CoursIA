@@ -127,6 +127,49 @@ def test_controle_negatif_sans_job_object_l_allocation_passe(guarded, tmp_path):
     assert rc == 0, f"rc {rc} attendu (0) sans plafond, journal :\n{journal}"
 
 
+def test_plancher_commit_refuse_et_tue_si_marge_insuffisante(
+        guarded, tmp_path, monkeypatch):
+    """La marge sous le plancher arrete le job en cours via l'organe ICT-25."""
+    from types import SimpleNamespace
+
+    appels = []
+
+    def status():
+        appels.append(1)
+        return SimpleNamespace(avail_bytes=2 * 2**30, avail_gb=2.0)
+
+    monkeypatch.setattr(guarded, "_commit_status", status)
+    monkeypatch.setattr(guarded.time, "sleep", lambda _delay: None)
+    monkeypatch.setattr(guarded, "_kill_tree", lambda _pid: None)
+    monkeypatch.setattr(guarded.subprocess.Popen, "poll", lambda _self: None)
+    monkeypatch.setattr(guarded.subprocess.Popen, "wait", lambda _self, **_kw: None)
+    monkeypatch.setattr(guarded, "_rss_bytes", lambda _pid: 0)
+    monkeypatch.setattr(guarded, "_available_bytes", lambda: 8 * 2**30)
+    log = tmp_path / "commit-floor.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1",
+        "--min-commit-headroom-gib", "4", "--poll", "0.01",
+        "--log", str(log), "--", sys.executable, "-c", "pass",
+    ])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 4, journal
+    assert appels, "l'organe commit_status doit etre consulte"
+    assert "plancher de marge de commit franchi" in journal
+
+
+def test_plancher_commit_par_defaut_inactif(guarded, tmp_path, monkeypatch):
+    """Sans option, la voie commit_status n'est jamais appelee."""
+    monkeypatch.setattr(
+        guarded, "_commit_status",
+        lambda: pytest.fail("commit_status appele sans option active"))
+    log = tmp_path / "commit-floor-disabled.log"
+    rc = guarded.main([
+        "--limit-gib", "8", "--reserve-gib", "1", "--log", str(log),
+        "--", sys.executable, "-c", TRIVIAL_CHILD,
+    ])
+    assert rc == 0, log.read_text(encoding="utf-8")
+
+
 def test_garde_de_charge_de_commit_refuse_au_dessus_du_seuil(guarded, tmp_path):
     """Un seuil de 1 % est franchi par toute machine vivante : refus garanti."""
     rc, out, journal = _run(

@@ -84,7 +84,7 @@ bouge pas -- donc l'invariant de fraicheur n'a pas d'objet. Mais la
 resolution par nom de fichier de l'invariant inverse confond alors la source
 amont avec un fichier du depot de MEME nom (mesure : la source amont
 ``DifferentialGeometry/Topology/ThreeManifold/Poincare.lean`` et le temoin
-``differential_lean/Poincare.lean`` du depot), ce qui produit un rouge sans
+``differential_poincare_lean/Poincare.lean`` du depot), ce qui produit un rouge sans
 remede dans le cadre d'une source repo.
 
 Une entree de registre declare alors ``source_kind: "external"``, le ``pin``
@@ -355,9 +355,11 @@ def signature_findings(notebook: dict) -> list[str]:
     La signature est l'opt-in : sans ``metadata.execution_signature``, la
     fonction rend une liste vide -- un carnet non signe est IGNORE, jamais
     signale comme non conforme (critere 3 de #23390). L'empreinte confrontee
-    est celle des cellules code executees, recalculee ici : c'est le temoin
-    negatif de l'axe, une source editee apres l'execution attestee ne peut pas
-    rester verte (critere 2).
+    est celle des cellules code, recalculee ici : en schema 2, toutes les
+    cellules code avec leur etat d'execution (editer une cellule non executee
+    perime donc l'attestation), en schema 1 les seules cellules executees
+    (empreinte historique). C'est le temoin negatif de l'axe : une source
+    editee apres l'execution attestee ne peut pas rester verte (critere 2).
 
     Les constats sont prefixes du code rendu par
     ``execution_signature.verify`` : un lecteur doit pouvoir dire quel axe

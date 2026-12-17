@@ -196,8 +196,68 @@ def test_remplacement_de_reference_ne_masque_pas_une_autre_modification(tmp_path
     _git(repo, "mv", "cible.ipynb", "nouvelle.ipynb")
     write('nom = "nouvelle"\nvaleur = 2')
     _commit_at(repo, "renomme et change la lecon", "2026-01-02T12:00:00Z")
-    date = subprocess.check_output(["git", "-C", str(repo), "log", "-1", "--format=%cI"], text=True).strip()
+    date = subprocess.check_output(["git", "-C", str(repo), "log", "-1", "--format=%cI"],
+                                   text=True, encoding="utf-8", errors="replace").strip()
     assert last_content_commit(repo, "lecon.ipynb") == date
+
+
+# --- bornage de la mesure par `--series` (#30722) ---------------------------
+#
+# Avant le correctif, `main()` mesurait tout l'arbre puis filtrait l'affichage :
+# chaque carnet de sous-serie coutant un `git log --follow`, une requete bornee
+# payait la totalite du recensement (mesure du 2026-12-09 : trente minutes sans
+# une ligne de sortie sur `--series Sudoku`). Ces tests verrouillent le fait que
+# les prefixes non demandes ne sont *jamais mesures*, sans mesurer de duree.
+
+
+def test_prefixe_demande_est_la_seule_serie_mesuree(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    vus: list[str] = []
+    vrai = mod.census_series
+
+    def espion(r: Path, prefix: str, paths: list[str]):
+        vus.append(prefix)
+        return vrai(r, prefix, paths)
+
+    monkeypatch.setattr(mod, "census_series", espion)
+    rapports = mod.census(repo, {"Beta"})
+    assert vus == ["Beta"]
+    assert [r.series for r in rapports] == ["Beta"]
+
+
+def test_borne_ne_perd_aucune_mesure_de_la_serie(repo: Path) -> None:
+    (alpha,) = census(repo, {"Alpha"})
+    assert alpha.series == "Alpha"
+    assert [c.current_number for c in alpha.capstones] == ["06"]
+    assert [a.number for a in alpha.accretion_runs] == ["04"]
+    assert alpha.holes == [3]
+    assert alpha.severity == 5
+
+
+def test_prefixe_inconnu_ne_mesure_rien_et_rend_vide(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    vus: list[str] = []
+    monkeypatch.setattr(mod, "census_series",
+                        lambda r, p, ps: vus.append(p) or None)
+    assert mod.census(repo, {"Gamma"}) == []
+    assert vus == []
+
+
+def test_deux_prefixes_demandes_sont_mesures_ensemble(repo: Path, monkeypatch) -> None:
+    import census_series_progression as mod
+
+    vus: list[str] = []
+    vrai = mod.census_series
+
+    def espion(r: Path, prefix: str, paths: list[str]):
+        vus.append(prefix)
+        return vrai(r, prefix, paths)
+
+    monkeypatch.setattr(mod, "census_series", espion)
+    assert sorted(r.series for r in mod.census(repo, {"Alpha", "Beta"})) == ["Alpha", "Beta"]
+    assert sorted(vus) == ["Alpha", "Beta"]
 
 
 def test_rename_sans_rapport_ne_masque_pas_un_lien_qualifie(tmp_path: Path) -> None:
@@ -219,6 +279,7 @@ def test_rename_sans_rapport_ne_masque_pas_un_lien_qualifie(tmp_path: Path) -> N
     write("[lecon](other/new.ipynb)")
     _commit_at(repo, "changement", "2026-01-02T12:00:00Z")
     assert last_content_commit(repo, "lecon.ipynb").startswith("2026-01-02T12:00:00")
-    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                  text=True, encoding="utf-8", errors="replace").strip()
     cells = (("markdown", "unrelated/old.ipynb et other/old.ipynb"),)
     assert _normalize_renamed_refs(repo, sha, cells) == (("markdown", "unrelated/new.ipynb et other/old.ipynb"),)

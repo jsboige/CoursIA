@@ -52,6 +52,10 @@ on:
         description: "When `target-modules: \"*\"`, whether the runtime derivation keeps `_en` i18n siblings (any path segment -- dir or stem -- ending in `_en`). Default 'false' excludes them, matching the FR-only measurement of #10889; a caller that wants the full bilingual surface opts in. Ignored when target-modules is an explicit list."
         type: string
         default: "false"
+      declarations:
+        description: "Comma-separated namespace-qualified declarations pinned by the caller (manifest key `axiom-declarations` on the matrix path). Each module probes, ON TOP OF its enumeration, the pinned names its OWN source names by a live `#print axioms <decl>` command: this is how a build-witness lake gets its witness commands executed and gated -- the enumeration only sees what a module declares, so a command is never run, and a witness file (imports plus commands) enumerates to nothing. Nothing enumerated is dropped. A pin no target module carries fails the run (dead configuration). Default \"\" = the historical enumeration alone."
+        type: string
+        default: ""
       allow-axioms:
         description: "Comma-separated additional axioms to whitelist beyond the defaults (propext, funext, Classical.choice, Quot.lift, Quot.mk, Quot.sound). Use sparingly — adding an axiom to this list is an explicit acknowledgement that the project's proofs may depend on it."
         type: string
@@ -194,7 +198,11 @@ jobs:
         # new restore-keys, so they expire by LRU without ever being served.
         # RESTORE SEUL (#19658) : le SAVE appartient au job `ci` du meme run
         # (et, hors run, a `main` seul) -- cette jambe ne fait que consommer.
-        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path)) }}
+        # CLE PAR REV DE LA DEPENDANCE (#29465, acceptance 3) : le
+        # manifeste porte les revs epingles, son hash EST cette cle. Sans
+        # lui, un changement de pin ne changeait pas la cle : le cache
+        # `.lake` d'un ancien rev etait servi tel quel.
+        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path), format('{0}/lake-manifest.json', inputs.project-path)) }}
         restore-keys: lake-${{ inputs.display-name }}-${{ runner.os }}-
 
     # #27727 tranche 2 : HIT du cache partage = il est le provider de la source
@@ -384,6 +392,7 @@ jobs:
         PROJECT_PATH: ${{ inputs.project-path }}
         FAIL_ON_SORRY: ${{ inputs.fail-on-sorry }}
         INCLUDE_I18N_SIBLINGS: ${{ inputs.include-i18n-siblings }}
+        AXIOM_DECLARATIONS: ${{ inputs.declarations }}
       run: |
         set -eu
         # The check body lives in scripts/lean/axiom_check_step.py since

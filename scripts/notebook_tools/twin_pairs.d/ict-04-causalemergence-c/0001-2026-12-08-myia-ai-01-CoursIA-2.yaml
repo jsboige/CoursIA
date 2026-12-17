@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 4f3b9f80e7eae99125fa296400d8163ed176254a
+csharp_sha: 3a4808cd4513ebf946abf8a91ce619f0c00d8e3e
+content_python_sha: 7fe224b1bf5fde0735d9d759dd8f1d3332262de7c31fc06e3c2fd39c623999d5
+content_csharp_sha: d2a647f74424d222d950b0bedc650bb212ffa7d4521494f8b5d15159d65e652b
+reason: 'Premiere attestation de la paire ICT-04-CausalEmergence Python / C#. Lecture
+  des deux cotes : le carnet Python execute PyPhi 1.2.0 et son module pyphi.macro
+  ; le jumeau C# recalcule les memes grandeurs par la meme methode en BCL seule (moteur
+  PyPhi extrait sans modification d''algorithme du jumeau C# de ICT-02, couche macro
+  nouvelle). Les onze cellules de sortie de la source sont identiques a l''octet pres
+  a celles du jumeau, a la cellule 2 pres (version d''environnement, plus la liste
+  des reseaux) ; chaque valeur affichee par la source est portee par une assertion
+  executable du jumeau. Ecart assumes et declares : strategy blackbox non portee (valeur
+  absente, non une erreur), figures en SVG au lieu de PNG matplotlib, fins de ligne
+  CRLF contre LF, repr d''un tuple a un element avec sa virgule finale.'
+audit_kind: manual

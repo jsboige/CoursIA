@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: c4bc376423b4162999986db6ef0b4212b8773a04
+csharp_sha: da78582d2ad05ff3e267a650a2fae8682725d137
+content_python_sha: 5d188eefef0f3a7548107e55b56be859b238b7c67a02e7642e9627c3856ce1e8
+content_csharp_sha: 32eaa80db7f6eadff4933aba038f717c9938c1c3938e35a7921dcd1b81bd866e
+reason: 'La source Python range desormais les croyances dans l''ordre canonique (tri),
+  aligne sur le SortedSet ordinal du port C# : les deux cotes versent les trois croyances
+  du temoin dans le meme ordre (X_is_true, decide_X, expert_claims_X). Deux re-executions
+  successives donnent des sorties identiques.'
+audit_kind: manual

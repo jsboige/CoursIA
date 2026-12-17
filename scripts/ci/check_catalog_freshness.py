@@ -54,6 +54,9 @@ Usage :
 
     python scripts/ci/check_catalog_freshness.py --delivery --json
 
+    # divergence contre l'arbre d'une revision (les DEUX exports), sans disque
+    python scripts/ci/check_catalog_freshness.py --revision origin/main
+
 Code de sortie : 0 si la publication tient sa promesse, 1 si elle est rompue
 (divergence au-dela de la tolerance, ou livraison plus vieille que le seuil,
 ou runs gares), **2 si l'etat n'a pas pu etre mesure** -- un refus de mesure
@@ -65,12 +68,17 @@ import argparse
 import datetime as _dt
 import json
 import os
+import posixpath
+import re
 import subprocess
 import sys
+import urllib.parse
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(REPO_ROOT, "COURSE_CATALOG.generated.json")
+CATALOG_MD = os.path.join(REPO_ROOT, "COURSE_CATALOG.generated.md")
 NOTEBOOK_ROOT = os.path.join(REPO_ROOT, "MyIA.AI.Notebooks")
+NOTEBOOK_ROOT_REL = "MyIA.AI.Notebooks"
 DELIVERY_BRANCH = "chore/catalog-refresh-pending"
 
 # Repertoires qui ne font pas partie du corpus catalogue.
@@ -111,6 +119,72 @@ def divergence(catalog: list[dict], on_disk: set[str], root: str = NOTEBOOK_ROOT
         "phantom_count": len(phantom),
         "missing_count": len(missing),
         "coverage_pct": round(100.0 * len(catalogued & on_disk) / len(on_disk), 1) if on_disk else 100.0,
+    }
+
+
+def revision_files(revision: str) -> set[str]:
+    """Tous les fichiers d'une revision, chemins relatifs a la racine du depot.
+
+    `git ls-tree` est la lecture de l'arbre d'une revision -- la seule source
+    qui dise ce que la revision *contient*, sans passer par le disque de
+    travail (qui decrit un autre instant).
+
+    `core.quotepath=false` est impose : sans lui, git echappe les caracteres
+    non-ASCII dans sa sortie (`Cr\\303\\251ateur`), et un fichier qui EXISTE
+    passerait pour un fantome.
+    """
+    proc = subprocess.run(["git", "-c", "core.quotepath=false",
+                           "ls-tree", "-r", "--name-only", revision],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or "").strip()[:200])
+    return {line.strip() for line in proc.stdout.splitlines() if line.strip()}
+
+
+def published_paths(catalog: list[dict], markdown: str = "") -> set[str]:
+    """Chemins publies par les DEUX exports du catalogue.
+
+    Le JSON porte `path` relatif a `MyIA.AI.Notebooks/` ; le Markdown porte
+    le chemin complet dans le lien de sa ligne. Les deux exports sont lus :
+    verifier un export seul laisse passer l'ecart que l'autre porte -- c'est
+    le point 3 du critere d'acceptation de #28962.
+    """
+    paths = {posixpath.join(NOTEBOOK_ROOT_REL, entry["path"]) for entry in catalog}
+    # Le Markdown echappe les caracteres non-ASCII dans ses liens
+    # (`Cr%C3%A9ateur`); sans decodage, un fichier qui EXISTE passerait pour
+    # un fantome -- un faux positif qui ferait echouer la livraison a tort.
+    paths |= {urllib.parse.unquote(path)
+              for path in re.findall(r"\((MyIA\.AI\.Notebooks/[^)\s]+\.ipynb)\)", markdown)}
+    return paths
+
+
+def revision_divergence(catalog: list[dict], markdown: str, revision: str) -> dict:
+    """Ecart entre le catalogue publie et l'arbre d'une revision donnee.
+
+    Meme contrat que `divergence()`, mais l'arbre vient de `git ls-tree` au
+    lieu du disque. Les chemins fantomes sont exprimes relativement a
+    `MyIA.AI.Notebooks/`, comme dans le mode disque.
+    """
+    tree = revision_files(revision)
+    published = published_paths(catalog, markdown)
+    phantom = sorted(posixpath.relpath(path, NOTEBOOK_ROOT_REL)
+                     for path in published
+                     if path not in tree and path.startswith(NOTEBOOK_ROOT_REL + "/"))
+    notebooks = {path for path in tree
+                 if path.startswith(NOTEBOOK_ROOT_REL + "/") and path.endswith(".ipynb")}
+    catalogued = {posixpath.join(NOTEBOOK_ROOT_REL, entry["path"]) for entry in catalog}
+    missing = sorted(posixpath.relpath(path, NOTEBOOK_ROOT_REL)
+                     for path in notebooks - catalogued)
+    return {
+        "entries": len(catalog),
+        "on_disk": len(notebooks),
+        "revision": revision,
+        "phantom": phantom,
+        "missing": missing,
+        "phantom_count": len(phantom),
+        "missing_count": len(missing),
+        "coverage_pct": round(100.0 * len(catalogued & notebooks) / len(notebooks), 1) if notebooks else 100.0,
     }
 
 
@@ -168,6 +242,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="nombre de notebooks divergents tolere (defaut 0)")
     parser.add_argument("--max-age-days", type=float, default=2.0,
                         help="age maximal de la PR de livraison (defaut 2)")
+    parser.add_argument("--revision", metavar="REV",
+                        help="mesure la divergence contre l'arbre d'une revision "
+                             "(git ls-tree) au lieu du disque de travail ; en mode "
+                             "revision, seuls les chemins fantomes font echouer la "
+                             "mesure : les notebooks absents sont l'anciennete "
+                             "declaree de la livraison, pas un conflit")
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args(argv)
 
@@ -179,9 +259,27 @@ def main(argv: list[str] | None = None) -> int:
         print("   L'etat est INCONNU, pas sain.")
         return 2
 
-    div = divergence(catalog, notebooks_on_disk())
-    report: dict = {"divergence": div}
+    report: dict = {}
     unmeasured = []
+
+    if args.revision:
+        try:
+            with open(CATALOG_MD, encoding="utf-8") as handle:
+                markdown = handle.read()
+        except OSError as exc:
+            print("?? export Markdown illisible : %s" % str(exc)[:160])
+            print("   L'etat est INCONNU, pas sain.")
+            return 2
+        try:
+            div = revision_divergence(catalog, markdown, args.revision)
+        except RuntimeError as exc:
+            print("?? revision illisible : %s" % str(exc)[:160])
+            print("   L'etat est INCONNU, pas sain.")
+            return 2
+        report["divergence"] = div
+    else:
+        div = divergence(catalog, notebooks_on_disk())
+        report["divergence"] = div
 
     if args.delivery:
         try:
@@ -190,8 +288,16 @@ def main(argv: list[str] | None = None) -> int:
             unmeasured.append("livraison : %s" % str(exc)[:120])
             report["delivery"] = None
 
-    diverged = div["phantom_count"] + div["missing_count"]
-    broken = diverged > args.tolerance
+    if args.revision:
+        # En mode revision, l'anciennete declaree (les notebooks de la
+        # revision absents du catalogue) n'est pas un conflit : elle est
+        # corrigee par la course suivante. Seul un chemin publie et absent de
+        # l'arbre -- un fantome -- fait echouer la mesure.
+        diverged = div["phantom_count"]
+        broken = diverged > args.tolerance
+    else:
+        diverged = div["phantom_count"] + div["missing_count"]
+        broken = diverged > args.tolerance
     reasons = []
     if broken:
         reasons.append("%d notebook(s) divergents (tolerance %d)" % (diverged, args.tolerance))
@@ -213,8 +319,12 @@ def main(argv: list[str] | None = None) -> int:
                           **report}, ensure_ascii=False, indent=2))
         return 2 if unmeasured else (1 if broken else 0)
 
-    print("Catalogue : %d entrees pour %d notebooks sur disque -- couverture %.1f %%"
-          % (div["entries"], div["on_disk"], div["coverage_pct"]))
+    if args.revision:
+        print("Catalogue : %d entrees pour %d notebooks dans %s -- couverture %.1f %%"
+              % (div["entries"], div["on_disk"], div["revision"], div["coverage_pct"]))
+    else:
+        print("Catalogue : %d entrees pour %d notebooks sur disque -- couverture %.1f %%"
+              % (div["entries"], div["on_disk"], div["coverage_pct"]))
     print("   chemins fantomes (entree sans fichier) : %d" % div["phantom_count"])
     print("   notebooks absents du catalogue         : %d" % div["missing_count"])
     for path in div["phantom"][:5]:

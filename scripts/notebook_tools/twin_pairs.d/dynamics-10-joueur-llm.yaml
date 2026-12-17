@@ -1,0 +1,10 @@
+- name: "Dynamics-10 Joueur LLM"
+  family: GameTheory/Dynamics
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "BCL pure, PCG64 128-bit re-impl for byte parity, no game-theory library either side"
+  known_differences:
+    - "Exercice 1 : le jumeau C# est un stub sans appel reseau (BCL pur) ; le jumeau Python appelle la passerelle claudish."
+    - "Le jumeau C# imprime la verification de parite PCG64 (4 premieres valeurs = numpy default_rng(0))."

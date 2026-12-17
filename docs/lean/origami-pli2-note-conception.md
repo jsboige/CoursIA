@@ -185,3 +185,4 @@ Repris des critères d'acceptation de [#23499](https://github.com/jsboige/CoursI
 - [`origami-reconnaissance.md`](origami-reconnaissance.md) — Pli 1, sources tierces et emplacement
 - [`origami-pli1-mesures.md`](origami-pli1-mesures.md) — Pli 1, mesures de build
 - [`differential_lean/README.md`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/README.md) — le lake d'enveloppe et son témoin
+- [`differential_poincare_lean/README.md`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/README.md) — lac du témoin `Poincare` et, depuis le 2026-12-17, de son compagnon de chaîne `PoincareChain` (Pli 2)

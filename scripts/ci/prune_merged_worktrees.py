@@ -44,6 +44,13 @@ Ce script est cet organe.
   $ python scripts/ci/prune_merged_worktrees.py --path /c/dev/CoursIA-X
   # ne considere qu'un worktree (test)
 
+  # #30980 : un retrait en echec qui a DESENREGISTRE le chemin sans vider
+  # le dossier laisse un ORPHELIN -- signale, jamais supprime :
+  FAILED    /c/dev/CoursIA-42  branch=fix/X  apply_error=fatal: ...
+  ORPHAN    /c/dev/CoursIA-42  files=16070  bytes=997500000  cause=...
+  ---
+  total=1  removable=1  refused=0  failed=1  skipped=0  orphans=1
+
   $ python scripts/ci/prune_merged_worktrees.py --warn-threshold 20
   # emet sur stderr une ligne [WARN][prune-task] prete a poster sur le
   # dashboard workspace des que refused > 20 (desactive par defaut)
@@ -223,6 +230,19 @@ disques dessus). Les refus sont donc un RAPPORT, pas un echec :
    texte, `max_removals_deferred` dans le JSON). C'est ce qui rend la campagne
    de purge bornable en CLI (protocole "lot <= 20") sans manipulation interne.
    Defaut None = comportement inchange.
+9. **Un dossier non enregistre n'est pas un worktree : l'organe ne le
+   supprime pas.** `git worktree remove` desenregistre le chemin AVANT de
+   vider le dossier : quand le vidage echoue (un processus tiers tient un
+   chemin ouvert dedans -- mesure #30980 : 16 070 fichiers, ~951 Mio), le
+   dossier reste sur disque alors que le registre ne le porte plus. La
+   passe suivante ne l'enumerera donc plus, et rien ne le signale. Depuis
+   #30980, l'organe RELIT l'enregistrement apres un retrait en echec :
+   encore enregistre -> `FAILED` (comme avant) ; desenregistre et dossier
+   sur disque -> une ligne `ORPHAN  <path>  files=<n>  bytes=<n>`, avec la
+   cause probable, et le compteur `orphans=<n>` dans le resume. L'etat des
+   orphelins est conserve sous `.git/` (A COTE du depot) et la ligne est
+   REPETEE a chaque passe tant que le dossier existe. L'organe ne supprime
+   RIEN : la decision appartient a un humain.
 
 ## Run locally
 
@@ -269,6 +289,20 @@ Exit codes:
 - [x] Registre `blocking_untracked` (untracked non-ignores NON toleres)
       expose sur chaque verdict pour la decision humaine
 
+## Acceptance criteria (depuis #30980, les orphelins du retrait en echec)
+
+- [x] Apres un `git worktree remove` en echec, l'organe RELIT
+      l'enregistrement du chemin : encore enregistre -> `FAILED` (comportement
+      d'avant) ; desenregistre et dossier sur disque -> ligne
+      `ORPHAN  <path>  files=<n>  bytes=<n>` avec la cause probable
+- [x] Le compteur `orphans=<n>` figure dans le resume (et `orphans` /
+      `orphans_count` dans le rapport JSON)
+- [x] L'etat des orphelins est conserve sous `.git/` (A COTE du depot) et la
+      ligne est REPETEE a chaque passe tant que le dossier existe -- le
+      chemin n'est plus enumerable par `git worktree list`
+- [x] L'organe ne supprime RIEN : un dossier non enregistre n'est pas un
+      worktree
+
 ## Acceptance criteria (depuis #20067, jambe patch-id du contenu sur main)
 
 - [x] `git cherry` comme second temoin de contenu, fail-closed
@@ -282,7 +316,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import dataclasses
 import errno
 import hashlib
 import json
@@ -301,12 +334,47 @@ from typing import Optional
 # traitement de la passe `--apply`, la borne `--max-removals`, les motifs de
 # refus, le compte des evenements, la forme du rapport, le RENDU texte de la
 # passe) sort dans `scripts/ci/prune_worktree_decision.py` : l'organe ne doit
-# pas grossir (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+# pas grossir (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import prune_worktree_decision as prune_decision
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import prune_worktree_decision as prune_decision
+
+# #26364 (tranche T7, second passage) : la COUCHE DE DECISION de la voie
+# de quarantaine (le vocabulaire des motifs de refus, la FORME de
+# l'information qui accompagne chaque verdict, la FORME de la preuve de
+# preservation par sous-module, l'ESCALADE de la restauration) sort dans
+# `scripts/ci/prune_worktree_quarantine.py` : l'organe ne doit pas grossir
+# (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
+try:
+    import prune_worktree_quarantine as prune_quarantine
+except ImportError:  # meme shim que prune_worktree_decision
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import prune_worktree_quarantine as prune_quarantine
+
+# #26364 (tranche T7, troisieme passage) : la COUCHE DE DIAGNOSTIC des
+# worktrees (l'ORDRE des predicats, le VERDICT de chacun, le MOTIF de
+# chaque refus, la FORME du statut rendu) sort dans
+# `scripts/ci/prune_worktree_diagnose.py` : l'organe ne doit pas grossir
+# (cliquet de taille `scripts/ci/script_size_ceilings.d/`). Ce module ne
+# parle a PERSONNE : il recoit les LECTURES (git, disque, reseau) dans un
+# entrepot injectable, et rend le verdict.
+#
+# Le predicat 7 (#26805) -- le contenu preserve par la BRANCHE DISTANTE --
+# porte le marqueur `content_preserved_by="origin_branch"`, et jamais le
+# marqueur jumeau `content_on_main_by` : dans ce cas le contenu n'est PAS sur
+# main, et le pretendre serait faux.
+try:
+    import prune_worktree_diagnose as prune_diagnose
+except ImportError:  # meme shim que prune_worktree_decision (le module est ICI)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import prune_worktree_diagnose as prune_diagnose
+
+#: Le statut diagnostique est celui du module de diagnostic : une seule
+#: classe, construite en un seul endroit. L'organe l'EXPOSE -- `pmw.WorktreeStatus`
+#: reste le vrai statut des tests, du rapport et des modules voisins.
+WorktreeStatus = prune_diagnose.WorktreeStatus
 
 
 # Categories d'artefacts (cf commentaire final de #8924). Depuis #14509
@@ -360,87 +428,6 @@ SOURCE_EXTENSIONS = (
 )
 
 
-@dataclasses.dataclass
-class WorktreeStatus:
-    """Résultat du diagnostic d'un worktree."""
-
-    path: str
-    branch: Optional[str]
-    is_current: bool
-    pr_state: Optional[str]      # "OPEN" / "MERGED" / "CLOSED" / None
-    pr_number: Optional[int]
-    pr_url: Optional[str]
-    ahead_count: int             # commits non poussés
-    has_source_dirty: bool       # untracked bloquant OU tracked modifie
-    untracked_paths: list        # chemins untracked (info seulement)
-    decision: str                # "REMOVE" / "REFUSE" / "SKIP_CURRENT"
-    refusal_reason: Optional[str]
-    # Champs #14509 (additifs, compat JSON amont) :
-    has_submodules: bool = False          # submodule initialise present
-    blocking_untracked: list = dataclasses.field(default_factory=list)
-    ignored_extra: list = dataclasses.field(default_factory=list)
-    # Champ #29365 (additif) : les gitignores NOYES dans le bruit de cache
-    # (`node_modules/`, `.cache/`...), que le rapport ne affiche pas. Ils
-    # ne bloquent pas la decision, mais une JONCTION parmi eux est SUIVIE
-    # par `git worktree remove` et vide sa cible -- il faut donc les
-    # conaitre pour detacher le lien avant le retrait.
-    ignored_cache: list = dataclasses.field(default_factory=list)
-    # Champ #14195 (additif) : checkout disparu, enregistrement orphelin.
-    # Porte la decision REMOVE *et* le passage a `--force` a l'apply.
-    dead_registration: bool = False
-    # Champ #17771 (additif) : REMOVE motive par contenu deja integre a
-    # main (tete ancetre de origin/main), sans PR rattachable.
-    content_on_main: bool = False
-    # Champ #20067 (additif) : *quelle jambe* a etabli `content_on_main`.
-    # "ancestor" = le predicat 5 (#17771, ascendance) ; "patch_id" = le
-    # predicat 6 (#20067, `git cherry` per-commit) ; "branch_patch_id" =
-    # la jambe elargie (squash multi-commit, reserve Hermes 09/10). Trois
-    # preuves differentes, et le rapport doit dire laquelle a tire -- un
-    # squash-merge n'est pas une ascendance, et confondre les deux rend
-    # la classe `no_pr_match` indiscernable d'une garde qui n'aurait rien
-    # franchi.
-    content_on_main_by: Optional[str] = None
-    # Champ #14195 (additif) : seuil d'age applique a la voie opt-in
-    # `detached_optin`. Il voyage avec le statut plutot qu'avec un argument
-    # d'apply : la relecture de preuve, au moment du retrait, doit utiliser
-    # le SEUIL qui a produit la decision.
-    detached_min_age_days: float = 3.0
-    # Champ #26805 (additif) : *ou* le contenu est preserve quand la
-    # preservation ne vient PAS de main mais de la BRANCHE DISTANTE
-    # (predicat 7). "origin_branch" = la branche distante porte exactement
-    # la tete locale. Champ jumeau de `content_on_main_by`, et non alias :
-    # le contenu n'est PAS sur main dans ce cas, et le pretendre serait
-    # faux -- un lecteur qui confond les deux lit une branche distante
-    # comme une ascendance de main.
-    content_preserved_by: Optional[str] = None
-    # Champ #3895 (additif) : lane proprietaire lue dans le marqueur
-    # `.lane-owner` a la racine du worktree (None si absent). Attribue les
-    # refus pour le rapport -- jamais une autorite de decision.
-    lane_owner: Optional[str] = None
-    # Champs v1.3 (protocole Maintenance #113, dae338b, arbitrage 19/10) :
-    # verrou `git worktree lock`. `locked_reason` = raison brute lue au
-    # porcelain (None = pas de verrou, "" = verrou sans raison) ;
-    # `lock_class` = "agent" (forme PURE `claude agent agent-<hex> (pid N)`)
-    # ou "optout" (raison libre, honoree indefiniment) ou "unclassified"
-    # (verrou nu sans raison : REFUSE, F2 de la revue #21503) ; `lock_pid` =
-    # pid capture pour un lock d'agent. `dead_lock_unlocked` porte la
-    # decision v1.3 : lock d'agent a pid MORT sur un worktree REMOVE-ready --
-    # l'apply execute `git worktree unlock` puis `remove` (jamais -f -f).
-    locked_reason: Optional[str] = None
-    lock_class: Optional[str] = None
-    lock_pid: Optional[int] = None
-    dead_lock_unlocked: bool = False
-    # Champ --max-pr-open-days (additif, #DISK Maintenance 26/11) : worktree a
-    # PR OPEN dont l'age (created_at) depasse le seuil -- le retrait est
-    # autorise MAIS seulement apres archivage de HEAD (bundle + MANIFEST) dans
-    # la quarantaine. `pr_open_archived` porte la decision, `pr_open_age_days`
-    # l'age mesure pour le rapport. Sans le seuil (flag non passe), le
-    # predicat 3 reste REFUSE comme avant : comportement par defaut inchange.
-    pr_open_archived: bool = False
-    pr_open_age_days: Optional[int] = None
-
-    def to_dict(self) -> dict:
-        return dataclasses.asdict(self)
 
 
 def run_git(cwd: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -1050,12 +1037,10 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
     `quarantine_worktree_modules`). AVEC `before`, le test n'est plus
     « le magasin est-il vide » -- qui refute aussi un magasin deja vide
     AVANT le deplacement, d'ou la recopie de ~2 Gio a chaque passe
-    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin » :
-      - `avant == apres == 0` : le magasin etait deja vide, rien n'est
-        perdu ; on accepte, nomme `already-empty-before-move` ;
-      - `apres < avant` : des objets ont disparu dans le mouvement ;
-        on refuse, `objects-shrank` ;
-      - `apres >= avant` : tout est la ; on accepte.
+    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin ». Le
+    VERDICT de cette comparaison se decide dans
+    `scripts/ci/prune_worktree_quarantine.py` (fonction
+    `judge_preservation`) ; ici on se contente de LIRE le magasin.
     SANS `before` (aucun rele), le contrat strict historique tient : un
     magasin vide reste un refus `objects-empty` (on ne peut pas distinguer
     « deja vide » de « vide par le deplacement »).
@@ -1069,11 +1054,11 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
     par l'environnement.
     """
     if not (gitdir / "objects").is_dir():
-        return False, "objects-absent"
+        return False, prune_quarantine.MOTIF_OBJECTS_ABSENT
     # Un gitdir qui EMPRUNTE ses objets (alternates) ne survit pas a un
     # deplacement : sa chaine de resolution pointe ailleurs. On refuse.
     if (gitdir / "objects" / "info" / "alternates").exists():
-        return False, "objects-alternates"
+        return False, prune_quarantine.MOTIF_OBJECTS_ALTERNATES
     env = dict(os.environ)
     env["GIT_WORK_TREE"] = str(gitdir)
     proc = subprocess.run(
@@ -1082,7 +1067,8 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
         env=env,
     )
     if proc.returncode != 0:
-        return False, f"count-objects-rc{proc.returncode}"
+        return False, (f"{prune_quarantine.MOTIF_COUNT_FAILED}"
+                       f"{proc.returncode}")
     in_pack = 0
     loose = 0
     for line in proc.stdout.splitlines():
@@ -1090,22 +1076,9 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
             in_pack = int(line.split(":", 1)[1].strip() or 0)
         elif line.startswith("count:"):
             loose = int(line.split(":", 1)[1].strip() or 0)
-    after = in_pack + loose
-    if before is None:
-        # Contrat strict historique : sans rele avant, un magasin vide est
-        # un refus (on ne sait pas s'il l'etait deja).
-        if after == 0:
-            return False, "objects-empty"
-        return True, ""
-    # Avec rele avant : le deplacement est un MOUVEMENT, pas une creation.
-    # On refuse seulement s'il a RETRECI le magasin ; un magasin deja vide
-    # avant le deplacement n'a perdu rien -- on l'accepte et on le nomme,
-    # au lieu de le refuser a chaque passe (#28755).
-    if after < before:
-        return False, "objects-shrank"
-    if before == 0 and after == 0:
-        return True, "already-empty-before-move"
-    return True, ""
+    # Le VERDICT de la preservation (le magasin a-t-il RECUCI ? le geste
+    # est-il convergent ?) se decide dans le module de decision.
+    return prune_quarantine.judge_preservation(before, in_pack + loose)
 
 
 def _make_parent_writable(target) -> None:
@@ -1253,7 +1226,11 @@ class DecontaminationFailed(Exception):
     """
 
     def __init__(self, rel: Path, reason: str):
-        super().__init__(f"decontamination-failed:{rel}:{reason}")
+        # Le motif est ecrit UNE fois : il est dans le module de decision,
+        # qui en fait aussi un motif FATAL (le marqueur reste dans le
+        # worktree, le retrait echouerait dessus).
+        super().__init__(
+            f"{prune_quarantine.MOTIF_DECONTAMINATION_FAILED}:{rel}:{reason}")
         self.rel = str(rel)
         self.reason = reason
 
@@ -1402,10 +1379,16 @@ def quarantine_worktree_modules(
     le depot dans l'etat ou la passe l'a trouve ; seul un echec de cette
     restauration (`quarantine-restore-failed`, etat incoherent) est une
     panne pour l'appelant.
+
+    Ce qui se DECIDE -- le motif du refus, la forme de l'information, la
+    forme de la preuve, la frontiere refus/panne -- vit dans
+    `scripts/ci/prune_worktree_quarantine.py` ; ici restent les effets
+    (la lecture du gitdir, le deplacement, la restauration, la
+    decontamination).
     """
     gitdir = worktree_gitdir(wt_path)
     if gitdir is None:
-        return False, "gitdir-unreadable", None
+        return prune_quarantine.gitdir_unreadable()
     modules_dir = gitdir / "modules"
     if not modules_dir.is_dir():
         # Les `modules/` ont deja ete deplaces par une passe precedente :
@@ -1418,14 +1401,12 @@ def quarantine_worktree_modules(
         except DecontaminationFailed as exc:
             # Le marqueur est reste dans le worktree : le retrait echouerait
             # sur lui. On refuse avec un motif NOMME.
-            return False, str(exc), None
-        return True, "", {"quarantine": None, "modules": [],
-                          "decontaminated": decontaminated,
-                          "preserved": True}
+            return prune_quarantine.dangling_decontamination_failed(str(exc))
+        return prune_quarantine.already_quarantined(decontaminated)
 
     refusal = quarantine_root_refusal(quarantine_root, repo_root, wt_path)
     if refusal is not None:
-        return False, refusal, None
+        return prune_quarantine.root_refused(refusal)
 
     # La propriete de la racine se prouve AVANT toute ecriture. Cette voie
     # creait la racine, puis posait le marqueur s'il manquait : une racine
@@ -1435,20 +1416,20 @@ def quarantine_worktree_modules(
     # controle depuis #28687 ; celle-ci le portait pas (#28833).
     ownership = quarantine_root_ownership_refusal(quarantine_root)
     if ownership is not None:
-        return False, ownership, None
+        return prune_quarantine.root_refused(ownership)
     # `claim_quarantine_root` cree la racine marqueur en premier, et
     # n'adopte pas une racine nee entre le controle et cet appel.
     claimed = claim_quarantine_root(quarantine_root)
     if claimed is not None:
-        return False, claimed, None
+        return prune_quarantine.root_refused(claimed)
 
     dest_root = quarantine_root / dest_name
     try:
         if dest_root.exists():
-            return False, "quarantine-destination-exists", None
+            return prune_quarantine.destination_exists()
         dest_root.mkdir(parents=True)
     except OSError as exc:
-        return False, f"quarantine-create-failed:{exc}", None
+        return prune_quarantine.create_failed(str(exc))
 
     # Deplacement (pas de copie, pas de suppression) : c'est ce qui leve le
     # garde de git ET preserve les objets. Le deplacement tolere le
@@ -1477,9 +1458,9 @@ def quarantine_worktree_modules(
         if dest_modules.is_dir() and not modules_dir.exists():
             restored, r_why = _restore_modules_from_quarantine(
                 dest_root, modules_dir)
-            if not restored:
-                return False, f"quarantine-restore-failed:{r_why}", None
-        return False, f"quarantine-move-failed:{exc}", None
+            return prune_quarantine.after_restore(
+                restored, r_why, prune_quarantine.move_failed(str(exc)))
+        return prune_quarantine.move_failed(str(exc))
 
     # Preuve de preservation, sous-module par sous-module.
     moved = _submodule_gitdirs(dest_modules)
@@ -1489,12 +1470,8 @@ def quarantine_worktree_modules(
         # ANNULE : un refus laisse le depot dans l'etat ou la passe l'a trouve.
         restored, r_why = _restore_modules_from_quarantine(
             dest_root, modules_dir)
-        if not restored:
-            return False, f"quarantine-restore-failed:{r_why}", None
-        return False, "quarantine-empty-modules", {
-            "quarantine": None, "modules": [], "preserved": False,
-            "restored": True,
-        }
+        return prune_quarantine.after_restore(
+            restored, r_why, prune_quarantine.empty_modules())
     proofs: list[dict] = []
     for sub in moved:
         try:
@@ -1503,21 +1480,15 @@ def quarantine_worktree_modules(
             rel = None
         before = before_counts.get(str(rel)) if rel is not None else None
         ok, why = _gitdir_is_readable(sub, before)
-        proofs.append({"gitdir": str(sub), "readable": ok, "reason": why})
+        proofs.append(prune_quarantine.proof(str(sub), ok, why))
         if not ok:
             # Preuve non tenue : le retrait n'aura pas lieu ET le modules/
             # retourne au worktree (sinon une passe ulterieure sans le
             # drapeau retirerait le worktree puis la purge perdrait les objets).
             restored, r_why = _restore_modules_from_quarantine(
                 dest_root, modules_dir)
-            if not restored:
-                return False, f"quarantine-restore-failed:{r_why}", None
-            return False, f"quarantine-unreadable:{why}", {
-                "quarantine": None,
-                "modules": proofs,
-                "preserved": False,
-                "restored": True,
-            }
+            return prune_quarantine.after_restore(
+                restored, r_why, prune_quarantine.unreadable(why, proofs))
     # Les marqueurs `.git` des sous-modules pointaient vers le gitdir du
     # worktree : deplace, il ne resolvent plus et `git worktree remove`
     # echoue (`fatal: not a git repository`). ET, meme repointe, le marqueur
@@ -1533,19 +1504,11 @@ def quarantine_worktree_modules(
         # echouerait sur lui. On refuse avec un motif NOMME -- et comme le
         # `modules/` est deja en quarantaine, la passe suivante saura
         # retrouver les objets (voie des marqueurs pendants).
-        return False, str(exc), {
-            "quarantine": str(dest_root),
-            "modules": proofs,
-            "decontaminated": [],
-            "preserved": True,
-        }
+        return prune_quarantine.decontamination_failed(
+            str(exc), str(dest_root), proofs)
 
-    return True, "", {
-        "quarantine": str(dest_root),
-        "modules": proofs,
-        "decontaminated": decontaminated,
-        "preserved": True,
-    }
+    return prune_quarantine.quarantined(
+        str(dest_root), proofs, decontaminated)
 
 
 def purge_quarantine(root: Path) -> tuple[bool, str, Optional[dict]]:
@@ -2905,124 +2868,6 @@ def _pr_open_age_days(pr: Optional[dict]) -> Optional[int]:
     return int(age)
 
 
-def _diagnose_status(wt_path: str, info: dict, decision: str,
-                     refusal_reason: Optional[str],
-                     pr: Optional[dict] = None, carry_artifacts: bool = True,
-                     **extra) -> WorktreeStatus:
-    """Verdict d'un worktree NON courant, lu dans `info`.
-
-    Une seule construction pour toutes les sorties de `diagnose_worktree`.
-    Seuls varient la decision, le motif, la PR rattachable et quelques
-    marqueurs additifs. `carry_artifacts=False` reproduit les deux refus
-    historiques prononces AVANT la lecture des artefacts : ils ne la portent
-    ni les toleres, ni les caches, ni (pour `untolerated_untracked`) les
-    sous-modules -- seul le proprietaire de lane y figure.
-
-    La fabrique n'est pas exhaustive : un champ de `WorktreeStatus` absent
-    de ce dictionnaire garde sa valeur par defaut. Elle porte les champs
-    que `diagnose_worktree` fournit et ceux que ses sorties transmettent
-    par `extra` ; un champ ajoute a la classe sans etre passe ici reste
-    `None` sans erreur.
-    """
-    fields = dict(
-        path=wt_path,
-        branch=info["branch"],
-        is_current=False,
-        pr_state=pr.get("state") if pr else None,
-        pr_number=pr.get("number") if pr else None,
-        pr_url=pr.get("url") if pr else None,
-        ahead_count=info["ahead_count"],
-        has_source_dirty=info["has_source_dirty"],
-        untracked_paths=info["untracked"],
-        decision=decision,
-        refusal_reason=refusal_reason,
-        lane_owner=info.get("lane_owner"),
-    )
-    if carry_artifacts:
-        fields.update(
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-        )
-    fields.update(extra)
-    return WorktreeStatus(**fields)
-
-
-def _activity_age_hours(wt_path: str) -> float:
-    """Age d'activite borne a zero, pour la comparaison a la fenetre.
-
-    `recent_activity_age_hours` est une lecture d'horloge fidele : elle peut
-    rendre un age NEGATIF quand le mtime du worktree est posterieur a
-    `time.time()` (pas de temps du runner, granularite du systeme de
-    fichiers). Comparer un age negatif a la fenetre par une stricte
-    inegalite le fait passer pour « recent » : une fenetre de 0 h ne
-    desactiveait donc pas la garde, et le retrait etait refuse malgre la
-    mesure. On borne ici l'age a zero ; la protection d'un agent vivant
-    reste inchangee (fenetre > 0 -> REFUSE).
-
-    Chemin illisible : l'age reste infini (aucune activite prouvable).
-    """
-    return max(0.0, recent_activity_age_hours(wt_path))
-
-
-def _preserved_verdict(wt_path: str, info: dict, activity_window_h: float,
-                       **markers) -> WorktreeStatus:
-    """Verdict d'un contenu juge deja preserve (predicats 5 a 7).
-
-    Fenetre « agent vivant » (#18494) : `markers` dit par quelle jambe le
-    contenu est preserve ; un marqueur d'activite recent fait REFUSER, sinon
-    REMOVE. Meme marqueurs des deux cotes.
-    """
-    age_h = _activity_age_hours(wt_path)
-    if age_h < activity_window_h:
-        return _diagnose_status(
-            wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", **markers)
-    return _diagnose_status(wt_path, info, "REMOVE", None, **markers)
-
-
-def _pr_open_verdict(wt_path: str, info: dict, pr: dict,
-                     activity_window_h: float,
-                     max_pr_open_days: Optional[int]) -> WorktreeStatus:
-    """Predicat 3 : PR OPEN.
-
-    Au-dela du seuil opt-in `max_pr_open_days` le worktree est retirable,
-    marque `pr_open_archived` (l'apply archive HEAD avant le retrait), sauf
-    agent actif dans la fenetre. Age incalculable ou sans seuil : le REFUSE
-    historique.
-    """
-    age_days = _pr_open_age_days(pr)
-    if (max_pr_open_days is not None and age_days is not None
-            and age_days > max_pr_open_days):
-        age_h = _activity_age_hours(wt_path)
-        if age_h < activity_window_h:
-            return _diagnose_status(
-                wt_path, info, "REFUSE", f"recent_activity:{age_h:.1f}h", pr,
-                pr_open_age_days=age_days)
-        return _diagnose_status(
-            wt_path, info, "REMOVE", None, pr,
-            pr_open_archived=True, pr_open_age_days=age_days)
-    return _diagnose_status(
-        wt_path, info, "REFUSE", f"pr_open:#{pr.get('number')}", pr)
-
-
-def _patch_id_leg(wt_path: str) -> Optional[str]:
-    """Predicat 6 : jambe qui etablit le contenu sur main par patch-id.
-
-    Fail-CLOSED : il faut un commit a comparer (`minus > 0`) et AUCUN patch
-    hors amont (`plus == 0`). La jambe elargie (squash multi-commits, reserve
-    Hermes du 09/10) n'est tentee que s'il reste quelque chose a trancher.
-    """
-    cherry = content_delivered_by_patch_id(wt_path)
-    if cherry is not None and cherry[0] > 0 and cherry[1] == 0:
-        return "patch_id"
-    branch_cherry = content_delivered_by_branch_patch_id(wt_path)
-    if (branch_cherry is not None
-            and branch_cherry[0] > 0 and branch_cherry[1] == 0):
-        return "branch_patch_id"
-    return None
-
-
 def diagnose_worktree(wt_path: str, current_path: str,
                       head_sha: Optional[str] = None,
                       activity_window_h: float = 6.0,
@@ -3033,319 +2878,51 @@ def diagnose_worktree(wt_path: str, current_path: str,
                       min_detached_age_days: float = 3.0) -> WorktreeStatus:
     """Diagnostic complet d'un worktree.
 
-    `head_sha` (fourni par `list_worktrees`, porcelain) sert uniquement a
-    la garde oid du cache de verdicts MERGED (#15369) : sans lui, l'etage
-    cache est saute, jamais consulte a l'aveugle.
+    La COUCHE DE DECISION est dans `scripts/ci/prune_worktree_diagnose.py`
+    (#26364, tranche T7) : l'organe ne fait plus que LIRE le monde (git,
+    disque, reseau) et poser ces lectures dans l'entrepot `DiagnoseProbes`,
+    que le module consulte. Le contrat est INCHANGE : memes arguments,
+    memes champs de `WorktreeStatus`, memes verdicts -- et une lecture
+    n'est faite que lorsqu'un predicat en a besoin.
 
-    `activity_window_h` : fenetre de la garde « agent vivant » (#18494),
-    appliquee au retrait par contenu deja integre (predicat content_on_main).
+    Le detail des predicats -- leur ORDRE, qui EST le contrat -- est dans le
+    module, avec la mesure de chaque garde : la fenetre « agent vivant »
+    (#18494), l'opt-in `include_detached_on_main` (#14195), le seuil
+    `max_pr_open_days` et le refus `no_gh_unverifiable` (#21753).
 
-    `quarantine_submodules` (#21743) : opt-in. En mode quarantaine, le
-    refus `contains_submodules` n'est pas prononce -- le worktree peut etre
-    decontamine a l'apply (le `modules/` de son gitdir est deplace en
-    quarantaine, ce qui leve le garde de git sans `--force` et sans perte
-    d'objets). Le defaut (False) garde le comportement mesure.
-
-    `gh_unavailable_reason` (#21753) : raison de degradation posee par
-    main() quand la sonde d'identite gh echoue. Non-None => aucun appel gh
-    n'est tente depuis ce diagnostic : la resolution PR rend None (le
-    singleton court-circuite aussi), les predicats git-only (ascendance,
-    patch-id) decident seuls, et le refus conservateur terminal se nomme
-    `no_gh_unverifiable` -- jamais confondu avec « pas de PR ».
-
-    Chaque predicat rend son verdict ou laisse la main au suivant :
-    l'ORDRE est le contrat, chaque bloc dit pourquoi il se trouve la.
-
-    `include_detached_on_main` (#14195) : opt-in. Le refus historique
-    `detached_on_main` (#17684) reste le defaut ; ce drapeau autorise le
-    retrait d'un worktree **detache**, propre, dont le HEAD est un ancetre
-    de `origin/main` et dont l'activite recente est plus vieille que
-    `min_detached_age_days`. La preuve est **relue au moment du retrait**
-    (cf `apply_removal`), et le retrait reste `git worktree remove` sans
-    `--force`.
+    La fonction reste ici, dans l'espace de noms de l'organe : les tests
+    la remplacent par monkeypatch pour verifier le cablage de `main()`, et
+    le contrat public ne change pas.
     """
-    info = get_worktree_info(wt_path, current_path)
+    probes = prune_diagnose.DiagnoseProbes(
+        get_worktree_info=get_worktree_info,
+        head_is_ancestor_of_main=head_is_ancestor_of_main,
+        is_untracked_artifact=is_untracked_artifact,
+        lookup_pr_for_branch=lookup_pr_for_branch,
+        lookup_pr_for_detached_head=lookup_pr_for_detached_head,
+        remote_head_for_head=remote_head_for_head,
+        detached_head_is_on_main=detached_head_is_on_main,
+        recent_activity_age_hours=recent_activity_age_hours,
+        pr_open_age_days=_pr_open_age_days,
+        content_delivered_by_patch_id=content_delivered_by_patch_id,
+        content_delivered_by_branch_patch_id=content_delivered_by_branch_patch_id,
+        local_head_sha=_local_head_sha,
+        content_preserved_on_origin_branch=content_preserved_on_origin_branch,
+    )
+    return prune_diagnose.diagnose_worktree(
+        wt_path,
+        current_path,
+        head_sha=head_sha,
+        activity_window_h=activity_window_h,
+        gh_unavailable_reason=gh_unavailable_reason,
+        quarantine_submodules=quarantine_submodules,
+        max_pr_open_days=max_pr_open_days,
+        include_detached_on_main=include_detached_on_main,
+        min_detached_age_days=min_detached_age_days,
+        probes=probes,
+    )
 
-    def status(decision: str, reason: Optional[str],
-               pr: Optional[dict] = None, **extra) -> WorktreeStatus:
-        return _diagnose_status(wt_path, info, decision, reason, pr, **extra)
 
-    # Worktree courant : on ne tente JAMAIS de le retirer
-    if info["is_current"]:
-        return WorktreeStatus(
-            path=wt_path,
-            branch=info["branch"],
-            is_current=True,
-            pr_state=None,
-            pr_number=None,
-            pr_url=None,
-            ahead_count=info["ahead_count"],
-            has_source_dirty=info["has_source_dirty"],
-            untracked_paths=info["untracked"],
-            decision="SKIP_CURRENT",
-            refusal_reason="current_worktree_not_removable",
-            has_submodules=info["has_submodules"],
-            blocking_untracked=info.get("blocking_untracked", []),
-            ignored_extra=info.get("ignored_extra", []),
-            ignored_cache=info.get("ignored_cache", []),
-            lane_owner=info.get("lane_owner"),
-        )
-
-    # Branche main : JAMAIS retirer (le worktree de travail principal).
-    # Une PR fermee qui pointe sur `main` ne doit pas faire conclure au
-    # retrait : main est la branche de travail vivante, pas une feature
-    # terminee.
-    if info["branch"] in ("main", "master"):
-        return status("REFUSE", "protected_branch:main")
-
-    # Sous-modules : git interdit le retrait par construction -> REFUSE sans
-    # meme annoncer REMOVE (#14619 point 4).
-    #
-    # #21743 : en mode QUARANTAINE (opt-in, `--quarantine-submodules`), ce
-    # refus n'est pas prononce : le worktree peut etre decontamine (le
-    # `modules/` de son gitdir est deplace en quarantaine, ce qui leve le
-    # garde de git SANS `--force` et SANS perte d'objets). Les autres
-    # predicats continuent de decider : seuls les worktrees MERGED/CLOSED
-    # qui passent tous les autres gardes finiront RETIRES, apres
-    # decontamination.
-    if info.get("has_submodules") and not quarantine_submodules:
-        return status("REFUSE", "contains_submodules",
-                      has_submodules=True, carry_artifacts=False)
-
-    # Predicat 1 : commits non poussés -> REFUSE, sauf artefact de
-    # bookkeeping #20009 : HEAD ancetre de origin/main = aucun commit
-    # propre ici, l'« avance » mesure alors l'ecart a un ref tiers
-    # (branche soeur @{u} ou homonyme absent), pas du travail non pousse.
-    # On laisse le flot trancher (verdict PR, puis predicat content_on_main
-    # et sa fenetre d'activite #18494). Fail-CLOSED : ancetre
-    # indeterminable -> refus conserve.
-    if (
-        info["branch"]
-        and info["ahead_count"] > 0
-        and not head_is_ancestor_of_main(wt_path)
-    ):
-        return status(
-            "REFUSE", f"unpushed_commits:{info['ahead_count']}")
-
-    # Predicat 1bis : enregistrement mort (#14195). DOIT preceder les
-    # predicats de salete : un checkout disparu se presente comme des
-    # milliers de fichiers tracks supprimes, donc `has_source_dirty`, donc
-    # REFUSE -- c'est ce masquage qui laissait 26 enregistrements morts au
-    # registre. L'etat PR n'est pas interroge : il n'y a plus d'arbre a
-    # proteger, quel que soit le sort de la branche (que `git worktree
-    # remove` ne supprime jamais).
-    if info.get("dead_registration"):
-        return status("REMOVE", None, dead_registration=True)
-
-    # Predicat 2a : source sale (fichier source untracked non tolere, ou
-    # tracked modifie) -> REFUSE (#14509 : pouvoir de refus git reel ;
-    # #14619 : les toleres sont nettoyables a l'apply et ne comptent plus).
-    if info["has_source_dirty"]:
-        return status("REFUSE", "uncommitted_source_changes",
-                      has_source_dirty=True)
-
-    # Predicat 2b : residu untracked NON tolere -> REFUSE (#14619 point 2).
-    # `git worktree remove` sans --force refuse sur TOUT fichier non suivi,
-    # tolere ou non : un worktree qui porte un residu hors liste toleree ne
-    # pourra jamais etre retire, il ne doit donc pas etre compte removable.
-    # Le nettoyage a l'apply (clean_tolerated_artifacts) ne touche que la
-    # liste toleree -- ce REFUSE est le complement fail-closed du couple
-    # classification/execution.
-    untolerated = [
-        p for p in info["untracked"] if not is_untracked_artifact(p)
-    ]
-    if untolerated:
-        return status(
-            "REFUSE", f"untolerated_untracked:{len(untolerated)}",
-            carry_artifacts=False)
-
-    # Resolution PR
-    # #21753 : en mode degrade, aucune recherche n'est tentée -- le
-    # singleton court-circuite aussi (main() lui a pose la raison), ce
-    # garde evite l'appel depuis tout diagnose direct.
-    pr = None
-    if info["branch"]:
-        if gh_unavailable_reason is None:
-            pr = lookup_pr_for_branch(info["branch"], head_sha=head_sha)
-            if pr is None:
-                # #17771 predicat 1 : la branche locale porte un nom different
-                # de la tete de PR. On resout la PR par la branche distante qui
-                # porte exactement HEAD (upstream explicite, puis tip exact
-                # origin/*). Pas de PR de ce cote non plus -> on continue.
-                remote_head = remote_head_for_head(wt_path, info["branch"], head_sha)
-                if remote_head:
-                    pr = lookup_pr_for_branch(remote_head, head_sha=head_sha)
-    elif detached_head_is_on_main(wt_path):
-        # Extraction de main (demeure d'organe, lecture de review) : aucune
-        # PR ne la porte, le critere « PR MERGED » ne s'y applique pas.
-        # #14195 (opt-in, decide par le coordinateur) : le refus
-        # `detached_on_main` (#17684) reste le comportement PAR DEFAUT. Un
-        # drapeau explicite (`--include-detached-on-main`) autorise le
-        # retrait d'un worktree detache dont le contenu est deja sur main,
-        # a trois conditions mesurees et toutes relues au moment du retrait :
-        #   1. HEAD est toujours un ancetre de `origin/main` (le contenu est
-        #      deja livre -- rien n'est unique dans le worktree) ;
-        #   2. l'activite recente (`.lane-owner`, a defaut mtime du
-        #      dossier) est plus vieille que `--min-age-days` : un poste de
-        #      pair encore actif n'est pas touche ;
-        #   3. l'arbre est propre (les gardes en amont ont deja refuse
-        #      edition source et untracked non tolere ; on re-verifie ici).
-        # Le retrait reste `git worktree remove` SANS `--force` : git
-        # reste le juge en dernier ressort.
-        if include_detached_on_main:
-            markers = dict(
-                content_on_main=True,
-                content_on_main_by="detached_optin",
-                detached_min_age_days=min_detached_age_days,
-            )
-            age_h = recent_activity_age_hours(wt_path)
-            min_age_h = max(0.0, min_detached_age_days) * 24.0
-            if age_h < min_age_h:
-                return status(
-                    "REFUSE",
-                    f"detached_on_main_young:{age_h:.1f}h",
-                    **markers,
-                )
-            if (
-                info["has_source_dirty"]
-                or info.get("blocking_untracked")
-                or info.get("has_submodules")
-            ):
-                # Les gardes en amont ont deja juge ces trois cas ; on ne
-                # les contourne pas : la voie opt-in ne dispense d'aucun
-                # garde, elle en ajoute un (l'age).
-                return status(
-                    "REFUSE",
-                    "detached_on_main_dirty",
-                    **markers,
-                )
-            return status("REMOVE", None, **markers)
-        return status("REFUSE", "detached_on_main")
-    else:
-        # #21753 : en mode degrade, la resolution par sujet de HEAD est
-        # gh par construction (voie 1 = pr view, voie 2 = pr list) -- on
-        # ne la tente meme pas.
-        if gh_unavailable_reason is None:
-            pr = lookup_pr_for_detached_head(wt_path)
-        else:
-            pr = None
-
-    pr_state = pr.get("state") if pr else None
-
-    # Predicat 3 : PR OPEN -> REFUSE
-    if pr_state == "OPEN":
-        # --max-pr-open-days (opt-in, #DISK Maintenance 26/11) : un worktree a
-        # PR OPEN dont l'age depasse le seuil est retirable. Les gardes de
-        # PROPRETE amont (commits non poussees, source sale, untracked
-        # bloquant, sous-modules, worktree courant) ont deja tire AVANT ce
-        # point. Le retrait est alors marque `pr_open_archived` : l'apply
-        # archive HEAD (bundle + MANIFEST) AVANT `git worktree remove`.
-        # Sans le seuil, ou si l'age est incalculable (created_at absent), on
-        # garde le REFUSE historique : le defaut ne bouge pas.
-        #
-        # #18494, fenetre « agent vivant » (reserve Hermes du 26/11) : la
-        # liveness n'est PAS un garde de proprete. Une lane en rework
-        # travaille plusieurs jours dans le meme worktree de la meme PR
-        # -- « PR ancienne + agent actif » est le cas NOMINAL, pas un
-        # bord. La fenetre s'applique donc ici comme aux predicats 5 a 7.
-        return _pr_open_verdict(wt_path, info, pr, activity_window_h,
-                                max_pr_open_days)
-
-    # Predicat 4 : PR MERGED ou CLOSED -> REMOVE
-    if pr_state in ("MERGED", "CLOSED"):
-        return status("REMOVE", None, pr)
-
-    # Predicat 5 (#17771) : contenu deja integre a main. Aucune PR
-    # rattachable (ni par nom local, ni par tete distante), mais HEAD est
-    # un ancetre de origin/main : chaque commit du worktree est deja sur
-    # main. Les gardes en amont garantissent deja les deux autres
-    # conditions de l'issue -- 0 commit propre non publie (le predicat 1,
-    # ou sa garde ancestor-of-main #20009 quand l'avance est un artefact
-    # @{u}) et aucune edition source non
-    # committee ni untracked non tolere (sinon ``uncommitted_source_changes``
-    # / ``untolerated_untracked`` seraient sortis). Le worktree ne porte
-    # plus rien que main ne contienne deja.
-    #
-    # #18494 -- la fenetre « agent vivant ». `content_on_main` est un
-    # critere de CONTENU, pas d'ACTIVITE : un agent vivant traverse
-    # necessairement un etat « worktree propre + branche sans commit
-    # propre » (sa phase de lecture, avant la premiere edition), et un
-    # `--apply` dans cette fenetre detruit son plan de travail en cours.
-    # Un marqueur d'activite recent (`.lane-owner` ou mtime du dossier)
-    # fait donc REFUSER le retrait ; passe la fenetre, plus rien ne le
-    # protege -- le refus couvre la phase de travail, pas la conservation.
-    if info["branch"] and head_is_ancestor_of_main(wt_path):
-        return _preserved_verdict(
-            wt_path, info, activity_window_h,
-            content_on_main=True, content_on_main_by="ancestor")
-
-    # Predicat 6 (#20067) : contenu deja integre a main **par patch-id**.
-    # Le predicat 5 teste l'ascendance ; il est structurellement aveugle au
-    # squash-merge suivi de la suppression de la branche -- la tete n'est
-    # alors atteignable depuis aucun ref distant, donc sa jambe
-    # « tete atteignable » est fausse par construction, quelle que soit la
-    # realite du contenu. `git cherry` compare les *patch-id*, ce qui voit
-    # ce cas.
-    #
-    # Fail-CLOSED, et c'est le point : `minus > 0` garantit qu'il y a un
-    # commit a comparer (un worktree vide n'ouvre pas le retrait), et
-    # `plus == 0` exige que **tous** les patchs soient en amont -- un seul
-    # `+` disqualifie. Mesure du 2026-10-09 : 6 franchissent sur 31 refuses
-    # de la classe, 25 restent refuses.
-    #
-    # Meme fenetre « agent vivant » que le predicat 5 (#18494) : le critere
-    # est un critere de CONTENU, pas d'ACTIVITE, et un agent vivant
-    # traverse necessairement l'etat « worktree propre, branche sans commit
-    # propre ». Comme le predicat 5, ce predicat est **branche-only** : un
-    # HEAD detache releve de `detached_head_is_on_main` (#17684).
-    if info["branch"]:
-        leg = _patch_id_leg(wt_path)
-        if leg is not None:
-            return _preserved_verdict(
-                wt_path, info, activity_window_h,
-                content_on_main=True, content_on_main_by=leg)
-
-    # Predicat 7 (#26805) : contenu deja preserve par la BRANCHE DISTANTE.
-    #
-    # Une branche entierement poussee, dont le tip distant est exactement la
-    # tete locale, n'a plus rien a preserver dans ce worktree :
-    # `git worktree remove` ne supprime NI la branche locale NI la branche
-    # distante. La classe `no_pr_match` confondait ce cas avec une branche
-    # jamais poussee -- la seule copie du travail -- et refusait la
-    # premiere a perpetuite (mesure po-2024 : 33 refus `no_pr_match` sur
-    # 92 worktrees, dont beaucoup dans ce cas).
-    #
-    # Fail-CLOSED : les cinq conditions de l'issue (#26805) sont exigees
-    # toutes les cinq -- branche sur le distant, tip distant EQUAL a la tete
-    # locale, worktree propre (les predicats 2a/2b ont deja rendu REFUSE
-    # au-dessus), aucune activite dans la fenetre, et jamais le worktree
-    # courant (traite en SKIP_CURRENT plus haut). Une seule condition
-    # manquante -> le refus terminal est conserve.
-    if info["branch"] and gh_unavailable_reason is None:
-        local_head = _local_head_sha(wt_path)
-        if local_head:
-            preserved = content_preserved_on_origin_branch(
-                wt_path, info["branch"], local_head, gh_unavailable_reason,
-            )
-            if preserved is True:
-                # Meme fenetre « agent vivant » que les predicats 5 et 6
-                # (#18494) : le critere est un critere de CONTENU, pas
-                # d'ACTIVITE, et un agent vivant traverse necessairement
-                # l'etat « worktree propre, branche sans commit propre ».
-                return _preserved_verdict(
-                    wt_path, info, activity_window_h,
-                    content_preserved_by="origin_branch")
-
-    # Pas de PR trouvee : HEAD detaché sans correspondance, ou branche
-    # non pushée qu'on ne peut pas relier. REFUSE conservatrice.
-    # #21753 : en mode degrade, ce refus ne dit pas « pas de PR » (non
-    # mesure) mais « non verifiable faute de gh » -- la classe
-    # no_gh_unverifiable est aggree comme les autres au breakdown.
-    if gh_unavailable_reason is not None:
-        final_reason = "no_gh_unverifiable"
-    else:
-        final_reason = "no_pr_match" if info["branch"] else "detached_no_match"
-    return status("REFUSE", final_reason, ignored_cache=[])
 def organ_identity() -> dict:
     """Identite du code et de la ferme qui ont produit ce rapport (#14195).
 
@@ -3880,11 +3457,284 @@ def apply_removal(wt: WorktreeStatus) -> tuple[bool, str]:
     return False, proc.stderr.strip()
 
 
+# ----------------------------------------------------------------------------
+# Les ORPHELINS (#30980) -- le retrait en echec qui desenregistre le chemin
+# ----------------------------------------------------------------------------
+
+# `git worktree remove` n'est PAS atomique : il DESENREGISTRE le chemin (il
+# retire l'enregistrement administratif) AVANT de vider le dossier. Quand le
+# vidage echoue -- un processus tiers tient un chemin ouvert dans le dossier
+# (kernel Jupyter orphelin, editeur, antivirus...), mesure #30980 : 16 070
+# fichiers, ~951 Mio -- le dossier reste sur disque alors que le registre ne
+# le porte plus.
+#
+# La suite etait MUETTE : le chemin n'est plus enumerable par
+# `git worktree list`, donc la passe suivante ne le verra pas ; et rien ne
+# signalait le dossier restant. La ligne `FAILED` -- que l'issue lit
+# « encore en place, a retenter » -- disait l'inverse du reel.
+#
+# L'ORPHELIN est cet etat : le chemin n'est plus enregistre ET le dossier
+# existe. L'organe le signale ; il ne le SUPPRIME PAS. Un dossier non
+# enregistre n'est pas un worktree : la decision de le retirer appartient a
+# un humain, et l'organe n'a pas d'inventaire de ce qui dort dedans.
+
+# Le nom du fichier d'etat. Il vit dans le repertoire administratif COMMUN du
+# depot (le `.git/` du depot hote) : l'etat est donc A COTE de l'arbre du
+# depot -- il n'est jamais versionne, et il ne pollue pas le checkout -- et
+# il est partage par toutes les fermes qui regardent le meme depot (un
+# worktree lie ecrit dans le `.git/` du depot hote).
+ORPHAN_STATE_FILE = "prune_worktrees_orphans.json"
+
+# La cause PROBABLE d'un orphelin : git a deja desenregistre le chemin, et le
+# dossier n'a pas pu etre vide. Un processus tiers tient un chemin ouvert
+# dedans. L'organe ne peut pas le prouver (il ne tient pas la liste des
+# descripteurs ouverts du systeme) : la cause est donc nommee comme
+# PROBABLE, et le geste reste un geste humain.
+ORPHAN_CAUSE = (
+    "desenregistre-par-git;dossier-probablement-tenu-ouvert"
+    "-par-un-processus-tiers"
+)
+
+
+def _git_common_dir(root: str) -> Path:
+    """Le repertoire administratif COMMUN du depot de `root`.
+
+    `git rev-parse --git-common-dir` remonte au `.git/` du depot HOTE, pas a
+    celui du worktree lie (qui porte un fichier `.git`/pointeur) : l'etat des
+    orphelins est ainsi partage par toutes les fermes du meme depot. Repli :
+    `<root>/.git` quand git ne repond pas.
+    """
+    proc = run_git(root, "rev-parse", "--path-format=absolute",
+                   "--git-common-dir", check=False)
+    if proc.returncode == 0:
+        common = Path(proc.stdout.strip())
+        if common.is_absolute():
+            return common
+    return Path(root) / ".git"
+
+
+def orphan_state_path() -> Path:
+    """Le fichier d'etat des orphelins de la ferme visee par le scan."""
+    return _git_common_dir(current_repo_root()) / ORPHAN_STATE_FILE
+
+
+def load_orphan_state() -> dict:
+    """Les orphelins connus, relus du disque.
+
+    Un etat illisible ou corrompu est traite comme VIDE : l'organe ne
+    s'arrete jamais sur son propre etat, et la passe suivante le reecrira.
+    """
+    try:
+        brut = orphan_state_path().read_text(encoding="utf-8")
+        data = json.loads(brut)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    entrees = data.get("orphans")
+    if not isinstance(entrees, list):
+        return {}
+    return {
+        e["path"]: e for e in entrees
+        if isinstance(e, dict) and isinstance(e.get("path"), str)
+    }
+
+
+def save_orphan_state(orphans: list) -> None:
+    """Ecrit l'etat des orphelins.
+
+    L'etat est un ETAT, pas une decision : l'organe n'y inscrit que des
+    chemins de dossiers constates. Il ne supprime RIEN du disque de travail
+    -- un dossier non enregistre n'est pas un worktree. Le fichier n'est
+    cree que s'il y a quelque chose a consigner : un depot sain ne porte
+    pas de fichier d'etat.
+    """
+    try:
+        chemin = orphan_state_path()
+        if not orphans and not chemin.exists():
+            return
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(
+            json.dumps({"version": 1, "orphans": orphans},
+                       ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+    except OSError as exc:
+        # L'etat n'a pas pu etre ecrit : la ligne ORPHAN de CETTE passe est
+        # deja sortie, mais la passe suivante ne repetera pas la ligne. Le
+        # dire vaut mieux que la perdre en silence.
+        print(f"WARNING: etat des orphelins non ecrit ({exc}) : "
+              "la ligne ORPHAN ne sera pas repetee", file=sys.stderr)
+
+
+def _meme_chemin(a: str, b: str) -> bool:
+    """Deux chemins designent-ils le meme dossier ?"""
+    try:
+        return (os.path.normcase(os.path.realpath(a))
+                == os.path.normcase(os.path.realpath(b)))
+    except OSError:
+        return (os.path.normcase(os.path.abspath(a))
+                == os.path.normcase(os.path.abspath(b)))
+
+
+def worktree_encore_enregistre(path: str, repo_root: str) -> bool:
+    """Le chemin est-il encore porte par `git worktree list` ?
+
+    Fail-closed : une lecture impossible repond VRAI (le chemin est traite
+    comme encore enregistre). Declarer un orphelin sur une lecture en echec,
+    ce serait inventer une mesure -- et le retrait echoue de toute facon.
+    """
+    proc = run_git(repo_root, "worktree", "list", "--porcelain", check=False)
+    if proc.returncode != 0:
+        return True
+    for ligne in proc.stdout.splitlines():
+        if ligne.startswith("worktree "):
+            if _meme_chemin(ligne[len("worktree "):].strip(), path):
+                return True
+    return False
+
+
+def detect_orphan(path: str, repo_root: str) -> Optional[dict]:
+    """L'ORPHELIN d'un retrait en echec, ou None s'il n'y en a pas.
+
+    Un retrait en echec laisse deux etats distincts :
+
+    * le chemin est ENCORE enregistre -> le worktree est toujours la, la
+      ligne FAILED suffit (et la passe suivante le reenumerera) ;
+    * le chemin n'est PLUS enregistre et le dossier EXISTE -> git a deja
+      desenregistre le chemin sans vider le dossier. C'est l'ORPHELIN : le
+      dossier n'est plus un worktree, et plus rien ne le signale.
+    """
+    if not Path(path).is_dir():
+        return None
+    if worktree_encore_enregistre(path, repo_root):
+        return None
+    return {"path": str(path), "cause": ORPHAN_CAUSE}
+
+
+def _mesurer_dossier(path: str) -> tuple[int, int]:
+    """(nombre de fichiers, octets) du dossier `path`.
+
+    Les liens symboliques ne sont PAS suivi (un lien vers un repertoire
+    ferait boucler la mesure) : on compte ce qu'on voit, et la taille d'un
+    lien est celle du lien, pas celle de sa cible. Un fichier illisible est
+    compte comme vu, sans sa taille -- une mesure approchee vaut mieux
+    qu'un dossier muet.
+    """
+    fichiers = 0
+    octets = 0
+    for racine, _dossiers, noms in os.walk(path, followlinks=False):
+        for nom in noms:
+            try:
+                st = os.lstat(os.path.join(racine, nom))
+            except OSError:
+                continue
+            fichiers += 1
+            octets += st.st_size
+    return fichiers, octets
+
+
+def collect_orphans(detected: list[dict],
+                    worktrees: Optional[list] = None) -> list[dict]:
+    """Les orphelins de la passe : les detectes ET ceux de l'etat.
+
+    L'etat est ce qui fait tenir l'information d'une passe a l'autre : le
+    chemin d'un orphelin n'est plus enumerable par `git worktree list`, donc
+    la passe suivante ne le reverrait jamais. Tant que le dossier existe,
+    la ligne est REPETEE -- et l'organe ne le supprime pas.
+
+    Un orphelin dont le dossier a disparu sort de l'etat : il n'existe plus.
+    Un chemin que la ferme porte ENCORE (le registre de la passe) n'est pas
+    un orphelin non plus : il a ete reenregistre entre deux passes, et la
+    ligne doit s'eteindre.
+    """
+    connus = load_orphan_state()
+    tous = dict(connus)
+    for orphelin in detected:
+        tous[str(orphelin["path"])] = orphelin
+    # Le registre de la passe : un chemin qu'il porte encore a ete
+    # REENREGISTRE entre deux passes, et la ligne doit s'eteindre. Les
+    # orphelins detectes pendant CETTE passe en sont exclus : ils etaient
+    # enregistres au debut de la passe et le retrait vient de les
+    # desenregistrer -- c'est precisement le cas qu'ils signent.
+    enregistres = [w.get("path") for w in (worktrees or []) if w.get("path")]
+    detectes = {str(o["path"]) for o in detected}
+    vivants: list[dict] = []
+    for chemin in sorted(tous):
+        if not Path(chemin).is_dir():
+            continue
+        if chemin not in detectes and any(
+                _meme_chemin(chemin, p) for p in enregistres):
+            continue  # reenregistre entre deux passes : plus un orphelin
+        entree = dict(tous[chemin])
+        entree["path"] = chemin
+        entree["files"], entree["bytes"] = _mesurer_dossier(chemin)
+        entree["cause"] = ORPHAN_CAUSE
+        vivants.append(entree)
+    return vivants
+
+
+def _ligne_orpheline(orphelin: dict) -> str:
+    """La ligne d'un orphelin : `ORPHAN  <path>  files=<n>  bytes=<n>`."""
+    return (
+        f"ORPHAN  {orphelin['path']}"
+        f"  files={orphelin.get('files', 0)}"
+        f"  bytes={orphelin.get('bytes', 0)}"
+        f"  cause={orphelin.get('cause') or ORPHAN_CAUSE}"
+    )
+
+
+def _texte_avec_orphelines(texte: str, orphans: list[dict]) -> str:
+    """Le rendu texte, complete par les lignes ORPHAN et leur compteur.
+
+    La ligne d'un orphelin est posee juste apres la ligne qui parle de son
+    chemin (la ligne FAILED du retrait qui l'a produit), et les orphelins
+    que le rapport ne mentionne pas -- ceux d'une passe anterieure, dont le
+    chemin n'est plus dans le registre -- sont poses avant le separateur.
+
+    Le compteur `orphans=<n>` rejoint la ligne de resume. Il n'y figure que
+    lorsqu'il y a des orphelins : sans eux, la ligne de resume reste celle
+    d'avant, comme le terme `deferred` qui n'apparait que quand la borne a
+    deferre un verdict.
+    """
+    if not orphans:
+        return texte
+    lignes = texte.split("\n")
+    isoles: list[str] = []
+    for orphelin in orphans:
+        chemin = orphelin.get("path", "")
+        ligne = _ligne_orpheline(orphelin)
+        position = None
+        for index, candidate in enumerate(lignes):
+            if chemin and chemin in candidate:
+                position = index
+                break
+        if position is None:
+            isoles.append(ligne)
+        else:
+            lignes.insert(position + 1, ligne)
+    if isoles:
+        separateur = None
+        for index, candidate in enumerate(lignes):
+            if candidate.strip() == "---":
+                separateur = index
+                break
+        if separateur is None:
+            lignes.extend(isoles)
+        else:
+            lignes[separateur:separateur] = isoles
+    for index, candidate in enumerate(lignes):
+        if candidate.startswith("total=") and "removable=" in candidate:
+            lignes[index] = f"{candidate}  orphans={len(orphans)}"
+            break
+    return "\n".join(lignes)
+
+
 def render_text(
     statuses: list[WorktreeStatus],
     dry_run: bool,
     apply_results: Optional[list[dict]] = None,
     gh_unavailable_reason: Optional[str] = None,
+    orphans: Optional[list[dict]] = None,
 ) -> str:
     """Rendu texte canonique (lisible humain).
 
@@ -3894,10 +3744,18 @@ def render_text(
     l'etiquette `DEFERRED` comme de la banniere de degradation. L'organe
     garde la surface -- le rapport et les tests l'appellent par ce nom --
     et n'y ajoute rien.
+
+    Les ORPHELINS (#30980) sont la seule chose que l'organe ajoute : ils ne
+    sont pas un verdict de worktree (le chemin n'est plus dans le registre),
+    le module de decision ne les connait pas, et leur ligne doit survivre a
+    la passe qui les a produits. L'organe les pose donc -- une ligne
+    `ORPHAN` par dossier -- et ajoute le compteur `orphans=<n>` a la ligne
+    de resume.
     """
-    return prune_decision.render_text(
+    texte = prune_decision.render_text(
         statuses, dry_run=dry_run, apply_results=apply_results,
         gh_unavailable_reason=gh_unavailable_reason)
+    return _texte_avec_orphelines(texte, orphans or [])
 
 
 # ----------------------------------------------------------------------------
@@ -4233,6 +4091,7 @@ def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):
     """
     apply_results: list[dict] = []
     outcomes: list[str] = []
+    orphans: list[dict] = []
     for planned in prune_decision.plan_apply(statuses, args.max_removals):
         s = planned.status
         # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
@@ -4336,15 +4195,30 @@ def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):
             if casse:
                 ok = False
                 stderr = (stderr + " | " if stderr else "") + casse[0]
-        apply_results.append(prune_decision.removal_result(
+        entree = prune_decision.removal_result(
             s, ok, stderr, cleaned, quarantine_info, pr_open_archive_info,
-            liens))
+            liens)
+        # #30980 : un retrait en echec peut avoir DESENREGISTRE le chemin
+        # sans vider le dossier (un processus tiers tient un chemin ouvert
+        # dedans). La ligne FAILED dit alors l'inverse du reel --
+        # « encore en place, a retenter » -- alors que la passe suivante
+        # ne peut plus l'enumerer. On RELIT donc l'enregistrement du
+        # chemin : encore enregistre -> FAILED comme avant ; desenregistre
+        # et dossier sur disque -> ORPHAN.
+        orphelin = None
+        if not ok:
+            orphelin = detect_orphan(s.path, current_repo_root())
+            if orphelin is not None:
+                orphans.append(orphelin)
+        # Champ TOUJOURS present : absent se lirait « non mesure ».
+        entree["orphan"] = orphelin
+        apply_results.append(entree)
         _progress(progress_on, f"[apply] {'retrait' if ok else 'ECHEC'} {s.path}")
         if ok:
             outcomes.append(prune_decision.OUTCOME_REMOVED)
         else:
             outcomes.append(prune_decision.OUTCOME_APPLY_ERROR)
-    return apply_results, prune_decision.count_outcomes(outcomes)
+    return (apply_results, prune_decision.count_outcomes(outcomes), orphans)
 
 
 def main() -> int:
@@ -4361,8 +4235,10 @@ def main() -> int:
     6. le diagnostic de chaque worktree ;
     7. la persistance des verdicts PR de la passe ;
     8. l'application (`--apply`) ;
-    9. le rapport (JSON ou texte) ;
-    10. les signaux (MUTE, WARN) et le code de sortie.
+    9. les orphelins (#30980) -- les dossiers desenregistres que la
+       ferme ne peut plus enumerer ;
+    10. le rapport (JSON ou texte) ;
+    11. les signaux (MUTE, WARN) et le code de sortie.
 
     Ce qui se DECIDE vit dans `scripts/ci/prune_worktree_decision.py` : ici
     restent le reseau, le disque, l'horloge, le journal et les codes de
@@ -4437,15 +4313,34 @@ def main() -> int:
     # Phase 8 -- l'application (`--apply`).
     apply_results: list[dict] = []
     counters = prune_decision.ApplyCounters()
+    orphans_detectes: list[dict] = []
     if args.apply:
-        apply_results, counters = _apply_pass(
+        apply_results, counters, orphans_detectes = _apply_pass(
             statuses, args, quarantine_root, progress_on)
+
+    # Phase 9 -- les ORPHELINS (#30980).
+    #
+    # Le chemin d'un orphelin n'est plus enumerable par `git worktree list` :
+    # sans l'etat conserve sous `.git/`, la passe suivante ne le reverrait
+    # jamais et le dossier resterait sur disque sans que rien le signale.
+    # L'etat est donc relu (et mesure) a CHAQUE passe, appliquee ou non :
+    # la ligne est repetee tant que le dossier existe. L'organe ne supprime
+    # RIEN -- un dossier non enregistre n'est pas un worktree.
+    orphans = collect_orphans(orphans_detectes, worktrees)
+    if args.apply:
+        save_orphan_state(orphans)
+    # L'entree de rapport porte la MEME mesure que la ligne ORPHAN.
+    mesures = {o["path"]: o for o in orphans}
+    for entree in apply_results:
+        orphelin = entree.get("orphan")
+        if isinstance(orphelin, dict) and orphelin.get("path") in mesures:
+            entree["orphan"] = dict(mesures[orphelin["path"]])
 
     # Le compte des refus : un REFUSE est un VERDICT, pas un evenement
     # d'application -- il se compte sur les statuts, jamais sur la passe.
     refused_count = sum(1 for s in statuses if s.decision == "REFUSE")
 
-    # Phase 9 -- le rapport.
+    # Phase 10 -- le rapport.
     if args.json:
         out = prune_decision.build_json_report(
             statuses,
@@ -4462,18 +4357,26 @@ def main() -> int:
             apply_results=apply_results,
             counters=counters,
         )
+        # #30980 : les orphelins sont une information de la FERME, pas du
+        # verdict d'un worktree -- ils sont donc a cote des `statuses`.
+        # Les deux cles sont TOUJOURS presentes : `orphans_count` est le
+        # compteur lu par un tiers, `orphans` la liste nommee.
+        out["orphans"] = orphans
+        out["orphans_count"] = len(orphans)
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         # Texte
         if args.apply:
             print(render_text(statuses, dry_run=False,
                               apply_results=apply_results,
-                              gh_unavailable_reason=gh_unavailable_reason))
+                              gh_unavailable_reason=gh_unavailable_reason,
+                              orphans=orphans))
             print()
             print(prune_decision.apply_summary_line(counters))
         else:
             print(render_text(statuses, dry_run=True,
-                              gh_unavailable_reason=gh_unavailable_reason))
+                              gh_unavailable_reason=gh_unavailable_reason,
+                              orphans=orphans))
         # #127 : symetrie du signal MUTE en mode texte. Un appelant qui ne
         # lit que stdout doit voir la meme information que le champ JSON
         # `mute` et que la ligne `MUTE:` sur stderr ; sans cette ligne, un
@@ -4499,7 +4402,7 @@ def main() -> int:
         if tip:
             print(tip)
 
-    # Phase 10 -- les signaux et le code de sortie.
+    # Phase 11 -- les signaux et le code de sortie.
     #
     # #127 : un organe muet (scanned=0) n'est PAS une attestation de ferme
     # propre. Averti sur stderr -- le journal de la tache planifiee fusionne

@@ -10,17 +10,17 @@
       "GenAI/Audio/05-Diffusion-from-scratch/Audio-05-1-AudioDiffusion-Latent-From-Scratch-Python.ipynb"
     ],
     "GenAI/FallacyDetection": [
-      "GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb",
-      "GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb",
-      "GenAI/FallacyDetection/04_coverage_matrix.ipynb",
-      "GenAI/FallacyDetection/05_dataset_builder.ipynb"
+      "GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb"
     ],
     "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider": [
       "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
       "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
     ],
     "GenAI/_research": [
-      "GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
+      "GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
     ],
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
@@ -29,8 +29,8 @@
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
-      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
-      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-CSharp.ipynb"
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
@@ -44,19 +44,19 @@
       "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
       "IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb"
     ],
-    "InformationCalcul/Complexity": [
-      "InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
+    "SciencesCalcul/Informatique/Complexity": [
+      "SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
     ],
-    "InformationCalcul/Compression/Compression_lean": [
-      "InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
+    "SciencesCalcul/Informatique/Compression/Compression_lean": [
+      "SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
     ],
-    "InformationCalcul/Cryptography": [
-      "InformationCalcul/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
-      "InformationCalcul/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
+    "SciencesCalcul/Informatique/Cryptography": [
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
     ],
-    "InformationCalcul/InformationTheory": [
-      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
-      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
+    "SciencesCalcul/Informatique/InformationTheory": [
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
@@ -71,15 +71,15 @@
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     ],
     "Probas/PyMC": [
       "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
     "QuantConnect/Python": [
-      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb"
+      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
     ],
     "QuantConnect/projects/Research-Executor": [
       "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",
@@ -93,7 +93,7 @@
       "QuantConnect/projects/Research-Executor/runner.ipynb"
     ],
     "QuantConnect/research": [
-      "QuantConnect/research/research_fifty_two_week_high.ipynb"
+      "QuantConnect/research/QCResearch-05-Fifty-Two-Week-High-Python.ipynb"
     ],
     "RL": [
       "RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",

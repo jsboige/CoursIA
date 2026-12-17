@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 811c873fd6f96a094218a2f4db861128f2d328d4
+csharp_sha: 2acc900fce45adb75c9b529daa672d49adc78f8c
+content_python_sha: 2ad0caeb0bb00128d8ff3b79747f48867a232ccb7219616cea08dead4320ac1c
+content_csharp_sha: 89b445800a8286fa91172775043476afc64225ed2669dddb1d6f57adb7088c2f
+reason: 'Renommage 18 -> 03c du capstone Metajeux (#31145) : chaque carnet a change
+  4 lignes, toutes de renommage ou de navigation (H1, lien vers le jumeau, chemins
+  papermill) ; aucune cellule de code ni sortie modifiee ; mouvement symetrique des
+  deux cotes, comparaison structurelle impossible car la base ne portait pas ces chemins.'
+audit_kind: manual

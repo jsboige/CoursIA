@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: 345d22d190aa1681c64e6790e37fd27d03d9e7af
+csharp_sha: 44322a9469285e7f07375ab84c340fe247170600
+content_python_sha: 57cd8a7443726ec6089e6b1d795a469d933a4f2f06d9f702f51787a1323d50cc
+content_csharp_sha: 2cd16c7a39ef4f77b0b7d0720b262012120b431feb4194f8907363ee997ed89e
+reason: re-exec C# poste de reference (0 erreur); delta vs jumeau Python = bannieres
+  versions .NET/NumPy + CRLF uniquement; sources pedagogiques byte-identiques, parite
+  semantique confirme par re-lecture
+audit_kind: manual

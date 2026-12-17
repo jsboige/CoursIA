@@ -4,9 +4,9 @@ pagetitle: "QuantConnect AI Trading - Série Éducative CoursIA"
 
 <!-- CATALOG-STATUS
 series: QuantConnect
-pedagogical_count: 136
-breakdown: Python=72, projects=49, kelly_lean=9, ML-Training-Pipeline=4, CSharp=2
-maturity: BETA=93, DRAFT=35, ALPHA=7, TEMPLATE=1
+pedagogical_count: 138
+breakdown: Python=72, projects=49, kelly_lean=11, ML-Training-Pipeline=4, CSharp=2
+maturity: BETA=95, DRAFT=35, ALPHA=7, TEMPLATE=1
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
@@ -30,34 +30,34 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 
 | # | Carnet | Durée | Ce qu'on y apprend | Pour approfondir |
 |---|--------|------|--------------------|------------------|
-| 01 | [QC-Py-01-Setup](Python/QC-Py-01-Setup.ipynb) | 45 min | Compte QC, premier backtest cloud, architecture LEAN | |
-| 02 | [QC-Py-02-Platform-Fundamentals](Python/QC-Py-02-Platform-Fundamentals.ipynb) | 60 min | Cycle de vie `QCAlgorithm`, `Initialize`/`OnData`, croisement de moyennes mobiles | |
-| 03 | [QC-Py-03-Data-Management](Python/QC-Py-03-Data-Management.ipynb) | 75 min | History API, normalisation des données, consolidators, multi-timeframe | |
-| 04 | [QC-Py-04-Research-Workflow](Python/QC-Py-04-Research-Workflow.ipynb) | 75 min | QuantBook, intégration pandas, transition notebook vers algorithme | |
-| 05 | [QC-Py-05-Universe-Selection](Python/QC-Py-05-Universe-Selection.ipynb) | 75 min | Sélection dynamique d'univers, coarse/fine, rebalancement | [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski.ipynb) |
-| 06 | [QC-Py-06-Options-Trading](Python/QC-Py-06-Options-Trading.ipynb) | 75 min | Chaînes d'options, grecques, covered calls, protective puts | [06b — valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) |
-| 07 | [QC-Py-07-Futures-Forex](Python/QC-Py-07-Futures-Forex.ipynb) | 75 min | Contrats à terme, rollover, paires Forex, levier | |
-| 08 | [QC-Py-08-Multi-Asset-Strategies](Python/QC-Py-08-Multi-Asset-Strategies.ipynb) | 75 min | Portefeuille Equity + Options + Futures, corrélations | |
-| 09 | [QC-Py-09-Order-Types](Python/QC-Py-09-Order-Types.ipynb) | 75 min | Market, Limit, Stop, Stop-Limit, ordres combinés | |
-| 10 | [QC-Py-10-Risk-Portfolio-Management](Python/QC-Py-10-Risk-Portfolio-Management.ipynb) | 90 min | Position sizing (Kelly, fixed fractional), stop-loss, take-profit | |
-| 11 | [QC-Py-11-Technical-Indicators](Python/QC-Py-11-Technical-Indicators.ipynb) | 75 min | Indicateurs intégrés, indicateurs custom, génération de signaux | |
-| 12 | [QC-Py-12-Backtesting-Analysis](Python/QC-Py-12-Backtesting-Analysis.ipynb) | 75 min | Métriques de performance (Sharpe, Sortino, max drawdown), courbe d'équité | [12b — validité statistique d'un backtest](Python/QC-Py-12b-Backtest-Validity.ipynb) |
-| 13 | [QC-Py-13-Alpha-Models](Python/QC-Py-13-Alpha-Models.ipynb) | 75 min | Algorithm Framework, modèles Alpha, insights | |
-| 14 | [QC-Py-14-Portfolio-Construction-Execution](Python/QC-Py-14-Portfolio-Construction-Execution.ipynb) | 90 min | Modèles de construction de portefeuille, d'exécution, de risque | [14b — liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs.ipynb) |
-| 15 | [QC-Py-15-Parameter-Optimization](Python/QC-Py-15-Parameter-Optimization.ipynb) | 75 min | Grilles de paramètres, cibles d'optimisation, prévention de l'overfitting | |
-| 16 | [QC-Py-16-Alternative-Data](Python/QC-Py-16-Alternative-Data.ipynb) | 75 min | NewsAPI, fundamentals, sources de données custom | |
-| 17 | [QC-Py-17-Sentiment-Analysis](Python/QC-Py-17-Sentiment-Analysis.ipynb) | 75 min | Scoring de sentiment (TextBlob, VADER), agrégation de news | |
-| 18 | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | 90 min | Extraction de features, labellisation, train/test split, importance | |
-| 19 | [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
-| 20 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
-| 21 | [QC-Py-21-Portfolio-Optimization-ML](Python/QC-Py-21-Portfolio-Optimization-ML.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
-| 22 | [QC-Py-22-Deep-Learning-LSTM](Python/QC-Py-22-Deep-Learning-LSTM.ipynb) | 90 min | Architectures de séries temporelles (LSTM, Transformers, DLinear), fenêtres glissantes, baseline DLinear en PyTorch | [22b — TimeMixer et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb), [22c — Substrats de régime](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) |
-| 23 | [QC-Py-23-State-Space-Models](Python/QC-Py-23-State-Space-Models.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) |
-| 24 | [QC-Py-24-Autoencoders-Anomaly](Python/QC-Py-24-Autoencoders-Anomaly.ipynb) | 75 min | Autoencodeurs pour détection d'anomalies et changement de régime | |
-| 25 | [QC-Py-25-Reinforcement-Learning](Python/QC-Py-25-Reinforcement-Learning.ipynb) | 90 min | Agents PPO/DQN, Stable-Baselines3, environnement Gym custom | |
-| 26 | [QC-Py-26-LLM-Trading-Signals](Python/QC-Py-26-LLM-Trading-Signals.ipynb) | 90 min | APIs OpenAI/Anthropic, prompt engineering, signaux LLM + indicateurs | |
-| 27 | [QC-Py-27-Production-Deployment](Python/QC-Py-27-Production-Deployment.ipynb) | 75 min | Paper trading, passage en live, monitoring, déploiement | |
-| 28 | [QC-Py-28-Market-Regime-Detection](Python/QC-Py-28-Market-Regime-Detection.ipynb) | 75 min | HMM, détection de régime, allocation adaptative | |
+| 01 | [QC-Py-01-Setup-Python](Python/QC-Py-01-Setup-Python.ipynb) | 45 min | Compte QC, premier backtest cloud, architecture LEAN | |
+| 02 | [QC-Py-02-Platform-Fundamentals-Python](Python/QC-Py-02-Platform-Fundamentals-Python.ipynb) | 60 min | Cycle de vie `QCAlgorithm`, `Initialize`/`OnData`, croisement de moyennes mobiles | |
+| 03 | [QC-Py-03-Data-Management-Python](Python/QC-Py-03-Data-Management-Python.ipynb) | 75 min | History API, normalisation des données, consolidators, multi-timeframe | |
+| 04 | [QC-Py-04-Research-Workflow-Python](Python/QC-Py-04-Research-Workflow-Python.ipynb) | 75 min | QuantBook, intégration pandas, transition notebook vers algorithme | |
+| 05 | [QC-Py-05-Universe-Selection-Python](Python/QC-Py-05-Universe-Selection-Python.ipynb) | 75 min | Sélection dynamique d'univers, coarse/fine, rebalancement | [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski-Python.ipynb) |
+| 06 | [QC-Py-06-Options-Trading-Python](Python/QC-Py-06-Options-Trading-Python.ipynb) | 75 min | Chaînes d'options, grecques, covered calls, protective puts | [06b — valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) |
+| 07 | [QC-Py-07-Futures-Forex-Python](Python/QC-Py-07-Futures-Forex-Python.ipynb) | 75 min | Contrats à terme, rollover, paires Forex, levier | |
+| 08 | [QC-Py-08-Multi-Asset-Strategies-Python](Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb) | 75 min | Portefeuille Equity + Options + Futures, corrélations | |
+| 09 | [QC-Py-09-Order-Types-Python](Python/QC-Py-09-Order-Types-Python.ipynb) | 75 min | Market, Limit, Stop, Stop-Limit, ordres combinés | |
+| 10 | [QC-Py-10-Risk-Portfolio-Management-Python](Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb) | 90 min | Position sizing (Kelly, fixed fractional), stop-loss, take-profit | |
+| 11 | [QC-Py-11-Technical-Indicators-Python](Python/QC-Py-11-Technical-Indicators-Python.ipynb) | 75 min | Indicateurs intégrés, indicateurs custom, génération de signaux | |
+| 12 | [QC-Py-12-Backtesting-Analysis-Python](Python/QC-Py-12-Backtesting-Analysis-Python.ipynb) | 75 min | Métriques de performance (Sharpe, Sortino, max drawdown), courbe d'équité | [12b — validité statistique d'un backtest](Python/QC-Py-12b-Backtest-Validity-Python.ipynb) |
+| 13 | [QC-Py-13-Alpha-Models-Python](Python/QC-Py-13-Alpha-Models-Python.ipynb) | 75 min | Algorithm Framework, modèles Alpha, insights | |
+| 14 | [QC-Py-14-Portfolio-Construction-Execution-Python](Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) | 90 min | Modèles de construction de portefeuille, d'exécution, de risque | [14b — liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) |
+| 15 | [QC-Py-15-Parameter-Optimization-Python](Python/QC-Py-15-Parameter-Optimization-Python.ipynb) | 75 min | Grilles de paramètres, cibles d'optimisation, prévention de l'overfitting | |
+| 16 | [QC-Py-16-Alternative-Data-Python](Python/QC-Py-16-Alternative-Data-Python.ipynb) | 75 min | NewsAPI, fundamentals, sources de données custom | |
+| 17 | [QC-Py-17-Sentiment-Analysis-Python](Python/QC-Py-17-Sentiment-Analysis-Python.ipynb) | 75 min | Scoring de sentiment (TextBlob, VADER), agrégation de news | |
+| 18 | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | 90 min | Extraction de features, labellisation, train/test split, importance | |
+| 19 | [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
+| 20 | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
+| 21 | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
+| 22 | [QC-Py-22-Deep-Learning-LSTM-Python](Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | 90 min | Architectures de séries temporelles (LSTM, Transformers, DLinear), fenêtres glissantes, baseline DLinear en PyTorch | [22b — TimeMixer et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb), [22c — Substrats de régime](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) |
+| 23 | [QC-Py-23-State-Space-Models-Python](Python/QC-Py-23-State-Space-Models-Python.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) |
+| 24 | [QC-Py-24-Autoencoders-Anomaly-Python](Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | 75 min | Autoencodeurs pour détection d'anomalies et changement de régime | |
+| 25 | [QC-Py-25-Reinforcement-Learning-Python](Python/QC-Py-25-Reinforcement-Learning-Python.ipynb) | 90 min | Agents PPO/DQN, Stable-Baselines3, environnement Gym custom | |
+| 26 | [QC-Py-26-LLM-Trading-Signals-Python](Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb) | 90 min | APIs OpenAI/Anthropic, prompt engineering, signaux LLM + indicateurs | |
+| 27 | [QC-Py-27-Production-Deployment-Python](Python/QC-Py-27-Production-Deployment-Python.ipynb) | 75 min | Paper trading, passage en live, monitoring, déploiement | |
+| 28 | [QC-Py-28-Market-Regime-Detection-Python](Python/QC-Py-28-Market-Regime-Detection-Python.ipynb) | 75 min | HMM, détection de régime, allocation adaptative | |
 
 Temps de lecture du parcours principal : 36 h 15 au total — fondations 4 h 15, univers et classes d'actifs 5 h, trading avancé et gestion du risque 5 h 15, Algorithm Framework 4 h, données alternatives et préparation ML 4 h, machine learning classique 4 h, deep learning 4 h 15, IA avancée et production 5 h 30. Les compléments de la section [Approfondissements](#approfondissements) s'ajoutent selon la voie choisie.
 
@@ -85,44 +85,44 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 
 | Carnet | Rattaché à | Ce qu'on y apprend |
 |--------|------------|--------------------|
-| [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski.ipynb) | Palier 05 | Les neuf sous-scores du F-Score sur données réelles, convention de datation, critique de liquidité, variance d'un petit univers |
-| [06b — Valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb) | Palier 06 | Les trois moteurs de valorisation reconstruits à la main, put américain, asiatique arithmétique, variables de contrôle |
+| [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski-Python.ipynb) | Palier 05 | Les neuf sous-scores du F-Score sur données réelles, convention de datation, critique de liquidité, variance d'un petit univers |
+| [06b — Valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) | Palier 06 | Les trois moteurs de valorisation reconstruits à la main, put américain, asiatique arithmétique, variables de contrôle |
 | [06b C# — Valorisation from scratch (jumeau .NET)](CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb) | Palier 06 | Les mêmes trois moteurs de valorisation en C#/.NET — Black-Scholes à fonction normale implémentée depuis le bas, arbre CRR, Monte-Carlo — et les mêmes chiffres, en BCL pur sans package |
-| [12b — Backtest Validity](Python/QC-Py-12b-Backtest-Validity.ipynb) | Palier 12 | Erreur-type du Sharpe (Lo 2002), PSR (Bailey et López de Prado 2012) et ses pièges de saisie, signification statistique d'un backtest |
+| [12b — Backtest Validity](Python/QC-Py-12b-Backtest-Validity-Python.ipynb) | Palier 12 | Erreur-type du Sharpe (Lo 2002), PSR (Bailey et López de Prado 2012) et ses pièges de saisie, signification statistique d'un backtest |
 | [12b C# — Validité du backtest (jumeau .NET)](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) | Palier 12 | Les mêmes tests de validité en C#/.NET — erreur-type du Sharpe, PSR et ses pièges de saisie, surapprentissage, fenêtre ouverte — avec les mêmes chiffres analytiques, en BCL pur sans package ; le carnet lit en plus dans la source de LEAN le seuil de référence que le moteur applique réellement |
-| [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
+| [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
 | [20b — De la prédiction au signal](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Palier 20 | Seuil de signal, rendement brut et net de coûts, cadran de régime, stratégie QuantConnect de référence |
 | [20c — Ancrage canonique, mesuré](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | Palier 20 | Linéaire, arbres et réseau sous walk-forward, multi-graines et Diebold-Mariano, contrôle négatif, net de coûts, confrontés à Gu, Kelly et Xiu |
 | [22b — TimeMixer, comparaison et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Palier 22 | TimeMixer face à DLinear sur le même protocole, contrôle CPU contre GPU, intégration QuantConnect (ObjectStore, alpha model) |
 | [22c — Le classement dépend-il du substrat ?](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | Palier 22 | Cadran de régime, trois substrats et quatre graines face à la prévision naïve, régime à cible directement prévisible |
-| [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
-| [23c — TimesFM foundation models](Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Palier 23 | Modèle de fondation zéro-shot (TimesFM), univarié/multivarié/covariables, quantiles |
-| [28b — Macro et cycles](Python/QC-Py-28b-Macro-Cycle-Regimes.ipynb) | Palier 28 | Diagnostic composite borné, des indicateurs macro vers un budget de risque |
-| [28c — Prétraitement de facteurs](Python/QC-Py-28c-Factor-Preprocessing-Regime.ipynb) | Palier 28 | Prétraitement FFD, standardisation, ACP pour la détection de régime, comparaison à la classe majoritaire |
-| [29 — Valorisation de dérivés](Python/QC-Py-29-Derivatives-Valuation.ipynb) | Paliers 06 et 10 | Black-Scholes, arbre binomial CRR et Monte-Carlo sur le même contrat : précision, convergence, flexibilité, coût, liquidité |
+| [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
+| [23c — TimesFM foundation models](Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb) | Palier 23 | Modèle de fondation zéro-shot (TimesFM), univarié/multivarié/covariables, quantiles |
+| [28b — Macro et cycles](Python/QC-Py-28b-Macro-Cycle-Regimes-Python.ipynb) | Palier 28 | Diagnostic composite borné, des indicateurs macro vers un budget de risque |
+| [28c — Prétraitement de facteurs](Python/QC-Py-28c-Factor-Preprocessing-Regime-Python.ipynb) | Palier 28 | Prétraitement FFD, standardisation, ACP pour la détection de régime, comparaison à la classe majoritaire |
+| [29 — Valorisation de dérivés](Python/QC-Py-29-Derivatives-Valuation-Python.ipynb) | Paliers 06 et 10 | Black-Scholes, arbre binomial CRR et Monte-Carlo sur le même contrat : précision, convergence, flexibilité, coût, liquidité |
 
 ### Entraînement de modèles (checkpoints)
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-30-LSTM-Training](Python/QC-Py-30-LSTM-Training.ipynb) | Entraînement complet d'un LSTM avec checkpoints PyTorch |
-| [QC-Py-31-Transformer-Training](Python/QC-Py-31-Transformer-Training.ipynb) | Entraînement complet d'un Transformer avec checkpoints PyTorch |
-| [QC-Py-32-RL-DQN-Trading](Python/QC-Py-32-RL-DQN-Trading.ipynb) | Entraînement d'un agent DQN avec checkpoints PyTorch |
+| [QC-Py-30-LSTM-Training-Python](Python/QC-Py-30-LSTM-Training-Python.ipynb) | Entraînement complet d'un LSTM avec checkpoints PyTorch |
+| [QC-Py-31-Transformer-Training-Python](Python/QC-Py-31-Transformer-Training-Python.ipynb) | Entraînement complet d'un Transformer avec checkpoints PyTorch |
+| [QC-Py-32-RL-DQN-Trading-Python](Python/QC-Py-32-RL-DQN-Trading-Python.ipynb) | Entraînement d'un agent DQN avec checkpoints PyTorch |
 
 ### Reinforcement Learning avancé
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-33-RL-PPO-Trading](Python/QC-Py-33-RL-PPO-Trading.ipynb) | Proximal Policy Optimization, clipped surrogate, Stable-Baselines3 |
-| [QC-Py-34-RL-SAC-A2C-Trading](Python/QC-Py-34-RL-SAC-A2C-Trading.ipynb) | Soft Actor-Critic et A2C, comparatif d'algorithmes RL |
-| [QC-Py-35-RL-Portfolio-Construction](Python/QC-Py-35-RL-Portfolio-Construction.ipynb) | RL pour l'allocation multi-actifs sous contraintes de risque |
+| [QC-Py-33-RL-PPO-Trading-Python](Python/QC-Py-33-RL-PPO-Trading-Python.ipynb) | Proximal Policy Optimization, clipped surrogate, Stable-Baselines3 |
+| [QC-Py-34-RL-SAC-A2C-Trading-Python](Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | Soft Actor-Critic et A2C, comparatif d'algorithmes RL |
+| [QC-Py-35-RL-Portfolio-Construction-Python](Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | RL pour l'allocation multi-actifs sous contraintes de risque |
 
 ### Paper trading
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-40-PaperTrading-Binance](Python/QC-Py-40-PaperTrading-Binance.ipynb) | Paper trading crypto via Binance |
-| [QC-Py-41-PaperTrading-IBKR](Python/QC-Py-41-PaperTrading-IBKR.ipynb) | Paper trading via Interactive Brokers |
+| [QC-Py-40-PaperTrading-Binance-Python](Python/QC-Py-40-PaperTrading-Binance-Python.ipynb) | Paper trading crypto via Binance |
+| [QC-Py-41-PaperTrading-IBKR-Python](Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb) | Paper trading via Interactive Brokers |
 
 ### Recherche
 
@@ -130,37 +130,37 @@ Ces carnets portent chacun une question de recherche avec protocole complet (wal
 
 | Carnet | Question et verdict |
 |--------|---------------------|
-| [QC-Py-42-Alpha-Mining-Evolution](Python/QC-Py-42-Alpha-Mining-Evolution.ipynb) | Un moteur de recherche peut-il **produire** des alphas plausibles ? Évolution génétique d'expressions et bras LLM au même budget : l'évolution passe la conjonction (`BEATS` net de frais), le bras LLM, plus précis au quotidien mais plus dispersé entre seeds, reste `INCONCLUSIVE` |
-| [QC-Py-43-Diffusion-Series-Synthetiques](Python/QC-Py-43-Diffusion-Series-Synthetiques.ipynb) | La diffusion synthétise-t-elle mieux qu'un bootstrap i.i.d. ? Oui sur le vol-clustering, sans égaler le réel ; l'augmentation de données reste `INCONCLUSIF` |
-| [QC-Py-44-Agent-Trading-Multi-LLM](Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb) | La délibération multi-agents bat-elle le single-shot ? Un cadre complet (débat bull/bear, mémoire) ne se décrète pas significatif : verdict `INCONCLUSIVE` — l'edge mesuré vient de la précision, pas du biais |
-| [QC-Py-45-Noyau-Risque-Deterministe](Python/QC-Py-45-Noyau-Risque-Deterministe.ipynb) | Un noyau de risque déterministe réduit-il le drawdown sans coûter de rendement ? Verdict `BEATS` sur le drawdown contre les deux témoins ; sur ces ETF, ce sont les stops qui font le travail |
-| [QC-Py-46-External-Etalon-FinanceBench](Python/QC-Py-46-External-Etalon-FinanceBench.ipynb) | Que mesure un étalon externe ? Le même modèle s'effondre de 92,1 % à 25,0 % sans le cadre — l'étalon mesure la compétence du pipeline, pas la question seule |
+| [QC-Py-42-Alpha-Mining-Evolution-Python](Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb) | Un moteur de recherche peut-il **produire** des alphas plausibles ? Évolution génétique d'expressions et bras LLM au même budget : l'évolution passe la conjonction (`BEATS` net de frais), le bras LLM, plus précis au quotidien mais plus dispersé entre seeds, reste `INCONCLUSIVE` |
+| [QC-Py-43-Diffusion-Series-Synthetiques-Python](Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb) | La diffusion synthétise-t-elle mieux qu'un bootstrap i.i.d. ? Oui sur le vol-clustering, sans égaler le réel ; l'augmentation de données reste `INCONCLUSIF` |
+| [QC-Py-44-Agent-Trading-Multi-LLM-Python](Python/QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | La délibération multi-agents bat-elle le single-shot ? Un cadre complet (débat bull/bear, mémoire) ne se décrète pas significatif : verdict `INCONCLUSIVE` — l'edge mesuré vient de la précision, pas du biais |
+| [QC-Py-45-Noyau-Risque-Deterministe-Python](Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Un noyau de risque déterministe réduit-il le drawdown sans coûter de rendement ? Verdict `BEATS` sur le drawdown contre les deux témoins ; sur ces ETF, ce sont les stops qui font le travail |
+| [QC-Py-46-External-Etalon-FinanceBench-Python](Python/QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Que mesure un étalon externe ? Le même modèle s'effondre de 92,1 % à 25,0 % sans le cadre — l'étalon mesure la compétence du pipeline, pas la question seule |
 
 ### Stratégies déployées sur QC Cloud
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-Cloud-01-FinBERT-Sentiment](Python/QC-Py-Cloud-01-FinBERT-Sentiment.ipynb) | Sentiment financier par FinBERT |
-| [QC-Py-Cloud-02-ML-Classification](Python/QC-Py-Cloud-02-ML-Classification.ipynb) | Classification ML de signaux |
-| [QC-Py-Cloud-03-Risk-Parity](Python/QC-Py-Cloud-03-Risk-Parity.ipynb) | Parité des risques |
-| [QC-Py-Cloud-03b-RiskParity-Composite](Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb) | Parité des risques en composite |
-| [QC-Py-Cloud-04-MeanReversion](Python/QC-Py-Cloud-04-MeanReversion.ipynb) | Retour à la moyenne |
-| [QC-Py-Cloud-05-MLP-Forecasting](Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb) | Prévision par perceptron multicouche |
-| [QC-Py-Cloud-06-PCA-StatArb](Python/QC-Py-Cloud-06-PCA-StatArb.ipynb) | Arbitrage statistique par ACP |
-| [QC-Py-Cloud-07-TemporalCNN](Python/QC-Py-Cloud-07-TemporalCNN.ipynb) | CNN temporel |
-| [QC-Py-Cloud-08-ValueFactor-ZScore](Python/QC-Py-Cloud-08-ValueFactor-ZScore.ipynb) | Facteur value par z-scores |
-| [QC-Py-Cloud-09-OptionWheel](Python/QC-Py-Cloud-09-OptionWheel.ipynb) | Wheel d'options (pédagogie du risque) |
-| [QC-Py-Cloud-10-RL-DQN-Trading](Python/QC-Py-Cloud-10-RL-DQN-Trading.ipynb) | RL DQN avancé |
-| [QC-Py-Cloud-11-RegimeSwitching](Python/QC-Py-Cloud-11-RegimeSwitching.ipynb) | Changement de régime |
-| [QC-Py-Cloud-12-SectorRotation-Momentum](Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb) | Rotation sectorielle et momentum multi-actifs |
-| [QC-Py-Cloud-13-VolTargeting](Python/QC-Py-Cloud-13-VolTargeting.ipynb) | Ciblage de volatilité |
-| [QC-Py-Cloud-14-DualMomentum](Python/QC-Py-Cloud-14-DualMomentum.ipynb) | Dual momentum |
+| [QC-Py-Cloud-01-FinBERT-Sentiment-Python](Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | Sentiment financier par FinBERT |
+| [QC-Py-Cloud-02-ML-Classification-Python](Python/QC-Py-Cloud-02-ML-Classification-Python.ipynb) | Classification ML de signaux |
+| [QC-Py-Cloud-03-Risk-Parity-Python](Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | Parité des risques |
+| [QC-Py-Cloud-03b-RiskParity-Composite-Python](Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) | Parité des risques en composite |
+| [QC-Py-Cloud-04-MeanReversion-Python](Python/QC-Py-Cloud-04-MeanReversion-Python.ipynb) | Retour à la moyenne |
+| [QC-Py-Cloud-05-MLP-Forecasting-Python](Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Prévision par perceptron multicouche |
+| [QC-Py-Cloud-06-PCA-StatArb-Python](Python/QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | Arbitrage statistique par ACP |
+| [QC-Py-Cloud-07-TemporalCNN-Python](Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | CNN temporel |
+| [QC-Py-Cloud-08-ValueFactor-ZScore-Python](Python/QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) | Facteur value par z-scores |
+| [QC-Py-Cloud-09-OptionWheel-Python](Python/QC-Py-Cloud-09-OptionWheel-Python.ipynb) | Wheel d'options (pédagogie du risque) |
+| [QC-Py-Cloud-10-RL-DQN-Trading-Python](Python/QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | RL DQN avancé |
+| [QC-Py-Cloud-11-RegimeSwitching-Python](Python/QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Changement de régime |
+| [QC-Py-Cloud-12-SectorRotation-Momentum-Python](Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | Rotation sectorielle et momentum multi-actifs |
+| [QC-Py-Cloud-13-VolTargeting-Python](Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb) | Ciblage de volatilité |
+| [QC-Py-Cloud-14-DualMomentum-Python](Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb) | Dual momentum |
 
 ### Gestion des datasets
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-Dataset-Workflow](Python/QC-Py-Dataset-Workflow.ipynb) | Workflow de gestion des datasets QuantConnect |
+| [QC-Py-Outils-01-Dataset-Workflow-Python](Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | Workflow de gestion des datasets QuantConnect |
 
 ## Sous-séries du dossier
 

@@ -1,0 +1,17 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: bb90319937210b32aec41815e311f51c4dc86a77
+csharp_sha: 3ae531e947c512e816a152951243ca329f66ae19
+content_python_sha: 0770f29bc08848a0d70781731e81e6454c61d4624c7fd83d12a9fb5cf49c6c7f
+content_csharp_sha: b416179c27f63d3ae52e054bf9e2c9f9b0f74e3d70364be10e78463efd1495ef
+reason: 'Relise les deux cotes a la tete de fix/17692-211e-twin-claims : Q1 epigraphe
+  (py 4a8a2c67 / cs 792327a3) edité par cette lane des DEUX cotes, contenu identique
+  (epigraphe l1, 1200 variables canoniques, compte de cones 200=1000=0, artefact de
+  seuil). Lecture §9 (py eabb250c / cs 62dd94cb) : divergence de mesure ASSUMEE —
+  le cote C# dit ce que SES tableaux mesurent (ISTA plus lent que le conique côté
+  .NET : 1,691s vs 0,488s, ×3,47/2,08/1,82 ; asymetrie du pont Python.NET documentee),
+  le cote Python garde SES mesures (sklearn+ISTA ecrasent, ratios 77/50/28). Conforme
+  a known_differences no2 de la fiche (temps non comparables, cout du pont). La variation
+  DIVERGENTE depuis l''audit du 2026-12-08 est donc re-expliquée cellule par cellule,
+  pas de desynchronisation de claims.'
+audit_kind: manual

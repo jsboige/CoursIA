@@ -1,0 +1,9 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: b6f6beefe5d1fc9a190cb195518da75c24190dd1
+csharp_sha: 43b8a4e741e1e1a54c3af5c0ab39c43725401228
+content_python_sha: dc4afc46535b040017cc9727766babcb8dcd77fec48717ed1809d591720cb65b
+content_csharp_sha: b9dc688ace5a445dc9e3b671955d75bf8dc12301e5438084d4a61390eb233fb3
+reason: 'port de la digestion TP2 G07 cote C# (#31338) : memes exemples guides et
+  3 exercices, carnet re-execute'
+audit_kind: manual

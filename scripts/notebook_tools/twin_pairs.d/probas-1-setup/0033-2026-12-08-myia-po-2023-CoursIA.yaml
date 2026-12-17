@@ -1,0 +1,24 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 859d0c2c6123737f0ae465061984cea7cb6e2fce
+csharp_sha: 9ca98ada095a5c800d02d9acf24b0c87ca2cee94
+content_python_sha: cee44c367a4e3de56600edc04b1decdd0cc75daf5161de649ce09069088a7b45
+content_csharp_sha: ccb9f087c37a2e02fa954cfc0f305d55cdafc67b64bb1f164522df41061f225e
+reason: 'Lecture des deux carnets à la tête de la PR (intégration de la PR étudiante
+  #31005). Côté C# seul (Infer-01-Setup) : l''exercice 10 « Lancer de Deux Dés » devient
+  un exemple guidé crédité (énoncé, résolution Infer.NET conservée, lecture des valeurs
+  mesurées), suivi d''un exercice de remplacement laissé non résolu (observer la somme
+  couple les deux dés). Deux cellules d''origine sont réécrites (le titre de section
+  et le stub d''exercice, qui reçoit la résolution) et trois cellules sont ajoutées
+  ; les trente-neuf autres gardent leur source et leur ordre. 41 -> 44 cellules, 12
+  -> 13 cellules de code, execution_count 1..13, 0 erreur, carnet réexécuté de bout
+  en bout. Hors la cellule résolue, les sorties des onze autres cellules de code sont
+  inchangées hormis des durées dans l''une d''elles et la version de Graphviz annoncée
+  dans deux autres (14.1.2 -> 16.0.0, environnement du siège d''exécution). Côté Python
+  (PyMC-01-Setup) inchangé : 34 cellules, 14 cellules de code ; il garde ses trois
+  exercices non résolus (influence du prior, pièce éparse, pièce biaisée inconnue)
+  et n''a pas d''exercice des deux dés : le côté C# seul portait déjà cette section
+  sur main, l''écart n''est pas créé par cette PR. Le socle commun (lancer de deux
+  pièces, pièce biaisée, workflow en trois étapes, comparaison des moteurs) est inchangé
+  des deux côtés ; l''écart porte sur les exercices seulement.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: myia-po-2024:CoursIA-2
+python_sha: 93325026a9db8201ae91db4c6e017d365606e33b
+csharp_sha: ec97e5a363cd51c8d1d052955c0abd48f530c61b
+content_python_sha: 7047473cbfedcf2711eec6b20535e892979d7a6899f5fee8d7f9f2b6cad88911
+content_csharp_sha: 3bbae4f71f97cce38f8def2916433554ea47377cff44093b1a50190f1f986c16
+reason: Lecture humaine des deux cotes de la paire. Le jumeau Python porte deja la
+  forme gras non-titre Attention en cellule 9 ; le jumeau C# portait un titre Attention,
+  bloque par la garde MD hierarchy HINT-AS-HEADING. Edition markdown du seul cote
+  C# pour aligner sur la forme du jumeau Python. Delta structurel mesure au fingerprint
+  - aucune cellule ajoutee ou retiree, aucun code, aucun markdown, aucun exercice,
+  aucune sortie modifiee ; seule suppression du titre Attention.
+audit_kind: manual

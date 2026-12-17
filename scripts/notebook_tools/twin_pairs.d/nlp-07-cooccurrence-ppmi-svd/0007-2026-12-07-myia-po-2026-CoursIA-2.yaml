@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA-2
+python_sha: 8f2243f3b73a8898ca003dbb9d734999b3ca08d9
+csharp_sha: 74b18ac739bd6b73ab44ecf01613fd76f036f6ac
+content_python_sha: 414dbeeba905528c59622f2c16202a705fcaea095f0de44d750eab534bb112ac
+content_csharp_sha: 914b2451a202c1255d99217339e1a72ebfbf873c18556ec1091c44fb08a5f456
+reason: 'Relu les cellules markdown Python et C# du carnet 07 : le produit scalaire
+  est défini et relié au calcul du cosinus dans les deux implémentations; le logarithme
+  naturel de PMI/PPMI est explicité avec les cas rapport observé/attendu. Seules les
+  cellules markdown ont changé; sorties et cellules code intactes.'
+audit_kind: manual

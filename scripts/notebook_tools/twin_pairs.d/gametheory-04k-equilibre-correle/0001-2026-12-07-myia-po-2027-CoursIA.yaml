@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2027:CoursIA
+python_sha: ed73cb2efbe31ad28ac2c93b79e4d3ca765a40e7
+csharp_sha: d2387b1f34ea5374ec9c6dd130920dece617f68a
+content_python_sha: 3fa43b4185986190c41c763f905628106063b8743df18794f23412028217e842
+content_csharp_sha: 6bd8c18d183576e0e58770fe277db7d3cbb5ef93eb803101f94fe4f8a66584f1
+reason: 'lecture des deux carnets le 2026-12-07 : section 6 du polytope presente cote
+  Python (3 cellules) et absente cote C#, ecart declare au registre ; solveurs scipy
+  linprog contre Google.OrTools.LinearSolver, exercices 1 a 3 des deux cotes'
+audit_kind: manual

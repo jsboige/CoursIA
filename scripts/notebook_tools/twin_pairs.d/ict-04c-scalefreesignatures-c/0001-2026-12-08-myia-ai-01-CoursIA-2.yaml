@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: fe3e219e039e27e9e4fee18b837aa1bdcd7420bd
+csharp_sha: e49fedd5c9680834e9790ee45545e7e5acbfeea5
+content_python_sha: 983fd9c10190e2bd34c15f2473ef27414ad2509bb688579f9aa8665f020dd41e
+content_csharp_sha: ed43b77b435d4e4af3627103dc14a9ce74810218aefa1a28c4ee6ccce5eef847
+reason: 'Premiere attestation de la paire : lecture des deux cotes (carnets Python
+  et C#), execution integrale .net-csharp a 0 erreur, et confrontation de chaque valeur
+  affichee par la source avec l assertion executable du jumeau (exposant, KS, rapport
+  R, xmin, p-valeur de bootstrap, effectifs de tri, empreinte de l echantillon mystere,
+  taux des quatre portes de degenerescence) -- toutes conformes.'
+audit_kind: manual

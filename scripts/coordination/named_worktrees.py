@@ -1,7 +1,7 @@
 """#23500 (remède 2) — la jambe « worktrees nommés » (L1356).
 
 Extraite de `scripts/pick_idle_grain.py` : le cliquet de taille des scripts
-(`scripts/ci/script_size_ceilings.json`) exige que le gros du bloc sorte du
+(`scripts/ci/script_size_ceilings.d/`) exige que le gros du bloc sorte du
 script de 16 000 lignes — précédent :
 `scripts/coordination/tapis_qualification_fil.py`, extrait de
 `scripts/check_lane_claim.py` (#27242).

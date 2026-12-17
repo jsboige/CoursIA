@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/nit_why_alive.py",
+  "lines": 480,
+  "note": "Diagnostic de survie d'un nit de B.0 (#28924) : libelle de chaque refus de `_lift_eligible` (12 cles), nature de la reserve telle que `_lift_eligible` la lit, et une ligne par reponse candidate avec TOUTES les conditions qu'elle echoue (trois surfaces : phrases de levee, re-reviews APPROVED, renvois a une issue de suivi). Module NEUF, cree le 27/11 : il porte son propre plafond (480 lignes) pour que le diagnostic puisse grossir sans faire grossir l'organe (modele nit_markers #27882, nit_rapport #27874). Couplage : les collaborateurs de l'organe sont resolus au moment de l'appel a travers un proxy LIVE de ses globales (`_FunnelHost(globals())`, meme montage que le funnel #27319) -- les monkeypatchs des tests passent ; `_lift_eligible`, imbriquee dans `analyse`, voyage dans le contexte. Aucun booleen de l'organe ne lit ses sorties : les deux cles `reserve_nature` et `why_alive` sont additives a l'entree de `blocking`, et une erreur du diagnostic s'y ecrit (`DIAGNOSTIC-INDISPONIBLE`) sans toucher au verdict."
+}

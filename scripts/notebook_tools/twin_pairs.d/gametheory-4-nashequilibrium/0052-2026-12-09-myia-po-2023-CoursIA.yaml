@@ -1,0 +1,9 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: c1068bc4c6fee296df825c5e3e46da957b1c9c3f
+csharp_sha: e83ab896d390942ef61dd6583ca81f3e7de773a0
+content_python_sha: 9906cc770adbca0a404f5b898e7d826f0a5888f195a873b611f41fda8a7da76f
+content_csharp_sha: 2618cb61e8f441778a3cb9a16043dc0b1a0b3982a4fa25d167ddfe694d109f7d
+reason: 'jeu fictif exact avec departage d''egalite declare (#31249) : mesures corrigees
+  et carnet re-execute'
+audit_kind: measured

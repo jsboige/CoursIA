@@ -47,7 +47,7 @@
           pattern: "Makespan RCPSP: (\\d+)"
           transform: int
         rust:
-          cell: 7
+          cell: 6
           pattern: "Makespan RCPSP: (\\d+)"
           transform: int
         csharp:
@@ -64,7 +64,7 @@
           pattern: "Total shifts: (\\d+)"
           transform: int
         rust:
-          cell: 13
+          cell: 11
           pattern: "Total shifts: (\\d+)"
           transform: int
         csharp:
@@ -81,7 +81,7 @@
           pattern: "Gap: ([0-9.]+)%"
           transform: float
         rust:
-          cell: 17
+          cell: 15
           pattern: "Gap: ([0-9.]+)%"
           transform: float
         csharp:
@@ -100,7 +100,7 @@
           pattern: "Borne inferieure \\(charge du job le plus charge\\) : (\\d+)"
           transform: int
         rust:
-          cell: 20
+          cell: 18
           pattern: "Borne inferieure \\(charge du job le plus charge\\) : (\\d+)"
           transform: int
         csharp:
@@ -118,7 +118,7 @@
           pattern: "Makespan SPT \\(heuristique seule\\)\\s*: (\\d+)"
           transform: int
         rust:
-          cell: 20
+          cell: 18
           pattern: "Makespan SPT \\(heuristique seule\\)\\s*: (\\d+)"
           transform: int
         csharp:

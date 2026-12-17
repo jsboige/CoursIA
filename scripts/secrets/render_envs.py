@@ -35,6 +35,14 @@ MODES
               NAMED (unmigrated, exit 1 only with --strict); an unreachable
               vault is UNKNOWN and never fails --check (doctor owns vault
               state).
+              When master.env is ABSENT (#17558 phase 6 -- the vault becomes
+              the master that fait foi), --check takes the VAULT as the
+              reference and compares the .env consumers against it: each
+              diverging key is NAMED (never a value, not even masked), the
+              declared secrets missing from the vault are named, and the
+              verdict is the same (exit 1 on drift). The vault is READ
+              here and NEVER written -- it stays a single-writer store
+              (cf #17558 phase 3).
   --strict    exit 1 when a SECRET key declared in SECRET_KEYS is absent
               from master.env (so a CI can distinguish "in sync" from
               "in sync on what I watch" -- a declared key that drifts can
@@ -211,7 +219,7 @@ SECRET_KEYS: frozenset[str] = frozenset({
     # COMFYUI_VIDEO_PASSWORD -> container env COMFYUI_PASSWORD.
     "COMFYUI_VIDEO_PASSWORD",
     # Qwen / ComfyUI-Login bearer token (#10265). Consumed by:
-    #   - MyIA.AI.Notebooks/GenAI/00-5-ComfyUI-Local-Test.ipynb cell as
+    #   - MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb cell as
     #     ``os.getenv("COMFYUI_API_TOKEN") or os.getenv("QWEN_API_TOKEN")``
     #   - scripts/genai-stack/core/auth_manager.py:281
     #   - scripts/genai-stack/_archive/utils/reconstruct_env.py:46 (legacy
@@ -392,6 +400,27 @@ def _vault_fingerprints():
     Import paresseux du module sibling : pykeepass est une dependance du
     coffre, pas de render_envs -- sans coffre, --check doit rester utilisable.
     """
+    values, reason = _vault_values()
+    if values is None:
+        return None, reason
+    try:
+        import agent_keyring
+    except ImportError as exc:  # pragma: no cover - garde deja couvert plus haut
+        return None, f"agent_keyring import ({type(exc).__name__})"
+    return {title: agent_keyring.fingerprint(val)
+            for title, val in values.items()}, None
+
+
+def _vault_values():
+    """(titre -> valeur stockee au coffre), ou (None, raison).
+
+    Jumeau "valeurs" de ``_vault_fingerprints`` : les valeurs restent en
+    memoire, ni affichees ni ecrites. Ce canal sert quand ``master.env`` est
+    ABSENT et que le coffre MyIA-Keys tient la reference (#17558 phase 6 :
+    le coffre devient le master principal qui fait foi) -- sans lui, l'ecart
+    entre le coffre et les consommateurs (.env) n'a aucun moyen d'etre
+    mesure.
+    """
     try:
         import agent_keyring
     except ImportError as exc:
@@ -402,12 +431,12 @@ def _vault_fingerprints():
         return None, f"coffre injoignable (agent_keyring exit {exc.code})"
     except Exception as exc:  # pragma: no cover - transport GDrive inattendu
         return None, f"coffre injoignable ({type(exc).__name__})"
-    fp: dict[str, str] = {}
+    values: dict[str, str] = {}
     for entry in agent_keyring.iter_entries(kp, None):
         title = (entry.title or "").strip()
         if title and entry.password:
-            fp[title] = agent_keyring.fingerprint(entry.password)
-    return fp, None
+            values[title] = entry.password
+    return values, None
 
 
 def _master_fingerprints(master: dict[str, str]) -> dict[str, str]:
@@ -604,15 +633,39 @@ def bootstrap() -> int:
 # sync: propagate master.env -> every .env
 # --------------------------------------------------------------------------- #
 def sync(check_only: bool, strict: bool = False) -> int:
-    if not MASTER_ENV.exists():
+    # Source de reference. Deux topologies, un seul organe :
+    #   * master.env present  -> master.env fait foi (topologie d'aujourd'hui) ;
+    #   * master.env ABSENT    -> le coffre MyIA-Keys prend le role de master
+    #     (#17558 phase 6 : le coffre devient la source unique qui fait foi).
+    # La seconde/topologie n'est ouverte qu'en --check : la propagation
+    # (ecriture de .env depuis le coffre) reste un geste d'ecrivain unique,
+    # reserve au proprietaire du coffre -- render_envs n'ecrit JAMAIS dans
+    # le coffre et n'ecrit pas non plus les .env depuis le coffre.
+    master_source = "master.env"
+    master: dict[str, str] = {}
+    if MASTER_ENV.exists():
+        master = read_env(MASTER_ENV)
+    elif check_only:
+        values, reason = _vault_values()
+        if values is None:
+            print(f"[X] {MASTER_ENV} not found and vault UNKNOWN ({reason}) -- "
+                  f"aucune reference pour verifier; cf. agent_keyring.py doctor.")
+            return 1
+        master = {k: v for k, v in values.items() if k in SECRET_KEYS}
+        master_source = "coffre MyIA-Keys"
+        print(f"[i] {MASTER_ENV} absent -- reference = coffre MyIA-Keys "
+              f"(#17558 phase 6) : {len(master)} secret(s) declare(s) au "
+              f"coffre, {len(values) - len(master)} entree(s) hors SECRET_KEYS "
+              f"(hors perimetre de propagation).")
+    else:
         print(f"[X] {MASTER_ENV} not found. Run with --bootstrap first.")
         return 1
-    master = read_env(MASTER_ENV)
     missing_in_master = SECRET_KEYS - master.keys()
     propagated = len(master)
     if missing_in_master:
         print(f"[!] {len(missing_in_master)} declared SECRET keys are absent from "
-              f"master.env (left untouched in services): {sorted(missing_in_master)}")
+              f"{master_source} (left untouched in services): "
+              f"{sorted(missing_in_master)}")
 
     drift: list[str] = []
     written: list[str] = []
@@ -637,8 +690,14 @@ def sync(check_only: bool, strict: bool = False) -> int:
                 key, new_val = m.group(1), master[m.group(1)]
                 cur = parse_kv(m.group(2))
                 if cur != new_val:
-                    drift.append(f"  {env.parent.name}: {key} "
-                                 f"{mask(cur)} -> {mask(new_val)}")
+                    if master_source == "master.env":
+                        drift.append(f"  {env.parent.name}: {key} "
+                                     f"{mask(cur)} -> {mask(new_val)}")
+                    else:
+                        # Reference = coffre : aucune valeur (meme masquee)
+                        # n'est affichee -- seul le nom de la cle diverge.
+                        drift.append(f"  {env.parent.name}: {key} DIVERGE de la "
+                                     f"reference coffre (valeurs non affichees)")
                     out_lines.append(f"{key}={new_val}")
                     changed = True
                 else:
@@ -694,7 +753,7 @@ def sync(check_only: bool, strict: bool = False) -> int:
     # cles non migrees -> nommees, exit 1 seulement en --strict.
     keyring_lines: list[str] = []
     keyring_unmigrated: list[str] = []
-    if check_only:
+    if check_only and master_source == "master.env":
         vault_fp, vault_reason = _vault_fingerprints()
         master_fp = (_master_fingerprints(master)
                      if vault_fp is not None else {})
@@ -749,12 +808,12 @@ def sync(check_only: bool, strict: bool = False) -> int:
     on_disk = len(TARGET_ENVS) - len(absent_targets)
     if missing_in_master:
         print(f"[OK] {on_disk}/{len(TARGET_ENVS)} target .env on disk, in sync "
-              f"with master.env within the {propagated} propagated key(s). "
+              f"with {master_source} within the {propagated} propagated key(s). "
               f"{len(missing_in_master)} declared secret key(s) are OUT OF SCOPE "
-              f"(absent from master.env): {sorted(missing_in_master)}.")
+              f"(absent from {master_source}): {sorted(missing_in_master)}.")
     else:
         print(f"[OK] {on_disk}/{len(TARGET_ENVS)} target .env on disk, in sync "
-              f"with master.env ({len(master)} secret keys). No drift.")
+              f"with {master_source} ({len(master)} secret keys). No drift.")
     if strict and (missing_in_master or required_gaps or keyring_unmigrated):
         return 1
     return 0

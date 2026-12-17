@@ -1,0 +1,18 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: d084257212bbe199d873b87f88d2ddd449fac3e1
+csharp_sha: 88e38decda2906a42ffa0deebcf6c8d133d56cae
+content_python_sha: 0a005fb3972f94eda6de92eaaeb72b3b3ae04acb966a5487d2600f34f44a3d8e
+content_csharp_sha: 07c24447c602e40c2266553aebe610477496b071a9eda700baa0fa7396d926c3
+reason: '2026-12-08 (myia-po-2023:CoursIA, #30376 tranche 4 / PR #31145) : cote Python
+  seul edite, markdown seul -- la ligne de navigation de la cellule d en-tete (0)
+  passe du libelle ''Capstone 18 >>'' a ''Capstone 03c >>'', le capstone Metajeux
+  ayant ete renomme GameTheory-03c par cette PR (decision du coordinateur). Re-audit
+  firsthand sur le diff origin/main...c23257d7b66 : 40 cellules avant/apres, une seule
+  change (cellule 0, markdown, 1 ligne remplacee) ; les 13 cellules de code sont identiques
+  en source, en sorties et en execution_count (1 a 13), donc aucune re-execution due
+  (exception C.2 markdown seul). Cote C# byte-identique a la base : il ne porte aucun
+  lien vers le capstone, l asymetrie de navigation est preexistante et cette entree
+  ne l aggrave pas. Ligne du CSV de traduction rafraichie par extract_cells_to_csv.py
+  --update. Attestation emise apres l edit, en derniere operation (cf #8957).'
+audit_kind: manual

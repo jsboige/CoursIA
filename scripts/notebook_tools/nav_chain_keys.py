@@ -11,7 +11,7 @@ Il ne propose aucun lien, ne simule aucune arete et n'ecrit aucun fichier.
 
 Scission de `fix_nav_chain_orphans.py` (#29348) : le module d'entree
 depassait le plafond des 800 lignes fixe pour un script neuf
-(`scripts/ci/script_size_ceilings.json`, `new_script_max_lines`). Le point
+(`scripts/ci/script_size_ceilings.d/`, `new_script_max_lines`). Le point
 d'entree du fixer reste `fix_nav_chain_orphans.py`, ou la regle du donneur
 (jumeau / reciproque / chaine) est decrite ; `nav_chain_plan.py` l'implemente.
 """
@@ -274,8 +274,8 @@ def has_forward_link(path: Path) -> bool:
     Un carnet qui porte deja `Suivant >>` a un cran d'aval : lui en ajouter un
     second rendrait la chaine ambigue. Mesure du 2026-11-29 : 5 donneurs du
     plan `chaine` etaient dans ce cas (`GameTheory-18-Capstone-Metajeux`,
-    `Semantic-fleet-MultiConnector-Routing`, `QC-Py-28-Market-Regime-Detection`,
-    `QC-Py-41-PaperTrading-IBKR`).
+    `Semantic-fleet-MultiConnector-Routing`, `QC-Py-28-Market-Regime-Detection-Python`,
+    `QC-Py-41-PaperTrading-IBKR-Python`).
     """
     try:
         nb = json.loads(path.read_bytes().decode("utf-8"))

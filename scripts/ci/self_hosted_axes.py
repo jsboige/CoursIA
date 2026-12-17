@@ -2,7 +2,7 @@
 """Les trois axes implicites de l'etape 4 de #17397, mesures cote workflow.
 
 Extrait de `scripts/ci/audit_self_hosted_needs.py` : le cliquet de taille
-(`scripts/ci/script_size_ceilings.json`, #26364) tient l'organe sous le plafond
+(`scripts/ci/script_size_ceilings.d/`, #26364) tient l'organe sous le plafond
 des scripts neufs, et l'axe forme un bloc separable -- constantes, collecteurs,
 agregat et les deux rendus. Modele `scripts/ci/nit_markers.py` : une extraction
 qui laisse l'organe au-dessus de son plafond ne rembourse rien ; ici l'organe

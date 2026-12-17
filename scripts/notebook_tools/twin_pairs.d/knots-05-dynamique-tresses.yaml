@@ -1,0 +1,8 @@
+- name: "KNOTS-05 Dynamique-Tresses"
+  family: SymbolicAI/Lean/Noeuds
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 25 cellules de chaque cote dont 9 de code, 20 titres identiques dans le meme ordre, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."
+    - "Implementation independante : Python avec `numpy` et `math` pour les permutations et le produit de tresses, C# en BCL seule (`System`, `System.Linq`, `System.Collections.Generic`), la permutation etant un tableau d'entiers construit a la main. Aucun moteur de theorie des noeuds n'est invoque d'un cote ni de l'autre."

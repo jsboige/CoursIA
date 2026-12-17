@@ -1,5 +1,7 @@
 # Recensement durable — substrats de recherche de la ligue QC
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Périmètre** : `MyIA.AI.Notebooks/QuantConnect/research/` + `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`
 
 **Issue** : [#26318](https://github.com/jsboige/CoursIA/issues/26318) (sous-grain **D4** de [#24282](https://github.com/jsboige/CoursIA/issues/24282), programme de mesure de la ligue [#19821](https://github.com/jsboige/CoursIA/issues/19821), protocole [#22828](https://github.com/jsboige/CoursIA/issues/22828))
@@ -47,32 +49,32 @@ Colonne **Origine** :
 
 | Carnet | Origine |
 |---|---|
-| `intraday_volume_periodicity` | + post-11-13 |
-| `research_btc_ml` | + post-11-13 |
-| `research_composite_ff_aw` | scan 11-13 (PLAUSIBLE) |
-| `research_composite_mom_regime` | scan 11-13 (PLAUSIBLE) |
-| `research_day_of_week` | scan 11-13 (PLAUSIBLE) |
-| `research_fifty_two_week_high` | scan 11-13 (CONFIRME) |
-| `research_idio_vol_anomaly` | + post-11-13 |
-| `research_iv_rank_strike_clusters` | + post-11-13 |
-| `research_m11ef_ensemble` | scan 11-13 (CONFIRME) |
-| `research_m12_har_rv_j` | scan 11-13 (CONFIRME) |
-| `research_m12_har_rv_j_minute` | + post-11-13 |
-| `research_m12_hf_btc_local` | + post-11-13 |
-| `research_m12_hf_dm_test` | + post-11-13 |
-| `research_month_of_year` | scan 11-13 (PLAUSIBLE) |
-| `research_quality_lowvol` | scan 11-13 (PLAUSIBLE) |
-| `research_regime_pairs` | + post-11-13 |
-| `research_risk_parity` | + post-11-13 |
-| `research_rl_grpo` | scan 11-13 (PLAUSIBLE) |
-| `research_rl_intro` | scan 11-13 (CONFIRME) |
-| `research_rl_multi_asset` | scan 11-13 (PLAUSIBLE) |
-| `research_rl_ppo` | scan 11-13 (CONFIRME) |
-| `research_rl_reward_shaping` | scan 11-13 (PLAUSIBLE) |
-| `research_rl_tactical_overlay` | scan 11-13 (PLAUSIBLE) |
-| `research_st_reversal` | scan 11-13 (CONFIRME) |
-| `research_turn_of_month` | scan 11-13 (CONFIRME) |
-| `research_vrp_putwrite` | + post-11-13 |
+| `QCResearch-01-Intraday-Volume-Periodicity-Python` | + post-11-13 |
+| `QCResearch-19-BTC-ML-Python` | + post-11-13 |
+| `QCResearch-09-Composite-FF-AW-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-10-Composite-Mom-Regime-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-02-Day-Of-Week-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-05-Fifty-Two-Week-High-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-06-Idio-Vol-Anomaly-Python` | + post-11-13 |
+| `QCResearch-13-IV-Rank-Strike-Clusters-Python` | + post-11-13 |
+| `QCResearch-20-M11ef-Ensemble-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-15-M12-HAR-RV-J-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-16-M12-HAR-RV-J-Minute-Python` | + post-11-13 |
+| `QCResearch-17-M12-HF-BTC-Local-Python` | + post-11-13 |
+| `QCResearch-18-M12-HF-DM-Test-Python` | + post-11-13 |
+| `QCResearch-03-Month-Of-Year-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-07-Quality-Lowvol-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-11-Regime-Pairs-Python` | + post-11-13 |
+| `QCResearch-08-Risk-Parity-Python` | + post-11-13 |
+| `QCResearch-26-RL-GRPO-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-21-RL-Intro-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-24-RL-Multi-Asset-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-22-RL-PPO-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-23-RL-Reward-Shaping-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-25-RL-Tactical-Overlay-Python` | scan 11-13 (PLAUSIBLE) |
+| `QCResearch-14-ST-Reversal-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-04-Turn-Of-Month-Python` | scan 11-13 (CONFIRME) |
+| `QCResearch-12-VRP-Putwrite-Python` | + post-11-13 |
 
 ### `QuantConnect/ML-Training-Pipeline/` (18)
 

@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 93dc787bd4608ebcff5dde7827b3775a7d78c2dc
+csharp_sha: 5fe405ab4106642a8728122d2adf6e71dca40879
+content_python_sha: 73230a836b36a9b02754c56a12a001672895fb33cd146b2f5403abcda139389f
+content_csharp_sha: f6dff01e0b6d289f93b7525ed10b91552a1ede729262c7883d30b7a6cb45dd4a
+reason: 'Departage des ex aequo par le nom de l''argument (ordre ordinal) dans la
+  source Python, exactement le ThenBy(StringComparer.Ordinal) du jumeau C# : les deux
+  cotes rendent Cat(e), Cat(y), Cat(z1), Cat(z2), Cat(z3), puis a et b. Deux re-executions
+  successives donnent des sorties identiques.'
+audit_kind: manual

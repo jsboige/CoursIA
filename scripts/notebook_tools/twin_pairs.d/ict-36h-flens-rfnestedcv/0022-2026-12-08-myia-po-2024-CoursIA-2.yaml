@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA-2
+python_sha: fde52ab521169e7c2f4d71d08e1e4307b158de94
+csharp_sha: 1b248431ae698e4cccef39b5e96939ccc83766fb
+content_python_sha: 5ff10df775d5d6fbf0f3b668dacab2c369a7bcf0114f0d3d96c3bc09bec48965
+content_csharp_sha: 33c613516ff057469f217e77366c405c4be144496d2a1edc4ea6f699704cc07a
+reason: 'Rescellee sur l''etat final de la branche apres le merge deconflite de main
+  (PR #30425, 08/12) : l''attestation 0021 portait le blob cf59bbb, orphelin car le
+  merge deconflite a repris la rephrase du grain #30180 dans la cellule 37 (markdown
+  seul, une ligne : la jambe retrouve ce qu''on y a injecte) ; aucune cellule de code,
+  aucune sortie ni execution_count touchee. Cote C# byte-identique (1b248431). --update
+  en DERNIERE operation (cf #8957).'
+audit_kind: manual

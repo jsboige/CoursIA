@@ -1,0 +1,77 @@
+{
+  "_role": "Exemptions DECLAREES et motivees du mode strict du canon de nommage (#31801). Le mode strict exige prefixe de serie + padding >= 2 chiffres + suffixe de noyau a la casse canonique ; ces familles ne sont pas jugees, et le motif de chaque exemption est publie avec le chemin (jamais un skip silencieux).",
+  "_canon": "Une exemption porte TOUJOURS son `path_glob` ET sa `note`. Une entree sans l'un des deux fait echouer l'organe : une exemption non motivee ne passe pas. Le glob se lit sur le chemin RELATIF au depot, separateurs `/`, et `*` traverse les `/` (comme dans kernel_suffix_canon.json). La comparaison est case-SENSITIVE et identique sur toutes les machines (fnmatchcase).",
+  "_heritee": "Les familles deja declarees par l'inventaire lui-meme (classe `exception` : plateforme, temoin du notebook-runner, vendored, externe) sont HERITEES, pas re-declarees ici -- une seule source par famille. Voir `scripts/notebook_tools/inventory_names_classify.py` (PLATFORM_HINTS / WITNESS_HINTS / VENDORED_HINTS / EXTERNAL_HINTS). Le temoin du notebook-runner (`docker-configurations/notebook-runner/witness/`) est donc deja hors corpus, par la regle explicite de l'organe.",
+  "_how_to_extend": "Ajouter une entree `{\"path_glob\": ..., \"note\": ...}` dans `exceptions`. La note doit dire POURQUOI la famille echappe au canon strict (outil qui impose le nom, plateforme qui l'impose, corpus qui n'est pas pedagogique) et porter la preuve (chemin du code qui impose le nom). Les issues filles de #31801 completent cette liste. Une famille retiree du depot sans etre retiree du registre ne rompt rien : le registre ne declare que des exemptions, jamais des obligations.",
+  "_mesure_2026_12_13": "Sur origin/main (2589 carnets) : 1357 hors canon strict, 1232 conformes, avant exemptions. Les exemptions ci-dessous couvrent 95 carnets ; les familles heritees de l'inventaire en couvrent 151.",
+  "exceptions": [
+    {
+      "path_glob": "scripts/notebook_tools/probes/*",
+      "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/Python/*",
+      "note": "Nom IMPOSE par QuantConnect Cloud : le nom du carnet est le nom du projet/algorithme QC Cloud, repris tel quel par la chaine QC (paths codees en dur, ex scripts/notebook_tools/_archive/_fix_leaks_batch4_remaining.py:32 ; catalogue genere COURSE_CATALOG.generated.*). Renommer casserait le lien avec le projet QC."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/CSharp/*",
+      "note": "Nom IMPOSE par QuantConnect Cloud : meme contrainte que la famille Python/ (le nom du carnet est le nom du projet/algorithme QC Cloud)."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/*",
+      "note": "Nom IMPOSE par l'outillage du pipeline ML : les chemins de ces carnets sont codes en dur dans les scripts qui les executent et les facturent (scripts/notebook_tools/scan_d2_window_openness.py:125, scripts/audit/populate_quantconnect_cost.py:115). Le nom est une cle de lookup, pas un titre de cours."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+      "note": "Carnet de VALIDATION OPERATIONNELLE, hors corpus pedagogique : il interroge trois services GPU auto-heberges (vLLM Z-Image 8001, ComfyUI Qwen Image Edit 8188, ComfyUI Wan 2.1 8189) et se termine par un etat GPU ; les ports sont codes en dur dans les cellules et le nom est celui du script de validation. Le depot le declare deja hors publication pedagogique (scripts/ci/regen_quarto_render.py, NOTEBOOKS_HORS_PERIMETRE). Il porte en outre un appel subprocess.run(..., text=True) sans encoding= (defaut #12811) : le corriger imposerait de re-executer le carnet sur une machine qui heberge ces trois services GPU, absente de ce siege ; le carnet n'est donc pas touche par la campagne de renommage #31807."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-*",
+      "note": "Annexe speculative NON NUMEROTEE par la carte de reference de la serie (MyIA.AI.Notebooks/IIT/ICT-Series/README.md:257, arbitrage #13908) : elle instruit le transfert vers CSP (#7290) sans etre un jalon de strate. La renommer ICT-NN contredirait la carte."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-*",
+      "note": "Strate 6 (argumentation) livree EN SON CAPSTONE, hors des plages numerotees : la carte (README.md:16, 346, 355) place la strate 6 « livree en son capstone », partiel sur son perimetre de dissociation ; les volets Phase B (#4588) et les jambes C3/C4 a livrer ne portent pas de numero ICT-NN. Renommer inventerait des positions que la carte nie."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe*",
+      "note": "Greffes inter-series a NUMEROTATION PROPRE : « greffe 2, consomme Planners-5c/14 » (README.md:387), « greffe 4 » (README.md:388), « tranche 3/3 » (README.md:389) — le numero de greffe est la cle de lecture inter-series (Planners, Argumentation, SmartContracts) ; un numero ICT-NN la detruirait."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-*",
+      "note": "« hors sequence numerotee, phase-zero » (README.md:173, #5726) : substrat GOL certifie, calibration du module ict/life.py — place hors sequence par la carte de la serie."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-*",
+      "note": "Capstone CROSS-STRATES : « La strate 3 se conclut par son capstone » (README.md:194) — un seul appareil applique a cinq substrats dont la strate 5 (SAE) : ne se range pas dans la plage ICT-11..13 de la strate 3."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-*",
+      "note": "Entree de la MATRICE DE DISSOCIATIONS (registre par-claim, README.md:409, #9533) : la carte la classe dans la matrice 4-objets, pas dans la sequence numerotee des jalons."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-*",
+      "note": "Lentille de test direct, nommee par le test et non par un jalon : en-tete du carnet « See #19343 (T3 Dehaene F2), Part of #8182 » ; vit dans lentilles/ (bancs de mesure), hors sequence numerotee."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-*",
+      "note": "Lentille « couche 16 » (README.md:270, #5959) : tete-a-tete SAE <-> J-space, banc de confrontation des deux lentilles du workspace global — nommee par sa fonction, pas par un numero."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-*",
+      "note": "« cite, non mesurable ici » (README.md:342, row R10) : reference citee (ict/hoffman_interface_toy.py, ict/mixed_state.py) plutot que jalon livre numerote."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/*/gateway/*",
+      "note": "Carnets de SERVICE Kernel Gateway (Epic #19571) : le nom est IMPOSÉ par le contrat REST du endpoint porté (ex. GameTheory/gateway : openspiel-cfr-service.ipynb ↔ POST /gametheory/cfr, README.md:13 et :45). Les README des dossiers gateway déclarent que le carnet pédagogique n'est pas modifié (GameTheory/gateway/README.md:8-9 : « ce dossier ajoute un carnet de service à côté ») — renommer casserait le lien carnet/service. Couvre openspiel-cfr-service (GameTheory), hmm-viterbi-service (NLP), mdp-policy-iteration-service et mdp-value-iteration-service (RL) ; les dossiers gateway de Probas/Infer et SymbolicAI/SMT/Z3-API ne portent pas de carnet (glob sans effet là)."
+    },
+    {
+      "path_glob": "scripts/notebook_tools/verify_runtime_smoke.ipynb",
+      "note": "Nom IMPOSÉ par l'outillage : scripts/notebook_tools/verify_kernel_env_runtime.py:55 fixe DEFAULT_SMOKE sur ce carnet et l'exécute comme sonde d'environnement (docs/reference/python-kernel-census.md:185 : « sonde — atteste l'environnement vérifié »). Hors périmètre de publication (scripts/ci/regen_quarto_render.py:196, NOTEBOOKS_HORS_PERIMETRE) : ce n'est pas un carnet de cours, son nom n'est pas une clé de série."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GradeBook.ipynb",
+      "note": "Fichier racine HORS SÉRIE : le compteur n'itère que les répertoires (docs/reference/notebook-counters.md:93), donc aucun numéro de série ne lui est attribuable. Carnet de données personnelles d'étudiants (cellule 1 : « les sorties restent vides, volontairement »), compagnon de l'app GradeBook .NET (dotnet/GradeBookApp/gradebook.py:1214) et « non-curé par design » (docs/archive/reference/notebook-counts-reconciliation.md:84)."
+    }
+  ]
+}

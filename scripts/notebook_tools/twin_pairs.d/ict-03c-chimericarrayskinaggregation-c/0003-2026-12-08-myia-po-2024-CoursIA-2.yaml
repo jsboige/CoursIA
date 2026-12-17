@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA-2
+python_sha: 5834021c1a0c41c70bfe8b3cb0b510d74fa49450
+csharp_sha: 67da1d491ae8cf3dafa1b0520a4d7dd94516e24b
+content_python_sha: 32b966240d7ee58bda54a58fdfb5328f23b9e78fca300eeeb97f85de0087293b
+content_csharp_sha: 1599599515ebaa545ee1b411e41a53e94728eabcdd199a31c58e21044106b5b3
+reason: 'Re-lecture des deux cotes : le commit 87b36cb4 modifie UNIQUEMENT la cellule
+  0 markdown du jumeau Python (1 insertion / 1 suppression : ligne de navigation canonique
+  vers le jumeau C#) ; aucune cellule code, aucune sortie, aucune metadata n''est
+  touchee ; le jumeau C# est byte-identique a l''audit precedent'
+audit_kind: manual

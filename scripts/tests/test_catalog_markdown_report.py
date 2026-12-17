@@ -156,7 +156,7 @@ def test_l_organe_appelle_le_module_de_rendu():
 def test_l_organe_ne_rend_plus_la_page_lui_meme():
     """Les decisions extraites ne sont PLUS dans l'organe : sans cela la
     copie pourrait diverger de l'original, et le cliquet de taille
-    (`scripts/ci/script_size_ceilings.json`) ne bornerait plus rien."""
+    (`scripts/ci/script_size_ceilings.d/`) ne bornerait plus rien."""
     source = ORGAN_PATH.read_text(encoding="utf-8")
     for nom in (
         "_md_escape_cell", "_md_href", "_serie_buckets", "_serie_order",

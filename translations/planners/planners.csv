@@ -4751,8 +4751,10 @@ state_graph = build_state_graph(grid)
 print(f""Graphe d'etats construit:"")
 print(f""  - Nombre de noeuds (etats): {state_graph.number_of_nodes()}"")
 print(f""  - Nombre d'aretes (transitions): {state_graph.number_of_edges()}"")",,,,,,,,3e63ebd4f223a3df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,n2lxn6uxvq,markdown,fr,6738493452085ea4,"Visualisation du graphe d'états construit pour la grille de navigation, representant chaque état accessible comme un noeud et chaque action possible comme une arete.",,,,,,,,6738493452085ea4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-8,code,fr,31a6a62481062a1f,"# Visualisation du graphe d'etats
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,n2lxn6uxvq,markdown,fr,3689cdf3ce989bf4,"### Lecture du résultat — le graphe de la grille 3×3
+
+La sortie dénombre 9 états et 24 transitions : chaque case valide de la grille est un nœud, et une arête n’existe que lorsqu’une action mène à une case valide. La figure suivante dessine ce même graphe.",,,,,,,,3689cdf3ce989bf4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-8,code,fr,377df452ba3de989,"# Visualisation du graphe d'etats
 fig, ax = plt.subplots(figsize=(10, 8))
 
 # Positions des noeuds basees sur les coordonnees de la grille
@@ -4768,23 +4770,31 @@ for node in state_graph.nodes():
     else:
         node_colors.append('#3498db')  # Bleu pour les autres etats
 
+# Courbure commune aux arcs et a leurs etiquettes. Sans elle, l'aller et le
+# retour passent par le meme point milieu et la seconde etiquette recouvre la
+# premiere : le deplacement (0,0) -> (1,0) s'affichait « left » (#31037).
+arc_rad = 0.15
+
 # Dessiner le graphe
-nx.draw(state_graph, pos, ax=ax, with_labels=True, 
+nx.draw(state_graph, pos, ax=ax, with_labels=True,
         node_color=node_colors, node_size=1500,
         font_size=12, font_weight='bold',
         arrows=True, arrowsize=20,
-        edge_color='gray')
+        edge_color='gray',
+        connectionstyle=f""arc3,rad={arc_rad}"")
 
-# Ajouter les etiquettes d'action sur les aretes
+# Ajouter les etiquettes d'action sur les aretes, sur la meme courbure
 edge_labels = {(u, v): d['action'] for u, v, d in state_graph.edges(data=True)}
-nx.draw_networkx_edge_labels(state_graph, pos, edge_labels, font_size=9)
+label_artists = nx.draw_networkx_edge_labels(
+    state_graph, pos, edge_labels, font_size=9,
+    connectionstyle=f""arc3,rad={arc_rad}"")
 
 # Legende
 ax.set_title(""Graphe d'etats - Navigation 3x3"", fontsize=14)
 ax.text(-0.5, -0.8, ""Vert = Initial | Rouge = But"", fontsize=11)
 
 plt.tight_layout()
-plt.show()",,,,,,,,31a6a62481062a1f,,,,,,,,,,,,,,,
+plt.show()",,,,,,,,377df452ba3de989,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-9,markdown,fr,e7d61f93a2f16fb4,"### Interpretation de la visualisation
 
 | Élément | Représentation |
@@ -5558,18 +5568,21 @@ def euclidean_distance(state: GridState, goal: GridState) -> float:
 
 # Testez l'admissibilite et la coherence
 print(""Exercice a completer : heuristique euclidienne, admissibilite et coherence"")",,,,,,,,49fe26a2ee3951df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-41,markdown,fr,81e7567ee2371a6b,"### Exercice 3 : 8-Puzzle avec unified-planning
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-41,markdown,fr,089e78f5c85a5483,"### Exercice 3 : 8-Puzzle avec un planificateur PDDL
 
-Utilisez `unified-planning` pour modéliser et résoudre le problème du 8-puzzle.
+Utilisez un planificateur PDDL pour modeliser et resoudre le probleme du 8-puzzle. L'outillage naturel ici est `unified-planning` (le jumeau C# invoque le meme moteur d'une autre facon, via le service Fast Downward).
 
-**Indice** : Definissez des prédicats pour la position des tuiles et des actions pour les mouvements.",,,,,,,,81e7567ee2371a6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-42,code,fr,a59bdc7118732986,"# Exercice 3 : 8-Puzzle avec unified-planning
-try:
-    from unified_planning.shortcuts import *
-    print(""unified-planning disponible"")
-    # Votre implementation ici...
-except ImportError:
-    print(""unified-planning non installe. Voir Planners-00-Setup-Python.ipynb"")",,,,,,,,a59bdc7118732986,,,,,,,,,,,,,,,
+**Indice** : Definissez des predicats pour la position des tuiles et des actions pour les mouvements.
+",,,,,,,,089e78f5c85a5483,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,cell-42,code,fr,21f501485e849217,"# Exercice 3 : 8-Puzzle avec un planificateur PDDL
+# TODO etudiant : definir le domaine et le probleme avec unified_planning
+# (predicats at(tuile, case) et clear(case), actions move-*), puis chercher un plan.
+# Etape 1 : discretiser les 9 cases et les 8 tuiles.
+# Etape 2 : ecrire les 4 actions (haut, bas, gauche, droite) avec leurs preconditions.
+# Etape 3 : comparer le cout optimal du plan a celui trouve par A* en section 6.
+result = None  # TODO etudiant
+print(""Exercice a completer : 8-puzzle avec un planificateur PDDL"")
+",,,,,,,,21f501485e849217,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb,ba8eea14ba14,markdown,fr,7092b6686fd4991f,"### Exercice 4 : Heuristique des blocs mal places pour BlocksWorld
 
 Implementer une heuristique basee sur le nombre de blocs mal places pour le problème BlocksWorld.
@@ -28492,3 +28505,1541 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 ## Pour aller plus loin
 
 Le [carnet sur la qualité des plans](../03-Advanced/Planners-13-Mesure-Qualite-Plans-CSharp.ipynb) compare les heuristiques de Fast Downward sur une même tour.",,,,,,,,3938054ed6bbf17f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,e9e5b66a,markdown,fr,0ba37c69d9d5d9ce,"***
+
+**Navigation** : [<< PDDL Basics C#](Planners-02-PDDL-Basics-CSharp.ipynb) | [Index](../../README.md) | [Fast Downward C# >>](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb)
+
+***
+
+# Planners-3 : Recherche dans l'Espace d'États — twin C# (BFS / DFS / Greedy / A*)
+
+> **Twin C#** de [Planners-03-State-Space-Python](Planners-03-State-Space-Python.ipynb). Même parcours, même progression : representation d'un espace d'etats, recherche non informee (BFS, DFS), recherche en arriere (regression STRIPS), recherche informee (Greedy, A*), proprietes des heuristiques (admissibilite, coherence), 8-puzzle, terrain pondere.
+
+**Complementarite des deux jumeaux** (medium, pas contenu) :
+
+| Twin | Outillage | Valeur |
+|------|-----------|--------|
+| Python | `networkx` + `matplotlib` | figures de graphe et heatmap |
+| **This (BCL .NET seule)** | `PriorityQueue` natif + from-scratch, SVG inline pour les figures | **comprendre** la mecanique interne (frontiere, f = g + h, closed set) |
+
+Pas d'equivalent NuGet didactique idiomatique pour ce niveau : from-scratch = la valeur. BCL .NET seule, 0 NuGet jusqu'a la tranche 2.
+",,,,,,,,0ba37c69d9d5d9ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0ea0abef,markdown,fr,8f1d66151aafd1f1,"## Objectifs d'apprentissage
+
+A la fin de ce notebook, vous saurez :
+
+1. **Representer** un probleme de recherche comme un graphe d'etats (etats, successeurs, couts).
+2. **Implementer** BFS, DFS, Greedy Best-First et A* from-scratch (`PriorityQueue` natif de la BCL .NET).
+3. **Distinguer** optimalite-en-pas (BFS) et optimalite-en-cout (A*).
+4. **Justifier** l'admissibilite et la coherence d'une heuristique.
+5. **Lire** la regression STRIPS comme la duale exacte de l'applicabilite.
+
+### Prerequis
+
+- Savoir ecrire une fonction et manipuler `List`, `Dictionary`, `HashSet` en C#.
+- Avoir suivi [Planners-1 : PDDL Basics C#](Planners-02-PDDL-Basics-CSharp.ipynb) (STRIPS, etats, buts).
+- Kernel `.net-csharp` disponible (`dotnet tool list -g`).
+
+### Durée estimee : 35 minutes
+",,,,,,,,8f1d66151aafd1f1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,063f0a81,markdown,fr,65fa0c4cb63817b5,"## 1. Introduction a la Recherche dans l'Espace d'États
+
+La recherche dans un espace d'etats est la brique de base de toute la planification : on explore un graphe dont les noeuds sont des **etats** et les aretes des **transitions**.
+
+### 1.1 Definition formelle
+
+Un probleme de recherche se definit par un tuple $\langle S, A, T, I, G \rangle$ :
+
+| Composante | Sens | Exemple (grille) |
+|---|---|---|
+| $S$ | ensemble des etats | cases `(x, y)` |
+| $A$ | ensemble des actions | 4 deplacements cardinaux |
+| $T : S \times A \to S$ | fonction de transition | voisin de la case |
+| $I \in S$ | etat initial | `(0, 0)` |
+| $G \subseteq S$ | but (souvent un ensemble de litteraux) | `{(2, 2)}` |
+
+Le but est un **ensemble** : c'est cette generalite que la section 3.4 exploitera avec la regression, alors que BFS, DFS, Greedy et A* ne comparent qu'a un etat but unique.
+
+### 1.2 Le defi de l'explosion combinatoire
+
+Un espace d'etats croit exponentiellement avec le nombre de variables : $|S| = O(2^n)$ pour $n$ variables booleennes, $9!/2 = 181\,440$ pour le 8-puzzle, davantage encore pour un vrai probleme de planification. On ne peut donc pas enumerer l'espace : il faut **explorer**, et la qualite de l'exploration (ordre, heuristique) decide du cout.
+",,,,,,,,65fa0c4cb63817b5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,8f79749c,markdown,fr,e0b7fc925f51d5cd,"## 2. Représentation d'un Espace d'États
+
+Un probleme de recherche = (etat initial, test-but, fonction successeurs). Ici une **grille 2D** : un etat = une position `(x, y)` ; les successeurs = les 4 voisins (deplacements N/S/E/O). Le cout d'un pas depend du **terrain** (cas le plus general).
+",,,,,,,,e0b7fc925f51d5cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,166b7655,code,fr,bf87b400611d5d30,"// Environnement : BCL .NET seule pour toute la partie from-scratch.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+Console.WriteLine($""Environnement .NET pret : {Environment.Version} (BCL seule, 0 NuGet pour la recherche from-scratch)."");
+Console.WriteLine(""Tout l'outillage des sections 2 a 7 est ecrit a la main : frontiere, closed set, f = g + h."");
+",,,,,,,,bf87b400611d5d30,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,aed93fde,markdown,fr,763d861a0c4735a3,"### Lecture du résultat — l'environnement est prêt
+
+Le kernel expose la version du runtime et rien de plus : c'est volontaire. Tout ce qui suit (file, pile, file de priorite, fermeture, reconstruction de chemin) sera ecrit a la main, sur la BCL seule, pour que chaque rouage reste visible.
+
+Deux consequences pratiques de ce choix :
+
+- `PriorityQueue<TElement, TPriority>` est disponible nativement dans la BCL .NET — c'est la seule brique « toute faite » qu'on s'autorise, et elle ne fait que trier des priorites.
+- La comparaison d'etats reposera sur un `record` : l'egalite structurelle est la condition pour qu'un `HashSet<GridState>` reconnaisse une revisite.
+",,,,,,,,763d861a0c4735a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,c4c04819,markdown,fr,d08a7fbbfab06598,"### 2.1 Exemple simple : Navigation dans une grille
+
+Le monde de navigation : une grille 3x3 sans obstacle, depart en bas a gauche `(0, 0)`, but en haut a droite `(2, 2)`.
+",,,,,,,,d08a7fbbfab06598,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,62180ddf,code,fr,c19ed5e697def4bb,"#nullable enable
+// Modele : etat = position (x, y). Record = egalite structurelle (indispensable pour HashSet/Dictionary).
+public record GridState(int X, int Y)
+{
+    public override string ToString() => $""({X},{Y})"";
+}
+
+// Monde de navigation : grille + obstacles eventuels. Le cout d'un pas est lu sur le terrain.
+public class GridWorld
+{
+    // Directions cardinales, dans cet ordre : Nord, Sud, Ouest, Est.
+    public static readonly (int dx, int dy, string nom)[] Actions =
+    {
+        (0, 1, ""up""), (0, -1, ""down""), (-1, 0, ""left""), (1, 0, ""right"")
+    };
+
+    public int Width { get; }
+    public int Height { get; }
+    private readonly HashSet<GridState> _obstacles;
+
+    public GridWorld(int width, int height, IEnumerable<GridState>? obstacles = null)
+    {
+        Width = width;
+        Height = height;
+        _obstacles = new HashSet<GridState>(obstacles ?? Enumerable.Empty<GridState>());
+    }
+
+    public bool IsValid(GridState s) =>
+        s.X >= 0 && s.X < Width && s.Y >= 0 && s.Y < Height && !_obstacles.Contains(s);
+
+    public IEnumerable<(GridState n, string action, int cost)> GetSuccessors(GridState s)
+    {
+        foreach (var (dx, dy, nom) in Actions)
+        {
+            var n = new GridState(s.X + dx, s.Y + dy);
+            if (IsValid(n)) yield return (n, nom, 1);
+        }
+    }
+}
+
+var grid = new GridWorld(3, 3);
+var initial_state = new GridState(0, 0);
+var goal_state = new GridState(2, 2);
+
+Console.WriteLine($""Etat initial : {initial_state} | but : {goal_state} | grille {grid.Width}x{grid.Height}"");
+Console.WriteLine(""Successeurs de (0,0) :"");
+foreach (var (n, action, cost) in grid.GetSuccessors(initial_state))
+    Console.WriteLine($""  ({n}, {action}, {cost})"");
+",,,,,,,,c19ed5e697def4bb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,fc6cf38c,markdown,fr,20e7de6a09d22f9b,"### Lecture du résultat — le monde de navigation
+
+L'environnement n'expose que deux successeurs pour `(0, 0)` : `up` vers `(0,1)` et `right` vers `(1,0)`. Les deux autres directions sortent de la grille — `IsValid` les filtre avant qu'elles n'existent.
+
+Deux decisions de modelisation portent tout le carnet :
+
+- **`record GridState`** : deux `(3, 4)` sont egaux, donc `HashSet<GridState>` et `Dictionary<GridState, ...>` fonctionnent comme closed sets. Sans egalite structurelle, chaque collection comparerait des references et aucune revisite ne serait reconnue.
+- **Le cout est rendu par le successeur** (`(etat, action, cout)`), pas par l'etat. C'est ce qui permettra de ponderer le terrain en 7.4 sans toucher une seule ligne d'algorithme.
+
+L'ordre `up, down, left, right` n'est pas cosmetique : il fixe l'ordre d'enumeration des successeurs, donc les egalites de priorite, donc les chemins trouves par DFS et par Greedy.
+",,,,,,,,20e7de6a09d22f9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,ed99f7b7,markdown,fr,0c5a35da0b606107,"### 2.2 Visualisation du graphe d'états
+
+Avant de chercher, regardons ce qu'on explore : le **graphe des etats** de la grille 3x3 (9 noeuds, arcs orientes).
+",,,,,,,,0c5a35da0b606107,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,662c1612,code,fr,208441d9e2b646f6,"// Graphe des etats : chaque case valide -> ses successeurs valides.
+var stateGraph = new Dictionary<GridState, List<GridState>>();
+for (int x = 0; x < grid.Width; x++)
+    for (int y = 0; y < grid.Height; y++)
+    {
+        var s = new GridState(x, y);
+        stateGraph[s] = grid.GetSuccessors(s).Select(t => t.n).ToList();
+    }
+
+int nbEdges = stateGraph.Values.Sum(v => v.Count);
+Console.WriteLine($""Graphe des etats : {stateGraph.Count} noeuds, {nbEdges} aretes orientees."");
+foreach (var kv in stateGraph.OrderBy(k => k.Key.Y).ThenBy(k => k.Key.X))
+    Console.WriteLine($""  {kv.Key} -> {string.Join("", "", kv.Value)}"");
+",,,,,,,,208441d9e2b646f6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,32496cf6,markdown,fr,ba9ea316886335e1,"### Lecture du résultat — le graphe de la grille 3×3
+
+9 noeuds, 24 aretes orientees : chaque case interieure a 4 successeurs, les cases de bord en ont 3, les coins 2. La somme `4*1 + 3*4 + 2*4 = 24` tombe juste — le graphe est bien la discretisation complete de la grille.
+
+Ce graphe est petit, mais il a deja la propriete qui rend la recherche non triviale : il est **cyclique** (chaque arete a sa reciproque). Toute exploration devra donc porter une memoire des etats vus, sinon elle boucle indefiniment. C'est exactement le role du closed set des sections 3 et 4.
+",,,,,,,,ba9ea316886335e1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1002324f,code,fr,be069399fb13e24b,"// Figure : rendu SVG inline du graphe des etats (aucune dependance, artefact persistant).
+using System.IO;
+using Microsoft.DotNet.Interactive.Formatting;
+
+record PlotSvg(string Markup);
+Formatter.Register(typeof(PlotSvg),
+    (obj, writer) => ((TextWriter)writer).Write(((PlotSvg)obj).Markup), ""text/html"");
+
+string BuildStateGraphSvg(Dictionary<GridState, List<GridState>> g)
+{
+    const int marge = 45, pas = 110, r = 20;
+    int Px(GridState s) => marge + s.X * pas;
+    int Py(GridState s) => marge + (2 - s.Y) * pas;
+    var sb = new StringBuilder();
+    sb.Append(""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 290' width='440' height='440'>"");
+    sb.Append(""<rect width='290' height='290' fill='white'/>"");
+    foreach (var kv in g)
+        foreach (var n in kv.Value)
+            sb.Append($""<line x1='{Px(kv.Key)}' y1='{Py(kv.Key)}' x2='{Px(n)}' y2='{Py(n)}' stroke='#b8c4d0' stroke-width='1'/>"");
+    foreach (var kv in g)
+        sb.Append($""<circle cx='{Px(kv.Key)}' cy='{Py(kv.Key)}' r='{r}' fill='#e8f0f8' stroke='#2980b9' stroke-width='2'/>"");
+    foreach (var kv in g)
+        sb.Append($""<text x='{Px(kv.Key)}' y='{Py(kv.Key) + 4}' text-anchor='middle' font-family='monospace' font-size='12'>{kv.Key}</text>"");
+    sb.Append(""</svg>"");
+    return sb.ToString();
+}
+
+display(new PlotSvg(BuildStateGraphSvg(stateGraph)));
+Console.WriteLine($""Figure rendue : {stateGraph.Count} noeuds sur la grille 3x3, arcs orientes entre voisins."");
+",,,,,,,,be069399fb13e24b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9a0ca6d5,markdown,fr,df6c6485c77c55cb,"### Interpretation de la visualisation
+
+La figure dispose les 9 etats a leur position reelle dans la grille : la disposition du graphe **est** la geometrie du probleme, ce qui rend immediatement lisibles les deux proprietes structurantes.
+
+| Observation | Lecture |
+|---|---|
+| Les intervalles entre noeuds sont reguliers | le graphe est la grille elle-meme, pas une abstraction |
+| Chaque arete a sa reciproque | le graphe est **cyclique** : sans closed set, toute recherche boucle |
+| Les coins n'ont que 2 aretes, les bords 3 | le facteur de branchement depend de la position |
+| Le plus court chemin `(0,0) -> (2,2)` mesure 4 aretes | la distance de Manhattan est exactement cette longueur |
+
+Trois consequences pour la suite. D'abord, la cyclicite justifie le closed set de BFS et de DFS. Ensuite, la distance de Manhattan n'est pas une intuition geometrique plaquee sur le probleme : c'est la longueur du plus court chemin **dans ce graphe**, ce qui la rend admissible par construction (section 5.1). Enfin, le fait que la disposition des noeuds coincide avec la grille explique pourquoi la figure restera lisible jusqu'au terrain pondere de 7.4, ou les noeuds sont les 121 cases.
+",,,,,,,,df6c6485c77c55cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9072668e,markdown,fr,92f83c7f89c5dfff,"## 3. Recherche Non Informee
+
+Les algorithmes non informes n'utilisent **aucune** estimation du but : ils explorent l'espace a l'aveugle, seulement guides par l'ordre de leur conteneur.
+
+### 3.1 Breadth-First Search (BFS)
+
+BFS explore en largeur (file FIFO). Sur un graphe a **cout uniforme**, BFS garantit le chemin le plus court en **nombre d'etapes**. Il explore beaucoup de noeuds (pas d'heuristique pour guider).
+",,,,,,,,92f83c7f89c5dfff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,f3102e8e,code,fr,99c39c39d96d6165,"#nullable enable
+// BFS generique : file FIFO, closed set a l'enfilage. Optimal en NOMBRE DE PAS a cout uniforme.
+// Les quatre algorithmes du carnet partagent la meme signature : (etat, action, cout) par successeur.
+static (List<T>? path, int cost, int nodes) Bfs<T>(
+    T initial, T goal,
+    Func<T, IEnumerable<(T n, string action, int cost)>> successors)
+    where T : notnull
+{
+    var frontier = new Queue<(T s, List<T> path, int cost)>();
+    frontier.Enqueue((initial, new List<T> { initial }, 0));
+    var explored = new HashSet<T> { initial };
+    int nodes = 0;
+    while (frontier.Count > 0)
+    {
+        var (cur, path, cost) = frontier.Dequeue();
+        nodes++;
+        if (cur.Equals(goal)) return (path, cost, nodes);
+        foreach (var (n, action, c) in successors(cur))
+            if (explored.Add(n))
+                frontier.Enqueue((n, new List<T>(path) { n }, cost + c));
+    }
+    return (null, 0, nodes);
+}
+
+var (bfsPath, bfsCost, bfsNodes) = Bfs(initial_state, goal_state, grid.GetSuccessors);
+
+Console.WriteLine(""=== Breadth-First Search (BFS) ==="");
+Console.WriteLine($""Chemin trouve: {string.Join("" -> "", bfsPath!)}"");
+Console.WriteLine($""Cout total: {bfsCost}"");
+Console.WriteLine($""Noeuds explores: {bfsNodes}"");
+Console.WriteLine($""Longueur du chemin: {bfsPath!.Count - 1} actions"");
+",,,,,,,,99c39c39d96d6165,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,67b3538a,markdown,fr,46ea0fa9ac751692,"### Lecture du résultat — BFS trouve le plus court chemin
+
+BFS rend un chemin de **4 actions** et **cout 4** : sur un terrain a cout uniforme, minimiser le nombre de pas et minimiser le cout coincident, donc BFS est optimal ici. Il aura explore les **9 etats** de la grille — tout l'espace.
+
+Trois details d'implementation meritent d'etre lus dans le code :
+
+- **`explored` fait double emploi** : `HashSet<T>` sert de closed set (le test `explored.Add(n)` refuse les revisites en renvoyant `false`) et la file porte le chemin, ce qui evite une table de parents separee. Une seule structure, deux roles.
+- **Le closed set est pose a l'enfilage**, pas au depilage : un etat n'entre dans la file qu'une fois. C'est ce qui garantit que le premier chemin trouve est le plus court en nombre d'aretes.
+- **Le cout est accumule mais jamais utilise pour ordonner** la file : BFS est aveugle au cout, il ne voit que la profondeur.
+
+Sur 9 etats, ce gaspillage est invisible. Sur les 121 cases du terrain pondere (7.4), il coutera 91 noeuds explores.
+",,,,,,,,46ea0fa9ac751692,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,2bf346f2,markdown,fr,6473f3b8b85fb193,"### 3.2 Depth-First Search (DFS)
+
+DFS explore en profondeur d'abord. Il ne garantit pas l'optimalite mais utilise moins de memoire : la frontiere ne contient qu'un chemin, pas tout un niveau.
+",,,,,,,,6473f3b8b85fb193,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,5a13bf7b,code,fr,cc65d51068e53813,"#nullable enable
+// DFS generique : pile LIFO, fermeture au DEPILAGE, successeurs empiles en ordre inverse.
+// Ni optimal ni complet sans limite de profondeur : c'est le contraste avec BFS.
+static (List<T>? path, int cost, int nodes) Dfs<T>(
+    T initial, T goal,
+    Func<T, IEnumerable<(T n, string action, int cost)>> successors,
+    int maxDepth = 100)
+    where T : notnull
+{
+    var frontier = new Stack<(T s, List<T> path, int cost)>();
+    frontier.Push((initial, new List<T> { initial }, 0));
+    var explored = new HashSet<T>();
+    int nodes = 0;
+    while (frontier.Count > 0)
+    {
+        var (cur, path, cost) = frontier.Pop();
+        nodes++;
+        if (cur.Equals(goal)) return (path, cost, nodes);
+        if (path.Count > maxDepth) continue;
+        explored.Add(cur);
+        foreach (var (n, action, c) in successors(cur).Reverse())
+            if (!explored.Contains(n))
+                frontier.Push((n, new List<T>(path) { n }, cost + c));
+    }
+    return (null, 0, nodes);
+}
+
+var (dfsPath, dfsCost, dfsNodes) = Dfs(initial_state, goal_state, grid.GetSuccessors);
+
+Console.WriteLine(""=== Depth-First Search (DFS) ==="");
+Console.WriteLine($""Chemin trouve: {string.Join("" -> "", dfsPath!)}"");
+Console.WriteLine($""Cout total: {dfsCost}"");
+Console.WriteLine($""Noeuds explores: {dfsNodes}"");
+Console.WriteLine($""Longueur du chemin: {dfsPath!.Count - 1} actions"");
+",,,,,,,,cc65d51068e53813,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,dbe6630a,markdown,fr,6183830e20056edf,"### Lecture du résultat — DFS plonge et paie plus cher
+
+DFS atteint le meme but en **8 actions** et **cout 8**, pour **9 noeuds** explores : autant d'etats que BFS, mais un chemin deux fois plus long. Il a visite tout le perimetre avant d'atteindre `(2, 2)`.
+
+Le point le plus instructif est une difference de **trois lignes** avec BFS : le conteneur (`Stack` au lieu de `Queue`), la fermeture au **depilage** (`explored.Add(cur)` apres le test de but, et non a l'enfilage), et l'empilement des successeurs en ordre **inverse** (`successors(cur).Reverse()`), pour que le premier successeur de l'ordre naturel soit depile le premier.
+
+Ces trois lignes suffisent a changer la nature de l'algorithme : la fermeture au depilage laisse un etat entrer plusieurs fois dans la pile avant d'etre ferme, et l'ordre d'empilement decide entierement du chemin trouve. La garde `maxDepth` est une rustine assumee : elle rend DFS complet sur cette grille finie, mais un DFS sans limite peut ne jamais terminer sur un espace infini.
+",,,,,,,,6183830e20056edf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,5ccb3331,markdown,fr,57c7fa8bed336fe9,"### 3.3 Comparaison BFS vs DFS
+
+| Critere | BFS | DFS |
+|---------|-----|-----|
+| **Structure** | File (FIFO) | Pile (LIFO) |
+| **Optimalite** | Oui (cout uniforme) | Non |
+| **Completude** | Oui | Oui (profondeur limitee) |
+| **Memoire** | $O(b^d)$ | $O(b \cdot d)$ |
+| **Temps** | $O(b^d)$ | $O(b^m)$ |
+
+Ou :
+- $b$ = facteur de branchement moyen
+- $d$ = profondeur de la solution optimale
+- $m$ = profondeur maximale
+",,,,,,,,57c7fa8bed336fe9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,d95d7f11,code,fr,6f2e06d1a202e444,"// Comparaison cote a cote sur la meme instance.
+Console.WriteLine(""=== Comparaison BFS vs DFS ==="");
+Console.WriteLine($""{""Algorithme"",-10} {""Cout"",-10} {""Noeuds explores"",-20} {""Longueur chemin""}"");
+Console.WriteLine(new string('-', 55));
+Console.WriteLine($""{""BFS"",-10} {bfsCost,-10} {bfsNodes,-20} {bfsPath!.Count - 1}"");
+Console.WriteLine($""{""DFS"",-10} {dfsCost,-10} {dfsNodes,-20} {dfsPath!.Count - 1}"");
+
+if (dfsCost > bfsCost)
+    Console.WriteLine($""\nDFS a trouve une solution SOUS-OPTIMALE ({dfsCost} > {bfsCost})"");
+else
+    Console.WriteLine(""\nDFS a trouve une solution optimale"");
+",,,,,,,,6f2e06d1a202e444,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,48f66538,markdown,fr,88793d960a551a45,"### Interpretation : BFS garantit l'optimalité, DFS non
+
+**Resultat obtenu** : sur le meme probleme, BFS trouve un chemin de cout 4 tandis que DFS en trouve un de cout 8.
+
+| Metrique | BFS | DFS |
+|----------|-----|-----|
+| Chemin | (0,0)-(0,1)-(0,2)-(1,2)-(2,2) | (0,0)-(0,1)-(0,2)-(1,2)-(1,1)-(1,0)-(2,0)-(2,1)-(2,2) |
+| Cout | 4 | 8 |
+| Noeuds explores | 9 | 9 |
+
+**Points cles** :
+
+- BFS explore par couches de profondeur : la premiere solution trouvee est toujours la plus courte en nombre d'actions (a cout uniforme).
+- DFS plonge dans une direction sans considerer la distance au but : il a visite tout le perimetre avant d'atteindre `(2,2)`.
+- Les 9 noeuds explores sont identiques : sur cette grille 3x3, les deux algorithmes visitent l'integralite de l'espace, mais l'ordre de visite differe fondamentalement — c'est ce que la ligne suivante va quantifier.
+
+Le tableau ne dit donc pas « DFS est mauvais » mais « DFS n'a aucune garantie ». Sur une instance ou le but est dans la premiere branche exploree, DFS serait imbattable ; ici il paie 4 pas de trop.
+",,,,,,,,88793d960a551a45,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0cd1d45a,markdown,fr,82a90843ff09dc2c,"### 3.4 Recherche en arrière — la régression
+
+Toutes les recherches de la section 3 vont **en avant** : elles partent d'un etat initial et appliquent les actions jusqu'a atteindre le but. La planification admet une direction duale, la **recherche en arriere** (ou **regression**), qui part du **but** et **inverse** les actions pour retrouver les etats qui menent a lui.
+
+En STRIPS, l'inverse d'une action $a = (pre, add, del)$ se lit directement dans ses trois composantes :
+
+$$\text{regress}(g, a) = (g \setminus add(a)) \cup pre(a)$$
+
+Autrement dit : pour que $g$ soit vrai **apres** $a$, il faut que $g$ soit vrai avant $a$ **sauf** ce que $a$ ajoute (qui devient vrai grace a $a$), **plus** ce que $a$ exige. Cette formule n'a de sens que si l'action **peut** reellement produire $g$ — c'est la condition de **pertinence**, la duale exacte de l'applicabilite :
+
+| | Applicabilite (en avant) | Pertinence (en arriere) |
+|---|---|---|
+| Condition | $pre(a) \subseteq s$ | $add(a) \cap g \neq \varnothing$ |
+| Interdiction | — | $del(a) \cap g = \varnothing$ |
+| Lecture | « dans cet etat, l'action s'applique » | « pour ce but, l'action peut aider » |
+
+Une action **applicable** peut servir n'importe quel but ; une action **pertinente** est celle dont l'effet **produit** au moins un litteral du but sans en **detruire** aucun.
+
+**But partiel.** Les algorithmes de la section 3 comparaient l'etat courant a un **etat but unique**. La regression leve cette restriction : le but $G$ est un **ensemble de litteraux** (une description partielle de l'etat vise). C'est la que la duale devient reellement utile — on n'a pas besoin de materialiser un etat complet.
+
+**Note de modelisation.** Dans le Monde des Blocs, l'action `move(X,Y)` exige que `X` repose sur *un* support $Z$. En regression ce support est **inconnu** : on le note `on(X, ?)` (porteur libre). Le litteral `on(X, ?)` est vrai dans un etat des que `X` est pose sur un support reel.
+",,,,,,,,82a90843ff09dc2c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,8a62b386,code,fr,2d7da56365dc093f,"#nullable enable
+// Monde des Blocs STRIPS minimal, porteur libre on(X, ?) -- port C# du modele de reference.
+// Tout est ecrit avec des types de la BCL : un litteral est un record struct (egalite structurelle).
+public readonly record struct Lit(string Pred, string A, string? B);
+
+var BLOCKS = new[] { ""A"", ""B"", ""C"" };
+const string TAB = ""Table"";
+var TARGETS = BLOCKS.Append(TAB).ToArray();
+
+Lit On(string x, string y) => new Lit(""on"", x, y);
+Lit Clr(string x) => new Lit(""clear"", x, null);
+Lit OnFree(string x) => new Lit(""on"", x, null);
+bool IsFree(Lit l) => l.Pred == ""on"" && l.B is null;
+
+string Fmt(Lit l) => IsFree(l) ? $""on({l.A}, ?)"" : l.Pred == ""clear"" ? $""clear({l.A})"" : $""on({l.A}, {l.B})"";
+
+string FmtSet(IEnumerable<Lit> s)
+{
+    var list = s.ToList();
+    if (list.Count == 0) return ""ensemble vide"";
+    return ""{"" + string.Join("", "", list
+        .OrderBy(l => l.Pred, StringComparer.Ordinal)
+        .ThenBy(l => l.A, StringComparer.Ordinal)
+        .ThenBy(l => l.B ?? """", StringComparer.Ordinal)
+        .Select(Fmt)) + ""}"";
+}
+
+// Cle canonique d'un ensemble de litteraux : sert de cle de closed set (pas d'egalite d'ensemble native).
+string Key(IEnumerable<Lit> s) => string.Join(""|"", s.Select(Fmt).OrderBy(x => x, StringComparer.Ordinal));
+
+public sealed record StripsAction(string Name, HashSet<Lit> Pre, HashSet<Lit> Add, HashSet<Lit> Del);
+
+// Actions schematiques move(X,Y) : X est pose sur Y (Y != X). Le support de X est libre.
+List<StripsAction> BuildActions()
+{
+    var acts = new List<StripsAction>();
+    foreach (var x in BLOCKS)
+        foreach (var y in TARGETS)
+        {
+            if (y == x) continue;
+            var pre = new HashSet<Lit> { Clr(x), OnFree(x) };
+            if (y != TAB) pre.Add(Clr(y));
+            var add = new HashSet<Lit> { On(x, y) };
+            var del = new HashSet<Lit> { OnFree(x) };
+            if (y != TAB) del.Add(Clr(y));
+            acts.Add(new StripsAction($""move({x},{y})"", pre, add, del));
+        }
+    return acts;
+}
+
+var S_ACTIONS = BuildActions();
+
+bool LitTrue(Lit l, HashSet<Lit> state) =>
+    IsFree(l)
+        ? state.Any(s => s.Pred == ""on"" && s.A == l.A && s.B is not null && s.B != l.A)
+        : state.Contains(l);
+
+bool SubOk(HashSet<Lit> sub, HashSet<Lit> state) => sub.All(l => LitTrue(l, state));
+
+// --- cote avant ---
+bool Applicable(StripsAction a, HashSet<Lit> state) => SubOk(a.Pre, state);
+
+HashSet<Lit> Apply(StripsAction a, HashSet<Lit> state)
+{
+    var ns = new HashSet<Lit>(state);
+    foreach (var l in a.Del)
+    {
+        if (IsFree(l)) ns.RemoveWhere(s => s.Pred == ""on"" && s.A == l.A);
+        else ns.Remove(l);
+    }
+    ns.UnionWith(a.Add);
+    return ns;
+}
+
+// --- cote arriere : la duale ---
+bool Pertinente(StripsAction a, HashSet<Lit> but) =>
+    a.Add.Overlaps(but) && !a.Del.Overlaps(but);
+
+HashSet<Lit>? Regress(HashSet<Lit> but, StripsAction a)
+{
+    if (!Pertinente(a, but)) return null;
+    var r = new HashSet<Lit>(but);
+    r.ExceptWith(a.Add);
+    r.UnionWith(a.Pre);
+    return r;
+}
+
+List<(string name, HashSet<Lit> r)> GetPredecessors(HashSet<Lit> but)
+{
+    var res = new List<(string, HashSet<Lit>)>();
+    foreach (var a in S_ACTIONS)
+    {
+        var r = Regress(but, a);
+        if (r is not null) res.Add((a.Name, r));
+    }
+    return res;
+}
+
+// Etat initial : les trois blocs poses sur la table.
+var INIT = new HashSet<Lit> { On(""A"", TAB), On(""B"", TAB), On(""C"", TAB), Clr(""A""), Clr(""B""), Clr(""C"") };
+
+(List<string>? plan, int nodes) BfsForward(HashSet<Lit> init, HashSet<Lit> goal, int maxn = 5000)
+{
+    var vis = new HashSet<string> { Key(init) };
+    var q = new Queue<(HashSet<Lit> st, List<string> plan)>();
+    q.Enqueue((init, new List<string>()));
+    int nodes = 1;
+    while (q.Count > 0 && nodes < maxn)
+    {
+        var (st, pl) = q.Dequeue();
+        if (goal.IsSubsetOf(st)) return (pl, nodes);
+        foreach (var a in S_ACTIONS)
+            if (Applicable(a, st))
+            {
+                var ns = Apply(a, st);
+                if (vis.Add(Key(ns)))
+                {
+                    q.Enqueue((ns, new List<string>(pl) { a.Name }));
+                    nodes++;
+                }
+            }
+    }
+    return (null, nodes);
+}
+
+(List<string>? plan, int nodes, List<HashSet<Lit>> seen) BfsBackward(
+    HashSet<Lit> goal, HashSet<Lit> init, int maxn = 5000)
+{
+    // BFS en arriere : chaque element de la file est un ensemble de litteraux a rendre vrais.
+    var vis = new HashSet<string> { Key(goal) };
+    var seen = new List<HashSet<Lit>> { goal };
+    var q = new Queue<(HashSet<Lit> sub, List<string> plan)>();
+    q.Enqueue((goal, new List<string>()));
+    int nodes = 1;
+    while (q.Count > 0 && nodes < maxn)
+    {
+        var (sub, pl) = q.Dequeue();
+        if (SubOk(sub, init)) return (pl, nodes, seen);
+        foreach (var (name, r) in GetPredecessors(sub))
+            if (vis.Add(Key(r)))
+            {
+                seen.Add(r);
+                q.Enqueue((r, new List<string>(pl) { name }));
+                nodes++;
+            }
+    }
+    return (null, nodes, seen);
+}
+
+// ---- Demo 1 : but a UN SEUL litteral (les autres blocs non contraints) ----
+var GOAL1 = new HashSet<Lit> { On(""A"", ""B"") };
+Console.WriteLine($""Demo 1 : but PARTIEL {FmtSet(GOAL1)} - les blocs B et C ne sont pas contraints"");
+Console.WriteLine($""  Initial : {FmtSet(INIT)}"");
+Console.WriteLine(""  Sous-buts rencontres :"");
+var (fwdPlan, fwdNodes) = BfsForward(INIT, GOAL1);
+var (bwdPlan, bwdNodes, frontier) = BfsBackward(GOAL1, INIT);
+int rang = 1;
+foreach (var s in frontier.OrderBy(x => x.Count).ThenBy(Key, StringComparer.Ordinal))
+    Console.WriteLine($""    sous-but {rang++} : {FmtSet(s)}"");
+Console.WriteLine($""  Avant  : {fwdNodes} noeuds, plan [{string.Join("", "", fwdPlan ?? new List<string>())}]"");
+Console.WriteLine($""  Arr    : {bwdNodes} noeuds, sous-buts (plan inverse) [{string.Join("", "", bwdPlan ?? new List<string>())}]"");
+
+// ---- Demo 2 : tour A/B/C - le plan arriere se lit a l'envers du plan avant ----
+var GOAL2 = new HashSet<Lit> { On(""A"", ""B""), On(""B"", ""C"") };
+var (fwd2, nf2) = BfsForward(INIT, GOAL2);
+var (bwd2, nb2, fr2) = BfsBackward(GOAL2, INIT);
+Console.WriteLine($""\nDemo 2 : but {FmtSet(GOAL2)}"");
+Console.WriteLine($""  Avant  : {nf2} noeuds, plan [{string.Join("", "", fwd2 ?? new List<string>())}]"");
+Console.WriteLine($""  Arr    : {nb2} noeuds, plan [{string.Join("", "", bwd2 ?? new List<string>())}]"");
+Console.WriteLine(""  Sous-buts de la demo 2 :"");
+foreach (var s in fr2.OrderBy(x => x.Count).ThenBy(Key, StringComparer.Ordinal))
+    Console.WriteLine(""    "" + FmtSet(s));
+
+Console.WriteLine($""\nBranchement depuis INIT (actions applicables) : {S_ACTIONS.Count(a => Applicable(a, INIT))}"");
+Console.WriteLine($""Branchement depuis le but 1 (actions pertinentes) : {GetPredecessors(GOAL1).Count}"");
+",,,,,,,,2d7da56365dc093f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,b60a2a99,markdown,fr,ad0e687e28354c8e,"### Interprétation : la régression exploite le but partiel
+
+Les deux demos mesurent le **nombre de noeuds explores** — etats complets pour la recherche avant, ensembles de sous-buts pour la recherche arriere — sur la **meme instance** :
+
+| Instance | Avant (noeuds) | Arriere (noeuds) | Branchement avant | Branchement arriere |
+|---|---|---|---|---|
+| but `{on(A, B)}` | 7 | **2** | 9 actions applicables | 1 action pertinente |
+| but `{on(A, B), on(B, C)}` | 27 | **4** | 9 applicables | 2 pertinentes |
+
+**Pourquoi l'arriere explore moins.** Le facteur de branchement n'est pas le meme dans les deux sens. En avant, depuis un etat donne, *toutes* les actions **applicables** sont essayees — ici 9. En arriere, depuis un but, seules les actions **pertinentes** importent — celles dont l'effet *produit* un litteral du but (1 ou 2 ici). Le predicat `Pertinente` (`Add.Overlaps(but) && !Del.Overlaps(but)`) filtre l'essentiel du branchement avant.
+
+**Le but partiel est la cle.** Dans la demo 1, le but `{on(A, B)}` ne contraint ni `B` ni `C`. La recherche avant doit quand meme construire un **etat complet** des trois blocs (7 etats explores). La recherche arriere ne manipule qu'un litteral a la fois : son chemin est `{on(A,B)} -> {clear(A), clear(B), on(A, ?)}`, ensemble deja vrai dans l'etat initial. Elle n'a jamais besoin de decider ou vont `B` et `C` pendant qu'elle cherche.
+
+**Le plan arriere est inverse.** La demo 2 le montre : la recherche avant produit `move(B,C), move(A,B)` (on construit la tour du bas vers le haut), la recherche arriere produit le meme plan lu en sens inverse (on part du but et on remonte vers l'etat initial). Les deux directions se lisent l'une l'autre.
+
+**La limite a retenir.** La regression n'est pas magiquement « meilleure » : son branchement est faible *quand* la pertinence filtre bien, mais il peut exploser sur des domaines ou beaucoup d'actions produisent chacun des litteraux du but. La lecon est la dualite elle-meme : applicabilite en avant, pertinence en arriere, et la regression comme lecture inverse du modele STRIPS.
+",,,,,,,,ad0e687e28354c8e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,d1dc5b0b,markdown,fr,67d1b753bda2dcf5,"***
+
+## 4. Recherche Informee
+
+Les algorithmes de recherche **informee** utilisent une **heuristique** pour estimer le cout restant jusqu'au but.
+
+### 4.1 Heuristique pour la navigation
+
+Pour la navigation en grille, une heuristique naturelle est la **distance de Manhattan** :
+
+$$h(n) = |x_n - x_{but}| + |y_n - y_{but}|$$
+",,,,,,,,67d1b753bda2dcf5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1a348a09,code,fr,aa6f98b4ccb783d1,"// Distance de Manhattan : le nombre de pas sur une grille 4-connexe, sans obstacle.
+int Manhattan(GridState a, GridState b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+
+Console.WriteLine(""=== Distance de Manhattan ==="");
+var paires = new[]
+{
+    (new GridState(0, 0), new GridState(2, 2)),
+    (new GridState(0, 0), new GridState(0, 2)),
+    (new GridState(2, 2), new GridState(2, 2)),
+    (new GridState(2, 0), new GridState(2, 2)),
+};
+foreach (var (a, b) in paires)
+    Console.WriteLine($""  h({a}, {b}) = {Manhattan(a, b)}"");
+",,,,,,,,aa6f98b4ccb783d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,6847ab1f,markdown,fr,3abe00dc86de22c4,"### Lecture du résultat — h décompte les déplacements restants
+
+Les quatre valeurs (4, 2, 0, 2) se lisent directement : de `(0,0)` a `(2,2)` il faut 2 colonnes + 2 rangees, soit **4** pas ; d'une case a elle-meme, **0** ; sur un meme axe, la seule composante non nulle.
+
+C'est une heuristique **informee** au sens fort : elle ne compte pas les etats, elle mesure une **distance geometrique** dans le graphe. Sur une grille sans obstacle, elle est exacte — c'est la longueur du plus court chemin, ce que la section 5.1 verifiera formellement. Avec un obstacle, elle devient une **sous-estimation** (il faut contourner), donc elle reste admissible : c'est precisement la propriete qui autorise A* a rester optimal.
+
+Le dernier point est celui qui compte pour la suite : `Manhattan` est une fonction pure de deux etats, sans connaissance du probleme. Tous les algorithmes informes du carnet la prendront en parametre.
+",,,,,,,,3abe00dc86de22c4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9abf80ec,markdown,fr,3a81d70d4318ae31,"### 4.2 Greedy Best-First Search
+
+Greedy Best-First Search choisit toujours le noeud avec la plus petite valeur heuristique $h(n)$. Il ignore le cout deja parcouru : rapide, mais sans garantie.
+",,,,,,,,3a81d70d4318ae31,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,10a486b2,code,fr,46cee3826266d95a,"#nullable enable
+// Greedy : priorite = h(n) seul. File de priorite .NET (PriorityQueue) avec (priorite, rang) pour un tie-break FIFO.
+// Sans le rang, deux noeuds de meme h sortiraient dans un ordre arbitraire : le chemin ne serait pas reproductible.
+static (List<T>? path, int cost, int nodes) GreedyBestFirst<T>(
+    T initial, T goal,
+    Func<T, IEnumerable<(T n, string action, int cost)>> successors,
+    Func<T, T, int> heuristic)
+    where T : notnull
+{
+    int rang = 0;
+    var frontier = new PriorityQueue<(T s, List<T> path, int g), (int h, int rang)>();
+    frontier.Enqueue((initial, new List<T> { initial }, 0), (heuristic(initial, goal), rang));
+    var explored = new HashSet<T>();
+    int nodes = 0;
+    while (frontier.Count > 0)
+    {
+        var (cur, path, g) = frontier.Dequeue();
+        if (cur.Equals(goal)) return (path, g, nodes);
+        if (!explored.Add(cur)) continue;   // re-pop obsolete (pas un etat reellement developpe)
+        nodes++;
+        foreach (var (n, action, c) in successors(cur))
+            if (!explored.Contains(n))
+                frontier.Enqueue((n, new List<T>(path) { n }, g + c), (heuristic(n, goal), ++rang));
+    }
+    return (null, 0, nodes);
+}
+
+var (greedyPath, greedyCost, greedyNodes) = GreedyBestFirst(
+    initial_state, goal_state, grid.GetSuccessors, Manhattan);
+
+Console.WriteLine(""=== Greedy Best-First Search ==="");
+Console.WriteLine($""Chemin trouve: {string.Join("" -> "", greedyPath!)}"");
+Console.WriteLine($""Cout total: {greedyCost}"");
+Console.WriteLine($""Noeuds explores: {greedyNodes}"");
+Console.WriteLine($""Longueur du chemin: {greedyPath!.Count - 1} actions"");
+",,,,,,,,46cee3826266d95a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,e25f04fd,markdown,fr,37554612a7a9e5fb,"### Interpretation : Efficacite de Greedy Best-First
+
+**Resultat obtenu** : Greedy explore **4 noeuds** (contre 9 pour BFS) tout en trouvant le chemin optimal de cout 4.
+
+| Algorithme | Noeuds explores | Cout | Optimal ? |
+|------------|-----------------|------|-----------|
+| BFS | 9 | 4 | Oui (garanti) |
+| DFS | 9 | 8 | Non |
+| Greedy | 4 | 4 | Oui (chanceux) |
+
+**Points cles** :
+
+- Greedy suit directement la direction du but (`h` decroissante) et ignore le cout accumule — c'est ce qui le rend si econome ici : il ne developpe que les cases du couloir.
+- Sur cette grille **sans obstacle**, l'heuristique guide parfaitement : chaque pas rapproche du but, donc h decroit a chaque niveau et la recherche file droit.
+- Le `(h, rang)` du code n'est pas un detail : sans le rang, deux successeurs de meme `h` sortiraient dans un ordre arbitraire et le chemin committerait ne serait plus reproductible. Avec lui, le tie-break est FIFO, exactement comme un tas Python `(h, counter)`.
+
+En presence d'obstacles, Greedy peut s'enliser dans un cul-de-sac ou trouver un chemin sous-optimal — c'est le prix de l'absence de `g`.
+",,,,,,,,37554612a7a9e5fb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,d78f50d3,markdown,fr,6b4ff8caf68fb53a,"### 4.3 Algorithme A*
+
+A* combine le cout accumule $g(n)$ et l'heuristique $h(n)$ :
+
+$$f(n) = g(n) + h(n)$$
+
+Avec une heuristique **admissible** ($h(n) \leq h^*(n)$), A* garantit l'optimalite.
+",,,,,,,,6b4ff8caf68fb53a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,ae5e4310,code,fr,16912c8ab4ce9bfd,"#nullable enable
+// A* : priorite = f = g + h. Optimal en COUT si h est admissible.
+// explored : etat -> meilleur g connu ; une re-pop avec un g au moins aussi bon est obsolete.
+static (List<T>? path, int cost, int nodes) AStar<T>(
+    T initial, T goal,
+    Func<T, IEnumerable<(T n, string action, int cost)>> successors,
+    Func<T, T, int> heuristic)
+    where T : notnull
+{
+    int rang = 0;
+    var frontier = new PriorityQueue<(T s, List<T> path, int g), (int f, int rang)>();
+    frontier.Enqueue((initial, new List<T> { initial }, 0), (heuristic(initial, goal), rang));
+    var explored = new Dictionary<T, int>();
+    int nodes = 0;
+    while (frontier.Count > 0)
+    {
+        var (cur, path, g) = frontier.Dequeue();
+        if (cur.Equals(goal)) return (path, g, nodes);
+        if (explored.TryGetValue(cur, out int best) && best <= g) continue;
+        nodes++;
+        explored[cur] = g;
+        foreach (var (n, action, c) in successors(cur))
+        {
+            int ng = g + c;
+            if (!explored.TryGetValue(n, out int bn) || bn > ng)
+                frontier.Enqueue((n, new List<T>(path) { n }, ng), (ng + heuristic(n, goal), ++rang));
+        }
+    }
+    return (null, 0, nodes);
+}
+
+var (astarPath, astarCost, astarNodes) = AStar(initial_state, goal_state, grid.GetSuccessors, Manhattan);
+
+Console.WriteLine(""=== A* Search ==="");
+Console.WriteLine($""Chemin trouve: {string.Join("" -> "", astarPath!)}"");
+Console.WriteLine($""Cout total: {astarCost}"");
+Console.WriteLine($""Noeuds explores: {astarNodes}"");
+Console.WriteLine($""Longueur du chemin: {astarPath!.Count - 1} actions"");
+",,,,,,,,16912c8ab4ce9bfd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,c04ded1e,markdown,fr,5132cd4035cdcc78,"### Interpretation des résultats A*
+
+Pour cet exemple simple, tous les algorithmes trouvent le chemin optimal (cout = 4), et A* explore **8 noeuds** — un de moins que BFS.
+
+| Algorithme | Priorite | Optimalite | Efficacite |
+|------------|----------|------------|------------|
+| **BFS** | profondeur | Oui (cout uniforme) | Explore tous les noeuds jusqu'a la profondeur `d` |
+| **Greedy** | `h(n)` | Non | Rapide mais peut sous-optimiser |
+| **A*** | `g(n) + h(n)` | Oui (h admissible) | Guide vers le but en restant optimal |
+
+**La seule ligne qui distingue Greedy d'A*** est la priorite d'enfilage : `heuristic(n, goal)` d'un cote, `ng + heuristic(n, goal)` de l'autre. Ajouter `g` empeche A* de se laisser attirer par une case proche du but mais couteuse a atteindre.
+
+Le gain est modeste sur 3x3 (8 contre 9 noeuds) parce que l'espace est minuscule. Il devient decisif sur le terrain pondere de 7.4, ou A* explore 51 noeuds la ou BFS en explore 91 — et ou il trouve un chemin **moins couteux**.
+
+Un detail d'implementation compte pour la coherence des mesures : `nodes` n'est incremente qu'apres le test de but et le rejet des re-pops obsoletes. Le compteur mesure donc les **etats reellement developpes**, pas les entrees de file — sinon les suppressions paresseuses gonfleraient artificiellement le chiffre.
+",,,,,,,,5132cd4035cdcc78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,cae64c84,markdown,fr,270a56e8b8ce4dc4,"***
+
+## 5. Proprietes des Heuristiques
+
+La qualite d'une heuristique determine l'efficacite d'A*. Deux proprietes sont importantes.
+
+### 5.1 Admissibilité
+
+Une heuristique est **admissible** si elle ne surestime **jamais** le cout restant reel : $h(n) \leq h^*(n)$ pour tout etat $n$.
+",,,,,,,,270a56e8b8ce4dc4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,dfbeafe5,code,fr,342502cea70b7615,"// Admissibilite de Manhattan : on compare h a h* (le cout optimal reel) sur plusieurs terrains.
+var grid_obstacle = new GridWorld(3, 3, new[] { new GridState(1, 1) });
+int h_start = Manhattan(initial_state, goal_state);
+var (_, hStarStart, _) = Bfs(initial_state, goal_state, grid_obstacle.GetSuccessors);
+
+Console.WriteLine(""=== Admissibilite de Manhattan ==="");
+Console.WriteLine($""Cas 1 : grille 3x3 avec obstacle (1,1)"");
+Console.WriteLine($""  h(initial) = {h_start} | h*(initial) = {hStarStart} | h <= h* ? {h_start <= hStarStart}"");
+
+int etatsTestes = 0;
+bool partoutAdmissible = true;
+for (int x = 0; x < grid_obstacle.Width; x++)
+    for (int y = 0; y < grid_obstacle.Height; y++)
+    {
+        var s = new GridState(x, y);
+        if (!grid_obstacle.IsValid(s)) continue;
+        var (_, opt, _) = Bfs(s, goal_state, grid_obstacle.GetSuccessors);
+        // opt == 0 recouvre deux cas sans comparaison possible : l'etat but lui-meme
+        // (h* = 0 par definition) et un etat isole, d'ou le but est inatteignable (Bfs rend null, 0).
+        if (opt == 0) continue;
+        etatsTestes++;
+        if (Manhattan(s, goal_state) > opt) partoutAdmissible = false;
+    }
+
+Console.WriteLine($""Cas 2 : verification exhaustive sur {etatsTestes} etats comparables de la grille 3x3 (etat but exclu)"");
+Console.WriteLine($""  h(n) <= h*(n) partout ? {partoutAdmissible}"");
+",,,,,,,,342502cea70b7615,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,a0df92c9,markdown,fr,702e4f9ab5923ce5,"### Lecture du résultat — Manhattan ne surestime jamais ici
+
+Sur la grille 3x3 avec un obstacle en `(1,1)`, `h(initial) = 4` et `h*(initial) = 4` : Manhattan est **exacte** sur cette instance. Le test exhaustif porte sur les **7 etats comparables** de la grille (8 cases libres, moins l'etat but lui-meme, où `h* = 0` par definition) et confirme l'inegalite partout.
+
+C'est un resultat local, pas une preuve. Ce qui rend l'admissibilite **certaine** ici tient a la structure du probleme : chaque pas coute 1, et Manhattan est la longueur du plus court chemin sur la grille **sans obstacle**. Ajouter un obstacle ne peut qu'allonger le chemin reel, donc $h^*$ ne peut qu'augmenter, donc $h \leq h^*$ reste vrai. C'est le raisonnement que le code verifie empiriquement et que la theorie garantit.
+
+Un detail de methode : le code exclut du comptage les etats ou BFS rend `opt == 0`. Cette valeur recouvre deux situations sans comparaison possible — l'etat but (`h* = 0` par definition) et un etat isole, d'ou le but est inatteignable. Les inclure ferait echouer le test pour une raison qui n'a rien a voir avec l'heuristique : un etat isole n'a pas de $h^*$.
+",,,,,,,,702e4f9ab5923ce5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1ff91344,markdown,fr,93df15ca73d82213,"### 5.2 Coherence (Consistance)
+
+Une heuristique est **coherente** (ou consistante) si, pour tout arc $n \to n'$ :
+
+$$h(n) \leq cout(n, n') + h(n')$$
+
+C'est l'inegalite triangulaire. La coherence implique l'admissibilite, mais pas l'inverse. Elle garantit qu'A* ne rouvre jamais un noeud deja ferme.
+",,,,,,,,93df15ca73d82213,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,da28195a,code,fr,6cef7efedfaea87e,"// Coherence : h(n) <= cout(n, n') + h(n') sur CHAQUE arc de la grille.
+bool CheckConsistency(GridWorld w, GridState goal, Func<GridState, GridState, int> h, out int arcs)
+{
+    arcs = 0;
+    bool ok = true;
+    for (int x = 0; x < w.Width; x++)
+        for (int y = 0; y < w.Height; y++)
+        {
+            var s = new GridState(x, y);
+            if (!w.IsValid(s)) continue;
+            foreach (var (n, action, c) in w.GetSuccessors(s))
+            {
+                arcs++;
+                if (h(s, goal) > c + h(n, goal)) ok = false;
+            }
+        }
+    return ok;
+}
+
+bool coherente = CheckConsistency(grid, goal_state, Manhattan, out int arcs3x3);
+Console.WriteLine($""Manhattan est COHERENTE sur la grille 3x3 : {coherente}"");
+Console.WriteLine($""({arcs3x3} arcs verifies : h(n) <= cout(n, n') + h(n'))"");
+",,,,,,,,6cef7efedfaea87e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,aa4fed1a,markdown,fr,c10b4f2e359b36c5,"### Interpretation : Verification de la coherence (inegalite triangulaire)
+
+La verification n'est pas symbolique mais **exhaustive sur l'instance** : chaque arc de la grille a subi le test `h(n) <= cout + h(n')`. Le verdict committe dit que Manhattan ne baisse jamais de plus que le cout du pas qui la fait baisser — au plus 1 par arc, puisque chaque pas coute 1.
+
+Pourquoi s'en soucier : la coherence est la condition qui garantit qu'A* **ne rouvre jamais un noeud deja ferme**. Sans elle (heuristique admissible mais inconsistante), l'implementation par suppression paresseuse verrait des re-enfilages de noeuds deja traites — corrects mais couteux. Avec elle, le closed set est vraiment clos, et le compteur de noeuds developpes reflete la recherche reelle.
+
+La hierarchie a retenir : **coherence $\Rightarrow$ admissibilite** (mais pas l'inverse). Le test ci-dessus est donc le plus fort des deux — et il est passe.
+",,,,,,,,c10b4f2e359b36c5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0172f10d,markdown,fr,a87c1851d977eb04,"### 5.3 Heuristiques admissibles vs non admissibles
+
+| Heuristique | Admissible | Resultat A* |
+|-------------|------------|-------------|
+| **Manhattan** | Oui | Optimal |
+| **Euclidienne** | Oui | Optimal (distance vol d'oiseau) |
+| **Zero** | Oui | Optimal (equivalent a Dijkstra) |
+| **Double Manhattan** | Non | Sous-optimal possible |
+| **Carre de Manhattan** | Non | Sous-optimal certain |
+
+La grille 3x3 identifie l'optimum en si peu de noeuds que la qualite de l'heuristique n'y coute rien. On passe donc a un terrain 8x8 a obstacles, ou les detours rendent le guidage decisif.
+",,,,,,,,a87c1851d977eb04,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,6e9a0480,code,fr,4ee4cc0b89771491,"// Heuristiques a comparer : admissible informee, admissible triviale, non admissible.
+int DoubleManhattan(GridState a, GridState b) => 2 * Manhattan(a, b);
+int ZeroHeuristic(GridState a, GridState b) => 0;
+
+// Terrain de mesure : obstacles qui forcent des detours des deux cotes du trajet.
+var TERRAIN_OBSTACLES = new HashSet<GridState>
+{
+    new(0, 2), new(0, 4),
+    new(1, 6), new(1, 7), new(2, 6),
+    new(3, 5), new(3, 6), new(3, 7), new(4, 5),
+    new(5, 4),
+    new(6, 1), new(6, 2), new(6, 3)
+};
+var terrain88 = new GridWorld(8, 8, TERRAIN_OBSTACLES);
+var t_initial = new GridState(0, 0);
+var t_goal = new GridState(7, 7);
+
+Console.WriteLine(""=== Terrain de mesure 8x8 (S depart, G but, # obstacle) ==="");
+for (int y = 7; y >= 0; y--)
+{
+    var row = new List<string>();
+    for (int x = 0; x < 8; x++)
+    {
+        var s = new GridState(x, y);
+        row.Add(s == t_initial ? ""S""
+              : s == t_goal ? ""G""
+              : TERRAIN_OBSTACLES.Contains(s) ? ""#"" : ""."");
+    }
+    Console.WriteLine(string.Join("" "", row));
+}
+
+Console.WriteLine(""\n=== Comparaison d'heuristiques sur ce terrain ==="");
+Console.WriteLine($""{""Heuristique"",-20} {""Admissible"",-12} {""Cout"",-8} {""Noeuds explores""}"");
+Console.WriteLine(new string('-', 55));
+
+foreach (var (nom, h, adm) in new (string, Func<GridState, GridState, int>, bool)[]
+{
+    (""Manhattan"", Manhattan, true),
+    (""Zero"", ZeroHeuristic, true),
+    (""Double Manhattan"", DoubleManhattan, false)
+})
+{
+    var (_, cost, nodes) = AStar(t_initial, t_goal, terrain88.GetSuccessors, h);
+    Console.WriteLine($""{nom,-20} {(adm ? ""Oui"" : ""Non""),-12} {cost,-8} {nodes}"");
+}
+",,,,,,,,4ee4cc0b89771491,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,f95c92df,markdown,fr,39cfca88b76345ce,"### Interpretation : Impact de l'heuristique sur l'efficacite d'A*
+
+**Resultat obtenu** : sur le terrain 8x8 a obstacles, les trois heuristiques ne se valent plus — le guidage se paie en noeuds explores, et la non-admissibilite se paie en cout.
+
+| Heuristique | Admissible | Noeuds explores | Cout trouve | Optimal ? |
+|-------------|-----------|-----------------|-------------|-----------|
+| Manhattan | Oui | 36 | 14 | Oui |
+| Zero (Dijkstra) | Oui | 42 | 14 | Oui |
+| Double Manhattan | Non | 37 | 16 | Non |
+
+**Points cles** :
+
+- Manhattan explore le moins : une heuristique admissible **et informee** guide A* vers le but en reduisant l'exploration.
+- Zero (equivalent Dijkstra) reste optimale mais explore 42 noeuds : sans information, A* deroule presque tout le terrain.
+- Double Manhattan perd sur les deux tableaux : 37 noeuds **et** un cout de 16 au lieu de 14 — surestimer les distances residuelles detourne A* vers un chemin sous-optimal, mesure ici au lieu d'hypothetique.
+
+Le choix d'une heuristique admissible informee n'est pas un luxe theorique : sur ce terrain, il vaut 6 noeuds d'exploration face a Dijkstra et 2 unites de cout face au double.
+",,,,,,,,39cfca88b76345ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9b8aca86,markdown,fr,f6c81708d84ba0d2,"### 5.4 Le classement sur les deux régimes : la qualité de l'heuristique a-t-elle un prix ?
+
+La section 5.3 a mesure un **seul** terrain — le 8x8 a obstacles, ou le guidage se paie nettement. Mais une mesure isolee ne dit pas **a partir de quand** la qualite d'une heuristique commence a compter. Pour le voir, on rejoue exactement le meme classement — BFS (reference d'optimalite), puis A* avec Manhattan, avec l'heuristique nulle, et avec le double de Manhattan — sur **quatre terrains** qui grandissent : la petite grille 3x3 de la section 2 (le regime **degenere**), puis 4x4, 5x5, et le 8x8 de la section 5.3.
+
+**On reutilise les organes du carnet tels quels** — `Bfs`, `AStar`, `Manhattan`, `ZeroHeuristic` et `DoubleManhattan` — et l'on conserve la petite grille 3x3 : c'est le contre-exemple qui prouve qu'en deca d'un certain regime, l'admissibilite ne se paie pas.
+",,,,,,,,f6c81708d84ba0d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,61be7f8a,code,fr,646e75ed11460923,"// Classement des heuristiques sur quatre terrains CROISSANTS : meme batterie, du regime
+// degenere (3x3) au terrain 8x8 de la section 5.3. Tous les organes sont ceux du carnet.
+var terrains = new (string label, GridWorld world, GridState start, GridState goal)[]
+{
+    (""3x3 (section 2)"", new GridWorld(3, 3), new GridState(0, 0), new GridState(2, 2)),
+    (""4x4, obstacle (0,1)"", new GridWorld(4, 4, new[] { new GridState(0, 1) }), new GridState(0, 0), new GridState(3, 3)),
+    (""5x5, 3 obstacles"", new GridWorld(5, 5, new[] { new GridState(1, 2), new GridState(1, 3), new GridState(3, 4) }), new GridState(0, 0), new GridState(4, 4)),
+    (""8x8 (section 5.3)"", terrain88, t_initial, t_goal)
+};
+
+var batterie = new (string nom, Func<GridState, GridState, int> h)[]
+{
+    (""Manhattan"", Manhattan),
+    (""Zero"", ZeroHeuristic),
+    (""Double Manhattan"", DoubleManhattan)
+};
+
+Console.WriteLine(""=== Classement des heuristiques sur quatre terrains croissants ==="");
+Console.WriteLine(""(cout / noeuds explores ; * = cout sous-optimal, superieur a l'optimal BFS)\n"");
+Console.WriteLine($""{""Terrain"",-24} | {""BFS (optimal)"",-16} | "" +
+                  string.Join("" | "", batterie.Select(b => $""{b.nom,-16}"")));
+Console.WriteLine(new string('-', 100));
+
+foreach (var (label, world, start, goal) in terrains)
+{
+    var (_, bfsCostT, bfsNodesT) = Bfs(start, goal, world.GetSuccessors);
+    var cellules = new List<string> { $""{bfsCostT}/{bfsNodesT}"" };
+    foreach (var (nom, h) in batterie)
+    {
+        var (_, cost, nodes) = AStar(start, goal, world.GetSuccessors, h);
+        cellules.Add($""{cost}/{nodes}{(cost == bfsCostT ? """" : ""*"")}"");
+    }
+    Console.WriteLine($""{label,-24} | "" + string.Join("" | "", cellules.Select(c => c.PadRight(16))));
+}
+
+Console.WriteLine(""\nBFS fixe le cout optimal de chaque terrain. Manhattan (admissible) l'atteint"");
+Console.WriteLine(""partout en explorant le moins ; le Double Manhattan (non admissible) devient"");
+Console.WriteLine(""sous-optimal (asterisque) a partir du 5x5 : la sur-estimation detourne A*."");
+",,,,,,,,646e75ed11460923,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9a87326e,markdown,fr,96d833fc27dce88a,"### Interprétation : le régime où la qualité de l'heuristique commence à compter
+
+Le tableau met en face **deux regimes**. Sur la petite grille 3x3 — et, a la limite, le 4x4 a un seul obstacle — **toutes** les heuristiques reviennent au meme cout optimal, et l'heuristique non admissible explore meme **moins** de noeuds. Sur un espace si petit que BFS le parcourt en une poignee d'etats, la qualite du guidage est **gratuite**.
+
+**Le point de bascule est lisible sur la ligne 5x5.** C'est la que le double de Manhattan cesse de coincider avec l'optimal : il rend un cout **10** la ou BFS (et Manhattan) donnent **8**. La sur-estimation systematique des distances residuelles ne se contente plus de *couper* la recherche — elle **detourne** A* vers un chemin plus long. Le 8x8 confirme et accentue : cout **16** contre **14** d'optimal.
+
+| Terrain | Cout optimal (BFS) | Manhattan (admissible) | Double Manhattan (non admissible) |
+|---|---|---|---|
+| 3x3 | 4 | 4 (optimal) | 4 (optimal — gratuit) |
+| 4x4 | 6 | 6 (optimal) | 6 (optimal — gratuit) |
+| **5x5** | 8 | **8 (optimal)** | **10 (sous-optimal)** |
+| **8x8** | 14 | **14 (optimal), 36 noeuds** | **16 (sous-optimal)** |
+
+**Ce que le classement enseigne :**
+
+- **L'admissibilite est une assurance, pas une acceleration.** Manhattan ne gagne pas *sur* BFS en cout — ils sont egaux par construction. Elle gagne sur le **nombre de noeuds explores** (36 contre 43 sur le 8x8), en guidant la recherche sans jamais risquer de sacrifier l'optimal.
+- **La non-admissibilite est un pari.** Le double de Manhattan aide la recherche a converger vite tant que l'espace est petit, mais des que le terrain s'obstrue, le pari perd : le chemin trouve n'est plus le meilleur.
+- **Le regime n'est pas dans l'heuristique, il est dans le terrain.** C'est la taille et l'obstruction de la grille qui decident si la qualite du guidage compte.
+",,,,,,,,96d833fc27dce88a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,7712685d,markdown,fr,da825080a4f59755,"***
+
+## 6. Exemple Pratique : Problème du 8-Puzzle
+
+Le 8-puzzle est le probleme d'espace d'etats canonique : 9 cases, 8 tuiles, une case vide ; une action echange la case vide avec une tuile voisine. L'espace fait $9!/2 = 181\,440$ etats atteignables.
+
+Les algorithmes des sections 3 et 4 sont **generiques** (`Bfs<T>`, `AStar<T>`) : le meme organe doit resoudre ce probleme sans modification, pourvu qu'on fournisse un etat, une fonction de successeurs et une heuristique. C'est le test de generalite du modele.
+",,,,,,,,da825080a4f59755,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,296aeaaa,code,fr,d1a241501e83806f,"#nullable enable
+// Etat du 8-puzzle : 9 entiers, 0 = case vide. Egalite sur le CONTENU du tableau.
+// Le record est sealed : une Equals personnalisee doit autoriser la substitution (CS8872 sinon).
+public sealed record PuzzleState(int[] Tiles)
+{
+    public bool Equals(PuzzleState? other) => other is not null && Tiles.SequenceEqual(other.Tiles);
+    public override int GetHashCode()
+    {
+        var h = new HashCode();
+        foreach (var t in Tiles) h.Add(t);
+        return h.ToHashCode();
+    }
+    public override string ToString() => string.Join("" "", Tiles.Select(t => t == 0 ? ""_"" : t.ToString()));
+}
+
+// Successeurs : deplacer la case vide dans une des 4 directions (meme ordre que la grille).
+IEnumerable<(PuzzleState n, string action, int cost)> PuzzleSuccessors(PuzzleState s)
+{
+    int blank = Array.IndexOf(s.Tiles, 0);
+    int bx = blank % 3, by = blank / 3;
+    foreach (var (dx, dy, nom) in GridWorld.Actions)
+    {
+        int nx = bx + dx, ny = by + dy;
+        if (nx < 0 || nx > 2 || ny < 0 || ny > 2) continue;
+        var t = (int[])s.Tiles.Clone();
+        int ni = ny * 3 + nx;
+        t[blank] = t[ni];
+        t[ni] = 0;
+        yield return (new PuzzleState(t), nom, 1);
+    }
+}
+
+// Heuristique de Manhattan du 8-puzzle : somme des distances de chaque tuile a sa case but.
+int PuzzleManhattan(PuzzleState s)
+{
+    int sum = 0;
+    for (int i = 0; i < 9; i++)
+    {
+        int t = s.Tiles[i];
+        if (t == 0) continue;
+        int gx = (t - 1) % 3, gy = (t - 1) / 3;
+        sum += Math.Abs(i % 3 - gx) + Math.Abs(i / 3 - gy);
+    }
+    return sum;
+}
+
+var puzzle_goal = new PuzzleState(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 0 });
+var puzzle_initial = new PuzzleState(new[] { 1, 2, 0, 4, 5, 3, 7, 8, 6 });
+
+Console.WriteLine($""But     : {puzzle_goal}"");
+Console.WriteLine($""Initial : {puzzle_initial}"");
+Console.WriteLine($""h(initial) = {PuzzleManhattan(puzzle_initial)} (deux tuiles a un pas de leur case)"");
+",,,,,,,,d1a241501e83806f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,6d34ff55,markdown,fr,b6b8579e46b26258,"L'instance est un melange de deux mouvements : la case vide est remontee de deux crans depuis le but. L'heuristique de Manhattan la chiffre a 2 — reste a verifier qu'A* trouve effectivement un plan de 2 mouvements, et avec combien de noeuds developpes.
+",,,,,,,,b6b8579e46b26258,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,06b365a1,code,fr,bf3302432baa8421,"// A* sur le 8-puzzle : le MEME organe generique que sur la grille, seule l'heuristique change.
+var (puzzlePath, puzzleCost, puzzleNodes) = AStar(
+    puzzle_initial, puzzle_goal, PuzzleSuccessors, (s, g) => PuzzleManhattan(s));
+
+Console.WriteLine(""=== A* sur le 8-puzzle ==="");
+if (puzzlePath is null)
+    Console.WriteLine(""Aucun plan trouve."");
+else
+{
+    Console.WriteLine($""Plan optimal : {puzzlePath.Count - 1} mouvements, cout {puzzleCost}, {puzzleNodes} noeuds developpes"");
+    for (int i = 0; i < puzzlePath.Count; i++)
+        Console.WriteLine($""  {i,2} : {puzzlePath[i]}"");
+}
+",,,,,,,,bf3302432baa8421,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,abad79cf,markdown,fr,19fae239a796553d,"### Interpretation de la solution 8-Puzzle
+
+A* retrouve le plan optimal de **2 mouvements** avec **2 noeuds developpes** et un chemin de **3 etats** (initial, intermediaire, but). L'heuristique de Manhattan, exacte sur cette instance (`h(initial) = 2` = cout optimal), suffit a rendre la recherche immediate : aucune autre branche n'est exploree.
+
+C'est le point pedagogique du 8-puzzle : la meme fonction `AStar<T>` que la grille resout un probleme d'une toute autre nature, sans qu'une ligne de l'algorithme change. Ce qui change est **le modele** — etat (tableau de 9 entiers au lieu d'une paire de coordonnees), successeurs (echange avec la case vide), heuristique (somme des distances des tuiles).
+
+L'echelle est la vraie lecon : $9!/2 = 181\,440$ etats atteignables, et on en developpe 2. C'est exactement le rapport que l'explosion combinatoire de la section 1.2 rend necessaire — et que la qualite de l'heuristique rend possible.
+",,,,,,,,19fae239a796553d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1d9b68c8,markdown,fr,2ddc8594177381a3,"## 7. Resume et Comparaison des Algorithmes
+
+### 7.1 Tableau comparatif final
+
+| Algorithme | Structure | Optimal ? | Complet ? | Memoire |
+|---|---|---|---|---|
+| **BFS** | file FIFO | Oui (cout uniforme) | Oui | $O(b^d)$ |
+| **DFS** | pile LIFO | Non | Oui (avec limite) | $O(b \cdot d)$ |
+| **Greedy** | file de priorite sur `h` | Non | Oui (espaces finis) | $O(b^m)$ |
+| **A*** | file de priorite sur `g + h` | Oui (h admissible) | Oui | $O(b^m)$ |
+",,,,,,,,2ddc8594177381a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,52255d16,code,fr,ecca7c106fcfa6fa,"// Recapitulatif : le verdict d'optimalite de chaque algorithme sur la grille 3x3.
+Console.WriteLine(""=== Recapitulatif : 4 algorithmes, 1 instance ==="");
+Console.WriteLine($""{""Algorithme"",-20} {""Cout"",-8} {""Noeuds"",-8} {""Optimal ?""}"");
+Console.WriteLine(new string('-', 50));
+foreach (var (nom, cost, nodes, attendu) in new (string, int, int, string)[]
+{
+    (""BFS"", bfsCost, bfsNodes, ""Oui (garanti)""),
+    (""DFS"", dfsCost, dfsNodes, ""Non""),
+    (""Greedy"", greedyCost, greedyNodes, ""Non (optimal ici par chance)""),
+    (""A*"", astarCost, astarNodes, ""Oui (h admissible)"")
+})
+    Console.WriteLine($""{nom,-20} {cost,-8} {nodes,-8} {attendu}"");
+
+Console.WriteLine($""\nOptimum de reference (BFS) : {bfsCost}"");
+",,,,,,,,ecca7c106fcfa6fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,a4bda082,markdown,fr,772209f4ff19f64b,"### Lecture du résultat — seul A* cumule les deux garanties
+
+Les quatre algorithmes trouvent ici le meme cout (4), mais pour des raisons differentes : BFS par construction, A* par admissibilite, Greedy **par chance** (rien ne garantit que la ligne droite soit optimale des qu'un obstacle apparait), DFS n'a simplement pas eu l'occasion de se tromper sur cette instance — la section 3.3 a montre qu'il en est capable.
+
+La colonne qui trie vraiment les algorithmes n'est donc pas le cout sur cette instance, mais **la garantie** : seul A* est a la fois optimal (comme BFS) et guide par une heuristique (comme Greedy). C'est la combinaison des deux qui le rend utilisable a l'echelle — et c'est exactement ce que le terrain pondere de 7.4 va prouver.
+",,,,,,,,772209f4ff19f64b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1ba068d4,markdown,fr,048261e4e765fc37,"### 7.2 Points clés a retenir
+
+| Point | Enonce |
+|---|---|
+| **Closed set** | sans memoire des etats vus, tout parcours boucle sur un graphe cyclique |
+| **Optimalite** | BFS en nombre de pas, A* en cout si `h` est admissible |
+| **Admissibilite** | `h(n) <= h*(n)` : ne jamais surestimer le reste |
+| **Coherence** | `h(n) <= cout(n,n') + h(n')` : implique l'admissibilite, interdit les reouvertures |
+| **Regime** | sur un espace minuscule, la qualite de l'heuristique est gratuite (5.4) |
+| **Generalite** | le meme organe resout la grille et le 8-puzzle : seul le modele change |
+
+### 7.3 Lien avec la planification PDDL
+
+En planification classique, l'etat n'est pas une position mais un **ensemble de litteraux**, et l'heuristique n'est plus geometrique : elle se calcule sur une **relaxation** du probleme.
+
+| Heuristique PDDL | Principe | Cout de calcul |
+|---|---|---|
+| $h^{add}$ | somme des couts des sous-buts, en ignorant les interactions | faible |
+| $h^{max}$ | maximum des couts des sous-buts | faible |
+| $h^{FF}$ | premier plan trouve dans le graphe de relaxation | moyen |
+| $h^{LM\text{-}cut}$ | couverture de landmarks, admissible | eleve |
+
+La section 3.4 a deja montre la mecanique duale (regression sur un but partiel) ; ces heuristiques en sont l'exploitation systematique. Le notebook Planners-04 les met en oeuvre avec Fast Downward.
+",,,,,,,,048261e4e765fc37,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,a96145c8,markdown,fr,ff062c2f0f603004,"## 7.4 Exemple guide : Terrain pondere -- pourquoi A* se distingue de BFS
+
+Sur une grille **a cout uniforme** (chaque pas coute 1), BFS est deja optimal : le chemin avec le moins de pas est aussi le moins couteux, et A* ne peut pas faire mieux — le differenciateur entre les algorithmes **n'apparait pas**. Pour le reveler, nous passons a un **terrain pondere** : une grille 11x11 dotee d'un marais central (cout 10 par case de marais, 1 sinon), avec le depart et le but alignes de part et d'autre du marais.
+
+**Ce que nous allons faire** :
+
+1. Definir une grille 11x11 avec un marais central 5x5 (25 cases a cout 10, les autres a cout 1).
+2. Lancer BFS, Greedy Best-First et A* sur ce meme terrain pondere.
+3. Visualiser les chemins : BFS plonge tout droit dans le marais, A* le contourne.
+4. Comparer le nombre de pas et le **cout** — c'est la que l'optimalite d'A* se distingue.
+",,,,,,,,ff062c2f0f603004,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,e068309f,code,fr,03cf1d70febd09c4,"#nullable enable
+// Terrain pondere : marais central 5x5 a cout 10. Le cout est lu sur la case d'ARRIVEE.
+const int W = 11, H = 11;
+var marais = new HashSet<GridState>(
+    from x in Enumerable.Range(3, 5) from y in Enumerable.Range(3, 5) select new GridState(x, y));
+const int COUT_MARAIS = 10;
+var start_w = new GridState(0, 5);
+var goal_w = new GridState(10, 5);
+
+int CoutCase(GridState s) => marais.Contains(s) ? COUT_MARAIS : 1;
+
+IEnumerable<(GridState n, string action, int cost)> SuccesseursPonderes(GridState s)
+{
+    foreach (var (dx, dy, nom) in GridWorld.Actions)
+    {
+        var n = new GridState(s.X + dx, s.Y + dy);
+        if (n.X >= 0 && n.X < W && n.Y >= 0 && n.Y < H) yield return (n, nom, CoutCase(n));
+    }
+}
+
+var (bfsPathW, bfsCostW, bfsNodesW) = Bfs(start_w, goal_w, SuccesseursPonderes);
+var (greedyPathW, greedyCostW, greedyNodesW) = GreedyBestFirst(start_w, goal_w, SuccesseursPonderes, Manhattan);
+var (astarPathW, astarCostW, astarNodesW) = AStar(start_w, goal_w, SuccesseursPonderes, Manhattan);
+
+string BuildTerrainSvg(List<GridState> cheminBfs, List<GridState> cheminAstar)
+{
+    const int cell = 26, marge = 22;
+    int Px(int x) => marge + x * cell;
+    int Py(int y) => marge + (H - 1 - y) * cell;
+    var sb = new StringBuilder();
+    sb.Append($""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {marge * 2 + W * cell} {marge * 2 + H * cell}' width='430' height='430'>"");
+    sb.Append(""<rect width='100%' height='100%' fill='white'/>"");
+    for (int x = 0; x < W; x++)
+        for (int y = 0; y < H; y++)
+        {
+            var s = new GridState(x, y);
+            string fill = CoutCase(s) == COUT_MARAIS ? ""#7f8c8d"" : ""#ecf0f1"";
+            sb.Append($""<rect x='{Px(x)}' y='{Py(y)}' width='{cell}' height='{cell}' fill='{fill}' stroke='#bdc3c7' stroke-width='0.5'/>"");
+        }
+    foreach (var (chemin, couleur) in new[] { (cheminBfs, ""#2980b9""), (cheminAstar, ""#e67e22"") })
+        sb.Append($""<polyline fill='none' stroke='{couleur}' stroke-width='4' points='"" +
+                  string.Join("" "", chemin.Select(s => $""{Px(s.X) + cell / 2},{Py(s.Y) + cell / 2}"")) + ""'/>"");
+    sb.Append($""<circle cx='{Px(start_w.X) + cell / 2}' cy='{Py(start_w.Y) + cell / 2}' r='7' fill='#27ae60'/>"");
+    sb.Append($""<circle cx='{Px(goal_w.X) + cell / 2}' cy='{Py(goal_w.Y) + cell / 2}' r='9' fill='#c0392b'/>"");
+    sb.Append(""<text x='14' y='14' font-family='sans-serif' font-size='11' fill='#2980b9'>BFS</text>"");
+    sb.Append(""<text x='50' y='14' font-family='sans-serif' font-size='11' fill='#e67e22'>A*</text>"");
+    sb.Append(""</svg>"");
+    return sb.ToString();
+}
+
+Console.WriteLine($""Grille {W}x{H} | marais central de {marais.Count} cases (cout {COUT_MARAIS}) | depart {start_w} -> but {goal_w}"");
+display(new PlotSvg(BuildTerrainSvg(bfsPathW!, astarPathW!)));
+
+Console.WriteLine(""\n=== Terrain pondere : BFS / Greedy / A* ==="");
+Console.WriteLine($""{""Algorithme"",-20} {""Pas"",-6} {""Cout"",-6} {""Noeuds"",-8} {""Traverse le marais ?""}"");
+Console.WriteLine(new string('-', 64));
+foreach (var (nom, chemin, cost, nodes) in new (string, List<GridState>, int, int)[]
+{
+    (""BFS"", bfsPathW!, bfsCostW, bfsNodesW),
+    (""Greedy Best-First"", greedyPathW!, greedyCostW, greedyNodesW),
+    (""A*"", astarPathW!, astarCostW, astarNodesW)
+})
+{
+    int nMarais = chemin.Count(s => marais.Contains(s));
+    string etat = nMarais > 0 ? $""oui ({nMarais} cases)"" : ""non"";
+    Console.WriteLine($""{nom,-20} {chemin.Count - 1,-6} {cost,-6} {nodes,-8} {etat}"");
+}
+
+Console.WriteLine($""\nBFS et Greedy minimisent le nombre de PAS ({bfsPathW!.Count - 1}) : chemin court en etapes,"");
+Console.WriteLine($""mais cher (cout {bfsCostW}) car il traverse le marais tout droit."");
+Console.WriteLine($""A* minimise le COUT reel : {astarPathW!.Count - 1} pas mais cout {astarCostW}, car il contourne le marais."");
+",,,,,,,,03cf1d70febd09c4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,dde949d9,markdown,fr,c43e16bf14569a87,"### Interpretation : le terrain pondere revele l'optimalité (BFS != A\*)
+
+Sur une grille a **cout uniforme**, BFS est deja optimal : le chemin avec le moins de pas est aussi le moins couteux, et A\* ne peut pas faire mieux. Le differenciateur entre les algorithmes **n'apparait pas**. C'est pourquoi on introduit ici un **terrain pondere** : un marais central ou chaque case coute 10 au lieu de 1.
+
+| Algorithme | Critere minimise | Pas | **Cout** | Traverse le marais |
+|------------|------------------|-----|----------|--------------------|
+| **BFS** | nombre de pas | 10 | **55** | oui (tout droit) |
+| **Greedy** | heuristique `h` seule | 10 | **55** | oui (tout droit) |
+| **A\*** | cout reel `g + h` | 16 | **16** | non (contourne) |
+
+**La lecon centrale — l'optimalite :**
+
+- **BFS minimise le nombre de pas, pas le cout.** Il trouve un chemin *court en etapes* (10 pas) mais *cher* (cout 55), parce qu'il fonce tout droit dans le marais. **BFS ne trouve pas le chemin le moins couteux** — c'est exactement ce qui le distingue d'A\*.
+- **Greedy se laisse berner de la meme facon.** Guide par la seule distance au but (`h`), il vise la ligne droite et traverse le marais lui aussi (cout 55). Ignorer le cout deja parcouru (`g`) le rend sous-optimal.
+- **A\* minimise le cout reel** (`f = g + h`). Il accepte un chemin *plus long en etapes* (16 pas) pour *contourner* le marais et atteindre le cout minimal (16). Avec une heuristique de Manhattan **admissible**, A\* garantit l'optimum.
+
+**La decomposition du cout 55 est structurelle** : 5 pas hors marais a cout 1 + 5 pas dans le marais a cout 10 = 5 + 50. Symetriquement, le contournement d'A\* coute 16 pour 16 pas, tous a cout 1 — quand A\* evite le marais, cout et pas coincident.
+
+**Pourquoi c'est le bon exemple.** Tant que tous les pas coutent pareil, « le plus court chemin » et « le moins de pas » sont la meme chose : on ne voit jamais la difference entre les algorithmes. Des qu'un terrain a des couts variables — distances reelles, temps, energie — seul un algorithme qui raisonne sur le **cout cumule** (A\*, Dijkstra) trouve l'optimum. C'est precisement la situation des heuristiques PDDL du notebook Planners-04.
+",,,,,,,,c43e16bf14569a87,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,f58e476f,markdown,fr,c8c87d938c29fe55,"***
+
+## 8. Exercices
+
+Cinq exercices prolongent le carnet. Chacun a son enonce et sa cellule a completer : le notebook s'execute de bout en bout meme incomplet (regle C.1 : aucun `throw`, aucun `NotImplementedException`).
+",,,,,,,,c8c87d938c29fe55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,568a533d,markdown,fr,2f6f41cffba13131,"### Exercice 1 : Grille avec obstacles
+
+Modifiez le monde de la grille pour inclure des obstacles et comparez les performances de BFS et A*.
+
+**Questions** :
+
+1. Combien de noeuds A* explore-t-il en moins que BFS ?
+2. L'heuristique de Manhattan reste-t-elle admissible avec des obstacles ?
+",,,,,,,,2f6f41cffba13131,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,761c93f4,code,fr,508cf3d35756a7c5,"// Exercice 1 : grille 5x5 avec obstacles, BFS vs A*
+// TODO etudiant : definir un ensemble d'obstacles (IEnumerable<GridState>)
+// puis comparer Bfs et AStar sur new GridWorld(5, 5, obstacles).
+Console.WriteLine(""Exercice a completer : grille 5x5 avec obstacles, BFS vs A*"");
+",,,,,,,,508cf3d35756a7c5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,a8c1e074,markdown,fr,24e0345f823be18b,"### Exercice 2 : Heuristique personnalisee
+
+Implementez l'**heuristique euclidienne** pour la navigation et verifiez si elle est admissible.
+
+$$h_{eucl}(n) = \sqrt{(x_n - x_{but})^2 + (y_n - y_{but})^2}$$
+
+**Question** : est-elle coherente pour des mouvements en 4-connectivite ?
+",,,,,,,,24e0345f823be18b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,eb3c3be5,code,fr,f4575cc59e645b75,"// Exercice 2 : heuristique euclidienne (arrondie)
+// TODO etudiant : implementer sqrt(dx^2 + dy^2), puis tester admissibilite et coherence
+// avec les organes du carnet (Bfs, AStar, CheckConsistency).
+int? Euclidienne(GridState a, GridState b) => null;   // TODO etudiant : remplacer par votre calcul
+
+Console.WriteLine(""Exercice a completer : heuristique euclidienne, admissibilite et coherence"");
+",,,,,,,,f4575cc59e645b75,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,40c45f34,markdown,fr,fc635d9a001f4bc6,"### Exercice 3 : 8-Puzzle avec un planificateur PDDL
+
+Utilisez un planificateur PDDL pour modeliser et resoudre le probleme du 8-puzzle. Le jumeau Python passe par `unified-planning` ; ici le service Fast Downward de la section 10 est l'outillage naturel (meme moteur, invocation directe).
+
+**Indice** : definissez des predicats pour la position des tuiles (`at ?t ?c`, `clear ?c`) et quatre actions `move-*`, comme le fait deja la section 10 pour l'instance a 2 mouvements.
+",,,,,,,,fc635d9a001f4bc6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,ee78459a,code,fr,a1cda1c8db7b22ae,"// Exercice 3 : 8-puzzle avec un planificateur PDDL
+// TODO etudiant : ecrire le domaine et le probleme (cf. section 10 pour un modele complet),
+// puis chercher un plan et comparer le cout optimal a celui trouve par A* en section 6.
+Console.WriteLine(""Exercice a completer : 8-puzzle avec un planificateur PDDL"");
+",,,,,,,,a1cda1c8db7b22ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,b85f7c58,markdown,fr,3a2416e1ee35056e,"### Exercice 4 : Heuristique des blocs mal places pour BlocksWorld
+
+Implementez une heuristique basee sur le nombre de blocs mal places pour le probleme BlocksWorld du §3.4.
+
+**Indice** : comptez les blocs qui ne sont pas dans la configuration du but ; c'est une sous-estimation (chaque action ne replace qu'un bloc), donc une heuristique admissible.
+",,,,,,,,3a2416e1ee35056e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,64b4a11c,code,fr,3fc7527eb943dd1f,"// Exercice 4 : heuristique des blocs mal places pour BlocksWorld
+// TODO etudiant : compter les blocs mal places par rapport au but (registre INIT / GOAL1 / GOAL2 du §3.4)
+// puis mesurer l'effet sur BfsForward (nombre de noeuds developpes).
+Console.WriteLine(""Exercice a completer : heuristique des blocs mal places pour BlocksWorld"");
+",,,,,,,,3fc7527eb943dd1f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1d888dc3,markdown,fr,b901957f6df52f78,"### Exercice 5 : Pertinence d'une action pour un but (régression)
+
+Dans le Monde des Blocs du §3.4, une action est un `StripsAction(Name, Pre, Add, Del)`. La **dualite** applicabilite / pertinence relie la recherche avant a la recherche arriere :
+
+- **Applicabilite (en avant)** : `pre(a) ⊆ s` — l'action s'applique a l'etat courant.
+- **Pertinence (en arriere)** : `add(a) ∩ g ≠ ∅` **et** `del(a) ∩ g = ∅` — l'action peut *produire* au moins un litteral du but `g` sans en detruire aucun.
+
+Completez la fonction `EstPertinente` de la cellule suivante.
+",,,,,,,,b901957f6df52f78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,cc54fb4a,code,fr,56ae0e7a0fec96ac,"// Exercice 5 : pertinence d'une action pour un but (regression)
+// TODO etudiant : retourner true ssi Add.Overlaps(but) ET !Del.Overlaps(but).
+// Etape 1 : verifier Add.Overlaps(but) ; sinon false sans aller plus loin.
+// Etape 2 : verifier !Del.Overlaps(but) ; sinon false.
+// Etape 3 : retourner true.
+bool? EstPertinente(StripsAction action, HashSet<Lit> but) => null;   // TODO etudiant
+
+// Test de reference : l'action move(A,B) du §3.4, et un but qui la demande.
+var ex_action = new StripsAction(""move(A,B)"",
+    new HashSet<Lit> { Clr(""A""), OnFree(""A""), Clr(""B"") },
+    new HashSet<Lit> { On(""A"", ""B"") },
+    new HashSet<Lit> { OnFree(""A""), Clr(""B"") });
+var but5 = new HashSet<Lit> { On(""A"", ""B"") };
+
+Console.WriteLine($""Action : {ex_action.Name} | pre {FmtSet(ex_action.Pre)} | add {FmtSet(ex_action.Add)} | del {FmtSet(ex_action.Del)}"");
+Console.WriteLine($""But    : {FmtSet(but5)}"");
+Console.WriteLine(""Exercice a completer : pertinence d'une action pour un but"");
+",,,,,,,,56ae0e7a0fec96ac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,88422896,markdown,fr,1c5973c3cae7a6d1,"***
+
+## 9. Conclusion
+
+### Resume des apprentissages
+
+Dans ce notebook, vous avez appris :
+
+1. **Representer** un probleme comme un graphe d'etats (etats, successeurs, couts).
+2. **Implementer** BFS (optimal a cout uniforme) et DFS (economique en memoire, sans garantie).
+3. **Lire** la regression STRIPS comme la duale de la recherche avant, sur un but partiel.
+4. **Utiliser** A* avec des heuristiques admissibles pour une recherche optimale guidee.
+5. **Verifier** l'admissibilite et la coherence des heuristiques, et mesurer ou elles se paient.
+6. **Appliquer** ces concepts au 8-puzzle et a un terrain pondere.
+
+### Connexion avec Fast Downward
+
+Dans le prochain notebook **Planners-04-Fast-Downward-CSharp**, nous explorerons :
+
+- Le planificateur Fast Downward et ses heuristiques puissantes.
+- L'heuristique LM-cut pour la planification optimale.
+- L'integration avec PDDL et le service `coursia-fast-downward`.
+",,,,,,,,1c5973c3cae7a6d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1b44324d,markdown,fr,4c18f3a4550fd471,"## 10. Tranche 2 (QuikGraph, Fast Downward)
+
+Les sections 2 a 7 implementent **from-scratch** toute la recherche : c'est volontairement pedagogique, chaque rouage reste lisible. En **production**, on delegue a des **moteurs SOTA** de l'ecosysteme .NET et du planning classique :
+
+- **QuikGraph 2.5.0** (fork KeRNeLith de QuickGraph) fournit `BreadthFirstSearchAlgorithm` et `AStarShortestPathAlgorithm`. Le jumeau Python utilise `networkx` ; ici on reconstruit la **meme grille 11x11** en `BidirectionalGraph` pondere et on verifie la **parite chiffree** avec la section 7.4.
+- **Fast Downward** (Helmert 2006) est le moteur PDDL de production. Le jumeau Python l'atteint via `unified_planning` ; ici le C# invoque **le meme moteur** sans `unified_planning` — le service Docker `coursia-fast-downward` (port 8200) s'il repond, sinon le pilote local du paquet Python `up-fast-downward`, par [`FastDownwardBackend.cs`](../FastDownwardBackend.cs) — sur une instance **8-puzzle**.
+
+**Verdict SOTA ecrit (Prong A)** : `SOTA-OK` pour les deux briques — QuikGraph charge via `#r ""nuget: QuikGraph, 2.5.0""`, Fast Downward invoque sur le moteur reel (service Docker ou pilote local par `Process.Start`, axe 3 : CLI). Aucun workaround degrade. **Périmètre Prong B** : la discrimination BFS vs A* (terrain pondere, 7.4) est deja demontree plus haut ; la tranche 2 sert de **verification croisee** — le meme probleme, la meme instance, traites par des moteurs de production distincts, doivent livrer les memes chiffres.
+
+Cette section est **propre au jumeau C#** : elle compare des bibliotheques .NET a l'implementation from-scratch, ce que le jumeau Python ne peut pas faire (il atteint le meme moteur Fast Downward par un autre chemin). Elle est donc declaree comme difference de langage dans le registre des jumeaux.
+",,,,,,,,4c18f3a4550fd471,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,4bb55732,code,fr,32e2700039a6216c,"#r ""nuget: QuikGraph, 2.5.0""
+#nullable enable
+using QuikGraph;
+using QuikGraph.Algorithms.Search;
+using QuikGraph.Algorithms.ShortestPath;
+
+// === Tranche 2a : QuikGraph 2.5.0 sur la MEME grille 11x11 (parite chiffree avec 7.4) ===
+// Arete v -> n de poids CoutCase(n) : convention de cout D'ENTREE, identique a la section 7.4.
+int CoutCasePondere(GridState s, HashSet<GridState> mz, int cMarais) => mz.Contains(s) ? cMarais : 1;
+
+BidirectionalGraph<GridState, STaggedEdge<GridState, double>> GrilleQuikGraph(
+    HashSet<GridState> mz, int cMarais)
+{
+    var g = new BidirectionalGraph<GridState, STaggedEdge<GridState, double>>();
+    for (int x = 0; x < W; x++)
+        for (int y = 0; y < H; y++)
+            g.AddVertex(new GridState(x, y));
+    for (int x = 0; x < W; x++)
+        for (int y = 0; y < H; y++)
+        {
+            var v = new GridState(x, y);
+            foreach (var (dx, dy, nom) in GridWorld.Actions)
+            {
+                var n = new GridState(x + dx, y + dy);
+                if (n.X >= 0 && n.X < W && n.Y >= 0 && n.Y < H)
+                    g.AddEdge(new STaggedEdge<GridState, double>(v, n, CoutCasePondere(n, mz, cMarais)));
+            }
+        }
+    return g;
+}
+
+// BFS QuikGraph : le chemin reconstruit INCLUT le depart (meme convention que Bfs).
+List<GridState> QuikBfsPath(BidirectionalGraph<GridState, STaggedEdge<GridState, double>> g,
+    GridState depart, GridState arrivee)
+{
+    var parent = new Dictionary<GridState, GridState>();
+    var bfs = new BreadthFirstSearchAlgorithm<GridState, STaggedEdge<GridState, double>>(g);
+    bfs.TreeEdge += e => parent[e.Target] = e.Source;
+    bfs.Compute(depart);
+    var chemin = new List<GridState>();
+    var cur = arrivee;
+    while (!cur.Equals(depart))
+    {
+        chemin.Add(cur);
+        if (!parent.TryGetValue(cur, out cur)) break;
+    }
+    chemin.Add(depart);
+    chemin.Reverse();
+    return chemin;
+}
+
+// A* QuikGraph : poids = e.Tag, heuristique = Manhattan ; retrace par InEdges.
+(List<GridState> chemin, double cout) QuikAStarPath(
+    BidirectionalGraph<GridState, STaggedEdge<GridState, double>> g,
+    GridState depart, GridState arrivee)
+{
+    var astar = new AStarShortestPathAlgorithm<GridState, STaggedEdge<GridState, double>>(
+        g, e => e.Tag, v => Manhattan(v, arrivee));
+    astar.Compute(depart);
+    double cout = astar.GetDistance(arrivee);
+    var chemin = new List<GridState>();
+    var cour = arrivee;
+    while (!cour.Equals(depart))
+    {
+        chemin.Add(cour);
+        double dCour = astar.GetDistance(cour);
+        GridState? prec = null;
+        foreach (var e in g.InEdges(cour))
+            if (Math.Abs(astar.GetDistance(e.Source) + e.Tag - dCour) < 1e-6)
+            { prec = e.Source; break; }
+        if (prec is null) break;
+        cour = prec;
+    }
+    chemin.Add(depart);
+    chemin.Reverse();
+    return (chemin, cout);
+}
+
+// Reference from-scratch sur le terrain UNIFORME : la grille 11x11 nue (aucun marais).
+// On ne reutilise PAS bfsCostW/astarCostW, qui portent les couts du terrain PONDERE.
+var mondeUniforme = new GridWorld(W, H);
+var (_, uniBfsScratch, _) = Bfs(start_w, goal_w, mondeUniforme.GetSuccessors);
+var (_, uniAstScratch, _) = AStar(start_w, goal_w, mondeUniforme.GetSuccessors, Manhattan);
+
+// Parite chiffree : couts from-scratch vs couts QuikGraph, sur les 2 instances.
+int CoutQuik(List<GridState> path, HashSet<GridState> mz, int cM) => path.Skip(1).Sum(s => CoutCasePondere(s, mz, cM));
+var noMarais = new HashSet<GridState>();
+const int COUT_UNIFORME = 1;
+
+var gUni = GrilleQuikGraph(noMarais, COUT_UNIFORME);
+var uniBfs = QuikBfsPath(gUni, start_w, goal_w);
+var (uniAst, uniAstCost) = QuikAStarPath(gUni, start_w, goal_w);
+
+var gPond = GrilleQuikGraph(marais, COUT_MARAIS);
+var pondBfs = QuikBfsPath(gPond, start_w, goal_w);
+var (pondAst, pondAstCost) = QuikAStarPath(gPond, start_w, goal_w);
+
+int cUniBfs = CoutQuik(uniBfs, noMarais, COUT_UNIFORME);
+int cPondBfs = CoutQuik(pondBfs, marais, COUT_MARAIS);
+
+Console.WriteLine(""=== Tranche 2a : QuikGraph vs from-scratch (section 7.4) — parite chiffree ==="");
+Console.WriteLine($""{""Instance"",-20}{""Algo"",-8}{""Cout from-scratch"",-18}{""Cout QuikGraph"",-16}{""Verdict""}"");
+Console.WriteLine(new string('-', 70));
+Console.WriteLine($""{""Uniforme"",-20}{""BFS"",-8}{uniBfsScratch,-18}{cUniBfs,-16}{(cUniBfs == uniBfsScratch ? ""OK"" : ""DIFF"")}"");
+Console.WriteLine($""{""Uniforme"",-20}{""A*"",-8}{uniAstScratch,-18}{(int)uniAstCost,-16}{((int)uniAstCost == uniAstScratch ? ""OK"" : ""DIFF"")}"");
+Console.WriteLine($""{""Pondere"",-20}{""BFS"",-8}{bfsCostW,-18}{cPondBfs,-16}{(cPondBfs == bfsCostW ? ""OK"" : ""DIFF"")}"");
+Console.WriteLine($""{""Pondere"",-20}{""A*"",-8}{astarCostW,-18}{(int)pondAstCost,-16}{((int)pondAstCost == astarCostW ? ""OK"" : ""DIFF"")}"");
+Console.WriteLine();
+Console.WriteLine($""BFS QuikGraph (uniforme) : {uniBfs.Count - 1} pas, cout {cUniBfs} (cas degenere : BFS est optimal)."");
+Console.WriteLine($""A*  QuikGraph (uniforme) : {uniAst.Count - 1} pas, cout {(int)uniAstCost}."");
+Console.WriteLine($""BFS QuikGraph (pondere)  : {pondBfs.Count - 1} pas, cout {cPondBfs} (traverse le marais)."");
+Console.WriteLine($""A*  QuikGraph (pondere)  : {pondAst.Count - 1} pas, cout {(int)pondAstCost} (contourne le marais)."");
+",,,,,,,,32e2700039a6216c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,57749ac1,code,fr,2acd23c4c89e674d,"#load ""../FastDownwardBackend.cs""
+// === Tranche 2b : Fast Downward (moteur PDDL de production) sur le 8-puzzle ===
+// Meme moteur que pour le 8-puzzle PDDL du jumeau Python (unified_planning), invoque ici directement.
+// astar(lmcut()) = heuristique admissible -> plan OPTIMAL garanti.
+using System.Text.RegularExpressions;
+
+string DOMAIN_8PUZZLE = @""(define (domain puzzle8)
+  (:requirements :strips :typing)
+  (:types tile cell)
+  (:predicates
+    (at ?t - tile ?c - cell)
+    (clear ?c - cell)
+    (up ?a - cell ?b - cell)
+    (down ?a - cell ?b - cell)
+    (left ?a - cell ?b - cell)
+    (right ?a - cell ?b - cell))
+  (:action move-up :parameters (?t - tile ?c1 - cell ?c2 - cell)
+    :precondition (and (at ?t ?c1) (clear ?c2) (up ?c1 ?c2))
+    :effect (and (not (at ?t ?c1)) (clear ?c1) (at ?t ?c2) (not (clear ?c2))))
+  (:action move-down :parameters (?t - tile ?c1 - cell ?c2 - cell)
+    :precondition (and (at ?t ?c1) (clear ?c2) (down ?c1 ?c2))
+    :effect (and (not (at ?t ?c1)) (clear ?c1) (at ?t ?c2) (not (clear ?c2))))
+  (:action move-left :parameters (?t - tile ?c1 - cell ?c2 - cell)
+    :precondition (and (at ?t ?c1) (clear ?c2) (left ?c1 ?c2))
+    :effect (and (not (at ?t ?c1)) (clear ?c1) (at ?t ?c2) (not (clear ?c2))))
+  (:action move-right :parameters (?t - tile ?c1 - cell ?c2 - cell)
+    :precondition (and (at ?t ?c1) (clear ?c2) (right ?c1 ?c2))
+    :effect (and (not (at ?t ?c1)) (clear ?c1) (at ?t ?c2) (not (clear ?c2))))
+)"";
+
+string PROBLEM_8PUZZLE = @""(define (problem puzzle8-2moves)
+  (:domain puzzle8)
+  (:objects
+    t1 t2 t3 t4 t5 t6 t7 t8 - tile
+    c00 c01 c02 c10 c11 c12 c20 c21 c22 - cell)
+  (:init
+    (at t1 c00) (at t2 c01) (at t3 c02)
+    (at t4 c10) (at t6 c12)
+    (at t7 c20) (at t8 c22) (at t5 c21)
+    (clear c11)
+    (up c10 c00) (up c11 c01) (up c12 c02)
+    (up c20 c10) (up c21 c11) (up c22 c12)
+    (down c00 c10) (down c01 c11) (down c02 c12)
+    (down c10 c20) (down c11 c21) (down c12 c22)
+    (left c01 c00) (left c02 c01) (left c11 c10) (left c12 c11)
+    (left c21 c20) (left c22 c21)
+    (right c00 c01) (right c01 c02) (right c10 c11) (right c11 c12)
+    (right c20 c21) (right c21 c22))
+  (:goal (and
+    (at t1 c00) (at t2 c01) (at t3 c02)
+    (at t4 c10) (at t5 c11) (at t6 c12)
+    (at t7 c20) (at t8 c21)))
+)"";
+
+Console.WriteLine(""=== Tranche 2b : Fast Downward sur le 8-puzzle ==="");
+Console.WriteLine(""Moteur : "" + FastDownwardBackend.Description);
+Console.WriteLine(""Domaine : 8-puzzle STRIPS (4 actions move-*). Instance : 2 mouvements depuis le but."");
+Console.WriteLine(""Recherche : astar(lmcut()) -> plan OPTIMAL garanti."");
+Console.WriteLine();
+
+int fdExit;
+string stdout, stderr;
+using (var fdDoc = System.Text.Json.JsonDocument.Parse(
+    FastDownwardBackend.PlanJson(DOMAIN_8PUZZLE, PROBLEM_8PUZZLE, ""astar(lmcut())"")))
+{
+    fdExit = fdDoc.RootElement.GetProperty(""returncode"").GetInt32();
+    stdout = fdDoc.RootElement.GetProperty(""stdout"").GetString() ?? """";
+    stderr = fdDoc.RootElement.GetProperty(""stderr"").GetString() ?? """";
+}
+
+var planLines = new List<string>();
+int planCost = -1, planLen = -1, nExpanded = -1;
+foreach (var raw in stdout.Split('\n'))
+{
+    var t = raw.Trim();
+    if (Regex.IsMatch(t, @""^[a-z][a-z0-9_-]*(\s+\S+)*\s+\(\d+\)\s*$"")) planLines.Add(t);
+    var m = Regex.Match(t, @""Plan cost:\s*(\d+)""); if (m.Success) planCost = int.Parse(m.Groups[1].Value);
+    m = Regex.Match(t, @""Plan length:\s*(\d+)""); if (m.Success) planLen = int.Parse(m.Groups[1].Value);
+    m = Regex.Match(t, @""Expanded\s+(\d+)\s+state""); if (m.Success) nExpanded = int.Parse(m.Groups[1].Value);
+}
+
+if (planLines.Count > 0)
+{
+    Console.WriteLine($""[FD] Plan ({planLines.Count} actions, longueur {planLen}, cout optimal {planCost}, etats expanses {nExpanded}) :"");
+    foreach (var a in planLines) Console.WriteLine(""    "" + a);
+}
+else
+{
+    Console.WriteLine(""[FD] Aucun plan produit. Code de sortie : "" + fdExit);
+    foreach (var l in stderr.Split('\n', StringSplitOptions.RemoveEmptyEntries)) Console.WriteLine(""    "" + l);
+}
+",,,,,,,,2acd23c4c89e674d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,77c3a7d3,markdown,fr,f588d33ff1825c21,"**Lecture de la sortie — la parite lib-vs-lib est atteinte.**
+
+**Tranche 2a (QuikGraph)** : sur la **meme grille 11x11**, les moteurs .NET natifs de QuikGraph 2.5.0 (`BreadthFirstSearchAlgorithm` pour BFS, `AStarShortestPathAlgorithm` pour A*) reproduisent **chiffre a chiffre** la section 7.4. Terrain uniforme : BFS = A* = cout **10** (cas degenere). Terrain pondere : BFS = cout **55** (10 pas, traverse le marais), A* = cout **16** (contourne le marais). La discrimination de 7.4 est confirmee par un moteur de production distinct : **seul A* minimise le cout reel**.
+
+**Tranche 2b (Fast Downward)** : sur l'instance **8-puzzle** (melange de 2 mouvements depuis le but), le moteur PDDL de production retrouve le plan optimal de **2 actions** avec `astar(lmcut())` — l'heuristique admissible **lmcut** garantit l'optimalite (cout **2** = les 2 mouvements inverses du melange). C'est la meme instance que l'Exercice 3 du twin Python, atteinte ici depuis le C#, sans `unified_planning`.
+
+Ce que la tranche 2 demontre et que le from-scratch ne pouvait pas demontrer : les chiffres de la section 7.4 ne dependent pas de la façon dont ce carnet a ecrit sa file de priorite. Deux implementations independantes, un meme resultat.
+",,,,,,,,f588d33ff1825c21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,3eb39080,markdown,fr,7c0cde5cd7d96bcb,"***
+
+## Ressources
+
+- [A* Algorithm - Wikipedia](https://en.wikipedia.org/wiki/A*_search_algorithm)
+- [Heuristics for Planning - AI Planning Course](https://www.coursera.org/learn/ai-planning)
+- [Fast Downward](https://www.fast-downward.org/)
+- [QuikGraph Documentation](https://github.com/KeRNeLith/QuikGraph)
+
+***
+
+**Notebook suivant** : [Planners-04-Fast-Downward-CSharp](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb)
+",,,,,,,,7c0cde5cd7d96bcb,,,,,,,,,,,,,,,

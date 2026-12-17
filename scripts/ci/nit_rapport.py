@@ -2,7 +2,7 @@
 
 #27874 — comme #27881 (la grammaire des marqueurs, `nit_markers.py`), le bloc
 de rapport est extrait pour que l'organe ne grossisse pas : le cliquet de
-taille (`scripts/ci/script_size_ceilings.json`) est epingle, et la cible T5
+taille (`scripts/ci/script_size_ceilings.d/`) est epingle, et la cible T5
 declaree dans la note du plafond — « separer la grammaire des marqueurs,
 l'evaluation et le rapport » — est atteinte ici.
 

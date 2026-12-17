@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/adjoint_prevalidation_classify.py",
+  "lines": 390,
+  "note": "Module NEUF : la COUCHE DE DECISION de la CLASSIFICATION d'un instantane, extraite de `scripts/check_adjoint_prevalidation.py` (voir `scripts+check_adjoint_prevalidation.py.json` pour l'abaissement du 11/12 dans la PR #26364, tranche T7). Modele : `adjoint_prevalidation_queue.py` (#31042) et `adjoint_prevalidation_cli.py` (#30883). Le module ne parle a PERSONNE -- ni reseau, ni horloge, ni disque, ni journal (verifie sur son arbre syntaxique) : les collaborateurs de l'organe lui sont INJECTES en parametre, ils ne sont ni deplaces ni reecrits. Il ne rend AUCUN code de sortie et ne lit AUCUNE PR : l'organe garde la lecture, l'horloge et le pool de fils."
+}

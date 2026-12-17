@@ -75,6 +75,13 @@ def strings_of(node: ast.AST) -> list[str]:
     return string_elements(node)
 
 
+def before_pathspec(elements: list[str]) -> list[str]:
+    """Les options Git precedent le separateur des chemins litteraux."""
+    if "--" in elements:
+        return elements[:elements.index("--")]
+    return elements
+
+
 def is_path_emitting(elements: list[str]) -> bool:
     """L'appel emet-il des chemins ? Option emettrice OU sous-commande git.
 
@@ -94,8 +101,10 @@ def is_safe(elements: list[str]) -> bool:
     La cle de configuration git est insensible a la casse : `core.quotepath=false`
     vaut `core.quotePath=false`.
     """
-    return any(e in SAFE_ARGS for e in elements) or any(
-        e.strip().lower() == SAFE_CONFIG for e in elements)
+    options = before_pathspec(elements)
+    return any(e in SAFE_ARGS for e in options) or any(
+        flag == "-c" and value.lower() == SAFE_CONFIG
+        for flag, value in zip(options, options[1:]))
 
 
 def git_lists(tree: ast.AST) -> Iterator[ast.List | ast.Tuple]:
@@ -148,8 +157,33 @@ def helper_git_list(tree: ast.AST, helper_name: str) -> ast.List | ast.Tuple | N
     return None
 
 
-def helper_calls_emitting_paths(tree: ast.AST, helper_name: str) -> list[ast.Call]:
-    """Appels `helper("ls-files", ...)` / `helper("--name-only", ...)`."""
+def helper_call_protects_paths(call: ast.Call) -> bool:
+    """Ne reconnait que les préfixes littéraux de commande sans ambiguïté.
+
+    Dans `git ls-files --exclude -z`, le motif vaut « -z ». Une option
+    dynamique avant le drapeau pourrait aussi en consommer la valeur.
+    """
+    prefix = []
+    for arg in call.args:
+        if not isinstance(arg, ast.Constant) or not isinstance(arg.value, str):
+            break
+        prefix.append(arg.value)
+    commands = ("ls-tree", "ls-files", "diff", "show", "log")
+    if (len(prefix) >= 3 and prefix[0] == "-c"
+            and prefix[1].lower() == SAFE_CONFIG and prefix[2] in commands):
+        return True
+    if not prefix or prefix[0] not in commands:
+        return False
+    for option in prefix[1:]:
+        if option == "-z":
+            return True
+        if option not in ("-r", "--name-only", "--name-status"):
+            break
+    return False
+
+
+def unsafe_helper_path_calls(tree: ast.AST, helper_name: str) -> list[ast.Call]:
+    """Appels du helper qui emettent des chemins sans protection a cet appel."""
     hits: list[ast.Call] = []
     for node in ast.walk(tree):
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -157,7 +191,7 @@ def helper_calls_emitting_paths(tree: ast.AST, helper_name: str) -> list[ast.Cal
             strings: list[str] = []
             for arg in node.args:
                 strings.extend(strings_of(arg))
-            if is_path_emitting(strings):
+            if is_path_emitting(strings) and not helper_call_protects_paths(node):
                 hits.append(node)
     return hits
 
@@ -184,7 +218,7 @@ def audit_tree(tree: ast.AST, *, runner: str | None = None) -> list[Offense]:
             "runner", 0, f"runner `{runner}()` sans core.quotePath=false"))
 
     helper = helper_git_list(tree, "git")
-    if (helper is not None and helper_calls_emitting_paths(tree, "git")
+    if (helper is not None and unsafe_helper_path_calls(tree, "git")
             and not is_safe(string_elements(helper))):
         offenders.append(Offense(
             "helper", helper.lineno,

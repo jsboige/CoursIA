@@ -1,7 +1,11 @@
 # Paire ML 2.3c : jumeau Python + portage Rust (issue #27134, page de spec #28296,
 # Lot 6 de l'Epic Origami #26510).
-# Les deux carnets ont exactement la meme structure (42 cellules, 13 cellules de
-# code) et les memes indices : les cotes se correspondent par index.
+# Les carnets NE sont plus de structure identique : le cote Python porte 51
+# cellules (16 de code), le cote Rust 42 (13 de code). La section 4bis (l'erreur
+# des directions principales a n fixe, 9 cellules python-only, sans equivalent
+# Rust) est inseree dans le carnet Python entre ses cellules 16 et 26. Les cotes
+# se correspondent par index AVANT cette section ; apres elle, l'index Python =
+# index Rust + 9. Les references cell: ci-dessous portent deja ce decalage.
 # Cote Rust = evcxr seul, SANS crate : Gram des lignes, spectre par rotations de
 # Jacobi, inversion Gauss-Jordan, NIPALS et PLS sont ecrits dans le preambule.
 # Le carnet 2.3c a un jumeau C# ; il n'est pas declare ici : cette entree atteste
@@ -55,12 +59,12 @@
           pattern: "(rang\\(X_train\\) = \\d+ sur p = \\d+ colonnes -> \\d+ directions du noyau)"
           transform: text
     - id: entete_tableau_regimes
-      description: "En-tete du tableau des quatre methodes par regime (cellule 30)"
+      description: "En-tete du tableau des quatre methodes par regime (cellule 39)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 39
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
         rust:
@@ -68,12 +72,12 @@
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
     - id: entete_tableau_graines
-      description: "En-tete du tableau des dix graines (cellule 35)"
+      description: "En-tete du tableau des dix graines (cellule 44)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 44
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
         rust:
@@ -112,7 +116,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 42
           pattern: "(Exercice \\d+)"
           transform: text
         rust:
@@ -303,7 +307,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 27
           pattern: "PLS : meilleur k = (\\d+)"
           transform: int
         rust:
@@ -316,7 +320,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 27
           pattern: "part du bloc B dans la 1re direction : PLS = ([0-9.]+)"
           transform: float
         rust:
@@ -329,7 +333,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 30
           pattern: "\\(ratio ([0-9.]+)x\\)"
           transform: float
         rust:
@@ -344,7 +348,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 33
           pattern: "k CV retenu : PCR = (\\d+)"
           transform: int
         rust:
@@ -357,7 +361,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 33
           pattern: "k CV retenu : PCR = \\d+ \\(RMSE CV [0-9.]+\\)   PLS = (\\d+)"
           transform: int
         rust:
@@ -372,7 +376,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 36
           pattern: "PCA u1 : ([0-9.]+) de masse \\|loading\\| sur bloc A"
           transform: float
         rust:
@@ -385,7 +389,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 36
           pattern: "PCA u1 : [0-9.]+ de masse \\|loading\\| sur bloc A vs ([0-9.]+) sur bloc B"
           transform: float
         rust:
@@ -398,7 +402,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 36
           pattern: "PLS w1 : ([0-9.]+) de masse \\|loading\\| sur bloc A"
           transform: float
         rust:
@@ -411,7 +415,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 36
           pattern: "PLS w1 : [0-9.]+ de masse \\|loading\\| sur bloc A vs ([0-9.]+) sur bloc B"
           transform: float
         rust:
@@ -424,7 +428,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 36
           pattern: "part de la masse PLS w1 sur les 5 variables du signal : (\\d+)%"
           transform: int
         rust:
@@ -439,7 +443,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 44
           pattern: "OLS min-norme derniere : (\\d+)/10 graines"
           transform: int
         rust:
@@ -452,7 +456,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 44
           pattern: "graines \\(leurre\\), (\\d+)/10 \\(aligne\\)"
           transform: int
         rust:

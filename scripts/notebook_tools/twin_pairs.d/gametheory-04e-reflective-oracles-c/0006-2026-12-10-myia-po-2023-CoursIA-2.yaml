@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: 4142b486aa38b6bcef228593929d73f9a1f61e41
+csharp_sha: 506fc2036f8abc75b13029ef5fe2c009e1f80492
+content_python_sha: 20639911036ff98d7c07936599e6f56945c05d9974d3440b8a60f3ddb62cd869
+content_csharp_sha: bc3ec7e719fe8340ba79e7249007fde558594f8811fa3806d020479f3f15b2f3
+reason: 'Relu les deux jumeaux : Python garde exercice 3 non resolu, blob identique.
+  C# conserve exemple credite et interpretation ; seules les sources 38 et 39 changent
+  pour comparer coherence et faisabilite sur une bande. Papermill 19/19, sorties texte
+  des autres cellules inchangees apres normalisation CRLF.'
+audit_kind: manual

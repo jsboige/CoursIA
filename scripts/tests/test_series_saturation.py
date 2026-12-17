@@ -1028,3 +1028,259 @@ def test_a_stale_slice_raises_instead_of_composing_a_mixed_corpus(tmp_path, monk
                                  cache_mode="auto", cache_ttl_seconds=3600)
     assert err2 is not None and "stale" in err2, (
         "un melange a ete servi comme neuf par le cache global : {}".format(err2))
+
+
+# --- Transport REST : l'API de BASE quand `files` n'est pas demande (#24823)
+#
+# L'API de recherche est saturee pour le compte partage ; l'API de base
+# (`gh api .../pulls`) plafonne a 5000 requetes/heure mais ne produit PAS
+# `files`. Le choix du transport se fait donc sur les CHAMPS demandes :
+# `files` present -> recherche (seule voie qui le produit) ; `files`
+# absent -> base d'abord, recherche en secours. Les controles ci-dessous
+# pinnent les trois etats du repli : REST seul, REST puis recherche, et
+# l'echec des DEUX (fail-closed, jamais un corpus partiel qui dirait
+# complet).
+
+_NOW_REST = dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc)
+
+
+def _rest_pr(number: int, merged_at: str = "2026-12-10T10:00:00Z") -> dict:
+    return {"number": number, "title": "t", "body": "b", "mergedAt": merged_at,
+            "state": "MERGED"}
+
+
+def test_the_search_transport_is_kept_when_the_files_field_is_requested(monkeypatch):
+    """`files` n'existe que sur l'API de recherche : la demande `files`
+    interdit le transport REST."""
+    appels = []
+
+    monkeypatch.setattr(ss, "fetch_merged_rest",
+                        lambda **kw: appels.append(("rest", kw)) or [])
+    monkeypatch.setattr(ss, "fetch_merged_window",
+                        lambda **kw: appels.append(("search", kw)) or [])
+
+    ss.fetch_merged(90, now=_NOW_REST, fields=ss.MERGED_FIELDS)
+
+    assert [a[0] for a in appels] == ["search"], appels
+
+
+def test_the_rest_transport_serves_a_caller_that_does_not_ask_for_files(monkeypatch):
+    """L'index du picker ne lit que `number,title,body,mergedAt` : il va
+    sur l'API de base, et la recherche n'est PAS appellee."""
+    appels = []
+
+    monkeypatch.setattr(ss, "fetch_merged_rest",
+                        lambda **kw: appels.append(("rest", kw)) or [_rest_pr(1)])
+    monkeypatch.setattr(ss, "fetch_merged_window",
+                        lambda **kw: appels.append(("search", kw)) or [])
+
+    prs, err = ss.fetch_merged(90, now=_NOW_REST,
+                                fields=ss.MERGED_FIELDS_NO_FILES)
+
+    assert err is None, err
+    assert [a[0] for a in appels] == ["rest"], appels
+    assert [p["number"] for p in prs] == [1], prs
+
+
+def test_the_transport_chosen_is_observable(monkeypatch):
+    """Le transport employe doit etre DIT, pas devine."""
+    transports = {}
+
+    monkeypatch.setattr(ss, "fetch_merged_rest",
+                        lambda **kw: [_rest_pr(1)])
+    ss.fetch_merged(90, now=_NOW_REST, fields=ss.MERGED_FIELDS_NO_FILES,
+                    transport_out=transports)
+    assert transports["transport"] == "rest", transports
+
+    monkeypatch.setattr(ss, "fetch_merged_window",
+                        lambda **kw: [_rest_pr(2)])
+    ss.fetch_merged(90, now=_NOW_REST, fields=ss.MERGED_FIELDS,
+                    transport_out=transports)
+    assert transports["transport"] == "search", transports
+
+
+def test_a_rest_failure_falls_back_on_the_search_transport(monkeypatch):
+    """L'echec de l'API de base bascule sur la recherche, qui sait
+    produire le meme corpus."""
+    appels = []
+
+    def boom(**kw):
+        appels.append("rest")
+        raise RuntimeError("API de base muette")
+
+    monkeypatch.setattr(ss, "fetch_merged_rest", boom)
+    monkeypatch.setattr(ss, "fetch_merged_window",
+                        lambda **kw: appels.append("search") or [_rest_pr(9)])
+
+    prs, err = ss.fetch_merged(90, now=_NOW_REST,
+                                fields=ss.MERGED_FIELDS_NO_FILES)
+
+    assert err is None, err
+    assert appels == ["rest", "search"], appels
+    assert [p["number"] for p in prs] == [9], prs
+
+
+def test_the_failure_of_both_transports_is_an_error_not_a_partial_corpus(monkeypatch):
+    """Fail-closed preserve : les deux voies en echec rendent un corpus
+    VIDE et une erreur -- jamais un corpus partiel qui dirait complet."""
+    def boom(**kw):
+        raise RuntimeError("voie muette")
+
+    monkeypatch.setattr(ss, "fetch_merged_rest", boom)
+    monkeypatch.setattr(ss, "fetch_merged_window", boom)
+
+    prs, err = ss.fetch_merged(90, now=_NOW_REST,
+                                fields=ss.MERGED_FIELDS_NO_FILES)
+
+    assert prs == [], prs
+    assert err is not None and "RuntimeError" in err, err
+
+
+def test_the_rest_walk_is_amortised_by_the_slice_cache(tmp_path, monkeypatch):
+    """Le cout de l'API de base : 133 pages pour une fenetre de 90 j
+    (~2,2 s la page). Sans amortissement, chaque tirage paierait la
+    fenetre entiere. Avec le cache par tranche, la marche ne couvre que
+    les tranches froides.
+
+    Controle : deux appels a un jour d'intervalle, en `auto` (le mode
+    par defaut du picker). Le deuxieme ne doit PLUS couvrir la fenetre
+    entiere -- les tranches closes sont servies par le cache, seules les
+    tranches froides repartent en marche.
+
+    Les bornes sont ANCREES (#19236) : la fenetre commence a la borne
+    alignee ANTERIEURE au cutoff, donc le surplus de moins de
+    `SLICE_DAYS` jours est elime par le filtre de fenetre. Sans cette
+    ancre, la tranche la plus ancienne changerait de clef chaque jour
+    et le cout resterait celui du premier jour (mesure du 2026-12-11 :
+    189 s a froid, 192 s le lendemain).
+    """
+    from gh_payload_cache import PayloadCache
+
+    marches = []
+    # Une PR par jour de la plage marchee : le corpus se compte en jours,
+    # et l'on voit ce que le cache a rejoue et ce que la marche a ajoute.
+    def fake_rest(since, until, repo=None, **kw):
+        marches.append(since)
+        jour = dt.date.fromisoformat(since)
+        fin = dt.date.fromisoformat(until)
+        corps = []
+        while jour < fin:
+            corps.append(_rest_pr(jour.toordinal(), jour.isoformat() + "T10:00:00Z"))
+            jour += dt.timedelta(days=1)
+        return corps
+
+    monkeypatch.setattr(ss, "fetch_merged_rest", fake_rest)
+    horloge = {"t": _NOW_REST.timestamp()}
+    cache = PayloadCache(tmp_path, max_entries=64,
+                         clock=lambda: horloge["t"])
+
+    premier, err = ss.fetch_merged(30, now=_NOW_REST,
+                                    fields=ss.MERGED_FIELDS_NO_FILES,
+                                    cache=cache, cache_mode="auto")
+    assert err is None, err
+    assert premier, "la premiere marche doit rapporter un corpus"
+    assert len(marches) == 1, marches
+    fenetre_entiere = marches[0]
+    # La grille ancree : la borne de depart est alignee ANTERIEURE au
+    # cutoff (2026-11-11), donc la marche part de la borne de grille.
+    assert fenetre_entiere < "2026-11-11", marches
+    assert (dt.date.fromisoformat("2026-11-11")
+            - dt.date.fromisoformat(fenetre_entiere)).days < ss.SLICE_DAYS, marches
+    # La fenetre [2026-11-11, 2026-12-11] couvre 31 JOURS de dates --
+    # le filtre est au grain du jour, comme la voie recherche
+    # (`merged:>=2026-11-11`). Le surplus de grille (2026-11-10) est
+    # elimine.
+    assert len(premier) == 31, len(premier)
+
+    # Le lendemain, en `auto` : les tranches closes sont servies par le
+    # cache, seules les tranches froides repartent en marche -- donc la
+    # marche ne couvre plus la fenetre entiere. L'horloge du cache
+    # avance d'un jour et d'une heure : l'entree de fenetre (TTL d'une
+    # heure) est perimee, les tranches closes (TTL de 30 j) sont
+    # fraiches.
+    marches.clear()
+    horloge["t"] = (_NOW_REST + dt.timedelta(days=1, hours=1)).timestamp()
+    second, err = ss.fetch_merged(30, now=_NOW_REST + dt.timedelta(days=1),
+                                   fields=ss.MERGED_FIELDS_NO_FILES,
+                                   cache=cache, cache_mode="auto")
+    assert err is None, err
+    assert second, "le corpus du lendemain ne doit pas etre vide"
+    assert len(marches) == 1, (
+        "la marche du lendemain a couvert {} tranches : l'amortissement "
+        "par tranche ne joue pas".format(marches))
+    assert marches[0] > fenetre_entiere, (
+        "la marche du lendemain a encore couvert la fenetre entiere : "
+        "{} vs {}".format(marches[0], fenetre_entiere))
+    # La marche du lendemain ne couvre que le BOUT de la fenetre : une
+    # cellule de tranche au plus, pas les 30 jours.
+    couvert = (dt.date.fromisoformat("2026-12-13")
+               - dt.date.fromisoformat(marches[0])).days
+    assert couvert <= ss.SLICE_DAYS + 2, (
+        "la marche du lendemain a couvert {} jours : l'amortissement par "
+        "tranche ne joue pas".format(couvert))
+    # ... et le corpus conserve les tranches closes, servies par le cache :
+    # la fenetre du lendemain couvre elle aussi 31 jours de dates.
+    assert len(second) == 31, len(second)
+
+
+def test_the_refresh_mode_remesures_the_whole_window(tmp_path, monkeypatch):
+    """`refresh` REMESURE TOUT, comme la voie recherche : il ne sert ni
+    les tranches froides du cache, ni leurs contenus.
+
+    Un corps melange -- une tranche d'il y a 30 j servie du cache et une
+    tranche d'hier marchee -- aurait une provenance illisible : le cache
+    rapporte un etat du 2026-12-11 la ou la mesure dit "aujourd'hui".
+    """
+    from gh_payload_cache import PayloadCache
+
+    marches = []
+
+    def fake_rest(since, until, repo=None, **kw):
+        marches.append(since)
+        return [_rest_pr(1, since + "T00:00:00Z")]
+
+    monkeypatch.setattr(ss, "fetch_merged_rest", fake_rest)
+    horloge = {"t": _NOW_REST.timestamp()}
+    cache = PayloadCache(tmp_path, max_entries=64, clock=lambda: horloge["t"])
+
+    ss.fetch_merged(30, now=_NOW_REST, fields=ss.MERGED_FIELDS_NO_FILES,
+                    cache=cache, cache_mode="auto")
+    assert len(marches) == 1, marches
+
+    marches.clear()
+    horloge["t"] = (_NOW_REST + dt.timedelta(days=1, hours=1)).timestamp()
+    ss.fetch_merged(30, now=_NOW_REST + dt.timedelta(days=1),
+                    fields=ss.MERGED_FIELDS_NO_FILES,
+                    cache=cache, cache_mode="refresh")
+    assert len(marches) == 1, marches
+    assert marches[0] <= "2026-11-11", (
+        "la marche en `refresh` a ete amputee : {} -- elle doit couvrir "
+        "la fenetre entiere".format(marches))
+
+
+def test_the_rest_corpus_is_trimmed_to_the_announced_window(tmp_path, monkeypatch):
+    """Les tranches sont ANCREES : la tranche la plus ancienne est un
+    SURPLUS de moins de `SLICE_DAYS` jours devant le cutoff. Ce surplus
+    doit etre ELIMINE -- sinon le corpus REST serait plus large que la
+    fenetre annoncee, et l'index contiendrait des livraisons hors
+    fenetre.
+
+    Controle : la marche rapporte une PR mergee un jour AVANT le cutoff ;
+    elle ne doit pas sortir du corpus.
+    """
+    from gh_payload_cache import PayloadCache
+
+    def fake_rest(since, until, repo=None, **kw):
+        return [_rest_pr(1, "2026-11-09T10:00:00Z")]
+
+    monkeypatch.setattr(ss, "fetch_merged_rest", fake_rest)
+    horloge = {"t": _NOW_REST.timestamp()}
+    cache = PayloadCache(tmp_path, max_entries=64, clock=lambda: horloge["t"])
+
+    prs, err = ss.fetch_merged(30, now=_NOW_REST,
+                                fields=ss.MERGED_FIELDS_NO_FILES,
+                                cache=cache, cache_mode="auto")
+    assert err is None, err
+    assert prs == [], (
+        "une PR mergee avant le cutoff de la fenetre a survecu : "
+        "{}".format(prs))

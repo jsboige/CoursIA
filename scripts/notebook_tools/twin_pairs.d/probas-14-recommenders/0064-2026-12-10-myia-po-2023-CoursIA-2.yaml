@@ -1,0 +1,10 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: a0e1c4a5df3e768c583dc4521c9ffe9e846dec77
+csharp_sha: eab7bd261c311bfe4f9af3d720bdac9ce5ec69ec
+content_python_sha: 4b814b297a2479c10dcb28d69172e2bfcc8f81a45f203382ec1ef6fab0e71477
+content_csharp_sha: d182e4e6bf66c7ce75e88552a6d29d18745a50af0d6cfa349598753908b317e6
+reason: Resceller l'attestation apres le fix split-reading cellule 83 (enonce exercice
+  4 en forme canonique, sans citation de sortie) ; python rebaseline, csharp inchange
+  byte-identique a main
+audit_kind: manual

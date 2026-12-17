@@ -39,7 +39,7 @@ Aucune séquence n'est imposée avec les autres séries. Les carnets de la sous-
 
 | # | Carnet | Ce qu'on y apprend | État |
 |---|---|---|---|
-| 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
+| 1 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) · [Version C#](SymPy-01-Expressions-Symboles-CSharp.ipynb) | Symboles et hypothèses ; nombres exacts contre flottants ; substitution par `subs`, évaluation par `evalf` et `lambdify` ; arbre d'une expression lu par `srepr`, `func` et `args` | disponible |
 | 2 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser, regrouper ; fonctions ciblées (`cancel`, `radsimp`, `sqrtdenest`, `trigsimp`) ; `rewrite` ; ce qu'une simplification qui n'aboutit pas dit et ne dit pas ; deux écritures égales comparées en flottants | disponible |
 | 3 | [Résolution](SymPy-03-Resolution-Python.ipynb) | `solve`, `solveset`, systèmes, solutions paramétriques, conditions d'existence | disponible |
 | 4 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | `diff` et le contrôle par la définition ; `integrate`, la fermeture et les primitives contrôlées par le théorème fondamental ; limites à direction ; développements en série, terme d'erreur et écart mesuré au degré | disponible |
@@ -187,7 +187,7 @@ Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`.
 
 ## Pour aller plus loin — recherche
 
-**Recherche.** Deux questions restent ouvertes après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde est formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'est pas dérivée dans l'assistant de preuve. Écrire cette dérivation — ou montrer qu'elle n'apporte rien — est un grain à part entière.
+**Recherche.** Deux questions ont été posées après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique et reste ouverte : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde était formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'était pas dérivée dans l'assistant de preuve. Elle l'est désormais : `linearODE_closed_form` ([EffectiveTheory/GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean)) énonce et certifie la formule du facteur intégrant `y(t) = y(0) · exp(∫₀ᵗ κ)` pour toute équation `y' = κ(t) · y` à coefficient `κ` continu — la forme que SymPy-05 calcule numériquement sur `C'(t) = −κ · C(t)` (`dsolve`, puis contrôle par substitution).
 
 ## Ressources — tous niveaux
 

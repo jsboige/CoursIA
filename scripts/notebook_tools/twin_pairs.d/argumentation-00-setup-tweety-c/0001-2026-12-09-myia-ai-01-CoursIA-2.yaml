@@ -1,0 +1,15 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: e066286c7f643463137363e2f6095fbbe7a87628
+csharp_sha: f2c83e401a846c6102a020ba62370939b1adb141
+content_python_sha: bff9942f42720cf3537a6348e55d500212abb9b9aa326e6ba21a04b4bf23fd91
+content_csharp_sha: 6de0a9d099e3d1775696315c2052aaae90638e808253b45664cf65ca5b1fa1a7
+reason: 'Premiere attestation reelle de la paire : les deux cotes ont ete lus et compares
+  (source Python : 14 cellules, 5 code, kernel coursia-argumentanalysis, JPype + JVM
+  + JAR de Tweety ; jumeau C# : 16 cellules, 5 code, kernel .net-csharp, entailleur
+  en BCL). Le smoke test est rejoue a l''identique -- Belief set {rain => wet, rain},
+  requetes wet et !wet, verites True et False, SMOKE_OK = True, chaque valeur portee
+  par une assertion executable. Ecart mesure et declare : la source appelle le SimplePlReasoner
+  de Tweety dans une JVM, le jumeau decide l''entaillement en BCL par table de verite
+  -- divergence de socle, parity_level semantic.'
+audit_kind: measured

@@ -49,8 +49,7 @@ a copy of the other. The comparison, both ways:
 
 What each strategy teaches: the canonical statement shows the mechanism of counting by
 fibres, from scratch; this one shows how to anchor that count on the library's elliptic
-curve object. The reverse pointer — from `HasseComputee.lean` to this module — is **not
-yet** written: it belongs to the `serre100_lean` lake.
+curve object.
 
 **Not established here, and not to be read into these statements**: the identification
 `a_n = a_p` for every `p ≡ 1 (mod 4)`. It requires CM theory (`p = u² + v²`,

@@ -9,7 +9,7 @@
   ],
   "comments": [
    {
-    "body": "[CLAIMED] lane myia-ai-01:CoursIA-2 -- T0 cliquet de taille des scripts (pose par le coordinateur au dispatch) -- paths: scripts/tests/test_script_size_ratchet.py, scripts/ci/script_size_ceilings.json\n",
+    "body": "[CLAIMED] lane myia-ai-01:CoursIA-2 -- T0 cliquet de taille des scripts (pose par le coordinateur au dispatch) -- paths: scripts/tests/test_script_size_ratchet.py, scripts/ci/script_size_ceilings.d/\n",
     "createdAt": "2026-11-13T15:02:19Z",
     "url": "https://github.com/jsboige/CoursIA/issues/26364#issuecomment-6856763002",
     "author": {
@@ -17,7 +17,7 @@
     }
    },
    {
-    "body": "[DELIVERED] lane myia-ai-01:CoursIA-2 -- paths: scripts/tests/test_script_size_ratchet.py, scripts/ci/script_size_ceilings.json -- PR #26387\n\nTranche **T0** du plan de remboursement (#26364) : le cliquet de taille.\n\n- `scripts/ci/script_size_ceilings.json` : les quinze fichiers epingles\n  (plafond + motif par entree), le plafond des scripts neufs (800 lignes),\n  et l'etat des lieux `known_large` (les 171 scripts qui depassaient deja) ;\n- `scripts/tests/test_script_size_ratchet.py` : le test bloquant qui lit ce\n  fichier.\n\nAcceptance **mesure** : `+1` ligne dans `scripts/pick_idle_grain.py` ->\n`1 failed` (« le script a grossi ») ; `-3` lignes -> `1 failed` (« une baisse\ndoit abaisser le plafond ») ; un script neuf de 900 lignes -> `1 failed`\n(« plafond des scripts neufs 800 »). Apres retrait des injections :\n`6 passed`.\n\nLe plafond de chaque script epingle est sa taille **actuelle sur `main`**\n(mesuree sur `origin/main` ET sur la branche, ecart nul).\n\n**Couplage a surveiller** : toute PR qui touche un des quinze fichiers\ndoit mettre a jour son plafond dans le meme commit. A ce jour, **#26277**\n(cette lane) et **#26254** touchent `scripts/ci/fast_lane_registry.py`. Si\nl'une est mergee avant ce PR, il faut rebaser et corriger le plafond dans\nle meme commit.\n\nLane myia-ai-01:CoursIA-2\n",
+    "body": "[DELIVERED] lane myia-ai-01:CoursIA-2 -- paths: scripts/tests/test_script_size_ratchet.py, scripts/ci/script_size_ceilings.d/ -- PR #26387\n\nTranche **T0** du plan de remboursement (#26364) : le cliquet de taille.\n\n- `scripts/ci/script_size_ceilings.d/` : les quinze fichiers epingles\n  (plafond + motif par entree), le plafond des scripts neufs (800 lignes),\n  et l'etat des lieux `known_large` (les 171 scripts qui depassaient deja) ;\n- `scripts/tests/test_script_size_ratchet.py` : le test bloquant qui lit ce\n  fichier.\n\nAcceptance **mesure** : `+1` ligne dans `scripts/pick_idle_grain.py` ->\n`1 failed` (« le script a grossi ») ; `-3` lignes -> `1 failed` (« une baisse\ndoit abaisser le plafond ») ; un script neuf de 900 lignes -> `1 failed`\n(« plafond des scripts neufs 800 »). Apres retrait des injections :\n`6 passed`.\n\nLe plafond de chaque script epingle est sa taille **actuelle sur `main`**\n(mesuree sur `origin/main` ET sur la branche, ecart nul).\n\n**Couplage a surveiller** : toute PR qui touche un des quinze fichiers\ndoit mettre a jour son plafond dans le meme commit. A ce jour, **#26277**\n(cette lane) et **#26254** touchent `scripts/ci/fast_lane_registry.py`. Si\nl'une est mergee avant ce PR, il faut rebaser et corriger le plafond dans\nle meme commit.\n\nLane myia-ai-01:CoursIA-2\n",
     "createdAt": "2026-11-13T16:39:35Z",
     "url": "https://github.com/jsboige/CoursIA/issues/26364#issuecomment-6859047933",
     "author": {

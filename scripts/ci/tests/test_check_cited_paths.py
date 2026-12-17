@@ -223,6 +223,93 @@ def test_un_arbre_tiers_est_excuse(depot):
                                 "upstream/docs/absent.md")] == C.EXCL_ARBRE_TIERS
 
 
+def test_un_inventaire_externe_est_excuse(depot):
+    """Un document qui declare l'inventaire d'un depot tiers est excuse.
+
+    Ses jetons sont **relatifs au repertoire d'execution du depot externe**
+    (cas « chemin relatif au repertoire d'execution » du recensement
+    #26793) : ils ne peuvent pas resoudre contre notre arbre, et les
+    « corriger » fabriquerait une citation vers chez nous.
+    """
+    _ecrire(depot, "docs/transients/2026-12-07-18220-inventaire.md",
+            "> RAPPORT -- 2026-12-07 -- inventaire externe #18220 -- fige\n"
+            "> Source : https://github.com/tiers/depot\n"
+            "\n"
+            "Voir scripts/absent.py dans le depot externe.\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("docs/transients/2026-12-07-18220-inventaire.md",
+                                "scripts/absent.py")] == C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_document_sans_marqueur_d_inventaire_n_est_pas_excuse(depot):
+    """Le marqueur d'en-tete est la condition : sans lui, la citation mord."""
+    _ecrire(depot, "docs/page.md", "Voir scripts/absent.py pour le detail.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+    assert _familles(resultat).get(
+        ("docs/page.md", "scripts/absent.py")) != C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_marqueur_hors_en_tete_n_est_pas_une_declaration(depot):
+    """La declaration vit dans le bloc d'en-tete (12 premieres lignes).
+
+    Une mention du marqueur plus bas dans le corps n'est pas une
+    declaration d'inventaire : la citation reste visible.
+    """
+    remplissage = "\n".join(f"ligne {i}" for i in range(1, 13))
+    _ecrire(depot, "docs/page.md",
+            remplissage + "\ninventaire externe #99999\nVoir scripts/absent.py.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+
+
+def test_un_gabarit_illustratif_est_excuse(depot):
+    """Un nom generique (colonne « Exemple ») est un gabarit, pas une citation.
+
+    Le recensement de #26793 classe « nom generique : foo.py,
+    new_topic.ipynb » en exclusion ; l'exemple canonique est
+    `notebook.ipynb` cite par `.claude/agents/notebook-validator.md`.
+    """
+    _ecrire(depot, "docs/page.md",
+            "Un exemple de carnet : MyIA.AI.Notebooks/ML/notebook.ipynb\n"
+            "Un gabarit : scripts/foo.py\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("docs/page.md",
+                     "MyIA.AI.Notebooks/ML/notebook.ipynb")] == C.EXCL_GABARIT_ILLUSTRATIF
+    assert familles[("docs/page.md", "scripts/foo.py")] == C.EXCL_GABARIT_ILLUSTRATIF
+
+
+def test_le_gabarit_ne_mord_pas_sur_un_vrai_fichier():
+    """La famille ne doit pas avaler les vrais noms de fichiers."""
+    assert not C._est_gabarit_illustratif("scripts/test_notebook_integrity.py")
+    assert not C._est_gabarit_illustratif("MyIA.AI.Notebooks/ML/QC-01.ipynb")
+    assert C._est_gabarit_illustratif("new_topic.ipynb")
+    assert C._est_gabarit_illustratif("FOO.py")
+
+
+def test_un_chemin_local_non_versionne_est_excuse(depot):
+    """Un chemin propre a une machine, gitignore par construction, est excuse.
+
+    Mesure : `.gitignore` couvre `.claude/settings.local.json` ; le
+    recensement de #26793 couvre `.claude/local/...`. Ces cibles ne sont
+    pas verifiables en CI.
+    """
+    _ecrire(depot, "scripts/outil.py",
+            "# la configuration .claude/settings.local.json est locale\n"
+            "# .claude/local/arbitrations-user.md est propre a la machine\n"
+            "x = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("scripts/outil.py",
+                     ".claude/settings.local.json")] == C.EXCL_LOCAL_NON_VERSIONNE
+    assert familles[("scripts/outil.py",
+                     ".claude/local/arbitrations-user.md")] == C.EXCL_LOCAL_NON_VERSIONNE
+
+
 # ---------------------------------------------------------------------------
 # Controle positif qui mord
 # ---------------------------------------------------------------------------
@@ -315,5 +402,62 @@ def test_le_json_expose_le_compte_et_les_jetons(depot, capsys):
     assert charge["par_surface"] == {C.SURFACE_NOTEBOOK: 1}
 
 
+def test_lexique_relatif_explicite_sans_modifier_le_scan_historique():
+    text = '../direct.cs ../../direct.cs ./sub/file.py plain/file.py'
+    assert [m.group(1) for m in C.EXPLICIT_CITED_PATH_PATTERN.finditer(text)] == [
+        '../direct.cs', '../../direct.cs', './sub/file.py']
+    assert [m.group(1) for m in C.CITED_PATH_PATTERN.finditer(text)] == [
+        './sub/file.py', 'plain/file.py']
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('../direct.exe')
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('x../direct.cs')
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_chemins_assembles_seulement_dans_les_appels_litteraux(depot):
+    cible = '../data/livre.txt'
+    pseudo = 'Path("..", "data", "faux.txt")'
+    code = '\n'.join([
+        'p = Path("..", "data", "livre.txt")',
+        'var q = Path.GetFullPath(Path.Combine(',
+        '    "..", "data", "livre.txt"));',
+        'r = Path("../data/entier.txt")',
+        's = Path(".", "direct.py")',
+        f'# {pseudo}', f'// {pseudo}', f'/*\n{pseudo}\n*/',
+        f"exemple = '{pseudo}'", f"prose = '''\n{pseudo}\n'''",
+        'var v = @"Path.Combine("".."", ""data"", ""faux.txt"")";',
+        'var t = """\nPath.Combine("..", "data", "faux.txt")\n""";',
+        'p = Path("..", variable, "inconnu.txt")',
+        'p = Path("..", "data", "prefixe.txt" + ext)',
+        'p = AnotherPath("..", "data", "autre.txt")',
+        'p = Path("data", "sans-ancre.txt")',
+        'p = Path("..", "archive.zip")',
+    ])
+    cells = [{'cell_type': 'markdown', 'source': [pseudo + '\n', '\n']},
+             {'cell_type': 'code', 'source': [code[:12], code[12:]]},
+             {'cell_type': 'raw', 'source': pseudo}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    _ecrire(depot, 'docs/exemple.md', pseudo)
+    _ecrire(depot, 'outil.py', '# ' + pseudo)
+    resultat = C.scan(depot)
+    assert [(t.line, t.target) for t in resultat.non_resolus] == [
+        (3, cible), (4, cible), (6, '../data/entier.txt'), (7, './direct.py')]
+    assert resultat.occurrences == 4
+
+
+def test_noms_qualifies_et_positions_dans_les_cellules(depot):
+    src = ('""""""\r\n'
+           'é = 7 // 2; p = pathlib.Path(\r\n'
+           '    "..", "corpus", "vrai.txt",\r\n)\r\n'
+           'x = Path("..", "a.py"); y = "../corpus/b.py"; z = Path("..", "c.py")')
+    cells = [{'cell_type': 'code', 'source': src},
+             {'cell_type': 'code', 'source': 'var a = System.IO.Path.Combine(".", "c.cs");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'csharp'}}},
+             {'cell_type': 'code', 'source': 'let a = Path("..", "exemple.txt");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'javascript'}}}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    assert [(j.line, j.target) for j in C.scan(depot).non_resolus] == [
+        (2, '../corpus/vrai.txt'), (5, '../a.py'), (5, '../corpus/b.py'),
+        (5, '../c.py'), (6, './c.cs')]

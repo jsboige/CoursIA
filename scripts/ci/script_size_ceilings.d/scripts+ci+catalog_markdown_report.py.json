@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/catalog_markdown_report.py",
+  "lines": 348,
+  "note": "Rendu de la page Markdown du catalogue : cible T7 (second rang). Module NEUF extrait de `scripts/notebook_tools/generate_catalog.py` dans cette PR (#26364, tranche T7) : il porte son propre plafond (348 lignes) pour que la couche de RENDU puisse grossir sans faire grossir l organe (modele nit_rapport #27874, nit_why_alive #28924). Le module est PUR : ni reseau, ni disque, ni horloge, ni journal -- il rend la page a partir de donnees recues en parametre (les entrees du catalogue, les cibles de lien presentes, l'ordre de publication des series, les lignes de la section Technology Summary rendues par `catalog_technologies`), et l organe applique. Le contrat observable est inchange : la meme page, au caractere pres -- controle par un harnais d equivalence (l organe d avant contre l organe d apres, sur dix-huit scenarios) et par les 41 tests de `scripts/tests/test_catalog_markdown_report.py`, dont un qui prouve la purete du module sur son ARBRE SYNTAXTIQUE."
+}

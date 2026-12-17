@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: eb0c0ba365fce4f8a2119138c67f3dec6c6e6699
+csharp_sha: a9c6ba009617e1fd6eca71f6e5864fa21b6c3121
+content_python_sha: 0e708154b74ed95f0ed497284404a7865374cc1bd2a34bf2f3d1ce4ae5f564af
+content_csharp_sha: 6ae22be3497994ad133b1d81f3a06fa1f98e38f7c17028850ff473dc97e7eaea
+reason: 'Re-attestation apres le commit 7520032be9a de la PR #31162 : restauration
+  de deux sections markdown perdues dans DecPyMC-04 (cote Python seul). L''attestation
+  0014 enregistrait le blob anterieur, devenu orphelin ; le jumeau C# est inchange
+  (cote fusion).'
+audit_kind: manual

@@ -92,11 +92,15 @@ from pathlib import Path
 
 from lake_selectors import LakefileError, lake_selectors, selected
 
-# Trees out of scope for the #4980 convention (vendored Mathlib, external lakes,
-# third-party fixtures) — cf lean-i18n.md §Lean i18n "Hors scope".
-EXCLUDE_PARTS = frozenset(
-    {".lake", "_peters", "reference_docs", "agent_tests", ".git", ".claude",
-     "node_modules", "foundry-lib"}
+# Perimetre du scan : arbres hors scope (#4980, cf lean-i18n.md §Lean i18n
+# "Hors scope") et scratch d'agent (#24143). La politique vit dans son module
+# frere -- cette garde portait 817 lignes, au-dela du plafond de 800 des scripts
+# neufs, et le filtre s'y teste seul. Les alias conservent les noms d'appel.
+from i18n_scope import (  # noqa: E402  (meme directoire, apres les stdlib)
+    EXCLUDE_PARTS,
+    SCRATCH_PARTS,
+    in_scratch as _in_scratch,
+    is_excluded as _excluded,
 )
 
 # Lines that legitimately differ between an FR canonical and its EN mirror.
@@ -588,13 +592,10 @@ def check_pair(fr_path: Path, en_path: Path) -> tuple[str, str]:
     return "DRIFT", _drift_detail(fr_blocks, en_blocks, fr_path, en_path)
 
 
-def _excluded(path: Path) -> bool:
-    return any(part in EXCLUDE_PARTS for part in path.parts)
-
-
-def find_en_files(paths: list[Path]) -> list[Path]:
+def find_en_files(paths: list[Path], repo_wide: bool = False) -> list[Path]:
     """Collect ``*_en.lean`` files from the given files/directories, skipping
-    out-of-scope trees and de-duplicating."""
+    out-of-scope trees and de-duplicating. ``repo_wide`` (the ``--all`` scan)
+    additionally skips agent scratch, which git never tracks."""
     found: list[Path] = []
     seen: set[Path] = set()
     for raw in paths:
@@ -609,7 +610,7 @@ def find_en_files(paths: list[Path]) -> list[Path]:
             candidates = []
         for f in candidates:
             rf = f.resolve()
-            if _excluded(f) or rf in seen:
+            if _excluded(f, repo_wide, p) or rf in seen:
                 continue
             seen.add(rf)
             found.append(f)
@@ -706,7 +707,7 @@ def main(argv: list[str] | None = None) -> int:
         norm = str(Path(raw)).replace("\\", "/")
         allow_unbuilt.add(norm)
 
-    en_files = find_en_files(scan_paths)
+    en_files = find_en_files(scan_paths, repo_wide=args.all)
     if not en_files:
         print("No *_en.lean sibling files found — nothing to check.")
         return 0

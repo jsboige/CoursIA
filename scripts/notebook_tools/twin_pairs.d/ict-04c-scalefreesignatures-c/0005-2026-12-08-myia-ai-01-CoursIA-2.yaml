@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: b3236ba2470575c161eda4cbc6cb5b58d86285bc
+csharp_sha: 0a8dcd35e591c567869e3b18851d8c3b447a67b5
+content_python_sha: a0d4d0586744a29b2dd8dbf72183b1fd2c64480137f76875bbfe783df9511ad7
+content_csharp_sha: f7483df07ef63f6bedd08499ef0cbb0e58e06c3639084317903a52559609059b
+reason: 'Correction conjointe des conclusions des deux jumeaux ICT-04c (#31206) :
+  la prose des cellules ''Gates de degenerescence'' renvoie desormais a la sortie
+  du diagnostic (estimation proche du parametre generateur) au lieu de figer une valeur
+  de passe absente des sorties ; prose seule, aucune sortie ni execution_count touche,
+  parite des deux cotes preservee.'
+audit_kind: measured

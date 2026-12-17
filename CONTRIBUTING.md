@@ -4,6 +4,8 @@ Merci de votre intérêt pour contribuer au projet CoursIA ! Ce document fournit
 
 ## Deux façons de contribuer
 
+En dehors des deux modes ci-dessous, le dépôt dispose d'un troisième lieu d'échange : [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions) — questions d'usage et d'installation sans défaut identifié, réalisations dérivées d'un TP, défis courts et annonces. La proposition de l'espace (catégories, articulation avec les issues et les Pull Requests, règles de modération) est détaillée dans [l'issue #27559](https://github.com/jsboige/CoursIA/issues/27559).
+
 ### 1. Signaler une erreur ou proposer une amélioration
 
 Vous pouvez [ouvrir une issue](https://github.com/jsboige/CoursIA/issues/new?template=content-feedback.yml) pour :
@@ -39,6 +41,10 @@ Les exercices ouverts à la contribution sont étiquetés [`good first issue`](h
 | **Critère de réussite vérifiable** | la commande ou la valeur qui tranche, sans jugement de goût |
 
 Un défi qui ne porte pas ces trois parties n'est pas encore prêt : signalez-le en commentaire plutôt que de deviner ce qui est attendu. Si vous voulez proposer un défi vous-même, utilisez le gabarit : il garantit qu'un autre contributeur pourra le reprendre sans vous.
+
+### 4. Aider votre agent à contribuer
+
+Vous pouvez aussi faire contribuer **votre propre agent** (Claude Code, Codex, Cursor, …) : lisez [AGENTS.md](AGENTS.md), qui dit à votre agent ce que ce dépôt est, **quels types de PR** il est en mesure de livrer (jumeaux, re-exécutions, preuves Lean, figures, liens, traductions), et **quelle preuve** chaque PR doit citer. Le détail, type par type, est dans le [catalogue des PR d'agents visiteurs](docs/reference/catalogue-pr-types-agents-visiteurs.md). Votre agent y a droit comme n'importe quel contributeur : une issue d'abord, une branche, une PR de un seul sujet, une revue par la flotte du dépôt.
 
 ## Comment vos contributions sont traitées
 

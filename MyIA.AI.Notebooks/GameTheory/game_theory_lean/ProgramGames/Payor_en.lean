@@ -1,45 +1,46 @@
 /-
-Payor's lemma — Payorian cooperation on Kripke frames
-=====================================================
+Payor's lemma — statement, proof, and Payorian cooperation
+===========================================================
 
-Source read in the archived copy of the post « Payorian cooperation is
-easy with Kripke frames » (transhumanist_atom_understander, Alignment
-Forum, 2026-03-09). Issue #29739, daughter of #26985.
+Two sources, read in their archived copies, and a vocabulary to keep
+apart.
 
-## Scope
+## Sources
 
-**Payor's lemma** itself — the arithmetical statement `□(□A → B) → A`
-quoted by the `Dynamics-04c` notebook — is **not** proved here. This
-module carries the **semantic** proof of cooperation that the post
-builds on a frame, and nothing more.
+1. Andrew Critch, « Modal Fixpoint Cooperation without Löb's Theorem »,
+   Alignment Forum, 2023-02-05 (post `2WpPRrqrFQa6n2x3W`). It states
+   **Payor's lemma**, proves it in six lines, and derives from it the
+   cooperation of a group of three agents. It is the source of the
+   syntactic part of this module.
+2. transhumanist_atom_understander, « Payorian cooperation is easy with
+   Kripke frames », Alignment Forum, 2026-03-09. It proves
+   **semantically**, on a Kripke frame, that two Payorian FairBots
+   cooperate. It is the source of the semantic part.
 
-## What the source establishes, and how
+Issue #29739, daughter of #26985.
 
-The Löbian FairBot cooperates when the opponent's cooperation is
-provable: `P ↔ □Q`. The **Payorian** FairBot cooperates when its own
-provable cooperation entails the opponent's:
+## Lemma and clause: two statements the `Dynamics-04c` notebook conflated
 
-    P ↔ □(□P → Q)
+The **lemma** is a rule with one variable: « Lemma: If ⊢□(□x →x) →x
+then ⊢x » (source 1). Its proof uses nothing but « necessitation and
+distributivity », that is, what this module calls the necessitation of a
+proof system (`Prov.nec`) and its distributivity (`Prov.dist`): no axiom
+4, no fixpoint, no Löb theorem. This is `payorLemma`.
 
-where `P` reads « the FairBot cooperates » and `Q` « its opponent
-cooperates». The arrow in `□P → Q` is material implication, not
-dependence.
+The **Payorian FairBot's clause** is a definition of a bot, with two
+variables: `P ↔ □(□P → Q)` (source 2), where `P` reads « the FairBot
+cooperates » and `Q` « its opponent cooperates ». The bare statement
+`□(□A → B) → A` is that clause stripped of its converse. It is not a
+theorem, and this module measures it twice: `payor_bare_form_not_valid`
+gives a Kripke countermodel, and `payor_hypothesis_not_derivable` shows
+that the hypothesis of the lemma — of which the bare statement is the
+instance `B := A` — is not derivable in `Der`. When the opponent is the
+FairBot itself, the clause becomes `P ↔ □(□P → P)`: its converse is the
+hypothesis of the lemma, which concludes `⊢ P`. This is
+`payor_self_cooperation`, and source 2 gives the semantic proof of it
+that this module instruments below.
 
-The proof of the source is **semantic**: assume `¬P` at the root `w0`,
-write down what this imposes on a Kripke frame, and look for the
-contradiction.
-
-  - against CooperateBot (`□Q` at the root): `¬P` gives a visible world
-    `w1` where `□P` and `¬Q`; `□Q` at the root gives `Q` in `w1`;
-  - against another Payorian FairBot (`□(Q ↔ □(□Q → P))` at the root):
-    the same `w1` carries the opponent's clause too; `¬Q` there gives a
-    world `w2` visible from `w1` where `□Q` and `¬P`; `□P` in `w1` gives
-    `P` in `w2`.
-
-No Lob sentence, no Lob theorem: that is the point of the post, the
-contradiction is found « mechanically » at depth two.
-
-## Three facts measured in this module
+## Three facts measured on the semantic part
 
 1. **No property of the frame is used.** The source notes that the
    visibility of a provability frame is transitive. Here the proof pulls
@@ -53,25 +54,37 @@ contradiction is found « mechanically » at depth two.
    gives a two-world frame where the row player satisfies its clause,
    defects, and where the opponent's clause is not provable at the root.
 
-## Why a semantics, and not the `ModalProvability` interface
+## What the syntactic part adds
+
+`payorLemma`, `Prov.box`, `Prov.prod`, `payor_cooperation`,
+`payor_self_cooperation` and `Der.sound` depend on no axiom
+(`#print axioms`). The two countermodels `payor_hypothesis_not_derivable`
+and `der_fal_not` depend on `propext` alone, at the same level as the
+existing semantic witness. No `sorry`.
+
+## Why a minimal relation `Der`, and not the `ModalProvability` interface
 
 `ProgramGames.FairBot` measures (T4, #26945) that its interface
-degenerates as soon as it carries the Lob schema: every instance boxes
-every proposition (`every_instance_boxes_everything`). A statement of
-the lemma in that interface would be vacuously true there and would
-teach nothing. The model below is therefore the semantics of the
-source: worlds, a visibility relation, propositions read as predicates
-on worlds. The correspondence with real provability (the transitive,
-converse well-founded frames of GL) remains cited, not proved here. The
-witness frame itself is shown to be GL: `twoWorldFrame_trans` and
-`twoWorldFrame_converse_wf`.
+degenerates as soon as it carries the Löb schema: every instance boxes
+every proposition (`every_instance_boxes_everything`). A statement of the
+lemma in that interface would be vacuously true there and would teach
+nothing. The lemma is therefore stated on `Der`, where it is not empty:
+its hypothesis is not derivable there (`payor_hypothesis_not_derivable`).
+The semantic part is the semantics of source 2: worlds, a visibility
+relation, propositions read as predicates on worlds. The correspondence
+with real provability (the transitive, converse well-founded frames of
+GL) remains cited, not proved here. The witness frame itself is shown to
+be GL: `twoWorldFrame_trans` and `twoWorldFrame_converse_wf`.
 
 ## Reading the statements
 
 `knec F p w` reads « `p` holds in every world visible from `w` ». The
-structure `PayorDuel` gathers the premises of the source at the root
+structure `PayorDuel` gathers the premises of source 2 at the root
 `w`: the FairBot's clause (`row`) and, under a necessity, its
-opponent's clause (`col`). No axiom, no `sorry`.
+opponent's clause (`col`). `Der φ` reads « `φ` is derivable » in the
+minimal system K (tautologies, modus ponens, axiom K, necessitation);
+`Prov` is a proof system seen through its necessitation and
+distributivity only. No axiom, no `sorry`.
 -/
 
 import Mathlib.Tactic
@@ -221,6 +234,242 @@ theorem payor_bare_form_not_valid :
   have h2 : (0 : Fin 2) = 1 := h
   exact absurd h2 (by decide)
 
+/-! ## Payor's lemma: syntax
+
+Declared pedagogical copy, motive: provability modal logic already
+exists in the neighbouring lake `formal_logic_lean` (Hilbert systems of
+`FormalLogic.ModalZoo`, Löb schema of `FormalLogic.GLBridge`, Löb proof of
+`FormalLogic.FairBotLoeb`). This lake cannot import it: two lakes do not
+import each other, and the toolchains differ (4.33.0 here, 4.33.1 there).
+The relation `Der` below therefore redefines, reduced to what the lemma
+requires, what `ModalZoo` calls a Hilbert system K — a tautology schema,
+axiom K, modus ponens and necessitation. The Löb schema
+(`FormalLogic.GLBridge.loeb_schema`) is cited, never taken over: Payor's
+lemma does not need it. -/
+
+/-- Modal formula: numbered atom, true or false constant, implication,
+conjunction, box. -/
+inductive ModalForm : Type where
+  | atom : Nat → ModalForm
+  | ver : ModalForm
+  | fal : ModalForm
+  | imp : ModalForm → ModalForm → ModalForm
+  | conj : ModalForm → ModalForm → ModalForm
+  | box : ModalForm → ModalForm
+
+/- Notations local to this module: `⟶` is material implication between
+formulas, `□` the box of a proof system, `∧` the conjunction of modal
+formulas (it coexists with `And` of `Prop`; overload resolution is
+decided by the type). -/
+infixr:65 " ⟶ " => ModalForm.imp
+prefix:100 "□" => ModalForm.box
+infixr:68 " ∧ " => ModalForm.conj
+
+/-- Propositional value of a formula under a valuation `v` of its
+leaves: an atom and a subformula under a box are read in `v`, the rest
+is computed. -/
+def veval (v : ModalForm → Prop) : ModalForm → Prop
+  | ModalForm.atom a => v (ModalForm.atom a)
+  | ModalForm.box a => v (ModalForm.box a)
+  | ModalForm.ver => True
+  | ModalForm.fal => False
+  | ModalForm.imp a b => veval v a → veval v b
+  | ModalForm.conj a b => veval v a ∧ veval v b
+
+/-- A tautology: true under every valuation of its leaves. -/
+@[reducible] def Taut (φ : ModalForm) : Prop := ∀ v : ModalForm → Prop, veval v φ
+
+/-- Derivability in the minimal system K: tautology schema, modus
+ponens, axiom K, necessitation. No other rule. -/
+inductive Der : ModalForm → Prop where
+  /-- Every propositional tautology is derivable. -/
+  | taut {φ : ModalForm} (h : Taut φ) : Der φ
+  /-- Modus ponens. -/
+  | mp {φ ψ : ModalForm} (h₁ : Der (φ ⟶ ψ)) (h₂ : Der φ) : Der ψ
+  /-- Axiom K: the box distributes over implication. -/
+  | k {φ ψ : ModalForm} : Der (□(φ ⟶ ψ) ⟶ (□φ ⟶ □ψ))
+  /-- Necessitation: if `⊢ φ` then `⊢ □φ`. -/
+  | nec {φ : ModalForm} (h : Der φ) : Der (□φ)
+
+/-- The syllogism: a propositional tautology, hence derivable without
+any use of the box. -/
+theorem Der.trans {a b c : ModalForm} (h₁ : Der (a ⟶ b)) (h₂ : Der (b ⟶ c)) :
+    Der (a ⟶ c) := by
+  have t : Der ((b ⟶ c) ⟶ ((a ⟶ b) ⟶ (a ⟶ c))) :=
+    Der.taut (fun _ hbc hab ha => hbc (hab ha))
+  exact Der.mp (Der.mp t h₂) h₁
+
+/-- A proof system `□` as Payor's lemma requires it: a translation of
+formulas, necessitation and distributivity K. Nothing more is
+required — neither axiom 4, nor the Löb schema, nor a fixpoint. -/
+structure Prov where
+  /-- The translation of a formula by the system's box. -/
+  ap : ModalForm → ModalForm
+  /-- Necessitation: `⊢ φ` gives `⊢ □φ`. -/
+  nec : ∀ {x : ModalForm}, Der x → Der (ap x)
+  /-- Distributivity: `⊢ □(φ → ψ) → (□φ → □ψ)`. -/
+  dist : ∀ {x y : ModalForm}, Der (ap (x ⟶ y) ⟶ (ap x ⟶ ap y))
+
+/-- **Payor's lemma** (source 1): if `⊢ □(□x → x) → x` then `⊢ x`. The
+proof follows the lines of the source: `x → (□x → x)` by tautology
+(`A → (B → A)`); `□x → □(□x → x)` by necessitation and distributivity;
+`□x → x` by modus ponens with the hypothesis; `□(□x → x)` by
+necessitation; `x` by modus ponens. Neither axiom 4, nor a fixpoint, nor
+Löb. -/
+theorem payorLemma (m : Prov) {x : ModalForm} (h : Der (m.ap (m.ap x ⟶ x) ⟶ x)) :
+    Der x := by
+  have h1 : Der (x ⟶ (m.ap x ⟶ x)) := Der.taut (fun _ hx _ => hx)
+  have h2 : Der (m.ap x ⟶ m.ap (m.ap x ⟶ x)) := Der.mp m.dist (m.nec h1)
+  have h4 : Der (m.ap x ⟶ x) := Der.trans h2 h
+  have h5 : Der (m.ap (m.ap x ⟶ x)) := m.nec h4
+  exact Der.mp h h5
+
+/-- The syntactic box is a proof system in the sense of `Prov`. -/
+def Prov.box : Prov where
+  ap φ := ModalForm.box φ
+  nec := Der.nec
+  dist := Der.k
+
+/-- Product of two proof systems: `□₁₂x` is the conjunction of `□₁x` and
+`□₂x`. It still satisfies necessitation and distributivity — which is
+what allows reading `□_E` of source 1 as a proof system in its own
+right. -/
+def Prov.prod (m₁ m₂ : Prov) : Prov where
+  ap φ := m₁.ap φ ∧ m₂.ap φ
+  nec {x} h := by
+    have t : Der (m₁.ap x ⟶ (m₂.ap x ⟶ (m₁.ap x ∧ m₂.ap x))) :=
+      Der.taut (fun _ h₁ h₂ => ⟨h₁, h₂⟩)
+    exact Der.mp (Der.mp t (m₁.nec h)) (m₂.nec h)
+  dist {x y} := by
+    have t : Der ((m₁.ap (x ⟶ y) ⟶ (m₁.ap x ⟶ m₁.ap y)) ⟶
+        ((m₂.ap (x ⟶ y) ⟶ (m₂.ap x ⟶ m₂.ap y)) ⟶
+          ((m₁.ap (x ⟶ y) ∧ m₂.ap (x ⟶ y)) ⟶
+            ((m₁.ap x ∧ m₂.ap x) ⟶ (m₁.ap y ∧ m₂.ap y))))) :=
+      Der.taut (fun _ h₁ h₂ ⟨hp₁, hp₂⟩ ⟨hq₁, hq₂⟩ => ⟨h₁ hp₁ hq₁, h₂ hp₂ hq₂⟩)
+    exact Der.mp (Der.mp t m₁.dist) m₂.dist
+
+/-- The statement « everyone cooperates », `E = A ∧ B ∧ C` of source 1,
+associated to the right. -/
+def tripleAct (A B C : ModalForm) : ModalForm := A ∧ (B ∧ C)
+
+/-- The reading of `□_E` by three proof systems: `□_A x ∧ (□_B x ∧
+`□_C x)`. Definitionally `(Prov.prod mA (Prov.prod mB mC)).ap`. -/
+def tripleBox (mA mB mC : Prov) (φ : ModalForm) : ModalForm :=
+  mA.ap φ ∧ (mB.ap φ ∧ mC.ap φ)
+
+/-- Steps 4 and 5 of source 1: from `⊢ □_i Ψ → X_i` for the three agents
+one derives `⊢ □_E Ψ → A ∧ B ∧ C` — the combination by `∧`, then the
+reading by the definition of `E` and of `□_E`. -/
+theorem prov_conj_hyp (mA mB mC : Prov) (Ψ A B C : ModalForm)
+    (hA : Der (mA.ap Ψ ⟶ A)) (hB : Der (mB.ap Ψ ⟶ B)) (hC : Der (mC.ap Ψ ⟶ C)) :
+    Der (tripleBox mA mB mC Ψ ⟶ tripleAct A B C) := by
+  have eA : Der (tripleBox mA mB mC Ψ ⟶ mA.ap Ψ) := Der.taut (fun _ h => h.1)
+  have eB : Der (tripleBox mA mB mC Ψ ⟶ mB.ap Ψ) := Der.taut (fun _ h => h.2.1)
+  have eC : Der (tripleBox mA mB mC Ψ ⟶ mC.ap Ψ) := Der.taut (fun _ h => h.2.2)
+  have t : Der ((tripleBox mA mB mC Ψ ⟶ A) ⟶ ((tripleBox mA mB mC Ψ ⟶ B) ⟶
+      ((tripleBox mA mB mC Ψ ⟶ C) ⟶
+        (tripleBox mA mB mC Ψ ⟶ tripleAct A B C)))) :=
+    Der.taut (fun _ ha hb hc hH => ⟨ha hH, hb hH, hc hH⟩)
+  exact Der.mp (Der.mp (Der.mp t (Der.trans eA hA)) (Der.trans eB hB)) (Der.trans eC hC)
+
+/-- **Theorem of source 1**: three agents each satisfying
+`⊢ □_i(□_E E → E) → X_i` all three cooperate, `⊢ E`. The proof is that of
+the source: `prov_conj_hyp` (its steps 4 and 5) gives
+`⊢ □_E(□_E E → E) → E`, then `payorLemma` (its step 6) concludes, with
+`□_E` read as the product `Prov.prod`. The source supposes the three
+systems extend Peano Arithmetic; the proof uses only necessitation and
+distributivity, and this module asks only for that. -/
+theorem payor_cooperation (mA mB mC : Prov) (A B C : ModalForm)
+    (hA : Der (mA.ap (tripleBox mA mB mC (tripleAct A B C) ⟶ tripleAct A B C) ⟶ A))
+    (hB : Der (mB.ap (tripleBox mA mB mC (tripleAct A B C) ⟶ tripleAct A B C) ⟶ B))
+    (hC : Der (mC.ap (tripleBox mA mB mC (tripleAct A B C) ⟶ tripleAct A B C) ⟶ C)) :
+    Der (tripleAct A B C) :=
+  payorLemma (m := Prov.prod mA (Prov.prod mB mC))
+    (prov_conj_hyp mA mB mC _ A B C hA hB hC)
+
+/-- The diagonal case of source 2, in syntax: if the Payorian FairBot's
+clause is a theorem in both directions (`x → □(□x → x)` and
+`□(□x → x) → x`), the bot cooperates, `⊢ x`. The converse of the clause is
+the hypothesis of the lemma, applied to the syntactic proof system. -/
+theorem payor_self_cooperation {x : ModalForm}
+    (h : Der (x ⟶ □(□x ⟶ x)) ∧ Der (□(□x ⟶ x) ⟶ x)) : Der x :=
+  payorLemma Prov.box h.2
+
+/-! ## Soundness: what `Der` establishes holds on every frame -/
+
+/-- Kripke semantics of modal formulas: `denote F val φ w` reads `φ` at
+world `w` of frame `F`, under the valuation `val` of atoms; the box is
+the necessity `knec`. -/
+def denote (F : KripkeFrame) (val : F.World → Nat → Bool) :
+    ModalForm → F.World → Prop
+  | ModalForm.atom a, w => val w a = true
+  | ModalForm.ver, _ => True
+  | ModalForm.fal, _ => False
+  | ModalForm.imp a b, w => denote F val a w → denote F val b w
+  | ModalForm.conj a b, w => denote F val a w ∧ denote F val b w
+  | ModalForm.box a, w => knec (fun v => denote F val a v) w
+
+/-- At world `w`, the semantic reading of a formula is its propositional
+value under the valuation sending each leaf to its own reading at `w`.
+This is the bridge between `Taut` and the semantics. -/
+theorem denote_eq_veval (F : KripkeFrame) (val : F.World → Nat → Bool) (w : F.World) :
+    ∀ φ : ModalForm, denote F val φ w ↔ veval (fun ψ => denote F val ψ w) φ
+  | ModalForm.atom _ => .rfl
+  | ModalForm.ver => .rfl
+  | ModalForm.fal => .rfl
+  | ModalForm.imp a b => imp_congr (denote_eq_veval F val w a) (denote_eq_veval F val w b)
+  | ModalForm.conj a b => and_congr (denote_eq_veval F val w a) (denote_eq_veval F val w b)
+  | ModalForm.box _ => .rfl
+
+/-- **Soundness**: every formula derivable in `Der` is true at every
+world of every Kripke frame, for every valuation of the atoms.
+Constructive proof by induction on the derivation, no axiom. The box is
+read there as necessity, with no assumption on the visibility
+relation. -/
+theorem Der.sound {φ : ModalForm} (d : Der φ) :
+    ∀ (F : KripkeFrame) (val : F.World → Nat → Bool) (w : F.World), denote F val φ w := by
+  induction d with
+  | taut h => exact fun F val w => (denote_eq_veval F val w _).2 (h _)
+  | mp _ _ ih₁ ih₂ => exact fun F val w => ih₁ F val w (ih₂ F val w)
+  | k => exact fun F val w hkd hk => knec_imp hkd hk
+  | nec _ ih => exact fun F val w v hv => ih F val v
+
+/-- A countermodel refutes derivability. -/
+theorem Der.not_of_countermodel {F : KripkeFrame} {val : F.World → Nat → Bool}
+    {w : F.World} {φ : ModalForm} (h : ¬ denote F val φ w) : ¬ Der φ :=
+  fun d => h (d.sound F val w)
+
+/-- Decidability of equality on the worlds of the witness frame. Instance
+resolution does not see through the `def` `twoWorldFrame`; the local
+instance is needed. -/
+local instance : DecidableEq twoWorldFrame.World := fun a b => instDecidableEqFin 2 a b
+
+/-- Witness valuation on the two-world frame: the atom is true in the
+other world only. -/
+def leafVal : twoWorldFrame.World → Nat → Bool := fun w _ => decide (w = twoWorldOther)
+
+/-- **The hypothesis of the lemma is not a theorem.** For `x` the atom
+`0`, `□(□x → x) → x` is not derivable: on the witness frame, `□(□x → x)`
+is true at the root and `x` is false there. The lemma therefore does not
+turn an empty truth into a conclusion; it turns a hypothesis proper to
+the bot into a conclusion. It is also the instance `B := A` of the bare
+form `□(□A → B) → A`, which is not derivable either. -/
+theorem payor_hypothesis_not_derivable :
+    ¬ Der (□(□(ModalForm.atom 0) ⟶ ModalForm.atom 0) ⟶ ModalForm.atom 0) := by
+  intro d
+  have hroot : leafVal twoWorldRoot 0 = true :=
+    d.sound twoWorldFrame leafVal twoWorldRoot (fun v hv => by
+      have hv1 : v = twoWorldOther := hv.2
+      subst hv1
+      exact fun _ => rfl)
+  revert hroot
+  decide
+
+/-- **Consistency**: the false constant is not derivable. -/
+theorem der_fal_not : ¬ Der (ModalForm.fal) := by
+  refine Der.not_of_countermodel (F := twoWorldFrame) (val := leafVal) (w := twoWorldRoot) ?_
+  exact fun h => h
+
 #print axioms payor_fair_to_cooperateBot
 #print axioms payor_mutual_cooperation
 #print axioms PayorDuel.rowCooperates
@@ -229,5 +478,13 @@ theorem payor_bare_form_not_valid :
 #print axioms twoWorldFrame_trans
 #print axioms twoWorldFrame_converse_wf
 #print axioms payor_bare_form_not_valid
+#print axioms payorLemma
+#print axioms Prov.box
+#print axioms Prov.prod
+#print axioms payor_cooperation
+#print axioms payor_self_cooperation
+#print axioms Der.sound
+#print axioms payor_hypothesis_not_derivable
+#print axioms der_fal_not
 
 end ProgramGames_en

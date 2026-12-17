@@ -1,0 +1,19 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: d92f846957fa3cb4561f133e221a7a41cefe3ab3
+csharp_sha: 2fe7d230830d42b28f9c6dd60184b3621b662017
+content_python_sha: 5a34bc407c2ca9be23ab4ef807d1656cde21019c1e043ce622c5a714e3827dad
+content_csharp_sha: f2436517d3b1c4b2e591b807d4a3c229890507084e900cbe8fe526cc320df02b
+reason: 'Relecture des deux cotes : le jumeau C# (28 cellules, 9 de code, 9 executees
+  sur le noyau .net-csharp, 0 erreur, 65 sorties) rejoue la chaine complete de la
+  source Python (28 cellules, 9 de code, meme plan). Les 9 cellules de code ont ete
+  confrontes valeur par valeur : les 28 grandeurs affichees par la source (EU 200000,
+  action vendre, EVPI 390000, EVSI 253000, EVSI net 193000, resume, EVSI non-informatif
+  0, net -60000, tableau des 4 couts, EVPI parapluie 3.5, proprio 0.375 a 10.7 %,
+  oracle 3.5, bruit 0, lecture de comparison.json, temoins de la gate) sont retrouvees
+  a l identique par le jumeau C#, chacune portee par une assertion executable. La
+  cellule d''invocation du comparateur cross-engine n''est pas rejouee (ecart declare
+  : pipeline de processus hors du noyau .NET Interactive, et reecriture d''un artefact
+  commite) ; elle est remplacee par le rejeu du contrat JSON, dont les 10 lignes sont
+  en accord avec la colonne Infer.NET de l''artefact dans la tolerance du contrat.'
+audit_kind: manual

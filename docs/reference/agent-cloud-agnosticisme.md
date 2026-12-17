@@ -1,6 +1,6 @@
 # Session cloud d'agnosticisme — rôle, circulation et protocole des contributions cloud
 
-> REFERENCE — vivante — dernière révision 2026-11-13
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Mandat du mainteneur (2026-09-26) : officialiser le rôle de la session Claude Code qu'il ouvre dans son environnement cloud pour rendre le dépôt **agnostique du type de visiteur**.
 
@@ -137,7 +137,9 @@ La flotte porte la PR jusqu'au merge (voir [Circulation](#circulation)), dans ce
 2. le coordinateur (`myia-ai-01`) lit le diff et **approuve à la tête exacte** ;
 3. l'organe B.0 (`python scripts/check_unaddressed_nits.py <N>`) rend 0 : aucune réserve marquée ne reste sans levée ;
 4. les tests d'intégrité tournent sur l'arbre fusionné avec `main`, et la PR est `mergeable_state: clean` ;
-5. `scripts/coordination/merge_ready.py` merge une PR hors harnais approuvée ; une PR de harnais (`.claude/`, `CLAUDE.md`, `.github/`) est mergée à la main par le coordinateur.
+5. `scripts/coordination/merge_ready.py` merge une PR hors harnais approuvée ; une PR de harnais (`.claude/`, `CLAUDE.md`, `.github/`) passe par le **même organe en mode mono-PR** : `merge_ready.py --pr N --harness` (levee d'exclusion harnais) ou `--pr N --self-signed` (PR signee `myia-ai-01`, qui ne peut pas recevoir son propre APPROVE), chaque levee ecrite dans le journal. Il n'y a plus de boucle `gh pr merge` ecrite a la main dans un cycle.
+
+**Ce mode mono-PR n'est atteignable que par une invocation manuelle, apres la lecture du coordinateur : il n'elargit aucune autorite.** La tache planifiee lance une ligne figee, `install_merge_ready_task.py --run --repo <depot>` (`task_command`, `scripts/coordination/install_merge_ready_task.py`), que le lanceur VBS et l'action du planificateur recopient a chaque `--install` — sans `--pr`, donc sans aucun des deux drapeaux. Et les drapeaux sont **refuses** sans `--pr N` : `merge_ready.py` leve `parser.error("--self-signed, --harness et --base n'ont de sens qu'avec --pr N")`. Aucun autre appelant ne les passe : hors `merge_ready.py` et ses tests, un `grep -rn -- '--harness\|--self-signed'` sur `scripts/` et `.github/` ne rend aucune occurrence. CLAUDE.md §A reste donc la regle : le coordinateur lit le diff, puis leve la porte lui-meme.
 
 Ce que la session en retient :
 

@@ -60,7 +60,18 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == null
       || github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 10
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 10 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 / 10,08 min contre un plafond de 10 ;
+    # 5,1 / 5,08 min contre un plafond de 5). Une annulation au plafond ne
+    # dit rien de la duree REELLE du job : le ratio reporte (jusqu'a x15,37) est
+    # donc un PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires, cf. les
+    # posts `[ASK]` sur les dashboards machine de po-2024/2025/2026).
+    timeout-minutes: 25
     steps:
       - name: Checkout (sparse, scripts only)
         uses: actions/checkout@v4
@@ -82,17 +93,42 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Selection des outils et de la base
+        env:
+          # La base de la PR est figee par l'evenement ; en dispatch, on
+          # resout l'entree une seule fois avant toute mesure.
+          BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base_ref || 'origin/main' }}
+        run: |
+          base_sha=$(git rev-parse --verify --end-of-options "${BASE_REF}^{commit}")
+          ancestor=$(git merge-base "$base_sha" HEAD)
+          detector=scripts/ci/flat_dirs/check_flat_dirs.py
+          tests=scripts/ci/tests/test_check_flat_dirs.py
+          tools_prefix=scripts/ci
+          # Absents des deux arbres : branche ancienne. Si l'ancetre
+          # possedait un composant, sa suppression doit rester visible.
+          if [ -z "$(git ls-tree HEAD -- "$detector" "$tests")" ] &&
+             [ -z "$(git ls-tree "$ancestor" -- "$detector" "$tests")" ]; then
+            # Extraire hors du checkout : ls-files et l'index restent ceux
+            # de la PR, et les tests retrouvent le detecteur par chemin relatif.
+            tools_prefix=$(mktemp -d "$RUNNER_TEMP/flat-dirs.XXXXXXXX")
+            mkdir -p "$tools_prefix/flat_dirs" "$tools_prefix/tests"
+            git show "$base_sha:$detector" > "$tools_prefix/flat_dirs/check_flat_dirs.py"
+            git show "$base_sha:$tests" > "$tools_prefix/tests/test_check_flat_dirs.py"
+          fi
+          echo "FLAT_DIRS_TOOLS=$tools_prefix" >> "$GITHUB_ENV"
+          echo "FLAT_DIRS_BASE=$base_sha" >> "$GITHUB_ENV"
+
       # Le self-test passe FIRST et gate la job : temoins positifs
       # (croissance detectee, avec la preuve nommee) et temoins negatifs
       # (rangement vert, politiques exclues respectees). Un organe qui ne
       # detecte plus rien rendrait le meme verdict qu'un depot sain.
       - name: Detector self-test (positive + negative control)
-        run: python scripts/ci/flat_dirs/check_flat_dirs.py --self-test
+        run: python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" --self-test
 
       - name: Tests unitaires de l'organe
         run: |
           python -m pip install --quiet pytest
-          python -m pytest scripts/ci/tests/test_check_flat_dirs.py -q
+          python -m pytest "$FLAT_DIRS_TOOLS/tests/test_check_flat_dirs.py" -q
 
       - name: Census des repertoires a fichiers plats
         run: |
@@ -101,7 +137,7 @@ jobs:
             echo
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          python scripts/ci/flat_dirs/check_flat_dirs.py --all 2>&1 \
+          python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" --all 2>&1 \
             | tee -a "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
@@ -113,7 +149,7 @@ jobs:
           # jamais porte par la conclusion du check ». Le code de retour est
           # desormais LU et annote, jamais laisse gouverner.
           set -o pipefail
-          BASE="${{ github.event.inputs.base_ref || format('origin/{0}', github.base_ref) }}"
+          BASE="$FLAT_DIRS_BASE"
           {
             echo "## Cliquet « une PR n'aplatit pas un repertoire »"
             echo
@@ -122,7 +158,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           rc=0
-          python scripts/ci/flat_dirs/check_flat_dirs.py "$BASE" 2>&1 \
+          python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" "$BASE" 2>&1 \
             | tee -a "$GITHUB_STEP_SUMMARY" || rc="${PIPESTATUS[0]}"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -eq 1 ]; then

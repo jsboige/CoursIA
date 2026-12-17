@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 89beff244ccd1b53fd174d0b2e4bd45946869607
+csharp_sha: a84a329c7da7814274e317914350777843072fc1
+content_python_sha: 8011baf5058bb562bc873220a7dddb7a8ffc079dd12ba4878c9c5c74b668aeb9
+content_csharp_sha: 6740b0f8bd7f0467d8f2f90eee102dacec6f202c11a27127a25c039030cc10de
+reason: 'Ajout de deux cellules de conclusion (comprehension, pour aller plus loin)
+  cote Python et C#; ids nbformat frappes par fix_cell_ids.py, contenu mesure inchange
+  — rescelle apres la frappe d''ids (c0306, #19297).'
+audit_kind: manual

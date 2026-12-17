@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2028:CoursIA
+python_sha: bd1f0659f207108588e4c7d975e098db308909f8
+csharp_sha: 74b18ac739bd6b73ab44ecf01613fd76f036f6ac
+content_python_sha: debd37d86362b038b61ea0a697c62a30b700393dbcecd8c0101df03bd69ed8f9
+content_csharp_sha: 914b2451a202c1255d99217339e1a72ebfbf873c18556ec1091c44fb08a5f456
+reason: 'cellule 21 : mecanisme du centrage retabli dans la reponse 3 et bullet «
+  la SVD condense, elle ne cree rien » restaure ; markdown seul, les sorties ne bougent
+  pas et le carnet C# n''est pas modifie'
+audit_kind: manual

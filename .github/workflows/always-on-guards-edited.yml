@@ -201,8 +201,14 @@ jobs:
       # organes (c'est la condition de l'organe de body, qui doit rester
       # seule a parler d'une edition de corps).
       # ------------------------------------------------------------------
-      - name: "Organe base-not-main : signaler une base != main (advisory)"
-        if: (github.event.action != 'edited' || github.event.changes.base != null) && github.event_name == 'pull_request' && github.event.pull_request.base.ref != 'main'
+      - name: "Organe base-not-main : signaler une base != main (advisory) / reduire l'avis quand la base redevient main"
+        # La derniere conjonction couvre le retarget base->main : sur un `edited`
+        # qui CHANGE la base (changes.base != null), l'organe tourne MEME si la
+        # nouvelle base est `main`, afin de reduire en OUTDATED un advisory
+        # BASE-NOT-MAIN deja poste (#31202, residue de #10918). Pour un `edited`
+        # sans changement de base (edition de body) ni un non-edited sur base
+        # main, il ne tourne pas -- comportement d'avant conserve.
+        if: github.event_name == 'pull_request' && ( (github.event.action != 'edited' && github.event.pull_request.base.ref != 'main') || github.event.changes.base != null )
         # ADVISORY : ne doit JAMAIS faire rougir ce check REQUIS (contrat
         # documente en tete de fichier -- patron #13384 : seul l'organe
         # BLOQUANT `conj` rougit, via l'etape AGREGAT). Sans ce marqueur,

@@ -183,21 +183,24 @@ def _insert_first_key(
 
     `value` porte une valeur simple ; `nested` un objet imbrique.  L'insertion
     se fait juste apres le `{`, avant la cle existante ; la virgule finale est
-    absente seulement si le bloc etait vide.
+    absente seulement si le bloc etait vide.  La fin de ligne inseree est celle
+    du fichier (LF ou CRLF), detectee sur `raw` : insérer un LF dans un fichier
+    CRLF produirait un fichier a fins de ligne mixtes (#31081).
     """
+    nl = "\r\n" if "\r\n" in raw else "\n"
     empty = _is_empty_block(raw, brace_index)
     ind = 0 if empty else _indent_of_first_key(raw, brace_index)
     pad = " " * ind
     if nested is not None:
         inner = " " * (ind + 2)
-        body = "\n".join(
+        body = nl.join(
             f'{inner}"{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in nested.items()
         )
-        block = f'{pad}"{key}": {{\n{body}\n{pad}}}'
+        block = f'{pad}"{key}": {{{nl}{body}{nl}{pad}}}'
     else:
         block = f'{pad}"{key}": {json.dumps(value, ensure_ascii=False)}'
     tail = "" if empty else ","
-    return raw[: brace_index + 1] + f"\n{block}{tail}" + raw[brace_index + 1 :]
+    return raw[: brace_index + 1] + f"{nl}{block}{tail}" + raw[brace_index + 1 :]
 
 
 def _top_level_metadata_brace(raw: str) -> int:
@@ -205,17 +208,21 @@ def _top_level_metadata_brace(raw: str) -> int:
 
     Chaque cellule porte son propre `metadata: {}` ; une recherche naive de
     `"metadata": {` tomberait sur la premiere cellule, pas sur le carnet.  On
-    ancre l'indentation sur `nbformat` (cle scalaire toujours au niveau racine)
-    et on ne prend que le `metadata` a cette indentation exacte.
+    ancre l'indentation sur la premiere cle du document, car des metadonnees
+    Papermill peuvent elles-memes contenir une cle `nbformat` imbriquee.
     """
-    m_nb = re.search(r"^(\s*)\"nbformat\"\s*:", raw, re.M)
-    if m_nb:
-        pad = m_nb.group(1)
-    else:  # repli : indentation de la premiere cle du fichier
-        first_nl = raw.find("\n")
-        line = raw[first_nl + 1:] if first_nl != -1 else ""
-        pad = line[: len(line) - len(line.lstrip())]
+    first_nl = raw.find("\n")
+    line = raw[first_nl + 1:] if first_nl != -1 else ""
+    pad = line[: len(line) - len(line.lstrip(" \t"))]
     for m in re.finditer(r"^" + re.escape(pad) + r'"metadata"\s*:\s*\{', raw, re.M):
+        return raw.index("{", m.end() - 1)
+    # Repli : l'ancrage ne trouve rien si la premiere cle du document n'a pas
+    # l'indentation du bloc `metadata` racine. Le bloc racine est alors celui de
+    # plus faible indentation parmi les candidats -- les blocs de cellule sont
+    # toujours plus profonds.
+    candidates = list(re.finditer(r"^([ \t]*)\"metadata\"\s*:\s*\{", raw, re.M))
+    if candidates:
+        m = min(candidates, key=lambda mm: len(mm.group(1)))
         return raw.index("{", m.end() - 1)
     raise ValueError("bloc metadata de niveau racine introuvable")
 
@@ -246,15 +253,21 @@ def mint_into_file(path: Path, notebook_id: str) -> None:
     qui empeche une re-serialisation silencieuse : si le JSON ne re-parses pas ou
     si l'identifiant lu ne vaut pas celui frappe, une erreur est levee avant
     l'ecriture (le fichier n'est pas modifie).
+
+    Lecture et ecriture passent par les OCTETS (#31081) : `Path.read_text` /
+    `Path.write_text` appliquent la traduction de fin de ligne de la plateforme
+    (`\\r\\n` -> `\\n` a la lecture, `\\n` -> `\\r\\n` a l'ecriture sous Windows),
+    ce qui reecrivait tout le carnet en CRLF et violait `eol=lf` sur la copie de
+    travail.  En octets, la fin de ligne du fichier est conservee telle quelle.
     """
-    raw = path.read_text(encoding="utf-8")
+    raw = path.read_bytes().decode("utf-8")
     new_raw = insert_id_into_text(raw, notebook_id)
     parsed = json.loads(new_raw)  # leve si l'insertion a casse le JSON
     metadata = parsed.get("metadata", {})
     got = metadata.get("coursia", {}).get("id") if isinstance(metadata, dict) else None
     if got != notebook_id:
         raise ValueError(f"controle post-insertion echoué : {got!r} != {notebook_id!r}")
-    path.write_text(new_raw, encoding="utf-8")
+    path.write_bytes(new_raw.encode("utf-8"))
 
 
 def reissue_into_file(path: Path, old_id: str, new_id: str) -> None:
@@ -263,9 +276,10 @@ def reissue_into_file(path: Path, old_id: str, new_id: str) -> None:
     L'identifiant est opaque et unique dans l'arbre : on substitute la première
     occurrence de la valeur quotée, puis on re-parse de contrôle.  Ce contrôle
     (re-parse + lecture de l'identifiant) est le même organe que dans
-    `mint_into_file` : il empeche une re-serialisation silencieuse.
+    `mint_into_file` : il empeche une re-serialisation silencieuse.  Lecture et
+    ecriture en octets, comme `mint_into_file` (#31081).
     """
-    raw = path.read_text(encoding="utf-8")
+    raw = path.read_bytes().decode("utf-8")
     needle = f'"{old_id}"'
     if needle not in raw:
         raise ValueError(f"reissue : identifiant {old_id!r} introuvable dans le texte")
@@ -274,7 +288,7 @@ def reissue_into_file(path: Path, old_id: str, new_id: str) -> None:
     got = parsed.get("metadata", {}).get("coursia", {}).get("id")
     if got != new_id:
         raise ValueError(f"controle post-reissue echoué : {got!r} != {new_id!r}")
-    path.write_text(new_raw, encoding="utf-8")
+    path.write_bytes(new_raw.encode("utf-8"))
 
 
 def _reissue_one(root: Path, query: str, apply: bool) -> tuple[int, list[str]]:
@@ -391,6 +405,10 @@ def _check_conservation(root: Path, ids: dict[Path, str | None]) -> tuple[list[s
         if not target.is_file():
             target = (repo / nouveau).resolve()
         if not target.is_file():
+            continue
+        # le registre porte aussi les deplacements de fichiers compagnons
+        # (.py, .png, .md) : seuls les carnets portent un identifiant.
+        if target.suffix != ".ipynb":
             continue
         ident = ids.get(target)
         if ident is None:

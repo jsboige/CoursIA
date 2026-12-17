@@ -1,0 +1,8 @@
+- name: "GameTheory-06l Capstone-Dynamics"
+  family: GameTheory/.NET-Parity
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. Inventaires identiques au titre pres : 24 cellules de chaque cote dont 10 de code, 14 titres markdown dans le meme ordre, exercices 1 a 3 de part et d'autre, 0 cellule non executee, 0 erreur."
+    - "Implementation independante assumee : Python s'appuie sur `numpy` pour les tirages et les cumuls, C# fait le meme travail en BCL seule (`System.Collections.Generic`, `System.Linq`, expressions regulieres du framework). Aucune bibliotheque de theorie des jeux n'est invoquee d'un cote ni de l'autre : la parite est conceptuelle, les deux cotes calculent."

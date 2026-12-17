@@ -413,7 +413,7 @@ def test_le_point_d_entree_public_sert_la_consolidation_admissible(
 # --- les plafonds des organes de ce PR --------------------------------------
 
 # La liste des plafonds des organes du tapis vit dans `test_tapis_rapide.py`,
-# un fichier **epingle** (810 lignes, `scripts/ci/script_size_ceilings.json`) :
+# un fichier **epingle** (810 lignes, `scripts/ci/script_size_ceilings.d/`) :
 # toute entree ajoutee le fait grossir au-dela de son plafond, et le ratchet
 # (`scripts/tests/test_script_size_ratchet.py`) rougit alors la PR qui l'a
 # fait grossir. Les entrees des organes de cette PR vivent donc dans SON

@@ -1,7 +1,9 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,793a205e,markdown,fr,a4b2a2cd466da939,"# Génération d'images texte-à-image par API
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,793a205e,markdown,fr,4eb1fe81dc8a61be,"# Génération d'images texte-à-image par API
 
 **Navigation** : [Index](../README.md) | [Suivant >>](01-2-Generation-Image-API.ipynb)
+
+**Version anglaise** : [01-1 — Text-to-Image Generation via API (en)](01-1-Generation-Image-Texte-API_en.ipynb)
 
 **Module :** 01-Images-Foundation  
 **Niveau :** Debutant  
@@ -84,7 +86,7 @@ OpenRouter НЕ поддерживает endpoint `/v1/images/generations`.
 Если у вас есть только ключ OpenRouter, перейдите к notebook 01-2 (анализ изображений GPT-5).
 
 
-**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,a4b2a2cd466da939,208d02230ee0c368,,,,,5f92a7b4fd831656,,c6864a39d64ffbcd,,,,,c6864a39d64ffbcd,,
+**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,4eb1fe81dc8a61be,208d02230ee0c368,,,,,5f92a7b4fd831656,,c6864a39d64ffbcd,,,,,c6864a39d64ffbcd,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,02190507,code,fr,58bec2d4319d6420,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration generation
@@ -1193,7 +1195,9 @@ observations_ex3 = (
 print(f""\nObservations : {observations_ex3}"")
 
 print(""\nExemple guide 3 termine"")",,,,,,,,ca7b8f75d700d3b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb,b07ca49a,markdown,fr,d58554a13c4a9142,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-1-Generation-Image-Texte-API.ipynb) | [Suivant >>](01-3-Basic-Image-Operations.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb,b07ca49a,markdown,fr,c345f69123fcb5f3,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-1-Generation-Image-Texte-API.ipynb) | [Suivant >>](01-3-Basic-Image-Operations.ipynb)
+
+**Version anglaise** : [01-2 — Image Generation and Analysis via Multimodal API (en)](01-2-Generation-Image-API_en.ipynb)
 
 # Génération et analyse d'images par API multimodale
 
@@ -1280,7 +1284,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb,b07c
 - **Мультимодальность** : Одновременный диалог текст + изображение
 - **Расширенный контекст** : До 400K токенов [OpenAI 2025]
 - **Рассуждение** : Сложный и дедуктивный анализ
-- **Образование** : Идеально для обучения",,d58554a13c4a9142,1d6283f719957fe2,,,,,79625a438699da4b,,d58554a13c4a9142,,,,,d58554a13c4a9142,,
+- **Образование** : Идеально для обучения",,c345f69123fcb5f3,1d6283f719957fe2,,,,,79625a438699da4b,,d58554a13c4a9142,,,,,d58554a13c4a9142,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb,21befb91,code,fr,67bdbb608fac2cb4,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration conversation
@@ -2640,7 +2644,7 @@ For advanced students:
 ### Reading the result — the exercises in synthesis
 
 The three guided examples of the previous section each show a measured gesture: comparing two wordings at constant format, adapting an alt text to its context under a length constraint, crossing two analyses with an identical prompt. The three exercises that complete them address what these gestures do not yet measure: the **stability** of a repeated response, the **fidelity** of an alt text to the visible elements, and the **structuring** of a score into validatable JSON. The notebook runs end to end as long as the exercises remain stubs.",,,,,,,93e5b853cd3d92a9,f6be807159e14745,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,c7eec602,markdown,fr,b4d84fb200146d2f,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-2-Generation-Image-API.ipynb) | [Suivant >>](01-4-Forge-SD-XL-Turbo.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,c7eec602,markdown,fr,e10c28f459c35c3a,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-2-Generation-Image-API.ipynb) | [Suivant >>](01-4-Generation-Image-Locale-Forge.ipynb)
 
 # Opérations de Base sur les Images
 
@@ -2664,7 +2668,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,c7
 - Notions de base Python
 - Familiarité avec les formats d'images (PNG, JPEG, etc.)
 **Ancrage savant.** Ce notebook mobilise trois bibliotheques scientifiques de reference : **NumPy** (calcul matriciel / tableaux n-dimensionnels), **Matplotlib** (visualisation) et **Pillow/PIL** (E/S et traitements d'images). NumPy et Matplotlib sont des logiciels academiques peer-reviewed disposant d'un papier de citation officiel (cf. References en Section 8) ; Pillow est un logiciel libre (fork de PIL) sans papier formel.
-",,,,,,,,b4d84fb200146d2f,,,,,,,,,,,,,,,
+",,,,,,,,e10c28f459c35c3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,8c00b415,code,fr,af369902495ca716,"# Paramètres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -4016,94 +4020,48 @@ if save_results:
         print(f""   ✅ {filename} ({data['size_kb']:.1f} KB)"")
 
 print(f""\n✅ Analyse de formats terminée"")",,,,,,,,c400b22a1928b93c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,3ddeb1f2,markdown,fr,06203b89e82b5d6d,"## 📚 Section 8: Récapitulatif et Ressources
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,3ddeb1f2,markdown,fr,4defad67d88faaec,"## 📚 Section 8: Récapitulatif et Ressources
 
 Résumé des opérations couvertes et ressources supplémentaires.
+
+**Opérations couvertes dans ce notebook :**
+
+1. **Chargement et formats** : chargement depuis URL ou fichier, création d'images de test, analyse des propriétés de base.
+2. **Transformations géométriques** : resize (avec préservation de la qualité), thumbnail (proportionnel), crop (découpage), rotation (avec angles personnalisés), flip (miroir horizontal ou vertical).
+3. **Filtres et effets** : blur (flou basique et gaussien), sharpen (netteté), détection de contours, emboss (relief), ajustements (luminosité, contraste, saturation).
+4. **Métadonnées et EXIF** : extraction des données EXIF, ajout de métadonnées personnalisées, traçabilité et attribution.
+5. **Intégration aux APIs** : préparation pour DALL-E 3, optimisation pour Stable Diffusion, encodage Base64 pour GPT-5 Vision, gestion des contraintes d'API.
+6. **Interface interactive** (mode interactif uniquement) : widgets d'ajustement en temps réel, sauvegarde des modifications.
+7. **Optimisation** : comparaison de formats, compression intelligente, recommandations par cas d'usage.
+
+**Ressources complémentaires :**
+
+- Documentation Pillow : <https://pillow.readthedocs.io/> — guide complet des filtres et des transformations.
+- Tutoriels CoursIA : [dalle3-complete-guide.md](../../tutorials/dalle3-complete-guide.md), [gpt5-image-analysis-guide.md](../../tutorials/gpt5-image-analysis-guide.md), [educational-workflows.md](../../tutorials/educational-workflows.md).
+
+**Prochaines étapes :**
+
+1. Pratiquer les transformations sur vos propres images.
+2. Explorer les filtres avancés de Pillow.
+3. Intégrer ces opérations dans vos workflows GenAI.
+4. Expérimenter avec les widgets interactifs (mode interactif).
+
+La cellule de code qui suit liste les fichiers que le carnet a réellement écrits.
+
 ### 📖 References savantes
 
 - **Harris, C.R. et al.** (2020). *Array programming with NumPy*. Nature, 585(7825), 357-362. doi:10.1038/s41586-020-2649-2. — Papier de citation officiel de NumPy, socle matriciel utilise tout au long du notebook.
 - **Hunter, J.D.** (2007). *Matplotlib: A 2D Graphics Environment*. Computing in Science & Engineering, 9(3), 90-95. doi:10.1109/MCSE.2007.55. — Papier de citation officiel de Matplotlib (affichage des images et histogrammes).
-- **Pillow / PIL** — Logiciel libre (fork communautaire de la Python Imaging Library d'origine). Pas de papier academique formel ; documentation officielle : pillow.readthedocs.io.
-",,,,,,,,06203b89e82b5d6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,06487e43,code,fr,0f8ff88ef78a498b,"print(""\n📚 RÉCAPITULATIF ET RESSOURCES"")
-print(""="" * 50)
-
-print(""\n✅ Opérations Couvertes dans ce Notebook:"")
-print(""\n1️⃣ Chargement et Formats"")
-print(""   • Chargement depuis URL/fichier"")
-print(""   • Création d'images de test"")
-print(""   • Analyse des propriétés de base"")
-
-print(""\n2️⃣ Transformations Géométriques"")
-print(""   • Resize (avec préservation qualité)"")
-print(""   • Thumbnail (proportionnel)"")
-print(""   • Crop (découpage)"")
-print(""   • Rotation (avec angles personnalisés)"")
-print(""   • Flip (miroir horizontal/vertical)"")
-
-print(""\n3️⃣ Filtres et Effets"")
-print(""   • Blur (flou basique et Gaussian)"")
-print(""   • Sharpen (netteté)"")
-print(""   • Edge Detection (contours)"")
-print(""   • Emboss (relief)"")
-print(""   • Ajustements (brightness, contrast, saturation)"")
-
-if enable_metadata:
-    print(""\n4️⃣ Métadonnées et EXIF"")
-    print(""   • Extraction données EXIF"")
-    print(""   • Ajout métadonnées personnalisées"")
-    print(""   • Traçabilité et attribution"")
-
-print(""\n5️⃣ Intégration APIs"")
-print(""   • Préparation pour DALL-E 3"")
-print(""   • Optimisation pour Stable Diffusion"")
-print(""   • Encodage Base64 pour GPT-5 Vision"")
-print(""   • Gestion des contraintes API"")
-
-if show_interactive_demo and WIDGETS_AVAILABLE:
-    print(""\n6️⃣ Interface Interactive"")
-    print(""   • Widgets pour ajustements en temps réel"")
-    print(""   • Sauvegarde des modifications"")
-
-print(""\n7️⃣ Optimisation"")
-print(""   • Comparaison de formats"")
-print(""   • Compression intelligente"")
-print(""   • Recommandations par cas d'usage"")
-
-print(""\n📖 Ressources Complémentaires:"")
-print(""\n🔗 Documentation Pillow:"")
-print(""   • https://pillow.readthedocs.io/"")
-print(""   • Guide complet des filtres et transformations"")
-
-print(""\n🔗 Tutorials CoursIA:"")
-print(""   • ../tutorials/dalle3-complete-guide.md"")
-print(""   • ../tutorials/gpt5-image-analysis-guide.md"")
-print(""   • ../tutorials/educational-workflows.md"")
-
-print(""\n🔗 Notebooks Suivants:"")
-print(""   • 02-1-Prompt-Engineering-Visual.ipynb"")
-print(""   • 02-2-Multi-Model-Comparison.ipynb"")
-print(""   • 03-1-Advanced-Image-Processing.ipynb"")
-
-print(""\n💡 Prochaines Étapes:"")
-print(""   1. Pratiquer les transformations sur vos propres images"")
-print(""   2. Explorer les filtres avancés de Pillow"")
-print(""   3. Intégrer ces opérations dans vos workflows GenAI"")
-print(""   4. Expérimenter avec les widgets interactifs"")
-
+- **Pillow / PIL** — Logiciel libre (fork communautaire de la Python Imaging Library d'origine). Pas de papier academique formel ; documentation officielle : pillow.readthedocs.io.",,,,,,,,4defad67d88faaec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,06487e43,code,fr,0ba2c615fe03fa5b,"# Fichiers generes par le carnet (le recapitulatif est dans la cellule markdown qui precede)
 if save_results:
-    print(f""\n💾 Fichiers Générés (dans {OUTPUT_DIR.name}):"")
+    print(f""\nFichiers générés (dans {OUTPUT_DIR.name}) :"")
     saved_files = list(OUTPUT_DIR.glob('*'))
-    print(f""   📁 Total: {len(saved_files)} fichiers"")
+    print(f""Total : {len(saved_files)} fichiers"")
     for f in sorted(saved_files)[-10:]:  # Derniers 10
         size_kb = f.stat().st_size / 1024
-        print(f""   • {f.name} ({size_kb:.1f} KB)"")
-
-print(""\n"" + ""="" * 50)
-print(""✅ Notebook 01-3-Basic-Image-Operations terminé!"")
-print(""🎓 Vous maîtrisez maintenant les opérations fondamentales sur les images"")
-print(""🚀 Prêt pour les modules suivants!"")
-print(""="" * 50)",,,,,,,,0f8ff88ef78a498b,,,,,,,,,,,,,,,
+        print(f""  {f.name} ({size_kb:.1f} KB)"")
+",,,,,,,,0ba2c615fe03fa5b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,nm6fteb1dn,markdown,fr,cec88a28336e88d8,"***
 
 ## Exercice 4 : Pipeline de traitement d'images pour GenAI
@@ -5315,7 +5273,7 @@ Pour toute question ou problème technique :
 - **API Status**: Vérifiez l'accessibilité à `https://turbo.stable-diffusion-webui-forge.myia.io`
 - **Documentation Projet**: Consultez le README principal du projet CoursIA
 - **Issues GitHub**: Signalez bugs/améliorations sur le dépôt du projet",,,,,,,,51b989930a9834af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,79be9a9e,markdown,fr,37f526941ef89a37,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-4-Forge-SD-XL-Turbo.ipynb) | [Suivant >>](01-5b-Edition-Image-Prompt-Iterations.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,79be9a9e,markdown,fr,18b6b01915ac5c8b,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-4-Generation-Image-Locale-Forge.ipynb) | [Suivant >>](01-5b-Edition-Image-Prompt-Iterations.ipynb)
 
 # Notebook: Qwen Image-Edit 2.5 - API ComfyUI
 
@@ -5365,7 +5323,7 @@ pip install requests pillow matplotlib
 
 **Temps estimé**: 90-120 minutes
 **Ancrage savant.** Qwen-Image-Edit est l'un des modèles d'edition d'image de la famille Qwen-Image, dont l'architecture (VAE 16 canaux, CFG = 1.0 gere via CFGNorm, scheduler *beta*, ModelSamplingAuraFlow) est detaillee dans le **Qwen-Image Technical Report** [QwenLM, aout 2025, arXiv:2508.02324]. Le modèle repose sur la base vision-langage Qwen2.5-VL [Bai et al. 2025, arXiv:2502.13923].
-",,,,,,,,37f526941ef89a37,,,,,,,,,,,,,,,
+",,,,,,,,18b6b01915ac5c8b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,ikycba75qmf,markdown,fr,9f7a08b9c6f2126c,"## ⚙️ Vérification de l'Environnement
 
 **Avant d'exécuter ce notebook**, assurez-vous que tous les packages Python requis sont installés :
@@ -7047,7 +7005,7 @@ def tester_prompts_exercice(prompts_list, image_source, denoise=0.5):
 print(""\nExercice pret! Completez les TODO et executez la cellule."")
 print(""Conseil: Commencez simple, puis ajoutez de la complexite progressivement."")
 print(""\nRappel Phase 29: cfg=1.0, scheduler='beta', TextEncodeQwenImageEdit, ConditioningZeroOut"")",,,,,,,,89a4524075a80e58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,0a694ae8,markdown,fr,ba70771ac6d37722,"## 📚 Ressources Complémentaires
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,0a694ae8,markdown,fr,03e070b3eadbbf08,"## 📚 Ressources Complémentaires
 
 ### Documentation Officielle
 
@@ -7099,7 +7057,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,0a69
 
 - **Guide APIs Étudiants**: [`GUIDE-APIS-ETUDIANTS.md`](../../../../docs/archive/suivis/genai-image/GUIDE-APIS-ETUDIANTS.md)
 - **Workflows Qwen Phase 12C**: *(documentation archivée)*
-- **Notebook Forge SD-XL**: [`01-4-Forge-SD-XL-Turbo.ipynb`](01-4-Forge-SD-XL-Turbo.ipynb) (API REST similaire)
+- **Notebook Forge SD-XL**: [`01-4-Generation-Image-Locale-Forge.ipynb`](01-4-Generation-Image-Locale-Forge.ipynb) (API REST similaire)
 
 ***
 
@@ -7120,11 +7078,11 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,0a69
 - **Bai, S. et al.** (2025). *Qwen2.5-VL Technical Report*. arXiv:2502.13923. — Base vision-langage sur laquelle s'appuie la famille Qwen-Image.
 - **Bai, J. et al.** (2023). *Qwen-VL: A Versatile Vision-Language Model*. arXiv:2308.12966. — Precurseur VLM de la lignee Qwen-Vision.
 
-",,,,,,,,ba70771ac6d37722,,,,,,,,,,,,,,,
+",,,,,,,,03e070b3eadbbf08,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,307eaac9,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-0,markdown,fr,98e6151e369e9b9a,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5-Edition-Image-Prompt.ipynb) | [Suivant >>](01-5c-Edition-Image-Prompt-Workflows.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-0,markdown,fr,cf813a0920bf0085,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5-Edition-Image-Prompt.ipynb) | [Suivant >>](01-5c-Edition-Image-Prompt-Workflows.ipynb)
 
 # Qwen Image Edit 2509 - Édition Avancée d'Images
 
@@ -7164,7 +7122,7 @@ Ce notebook explore les capacités avancées de **Qwen-Image-Edit 2509** (versio
 
 - Module 00-GenAI-Environment complété
 - Service `comfyui-qwen` actif (`docker compose up -d`)
-- Notebook 01-5-Edition-Image-Prompt terminé (concepts de base)",,,,,,,,98e6151e369e9b9a,,,,,,,,,,,,,,,
+- Notebook 01-5-Edition-Image-Prompt terminé (concepts de base)",,,,,,,,cf813a0920bf0085,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,9wen2509,markdown,fr,8ea9c09a4ba33a26,"Le diagramme ci-dessous rend ce pipeline sous forme de graphe : l'image et le prompt
 convergent dans l'encodeur vision-langage Qwen2.5-VL, puis le modèle de diffusion edite
 le contenu dans l'espace latent avant decodage VAE.
@@ -7193,7 +7151,7 @@ flowchart TD
 > l'intention textuelle dans le modèle de diffusion (UNet), qui opere dans un espace
 > latent compresse par un **VAE a 16 canaux** ; le decodage VAE produit l'image editee.
 ",,,,,,,,8ea9c09a4ba33a26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,dw2367dvov,markdown,fr,01b9a1e633a6b33e,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5-Edition-Image-Prompt.ipynb) | [Suivant >>](01-5c-Edition-Image-Prompt-Workflows.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,dw2367dvov,markdown,fr,9bcbd7e2351d1322,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5-Edition-Image-Prompt.ipynb) | [Suivant >>](01-5c-Edition-Image-Prompt-Workflows.ipynb)
 
 ***
 
@@ -7217,7 +7175,7 @@ A la fin de ce notebook, vous saurez :
 - Module 00-GenAI-Environment complété
 - Service `comfyui-qwen` actif (`docker compose up -d`)
 - Notebook 01-5-Edition-Image-Prompt terminé (concepts de base)
-",,,,,,,,01b9a1e633a6b33e,,,,,,,,,,,,,,,
+",,,,,,,,9bcbd7e2351d1322,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-1,code,fr,1e43a0d7b8f68368,"# Verification des dependances externes
 import importlib
 
@@ -8395,7 +8353,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iteration
 # =============================================================================
 
 print(""3 exercices disponibles dans les sections 4, 6b et 8 du notebook"")",,,,,,,,da64f4279e0a7017,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-17,markdown,fr,ecf2c8e7ecc3c9ab,"## 10. Recapitulatif et Points Cles
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-17,markdown,fr,05877ba6a220c08d,"## 10. Recapitulatif et Points Cles
 
 ### Architecture Phase 29 - Qwen-Image-Edit 2509
 
@@ -8442,14 +8400,14 @@ ConditioningZeroOut       # Conditioning negatif vide
 - [Qwen-VL — VLM original 2023 (Bai et al., arXiv:2308.12966)](https://arxiv.org/abs/2308.12966) — le vision-language model fondateur de la série Qwen (ne pas confondre avec Qwen-Image-Edit 2025).
 - [Qwen2.5-VL Technical Report (Bai et al. 2025, arXiv:2502.13923)](https://arxiv.org/abs/2502.13923) — **papier pertinent pour Qwen-Image-Edit** (VLM sous-jacent).
 - [Modèles Comfy-Org](https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI)
-- Notebook suivant: **02-2-FLUX-1-Advanced-Generation**
+- Notebook suivant: **02-2-Generation-Image-Haute-Qualite**
 
 ### Références savantes
 
 - **Bai, S., et al.** (2025). *Qwen2.5-VL Technical Report*. arXiv:2502.13923. — Vision-language model sous-jacent à Qwen-Image-Edit (encodeur de texte `qwen_2.5_vl_7b`).
 - **Bai, J., Bai, S., Yang, S., et al.** (2023). *Qwen-VL: A Versatile Vision-Language Model*. arXiv:2308.12966. — VLM fondateur de la série Qwen (précédent Qwen2-VL puis Qwen2.5-VL).
 - **Esser, P., Kulal, S., Blattmann, A., et al.** (2024). *Scaling Rectified Flow Transformers for High-Resolution Image Synthesis* (MMDiT). arXiv:2403.03206. — Architecture Flow/DiT dont s'inspirent les modèles Qwen-Image (node `ModelSamplingAuraFlow`).
-",,,,,,,,ecf2c8e7ecc3c9ab,,,,,,,,,,,,,,,
+",,,,,,,,05877ba6a220c08d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-18,code,fr,4531b1305c59f203,"# =============================================================================
 # FIN DU NOTEBOOK
 # =============================================================================
@@ -10049,7 +10007,7 @@ print(""\n🖼️ Images générées dans cette session:"", sd35.generated_count
 if sd35 and sd35.generated_count == 0:
     print(""⚠️ Mode dégradé : aucune image générée — voir l'erreur de chargement section 4"")
 print(""\n➡️  Prochain module: 03-Images-Orchestration/"")",,,,,,,,73c0bbf33741f4f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb,cc311e1c,markdown,fr,47ec551c87b60f75,"**Navigation** : [Index](../../README.md) | [<< Précédent](02-3-Stable-Diffusion-3-5.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb,cc311e1c,markdown,fr,72b7bedcf6f59e75,"**Navigation** : [Index](../../README.md) | [<< Précédent](02-3-Generation-Image-MMDiT.ipynb)
 
 # Z-Image (Lumina-2) : Generation Avancee avec ComfyUI
 
@@ -10085,7 +10043,7 @@ L'approche GGUF (z_image_turbo + gemma CLIP) a ete abandonnee en raison d'incomp
 ## Prerequis
 - Service `comfyui-qwen` actif
 - Node installe : LuminaDiffusersNode (ComfyUI-Lumina-Next-SFT-DiffusersWrapper)
-- VAE : sdxl_vae.safetensors dans models/vae/",,,,,,,,47ec551c87b60f75,,,,,,,,,,,,,,,
+- VAE : sdxl_vae.safetensors dans models/vae/",,,,,,,,72b7bedcf6f59e75,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb,1f6097c8,code,fr,1b4a3a41373de12a,"# Verification des dependances externes
 import importlib
 
@@ -10873,7 +10831,7 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb,exo3-s
 # Indice : utiliser le parametre model_type de generate_bonsai_comfyui.
 
 print(""Exercice 3 a completer"")",,,,,,,,9dd7a3a6c825c596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb,concl-md,markdown,fr,9344ec13b2e768fe,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb,concl-md,markdown,fr,510a755be95d7081,"## Conclusion
 
 Bonsai-Image illustre concretement la frontiere de la quantization extreme pour les modèles de diffusion : un transformer MMDiT de 4 milliards de paramètres ramene a ~1.21 GB on-disk via un schema ternaire (`{-1, 0, +1}`) avec scale FP16 par groupe de 128 poids et packing INT2 Gemlite, tout en preservant des scores GenEval/HPSv3/DPG-Bench competitifs.
 
@@ -10897,7 +10855,7 @@ Les points cles a retenir :
 - Gemlite (kernels INT2) : [mobiusml/gemlite](https://github.com/mobiusml/gemlite)
 - HQQ (Half-Quadratic Quantization) : [mobiusml/hqq](https://github.com/mobiusml/hqq)
 - Fondement théorique ternaire : Ma et al., *The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits*, 2024.
-- License Bonsai-Image : Apache 2.0",,,,,,,,9344ec13b2e768fe,,,,,,,,,,,,,,,
+- License Bonsai-Image : Apache 2.0",,,,,,,,510a755be95d7081,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb,8d59f974,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
@@ -17907,9 +17865,9 @@ MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Le
 - **denoising_strength** : Dans le contexte img2img, indique dans quelle mesure l’image initiale est altérée par la diffusion (0.0 = pas de changement, 1.0 = radicalement transformée).  
 - **n_iter** / **batch_size** : Contrôlent le nombre d’images générées. La requête envoyée à Forge porte `n_iter: 1` et `batch_size: 1` : **une seule image** est renvoyée.  
 ",,,,,,,,77b950a7e6842147,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,2a3da1fb,code,fr,5a0c495ab11e9962,"# Chargement explicite de la configuration gitignoree.
+MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,2a3da1fb,code,fr,11cb118672b17445,"# Chargement explicite de la configuration gitignoree.
 # En Papermill, les env_variables ne sont pas propagés au kernel subprocess
-# (Tell c.566 ★★★★ fondateur strict), mais les PARAMETERS oui.
+# mais les PARAMETERS oui.
 # On utilise donc le parameter PAPERMILL_ENV_FILE injecte par Papermill.
 from pathlib import Path
 from dotenv import load_dotenv
@@ -17947,7 +17905,7 @@ if SD_BASE_URL:
 else:
     print(""SD_BASE_URL non defini : mode batch pedagogique (pas d'appel Forge) attendu,"")
     print(""ou mode interactif qui echouera en cellule 10 si BATCH_MODE n'est pas active."")
-",,,,,,,,5a0c495ab11e9962,,,,,,,,,,,,,,,
+",,,,,,,,11cb118672b17445,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,hkh4qfflabt,markdown,fr,394a78ed30499f10,"Il n’y a **pas d’interface d’upload** dans ce carnet : la cellule suivante construit elle-même une image d’entrée procédurale (un dégradé RGBA local de 1024×1024) et l’envoie à l’endpoint Stable Diffusion **img2img** (`/sdapi/v1/img2img`, via `docker exec` dans le conteneur Forge) pour la transformer en pixel art. L’attente est **synchrone** : la cellule bloque le kernel pendant l’appel HTTP (délai maximal 180 s) — il n’y a pas de boucle événementielle.",,,,,,,,394a78ed30499f10,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,6c3438d8,markdown,fr,9ba6beab7721e653,"### Image d’entrée
 
@@ -21308,7 +21266,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,in
 - Le **ratio** affiché se lit comme la fraction de la taille mémoire vive (~1406 KB, Section 1) que l'encodage retire. La chaîne complète chargement → encodage → upload (Section 5) peut être budgétée chiffre en main avant l'appel API — l'économie maximale mesurée ici est affichée dans la sortie (« Économie maximale »).
 
 **Les poids en octets dépendent de l'encodeur, pas de l'image.** Deux exécutions sur deux plateformes différentes (même version de Pillow) produisent des **pixels identiques** — les poids JPEG et WEBP sont les mêmes, octet pour octet — mais des **octets PNG différents** : le flux compressé dépend du compresseur que la roue de Pillow embarque (zlib-ng sur la roue Windows, zlib classique sur la roue Linux), et les deux ne rendent pas le même flux au même nombre d'octets. Les filtres PNG choisis sont les mêmes : seule la compression bouge. À l'inverse, changer la version de Pillow sur une plateforme donnée ne déplace aucun poids — les tailles restent identiques d'une version à l'autre (le flux PNG, lui, peut changer d'un octet à l'autre). C'est pourquoi cette prose ne fige aucun poids PNG : ils sont recalculés dans la sortie à chaque exécution. L'instrument `scripts/notebook_tools/measure_image_encoding_env.py` rejoue la mesure dans l'environnement courant et publie l'empreinte (Pillow, compresseur embarqué, zlib de l'interpréteur) à côté des poids obtenus.",,,,,,,,d77311aa90d1b6b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,interp-recap-013,markdown,fr,9a074d81f2d976bc,"**Lecture du résultat.** La synthèse reprend le fil complet parcouru — charger, transformer, filtrer, métadonner, préparer pour API, exporter — et c'est l'ordre canonique d'un pipeline de pré-traitement GenAI : chaque section de ce notebook est une étape franchissable indépendamment, mais l'enchaînement est la vraie compétence. Le chemin mémo : une image est une matrice (Section 1) qu'on redresse et découpe (2), qu'on lisse ou accentue (3), qu'on documente (4), qu'on adapte aux contraintes du moteur cible (5), et qu'on encode au bon rapport qualité/poids (7). L'exercice 4 qui suit assemble ces maillons en un pipeline complet.",,,,,,,,9a074d81f2d976bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,interp-recap-013,markdown,fr,d13c4b206f7b3a16,"**Lecture du résultat.** La cellule liste les fichiers que le carnet a réellement écrits — nom et taille, dans le dossier `basic_operations` : le pipe se termine par une preuve sur le disque, pas par un tableau de promesses. La synthèse qui précède en donne le fil complet — charger, transformer, filtrer, métadonner, préparer pour API, exporter — et c'est l'ordre canonique d'un pipeline de pré-traitement GenAI : chaque section de ce notebook est une étape franchissable indépendamment, mais l'enchaînement est la vraie compétence. Le chemin mémo : une image est une matrice (Section 1) qu'on redresse et découpe (2), qu'on lisse ou accentue (3), qu'on documente (4), qu'on adapte aux contraintes du moteur cible (5), et qu'on encode au bon rapport qualité/poids (7). L'exercice 4 qui suit assemble ces maillons en un pipeline complet.",,,,,,,,d13c4b206f7b3a16,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,note-debug-013,markdown,fr,ba9dee4fe96f3400,"**Erreurs classiques du débutant PIL — à connaître avant de débugger.** Trois pièges reviennent dans quasi tout premier pipeline :
 
 - **`Image.open` est *lazy*** : l'ouverture ne lit que l'en-tête ; la matrice de pixels n'est chargée qu'au premier accès. Un fichier modifié ou supprimé entre `open` et l'exploitation explose tardivement — appelez `image.load()` (ou un `image.size` suffit parfois à révéler le problème) au plus tôt quand la source est volatile.
@@ -21819,7 +21777,7 @@ class _FakeTimeoutClient:
 print(""Exercice 4 a completer : generate_with_retry existe,"",
       ""renvoie"", generate_with_retry(_FakeTimeoutClient(), {""1"": {}}))
 ",,,,,,,,7966fb0d816e3c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,2e8655d3,markdown,fr,457bf384c78529d2,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,2e8655d3,markdown,fr,54d51419e0bd41f3,"## Conclusion
 
 Qwen-Image-Edit via ComfyUI représente l'état de l'art **open weights pour l'édition d'image conditionnée par le langage** : l'architecture Phase 29 (septembre 2025) combine un VLM (`qwen_2.5_vl_7b_fp8_scaled`), un VAE 16 canaux et un UNET fp8_e4m3fn au sein d'un pipeline ComfyUI en plusieurs étapes (ModelSamplingAuraFlow → CFGNorm → TextEncodeQwenImageEdit → KSampler).
 
@@ -21829,8 +21787,8 @@ Qwen-Image-Edit via ComfyUI représente l'état de l'art **open weights pour l'�
 
 **Pattern d'interaction** avec ComfyUI : queue d'un workflow JSON via `/prompt`, puis polling sur `/history/{prompt_id}` pour récupérer les images via `/view`. Ce pattern est réutilisé dans tous les notebooks 02-Advanced et au-delà.
 
-**Pour aller plus loin** : `01-5b-Edition-Image-Prompt-Iterations` pousse l'exploitation plus loin (inpainting, batch, analyse denoise) et `02-3-Stable-Diffusion-3-5` compare avec l'architecture MMDiT de Stability AI. Les notebooks 03-Orchestration assemblent ces briques dans des chaînes plus complexes.
-",,,,,,,,457bf384c78529d2,,,,,,,,,,,,,,,
+**Pour aller plus loin** : `01-5b-Edition-Image-Prompt-Iterations` pousse l'exploitation plus loin (inpainting, batch, analyse denoise) et `02-3-Generation-Image-MMDiT` compare avec l'architecture MMDiT de Stability AI. Les notebooks 03-Orchestration assemblent ces briques dans des chaînes plus complexes.
+",,,,,,,,54d51419e0bd41f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb,c248-gallery-regen,code,fr,3a5e08c5bad8cd1f,"# ========================================
 # REGENERATION ASSETS GALLERY (issue #14580) - cellule 30 final
 # ========================================
@@ -21871,7 +21829,7 @@ for line in summary:
 ",,,,,,,,3a5e08c5bad8cd1f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c00_015c,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c01_015c,markdown,fr,0b74268622dbb65a,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5b-Edition-Image-Prompt-Iterations.ipynb) | [Suivant >>](../02-Advanced/02-2-FLUX-1-Advanced-Generation.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c01_015c,markdown,fr,0361dc0415ad9c6d,"**Navigation** : [Index](../../README.md) | [<< Précédent](01-5b-Edition-Image-Prompt-Iterations.ipynb) | [Suivant >>](../02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb)
 
 # Qwen-Image 2.1 : workflows de reference et execution hebergee
 
@@ -21895,7 +21853,7 @@ Trois questions guident le parcours :
 Le point de doctrine : le JSON versionne est la reference de l'editeur. Le
 carnet ne recopie **pas** le workflow en dictionnaire inline -- il le charge,
 le convertit, et toute divergence resterait visible dans le diff du fichier
-versionne.",,,,,,,,0b74268622dbb65a,,,,,,,,,,,,,,,
+versionne.",,,,,,,,0361dc0415ad9c6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c02_015c,markdown,fr,1532136cae30bf45,"## 1. Le palier INT8 et l'instance hebergee
 
 Qwen-Image 2.1 se deploie ici en quantification **INT8 des convolutions**
@@ -21946,14 +21904,14 @@ if not COMFYUI_TOKEN:
 
 print(""Endpoint :"", COMFYUI_URL)
 print(""Token   : present (valeur jamais affichee)"")",,,,,,,,0b29317e4ac4ca7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c04_015c,markdown,fr,f606c7b1398281e0,"## 2. Le client
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c04_015c,markdown,fr,aecbb55979a96a8a,"## 2. Le client
 
 Meme patron que [01-5b](01-5b-Edition-Image-Prompt-Iterations.ipynb) : une session
 `requests` portant le jeton Bearer, quatre routes ComfyUI (`/system_stats`,
 `/prompt`, `/history/<id>`, `/view`), et une boucle d'attente. La difference :
 `executer` ne suppose plus un noeud de sortie a numero fixe -- il recolte les
 images de toutes les sorties du historique, le workflow versionne fixant lui-meme
-sa topologie.",,,,,,,,f606c7b1398281e0,,,,,,,,,,,,,,,
+sa topologie.",,,,,,,,aecbb55979a96a8a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb,c05_015c,code,fr,6a4b8a3327143775,"class ClientQwenImage21:
     """"""Client ComfyUI pour l'instance qwen-image-edit (auth Bearer).""""""
 
@@ -22767,57 +22725,222 @@ note_json = None  # TODO etudiant
 
 # Etape 5 : Affichage du verdict
 print(""Exercice a completer"")",,,,,,,,a1740e798a35f9a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,ex1-vignettes-md,markdown,fr,ff695ea94ad6158a,"### Exercice 1 : Vignettes sans déformation
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,ex1-vignettes-md,markdown,fr,406e7b949dbfcfc8,"### Exemple guidé : vignettes sans déformation (contribution de `fitiabal-bot`, PR #28847)
 
-L'exemple guidé 1 force chaque variante dans une vignette de `250 x 188` pixels. Une image dont le rapport largeur / hauteur diffère de celui de la vignette est alors étirée : la rotation de 90° en est le cas extrême. PIL propose trois stratégies qui conservent les proportions, chacune avec son prix :
+L'exemple guidé 1 force chaque variante dans une vignette de `250 x 188` pixels. Une image dont le rapport largeur / hauteur diffère de celui de la vignette est alors étirée : la rotation de 90° en est le cas extrême. Ce rendu de TP mesure la déformation, compare les trois stratégies de PIL qui conservent les proportions, et reconstruit la mosaïque.
 
-| Fonction | Ce qu'elle fait | Prix à payer |
-|---|---|---|
-| `ImageOps.contain(img, taille)` | réduit l'image pour qu'elle tienne entière dans la vignette | la vignette n'est pas remplie |
-| `ImageOps.pad(img, taille, color=...)` | `contain`, puis complète par des bandes de couleur | des pixels de remplissage |
-| `ImageOps.fit(img, taille)` | remplit toute la vignette en recadrant | une partie de l'image est coupée |
+**L'approche** : `facteur_deformation` rapporte le format de la vignette à celui de l'image (1 = proportions identiques). Le prix de chaque stratégie est **mesuré, pas supposé** : pour `pad`, la part de remplissage vaut `1 - surface(contain) / surface(vignette)` ; pour `fit`, la part recadrée se déduit du rapport des formats, avec un branchement selon que l'image est trop large ou trop haute. Un tableau à trois colonnes résume les neuf variantes, la mosaïque est rebâtie avec `pad`, et la rotation à 30° est analysée séparément en tournant un **masque noir** de même format : les pixels blancs apparus mesurent la surface ajoutée par `expand=True`.",,,,,,,,406e7b949dbfcfc8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,ex1-vignettes-code,code,fr,653e8ec8f8f0eeae,"# Exemple guide : vignettes sans deformation
+# (contribution de fitiabal-bot, PR #28847 -- code etudiant conserve tel quel)
 
-**Étapes** :
-1. Écrire `facteur_deformation(img, taille)` : le rapport entre le format de la vignette et celui de l'image (`(tw / th) / (w / h)`), qui vaut 1 quand il n'y a pas de déformation
-2. Calculer ce facteur pour les neuf variantes de `transformations` (exemple guidé 1) : lesquelles sont étirées, et de combien ?
-3. Pour `pad` et `fit`, mesurer le prix payé sur chaque variante : la part de pixels de remplissage pour `pad`, la part de l'image perdue au recadrage pour `fit`
-4. Reconstruire la mosaïque avec la stratégie de votre choix, et justifier ce choix pour une galerie de miniatures
-5. Pour la rotation de 30°, mesurer aussi la part de pixels blancs ajoutés par `expand=True` avant tout redimensionnement
 
-**Indices** :
-- `# Indice` : le format d'une image est `img.width / img.height`
-- `# Indice` : l'image réduite par `contain` couvre `cw * ch` pixels sur les `tw * th` de la vignette
-- `# Indice` : pour la rotation, comparez le nombre de pixels de l'image tournée à celui de la source (`width * height`)",,,,,,,,ff695ea94ad6158a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,ex1-vignettes-code,code,fr,ee2b0149bdba8aee,"# Exercice 1 : vignettes sans deformation
-# TODO etudiant : completer les etapes 1 a 5
+# EXERCICE 1 (EX-0600) : Vignettes sans deformation
 
-from PIL import ImageOps
+# On importe les outils de la bibliotheque PIL pour travailler sur les images
+# Image : permet de creer et manipuler des images
+# ImageOps : permet de redimensionner et ajuster les images (PAD, FIT...)
+# ImageDraw : permet d'ajouter du texte ou des dessins sur une image
+from PIL import Image, ImageOps, ImageDraw
 
+# Matplotlib permet d'afficher les images et les graphiques
+# ""plt"" est un raccourci pour utiliser pyplot plus facilement
+import matplotlib.pyplot as plt
+
+# On definit la taille commune de toutes nos vignettes
+# 250 pixels de largeur et 188 pixels de hauteur
 TAILLE_VIGNETTE = (250, 188)
 
+
+# 1. Calcul du facteur de deformation
+
 def facteur_deformation(img, taille):
-    """"""Rapport entre le format de la vignette et celui de l'image (1.0 = pas de deformation).""""""
-    # Etape 1 : (tw / th) / (w / h)
-    return None
+    """"""Compare les proportions de l'image et de la vignette.""""""
+
+    # On recupere la largeur et la hauteur de l'image
+    w, h = img.size
+
+    # On recupere les dimensions de la vignette
+    tw, th = taille
+
+    # On compare les rapports largeur / hauteur (aspect ratio)
+    # Un facteur de 1 signifie que les proportions sont identiques
+    return (tw / th) / (w / h)
+
+
+# 2. Calcul du remplissage avec PAD
 
 def part_remplissage_pad(img, taille):
-    """"""Part des pixels de la vignette qui sont du remplissage avec ImageOps.pad.""""""
-    # Etape 3 : 1 - (surface de ImageOps.contain(img, taille)) / (tw * th)
-    return None
+    """"""Calcule la proportion de bandes ajoutees avec pad.""""""
 
+    # contain reduit l'image sans changer ses proportions
+    image_reduite = ImageOps.contain(img, taille)
+
+    # On calcule la surface de l'image reduite
+    cw, ch = image_reduite.size
+    surface_image = cw * ch
+
+    # On calcule la surface totale de la vignette
+    tw, th = taille
+    surface_vignette = tw * th
+
+    # La difference correspond aux bandes de remplissage
+    return 1 - surface_image / surface_vignette
+
+
+# 3. Calcul de la partie perdue avec FIT
+
+def part_recadrage_fit(img, taille):
+    """"""Estime la proportion de l'image coupee avec fit.""""""
+
+    # On compare le format de l'image et celui de la vignette
+    w, h = img.size
+    tw, th = taille
+
+    ratio_image = w / h
+    ratio_vignette = tw / th
+
+    # Si l'image est trop large, on coupe sur les cotes
+    if ratio_image > ratio_vignette:
+        return 1 - ratio_vignette / ratio_image
+
+    # Si elle est trop haute, on coupe en haut et en bas
+    else:
+        return 1 - ratio_image / ratio_vignette
+
+
+# 4. Comparaison des neuf transformations
+
+# On cree un dictionnaire pour stocker les facteurs
 deformations = {}
-for label, img in transformations:
-    facteur = facteur_deformation(img, TAILLE_VIGNETTE)
-    if facteur is not None:
-        deformations[label] = facteur
 
-if deformations:
-    # Etapes 2 a 5 : tableau des facteurs, prix de pad et fit, nouvelle mosaique
-    pass
-else:
-    print(""Exercice a completer : facteur_deformation() renvoie None pour l'instant"")
-    print(f""Variantes a analyser : {len(transformations)}"")
-",,,,,,,,ee2b0149bdba8aee,,,,,,,,,,,,,,,
+# On affiche les titres des colonnes
+print(""COMPARAISON DES VIGNETTES"")
+print(""-"" * 85)
+print(f""{'Transformation':<22} {'Facteur':>10} {'PAD (%)':>12} {'FIT (%)':>12}"")
+print(""-"" * 85)
+
+# for permet de parcourir les neuf images automatiquement
+for label, img in transformations:
+
+    # On calcule les trois indicateurs pour chaque image
+    facteur = facteur_deformation(img, TAILLE_VIGNETTE)
+    remplissage = part_remplissage_pad(img, TAILLE_VIGNETTE)
+    recadrage = part_recadrage_fit(img, TAILLE_VIGNETTE)
+
+    # On garde le facteur dans notre dictionnaire
+    deformations[label] = facteur
+
+    # On affiche les resultats avec deux decimales
+    print(
+        f""{label:<22} ""
+        f""{facteur:>10.2f} ""
+        f""{remplissage * 100:>11.2f}% ""
+        f""{recadrage * 100:>11.2f}%""
+    )
+
+# Un facteur de 1 indique que le format est respecte
+# Les autres valeurs montrent un ecart entre les proportions
+
+
+# 5. Reconstruction de la mosaique avec PAD
+
+# On choisit pad pour garder toute l'image sans deformation.
+# Les bandes blanches permettent d'obtenir des vignettes identiques.
+
+colonnes = 3
+lignes = 3
+marge = 10
+hauteur_legende = 25
+
+tw, th = TAILLE_VIGNETTE
+
+# On calcule la taille du grand canevas blanc
+largeur_canevas = colonnes * (tw + marge) + marge
+hauteur_canevas = lignes * (th + hauteur_legende + marge) + marge
+
+# Image.new cree une image vide qui servira de support
+mosaique = Image.new(
+    ""RGB"",
+    (largeur_canevas, hauteur_canevas),
+    ""white""
+)
+
+# ImageDraw permet d'ajouter du texte sur notre mosaique
+dessin = ImageDraw.Draw(mosaique)
+
+# On parcourt les neuf variantes pour les placer sur la mosaique
+for i, (label, img) in enumerate(transformations):
+
+    # divmod calcule la ligne et la colonne de chaque image
+    ligne, colonne = divmod(i, colonnes)
+
+    # On calcule la position de la vignette
+    x = marge + colonne * (tw + marge)
+    y = marge + ligne * (th + hauteur_legende + marge)
+
+    # pad redimensionne sans deformer et ajoute des bandes blanches
+    vignette = ImageOps.pad(
+        img.convert(""RGB""),
+        TAILLE_VIGNETTE,
+        method=Image.Resampling.LANCZOS,
+        color=""white""
+    )
+
+    # On colle la vignette sur le canevas
+    mosaique.paste(vignette, (x, y))
+
+    # On ajoute le nom de la transformation sous l'image
+    dessin.text((x, y + th + 3), label, fill=""black"")
+
+# On affiche la mosaique finale
+plt.figure(figsize=(12, 12))
+plt.imshow(mosaique)
+plt.axis(""off"")
+plt.title(""Mosaique sans deformation - Methode PAD"")
+plt.show()
+
+
+
+# 6. Analyse de la rotation de 30 degres
+
+# On cree une image noire aux dimensions de l'image originale
+# Le noir represente les pixels de l'image avant rotation
+masque = Image.new(""L"", source.size, 0)
+
+# On applique la meme rotation de 30 degres
+# Les nouvelles zones creees par expand=True sont blanches
+masque_rotation = masque.rotate(
+    30, expand=True, fillcolor=255
+)
+
+# On compte les pixels blancs ajoutes par la rotation
+# getdata() permet de lire la valeur de chaque pixel
+pixels_blancs = sum(
+    1 for pixel in masque_rotation.getdata()
+    if pixel == 255
+)
+
+# On calcule le nombre total de pixels du nouveau canevas
+pixels_total = masque_rotation.width * masque_rotation.height
+
+# On calcule le pourcentage de pixels blancs ajoutes
+part_blancs = pixels_blancs / pixels_total * 100
+
+print(""\nANALYSE DE LA ROTATION DE 30 DEGRES"")
+print(""Dimensions originales :"", source.size)
+print(""Dimensions apres rotation :"", masque_rotation.size)
+print(f""Pixels blancs ajoutes : {pixels_blancs}"")
+print(f""Part de pixels blancs ajoutes : {part_blancs:.2f}%"")
+
+
+# 7. Conclusion
+
+print(""\nCONCLUSION"")
+print(""La methode PAD conserve les proportions et l'image entiere."")
+print(""Elle ajoute cependant des bandes de remplissage."")
+print(""La methode FIT remplit le cadre mais coupe une partie de l'image."")
+print(""Pour une galerie de produits, PAD permet de ne rien perdre."")
+print(""La rotation de 30 degres ajoute aussi de la surface au canevas."")",,,,,,,,653e8ec8f8f0eeae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,ex2-presets-data-md,markdown,fr,e30e4527be3124ff,"### Exercice 2 : Des presets décrits par des données — et l'ordre des opérations
 
 Dans l'exemple guidé 2, un preset est un bloc de code. Dans un vrai pipeline (préparation d'images avant génération, application de retouche), un preset est plutôt une **donnée** : une liste d'étapes `(opération, paramètre)` qu'on peut sauvegarder en JSON, versionner et partager. Ce format pose aussi une question que le code masquait : **l'ordre des étapes change-t-il le résultat ?**
@@ -23660,10 +23783,10 @@ MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Le
 BATCH_MODE = ""false""
 PAPERMILL_ENV_FILE = """"
 ",,,,,,,,2331c45b8a86dbf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,784a09f3,code,fr,1a1856dec21d1bfd,"# Validation Forge end-to-end (acceptance #14617, dispatch EPF-LIVE po-2025)
+MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb,784a09f3,code,fr,e7d35b9d8f6048c0,"# Validation Forge end-to-end (acceptance #14617, dispatch EPF-LIVE po-2025)
 #
-# Reconstruction c.578 (Tell c.566 ★★★★ fondateur strict) : re-execution kernel frais,
-# mecanique unique docker exec + urllib.request stdlib (Tell c.591-L1 ★★ fondateur :
+# Reconstruction : re-execution kernel frais,
+# mecanique unique docker exec + urllib.request stdlib :
 # le kernel hote Windows ne peut PAS joindre localhost:17860 = port interne container).
 # Alignment source = outputs = body PR :
 #   - endpoint : /sdapi/v1/img2img
@@ -23745,7 +23868,7 @@ if 'SD_BASE_URL' in globals() and SD_BASE_URL:
         _basic = _b64.b64encode(f""{_forge_user}:{_forge_password}"".encode()).decode()
         _auth_header = f""Authorization: Basic {_basic}""
 
-    # 3. Appel img2img via docker exec (Tell c.591-L1 ★★ : kernel hote Windows
+    # 3. Appel img2img via docker exec : kernel hote Windows
     #    ne peut PAS joindre localhost:17860 depuis l exterieur du container ;
     #    le container peut joindre son propre port 17860).
     _script = (
@@ -23798,7 +23921,7 @@ else:
 if _forge_validation_done and 'generated_image' not in globals():
     generated_image = _forge_validation_image
     print(""[Pipeline] generated_image alimentee par la sortie Forge reelle -> reduction + DMC actives"")
-",,,,,,,,1a1856dec21d1bfd,,,,,,,,,,,,,,,
+",,,,,,,,e7d35b9d8f6048c0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb,0e1d7c87,markdown,fr,33676cc7135ba1ac,"**Lecture de la génération** — la carte de l'Empire Romain a été produite dans le temps consigné par la cellule de génération ci-dessus (« Généré en X.Xs ») — c'est la source unique, mise à jour à chaque exécution, et la prose ne le recopie pas pour ne pas dériver au passage suivant. Cette durée est caractéristique d'une génération en qualité `hd` où le modèle doit placer des frontières datées, des étiquettes de régions (Gaule, Asie, Égypte) et respecter la géographie méditerranéenne simultanément. C'est plus long que la timeline, dont la cellule de la section 4 consigne aussi la durée, parce qu'une carte exige une **cohérence spatiale globale** (les proportions de la Méditerranée, la position relative de Rome et d'Alexandrie) qu'une frise chronologique n'impose pas.
 
 **Pourquoi le temps de génération est un signal pédagogique** : une carte historique générée en quelques secondes en qualité `standard` serait probablement **imprécise sur les détails** (frontières floues, labels illisibles) — le coût du `hd` achète la lisibilité des labels, qui est la valeur pédagogique d'une carte de cours. C'est le critère de réussite : pas « la carte est jolie » mais « un élève peut lire le nom des provinces », et c'est ce que son temps de génération traduit en calcul.",,,,,,,,33676cc7135ba1ac,,,,,,,,,,,,,,,
@@ -24441,3 +24564,70 @@ Lu comme un triptyque expérimental, chaque exercice isole **un seul levier** : 
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb,a18f5d9e,markdown,fr,fa75902fff2864b8,"✅ **Lecture** : La conclusion du notebook confirme que toutes les démonstrations ont été exécutées avec succès, validant la configuration locale de FLUX.1 et sa capacité à générer des images de qualité selon différentes approches.
 
 Le bandeau est un **reçu** : date de fin (2026-09-03 16:16:05), liste des concepts couverts qui reflète un à un les sections parcourues, et un passage de relais explicite vers `02-3-Generation-Image-MMDiT.ipynb`. La date mérite d'être lue pour ce qu'elle prouve : ces sorties sont celles d'une exécution réelle et datée, pas d'un état figé — quiconque rejoue le carnet obtiendra ses propres images et ses propres chronomètres, la seed en moins.",,,,,,,,fa75902fff2864b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,98b2b218,code,fr,3e4ebee39c2b49ed,"# Parameters
+notebook_mode = ""batch""
+skip_widgets = True
+",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,8e5c4777,markdown,fr,14782ea68cd0faff,"### Exercice 1 : galerie **justifiée** — une rangée à hauteur commune, sans bandes
+
+L'exemple guidé précédent choisit `pad` pour la mosaïque : chaque vignette a la même taille, au prix de bandes blanches. Une galerie « justifiée » fait l'inverse : toutes les images d'une rangée ont la **même hauteur**, mais une largeur variable qui suit leur format — plus aucune bande, plus aucun recadrage.
+
+**Objectif** : écrire `taille_dans_cadre(img, cadre)` qui renvoie la plus grande taille `(l, h)` **inférieure ou égale** à `cadre` et de même format que `img` — **sans** appeler `ImageOps.contain` (c'est ce que vous venez de recalculer à la main). Placer ensuite les neuf variantes sur une seule rangée de hauteur 188, collées bord à bord avec une marge de 4 pixels, et mesurer ce que cette rangée « perd » par rapport à la grille `pad` de l'exemple.
+
+**Étapes** :
+1. Écrire `taille_dans_cadre(img, cadre)` à partir du format de l'image seulement ; la **vérifier** contre `ImageOps.contain(img, cadre).size` sur les neuf variantes (au pixel près : `contain` arrondit).
+2. Construire la rangée : largeur totale = somme des largeurs + marges ; hauteur = 188. L'afficher avec `matplotlib`.
+3. Mesurer la **surface de remplissage** de cette rangée (pixels du canevas non couverts par une image) et la comparer à celle de la grille `pad` de l'exemple (marges exclues dans les deux cas). Laquelle gaspille le moins, et pour quelles variantes ?
+4. Pour la rotation de 90° uniquement : la rangée justifiée lui donne-t-elle la même largeur qu'aux autres variantes ? Expliquer en une phrase à partir de son facteur de déformation.
+
+**Indices** :
+- `# Indice` : le facteur limitant est `min(cadre_w / img_w, cadre_h / img_h)` ; la taille s'obtient en multipliant les deux dimensions de l'image par ce facteur.
+- `# Indice` : `img.resize(taille, Image.Resampling.LANCZOS)` redimensionne à une taille exacte — c'est le format de `img` que vous avez déjà rendu identique à celui de la cible.
+- `# Indice` : pour le remplissage de la rangée, la surface couverte est la somme des `l * h` de chaque vignette.",,,,,,,,14782ea68cd0faff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb,1ca10547,code,fr,6620dc25d0a312d6,"# Exercice 1 : galerie justifiee -- une rangee a hauteur commune, sans bandes
+# TODO etudiant : completer les etapes 1 a 4
+# Etape 1 : taille_dans_cadre(img, cadre) sans ImageOps, verifiee contre ImageOps.contain
+# Etape 2 : la rangee de hauteur 188, marge 4, affichee avec matplotlib
+# Etape 3 : surface de remplissage de la rangee contre celle de la grille pad de l'exemple
+# Etape 4 : la rotation de 90 degres dans la rangee, expliquee par son facteur
+
+from PIL import Image, ImageOps
+
+HAUTEUR_RANGEE = 188
+MARGE = 4
+
+def taille_dans_cadre(img, cadre):
+    """"""Plus grande taille (l, h) <= cadre et de meme format que img.""""""
+    # Etape 1 : min(cadre_w / img_w, cadre_h / img_h), puis img_w et img_h multiplies par ce facteur
+    return None  # TODO etudiant
+
+tailles = {}
+for label, img in transformations:
+    taille = taille_dans_cadre(img, (250, HAUTEUR_RANGEE))
+    if taille is not None:
+        tailles[label] = taille
+
+if tailles:
+    # Etapes 2 a 4 : rangee justifiee, comparaison du remplissage avec la grille pad, rotation de 90 degres
+    pass
+else:
+    print(""Exercice a completer : taille_dans_cadre() renvoie None pour l'instant"")
+    print(f""Variantes a placer : {len(transformations)}"")",,,,,,,,6620dc25d0a312d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-5,markdown,fr,598bf8ea9e62270d,Toutes les dépendances externes sont disponibles. Le service Qwen-Image-Edit 2509 est accessible via l'API à l'URL http://127.0.0.1:8188 avec le token configuré.,,,,,,,,598bf8ea9e62270d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-8,markdown,fr,a55fa7c9889d8dca,Génération de l'image réussie avec dimensions 1024x768.,,,,,,,,a55fa7c9889d8dca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-11,markdown,fr,ca19d50e983b3410,"L'état du service Qwen-Image-Edit 2509 est healthy avec 21.7 / 25.8 GB de VRAM libre, confirmant que l'environnement est prêt pour l'exécution des workflows d'édition d'image.",,,,,,,,ca19d50e983b3410,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-14,markdown,fr,2d95fd4e93cf720d,"Trois workflows sont définis (Architecture Phase 29), avec leur nœud de sortie : create_text2img_workflow() -> '11', create_img2img_workflow() -> '12', create_inpaint_workflow() -> '14'. Les notes qui les accompagnent fixent le cadre : CFG=1.0 recommandé (CFGNorm gère l'amplification), scheduler 'beta' optimisé pour Qwen, 20 steps suffisent pour de bons résultats.",,,,,,,,2d95fd4e93cf720d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-19,markdown,fr,30f5b23292e8ee4e,"La sortie montre que l'édition avec le prompt « Same scene but with snow falling outside the window, winter atmosphere » a généré des résultats avec différentes valeurs de denoise (0.3, 0.5, 0.7, 0.9). Les observations les départagent ligne par ligne : 0.3 « Changements subtils, structure tres preservee », 0.5 « Modifications visibles, bonne balance », 0.7 « Transformations significatives », 0.9 « Quasi-regeneration, peu de l'original conserve » — le paramètre balaye de la retouche à la régénération.",,,,,,,,30f5b23292e8ee4e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-23,markdown,fr,65b38f814997b976,"Le masque est prêt — « ✅ Masque uploadé: edit_mask.png » — mais la soumission elle-même ne passe pas dans ce run : « API non disponible: Exception », puis « Workflow defini - necessite API ComfyUI active ». L'inpainting avec « A beautiful laptop with glowing screen, modern design, on wooden table » reste au stade de workflow défini : la modification ciblée attend une API ComfyUI active.",,,,,,,,65b38f814997b976,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb,cell-md-41,markdown,fr,351a27ae5ec61539,"## Conclusion
+
+Ce notebook pousse Qwen-Image-Edit dans ses retranchements : trois workflows (text2img, img2img avec `denoise`, inpainting avec `SetLatentNoiseMask`) exposent le spectre complet des capacités d'édition du modèle 2509. La paramétrisation fine du `denoise` est au cœur de l'usage avancé — chaque plage (0.3-0.5 retouche subtile, 0.5-0.7 style transfer, 0.7-0.9 reconstruction, 0.9-1.0 inpainting complet) répond à un cas d'usage distinct.
+
+**Apport spécifique** : la séparation explicite entre CFGNorm (normalisation du signal de guidance) et CFG classique (Classifier-Free Guidance brut) explique pourquoi `cfg=1.0` est la valeur optimale sous Phase 29 — CFGNorm remplace effectivement l'amplification manuelle qu'on règle habituellement avec un CFG élevé. C'est un changement de paradigme qui se généralise dans les modèles 2024+ (MMDiT, Lumina, FLUX).
+
+**Patterns d'inpainting** : `create_rectangular_mask()` et `create_circular_mask()` avec paramètre `feather` (Gaussian blur du masque) produisent des transitions douces entre zone éditée et contexte préservé. Le `feather` est le réglage caché qui fait la différence entre un inpainting visible et un inpainting naturel.
+
+**Limites opérationnelles** : le notebook dépend entièrement du service `comfyui-qwen` (vérifié à 21.7/25.8 GB VRAM libre lors de la rédaction). Pour les batch processing lourds, basculer vers un worker dédié avec GPU persistent ou distribuer via plusieurs workers ComfyUI.
+
+**Pour aller plus loin** : comparer les workflows d'inpainting de Qwen-Image-Edit avec ceux de FLUX Fill et de Stable Diffusion Inpainting — chaque modèle a ses propres conventions de masque et ses forces (Qwen excelle sur l'édition sémantique, FLUX sur la préservation structurelle).
+",,,,,,,,351a27ae5ec61539,,,,,,,,,,,,,,,

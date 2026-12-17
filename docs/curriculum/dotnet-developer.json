@@ -1,0 +1,106 @@
+{
+  "description": "Parcours Developpeur .NET : construire un produit d'IA de bout en bout en restant en C#, de l'apprentissage classique a l'orchestration d'agents, en passant par l'inference probabiliste et la verification par solveur. Le constat du 06/12 (#30911) : 606 entrees du catalogue declarent un noyau C# (27 % du cursus), mais les quatre parcours verticaux n'en proposent que neuf. Ce cinquieme vertical prend le probleme par l'autre bout : il n'invente aucun carnet, il assemble ceux qui existent deja, executes avec leurs sorties. Les cinq branches suivent une pile .NET reelle (ML.NET, Infer.NET, Semantic Kernel, Aspire/Orleans, Z3) ; quand un palier n'a pas de jumeau C#, le detour le dit et pointe vers le carnet Python au lieu de l'omettre. Les detours sont des candidats au marathon de parite (#26070), pas des trous caches.",
+  "declared_kernel_transitions": [".NET"],
+  "branches": [
+    {
+      "id": "ml-net",
+      "description": "L'apprentissage classique avec ML.NET : preparation des donnees et ingenierie des caracteristiques, entrainement supervise (y compris AutoML), evaluation honnete, series temporelles, ONNX, recommandation, clustering. La branche pose le vocabulaire du reste du parcours : un modele se mesure sur des donnees qu'il n'a pas vues, et une metrique sans protocole d'evaluation ne prouve rien. Tout se fait avec la BCL et les paquets ML.NET, sans quitter l'ecosysteme.",
+      "notebooks": [
+        "ML/ML.Net/ML-01-Introduction-CSharp.ipynb",
+        "ML/ML.Net/ML-02-Data-Features-CSharp.ipynb",
+        "ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb",
+        "ML/ML.Net/ML-04-Evaluation-CSharp.ipynb",
+        "ML/ML.Net/ML-04b-ModelComparison-Validity-CSharp.ipynb",
+        "ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb",
+        "ML/ML.Net/ML-06-ONNX-CSharp.ipynb",
+        "ML/ML.Net/ML-07-Recommendation-CSharp.ipynb",
+        "ML/ML.Net/ML-08-Clustering-CSharp.ipynb"
+      ]
+    },
+    {
+      "id": "infer-net",
+      "description": "L'inference probabiliste avec Infer.NET : modeles generatifs, melanges gaussiens, graphes de facteurs, reseaux bayesiens, inference causale, modeles de competences (IRT), classification, systemes de recommandation. C'est la ou le developpeur .NET cesse d'entrainer un modele opaque : il ecrit le modele, la distribution a priori et la requete d'inference, et le moteur fait le calcul exact ou approche. La branche prolonge l'evaluation de ML.NET : une prediction incertaine se lit avec son intervalle.",
+      "prerequisites": [
+        "ml-net"
+      ],
+      "notebooks": [
+        "Probas/Infer/Infer-01-Setup.ipynb",
+        "Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+        "Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+        "Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+        "Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+        "Probas/Infer/Infer-06-Skills-IRT.ipynb",
+        "Probas/Infer/Infer-08-Classification.ipynb",
+        "Probas/Infer/Infer-14-Recommenders.ipynb"
+      ]
+    },
+    {
+      "id": "semantic-kernel-agents",
+      "description": "L'orchestration et les agents avec Semantic Kernel en C# : brancher l'orchestrateur dans un projet, exposer et consommer un serveur MCP, router entre plusieurs connecteurs et modeles (routage par flotte, matcher de prompts par racine), puis descendre au binding du SDK Copilot et aux agents en grains persistants avec Orleans. La branche repond a la question du vertical : a quoi ressemble un agent quand on l'ecrit en C# dans une application, et pas dans un notebook Python.",
+      "prerequisites": [
+        "ml-net"
+      ],
+      "notebooks": [
+        "GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb",
+        "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
+        "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
+        "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
+        "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
+        "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb"
+      ]
+    },
+    {
+      "id": "aspire-et-services",
+      "description": "L'application distribuee : Aspire pour orchestrer la pile GenAI, brancher la stack reelle, observer ce qui se passe, tester l'integration, garder les frontieres par Roslyn, router une flotte multi-connecteurs et coheberger un harnais Copilot dans l'AppHost. Autour de l'orchestration, les gestes de service : requetes compilees avec EF Core, endpoints par convention avec Scrutor. La branche transforme un notebook qui marche en application qu'on peut lancer, observer et tester.",
+      "prerequisites": [
+        "semantic-kernel-agents"
+      ],
+      "notebooks": [
+        "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/02-Aspire-GenAiStack-Reel.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb",
+        "GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb",
+        "GenAI/Integrations-DotNet/Scrutor/01-Scrutor-Endpoints-Par-Convention.ipynb"
+      ]
+    },
+    {
+      "id": "solveurs",
+      "description": "La verification et l'optimisation par solveur, depuis C# : Z3 par son API (introduction, Sudoku, tactiques, optimisation avancee, cryptarithmes) puis par la couche LINQ de Z3.Linq (introduction, theoreme contre tableau sur un meme probleme, ordonnancement d'atelier). La branche ferme la boucle du parcours : ce que le modele apprend n'est pas toujours ce qui est vrai, et un solveur repond par preuve ou par noyau d'insatisfiabilite, pas par une probabilite.",
+      "prerequisites": [
+        "infer-net"
+      ],
+      "notebooks": [
+        "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb",
+        "SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb",
+        "SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb",
+        "SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb",
+        "SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb",
+        "SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+        "SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+        "SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb"
+      ]
+    }
+  ],
+  "accretions": [
+    {
+      "id": "detour-texte-python",
+      "description": "Detour Python, assume et nomme : les concepts d'orchestration Semantic Kernel (introduction, agents) sont enseignes en Python dans la serie GenAI. Le detour les donne quand le palier n'a pas de jumeau C# equivalent ; il est candidat au marathon de parite (#26070), pas un oubli de selection.",
+      "branch": "semantic-kernel-agents",
+      "notebooks": [
+        "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+        "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb"
+      ]
+    },
+    {
+      "id": "detour-recherche-python",
+      "description": "Detour Python, assume et nomme : la recherche informee (A* et heuristiques) s'enseigne en Python dans Search ; son jumeau C# existe pour la serie Search mais ne couvre pas ce palier precis. Le detour evite d'omettre l'etape, et il liste exactement ce que le marathon de parite (#26070) doit produire en C#.",
+      "branch": "solveurs",
+      "notebooks": [
+        "Search/Part1-Foundations/Search-03-Informed.ipynb"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: d51125947eb5ece26c2ea2fc6e87c3e982475eab
+csharp_sha: 5b5b1c5f5223668bee8b5bbf75e0d5be52304f7e
+content_python_sha: 0df7eb8128f3195bab2ab357cecd2c965b116c03a1accd76bfc837b646039a25
+content_csharp_sha: 20ba8536a810f46fe5239bf07fc8129a95adecb7517dad456254260b7ca1498e
+reason: 'Attestation manuelle apres la PR #31128 (issue #29882, item 2) : edition
+  unilaterale cote PYTHON -- section de mesure de lon_scale (critere pose avant le
+  calcul, mesure, lecture ; 97 -> 100 cellules, 36 -> 37 cellules de code, re-execution
+  Papermill 37/37, 0 erreur). Les deux carnets ont ete relus a la tete de la PR. (1)
+  Le jumeau C#, byte-identique a main, n a aucune heuristique a longitude mise a l
+  echelle : zero occurrence de lon_scale dans ses 36 cellules ; ses quatre occurrences
+  de 80.0 sont les 180.0 des conversions en radians ; sa seule heuristique est Haversine
+  (cellule 4, reprise cellules 16 et 17, exercice cellule 32). Rien a mesurer cote
+  C# sur lon_scale : la formule exacte dont la mesure Python montre l ecart est celle
+  que le C# applique deja. (2) Les deux jumeaux ne travaillent pas sur la meme instance,
+  et ce avant cette PR : graphe Python 12 villes / 18 aretes ; graphe C# 13 villes
+  (Brest en plus) / 20 aretes ; aretes propres au C# : Brest-Rennes 245, Grenoble-Marseille
+  305, Lyon-Toulouse 535, Nantes-Toulouse 590 ; propres au Python : Lille-Strasbourg
+  530, Grenoble-Nice 330 ; quatre poids differents : Bordeaux-Nantes 340/350, Grenoble-Lyon
+  110/115, Lille-Rennes 600/510, Marseille-Montpellier 170/165 ; coordonnees saisies
+  identiques sur les 12 villes communes. (3) La mesure d admissibilite (132 paires,
+  0 violation sous trois jeux de coordonnees) porte sur l instance Python ; sur l
+  instance C# (156 paires) l admissibilite de Haversine est enoncee par argument (cellule
+  3), non mesuree -- ecart de contenu signale dans known_differences, rattrapage =
+  section de mesure en lockstep cote C#. Aucune contradiction entre les jumeaux :
+  le C# ne cite ni lon_scale, ni facteur de conversion approche. Attestation (le blob
+  SHA du Python se deplace), pas reparation. --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

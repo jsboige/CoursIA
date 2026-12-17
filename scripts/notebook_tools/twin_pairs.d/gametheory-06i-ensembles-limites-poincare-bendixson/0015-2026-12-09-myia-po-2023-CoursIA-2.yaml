@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA-2
+python_sha: f50dee12d4e7298ba384d70dcd0ecb22efe78e9b
+csharp_sha: 2aa74a2d4d77b1d8d0d92f134dff66bb8ffc4533
+content_python_sha: 414963966aff9f2e191d35d9a995521a2831e90049e1fda940ec45991e808f0f
+content_csharp_sha: 767e8762f837a813f6b01524017d8276bbbda1fdfe92e1f056467c840ad3cfd0
+reason: 'rebaseline apres le fix exo3 (4972654531, sens du deplacement retire de la
+  lecture publique) ; 0014 etait stale (ecrit pre-fix). cellule 24 md exo3 byte-identique
+  des deux cotes (1016B) ; cellule 25 code coherente (diff # vs // seule) ; les deux
+  cotes demandent le sens du deplacement SANS le donner (aucun rapproch/eloign), valeurs
+  t_max=40 absentes des deux carnets ; 27 vs 28 cellules (28e C# = attestation de
+  parite, difference documentee) ; parite semantique verifiee a la main'
+audit_kind: manual

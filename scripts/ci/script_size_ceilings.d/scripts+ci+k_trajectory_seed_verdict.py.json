@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/k_trajectory_seed_verdict.py",
+  "lines": 270,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUPE DE DECISION du verdict de discrimination des seeds (R30 vs R110), extraite de `scripts/hashlife/k_trajectory.py` dans cette PR. Fonctions PURES -- ni reseau, ni disque, ni horloge, ni journal, ni import de l'organe, ni numpy (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les verdicts sont testes dans `scripts/hashlife/tests/test_k_trajectory_seed_verdict.py`, avec le verdict publie compare a une fixture ENREGISTREE (le JSON commite, mesure reelle a n=512) et a un recalcul independant (temoin) qui rejoue l'implementation d'avant l'extraction. Il porte son propre plafond (270 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele nit_markers #27882, b0_funnel #27319, k_trajectory_seed_landscape #26364). Un module propose, il ne fait pas autorite : ce module ne mesure rien et ne rend AUCUN code de sortie ; `k_trajectory.measure_seed_instrument_landscape` reste la seule a mesurer, et `seed_verdict.verdict` la seule a decider."
+}

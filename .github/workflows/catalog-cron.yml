@@ -220,21 +220,77 @@ jobs:
           # Regenerate on the fresh base instead of rebasing the bot commit
           # (same reason as #10373: that commit is a materialized view, there is
           # no curated state to preserve). Bounded to three attempts, then a
-          # NAMED failure: a stable main is the normal case, so exhausting the
-          # bound means something else is wrong and must be read, not retried.
+          # NAMED failure.
+          #
+          # AMENDMENT 2026-12-09 (lane myia-ai-01:CoursIA-2, issue #28962) :
+          # the condition "main did not move during the regeneration" is
+          # UNREACHABLE at the fleet's merge velocity, and it is what kills
+          # the cron. Measured on origin/main : 534 commits between 2026-12-05
+          # and 2026-12-09 (median gap 4 min), so P(no commit in a 30-min
+          # window) = 9 % ; the measured regeneration window is ~30 min per
+          # attempt (runs 47649563735, 47651763317, 47837830035 : three
+          # attempts, 1 h 34 min, exit 1 on the third). The three attempts
+          # were not a safety net but a countdown : the delivery could not
+          # succeed, and the catalogue on main froze (last generation
+          # 2026-12-04).
+          #
+          # The condition is replaced by TWO measures taken on the CURRENT
+          # main, each answering the question that actually matters:
+          #
+          #   (a) MERGEABILITY -- does the delivery merge cleanly with the
+          #       current main? A conflict is the only case in which the push
+          #       produces a conflicting PR, hence a PR with no
+          #       `pull_request` run and therefore no required `PR gate`
+          #       (#28962, measured 2026-12-05).
+          #   (b) NO PHANTOM -- does the delivery publish a path that the
+          #       current main has deleted or renamed? Those are the 142
+          #       "chemins fantomes" of the audit of 2026-12-08 ; additions
+          #       and modifications do not create a phantom, a deletion does.
+          #
+          # A movement of main that satisfies both is ACCEPTED : the delivery
+          # is then stale by the commits of the window, which the next run
+          # corrects -- a bounded, DECLARED staleness instead of no delivery
+          # at all. The merge probe is `git merge-tree --write-tree` (a
+          # three-way merge of the delivery into the current main ; exit 0
+          # clean, 1 conflict, 128+ unusable). The phantom probe is the
+          # freshness organ in its new `--revision` mode, which reads the TWO
+          # exports (JSON and Markdown) against the tree of that revision.
           for attempt in 1 2 3; do
             git fetch origin main
             base="$(git rev-parse origin/main)"
             git checkout -f -B "$BRANCH" "$base"
             regen
             git fetch origin main
-            if [ "$(git rev-parse origin/main)" = "$base" ]; then
+            head="$(git rev-parse origin/main)"
+            if [ "$head" = "$base" ]; then
               echo "::notice title=Catalog::regenerated on $base, still current after generation (attempt $attempt/3)"
               break
             fi
-            echo "::warning title=Catalog base moved::main advanced from $base to $(git rev-parse origin/main) during regeneration; re-rooting (attempt $attempt/3)"
+
+            # (a) Mergeability probe. `git stash create` snapshots the
+            # regenerated tree WITHOUT touching the index nor the working
+            # tree (the commit step below stages its own list, untouched).
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            probe="$(git stash create "sonde de fusion (temporaire)" 2>/dev/null || true)"
+            merge_rc=0
+            if [ -n "$probe" ]; then
+              git merge-tree --write-tree "$probe" "$head" >/dev/null 2>&1 || merge_rc=$?
+            fi
+
+            # (b) Phantom probe -- the two exports, against the current main.
+            # An unmeasurable probe (exit 2) is a failure, not a clean bill :
+            # the guard is fail-CLOSED, like everywhere else in this repo.
+            phantom_rc=0
+            python scripts/ci/check_catalog_freshness.py --revision "$head" || phantom_rc=$?
+
+            if [ "$merge_rc" -eq 0 ] && [ "$phantom_rc" -eq 0 ]; then
+              echo "::notice title=Catalog::main moved during the regeneration (${base} -> ${head}) but the delivery merges cleanly and publishes no phantom path -- delivered ; it is stale by the commits of the window, and the next run corrects it."
+              break
+            fi
+            echo "::warning title=Catalog base moved::main advanced from $base to $head during regeneration (merge_rc=$merge_rc, phantom_rc=$phantom_rc) -- re-rooting (attempt $attempt/3)"
             if [ "$attempt" = "3" ]; then
-              echo "::error title=Catalog base unstable::main moved on all three regeneration attempts -- the delivery would be pushed as a conflicting child, which gets no CI run (#28962). Re-run this workflow."
+              echo "::error title=Catalog base unstable::after three regeneration attempts the delivery still conflicts with the current main (merge_rc=$merge_rc) or publishes a phantom path (phantom_rc=$phantom_rc) -- re-run this workflow."
               exit 1
             fi
           done

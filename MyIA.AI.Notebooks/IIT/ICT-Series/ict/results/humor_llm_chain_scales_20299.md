@@ -4,6 +4,7 @@
 - protocole identique a chaque palier : meme graine, meme version de prompt, meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items
 - aucune moyenne entre paliers : chaque ligne est un palier
 - **une seule graine par palier** dans le tableau (graine 20261116) : la variante de graine mesuree sur le palier 0.8B est en fin de document, et l'ecart mesure entre deux runs du meme palier est quantifie dans `humor_llm_chain_stabilite_20299.md` -- un nombre de ce tableau se lit avec la largeur que ce rapport etablit
+- **« au-dessus du hasard » est un franchissement de seuil, pas une probabilite** : la colonne compare le kappa de l'auto-accord au p95 d'une bande de 200 tirages. La probabilite exacte du kappa sous le nul par permutation (marges fixees, enumeration sans tirage) est publiee par palier ci-dessous. Le palier 2B montre ce que le seul seuil ne dit pas : son kappa (0.228) est exactement le **maximum** de la bande nulle (p95 = 0.158), donc un annotateur permute a atteint la valeur observee dans les 200 tirages ; la queue exacte de la diagonale (9/20) chiffre ce que ce maximum vaut : p = 0.0267
 
 | palier | modele | kappa vs reference (n) | auto-accord banc (n) | au-dessus du hasard | rho profil | part label modal | tokens/item | lecture |
 |---|---|---|---|---|---|---|---|---|
@@ -16,36 +17,44 @@
 - items : 95 · enregistrements : 125
 - lecture : **NATURE** — le profil du modele s'inverse sur la taxonomie (rho=-0.24)
 - bande du hasard (auto-accord banc) : p95 = 0.016
+- modele servi : `qwen3.5-0.8b` (provenance **servie**)
+- queue exacte du kappa (banc) : p = 0.7500 (diagonale 5/20 ; 20! affectations enumerees, sans tirage)
 
 ## humor_llm_chain_20299_2b — `qwen3.5-2b`
 - items : 95 · enregistrements : 125
 - lecture : **AMPLITUDE** — le profil se conserve (rho=0.55), l'accord passe de 0.655 a 0.354
 - ecart d'accord avec la tete : -0.301
 - bande du hasard (auto-accord banc) : p95 = 0.158
+- modele servi : `qwen3.5-2b` (provenance **servie**)
+- queue exacte du kappa (banc) : p = 0.0267 (diagonale 9/20 ; 20! affectations enumerees, sans tirage)
 
 ## humor_llm_chain_20299_4b — `qwen3.5-4b`
 - items : 95 · enregistrements : 125
 - lecture : **AMPLITUDE** — le profil se conserve (rho=0.56), l'accord passe de 0.655 a 0.508
 - ecart d'accord avec la tete : -0.147
 - bande du hasard (auto-accord banc) : p95 = 0.194
+- modele servi : `qwen3.5-4b` (provenance **servie**)
+- queue exacte du kappa (banc) : p = 1.98e-05 (diagonale 16/20 ; 20! affectations enumerees, sans tirage)
 
 ## humor_llm_chain_20299_35b_a3b — `qwen3.6-35b-a3b`
 - items : 95 · enregistrements : 125
 - lecture : **TETE** — palier de tete de la comparaison
 - bande du hasard (auto-accord banc) : p95 = 0.286
+- modele servi : `qwen3.6-35b-a3b` (provenance **servie**)
+- queue exacte du kappa (banc) : p = 7.14e-05 (diagonale 19/20 ; 20! affectations enumerees, sans tirage)
 
 ## Couverture de l'echelle (#20299)
 
-La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais au nom de son fichier : une etiquette peut nommer un rung que la campagne n'a pas mesure. Un rung sans artefact est `non atteint`, jamais un zero.
+La taille d'un palier se lit au **modele servi** (`trace.served_models`), jamais au nom de son fichier : une etiquette peut nommer un rung que la campagne n'a pas mesure. `trace.model_asked` est le modele **demande** : quand il n'appartient pas a la liste servie, le comparateur refuse la comparaison plutot que d'attribuer la mesure au modele demande. Une trace sans liste servie porte une provenance `non etablie`, et le rapport le dit. Un rung sans artefact est `non atteint` avec sa raison, jamais un zero.
 
-| taille | modele mesure | etat |
-|---|---|---|
-| 0.8B | qwen3.5-0.8b (`humor_llm_chain_20299_0p8b`) | **mesure** |
-| 2B | qwen3.5-2b (`humor_llm_chain_20299_2b`) | **mesure** |
-| 4B | qwen3.5-4b (`humor_llm_chain_20299_4b`) | **mesure** |
-| 9B | — | **non atteint** |
-| 27B | — | **non atteint** |
-| 35B | qwen3.6-35b-a3b (`humor_llm_chain_20299_35b_a3b`) | **mesure** |
+| taille | modele mesure | provenance | etat |
+|---|---|---|---|
+| 0.8B | qwen3.5-0.8b (`humor_llm_chain_20299_0p8b`) | servie | **mesure** |
+| 2B | qwen3.5-2b (`humor_llm_chain_20299_2b`) | servie | **mesure** |
+| 4B | qwen3.5-4b (`humor_llm_chain_20299_4b`) | servie | **mesure** |
+| 9B | — | — | **non atteint** |
+| 27B | — | — | **non atteint** |
+| 35B | qwen3.6-35b-a3b (`humor_llm_chain_20299_35b_a3b`) | servie | **mesure** |
 
 ## Variante de graine sur le palier 0.8B (`humor_llm_chain_20299_0p8b_seed2`)
 

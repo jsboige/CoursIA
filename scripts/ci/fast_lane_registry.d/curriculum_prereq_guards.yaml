@@ -92,3 +92,46 @@ guards:
       - "scripts/ci/fast_lane_registry.py"
       - "scripts/ci/fast_lane_registry.d/**"
     blocking: false
+  -
+    # Trous d'introduction et ponts manquants du graphe des prerequis
+    # (#31419). Le graphe declare par la taxonomie porte deux proprietes que
+    # la page publiee ne dit pas : l'arc est-il reellement oriente (un carnet
+    # exige-t-il une notion qu'aucun carnet anterieur n'enseigne ?) et les
+    # series sont-elles reliees la ou elles parlent de la meme chose ?
+    #
+    # L'organe est le module natif `prereq_map_derive.py` (regle
+    # organ-first : la semantique de la taxonomie lui appartient deja, un
+    # script neuf aurait duplique la lecture des JSON). Mode CENSUS sur
+    # l'arbre courant, mode DELTA base/tete pour le perimetre de la PR.
+    #
+    # Le verdict est un DELTA borne : un trou deja present sur la base n'est
+    # pas reproche a la PR qui le laisse en place. `swap_paths` bascule la
+    # taxonomie a la base pour la phase 2 -- la seule donnee dont l'organe a
+    # besoin.
+    #
+    # `blocking: false` : le releve constate, il ne corrige pas. Combler un
+    # trou d'introduction, c'est deplacer un contenu d'un carnet vers un
+    # autre -- un geste pedagogique qui appartient a la serie concernee, pas
+    # a un garde. Le nom porte `advisory` (pr_gate::is_advisory reconnait un
+    # check non bloquant par ce seul mot).
+    name: "curriculum-prereq-gaps-advisory"
+    argv: ["python", "scripts/curriculum/prereq_map_derive.py", "--gaps", "--json"]
+    source: "native"
+    paths:
+      - "docs/curriculum/taxonomy/**"
+      # Les carnets COUVERTS par une taxonomie : le critere de sortie de
+      # #31419 est que le check tourne sur les PRs qui les touchent. La liste
+      # est DERIVEE de la taxonomie (macro), jamais recopiee -- une
+      # taxonomie ajoutee plus tard couvre ses carnets sans reedition du
+      # registre.
+      - "$curriculum_covered_notebook_paths"
+      - "scripts/curriculum/prereq_map_derive.py"
+      - "scripts/curriculum/tests/test_prereq_gap_bridges.py"
+      - "scripts/ci/fast_lane.py"
+      - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    delta_argv: ["python", "scripts/curriculum/prereq_map_derive.py", "--gaps-delta", "{base_json}", "{head_json}"]
+    swap_paths: ["docs/curriculum/taxonomy"]

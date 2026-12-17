@@ -6,9 +6,15 @@ script nouveau ne peut pas depasser 800 lignes.
 
 Le principe est celui du cliquet d'exceptions de la politique des runners
 (`scripts/ci/check_self_hosted_runner_policy.py`, invariant « la liste ne
-fait que retrecir ») : l'etat verouillé est dans un **fichier de plafonds**
-(`scripts/ci/script_size_ceilings.json`), et toute evolution de taille se
-regarde au moment du merge, dans la PR, par une ligne motivee de ce fichier.
+fait que retrecir ») : l'etat verouillé est dans un **registre de
+plafonds** (`scripts/ci/script_size_ceilings.d/` : `00-global.json` pour le
+plafond des scripts neufs et la liste `known_large`, plus **un fichier par
+script epingle** -- scission de #30632, meme geste que
+`scripts/notebook_tools/twin_pairs.d/`), et toute evolution de taille se
+regarde au moment du merge, dans la PR, par une ligne motivee dans le
+fichier DU script. Deux PR qui relevent le plafond de deux scripts
+distints ne touchent que deux fichiers distincts : elles ne conflictent
+plus.
 Un plafond releve sans justification visible est exactement ce que le
 cliquet doit empecher.
 
@@ -32,18 +38,37 @@ d'une unite selon que le fichier se termine par un retour a la ligne.
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CEILINGS = REPO_ROOT / "scripts" / "ci" / "script_size_ceilings.json"
+CEILINGS = REPO_ROOT / "scripts" / "ci" / "script_size_ceilings.d"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 
-REQUIS = ("schema", "new_script_max_lines", "tracked", "known_large")
+REQUIS = ("schema", "new_script_max_lines", "known_large")
 
 
 def _plafonds() -> dict[str, Any]:
-    return json.loads(CEILINGS.read_text(encoding="utf-8"))
+    """Reconstitue la vue du registre depuis `.d/`.
+
+    `00-global.json` porte les cles globales (schema, new_script_max_lines,
+    known_large, ...) ; chaque autre fichier porte un script epingle
+    (`{"path", "lines", "note"}`). La vue reconstituee est celle que le
+    fichier unique d'origine (#26364) presentait : memes cles, memes
+    valeurs.
+    """
+    vue: dict[str, Any] = json.loads(
+        (CEILINGS / "00-global.json").read_text(encoding="utf-8"))
+    epingles: dict[str, Any] = {}
+    for fichier in sorted(CEILINGS.glob("*.json")):
+        if fichier.name == "00-global.json":
+            continue
+        entree = json.loads(fichier.read_text(encoding="utf-8"))
+        epingles[entree["path"]] = {
+            "lines": entree["lines"], "note": entree["note"]}
+    vue["tracked"] = epingles
+    return vue
 
 
 def _lignes(path: Path) -> int:
@@ -58,18 +83,45 @@ def _lignes(path: Path) -> int:
     return len(texte.splitlines())
 
 
-def test_le_fichier_de_plafonds_est_lisible_et_complet():
-    """Un fichier de plafonds illisible ou incomplet desactive tout le
-    cliquet : le test doit le dire, pas l'ignorer."""
-    assert CEILINGS.is_file(), f"le fichier de plafonds est absent : {CEILINGS}"
+def test_leregistre_de_plafonds_est_lisible_et_complet():
+    """Un registre illisible ou incomplet desactive tout le cliquet : le
+    test doit le dire, pas l'ignorer."""
+    assert CEILINGS.is_dir(), f"le registre de plafonds est absent : {CEILINGS}"
+    assert (CEILINGS / "00-global.json").is_file(), (
+        f"`00-global.json` est absent de {CEILINGS}")
     data = _plafonds()
     for cle in REQUIS:
-        assert cle in data, f"la cle `{cle}` manque dans {CEILINGS.name}"
+        assert cle in data, f"la cle `{cle}` manque dans 00-global.json"
     assert isinstance(data["tracked"], dict) and data["tracked"], (
         "le registre `tracked` est vide : le cliquet ne porterait sur rien")
     assert isinstance(data["known_large"], list)
     assert isinstance(data["new_script_max_lines"], int)
     assert data["new_script_max_lines"] > 0
+
+
+def test_chaque_fichier_d_porte_un_chemin_unique_a_son_nom():
+    """L'integrite du registre `.d/` : chaque fichier (hors `00-global.json`)
+    porte un `path` dont l'encodage (`/` -> `+`) est EXACTEMENT son nom de
+    fichier, et aucun chemin n'est porte par deux fichiers.
+
+    Un nom incoherent ou un chemin dupliqué est un etat de conflit en
+    attente : la scission de #30632 n'a de sens que si un script a
+    exactement un fichier.
+    """
+    vus: dict[str, list[str]] = {}
+    for fichier in sorted(CEILINGS.glob("*.json")):
+        if fichier.name == "00-global.json":
+            continue
+        entree = json.loads(fichier.read_text(encoding="utf-8"))
+        attendu = f"{entree['path'].replace('/', '+')}.json"
+        assert attendu == fichier.name, (
+            f"{fichier.name} : le nom ne correspond pas au chemin porte "
+            f"(`{entree['path']}` devrait etre `{attendu}`)")
+        vus.setdefault(entree["path"], []).append(fichier.name)
+    doublons = {c: n for c, n in vus.items() if len(n) > 1}
+    assert not doublons, (
+        "plusieurs fichiers pretendent le meme script epingle : "
+        + ", ".join(f"{c} -> {n}" for c, n in sorted(doublons.items())))
 
 
 def test_chaque_entree_epinglee_porte_son_plafond_et_son_motif():
@@ -115,7 +167,7 @@ def test_aucun_script_epingle_ne_grossit_et_une_baisse_abaisse_son_plafond():
             echecs.append(
                 f"{chemin} : {mesure} lignes, plafond {plafond} "
                 f"(+{mesure - plafond}) -- le script a grossi ; relever le "
-                "plafond dans scripts/ci/script_size_ceilings.json, avec son "
+                "plafond dans scripts/ci/script_size_ceilings.d/, avec son "
                 "motif, dans cette PR"
             )
         elif mesure < plafond:
@@ -149,7 +201,7 @@ def test_un_script_neuf_ne_depasse_pas_800_lignes():
             echecs.append(
                 f"{relatif} : {mesure} lignes, plafond des scripts neufs "
                 f"{maximum} -- scinder le module, ou l'epingler dans "
-                "scripts/ci/script_size_ceilings.json avec son motif"
+                "scripts/ci/script_size_ceilings.d/ avec son motif"
             )
     assert not echecs, "\n".join(echecs)
 
@@ -176,6 +228,72 @@ def test_un_script_connu_ne_peut_pas_revenir_dans_le_perimetre_des_neufs():
                 "et son plafond s'applique)"
             )
     assert not restants, "\n".join(restants)
+
+
+def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True)
+
+
+def test_deux_relevements_distincts_ne_produisent_pas_de_conflit(tmp_path):
+    """Le but de la scission (#30632) : deux PR qui relevent le plafond de
+    deux scripts DISTINTS ne conflictent plus.
+
+    Simulation git dans un depot synthethique au format `.d/` : une branche
+    releve le plafond de `scripts/a.py`, une autre celui de `scripts/b.py`,
+    et les deux branches se fusionnent dans la branche de base SANS
+    conflit.
+    """
+    depot = tmp_path / "depot"
+    registre = depot / "scripts" / "ci" / "script_size_ceilings.d"
+    registre.mkdir(parents=True)
+    base = {
+        "scripts/a.py": {"path": "scripts/a.py", "lines": 100, "note": "a"},
+        "scripts/b.py": {"path": "scripts/b.py", "lines": 100, "note": "b"},
+    }
+
+    def ecrire_plafond(chemin: str, lignes: int) -> None:
+        entree = dict(base[chemin])
+        entree["lines"] = lignes
+        (registre / f"{chemin.replace('/', '+')}.json").write_text(
+            json.dumps(entree, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+
+    def git(*args: str) -> None:
+        resultat = _git(depot, *args)
+        assert resultat.returncode == 0, (
+            f"git {' '.join(args)} a echoue : {resultat.stderr}")
+
+    git("init", "-q")
+    git("config", "user.email", "cliquet@test")
+    git("config", "user.name", "cliquet")
+    (registre / "00-global.json").write_text(
+        json.dumps({"new_script_max_lines": 800, "known_large": []},
+                   indent=2) + "\n", encoding="utf-8")
+    ecrire_plafond("scripts/a.py", 100)
+    ecrire_plafond("scripts/b.py", 100)
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    branche_base = _git(depot, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+
+    git("checkout", "-q", "-b", "releve-a")
+    ecrire_plafond("scripts/a.py", 150)
+    git("add", "-A")
+    git("commit", "-q", "-m", "releve a")
+    git("checkout", "-q", branche_base)
+
+    git("checkout", "-q", "-b", "releve-b")
+    ecrire_plafond("scripts/b.py", 150)
+    git("add", "-A")
+    git("commit", "-q", "-m", "releve b")
+    git("checkout", "-q", branche_base)
+
+    git("merge", "-q", "--no-ff", "releve-a")
+    fusion = _git(depot, "merge", "--no-ff", "releve-b")
+    assert fusion.returncode == 0, (
+        "fusion en conflit entre deux relevements de scripts distincts : "
+        f"{fusion.stdout} {fusion.stderr}")
+    assert "CONFLICT" not in fusion.stdout + fusion.stderr
 
 
 if __name__ == "__main__":  # pragma: no cover
