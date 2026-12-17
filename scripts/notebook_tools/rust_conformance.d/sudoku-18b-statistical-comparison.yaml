@@ -1,0 +1,168 @@
+# Conformance differentielle du triplet 18b (Python <-> Rust).
+#
+# Ce que le triplet mesure : le protocole statistique de la comparaison des
+# solveurs de Sudoku (30 chronometrages deterministes, huit puzzles x 15
+# repetitions, bootstrap percentile, test apparié de Wilcoxon, taille d'effet
+# rank-bisériel apparié, correction de Bonferroni).
+#
+# Ce qui coincide, et ce qui ne coincide PAS :
+#   - coincident : les grandeurs du PROTOCOLE (8 unites experimentales, 120
+#     timings pooles, 15 repetitions par puzzle, 5000 tirages de bootstrap,
+#     7 regimes de duree, 37/31/27/23 indices de masque) et les VERDICTS
+#     statistiques (p-value de Wilcoxon, p corrigee, taille d'effet, risque
+#     familial) ;
+#   - ne coincident PAS : les temps mesures (microsecondes cote Rust,
+#     millisecondes cote Python), les grilles reellementemployees (NumPy
+#     d'un cote, ChaCha8 de l'autre : les huit puzzles et les quatre densites
+#     de generateurs sont differents), ni le classement par regime, qui
+#     depend des grilles. Ces ecarts sont declares dans la prose du carnet
+#     Rust (« Ce que le portage change ») ; ils ne sont PAS des grandeurs
+#     declarees ici, donc pas des divergences.
+#
+# Le cote C# n'est pas declare : le jumeau C# passe par Python.NET pour la
+# reference SciPy et pour l'oracle Holm, et son extraction n'a pas ete
+# verifiee par cette lane.
+
+- name: "Sudoku-18b Statistical Comparison"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+  measures:
+    - id: n_unites_experimentales
+      description: >
+        Nombre d'unites experimentales (une mediane par puzzle, 15 repetitions
+        agregees). Grandeur de protocole : elle coincide par construction.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "n unit[ée]s exp[ée]rimentales = (\\d+)"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "n unites experimentales = (\\d+)"
+          transform: int
+    - id: n_timings_pooles
+      description: "Nombre de chronometrages pools (8 puzzles x 15 repetitions)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Sur les (\\d+) timings pool"
+          transform: int
+        rust:
+          cell: 5
+          pattern: "Sur les (\\d+) timings pool"
+          transform: int
+    - id: n_repetitions_par_puzzle
+      description: "Nombre de repetitions chronometrees agregees par puzzle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "une m[ée]diane par puzzle, (\\d+) r[ée]p[ée]titions agr[ée]g[ée]es"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "une mediane par puzzle, (\\d+) repetitions agregees"
+          transform: int
+    - id: n_tirages_bootstrap
+      description: "Nombre de tirages de bootstrap du percentile de l'intervalle du pool"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "pool \\(95 %, (\\d+) tirages\\)"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "pool \\(95 %, (\\d+) tirages\\)"
+          transform: int
+    - id: n_clues_norvig_hard1
+      description: "Nombre d indices de la grille norvig_hard1 (regime le plus dur du tableau)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "norvig_hard1 \\((\\d+)\\)"
+          transform: int
+        rust:
+          cell: 17
+          pattern: "norvig_hard1 \\((\\d+)\\)"
+          transform: int
+    - id: indice_masque_generateur
+      description: >
+        Nombre d'indices retenus par le generateur pour le regime le plus
+        simple (protocole : on retire les memes indices dans les deux cotes).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "masque (\\d+) \\(g"
+          transform: int
+        rust:
+          cell: 17
+          pattern: "masque (\\d+) \\(g"
+          transform: int
+    - id: p_value_wilcoxon
+      description: >
+        p-value du test apparié de Wilcoxon (naif vs MRV) sur les huit
+        medianes par puzzle. Cote Python : SciPy asymptotique. Cote Rust :
+        loi exacte (enumeration des 2^n signatures). Les deux gives
+        7.81e-03 sur ce jeu de donnees.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "p-value = ([\\d.]+e-?\\d+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "p-value = ([\\d.]+e-?\\d+)"
+          transform: float
+    - id: p_corrigee_bonferroni
+      description: "p-value corrigee de Bonferroni pour la comparaison naif vs MRV"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e-?[\\d+]+\\s+([\\d.]+e-?[\\d+]+)"
+          transform: float
+        rust:
+          cell: 20
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e-?[\\d+]+\\s+([\\d.]+e-?[\\d+]+)"
+          transform: float
+    - id: r_effect_rank_biseriel
+      description: "Taille d'effet rank-biserial appariee (naif vs MRV)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "rank-bis[ée]ri[ae]l appari[ée]\\) r = ([\\d.]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "rank-bis[ée]ri[ae]l appari[ée]\\) r = ([\\d.]+)"
+          transform: float
+    - id: risque_familial
+      description: "Risque familial annonce sous independance et niveaux exacts 5 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(\\d+)% de risque familial"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "(\\d+)% de risque familial"
+          transform: int
