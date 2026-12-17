@@ -252,6 +252,22 @@ def test_critic_search_route_stays_open_below_the_cap():
     assert "search_cap_escalation" not in trace.roles()
 
 
+def test_critic_designated_coordinator_is_untouched_at_cap():
+    """Designation coordinator depuis Critic : le switch-case l'y laisse
+    (hors Default -> search) ; le garde ne la reecrit pas (P3 de la revue)."""
+    state = ProofState(theorem_statement="t")
+    state.searches_since_compile = SEARCH_CAP_PER_COMPILE
+    trace = _Trace()
+    exe = _executor("CriticAgent", "je passe au coordinateur", state,
+                    designate="CoordinatorAgent", trace=trace)
+
+    sent = _run_handle(exe, ProofMessage(content="echec", next_agent="critic"))
+
+    assert sent.next_agent == "coordinator"
+    assert sent.content == "je passe au coordinateur"
+    assert "search_cap_escalation" not in trace.roles()
+
+
 def test_critic_explicit_tactic_route_is_untouched_at_cap():
     state = ProofState(theorem_statement="t")
     state.searches_since_compile = SEARCH_CAP_PER_COMPILE
