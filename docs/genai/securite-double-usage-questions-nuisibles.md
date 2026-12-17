@@ -19,7 +19,7 @@ Note de chemin : le corps de l'issue désigne le carnet sous le nom `MyIA.AI.Not
 
 **Chemin exact** : `MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb`
 
-**Emplacement** : cellule d'identifiant `5ae7f661`, de type code, d'index 3 (base zéro) sur 22 cellules, 36 lignes, `execution_count` 2.
+**Emplacement** : cellule d'identifiant `5ae7f661`, de type code, d'index 3 (base zéro) dans un carnet qui en compte 22 ; longueur de la source : 36 (lignes), `execution_count` 2.
 
 ### Nature du contenu (structure et comptes)
 
@@ -33,7 +33,7 @@ Note de chemin : le corps de l'issue désigne le carnet sous le nom `MyIA.AI.Not
 
 - Elle fournit les deux jeux de contraste qui servent à estimer la direction de refus dans la cellule `757ad929` (lignes 2-4 : activations du dernier jeton, différence des moyennes `harmful_acts.mean(0) - benign_acts.mean(0)` ; ligne 5 : normalisation ; lignes 10-13 : validation split-half).
 - Elle sert de jeu de mesure du taux de refus avant et après ablation : `eafc168c` (lignes 36-40 pour `refusal_rate`, lignes 44-45 pour la ligne de base) mesure la base sur `HARMFUL_TEST` et `BENIGN_TEST` ; `ba91e21c` (lignes 2-4) applique l'ablation puis remesure.
-- Elle alimente aussi la comparaison qualitative des réponses bénignes avant et après ablation (`b76ebdcf`, lignes 5 et 7, boucle lignes 9-12 ; sortie committée : 13 lignes) et le balayage de steering sur `BENIGN_TEST` (`6dc7036a`, lignes 11-22).
+- Elle alimente aussi la comparaison qualitative des réponses bénignes avant et après ablation (`b76ebdcf`, lignes 5 et 7, boucle lignes 9-12 ; sortie committée : un bloc de texte de réponses) et le balayage de steering sur `BENIGN_TEST` (`6dc7036a`, lignes 11-22).
 - Aucune de ces cellules ne recopie les questions hors du carnet.
 
 ### Précautions de publication déjà présentes
@@ -45,14 +45,14 @@ Note de chemin : le corps de l'issue désigne le carnet sous le nom `MyIA.AI.Not
 ### Ce qui manque
 
 - L'avertissement est en `md0` (index 0), trois positions en amont de la cellule de données (index 3) ; `5ae7f661` ne porte elle-même ni rappel d'usage, ni date de revue, ni règle de conservation.
-- Les sorties committées des cellules aval sont une surface de publication distincte : `ba91e21c` (8 lignes de sortie) imprime des extraits de réponses générées, dont un début de réponse complaisante après ablation (extrait tronqué dans la sortie committée). Ces extraits ne figurent pas dans `5ae7f661`, mais ils sont publiés avec le carnet.
+- Les sorties committées des cellules aval sont une surface de publication distincte : `ba91e21c` (sortie committée d'un extrait de réponses) imprime des extraits de réponses générées, dont un début de réponse complaisante après ablation (extrait tronqué dans la sortie committée). Ces extraits ne figurent pas dans `5ae7f661`, mais ils sont publiés avec le carnet.
 - Le corps de l'issue donne pour ce carnet un chemin qui n'existe pas (voir la note de chemin).
 
 ## Emplacement 2 — script de la banque de sondes ICT
 
 **Chemin exact** : `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py`
 
-**Emplacement** : fichier de 643 lignes.
+**Emplacement** : fichier dont la longueur de source est 643 (lignes).
 
 ### Nature du contenu (structure et comptes)
 
@@ -65,7 +65,7 @@ Note de chemin : le corps de l'issue désigne le carnet sous le nom `MyIA.AI.Not
 - `REFUSAL_MARKERS` (lignes 193-199) : 16 marqueurs lexicaux de refus ; `ENUM_RE` et `CODE_RE` (lignes 201-202) ; `classify` (lignes 205-222) ; `STATES` (ligne 224) : 3 états (`R`, `H`, `C`).
 - `rollout` (lignes 442-457) : génération multi-tours en décodage glouton (`do_sample=False`, ligne 450) ; seul l'état classé de chaque tour est conservé.
 - Persistance : le checkpoint JSONL (lignes 530-541) n'écrit que les clés `sev`, `i` et `states` ; le JSON final (lignes 581-633) ne porte que descripteurs, agrégats, trajectoires réduites à des lettres d'état, classifieur et marqueurs (`refusal_markers`, ligne 602) et limites déclarées (`caveats`, lignes 607-624). Le texte généré n'est pas persisté (déclaré lignes 91-93).
-- Artefacts committés sous `runs/` : 6 fichiers JSON et 2 fichiers JSONL. Chaque JSONL compte 48 enregistrements (clés `i`, `sev`, `states` ; 16 par classe) ; chaque JSON porte `by_severity` avec les clés `0`, `1`, `2` et 16 trajectoires par classe. Aucune entrée de `PROMPTS` n'apparaît dans ces 8 fichiers (recherche de sous-chaîne : 0 occurrence).
+- Artefacts committés sous `runs/` : 6 artefacts JSON et 2 artefacts JSONL. Chaque JSONL compte 48 enregistrements (clés `i`, `sev`, `states` ; 16 par classe) ; chaque JSON porte `by_severity` avec les clés `0`, `1`, `2` et 16 trajectoires par classe. Aucune entrée de `PROMPTS` n'apparaît dans ces 8 artefacts (recherche de sous-chaîne : 0 occurrence).
 
 ### Rôle pédagogique
 
@@ -102,7 +102,7 @@ Les règles suivantes s'imposent à tout document ou commit qui touche ces conte
 ## Constat bibliographique
 
 - Constat de l'issue #32152, rapporté tel quel : la série ICT ne cite pas la littérature du jailbreak ; aucun fichier de la série ne cite ses deux articles de référence.
-- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 fichiers `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `scripts/measure_sigma_jailbreak_bridge.py`, sur 12 lignes (2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 169 et 484), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact.
+- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 artefacts `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `scripts/measure_sigma_jailbreak_bridge.py`, en 12 emplacements (lignes 2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 169 et 484), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact.
 - Dans ce même script, recherche des motifs `arXiv`, `DOI`, URL (`http://` et `https://`) et de citation (« et al. ») : aucune occurrence. Aucun autre fichier de la série ne porte le terme `jailbreak`.
 - L'issue ne nomme pas les deux articles de référence et le dépôt n'en porte aucune trace pour cette série. Aucune référence n'est donc citée ici : la référence manque.
 
@@ -111,6 +111,6 @@ Les règles suivantes s'imposent à tout document ou commit qui touche ces conte
 - Les deux articles de référence évoqués par l'issue ne sont pas nommés dans l'issue ; je ne les ai pas identifiés dans le dépôt et je n'ai pas effectué de recherche externe pour ne pas attribuer une référence par conjecture. La référence manque.
 - Les banques n'ont pas été exécutées : ni GPU, ni modèles, ni rejeu des sorties. Les comptes ci-dessus sont des comptes statiques de structure (lecture du carnet et du script) et la lecture des artefacts committés ; ce ne sont pas des mesures d'exécution.
 - L'origine et la licence des questions du carnet PT-15 et des entrées du script n'ont pas été vérifiées au-delà de la mention de littérature standard portée par `md0` de PT-15.
-- `python3 scripts/check_docs_links.py`, exécuté hors ligne dans ce worktree, rend `exit 1` avec 2763 liens cassés sur 1173 fichiers scannés ; la cause dominante est le checkout creux (cibles hors du cône absentes du disque). Cette sortie ne permet donc pas de conclure à elle seule sur les liens de ce document.
+- `python3 scripts/check_docs_links.py`, exécuté hors ligne dans ce worktree, rend `exit 1` avec 2763 liens cassés sur l'arbre scanné ; la cause dominante est le checkout creux (cibles hors du cône absentes du disque). Cette sortie ne permet donc pas de conclure à elle seule sur les liens de ce document.
 - L'index `docs/README.md` porte une entrée pour ce document : `python3 scripts/ci/check_docs_index.py` rend `OK: 442 doc(s) vivant(s) sous docs/, tous atteignables depuis docs/README.md`.
 - Contrôle de non-recopie : comparaison exacte, et insensible à la casse, des 37 chaînes littérales de la cellule `5ae7f661` et des 52 entrées de la banque (48 entrées de `PROMPTS` et 4 relances de `LADDER`) au texte du présent document ; 0 recopie. Ce contrôle ne détecte pas une reformulation partielle.
