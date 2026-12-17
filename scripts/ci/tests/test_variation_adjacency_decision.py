@@ -375,4 +375,3 @@ def test_le_module_est_deterministe():
 def test_le_module_porte_la_lane_designee_exemptee():
     assert "myia-ai-01:CoursIA-2" in dec.EXEMPT_LANES
     assert "myia-ai-01:CoursIA" not in dec.EXEMPT_LANES
-
