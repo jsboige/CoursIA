@@ -1,35 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-16T18:23:54.698136Z",
-   "runners": {
-    "myia-ai-01-linux-waiter-4": {
-     "host": "myia-ai-01-linux-waiter",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 35.8,
-       "pool_median_minutes": 10.05,
-       "ratio": 3.56,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-1": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 1.87,
-       "pool_median_minutes": 0.6,
-       "ratio": 3.11,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-17T01:02:55.910789Z",
    "runners": {}
   },
@@ -72,9 +43,63 @@
   {
    "ts": "2026-12-17T16:07:01.573353Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-17T21:53:59.193199Z",
+   "runners": {
+    "myia-ai-01-wsl-waiterb-1": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 23.52,
+       "pool_median_minutes": 4.62,
+       "ratio": 5.09,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-10": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 19.15,
+       "pool_median_minutes": 4.62,
+       "ratio": 4.15,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.7,
+       "pool_median_minutes": 0.62,
+       "ratio": 4.38,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 3.75,
+       "pool_median_minutes": 0.62,
+       "ratio": 6.08,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-1": 2
+  "myia-po-2028-linux-docker-1": 2,
+  "myia-po-2028-linux-docker-2": 2
  }
 }
