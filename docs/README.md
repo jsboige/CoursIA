@@ -349,6 +349,7 @@ Guides pédagogiques et parcours d'apprentissage.
 | [curriculum/decideur.md](curriculum/decideur.md) | Le décideur face à un système d'IA — parcours en 16 étapes et 4 actes, du prix de l'information au coût de l'erreur, à la représentation et à la responsabilité du déploiement (pli P1 de l'EPIC #28136) |
 | [curriculum/qualification/README.md](curriculum/qualification/README.md) | Qualification des carnets — échelle de difficulté et dimension recherche, séries pilotes qualifiées valeur par valeur (#24996) |
 | [curriculum/manifeste-dependances.md](curriculum/manifeste-dependances.md) | Manifeste des dépendances du cursus par famille de noyau — verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé (généré par `scripts/notebook_tools/dependency_manifest.py`, #27544) |
+| [curriculum/metriques-pre-enregistrees.md](curriculum/metriques-pre-enregistrees.md) | Métriques pré-enregistrées — compréhension des apprenants : définitions (rendu d'exercice, décrochage, avant/après), seuil d'effectif, format du rapport agrégé et contraintes mécaniques mesurées ; écrit avant la première cohorte mesurée (fille 2 de l'EPIC #31411, v1.0 datée du 17/12/2026) |
 
 ## Métadonnées notebooks (docs/notebook-metadata/)
 
