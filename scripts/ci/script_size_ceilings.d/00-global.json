@@ -67,7 +67,6 @@
     "scripts/notebook_tools/check_output_failure_text.py",
     "scripts/notebook_tools/check_prose_quantitative_claims.py",
     "scripts/notebook_tools/check_slot_reservation.py",
-    "scripts/notebook_tools/check_source_collapse.py",
     "scripts/notebook_tools/check_twin_index_collisions.py",
     "scripts/notebook_tools/detect_markdown_rendering.py",
     "scripts/notebook_tools/detect_md_content_loss.py",
