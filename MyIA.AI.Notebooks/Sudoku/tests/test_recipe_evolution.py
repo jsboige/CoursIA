@@ -380,6 +380,20 @@ def test_reference_screens_in_generation_order(
     assert screened == expected
 
 
+def test_reference_default_ceiling_stops_at_the_budget_prefix(
+        subset: list[str], solutions: dict[str, list[int]],
+        tables: re.GeneTables) -> None:
+    """Le plafond implicite borne la grammaire sans changer son prefixe."""
+    budget = 20
+    reference = re.reference_enumeration(
+        puzzles=subset, solutions=solutions, budget=budget, tables=tables)
+    bounded = rs.enumerate_recipes(max_length=3)
+    assert reference["evaluations"] == budget
+    assert reference["enumerated"] == len(bounded)
+    assert list(reference["screened_keys"]) == [
+        rs.canonical_key(recipe) for recipe in bounded[:budget]]
+
+
 def test_reference_useful_recipes_come_from_the_grammar(
         subset: list[str], solutions: dict[str, list[int]],
         tables: re.GeneTables) -> None:
@@ -415,6 +429,47 @@ def test_compare_gives_both_sides_the_same_budget(
         assert 0 <= side["solved"] <= len(subset)
     assert result["gap"] == evolution["solved"] - reference["solved"]
     assert result["grids"] == len(subset)
+
+
+def test_budget_curve_sorts_and_reports_each_ceiling(
+        subset: list[str], solutions: dict[str, list[int]],
+        tables: re.GeneTables) -> None:
+    """Chaque plafond donne deux comptes et une couverture dans les bornes."""
+    result = re.budget_curve(
+        puzzles=subset, solutions=solutions, budgets=(20, 0, 20), tables=tables,
+        reference_max_length=3, population=8, generations=4, seed=19)
+    points = result["points"]
+    assert isinstance(points, list)
+    assert [point["budget"] for point in points] == [0, 20]
+    assert result["grids"] == len(subset)
+    for point in points:
+        assert 0 <= point["reference_evaluations"] <= point["budget"]
+        assert 0 <= point["evolution_evaluations"] <= point["budget"]
+        assert 0 <= point["reference_solved"] <= len(subset)
+        assert 0 <= point["evolution_solved"] <= len(subset)
+        assert point["gap"] == (
+            point["evolution_solved"] - point["reference_solved"])
+
+
+def test_budget_curve_rejects_empty_or_negative_budgets(
+        subset: list[str], solutions: dict[str, list[int]]) -> None:
+    """Une courbe vide ou avec plafond negatif est refusee avant le calcul."""
+    with pytest.raises(ValueError, match="au moins un budget"):
+        re.budget_curve(puzzles=subset, solutions=solutions, budgets=())
+    with pytest.raises(ValueError, match="entiers positifs ou nuls"):
+        re.budget_curve(puzzles=subset, solutions=solutions, budgets=(10, -1))
+
+
+def test_budget_curve_markdown_uses_real_line_breaks(
+        subset: list[str], solutions: dict[str, list[int]]) -> None:
+    """Le rendu de la courbe est une table lisible, pas une ligne avec '\\n'."""
+    result = re.budget_curve(
+        puzzles=subset, solutions=solutions, budgets=(0,), reference_max_length=3,
+        population=8, generations=2, seed=19)
+    rendered = re._render_markdown(result)
+    assert "\\n" not in rendered
+    assert "| k | Enumeration evals" in rendered
+    assert "\n| 0 |" in rendered
 
 
 def test_compare_useful_sets_are_both_sound(
