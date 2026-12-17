@@ -335,7 +335,7 @@ def test_r5_detecte_une_empreinte_perimee() -> None:
     assert "R5" in rules
 
 
-def test_r5_ne_declenche_pas_Quand_les_empreintes_sont_conformes() -> None:
+def test_r5_ne_declenche_pas_quand_les_empreintes_sont_conformes() -> None:
     pinned, recorded, requirements, current, exempt = _fixture(
         "geopandas>=1.0\n",
         "geopandas==1.0.0\n",
