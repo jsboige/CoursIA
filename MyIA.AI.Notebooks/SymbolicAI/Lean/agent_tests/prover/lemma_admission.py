@@ -682,21 +682,89 @@ BINDER_WORDS = (
     "rename_i", "next", "case", "fun", "forall", "with",
 )
 
+#: One match is one binder opener: a word of ``BINDER_WORDS``, or a
+#: quantifier/abstraction symbol. What follows it is read by
+#: ``_binder_block_names``, not by a group of this pattern: ``intro h h_sum``
+#: and ``obtain ⟨h, h_sum⟩`` bind a whole list, and a group captured only
+#: the first name (ai-01, #32528: the second one was refused as a lemma).
 _BINDER_RE = re.compile(
-    r"(?<![\w'])(?:" + "|".join(BINDER_WORDS) + r")(?![\w'])"
-    r"[(⟨⦃{«\s]*([^\W\d][\w']*)")
-_QUANTIFIER_RE = re.compile(r"[∀∃λΠ][(⟨⦃{«\s]*([^\W\d][\w']*)")
+    r"(?<![\w'])(?:" + "|".join(BINDER_WORDS) + r")(?![\w'])|[∀∃λΠ]")
 
-_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_BLOCK_COMMENT_RE = re.compile(r"/-(?s:.)*?-/")
 _STRING_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+_NAME_TOKEN_RE = re.compile(r"[^\W\d][\w']*")
+_BINDER_OPEN = "([{⟨⦃«"
+_BINDER_CLOSE = ")]}⟩⦄»"
+
+
+def _binder_block_names(code: str, start: int) -> List[str]:
+    """The names the binder block opening at ``start`` writes, all of them.
+
+    The block runs from the opener to the first token that closes the
+    binder position: ``:=``, a depth-zero ``:``, ``;``, a depth-zero ``,``
+    or newline, ``=>``, ``↦``, or any character a binder cannot contain.
+    Inside brackets, a ``:`` opens a type annotation whose words are not
+    names bound (``rintro (h : T)`` binds ``h``, not ``T``); the brackets
+    themselves (``⟨h, h_sum⟩``, ``(h : T)``) are walked through. Over-
+    generous on purpose: a name the scan is unsure about is left to the
+    build -- a name left out costs the build the policy exists to save.
+    """
+    names: List[str] = []
+    depth = 0
+    skip_type_depth = None  # depth of a type annotation being skipped
+    i = start
+    n = len(code)
+    while i < n:
+        ch = code[i]
+        if skip_type_depth is not None:
+            if ch in _BINDER_OPEN:
+                depth += 1
+            elif ch in _BINDER_CLOSE:
+                depth -= 1
+                if depth < skip_type_depth:
+                    skip_type_depth = None
+            i += 1
+            continue
+        if ch == "\n":
+            break
+        if ch in _BINDER_OPEN:
+            depth += 1
+            i += 1
+            continue
+        if ch in _BINDER_CLOSE:
+            if depth == 0:
+                break
+            depth -= 1
+            i += 1
+            continue
+        if ch == ":":
+            if code[i:i + 2] == ":=" or depth == 0:
+                break
+            skip_type_depth = depth
+            i += 1
+            continue
+        if depth == 0 and (ch in ",;↦" or code[i:i + 2] == "=>"):
+            break
+        if ch in ",;":  # a separator inside brackets: ⟨h, h_sum⟩
+            i += 1
+            continue
+        match = _NAME_TOKEN_RE.match(code, i)
+        if match:
+            names.append(match.group(0))
+            i = match.end()
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+        break  # anything else ends the binder block
+    return names
 
 
 def _locally_bound_names(code: str) -> set:
-    """The names ``code`` writes in a binder position."""
+    """The names ``code`` writes in a binder position (every name of a
+    binder list: ``intro h h_sum``, ``obtain ⟨h, h_sum⟩``)."""
     found = set()
-    for pattern in (_BINDER_RE, _QUANTIFIER_RE):
-        found.update(match.group(1) for match in pattern.finditer(code))
+    for match in _BINDER_RE.finditer(code):
+        found.update(_binder_block_names(code, match.end()))
     return found
 
 
@@ -717,15 +785,18 @@ def refused_names_in_tactic(tactic: str, absent: Dict[str, List[str]],
     whole (``Summable.tendsto``), never cut to a segment. Three exemptions,
     each leaving the tactic to the build as before: the name is bound in
     the tactic itself (``have tendsto_summable : T := ...``, anywhere in
-    it -- scope is not parsed); it is among ``bound``, the hypotheses of
-    the proof context (a local hypothesis is no lemma, whatever the
-    oracle says of its name); it is only quoted in a comment or a string.
+    it -- scope is not parsed, and a binder list binds all its names,
+    ``intro h h_sum`` as much as ``obtain ⟨h, h_sum⟩``); it is among
+    ``bound``, the hypotheses of the proof context (a local hypothesis is
+    no lemma, whatever the oracle says of its name); it is only quoted in a
+    comment or a string. Comments are blanked by ``blank_comments``, which
+    nests ``/- ... -/`` as Lean does: a name inside a nested comment is
+    quoted, not used.
     """
     found: Dict[str, List[str]] = {}
     if not tactic or not absent:
         return found
-    code = _STRING_RE.sub(" ", _BLOCK_COMMENT_RE.sub(
-        " ", _LINE_COMMENT_RE.sub(" ", tactic)))
+    code = _STRING_RE.sub(" ", blank_comments(tactic))
     local = _locally_bound_names(code)
     if bound:
         local.update(bound)
@@ -735,31 +806,75 @@ def refused_names_in_tactic(tactic: str, absent: Dict[str, List[str]],
     return found
 
 
-def refused_names_message(refused: Dict[str, List[str]]) -> str:
+#: ``VerifyExecutor.handle`` cuts ``msg.error`` at 500 characters
+#: (``workflow.py``): the refusal message is built to fit, so the cut
+#: never lands in the middle of a neighbour or of the closing advice.
+REFUSAL_MESSAGE_LIMIT = 500
+
+_REFUSAL_HEAD = (
+    "ABSENT IDENTIFIER (no build was run): this tactic uses a name "
+    "Lean's own environment does not hold. The exact oracle already "
+    "refused it in this session: ")
+_REFUSAL_TAIL = (
+    "Take a real name from search_mathlib or search_via_lsp, "
+    "or prove that step without it.")
+
+
+def refused_names_message(refused: Dict[str, List[str]],
+                          limit: int = REFUSAL_MESSAGE_LIMIT) -> str:
     """The refusal a tactic gets when it names what the oracle refused.
 
     Pure. It hands back the nearest real names the oracle gave at the
-    refusal, so the correction does not need a new search.
+    refusal, so the correction does not need a new search. The message is
+    bounded to ``limit`` characters by construction -- the caller cuts
+    ``msg.error`` at 500 -- and a neighbour is never cut in half: a line
+    that does not fit gets fewer neighbours (3, then 2, then 1), or is
+    replaced by a one-line notice, and the closing advice line always
+    reaches the next agent whole.
     """
-    names = ", ".join(f"`{name}`" for name in refused)
-    lines = [
-        "ABSENT IDENTIFIER (no build was run): this tactic uses a name "
-        "Lean's own environment does not hold. The exact oracle already "
-        f"refused it in this session: {names}."
-    ]
-    # Three neighbours, not the refusal's five: ``msg.error`` is cut at 500
-    # characters, and the names must reach the next agent whole.
-    for name, near in refused.items():
-        near = list(near)[:3]
-        if near:
-            lines.append(f"  - `{name}` -> real names nearest to it: "
-                         + ", ".join(f"`{item}`" for item in near))
-        else:
-            lines.append(f"  - `{name}` -> no near name was found in Lean's "
+    names = list(refused)
+    shown = names
+    # A line for every name is the norm; with many names the list itself is
+    # shortened first, and the rest is counted.
+    while True:
+        listed = ", ".join(f"`{name}`" for name in shown)
+        if len(shown) < len(names):
+            listed += f" and {len(names) - len(shown)} more"
+        header = f"{_REFUSAL_HEAD}{listed}."
+        if len(header) <= limit - len(_REFUSAL_TAIL) - 1 or len(shown) <= 1:
+            break
+        shown = shown[:-1]
+    budget = limit - len(_REFUSAL_TAIL) - 1
+    if len(header) > budget:  # one name longer than the whole budget
+        header = header[:max(0, budget - 3)] + "..."
+    parts = [header]
+    used = len(header)
+    for name in shown:
+        near = [item for item in refused[name] if item]
+        line = None
+        for count in (3, 2, 1):
+            if len(near) < count:
+                continue
+            candidate = (f"  - `{name}` -> real names nearest to it: "
+                         + ", ".join(f"`{item}`" for item in near[:count]))
+            if used + 1 + len(candidate) <= budget:
+                line = candidate
+                break
+        if line is None and not near:
+            candidate = (f"  - `{name}` -> no near name was found in Lean's "
                          "environment: search again, with other words.")
-    lines.append("Take a real name from search_mathlib or search_via_lsp, "
-                 "or prove that step without it.")
-    return "\n".join(lines)
+            if used + 1 + len(candidate) <= budget:
+                line = candidate
+        if line is None:  # the neighbours do not fit whole: say so, short
+            candidate = (f"  - `{name}` -> nearest names omitted for length; "
+                         "search again with other words.")
+            if used + 1 + len(candidate) <= budget:
+                line = candidate
+        if line is not None:
+            parts.append(line)
+            used += 1 + len(line)
+    parts.append(_REFUSAL_TAIL)
+    return "\n".join(parts)
 
 
 def hypothesis_names(hypotheses) -> set:

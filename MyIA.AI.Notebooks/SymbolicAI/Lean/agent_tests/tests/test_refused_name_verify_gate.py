@@ -38,6 +38,7 @@ GPU).
 from __future__ import annotations
 
 import asyncio
+import re
 import sys
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -215,11 +216,37 @@ def test_a_quoted_name_is_not_a_use():
         "-- tendsto_summable does not exist\nexact h0",
         "/- see tendsto_summable -/ exact h0",
         "/- outer\n   tendsto_summable\n   inner -/ exact h0",
+        "/- outer /- inner -/ tendsto_summable -/ exact rfl",
         'norm_num ["tendsto_summable"] using h0',
     ]
 
     for tactic in quoted:
         assert refused_names_in_tactic(tactic, absent) == {}, tactic
+
+
+def test_every_name_of_a_binder_list_is_bound():
+    """A binder list binds all its names: the second one is no lemma."""
+    absent = {"h_sum": [], "tendsto_summable": []}
+
+    for tactic in (
+            "intro h h_sum; exact h_sum",
+            "intro h h_sum\nexact h_sum",
+            "intros h h_sum\nexact h_sum",
+            "obtain ⟨h, h_sum⟩ := hp\nexact h_sum",
+            "rintro ⟨h, h_sum⟩\nexact h_sum",
+            "rintro h h_sum\nexact h_sum",
+            "rcases hp with ⟨h, h_sum⟩\nexact h_sum",
+            "intro h (h_sum : True)\nexact h_sum",
+            "fun h h_sum => h_sum",
+            "∀ h h_sum : True, h_sum = h_sum",
+            "obtain ⟨h, h_sum⟩ := ⟨trivial, trivial⟩; exact h_sum"):
+        assert refused_names_in_tactic(tactic, absent) == {}, tactic
+
+    # A name after the binder list is still a use.
+    for tactic in ("intro h; exact h_sum",
+                   "intro h h_sum; exact tendsto_summable",
+                   "obtain ⟨h, h_sum⟩ := hp; exact tendsto_summable"):
+        assert refused_names_in_tactic(tactic, absent), tactic
 
 
 def test_a_hypothesis_of_the_proof_context_is_no_lemma():
@@ -247,6 +274,33 @@ def test_refusal_message_hands_back_the_nearest_real_names():
     assert "search_mathlib" in message
 
 
+def test_refusal_message_fits_the_cut_without_cutting_a_neighbour():
+    """``msg.error`` is cut at 500: the message fits it as built, every
+    neighbour it prints is printed whole, and the advice line survives."""
+    long_neighbours = [
+        "Summable.tendsto_sum_tsum_nat_of_nonneg_of_le",
+        "summable_geometric_of_lt_one",
+        "tendsto_coe_tsum_of_tendsto_norm_atTop",
+        "another_real_lemma_name_here",
+        "yet_another_real_lemma_name"]
+    refused = {"tendsto_coe_tsum": long_neighbours,
+               "tendsto_summable": long_neighbours,
+               "Summable.tendsto": long_neighbours}
+    message = refused_names_message(refused)
+
+    assert len(message) <= 500
+    assert message.endswith(
+        "Take a real name from search_mathlib or search_via_lsp, "
+        "or prove that step without it.")
+    # every backticked token is a whole name: no neighbour is cut in half
+    whole = set(refused) | {item for near in refused.values() for item in near}
+    for token in re.findall(r"`([^`]*)`", message):
+        assert token in whole, token
+    assert message.count("`") % 2 == 0
+    # the bound holds whatever the neighbours
+    assert len(refused_names_message(refused, limit=300)) <= 300
+
+
 # ── the session keeps the refusals ──────────────────────────────────────────
 
 def test_state_keeps_a_refusal_and_its_neighbours():
@@ -260,6 +314,24 @@ def test_state_keeps_a_refusal_and_its_neighbours():
 
     assert state.absent_lemma_names == {
         "tendsto_coe_tsum": list(NEIGHBOURS), "Summable.tendsto": []}
+
+
+def test_state_refreshes_neighbours_without_erasing_them():
+    """The policy of ``note_absent_lemma``: a refusal without neighbours is
+    recorded; later neighbours fill and refresh the list, never erase it."""
+    state = ProofState(theorem_statement="test")
+
+    state.note_absent_lemma("tendsto_coe_tsum")
+    assert state.absent_lemma_names == {"tendsto_coe_tsum": []}
+    state.note_absent_lemma("tendsto_coe_tsum", NEIGHBOURS)
+    assert state.absent_lemma_names == {
+        "tendsto_coe_tsum": list(NEIGHBOURS)}
+    state.note_absent_lemma("tendsto_coe_tsum", [])
+    assert state.absent_lemma_names == {
+        "tendsto_coe_tsum": list(NEIGHBOURS)}
+    state.note_absent_lemma("tendsto_coe_tsum", ["fresh_neighbour"])
+    assert state.absent_lemma_names == {
+        "tendsto_coe_tsum": ["fresh_neighbour"]}
 
 
 def test_admission_refusal_is_kept_and_nothing_else_is(tmp_path, monkeypatch):
@@ -485,6 +557,49 @@ def test_a_hypothesis_of_the_context_is_not_a_missing_lemma(
 
     assert verifier.builds == 1
     assert msg.error_type == "unsolved_goals"
+
+
+def test_a_second_name_of_a_binder_list_reaches_the_build(
+        tmp_path, monkeypatch):
+    """Goal ``True → True → True``, ``h_sum`` refused in session: ``intro h
+    h_sum; exact h_sum`` binds ``h_sum`` itself and must reach the verifier.
+    It was refused while ``_BINDER_RE`` captured only the first name of the
+    list; the second name of ``obtain ⟨h, h_sum⟩`` is the same defect."""
+    import prover.lean_utils as lu
+
+    verifier = _Verifier()
+    monkeypatch.setattr(lu, "verify_sorry_replacement", verifier)
+    state = ProofState(theorem_statement="True → True → True")
+    state.note_absent_lemma("h_sum")
+    executor = _verify_executor(tmp_path, state)
+    before = verifier.builds
+
+    for tactic in ("intro h h_sum; exact h_sum",
+                   "intro h h_sum\nexact h_sum",
+                   "obtain ⟨h, h_sum⟩ := ⟨trivial, trivial⟩; exact h_sum"):
+        msg = ProofMessage(content="x", tactic=tactic, sorry_count=1)
+        _run_handle(executor, msg)
+        assert verifier.builds == before + 1, tactic
+        before = verifier.builds
+        assert msg.error_type == "unsolved_goals", tactic
+
+
+def test_a_name_used_after_the_binder_list_is_still_refused(
+        tmp_path, monkeypatch):
+    import prover.lean_utils as lu
+
+    verifier = _Verifier()
+    monkeypatch.setattr(lu, "verify_sorry_replacement", verifier)
+    state = ProofState(theorem_statement="True → True → True")
+    state.note_absent_lemma("h_sum")
+    msg = ProofMessage(content="x", tactic="intro h; exact h_sum",
+                       sorry_count=1)
+
+    _run_handle(_verify_executor(tmp_path, state), msg)
+
+    assert verifier.builds == 0
+    assert msg.error_type == ABSENT_IDENTIFIER_TYPE
+    assert "`h_sum`" in msg.error
 
 
 def test_no_build_means_no_build_fail(tmp_path, monkeypatch):

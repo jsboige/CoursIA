@@ -316,13 +316,19 @@ class ProofState:
         cette methode : l'environnement de Lean est la source complete qui
         autorise a dire d'un nom qu'il n'existe pas. Les voisins reels sont
         gardes avec lui pour que le refus a la soumission les rende.
+
+        Politique de rafraichissement : un nom inconnu (ou retenu sans
+        voisin) est retenu avec les voisins du refus ; un nom deja retenu
+        voit ses voisins remplaces quand un refus ulterieur en apporte, et
+        jamais effaces par un refus qui n'en porte pas (``not known or
+        kept``). Le refus du nom, lui, n'est jamais retire.
         """
         name = (name or "").strip()
         if not name:
             return
         kept = [item for item in (neighbors or []) if item]
         known = self.absent_lemma_names.get(name)
-        if not known or (kept and not known):
+        if not known or kept:
             self.absent_lemma_names[name] = kept
 
     def add_verification(self, attempt_id: str, success: bool, output: str,
