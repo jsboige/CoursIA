@@ -1,0 +1,9 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA
+python_sha: ac5b3008914bebe201fc9c3c7b3b5eefd20b7d2b
+csharp_sha: ba9c31cb7c69bbf3e40e76ffd668c7c5c9307e18
+content_python_sha: fb4f65532caaa01851deb3ccc117ebb263fc27445aaf65b91d429aa5693aeafc
+content_csharp_sha: 1b115250e5d402f2f4471bc46a0fd5f3c04652e2a9d41a139adcc37d42dd5d53
+reason: Lien de navigation vers Z3-21 ajoute a la cellule d'introduction du carnet
+  Python ; jumeau C# inchange, memes experiences
+audit_kind: manual
