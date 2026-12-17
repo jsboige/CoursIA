@@ -6,7 +6,6 @@
   "new_script_max_lines": 800,
   "known_large": [
     "scripts/audit/check_cost_metadata.py",
-    "scripts/audit/check_distillation_archival_order.py",
     "scripts/bibliography/scan_cited_identifiers.py",
     "scripts/candidate_delivered.py",
     "scripts/check_docs_links.py",
