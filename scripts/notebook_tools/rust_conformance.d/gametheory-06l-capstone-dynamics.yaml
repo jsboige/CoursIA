@@ -29,7 +29,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 4 diffère du texte Python (ligne 1 : « .NET 10.0.13 | runtime .NET 10.0.13 » contre « numpy 2.5.2 | python 3.13.16 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 4 diffère du texte Python (ligne 1 : « .NET 10.0.13 | runtime .NET 10.0.13 » contre « numpy 2.5.3 | python 3.13.16 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"
       tolerance: 0
@@ -136,7 +136,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « … : MyIA.AI.Notebooks/GameTheory/game_theory_lean  » contre « … : MyIA.AI.Notebooks\\GameTheory\\game_theory_lean  » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « lake : MyIA.AI.Notebooks/GameTheory/game_theory_lean  » contre « lake : game_theory_lean  » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c20_text
       description: "Sortie de la cellule 20, texte identique au jumeau Python"
       tolerance: 0
