@@ -12,6 +12,7 @@ flags the SOURCE notebooks so authors can write clean H1s going forward.
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -44,11 +45,57 @@ def classify_defects(title: str) -> list[str]:
     return defects
 
 
+def self_test() -> int:
+    """Controles positif et negatifs, sans lire le depot (#32037 P3).
+
+    Un detecteur qui ne peut pas prouver qu'il tire est indiscernable d'un
+    detecteur debranche (#11685) : ce self-test est cable en `pre_argv` de la
+    jambe PR de `tranche50.yaml`, comme la jambe soeur d'ordinal. L'emoji des
+    cas synthetiques passe par une sequence d'echappement, jamais un emoji
+    litteral dans le code.
+    """
+    def nb(h1: str) -> dict:
+        return {"cells": [{"cell_type": "markdown", "source": [h1 + "\n", "suite"]}]}
+
+    cases = [
+        ("Demo-01-Inline.ipynb", nb("# Demo **gras**"), ["inline-markdown"]),
+        ("Demo-02-Emoji.ipynb", nb("# Demo \U0001F600 intro"), ["emoji"]),
+        ("Demo-03-Prefix.ipynb", nb("# Notebook: Demo"), ["notebook-prefix"]),
+        ("Demo-04-Combo.ipynb", nb("# Notebook: Demo **gras** \U0001F600"),
+         ["inline-markdown", "emoji", "notebook-prefix"]),
+        # negatif : titre propre
+        ("Demo-05-Propre.ipynb", nb("# Demo — introduction"), None),
+        # negatif : pas de H1 dans le carnet
+        ("Demo-06-SousTitre.ipynb",
+         {"cells": [{"cell_type": "markdown", "source": ["## Sous-titre\n"]}]}, None),
+    ]
+
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, notebook, expected in cases:
+            p = Path(tmp) / name
+            p.write_text(json.dumps(notebook), encoding="utf-8")
+            title = first_heading(p)
+            defects = classify_defects(title) if title is not None else []
+            got = defects if defects else None
+            ok = got == expected
+            if not ok:
+                failures += 1
+            print(f"{'OK   ' if ok else 'ECHEC'} {name} -> {got!r} (attendu {expected!r})")
+    print(f"\nself-test : {len(cases) - failures}/{len(cases)}")
+    return 1 if failures else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("targets", nargs="+", help="notebook files to scan")
+    ap.add_argument("targets", nargs="*", help="notebook files to scan")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument("--self-test", action="store_true",
+                    help="controles positif et negatifs, sans lire le depot")
     args = ap.parse_args()
+
+    if args.self_test:
+        return self_test()
 
     findings = []
     for target in args.targets:

@@ -338,7 +338,7 @@ Les poids **TimesFM 3.0** (`google/timesfm-3.0-pytorch`) sont sous **TimesFM
 Non-Commercial License v1.0** (Google LLC) ; la copie archivée de la licence
 est `G:\Mon Drive\MyIA\IA\Bibliographie IA\Légal\2026 - Google - TimesFM
 Non-Commercial License v1.0.txt`. Ce qui est publié ici et dans le carnet
-`QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb` (Partie 6) sont
+`QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb` (Partie 6) sont
 des **résultats d'évaluation produits à fin d'enseignement, sans usage
 commercial** : ni les poids, ni les sorties brutes du modèle, ni le point de
 contrôle, ni les séries complètes ne quittent l'environnement privé du pilote.

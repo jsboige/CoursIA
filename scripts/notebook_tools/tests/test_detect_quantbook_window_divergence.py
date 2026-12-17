@@ -18,7 +18,7 @@ la ou 5 seulement etaient reels.
         Dans un QCAlgorithm, `self.History(symbol, N)` s'ancre sur l'heure
         COURANTE de la boucle de backtest : le lookback glissant y est l'effet
         VOULU. Seul `qb.Time`, fige a `StartDate` dans un QuantBook frais,
-        produit la divergence. Mesure sur QC-Py-03-Data-Management.
+        produit la divergence. Mesure sur QC-Py-03-Data-Management-Python.
 
   FP-2  Declaration confinee a une cellule de reference.
         QC-Py-04 ne declare aucune periode dans sa recherche ; son unique

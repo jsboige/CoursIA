@@ -396,7 +396,7 @@ cost:
 ### ML / ML.NET (CPU)
 
 ```yaml
-# 2.1-Workflow-ML.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
+# MLC-01-Workflow-ML-Python.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
 cost:
   api_usd_est: 0.0
   api_provider: none

@@ -36,13 +36,13 @@
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
-    "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
-    "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
-    "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
-    "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb"
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb"
   ],
   "notebook_tree": [
     {
@@ -309,7 +309,7 @@
       "decimal_path": "1.3.2.7",
       "depth": 3,
       "label_fr": "MDP et planification",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -317,7 +317,7 @@
       "decimal_path": "1.3.2.8",
       "depth": 3,
       "label_fr": "Bandits et échantillonnage de Thompson",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -325,7 +325,7 @@
       "decimal_path": "1.3.2.9",
       "depth": 3,
       "label_fr": "POMDP et maintenance prédictive",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     },
     {
       "level": "subseries",
@@ -340,7 +340,7 @@
       "decimal_path": "1.4.1",
       "depth": 2,
       "label_fr": "MCMC mesuré : Metropolis-Hastings et Gibbs (Python)",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -348,7 +348,7 @@
       "decimal_path": "1.4.2",
       "depth": 2,
       "label_fr": "MCMC mesuré : Metropolis-Hastings et Gibbs (C#)",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -356,7 +356,7 @@
       "decimal_path": "1.4.3",
       "depth": 2,
       "label_fr": "Théorème central limite mesuré (Python)",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -364,7 +364,7 @@
       "decimal_path": "1.4.4",
       "depth": 2,
       "label_fr": "Théorème central limite mesuré (C#)",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb"
     }
   ],
   "concepts": [
@@ -431,7 +431,7 @@
           "cell_id": "kp3m20jmh8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "097b211a"
         }
       ],
@@ -513,7 +513,7 @@
           "cell_id": "cell-8be332b6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "decpymc7-thompson-anatomy"
         }
       ],
@@ -651,11 +651,11 @@
           "cell_id": "p15b-code-09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "d36a5e40"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "2cee5686"
         }
       ],
@@ -1978,11 +1978,11 @@
       "definition_en": "Family of algorithms that build a Markov chain whose stationary distribution is the posterior; the visited states serve as samples, without ever computing the normalising constant.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "097b211a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "884410f2"
         },
         {
@@ -2006,19 +2006,19 @@
       "definition_en": "Random walk that proposes a neighbour of the current state and accepts it with probability equal to the ratio of target densities, capped at one; only this ratio is needed, not the normalised density.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "0829d9ac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "0223d256"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "f8ee95c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "92ff340e"
         }
       ],
@@ -2037,19 +2037,19 @@
       "definition_en": "Sampler that updates each variable in turn by drawing it from its conditional distribution given the others; it is also the step PyMC uses for discrete variables.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "0829d9ac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "0223d256"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "f8ee95c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "92ff340e"
         },
         {
@@ -2107,19 +2107,19 @@
       "definition_en": "Diagnostic comparing between-chain variance to within-chain variance; a value clearly above one flags chains that do not explore the same region, a value close to one does not prove mixing.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "7e655e39"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "5805c773"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "577feb79"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "7fd8aeb8"
         },
         {
@@ -2166,19 +2166,19 @@
       "definition_en": "Number of independent draws that would carry the same information as the autocorrelated chain; it follows from the integrated autocorrelation time.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "7e655e39"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "5805c773"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "577feb79"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "7fd8aeb8"
         },
         {
@@ -2260,19 +2260,19 @@
       "definition_en": "Visual inspection of the successive values of each chain: stationary, intermingled traces indicate good mixing, plateaus or separated chains a problem.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "8e2d5d7f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "10b1263d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "83db0b84"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "63fe5d77"
         },
         {
@@ -2307,19 +2307,19 @@
       "definition_en": "When the target has several separated modes, a local random walk may stay in one of them; correct-looking aggregate statistics can then hide a mixing failure that a chain-by-chain inspection reveals.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "dd511217"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "24a9759b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "6e9ba792"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "bf7dce0f"
         }
       ],
@@ -2339,7 +2339,7 @@
       "definition_en": "Approximating the posterior by the closest member of a simple family, obtained by optimisation rather than sampling; fast, it tends to underestimate uncertainty.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "a3e17fc4"
         },
         {
@@ -2370,23 +2370,23 @@
       "definition_en": "Approximation that factorises the joint distribution into a product of independent marginals; the marginals may be right while every correlation between variables is lost.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "a3e17fc4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "a994d958"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb",
           "cell_id": "da2813b7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "d192aaea"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
           "cell_id": "d2d8f318"
         }
       ],
@@ -2699,19 +2699,19 @@
       "definition_en": "The sum of independent, identically distributed variables with finite variance, centred and divided by the standard deviation times the square root of the number of terms, converges in distribution to the standard Gaussian.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "e35cc7bc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "a110eda6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "045f2640"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "63c5da43"
         }
       ],
@@ -2728,19 +2728,19 @@
       "definition_en": "Largest gap between two cumulative distribution functions; measured between the empirical law of the normalised sums and the standard Gaussian, it quantifies convergence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "83e4a413"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "8e238fc2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "23731378"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "ecb55c19"
         }
       ],
@@ -2759,19 +2759,19 @@
       "definition_en": "Speed at which the normalised sum approaches the Gaussian: if the gap decays like the inverse square root of the number of terms, its product with that root stays stable.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "83e4a413"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "8025e0f8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "63c5da43"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "b99c0965"
         }
       ],
@@ -2790,15 +2790,15 @@
       "definition_en": "Upper bound on the Kolmogorov distance between the normalised sum and the Gaussian, of the order of the inverse square root of the number of terms, valid when the third moment is finite.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "8025e0f8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "045f2640"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "b99c0965"
         }
       ],
@@ -2817,27 +2817,27 @@
       "definition_en": "For a heavy-tailed distribution with infinite variance, the sum normalised by the square root of the number of terms does not settle: the finite-variance assumption of the theorem is needed.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "f7da6c47"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "7b4c8ffc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb",
           "cell_id": "6b62089b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "870993d1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "0582f87b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
           "cell_id": "d54293a9"
         }
       ],
@@ -4273,7 +4273,7 @@
           "cell_id": "3d6c1abe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "de4faf2e"
         }
       ],
@@ -4300,11 +4300,11 @@
           "cell_id": "6bc47229"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "229f3125"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "98217ea7"
         }
       ],
@@ -4331,11 +4331,11 @@
           "cell_id": "ce2979c2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "61ec5bd0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "73abbe8c"
         }
       ],
@@ -4362,11 +4362,11 @@
           "cell_id": "63a7b181"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "0230676a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "7cb0699a"
         }
       ],
@@ -4393,11 +4393,11 @@
           "cell_id": "db0539f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "765eee4c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "64578801"
         }
       ],
@@ -4424,11 +4424,11 @@
           "cell_id": "f524c19b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "e4aee6b9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "80a83543"
         }
       ],
@@ -4455,11 +4455,11 @@
           "cell_id": "b03fd627"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "63edc4f2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
           "cell_id": "a7a15f2c"
         }
       ],
@@ -4486,11 +4486,11 @@
           "cell_id": "6b62ad89"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "242d2d4f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "1fd9449f"
         }
       ],
@@ -4517,11 +4517,11 @@
           "cell_id": "513a917e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "f315c3cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
           "cell_id": "286083d1"
         }
       ],
@@ -4549,7 +4549,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4580,7 +4580,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4607,11 +4607,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "3e3693e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "96f9f1e2"
         }
       ],
@@ -4638,11 +4638,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "c212dea9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "d164e3e3"
         }
       ],
@@ -4669,15 +4669,15 @@
           "cell_id": "cell-6acb9561"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "d5653aa3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "50f02e39"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "90cda2a3"
         }
       ],
@@ -4713,11 +4713,11 @@
           "cell_id": "cell-ts-regret-bound-8081"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "96f9f1e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "9a7b6a29"
         }
       ],
@@ -4744,11 +4744,11 @@
           "cell_id": "b7d42415"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "9b67edac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
           "cell_id": "15c0e518"
         }
       ],

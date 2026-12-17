@@ -1,5 +1,7 @@
 # Discrepancy_lean comme contrôle négatif d'allégation de strate-advance
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 > Issue de référence : **#13565**.
 > Lake : `MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/`.
 > Mesure sorry (instrument canonique) : `python scripts/lean/count_code_sorry.py --json`
