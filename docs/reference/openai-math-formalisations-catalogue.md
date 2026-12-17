@@ -23,8 +23,8 @@ Lecture par l'API GitHub (`api.github.com`) avec le jeton `GITHUB_TOKEN` (en-tê
 | `GET /repos/openai/math/contents/lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties?ref=main` | listing du dossier imbriqué | 6 entrées : `CM.lean`, `Challenge.lean`, `Solution.lean`, `NOTICE`, `main.json`, `HodgeConjecture/` (dossier) |
 | `GET /repos/openai/math/contents/lean/formalization.yaml?ref=main` | YAML en base64 | 105 480 octets décodés |
 | `GET /repos/openai/math/contents/lean/ComparatorChallenges/<Nom>.json?ref=main` | une configuration par appel | 457 JSON au premier niveau (286 à 1 518 octets) + 1 JSON imbriqué (`HodgeConjectureCMAbelianVarieties/main.json`, 400 octets) = 458 |
-| `GET /repos/openai/math/contents/lean/ComparatorChallenges/<Nom>.lean?ref=main` | lecture des `.lean` pour l'en-tête de droits | 460 fichiers `.lean` (457 au premier niveau + `CM.lean`, `Challenge.lean`, `Solution.lean` du dossier imbriqué) |
-| `GET /repos/openai/math/git/blobs/<sha>` (`Accept: application/vnd.github.raw`) | `EditApproximation.lean` (1 426 542 octets) : `contents` répond `encoding: none` au-delà de 1 Mo | 1 fichier |
+| `GET /repos/openai/math/contents/lean/ComparatorChallenges/<Nom>.lean?ref=main` | lecture des `.lean` pour l'en-tête de droits | 460 `.lean` (457 au premier niveau + `CM.lean`, `Challenge.lean`, `Solution.lean` du dossier imbriqué) |
+| `GET /repos/openai/math/git/blobs/<sha>` (`Accept: application/vnd.github.raw`) | `EditApproximation.lean` (1 426 542 octets) : `contents` répond `encoding: none` au-delà de 1 Mo | un seul `.lean` |
 
 Total : 922 appels (461 pour le listing, le YAML et les 458 JSON ; 461 pour les `.lean` : 460 `contents` + 1 `git/blobs`), sous le plafond de 5 000 requêtes par heure.
 
@@ -48,7 +48,7 @@ Aucun JSON ne manque de `challenge_module` ni de `solution_module` : 0 sur 458 p
 
 | Grandeur | Valeur | Méthode |
 |---|---|---|
-| entrées du listing `lean/ComparatorChallenges` | 916 (915 fichiers, 1 dossier) | `contents` du dossier |
+| entrées du listing `lean/ComparatorChallenges` | 916 (915 artefacts, 1 dossier) | `contents` du dossier |
 | fichiers `.json` / `.lean` au premier niveau | 457 / 457 | listing |
 | paires `.json` / `.lean` de même radical | 457 (0 JSON sans `.lean`, 0 `.lean` sans JSON) | listing |
 | autre fichier | `README.md` | listing |
@@ -88,11 +88,11 @@ Le comparateur, pour un JSON de configuration, confronte l'énoncé du `challeng
 
 ## En-tête de droits : pas une propriété générale des fichiers de défi
 
-Les 460 fichiers `.lean` des configurations ont été lus un par un par l'API (voir « Appels ») :
+Les 460 `.lean` des configurations ont été lus un par un par l'API (voir « Appels ») :
 
-- 8 fichiers portent la ligne « Copyright 2025 The Formal Conjectures Authors » : `AlgebraicIndependenceEPi.lean`, `Beal.lean`, `ClassicalABC.lean`, `FermatLastTheorem.lean`, `FourExponentials.lean`, `RiemannZetaValues.lean`, `Schanuel.lean`, `TranscendentalExpExp.lean` ;
-- 5 fichiers portent la ligne « Copyright 2026 The Formal Conjectures Authors » : `ExtendedRiemannHypothesis.lean`, `HodgeConjectureCMAbelianVarieties/Challenge.lean`, `SmoothPoincare.lean`, `SmoothPoincareClearing.lean`, `ZagierMZV.lean` ;
-- 447 fichiers ne portent aucune ligne `Copyright`.
+- 8 `.lean` portent la ligne « Copyright 2025 The Formal Conjectures Authors » : `AlgebraicIndependenceEPi.lean`, `Beal.lean`, `ClassicalABC.lean`, `FermatLastTheorem.lean`, `FourExponentials.lean`, `RiemannZetaValues.lean`, `Schanuel.lean`, `TranscendentalExpExp.lean` ;
+- 5 `.lean` portent la ligne « Copyright 2026 The Formal Conjectures Authors » : `ExtendedRiemannHypothesis.lean`, `HodgeConjectureCMAbelianVarieties/Challenge.lean`, `SmoothPoincare.lean`, `SmoothPoincareClearing.lean`, `ZagierMZV.lean` ;
+- 447 `.lean` ne portent aucune ligne `Copyright`.
 
 L'en-tête « Copyright 2025 The Formal Conjectures Authors » n'est donc pas une propriété générale des fichiers de défi : le catalogue ne le déduit pas pour un fichier non ouvert. Un fichier qui le porte, `lean/ComparatorChallenges/Schanuel.lean` (extrait court, `openai/math`, Apache-2.0, citation et non redistribution) :
 
@@ -113,7 +113,7 @@ public import Mathlib
 /-! # The p-adic Schanuel theorem -/
 ```
 
-Le dossier imbriqué `HodgeConjectureCMAbelianVarieties/` porte en outre un fichier `NOTICE` (« Copyright 2026 The Formal Conjectures Authors ») et le sous-dossier `HodgeConjecture/` (257 fichiers `.lean`, bibliothèque), qui n'entre pas dans le décompte des 460 fichiers ci-dessus.
+Le dossier imbriqué `HodgeConjectureCMAbelianVarieties/` porte en outre un fichier `NOTICE` (« Copyright 2026 The Formal Conjectures Authors ») et le sous-dossier `HodgeConjecture/` (257 `.lean`, bibliothèque), qui n'entre pas dans le décompte des 460 `.lean` ci-dessus.
 
 ## Deuxième voie de vérification (clone sparse)
 
@@ -126,7 +126,7 @@ git -C /workspace/tmp_openai_math sparse-checkout set --no-cone 'lean/Comparator
 
 Le mode cone refuse `lean/formalization.yaml` (« is not a directory ») : `--no-cone` est nécessaire pour inclure le fichier.
 
-Parcours du clone : 916 entrées, 457 `.json`, 457 `.lean`, 1 dossier imbriqué, 1 `README.md` ; YAML identique (sha256 `b7362984a64ee01c1574a3affa888b77318134f3fbdcba915e624282c4e573a9`) ; mêmes comptes : 200 sources, 293 entrées `status.main_results`, 231 `comparator_config` distincts, 231 configurations citées, 227 non citées. Les empreintes sha256 des 918 fichiers de configuration (458 JSON + 460 `.lean`) ont été comparées entre la voie API et le clone : 917 identiques par `contents`, 1 (`EditApproximation.lean`, 1 426 542 octets) par `git/blobs`, 0 écart.
+Parcours du clone : 916 entrées, 457 `.json`, 457 `.lean`, 1 dossier imbriqué, 1 `README.md` ; YAML identique (sha256 `b7362984a64ee01c1574a3affa888b77318134f3fbdcba915e624282c4e573a9`) ; mêmes comptes : 200 sources, 293 entrées `status.main_results`, 231 `comparator_config` distincts, 231 configurations citées, 227 non citées. Les empreintes sha256 des 918 artefacts de configuration (458 JSON + 460 `.lean`) ont été comparées entre la voie API et le clone : 917 identiques par `contents`, 1 (`EditApproximation.lean`, 1 426 542 octets) par `git/blobs`, 0 écart.
 
 ## Commande rejouable
 
