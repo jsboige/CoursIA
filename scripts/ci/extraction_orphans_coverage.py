@@ -14,6 +14,8 @@ codes de sortie) et ce qui se DECIDE :
     relatives) ;
   * les AIGUILLES a chercher -- les formes de reference (path, relpath, tail,
     basename) et l'aiguille qui les cherche ;
+  * les MENTIONS GENERIQUES d'une queue partagee -- neutralisees occurrence
+    par occurrence (jeton exact, forme exacte), le fichier restant vivant ;
   * les REGISTRES D'HISTORIQUE -- un rename-ledger, un plan de reallocation, un
     artefact de resultat DATE -- qui ne sont pas des consommateurs vivants ;
   * les ARTEFACTS DERIVES -- regeneres par l'automatisation au merge ;
@@ -146,40 +148,102 @@ EXCLUDED_FILES = frozenset({
 })
 
 
-# Mentions GENERIQUES d'une queue partagee (mesurees sur #17417, deplacement de
-# SymbolicAI/SymbolicLearning : 38 constats, forme `tail`). La queue
-# `readme/MANIFEST.md` (ou `_archive/README.md`) est portee par plusieurs
-# fichiers de l'arbre ; ces consommateurs la citent SANS designer le fichier
-# deplace : glob `**/assets/readme/MANIFEST.md`, commentaires/exemples de
-# doc et de test, MANIFESTs de series voisines, scripts d'archive, rapport
-# d'audit. Aucune edition honnete ne les fait resoudre ; chemins exacts, pour
-# que le reste de chaque fichier ne perde pas la garde des autres deplacements.
-GENERIC_TAIL_MENTIONS = frozenset({
-    ".github/workflows/manifest-description-visuelle-gate.yml",
-    "MyIA.AI.Notebooks/GenAI/Video/assets/readme/MANIFEST.md",
-    "MyIA.AI.Notebooks/Probas/assets/readme/MANIFEST.md",
-    "MyIA.AI.Notebooks/README.md",
-    "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/assets/readme/MANIFEST.md",
-    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/README.md",
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md",
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6003.md",
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6008.md",
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6014.md",
-    "docs/audit/workflow-path-filters/latest.json",
-    "docs/ict/ict14-freenergy-note-de-conception.md",
-    "scripts/ci/check_extraction_orphans.py",
-    "scripts/notebook_tools/README.md",
-    "scripts/notebook_tools/_archive/c786_insert_lean_descvisuelle.py",
-    "scripts/notebook_tools/check_prose_quantitative_claims.py",
-    "scripts/notebook_tools/detect_cjk_residue.py",
-    "scripts/notebook_tools/detect_manifest_field.py",
-    "scripts/notebook_tools/detect_paragraph_length.py",
-    "scripts/notebook_tools/tests/test_check_readme_series_form.py",
-    "scripts/notebook_tools/tests/test_detect_manifest_field.py",
-    "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py",
-    "scripts/tests/test_check_extraction_orphans.py",
-    "scripts/tests/test_extraction_orphans_coverage.py",
-})
+# MENTIONS GENERIQUES d'une queue partagee, constatees une a une (mesure
+# #17417, deplacement de SymbolicAI/SymbolicLearning : 25 constats sur 24
+# fichiers, plus le fichier de temoins de la regle). La queue `readme/MANIFEST.md`
+# (ou `_archive/README.md`) est portee par plusieurs fichiers de l'arbre ; ces
+# consommateurs la citent SANS designer le fichier deplace : glob
+# `**/assets/readme/MANIFEST.md`, etiquette d'un lien dont la CIBLE resout,
+# commentaire ou exemple de doc et de test, MANIFEST d'une serie voisine,
+# script d'archive, rapport d'audit. Aucune edition honnete ne les fait resoudre.
+#
+# CLE = le consommateur ; VALEUR = par FORME d'aiguille, les JETONS EXACTS
+# (aiguille etendue vers la gauche sur les caracteres de chemin). Seul le
+# jeton inscrit est neutralise : le fichier reste un consommateur VIVANT, et
+# un chemin plus long qui porte la queue -- un lien complet vers la cible
+# retiree -- reste signale (temoins mixtes :
+# scripts/tests/test_extraction_orphans_mentions.py).
+#
+# Revue #32518 : une premiere version classait ces fichiers entiers comme des
+# registres d'historique, `MyIA.AI.Notebooks/README.md` compris, et les
+# retirait des consommateurs AVANT la recherche des occurrences.
+#
+# Deux formes, et deux seulement : `tail` (la queue partagee) et, pour un
+# seul test a arbre synthetique dont les carnets jouets empruntent des noms
+# reels, `basename` (cible de lien dans une chaine, jamais un fichier du
+# depot). `path` et `relpath` ne s'y inscrivent jamais : un chemin complet qui
+# ne resout pas est un orphelin. Chaque jeton doit rester PRESENT dans son
+# fichier (un temoin le relit) : une mention qui disparait desarme son entree.
+GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
+    ".github/workflows/manifest-description-visuelle-gate.yml": {
+        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
+    "MyIA.AI.Notebooks/GenAI/Video/assets/readme/MANIFEST.md": {
+        "tail": ("01-Foundation/assets/readme/MANIFEST.md",)},
+    "MyIA.AI.Notebooks/Probas/assets/readme/MANIFEST.md": {
+        "tail": ("DecisionTheory/DecPyMC/assets/readme/MANIFEST.md",)},
+    "MyIA.AI.Notebooks/README.md": {
+        "tail": ("SocialChoice/assets/readme/MANIFEST.md",
+                 "ICT-Series/assets/readme/MANIFEST.md")},
+    "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/assets/readme/MANIFEST.md": {
+        "tail": ("Part1-Foundations/assets/readme/MANIFEST.md",)},
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/README.md": {
+        "tail": ("_archive/README.md",)},
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6003.md": {
+        "tail": ("assets/readme/MANIFEST.md",
+                 "GenAI/Image/03-Orchestration/assets/readme/MANIFEST.md")},
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6008.md": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6014.md": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "docs/audit/workflow-path-filters/latest.json": {
+        "tail": ("/assets/readme/MANIFEST.md",)},
+    "docs/ict/ict14-freenergy-note-de-conception.md": {
+        "tail": ("ICT-Series/assets/readme/MANIFEST.md",)},
+    "scripts/ci/check_extraction_orphans.py": {
+        "tail": ("d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md",
+                 "readme/MANIFEST.md")},
+    "scripts/notebook_tools/README.md": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "scripts/notebook_tools/_archive/c786_insert_lean_descvisuelle.py": {
+        "tail": ("C:/dev/CoursIA-2-c786/MyIA.AI.Notebooks/SymbolicAI/Lean/"
+                 "assets/readme/MANIFEST.md",)},
+    "scripts/notebook_tools/check_prose_quantitative_claims.py": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "scripts/notebook_tools/detect_cjk_residue.py": {
+        "tail": ("GenAI/Image/02-Advanced/assets/readme/MANIFEST.md",)},
+    "scripts/notebook_tools/detect_manifest_field.py": {
+        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
+    "scripts/notebook_tools/detect_paragraph_length.py": {
+        "tail": ("assets/readme/MANIFEST.md",)},
+    "scripts/notebook_tools/tests/test_check_readme_series_form.py": {
+        "tail": ("MyIA.AI.Notebooks/Other/my_archive/README.md",)},
+    "scripts/notebook_tools/tests/test_detect_manifest_field.py": {
+        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
+    "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py": {
+        "basename": ("SL-01-LogicalLearning-Python.ipynb",
+                     "SL-02-KnowledgeBasedLearning-Python.ipynb")},
+    "scripts/tests/test_check_extraction_orphans.py": {
+        "tail": ("readme/MANIFEST.md", "d3/readme/MANIFEST.md")},
+    "scripts/tests/test_extraction_orphans_coverage.py": {
+        "tail": ("d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md",
+                 "readme/MANIFEST.md")},
+    # Le fichier de temoins de la regle : ses fixtures citent la queue.
+    "scripts/tests/test_extraction_orphans_mentions.py": {
+        "tail": ("/assets/readme/MANIFEST.md", "assets/readme/MANIFEST.md")},
+}
+
+
+def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
+    """Jetons de `form`, dans `consumer`, constates comme mentions GENERIQUES.
+
+    Une mention generique cite une queue partagee sans designer le fichier
+    deplace (motifs dans GENERIC_MENTIONS). L'organe ne la passe a
+    `occurrence_uncovered` que pour la forme concernee : un jeton inscrit pour
+    `tail` ne neutralise ni `path`, ni `relpath`, ni `basename`.
+    """
+    return frozenset(GENERIC_MENTIONS.get(consumer, {}).get(form, ()))
 
 
 # Deux classes de registres d'historique mesurees sur la tranche Geometry de
@@ -336,8 +400,11 @@ def is_historical_record(path: str, today: date) -> bool:
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus, ni, par chemin exact,
     le test de l'outil de renommage, le registre d'exemptions de cette garde
-    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES), ni les
-    mentions generiques d'une queue partagee (GENERIC_TAIL_MENTIONS).
+    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES).
+
+    Un fichier porteur d'une MENTION GENERIQUE d'une queue partagee n'est
+    PAS un registre : il reste un consommateur vivant, seule l'occurrence
+    est neutralisee (cf. neutralised_mentions, revue #32518).
 
     Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
     (cf. is_dated_results_artifact, qui recoit le jour courant -- injecte
@@ -354,7 +421,7 @@ def is_historical_record(path: str, today: date) -> bool:
         return True
     if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
         return True
-    return path in EXCLUDED_FILES or path in GENERIC_TAIL_MENTIONS
+    return path in EXCLUDED_FILES
 
 
 def notebook_living_text(blob: str) -> str:
@@ -465,7 +532,8 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                          tree_files: set[str], require_link: bool = False,
                          notebooks_relative: bool = False,
-                         live_tails: set[str] | None = None) -> bool:
+                         live_tails: set[str] | None = None,
+                         neutralised: frozenset[str] | None = None) -> bool:
     """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
 
     Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
@@ -509,6 +577,14 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     une citation qui a suivi son parent -- c'est la classe de defaut que
     l'organe existe pour attraper (temoin positif
     `test_baseline_racine_carnets_stale_signalee`).
+
+    neutralised (mentions generiques, revue #32518) : jetons de CETTE forme,
+    dans CE consommateur, constates comme cites sans designer le fichier
+    deplace (cf. GENERIC_MENTIONS). Une occurrence non couverte dont le jeton
+    y figure ne compte pas -- et lui seul : un jeton plus long qui porte la
+    queue (un lien complet vers la cible retiree) n'y figure pas et reste
+    signale. Le fichier n'est pas retire des consommateurs ; les autres
+    formes, les autres occurrences restent gardees.
     """
     start = 0
     while True:
@@ -531,6 +607,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
         if (not resolved and live_tails is not None and not notebooks_relative
                 and needle in live_tails):
             resolved = True
+        if not resolved and neutralised and token in neutralised:
+            start = j
+            continue
         if not resolved:
             return True
         start = j
