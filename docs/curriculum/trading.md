@@ -199,7 +199,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 26 | [ML-09b (Python) — Évaluer des détecteurs sur cinq…](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09b-TSAD-Benchmark-Flaws-Python.ipynb) | BETA | Oui |
 | 27 | [ML-09c — Matrix Profile multidimensionnel en C#](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb) | BETA | Oui |
 | 28 | [ML-09c : le Matrix Profile multidimensionnel, une…](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-Python.ipynb) | BETA | Oui |
-| 29 | [TP : Prevision des ventes d'assurance](../../MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb) | BETA | Oui |
+| 29 | [TP : Prevision des ventes d'assurance](../../MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb) | BETA | Oui |
 
 ## Probas (1 notebooks)
 
@@ -274,7 +274,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 16 | [DecInfer-07-Sequential : MDPs, Bandits et POMDPs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb) | BETA | Oui |
 | 17 | [DecInfer-07b-Preuves formelles — Indice de Gittins](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) | BETA | Oui |
 | 18 | [DecInfer-08-Thompson-Sampling : Bandits bayesiens par…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | BETA | Oui |
-| 19 | [DecInfer 09 — Théories de la décision face à un…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
+| 19 | [ReglesDeDecision-01b — Théories de la décision face à un…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
 | 20 | [DecPyMC-01-Utility-Foundations-Python : Axiomes et Fondements](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | BETA | Oui |
 | 21 | [DecPyMC-02-Utility-Money-Python : Utilite de l'Argent et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | BETA | Oui |
 | 22 | [DecPyMC-03-Multi-Attribute-Python : Utilite Multi-Attributs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | BETA | Oui |
@@ -292,10 +292,10 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Le théorème central limite, mesuré — C#](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb) | BETA | Oui |
-| 2 | [Le théorème central limite, mesuré](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb) | BETA | Oui |
-| 3 | [MCMC mesuré : Metropolis–Hastings et Gibbs en C#](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) | BETA | Oui |
-| 4 | [Le MCMC, mesuré — Metropolis–Hastings et Gibbs…](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb) | BETA | Oui |
+| 1 | [Le théorème central limite, mesuré — C#](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb) | BETA | Oui |
+| 2 | [Le théorème central limite, mesuré](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | BETA | Oui |
+| 3 | [MCMC mesuré : Metropolis–Hastings et Gibbs en C#](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) | BETA | Oui |
+| 4 | [Le MCMC, mesuré — Metropolis–Hastings et Gibbs…](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) | BETA | Oui |
 
 ## Probas/Infer (22 notebooks)
 
@@ -414,17 +414,17 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Kelly — compagnon C# du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-CSharp.ipynb) | BETA | Non |
-| 2 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Cotes-Dynamiques-CSharp.ipynb) | BETA | Non |
-| 3 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Cotes-Dynamiques-Python.ipynb) | BETA | Non |
-| 4 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-CSharp.ipynb) | BETA | Non |
-| 5 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-Python.ipynb) | BETA | Non |
-| 6 | [Kelly — compagnon natif (kernel Lean 4)](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Lean.ipynb) | BETA | Non |
-| 7 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Multi-Issue-CSharp.ipynb) | BETA | Non |
-| 8 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Multi-Issue-Python.ipynb) | BETA | Non |
-| 9 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Optimist-Bias-CSharp.ipynb) | BETA | Non |
-| 10 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Optimist-Bias-Python.ipynb) | BETA | Non |
-| 11 | [Kelly — compagnon Python du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Python.ipynb) | BETA | Non |
+| 1 | [Kelly — compagnon C# du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-CSharp.ipynb) | BETA | Non |
+| 2 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-CSharp.ipynb) | BETA | Non |
+| 3 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-Python.ipynb) | BETA | Non |
+| 4 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-CSharp.ipynb) | BETA | Non |
+| 5 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-Python.ipynb) | BETA | Non |
+| 6 | [Kelly — compagnon natif (kernel Lean 4)](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Lean.ipynb) | BETA | Non |
+| 7 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-CSharp.ipynb) | BETA | Non |
+| 8 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-Python.ipynb) | BETA | Non |
+| 9 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-CSharp.ipynb) | BETA | Non |
+| 10 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb) | BETA | Non |
+| 11 | [Kelly — compagnon Python du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb) | BETA | Non |
 
 ## QuantConnect/projects (46 notebooks)
 

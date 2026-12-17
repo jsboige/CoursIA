@@ -1,6 +1,6 @@
 # Regles vigilance G.1-G.9 — anti-complaisance (detail)
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 Résumé opérationnel : CLAUDE.md section G.
 
@@ -128,4 +128,10 @@ Ligne(s) 3 d'origine, verbatim :
 
 ```text
 Source : incidents 2026-05-07 (faux claim "MultiAgentSorryProver doesn't exist" alors qu'implemente dans `prover/agents.py`, `prover/workflow.py`, etc.) + 2026-04-24 (commit "Mathlib compilation fixes" remplace 9 preuves par `sorry`) + 2026-08-20 (issue **#11900** — picker remonte des EPICs dont le body est devenu **faux** post-resolution, narrow structurel persistant). Voir aussi [pr-review-discipline.md](pr-review-discipline.md), [anti-regression.md](anti-regression.md), [audit-reassessment.md](audit-reassessment.md), [docs/reference/picker-delaisse-detail.md](../../docs/reference/picker-delaisse-detail.md).
+```
+
+Tranche 5b (2026-12-15, base `220608ed958`) — la ligne 3 avant ce passage, verbatim :
+
+```text
+Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail.md](../../docs/reference/regles-vigilance-detail.md#slim-29600-verify-sources). Voir aussi [pr-review-discipline.md](pr-review-discipline.md), [anti-regression.md](anti-regression.md), [audit-reassessment.md](audit-reassessment.md), [docs/reference/picker-delaisse-detail.md](../../docs/reference/picker-delaisse-detail.md).
 ```

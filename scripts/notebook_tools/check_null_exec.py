@@ -58,7 +58,7 @@ from validate_pr_notebooks import (  # noqa: E402
 
 # Shared rename probe (#24068): a file staged as a pure rename was merely
 # MOVED, so it cannot have gained a null execution -- the cell it carries
-# pre-dates the move. Same family as #24039 (scripts/check_subprocess_encoding.py).
+# pre-dates the move. Same family as #24039 (scripts/ci/check_subprocess_encoding.py).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # T3-c (#25366) : probe git_index_renames reloge dans scripts/audit/.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
