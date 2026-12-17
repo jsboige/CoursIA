@@ -1,0 +1,652 @@
+- name: "GameTheory-17f-Market-to-Balance-Sheet C#"
+  family: "GameTheory/GameTheory-17-MultiAgent-RL"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Rust.ipynb
+  measures:
+    - id: menu_L_prime
+      description: "Cellule 3 : contrat L du menu séparateur : prime (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "L \\(risque faible\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "L \\(risque faible\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_L_sinistre
+      description: "Cellule 3 : contrat L du menu séparateur : sinistre espéré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_L_profit
+      description: "Cellule 3 : contrat L du menu séparateur : profit espéré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_L_eu
+      description: "Cellule 3 : contrat L du menu séparateur : utilité espérée de l'assuré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_L_option_exterieure
+      description: "Cellule 3 : contrat L du menu séparateur : option extérieure (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "L \\(risque faible\\)[\\s\\S]*?\\n0[ \\t]+(--?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "L \\(risque faible\\)[^\\n]*\\|\\s*(--?\\d+(?:\\.\\d+)?)[ \\t]*(?=\\n|\\Z)"
+          transform: "float"
+    - id: menu_H_prime
+      description: "Cellule 3 : contrat H du menu séparateur : prime (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "H \\(risque fort\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "H \\(risque fort\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_H_sinistre
+      description: "Cellule 3 : contrat H du menu séparateur : sinistre espéré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_H_profit
+      description: "Cellule 3 : contrat H du menu séparateur : profit espéré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_H_eu
+      description: "Cellule 3 : contrat H du menu séparateur : utilité espérée de l'assuré (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: menu_H_option_exterieure
+      description: "Cellule 3 : contrat H du menu séparateur : option extérieure (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "H \\(risque fort\\)[\\s\\S]*?\\n1[ \\t]+(--?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "H \\(risque fort\\)[^\\n]*\\|\\s*(--?\\d+(?:\\.\\d+)?)[ \\t]*(?=\\n|\\Z)"
+          transform: "float"
+    - id: chargement_L_theta
+      description: "Cellule 6 : type L : thêta (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_L_prime_pure
+      description: "Cellule 6 : type L : prime pure (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_L_chargement_max
+      description: "Cellule 6 : type L : chargement maximal (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_L_prime_max
+      description: "Cellule 6 : type L : prime maximale (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_H_theta
+      description: "Cellule 6 : type H : thêta (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_H_prime_pure
+      description: "Cellule 6 : type H : prime pure (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_H_chargement_max
+      description: "Cellule 6 : type H : chargement maximal (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: chargement_H_prime_max
+      description: "Cellule 6 : type H : prime maximale (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: textes_figure
+      description: "Cellule 9 : titre, légende et annotation de la courbe de crédibilité (K = 100.5, n* = 101 ans), remplacement texte de la figure"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la figure du carnet Python n'a pas de sortie texte"
+        rust:
+          cell: 9
+          pattern: "(Crédibilité\\ Bühlmann–Straub\\ \\(mélange\\ 70%\\ L\\ /\\ 30%\\ H\\)\\\nZ\\ =\\ n/\\(n\\+K\\),\\ K\\ =\\ 100\\.5\\\nZ\\ =\\ 0\\.5\\\nn\\*\\ =\\ 101\\ ans)"
+          transform: "text"
+    - id: courbe_tabulee
+      description: "Cellule 9 : facteur de crédibilité Z tous les dix ans, de 0 à 120 (déterministe), remplacement texte de la courbe tracée par le Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la figure du carnet Python n'a pas de sortie texte"
+        rust:
+          cell: 9
+          pattern: "(années\\ d'historique\\ n\\ \\|\\ facteur\\ de\\ crédibilité\\ Z\\\n0\\ \\|\\ 0\\.0000\\\n10\\ \\|\\ 0\\.0905\\\n20\\ \\|\\ 0\\.1659\\\n30\\ \\|\\ 0\\.2298\\\n40\\ \\|\\ 0\\.2846\\\n50\\ \\|\\ 0\\.3322\\\n60\\ \\|\\ 0\\.3738\\\n70\\ \\|\\ 0\\.4105\\\n80\\ \\|\\ 0\\.4431\\\n90\\ \\|\\ 0\\.4724\\\n100\\ \\|\\ 0\\.4987\\\n110\\ \\|\\ 0\\.5225\\\n120\\ \\|\\ 0\\.5441)"
+          transform: "text"
+    - id: credibilite_z_1
+      description: "Cellule 9 : facteur de crédibilité Z après 1 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n0[ \\t]+1[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "\\n1 \\| (-?\\d+(?:\\.\\d+)?) \\|"
+          transform: "float"
+    - id: credibilite_lecture_1
+      description: "Cellule 9 : lecture de Z après 1 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n0[ \\t]+1[ \\t]+0.010[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\n1 \\| 0.010 \\| ([^\\n]+)"
+          transform: "text"
+    - id: credibilite_z_3
+      description: "Cellule 9 : facteur de crédibilité Z après 3 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n1[ \\t]+3[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "\\n3 \\| (-?\\d+(?:\\.\\d+)?) \\|"
+          transform: "float"
+    - id: credibilite_lecture_3
+      description: "Cellule 9 : lecture de Z après 3 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n1[ \\t]+3[ \\t]+0.029[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\n3 \\| 0.029 \\| ([^\\n]+)"
+          transform: "text"
+    - id: credibilite_z_5
+      description: "Cellule 9 : facteur de crédibilité Z après 5 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n2[ \\t]+5[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "\\n5 \\| (-?\\d+(?:\\.\\d+)?) \\|"
+          transform: "float"
+    - id: credibilite_lecture_5
+      description: "Cellule 9 : lecture de Z après 5 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n2[ \\t]+5[ \\t]+0.047[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\n5 \\| 0.047 \\| ([^\\n]+)"
+          transform: "text"
+    - id: credibilite_z_10
+      description: "Cellule 9 : facteur de crédibilité Z après 10 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n3[ \\t]+10[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "\\n10 \\| (-?\\d+(?:\\.\\d+)?) \\|"
+          transform: "float"
+    - id: credibilite_lecture_10
+      description: "Cellule 9 : lecture de Z après 10 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n3[ \\t]+10[ \\t]+0.090[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\n10 \\| 0.090 \\| ([^\\n]+)"
+          transform: "text"
+    - id: credibilite_z_30
+      description: "Cellule 9 : facteur de crédibilité Z après 30 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n4[ \\t]+30[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "\\n30 \\| (-?\\d+(?:\\.\\d+)?) \\|"
+          transform: "float"
+    - id: credibilite_lecture_30
+      description: "Cellule 9 : lecture de Z après 30 an(s) (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\n4[ \\t]+30[ \\t]+0.230[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\n30 \\| 0.230 \\| ([^\\n]+)"
+          transform: "text"
+    - id: trajectoires_A
+      description: "Cellule 12 : surplus des chemins 0, 7, 42 et 133 du portefeuille A, identique de l'année 1 à l'année 10 (chemins ruinés puis gelés), remplacement texte de la figure"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la figure du carnet Python n'a pas de sortie texte"
+        rust:
+          cell: 12
+          pattern: "A pooling écrémé : prime moyenne, H restants\\nannées \\| chemin 0 \\| chemin 7 \\| chemin 42 \\| chemin 133\\n0 \\| 4\\.000 \\| 4\\.000 \\| 4\\.000 \\| 4\\.000\\n1 \\| (-?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)?)(?:\\n(?:[2-9]|10) \\| \\1){9}"
+          transform: "text"
+    - id: trajectoires_B
+      description: "Cellule 12 : surplus en fin d'année des chemins 0, 7, 42 et 133 du portefeuille B, onze rangées de quatre nombres (tirage StdRng, non comparé à la figure Python)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la figure du carnet Python n'a pas de sortie texte"
+        rust:
+          cell: 12
+          pattern: "B séparateur : prime par type \\+ chargement 30%\\nannées \\| chemin 0 \\| chemin 7 \\| chemin 42 \\| chemin 133\\n0 \\| 4\\.000 \\| 4\\.000 \\| 4\\.000 \\| 4\\.000(?:\\n(?:[1-9]|10) \\| -?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)? \\| -?\\d+(?:\\.\\d+)?){10}"
+          transform: "text"
+    - id: pool_A_prime
+      description: "Cellule 12 : portefeuille A : prime par tête (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_A_drift
+      description: "Cellule 12 : portefeuille A : drift mensuel (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_A_ruine
+      description: "Cellule 12 : fréquence de ruine du portefeuille A (1.000 des deux côtés) ; tolérance 0.01, soit quatre survivants sur 400 : aucun survivant observé sur 80 000 chemins de chaque générateur"
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)[\\s\\S]*?\\n0[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_A_surplus
+      description: "Cellule 12 : surplus final des survivants du portefeuille A : aucun survivant, NaN (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\n0[ \\t]+1\\.000[ \\t]+(NaN)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "A pooling écrémé \\(étape 3\\)[^\\n]*\\|\\s*(NaN)[ \\t]*(?=\\n|\\Z)"
+          transform: "text"
+    - id: pool_B_prime
+      description: "Cellule 12 : portefeuille B : prime par tête (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_B_drift
+      description: "Cellule 12 : portefeuille B : drift mensuel (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_B_ruine
+      description: "Cellule 12 : fréquence de ruine du portefeuille B (Python 0.077, Rust 0,068), tirage non reproductible ; tolérance 0.06 = trois écarts-types de la différence entre deux tirages indépendants de 400 chemins ; écart-type 0,014 de la fréquence de ruine, mesuré sur 200 graines de chaque générateur (moyennes 0,099 côté NumPy et 0,098 côté StdRng)"
+      tolerance: 0.06
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%[\\s\\S]*?\\n1[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: pool_B_surplus
+      description: "Cellule 12 : surplus final moyen des survivants du portefeuille B (Python 16.76, Rust 16,22), tirage non reproductible ; tolérance 1.25 = trois écarts-types de la différence entre deux tirages indépendants ; écart-type 0,30 (NumPy) et 0,28 (StdRng) du surplus final moyen, mesurés sur 200 graines de chaque générateur"
+      tolerance: 1.25
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\n1[ \\t]+0\\.077[ \\t]+(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "B séparateur \\+ η=30%(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_prime
+      description: "Cellule 15 : prime concurrentielle (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "prime concurrentielle β = θ̄[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "prime concurrentielle β = θ̄[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_lambda_plus
+      description: "Cellule 15 : coût espéré du segment plus (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "coût espéré du segment \\+ \\(λ₊\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "coût espéré du segment \\+ \\(λ₊\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_lambda_moins
+      description: "Cellule 15 : coût espéré du segment moins (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "coût espéré du segment − \\(λ₋\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "coût espéré du segment − \\(λ₋\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_profit_sans_test
+      description: "Cellule 15 : profit sans test (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "profit sans test \\(accepter tout\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "profit sans test \\(accepter tout\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_evsi
+      description: "Cellule 15 : EVSI du questionnaire (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "EVSI du questionnaire[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "EVSI du questionnaire[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_evpi
+      description: "Cellule 15 : EVPI (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "EVPI \\(test parfait, plafond\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "EVPI \\(test parfait, plafond\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: evsi_rendement
+      description: "Cellule 15 : rendement EVSI/EVPI (déterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "rendement du test \\(EVSI/EVPI\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "rendement du test \\(EVSI/EVPI\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
+          transform: "float"
+    - id: exercice_1
+      description: "Cellule 19 : message neutre du squelette de l'exercice 1 (le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 19
+          pattern: "(Exercice 1 à compléter[^\\n]+)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 21 : message neutre du squelette de l'exercice 2 (le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 21
+          pattern: "(Exercice 2 à compléter[^\\n]+)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 23 : message neutre du squelette de l'exercice 3 (le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 23
+          pattern: "(Exercice 3 à compléter[^\\n]+)"
+          transform: "text"
+    - id: exercice_4
+      description: "Cellule 25 : message neutre du squelette de l'exercice 4 (le squelette Python ne produit aucune sortie)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le squelette Python ne produit aucune sortie"
+        rust:
+          cell: 25
+          pattern: "(Exercice 4 à compléter[^\\n]+)"
+          transform: "text"
