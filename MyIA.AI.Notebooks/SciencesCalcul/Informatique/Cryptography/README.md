@@ -6,15 +6,15 @@ pagetitle: "Cryptography"
 
 # Cryptographie
 
-Protéger l'information : de la confiance dans un canal à la confiance devant un adversaire. La sous-série couvre, en C# / .NET BCL (0 NuGet), la chaîne complète — hacher et chiffrer, faire passer l'information d'un canal bruité à un canal adversarial, résister aux attaques avancées (chiffrement homomorphe, preuves à divulgation nulle), puis préparer le passage au post-quantique. C'est le pilier **sécurité** du hub [Information et calcul](../README.md) : ce qui fait qu'une information mesurée, codée et transformée reste **digne de confiance** sur le chemin.
+Protéger l'information : de la confiance dans un canal à la confiance devant un adversaire. La sous-série couvre, en C# / .NET BCL (0 NuGet), la chaîne complète — hacher et chiffrer, faire passer l'information d'un canal bruité à un canal adversarial, résister aux attaques avancées (chiffrement homomorphe, preuves à divulgation nulle), préparer le passage au post-quantique, puis mesurer, côté classique, la difficulté qui fonde la cryptographie à courbe elliptique. C'est le pilier **sécurité** du hub [Information et calcul](../README.md) : ce qui fait qu'une information mesurée, codée et transformée reste **digne de confiance** sur le chemin.
 
 ## Comment lire ce README
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
-- **Vous découvrez** : prenez les carnets par leur numéro. Le fil est un durcissement progressif de la confiance — les briques (01), l'adversaire (02), la donnée et le fait de l'avoir cachés (03), l'effondrement des fondations algébriques (04) — et chaque carnet s'appuie sur le précédent.
+- **Vous découvrez** : prenez les carnets par leur numéro. Le fil est un durcissement progressif de la confiance — les briques (01), l'adversaire (02), la donnée et le fait de l'avoir cachés (03), l'effondrement des fondations algébriques (04), puis la difficulté classique du logarithme discret, calculée et lue dans un énoncé de preuve formelle (05) — et chaque carnet s'appuie sur le précédent.
 - **Vous creusez une primitive** : la colonne « Ce qu'on y apprend » dit ce que chaque carnet établit, et la section « Approfondissements » dit où le fil s'approfondit — l'implémentation from-scratch en C# / BCL .NET, sans paquet NuGet.
-- **Vous cherchez la recherche en cours** : le carnet 04 prépare le passage au post-quantique (ce qui tombe sous l'algorithme de Shor, ce qui survit, la migration), et la section « Ponts » confronte ces primitives à un protocole déployé sur chaîne, où le vérificateur ne peut pas faire confiance au calculateur.
+- **Vous cherchez la recherche en cours** : le carnet 04 prépare le passage au post-quantique (ce qui tombe sous l'algorithme de Shor, ce qui survit, la migration) ; le carnet 05 lit une annonce de recherche récente — un algorithme sous-exponentiel pour le logarithme discret sur courbe elliptique, accompagné d'une preuve formelle — en séparant ce qui est prouvé de ce qui ne l'est pas ; et la section « Ponts » confronte ces primitives à un protocole déployé sur chaîne, où le vérificateur ne peut pas faire confiance au calculateur.
 
 ## Les carnets
 
@@ -24,10 +24,11 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | 02 | [Du canal bruité au canal adversarial](Cryptography-02-Du-Canal-Bruite-au-Canal-Adversarial-CSharp.ipynb) (#27127, #31580) | Le passage du bruit à l'adversaire : authentifier, détecter l'altération, ne plus supposer un canal bienveillant — puis la confidentialité **calculée** : bruiter la statistique au lieu de chiffrer | sur main |
 | 03 | [Chiffrement homomorphe et preuves ZK](Cryptography-03-Chiffrement-Homomorphe-et-Preuves-ZK-CSharp.ipynb) (#27235) | La crypto avancée : calculer sur des données chiffrées, prouver sans révéler | sur main |
 | 04 | [Le post-quantique](Cryptography-04-Post-Quantique-CSharp.ipynb) | Quand Shor casse RSA et ECC : ce qui tombe, ce qui survit, la migration vers la crypto post-quantique | sur main |
+| 05 | [Le logarithme discret sur courbes elliptiques](Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb) (#32504) | Ce que coûte le problème dont dépend l'ECC : balayage et baby-step giant-step calculés sur une courbe de jouet, puis lecture d'un énoncé Lean — ce qu'il prouve (un `∃ c`) et ce qu'il ne prouve pas (la constante `√12`) | sur main |
 
 ## Le fil
 
-Le fil de la sous-série est **le durcissement progressif de la confiance** : on part d'un canal que l'on suppose honnête (01, les briques), on lui adjoint un adversaire (02), on apprend à lui cacher à la fois la donnée et le fait de l'avoir (03), puis on se prépare au jour où les fondations algébriques d'aujourd'hui s'effondrent sous l'algorithme de Shor (04). Chaque carnet s'appuie sur le précédent et se lit par son numéro.
+Le fil de la sous-série est **le durcissement progressif de la confiance** : on part d'un canal que l'on suppose honnête (01, les briques), on lui adjoint un adversaire (02), on apprend à lui cacher à la fois la donnée et le fait de l'avoir (03), puis on se prépare au jour où les fondations algébriques d'aujourd'hui s'effondrent sous l'algorithme de Shor (04). Le carnet 05 prolonge le fil côté classique : il calcule ce que coûte le logarithme discret sur une courbe elliptique de jouet, puis lit une annonce d'algorithme sous-exponentiel et sa preuve formelle, en distinguant ce que Lean prouve — l'existence d'une constante — d'une valeur de constante qui reste conditionnelle. Chaque carnet s'appuie sur le précédent et se lit par son numéro.
 
 Le carnet 04 est le premier **relogé sous le hub** Information et calcul, le carnet 03 l'a rejoint, puis les carnets 01 et 02 les ont rejoints à leur tour.
 
@@ -35,7 +36,7 @@ Le carnet 04 est le premier **relogé sous le hub** Information et calcul, le ca
 
 La sous-série n'a **aucun palier lettré** : les carnets de la table sont les étapes du parcours principal, et l'approfondissement se joue à l'intérieur de chacun. Trois voies le portent.
 
-- **L'implémentation from-scratch.** Tout est écrit en C# / BCL .NET, sans paquet NuGet : les primitives sont construites à la main — Schnorr et RSA jouet avec leurs témoins négatifs, homomorphisme multiplicatif démontré par rejeu — plutôt qu'appelées d'une bibliothèque.
+- **L'implémentation from-scratch.** Tout est écrit en C# / BCL .NET, sans paquet NuGet : les primitives sont construites à la main — Schnorr et RSA jouet avec leurs témoins négatifs, homomorphisme multiplicatif démontré par rejeu, balayage et baby-step giant-step sur une courbe elliptique de jouet — plutôt qu'appelées d'une bibliothèque.
 - **Le relogement sous le hub.** Les carnets 04 puis 03 ont rejoint le hub [Information et calcul](../README.md), puis 01 et 02 à leur tour : la sous-série devient un pilier du hub au lieu d'un satellite.
 - **Le pont vers le déployé.** La section « Ponts » ci-dessous confronte les mêmes équations à un vérificateur qui ne peut pas faire confiance au calculateur : c'est l'approfondissement naturel de ce que les carnets construisent en jouet.
 
