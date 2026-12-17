@@ -1,0 +1,13 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: 66a4cc113f0693e50fe4b07865ae7db05b2feea8
+csharp_sha: 26d7942f0dfb4b71aa85041c2aca6b5b78b6e1f4
+content_python_sha: 5c2f656480a318abfec1414677c929e589a5047935d21a3077bb35fa710a9652
+content_csharp_sha: 82099425209a473c13532ffc01449749217ea4f6241fd3949293ccf3357b8bb6
+reason: 'Parite App-06 Demineur : figure SVG native ajoutee au twin C# (2 panneaux,
+  etat apres le premier clic (4,4) et plateau complet mines revelees), chiffres aux
+  couleurs classiques, 10 mines marquees X. Execution reelle du carnet C# sur le kernel
+  .net-csharp (12 cellules de code, 0 erreur). Faits mesures portes par le code (cellules
+  revelees, frontiere) et non figes dans la prose, conformement au garde prose-counts
+  (issue #9377). Le twin Python n''est pas touche.'
+audit_kind: manual
