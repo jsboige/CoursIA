@@ -31,8 +31,8 @@ def percolation(tmp_path: Path) -> Path:
         "Percolation-01-Supercritique-Python.ipynb",
         "Percolation-02-Lean.ipynb",
         "Percolation-03-Critique-Python.ipynb",
-        "Percolation-03b-Critique-L128-L256.ipynb",
-        "Percolation-03c-Critique-L512.ipynb",
+        "Percolation-03b-Critique-L128-L256-Python.ipynb",
+        "Percolation-03c-Critique-L512-Python.ipynb",
         "Percolation-04-Sharpness-Python.ipynb",
     ):
         (series / name).write_text("{}", encoding="utf-8")
@@ -68,8 +68,8 @@ def test_founding_case_19494_both_directions(percolation: Path) -> None:
     notebooks = list_series_notebooks(Path("Probas/Applications/Percolation"), percolation)
     findings = analyse(BODY_19494_ORIG, notebooks)
     verdicts = {f["notebook"]: f["verdict"] for f in findings}
-    assert verdicts.get("Percolation-03b-Critique-L128-L256") == "ON_DISK_NOT_CITED"
-    assert verdicts.get("Percolation-03c-Critique-L512") == "ON_DISK_NOT_CITED"
+    assert verdicts.get("Percolation-03b-Critique-L128-L256-Python") == "ON_DISK_NOT_CITED"
+    assert verdicts.get("Percolation-03c-Critique-L512-Python") == "ON_DISK_NOT_CITED"
     assert verdicts.get("Percolation-04-Sharpness-Lean") == "CITED_NOT_ON_DISK"
     assert len(findings) == 3
 
@@ -88,7 +88,7 @@ def test_substring_is_not_a_citation(percolation: Path) -> None:
     body = "Seul Percolation-03-Critique-Python est livre."  # ne cite pas 03b
     findings = analyse(body, notebooks)
     names = {f["notebook"] for f in findings if f["verdict"] == "ON_DISK_NOT_CITED"}
-    assert "Percolation-03b-Critique-L128-L256" in names
+    assert "Percolation-03b-Critique-L128-L256-Python" in names
 
 
 def test_prose_tokens_never_ghosts(percolation: Path) -> None:
@@ -133,7 +133,7 @@ def test_accent_fold_matches_both_directions(tmp_path: Path) -> None:
 def test_expect_suppresses_with_reason(percolation: Path) -> None:
     """04-Lean planifie : exemption avec motif, sortie 0."""
     body_file = percolation / "body.txt"
-    body_file.write_text(BODY_19494_ORIG + "\n03b et 03c cites aussi\nPercolation-03b-Critique-L128-L256 Percolation-03c-Critique-L512", encoding="utf-8")
+    body_file.write_text(BODY_19494_ORIG + "\n03b et 03c cites aussi\nPercolation-03b-Critique-L128-L256 Percolation-03c-Critique-L512-Python", encoding="utf-8")
     rc = main(
         [
             "--body-file", str(body_file),

@@ -240,10 +240,10 @@ class TestNegativeControls(unittest.TestCase):
         """
         para = (
             "Pour aller plus loin : la transition vers la dimension 2 est "
-            "mesuree dans [Percolation-03b-Critique-L128-L256.ipynb]"
-            "(Percolation-03b-Critique-L128-L256.ipynb), et l'effondrement "
-            "a la plus grande taille dans [Percolation-03c-Critique-L512.ipynb]"
-            "(Percolation-03c-Critique-L512.ipynb)."
+            "mesuree dans [Percolation-03b-Critique-L128-L256-Python.ipynb]"
+            "(Percolation-03b-Critique-L128-L256-Python.ipynb), et l'effondrement "
+            "a la plus grande taille dans [Percolation-03c-Critique-L512-Python.ipynb]"
+            "(Percolation-03c-Critique-L512-Python.ipynb)."
         )
         v = judge_passage(0, para)
         self.assertNotIn("lesson_tag", {n for n, _, _ in v.markers})
@@ -259,7 +259,7 @@ class TestNegativeControls(unittest.TestCase):
         """
         para = (
             "La lane a livre la tranche, voir "
-            "Percolation-03b-Critique-L128-L256.ipynb pour le compte rendu."
+            "Percolation-03b-Critique-L128-L256-Python.ipynb pour le compte rendu."
         )
         v = judge_passage(0, para)
         self.assertNotIn("lesson_tag", {n for n, _, _ in v.markers})
@@ -292,7 +292,7 @@ class TestNegativeControls(unittest.TestCase):
         derriere un nom de fichier -- l'ecart est assume, pas observe.
         """
         para = (
-            "Voir Percolation-03b-Critique-L128-L256.ipynb pour le detail : "
+            "Voir Percolation-03b-Critique-L128-L256-Python.ipynb pour le detail : "
             "nous appliquons les lecons L512 avant de livrer."
         )
         v = judge_passage(0, para)

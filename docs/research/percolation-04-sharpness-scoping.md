@@ -41,8 +41,8 @@ pour `p > p_c` et `n ≥ 1`, avec `c = c(d) > 0` une constante explicite.
 |--------|-------|--------------------------------|
 | `Percolation-01-Supercritique` | c.1089 canonisation | Mesure de `Φ(n) = P_p(n ≤ \|C_o\| < ∞)` sur tores carrés et hexagonaux, vitesse `Φ(n) ~ √n` en **deep supercritique** (`p = 0.7`) |
 | `Percolation-03-Critique-Python` | c.1104 exécution | Loi d'échelle finie au point critique, `p_c(L) → 1/2` monotone (convergence conforme) |
-| `Percolation-03b-Critique-L128-L256` | c.1105 extension | β/ν = 0.1065, τ' = 2.188 sur 6 L — convergence β/ν bloquée |
-| `Percolation-03c-Critique-L512` | c.1106 extension | β/ν = 0.1062, R²=0.977 sur 7 L — convergence asymptotique **structurellement bloquée** |
+| `Percolation-03b-Critique-L128-L256-Python` | c.1105 extension | β/ν = 0.1065, τ' = 2.188 sur 6 L — convergence β/ν bloquée |
+| `Percolation-03c-Critique-L512-Python` | c.1106 extension | β/ν = 0.1062, R²=0.977 sur 7 L — convergence asymptotique **structurellement bloquée** |
 
 **Continuité** : palier 4 exploite la convergence `p_c(L) → 1/2` (PASS conforme) du palier 03 pour **définir le paramètre de contrôle** `(p - p_c(L))` sans dépendre de la valeur exacte de `p_c(ℤ²) = 1/2`.
 
