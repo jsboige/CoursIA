@@ -12,7 +12,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "Solution trouvee en [^\\n]*:\\n(.*?)Solution valide"
           transform: digits
         rust:
@@ -34,7 +34,7 @@
       case_insensitive: true
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "Solution valide: (True|False)"
           transform: text
         rust:
