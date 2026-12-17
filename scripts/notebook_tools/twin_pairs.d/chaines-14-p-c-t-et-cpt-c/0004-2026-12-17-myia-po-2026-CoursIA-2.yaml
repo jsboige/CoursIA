@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA-2
+python_sha: 70bb8642aa40fdca1a3d526c023cc4ca359f0c04
+csharp_sha: d3c3b73c754ce2e54cd9bfefaa0d5bcc684f3a52
+content_python_sha: f6da5250025890d0102f036f6ffd7d400d6cb53caf912e1d4668dab3a52b3724
+content_csharp_sha: 636ecb7e3891b8178422e9ce3dff7f7f8f7b416c44a69416da571f615b6a0ec7
+reason: 'Relecture manuelle des deux notebooks complets : les deux cellules Markdown
+  ajoutees cote C# explicitent les resultats du noyau arithmetique et du releve final,
+  deja documentes cote Python. Comparaison firsthand des cellules, ordre des interpretations,
+  codes et sorties : le C# rattrape deux lectures manquantes; aucun code ni output,
+  et aucun contenu Python, n''a change.'
+audit_kind: manual
