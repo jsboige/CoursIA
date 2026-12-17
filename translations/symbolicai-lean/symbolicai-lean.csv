@@ -93513,13 +93513,13 @@ Trois faits sont établis par cette cellule, et ils conditionnent tout le reste 
 
 La cellule suivante demande à l'instrument de verdict ce qu'il sait **du moteur** : sa version, la présence du moteur Wolfram propriétaire, et la surface réellement exposée. On mesure l'outil avant de mesurer quoi que ce soit avec lui.
 ",,,,,,,,b998f83d63e4426e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,27bf3699,markdown,fr,85e0e065674a0aea,"## 2. Le moteur : surface réelle, verdict d'outil, contrôle de cohérence
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,27bf3699,markdown,fr,0e5b216b81b5aa20,"## 2. Le moteur : surface réelle, verdict d'outil, contrôle de cohérence
 
 Mesurer sur un outil suppose trois choses, dans cet ordre.
 
 **1. La surface réelle.** On ne demande pas au *module* ce que le moteur sait faire : on demande au module **et** à ses classes. L'API de `setreplace` vit sur la classe `HypergraphSystem` — `evolve`, `events`, `states_by_event`, `state_at_generation`, `replace_once`, `causal_graph_edges`, `tokens`, `final_state`… Une sonde qui ne lirait que `dir(module)` — quinze noms, dont les classes — rendrait un faux négatif sur toute capacité portée par une classe. L'instrument parcourt donc chaque surface et **rend son dénombrement**, pour que la lecture puisse vérifier ce qui a été regardé.
 
-**2. Le verdict d'outil.** Trois questions : le moteur propriétaire (Wolfram Engine) est-il présent sur cette machine ? l'alternative ouverte est-elle installée et invoquable ? et l'alternative a-t-elle la sémantique exacte de `SetReplace` ? L'instrument rend l'un des cinq verdicts de la règle SOTA et **n'arrondit pas la prémisse** : si le moteur propriétaire est là, le verdict est `SOTA-OK` ; sinon l'alternative ouverte rend `RECOVERABLE-LOCAL`, qui veut dire « l'outil réel est là et fonctionne, mais la voie propriétaire ne l'est pas ».
+**2. Le verdict d'outil.** Trois questions : le moteur propriétaire (Wolfram Engine) est-il présent sur cette machine ? l'alternative ouverte est-elle installée et invoquable ? et l'alternative a-t-elle la sémantique exacte de `SetReplace` ? L'instrument conclut sur l'outillage **sans arrondir la prémisse** : si le moteur propriétaire est là, c'est lui qui fait référence ; sinon l'alternative ouverte rend `RECOVERABLE-LOCAL`, qui veut dire « l'outil réel est là et fonctionne, mais la voie propriétaire ne l'est pas ».
 
 **3. Le contrôle de cohérence.** Avant toute mesure, on vérifie que le moteur fait bien ce que le modèle écrit. Le modèle attendu est écrit **à la main, avant l'exécution**, dans la constante `CALIBRATION` de l'instrument :
 
@@ -93530,7 +93530,7 @@ Mesurer sur un outil suppose trois choses, dans cet ordre.
 Un événement y consomme une arête et en produit deux, dont une vers un atome frais : après `n` événements, il y a donc `n + 1` arêtes et `n + 1` atomes. Ce sont des nombres **calculés de tête**, pas relus depuis la sortie. Si le moteur s'écarte de ce modèle, aucune mesure du carnet n'est produite : la suite est déclarée invalide.
 
 Le contrôle ne valide pas l'adéquation du modèle au moteur réel ; il valide la cohérence interne du moteur avec le modèle. C'est le contrôle négatif que la suite des sections donne au lecteur.
-",,,,,,,,85e0e065674a0aea,,,,,,,,,,,,,,,
+",,,,,,,,0e5b216b81b5aa20,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,5114b8c1,code,fr,18940dc7280e85cf,"import pli5_engine
 
 # --- 1. Surface reellement exposee -------------------------------------------
@@ -93558,18 +93558,18 @@ for point in controle['points']:
     print(f""  {marque} {point['events']} evenement(s) : {point['quantity']:6s} attendu {point['expected']}, obtenu {point['got']}"")
 print('Controle de coherence passe :', controle['passed'])
 ",,,,,,,,18940dc7280e85cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,26dacb84,markdown,fr,4128bde13d605215,"### Lecture du résultat — l'alternative ouverte est là, et elle est cohérente
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,26dacb84,markdown,fr,4e53817ed8a667a4,"### Lecture du résultat — l'alternative ouverte est là, et elle est cohérente
 
 Trois lectures, dans l'ordre où elles se décident.
 
 **La surface du moteur est plus large que le module, et l'instrument le montre.** Le module expose 15 noms ; la classe `HypergraphSystem` en expose **17** à elle seule, et les classes `Rule`, `Token`, `Event`, `Plot` en ajoutent d'autres. Une sonde limitée au module aurait conclu à tort que le moteur n'a pas d'API de graphe causal. Le dénombrement est rendu ligne par ligne, ce qui permet de vérifier *ce qui a été regardé* plutôt que de croire le verdict sur parole.
 
-**Le moteur propriétaire n'est pas sur cette machine.** La sonde cherche `wolframscript`, le noyau `WolframKernel` et le répertoire d'installation : les trois sont absents. L'alternative ouverte, elle, est installée (`setreplace` 0.2.0) et répond. L'instrument rend donc **`RECOVERABLE-LOCAL`**, et son motif le dit en clair : paquet MIT, sémantique `SetReplace` exacte, aucun moteur Wolfram requis. Ce verdict ne signifie pas « l'outil est faux » : il signifie que l'outil réel est présent et fonctionne, et que la voie propriétaire — qui demanderait un compte — ne l'est pas. C'est précisément la distinction que la règle SOTA impose : on n'écrit jamais `SOTA-OK` parce que le résultat nous arrange.
+**Le moteur propriétaire n'est pas sur cette machine.** La sonde cherche `wolframscript`, le noyau `WolframKernel` et le répertoire d'installation : les trois sont absents. L'alternative ouverte, elle, est installée (`setreplace` 0.2.0) et répond. L'instrument rend donc **`RECOVERABLE-LOCAL`**, et son motif le dit en clair : paquet MIT, sémantique `SetReplace` exacte, aucun moteur Wolfram requis. Ce verdict ne signifie pas « l'outil est faux » : il signifie que l'outil réel est présent et fonctionne, et que la voie propriétaire — qui demanderait un compte — ne l'est pas. C'est précisément la distinction que l'instrument applique : son verdict décrit l'outillage réellement présent, jamais ce que le résultat nous arrange.
 
 **L'absence d'énumération multiway dans le moteur est un fait, pas un soupçon.** La recherche de surface (sur le module et sur chaque classe, sur des fragments de noms comme `multiway`, `all_event`, `branchial`) ne trouve **rien**. En revanche `set_replace_all` est présent : le moteur sait rendre *tous* les états suivants distincts d'un état donné. La brique qui manque n'est donc pas la capacité d'énumérer — elle est l'énumération **multiway** proprement dite, celle qui ferait évoluer non pas un chemin unique mais l'arbre des corrélations. Le carnet construit cette énumération à la main en section 4, et c'est cette construction — et non le moteur — qui fournit le témoin négatif.
 
 **Le contrôle de cohérence passe sur les six points.** Pour `n` = 1, 2 et 3 événements, le moteur donne exactement `n + 1` arêtes et `n + 1` atomes, comme le modèle écrit à la main l'annonçait. Le moteur est donc cohérent avec le modèle ; les mesures qui suivent ont le droit d'exister.
-",,,,,,,,4128bde13d605215,,,,,,,,,,,,,,,
+",,,,,,,,4e53817ed8a667a4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,02875574,markdown,fr,9efb37cd91076aa0,"## 3. Le rejeu : 1500 événements sur l'étoile
 
 Le témoin du carnet est un rejeu **déterministe** de 1500 événements sur l'étoile à quatre feuilles, avec la règle de l'annonce. Cette longueur n'est pas arbitraire : elle est la même dans les trois instruments, et elle est assez longue pour que la structure causale soit non triviale, assez courte pour que le rejeu tienne en quelques secondes.
