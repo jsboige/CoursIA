@@ -53,6 +53,42 @@ def test_what_is_identified_depends_on_the_question() -> None:
         r.event_bounds({8})
 
 
+def test_exact_parity_reconstructs_but_pair_is_redundant() -> None:
+    r = extend_binary_triangle(*[(1, 1, 1, 1)] * 3)
+    assert r.with_probe({6, 7}, F(1, 4)) == r
+    with pytest.raises(ValueError):
+        r.with_probe({6, 7}, F(1, 3))
+    with pytest.raises(TypeError):
+        r.with_probe({7}, 0.1)
+    odd = {1, 2, 4, 7}
+    for q in (F(0), F(2, 7), F(1)):
+        result = r.with_probe(odd, q)
+        assert result.joint == tuple((q if i in odd else 1 - q) / 4 for i in range(8))
+        assert result.bounds == (q / 4, q / 4)
+        with pytest.raises(ValueError):
+            result.with_probe(odd, 1 - q)
+
+
+def test_all_event_probes_on_nonuniform_law() -> None:
+    # Oracle : partir d’une loi intérieure et perdre les triples, puis
+    # comparer la reconstruction aux masses initiales, sans invoquer _SIGNS.
+    counts = tuple(range(1, 9))
+    law = tuple(F(n, sum(counts)) for n in counts)
+    r = extend_binary_triangle(*project(counts))
+    assert r.bounds is not None and r.bounds[0] < law[7] < r.bounds[1]
+    redundant = 0
+    for mask in range(256):
+        atoms = {i for i in range(8) if mask & (1 << i)}
+        p = sum((law[i] for i in atoms), F(0))
+        result = r.with_probe(atoms, p)
+        if sum(i.bit_count() % 2 for i in atoms) * 2 == len(atoms):
+            assert result == r
+            redundant += 1
+        else:
+            assert result.joint == law
+    assert redundant == 70
+
+
 def test_marginal_mismatch_is_not_a_global_obstruction() -> None:
     r = extend_binary_triangle((1, 0, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0))
     assert r.mismatch == ('A', 0, 1)

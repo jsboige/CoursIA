@@ -41,6 +41,28 @@ class Extension:
         return min(left, right), max(left, right)
 
 
+    def with_probe(self, atoms: set[int], probability: Fraction) -> "Extension":
+        """Restreindre les lois par une probabilité exacte, pas un tirage.
+
+        Une sonde constante et cohérente ne change rien. Toute autre sonde
+        compatible fixe t : la famille a un seul paramètre. Une valeur
+        contradictoire ne correspond à aucune loi et lève ValueError.
+        """
+        if not isinstance(probability, Fraction):
+            raise TypeError("Probabilité rationnelle (Fraction) requise")
+        low, high = self.event_bounds(atoms)
+        if not low <= probability <= high:
+            raise ValueError("Probabilité incompatible avec les lois locales")
+        if low == high:
+            return self
+        assert self.joint is not None
+        slope = sum(_SIGNS[i] for i in atoms)
+        left = low if slope > 0 else high
+        delta = (probability - left) / slope
+        law = tuple(p + delta * sign for p, sign in zip(self.joint, _SIGNS))
+        return Extension(joint=law, bounds=(law[7], law[7]))
+
+
 _SIGNS = (-1, 1, 1, -1, 1, -1, -1, 1)
 
 
