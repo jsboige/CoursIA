@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: 484a1c8759a98eae727c6560e10a2a526726a911
+csharp_sha: dab29d06943c06d384c73e4fbe7ed41be5e39153
+content_python_sha: 6a270ff1d15abb8d571e29938291339fb9b1b99c50173e98dba77e549b92d3f6
+content_csharp_sha: 15decbee0b0149674a6da49c70f2486c91da555b5009a76fb36954b0633ddec2
+reason: 'Lecture manuelle des deux notebooks Python et C# : le lien de navigation
+  vers 03e est le seul changement de contenu de la paire; le code executable et les
+  sorties de parite restent inchanges.'
+audit_kind: manual

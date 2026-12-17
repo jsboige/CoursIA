@@ -72,7 +72,6 @@ import os
 import re
 import subprocess
 import sys
-from collections import Counter
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -107,6 +106,15 @@ try:
     import tapis_simple_texte
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_simple_texte
+
+try:
+    # L'alarme de monoculture (D.4 point 4, #29540 T3-b) : mesure, seuils,
+    # persistance. L'attribution des sieges reste le canon de ``seat_production``.
+    import tapis_alarme
+    import seat_production
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_alarme
+    from coordination import seat_production
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
@@ -211,7 +219,12 @@ def noter(etat: dict, pr: dict, maintenant: str) -> None:
         return
     cibles = service_effectif.noter(etat["par_issue"], pr)
     if cibles and quand >= plus_jours(maintenant, -RECENTES_J):
-        etat["recentes"][int(pr["number"])] = [quand, sorted(cibles)]
+        # Le siege de la fusion est garde pour l'alarme de monoculture
+        # (#29540, T3-b) : canon ``seat_production.pr_seat``, jamais devine.
+        # Les entrees de l'ancienne forme (2-tuplet) sont lues par
+        # ``tapis_alarme.mesurer`` (``sieges_inconnus``).
+        etat["recentes"][int(pr["number"])] = [quand, sorted(cibles),
+                                               seat_production.pr_seat(pr)]
 
 
 def _page(lire_page: LirePage, ordre: str, curseur: str | None) -> tuple[list[dict], dict]:
@@ -442,7 +455,7 @@ def lister_parents(taille: int = 100, pages_max: int = 20) -> dict[int, int] | N
 _Q_PRS = """query($o:String!,$r:String!,$a:String,$t:Int!){ repository(owner:$o,name:$r){
  pullRequests(states:%s, first:$t, after:$a, orderBy:{field:%s, direction:DESC}){
   pageInfo{ hasNextPage endCursor }
-  nodes{ number title body mergedAt updatedAt createdAt
+  nodes{ number title body mergedAt updatedAt createdAt headRefName author{login}
    closingIssuesReferences(first:10){ nodes{ number } } } } } }"""
 
 
@@ -581,18 +594,15 @@ def verifier_decision(prochain: str | None, cadence: int | None, consolidation: 
 
 # --- couverture : le tapis atteint-il les issues en souffrance ? ---------------
 
-def concentration(etat: dict, maintenant: str, heures: int = 24) -> dict:
-    """Les PR effectives fusionnees sur ``heures``, et les issues qui les concentrent."""
-    seuil = moins_heures(maintenant, heures)
-    compte: Counter = Counter()
-    total = 0
-    for quand, cibles in etat["recentes"].values():
-        if quand >= seuil:
-            total += 1
-            compte.update(cibles)
-    return {"heures": heures, "fusions": total,
-            "top": [{"numero": n, "fusions": k, "part": round(k / total, 2)}
-                    for n, k in compte.most_common(3)] if total else []}
+def concentration(etat: dict, maintenant: str, heures: int = 24,
+                  parents: dict[int, int | None] | None = None) -> dict:
+    """Les PR effectives fusionnees sur ``heures``, et les issues qui les concentrent.
+
+    La mesure et le verdict d'alarme vivent dans ``tapis_alarme`` (#29540, T3-b,
+    D.4 point 4) : les producteurs bonus sont retires du denominateur, et les
+    seuils top 1, top 10 et famille (parent EPIC) sont verifies.
+    """
+    return tapis_alarme.mesurer(etat["recentes"], maintenant, heures, parents)
 
 
 def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: list[dict],
@@ -626,7 +636,7 @@ def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: l
                            "erreur": etat["erreur"],
                            "non_exactes": sum(1 for it in actives
                                               if not historique_exact(etat, it))},
-            "monoculture": concentration(etat, maintenant),
+            "monoculture": concentration(etat, maintenant, parents=parents),
             "decisions": len(decisions), "cadences_sous_7j": courtes}
 
 
@@ -652,10 +662,20 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
              and not LABELS_URNE & set(it["labels_noms"])]
     exclus = {it["number"] for it in urne + pause}
     servables = [it for it in issues if it["number"] not in exclus]
+    # Alarme de monoculture (#29540, T3-b, D.4 point 4) : le tirage exclut
+    # l'issue ou la famille fautive du tirage precedent, jusqu'au retour sous le
+    # seuil. L'exclusion porte sur le tirage, jamais sur une fusion deja faite ;
+    # la mesure est re-faite a chaque tirage et persistee pour le suivant.
+    mesure = tapis_alarme.mesurer(etat["recentes"], maintenant, 24, parents)
+    inertees = tapis_alarme.charger(dossier)
+    exclues = set(inertees["issues"]) | set(tapis_alarme.membres_famille(
+        parents, inertees["familles"], [it["number"] for it in servables]))
+    candidats = [it for it in servables if it["number"] not in exclues]
     servis, conteneurs, retenues = ordonner(
-        servables, etat["par_issue"], n, n_conteneurs, decisions, maintenant,
+        candidats, etat["par_issue"], n, n_conteneurs, decisions, maintenant,
         exact=lambda it: historique_exact(etat, it),
         prs_ouvertes=index_prs_ouvertes(prs_ouvertes or []), parents=parents)
+    tapis_alarme.sauver(dossier, mesure, maintenant)
     urne.sort(key=lambda it: it.get("updatedAt") or "")
     non_echues = sum(1 for g in servis + conteneurs if not g["echue"])
     return {"tapis": "simple",
@@ -672,6 +692,12 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
             "pages_lues": pages, "parents": etat_parents,
             "prs_ouvertes": (f"{len(prs_ouvertes)} lues" if prs_ouvertes is not None
                              else "ILLISIBLES (non rendues a cote des grains)"),
+            "alarme": {"active": mesure["active"], "motifs": mesure["motifs"],
+                       "exclues": sorted(exclues), "heures": 24,
+                       "top1": mesure["top1"], "top10": mesure["top10"],
+                       "famille": mesure["famille"],
+                       "bonus_ecartes": mesure["bonus_ecartes"],
+                       "sieges_inconnus": mesure["sieges_inconnus"]},
             "couverture": couverture(servables, etat, retenues, servis, decisions, maintenant,
                                      parents),
             "grains": servis, "conteneurs": conteneurs,

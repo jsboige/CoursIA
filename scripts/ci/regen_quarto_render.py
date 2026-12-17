@@ -190,7 +190,7 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
-    "MyIA.AI.Notebooks/GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
     # Sondes d'outillage : reproduction du bug .NET #17361, smoke runtime.
     "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",
     "scripts/notebook_tools/verify_runtime_smoke.ipynb",
@@ -1083,7 +1083,9 @@ def _load_added_files(path: str | None) -> set[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Regenerate Quarto render list or check it for staleness."
+    )
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if _quarto.yml render list is stale")
     ap.add_argument("--check-readme-links", action="store_true",

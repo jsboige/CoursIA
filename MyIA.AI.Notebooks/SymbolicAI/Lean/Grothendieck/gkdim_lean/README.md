@@ -39,7 +39,7 @@ siblings `_en` restant découverts par les
 - [GROTH-07 — la capacité et le trou de Smoktunowicz](../GROTH-07-Capacity-Python.ipynb)
   (kernel Python 3) : la narration, la mesure de l'exposant, les exclusions successives,
   et le modèle fini de la capacité.
-- [GROTH-07b — compagnon natif](../GROTH-07-Capacity-Lean.ipynb)
+- [GROTH-07 Lean — compagnon natif](../GROTH-07-Capacity-Lean.ipynb)
   (kernel `lean4-wsl`) : les mêmes énoncés compilés, `#print axioms` et `#eval` in-kernel.
 
 ## Build

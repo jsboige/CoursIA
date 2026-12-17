@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Portage Infer.NET → Python — `MyIA.AI.Notebooks/Probas/`
 
@@ -73,7 +73,7 @@ Si un nouveau portage équivalent était à planifier aujourd'hui, l'estimer à 
 | Cible | Pattern | Exemple |
 |---|---|---|
 | Portage direct d'un notebook Infer | `PyMC-{N}-{Title}.ipynb` | `PyMC-02-Gaussian-Mixtures.ipynb` |
-| Track Decision Theory | `DecPyMC-{N}-{Title}.ipynb` | `DecPyMC-01-Utility-Foundations.ipynb` |
+| Track Decision Theory | `DecPyMC-{N}-{Title}.ipynb` | `DecPyMC-01-Utility-Foundations-Python.ipynb` |
 | Numéro non-Infer | Préfixe thématique | `Pyro_RSA_Hyperbole.ipynb` |
 
 **Nommage par concept, pas par source** : un `PyMC-11-Modeles-Hierarchiques.ipynb` est rangé par le concept qu'il couvre (modèles hiérarchiques), pas par le numéro du notebook Infer correspondant.
