@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 ## De quoi parle ce document
 
@@ -14,7 +14,7 @@ Il y a deux familles :
 | Famille | Artefacts | Générateur | Garde (détecteur) |
 | --- | --- | --- | --- |
 | Census Pyodide | `docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv` | `scripts/notebook_tools/pyodide_eligibility.py` | `scripts/ci/check_pyodide_census_fresh.py` |
-| Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py` | `scripts/lean/check_lean_derived_pages.py` |
+| Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py`, `scripts/lean/notebook_lake_map.py` | `scripts/lean/check_lean_derived_pages.py` |
 
 Les gardes ci-dessus ne **détectent** que : elles lisent la tête de la PR et
 ne voient jamais la fusion. Elles peuvent donc dire *« cette PR a rendu la page
@@ -137,7 +137,7 @@ Le cron est un job planifie (`.github/workflows/derived-pages-cron.yml`,
 
 1. **mesure** la derive avant de regenerer (la preuve quotee par la PR de
    livraison) ;
-2. **regenere** les cinq artefacts ;
+2. **regenere** les six artefacts ;
 3. **verifie** avec les deux organes de detection — la post-condition est que
    les deux rendent exit 0 sur l'arbre regenere. Un arbre regenere que les
    organes refusent fait echouer le job bruyamment, au lieu d'etre installe ;
@@ -187,6 +187,7 @@ python scripts/notebook_tools/pyodide_eligibility.py --format md \
 python scripts/lean/lean_theorem_duplicates.py --write
 python scripts/lean/lean_material_map.py --write
 python scripts/lean/lean_series_maturity.py --write
+python scripts/lean/notebook_lake_map.py --write
 ```
 
 Le geste a executer **quand la jambe de fraicheur rougit** depend de la
@@ -220,8 +221,8 @@ un budget deja serre (`lean_material_map.py --check` : 397 s, mesure du
 2026-11-16 sur ai-01 ; **621,8 s** mesuree firsthand sur cette lane le
 2026-11-30, historique complet).
 
-`lean_material_map.py` est le seul des trois generateurs a lire l'historique
-(`READS_HISTORY` dans `check_lean_derived_pages.py`) ; les deux autres lisent
+`lean_material_map.py` est le seul des quatre generateurs a lire l'historique
+(`READS_HISTORY` dans `check_lean_derived_pages.py`) ; les trois autres lisent
 l'arbre seul et seraient insensibles a la troncature.
 
 ### La duree du job
@@ -252,7 +253,8 @@ verifiable :
 | aucun declencheur `push:` | le cron ne rejoue ni sur `main` ni sur lui-meme |
 | le push ne vise que la branche de livraison | le `PR gate` requis interdit `main` |
 | mesure -> regeneration -> verification, dans cet ordre | la post-condition empeche d'installer une derive de notre propre fabrication |
-| les cinq artefacts et les quatre generateurs | le cron regenere bien les pages qu'il annonce |
+| tous les artefacts et tous les generateurs | le cron regenere bien les pages qu'il annonce |
+| chaque paire `(generateur, page)` de l'organe est regeneree et engagee | une page que la post-condition verifie sans que le cron la reecrive ferait echouer le job des qu'elle derive sur `main` (#24913) |
 | fermeture de la PR de livraison quand `main` est canonique | la file reste propre |
 | les trois permissions (`contents`, `pull-requests`, `actions`) | le bot ecrit, ouvre la PR, libere les runs |
 
@@ -289,3 +291,5 @@ propres tests dans `scripts/lean/tests/test_check_lean_derived_pages.py`.
   bascule des pages Lean dérivées est sa voie 2 appliquée à la famille Lean.
 - `docs/reference/pyodide-eligibilite.md` — le census lui-meme.
 - `docs/reference/lean-material-map.md` — la carte du materiel Lean.
+- `docs/reference/lean-notebook-lake-map.md` — la table carnet vers lake
+  (#24913), quatrieme page derivee de l'arbre Lean.
