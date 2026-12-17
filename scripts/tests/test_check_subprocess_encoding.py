@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "audit"))
 
 import check_subprocess_encoding as cse  # noqa: E402
@@ -437,8 +437,9 @@ def real_git_repo(tmp_path):
 
     root = tmp_path / "repo"
     (root / "scripts" / "audit").mkdir(parents=True)
-    scripts = Path(cse.__file__).parent
-    shutil.copy2(scripts / "check_subprocess_encoding.py", root / "scripts")
+    (root / "scripts" / "ci").mkdir(parents=True)
+    scripts = Path(cse.__file__).parent.parent
+    shutil.copy2(scripts / "ci" / "check_subprocess_encoding.py", root / "scripts" / "ci")
     shutil.copy2(scripts / "audit" / "git_index_renames.py", root / "scripts" / "audit")
 
     def git(*args):
@@ -458,7 +459,7 @@ def real_git_repo(tmp_path):
 def _run_real_cli(root, base="origin/main", cwd=None):
     import os
     import subprocess
-    return subprocess.run([sys.executable, str(root / "scripts/check_subprocess_encoding.py"),
+    return subprocess.run([sys.executable, str(root / "scripts/ci/check_subprocess_encoding.py"),
                            "--base", base], cwd=cwd or root, capture_output=True,
                           env={**os.environ, "PYTHONIOENCODING": "utf-8:surrogateescape"},
                           encoding="utf-8", errors="replace", check=False)

@@ -54,6 +54,30 @@ def test_app_de_lane_identite_lane():
     assert verdict == "IDENTITE-LANE"
 
 
+def test_app_de_lane_rendue_par_le_client_est_une_identite_de_lane():
+    """Le client `gh` rend une App de siege sous la forme `app/<slug>`.
+
+    Mesure du 16/12 (#32416) : `gh pr view 32415 --json author` rend
+    `{"is_bot": true, "login": "app/coursia-lane-po-2027"}`, la forme
+    REST du meme auteur etant `coursia-lane-po-2027[bot]`. Sans
+    normalisation, la PR conforme de la lane est classee
+    IDENTITE-INCONNUE : un faux ecart sur chaque PR qui applique la
+    regle 10 de `docs/reference/git-workflow-detail.md` (#31403).
+    """
+    verdict, _ = organ.classify(
+        "app/coursia-lane-po-2026", _body("myia-po-2026:CoursIA")
+    )
+    assert verdict == "IDENTITE-LANE"
+
+
+def test_app_dune_autre_lane_rendue_par_le_client_est_un_constat():
+    """La meme normalisation doit rendre AUTRE-LANE, pas un faux vert."""
+    verdict, _ = organ.classify(
+        "app/coursia-lane-po-2028", _body("myia-po-2026:CoursIA")
+    )
+    assert verdict == "AUTRE-LANE"
+
+
 def test_login_partage_avec_tag_de_lane_est_un_constat():
     verdict, lines = organ.classify("jsboige", _body("myia-po-2025:CoursIA-2"))
     assert verdict == "SHARED-LOGIN"
