@@ -76,7 +76,7 @@ Les consommateurs sont mesurés par `grep -rlE "localhost:PORT"` sur
 | [comfyui-qwen](../services/comfyui-qwen/) | 8188 | GPU | GenAI GenAIEnv-00-1-Environment-Setup-Python, GenAIEnv-00-5-ComfyUI-Local-Test-Python |
 | [comfyui-video](../services/comfyui-video/) | 8189 | GPU | GenAI 00-1, Video Video-02-3-Wan-Video-Generation-Python |
 | orchestrator : flux-1-dev / stable-diffusion-35 / comfyui-workflows | 8189 / 8190 / 8191 | GPU | via la passerelle orchestrator |
-| [whisper-api](../services/whisper-api/) | 8190 | GPU | GenAI 00-1, Audio Audio-04-13-Audiobook-FishAudio-S2Pro-Python |
+| [whisper-api](../services/whisper-api/) | 8190 | GPU | GenAI 00-1, Audio Audio-04-13-Audiobook-Agentique-Python |
 | [tts-api](../services/tts-api/) (kokoro) | 8191 | GPU | Audio Audio-04-10-Annotation-Prosodique-Python, Audio-04-11-Generation-TTS-Python |
 | [musicgen-api](../services/musicgen-api/) | 8192 | GPU | aucun consommateur mesuré |
 | [demucs-api](../services/demucs-api/) | 8193 | GPU | aucun consommateur mesuré |

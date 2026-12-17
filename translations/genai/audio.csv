@@ -20976,20 +20976,20 @@ La synthèse a été exécutée avec le modèle **gratuit** `fish-audio/s2.1-pro
 - La section 10 mesure la mélodie sur des signaux synthétiques : elle ne mesure pas encore l'effet des annotations sur une voix TTS réelle.
 - La validation par synthèse porte sur 6 extraits (3 segments × 2 syntaxes) au modèle gratuit, sans référence de voix : elle prouve que les balises ne sont pas prononcées, pas que chaque personnage est distingué.
 - Les mesures de la section 10 dépendent de la version de librosa : la 0.11.0 reproduit exactement les valeurs commentées, la 1.0.0 donne 17,4 notes effectives au lieu de 17,8 pour la mélodie (verdicts inchangés).",,,,,,,,26b7f0285422eadd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,ab3609d0,markdown,fr,3f48d6e445118a52,"# P4 — Generation TTS pour Audiobook
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,ab3609d0,markdown,fr,0d12abbd4f73e353,"# P4 — Generation TTS pour Audiobook
 
 **Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [Suivant >>](Audio-04-12-Compilation-Audio-Python.ipynb)
 
 Ce carnet transforme les annotations prosodiques P3 et la configuration vocale P2 en fichiers audio pour le texte, puis exporte les métadonnées de génération. Kokoro TTS sert à la démonstration et FishAudio S2-Pro à la production.
 
-Le **capstone** de la chaîne est [04-13](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) : il couvre l'architecture, rejoue P4 et P5 et la validation de bout en bout, sur le cas FishAudio S2-Pro.
+Le **capstone** de la chaîne est [04-13](Audio-04-13-Audiobook-Agentique-Python.ipynb) : il couvre l'architecture, rejoue P4 et P5 et la validation de bout en bout, sur le cas FishAudio S2-Pro.
 ## Objectifs
 
 1. Charger les annotations prosodiques P3 et la configuration vocale P2
 2. Mapper chaque segment au bon modèle/voix TTS
 3. Generer les fichiers audio pour les 342 segments du texte
 4. Exporter les metadonnees de generation (durées, tailles, paths)
-",,,,,,,,3f48d6e445118a52,,,,,,,,,,,,,,,
+",,,,,,,,0d12abbd4f73e353,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,c84ee935,code,fr,dcf1852d92adec3c,"# Import guards - availability flags for external dependencies
 
 try:
@@ -22441,9 +22441,9 @@ def generate_comparison_report(kokoro_segs, fish_segs):
     return """"  # TODO etudiant
 
 print(""Exercice a completer"")",,,,,,,,84dbf3a5ad2da324,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,6534c65c,markdown,fr,3a7fbd8a76d2cbb3,"# P5 — Compilation Audio pour Audiobook
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,6534c65c,markdown,fr,2c06ae96382a96a0,"# P5 — Compilation Audio pour Audiobook
 
-**Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-11-Generation-TTS-Python.ipynb) | [Suivant >>](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb)
+**Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-11-Generation-TTS-Python.ipynb) | [Suivant >>](Audio-04-13-Audiobook-Agentique-Python.ipynb)
 
 Ce carnet assemble les segments MP3 produits en P4, applique des transitions et normalise le volume, puis exporte l’audiobook et son manifest JSON. Les contrôles portent sur la durée, le clipping et les niveaux audio.
 
@@ -22454,7 +22454,7 @@ Ce carnet assemble les segments MP3 produits en P4, applique des transitions et 
 3. Normaliser le volume global
 4. Exporter l'audiobook final + manifest JSON
 5. Vérifier la qualité audio (durée, clipping, niveaux)
-",,,,,,,,3a7fbd8a76d2cbb3,,,,,,,,,,,,,,,
+",,,,,,,,2c06ae96382a96a0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,c3bee5ce,code,fr,7e1fc70bca3304c3,"import json
 import os
 import struct
@@ -22914,7 +22914,7 @@ superieure avec les 15000+ tags expressifs (`[whisper]`, `[shout]`, `[cold]`, et
 - Jingles/musique d'ambiance entre chapitres
 - Variation de vitesse par type de segment (narration vs dialogue)
 - Stereo spatial pour separer narrateur et personnages",,,,,,,,08d64f26aa33a4d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,c96aaa95,markdown,fr,7bbcaea052504c7f,"# Audiobook Agentique avec FishAudio S2-Pro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,c96aaa95,markdown,fr,7bbcaea052504c7f,"# Audiobook Agentique avec FishAudio S2-Pro
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications avancees  
@@ -22940,7 +22940,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-12-Compilation-Audio-Python.ipynb) | [Suivant >>](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb)
 **Chaîne audiobook dont ce carnet est le capstone** : [P0 04-7](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [P1 04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) | [P2 04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [P3 04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [P4 04-11](Audio-04-11-Generation-TTS-Python.ipynb) | [P5 04-12](Audio-04-12-Compilation-Audio-Python.ipynb)",,,,,,,,7bbcaea052504c7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,893e7da1,code,fr,671eed226147ba9b,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,893e7da1,code,fr,671eed226147ba9b,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""
@@ -22966,11 +22966,11 @@ fishaudio_reference_ids = {
 generate_audio = True
 save_audio_files = True
 ",,,,,,,,671eed226147ba9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,933bd52b,code,fr,29efd7c63b6ebd56,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,933bd52b,code,fr,29efd7c63b6ebd56,"# Parameters
 BATCH_MODE = True
 skip_widgets = True",,,,,,,,29efd7c63b6ebd56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,b3321b3d,markdown,fr,b77f364784c0b0ab,Les paramètres du notebook sont configures. Les cellules suivantes chargent les bibliothèques et verifient la disponibilite des services.,,,,,,,,b77f364784c0b0ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,6544f387,code,fr,80f9ce5114e94b0a,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,b3321b3d,markdown,fr,b77f364784c0b0ab,Les paramètres du notebook sont configures. Les cellules suivantes chargent les bibliothèques et verifient la disponibilite des services.,,,,,,,,b77f364784c0b0ab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,6544f387,code,fr,80f9ce5114e94b0a,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -23022,7 +23022,7 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode : {notebook_mode}"")
 print(f""Demo segments : {demo_segment_start}-{demo_segment_end}"")
 print(f""Sortie : {OUTPUT_DIR}"")",,,,,,,,80f9ce5114e94b0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,4f62e979,markdown,fr,61fbcfe30aaa91da,"Les bibliothèques sont chargees et le module v4 est detecte. Verifions maintenant la disponibilite des services Docker (FishAudio S2-Pro et Whisper STT).
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,4f62e979,markdown,fr,61fbcfe30aaa91da,"Les bibliothèques sont chargees et le module v4 est detecte. Verifions maintenant la disponibilite des services Docker (FishAudio S2-Pro et Whisper STT).
 
 ***
 
@@ -23068,7 +23068,7 @@ boule_de_suif_full.txt (texte source)
 ```
 
 **Leçon critique (WER #1277/#1485)** : FishAudio S2-Pro *vocalise* le texte libre entre crochets au lieu de l'interpreter comme instruction vocale. Seuls les 29 tags officiels sont traites comme commandes de prosodie. Ce pipeline utilise exclusivement ces tags officiels.",,,,,,,,61fbcfe30aaa91da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,6997d88d,code,fr,a7523d306bb065d1,"# Verification des services Docker
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,6997d88d,code,fr,a7523d306bb065d1,"# Verification des services Docker
 import requests as req
 
 print(""VERIFICATION DES SERVICES"")
@@ -23132,7 +23132,7 @@ else:
     print(f""Services manquants : {', '.join(missing)}"")
     print(""Certaines sections seront executees en mode demonstration"")
 ",,,,,,,,a7523d306bb065d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,e79536ae,markdown,fr,c5eb942398e0b33b,"### Interprétation : Vérification des services
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,e79536ae,markdown,fr,c5eb942398e0b33b,"### Interprétation : Vérification des services
 
 | Service | Port | Utilite dans le pipeline |
 |---------|------|--------------------------|
@@ -23149,7 +23149,7 @@ Si un service est indisponible, les sections correspondantes fonctionneront en m
 FishAudio S2-Pro supporte 29 balises de prosodie officielles, placees entre crochets `[...]` dans le texte. Ces balises controlent la respiration, les reactions vocales, le rythme, le style vocal et les emotions du narrateur.
 
 **Attention** : Toute balise non reconnue (texte libre) sera **vocalisee** litteralement par le modèle, pas interpretee comme instruction. C'est la leçon critique apprise lors de la validation WER (issues #1277, #1485).",,,,,,,,c5eb942398e0b33b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,6ade1247,code,fr,192bc2a67456a257,"# Les 29 balises de prosodie officielles FishAudio S2-Pro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,6ade1247,code,fr,192bc2a67456a257,"# Les 29 balises de prosodie officielles FishAudio S2-Pro
 from v4.schemas import ALL_PROSODY_TAGS, ProsodyTag
 
 # Categorisation des tags
@@ -23195,7 +23195,7 @@ if uncategorized:
     print(f""Tags non catégorisés : {uncategorized}"")
 else:
     print(f""Tous les {len(ALL_PROSODY_TAGS)} tags sont couverts."")",,,,,,,,192bc2a67456a257,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,bb8bd2c3,markdown,fr,ddcaa569b4d525fa,"### Interprétation : Balises de prosodie
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,bb8bd2c3,markdown,fr,ddcaa569b4d525fa,"### Interprétation : Balises de prosodie
 
 | Catégorie | Nombre | Usage typique audiobook |
 |-----------|--------|------------------------|
@@ -23215,7 +23215,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 ## Section 3 : Annotation prosodique (P4) sur un extrait de demonstration
 
 Cette section execute la phase P4 (annotation prosodique) sur un extrait court de ""Boule de Suif"". Le LLM analyse chaque segment et insere les balises de prosodie appropriees dans le texte.",,,,,,,,ddcaa569b4d525fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,aa5a4c14,markdown,fr,f9c185f1bd43d48d,"### Exercice : Detecteur de balises non-officielles
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,aa5a4c14,markdown,fr,f9c185f1bd43d48d,"### Exercice : Detecteur de balises non-officielles
 
 **Durée estimee :** 10-15 minutes
 
@@ -23229,7 +23229,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 
 **Indice :** `re.findall(r'\[([^\]]+)\]', text)` extrait le contenu de toutes les balises
 **Indice :** ALL_PROSODY_TAGS est un set Python, la recherche est en O(1)",,,,,,,,f9c185f1bd43d48d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,e88f43ca,code,fr,88af9eacacedfa3a,"# TODO etudiant : detecteur de balises non-officielles
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,e88f43ca,code,fr,88af9eacacedfa3a,"# TODO etudiant : detecteur de balises non-officielles
 # Etape 1 : Les 29 tags officiels sont dans ALL_PROSODY_TAGS (deja importe)
 # Etape 2 : Ecrire la fonction de detection
 def detect_unofficial_tags(annotated_text, official_tags):
@@ -23242,7 +23242,7 @@ test_text = ""[pause] Il dit bonjour [speaking softly] puis [sigh] partit [whisp
 # TODO etudiant : appeler detect_unofficial_tags et afficher les resultats
 
 print(""Exercice a completer"")",,,,,,,,88af9eacacedfa3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,e40c14a8,code,fr,e75492fdfeea2831,"# P4 : Annotation prosodique sur un extrait de demonstration
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,e40c14a8,code,fr,e75492fdfeea2831,"# P4 : Annotation prosodique sur un extrait de demonstration
 from v4.p4_annotation import load_inputs, annotate_batch
 
 print(""P4 : ANNOTATION PROSODIQUE"")
@@ -23282,7 +23282,7 @@ if openai_ok and generate_audio:
 else:
     print(""\nAnnotation sautee (OpenAI indisponible ou generate_audio=False)"")
     print(""Les segments seront utilises sans annotation prosodique."")",,,,,,,,e75492fdfeea2831,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,ba1f2018,markdown,fr,df9f8480e9711f92,"### Interprétation : Annotation prosodique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,ba1f2018,markdown,fr,df9f8480e9711f92,"### Interprétation : Annotation prosodique
 
 | Aspect | Observation | Remarque |
 |--------|------------|----------|
@@ -23301,7 +23301,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 ## Section 4 : Generation TTS avec FishAudio S2-Pro (P5)
 
 FishAudio S2-Pro est un modèle TTS qui supporte le clonage vocal a partir de references audio courtes (3-10 secondes). Chaque personnage a une voix de reference unique, et les balises de prosodie sont incluses directement dans le texte a synthetiser.",,,,,,,,df9f8480e9711f92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,f44bc470,code,fr,c02bcd53c7ea8de6,"# P5 : Generation TTS avec FishAudio S2-Pro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,f44bc470,code,fr,c02bcd53c7ea8de6,"# P5 : Generation TTS avec FishAudio S2-Pro
 from v4.p5_tts import _compose_tts_text
 from v4.fishaudio_client import fishaudio_tts, audio_duration_mp3
 from v4.p1_voice_cloning import SPEAKER_TO_VOICE
@@ -23367,7 +23367,7 @@ if annotated and fishaudio_ok and generate_audio:
             print(f""{r['seg_index']:<4} {r['speaker']:<20} {r['duration_s']:<10.1f} {r['tts_text_preview']}"")
 else:
     print(""Generation TTS sautee (services indisponibles ou pas de segments annotes)"")",,,,,,,,c02bcd53c7ea8de6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,ecdccdd6,markdown,fr,a42b23bdc59f5ef0,"### Interprétation : Generation TTS
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,ecdccdd6,markdown,fr,a42b23bdc59f5ef0,"### Interprétation : Generation TTS
 
 | Aspect | Observation | Remarque |
 |--------|------------|----------|
@@ -23383,7 +23383,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 ## Section 5 : Validation WER avec Whisper (P7)
 
 La validation WER (Word Error Rate) mesure la fidelite de la synthese vocale. On transcrit l'audio genere via Whisper, puis on compare avec le texte de reference via la distance de Levenshtein mot a mot. Un WER <= 15% est considere comme acceptable pour un audiobook.",,,,,,,,a42b23bdc59f5ef0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,577bb3cd,code,fr,d3ddcc2d0a27a941,"# P7 : Validation WER avec Whisper
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,577bb3cd,code,fr,d3ddcc2d0a27a941,"# P7 : Validation WER avec Whisper
 import requests as req
 
 def normalize_text(t):
@@ -23480,7 +23480,7 @@ else:
     print(""\nResultats de reference (validation complete sur 385 segments) :"")
     print(""  Act 1 (segments 0-20) : 76.2% pass rate, WER moyen 12.07%"")
     print(""  Act 2 (segments 70-90) : en cours de validation"")",,,,,,,,d3ddcc2d0a27a941,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,80b4b1b1,markdown,fr,a25a59a6269baedc,"### Exercice : Analyser la sensibilite du seuil WER
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,80b4b1b1,markdown,fr,a25a59a6269baedc,"### Exercice : Analyser la sensibilite du seuil WER
 
 **Durée estimee :** 15-20 minutes
 
@@ -23495,7 +23495,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 **Indice :** Utilisez des données simulees : [0.05, 0.12, 0.08, 0.22, 0.15, 0.31, 0.10, 0.18, 0.07, 0.25]
 **Indice :** Le pass_rate = count(wer <= threshold) / total_segments
 **Indice :** Matplotlib pour la courbe, plt.axvline() pour marquer le seuil actuel",,,,,,,,a25a59a6269baedc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,28be5e4f,code,fr,70859caa2190530c,"# TODO etudiant : analyser la sensibilite du seuil WER
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,28be5e4f,code,fr,70859caa2190530c,"# TODO etudiant : analyser la sensibilite du seuil WER
 # Etape 1 : Definir les seuils a tester
 thresholds = None  # TODO etudiant : liste de seuils en decimal (0.05, 0.10, ...)
 # Etape 2 : Donnees simulees de WER pour 10 segments
@@ -23504,7 +23504,7 @@ simulated_wers = None  # TODO etudiant : liste de WER en decimal
 pass_rates = None  # TODO etudiant : liste de pass rates
 
 print(""Exercice a completer"")",,,,,,,,70859caa2190530c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,436d6b0b,markdown,fr,f61a495cb3589cd5,"### Interprétation : Validation WER
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,436d6b0b,markdown,fr,f61a495cb3589cd5,"### Interprétation : Validation WER
 
 | Aspect | Observation | Remarque |
 |--------|------------|----------|
@@ -23547,7 +23547,7 @@ comme des commandes de prosodie ; tout texte libre est prononce mot a mot (incid
 La cellule suivante affiche l'état de l'artifact et la mesure live commitee ; les
 résultats etendus ne sont pas disponibles dans ce carnet.
 ",,,,,,,,f61a495cb3589cd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,61193934,code,fr,3f3cbacc822f391a,"# Resultats de la validation WER (mesures reelles : artifact + execution fraiche)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,61193934,code,fr,3f3cbacc822f391a,"# Resultats de la validation WER (mesures reelles : artifact + execution fraiche)
 print(""RESULTATS VALIDATION WER"")
 print(""="" * 50)
 
@@ -23586,7 +23586,7 @@ print(""non reproduit. Le mecanisme -- les tags/texte libres sont vocalises par 
 print(""et font exploser le WER via des insertions -- est visible dans les segments"")
 print(""WER>100% : la transcription contient la direction de jeu pronouncee mot a mot."")
 ",,,,,,,,3f3cbacc822f391a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,ab24087a,markdown,fr,1e3f781d0b3a8568,"### Interprétation : Résultats complets
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,ab24087a,markdown,fr,1e3f781d0b3a8568,"### Interprétation : Résultats complets
 
 La cellule de résultats indique que l'artifact `verification_transcript.json` est
 absent ; aucune mesure etendue n'est donc disponible dans ce carnet.
@@ -23629,7 +23629,7 @@ dans le texte ; leur impact sur le WER reste a mesurer avec les transcriptions.
 - Paralleliser la generation TTS avec `asyncio` pour accelerer le pipeline
 - Ajouter une passe de normalisation audio (loudness, EQ) avant compilation
 - Explorer les modèles de musique Ace-Step pour generer des jingles entre les chapitres",,,,,,,,1e3f781d0b3a8568,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,2c637c37,markdown,fr,7e684bff023b0331,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,2c637c37,markdown,fr,7e684bff023b0331,"***
 
 ## Exercice : Explorer l'impact des balises de prosodie sur la qualité TTS
 
@@ -23648,7 +23648,7 @@ Comparer la qualité audio d'un segment avec et sans balises de prosodie, en mes
 - Utilisez `_compose_tts_text()` pour preparer le texte annote
 - Les balises `[pause]` et `[sigh]` sont les plus impactantes pour la narration
 - Comparez les spectrogrammes si vous avez `librosa` installe",,,,,,,,7e684bff023b0331,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,e94899fa,code,fr,840d12beb962ca33,"# TODO: Choisir un segment du pipeline et generer deux versions
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,e94899fa,code,fr,840d12beb962ca33,"# TODO: Choisir un segment du pipeline et generer deux versions
 # Indice: Utilisez load_inputs() pour acceder aux segments existants
 # Indice: Comparez avec/sans balises [pause], [sigh], [whispering]
 
@@ -23666,7 +23666,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 # Indice: display(Audio(filename=path1)) puis display(Audio(filename=path2))
 
 print(""Exercice a completer"")",,,,,,,,840d12beb962ca33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb,6d84ecc4,markdown,fr,4bc769d7f8bcf95c,"### Critères de succès
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,6d84ecc4,markdown,fr,4bc769d7f8bcf95c,"### Critères de succès
 - [ ] Segment choisi (100-300 caractères, avec emotion contextuelle)
 - [ ] Version brute generee (sans balises)
 - [ ] Version annotee generee (avec 1-3 balises officielles)
@@ -28888,7 +28888,7 @@ if llm_client:
     print(f""vLLM disponible sur {vllm_base} (modele: {llm_model})"")
 else:
     print(""VLLM_API_KEY non definie - analyse LLM desactivee"")",,,,,,,,856923b04ed95ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,9ff8d95e939a78dc,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,b64907a2961dae3f,"***
 
 ## Architecture 5 passes de l'audiobook agentique
 
@@ -28902,7 +28902,7 @@ Ce notebook implemente un pipeline de production audiobook en 5 passes. Chaque p
 | P4 | Generation TTS | Synthetiser chaque segment audio | OpenAI TTS | Ce notebook (socle) ; approfondissement [04-11](Audio-04-11-Generation-TTS-Python.ipynb) |
 | P5 | Compilation audio | Assembler en fichier final | pydub + ffmpeg | Ce notebook (socle) ; approfondissement [04-12](Audio-04-12-Compilation-Audio-Python.ipynb) |
 
-Le **capstone** de la chaîne est [04-13](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) : il rejoue P4, P5 et la validation de bout en bout dans un seul carnet, sur le cas FishAudio S2-Pro.
+Le **capstone** de la chaîne est [04-13](Audio-04-13-Audiobook-Agentique-Python.ipynb) : il rejoue P4, P5 et la validation de bout en bout dans un seul carnet, sur le cas FishAudio S2-Pro.
 Ce notebook couvre **P1, P4 (simplifie) et P5**. Le socle garde une cellule par passe pour montrer la chaîne de bout en bout ; chaque passe est approfondie dans son carnet dedie, qui porte le contrat de l'étape et ses exercices.
 
 **Architecture du pipeline :**
@@ -28934,7 +28934,7 @@ Texte litteraire brut
   audiobook_chapitre.mp3
 ```
 
-***",,,,,,,,9ff8d95e939a78dc,,,,,,,,,,,,,,,
+***",,,,,,,,b64907a2961dae3f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,9d0d89d8,markdown,fr,819d437e58c53d81,"## Section 1 : Pass 1 - Analyse du texte litteraire
 
 La première passe analyse le texte pour identifier les personnages, leurs traits, et extraire les dialogues. Pour un audiobook, cette analyse est cruciale car elle determine le nombre de voix necessaires et la structure de la narration.
@@ -42002,9 +42002,9 @@ print(f""  TTFA service pipecat (texte court)     : {svc_ttfa:.2f} s (chunks: {l
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb,f2990b4a,markdown,fr,094f273a6ff11aca,"***
 
 **Navigation :** [<< 03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Index](../README.md) | [Suivant >>](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb)",,,,,,,,094f273a6ff11aca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md00,markdown,fr,b0995e6110129607,"# Comprehension Musicale avec MERT2 : Embeddings et Sondes Linéaires
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md00,markdown,fr,35345d228abfe0ea,"# Comprehension Musicale avec MERT2 : Embeddings et Sondes Linéaires
 
-**Navigation :** [Index](../README.md) | [<< Précédent](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) | [Suivant >>](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb)
+**Navigation :** [Index](../README.md) | [<< Précédent](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) | [Suivant >>](Audio-04-16-Audio-Vers-Partition-Python.ipynb)
 
 **Module :** 04-Audio-Applications
 **Niveau :** Applications
@@ -42025,8 +42025,8 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music
 - [ ] Comparer MERT-v2-30s et MERT-v2-FullSong sur un morceau long (120 s)
 - [ ] Entraîner des sondes linéaires (logistic regression) sur embeddings geles pour separer contenu vs rendu
 - [ ] Relier la profondeur de couche a la tâche (guide officiel des couches MERT2)
-",,,,,,,,b0995e6110129607,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd01,code,fr,37c26832c0a36151,"# Parametres Papermill - JAMAIS modifier ce commentaire
+",,,,,,,,35345d228abfe0ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd01,code,fr,37c26832c0a36151,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -42039,10 +42039,10 @@ mert2_fullsong_id = ""m-a-p/MERT-v2-FullSong""  # variante morceaux complets (30
 device_override = ""auto""                      # ""auto"", ""cuda"" ou ""cpu""
 corpus_dir = ""output/mert2-corpus""            # repertoire de sortie des clips synthetises
 ",,,,,,,,37c26832c0a36151,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md02,markdown,fr,0c71198b962e63b0,"Les paramètres Papermill identifient les deux checkpoints MERT2 publies par l'équipe
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md02,markdown,fr,0c71198b962e63b0,"Les paramètres Papermill identifient les deux checkpoints MERT2 publies par l'équipe
 MAP (YuE2 family). `corpus_dir` recoit les clips synthetises : ce sont des artefacts d'exécution,
 ils ne sont pas commités dans le dépôt.",,,,,,,,0c71198b962e63b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd03,code,fr,f0a8754e8f4c5d2b,"# Setup environnement et verification
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd03,code,fr,f0a8754e8f4c5d2b,"# Setup environnement et verification
 import os
 import sys
 import time
@@ -42092,14 +42092,14 @@ os.makedirs(corpus_dir, exist_ok=True)
 t_start = time.time()
 print(""\nEnvironnement pret. Poids MERT2 sous licence CC BY-NC 4.0 (usage commercial interdit)."")
 ",,,,,,,,f0a8754e8f4c5d2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md04,markdown,fr,ebfa02428d844a5d,"### Interprétation : environnement
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md04,markdown,fr,ebfa02428d844a5d,"### Interprétation : environnement
 
 La carte modèle MERT2 epingle `torch==2.6.0`, `torchaudio==2.6.0` et `transformers==4.53.2` :
 le code de modélisation (`configuration_mert2.py`, `modeling_mert2.py`) est telecharge depuis le
 repo Hugging Face (`trust_remote_code=True`) et cible ces versions. Le kernel `mert2-gpu` du dépôt
 porte exactement ces pins ; un environment avec un torch 2.13+ ne dispose d'aucun `torchaudio`
 compatible (la série torchaudio s'arrete a 2.11), d'ou le venv dedie.",,,,,,,,ebfa02428d844a5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md05,markdown,fr,52cb3f0eb1c098d8,"## Section 1 : MERT2, un encodeur musical self-supervised
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md05,markdown,fr,52cb3f0eb1c098d8,"## Section 1 : MERT2, un encodeur musical self-supervised
 
 MERT2 est l'encodeur bidirectionnel de la famille **YuE2** (MAP / HKUST / Tokenwave.AI / NYU /
 Stanford et al.). Ou YuE2-3B **genere** des chansons (voir le notebook 02-7), MERT2 **comprend** :
@@ -42119,7 +42119,7 @@ Caractéristiques (carte officielle) :
 
 Citations academiques : MERT (Li et al., ICLR 2024) et MARBLE (Yuan et al., NeurIPS 2023) - le
 rapport technique MERT2 est annonce ""coming soon"" a la date d'ecriture de ce notebook.",,,,,,,,52cb3f0eb1c098d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md06,markdown,fr,e60a233e26b85c69,"Le diagramme situe MERT2 dans la famille YuE2 - les deux branches du pre-entraînement
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md06,markdown,fr,e60a233e26b85c69,"Le diagramme situe MERT2 dans la famille YuE2 - les deux branches du pre-entraînement
 bidirectionnel (30 s) et causal (tokenization pour la generation) :
 
 ```mermaid
@@ -42140,7 +42140,7 @@ flowchart LR
 ```
 
 Ce notebook exerce la voie **embeddings** ; la voie generation est couverte par 02-7 (YuE2).",,,,,,,,e60a233e26b85c69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd07,code,fr,446f9039f7224f61,"# Chargement de MERT-v2-30s
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd07,code,fr,446f9039f7224f61,"# Chargement de MERT-v2-30s
 from transformers import AutoFeatureExtractor, AutoModel
 
 print(""CHARGEMENT MERT-v2-30s"")
@@ -42157,12 +42157,12 @@ print(f""Dimension     {getattr(model_30s.config, 'hidden_size', '?')}"")
 if device == ""cuda"":
     print(f""VRAM allouee  {torch.cuda.memory_allocated() / 1024**3:.2f} GB (poids fp32)"")
 ",,,,,,,,446f9039f7224f61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md08,markdown,fr,ee65d5a96153fc2b,"### Interprétation : chargement
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md08,markdown,fr,ee65d5a96153fc2b,"### Interprétation : chargement
 
 Le checkpoint telecharge depuis Hugging Face fait ~2.5 GB (632 M paramètres en fp32). Sur un GPU
 8 GB le modèle tient largement ; il sera remplace par MERT-v2-FullSong (même taille) en Section 5,
 les deux ne cohabitent jamais en VRAM.",,,,,,,,ee65d5a96153fc2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md09,markdown,fr,90dd514884c5030c,"## Section 2 : Corpus synthetique a facteurs contrôlés
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md09,markdown,fr,90dd514884c5030c,"## Section 2 : Corpus synthetique a facteurs contrôlés
 
 Pour mesurer **ce que l'embedding encode**, il faut un corpus ou les facteurs de variation sont
 maitrises. Un corpus réel (GTZAN, MTG-Jamendo) melange instrumentation, mixage, masterisation -
@@ -42178,7 +42178,7 @@ plan factoriel **3 motifs x 4 timbres x 2 transpositions = 24 clips** :
 La question discriminante : un encodeur musical capte-t-il le **motif** (structure relationnelle,
 donc invariante par transposition et timbre) ou le **timbre** (signature spectrale immediate) ?
 Une sonde linéaire par facteur repond en Section 6.",,,,,,,,90dd514884c5030c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd10,code,fr,c8aad147861e615e,"# Synthese du corpus 3 x 4 x 2 = 24 clips de 10 s
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd10,code,fr,c8aad147861e615e,"# Synthese du corpus 3 x 4 x 2 = 24 clips de 10 s
 SR = processor.sampling_rate
 DUR = 10.0
 
@@ -42254,13 +42254,13 @@ print(f""  ... ({len(clips) - 8} autres clips)"")
 for i, c in enumerate(ordre_medley):
     print(f""  medley segment {i:2d} : {c['motif']}_{c['timbre']}"")
 ",,,,,,,,c8aad147861e615e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md11,markdown,fr,7248459c4287007e,"### Interprétation : corpus contrôlé
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md11,markdown,fr,7248459c4287007e,"### Interprétation : corpus contrôlé
 
 Chaque clip est déterministe (aucun aléatoire) : deux exécutions produisent des WAV byte-identiques.
 Le plan factoriel donne 8 clips par motif, 6 par timbre, 12 par transposition - la base des sondes
 de la Section 6. Le medley enchaine les 12 clips non transposes : il servira a mesurer la capacité
 de contexte long de MERT-v2-FullSong (Section 5).",,,,,,,,7248459c4287007e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md12,markdown,fr,be2814552d1e93ea,"## Section 3 : Extraction des embeddings
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md12,markdown,fr,be2814552d1e93ea,"## Section 3 : Extraction des embeddings
 
 Le modèle produit, pour 10 s d'audio, une sequence de **250 frames a 25 Hz** (10 s x 25 Hz), chacune
 de dimension 1024, plus les sorties intermediaires des 24 blocs (`output_hidden_states=True`).
@@ -42271,7 +42271,7 @@ sinon la longueur du clip fuit dans l'embedding.
 On extrait ici le pooling pour **chacune des 24 couches** : la Section 6 compare la couche 1
 (`hidden_states[0]`, features acoustiques basses) a la couche 23 (`hidden_states[22]`, recommandee
 par le guide officiel pour la classification de genre).",,,,,,,,be2814552d1e93ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd13,code,fr,bd786e2315e0a4bd,"# Extraction des embeddings par couche (MERT-v2-30s)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd13,code,fr,bd786e2315e0a4bd,"# Extraction des embeddings par couche (MERT-v2-30s)
 N_COUCHES = getattr(model_30s.config, ""num_hidden_layers"", 24)
 
 def extraire_embeddings(wav, modele):
@@ -42302,13 +42302,13 @@ print(f""Exemple {ex} : {frames_counts[ex]} frames valides (attendu {int(DUR * 2
 print(f""Forme par clip : {embeddings_par_couche[ex].shape} = [couches, dims]"")
 print(f""Norme L2 couche 1 : {np.linalg.norm(embeddings_par_couche[ex][0]):.2f} | couche 24 : {np.linalg.norm(embeddings_par_couche[ex][23]):.2f}"")
 ",,,,,,,,bd786e2315e0a4bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md14,markdown,fr,f84dec72ace383cf,"### Interprétation : extraction
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md14,markdown,fr,f84dec72ace383cf,"### Interprétation : extraction
 
 250 frames valides pour 10 s confirme la cadence 25 Hz de la carte modèle (le processeur peut
 ajouter des frames de padding selon la fenêtre interne - le pooling masque les ignore). Les normes
 L2 par couche montrent que l'echelle des représentations varie avec la profondeur : la similarite
 cosinus de la Section 4 normalise cet effet.",,,,,,,,f84dec72ace383cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md15,markdown,fr,67658859fa0aec61,"## Section 4 : Similarite cosinus - que structure l'espace ?
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md15,markdown,fr,67658859fa0aec61,"## Section 4 : Similarite cosinus - que structure l'espace ?
 
 La matrice de similarite 24 x 24 entre embeddings pooled de la **dernière couche** (bloc 24) revele
 la structure de l'espace appris. Trois hypotheses :
@@ -42319,7 +42319,7 @@ la structure de l'espace appris. Trois hypotheses :
 
 La métrique tranche : moyenne des similarites intra-groupe pour chaque facteur, comparee a la
 similarite moyenne entre clips sans lien.",,,,,,,,67658859fa0aec61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd16,code,fr,29159baab0a10ce9,"# Matrice de similarite cosinus (couche 24) et metriques par facteur
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd16,code,fr,29159baab0a10ce9,"# Matrice de similarite cosinus (couche 24) et metriques par facteur
 fichiers = [c[""fichier""] for c in clips]
 labels = {c[""fichier""]: c for c in clips}
 X = np.stack([embeddings_par_couche[f][23] for f in fichiers])     # [24 clips, 1024]
@@ -42351,11 +42351,11 @@ for i, fi in enumerate(fichiers):
     ligne = """".join(""#"" if i == j else (""+"" if S[i, j] > np.median(S) else ""."") for j in range(len(fichiers)))
     print(f""  {symbole[labels[fi]['motif']]}   {ligne}"")
 ",,,,,,,,29159baab0a10ce9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,3230a4a3,markdown,fr,aa9262edc484d26d,"### Interprétation : structure de l'espace
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,3230a4a3,markdown,fr,aa9262edc484d26d,"### Interprétation : structure de l'espace
 
 Le facteur dont l'écart intra/hors-groupe est le plus eleve **domine la geometrie** de la dernière couche. La heatmap textuelle rend la structure bloc-diagonale visible a l'oeil si ce facteur structure l'espace. Ce résultat est le point de départ des sondes de la Section 6 : une sonde linéaire sait-elle separer le facteur **dominant** ET le facteur secondaire ? La mesure rend trois écarts intra/hors-groupe : timbre `+0,1002`, motif `+0,0437`, transposition `-0,0057`. Le timbre domine la dernière couche — plus du double du motif (0,1002 contre 2 × 0,0437 = 0,0874). La transposition est le seul delta négatif : deux clips transposés l'un de l'autre (`0,8435` en intra-tp) se ressemblent MOINS que deux clips pris hors groupe (`0,8492`). L'espace de la couche 24 n'a pas d'axe de hauteur ; il a un axe de timbre, un axe faible de motif, et rien pour la transposition.
 ",,,,,,,,aa9262edc484d26d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md18,markdown,fr,144c4d510083dc02,"### Exercice 1 : Pooling masque
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md18,markdown,fr,144c4d510083dc02,"### Exercice 1 : Pooling masque
 
 **Objectif** : implementer le pooling masque sans utiliser le code de la Section 3.
 
@@ -42364,7 +42364,7 @@ frame valide, 0 = padding) et rend l embedding moyenne `[D]` en ignorant les fra
 
 **Indice** : `mask[..., None]` broadcast le masque sur la dimension D ; penser a `clamp_min` pour
 éviter une division par zero sur un clip entieremenent padding.",,,,,,,,144c4d510083dc02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd19,code,fr,78f8e3617d949b4a,"# Exercice 1 : pooling masque - a completer
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd19,code,fr,78f8e3617d949b4a,"# Exercice 1 : pooling masque - a completer
 def pooling_masque(frames, mask):
     # TODO etudiant : moyenne des frames valides (mask == 1), forme de sortie [D]
     # Etape 1 : broadcast du masque  mask[..., None]
@@ -42377,7 +42377,7 @@ def pooling_masque(frames, mask):
 # la correction est la cellule 13 - comparer au triplet (frames, mask, pool)).
 print(""Exercice a completer : implementer pooling_masque(frames, mask)."")
 ",,,,,,,,78f8e3617d949b4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md20,markdown,fr,83d70fc8f3ac735d,"## Section 5 : MERT-v2-30s vs MERT-v2-FullSong
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md20,markdown,fr,83d70fc8f3ac735d,"## Section 5 : MERT-v2-30s vs MERT-v2-FullSong
 
 Les deux checkpoints partagent la même architecture ; FullSong **poursuit** le pre-entraînement sur
 des morceaux entiers. Deux questions mesurees :
@@ -42388,7 +42388,7 @@ des morceaux entiers. Deux questions mesurees :
    10 s retrouve-t-elle le clip correspondant (retrieval par plus proche voisins parmi les 24
    embeddings FullSong) ? Le modèle 30 s ne peut pas englutir les 120 s d'un seul tenant - c'est
    précisément la capacité que FullSong ajoute.",,,,,,,,83d70fc8f3ac735d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd21,code,fr,2a5aea285fdccf9a,"# MERT-v2-FullSong : geometrie comparee + retrieval sur medley 120 s
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd21,code,fr,2a5aea285fdccf9a,"# MERT-v2-FullSong : geometrie comparee + retrieval sur medley 120 s
 del model_30s
 gc.collect()
 if device == ""cuda"":
@@ -42436,11 +42436,11 @@ for i in range(len(ordre_medley)):
           f""{'OK' if ok else 'exact non, motif=' + labels[fichiers[best]]['motif']}"")
 print(f""\nRetrieval exact : {hits}/{len(ordre_medley)} segments (hasard : ~{len(ordre_medley) / 24:.1f})"")
 ",,,,,,,,2a5aea285fdccf9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,aa1faf67,markdown,fr,2d99754da3cb99d4,"### Interprétation : FullSong
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,aa1faf67,markdown,fr,2d99754da3cb99d4,"### Interprétation : FullSong
 
 La correlation elevee entre les deux matrices de similarite indique que la continuation de pre-entraînement preserve la geometrie sur extraits courts. Le retrieval par segment mesure la capacité de contexte long : une frame au centre d'un segment de 10 s, extraite d'un passage de 120 s vu d'un seul tenant, doit rester proche du clip correspondant. Les segments faux sont instructifs : regarder si le clip predit partage au moins le **motif** (structure conservee, timbre confondu) ou aucun facteur. Le run concret sur les 12 segments du medley donne : exact `5/12` (rendu par la sortie, hasard ~0,5), motif conservé `7/12` — les trois A des segments 0 à 2 restent A et les quatre C restent C, seul le A du segment 3 déraille — et timbre conservé `11/12` : seul le segment 1 perd son t2 pour un t3. Et les quatre segments B sont TOUS prédits C, jamais A : une frame centrale porte le timbre (signal instantané) mais pas la descente chromatique du motif B (structure temporelle). La corrélation `0,970` des géométries globales ne descend pas intacte à l'échelle de la frame isolée.
 ",,,,,,,,2d99754da3cb99d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md23,markdown,fr,679db5ae75cbde52,"## Section 6 : Sondes linéaires - contenu vs rendu
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md23,markdown,fr,679db5ae75cbde52,"## Section 6 : Sondes linéaires - contenu vs rendu
 
 Une sonde linéaire (logistic regression sur embeddings **geles**) mesure la linearite de
 l'information dans la représentation : si un plan separe les classes, l'information y est
@@ -42457,7 +42457,7 @@ lineairement accessible. Le protocole :
 pas une reproduction du benchmark MARBLE (GTZAN genre accuracy 91.72 pour MERT-v2-30s, carte
 officielle). Le claim MARBLE n'est ni reproduit ni infirme ici - il est rappele comme reference de
 l'echelle published, la sonde locale mesure la separation de facteurs sur un corpus contrôlé.",,,,,,,,679db5ae75cbde52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd24,code,fr,1643fdf3bcaa0e9f,"# Sondes lineaires LOO : motif (3 classes) et timbre (4 classes) x couches L1/L23/L24
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd24,code,fr,1643fdf3bcaa0e9f,"# Sondes lineaires LOO : motif (3 classes) et timbre (4 classes) x couches L1/L23/L24
 couches_test = {""L1"": 0, ""L23"": 22, ""L24"": 23}
 y_motif = np.array([labels[f][""motif""] for f in fichiers])
 y_timbre = np.array([labels[f][""timbre""] for f in fichiers])
@@ -42480,7 +42480,7 @@ for nom, idx in couches_test.items():
     print(f""{nom:8s} {acc_m:28.3f} {acc_t:30.3f}"")
 print(""\nGuide officiel MERT2 (carte HF) : tache genre -> couche L23, learning rate 5e-3."")
 ",,,,,,,,1643fdf3bcaa0e9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md25,markdown,fr,0b4a476e9a296ae1,"### Interprétation : sondes
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md25,markdown,fr,0b4a476e9a296ae1,"### Interprétation : sondes
 
 Lecture attendue : la tâche **timbre** (signature spectrale) est souvent lineairement accessible
 des les premières couches ; la tâche **motif** (structure relationnelle invariante par timbre et
@@ -42489,7 +42489,7 @@ Si la sonde motif reste proche du hasard a toutes les couches, la conclusion hon
 structure intervallique fine n'est pas lineairement codable dans cet espace - pas que le modèle est
 ""mauvais"" : le benchmark MARBLE mesure des tâches plus larges (genre, tonalite, emotions) sur des
 corpus reels ordres de grandeur plus grands.",,,,,,,,0b4a476e9a296ae1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md26,markdown,fr,3b4e231619b85878,"### Exercice 2 : Retrieval top-k
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md26,markdown,fr,3b4e231619b85878,"### Exercice 2 : Retrieval top-k
 
 **Objectif** : implementer la recherche des k clips les plus similaires a une requête.
 
@@ -42498,7 +42498,7 @@ les plus proches (cosinus) de `embeddings[query_idx]`, **en excluant la requête
 
 **Indice** : normaliser les lignes puis un produit matriciel donne toutes les similarites d'un coup ;
 `np.argsort` trie - attention a exclure l'indice de la requête avant de prendre les k premiers.",,,,,,,,3b4e231619b85878,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd27,code,fr,791cdb904d7751a1,"# Exercice 2 : retrieval top-k - a completer
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd27,code,fr,791cdb904d7751a1,"# Exercice 2 : retrieval top-k - a completer
 def top_k_similaires(embeddings, query_idx, k=3):
     # TODO etudiant : indices des k plus proches voisins cosinus de embeddings[query_idx]
     # Etape 1 : normaliser chaque ligne (norme L2)
@@ -42510,7 +42510,7 @@ def top_k_similaires(embeddings, query_idx, k=3):
 # clips partagent le facteur dominant releve en Section 4 (verifier avec labels).
 print(""Exercice a completer : implementer top_k_similaires(embeddings, query_idx, k)."")
 ",,,,,,,,791cdb904d7751a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md28,markdown,fr,d6e6c28ae2e1fec2,"### Exercice 3 : Sonde sur d'autres couches
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md28,markdown,fr,d6e6c28ae2e1fec2,"### Exercice 3 : Sonde sur d'autres couches
 
 **Objectif** : etendre le balayage de la Section 6 aux couches intermediaires.
 
@@ -42519,7 +42519,7 @@ couche demandee (reutiliser `sonde_loo`).
 
 **Étape 2** : balayer `L8` (indice 7) et `L16` (indice 15), comparer a L1/L23/L24 et situer le
 palier ou l'information de motif devient lineairement accessible.",,,,,,,,d6e6c28ae2e1fec2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd29,code,fr,33ef88e3281f3969,"# Exercice 3 : sonde multicouche - a completer
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd29,code,fr,33ef88e3281f3969,"# Exercice 3 : sonde multicouche - a completer
 def accuracy_sonde(idx_couche):
     # TODO etudiant : accuracy LOO de la tache motif a la couche idx_couche
     # Etape 1 : appeler sonde_loo(idx_couche, y_motif)
@@ -42529,7 +42529,7 @@ def accuracy_sonde(idx_couche):
 for nom, idx in [(""L8"", 7), (""L16"", 15)]:
     print(f""Exercice a completer : accuracy_sonde({idx}) pour la couche {nom}."")
 ",,,,,,,,33ef88e3281f3969,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,cd30,code,fr,c37b2bbbabf84ecd,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd30,code,fr,c37b2bbbabf84ecd,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 print(f""Date                {time.strftime('%Y-%m-%d %H:%M:%S')}"")
@@ -42541,7 +42541,7 @@ print(f""Embeddings          {len(fichiers)} clips x 24 couches x {embeddings_pa
 print(f""Duree totale        {time.time() - t_start:.0f} s"")
 print(f""Licence poids       CC BY-NC 4.0 (usage commercial interdit)"")
 ",,,,,,,,c37b2bbbabf84ecd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md31,markdown,fr,16264c23146a99d8,"## Verdict SOTA
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md31,markdown,fr,16264c23146a99d8,"## Verdict SOTA
 
 | Axe | Verdict | Preuve |
 |---|---|---|
@@ -42552,7 +42552,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music
 
 Aucun verdict `INTRINSIC` n'est invoque : la checklist 6 axes ne s'applique pas (l'outil réel est
 installe et execute).",,,,,,,,16264c23146a99d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb,md32,markdown,fr,e33cc0339888828b,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md32,markdown,fr,e33cc0339888828b,"***
 
 ## Synthese du module
 
@@ -42570,7 +42570,7 @@ SheetSage2 (MERT2-FS + LoRA + AR) transcrit l'audio en partition ABC - l'espace 
 mesure ici est le socle des deux.
 
 Retour : [README de la série Audio](../README.md)",,,,,,,,e33cc0339888828b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,1d2b97f6,markdown,fr,578ae3b2e6dfa2a2,"# De l'Audio a la Partition : SheetSage2
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,1d2b97f6,markdown,fr,21c1aec60fffdcf7,"# De l'Audio a la Partition : SheetSage2
 
 | | |
 |---|---|
@@ -42593,8 +42593,8 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-
 4. **Comparer** la partition transcrite a une verite-terrain connue par construction, et expliquer chaque écart plutot que de le masquer.
 5. Boucler le cycle **symbolique -> audio -> symbolique** : editer la partition a la main, resynthetiser, et mesurer l'écart audio produit par l'edition.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | [Suivant >>](Audio-04-17-MIR-Classique-Python.ipynb)",,,,,,,,578ae3b2e6dfa2a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,ef7b1480,code,fr,a171b8ab5fb21432,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | [Suivant >>](Audio-04-17-MIR-Classique-Python.ipynb)",,,,,,,,21c1aec60fffdcf7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,ef7b1480,code,fr,a171b8ab5fb21432,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""batch""           # ""batch"" | ""interactive""
@@ -42606,7 +42606,7 @@ temps_bpm = 120                   # tempo du MIDI source (noire = 120 : tempo qu
 output_dir = ""output/sheetsage2""
 skip_widgets = True
 revision_modele = ""eab522a8168e8b8b8c4856bf8609cd86198f01fe""  # revision de la run de reference du registre (#15934) : sans pin, snapshot_download suit la tete courante du depot",,,,,,,,a171b8ab5fb21432,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,ec4d0bd0,markdown,fr,dc9d76b2d6e436ed,"Les paramètres Papermill configurent le modèle (`model_id`), la graine (`seed`, qui fixe
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,ec4d0bd0,markdown,fr,dc9d76b2d6e436ed,"Les paramètres Papermill configurent le modèle (`model_id`), la graine (`seed`, qui fixe
 les sorties du modèle — les mêmes entrees donnent la même partition) et le repertoire
 d'artefacts (`output_dir`, non commite : les sorties sont regenerables par re-exécution).
 
@@ -42615,7 +42615,7 @@ decode tienne sur la grille de sous-temps. Un clip qui se termine exactement sur
 dernière note produit un intervalle terminal plus court qu'un sous-temps et la
 reconstruction **echoue** (mesure en Section 6). Le silence final donne au decodeur la
 marge nécessaire.",,,,,,,,dc9d76b2d6e436ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,04c005b6,code,fr,1a34e098e4184ff8,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,04c005b6,code,fr,1a34e098e4184ff8,"# Setup environnement et imports
 import os
 import re
 import sys
@@ -42635,14 +42635,14 @@ print(f""Plateforme    {platform.system()} {platform.release()}"")
 
 Path(output_dir).mkdir(parents=True, exist_ok=True)
 print(f""Sorties       {output_dir}/ pret"")",,,,,,,,1a34e098e4184ff8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,8eb71527,markdown,fr,7de3f559f4710813,"### Interprétation : environnement
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,8eb71527,markdown,fr,7de3f559f4710813,"### Interprétation : environnement
 
 Le notebook s'execute dans un **kernel dedie** (`sheetsage2-gpu`) créé aux pins exacts de
 la carte du modèle. Ce n'est pas une commodite : la famille YuE2 arrive avec des
 dependances qui entrent en conflit avec les environnements existants, et un modèle a
 `trust_remote_code` importe du code ecrit contre **sa** version de `transformers`. Un
 kernel partage produirait des erreurs diffuses (accents d'API) au lieu d'un échec net.",,,,,,,,7de3f559f4710813,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,49a7465b,code,fr,9973f28474e8d966,"# Verification du socle technique : torch, CUDA, VRAM, kernel
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,49a7465b,code,fr,9973f28474e8d966,"# Verification du socle technique : torch, CUDA, VRAM, kernel
 print(""SOCLE TECHNIQUE"")
 print(""="" * 45)
 
@@ -42673,14 +42673,14 @@ if device == ""cuda"":
 else:
     print(""Execution CPU : la carte du modele documente ce repli explicitement."")
     print(""Le temps de transcription est plus long, le resultat est le meme."")",,,,,,,,9973f28474e8d966,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,9404a5c7,markdown,fr,71d9b2c6510f87cd,"### Interprétation : device
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,9404a5c7,markdown,fr,71d9b2c6510f87cd,"### Interprétation : device
 
 La carte du modèle documente un repli CPU (`torch.cuda.is_available()`), ce qui la
 distingue des autres modèles de la famille : **SheetSage2 n'exige ni Linux ni 24 GB de
 VRAM**. La mesure le confirme — les poids tiennent en 2,5 GB, et le pic pendant une
 transcription atteint 3,3 GB. Sur une machine 8 GB, il reste donc de la marge, et la
 transcription est retenue en GPU.",,,,,,,,71d9b2c6510f87cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,d8797997,markdown,fr,9a93a44c11fa9ae9,"## Section 1 : Installation et prérequis
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,d8797997,markdown,fr,9a93a44c11fa9ae9,"## Section 1 : Installation et prérequis
 
 > **Licence des poids — CC BY-NC 4.0.** Les poids de `m-a-p/SheetSage2` (construits sur le
 > backbone `m-a-p/MERT-v2-FullSong`) sont distribues sous **Creative Commons Attribution -
@@ -42717,21 +42717,21 @@ Les pins **critiques** de la carte sont respectes a l'identique : `torch==2.8.0`
 > ABC : c'est *Approximate Bayesian Computation* (statistique bayesienne). La collision de
 > noms est reelle et couteuse a diagnostiquer. La lecture d'ABC de ce notebook se fait
 > donc avec l'analyseur documente de la Section 4, dont la grammaire est explicite.",,,,,,,,9a93a44c11fa9ae9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,00f0c326,markdown,fr,1f01189718a219a1,"## Section 2 : Positionner SheetSage2 dans la famille
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,00f0c326,markdown,fr,dd8b7352388ccbe0,"## Section 2 : Positionner SheetSage2 dans la famille
 
 La famille YuE2 couvre trois directions du même axe **texte / audio / symbole** :
 
 | Notebook | Sens | Rôle |
 |---|---|---|
-| [04-15](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) MERT2 | audio -> vecteur | **comprendre** : embeddings, retrieval, sondes |
+| [04-15](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) MERT2 | audio -> vecteur | **comprendre** : embeddings, retrieval, sondes |
 | **04-16** SheetSage2 (ce notebook) | audio -> **symbole** | **écrire** : partition ABC, MIDI, accords, structure |
 | 02-7 (YuE2) | **symbole + texte** -> audio | **generer** : chanson complete a partir de paroles |
 
 C'est la troisieme direction qui donne son intérêt a la deuxieme : une partition est un
 artefact **editable**, sur lequel un humain (ou un agent) itere avant de payer le coût
 d'une resynthese. La transcription n'est donc pas un exercice d'école : elle alimente la
-boucle de generation (Section 7).",,,,,,,,1f01189718a219a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,9cfe08ce,markdown,fr,6ac28ad225532cdb,"### Architecture
+boucle de generation (Section 7).",,,,,,,,dd8b7352388ccbe0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,9cfe08ce,markdown,fr,6ac28ad225532cdb,"### Architecture
 
 SheetSage2 n'est pas un modèle entraine depuis zero : c'est un **backbone MERT-v2-FullSong**
 (le même modèle de représentation que le notebook 04-15) auquel sont accolees des têtes de
@@ -42760,7 +42760,7 @@ Le point remarquable est le **contrat de sortie** : le modèle ne rend pas seule
 tokens, il reconstruit une **notation musicale** (grille de sous-temps, armure, chiffrage
 d'accords, mesures). C'est cette reconstruction qui peut echouer sur des cas limites —
 voir Section 6, ou l'échec est mesure et explique.",,,,,,,,6ac28ad225532cdb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,605a9f9e,markdown,fr,0dcd79c4b32bac49,"## Section 3 : Une entree audio déterministe
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,605a9f9e,markdown,fr,0dcd79c4b32bac49,"## Section 3 : Une entree audio déterministe
 
 `MyIA.AI.Notebooks/GenAI/Audio/assets/` ne contient **aucun echantillon audio** : le
 dépôt ne versionne pas d'extrait musical. Plutot que de dependre d'un fichier absent (et
@@ -42793,7 +42793,7 @@ l'analyseur ci-dessous couvre, et qu'il documente :
 L'octave suit la convention du dépôt, verifiee dans son propre code
 (`notation_sheetsage2.note_to_abc` : `octave = (note - 60) // 12`, minuscule si
 `octave > 0`) — c'est ce qui rend la comparaison de la Section 6 non ambigue.",,,,,,,,0dcd79c4b32bac49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,7466530f,code,fr,1db3119d12064887,"# Analyseur ABC du sous-ensemble restreint (grammaire documentee ci-dessus)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,7466530f,code,fr,1db3119d12064887,"# Analyseur ABC du sous-ensemble restreint (grammaire documentee ci-dessus)
 LETTRES = ""CDEFGAB""
 _DEGRE = {c: i for i, c in enumerate(LETTRES)}
 
@@ -42891,7 +42891,7 @@ notes_source = analyser_abc_melodie(abc_source, voix=""Ins"")
 print(f""notes analysees : {len(notes_source)}"")
 for pitch, debut, duree in notes_source:
     print(f""  {nom_de_pitch(pitch):>4s} (MIDI {pitch:>3d}) debut {debut:5.2f}s duree {duree:4.2f}s"")",,,,,,,,1db3119d12064887,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,f7e92c9e,markdown,fr,e33ffbb876a32238,"### Interprétation : la partition comme source de verite
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,f7e92c9e,markdown,fr,e33ffbb876a32238,"### Interprétation : la partition comme source de verite
 
 L'ABC est pris comme **source unique** : l'audio est rendu a partir de lui, et la
 comparaison de la Section 6 se fait contre lui. C'est ce qui rend la mesure
@@ -42904,7 +42904,7 @@ verite-terrain se **construit** de facon a être verifiable ; elle ne se choisit
 arranger le résultat. La Section 6 trouve un écart de +12 demi-tons sur **toutes** les
 notes : c'est précisément parce que la source est explicite que cet écart se lit comme un
 biais systématique, et non comme du bruit qu'on hesiterait a nommer.",,,,,,,,e33ffbb876a32238,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,82e04dae,markdown,fr,170d82b255026406,"## Section 4 : Rendu audio par le moteur du dépôt
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,82e04dae,markdown,fr,170d82b255026406,"## Section 4 : Rendu audio par le moteur du dépôt
 
 Le dépôt embarque son propre moteur de rendu (`render.py`, `rendering_sheetsage2.py`) :
 un piano echantillonne (soundfonts `acoustic_grand_piano-mp3`) joue par **abcjs** dans un
@@ -42927,7 +42927,7 @@ Si le moteur de rendu est indisponible, le notebook le **dit** et bascule sur un
 synthese additive documentee — jamais un silence deguise en résultat. Ce repli est un
 **filet declare**, pas la voie nominale : les statistiques de session indiquent lequel des
 deux a produit l'audio.",,,,,,,,170d82b255026406,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,b81a3693,code,fr,be3151785b2cb844,"# Notes -> MIDI -> WAV par le CLI du moteur du depot (avec repli documente)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,b81a3693,code,fr,be3151785b2cb844,"# Notes -> MIDI -> WAV par le CLI du moteur du depot (avec repli documente)
 import subprocess
 
 import numpy as np
@@ -43029,7 +43029,7 @@ if wav_source.ndim > 1:
 print(f""audio source   : {len(wav_source) / sr_source:.2f} s @ {sr_source} Hz ""
       f""| pic {np.abs(wav_source).max():.3f} ""
       f""| voie {'moteur du depot (piano soundfont)' if RENDU_DEPOT else 'repli (synthese additive)'}"")",,,,,,,,be3151785b2cb844,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,44ca1e5d,markdown,fr,3579dce3a35f654e,"### Interprétation : ce que le rendu garantit
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,44ca1e5d,markdown,fr,3579dce3a35f654e,"### Interprétation : ce que le rendu garantit
 
 Le rendu par le moteur du dépôt garantit que le modèle ecoute **le même genre de signal
 que ses données d'entraînement** : un piano echantillonne, avec ses transitoires, son
@@ -43039,7 +43039,7 @@ la même valeur.
 
 Le repli existe, mais il est **declare** : la cellule ci-dessus indique lequel des deux
 chemins a produit l'audio, et cette mention est reprise dans les statistiques de session.",,,,,,,,3579dce3a35f654e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,f751725e,markdown,fr,03b1d4f446b48ac1,"## Section 5 : Transcription (cellule-type a)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,f751725e,markdown,fr,03b1d4f446b48ac1,"## Section 5 : Transcription (cellule-type a)
 
 L'appel canonique de la carte est :
 
@@ -43055,7 +43055,7 @@ reconstruction ABC mesure en Section 6.
 Le résultat est un dictionnaire : la partition (`abc`), le MIDI (`midi`, `midis`), les
 événements horodates (`events`), les annotations (`labs`) et des compteurs de diagnostic
 (`elapsed_seconds`, `peak_gpu_mib`).",,,,,,,,03b1d4f446b48ac1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,8a39613c,code,fr,a1637d37a1f825c1,"# Chargement du modele puis transcription (cellule-type a)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,8a39613c,code,fr,a1637d37a1f825c1,"# Chargement du modele puis transcription (cellule-type a)
 from transformers import AutoModel
 
 t0 = time.time()
@@ -43095,7 +43095,7 @@ print(""ARTEFACTS ECRITS DANS"", output_dir)
 for f in sorted(Path(output_dir).glob(""**/*"")):
     if f.is_file() and f.name != ""source_rendu.wav"":
         print(f""  {f.name:24s} {f.stat().st_size / 1024:8.1f} Ko"")",,,,,,,,a1637d37a1f825c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,1cade00d,markdown,fr,3ce7145a158b3b55,"### Interprétation : lire une partition transcrite
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,1cade00d,markdown,fr,3ce7145a158b3b55,"### Interprétation : lire une partition transcrite
 
 La partition produite est **multi-voix** : `V: Vocal` porte les symboles d'accords et les
 silences (le modèle n'a pas entendu de voix chantee), `V: Ins` porte la melodie
@@ -43112,7 +43112,7 @@ Deux consequences pedagogiques :
 Le `K:` merite une attention particuliere : c'est l'armure deduite, et donc l'information
 la plus globale que le modèle produise. Une erreur d'armure rendrait toute la partition
 fausse a la lecture.",,,,,,,,3ce7145a158b3b55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,e1d940e0,markdown,fr,50bbe01e6a2a5fae,"## Section 6 : Comparer la transcription a la verite-terrain (cellule-type b)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,e1d940e0,markdown,fr,50bbe01e6a2a5fae,"## Section 6 : Comparer la transcription a la verite-terrain (cellule-type b)
 
 La verite-terrain etant connue par construction (Section 3), la comparaison est
 **mesurable** : on analyse la partition transcrite avec le même analyseur, et on compare
@@ -43121,7 +43121,7 @@ les deux listes de hauteurs, position par position.
 Trois faits sont mesures separement : la **tonalite** (en-tete `K:`), la **métrique**
 (`M:`) et la **sequence melodique** (voix `Ins`). Les accords sont discutes ensuite, avec
 l'explication de chaque écart.",,,,,,,,50bbe01e6a2a5fae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,ef3ef196,code,fr,aa2729af6a32c627,"# Comparaison mesuree : tonalite, metrique, sequence melodique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,ef3ef196,code,fr,aa2729af6a32c627,"# Comparaison mesuree : tonalite, metrique, sequence melodique
 def entete(abc, champ):
     for ligne in abc.splitlines():
         if ligne.startswith(champ):
@@ -43175,7 +43175,7 @@ print(f""ACCORDS TRANSCRITS : {accords_transcrits}"")
 if accords_transcrits:
     suivis = [a for i, a in enumerate(accords_transcrits) if i == 0 or a != accords_transcrits[i - 1]]
     print(f""ENCHAINEMENT      : {' - '.join(suivis)}"")",,,,,,,,aa2729af6a32c627,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,19bdaa62,markdown,fr,54e258aa9e5d0b1b,"### Interprétation : ce que la mesure dit
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,19bdaa62,markdown,fr,54e258aa9e5d0b1b,"### Interprétation : ce que la mesure dit
 
 Trois résultats se lisent separement, et le plus instructif n'est pas celui qu'on attend :
 
@@ -43230,7 +43230,7 @@ ete entendu. Dans les deux cas la bonne question n'est pas « est-ce que ca corr
 mais « **quelle est la structure de l'écart ?** » : uniforme ou isole, systématique ou
 local. C'est cette structure qui separe un biais d'une faute, et elle ne se lit que sur
 une verite-terrain explicite — jamais sur un score agrege.",,,,,,,,54e258aa9e5d0b1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,e45b4646,markdown,fr,58a481e58302b4f9,"## Section 7 : Editer la partition et resynthetiser (cellule-type c)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,e45b4646,markdown,fr,58a481e58302b4f9,"## Section 7 : Editer la partition et resynthetiser (cellule-type c)
 
 C'est le coeur de l'intérêt de la transcription : la partition n'est pas un rapport, c'est
 un **plan de travail**. Le flux complet est :
@@ -43267,7 +43267,7 @@ note du premier enonce melodique dans le texte ABC, exactement comme le ferait u
 dans un editeur. Et pour que l'écart mesure ait un sens, on rend **deux fois depuis la
 transcription** — telle quelle, puis editee : comparer le rendu edite au rendu de la
 *verite-terrain* melangerait l'erreur de transcription et l'edition.",,,,,,,,58a481e58302b4f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,667f0f94,code,fr,5fcef428304dbb92,"# Edition manuelle de la partition transcrite, puis resynthese mesuree
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,667f0f94,code,fr,5fcef428304dbb92,"# Edition manuelle de la partition transcrite, puis resynthese mesuree
 if not abc_transcrit:
     print(""Pas de partition transcrite : section sans objet (voir Section 6)."")
     abc_edite, notes_editees = None, []
@@ -43413,7 +43413,7 @@ else:
     else:
         print()
         print(""Resynthese non executee (partition, edition ou moteur de rendu indisponible)."")",,,,,,,,5fcef428304dbb92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,4bac054f,markdown,fr,99fa48feebcbea2a,"### Interprétation : la boucle est fermee, et mesuree
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,4bac054f,markdown,fr,99fa48feebcbea2a,"### Interprétation : la boucle est fermee, et mesuree
 
 L'edition d'**un seul caractère** dans la partition produit un audio **différent**. Les
 trois correlations imprimees disent chacune une chose distincte :
@@ -43458,7 +43458,7 @@ YuE2-3B (24 GB de VRAM). Elle est documentee parce qu'elle donne son sens a la
 transcription — extraire une melodie d'un enregistrement pour la rejouer dans un autre
 style. Le même appel en `melody_only=True` peut être execute ci-dessous sans YuE2 pour
 montrer le format d'ABC produit.",,,,,,,,99fa48feebcbea2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,5f196904,code,fr,5d3a284cdbdfbdc1,"# Variante melody_only : le format d'ABC attendu par le pont YuE2
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,5f196904,code,fr,5d3a284cdbdfbdc1,"# Variante melody_only : le format d'ABC attendu par le pont YuE2
 if abc_transcrit:
     with torch.no_grad():
         resultat_melodie = model.transcribe(wav_entree, sampling_rate=sampling_rate,
@@ -43472,7 +43472,7 @@ if abc_transcrit:
         Path(output_dir, ""score_melody_only.abc"").write_text(abc_melodie, encoding=""utf-8"")
 else:
     print(""Variante melody_only : partition transcrite indisponible."")",,,,,,,,5d3a284cdbdfbdc1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,2438fdca,markdown,fr,c3dc13464fdba204,"### Interprétation : la contrainte de grille (limite mesuree)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,2438fdca,markdown,fr,c3dc13464fdba204,"### Interprétation : la contrainte de grille (limite mesuree)
 
 La reconstruction ABC n'est pas inconditionnelle. Sur un clip qui se termine exactement
 sur sa dernière note, la reconstruction **echoue** avec un message explicite :
@@ -43496,7 +43496,7 @@ et devient irreprésentable sur la grille. La parade n'est pas un contournement 
 La leçon est double : un échec de reconstruction est **diagnostiquable** (le message nomme
 l'intervalle et la cause), et il se traite en **adaptant l'entree** — jamais en
 fabriquant une partition a la main.",,,,,,,,c3dc13464fdba204,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,33f8be02,markdown,fr,5af8017c39cbe6eb,"## Section 8 : Benchmarks — victoires et pertes
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,33f8be02,markdown,fr,5af8017c39cbe6eb,"## Section 8 : Benchmarks — victoires et pertes
 
 SheetSage2 publie ses scores (H800, inference BF16, `preset=""paper""`) dans
 `benchmark_results.json`. Le tableau est repris **integralement**, pertes comprises :
@@ -43531,7 +43531,7 @@ Trois notes de lecture, telles que la carte les donne :
 
 Le modèle perd donc sur trois lignes sur treize, et deux de ces pertes sont expliquees par
 un protocole d'évaluation favorable au specialiste.",,,,,,,,5af8017c39cbe6eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,93d8b167,markdown,fr,4d0a8ce7e76620e1,"### Exercice 1 : etendre l'analyseur ABC aux alterations
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,93d8b167,markdown,fr,4d0a8ce7e76620e1,"### Exercice 1 : etendre l'analyseur ABC aux alterations
 
 **Objectif** : vérifier que `analyser_abc_melodie` traite correctement les alterations
 (`^` diese, `_` bemol, `=` becarre) et écrire un test qui le prouve.
@@ -43544,7 +43544,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-
 
 **Indice** : `hauteur_vers_midi` applique l'alteration en fin de calcul ; un écart d'un
 demi-ton est le signe attendu.",,,,,,,,4d0a8ce7e76620e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,03c41f66,code,fr,f1af930ec613ae40,"# Exercice 1 : tester les alterations de l'analyseur ABC
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,03c41f66,code,fr,f1af930ec613ae40,"# Exercice 1 : tester les alterations de l'analyseur ABC
 def test_alterations():
     """"""Retourne (attendu, obtenu) pour ^F et _B, ou None si non implemente.""""""
     # TODO etudiant : construire une ABC avec ^F et _B, l'analyser, comparer aux
@@ -43553,7 +43553,7 @@ def test_alterations():
 
 
 print(""Exercice a completer : test_alterations"")",,,,,,,,f1af930ec613ae40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,562e92c0,markdown,fr,e54c7ecb1e0f3151,"### Exercice 2 : mesurer la precision sur une melodie de votre choix
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,562e92c0,markdown,fr,e54c7ecb1e0f3151,"### Exercice 2 : mesurer la precision sur une melodie de votre choix
 
 **Objectif** : écrire `precision_melodie(abc_reference, abc_transcription)` qui renvoie le
 pourcentage de notes exactes entre deux partitions.
@@ -43566,14 +43566,14 @@ pourcentage de notes exactes entre deux partitions.
 
 **Indice** : c'est la mesure de la Section 6, extraite en fonction reutilisable. Testez-la
 sur deux partitions identiques : elle doit renvoyer 100 %.",,,,,,,,e54c7ecb1e0f3151,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,1250b0f1,code,fr,713eef612f7eae34,"# Exercice 2 : precision melodique reutilisable
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,1250b0f1,code,fr,713eef612f7eae34,"# Exercice 2 : precision melodique reutilisable
 def precision_melodie(abc_reference, abc_transcription):
     # TODO etudiant : renvoyer (justes, compares, pourcentage)...
     pass
 
 
 print(""Exercice a completer : precision_melodie"")",,,,,,,,713eef612f7eae34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,4a34de8e,markdown,fr,7584001a93c43c29,"### Exercice 3 : choisir le mode de sortie selon l'usage
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,4a34de8e,markdown,fr,7584001a93c43c29,"### Exercice 3 : choisir le mode de sortie selon l'usage
 
 **Objectif** : écrire `choisir_sortie(usage)` qui renvoie le dictionnaire d'options a
 passer a `transcribe()` selon l'usage vise.
@@ -43589,18 +43589,18 @@ passer a `transcribe()` selon l'usage vise.
 
 **Indice** : `melody_only=True` **retire** l'information d'accords : ce n'est pas une
 option de confort, c'est un choix de perimetre.",,,,,,,,7584001a93c43c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,8d02368c,code,fr,36cf9b9975dfe4dc,"# Exercice 3 : options de transcription selon l'usage
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,8d02368c,code,fr,36cf9b9975dfe4dc,"# Exercice 3 : options de transcription selon l'usage
 def choisir_sortie(usage):
     # TODO etudiant : table de decision usage -> dictionnaire d'options...
     pass
 
 
 print(""Exercice a completer : choisir_sortie"")",,,,,,,,36cf9b9975dfe4dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,136e794b,markdown,fr,39d69ffd47b208da,"### Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,136e794b,markdown,fr,39d69ffd47b208da,"### Statistiques de session
 
 Recapitulatif de ce qui a reellement tourne dans ce notebook : une ligne par
 grandeur mesuree, pour que le lecteur puisse juger sans relire chaque cellule.",,,,,,,,39d69ffd47b208da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,d32a6ef3,code,fr,474bc239bf9e3c78,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,d32a6ef3,code,fr,474bc239bf9e3c78,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 58)
 print(f""Date                {time.strftime('%Y-%m-%d %H:%M:%S')}"")
@@ -43629,7 +43629,7 @@ print(f""Artefacts dans {output_dir}/ :"")
 for f in sorted(Path(output_dir).glob(""**/*"")):
     if f.is_file():
         print(f""  {f.name:24s} {f.stat().st_size / 1024:8.1f} Ko"")",,,,,,,,474bc239bf9e3c78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb,c7ff55bd,markdown,fr,fb5df8b3bb801d75,"## Conclusion : écrire la musique, pas seulement l'ecouter
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,c7ff55bd,markdown,fr,fb5df8b3bb801d75,"## Conclusion : écrire la musique, pas seulement l'ecouter
 
 Ce notebook a execute la troisieme direction de la famille YuE2 : après la
 **comprehension** (MERT2, 04-15) et la **generation** (YuE2, 02-7), la **transcription**
@@ -43660,9 +43660,9 @@ entre, une partition editable sort, et cette partition est une commande sur l'au
 - Notebook **04-15** (MERT2) : les représentations du même backbone, pour la similarite et le retrieval.
 - Notebook **02-7** (YuE2) : le cover zero-shot, qui consomme la partition produite ici.
 - `benchmark_results.json` du dépôt : les scores complets, tâche par tâche, avec les protocoles d'évaluation.",,,,,,,,fb5df8b3bb801d75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,68c62fca,markdown,fr,0380c755759d1dbd,"# Analyse musicale classique (MIR) : beat, tempo, tonalité, accords
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,68c62fca,markdown,fr,3079e91610e0c19b,"# Analyse musicale classique (MIR) : beat, tempo, tonalité, accords
 
-Les carnets [04-15-MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) et [04-16-SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) couvrent le MIR *neuronal* : des modèles entraînés sur de grandes collections. Ce carnet couvre le socle **classique** (signal + statistiques), celui qui a précédé et qui accompagne encore le deep learning en production : on estime le **tempo** et les **beats**, la **tonalité** et la **grille d'accords** d'un extrait à partir de descripteurs DSP — enveloppe d'onsets, chromagramme — et d'un peu de statistique.
+Les carnets [04-15-MERT2](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) et [04-16-SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb) couvrent le MIR *neuronal* : des modèles entraînés sur de grandes collections. Ce carnet couvre le socle **classique** (signal + statistiques), celui qui a précédé et qui accompagne encore le deep learning en production : on estime le **tempo** et les **beats**, la **tonalité** et la **grille d'accords** d'un extrait à partir de descripteurs DSP — enveloppe d'onsets, chromagramme — et d'un peu de statistique.
 
 La démarche est volontairement inversée par rapport aux carnets neuronaux :
 
@@ -43672,7 +43672,7 @@ La démarche est volontairement inversée par rapport aux carnets neuronaux :
 
 **Outils** : `librosa` 0.11 (librairie MIR de référence en Python), `numpy`, `matplotlib`. Aucune clé API, aucun modèle téléchargé : tout le calcul est local et déterministe.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) | [Suivant >>](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb)",,,,,,,,0380c755759d1dbd,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-16-Audio-Vers-Partition-Python.ipynb) | [Suivant >>](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb)",,,,,,,,3079e91610e0c19b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,6970e160,markdown,fr,fc3298c11c807f29,"## Plan
 
 1. [Signal test synthétique à vérité terrain](#section-1)
@@ -43914,11 +43914,11 @@ ax.set_title(""Score des templates par mesure (verite terrain en gras)"")
 ax.legend(loc=""lower right"", ncols=6, fontsize=8)
 fig.tight_layout()
 plt.show()",,,,,,,,9087f8de1af082ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,ef401b3e,markdown,fr,32684a76b44aad63,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,ef401b3e,markdown,fr,200b97beae786c5c,"### Lecture du résultat
 
 Les quatre mesures sont correctement classées, et le graphe des similarités montre *pourquoi* : chaque template correct culmine sur sa mesure, mais pas avec un écrasement — **Am et C partagent deux notes sur trois** (A, C, E vs C, E, G) et leurs courbes restent hautes partout, ce qui est aussi exactement le mécanisme des confusions du même estimateur sur de vrais enregistrements (pédale de basse, notes de passage, réverbération qui étale le chroma).
 
-C'est la limite structurelle du template matching : il ne sait voir que ce qui est dans sa banque. Un accord de septième, une quinte à vide, un accord augmenté — mal classés par construction. L'exercice 3 fait construire la banque étendue ; les approches neuronales ([04-16-SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb)) apprennent au contraire les templates depuis les données.",,,,,,,,32684a76b44aad63,,,,,,,,,,,,,,,
+C'est la limite structurelle du template matching : il ne sait voir que ce qui est dans sa banque. Un accord de septième, une quinte à vide, un accord augmenté — mal classés par construction. L'exercice 3 fait construire la banque étendue ; les approches neuronales ([04-16-SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb)) apprennent au contraire les templates depuis les données.",,,,,,,,200b97beae786c5c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,b3283e1d,markdown,fr,3ca45c8c95952740,"<a id=""section-5""></a>
 ## 5. Vraie musique : deux exemples librosa
 
@@ -43956,16 +43956,16 @@ Avant de lire la sortie, ce qu'il faut attendre de ce second extrait. Des notes 
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,3ef9d1fe,code,fr,9224e4b30c3d453b,"y_nut, sr_nut = librosa.load(librosa.example(""nutcracker""), sr=22050)
 resume_mir(""nutcracker - Danse de la Fee Draggee (E mineur a la partition)"",
            y_nut, sr_nut, ""E mineur"")",,,,,,,,9224e4b30c3d453b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,a394b66b,markdown,fr,c968cb1aa51684d8,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,a394b66b,markdown,fr,255f9bd095ed4b69,"### Lecture du résultat
 
 Deux comportements typiques du MIR classique apparaissent :
 
 - **brahms** : tempo estimé 143,6 BPM — et **aucune vérité terrain n'est fournie** pour le confirmer. C'est une limite du montage, et il faut la nommer : on peut dire que la valeur est *plausible* pour un allegro, pas qu'elle est juste, ni qu'elle est l'erreur d'octave annoncée en section 2. Le piège reste à connaître ; il n'est simplement pas mesuré ici. Ce que cet extrait mesure vraiment, c'est la **tonalité** — et là, le résultat est instructif : **G mineur** au lieu de **fa dièse mineur**, soit **un demi-ton au-dessus**, à 0,748 de corrélation. Ce n'est pas la confusion de relative mineure anticipée en section 3 (La mineur contre Do) : c'est une **rotation d'un demi-ton**, un mode de défaillance distinct, cohérent avec un désaccord de justesse de l'enregistrement ou avec un meilleur ajustement de forme sur la rotation voisine du profil.
 - **nutcracker** : la célesta produit des notes brèves et clairsemées ; le chroma moyen reste interprétable, et la tonalité estimée est cohérente avec la partition — mais la marge avec la deuxième candidate dit à quel point l'estimation tient à l'équilibre harmonique *global* de l'extrait, pas à chaque instant.
 
-La leçon générale : les estimateurs classiques sont **rapides, interprétables et sans entraînement**, mais chacun a sa condition d'emploi (beat régulier, tonalité stable, texture soutenue). Quand ces conditions lâchent, c'est le terrain des modèles entraînés — [04-15-MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) pour la compréhension, [04-16-SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) pour la transcription complète.
+La leçon générale : les estimateurs classiques sont **rapides, interprétables et sans entraînement**, mais chacun a sa condition d'emploi (beat régulier, tonalité stable, texture soutenue). Quand ces conditions lâchent, c'est le terrain des modèles entraînés — [04-15-MERT2](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) pour la compréhension, [04-16-SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb) pour la transcription complète.
 
-- **Ce que la marge ne mesure pas** : *brahms* tient sa première candidate avec **0,110** d'avance sur la deuxieme (0,748 contre 0,638) et se trompe d'un demi-ton ; *nutcracker* tient la sienne avec **0,112** d'avance (0,807 contre 0,695) et tombe juste. Deux marges quasi identiques, deux issues opposees : la marge n'est **pas** une mesure de confiance, elle mesure la netete du meilleur ajustement, pas sa justesse. C'est l'argument le plus solide en faveur des approches apprises de la série -- un modèle entraine sur des annotations peut, lui, être calibre sur son erreur.",,,,,,,,c968cb1aa51684d8,,,,,,,,,,,,,,,
+- **Ce que la marge ne mesure pas** : *brahms* tient sa première candidate avec **0,110** d'avance sur la deuxieme (0,748 contre 0,638) et se trompe d'un demi-ton ; *nutcracker* tient la sienne avec **0,112** d'avance (0,807 contre 0,695) et tombe juste. Deux marges quasi identiques, deux issues opposees : la marge n'est **pas** une mesure de confiance, elle mesure la netete du meilleur ajustement, pas sa justesse. C'est l'argument le plus solide en faveur des approches apprises de la série -- un modèle entraine sur des annotations peut, lui, être calibre sur son erreur.",,,,,,,,255f9bd095ed4b69,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,3d2c5403,markdown,fr,5fba313295d94b6f,"<a id=""section-6""></a>
 ## 6. Exercices
 
@@ -44097,7 +44097,7 @@ else:
         grille7.append(max(bank7, key=lambda nm: cos_sim(seg, bank7[nm])))
     ok = sum(e == g for e, g in zip(grille7, _GRID_EX3))
     print(f""Grille estimee : {grille7} - correctes {ok}/{len(_GRID_EX3)}"")",,,,,,,,90d1975b67084064,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,a6dca9e1,markdown,fr,02b900bdb1ee6d62,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,a6dca9e1,markdown,fr,f4b2ec0a44da192d,"## Conclusion
 
 Ce carnet a couvert les quatre tâches canoniques du MIR **classique**, avec à chaque fois le même triptyque : un descripteur DSP (enveloppe d'onsets, chromagramme), un modèle de connaissance compact (périodicité, profils de Krumhansl–Schmuckler, templates d'accords), et une mesure d'erreur contre vérité terrain :
 
@@ -44107,11 +44107,11 @@ Ce carnet a couvert les quatre tâches canoniques du MIR **classique**, avec à 
 | Tonalité | chroma moyen | corrélations K–S (24 rotations) | modulations, extraits courts |
 | Accords | chroma fenêtré | similarité aux templates | accords hors banque, notes de passage |
 
-Le classique reste le bon outil pour l'analyse rapide, interprétable et sans entraînement ; il cède le pas aux modèles appris dès que la texture se complique — c'est l'objet des carnets [04-15-MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) et [04-16-SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb).
+Le classique reste le bon outil pour l'analyse rapide, interprétable et sans entraînement ; il cède le pas aux modèles appris dès que la texture se complique — c'est l'objet des carnets [04-15-MERT2](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) et [04-16-SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb).
 
 **Références** : C. L. Krumhansl, *Cognitive Foundations of Musical Pitch*, Oxford University Press, 1990 (profils de saillance des degrés). B. McFee et al., *librosa: Audio and Music Signal Analysis in Python*, SciPy 2015.
 
-Ce tableau se lit comme une carte des conditions d'emploi, et il vaut la peine d'y ajouter ce que le carnet a reellement **mesure**, distinctement de ce qu'il a illustre. Mesure contre verite terrain : l'erreur de tempo (0,6 %, et son explication par la grille d'analyse), la couverture des beats (14 sur 16), la tonalite sur le signal synthetique (juste, avec 0,113 de marge sur la relative mineure) et la grille d'accords (4 mesures sur 4). Illustre sans mesure : les deux extraits reels, ou la tonalite n'a de verite terrain que celle annoncee dans le titre et ou **aucun** tempo de reference n'est fourni. Cette distinction n'est pas une coquetterie : elle separe ce qu'un lecteur peut citer d'un carnet de ce qu'il doit vérifier ailleurs.",,,,,,,,02b900bdb1ee6d62,,,,,,,,,,,,,,,
+Ce tableau se lit comme une carte des conditions d'emploi, et il vaut la peine d'y ajouter ce que le carnet a reellement **mesure**, distinctement de ce qu'il a illustre. Mesure contre verite terrain : l'erreur de tempo (0,6 %, et son explication par la grille d'analyse), la couverture des beats (14 sur 16), la tonalite sur le signal synthetique (juste, avec 0,113 de marge sur la relative mineure) et la grille d'accords (4 mesures sur 4). Illustre sans mesure : les deux extraits reels, ou la tonalite n'a de verite terrain que celle annoncee dans le titre et ou **aucun** tempo de reference n'est fourni. Cette distinction n'est pas une coquetterie : elle separe ce qu'un lecteur peut citer d'un carnet de ce qu'il doit vérifier ailleurs.",,,,,,,,f4b2ec0a44da192d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-titre,markdown,fr,cbb644902e1ec8bb,"# Transcription Note a Note : basic-pitch
 
 | | |
@@ -44701,7 +44701,7 @@ se lit maintenant en deux temps : note a note (ce carnet, basic-pitch) et vers p
 - Raffel et al., *mir_eval* — tolerance d'onset standard (50 ms) utilisee pour l'appariement
 - Série Audio : 04-15 MERT2, 04-16 SheetSage2
 ",,,,,,,,f8ff03b7d2654634,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,b9b6f729,markdown,fr,90a08258a076de58,"# Separation Avancee de Sources — Qualité Mesuree sur un Corpus de Reference
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,b9b6f729,markdown,fr,9507473e73245e21,"# Separation Avancee de Sources — Qualité Mesuree sur un Corpus de Reference
 
 **Module :** 04-Audio-Applications
 **Niveau :** Avance
@@ -44728,7 +44728,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-
 
 02-4 separe un **melange synthetique** que nous avons nous-mêmes compose : la qualité est evidente, mais non mesuree. Ici l'entree est une **vraie chanson** du corpus MUSDB18, qui fournit en plus les **4 stems de reference** tels que le studio les a enregistres. Le SDR mesure alors une chose veritablement interessante : a quel point la sortie du réseau se rapproche-t-elle de la reference, et quelle architecture s'en rapproche le mieux ?
 
-**Navigation :** [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) | [Sous-série Musique : 04-15](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | [04-16](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb)",,,,,,,,90a08258a076de58,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) | [Sous-série Musique : 04-15](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | [04-16](Audio-04-16-Audio-Vers-Partition-Python.ipynb)",,,,,,,,9507473e73245e21,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,d7be86c4,code,fr,14708dacbf04576d,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -46027,9 +46027,9 @@ Ce que la séance ne dit pas : rien sur la qualité d'un moteur de TTS. Aucun MO
 - Métriques `torchmetrics` (SI-SDR, STOI) et `pystoi` : calculées par les bibliothèques réelles, aucune réimplémentation locale.
 ",,,,,,,,490b90fe89029318,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,production-note-20250-audio-7,markdown,fr,9da024449c3377dc,"> *Repère de production —* Epic #20568, pli 4 : suite de `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb`, avec le protocole et l'agrégateur de la grille MOS.",,,,,,,,9da024449c3377dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb,md-titre,markdown,fr,69ade08d071d68c9,"# Voice Leading Rendu GenAI — donner un spectre aux accords réparés
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb,md-titre,markdown,fr,dd73841efeae2e68,"# Voice Leading Rendu GenAI — donner un spectre aux accords réparés
 
-**Navigation** : [Index](../README.md) | [<< Précédent](04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) | [Suivant >>](04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | [App-21 VoiceLeading (Search)](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb)
+**Navigation** : [Index](../README.md) | [<< Précédent](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) | [Suivant >>](04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | [App-21 VoiceLeading (Search)](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb)
 
 Ce notebook est le **maillon sonore** d'une chaîne qui n'existait pas : les notebooks de composition
 génèrent des progressions ([`Audio-02-06-MIDI-Generation-Python.ipynb`](../02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb)),
@@ -46047,7 +46047,7 @@ joué par le synthé d'un téléphone portable** — des hauteurs justes, un spe
    produire un rendu **harmonique complet** dans trois styles — baroque, jazz, contemporain,
    les trois styles du projet étudiant H1
 4. **Mesurer** la différence au spectrogramme : centroïde spectral, bande passante, dynamique —
-   le spectre qui manquait, en chiffres",,,,,,,,69ade08d071d68c9,,,,,,,,,,,,,,,
+   le spectre qui manquait, en chiffres",,,,,,,,dd73841efeae2e68,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb,md-probleme,markdown,fr,5f619696fb221c23,"## 1. Le problème du rendu : des hauteurs ne sont pas un son
 
 Une note MIDI dit **une seule chose** : une fréquence fondamentale. Un instrument de musique en

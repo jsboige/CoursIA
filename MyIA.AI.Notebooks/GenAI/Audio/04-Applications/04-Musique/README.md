@@ -6,14 +6,14 @@ Cette sous-série aborde plusieurs tâches complémentaires autour du signal mus
 
 ## Comment lire ce README — Découverte
 
-La table suit l'ordre des identifiants `04-NN`, pas un classement par famille de modèles. Pour une première exploration, commencez par [MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb), puis choisissez une tâche : partition globale avec [SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb), analyse musicale classique avec [MIR](Audio-04-17-MIR-Classique-Python.ipynb), détection des notes avec [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb), ou séparation mesurée avec [Demucs](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb).
+La table suit l'ordre des identifiants `04-NN`, pas un classement par famille de modèles. Pour une première exploration, commencez par [MERT2](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb), puis choisissez une tâche : partition globale avec [SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb), analyse musicale classique avec [MIR](Audio-04-17-MIR-Classique-Python.ipynb), détection des notes avec [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb), ou séparation mesurée avec [Demucs](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb).
 
 ## Parcours principal — Découverte
 
 | Notebook | Ce qu'on y apprend | Place dans le parcours |
 |---|---|---|
-| [04-15 — MERT2 : comprendre la musique](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | Explorer des représentations audio, la similarité et la recherche d'extraits, puis tester ce que les embeddings retiennent. | Point de départ côté représentation et compréhension. |
-| [04-16 — SheetSage2 : audio vers partition](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) | Transformer un enregistrement en informations musicales symboliques et confronter les prédictions à une référence connue. | Transcription globale vers une partition exploitable. |
+| [04-15 — MERT2 : comprendre la musique](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | Explorer des représentations audio, la similarité et la recherche d'extraits, puis tester ce que les embeddings retiennent. | Point de départ côté représentation et compréhension. |
+| [04-16 — SheetSage2 : audio vers partition](Audio-04-16-Audio-Vers-Partition-Python.ipynb) | Transformer un enregistrement en informations musicales symboliques et confronter les prédictions à une référence connue. | Transcription globale vers une partition exploitable. |
 | [04-17 — MIR classique](Audio-04-17-MIR-Classique-Python.ipynb) | Estimer le tempo, la tonalité et les accords avec des descripteurs et méthodes classiques. | Socle de traitement du signal, en regard des modèles neuronaux. |
 | [04-18 — Transcription basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) | Repérer les notes, leurs hauteurs et leurs instants, puis examiner précision, rappel et seuils de détection. | Transcription note à note ; approche légère exécutable sur CPU. |
 | [04-20 — Séparation avancée et qualité](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | Comparer des modèles de séparation sur une piste accompagnée de stems de référence et analyser les résultats par source. | Évaluation de moteurs sur un enregistrement réel. |
@@ -23,7 +23,7 @@ La table suit l'ordre des identifiants `04-NN`, pas un classement par famille de
 
 ### Représentations et transcription symbolique
 
-[MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) examine les embeddings et leurs usages pour rapprocher des extraits. [SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) vise une représentation symbolique plus globale : les sorties sont comparées à une vérité terrain connue. Pour un autre niveau de granularité, [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) cherche les événements note par note et permet d'observer l'effet des seuils de son décodeur.
+[MERT2](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) examine les embeddings et leurs usages pour rapprocher des extraits. [SheetSage2](Audio-04-16-Audio-Vers-Partition-Python.ipynb) vise une représentation symbolique plus globale : les sorties sont comparées à une vérité terrain connue. Pour un autre niveau de granularité, [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) cherche les événements note par note et permet d'observer l'effet des seuils de son décodeur.
 
 ### Situer les méthodes classiques
 
