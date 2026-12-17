@@ -22,8 +22,8 @@ This is the **formal justification of the *half-Kelly*** (c = 1/2), and more
 generally of all *position sizing* strategies that shrink the optimal fraction
 to trade some log-growth for much smaller variance (cf. Thorp, *The Kelly
 Criterion in Blackjack, Sports Betting, and the Stock Market*; see also the
-companion notebook `../Kelly_companion-Fractional-Python.ipynb` which **measures**
-this trade-off).
+companion notebook `../Kelly-01-Companion-Fractional-Python.ipynb` which
+**measures** this trade-off).
 
 ## Proof strategy
 
