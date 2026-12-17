@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 0efe81c933f00becb1987ae2b2a433b93c4409bb
+csharp_sha: 7e56ddd7b2b158c09a8501b46965bfa0b7098757
+content_python_sha: 3dc7f2a9bb7bcbd0e7d7019d80fde8a4e99b41d2dacc5c1e5329ba95d36fee00
+content_csharp_sha: a394fac7d8f03b579fae03458f76686b034d47d5a4e2f4c09d9c26b74e4446c1
+rust_sha: e6cb80844a55bd7dffd421620e4c8cd37b136439
+content_rust_sha: 3ea0a9c8faa38bd3ef202d08336c3f1b7dfbfbbb6f8146556c8bc128d6c10fa0
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Rust.ipynb,
+  kernel evcxr, 21 cellules, 9 de code, execute de bout en bout (0 erreur). Les instances
+  fixes confrontent Z3 et l''énumération ; les générateurs aléatoires diffèrent. Les
+  affectations optimales ex aequo et les formats sont déclarés. Cote Python : seul
+  le lien jumeau Rust de la navigation est ajoute (markdown seul, 0 cellule de code,
+  0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured
