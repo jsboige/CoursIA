@@ -9528,7 +9528,7 @@ List<string>? pruned = null;  // TODO etudiant : PrunedMinimalDet(moleculeData, 
 Show(""Exercice 3 a completer"");
 Show(""  (reflechir : anti-monotonie = si A determine, tout sur-ensemble de A determine aussi)"");
 ",,,,,,,,6305bff372a2de6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,70763225,markdown,fr,12a163ccfa16c85d,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,70763225,markdown,fr,201e080dc8ace552,"***
 
 ## Synthèse
 
@@ -9546,7 +9546,7 @@ Ce twin C# a réimplémenté **from-scratch** les piliers du Relevance-Based Lea
 La lib Python (sklearn/AIMA) fournit ces constructions en boîte noire ; l'implémentation from-scratch rend **visible**
 pourquoi la détermination minimale réduit exponentiellement l'espace d'hypothèses (2^n → 2^d) et rend le nombre d'exemples linéaire en d.
 
-**Voir aussi** : [SL-03-RelevanceLearning-Python.ipynb](SL-03-RelevanceLearning-Python.ipynb) (Python), [SL-04-InductiveLogicProgramming-CSharp.ipynb](SL-04-InductiveLogicProgramming-CSharp.ipynb), EPIC #3801.",,,,,,,,12a163ccfa16c85d,,,,,,,,,,,,,,,
+**Voir aussi** : [SL-03-RelevanceLearning-Python.ipynb](SL-03-RelevanceLearning-Python.ipynb) (Python), [SL-04-InductiveLogicProgramming-CSharp.ipynb](SL-04-InductiveLogicProgramming-CSharp.ipynb).",,,,,,,,201e080dc8ace552,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb,266f89ed,markdown,fr,b2de25c095fef3bb,"# SL-4 --- Programmation Logique Inductive (ILP)
 
 **Navigation** : [Index](./README.md) | [<< SL-3](SL-3-RelevanceLearning.ipynb)
@@ -11171,9 +11171,9 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Py
 ***
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-3](SL-3-RelevanceLearning.ipynb) | [SL-5 >>](SL-5-InverseResolution.ipynb)",,,,,,,,50d175a667ee2db0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,0539e864,markdown,fr,414016ef993e66ae,"# SL-04 — Programmation Logique Inductive (ILP) — Twin C# (FOIL from-scratch)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,0539e864,markdown,fr,b094ed42ca5e3f17,"# SL-04 — Programmation Logique Inductive (ILP) — Twin C# (FOIL from-scratch)
 
-**Twin C# (.NET Interactive)** de [SL-04-InductiveLogicProgramming-Python](SL-04-InductiveLogicProgramming-Python.ipynb) — parité .NET ⇄ Python, série **SymbolicLearning**, axe-2 SOTA **#3801** Prong B.
+**Twin C# (.NET Interactive)** de [SL-04-InductiveLogicProgramming-Python](SL-04-InductiveLogicProgramming-Python.ipynb) — parité .NET ⇄ Python, série **SymbolicLearning**.
 
 Le notebook Python déroule l'ILP **from-scratch** (clauses Horn, unification, FOIL, résolution inverse) sur stdlib pur, **puis** invoque **Popper** (la librairie SOTA d'ILP via ASP/CLINGO + Prolog, Linux/WSL-only). Ce twin **porte tout le moteur from-scratch** en C# (.NET 9, 0 NuGet), puis le **pont §9** invoque **clingo** — le solveur ASP que le jumeau Python pilote via Popper — par `Process.Start`, pour valider sous le moteur SOTA les règles apprises par FOIL (pont §9 ; le carnet ne lance pas Popper lui-même).
 
@@ -11184,8 +11184,8 @@ Le notebook Python déroule l'ILP **from-scratch** (clauses Horn, unification, F
 3. Appliquer la **résolution inverse** (ILP bottom-up) : opérateurs **V** (absorption) et **W** (identification).
 4. Apprendre une règle **récursive** sur le problème classique des ancêtres `ancestor(X, Y)`.
 5. Découvrir des règles ILP sur un mini **Knowledge Graph** (symétrie, transitivité).
-",,,,,,,,414016ef993e66ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,a71360f7,markdown,fr,8e30663a690de472,"## Introduction
+",,,,,,,,b094ed42ca5e3f17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,a71360f7,markdown,fr,4b5aeb0e74637ce5,"## Introduction
 
 ### Pourquoi l'ILP ?
 
@@ -11200,13 +11200,13 @@ L'apprentissage propositionnel (SL-01 à SL-03) apprend des conjonctions d'attri
 
 FOIL part d'une règle vide et **ajoute** des littéraux pour réduire les négatifs couverts (gain d'information). La résolution inverse part de faits et **absorbe** (V) ou **combine** (W) des clauses pour généraliser.
 
-### Complémentarité (#3801)
+### Complémentarité
 
 | Aspect | Python (twin) | Twin C# (ici) |
 |--------|---------------|----------------|
 | Moteur from-scratch | stdlib (dataclass) | **record C# + BCL, 0 NuGet** |
 | SOTA ILP | **Popper** (ASP + Prolog) | pont clingo `Process.Start` (§9) |
-",,,,,,,,8e30663a690de472,,,,,,,,,,,,,,,
+",,,,,,,,4b5aeb0e74637ce5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,98632c76,markdown,fr,793ecb46f5bb0a57,"## 1. Clauses Horn et unification
 
 Un **littéral** = `predicat(arg1, arg2, ...)` éventuellement nié. Convention (suivie par le twin Python) : un argument en **minuscule** est une **variable**, en **majuscule** une **constante**. Une **clause Horn** = une tête (head) et un corps (body de littéraux) : `head :- body1, body2, ...` (« si body alors head »).
@@ -11745,9 +11745,9 @@ public static void LearnTransitivityRule(HashSet<(string S,string P,string O)> k
 }
 display(""Exercice 3 (apprentissage transitivite) : stub a completer."");
 ",,,,,,,,6d44356d9ffbb84b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,9cec227d,markdown,fr,2de5bb19e2a1b3d9,"## 9. Pont vers le solveur SOTA : clingo (Process.Start)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,9cec227d,markdown,fr,6b58110f4d9648be,"## 9. Pont vers le solveur SOTA : clingo (Process.Start)
 
-Le twin Python apprend `ancestor/2` via **Popper**, qui formule l'ILP comme un problème ASP (Answer Set Programming) résolu par **clingo** (Potassco). Clingo est un **binaire** invocable ; selon l'arbitrage #10382, le pendant C# honnête est `Process.Start` sur ce même binaire clingo (celui que le twin Python invoque via Popper ; axe **CLI** de la checklist SOTA #10459) — pas une réimplémentation.
+Le twin Python apprend `ancestor/2` via **Popper**, qui formule l'ILP comme un problème ASP (Answer Set Programming) résolu par **clingo** (Potassco). Clingo est un **binaire** invocable ; selon l'arbitrage #10382, le pendant C# honnête est `Process.Start` sur ce même binaire clingo (celui que le twin Python invoque via Popper ; axe **CLI** de la checklist SOTA) — pas une réimplémentation.
 
 La cellule suivante génère le programme ASP du problème `ancestor(X, Y)` à partir :
 1. des **faits** `parent/2` (BACKGROUND, cellule 3) ;
@@ -11755,12 +11755,12 @@ La cellule suivante génère le programme ASP du problème `ancestor(X, Y)` à p
 
 puis invoque clingo (`--outf=2`) et vérifie que les **ancêtres dérivés** correspondent **exactement** aux 9 POSITIVES, sans atteindre aucun des 10 NEGATIVES. C'est la validation croisée du moteur from-scratch par le moteur SOTA — le même patron que le pont Gambit/nashpy de la série GameTheory.
 
-### Ce que le pont établit (#3801)
+### Ce que le pont établit
 
 | Élément | Détail |
 |---------|--------|
 | **Pont clingo** | clingo (Potassco) invoqué depuis C# via `Process.Start` (axe CLI). Axes binding : pas de NuGet .NET (1), pas de P/Invoke (2), **CLI = le canal** (3), pas d'IKVM (4), pas de PythonNet (5). Le from-scratch FOIL (cellules 1-7) est **conservé** : le pont est **en plus**, jamais à la place — FOIL = l'algorithme fondateur d'AIMA §19.5, clingo = le moteur que Popper utilise en interne. |
-",,,,,,,,2de5bb19e2a1b3d9,,,,,,,,,,,,,,,
+",,,,,,,,6b58110f4d9648be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,5aa92035,markdown,fr,0b00e4bccc2cf96a,"## 10. Résumé
 
 Ce twin C# a reconstruit **from-scratch** (BCL .NET 9, 0 NuGet) le moteur de la programmation logique inductive :
@@ -13082,7 +13082,7 @@ var targetGm = new Clause(
 bool equiv = theoryGm.Any(c => Subsumes(c, targetGm) && Subsumes(targetGm, c));
 Console.WriteLine($""Equivalente a grandmother(X,Y) :- female(X), parent(X,Z), parent(Z,Y) ? {equiv}"");
 ",,,,,,,,630d9fd26a481688,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,29fa52cc99bc7721,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,4e9dc88bec7ac3e1,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
 
 Le notebook Python [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb)
 invoque les **vrais moteurs ILP** via `janus_swi` : **Aleph** (Progol en chair et en
@@ -13100,7 +13100,7 @@ La cellule suivante :
    positif) et **jamais** sur les 10 négatifs ?
 3. **vérifie la parité** : la théorie from-scratch et le moteur SOTA s'accordent.
 
-| Axe (checklist #10459) | Réponse |
+| Axe | Réponse |
 |---|---|
 | 1 · NuGet .NET | N/A — pas de binding SWI-Prolog officiel pour .NET |
 | 2 · P/Invoke | N/A — pas de DLL C stable documentée invocable |
@@ -13109,9 +13109,9 @@ La cellule suivante :
 | 5 · PythonNet | N/A — pas besoin de pont CPython, le binaire suffit |
 | 6 · lib équivalente | SWI-Prolog = le moteur SOTA utilisé par Aleph/Metagol/Popper (`janus_swi`) |
 
-Verdict : le pont est retenu — le from-scratch est conservé (il enseigne les
+Le pont est retenu — le from-scratch est conservé (il enseigne les
 **internes** de Progol), le pont est **en plus**, jamais à la place.
-",,,,,,,,29fa52cc99bc7721,,,,,,,,,,,,,,,
+",,,,,,,,4e9dc88bec7ac3e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,c5938dda,markdown,fr,38f03e5a4e70ac88,"## Exercice : apprendre `uncle/2`
 
 Appliquez `ProgolLearn` pour apprendre `uncle(X, Y)` : X est l'**oncle** de Y,
@@ -17216,7 +17216,7 @@ var rows = new (string, string, string)[] {
 };
 foreach (var (dim, ilp, amie) in rows)
     Console.WriteLine($""{dim,-25} | {ilp,-20} | {amie,-20}"");",,,,,,,,cb05e63f2f58dc33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,f6355029,markdown,fr,2038111912294d32,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,f6355029,markdown,fr,34204f1466c26e26,"***
 ## 10. Au-dela : Answer Set Programming (clingo) — limite honnete du twin C#
 
 Le notebook Python poursuit avec **clingo** (ASP solver de Potassco) pour :
@@ -17224,7 +17224,7 @@ Le notebook Python poursuit avec **clingo** (ASP solver de Potassco) pour :
 - la **recursion** (`ancestorOf` récursif, inexprimable par nos règles fermees a 2 atomes),
 - les **contraintes d'integrite** (repair minimal d'un KG cyclique).
 
-**Verdict SOTA** : clingo est une librairie C/C++ sans binding .NET natif. Une traduction litterale est **INTRINSIC** en .NET (pas d'equivalent SOTA installable sans appel externe a un binaire). Le twin C# implemente a la place la **saturation au point fixe** from-scratch ci-dessous (equivalent au cas non-récursive documente dans le notebook Python), qui couvre le cas pedagogique. La recursion + contraintes d'integrite restent l'apanage de clingo (RECOVERABLE-MACHINE via appel processus externe au binaire `clingo`, hors scope de ce twin).",,,,,,,,2038111912294d32,,,,,,,,,,,,,,,
+**Etat .NET** : clingo est une librairie C/C++ sans binding .NET natif. Une traduction litterale est **INTRINSIC** en .NET (pas d'equivalent SOTA installable sans appel externe a un binaire). Le twin C# implemente a la place la **saturation au point fixe** from-scratch ci-dessous (equivalent au cas non-récursive documente dans le notebook Python), qui couvre le cas pedagogique. La recursion + contraintes d'integrite restent l'apanage de clingo (RECOVERABLE-MACHINE via appel processus externe au binaire `clingo`, hors scope de ce twin).",,,,,,,,34204f1466c26e26,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,24e45675,code,fr,6f492197d4aaed20,"// Saturation au point fixe : on re-applique ApplyRules jusqu'a ce qu'aucun
 // nouveau triplet ne soit ajoute (equivalent clingo sans recursion).
 // Sur le KG familial (regles non-recursives), 1 iteration suffit.
@@ -19792,7 +19792,7 @@ jumeau Python invoque via `janus_swi` pour Aleph : la parité est ici
 > la clause bottom et explore le treillis `[top, bottom]`. Le pont vérifie que ce
 > que la théorie apprend est bien ce que le moteur réel dérive.
 ",,,,,,,,85efd9f54e48bee5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,f0de1ca3,markdown,fr,f9a97ed639d163f8,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,f0de1ca3,markdown,fr,e2276672518bbc7d,"***
 
 ## 7. Pont vers le solveur SOTA : clingo (Process.Start)
 
@@ -19804,7 +19804,7 @@ La cellule suivante :
 2. **interroge** clingo (`--outf=2`) : quels couples `ancestor/2` dérive-t-il sur le graphe `parent/2` (5 faits, 6 personnes) ?
 3. **vérifie la parité** : TP/FN/FP/TN contre la cloture transitive — clingo doit dériver exactement les **11 positifs** et **0 négatif**.
 
-| Axe (checklist #10459) | Réponse |
+| Axe | Réponse |
 |---|---|
 | 1 · NuGet .NET | N/A — pas de binding clingo officiel pour .NET |
 | 2 · P/Invoke | N/A — pas de DLL C stable documentée invocable |
@@ -19813,8 +19813,8 @@ La cellule suivante :
 | 5 · PythonNet | N/A — pas besoin de pont CPython, le binaire suffit |
 | 6 · lib équivalente | clingo (ASP, Potassco) = le moteur SOTA qu'utilise Popper (LFF) — même moteur, les deux jumeaux |
 
-Verdict : le pont est retenu — le from-scratch FOIL est conservé (il enseigne la **recherche dans le graphe de raffinement**), le pont est **en plus**, jamais à la place.
-",,,,,,,,f9a97ed639d163f8,,,,,,,,,,,,,,,
+Le pont est retenu — le from-scratch FOIL est conservé (il enseigne la **recherche dans le graphe de raffinement**), le pont est **en plus**, jamais à la place.
+",,,,,,,,e2276672518bbc7d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c39eb958,code,fr,935d9b63955a3b06,"// === Pont clingo (Process.Start) : le moteur ASP SOTA derrière Popper, invoqué depuis le C# ===
 using System.IO;
 using System.Diagnostics;
