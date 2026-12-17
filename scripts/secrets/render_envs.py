@@ -149,7 +149,7 @@ TARGET_ENVS = [
     # SymbolicLearning series. SL-* notebooks may consume OPENAI/OPENROUTER
     # for LLM-assisted proof search. Path may not exist on machines that
     # never provisioned it.
-    REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SymbolicLearning" / ".env",
+    REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "ApprentissageSymbolique" / ".env",
 ]
 
 # Keys whose VALUE is a shared secret and must be synced from master.env.
