@@ -258,7 +258,7 @@ def normalise_budgets(budgets: Sequence[int]) -> list[int]:
 def _incremental_coverage(puzzles: Sequence[str],
                           recipe_sets: Sequence[Sequence[rk.Recipe]],
                           max_steps: int) -> list[set[str]]:
-    """Grilles resolues par des jeux **emboites**, en une seule passe par grille.
+    r"""Grilles resolues par des jeux **emboites**, en une seule passe par grille.
 
     Pour des jeux S_1 subset S_2 subset ... (l'ordre de ``solve_eager`` est
     celui du jeu, les recettes nouvelles etant ajoutees en fin), la resolution
