@@ -4,8 +4,8 @@ python_sha: e1bcb4eac0ef7be6bc73a67b0e3d69413efd52e6
 csharp_sha: dd6af8b086a2a0985881d5385357c29ffc657046
 content_python_sha: b00bfd16472d98051ba96fa4bfb887261d9d7ee06d0706e352ca9fce160bb8d4
 content_csharp_sha: c06ebdce4ae1e1e053032c65039fc7ff09f8d39f977bf3b3452ec35a50f6245b
-rust_sha: 653c06796779abd8c017e2aecf32a9209d18f417
-content_rust_sha: 85af6bf7b7ce25d2b6a5519edabd45f06e502ecf60d06cc22d446aee21f9a2e9
-reason: 'portage Rust du carnet (#32543) : triplet Python/C#/Rust declare, 16 mesures
-  de conformite a tolerance 0, 16/16 conformes'
-audit_kind: measured
+rust_sha: 43369ef589dff287e14890c724b4513e08b64879
+content_rust_sha: bb14c8bdfb033f919a69e62d425ece103df235c8880100501dc21d9a69c646c7
+reason: Ajout de commentaires Rust puis reexecution ; 16 mesures Python-Rust conformes,
+  ecart de graphe C# preexistant conserve.
+audit_kind: manual
