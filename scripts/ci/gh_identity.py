@@ -217,6 +217,36 @@ def is_fleet_app_login(login: str) -> bool:
     return candidat.startswith(APP_LOGIN_PREFIX)
 
 
+def canonical_login(login: str) -> str:
+    """Forme de LECTURE d'un login -> forme CANONIQUE du depot.
+
+    Une meme App se lit sous trois formes : `app/<slug>` (auteur d'une PR
+    lu par le client `gh`), `<slug>` (GraphQL) et `<slug>[bot]` (REST).
+    Seule la forme REST est celle que portent les tables du depot
+    (`seat_app_login()`, `known_fleet_logins()`).
+
+    La normalisation porte sur la DECORATION de la surface (`app/`) : elle
+    ne deduit jamais le suffixe `[bot]` d'un login nu, car un compte
+    UTILISATEUR nomme comme le slug de l'App doit rester distinguable
+    (cf `normalize_author_login`, qui, lui, s'appuie sur le TYPE de
+    l'acteur).
+
+    Point de passage UNIQUE : un organe qui compare un auteur a une App de
+    siege passe par ici, jamais par une copie locale de la forme. Mesure
+    du 16/12 (#32416) : le client `gh` rend `app/coursia-lane-po-2027`,
+    la garde d'identite d'ouverture des PRs comparait cette forme a
+    `coursia-lane-po-2027[bot]` et classait IDENTITE-INCONNUE chaque PR
+    conforme.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        slug = candidat[len("app/"):].strip()
+        if slug and not slug.endswith("[bot]"):
+            slug += "[bot]"
+        return slug
+    return candidat
+
+
 RATE_LIMIT_RE = re.compile(r"rate limit", re.IGNORECASE)
 
 
