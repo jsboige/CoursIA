@@ -94,6 +94,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: Inspect PR body for Grain tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -278,6 +279,7 @@ jobs:
           sparse-checkout: |
             scripts/variation_light_cap.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: Cross-PR LIGHT cap (G-VAR-2)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -409,9 +411,10 @@ jobs:
   # etait volontairement non-promulguee (cf. titre de l'issue : "pas une
   # nouvelle regle"), mais l'organe etait cable quand meme et labellisait
   # 69 % du flux (207/300 PR) -- un signal qui se leve sur 7 PR sur 10 ne
-  # discrimine plus rien. `parse_short_header` reste dans `scripts/grain_tag.py`
-  # (code teste, sans cout quand personne ne l'appelle), disponible si la
-  # convention est un jour promulguee avec une regle dans le harnais.
+  # discrimine plus rien. `parse_short_header` vit dans `scripts/grain_tag_parse.py`
+  # (reexporte par `scripts/grain_tag.py` ; code teste, sans cout quand personne
+  # ne l'appelle), disponible si la convention est un jour promulguee avec une
+  # regle dans le harnais.
 
   # #10045 -- the BLOCKING half of the variation-tag guard. The job above
   # (check-variation-tag) is advisory (exit 0) -- it posts labels but never
@@ -459,6 +462,7 @@ jobs:
           sparse-checkout: |
             scripts/ci/variation_tag_required.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: Require Grain tag in PR body
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -577,6 +581,7 @@ jobs:
           sparse-checkout: |
             scripts/ci/variation_prev_guard.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: 'Scan body + commit messages for prev: close-keyword'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -692,6 +697,7 @@ jobs:
           sparse-checkout: |
             scripts/ci/pr_close_keyword_guard.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: 'Resolve body + commit close-keyword refs (PR -> block, issue -> silence)'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -837,6 +843,7 @@ jobs:
             scripts/ci/variation_adjacency_guard.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: 'Compare grain genre vs prev: genre (G-VAR-3)'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -1038,6 +1045,7 @@ jobs:
             scripts/ci/variation_adjacency_guard.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: 'Resolve PR head, body, comments -- run gate, post check-run on head SHA'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
