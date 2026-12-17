@@ -694,7 +694,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # direction 3.9 -> 3.13 demeure rouge partout ailleurs, ce que la
     # reserve de revue sur la serie ICT (pyphi==1.2.0, requires-python
     # >=3.9,<3.10) exige.
-    ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+    ("MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
      "SL-14-AIFeynman-Discover-Equations-Python.ipynb",
      "python3", "3.9", "3.13"):
         "Python 3.9 -> 3.13 : convergence vers le canon d'execution 3.13 ; "

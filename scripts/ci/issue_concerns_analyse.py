@@ -143,6 +143,37 @@ _LANE_SIGNATURES: tuple[tuple[str, re.Pattern[str]], ...] = (
 #: (comme ``classify``) : un tag de protocole entre crochets en tete de corps.
 _LANE_HEAD_TAG = re.compile(r"^\[[^\]]{1,80}\]")
 
+#: Un tag de protocole **cite dans un chapeau** de premiere ligne : le corps ne
+#: commence pas par le tag, donc aucune signature ne le voit, et le post de
+#: flotte tombe dans le seau des remarques du mainteneur. Mesure #20185 sur le
+#: corpus hors ligne de la cache de l'organe (2 976 fils, 2026-12-16) : **13
+#: commentaires de cette forme dans le corpus de cache**, dont **5 affirmaient
+#: `NON REPONDU`** (#11601 deux fois, #11703, #27130, #28880) — or les cinq
+#: sont des posts de flotte (compte rendu de cloture, correction d'une
+#: livraison, rapport d'instrument). Le seuil d'escalade de la campagne
+#: (3 occurrences d'une meme cause) est atteint : la cause a produit un
+#: organe, pas un refus ecrit.
+#:
+#: La forme reste **ambigue** (une remarque du mainteneur peut citer un tag) :
+#: elle est routee vers ``MANUAL_REVIEW``, jamais ecartee. La borne est la
+#: premiere ligne : le motif `[^\n]{1,400}\[` accepte le crochet jusqu'au
+#: **401e** caractere de la ligne (les 400 premiers caracteres de contenu,
+#: plus le crochet) ; un tag cite dans une ligne ulterieure reste invisible,
+#: comme avant.
+#:
+#: Un `?` dans la premiere ligne **elimine** la signature, meme dans une
+#: citation ou une URL : c'est un choix conservateur, mesure par le signe de
+#: question du mainteneur, et la sous-detection qu'il induit n'est pas
+#: mesuree. Le retour est `NON REPONDU` (pas de regression), jamais une
+#: exclusion.
+_PROTOCOL_TAG_IN_LEAD_IN = re.compile(
+    r"\A[^\n]{1,400}\[(?:CLAIMED|CLAIMED-AMEND|VERIFICATION|DELIVERED|"
+    r"RELEASED|INFO|DONE|LIVRAISON|COMPLEMENT|ADJOINT PREFLIGHT|"
+    r"CLOSURE PREFLIGHT|OVERRIDE|WARN|ERROR|BLOCKED|ASK|REPLY|ACK|"
+    r"PROPOSAL)\]",
+    re.IGNORECASE,
+)
+
 #: La septieme signature (#26791) : la taxonomie d'EMISSION d'agent de #15511 P1
 #: (`pr-review-discipline.md`, « Commentaires de diagnostic ») — ``[ACTION]``,
 #: ``[DIAG]`` et ``[ASK]`` sont ecrits par les lanes en PREMIERE ligne, par
@@ -287,6 +318,7 @@ GRAPHQL_SEARCH = """
 query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
+    issueCount
     nodes {
       ... on Issue { number updatedAt state closedAt comments { totalCount } }
       ... on PullRequest { number updatedAt state closedAt comments { totalCount } }
@@ -294,6 +326,112 @@ query($q: String!, $after: String) {
   }
 }
 """
+
+#: Le plafond de pagination de la recherche GraphQL : **1 000 resultats au
+#: plus**, par type de noeud. Au-dela, la pagination s'arrete et le reste de la
+#: population disparait **en silence** (mesure #20185 : 5 378 issues
+#: correspondaient a la fenetre `updated:>=2026-09-01`, 1 000 seulement ont ete
+#: lues — le recensement ne portait que 18,5 % de la population).
+SEARCH_CEILING = 1000
+
+
+def search_total(data: dict) -> int | None:
+    """La population totale d'une page de recherche (`search.issueCount`).
+
+    **`None` quand la mesure est absente** (champ manquant, ou present mais
+    non entier) ; `0` quand la mesure est presente et vaut zero. Un zero
+    mesure et un total absent ne disent pas la meme chose : le premier est
+    une population **vide**, le second une population **inconnue**.
+    """
+    search = (data or {}).get("search") or {}
+    if "issueCount" not in search:
+        return None
+    try:
+        return int(search["issueCount"])
+    except (TypeError, ValueError):
+        return None
+
+
+def truncation_verdict(total: int | None, scanned: int) -> str:
+    """`COMPLET`, `TRONQUE` ou `INCONNU` — la troncature est un etat PUBLIE.
+
+    Une population mesuree plus large que la liste lue signifie que le
+    recensement ne porte pas sur toute la fenetre : il doit etre dit, sinon la
+    liste passe pour complete alors qu'elle est partielle.
+
+    Une population **non mesuree** (`None` : liste explicite `--issues`, ou
+    reponse GraphQL sans `issueCount`) ne vaut ni `COMPLET` ni `TRONQUE` :
+    elle rend `INCONNU`. Une population mesuree a **zero** rend `INCONNU`
+    aussi : un zero n'est jamais une preuve de completude. Publier `COMPLET`
+    sans mesure serait exactement le silence que cet etat existe pour
+    supprimer.
+    """
+    if not total:
+        return "INCONNU"
+    if scanned < total:
+        return "TRONQUE"
+    return "COMPLET"
+
+
+def types_sans_total(population_par_type: dict[str, int | None]) -> list[str]:
+    """Les types demandes dont la population n'a pas ete mesuree.
+
+    Un type sans total n'est pas une population vide : c'est une population
+    **inconnue**. La somme des totaux connus ne decrit alors pas la
+    population de la fenetre.
+    """
+    return sorted(kind for kind, total in population_par_type.items()
+                  if total is None)
+
+
+def types_incoherents(
+    population_par_type: dict[str, int | None], lus_par_type: dict[str, int]
+) -> list[str]:
+    """Les types dont les noeuds lus EXCEDENT la population mesuree.
+
+    Un exces est une **incoherence**, pas une troncature : la lecture a rendu
+    plus de noeuds que la population mesuree n'en compte. Mesure du 16/12 par
+    l'adjoint (`myia-po-2025:CoursIA-2`) : 2 issues annoncees pour 1 noeud
+    lu, 2 PR annoncees pour 3 noeuds lus -- les deux SOMMES valaient 4, le
+    verdict etait `COMPLET`, et l'incoherence du type `pr` passait
+    inapercue. Les sommes se compensent ; les types, non.
+    """
+    return sorted(kind for kind, total in population_par_type.items()
+                  if total is not None
+                  and lus_par_type.get(kind, 0) > total)
+
+
+def census_verdict(
+    population_par_type: dict[str, int | None], lus_par_type: dict[str, int]
+) -> str:
+    """Le verdict de completude se juge **PAR TYPE**, jamais sur une somme.
+
+    `COMPLET` exige que **chaque type demande** porte une population
+    mesuree ET que tous ses noeuds aient ete lus : une somme de totaux
+    partiels ne decrit pas la fenetre, et deux sommes egales ne disent pas
+    que les deux types sont complets. Le faux vert mesure le 16/12 par
+    l'adjoint (`myia-po-2025:CoursIA-2`) : 2 issues mesurees + 1 PR sans
+    `issueCount` donnaient `population_par_type = {'issue': 2}`,
+    `population_lue = 3` et `recensement = COMPLET` — la somme des seuls
+    totaux renseignes etait comparee aux noeuds de **tous** les types.
+
+    L'ordre des verifications est celui du contrat : d'abord les
+    **incoherences** (un type a rendu plus de noeuds lus que sa population
+    mesuree), ensuite les **deficits** (moins de noeuds lus que de noeuds
+    mesures). Une incoherence ne se compense pas avec un deficit : elle
+    rend `INCONNU`.
+    """
+    if not population_par_type:
+        return "INCONNU"
+    if types_sans_total(population_par_type):
+        return "INCONNU"
+    if types_incoherents(population_par_type, lus_par_type):
+        return "INCONNU"
+    for kind, total in population_par_type.items():
+        if lus_par_type.get(kind, 0) < total:
+            return "TRONQUE"
+    return "COMPLET"
+
 
 # --------------------------------------------------------------------------- #
 # Modele
@@ -629,6 +767,15 @@ def lane_signature(body: str | None) -> str:
         return "agent-taxonomy-tag"
     if _LANE_HEAD_TAG.match(decorated):
         return "head-tag"
+    # #20185 : un tag de protocole CITE dans un chapeau de premiere ligne. La
+    # signature vient APRES celle de tete (un tag en tete reste `head-tag`), et
+    # une premiere ligne **interrogative** est exclue : une question du
+    # mainteneur qui cite un dossier dans sa prose reste une remarque a traiter
+    # (doctrine du depot, temoin
+    # ``test_closure_preflight_mention_is_not_a_lane_signature``).
+    premiere = decorated.split("\n", 1)[0]
+    if "?" not in premiere and _PROTOCOL_TAG_IN_LEAD_IN.search(premiere):
+        return "protocol-tag-in-lead-in"
     return ""
 
 
@@ -934,7 +1081,8 @@ def analyse_comments(
             # il est ROUTE vers MANUAL_REVIEW au lieu d'etre ecarte.
             # Un humain peut aussi copier l'en-tête d'un dossier : ne jamais
             # écarter sa remarque sans revue.
-            ambiguous = signature in {"head-tag", "astra-closure-preflight"}
+            ambiguous = signature in {"head-tag", "astra-closure-preflight",
+                                      "protocol-tag-in-lead-in"}
             if signature and not ambiguous:
                 excluded[signature] = excluded.get(signature, 0) + 1
                 continue
