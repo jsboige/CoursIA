@@ -1507,9 +1507,9 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",

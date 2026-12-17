@@ -163,12 +163,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_output_collapse.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -204,11 +209,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -548,12 +548,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -963,7 +963,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
       "resolution": "racine"
     },
     {
@@ -973,7 +973,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
       "resolution": "racine"
     },
     {
@@ -1038,6 +1038,11 @@
     },
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/lean-theorem-duplicates.md",
       "resolution": "racine"
     },
@@ -1049,11 +1054,6 @@
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/pyodide-refus.tsv",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
-      "path": "docs/reference/lean-notebook-lake-map.md",
       "resolution": "racine"
     },
     {

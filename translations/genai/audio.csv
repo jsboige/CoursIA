@@ -2635,7 +2635,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 | Mel Spectrogram | Entree Whisper, classification | (128, T) |
 | MFCC | Classification traditionnelle | (13-20, T) |
 | Raw waveform | WaveNet, modèles end-to-end | (N,) |",,,,,,,,058640f2f0eb9bb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,c3c35708d79a054e,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,d210bc4eb72c15dc,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -2658,11 +2658,11 @@ print(f""  5. Extraction de caracteristiques (tempo, centroid, etc.)"")
 print(f""\nPROCHAINES ETAPES"")
 print(f""1. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
 print(f""2. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
-print(f""3. Explorer le voice cloning (Audio-02-02-XTTS-Voice-Cloning-Python)"")
+print(f""3. Explorer le voice cloning (Audio-02-02-Clonage-Vocal-Zero-Shot-Python)"")
 print(f""4. Decouvrir la separation de sources (02-4-Demucs)"")
 
 print(f""\nNotebook Operations Audio termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,c3c35708d79a054e,,,,,,,,,,,,,,,
+",,,,,,,,d210bc4eb72c15dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,1128bb37,markdown,fr,bd3f02bcb4c627b6,"### Exercice 3 : Pipeline de preprocessing audio pour le ML
 
 Vous devez créer une fonction qui prend un fichier audio brut et le prepare pour un modèle de classification audio en extrayant les features necessaires.
@@ -4938,7 +4938,7 @@ Pour produire des sous-titres, le carnet 01-2 devait **estimer** les instants de
 
 > **Exemple guidé (crédité #21036).** La résolution ci-dessous est celle du groupe de la PR #21036, conservée telle quelle : horaires exacts par cumul des échantillons (répliques aux positions paires, silences aux impaires), écriture du `.srt`, contrôle de cohérence sur la durée totale, puis dialogue à trois voix avec vitesses d'intention. Le nouveau **Exercice 3** qui suit reprend ce SRT pour lui imposer une contrainte de **largeur de ligne** — le format lisible, pas seulement le format juste.
 ",,,,,,,,2da6d25f3e8ee79e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-header,markdown,fr,25a2c28f6174d3be,"# Chatterbox TTS - Synthese Vocale Expressive
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-header,markdown,fr,3776934aca9ed04d,"# Chatterbox TTS - Synthese Vocale Expressive
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -4961,7 +4961,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emo
 - `pip install chatterbox-tts`
 - Notebook 01-5 recommande (pour la comparaison avec Kokoro)
 
-**Navigation :** [<< 01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb)",,,,,,,,25a2c28f6174d3be,,,,,,,,,,,,,,,
+**Navigation :** [<< 01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb)",,,,,,,,3776934aca9ed04d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,cell-params,code,fr,249344918bcbee5c,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -5987,7 +5987,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emo
 - Experimenter avec des textes multilingues (si disponible)
 
 ***",,,,,,,,ac0ddc25782f880d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-header,markdown,fr,ec28f3e043ab960b,"# XTTS v2 - Clonage Vocal Zero-Shot
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-header,markdown,fr,902586e1e007796e,"# XTTS v2 - Clonage Vocal Zero-Shot
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -6010,8 +6010,8 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 - `pip install TTS`
 - Notebook 02-1 recommande (pour comparaison avec Chatterbox)
 
-**Navigation :** [<< 02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-03-MusicGen-Generation-Python.ipynb)",,,,,,,,ec28f3e043ab960b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-params,code,fr,03023c6e52237131,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [<< 02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb)",,,,,,,,902586e1e007796e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-params,code,fr,03023c6e52237131,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -6029,8 +6029,8 @@ save_results = True                # Sauvegarder les fichiers generes
 test_multilingual = True           # Tester plusieurs langues
 analyze_similarity = True          # Analyser la similarite vocale
 ",,,,,,,,03023c6e52237131,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,kpyu0fkvpoh,markdown,fr,c2b3728aba98f83f,Les paramètres Papermill configurent le mode d'exécution et la langue par defaut. La cellule suivante importe les dependances et verifie la disponibilite du GPU ainsi que la VRAM necessaire pour XTTS v2 (~6 GB).,,,,,,,,c2b3728aba98f83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-setup,code,fr,b77bc254e160c372,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,kpyu0fkvpoh,markdown,fr,c2b3728aba98f83f,Les paramètres Papermill configurent le mode d'exécution et la langue par defaut. La cellule suivante importe les dependances et verifie la disponibilite du GPU ainsi que la VRAM necessaire pour XTTS v2 (~6 GB).,,,,,,,,c2b3728aba98f83f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-setup,code,fr,b77bc254e160c372,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -6097,7 +6097,7 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode : {notebook_mode}, Device : {device}"")
 print(f""Langue : {language}"")
 print(f""Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)} (sous GenAI/)"")",,,,,,,,b77bc254e160c372,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,8a72d4d0,markdown,fr,93db66bb6e80b2af,"### Interpretation : Configuration de l'environnement
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,8a72d4d0,markdown,fr,93db66bb6e80b2af,"### Interpretation : Configuration de l'environnement
 
 L'initialisation a verifie la disponibilite des ressources GPU et configure les repertoires de sortie. XTTS v2 requiert un GPU avec au moins 6 GB de VRAM pour fonctionner de maniere optimale.
 
@@ -6114,8 +6114,8 @@ L'initialisation a verifie la disponibilite des ressources GPU et configure les 
 3. Les helpers audio facilitent la lecture et la sauvegarde des fichiers generes
 
 > **Note technique** : Sur CPU, *runtime machine-dep* : le temps de generation peut etre 10-20x plus lent que sur GPU. Pour un usage en production, un GPU est fortement recommande.",,,,,,,,93db66bb6e80b2af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,mucxgr15ze,markdown,fr,c238d289cfaaa7b3,L'environnement est configure. La cellule suivante recherche et charge le fichier `.env` pour disposer du token HuggingFace requis lors du telechargement du modèle XTTS v2.,,,,,,,,c238d289cfaaa7b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,d70e2cfd,code,fr,0728308f9fed3df6,"# Chargement robuste de la configuration .env
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,mucxgr15ze,markdown,fr,c238d289cfaaa7b3,L'environnement est configure. La cellule suivante recherche et charge le fichier `.env` pour disposer du token HuggingFace requis lors du telechargement du modèle XTTS v2.,,,,,,,,c238d289cfaaa7b3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,d70e2cfd,code,fr,0728308f9fed3df6,"# Chargement robuste de la configuration .env
 from dotenv import load_dotenv
 import os
 # Recherche du .env dans tous les parents (pour Papermill qui change le cwd)
@@ -6133,10 +6133,10 @@ for _ in range(10):
     current_path = current_path.parent
 if not env_loaded:
     print(""WARNING: .env non trouve, utilisation variables environnement"")",,,,,,,,0728308f9fed3df6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,994cf589,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,994cf589,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
 Ce notebook utilise des modèles GPU optionnels. Pour les activer:
 Sans ces dependances, le notebook s'executera en mode API uniquement.",,,,,,,,99061a39a4fcf9b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,67f22711,markdown,fr,3704974e912e8316,"### Architecture de XTTS v2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,67f22711,markdown,fr,3704974e912e8316,"### Architecture de XTTS v2
 
 XTTS v2 est base sur une architecture de type sequence-to-sequence avec attention, similaire a des modèles comme Tacotron 2 ou VITS, mais avec des ameliorations spécifiques pour le clonage vocal.
 
@@ -6158,7 +6158,7 @@ XTTS v2 est base sur une architecture de type sequence-to-sequence avec attentio
 Le choix entre zero-shot et fine-tuning depend du cas d'usage. Pour la plupart des applications, XTTS v2 en zero-shot offre un excellent compromis qualite/vitesse.
 
 La section suivante presente le modèle en detail.",,,,,,,,3704974e912e8316,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section1-intro,markdown,fr,876b5bba65289918,"## Section 1 : Presentation de XTTS v2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section1-intro,markdown,fr,876b5bba65289918,"## Section 1 : Presentation de XTTS v2
 
 XTTS v2 (Cross-lingual Text-To-Speech) est le modèle phare de Coqui AI. Il permet le clonage vocal zero-shot dans 17 langues a partir d'un simple clip audio de reference.
 
@@ -6185,7 +6185,7 @@ XTTS v2 (Cross-lingual Text-To-Speech) est le modèle phare de Coqui AI. Il perm
 | VRAM | ~6 GB | ~8 GB | N/A |
 | Licence | CPML (non-commercial) | MIT | Proprietaire |
 | Qualite | Très bonne | Bonne (expressif) | Excellente |",,,,,,,,876b5bba65289918,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-load-model,code,fr,958ad9986610ceab,"# Chargement du modele XTTS v2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-load-model,code,fr,958ad9986610ceab,"# Chargement du modele XTTS v2
 print(""CHARGEMENT DU MODELE XTTS V2"")
 print(""="" * 45)
 
@@ -6224,7 +6224,7 @@ except ImportError:
     print(""Installation : pip install TTS"")
 except Exception as e:
     print(f""Erreur lors du chargement : {type(e).__name__} - {str(e)[:200]}"")",,,,,,,,958ad9986610ceab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,0f2bbd5c,markdown,fr,386087b64749b179,"### Interpretation : Chargement du modèle XTTS v2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,0f2bbd5c,markdown,fr,386087b64749b179,"### Interpretation : Chargement du modèle XTTS v2
 
 Le modèle XTTS v2 est charge depuis le depot Coqui TTS via HuggingFace. Lors du premier lancement, le modèle de ~1.8 GB est telecharge automatiquement.
 
@@ -6243,7 +6243,7 @@ Le modèle XTTS v2 est charge depuis le depot Coqui TTS via HuggingFace. Lors du
 > **Note sur la licence** : XTTS v2 est sous licence CPML (Computational Privacy and Model License), qui restreint les usages commerciaux. Pour un usage commercial, il faut une licence spécifique ou un modèle alternatif.
 
 > **Diagnostic** : Dans cette exécution, la librairie TTS n'est pas installee (`ImportError`). Pour faire fonctionner le notebook, installez la dépendance avec `pip install TTS`.",,,,,,,,386087b64749b179,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section2-intro,markdown,fr,ef56c1c3bcd7a8b9,"## Section 2 : Clonage vocal zero-shot
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section2-intro,markdown,fr,ef56c1c3bcd7a8b9,"## Section 2 : Clonage vocal zero-shot
 
 Le clonage zero-shot signifie qu'aucun entrainement supplementaire n'est necessaire. Le modèle utilise directement un clip audio (~6s) pour capturer le timbre du locuteur.
 
@@ -6255,7 +6255,7 @@ Le clonage zero-shot signifie qu'aucun entrainement supplementaire n'est necessa
 | 2 | Extraction d'embeddings | Le modèle encode les caractéristiques vocales |
 | 3 | Generation conditionnee | Le texte est synthetise avec le timbre capture |
 | 4 | Decodage audio | Conversion des tokens en signal audio |",,,,,,,,ef56c1c3bcd7a8b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-clone-voice,code,fr,8aceca27c3cf730e,"# Clonage vocal zero-shot
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-clone-voice,code,fr,8aceca27c3cf730e,"# Clonage vocal zero-shot
 print(""CLONAGE VOCAL ZERO-SHOT"")
 print(""="" * 45)
 
@@ -6326,7 +6326,7 @@ if xtts_loaded and generate_audio:
     display_audio_array(cloned_data, cloned_sr)
 else:
     print(""Modele non charge ou generation desactivee"")",,,,,,,,8aceca27c3cf730e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section2-interpretation,markdown,fr,d810849aec9fccaa,"### Interpretation : Clonage vocal
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section2-interpretation,markdown,fr,d810849aec9fccaa,"### Interpretation : Clonage vocal
 
 | Aspect | Valeur typique | Signification |
 |--------|---------------|---------------|
@@ -6338,7 +6338,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 1. Le clonage zero-shot ne necessite aucun fine-tuning
 2. La qualite du clip de reference impacte directement le résultat
 3. Le modèle preserve le timbre même en changeant de langue",,,,,,,,d810849aec9fccaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,1cc8748d,markdown,fr,18f7db392a19fce4,"### Exercice 1 : Impact de la Qualite du Clip de Reference sur le Clonage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,1cc8748d,markdown,fr,18f7db392a19fce4,"### Exercice 1 : Impact de la Qualite du Clip de Reference sur le Clonage
 
 **Duree estimee :** 15 minutes
 
@@ -6351,7 +6351,7 @@ La qualite du clonage vocal zero-shot depend fortement du clip de reference four
 - `# Étape 2` : Utiliser chaque clip comme `speaker_wav` pour synthetiser le même texte cible
 - `# Étape 3` : Comparer la duree, l'energie RMS et la clarte de chaque sortie
 - `# Indice` : Un clip trop court (< 3s) ne capture pas assez d'information ; un clip trop long n'apporte pas d'amelioration supplementaire",,,,,,,,18f7db392a19fce4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,bcdf8637,code,fr,97fd1eff65ac330d,"def test_reference_duration(target_text, language, output_dir, model):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,bcdf8637,code,fr,97fd1eff65ac330d,"def test_reference_duration(target_text, language, output_dir, model):
     """"""
     Teste l'impact de la duree du clip de reference sur la qualite du clonage.
     
@@ -6377,7 +6377,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 # for duration, data in ref_results.items():
 #     print(f""Ref {duration}s -> Audio: {data['audio_duration']:.1f}s, RMS: {data['rms']:.4f}"")
 print(""Exercice a completer"")",,,,,,,,97fd1eff65ac330d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section3-intro,markdown,fr,3b0060934180caa7,"## Section 3 : Support multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section3-intro,markdown,fr,3b0060934180caa7,"## Section 3 : Support multilingue
 
 L'un des atouts majeurs de XTTS v2 est le support cross-lingual : on peut cloner une voix dans une langue et generer de la parole dans une autre.
 
@@ -6386,7 +6386,7 @@ L'un des atouts majeurs de XTTS v2 est le support cross-lingual : on peut cloner
 | Même langue | Clip en francais, generation en francais |
 | Cross-lingual | Clip en anglais, generation en francais |
 | Multi-output | Un même clip, generation dans plusieurs langues |",,,,,,,,3b0060934180caa7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-multilingual,code,fr,b40a9ff0865c1b88,"# Test multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-multilingual,code,fr,b40a9ff0865c1b88,"# Test multilingue
 print(""TEST MULTILINGUE"")
 print(""="" * 45)
 
@@ -6454,7 +6454,7 @@ if xtts_loaded and generate_audio and test_multilingual:
             print(f""{lang:<10} {data['duration']:<12.1f} {data['gen_time']:<15.2f} {data['text_len']:<8}"")
 else:
     print(""Test multilingue desactive ou modele non charge"")",,,,,,,,b40a9ff0865c1b88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section3-interpretation,markdown,fr,36ff006af5be8da0,"### Interpretation : Support multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section3-interpretation,markdown,fr,36ff006af5be8da0,"### Interpretation : Support multilingue
 
 | Langue | Qualite | Observation |
 |--------|---------|-------------|
@@ -6467,7 +6467,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 1. Le timbre est preserve d'une langue a l'autre (cross-lingual)
 2. La qualite varie selon la representation de la langue dans les données d'entrainement
 3. Les langues romanes (fr, es, it, pt) donnent généralement de très bons résultats",,,,,,,,36ff006af5be8da0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,0e75d214,markdown,fr,81191badefda2565,"### Exercice 2 : Detection de la Langue Optimale pour le Clonage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,0e75d214,markdown,fr,81191badefda2565,"### Exercice 2 : Detection de la Langue Optimale pour le Clonage
 
 **Duree estimee :** 15 minutes
 
@@ -6480,7 +6480,7 @@ XTTS v2 supporte 17 langues, mais la qualite varie selon la langue. Dans cet exe
 - `# Étape 2` : Pour chaque langue, appeler `tts.tts_to_file()` avec le même `speaker_wav`
 - `# Étape 3` : Charger chaque fichier genere avec `sf.read()` et calculer sa duree et energie RMS
 - `# Indice` : L'anglais est généralement le plus rapide car c'est la langue d'entrainement principale",,,,,,,,81191badefda2565,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,af9470d9,code,fr,ec7506ed9b660bc0,"def benchmark_languages(texts_by_lang, ref_path, output_dir, model):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,af9470d9,code,fr,ec7506ed9b660bc0,"def benchmark_languages(texts_by_lang, ref_path, output_dir, model):
     """"""
     Compare les performances de generation TTS dans plusieurs langues.
     
@@ -6511,7 +6511,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 # for r in sorted(lang_results, key=lambda x: x['gen_time']):
 #     print(f""{r['lang']:<5} Duree: {r['duration']:.1f}s  Temps: {r['gen_time']:.2f}s  Ratio: {r['duration']/r['gen_time']:.1f}x"")
 print(""Exercice a completer"")",,,,,,,,ec7506ed9b660bc0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section4-intro,markdown,fr,9e5f584d14a881ad,"## Section 4 : Analyse de la qualite du clonage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section4-intro,markdown,fr,9e5f584d14a881ad,"## Section 4 : Analyse de la qualite du clonage
 
 Pour evaluer objectivement la qualite du clonage vocal, on peut utiliser des metriques de similarite entre le locuteur de reference et la voix generee.
 
@@ -6522,7 +6522,7 @@ Pour evaluer objectivement la qualite du clonage vocal, on peut utiliser des met
 | Cosine similarity (embeddings) | Distance entre embeddings de speaker | 0-1 (1 = identique) |
 | MOS (Mean Opinion Score) | Evaluation perceptuelle humaine | 1-5 (5 = excellent) |
 | Speaker Error Rate (SER) | Taux d'erreur d'identification | 0-100% (0 = parfait) |",,,,,,,,9e5f584d14a881ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-similarity,code,fr,8ee73381866ca6b1,"# Analyse de similarite vocale
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-similarity,code,fr,8ee73381866ca6b1,"# Analyse de similarite vocale
 print(""ANALYSE DE SIMILARITE VOCALE"")
 print(""="" * 45)
 
@@ -6598,7 +6598,7 @@ if xtts_loaded and generate_audio and analyze_similarity:
         print(""Fichiers audio non disponibles pour l'analyse"")
 else:
     print(""Analyse de similarite desactivee ou modele non charge"")",,,,,,,,8ee73381866ca6b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section4-interpretation,markdown,fr,dd3c99a2b63bc109,"### Interpretation : Qualite du clonage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-section4-interpretation,markdown,fr,dd3c99a2b63bc109,"### Interpretation : Qualite du clonage
 
 | Metrique | Valeur typique XTTS | Signification |
 |----------|-------------------|---------------|
@@ -6612,7 +6612,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 3. Le clonage cross-lingual peut reduire legerement la similarite
 
 > **Note ethique** : Les systèmes de clonage vocal soulevent des enjeux majeurs. Le consentement du locuteur est indispensable. Coqui impose une licence non-commerciale (CPML) pour limiter les usages abusifs.",,,,,,,,dd3c99a2b63bc109,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-interactive,code,fr,7e49d20ec679245c,"# Mode interactif - Clonage personnalise
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-interactive,code,fr,7e49d20ec679245c,"# Mode interactif - Clonage personnalise
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF - CLONAGE PERSONNALISE"")
     print(""="" * 50)
@@ -6658,8 +6658,8 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,7e49d20ec679245c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,jn1igpdxg5p,markdown,fr,06e043ecd3cf5fe5,Le clonage vocal et l'analyse de similarite sont a present complets. La cellule suivante recapitule les metriques de session et libere la memoire GPU utilisee par XTTS v2.,,,,,,,,06e043ecd3cf5fe5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-practices,markdown,fr,2046f6ced1d6d799,"## Considerations ethiques et bonnes pratiques
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,jn1igpdxg5p,markdown,fr,06e043ecd3cf5fe5,Le clonage vocal et l'analyse de similarite sont a present complets. La cellule suivante recapitule les metriques de session et libere la memoire GPU utilisee par XTTS v2.,,,,,,,,06e043ecd3cf5fe5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-practices,markdown,fr,2046f6ced1d6d799,"## Considerations ethiques et bonnes pratiques
 
 ### Enjeux du clonage vocal
 
@@ -6678,7 +6678,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 | Watermarking | Ajouter un filigrane audio aux voix synthetiques |
 | Documentation | Indiquer clairement qu'un audio est synthetique |
 | Licence | Respecter la licence CPML (non-commercial) de XTTS |",,,,,,,,2046f6ced1d6d799,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-stats,code,fr,2a6590b7013b7e26,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,cell-stats,code,fr,2a6590b7013b7e26,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -6714,7 +6714,7 @@ print(f""4. Construire un pipeline vocal complet (03-2)"")
 
 print(f""\nNotebook XTTS Voice Cloning termine - {datetime.now().strftime('%H:%M:%S')}"")
 ",,,,,,,,2a6590b7013b7e26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,13374432,markdown,fr,be34cd66046cfb84,"## Synthese du Module
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,13374432,markdown,fr,be34cd66046cfb84,"## Synthese du Module
 
 XTTS v2 represente l'etat de l'art pour le clonage vocal zero-shot. Ce notebook a explore les capacites du modèle a capturer et reproduire le timbre vocal sans entrainement supplementaire.
 
@@ -6746,7 +6746,7 @@ XTTS v2 represente l'etat de l'art pour le clonage vocal zero-shot. Ce notebook 
 | Generation musicale | MusicGen (notebook suivant) |
 
 > **Perspective** : XTTS v2 est particulierement adapte pour les applications de doublage automatique, de creation de contenu audio personnalise, et d'accessibilite (voix personnalisee pour les personnes malvoyantes).",,,,,,,,be34cd66046cfb84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,u69858zfam,markdown,fr,b4b711d1ef3242f2,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,u69858zfam,markdown,fr,b4b711d1ef3242f2,"***
 
 ## Exemple guide : Clonage Vocal Multilingue avec Analyse de Similarite
 
@@ -6781,7 +6781,7 @@ Créer un pipeline de clonage vocal qui fonctionne sur plusieurs langues et anal
 - Pour la similarite avec resemblyzer : utiliser `VoiceEncoder` et `embed_utterance()`
 - La similarite cosinus se calcule avec : `np.dot(embed1, embed2) / (norm(embed1) * norm(embed2))`
 - Sans resemblyzer, comparer les enveloppes spectrales avec `scipy.signal.hilbert()`",,,,,,,,b4b711d1ef3242f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,icwcjcfjzfo,code,fr,0c9b8ba475c2ca47,"def clone_voice_multilingual(text, language, ref_path, output_dir, model):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,icwcjcfjzfo,code,fr,0c9b8ba475c2ca47,"def clone_voice_multilingual(text, language, ref_path, output_dir, model):
     """"""
     Clone une voix dans une langue specifique avec XTTS v2.
     
@@ -6821,12 +6821,12 @@ def analyze_similarity(ref_audio, clone_audio, sample_rate):
 # Exercice: Tester avec 3 langues differentes (fr, en, es par exemple)
 # Exercice: Creer un tableau comparatif des resultats de similarite
 # Exercice: Conclure sur l'impact de la langue sur la qualite du clonage",,,,,,,,0c9b8ba475c2ca47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,6cdb09144a07,markdown,fr,50a48a93e2960408,"### Exercice 3 : Transfert de style vocal inter-langue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,6cdb09144a07,markdown,fr,50a48a93e2960408,"### Exercice 3 : Transfert de style vocal inter-langue
 
 Les modèles XTTS supportent le clonage vocal multilingue. L'objectif est de transferer une voix d'une langue a une autre tout en preservant le timbre.
 
 **Indice :** Utiliser le même audio de reference avec un texte dans une autre langue cible.",,,,,,,,50a48a93e2960408,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,47dc8363b773,code,fr,e1bba9051be81bce,"def cross_lingual_transfer(reference_audio, target_text, target_lang):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,47dc8363b773,code,fr,e1bba9051be81bce,"def cross_lingual_transfer(reference_audio, target_text, target_lang):
     # Etape 1 : Charger le modele XTTS
     # Etape 2 : Verifier la langue cible supportee
     # Etape 3 : Generer l'audio avec le style vocal de la reference
@@ -6835,7 +6835,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 result = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,e1bba9051be81bce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,lmmofhrhjrf,markdown,fr,ca2be23193a32128,"### Critères de reussite
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,lmmofhrhjrf,markdown,fr,ca2be23193a32128,"### Critères de reussite
 
 | Critere | Description |
 |---------|-------------|
@@ -6850,7 +6850,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.
 - Implementer une evaluation MOS (Mean Opinion Score) subjective
 - Comparer XTTS v2 avec Chatterbox pour le clonage vocal
 - Créer un pipeline de clonage avec verification automatique de qualite",,,,,,,,ca2be23193a32128,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-header,markdown,fr,0f847fcdb693b87c,"# MusicGen - Generation Musicale par IA
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-header,markdown,fr,a813caca7d4fb3e5,"# MusicGen - Generation Musicale par IA
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -6873,8 +6873,8 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 - `pip install audiocraft`
 - Connaissances de base en traitement audio
 
-**Navigation :** [<< 02-2](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-04-Demucs-Source-Separation-Python.ipynb)",,,,,,,,0f847fcdb693b87c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-params,code,fr,f3d7b3d2fdf55436,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [<< 02-2](Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-04-Separation-Sources-Audio-Python.ipynb)",,,,,,,,a813caca7d4fb3e5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-params,code,fr,f3d7b3d2fdf55436,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -6893,7 +6893,7 @@ save_results = True                # Sauvegarder les fichiers generes
 test_melody_conditioning = True    # Tester le melody conditioning
 compare_models = False             # Comparer small/medium (necessite plus de VRAM)
 ",,,,,,,,f3d7b3d2fdf55436,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,0b3648d4,markdown,fr,33054fe6569be814,"### Paramètres Papermill et configuration
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,0b3648d4,markdown,fr,33054fe6569be814,"### Paramètres Papermill et configuration
 
 Cette cellule définit les paramètres modifiables pour différentes utilisations du notebook.
 
@@ -6911,8 +6911,8 @@ Cette cellule définit les paramètres modifiables pour différentes utilisation
 | `compare_models` | Comparer small/medium | `False` (couteux en VRAM) |
 
 > **Note** : Pour une première exécution, laissez les valeurs par defaut. Adjustez la température (0.8-1.2) pour explorer la creativite du modèle.",,,,,,,,33054fe6569be814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,llc56jpi1g,markdown,fr,db84a4b14bb3d1d0,"Les paramètres Papermill definissent la variante du modèle (`small`, `medium`, `large`), la durée de generation et la température de sampling. La cellule suivante configure l'environnement et verifie la VRAM disponible.",,,,,,,,db84a4b14bb3d1d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,5430a334,markdown,fr,1dcc08251c304567,"## Introduction a MusicGen
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,llc56jpi1g,markdown,fr,db84a4b14bb3d1d0,"Les paramètres Papermill definissent la variante du modèle (`small`, `medium`, `large`), la durée de generation et la température de sampling. La cellule suivante configure l'environnement et verifie la VRAM disponible.",,,,,,,,db84a4b14bb3d1d0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,5430a334,markdown,fr,1dcc08251c304567,"## Introduction a MusicGen
 
 MusicGen est un modèle de generation musicale developpe par Meta Research dans le cadre du projet **AudioCraft**. Contrairement aux modèles TTS (Text-to-Speech) qui generent de la parole, MusicGen genere de la musique instrumentale originale.
 
@@ -6936,7 +6936,7 @@ Text Description → Transformer Audio → Tokens Continus → EnCodec Decoder �
 | **Prototypage musical** | Idees melodieques, arrangements | ""Jazz piano with walking bass"" |
 | **Sound design** | Ambiances, effets sonores | ""Ethereal pads with reverb"" |
 | **Education musicale** | Demonstration de styles | ""Classical orchestra, strings"" |",,,,,,,,1dcc08251c304567,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-setup,code,fr,da4c67c8f89ac95d,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-setup,code,fr,da4c67c8f89ac95d,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -7003,7 +7003,7 @@ print(f""Modele : {model_size}, Duree : {duration_seconds}s"")
 print(f""Temperature : {temperature}"")
 print(f""Sortie : GenAI/{OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 ",,,,,,,,da4c67c8f89ac95d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,88ec1230,markdown,fr,b99eb353d48afb95,"### Interprétation : Configuration de l'environnement
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,88ec1230,markdown,fr,b99eb353d48afb95,"### Interprétation : Configuration de l'environnement
 
 L'environnement est maintenant configure pour MusicGen.
 
@@ -7018,8 +7018,8 @@ L'environnement est maintenant configure pour MusicGen.
 La presence d'un GPU NVIDIA avec CUDA est critique pour MusicGen. En mode CPU, *runtime machine-dep* : generation prendrait 10-50x plus de temps.
 
 > **Note** : Si aucun GPU n'est detecte, le notebook passera automatiquement en mode CPU mais affichera un avertissement sur *runtime machine-dep* : temps de generation elonges.",,,,,,,,b99eb353d48afb95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,mnqe45oypmh,markdown,fr,7236f6e350932485,L'environnement est pret. La cellule suivante charge le fichier `.env` afin de recuperer le token HuggingFace nécessaire pour telecharger les poids de MusicGen depuis le Hub.,,,,,,,,7236f6e350932485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,8c5a34a4,code,fr,0022037728abcf9d,"# Chargement robuste de la configuration .env
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,mnqe45oypmh,markdown,fr,7236f6e350932485,L'environnement est pret. La cellule suivante charge le fichier `.env` afin de recuperer le token HuggingFace nécessaire pour telecharger les poids de MusicGen depuis le Hub.,,,,,,,,7236f6e350932485,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,8c5a34a4,code,fr,0022037728abcf9d,"# Chargement robuste de la configuration .env
 from dotenv import load_dotenv
 import os
 # Recherche du .env dans tous les parents (pour Papermill qui change le cwd)
@@ -7037,10 +7037,10 @@ for _ in range(10):
     current_path = current_path.parent
 if not env_loaded:
     print(""WARNING: .env non trouve, utilisation variables environnement"")",,,,,,,,0022037728abcf9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,74121d38,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,74121d38,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
 Ce notebook utilise des modèles GPU optionnels. Pour les activer:
 Sans ces dependances, le notebook s'executera en mode API uniquement.",,,,,,,,99061a39a4fcf9b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section1-intro,markdown,fr,ea70846fa2e15f8b,"## Section 1 : Presentation de MusicGen
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section1-intro,markdown,fr,ea70846fa2e15f8b,"## Section 1 : Presentation de MusicGen
 
 MusicGen est un modèle de generation musicale developpe par Meta dans le cadre du projet AudioCraft. Il genere de la musique mono-source de haute qualité a partir de descriptions textuelles.
 
@@ -7060,7 +7060,7 @@ MusicGen est un modèle de generation musicale developpe par Meta dans le cadre 
 | Text-to-music | Description textuelle -> musique | Tous |
 | Melody conditioning | Melodie de reference + description -> musique | musicgen-melody |
 | Continuation | Continuer un morceau existant | Tous |",,,,,,,,ea70846fa2e15f8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-load-model,code,fr,453709f09625b46c,"# Chargement du modele MusicGen
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-load-model,code,fr,453709f09625b46c,"# Chargement du modele MusicGen
 print(""CHARGEMENT DU MODELE MUSICGEN"")
 print(""="" * 45)
 
@@ -7154,7 +7154,7 @@ except ImportError:
 except Exception as e:
     print(f""Erreur lors du chargement : {type(e).__name__} - {str(e)[:200]}"")
 ",,,,,,,,453709f09625b46c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,c0c00474,markdown,fr,c629aec2534959bd,"### Interprétation : Chargement du modèle
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,c0c00474,markdown,fr,c629aec2534959bd,"### Interprétation : Chargement du modèle
 
 Le chargement de MusicGen depend de la variante choisie (small/medium/large/melody).
 
@@ -7171,7 +7171,7 @@ Le chargement de MusicGen depend de la variante choisie (small/medium/large/melo
 - `Connection error` : Vérifier la connexion internet pour le premier telechargement
 
 > **Note technique** : Le modèle reste en VRAM tant qu'il n'est pas explicitement supprime (`del musicgen`). La liberation de la mémoire est faite a la fin du notebook.",,,,,,,,c629aec2534959bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section2-intro,markdown,fr,791d30ada15d939f,"## Section 2 : Generation text-to-music
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section2-intro,markdown,fr,791d30ada15d939f,"## Section 2 : Generation text-to-music
 
 La generation text-to-music est le mode principal de MusicGen. La description textuelle guide le style, les instruments, le tempo et l'ambiance.
 
@@ -7184,7 +7184,7 @@ La generation text-to-music est le mode principal de MusicGen. La description te
 | Tempo | slow, medium, fast, 120 BPM | Rythme |
 | Ambiance | happy, melancholic, energetic, calm | Emotion |
 | Qualité | high quality, lo-fi, crisp, warm | Production |",,,,,,,,791d30ada15d939f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-text-to-music,code,fr,52363024c0c235cd,"# Generation text-to-music
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-text-to-music,code,fr,52363024c0c235cd,"# Generation text-to-music
 print(""GENERATION TEXT-TO-MUSIC"")
 print(""="" * 45)
 
@@ -7244,7 +7244,7 @@ if musicgen_loaded and generate_audio:
 else:
     print(""Modele non charge ou generation desactivee"")
 ",,,,,,,,52363024c0c235cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,8b44b035,markdown,fr,9fc448d939b18f7b,"### Generation text-to-music
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,8b44b035,markdown,fr,9fc448d939b18f7b,"### Generation text-to-music
 
 Le code ci-dessous genere trois morceaux avec des styles différents pour demontrer la versatilite de MusicGen.
 
@@ -7261,7 +7261,7 @@ Le code ci-dessous genere trois morceaux avec des styles différents pour demont
 
 **Processus** :
 Pour chaque description, le code mesure le temps de generation, calcule la durée reelle, et affiche le ratio temps réel (generation / lecture).",,,,,,,,9fc448d939b18f7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section2-interpretation,markdown,fr,a89a25d64febbd19,"### Interprétation : Generation text-to-music
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section2-interpretation,markdown,fr,a89a25d64febbd19,"### Interprétation : Generation text-to-music
 
 | Aspect | Valeur typique | Signification |
 |--------|---------------|---------------|
@@ -7273,7 +7273,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 1. Les descriptions en anglais donnent de meilleurs résultats (langue d'entraînement)
 2. Plus la description est precise, plus le résultat est fidele
 3. La generation est non-déterministe : deux appels donnent des résultats différents",,,,,,,,a89a25d64febbd19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,5987d1da,markdown,fr,c25666a3dd319ece,"### Exercice 1 : Optimisation des Descriptions pour la Generation Musicale
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,5987d1da,markdown,fr,c25666a3dd319ece,"### Exercice 1 : Optimisation des Descriptions pour la Generation Musicale
 
 **Durée estimee :** 15 minutes
 
@@ -7286,7 +7286,7 @@ La qualité de la musique generee par MusicGen depend directement de la precisio
 - `# Étape 2` : Generer l'audio pour chaque description avec les mêmes paramètres (`temperature=1.0`, `duration=8`)
 - `# Étape 3` : Calculer l'energie RMS et la variance de chaque audio comme indicateurs de coherence
 - `# Indice` : Une description plus precise devrait produire un signal plus stable (variance plus faible)",,,,,,,,c25666a3dd319ece,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,0130cac5,code,fr,ec4869e6a17615e8,"def compare_description_precision(descriptions, model, output_dir):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,0130cac5,code,fr,ec4869e6a17615e8,"def compare_description_precision(descriptions, model, output_dir):
     """"""
     Compare la qualite de generation selon la precision de la description.
     
@@ -7315,7 +7315,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 # for r in desc_results:
 #     print(f""Desc: {r['description'][:40]:<42} RMS: {r['rms']:.4f}  Var: {r['variance']:.6f}"")
 print(""Exercice a completer"")",,,,,,,,ec4869e6a17615e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section3-intro,markdown,fr,3517680e8b2bf705,"## Section 3 : Paramètres de generation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section3-intro,markdown,fr,3517680e8b2bf705,"## Section 3 : Paramètres de generation
 
 Les paramètres de sampling influencent la diversite et la qualité de la musique generee.
 
@@ -7326,7 +7326,7 @@ Les paramètres de sampling influencent la diversite et la qualité de la musiqu
 | `top_p` | 0.0 | 0.0-1.0 | Nucleus sampling (0 = desactive) |
 | `cfg_coef` | 3.0 | 1.0-10.0 | Fidelite a la description (haut=plus fidele) |
 | `duration` | 10 | 1-30 | Durée en secondes |",,,,,,,,3517680e8b2bf705,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-parameters-test,code,fr,f0fd28823d345110,"# Test des parametres de generation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-parameters-test,code,fr,f0fd28823d345110,"# Test des parametres de generation
 print(""TEST DES PARAMETRES"")
 print(""="" * 45)
 
@@ -7394,7 +7394,7 @@ if musicgen_loaded and generate_audio:
 else:
     print(""Modele non charge ou generation desactivee"")
 ",,,,,,,,f0fd28823d345110,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,efc076a2,markdown,fr,86cd0c65356ff5a0,"### Impact des paramètres de generation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,efc076a2,markdown,fr,86cd0c65356ff5a0,"### Impact des paramètres de generation
 
 Cette section teste systematiquement l'impact de la température sur le style musical genere.
 
@@ -7414,7 +7414,7 @@ Cette section teste systematiquement l'impact de la température sur le style mu
 - **Dynamic range** : Différence entre crete et RMS (en dB)
 
 > **Note** : La température n'influence pas le temps de generation de maniere significative. Le coût computationnel est principal determine par la taille du modèle et la durée.",,,,,,,,86cd0c65356ff5a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section3-interpretation,markdown,fr,231059ba512e4576,"### Interprétation : Paramètres de generation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section3-interpretation,markdown,fr,231059ba512e4576,"### Interprétation : Paramètres de generation
 
 | Température | Observation | Recommandation |
 |------------|-------------|----------------|
@@ -7427,7 +7427,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 1. *runtime machine-dep* : la température n'affecte pas significativement le temps de generation
 2. Des températures elevees augmentent la diversite mais peuvent reduire la coherence
 3. Le cfg_coef contrôle la fidelite a la description (3.0 est un bon defaut)",,,,,,,,231059ba512e4576,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,5b9e11b7,markdown,fr,66b18055fe7ca8a9,"### Exercice 2 : Exploration Systématique du Paramètre cfg_coef
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,5b9e11b7,markdown,fr,66b18055fe7ca8a9,"### Exercice 2 : Exploration Systématique du Paramètre cfg_coef
 
 **Durée estimee :** 15 minutes
 
@@ -7440,7 +7440,7 @@ Le paramètre `cfg_coef` (Classifier-Free Guidance) contrôle la fidelite de la 
 - `# Étape 2` : Pour chaque valeur, generer l'audio et calculer la plage dynamique : `20 * np.log10(peak / (rms + 1e-10))`
 - `# Étape 3` : Un cfg_coef eleve produit une musique plus fidele a la description mais potentiellement plus plate dynamiquement
 - `# Indice` : La valeur par defaut 3.0 est un bon compromis ; les valeurs extremes (>7) peuvent produire des artefacts",,,,,,,,66b18055fe7ca8a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,2d88f925,code,fr,3a9a96e194b5daf5,"def explore_cfg_coef(description, cfg_values, model, output_dir):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,2d88f925,code,fr,3a9a96e194b5daf5,"def explore_cfg_coef(description, cfg_values, model, output_dir):
     """"""
     Teste l'impact du cfg_coef sur la generation musicale.
     
@@ -7468,7 +7468,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 # for val, data in cfg_results.items():
 #     print(f""{val:<12.1f} {data['rms']:<10.4f} {data['peak']:<10.4f} {data['dynamic_range']:<15.1f}"")
 print(""Exercice a completer"")",,,,,,,,3a9a96e194b5daf5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section4-intro,markdown,fr,43eca719fbe6c610,"## Section 4 : Melody conditioning
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section4-intro,markdown,fr,43eca719fbe6c610,"## Section 4 : Melody conditioning
 
 Le melody conditioning permet de fournir une melodie de reference que le modèle reproduira avec le style demande dans la description textuelle.
 
@@ -7479,7 +7479,7 @@ Le melody conditioning permet de fournir une melodie de reference que le modèle
 | Sortie | Musique combinant la melodie et le style |
 
 > **Note** : Le melody conditioning necessite le modèle `musicgen-melody` spécifique.",,,,,,,,43eca719fbe6c610,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-melody,code,fr,a2f8ee7c4a7549d3,"# Melody conditioning
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-melody,code,fr,a2f8ee7c4a7549d3,"# Melody conditioning
 print(""MELODY CONDITIONING"")
 print(""="" * 45)
 
@@ -7567,7 +7567,7 @@ if musicgen_loaded and generate_audio and test_melody_conditioning:
 else:
     print(""Melody conditioning desactive ou modele non charge"")
 ",,,,,,,,a2f8ee7c4a7549d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,ccb20c61,markdown,fr,916139d5cb468925,"### Approche technique du melody conditioning
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,ccb20c61,markdown,fr,916139d5cb468925,"### Approche technique du melody conditioning
 
 Le melody conditioning repose sur l'extraction du **chromagram** de la melodie de reference.
 
@@ -7586,7 +7586,7 @@ Le melody conditioning repose sur l'extraction du **chromagram** de la melodie d
 Le code ci-dessous genere une melodie simple (arpege Do-Mi-Sol-Do) pour demontrer le concept sans fichier audio externe.
 
 > **Note technique** : Le modèle `musicgen-melody` est specifiquement entraine pour cette tâche. Les autres modèles peuvent generer avec `generate_with_chroma()` mais avec des résultats moins fideles.",,,,,,,,916139d5cb468925,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-section4-interpretation,markdown,fr,ca1ea631e1e891e6,"### Interprétation : Melody conditioning
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-section4-interpretation,markdown,fr,ca1ea631e1e891e6,"### Interprétation : Melody conditioning
 
 | Aspect | Observation | Signification |
 |--------|-------------|---------------|
@@ -7598,7 +7598,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 1. Le melody conditioning extrait le chroma (contenu melodique) de la reference
 2. L'arrangement et les instruments sont determines par la description textuelle
 3. Le modèle `musicgen-melody` est specifiquement entraine pour cette tâche",,,,,,,,ca1ea631e1e891e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,a2717b9f,markdown,fr,5605599f4fd20fcd,"### Exercice 3 : Generation de Musique avec Melodie Personnalisee
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,a2717b9f,markdown,fr,5605599f4fd20fcd,"### Exercice 3 : Generation de Musique avec Melodie Personnalisee
 
 **Durée estimee :** 15 minutes
 
@@ -7611,7 +7611,7 @@ Le melody conditioning permet de combiner une melodie de reference avec un style
 - `# Étape 2` : Créer un signal audio avec `np.sin(2 * np.pi * freq * t)` et une enveloppe d'amortissement pour chaque note
 - `# Étape 3` : Sauvegarder la melodie en WAV, puis appeler `melody_model.generate_with_chroma()` avec 2 descriptions différentes
 - `# Indice` : Utiliser `torchaudio.load()` pour charger la melodie en tensor avant de la passer au modèle",,,,,,,,5605599f4fd20fcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,ef0fb975,code,fr,c97e26ff63f9b1a5,"def create_pentatonic_melody(duration, sample_rate, output_path):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,ef0fb975,code,fr,c97e26ff63f9b1a5,"def create_pentatonic_melody(duration, sample_rate, output_path):
     """"""
     Cree une melodie basee sur la gamme pentatonique et la sauvegarde.
     
@@ -7636,7 +7636,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 # Style 1: ""Classical string quartet, elegant and refined""
 # Style 2: ""Electronic synthwave with heavy bass and reverb""
 print(""Exercice a completer"")",,,,,,,,c97e26ff63f9b1a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-interactive,code,fr,4a7f8b0923ba5c4f,"# Mode interactif - Generation personnalisee
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-interactive,code,fr,4a7f8b0923ba5c4f,"# Mode interactif - Generation personnalisee
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF - GENERATION MUSICALE PERSONNALISEE"")
     print(""="" * 55)
@@ -7695,7 +7695,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,4a7f8b0923ba5c4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,0c0d6c2b,markdown,fr,31662ab463a99903,"### Interprétation : Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,0c0d6c2b,markdown,fr,31662ab463a99903,"### Interprétation : Mode interactif
 
 Le mode interactif permet d'experimenter librement avec MusicGen en dehors des exemples predefinis.
 
@@ -7713,8 +7713,8 @@ Le mode interactif permet d'experimenter librement avec MusicGen en dehors des e
 4. Sauvegarder les versions prometteuses
 
 > **Note pratique** : Les descriptions en anglais donnent systematiquement de meilleurs résultats. Utilisez des traducteurs si nécessaire.",,,,,,,,31662ab463a99903,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,tpoyjz6xls,markdown,fr,bb79ae7bfd16bf02,Toutes les générations musicales sont maintenant terminees. La cellule suivante recapitule les résultats de la session et libere la VRAM occupee par MusicGen.,,,,,,,,bb79ae7bfd16bf02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-practices,markdown,fr,2996dc728ab18b64,"## Bonnes pratiques et guide de generation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,tpoyjz6xls,markdown,fr,bb79ae7bfd16bf02,Toutes les générations musicales sont maintenant terminees. La cellule suivante recapitule les résultats de la session et libere la VRAM occupee par MusicGen.,,,,,,,,bb79ae7bfd16bf02,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-practices,markdown,fr,2996dc728ab18b64,"## Bonnes pratiques et guide de generation
 
 ### Rediger de bonnes descriptions
 
@@ -7733,7 +7733,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python
 | Mono uniquement | Pas de stereo natif | Post-traitement avec panning |
 | Pas de paroles | Genere uniquement de la musique instrumentale | Combiner avec un modèle TTS |
 | Anglais | Les descriptions en anglais sont les plus efficaces | Traduire les descriptions |",,,,,,,,2996dc728ab18b64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,cell-stats,code,fr,1b98fae430a4f81f,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,cell-stats,code,fr,1b98fae430a4f81f,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -7770,7 +7770,7 @@ print(f""4. Creer des compositions multi-etapes (04-3)"")
 
 print(f""\nNotebook MusicGen termine - {datetime.now().strftime('%H:%M:%S')}"")
 ",,,,,,,,1b98fae430a4f81f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,baf85d4b,markdown,fr,087f1218783f72d3,"## Synthese de la session MusicGen
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,baf85d4b,markdown,fr,087f1218783f72d3,"## Synthese de la session MusicGen
 
 ### Architecture technique
 
@@ -7808,7 +7808,7 @@ Description textuelle → Tokenisation → Transformer → Tokens audio → Deco
 | Anglais prefere | Données d'entraînement | Traduire descriptions |
 
 > *Renvoi — créer la musique vs la servir (Sona, 2026).* La génération musicale (MusicGen, ce notebook) et Sona (Yandex Music 2026) manipulent le **même objet** (la musique), mais l'un le crée, l'autre le sert. Le pont manquant dans le dépôt : un carnet qui exploite les Semantic IDs appris sur la sortie de MusicGen pour recommander dans le catalogue.",,,,,,,,087f1218783f72d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,wrc0s6gavjn,markdown,fr,3407df160f3a53e1,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,wrc0s6gavjn,markdown,fr,3407df160f3a53e1,"***
 
 ## CHALLENGE BONUS - Musique pour Scène Vidéo
 
@@ -7848,7 +7848,7 @@ La Section 3 montre l'impact des paramètres:
 
 **Soumission** : PR avec titre ""Challenge #6 - [Votre Nom]"", description, paramètres testés et justification du choix
 ",,,,,,,,3407df160f3a53e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-header,markdown,fr,b0ab1b6f3abdef3d,"# Demucs v4 - Separation de Sources Audio
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-header,markdown,fr,796e79498da627e9,"# Demucs v4 - Separation de Sources Audio
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -7871,8 +7871,8 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 - `pip install demucs`
 - Un fichier audio pour tester (ou utiliser le fichier synthetique genere)
 
-**Navigation :** [<< 02-3](Audio-02-03-MusicGen-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,b0ab1b6f3abdef3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-params,code,fr,27c1f2ec3473cbb7,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [<< 02-3](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,796e79498da627e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-params,code,fr,27c1f2ec3473cbb7,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -7891,8 +7891,8 @@ visualize_stems = True             # Visualiser les formes d'onde
 compare_models = False             # Comparer htdemucs vs htdemucs_ft
 
 ",,,,,,,,27c1f2ec3473cbb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,zbhbuzc422g,markdown,fr,c6c48350ea5570fc,"Les paramètres Papermill selectionnent le modèle Demucs (`htdemucs` ou `htdemucs_ft`), le device et la taille des segments audio. La cellule suivante importe les dependances et detecte le GPU disponible.",,,,,,,,c6c48350ea5570fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-setup,code,fr,4ef2147a5a623eb2,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,zbhbuzc422g,markdown,fr,c6c48350ea5570fc,"Les paramètres Papermill selectionnent le modèle Demucs (`htdemucs` ou `htdemucs_ft`), le device et la taille des segments audio. La cellule suivante importe les dependances et detecte le GPU disponible.",,,,,,,,c6c48350ea5570fc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-setup,code,fr,4ef2147a5a623eb2,"# Setup environnement et imports
 # Stop & Repair issue #14200 : filterwarnings pour neutraliser le path-leak
 # du stderr des libs externes (diffusers/torchaudio) qui inclut le chemin de
 # l'interprete Python dans les messages de deprecation. Ces filtres sont sans
@@ -7977,8 +7977,8 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode : {notebook_mode}, Device : {device}"")
 print(f""Modele : {model_name}"")
 print(f""Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")",,,,,,,,4ef2147a5a623eb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,yfvxx1k3l7,markdown,fr,1dcbd260b8d3cb3f,"L'environnement est initialise et le GPU detecte. Demucs est un modèle entierement local : la cellule suivante charge le fichier `.env` pour coherence avec le reste de la série, mais aucune cle API n'est requise.",,,,,,,,1dcbd260b8d3cb3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,6bcb7c98,code,fr,0728308f9fed3df6,"# Chargement robuste de la configuration .env
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,yfvxx1k3l7,markdown,fr,1dcbd260b8d3cb3f,"L'environnement est initialise et le GPU detecte. Demucs est un modèle entierement local : la cellule suivante charge le fichier `.env` pour coherence avec le reste de la série, mais aucune cle API n'est requise.",,,,,,,,1dcbd260b8d3cb3f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,6bcb7c98,code,fr,0728308f9fed3df6,"# Chargement robuste de la configuration .env
 from dotenv import load_dotenv
 import os
 # Recherche du .env dans tous les parents (pour Papermill qui change le cwd)
@@ -7996,10 +7996,10 @@ for _ in range(10):
     current_path = current_path.parent
 if not env_loaded:
     print(""WARNING: .env non trouve, utilisation variables environnement"")",,,,,,,,0728308f9fed3df6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,99901d8b,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,99901d8b,markdown,fr,99061a39a4fcf9b1,"## Dependances GPU Optionnelles
 Ce notebook utilise des modèles GPU optionnels. Pour les activer:
 Sans ces dependances, le notebook s'executera en mode API uniquement.",,,,,,,,99061a39a4fcf9b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section1-intro,markdown,fr,d37506702233d4b6,"## Section 1 : Presentation de Demucs
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section1-intro,markdown,fr,d37506702233d4b6,"## Section 1 : Presentation de Demucs
 
 Demucs est un modèle de separation de sources musicales developpe par Meta (Facebook AI Research). Il decompose un morceau en 4 stems (pistes) independantes.
 
@@ -8028,7 +8028,7 @@ Demucs est un modèle de separation de sources musicales developpe par Meta (Fac
 | SDR (dB) | Signal-to-Distortion Ratio | > 7 dB |
 | SIR (dB) | Signal-to-Interference Ratio | > 15 dB |
 | SAR (dB) | Signal-to-Artifacts Ratio | > 5 dB |",,,,,,,,d37506702233d4b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,533160f2,markdown,fr,ecce2b4a71374860,"### Architecture technique de Demucs v4
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,533160f2,markdown,fr,ecce2b4a71374860,"### Architecture technique de Demucs v4
 
 Demucs utilise une architecture hybride combinant :
 
@@ -8044,7 +8044,7 @@ Audio [stereo, 44.1kHz] → Encoder → Transformer → Decoder → 4 stems [dru
 ```
 
 > **Note technique** : Demucs traite l'audio par segments (default 10s) pour limiter la mémoire GPU. L'overlap (chevauchement) entre segments evite les artefacts de coupure.",,,,,,,,ecce2b4a71374860,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-load-model,code,fr,a9a7970ed0c3c42c,"# Chargement du modele Demucs
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-load-model,code,fr,a9a7970ed0c3c42c,"# Chargement du modele Demucs
 print(""CHARGEMENT DU MODELE DEMUCS"")
 print(""="" * 45)
 
@@ -8079,7 +8079,7 @@ except ImportError:
 except Exception as e:
     print(f""Erreur lors du chargement : {type(e).__name__} - {str(e)[:200]}"")
 ",,,,,,,,a9a7970ed0c3c42c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,17fd8924,markdown,fr,35ecbd5f61c20cf7,"### Interprétation : Chargement du modèle
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,17fd8924,markdown,fr,35ecbd5f61c20cf7,"### Interprétation : Chargement du modèle
 
 **Observation** : Le modèle Demucs est charge en mémoire (GPU ou CPU).
 
@@ -8096,7 +8096,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 3. Si le GPU n'est pas disponible, Demucs fonctionne sur CPU (plus lent)
 
 > **Note technique** : *runtime machine-dep* : La première separation est plus lente (compilation CUDA). Les separations suivantes sont beaucoup plus rapides.",,,,,,,,35ecbd5f61c20cf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section2-intro,markdown,fr,78a9b93aa05e23a4,"## Section 2 : Preparation de l'audio de test
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section2-intro,markdown,fr,78a9b93aa05e23a4,"## Section 2 : Preparation de l'audio de test
 
 Pour tester la separation, nous allons créer un mix synthetique compose de 4 sources controlees. Cela permet de mesurer objectivement la qualité de separation.
 
@@ -8106,7 +8106,7 @@ Pour tester la separation, nous allons créer un mix synthetique compose de 4 so
 | Bass | Sinusoide grave | Simule une ligne de basse |
 | Vocals | Sinusoide modulee | Simule une voix (formants) |
 | Other | Accord en harmoniques | Simule un accord de guitare/piano |",,,,,,,,78a9b93aa05e23a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-create-test-audio,code,fr,d40810d83c9b93e6,"# Creation d'un audio de test synthetique
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-create-test-audio,code,fr,d40810d83c9b93e6,"# Creation d'un audio de test synthetique
 print(""CREATION DE L'AUDIO DE TEST"")
 print(""="" * 45)
 
@@ -8168,7 +8168,7 @@ if demucs_loaded and generate_audio:
 else:
     print(""Modele non charge ou generation desactivee"")
 ",,,,,,,,d40810d83c9b93e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,f83601d2,markdown,fr,dc93b65673fc6c41,"### Interprétation : Audio de test synthetique
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,f83601d2,markdown,fr,dc93b65673fc6c41,"### Interprétation : Audio de test synthetique
 
 **Sortie obtenue** : Un mix stereo de 10 secondes contenant 4 sources independantes.
 
@@ -8185,7 +8185,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 3. Dans un vrai morceau, les frequences se chevauchent davantage (separation plus difficile)
 
 > **Note technique** : Les fichiers ""ground truth"" (gt_*.wav) sauvegardes permettent de calculer des metriques objectives comme le SDR (Signal-to-Distortion Ratio) en comparant les stems separes aux sources originales.",,,,,,,,dc93b65673fc6c41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section3-intro,markdown,fr,7200f7a443eb84f1,"## Section 3 : Separation en 4 stems
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section3-intro,markdown,fr,7200f7a443eb84f1,"## Section 3 : Separation en 4 stems
 
 Demucs separe l'audio en traitant le signal par segments. La fonction `apply_model` gere automatiquement le decoupage et la reconstruction.
 
@@ -8194,7 +8194,7 @@ Demucs separe l'audio en traitant le signal par segments. La fonction `apply_mod
 | `shifts` | Nombre de decalages temporels pour ameliorer la qualité |
 | `overlap` | Chevauchement entre segments (0.0-0.5) |
 | `segment` | Taille du segment en secondes |",,,,,,,,7200f7a443eb84f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,95451a84,markdown,fr,fec197ec082a0a20,"### Fonctionnement de la separation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,95451a84,markdown,fr,fec197ec082a0a20,"### Fonctionnement de la separation
 
 Le processus de separation repose sur plusieurs concepts clés :
 
@@ -8206,7 +8206,7 @@ Le processus de separation repose sur plusieurs concepts clés :
 | **U-Net** | Architecture encoder-decoder pour extraire les features | Interne au modèle |
 
 La cellule suivante effectue la separation proprement dite.",,,,,,,,fec197ec082a0a20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-separate,code,fr,68483dbb1e88edf3,"# Separation en 4 stems
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-separate,code,fr,68483dbb1e88edf3,"# Separation en 4 stems
 print(""SEPARATION EN 4 STEMS"")
 print(""="" * 45)
 
@@ -8274,7 +8274,7 @@ if demucs_loaded and generate_audio:
 else:
     print(""Modele non charge ou generation desactivee"")
 ",,,,,,,,68483dbb1e88edf3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,5f3ab3a1,markdown,fr,3d6561604ad10261,"### Interprétation : résultats de la séparation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,5f3ab3a1,markdown,fr,3d6561604ad10261,"### Interprétation : résultats de la séparation
 
 **Mesures du run** (mix synthétique de 10 s, stéréo 44.1 kHz ; les impulsions de batterie sont tirées au hasard sans graine fixe, si bien que les valeurs RMS et de crête varient d'une exécution à l'autre) :
 
@@ -8304,7 +8304,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 
 > **Note technique** : sur un mix synthétique idéal la séparation est quasi parfaite ; sur un vrai morceau apparaissent des artefacts (fuite d'une source sur une autre). C'est ce que l'exercice de calcul du SDR permet de quantifier.
 ",,,,,,,,3d6561604ad10261,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section3-interpretation,markdown,fr,a38140c96e0f780f,"### Interpretation : Separation en 4 stems
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section3-interpretation,markdown,fr,a38140c96e0f780f,"### Interpretation : Separation en 4 stems
 
 | Stem | Observation | Qualite typique |
 |------|-------------|----------------|
@@ -8317,7 +8317,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 1. Les voix sont généralement la source la mieux separee
 2. La basse et les drums ont des frequences distinctes, facilitant la separation
 3. ""Other"" est la catégorie fourre-tout, la qualite depend de la complexite du mix",,,,,,,,a38140c96e0f780f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,b4cf9285,markdown,fr,7bd0ecb58f30a954,"### Exercice 1 : Calcul du SDR (Signal-to-Distortion Ratio)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,b4cf9285,markdown,fr,7bd0ecb58f30a954,"### Exercice 1 : Calcul du SDR (Signal-to-Distortion Ratio)
 
 **Durée estimee :** 15 minutes
 
@@ -8331,7 +8331,7 @@ Le SDR est la métrique de reference pour evaluer la qualité d'une separation d
 - `# Étape 3` : Calculer l'energie du bruit (différence) : `np.sum((estimate - target) ** 2)`
 - `# Étape 4` : Le SDR en dB = `10 * np.log10(energie_signal / (energie_bruit + 1e-10))`
 - `# Indice` : Les fichiers ground truth sont nommes `gt_drums.wav`, `gt_bass.wav`, etc.",,,,,,,,7bd0ecb58f30a954,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,88fae041,code,fr,b43b68cb4dfd5143,"def compute_sdr(estimate, target):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,88fae041,code,fr,b43b68cb4dfd5143,"def compute_sdr(estimate, target):
     """"""
     Calcule le Signal-to-Distortion Ratio entre un stem separe et la source originale.
     
@@ -8358,7 +8358,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 #     sdr = compute_sdr(est_data[:, 0], gt_data[:, 0])  # Canal gauche
 #     print(f""{name:<10} SDR: {sdr:.2f} dB"")
 print(""Exercice a completer"")",,,,,,,,b43b68cb4dfd5143,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section4-intro,markdown,fr,4b3a362e9754f0c6,"## Section 4 : Visualisation et remixage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section4-intro,markdown,fr,4b3a362e9754f0c6,"## Section 4 : Visualisation et remixage
 
 Après la separation, on peut visualiser chaque stem et re-mixer les sources avec des volumes différents.
 
@@ -8370,7 +8370,7 @@ Après la separation, on peut visualiser chaque stem et re-mixer les sources ave
 | Isolation voix | Solo vocals, mute le reste |
 | Boost basse | Augmenter bass +3dB |
 | Sans batterie | Mute drums |",,,,,,,,4b3a362e9754f0c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-visualize-remix,code,fr,86069f0c66839094,"# Visualisation et remixage des stems
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-visualize-remix,code,fr,86069f0c66839094,"# Visualisation et remixage des stems
 print(""VISUALISATION ET REMIXAGE"")
 print(""="" * 45)
 
@@ -8439,7 +8439,7 @@ if stem_results and visualize_stems:
 else:
     print(""Stems non disponibles pour la visualisation"")
 ",,,,,,,,86069f0c66839094,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,22a6533d,markdown,fr,d4ab704e47fbf8f5,"### Interprétation : visualisation et remixage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,22a6533d,markdown,fr,d4ab704e47fbf8f5,"### Interprétation : visualisation et remixage
 
 **Sortie obtenue** : le mix original et les formes d'onde des 4 stems (figure à 5 axes, `stems_waveforms.png`), puis quatre remixes écoutables.
 
@@ -8459,7 +8459,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 
 > **Note technique** : pour un remix de qualité professionnelle, on ajoute une égalisation et une compression sur chaque stem avant le mixage final.
 ",,,,,,,,d4ab704e47fbf8f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-section4-interpretation,markdown,fr,e6138b65be77a29f,"### Interpretation : Visualisation et remixage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-section4-interpretation,markdown,fr,e6138b65be77a29f,"### Interpretation : Visualisation et remixage
 
 | Remix | Qualite | Cas d'usage |
 |-------|---------|-------------|
@@ -8472,7 +8472,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 1. La qualite du remixage depend directement de la qualite de separation
 2. Le mode karaoke est l'usage le plus populaire de Demucs
 3. Le boost de stems peut créer du clipping - normaliser après remixage",,,,,,,,e6138b65be77a29f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,45f19703,markdown,fr,3001b3262ff3838f,"### Exercice 2 : Profils de Remixage Avances avec Normalisation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,45f19703,markdown,fr,3001b3262ff3838f,"### Exercice 2 : Profils de Remixage Avances avec Normalisation
 
 **Durée estimee :** 15 minutes
 
@@ -8485,7 +8485,7 @@ Le remixage combine les stems separes avec des volumes différents. Dans cet exe
 - `# Étape 2` : Multiplier chaque stem par son gain et additionner
 - `# Étape 3` : Normaliser si la valeur absolue maximale depasse 1.0
 - `# Indice` : +6 dB = x2 en amplitude, -6 dB = x0.5, 0 dB = x1",,,,,,,,3001b3262ff3838f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,babba15a,code,fr,f382ac7a4e73d540,"def remix_with_db_volumes(stems, volume_db, output_path=None):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,babba15a,code,fr,f382ac7a4e73d540,"def remix_with_db_volumes(stems, volume_db, output_path=None):
     """"""
     Cree un remix a partir de stems avec des volumes en decibels.
     
@@ -8509,7 +8509,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 # Profil 2 : Bass boost (bass +6 dB, autres 0 dB)
 # Profil 3 : Voix accentuee (vocals +3 dB, drums -3 dB, autres 0 dB)
 print(""Exercice a completer"")",,,,,,,,f382ac7a4e73d540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-interactive,code,fr,006b023a8d8f8da9,"# Mode interactif - Separation personnalisee
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-interactive,code,fr,006b023a8d8f8da9,"# Mode interactif - Separation personnalisee
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF - SEPARATION PERSONNALISEE"")
     print(""="" * 50)
@@ -8566,7 +8566,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,006b023a8d8f8da9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,5bbaabbe,markdown,fr,5dccbba4de4721fd,"### Interprétation : Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,5bbaabbe,markdown,fr,5dccbba4de4721fd,"### Interprétation : Mode interactif
 
 **Observation** : Le mode interactif permet de separer n'importe quel fichier audio personnel.
 
@@ -8588,7 +8588,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 3. La voix parlee est moins bien separee que le chante
 
 > **Note technique** : Pour traiter des fichiers longs, il est recommande de les decouper en morceaux de 3-5 minutes et de separer chaque morceau indépendamment.",,,,,,,,5dccbba4de4721fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-practices,markdown,fr,d44c49ed1fc9d0fa,"## Bonnes pratiques et cas d'usage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-practices,markdown,fr,d44c49ed1fc9d0fa,"## Bonnes pratiques et cas d'usage
 
 ### Optimisation de la qualité
 
@@ -8608,7 +8608,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 | Remasterisation | Re-equilibrage du mix | Tous |
 | DJ / Remix | Reutilisation de éléments | Variable |
 | Analyse musicale | Étude de la structure | Tous |",,,,,,,,d44c49ed1fc9d0fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,cell-stats,code,fr,21f3ced3d6d06d52,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,cell-stats,code,fr,21f3ced3d6d06d52,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -8648,7 +8648,7 @@ print(f""4. Creer des compositions multi-etapes (04-3)"")
 
 print(f""\nNotebook Demucs Source Separation termine - {datetime.now().strftime('%H:%M:%S')}"")
 ",,,,,,,,21f3ced3d6d06d52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,1nsfjd96rbg,markdown,fr,5d7d0b3fab654f72,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,1nsfjd96rbg,markdown,fr,5d7d0b3fab654f72,"***
 
 ## Exemple guide : Separation et Remixage Creatif avec Metriques de Qualité
 
@@ -8686,7 +8686,7 @@ Developper un pipeline complet de separation de sources avec Demucs, créer des 
 - La normalisation se fait en divisant par la valeur maximale absolue, puis en multipliant par 0.95
 - Le SDR approximatif (en dB) : `10 * log10(energie_signal / energie_bruit)`
 - Pour calculer l'energie : `np.sum(audio ** 2)`",,,,,,,,5d7d0b3fab654f72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,3d81f7ba,markdown,fr,c9d2306856968520,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,3d81f7ba,markdown,fr,c9d2306856968520,"***
 
 ## Section 5 : Exemple guide Pratique - Pipeline de Separation avec Metriques
 
@@ -8704,7 +8704,7 @@ Dans un environnement de production (studio d'enregistrement, application de kar
 | **Analyse** | Etudier la structure musicale (pistes separees) |
 
 Les metriques de qualité (SDR, SIR, SAR) permettent de quantifier la performance de la separation et de comparer différents modèles ou parametrages.",,,,,,,,c9d2306856968520,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,enaqa5kdomg,code,fr,7deb9dc5ed277a78,"def separate_and_evaluate(audio_path, separator, device):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,enaqa5kdomg,code,fr,7deb9dc5ed277a78,"def separate_and_evaluate(audio_path, separator, device):
     """"""
     Separe un fichier audio en 4 stems et calcule les metriques de qualite.
     
@@ -8744,7 +8744,7 @@ def create_custom_remix(stems, volumes, output_path):
 # Exercice: Creer les 3 remixes demandes (karaoke, acapella, personnalise)
 # Exercice: Calculer le SDR approximatif pour chaque remix
 # Exercice: Afficher un tableau comparatif des resultats",,,,,,,,7deb9dc5ed277a78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,4n99f4bryb4,markdown,fr,08c14821a5730578,"### Critères de reussite
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,4n99f4bryb4,markdown,fr,08c14821a5730578,"### Critères de reussite
 
 | Critere | Description |
 |---------|-------------|
@@ -8759,13 +8759,13 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 - Implementer un equalizer parametrique sur chaque stem avant remixage
 - Comparer les modèles htdemucs vs htdemucs_ft sur un même fichier
 - Créer une interface interactive pour ajuster les volumes en temps réel",,,,,,,,08c14821a5730578,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,20a88ffedf7f,markdown,fr,dc7fe63c43c17444,"### Exercice 3 : Analyse energetique des stems separes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,20a88ffedf7f,markdown,fr,dc7fe63c43c17444,"### Exercice 3 : Analyse energetique des stems separes
 
 Après separation des sources, analyser la repartition energetique de chaque stem permet de comprendre la contribution de chaque source au mix final.
 
 **Indice :** Calculer l'energie RMS de chaque stem avec numpy et afficher un bar chart comparatif.
 ",,,,,,,,dc7fe63c43c17444,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,4d51e7617db2,code,fr,fced71cf1ff33c7a,"def analyze_stem_energy(stems_dict, sr=44100):
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,4d51e7617db2,code,fr,fced71cf1ff33c7a,"def analyze_stem_energy(stems_dict, sr=44100):
     # Etape 1 : Calculer l'energie RMS de chaque stem
     # Etape 2 : Normaliser par la duree
     # Etape 3 : Retourner un dictionnaire {stem_name: energy_db}
@@ -8774,7 +8774,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-P
 result = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,fced71cf1ff33c7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,ffbd40d5,markdown,fr,c3f005883b347d64,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,ffbd40d5,markdown,fr,c3f005883b347d64,"## Conclusion
 
 Ce notebook a permis d'explorer les aspects essentiels de 02 4 demucs source separation. Les points clés :
 
@@ -8783,7 +8783,7 @@ Ce notebook a permis d'explorer les aspects essentiels de 02 4 demucs source sep
 - Les résultats obtenus permettent de valider la comprehension
 
 **Pour aller plus loin** : approfondir les aspects avances du sujet et explorer les liens avec d'autres domaines.",,,,,,,,c3f005883b347d64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-header,markdown,fr,97eb9ca9244d5219,"# Multi-Model TTS Gateway - Synthese Vocale Multi-Modèles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-header,markdown,fr,05759e1a8753ec9d,"# Multi-Model TTS Gateway - Synthese Vocale Multi-Modèles
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Avance  
@@ -8805,7 +8805,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Py
 - Notebooks 01-5 (Kokoro) et 02-1 (Chatterbox) recommandes
 - Comprehension de l'API OpenAI TTS
 
-**Navigation :** [<< 02-4](Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-06-MIDI-Generation-Python.ipynb)",,,,,,,,97eb9ca9244d5219,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-4](Audio-02-04-Separation-Sources-Audio-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-06-MIDI-Generation-Python.ipynb)",,,,,,,,05759e1a8753ec9d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,cell-params,code,fr,9d77dc264271e50a,"import os
 
 # Parametres Papermill - JAMAIS modifier ce commentaire
@@ -13397,7 +13397,7 @@ Un **service HTTP self-hosted quantise** (`docker-configurations/services/tts-fi
 2. **Qualité percu** : non machine-verifiable -- ce notebook rapporte des mesures objectives (durée, RTF, generation multilingue, voice cloning)
 3. **Langues Tier 3** : qualité variable pour les langues peu representees (non mesure)
 ",,,,,,,,d23c62e7becac14c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,8b52d865f245b6ee,"# Ace-Step v1.5 - Generation Musicale avec Paroles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,8bdae883f4dd7071,"# Ace-Step v1.5 - Generation Musicale avec Paroles
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -13416,9 +13416,9 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-P
 
 - GPU NVIDIA avec au moins 4 GB VRAM (cpu_offload actif), 6 GB sans offload
 - `pip install git+https://github.com/ace-step/ACE-Step.git`
-- Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb))
+- Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb))
 
-**Navigation :** [<< 02-8](Audio-02-08-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb)",,,,,,,,8b52d865f245b6ee,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-8](Audio-02-08-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb)",,,,,,,,8bdae883f4dd7071,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,5dc5d9a2,code,fr,41bf6bb07659ed94,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -14667,7 +14667,7 @@ Tags de genre + Paroles structurees → LM Encoder → DiT Diffusion → VAE Dec
 | Artefacts sur longues durées | Limite du contexte | Segmenter en morceaux de 2-3 min |
 | Anglais dominant | Données d'entraînement | Ajuster `guidance_scale` pour autres langues |
 | Pas de contrôle fin du chant | Pas de melodie de reference | Combiner avec un modèle de voix |",,,,,,,,b342f3b52ba30d7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-header,markdown,fr,0d23d529c50786ad,"# Comparaison Multi-Modèles Audio
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-header,markdown,fr,22b31fba0c1f4863,"# Comparaison Multi-Modèles Audio
 
 **Module :** 03-Audio-Orchestration  
 **Niveau :** Avance  
@@ -14691,7 +14691,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comp
 - Cle API OpenAI configuree (`OPENAI_API_KEY` dans `.env`)
 - `pip install faster-whisper chatterbox-tts kokoro soundfile matplotlib`
 
-**Navigation :** [<< 02-4](../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb)",,,,,,,,0d23d529c50786ad,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-4](../02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb)",,,,,,,,22b31fba0c1f4863,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb,cell-params,code,fr,08cd94ec5006af4f,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -28888,7 +28888,7 @@ if llm_client:
     print(f""vLLM disponible sur {vllm_base} (modele: {llm_model})"")
 else:
     print(""VLLM_API_KEY non definie - analyse LLM desactivee"")",,,,,,,,856923b04ed95ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,9ff8d95e939a78dc,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,a512cedb8126d8a8,"***
 
 ## Architecture 5 passes de l'audiobook agentique
 
@@ -28897,7 +28897,7 @@ Ce notebook implemente un pipeline de production audiobook en 5 passes. Chaque p
 | Pass | Nom | Rôle | Model/Tool | Notebook de reference |
 |------|-----|------|------------|-----------------------|
 | P1 | Lecture analytique | Extraire personnages et dialogues | swift-1.5-27b (vLLM) | Ce notebook (socle) ; approfondissement [04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) |
-| P2 | Voice casting | Assigner une voix unique par personnage | XTTS/Fish | [04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) ; série 02 : Audio-02-02-XTTS-Voice-Cloning-Python |
+| P2 | Voice casting | Assigner une voix unique par personnage | XTTS/Fish | [04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) ; série 02 : Audio-02-02-Clonage-Vocal-Zero-Shot-Python |
 | P3 | Annotation prosodique | Ajouter des tags d'emotion et de rythme | GPT + SSML | [04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) ; série 02 : Audio-02-08-Expressive-TTS-Python |
 | P4 | Generation TTS | Synthetiser chaque segment audio | OpenAI TTS | Ce notebook (socle) ; approfondissement [04-11](Audio-04-11-Generation-TTS-Python.ipynb) |
 | P5 | Compilation audio | Assembler en fichier final | pydub + ffmpeg | Ce notebook (socle) ; approfondissement [04-12](Audio-04-12-Compilation-Audio-Python.ipynb) |
@@ -28934,7 +28934,7 @@ Texte litteraire brut
   audiobook_chapitre.mp3
 ```
 
-***",,,,,,,,9ff8d95e939a78dc,,,,,,,,,,,,,,,
+***",,,,,,,,a512cedb8126d8a8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,9d0d89d8,markdown,fr,819d437e58c53d81,"## Section 1 : Pass 1 - Analyse du texte litteraire
 
 La première passe analyse le texte pour identifier les personnages, leurs traits, et extraire les dialogues. Pour un audiobook, cette analyse est cruciale car elle determine le nombre de voix necessaires et la structure de la narration.
@@ -29460,7 +29460,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook
 > **Note technique** : Pour un audiobook complet, decouper en chapitres de 10-15 minutes et assembler les chapitres en un second niveau de concatenation avec des silences de 3 secondes entre chapitres.
 
 **Note drainage wallclock** : la durée totale est un *runtime machine-dep* -- elle depend du nombre de segments concatenes, de la longueur de chaque segment TTS (lui-même runtime), et des silences config (frozen). La fourchette `~30-120s` est preservee comme **ordre de grandeur indicatif** pour un extrait de 3-5 segments, pas comme une mesure reproductible (la sortie audio runtime exacte varie d'une exécution a l'autre selon le modèle OpenAI TTS charge, la latence réseau, etc.). Les autres paramètres du tableau (silences 800-1500ms, normalisation -20 dBFS, format MP3 192kbps) sont des **valeurs de configuration pydub** -- frozen, non-runtime. Cf PR #9716 (4-6 drainage initial 3 wall-clock claims equivalents) et rapport inventaire residuel #10538 pour l'inventaire exhaustif 308 wallclock residuels / 190 drainables.",,,,,,,,0527bb96b31c1e5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,ded48538ba6c3cfb,"## Section 5 : Architecture 5 passes - Synthese
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,4ce1555a88d81c6d,"## Section 5 : Architecture 5 passes - Synthese
 
 Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique. Voici la vue d'ensemble complete :
 
@@ -29476,10 +29476,10 @@ Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique
 
 **Notebooks de reference pour les passes avancees :**
 - P1 (Lecture analytique) : `Audio-04-08-Lecture-Analytique-Python.ipynb` — analyse déterministe par règles, sans LLM ; la passe P1 de ce socle reste, elle, la lecture LLM (`swift-1.5-27b`) de la table ci-dessus
-- P2 (Voice casting) : première version par règles dans `04-8` (section 6, recommandations de voix) ; approfondissement `Audio-04-09-Voice-Casting-Python.ipynb` ; `Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` pour le clonage vocal
+- P2 (Voice casting) : première version par règles dans `04-8` (section 6, recommandations de voix) ; approfondissement `Audio-04-09-Voice-Casting-Python.ipynb` ; `Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` pour le clonage vocal
 - P3 (Annotation prosodique) : `Audio-04-10-Annotation-Prosodique-Python.ipynb` dans cette série ; `Audio-02-08-Expressive-TTS-Python.ipynb` pour les tags d'emotion et de rythme
 - P4 (Generation TTS) : `Audio-04-11-Generation-TTS-Python.ipynb` — moteurs locaux Kokoro et FishAudio
-",,,,,,,,ded48538ba6c3cfb,,,,,,,,,,,,,,,
+",,,,,,,,4ce1555a88d81c6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0faf1728,markdown,fr,47fbae88f38dd89c,"***
 
 ## Exercice : Detecteur de personnages et classificateur de voix
@@ -29540,7 +29540,7 @@ def auto_voice_cast(text: str) -> dict:
 # print(f""Personnages : {result['characters']}"")
 # print(f""Mapping voix : {result['voice_mapping']}"")
 print(""Exercice a completer"")",,,,,,,,fb86f75f7cb124f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,637028edb20610fa,"# Statistiques de session et recapitulatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,c6312855a8e301e1,"# Statistiques de session et recapitulatif
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -29569,11 +29569,11 @@ if save_audio_files:
     print(f""Fichiers sauvegardes : {len(saved_files)} dans {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 
 print(f""\nPROCHAINES ETAPES"")
-print(f""1. Explorer le clonage vocal (Audio-02-02-XTTS-Voice-Cloning-Python)"")
+print(f""1. Explorer le clonage vocal (Audio-02-02-Clonage-Vocal-Zero-Shot-Python)"")
 print(f""2. Ajouter des annotations prosodiques (Audio-02-08-Expressive-TTS-Python)"")
 print(f""3. Tester avec un texte personnalise (exercice ci-dessous)"")
 
-print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,637028edb20610fa,,,,,,,,,,,,,,,
+print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,c6312855a8e301e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0f8b59eb,markdown,fr,724573a3cd6687ad,"***
 
 ## Synthese des apprentissages
@@ -31094,17 +31094,17 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipy
 # Les appels cloud n'ont lieu que si run_cloud_comparison = True (cellule précédente).
 # La présence d'une clé OpenAI ne déclenche jamais d'appel à elle seule.
 ",,,,,,,,31551d3d5eac99e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,2196760a,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,2196760a,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,93e0f9a8,markdown,fr,390cf8a4b4486825,"## Section 2bis : La melodie de votre echantillon compte\n
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,93e0f9a8,markdown,fr,390cf8a4b4486825,"## Section 2bis : La melodie de votre echantillon compte\n
 \n
 XTTS v2 clone le **timbre**, mais il **transfere aussi la prosodie** : si votre clip de reference est monotone, le clone sera monotone. Mesure du 2026-08-18 sur l'audiobook #1028 : un extrait servi 20 fois depuis mai (route identique, moteur identique) n'avait que **6,0 notes effectives sur 401 syllabes** et **82,2 % de motifs 3-notes repetes** -- c'est la signature d'un **drone**, pas d'une voix expressive. Verifier la qualite melodique du clip de reference est une etape prerequis avant le clonage, au meme titre que la duree (Exercice 1) ou la langue (Exercice 2).\n
 \n
 L'instrument de mesure vit dans `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/syllable_pitch.py` (cf. mandat #1877, directive user 2026-06-12) : il transcrit chaque syllabe en note MIDI (Hz -> MIDI -> nom de note), agrege en metriques locales (**motion** = pas melodique moyen, **flat-transitions** = pourcentage de transitions < 1 demi-ton) et structurelles (**effective_notes** = entropie des notes, **top-3 notes** = concentration, **motif-3** = repetition des tri-grammes). Le verdict combine les deux axes -- **FLAT** (local), **MODERATE** / **EXPRESSIVE** (local), **DRONE** (structurel, exige >= 60 syllabes pour etre credible).\n
 \n
 La cellule suivante execute le **controle positif obligatoire** : un signal synthetique **drone** (A2 +/- 1 st sur 120 syllabes) DOIT etre classifie DRONE, un signal **varied** (21 st d'ambitus sur 120 syllabes) DOIT etre non-DRONE. C'est le miroir du cas fondateur audiobook #1028 : l'axe structurel attrape ce que l'axe local manque.",,,,,,,,390cf8a4b4486825,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,b69225a0,code,fr,ef542160c6572b4c,"# Controle positif -- le detecteur DRONE attrape-t-il un drone synthetique ?
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,b69225a0,code,fr,ef542160c6572b4c,"# Controle positif -- le detecteur DRONE attrape-t-il un drone synthetique ?
 import sys
 from pathlib import Path
 import random
@@ -31150,14 +31150,14 @@ print(""CONTROLE POSITIF : varied_synth -> non-DRONE ? "" + (""OUI"" if varied_o
 assert drone_ok and varied_ok, ""le detecteur ne separe pas drone et varied -- instrument defectueux""
 print()
 print(""L'instrument distingue bien un drone d'une voix variee : l'axe structurel fait la difference."")",,,,,,,,ef542160c6572b4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,489b0a1c,markdown,fr,91a599294ca5db82,"### Interpretation : Pourquoi l'axe STRUCTUREL fait la difference\n
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,489b0a1c,markdown,fr,91a599294ca5db82,"### Interpretation : Pourquoi l'axe STRUCTUREL fait la difference\n
 \n
 Le controole positif ci-dessus montre qu'un signal **drone** (A2 +/- 1 demi-ton, 120 syllabes) est classifie **DRONE** -- entropie de notes `effective_notes` < 7, **82% de syllabes** sur les 3 notes les plus frequentes, **>60% des tri-grammes** dans un motif repete. Un signal **varied** (21 demi-tons d'ambitus) passe sans signal DRONE.\n
 \n
 Pourquoi l'axe local seul ne suffit pas : un clip **monotone mais couvrant 8-10 demi-tons d'ambitus** (par exemple, une voix qui oscille lentement entre A2 et C3) a une motion moyenne de 1.5-2.5 st/syll, sous le seuil FLAT de 1.0 seulement dans les cas extremes, et la verification **`pct_flat_transitions < 55%`** ne tient pas non plus. **Le test local conclut MODERATE ou EXPRESSIVE** alors que la voix est un drone a l'oreille. C'est exactement le piege du cas audiobook #1028 : l'extrait rate le seuil FLAT de 0,21 st (motion=1.21 vs seuil 1.0) et passe le seuil `pct_flat_transitions=55%` de 1,2 points -- l'axe local ne le condamne pas. L'axe structurel le condamne : 73% des syllabes sur 3 notes adjacentes, 82% des motifs repetes. **Verdict DRONE.**\n
 \n
 Consequence pratique pour le clonage XTTS : avant de selectionner un clip de reference, lancez `python syllable_pitch.py MON_CLIP.wav` (l'instrument sort un tableau de notes + verdict). Si le verdict est **DRONE**, cherchez un autre echantillon -- le clone vous donnera un drone identique au votre, pas la voix expressive que vous attendez. Si le verdict est **FLAT** ou **MODERATE** sur un clip court (<60 syllabes), le verdict degrade en **INSUFFICIENT** et il faut elargir le clip.",,,,,,,,91a599294ca5db82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,0615f69a,code,fr,6c284d2936a0b025,"# Verification empirique sur le materiel de reference (si accessible)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb,0615f69a,code,fr,6c284d2936a0b025,"# Verification empirique sur le materiel de reference (si accessible)
 # Le materiel vit sur G:\Mon Drive\MyIA\<audiobook-1028-review-path>\2026-08-18# (5 WAV de controle : E plat grave, F1 plat clair, G1 melodique grave, L2/L3 longs melodiques graves).
 # En CI ou dans un environnement sans acces au Drive, cette cellule est un no-op
 # (le dossier n'existe pas) -- le controle positif ci-dessus reste la garantie de bon fonctionnement.
@@ -31202,10 +31202,10 @@ else:
     print(""Materiel de reference non accessible dans cet environnement (G:\\Mon Drive\\MyIA\\...)."")
     print(""Le controle positif (cellule precedente) garantit que l'instrument fonctionne."")
     print(""Pour valider sur du materiel reel, executer ce notebook sur une machine avec acces au Drive."")",,,,,,,,6c284d2936a0b025,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,c27f972f,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,c27f972f,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,a71bc27e,markdown,fr,83def478624fc3e6,"Les résultats montrent la capacité de MusicGen a generer de la musique instrumentale originale a partir de descriptions textuelles.
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,a71bc27e,markdown,fr,83def478624fc3e6,"Les résultats montrent la capacité de MusicGen a generer de la musique instrumentale originale a partir de descriptions textuelles.
 
 | Aspect | Valeur observee | Interprétation |
 |--------|----------------|----------------|
@@ -32948,7 +32948,7 @@ Kokoro-82M : Apache-2.0 ; kokoro-onnx : MIT ; faster-whisper : MIT.
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb,a465af48,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,73bfeac8,code,fr,af48bfafe610d62a,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,73bfeac8,code,fr,af48bfafe610d62a,"# Parameters
 BATCH_MODE = ""true""
 model_size = ""facebook/musicgen-small""
 duration_seconds = 8
@@ -32957,7 +32957,7 @@ generate_audio = ""true""
 compare_models = ""false""
 test_melody_conditioning = ""false""
 ",,,,,,,,af48bfafe610d62a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,6875c0cc,markdown,fr,a69bcd5fd23ad055,"### Exemple Guide Credite (groupe G12 -- TP APP3 MusicGen)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,6875c0cc,markdown,fr,a69bcd5fd23ad055,"### Exemple Guide Credite (groupe G12 -- TP APP3 MusicGen)
 
 **Provenance :** Exemple guide adapte d'une solution etudiante remise dans le cadre du TP APP3
 (groupe G12). Le credit integral des auteurs etudiants est preserve dans le message de la
@@ -32972,7 +32972,7 @@ exercice vers exemple guide documente en série.
 
 **Reutilisation pédagogique :** Cette cellule sert de reference pour comprendre comment structurer une expérience de comparaison reproductible (seed commune, metriques par echantillon, sauvegarde incrementale). L'exercice 2 ci-dessous etend cette méthode a un autre axe d'analyse.
 ",,,,,,,,a69bcd5fd23ad055,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,80532ee5,code,fr,858cd6189f6f7e3c,"# ============================================================
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,80532ee5,code,fr,858cd6189f6f7e3c,"# ============================================================
 # Exemple guide (G12 - PR #21080, etudiant diego2mmm-lang)
 # Solution complete de l'exercice 1 du TP, credit integral.
 # Parametres imposes par l'enonce : temperature=1.0, duration=8
@@ -33045,7 +33045,7 @@ else:
         d = d if len(d) <= 37 else d[:37] + ""...""
         print(f""{d:<40} | {r['rms']:.4f}   | {r['variance']:.6f}   | {r['rms_variability']:.7f}   | {r['gen_time']:.1f}"")
 ",,,,,,,,858cd6189f6f7e3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,58ec8579,markdown,fr,c61c1bbfb453b6b1,"### Exercice 2 : Impact de la Température de Sampling sur la Diversité
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,58ec8579,markdown,fr,c61c1bbfb453b6b1,"### Exercice 2 : Impact de la Température de Sampling sur la Diversité
 **Durée indicative :** une demi-heure environ (variable selon la machine et la taille du modèle)
 L'exemple précédent montre comment la precision de la description affecte la generation. Cet exercice etend la méthode a un autre axe d'analyse : la **température de sampling** (paramètre qui regule le caractère aléatoire du sampling autoregressif).
 **Question de recherche :** Comment la température de sampling (T) affecte-t-elle la diversite ET la stabilite temporelle des générations ? On s'attend a ce qu'une température basse produise des générations plus déterministes (faible variance entre seeds) mais potentiellement plus monotones, tandis qu'une température elevee produit plus de variation mais possiblement plus de bruit.
@@ -33056,7 +33056,7 @@ L'exemple précédent montre comment la precision de la description affecte la g
 4. **Concluez en 2-3 phrases** dans une cellule markdown : la température amplifie-t-elle la diversite de maniere monotone ? Observe-t-on un compromis avec la stabilite temporelle (RMS_variability) ?
 **Prérequis :** l'exemple G12 au-dessus et la cellule de chargement MusicGen (cellule 13) sont executes. Le modèle `musicgen` et le repertoire `OUTPUT_DIR` sont disponibles.
 ",,,,,,,,c61c1bbfb453b6b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb,3617504a,code,fr,89587ad3326c00e7,"if not musicgen_loaded:
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb,3617504a,code,fr,89587ad3326c00e7,"if not musicgen_loaded:
     print(""[Exercice 2] Modele MusicGen non charge -- skip du test."")
     print(""[Exercice 2] Implementer la fonction ci-dessous puis relancer quand la cellule 13 est OK."")
 else:
@@ -33087,7 +33087,7 @@ else:
     # for r in temp_results:
     #     print(f""T={r['temperature']} : RMS={r['rms_mean']:.4f}, var_intra={r['variance_intra_mean']:.6f}, div_inter={r['diversity_inter']:.6f}"")
 ",,,,,,,,89587ad3326c00e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb,864e3458,code,fr,fbd5d8e6cbd2faf2,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb,864e3458,code,fr,fbd5d8e6cbd2faf2,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True
 BATCH_MODE = ""true""
@@ -38143,7 +38143,7 @@ encore_trop_rapides = None  # TODO etudiant
 facteur_vitesse_maximal = None  # TODO etudiant
 print(""Exercice 3bis a completer : vitesse de lecture des sous-titres"")
 ",,,,,,,,4fbdacd682b687ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb,f8265a82,markdown,fr,80a02c779bdd66a8,"# AudioLDM2 - Generation d'effets sonores par le texte
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb,f8265a82,markdown,fr,8301931ea0087a2c,"# AudioLDM2 - Generation d'effets sonores par le texte
 
 **Module :** 02-Audio-Advanced
 **Niveau :** Intermediaire
@@ -38162,9 +38162,9 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-L
 
 - GPU NVIDIA avec au moins 4 GB VRAM (le carnet mesure la consommation reelle : environ 2,5 GiB en float16)
 - Environnement du dépôt (`venv`) : `torch`, `diffusers`, `transformers`, `soundfile`, `matplotlib`
-- Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb))
+- Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb))
 
-**Navigation :** [<< 02-9](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb)",,,,,,,,80a02c779bdd66a8,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-9](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb)",,,,,,,,8301931ea0087a2c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb,ef70c01e,code,fr,2258fdd73213f30f,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -38714,9 +38714,9 @@ generate_audio = True              # Generer les fichiers audio
 save_results = True                # Sauvegarder les fichiers generes
 sweep_full = True                  # Balayage complet temperature/top_k (GPU conseille)
 ",,,,,,,,925ebcb7c1a90535,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-02,markdown,fr,b047b2d0c27f9794,"### Paramètres Papermill et configuration
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-02,markdown,fr,94073e0338582610,"### Paramètres Papermill et configuration
 
-Cette cellule définit les paramètres modifiables par Papermill (`notebook_mode`, `model_size`, `duration_seconds`, `temperature`, `top_k`, `cfg_coef`). En exécution batch, la cellule `# Parameters` ci-dessous ecrase ces valeurs sans toucher au source : c'est le même contrat que les carnets [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) et [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb).",,,,,,,,b047b2d0c27f9794,,,,,,,,,,,,,,,
+Cette cellule définit les paramètres modifiables par Papermill (`notebook_mode`, `model_size`, `duration_seconds`, `temperature`, `top_k`, `cfg_coef`). En exécution batch, la cellule `# Parameters` ci-dessous ecrase ces valeurs sans toucher au source : c'est le même contrat que les carnets [MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) et [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb).",,,,,,,,94073e0338582610,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,02131018,code,fr,51817e5c7bd035f0,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = ""true""
@@ -39216,7 +39216,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Py
 
 Une bonne description nomme les sources, leur position relative (fond/avant-plan) et la dynamique temporelle -- exactement les trois axes que l'augmentation par melange du papier entraine le modèle a separer.",,,,,,,,d18d94a130a90056,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-31,markdown,fr,fc58834810fb129f,"Toutes les générations sont terminees. La cellule suivante recapitule la session : fichiers produits, temps total, RTF et mémoire -- les nombres a citer pour reproduire le protocole.",,,,,,,,fc58834810fb129f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-32,code,fr,1b283db6cea90a30,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-32,code,fr,01530620748bb517,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -39232,10 +39232,10 @@ else:
     print(""Aucune generation cette session"")
 
 print(""\nProchaines etapes :"")
-print(""- [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) : le meme moteur AR, domaine musique"")
+print(""- [MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) : le meme moteur AR, domaine musique"")
 print(""- [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) : le paradigme diffusion, mesure au meme protocole"")
-print(""- [Demucs](Audio-02-04-Demucs-Source-Separation-Python.ipynb) : l'operation inverse -- separer les sources d'un melange"")
-",,,,,,,,1b283db6cea90a30,,,,,,,,,,,,,,,
+print(""- [Demucs](Audio-02-04-Separation-Sources-Audio-Python.ipynb) : l'operation inverse -- separer les sources d'un melange"")
+",,,,,,,,01530620748bb517,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-33,markdown,fr,15347751376ac0f5,"## Synthese de la session AudioGen
 
 ### Architecture technique
@@ -44701,7 +44701,7 @@ se lit maintenant en deux temps : note a note (ce carnet, basic-pitch) et vers p
 - Raffel et al., *mir_eval* — tolerance d'onset standard (50 ms) utilisee pour l'appariement
 - Série Audio : 04-15 MERT2, 04-16 SheetSage2
 ",,,,,,,,f8ff03b7d2654634,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,b9b6f729,markdown,fr,90a08258a076de58,"# Separation Avancee de Sources — Qualité Mesuree sur un Corpus de Reference
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,b9b6f729,markdown,fr,398e36c69a4315b7,"# Separation Avancee de Sources — Qualité Mesuree sur un Corpus de Reference
 
 **Module :** 04-Audio-Applications
 **Niveau :** Avance
@@ -44720,7 +44720,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-
 
 ## Prérequis
 
-- Carnet [02-4 Demucs](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) : le geste de separation de base
+- Carnet [02-4 Demucs](../../02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb) : le geste de separation de base
 - GPU NVIDIA avec au moins 6 GB VRAM (les modèles se chargent l'un après l'autre)
 - `pip install demucs datasets soundfile audio-separator` (BS-RoFormer : ~640 Mo de poids au premier appel)
 
@@ -44728,7 +44728,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-
 
 02-4 separe un **melange synthetique** que nous avons nous-mêmes compose : la qualité est evidente, mais non mesuree. Ici l'entree est une **vraie chanson** du corpus MUSDB18, qui fournit en plus les **4 stems de reference** tels que le studio les a enregistres. Le SDR mesure alors une chose veritablement interessante : a quel point la sortie du réseau se rapproche-t-elle de la reference, et quelle architecture s'en rapproche le mieux ?
 
-**Navigation :** [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) | [Sous-série Musique : 04-15](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | [04-16](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb)",,,,,,,,90a08258a076de58,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) | [Sous-série Musique : 04-15](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | [04-16](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb)",,,,,,,,398e36c69a4315b7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,d7be86c4,code,fr,14708dacbf04576d,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -45212,7 +45212,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-
 Le mini-benchmark répond à la question que la piste unique laissait ouverte : la hiérarchie tient-elle sur d'autres morceaux ? Sur 3 pistes et SDR **médian** (la médiane résiste aux pistes-atypiques qu'une moyenne écraserait), `htdemucs_ft` domine partout : 12,0 vs 11,6 sur `vocals`, 5,3 vs 4,8 sur `drums` — le gain du fine-tune par source est réel mais **modeste** (0,4 à 0,7 dB), pas la révolution que la spécialisation laissait espérer.
 
 La hiérarchie interne est plus instructive : `drums` reste le stem le plus difficile (4,8-5,3 dB, contre 9-12 ailleurs) — ses transitoires et son spectre large en font la cible la plus fragile de la séparation, un résultat cohérent d'une piste à l'autre. La durée totale du carnet (**510 s**) borne aussi honnêtement le coût de la mesure : trois modèles, trois pistes, une heure de signaux à écrire.",,,,,,,,6da9ff62cc669ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,dc452910,markdown,fr,4a351bf59c0c0bb8,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,dc452910,markdown,fr,b0471a9180ab99b7,"## Conclusion
 
 Ce carnet a mesure, sur de vraies chansons avec leurs references studio, l'écart entre trois modèles de separation sur deux générations d'architectures. Les points a retenir :
 
@@ -45226,12 +45226,12 @@ Ce carnet a mesure, sur de vraies chansons avec leurs references studio, l'écar
 
 ## Pour aller plus loin
 
-- [02-4 Demucs — le geste de base](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb)
+- [02-4 Demucs — le geste de base](../../02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb)
 - [04-19 Évaluation MOS — l'évaluation subjective](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb)
 - MUSDB18 : Bertin et al., « MUSDB18: An Open Dataset and Benchmark for Music Source Separation », ISMIR 2016 — <https://arxiv.org/abs/1609.07229>
 - EPIC #20568 (Origami Audio), Pli 2 — ce carnet en porte la case « separation avancee »
 
-**Suivant : [04-21 — SI-SDR, contre-épreuve](Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb)** — étalonner la métrique avant de classer les moteurs.",,,,,,,,4a351bf59c0c0bb8,,,,,,,,,,,,,,,
+**Suivant : [04-21 — SI-SDR, contre-épreuve](Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb)** — étalonner la métrique avant de classer les moteurs.",,,,,,,,b0471a9180ab99b7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,c74d2997,markdown,fr,e3df8c47f53d7688,"# SI-SDR — ce que la métrique mesure, et son point zéro
 
 **Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)
@@ -45596,7 +45596,7 @@ print(""Exercice 3 a completer :"")
 print("" - classement(resultats, 'voix') et classement(resultats, 'accompagnement')"")
 print("" - decrire, via le balayage de la section 4, un melange ou l'ordre peut s'inverser"")
 print("" - conclure sur la legitimite d'un classement moyen"")",,,,,,,,e1f2dfba2dac2005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,ea67eddd,markdown,fr,924784453bfbcd3d,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,ea67eddd,markdown,fr,0be627210c3b0285,"## Conclusion
 
 Ce carnet n'a pas comparé des moteurs — il a étalonné l'instrument qui les compare.
 
@@ -45611,9 +45611,9 @@ La règle de lecture qui en découle : toujours mesurer le **lot de contrôle** 
 
 - [04-20 — Séparation avancée, qualité mesurée sur MUSDB18](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) : la comparaison des moteurs sur le corpus de référence.
 - [04-19 — Évaluation MOS](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) : ce que l'écoute ajoute à la métrique.
-- [02-4 — Demucs, le geste de base](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) : séparer, écouter, remixer.
+- [02-4 — Demucs, le geste de base](../../02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb) : séparer, écouter, remixer.
 
-**Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)",,,,,,,,924784453bfbcd3d,,,,,,,,,,,,,,,
+**Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)",,,,,,,,0be627210c3b0285,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,c00-intro,markdown,fr,d3284b06bf3a4130,"# Évaluation subjective (MOS) : protocole d'écoute et agrégateur
 
 **Navigation** : [Index](../README.md) | [<< Précédent](../04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) | [Suivant](../04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sous-série Voix : 04-7](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [04-9](Audio-04-09-Voice-Casting-Python.ipynb)
