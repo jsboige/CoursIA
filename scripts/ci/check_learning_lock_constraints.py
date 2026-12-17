@@ -254,6 +254,25 @@ def _policy_exemptions(policy_path: Path) -> set[str]:
     return exempt
 
 
+def _note_empreintes_absentes() -> dict:
+    """Note N3 : le verrou n'enregistre aucune empreinte de ses sources.
+
+    Un seul endroit pour ce texte : la note est produite par `classify_drift`
+    quand elle est appelee avec un en-tete vide, et par `_drift_verdict` quand
+    elle s'arrete avant. Elle dit ce qui n'est **pas** mesure : l'absence
+    d'empreinte ne prouve pas l'absence de derive.
+    """
+    return {
+        "rule": "N3",
+        "summary": "le verrou n'enregistre pas les empreintes de ses sources",
+        "detail": (
+            "l'en-tete ne porte aucune ligne `sha256` : ce verrou n'est pas "
+            "comparable a ses sources, la derive n'est donc pas mesuree "
+            "(elle n'est pas pour autant absente)."
+        ),
+    }
+
+
 def classify_drift(
     pinned: dict[str, str],
     recorded: dict[str, str],
@@ -360,17 +379,7 @@ def classify_drift(
         )
 
     if not recorded:
-        notes.append(
-            {
-                "rule": "N3",
-                "summary": "le verrou n'enregistre pas les empreintes de ses sources",
-                "detail": (
-                    "l'en-tete ne porte aucune ligne `sha256` : ce verrou n'est pas "
-                    "comparable a ses sources, la derive n'est donc pas mesuree "
-                    "(elle n'est pas pour autant absente)."
-                ),
-            }
-        )
+        notes.append(_note_empreintes_absentes())
 
     return {"errors": errors, "warnings": warnings, "notes": notes}
 
@@ -528,7 +537,10 @@ def _drift_verdict(lock_text: str, pinned: dict[str, str]) -> dict:
     """
     recorded = parse_recorded_fingerprints(lock_text)
     if not recorded:
-        return {"errors": [], "warnings": [], "notes": []}
+        # Rien a comparer : le verdict de derive est vide, mais la note N3 le
+        # dit. Sans elle, une en-tete absent ou mal forme se lirait comme une
+        # derive mesuree et saine (#32490).
+        return {"errors": [], "warnings": [], "notes": [_note_empreintes_absentes()]}
 
     current_digests: dict[str, str] = {}
     requirements: dict[str, str] = {}

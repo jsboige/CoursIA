@@ -383,3 +383,25 @@ def test_le_verdict_de_derive_du_verrou_commite_est_calcule() -> None:
     assert set(verdict) == {"errors", "warnings", "notes"}
     for entry in verdict["errors"] + verdict["warnings"] + verdict["notes"]:
         assert entry["rule"] and entry["summary"] and entry["detail"]
+
+
+def test_un_verrou_sans_empreintes_declenche_la_note_qui_le_dit() -> None:
+    """Une en-tete absent ou mal forme : le verdict est vide, la note le dit.
+
+    Le garde compare le verrou a ses sources **par les empreintes qu'il
+    enregistre**. S'il n'en enregistre aucune, il n'a rien a comparer : le
+    verdict de derive est vide. Le vide ne doit pas se lire comme une derive
+    mesuree et saine -- la note N3 le dit, dans les deux cas d'en-tete
+    (absente, ou presente mais mal formee).
+    """
+    for entete in (
+        "# requirements-learning.txt\ngeopandas==1.0.0\n",
+        "# requirements-learning.txt sha256 : pas-un-empreinte\ngeopandas==1.0.0\n",
+    ):
+        verdict = mod._drift_verdict(entete, {})
+        assert verdict["errors"] == []
+        assert verdict["warnings"] == []
+        notes = {entree["rule"] for entree in verdict["notes"]}
+        assert "N3" in notes, f"la note N3 manque pour l'en-tete {entete!r}"
+        note = [entree for entree in verdict["notes"] if entree["rule"] == "N3"][0]
+        assert "n'est donc pas mesuree" in note["detail"]
