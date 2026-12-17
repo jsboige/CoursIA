@@ -1,0 +1,20 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
+csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
+content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
+content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
+rust_sha: 306bb603863e5b50875ad04b5cda7a7e17280e58
+content_rust_sha: fab2a674811e5cbb08ba49f633f0280882a2985adff678f1465169c6bc853801
+reason: 'Lecture manuelle des trois cotes au 2026-12-17 (lane myia-ai-01:CoursIA-2).
+  Cote Python : une seule ligne markdown change (la ligne de navigation recoit le
+  lien [Version Rust]) ; 0 cellule de code, 0 sortie, 0 execution_count touche --
+  le contenu calcule du jumeau Python est inchange. Cote C# : non modifie par cette
+  fournée ; son contenu et ses empreintes sont ceux de l''attestation 0016 du 2026-12-13,
+  lus a HEAD. Cote Rust : carnet nouveau de la famille, execute sur le noyau rust
+  (10/10 cellules, 0 erreur) ; il rejoue le meme protocole (memes solveurs, meme bootstrap
+  percentile, meme Wilcoxon apparié exact, meme Bonferroni sur trois comparaisons)
+  avec des moteurs aleatoires differents, ecart declare dans le carnet et dans known_differences.
+  La variation est donc asymetrique PAR CONSTRUCTION (un cote nouveau) : elle est
+  attestee ici apres lecture des trois cotes, pas deduite.'
+audit_kind: manual
