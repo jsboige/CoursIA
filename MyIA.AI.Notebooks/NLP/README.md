@@ -6,7 +6,7 @@ Comment transformer un texte en objets que l'on peut analyser, comparer ou class
 
 Le parcours s'adresse aux étudiants et enseignants connaissant Python et les probabilités élémentaires. Le calcul matriciel et les gradients deviennent utiles pour les représentations et les modèles appris ; les carnets en explicitent les opérations. Les expériences fonctionnent sur CPU, sans clé d'API. Le [support de cours TAL](../../slides/09-traitement-automatique-langues/slides.md) situe ces fondations dans le passage aux modèles de langage modernes.
 
-**Un parcours principal numéroté, avec un compagnon de service.** Les carnets 01 à 12 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le dossier [gateway](gateway/README.md) contient un carnet distinct, hmm-viterbi-service.ipynb : il expose par HTTP le décodage Viterbi et l’algorithme avant du carnet 05, sans ajouter une étape au parcours étudiant. Ce service suit le motif des passerelles expérimentales d’autres séries ; il ne remplace ni le carnet pédagogique ni son jumeau C#.
+**Un parcours principal numéroté, avec un compagnon de service.** Les carnets 01 à 12 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le dossier [gateway](gateway/README.md) contient un carnet distinct, hmm-viterbi-service.ipynb : il expose par HTTP le décodage Viterbi et l’algorithme avant du carnet 03, sans ajouter une étape au parcours étudiant. Ce service suit le motif des passerelles expérimentales d’autres séries ; il ne remplace ni le carnet pédagogique ni son jumeau C#.
 
 ## Comment lire ce README — Découverte
 
@@ -24,9 +24,9 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 |---|---|---|---|---|
 | 01 | [Du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | Observer tokens, lemmes, catégories grammaticales, dépendances et entités avec spaCy ; examiner leurs erreurs sur de courts textes français. | Découverte ; Python. | Comparer mots, lemmes et unités de tokenisation. |
 | 02 | [N-grammes et modèles de langue](02_NGrammes_Modeles_De_Langue.ipynb) | Estimer les probabilités de suites de mots, comprendre les probabilités nulles et comparer les lissages par la perplexité. | Licence ; probabilités conditionnelles. | Distinguer perplexité d'entraînement et de test. |
-| 03 | [CRF et étiquetage séquentiel](03_CRF_Etiquetage_Sequentiel.ipynb) | Apprendre conjointement les étiquettes d'une séquence ; calculer la normalisation et décoder avec Viterbi. | Licence ; étiquettes de 01, probabilités et gradients. | Contrôle numérique du gradient, ablation et comparaison à CRFsuite. |
+| 03 | [HMM et Viterbi](03-HMM-Viterbi.ipynb) · [C#](03-HMM-Viterbi-CSharp.ipynb) | Modéliser des étiquettes cachées et leurs observations ; voir comment le contexte change une décision locale. | Licence ; probabilités de 02 et décodage de séquences. | Comparer des implémentations à paramètres identiques. |
 | 04 | [Grammaires probabilistes et CYK : Python](04_PCFG_CYK_Parsing.ipynb) · [C#](04_PCFG_CYK_Parsing-CSharp.ipynb) | Convertir une grammaire en forme normale de Chomsky, reconstruire un arbre syntaxique et quantifier une ambiguïté. | Licence ; grammaires et programmation dynamique. | Témoins NLTK (Python.NET en C#) et effet des règles non observées. |
-| 05 | [HMM et Viterbi](05-HMM-Viterbi.ipynb) · [C#](05-HMM-Viterbi-CSharp.ipynb) | Modéliser des étiquettes cachées et leurs observations ; voir comment le contexte change une décision locale. | Licence ; probabilités de 02 et décodage de séquences. | Comparer des implémentations à paramètres identiques. |
+| 05 | [CRF et étiquetage séquentiel](05_CRF_Etiquetage_Sequentiel.ipynb) | Apprendre conjointement les étiquettes d'une séquence ; calculer la normalisation et décoder avec Viterbi. | Licence ; étiquettes de 01, probabilités et gradients. | Contrôle numérique du gradient, ablation et comparaison à CRFsuite. |
 | 06 | [Recherche d'information : TF-IDF et BM25](06-Recherche-Information-TFIDF-BM25.ipynb) · [C#](06-Recherche-Information-TFIDF-BM25-CSharp.ipynb) | Classer des documents pour une requête en pondérant rareté des termes, répétition et longueur. | Licence ; fréquences et logarithmes. | Interpréter la mesure de rappel choisie. |
 | 07 | [Cooccurrences, PPMI et SVD](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb) | Construire des vecteurs de mots à partir de leurs contextes, corriger l'effet des fréquences et réduire la dimension. | Licence ; matrices et produit scalaire. | Passage aux vecteurs appris en 08. |
 | 08 | [Word2vec : CBOW et skip-gram](08-Word2Vec-CBOW-SkipGram.ipynb) | Apprendre des vecteurs par prédiction du contexte ; entraîner CBOW et comprendre le coût de l'échantillonnage négatif. | Licence ; après 07, dérivation et gradient. | Entraînement de skip-gram proposé en exercice. |
@@ -37,7 +37,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 ### Le fil du parcours — Licence
 
-Le premier changement de perspective est celui du **contexte**. Une étiquette attribuée mot par mot peut être plausible localement et incohérente dans la phrase. Les CRF de 03 et les HMM de 05 ([Python](05-HMM-Viterbi.ipynb) · [C#](05-HMM-Viterbi-CSharp.ipynb)) modélisent des relations entre étiquettes ; le jumeau C# utilise Python.NET pour les témoins hmmlearn et NLTK ; CYK, en 04, représente plutôt une structure d'arbre. Le HMM fournit aussi une relecture générative du problème traité par le CRF discriminatif : on peut revenir de 05 à 03 pour comparer les hypothèses.
+Le premier changement de perspective est celui du **contexte**. Une étiquette attribuée mot par mot peut être plausible localement et incohérente dans la phrase. Les CRF de 05 et les HMM de 03 ([Python](03-HMM-Viterbi.ipynb) · [C#](03-HMM-Viterbi-CSharp.ipynb)) modélisent des relations entre étiquettes ; le jumeau C# utilise Python.NET pour les témoins hmmlearn et NLTK ; CYK, en 04, représente plutôt une structure d'arbre. Le HMM fournit aussi une relecture générative du problème traité par le CRF discriminatif : on peut revenir de 05 à 03 pour comparer les hypothèses.
 
 Le second changement porte sur la **représentation**. Une fréquence brute favorise les mots omniprésents, souvent peu utiles à une recherche. TF-IDF et BM25 corrigent cette pondération en 06. Les cooccurrences de 07 font du contexte un vecteur ; [le notebook Python](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb) construit la matrice, le PPMI et la géométrie par NumPy, tandis que [son jumeau C#](07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb) utilise MathNet.Numerics pour la SVD. 08 apprend ces vecteurs par optimisation ; 09 partage des fragments entre mots pour traiter des formes jamais vues. Une proximité calculée peut ainsi venir d'un contexte commun ou d'une ressemblance morphologique : le contrôle choisi doit permettre de les distinguer.
 
@@ -47,9 +47,9 @@ Le carnet 12 ([Python](12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb)) prend 
 
 ## Approfondissements — Licence
 
-Les exercices prolongent chaque palier : modifier le lissage ou le vocabulaire de 02, contrôler les gradients et les transitions de 03, explorer l'ambiguïté de 04, puis comparer les décodages de 05. Dans l'arc vectoriel, 08 définit la perte et le gradient de skip-gram ; son entraînement et sa vérification sont laissés à l'exercice. Le passage à 09 demande de comprendre cette représentation et la somme des vecteurs de sous-mots. Pour 08, les versions [Python](08-Word2Vec-CBOW-SkipGram.ipynb) et [C#](08-Word2Vec-CBOW-SkipGram-CSharp.ipynb) proposent les mêmes calculs pédagogiques avec des générateurs aléatoires propres à chaque langage.
+Les exercices prolongent chaque palier : modifier le lissage ou le vocabulaire de 02, comparer les décodages de 03, explorer l'ambiguïté de 04, puis contrôler les gradients et les transitions de 05. Dans l'arc vectoriel, 08 définit la perte et le gradient de skip-gram ; son entraînement et sa vérification sont laissés à l'exercice. Le passage à 09 demande de comprendre cette représentation et la somme des vecteurs de sous-mots. Pour 08, les versions [Python](08-Word2Vec-CBOW-SkipGram.ipynb) et [C#](08-Word2Vec-CBOW-SkipGram-CSharp.ipynb) proposent les mêmes calculs pédagogiques avec des générateurs aléatoires propres à chaque langage.
 
-Pour l'évaluation, reprendre les mêmes données et les mêmes paramètres est essentiel. Le témoin `hmmlearn` de 05 utilise les paramètres du modèle étudié ; le témoin NLTK n'utilise pas le même lissage. Leur comparaison ne répond donc pas à la même question. En 11 ([Python](11-Classement-Texte-RegressionLogistique-FromScratch.ipynb) · [C#](11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb)), une même précision finale ne signifie pas que les modèles prédisent la même classe pour chaque document ; le témoin scikit-learn reçoit les mêmes données mais une régularisation et un budget différents, et le C# l’appelle via Python.NET.
+Pour l'évaluation, reprendre les mêmes données et les mêmes paramètres est essentiel. Le témoin `hmmlearn` de 03 utilise les paramètres du modèle étudié ; le témoin NLTK n'utilise pas le même lissage. Leur comparaison ne répond donc pas à la même question. En 11 ([Python](11-Classement-Texte-RegressionLogistique-FromScratch.ipynb) · [C#](11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb)), une même précision finale ne signifie pas que les modèles prédisent la même classe pour chaque document ; le témoin scikit-learn reçoit les mêmes données mais une régularisation et un budget différents, et le C# l’appelle via Python.NET.
 
 ## Installation — Découverte et pratique
 
@@ -59,9 +59,9 @@ Créer un environnement Python 3.10 ou ultérieur et le sélectionner comme noya
 |---|---|
 | Calculs et figures | `numpy`, `pandas`, `matplotlib`, IPython/Jupyter |
 | Pipeline français de 01 | `spacy` et modèle `fr_core_news_sm` |
-| Probabilités et grammaires | `nltk` pour 02, 04 et 05 ; `hmmlearn` pour le témoin de 05 |
+| Probabilités et grammaires | `nltk` pour 02, 03 et 04 ; `hmmlearn` pour le témoin de 03 |
 | Sens lexicaux de 12 | `nltk` et ses ressources `wordnet`, `omw-1.4`, `wordnet_ic`, téléchargées par la première cellule |
-| Étiquetage de 03 | `scikit-learn`, `sklearn-crfsuite`, `seqeval` |
+| Étiquetage de 05 | `scikit-learn`, `sklearn-crfsuite`, `seqeval` |
 | Classification de 10–11 | `scikit-learn` |
 
 Installer le modèle français dans l'environnement du noyau avec `python -m spacy download fr_core_news_sm`. Commencer par [01](01_TAL_Du_Mot_Aux_Dependances.ipynb), lire les annotations d'une phrase, puis comparer aux annotations attendues. Les téléchargements de paquets et du modèle nécessitent un accès réseau ; les expériences linguistiques utilisent ensuite les corpus embarqués.
@@ -72,7 +72,7 @@ Installer le modèle français dans l'environnement du noyau avec `python -m spa
 
 Les petits corpus servent à isoler un mécanisme. En 02 ([Python](02_NGrammes_Modeles_De_Langue.ipynb) · [C#](02_NGrammes_Modeles_De_Langue-CSharp.ipynb)), Laplace rend les probabilités positives sur le test, tandis que Kneser–Ney conserve des zéros pour des inconnus ; les deux versions invoquent les modèles NLTK. Ces mesures sur un seul petit corpus ne suffisent pas à choisir un modèle général.
 
-En 03, le CRF pédagogique obtient un F1 par entité de 0,947 sur le petit test, contre 1,000 pour CRFsuite. L'accord avec `seqeval` porte sur le **calcul de la métrique appliqué aux mêmes prédictions**, pas sur l'identité des prédictions de ces modèles. C'est un exemple utile de deux validations différentes : contrôler l'évaluation et comparer les systèmes.
+En 05, le CRF pédagogique obtient un F1 par entité de 0,947 sur le petit test, contre 1,000 pour CRFsuite. L'accord avec `seqeval` porte sur le **calcul de la métrique appliqué aux mêmes prédictions**, pas sur l'identité des prédictions de ces modèles. C'est un exemple utile de deux validations différentes : contrôler l'évaluation et comparer les systèmes.
 
 De même, le rappel `Recall@3` de 06 mesure les documents pertinents retrouvés parmi les premiers résultats, sans distinguer leur ordre interne. La précision@k à k fixé compte les pertinents du préfixe sans départager leur ordre ; MRR et nDCG binaires ne différencient pas deux documents ayant le même grade positif. Les voisins et analogies de 07–09 sont observés sur des corpus construits ; les bons résultats sur des dérivés morphologiques ne constituent pas une évaluation sémantique générale. Les classifieurs de 10–11 montrent comment bâtir un protocole hors échantillon, avec des conclusions limitées à leurs bancs.
 
@@ -86,7 +86,7 @@ La série [GenAI/Texte](../GenAI/Texte/README.md) étudie ensuite l'usage des LL
 
 - [Support de cours TAL](../../slides/09-traitement-automatique-langues/slides.md) : carte des concepts classiques et modernes, avec les parcours associés.
 - [spaCy](https://spacy.io/usage/linguistic-features) : annotations linguistiques utilisées en 01.
-- [NLTK](https://www.nltk.org/) : grammaires et modèles probabilistes ; témoins de 04–05.
+- [NLTK](https://www.nltk.org/) : grammaires et modèles probabilistes ; témoins de 03–04.
 - [scikit-learn](https://scikit-learn.org/stable/) : représentations et classifieurs de référence, à comparer sur un protocole commun.
 - Les références fondatrices et les détails de calcul accompagnent chaque modèle dans son carnet.
 

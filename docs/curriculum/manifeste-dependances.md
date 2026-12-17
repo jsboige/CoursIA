@@ -272,8 +272,13 @@ Mesure : 2615 carnets, fichiers de dependances du cursus et hors cursus, 14 seri
 | `MyIA.AI.Notebooks/SymbolicAI/CLIPS` | SymbolicAI | CLIPS | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean` | SymbolicAI | Lean | Python, autre, .NET, Rust | MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt | 66 | oui | 4 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | torch |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse` | SymbolicAI | Lean | Python, .NET, Rust, autre | aucun | 38 | non | - | - | **inclus** | non | - | - |
+<<<<<<< HEAD
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois` | SymbolicAI | Lean | Python, autre | aucun | 5 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python, .NET | aucun | 17 | non | - | - | **inclus** | non | - | - |
+=======
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois` | SymbolicAI | Lean | Python, autre | aucun | 5 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python, .NET | aucun | 16 | non | - | - | **inclus** | non | - | - |
+>>>>>>> origin/main
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie` | SymbolicAI | Lean | Python, autre | aucun | 13 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands` | SymbolicAI | Lean | Python, autre | aucun | 7 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO` | SymbolicAI | Lean | .NET, Python, autre | aucun | 6 | non | - | - | **inclus** | non | - | - |

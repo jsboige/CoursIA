@@ -65,6 +65,7 @@ try:  # pragma: no cover - le module est local au depot
         APP_LOGIN_PREFIX,
         HOST_ACCOUNTS,
         SHARED_LOGIN,
+        canonical_login,
     )
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
@@ -187,7 +188,11 @@ def classify(author: str | None, body: str | None) -> tuple[str, list[str]]:
             "perimetre de la garde."
         ]
 
-    login = (author or "").strip()
+    # (#32416) Le client `gh` rend une App de siege sous la forme
+    # `app/<slug>` ; la forme canonique du depot est `<slug>[bot]`. Sans
+    # cette normalisation, une PR ouverte sous son App de siege etait
+    # classee IDENTITE-INCONNUE : un faux ecart sur chaque PR conforme.
+    login = canonical_login(author)
     lowered = login.lower()
     machine = lane_machine(lane)
 

@@ -335,6 +335,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+        # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
+        # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
+        # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts
+        # (test_target_guard), 19 verts (test_validate_syntax), 22 verts
+        # (test_mos_protocol). Cibles-FICHIER : ni pytest.ini ni dossier --
+        # une cible fichier ne couvre aucun testpath (cf. le cas
+        # matching-cv/test_fairness.py plus haut).
+        "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py",
+        "scripts/tts_verification/test_mos_protocol.py",
     ],
     ".github/workflows/ml-tests.yml": [
         "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/tests",
@@ -403,12 +414,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # ce fichier ; ce motif est expiré (#29450 fusionné), l'écart se referme
     # dans la PR qui porte cette étape -- la cible apparaît déjà verbatim dans
     # les deux blocs `run:` du workflow (pytest et collect-only du plancher).
+    # #30417 tranche 3 : `test_recipe_evolution.py` (26 tests) rejoint la jambe
+    # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
+    # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
+    # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",

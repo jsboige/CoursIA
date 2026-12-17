@@ -1,0 +1,9 @@
+date: '2026-12-13'
+by: myia-po-2028:CoursIA-2
+python_sha: d2c2d2946fcaf662c40c479ff8809a9777d977c9
+csharp_sha: c9ac7d9c31debc9437ea35328d65a64bcb9df7a8
+content_python_sha: daa6b0760bc7e9943e6c1fa6ab8b4b1a6d995e77d9e7c1b920af53ca63db49de
+content_csharp_sha: 1bbb17824136992e2b0627fb0b96a4d42fba6653bb6727304aa9b0307fe73de9
+reason: 'Reordonnancement NLP #31964, HMM-Viterbi 05->03 et CRF 03->05, rename_notebooks.py
+  a reecrit les liens de navigation des jumeaux, contenu pedagogique intact'
+audit_kind: manual
