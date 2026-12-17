@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA-2
+python_sha: 270232e414d67f0083cb89a403499a89a3a62bf9
+csharp_sha: 2313c729a2cde4fc4ae2152c6832578519e65ff1
+content_python_sha: cbecef57c98d820c0d9b084c4077eb0ef014962635f5f98e990af702413ef67d
+content_csharp_sha: 2ffce5c68f974aa9980098a04abee9c1f1bdbfe0d3a0a8c66f814a65bd975190
+reason: 'corrections pedagogiques revue ai-01 #32190 : quadrant (pas demi-plan), reponse
+  que prescrirait, reponse miroir directe, resultat 3x3 apres calcul -- markdown seul,
+  aucune cellule code touchee'
+audit_kind: manual
