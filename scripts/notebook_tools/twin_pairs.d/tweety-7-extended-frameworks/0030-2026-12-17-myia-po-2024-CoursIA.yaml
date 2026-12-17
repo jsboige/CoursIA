@@ -1,0 +1,8 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: ea835170069bb4584c16472fa15903a6e4863fae
+csharp_sha: fb3df38af4ca4bf77050533a3920832b5017b293
+content_python_sha: 9872a653fae72f19ad2ea38c26554a69098e3cfe5ea22dca1c77f13c4db2f200
+content_csharp_sha: 36f92b532eebafb3964f4d6c8e9747062850a411c90ceaa03815ec725d0f22e0
+reason: retrait du recit de fabrication cote C#, markdown-only cellules 17 et 47 (#20844)
+audit_kind: manual
