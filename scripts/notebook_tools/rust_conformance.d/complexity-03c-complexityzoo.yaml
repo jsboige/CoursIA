@@ -6,19 +6,25 @@
 # (pile DFS 16/35/103/190, pas 4/9/5/9, noeuds DPLL 10.3/17.6/23.9/42.5/63.9,
 # facteur noeuds ~1.10x), tolerance 0. Le jumeau C#, lui, tourne sous
 # System.Random et imprime ses decimaux a virgule francaise : ses valeurs
-# pseudo-aleatoires divergent (pile 8/40/109/262, pas 602 avec n=600 non
-# atteint, noeuds 9,3/14,4/20,0/31,4/64,2) -- ces grandeurs sont declarees
-# ABSENT cote C#, comme csp-4-scheduling.yaml pour ses ecarts propres.
+# pseudo-aleatoires divergent (pile 8/40/109/262, noeuds 9,3/14,4/20,0/31,4/64,2)
+# -- ces grandeurs sont declarees ABSENT cote C#, comme csp-4-scheduling.yaml
+# pour ses ecarts propres. Le "602" affiche a n=600 n'est PAS un compte de pas
+# mesure : la cellule C# rend (false, n + 2) sans appeler VerificateurNl quand
+# aucun chemin n'existe -- c'est une sentinelle, pas une mesure du verificateur.
 #
 # Les mesures structurelles (sans consommation d'aleatoire) -- mondes
 # d'oracles, certificats verifies, carte de la serie -- sont identiques sur
 # les trois cotes et comparees en trois volets, tolerance 0.
 #
 # Reindexation du cote C# (#32575) : le bloc de cloture ajoute au jumeau C#
-# (encart Mathlib, exercices, conclusion) a insere UNE cellule markdown
-# avant la cellule 6 de code -- les index C# glissent donc de +1 (6->7,
-# 8->9, 12->13, 14->15, 16->17). Les index Python et Rust sont inchanges
-# (carnets non modifies). Rappel de fragile : `cell` designe le rang de la
+# (encart Mathlib, exercices, conclusion) une cellule markdown INTRODUCTIVE
+# avant la premiere cellule de code -- les index C# des sept mesures declarees
+# glissent donc de +1 (6->7, 8->9, 12->13, 14->15, 16->17 ; sept mesures
+# portees par cinq rangs distincts, 12->13 servant a trois d'entre elles). Le
+# meme bloc ajoute aussi des cellules plus bas (les index au-dela de la 18e
+# cellule glissent de +3), mais aucune des sept mesures declarees n'y
+# siegeait. Les index Python et Rust sont inchanges (carnets non modifies).
+# Rappel de fragile : `cell` designe le rang de la
 # cellule DANS LE .ipynb (markdown compris), donc toute insertion ulterieure
 # dans le carnet C# exige la meme reindexation -- sans quoi l'organe declare
 # la cellule absente et la mesure diverge.
@@ -62,8 +68,10 @@
         csharp:
           absent: >-
             System.Random cote C# : le chemin temoin du n=600 n'est meme pas
-            atteint (pas 602, atteint=False). Grandeurs pseudo-aleatoires non
-            comparables, cote declare ABSENT.
+            atteint (atteint=False) et la cellule rend la sentinelle n+2 = 602
+            sans appeler le verificateur -- ce n'est pas un compte de pas
+            mesure. Grandeurs pseudo-aleatoires non comparables, cote declare
+            ABSENT.
     - id: nl_accord_total
       description: "Accord verificateur/DFS sur toute la famille (booleen structurel)"
       tolerance: 0
