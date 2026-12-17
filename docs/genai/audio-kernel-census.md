@@ -45,12 +45,12 @@ Les chemins de l'issue dataient d'avant le renommage de la série (PR #30531, 17
 | Tranche | Carnet d'origine | Carnet aujourd'hui | Version aujourd'hui |
 | --- | --- | --- | --- |
 | 1 | `01-Foundation/01-2-OpenAI-Whisper-STT.ipynb` | `01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` | 3.13.16 |
-| 2 | `02-Advanced/02-4-Demucs-Source-Separation.ipynb` | `02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb` | 3.13.15 |
-| 3 | `02-Advanced/02-3-MusicGen-Generation.ipynb` | `02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb` | 3.13.15 |
+| 2 | `02-Advanced/02-4-Demucs-Source-Separation.ipynb` | `02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` | 3.13.15 |
+| 3 | `02-Advanced/02-3-MusicGen-Generation.ipynb` | `02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` | 3.13.15 |
 | 4 | `02-Advanced/02-7-YuE2-Song-Generation.ipynb` | `02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb` | 3.13.16 |
 | 5 | `06-Diffusion-SOTA/06-3-AudioDiffusion-Comparison-A-vs-B.ipynb` | `06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` | 3.13.16 |
 | 6 | `04-Applications/04-3-Music-Composition-Workflow.ipynb` | `04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 3.13.15 |
-| 7 | `02-Advanced/02-2-XTTS-Voice-Cloning.ipynb` | `02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` | 3.13.16 |
+| 7 | `02-Advanced/02-2-XTTS-Voice-Cloning.ipynb` | `02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` | 3.13.16 |
 | 8 | `02-Advanced/02-9-AceStep-Music-Generation.ipynb` | `02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` | 3.10.20 — **barrière** (§4) |
 
 Sept tranches sur huit sont au canon. La huitième ne bouge pas pour une raison **mesurée**, et cette raison n'est pas la VRAM (barrière invoquée à l'ouverture sur un siège 8 Go) : le siège de production dispose de 24 Go, et les sorties committées du carnet ont été produites sur une RTX 3090 avec 7,43 Go de VRAM utilisés.

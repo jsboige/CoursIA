@@ -241,11 +241,11 @@ NOTEBOOK_SERVICE_MAP = {
     ],
     "audio_tts_heavy": [
         "Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-        "Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+        "Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
     ],
     "audio_music": [
-        "Audio-02-03-MusicGen-Generation-Python.ipynb",
-        "Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+        "Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+        "Audio-02-04-Separation-Sources-Audio-Python.ipynb",
     ],
     "audio_orchestration": [
         "Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
