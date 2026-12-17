@@ -251,6 +251,37 @@ def test_cli_sort_1_quand_la_source_declaree_est_introuvable(
     assert "introuvable" in sortie, sortie
 
 
+def test_cli_nomme_un_avertissement_de_derive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """Un avertissement de dérive atteint la sortie de la ligne de commande.
+
+    Mutant de la revue NanoClaw : « avertissements non intégrés » laissait
+    les 47 tests verts, parce qu'aucun témoin ne regardait la sortie du
+    garde. Ici le fichier d'exigences porte une forme de specificateur que
+    l'organe ne comprend pas (`mon-paquet=1.0`, un seul `=`) : la contrainte
+    n'est pas mesurée, R7 le **dit**, et le garde le montre.
+    """
+    source_dir = tmp_path / "notebook-runner"
+    source_dir.mkdir()
+    requirements_path = source_dir / "requirements-learning.txt"
+    requirements_path.write_text("mon-paquet=1.0\n", encoding="utf-8")
+    policy_path = source_dir / "learning_image_policy.json"
+    policy_path.write_text("{}", encoding="utf-8")
+    digest = mod._sha256_of_file(requirements_path)
+    lock = tmp_path / "lock.txt"
+    lock.write_text(
+        f"# requirements-learning.txt sha256 : {digest}\nmon-paquet==1.0.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mod, "SOURCE_ROOTS", {"requirements-learning.txt": source_dir})
+    monkeypatch.setattr(mod, "DEFAULT_POLICY", policy_path)
+    assert mod.main(["--lock", str(lock)]) == 0
+    sortie = capsys.readouterr().out
+    assert "[AVERTISSEMENT R7]" in sortie, sortie
+    assert "1 avertissement(s)" in sortie, sortie
+
+
 def test_cli_json_est_parseable(tmp_path: Path) -> None:
     lock = tmp_path / "lock.txt"
     lock.write_text("werkzeug==3.1.9\nopenapi-core==0.19.5\n", encoding="utf-8")
