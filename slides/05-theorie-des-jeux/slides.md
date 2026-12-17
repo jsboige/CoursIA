@@ -371,8 +371,8 @@ layout: dense
 # Jeux séquentiels : tours successifs, menaces crédibles
 
 - **Jeux à tours successifs** : conflits, négociations, etc.
-- **Jeu de la guerre des prix (in/out)** : la matrice compte deux équilibres, (Accept, out) compris ; seule la menace crédible les départage.
-- **Jeu de l’escalade à la guerre, par induction arrière** : menacé, le joueur 2 préfère céder (1, −2) à escalader (−1, −1) ; le joueur 1 accepte alors (0, 0) plutôt que de renoncer (−2, 1).
+- **Jeu de la guerre des prix (in/out)** : les équilibres sont (In, Accept) et (Out, War), dans l’ordre entrant puis firme. Seul (In, Accept) est parfait en sous-jeux : la menace de guerre n’est pas crédible.
+- **Jeu de l’escalade à la guerre, par induction arrière** : au dernier nœud, le joueur 1 préfère War (−1, −1) à Give Up (−2, 1). Le joueur 2 préfère donc Escalate (−1, −1) à Concede (1, −2). Au départ, le joueur 1 choisit Accept (0, 0) plutôt que Threaten.
 - **Équilibres parfaits de sous-jeu multiples** (rare) : repérer tous les chemins et tous les nœuds. Sous-jeu du bas = jeu simultané : le mélange donne $EU(1) = -1/3$, autant que rester ; à la racine, tout $p$ est optimal — une infinité d’équilibres.
 
 ---
@@ -668,7 +668,7 @@ layout: dense
 
 ## Le cycle empêche un équilibre pur
 
-Chaque choix a une meilleure réponse adverse. Le **support** d’une stratégie mixte est l’ensemble des actions pures qu’elle joue avec une probabilité positive. À l’équilibre, les actions du support rapportent toutes autant ; **celles hors du support rapportent moins**.
+Chaque choix a une meilleure réponse adverse. Le **support** d’une stratégie mixte est l’ensemble des actions pures qu’elle joue avec une probabilité positive. À l’équilibre, les actions du support rapportent toutes autant ; **celles hors du support rapportent au plus autant**.
 
 Dans le jeu usuel, le mélange uniforme rend toutes les actions de l’adversaire indifférentes. Le gain d’équilibre est nul : sinon, l’adversaire copierait la stratégie et obtiendrait le même gain, ce que la somme nulle interdit.
 
@@ -1276,7 +1276,7 @@ layout: dense
 
 # Procédures de vote : que mesure le dépouillement ?
 
-<div class="gt-projection-step"><div><h2>Une voix ou un classement ?</h2><p>Avec deux options, un référendum compare directement les voix. Avec plusieurs candidats, le scrutin uninominal ne compte que les premiers choix : c’est une incitation au vote utile.</p><p>Avec deux options, la méthode de la majorité est la seule règle robuste à la manipulation. Pour plusieurs candidats, un classement permet soit d’éliminer le dernier et de transférer les voix (vote alternatif, ou second tour instantané), soit d’attribuer des points à chaque rang (Borda). Ni l’un ni l’autre ne garantit le choix du vainqueur de Condorcet.</p></div></div>
+<div class="gt-projection-step"><div><h2>Une voix ou un classement ?</h2><p>Avec deux options, un référendum compare directement les voix. Avec plusieurs candidats, le scrutin uninominal ne compte que les premiers choix : c’est une incitation au vote utile.</p><p>Avec deux options, voter pour son option préférée est une stratégie dominante à la majorité ; d’autres règles, comme une dictature, sont aussi non manipulables. Pour plusieurs candidats, un classement permet soit d’éliminer le dernier et de transférer les voix (vote alternatif, ou second tour instantané), soit d’attribuer des points à chaque rang (Borda). Ni l’un ni l’autre ne garantit le choix du vainqueur de Condorcet.</p></div></div>
 
 <div v-click="1" class="gt-projection-step"><div><h2>Compter les approbations</h2><p>Chaque personne peut soutenir plusieurs options. Comptez les traits, pas les rangs : TRUC est en tête avec neuf approbations sur quinze. La règle retient le plus grand total, sans exiger de majorité absolue. Théorème de robustesse au mensonge : le suffrage sincère y est stratégique.</p></div><img src="./images/img_042.png" alt="Dépouillement par assentiment : neuf voix pour TRUC"></div>
 
@@ -1306,7 +1306,7 @@ layout: dense
 
 <div v-click="2" class="gt-projection-step"><div><h2>Tirer un bulletin au hasard</h2><p>Si ce bulletin est tiré, son premier choix, CHOSE, gagne : chaque option a pour probabilité de victoire sa part de premières places. Placer son favori en tête est alors optimal.</p></div><img src="./images/img_047.png" alt="Bulletin classé : CHOSE première, BIDULE deuxième"></div>
 
-<div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>La loterie maximale utilise les marges de majorité : stratégie mixte d’équilibre du jeu entre options. Un vainqueur strict de Condorcet reçoit toute la probabilité. Théorème d’Hylland : une méthode à unanimité non stratégique est une dictature aléatoire. La méthode de Condorcet randomisée pondère le peloton de tête selon l’équilibre de Nash : critère de Condorcet, non stratégique.</p></div></div>
+<div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>La loterie maximale utilise les marges de majorité : stratégie mixte d’équilibre du jeu entre options. Un vainqueur strict de Condorcet reçoit toute la probabilité. Comparer des loteries exige de préciser comment chaque électeur les classe : la notion de vote sincère et de manipulation dépend de cette extension des préférences. La loterie maximale satisfait le critère de Condorcet, sans garantir à elle seule l’absence de manipulation.</p></div></div>
 
 *Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire). Scrutins stochastiques : pas de notebook dedie.*
 
@@ -1346,7 +1346,7 @@ layout: dense
 ## Domaines orientés tâches
 
 - Deux agents se répartissent un ensemble de tâches $T$ : une offre est un partage $(T_1, T_2)$.
-- Utilité : $U_i=c(T_i)-c(T_i^0)$, le coût des tâches qu’il reçoit, rapporté à celui de sa dotation initiale.
+- Utilité : $U_i=c(T_i^0)-c(T_i)$, l’économie réalisée par rapport au coût de sa dotation initiale.
 - **Concession monotone** : à chaque tour, offres simultanées ; chacun maintient son offre ou concède, aucune offre ne peut revenir en arrière. Accord dès que l’un préfère l’offre de l’autre à la sienne ($U_1(D_2)\geq U_1(D_1)$ ou $U_2(D_1)\geq U_2(D_2)$) ; si les deux la préfèrent, tirage au sort. Sinon, conflit si personne ne concède.
 
 ## Stratégie de Zeuthen
