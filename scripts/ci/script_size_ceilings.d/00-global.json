@@ -79,7 +79,6 @@
     "scripts/notebook_tools/rename_notebooks.py",
     "scripts/notebook_tools/restore_accents_canonical.py",
     "scripts/notebook_tools/scan_d1_d3_d4_d5.py",
-    "scripts/notebook_tools/scan_d5_prose_outputs_alignment.py",
     "scripts/notebook_tools/scan_md_table_syntax.py",
     "scripts/notebook_tools/scan_quant_classify.py",
     "scripts/notebook_tools/scan_slidev_composition.py",
