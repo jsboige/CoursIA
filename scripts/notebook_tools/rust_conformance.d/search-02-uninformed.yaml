@@ -1,0 +1,218 @@
+- name: "Search-02 Uninformed"
+  family: Search
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb
+  # Le cote C# n'est pas mesure ici : son graphe de travail compte 13 villes
+  # et 80 arcs (voir known_differences de twin_pairs.d/search-02-uninformed.yaml),
+  # la ou Python et Rust partagent les 12 villes / 18 routes du carnet Python.
+  # Comparer ses distances aux deux autres reviendrait a comparer deux graphes.
+  measures:
+    - id: bfs_bordeaux_strasbourg_chemin
+      description: "Chemin trouve par BFS de Bordeaux a Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Chemin\s*:\s*([A-Za-z]+(?: -> [A-Za-z]+)*)'
+          transform: text
+        rust:
+          cell: 17
+          pattern: 'Chemin\s*:\s*([A-Za-z]+(?: -> [A-Za-z]+)*)'
+          transform: text
+    - id: bfs_bordeaux_strasbourg_cout
+      description: "Cout du chemin BFS Bordeaux -> Strasbourg (km)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Cout total\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 17
+          pattern: 'Cout total\s*:\s*(\d+)'
+          transform: int
+    - id: bfs_bordeaux_strasbourg_explores
+      description: "Noeuds explores par BFS avant de reconnaitre le but (test precoce)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 17
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+    - id: bfs_bordeaux_strasbourg_generes
+      description: "Noeuds generes par BFS (le compteur s'arrete au but genere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Noeuds generes\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 17
+          pattern: 'Noeuds generes\s*:\s*(\d+)'
+          transform: int
+    - id: dfs_bordeaux_strasbourg_cout
+      description: "Cout du chemin DFS Bordeaux -> Strasbourg (km)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'Cout total\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 22
+          pattern: 'Cout total\s*:\s*(\d+)'
+          transform: int
+    - id: dfs_bordeaux_strasbourg_explores
+      description: "Noeuds explores par DFS (le resultat depend de l'ordre des voisins)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 22
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+    - id: ucs_bordeaux_strasbourg_explores
+      description: "Noeuds explores par UCS avant de depiler le but"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 31
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+    - id: ucs_bordeaux_strasbourg_generes
+      description: "Noeuds generes par UCS (re-empilements refuses compris)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: 'Noeuds generes\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 31
+          pattern: 'Noeuds generes\s*:\s*(\d+)'
+          transform: int
+    - id: paris_rennes_bfs_cout
+      description: "Cout du chemin BFS Paris -> Rennes (km), le trajet ou BFS n'est pas optimal"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'BFS\s+Paris -> Lille -> Rennes\s+(\d+)'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'BFS\s+Paris -> Lille -> Rennes\s+(\d+)'
+          transform: int
+    - id: paris_rennes_ucs_cout
+      description: "Cout du chemin UCS Paris -> Rennes (km), l'optimum que BFS manque"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'UCS\s+Paris -> Nantes -> Rennes\s+(\d+)'
+          transform: int
+        rust:
+          cell: 34
+          pattern: 'UCS\s+Paris -> Nantes -> Rennes\s+(\d+)'
+          transform: int
+    - id: trajets_ou_bfs_et_ucs_divergent
+      description: "Nombre de trajets ordonnes ou BFS et UCS ne trouvent pas le meme cout"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: '(\d+)\s+trajets \(sur'
+          transform: int
+        rust:
+          cell: 38
+          pattern: '(\d+)\s+trajets \(sur'
+          transform: int
+    - id: iddfs_bordeaux_strasbourg_explores
+      description: "Noeuds explores par IDDFS, somme sur toutes les limites essayees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 40
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+    - id: guide_profond_bfs_explores
+      description: "Noeuds explores par BFS sur l'arbre de profondeur 8, branchement 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 70
+          pattern: 'BFS : (\d+) noeuds'
+          transform: int
+        rust:
+          cell: 59
+          pattern: 'BFS : (\d+) noeuds'
+          transform: int
+    - id: guide_profond_dfs_explores
+      description: "Noeuds explores par DFS sur le meme arbre (but sur la premiere branche)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 70
+          pattern: 'DFS : (\d+) noeuds'
+          transform: int
+        rust:
+          cell: 59
+          pattern: 'DFS : (\d+) noeuds'
+          transform: int
+    - id: bidirectionnel_explores
+      description: "Noeuds explores par la BFS bidirectionnelle Bordeaux <-> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 72
+          pattern: 'noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 62
+          pattern: 'noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+    - id: ids_rennes_nice_explores
+      description: "Noeuds explores par IDS avec suivi de memoire, Rennes -> Nice"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 76
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
+        rust:
+          cell: 64
+          pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
+          transform: int
