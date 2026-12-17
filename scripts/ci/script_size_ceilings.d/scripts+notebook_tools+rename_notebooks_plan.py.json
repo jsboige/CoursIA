@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/rename_notebooks_plan.py",
+  "lines": 809,
+  "note": "Plan du renommage par l'organe (`rename_notebooks.py`). 799 lignes sur origin/main, 809 apres l'extension `WORD_INDEX_RE` de #31802 (tranche 1 : forme nom de fichier seule pour les stems « mot + index », 3 cas de test). Epingle a la mesure de cette PR pour que le cliquet des scripts neufs (800 lignes) reprenne ici ; cible : scinder le module (build_patterns / propose_table) sous 800 lignes."
+}
