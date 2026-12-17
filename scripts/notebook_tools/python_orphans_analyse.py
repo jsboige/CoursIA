@@ -67,6 +67,15 @@ LES REGLES DE RESOLUTION (mesurees sur l'arbre, 28/11)
    ...). Un garde (`File.Exists`) ou un message (`FileNotFoundException`)
    ne suffit pas -- meme distinction chargement/citation que ci-dessus.
 
+5. **Les points d'entree applicatifs declares** (triage #29128, tranche
+   cross-series). Un projet applicatif n'a pas de carnet : le lecteur le
+   LANCE (`python main.py`). Ses points d'entree sont des racines, comme
+   un carnet, a condition d'etre DECLARES par chemin exact dans
+   `ENTREES_APPLICATIVES`, chacun avec son motif. Rien n'est devine d'un
+   nom (`main.py` n'est pas une entree parce qu'il s'appelle ainsi). Une
+   entree declaree qui disparait de l'arbre ne masque rien : ses modules
+   redeviennent orphelins.
+
 PERIMETRE ET EXCLUSIONS
 -----------------------
 Univers : les fichiers SUIVIS (`git ls-files`) `*.py` sous
@@ -95,7 +104,8 @@ CE QUE LE MODULE REND
 Un rapport : les compteurs (carnets lus, modules de l'univers, modules
 exposes, modules de support), les DEUX listes d'orphelins (le code de fond,
 atteint par un test mais vu par personne ; le code non couvert, ni vu ni
-verifie) et la liste des exposes. L'organe en fait le rapport texte, le
+verifie), la liste des exposes et celle des entrees applicatives declarees
+presentes dans l'arbre. L'organe en fait le rapport texte, le
 rapport JSON et le code de sortie.
 """
 
@@ -120,6 +130,18 @@ SERIES_ROOT = "MyIA.AI.Notebooks"
 #: Repertoire dont les fichiers sont de l'OUTILLAGE : un module qu'ils
 #: atteignent est du code de support, exclu de l'alerte.
 OUTILLAGE_ROOT = "scripts"
+
+#: Regle 5 : les points d'entree d'un projet APPLICATIF, par chemin exact,
+#: chacun avec la preuve qu'un lecteur le lance. Mesure du 2026-12-16 :
+#: les 5 orphelins de `cross-series` sont les modules de `matching-cv`.
+ENTREES_APPLICATIVES: dict[str, str] = {
+    "MyIA.AI.Notebooks/cross-series/matching-cv/main.py":
+        "application Flask : lancee par scripts/run_app.sh et .ps1, et par "
+        "la fixture e2e tests/conftest.py ; presentee par cross-series/README.md",
+    "MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py":
+        "rapport d'equite execute par le lecteur : `python "
+        "scripts/fairness_report.py` (README du projet, docs/FAIRNESS.md)",
+}
 
 
 @dataclass(frozen=True)
@@ -514,6 +536,10 @@ class Index:
             f for f in fichiers
             if f.startswith(f"{OUTILLAGE_ROOT}/") and f.endswith(".py")
         ]
+        self.entrees = sorted(
+            f for f in fichiers
+            if f in ENTREES_APPLICATIVES and f.startswith(prefixe)
+        )
         # Index par SUFFIXE de chemin : le repli de resolution (regle 2).
         # Pour chaque module, tous les suffixes obtenus en retirant des
         # repertoires de tete : `GenAI/shared/helpers/x.py` est indexe sous
@@ -534,7 +560,8 @@ class Index:
         L'organe lit ces fichiers et passe leurs sources au module : la
         lecture reste du ressort de l'organe, la decision du module.
         """
-        return sorted(self.modules | set(self.tests) | set(self.outillage))
+        return sorted(self.modules | set(self.tests) | set(self.outillage)
+                      | set(self.entrees))
 
 
 def analyser(index: Index, sources: Mapping[str, str],
@@ -563,6 +590,17 @@ def analyser(index: Index, sources: Mapping[str, str],
         # entrent dans le meme BFS, et leurs propres imports suivent.
         racines.update(
             _chargements_de_sources([s for s, _ in carnet.sources], ancres, index))
+    # Regle 5 : un point d'entree applicatif DECLARE est une racine. Il
+    # n'entre dans les exposes que s'il est lui-meme de l'univers (un
+    # `scripts/**` n'y est pas) ; ses imports, eux, sont toujours suivis.
+    for entree in index.entrees:
+        if entree in index.modules:
+            racines.add(entree)
+        ancres, source = _racines_import(entree), sources.get(entree, "")
+        for imp in _imports_de_sources([source], cellule_python=False):
+            racines.update(_fichiers_atteints(imp, ancres, index,
+                                              _paquet_de(entree)))
+        racines.update(_chargements_d_un_fichier(source, ancres, index))
 
     # --- 2. La TRANSITIVITE : les modules atteignables -------------------
     atteignables: set[str] = set(racines)
@@ -626,6 +664,7 @@ def analyser(index: Index, sources: Mapping[str, str],
         "modules_univers": len(index.modules),
         "modules_exposes": len(atteignables),
         "modules_support_exclus": len(support & index.modules),
+        "entrees_applicatives": list(index.entrees),
         "orphelins_fond": orphelins_fond,
         "orphelins_non_couverts": orphelins_nus,
         "orphelins_total": len(orphelins_fond) + len(orphelins_nus),

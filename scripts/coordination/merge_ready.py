@@ -298,6 +298,68 @@ from matrix_legs import leg_matches  # noqa: E402
 # la classe entiere qui redeviendrait invisible a l'un des deux organes.
 import classify_job_deaths as job_deaths  # noqa: E402
 
+# La couche PURE du VERDICT de disponibilite a la fusion (#26364, tranche T7) :
+# elle recoit du texte et des structures deja lues et rend des structures, sans
+# disque, sans reseau, sans horloge, sans journal. L'organe MESURE, le module
+# DECIDE ; ses noms sont importes ici pour que l'espace de noms de l'organe
+# reste le meme (memes constantes, memes fonctions, memes sorties).
+from merge_ready_verdict import (  # noqa: E402
+    APPROVAL_NOT_ON_HEAD,
+    APPROVED_EXACT_HEAD,
+    APPROVING_VOICES,
+    BASE_MODIFIED_MARKER,
+    MAIN_RED_INFRA_STEP_MARKERS,
+    MAIN_RED_ISSUE_MARKER,
+    MAIN_RED_ISSUE_TITLE_PREFIX,
+    MERGEABLE_PENDING_STATES,
+    NO_APPROVAL,
+    NON_BLOCKING_MARKER,
+    OUT_OF_FLEET_BRANCH_PREFIX,
+    PASS_WIDE_ERROR_MARKERS,
+    PRIORITE_BUDGET_S,
+    PRIORITE_LOGIN_RE,
+    PRIORITE_LUE,
+    PRIORITE_MAX_PAGES,
+    PRIORITE_NON_MESUREE,
+    PRIORITE_PAGE,
+    PRIORITE_QUERY,
+    PRIORITE_REVUES,
+    UnexpectedError,
+    WARMUP_STATES,
+    WARMUP_VOICES,
+    _STACKED_PATTERNS,
+    _est_un_timeout,
+    _est_un_timeout_d_etape,
+    _first_failing_step,
+    _is_infra_step,
+    _is_non_blocking,
+    _job_id_of_check,
+    _lean_attestation_reason,
+    _ordonner_apres_curseur,
+    _ordonner_avec_differees,
+    _ordonner_par_priorite,
+    _parse_job_steps,
+    _priorite_aliases,
+    _priorite_motif,
+    _priorite_page,
+    _priorite_query,
+    _priorite_resume,
+    _review_voice_state,
+    _runner_lost,
+    _step_order,
+    _warmup_state,
+    find_stacked_parents,
+    grain_exclusion,
+    is_base_modified_race,
+    is_pass_wide,
+    main_red_issue_body,
+    main_red_issue_title,
+    mergeable_pending,
+    review_disposition,
+    scope_exclusion,
+    warm_up_candidates,
+)
+
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
 # La voix du coordinateur : le login humain, PLUS l'App PROPRE a la lane
@@ -503,24 +565,6 @@ NITS_DOCUMENTED_RC = frozenset({0, 1})  # clear / blocked
 # Tout autre rc est inattendu -> arret du run, comme les autres organes.
 SLOT_DOCUMENTED_RC = frozenset({0, 1, 2})  # clear / collision / unreadable
 
-# --- disposition de review classsee a la tete evaluee (point 1 de #17672) ------
-# Le dossier HACHE l'oid de chaque review dans son empreinte
-# (``check_adjoint_prevalidation._fingerprint_payload``) sans le CLASSER : rien
-# ne dit si l'approbation porte sur le commit qui va etre merge. Trois etats,
-# toujours lus a la tete que la ligne de journal declare :
-#   ``approved-exact-head``  une voix approbatrice gouverne CETTE tete ;
-#   ``approval-not-on-head`` une approbation existe dans la fenetre lue, mais
-#                            elle ne couvre pas la tete evaluee (tete avancee
-#                            depuis l'approbation, ou voix posterieure qui n'approuve
-#                            pas) ;
-#   ``no-approval``          aucune approbation lue.
-# Les deux surfaces du canon sont lues : l'etat REEL de l'API (APPROVED, quand un
-# humain review) et le verdict type du CORPS en COMMENT -- la seule surface dont
-# dispose le jeton du cluster. Lire la seule premiere classerait « sans
-# approbation » des PR revues, le faux compte que #16926 a deja puni deux fois.
-APPROVED_EXACT_HEAD = "approved-exact-head"
-APPROVAL_NOT_ON_HEAD = "approval-not-on-head"
-NO_APPROVAL = "no-approval"
 NOT_EVALUATED = "not-evaluated"  # ligne d'un run interrompu avant evaluation
 #: Disposition de la PR telle que la verrait l'organe si la lecture du
 #: coordinateur etait reglee : perimetre, tag Grain et parapluie gele
@@ -529,11 +573,6 @@ NOT_EVALUATED = "not-evaluated"  # ligne d'un run interrompu avant evaluation
 #: « PR qui n'attend que sa relecture » de « PR qui a un autre probleme ».
 #: Voir #17672 point 2.
 REVIEW_READY = "review-ready"
-
-#: Ce qui vaut approbation : l'etat REEL ``APPROVED``, ou le verdict type
-#: ``LGTM`` emis en corps de voix (``VERDICT_RE`` du canon ne type que LGTM et
-#: CONCERNS -- les deux etats reels suffisent au reste).
-APPROVING_VOICES = frozenset({"APPROVED", "LGTM"})
 
 MAX_MERGES_DEFAULT = 15
 PR_LIST_LIMIT = 500  # le pool ouvert mesure ~220 PRs ; au-dela, ordre ancien d'abord
@@ -568,13 +607,6 @@ MERGEABLE_RETRY_SLEEP_S = 10.0
 #
 #: Budget court de la passe normale : deux relectures apres la premiere.
 MERGEABLE_SHORT_RETRIES = 2
-
-#: Etats de mergeabilite « en cours de calcul » : la valeur textuelle
-#: `unknown` et l'ABSENCE de valeur (null). Les deux se resolvent seuls ;
-#: traiter l'absence comme un refus definitif evaluait une PR mergeable
-#: avant la fin de son calcul (mesure du 16/11 : `#26829` et `#26827` sont
-#: passees de `unknown` a `blocked`/`clean` en moins de 20 s).
-MERGEABLE_PENDING_STATES = ("", "unknown")
 
 #: Motifs de skip qui signifient « etat en cours de calcul » : ces PRs sont
 #: rejouees en fin de passage, pas comptees comme un refus.
@@ -766,29 +798,6 @@ MIN_EVALUATIONS_PER_PASS = 20
 TIMEOUT_RC = 124
 
 
-def _est_un_timeout(motif: str | None) -> bool:
-    """Indique si un motif de verdict nomme un delai expire."""
-    return bool(motif) and "timeout" in motif
-
-
-def _est_un_timeout_d_etape(motif: str | None) -> bool:
-    """Le delai expire est-il celui d'une ETAPE a delai PROPRE ?
-
-    Une etape qui a SON delai (l'arbre combine : 900 s ; les
-    revendications d'ordinal : 600 s) dispose de son propre budget : son
-    depassement est un defaut de l'ETAPE, pas une evaluation gaspillee.
-
-    La distinction compte (#32336) : ce cout n'arme pas le mode degrade.
-    Sinon le mode degrade tronque l'etape -- et les PRs approuvees et
-    `clean` sont ecartees en cascade sur `combined-tree-timeout` (mesure
-    du 15/12 : 6 PRs a 4 min 35 s chacune, de 18:16Z a 18:43Z).
-    """
-    if not motif:
-        return False
-    return motif.startswith("combined-tree-") or motif == (
-        "twin-collision-timeout:open-claims"
-    )
-
 #: Verdict d'une PR que la passe n'a pas EVALUEE (arret sur le budget de
 #: duree, #28009).
 #:
@@ -825,19 +834,6 @@ class CannotRunError(Exception):
     """Le run ne peut pas demarrer (jeton irresolu, env invalide)."""
 
 
-class UnexpectedError(Exception):
-    """Erreur inattendue d'un outil ou de l'API, non prevue par le contrat.
-
-    Depuis #17672 (point 3), elle n'arrete plus le run par principe : le
-    balayage distingue une erreur **attribuable a la PR** en cours (reponse
-    illisible pour elle, rc hors contrat pour elle) -- journalisee
-    ``run-error`` et le balayage continue -- d'une erreur de **portee
-    generale** (jeton, quota, reseau), qui arrete tout (cf
-    ``is_pass_wide``). Un ECHEC DE MERGE garde son propre disjoncteur
-    (``MergeFailedError``) : il ne se confond pas avec ces deux cas.
-    """
-
-
 class PrTimeout(UnexpectedError):
     """Un delai de lecture a expire : la PR est SAISIE, jamais ROUGEE.
 
@@ -867,53 +863,8 @@ class BaseModifiedRaceError(Exception):
     """
 
 
-#: Motif de la course de base, dans le texte d'echec de ``gh pr merge``
-#: (GraphQL : « Base branch was modified. Review and try the merge again. »).
-#: Reconnaissance **litterale** : un motif non reconnu n'est jamais lu comme
-#: une course, il garde le disjoncteur. Une variante non ecrite ici ne serait
-#: donc pas traitee -- c'est le compromis voulu (une lecture large des
-#: messages d'erreur finirait par absorber de vrais echecs).
-BASE_MODIFIED_MARKER = "base branch was modified"
-
 #: Motif ecrit dans le journal pour une PR laissee par une course de base.
 BASE_MODIFIED_RACE_REASON = "base-modified-race"
-
-
-def is_base_modified_race(message: str) -> bool:
-    """Le message d'echec decrit-il une course de base (#26771) ?"""
-    return BASE_MODIFIED_MARKER in (message or "").lower()
-
-
-# Marqueurs d'une erreur de PORTEE GENERALE : ce qui frappe tous les appels de
-# la meme facon ne doit pas etre isole par PR, sinon une panne de jeton ou de
-# quota se lit comme une collection de ``run-error`` attribuees a des PRs
-# innocentes (#17672, point 3). Liste volontairement courte et litterale : un
-# texte non reconnu fait ISOLER l'erreur (le balayage continue, rc=1, la PR
-# est nommee), jamais l'inverse -- arreter le run sur un motif devine rendrait
-# le balayage dependant d'une devinette.
-PASS_WIDE_ERROR_MARKERS = (
-    "bad credentials",
-    "requires authentication",
-    "rate limit",
-    "http 401",
-    "http 403",
-    "could not resolve host",
-    "no such host",
-    "connection refused",
-    "connection reset",
-    "timed out",
-)
-
-
-def is_pass_wide(exc: BaseException) -> bool:
-    """L'erreur frappe-t-elle TOUTE la passe (jeton, quota, reseau) ou une seule PR ?
-
-    Le texte cherche est celui que les appels gh renseignent avec le stderr de
-    l'outil (cf ``fetch_pr_view``), donc un refus d'authentification
-    ou un quota epuise y figure tel que gh l'a ecrit.
-    """
-    text = str(exc).lower()
-    return any(marker in text for marker in PASS_WIDE_ERROR_MARKERS)
 
 
 # --- runner injectable --------------------------------------------------------
@@ -1459,49 +1410,6 @@ def read_pass_deferred(
     return expirees - reussies
 
 
-def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
-    """Les PRs dont l'evaluation a expire passent EN FIN de liste.
-
-    L'ordre relatif des PRs non differees est conserve (#28973) : la passe
-    continue a tourner dans le meme ordre, seule la PR qui a expire change
-    de place. Une PR differee qui ABOUTIT sort de la memoire (le journal ne
-    porte plus de timeout pour elle) : le report est donc passager.
-    """
-    if not differees:
-        return list(prs)
-    tete = [pr for pr in prs if pr not in differees]
-    queue = [pr for pr in prs if pr in differees]
-    return tete + queue
-
-
-def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
-    """Les PRs **au-dessus** du curseur d'abord, puis celles du dessous.
-
-    La passe **boucle** : elle ne s'arrete plus toujours au meme endroit.
-    L'ordre reste croissant par numero dans chaque groupe (c'est l'ordre de
-    `list_open_prs`).
-    """
-    if curseur is None:
-        return list(prs)
-    return sorted(prs, key=lambda n: (0 if n > curseur else 1, n))
-
-
-def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
-    """Les PRs **approuvees a la tete exacte** d'abord, puis les autres.
-
-    Ordre du coordinateur (#28009) : une PR approuvee est la seule qui puisse
-    etre mergee, elle ne doit pas attendre derriere les autres quand la passe
-    s'arrete sur son budget de duree. L'ordre RECUE est conserve DANS CHAQUE
-    groupe (croissant, curseur de reprise compris) : un groupe trop gros pour
-    une passe reprend donc apres sa derniere PR evaluee, lui aussi -- sans
-    cela la passe repartirait des memes PRs approuvees et affamerait la fin du
-    groupe, le defaut meme que le curseur ferme pour la file entiere.
-    """
-    avant = [pr for pr in prs if pr in approuvees]
-    reste = [pr for pr in prs if pr not in approuvees]
-    return avant + reste
-
-
 # --- lecture GROUPEE des approbations (ordre de service, #28009) -----------------
 #
 # La priorite a besoin de savoir, pour TOUT le pool ouvert, si la derniere
@@ -1521,114 +1429,6 @@ def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
 # La page est celle du canon du triage (``pool_review_verdicts.PAGE_SIZE``) :
 # 100 PRs x reviews font 504 sur ce depot (mesure du 20/09).
 
-#: PRs ouvertes par page GraphQL.
-PRIORITE_PAGE = 50
-#: Garde pathologique : 20 pages x 50 = 1 000 PRs ouvertes ; au-dela, la
-#: lecture est INCOMPLETE, donc non mesuree.
-PRIORITE_MAX_PAGES = 20
-#: Dernieres reviews du coordinateur lues par PR et par voix : la derniere
-#: VOIX gouverne, il en faut plus d'une pour qu'un COMMENTED muet poste apres
-#: un APPROVED ne le masque pas.
-PRIORITE_REVUES = 10
-#: Borne de DUREE de la lecture entiere (mesure : 14 s pour 6 pages), portee
-#: par le runner comme l'echeance d'une PR.
-PRIORITE_BUDGET_S = 90.0
-#: Un login entre dans la requete GraphQL : il est borne a la grammaire des
-#: logins GitHub avant d'y etre ecrit (fail-closed : hors grammaire, la
-#: lecture n'est pas mesuree).
-PRIORITE_LOGIN_RE = re.compile(r"^[A-Za-z0-9-]+(?:\[bot\])?$")
-
-PRIORITE_QUERY = """
-query($after: String) {
-  repository(owner: "%s", name: "%s") {
-    pullRequests(first: %d, states: OPEN, after: $after,
-                 orderBy: {field: CREATED_AT, direction: ASC}) {
-      pageInfo { hasNextPage endCursor }
-      nodes {
-        number
-        headRefOid
-        %s
-      }
-    }
-  }
-}
-"""
-
-PRIORITE_LUE = "mesuree"
-PRIORITE_NON_MESUREE = "non-mesuree"
-
-
-def _priorite_aliases() -> dict[str, str]:
-    """Alias GraphQL -> login de la voix du coordinateur que lit cet alias."""
-    return {
-        f"voix{index}": login
-        for index, login in enumerate(sorted(COORDINATOR_VOICES))
-    }
-
-
-def _priorite_query() -> str:
-    """La requete d'une page ; leve ``ValueError`` sur un login hors grammaire."""
-    owner, _, name = REPO.partition("/")
-    champs = []
-    for alias, login in sorted(_priorite_aliases().items()):
-        if not PRIORITE_LOGIN_RE.match(login):
-            raise ValueError(f"login hors grammaire : {login!r}")
-        champs.append(
-            f'{alias}: reviews(last: {PRIORITE_REVUES}, author: "{login}") '
-            "{ totalCount nodes { state body submittedAt "
-            "author { login __typename } commit { oid } } }"
-        )
-    return PRIORITE_QUERY % (owner, name, PRIORITE_PAGE, "\n".join(champs))
-
-
-def _priorite_motif(texte: str) -> str:
-    """Premiere ligne non vide d'un diagnostic, bornee.
-
-    Le motif d'une lecture non mesuree est imprime dans le bilan : il nomme
-    la CAUSE (stderr du runner, message GraphQL), pas le seul code de retour.
-    """
-    for ligne in (texte or "").splitlines():
-        ligne = " ".join(ligne.split())
-        if ligne:
-            return ligne[:160]
-    return ""
-
-
-def _priorite_page(brut: str, noeuds: list[dict]) -> tuple[bool, str | None]:
-    """Range une page dans ``noeuds`` ; dit s'il y en a une autre (curseur).
-
-    Une reponse illisible, une erreur GraphQL ou un payload sans
-    ``pullRequests`` leve ``UnexpectedError`` : une page doit etre LUE ENTIERE
-    pour compter.
-    """
-    try:
-        data = json.loads(brut)
-    except json.JSONDecodeError as exc:
-        raise UnexpectedError(f"page priorite : stdout illisible ({exc})") from exc
-    if not isinstance(data, dict):
-        raise UnexpectedError("page priorite : reponse illisible")
-    if data.get("errors"):
-        erreurs = data["errors"]
-        premiere = erreurs[0] if isinstance(erreurs, list) and erreurs else None
-        cause = (
-            _priorite_motif(str(premiere.get("message") or ""))
-            if isinstance(premiere, dict) else ""
-        )
-        raise UnexpectedError(
-            "page priorite : erreur GraphQL" + (f" : {cause}" if cause else "")
-        )
-    donnees = data.get("data") if isinstance(data.get("data"), dict) else {}
-    depot = donnees.get("repository") if isinstance(donnees.get("repository"), dict) else {}
-    pulls = depot.get("pullRequests")
-    if not isinstance(pulls, dict) or not isinstance(pulls.get("nodes"), list):
-        raise UnexpectedError("page priorite : pullRequests absent du payload")
-    noeuds.extend(node for node in pulls["nodes"] if isinstance(node, dict))
-    info = pulls.get("pageInfo") if isinstance(pulls.get("pageInfo"), dict) else {}
-    if not info.get("hasNextPage"):
-        return False, None
-    return True, (str(info.get("endCursor") or "") or None)
-
-
 def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
     """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE.
 
@@ -1646,7 +1446,7 @@ def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
         tete = str(node.get("headRefOid") or "")
         rangees: list[dict] = []
         complete = bool(tete)
-        for alias in sorted(_priorite_aliases()):
+        for alias in sorted(_priorite_aliases(COORDINATOR_VOICES)):
             connexion = node.get(alias)
             revues = connexion.get("nodes") if isinstance(connexion, dict) else None
             if not isinstance(revues, list):
@@ -1698,7 +1498,7 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     evaluee -- la priorite ne cree jamais une approbation.
     """
     try:
-        requete = _priorite_query()
+        requete = _priorite_query(COORDINATOR_VOICES, REPO)
     except ValueError as exc:
         return {"lecture": PRIORITE_NON_MESUREE, "motif": str(exc)}
     _set_pr_budget(runner, PRIORITE_BUDGET_S)
@@ -1756,19 +1556,6 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     }
 
 
-def _priorite_resume(priorite: dict) -> dict:
-    """La priorite sous forme de payload (le bilan la nomme toujours)."""
-    if priorite.get("lecture") != PRIORITE_LUE:
-        return {"read": "unreadable", "reason": str(priorite.get("motif") or "")}
-    return {
-        "read": "measured",
-        "approved": sorted(priorite.get("approuvees") or ()),
-        "truncated": sorted(priorite.get("tronquees") or ()),
-        "pages": int(priorite.get("pages") or 0),
-        "read_prs": int(priorite.get("lues") or 0),
-    }
-
-
 # Une retenue decidee par le coordinateur (collision, ordre de stack,
 # arbitrage en attente) est invisible aux portes comme a B.0 : un would-merge
 # ne dit pas que j'ai decide de merger. Avant ce fichier, les retenues
@@ -1778,21 +1565,6 @@ HOLD_LINE = re.compile(r"^(\d+)(?:\s+(.*))?$")
 MAIN_RED_HOLD_PREFIX = "main-red-sentinel "
 MAIN_RED_HOLD_NUMBER = 0  # identifiant global reserve, jamais un numero de PR
 SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
-
-#: L'issue canonique du rouge de `main` (#26706). La sentinelle ne se
-#: contente plus de retenir les merges : elle ouvre (ou REUTILISE) UNE issue
-#: vivante, que la lane de reparation reclame (`[CLAIMED]`) et que la PR de
-#: reparation nomme (`See #`). La FERMETURE appartient a la sentinelle, qui la
-#: fait au VERT mesure -- pas au merge du correctif, qui precede le rejeu de
-#: `main`. Un episode = une issue, pas une issue par run : le titre est le
-#: prefixe ci-dessous, suivi du check et du test en echec.
-MAIN_RED_ISSUE_TITLE_PREFIX = "[main-red]"
-
-#: Marqueur HTML de l'issue du rouge. Le titre est l'index (GitHub indexe
-#: `main-red`, pas les crochets) ; le marqueur, lui, survit a une
-#: renumeration par un humain et se relit par `grep` dans le depot comme
-#: sur GitHub. Les deux sont poses sur l'issue.
-MAIN_RED_ISSUE_MARKER = "<!-- coursia:main-red-sentinel -->"
 
 #: Borne ECRITE de la remontee dans l'historique de `main` (#24828, revue
 #: ai-01 du 2026-11-10, point 1). On juge le dernier commit qui porte un
@@ -1806,38 +1578,6 @@ MAIN_RED_HISTORY_LIMIT = 20
 #: une annulation ou un runner perdu n'est pas une regression, et le
 #: verdict remonte au commit precedent (point 2 de la meme revue).
 MAIN_RED_CODE_VERDICTS = ("success", "failure")
-
-#: Etapes d'INFRASTRUCTURE du job `Scripts Tests (CPU)`. Une `failure` dont
-#: la PREMIERE etape en echec est l'une d'elles n'est pas un verdict de code :
-#: le job n'a pas execute un seul test. Le cas mesure (12/11, run 43316243195,
-#: job 131524893709, runner `myia-ai-01-wsl-14`) : l'etape
-#: `actions/checkout@v4` a tire les 1 606 branches (`fetch-depth: 0`) de 22:12
-#: a 22:31Z puis a echoue sur `RPC failed; curl 28 Operation too slow`. Les
-#: gardes de plancher de collection qui suivent ont alors echoue faute de
-#: fichiers -- consequence, pas cause. Aucun test n'etait identifie dans le
-#: log : la sentinelle retenait `main` sur une panne de checkout.
-#:
-#: Les marqueurs sont des sous-chaines du NOM de l'etape, en minuscules. Les
-#: noms rendus par l'API sont ceux du workflow (mesure sur le job cite :
-#: `Run actions/checkout@v4`, `Run actions/setup-python@v5`,
-#: `Install dependencies`, `Purger un work dir reutilise au graphe
-#: incomplet (#15387)`).
-MAIN_RED_INFRA_STEP_MARKERS = (
-    "set up job",
-    "actions/checkout",
-    "actions/setup-python",
-    "install dependencies",
-    "purger un work dir",
-    "[heal]",
-    # T-K (#25510) : les deux etapes du checkout borne tirees
-    # ("T-K : ascendance de la tete + la base, sans les 1 606 branches",
-    # "T-K : controle -- la base est visible, son historique est lu").
-    # Une panne de reseau sur le `git fetch --unshallow` est une panne
-    # d'infrastructure, pas un verdict de code : la sentinelle doit
-    # remonter au commit precedent, comme pour `actions/checkout`.
-    "t-k :",
-)
-
 
 def default_hold_path(journal_path: Path) -> Path:
     """La retenue vit a cote du journal : meme machine, meme duree de vie."""
@@ -1979,57 +1719,6 @@ def _scripts_tests_check(
     )
 
 
-def _job_id_of_check(check: dict) -> str:
-    """Identifiant du job GitHub Actions qui a produit ce check-run.
-
-    Le `details_url` d'un check-run de job porte le job : mesure sur le job
-    cite par le coordinateur (131524893709), il vaut
-    `https://github.com/jsboige/CoursIA/actions/runs/43316243195/job/131524893709`.
-    On retombe sur l'identifiant du check-run lui-meme, qui vaut le job
-    dans ce cas. Vide si rien n'est identifiable -- et alors on ne lit
-    AUCUNE etape : une lecture impossible ne vaut pas un verdict.
-    """
-    details_url = str(check.get("details_url") or "")
-    match = re.search(r"/job/(\d+)", details_url)
-    if match:
-        return match.group(1)
-    raw = str(check.get("id") or "").strip()
-    return raw if raw.isdigit() else ""
-
-
-def _parse_job_steps(stdout: str) -> list[dict] | None:
-    """Liste des etapes lue dans la reponse ``gh api``.
-
-    ``None`` = lecture illisible (fail-closed) ; une liste vide = lecture
-    reussie sans etape. Le retour accepte les deux formes de sortie de
-    ``--jq`` : un tableau JSON (forme compacte) ou un objet par ligne.
-    """
-    text = (stdout or "").strip()
-    if not text:
-        return []
-    try:
-        payload = json.loads(text)
-    except ValueError:
-        payload = None
-    if isinstance(payload, list):
-        return [row for row in payload if isinstance(row, dict)]
-    if isinstance(payload, dict):
-        return [payload]
-    steps: list[dict] = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError:
-            return None
-        if not isinstance(row, dict):
-            return None
-        steps.append(row)
-    return steps or None
-
-
 def _read_job_steps(runner: Runner, gh_env: dict[str, str],
                     check: dict) -> list[dict] | None:
     """Etapes du job associe au check-run (``None`` si la lecture echoue).
@@ -2054,61 +1743,6 @@ def _read_job_steps(runner: Runner, gh_env: dict[str, str],
     if result.returncode != 0:
         return None
     return _parse_job_steps(result.stdout or "")
-
-
-def _first_failing_step(steps: list[dict]) -> str:
-    """Nom de la PREMIERE etape en echec ("" si aucune).
-
-    Fonction PURE sur la liste des etapes : la decision se teste sans
-    `jq` ni reseau. Le tri se fait sur le numero d'etape : l'API renvoie les
-    etapes dans l'ordre, mais le tri le rend explicite.
-    """
-    failing = [row for row in steps
-               if str(row.get("c") or "").lower() == "failure"]
-    if not failing:
-        return ""
-    ordered = sorted(failing, key=_step_order)
-    return str(ordered[0].get("n") or "")
-
-
-def _step_order(step: dict) -> int:
-    """Numero d'etape (ordre d'execution) ; 0 quand il est absent."""
-    try:
-        return int(step.get("o") or 0)
-    except (TypeError, ValueError):
-        return 0
-
-
-def _runner_lost(steps: list[dict]) -> bool:
-    """Vrai si le job a echoue SANS qu'aucune etape soit en echec.
-
-    C'est la mesure du 2026-11-16 (run 43777127542, job 133012644184,
-    runner `myia-ai-01-linux-main-1`) : le job a rendu `completed/failure`
-    alors que l'etape 11 « Run tests » etait restee `in_progress` (conclusion
-    nulle) et que les etapes suivantes etaient `pending` -- le runner a
-    disparu au milieu d'une etape (reboot de l'hote a 00:32Z). Aucune etape
-    n'etant en `failure`, la sentinelle lisait un **verdict de code** la ou
-    il y avait une perte d'infrastructure.
-
-    Fonction PURE : la liste des etapes suffit, rien n'est relu.
-
-    - aucune etape en `failure` ET au moins une etape non `completed`
-      -> runner perdu (infrastructure) ;
-    - une etape en `failure` -> verdict de code, ce n'est pas un runner perdu ;
-    - toutes les etapes `completed` sans etape en echec -> on ne sait pas :
-      la retenue reste (fail-closed).
-    """
-    if not steps:
-        return False
-    if any(str(row.get("c") or "").lower() == "failure" for row in steps):
-        return False
-    return any(str(row.get("s") or "").lower() != "completed" for row in steps)
-
-
-def _is_infra_step(step_name: str) -> bool:
-    """Vrai si l'etape nommee est une etape d'INFRASTRUCTURE."""
-    lowered = (step_name or "").lower()
-    return any(marker in lowered for marker in MAIN_RED_INFRA_STEP_MARKERS)
 
 
 def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str:
@@ -2524,55 +2158,6 @@ def _record_issue_in_hold(hold_path: Path, number: int) -> bool:
     return True
 
 
-def main_red_issue_title(check: str, test: str) -> str:
-    """Titre canonique de l'issue du rouge : `[main-red] <check> — <test>`."""
-    return "{} {} — {}".format(
-        MAIN_RED_ISSUE_TITLE_PREFIX, check, test or "test-non-identifie"
-    )
-
-
-def main_red_issue_body(sha: str, check: str, test: str) -> str:
-    """Corps de l'issue : ce qui est rouge, ou, et ce qu'on attend."""
-    return (
-        "{marker}\n"
-        "\n"
-        "Rouge de `main` : le check `{check}` est en `failure` au commit `{sha}`.\n"
-        "\n"
-        "- **Test en echec** : `{test}`\n"
-        "- **Commit juge** : `{sha}`\n"
-        "- **Posee par** : `scripts/coordination/merge_ready.py` (sentinelle "
-        "`main-red`, #24828)\n"
-        "- **Effet** : la retenue globale `main-red-sentinel` est posee — "
-        "aucun merge n'est possible tant que ce verdict tient.\n"
-        "\n"
-        "## Ce qu'une lane de reparation fait\n"
-        "\n"
-        "1. Reclamer cette issue : `[CLAIMED] lane <machine:workspace> -- "
-        "<cause>`.\n"
-        "2. Reparer la cause, pousser le correctif, le faire merger.\n"
-        "3. Nommer la livraison : `See #N`, ou N est le numero de cette "
-        "issue — **pas** `Closes`.\n"
-        "\n"
-        "**La fermeture appartient a la sentinelle, pas a la PR.** Le correctif "
-        "fusionne alors que `main` n'a pas encore rejoue `Scripts Tests (CPU)` "
-        "(20 a 30 min) : une fermeture par la PR rendrait l'episode sans "
-        "issue ouverte pendant ce temps, et la branche « aucune issue → voie "
-        "normale » enverrait alors chaque lane reparer seule. La PR porte donc "
-        "`See #N`, et l'issue reste **ouverte** jusqu'au vert mesure par la "
-        "sentinelle.\n"
-        "\n"
-        "L'issue est **fermee automatiquement** par la sentinelle des que le "
-        "verdict redevient vert : aucune fermeture manuelle n'est necessaire.\n"
-        "\n"
-        "Refs #24828 · #26706\n"
-    ).format(
-        marker=MAIN_RED_ISSUE_MARKER,
-        check=check,
-        sha=sha,
-        test=test or "test-non-identifie",
-    )
-
-
 def _search_main_red_issue(
     runner: Runner, gh_env: dict[str, str]
 ) -> tuple[str, dict | None]:
@@ -2897,49 +2482,6 @@ def close_main_red_issue(
     return ("ferme", number)
 
 
-def scope_exclusion(path: str) -> str | None:
-    """Raison d'exclusion de perimetre (b) pour un chemin, sinon None.
-
-    Fail-closed : .claude/ et .github/ (repertoires), CLAUDE.md (tout
-    niveau). Les separateurs sont normalises en / (gh rend des /, on
-    accepte aussi des \\ par prudence).
-    """
-    p = (path or "").replace("\\", "/")
-    if p == ".claude" or p.startswith(".claude/"):
-        return f"scope:.claude:{path}"
-    if p == ".github" or p.startswith(".github/"):
-        return f"scope:.github:{path}"
-    if p == "CLAUDE.md" or p.endswith("/CLAUDE.md"):
-        return f"scope:CLAUDE.md:{path}"
-    return None
-
-
-OUT_OF_FLEET_BRANCH_PREFIX = "claude/"
-
-
-def grain_exclusion(body: str | None, head_ref: str | None = None) -> str | None:
-    """Raison d'exclusion du tag Grain, sinon None.
-
-    Le lecteur est le parseur PARTAGE (grain_tag.parse_grain_tag, #9485) :
-    formes tolerees (gras, titre, sans deux-points) et refus de substance
-    (aucun TIER/GENRE lisible -> None). DEEP est dans le perimetre depuis
-    Q131 (2026-10-19), sous la meme approbation prealable du coordinateur
-    que MED et LIGHT. Une PR hors flotte (branche ``claude/*``) n'a pas de
-    tag par construction : son absence n'est pas une exclusion. Ailleurs,
-    un tag absent ou un tier hors (DEEP, MED, LIGHT) est illisible au sens
-    de la grammaire -> fail-closed.
-    """
-    tag = parse_grain_tag(body)
-    if tag is None:
-        if (head_ref or "").startswith(OUT_OF_FLEET_BRANCH_PREFIX):
-            return None
-        return "grain-tier-unparsable"
-    tier = tag.get("tier") or ""
-    if tier not in TIERS:
-        return f"grain-tier-unknown:{tier}"
-    return None
-
-
 # --- appels gh (tous par le runner, tous avec GH_TOKEN epingle) ---------------
 
 
@@ -3002,67 +2544,6 @@ def list_open_prs(
         if isinstance(row, dict) and row.get("number") is not None
     )
     return numbers, warm_up_candidates(rows)
-
-
-#: Les PRs rechauffees sont celles qui peuvent atteindre l'etape 6 (la lecture
-#: de mergeabilite) : celles qui portent une VOIX du coordinateur. Une PR
-#: sans approbation s'arrete a l'etape 2 (``no-coordinator-approval``) : la
-#: rechauffer consommerait le jeton partage pour rien.
-#:
-#: Ce choix NE DECIDE RIEN : le rechauffage est une lecture a EFFET DE BORD,
-#: sans verdict. Une PR mal rechauffee n'est jamais mergee a tort -- elle est
-#: PARQUEE puis rejouee au budget long. Le critere est donc VOLONTAIREMENT
-#: permissif (une voix qui approuve, ou qui commente apres avoir approuve) :
-#: mieux vaut rechauffer une PR de trop qu'une de moins.
-WARMUP_VOICES = frozenset((COORDINATOR_USER, COORDINATOR_LANE_APP_LOGIN))
-
-#: Etats d'une review qui disent « cette PR peut encore etre mergee ».
-WARMUP_STATES = frozenset(("APPROVED", "COMMENTED", "LGTM"))
-
-
-def _warmup_state(review: dict) -> str:
-    """Etat d'une review, pour le CHOIX du rechauffage (aucun verdict).
-
-    Un ``COMMENTED`` porte son verdict dans son CORPS (le canal du jeton du
-    cluster) : c'est ce verdict qui compte, pas l'etat muet. L'extraction
-    est celle du CANON (``pool_review_verdicts._voice``) -- la meme pour les
-    deux formes (``VERDICT: X`` et le prefixe de persona) : un verdict
-    reecrit ici derivera de celui qui gouverne.
-    """
-    state = str(review.get("state") or "")
-    voice = review_canon._voice(review.get("body")) or {}
-    verdict = str(voice.get("verdict") or "")
-    if state == "COMMENTED" and verdict:
-        return verdict
-    return state or verdict
-
-
-def warm_up_candidates(rows: list) -> list[int]:
-    """PRs a rechauffer : celles qui portent une voix du coordinateur.
-
-    Les PRs sans aucune voix du coordinateur s'arretent a l'etape 2 : elles
-    n'atteignent jamais la lecture de mergeabilite, et les rechauffer
-    consommerait le jeton partage pour rien. Mesure du 16/11 sur le pool
-    vivant : 178 PRs ouvertes, 35 candidates.
-    """
-    out: list[int] = []
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        number = row.get("number")
-        if number is None:
-            continue
-        for review in row.get("latestReviews") or []:
-            if not isinstance(review, dict):
-                continue
-            author = review.get("author") or {}
-            login = str(author.get("login") or "") if isinstance(author, dict) else ""
-            if login not in WARMUP_VOICES:
-                continue
-            if _warmup_state(review) in WARMUP_STATES:
-                out.append(int(number))
-                break
-    return sorted(set(out))
 
 
 #: ``reviews`` est lu par la MEME commande que le reste : la disposition de
@@ -3166,60 +2647,6 @@ def fetch_pr_files(
         if isinstance(changed, int) and len(fichiers) >= changed:
             break
     return fichiers
-
-
-def _review_voice_state(review: dict) -> str | None:
-    """L'etat REEL d'une review, ou le verdict type de son corps (canal COMMENT).
-
-    Meme lecture a deux surfaces que le canon (``REAL_STATES`` puis
-    ``VERDICT_RE``), pour la meme raison : le jeton du cluster ne peut poster que
-    des COMMENT, son verdict vit donc dans le corps (#16926). Une voix sans
-    verdict type n'est pas une approbation -- un commentaire de lane, de CI ou
-    un ``COMMENTED`` muet ne dit rien de la disposition.
-
-    ``DISMISSED`` n'est jamais approbateur : une approbation ANNULEE ne
-    gouverne plus, meme si son corps porte encore le jeton type (reserve 2
-    Hermes 2026-09-26 : le croisement des deux surfaces manquait).
-    """
-    state = str(review.get("state") or "")
-    if state == "DISMISSED":
-        return None
-    if state in review_canon.REAL_STATES:
-        return state
-    match = review_canon.VERDICT_RE.search(str(review.get("body") or ""))
-    return match.group(1) if match else None
-
-
-def review_disposition(view: dict, head: str) -> str:
-    """La disposition de review, CLASSEE a la tete evaluee (point 1 de #17672).
-
-    La tete gouverne : une approbation posee sur un commit anterieur ne couvre
-    pas le commit qui va etre merge, et c'est cette difference que le dossier
-    n'exprime pas (il hache l'oid de review sans le comparer). La voix qui
-    gouverne une tete est la PLUS RECENTE des VOIX posees sur cette tete
-    (latest-wins, la discipline du canon) : une approbation suivie, sur la
-    meme tete, d'une voix qui n'approuve pas, n'est plus une approbation.
-    Une ligne qui n'est pas une voix au sens du canon (pas d'etat REEL ni de
-    ``VERDICT`` type en corps -- commentaire de lane, ``[OVERRIDE]``, CI) ne
-    detrone rien : le latest-wins porte sur les voix, pas sur les lignes
-    ``reviews[]`` (reserve 1 Hermes 2026-09-26).
-
-    Fonction pure : la vue est deja fetchee, aucun appel supplementaire.
-    """
-    reviews = [row for row in (view.get("reviews") or []) if isinstance(row, dict)]
-    at_head = [
-        row
-        for row in reviews
-        if str(((row.get("commit") or {}).get("oid")) or "") == head
-    ]
-    voices_at_head = [row for row in at_head if _review_voice_state(row)]
-    if voices_at_head:
-        latest = max(voices_at_head, key=lambda row: str(row.get("submittedAt") or ""))
-        if _review_voice_state(latest) in APPROVING_VOICES:
-            return APPROVED_EXACT_HEAD
-    if any(_review_voice_state(row) in APPROVING_VOICES for row in reviews):
-        return APPROVAL_NOT_ON_HEAD
-    return NO_APPROVAL
 
 
 # --- approbation du coordinateur (etape 2ter, Q67 option a) --------------------
@@ -3446,19 +2873,6 @@ def lean_undeclared_lakes(
     if manifest is None:
         return []
     return lean_build_attestation.undeclared_lakes(touched, manifest)
-
-
-def _lean_attestation_reason(undeclared: list[str]) -> str:
-    """Le motif rendu quand l'attestation manque ou est perimee.
-
-    Un lake INTRODUIT par la PR et non declare au manifeste rend le motif
-    generique muet (« pas d'attestation ») alors que le blocage est
-    STRUCTUREL : aucune attestation ne peut couvrir un lake que le manifeste
-    ne declare pas. On nomme donc le lake -- le motif porte le geste.
-    """
-    if undeclared:
-        return "lean:lake-not-declared:" + ",".join(undeclared)
-    return "lean:no-local-build-attestation"
 
 
 def lean_build_attestation_reason(
@@ -4032,41 +3446,6 @@ def _runner_token(runner: Runner) -> str:
     return resolve_token(runner)
 
 
-# Conventions retenues pour detecter une PR empilee sur une parente non-encore
-# mergee, dans le body de la PR courante. Le format le plus frequent dans
-# CoursIA est "Depends on #N" (po-2024 Origami pli 2-9 sur pli 1), suivi de
-# "Blocked by #N" (GitHub-style) et de "Stacked on #N" (convention locale
-# signalee par po-2027 c.1485). Les emojis prefixant la mention sont
-# tolerees (PRs pedagogiques :sparkles: Depends on #N).
-_STACKED_PATTERNS = (
-    re.compile(r"(?:^|\s|[\W_])(?:depends\s+on|blocked\s+by|stacked\s+on|"
-               r"requires|stack\s*:)\s*#(\d+)", re.IGNORECASE | re.MULTILINE),
-)
-
-
-def find_stacked_parents(body: str | None) -> list[int]:
-    """Renvoie TOUS les numeros de parentes empilees declarees, dedupliques.
-
-    Un body peut declarer plusieurs dependances **directes** de la meme PR :
-    ``Depends on #A`` puis ``Blocked by #B``. Ce n'est pas une chaine
-    recursive, ce sont deux parentes que la PR courante attend l'une **et**
-    l'autre -- n'en lire qu'une laisse la seconde invisible, et si la
-    premiere est MERGED le chemin nominal repart sans avoir examine la
-    seconde (defaut mesure du 2026-10-08, review du coordinateur).
-
-    Ne considere pas les PRs mentionnees en passant : le marqueur
-    "depends on" / "blocked by" doit etre explicite. L'ordre d'apparition
-    est conserve, les doublons retires -- un body qui repete la meme
-    parente ne fait pas travailler le runner deux fois."""
-    if not body:
-        return []
-    seen: dict[int, None] = {}
-    for pattern in _STACKED_PATTERNS:
-        for match in pattern.finditer(body):
-            seen.setdefault(int(match.group(1)), None)
-    return list(seen)
-
-
 @dataclass
 class CombinedPassContext:
     """Contexte de passe pour l'etape 5quinquies (22/11).
@@ -4388,19 +3767,6 @@ def base_ref_liveness(
     return "gone"
 
 
-def mergeable_pending(state: str) -> bool:
-    """L'etat de mergeabilite est-il EN COURS DE CALCUL ?
-
-    Deux formes, meme sens : la valeur textuelle ``unknown`` et l'absence de
-    valeur (``null``). Une PR dont l'etat est en cours de calcul n'est pas
-    une PR refusee : son etat se resout tout seul en 10 a 20 s (mesure du
-    16/11). La traiter comme un refus evaluait une PR mergeable avant la
-    fin de son calcul -- et la traiter comme un etat stable bloquait le
-    passage (#26799).
-    """
-    return state in MERGEABLE_PENDING_STATES
-
-
 def mergeable_state_and_head(
     runner: Runner, pr: int, gh_env: dict[str, str], retries: int | None = None
 ) -> tuple[str, str]:
@@ -4488,11 +3854,6 @@ CHECK_GREEN = pr_gate.CONCLUSION_OK
 #: utilise pour se comparer a lui (``DEFAULT_SELF_NAME``).
 GATE_CHECK_NAME = pr_gate.DEFAULT_SELF_NAME
 
-#: Second marqueur de non-bloquant du depot : le gate reconnait ``advisory``
-#: (``pr_gate.ADVISORY_MARKER``), et le depot ecrit aussi ``non-blocking``
-#: dans le nom de certains checks. #25059 les nomme tous les deux.
-NON_BLOCKING_MARKER = "non-blocking"
-
 #: Roster des jobs dont le WORKFLOW porte le marqueur advisory (le nom du job
 #: ne le porte pas). Derive des YAML de ``.github/workflows``, une fois par
 #: run : le relire a chaque PR serait du gaspillage.
@@ -4513,21 +3874,6 @@ def advisory_jobs() -> frozenset[str]:
         except Exception:  # pragma: no cover - lecture des YAML impossible
             _ADVISORY_JOBS = frozenset()
     return _ADVISORY_JOBS
-
-
-def _is_non_blocking(name: str, jobs: frozenset[str]) -> bool:
-    """Un check qui ne bloque pas, au sens du gate ET de #25059.
-
-    Le test est celui du gate : ``pr_gate.is_advisory`` (le job porte le
-    marqueur, ou son workflow le porte -- roster derive des YAML). Le second
-    marqueur du depot (``non-blocking``) est ajoute ici parce qu'il n'est pas
-    dans ``ADVISORY_MARKER`` : un check qui ne porte QUE ce marqueur ne
-    bloque pas le gate, il ne doit pas bloquer l'organe de merge non plus.
-    """
-    workflow_label = "advisory" if name in jobs else ""
-    if pr_gate.is_advisory(name, workflow_label):
-        return True
-    return NON_BLOCKING_MARKER in (name or "").lower()
 
 
 def unstable_state_reason(
