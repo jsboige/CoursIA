@@ -157,12 +157,98 @@ def test_cli_sort_1_sur_un_verrou_incoherent(tmp_path: Path) -> None:
     assert mod.main(["--lock", str(lock)]) == 1
 
 
-def test_cli_sort_0_sur_un_verrou_coherent(tmp_path: Path) -> None:
-    lock = tmp_path / "lock.txt"
-    lock.write_text(
+def test_cli_sort_0_sur_un_verrou_coherent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Le câblage de la ligne de commande : un verrou **vérifié** sort 0.
+
+    Le verrou porte l'empreinte de sa source, et la source est à la place
+    attendue : le garde mesure la dérive, la trouve saine, et sort 0. Sans
+    l'empreinte, il ne mesurerait rien — et ne pourrait pas dire « sain »
+    (N3 bloque, voir `test_un_verrou_sans_empreintes_bloque`).
+    """
+    source_dir = tmp_path / "notebook-runner"
+    source_dir.mkdir()
+    requirements_path = source_dir / "requirements-learning.txt"
+    requirements_path.write_text(
         "openapi-core==0.20.0\nwerkzeug==3.1.9\n", encoding="utf-8"
     )
+    policy_path = source_dir / "learning_image_policy.json"
+    policy_path.write_text("{}", encoding="utf-8")
+    digest = mod._sha256_of_file(requirements_path)
+    lock = tmp_path / "lock.txt"
+    lock.write_text(
+        f"# requirements-learning.txt sha256 : {digest}\n"
+        "openapi-core==0.20.0\nwerkzeug==3.1.9\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mod, "SOURCE_ROOTS", {"requirements-learning.txt": source_dir})
+    monkeypatch.setattr(mod, "DEFAULT_POLICY", policy_path)
     assert mod.main(["--lock", str(lock)]) == 0
+
+
+def test_cli_sort_1_et_nomme_la_regle_quand_le_verrou_derive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """Le câblage de la ligne de commande : une dérive mesurée bloque et nomme R5.
+
+    L'empreinte enregistrée ne correspond plus au fichier courant : le
+    garde sort 1 et **nomme** la règle (mutant de la revue NanoClaw :
+    « erreurs de dérive non intégrées -> VERDICT : OK, rc 0 »).
+    """
+    source_dir = tmp_path / "notebook-runner"
+    source_dir.mkdir()
+    requirements_path = source_dir / "requirements-learning.txt"
+    requirements_path.write_text("werkzeug==3.1.9\n", encoding="utf-8")
+    policy_path = source_dir / "learning_image_policy.json"
+    policy_path.write_text("{}", encoding="utf-8")
+    lock = tmp_path / "lock.txt"
+    lock.write_text(
+        "# requirements-learning.txt sha256 : " + "a" * 64 + "\nwerkzeug==3.1.9\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mod, "SOURCE_ROOTS", {"requirements-learning.txt": source_dir})
+    monkeypatch.setattr(mod, "DEFAULT_POLICY", policy_path)
+    assert mod.main(["--lock", str(lock)]) == 1
+    sortie = capsys.readouterr().out
+    assert "R5" in sortie, sortie
+    assert "VERDICT : KO" in sortie, sortie
+
+
+def test_cli_sort_1_quand_le_verrou_n_enregistre_aucune_empreinte(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    """Un verrou sans empreinte : le garde sort 1 et le dit (N3).
+
+    Avant l'arbitrage « note ou erreur » de la revue NanoClaw (2026-12-17),
+    ce cas sortait 0 : une vérification absente se lisait comme une
+    vérification réussie.
+    """
+    lock = tmp_path / "lock.txt"
+    lock.write_text("werkzeug==3.1.9\n", encoding="utf-8")
+    assert mod.main(["--lock", str(lock)]) == 1
+    sortie = capsys.readouterr().out
+    assert "N3" in sortie, sortie
+    assert "VERDICT : KO" in sortie, sortie
+
+
+def test_cli_sort_1_quand_la_source_declaree_est_introuvable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """Une source déclarée introuvable : la dérive n'est pas mesurée -> KO."""
+    lock = tmp_path / "lock.txt"
+    lock.write_text(
+        "# source-absente.txt sha256 : " + "b" * 64 + "\nwerkzeug==3.1.9\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(mod, "SOURCE_ROOTS", {})
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(mod, "DEFAULT_POLICY", policy_path)
+    assert mod.main(["--lock", str(lock)]) == 1
+    sortie = capsys.readouterr().out
+    assert "R5" in sortie, sortie
+    assert "introuvable" in sortie, sortie
 
 
 def test_cli_json_est_parseable(tmp_path: Path) -> None:
@@ -314,15 +400,21 @@ def test_r7_signale_un_epinglage_contredit() -> None:
     assert "1.25.0" in errors[0]["detail"]
 
 
-def test_un_verrou_sans_empreintes_ne_produit_pas_de_verdict_de_derive() -> None:
-    """Un verrou qui ne declare pas ses sources n'est compare a rien."""
+def test_un_verrou_sans_empreintes_bloque_le_verdict() -> None:
+    """Un verrou qui ne declare pas ses sources n'est compare a rien : il bloque.
+
+    L'absence d'empreinte est une **verification absente**, pas une
+    verification reussie : le generateur du depot (`check_lock`) tranche
+    deja dans ce sens. C'est l'arbitrage « note ou erreur » de la revue
+    NanoClaw du 2026-12-17, tranche en faveur de l'erreur.
+    """
     pinned, recorded, requirements, current, exempt = _fixture(
         "geopandas>=1.0\n", "geopandas==1.0.0\n", recorded=None
     )
     verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
-    assert verdict["errors"] == []
-    notes = {entry["rule"] for entry in verdict["notes"]}
-    assert "N3" in notes
+    rules = {entry["rule"] for entry in verdict["errors"]}
+    assert "N3" in rules
+    assert verdict["warnings"] == []
 
 
 def test_la_derive_se_measure_de_bout_en_bout_sur_un_dossier_temporaire(
@@ -385,23 +477,110 @@ def test_le_verdict_de_derive_du_verrou_commite_est_calcule() -> None:
         assert entry["rule"] and entry["summary"] and entry["detail"]
 
 
-def test_un_verrou_sans_empreintes_declenche_la_note_qui_le_dit() -> None:
-    """Une en-tete absent ou mal forme : le verdict est vide, la note le dit.
+def test_un_verrou_sans_empreintes_declenche_l_entree_qui_le_dit() -> None:
+    """Une en-tete absent ou mal forme : l'etat n'est pas verifie, il bloque.
 
     Le garde compare le verrou a ses sources **par les empreintes qu'il
     enregistre**. S'il n'en enregistre aucune, il n'a rien a comparer : le
-    verdict de derive est vide. Le vide ne doit pas se lire comme une derive
-    mesuree et saine -- la note N3 le dit, dans les deux cas d'en-tete
-    (absente, ou presente mais mal formee).
+    verdict de derive ne peut pas etre etabli. L'entree N3 le dit, dans les
+    deux cas d'en-tete (absente, ou presente mais mal formee), et elle
+    **bloque** : un `OK` lairait lire une verification absente comme une
+    verification reussie.
     """
     for entete in (
         "# requirements-learning.txt\ngeopandas==1.0.0\n",
         "# requirements-learning.txt sha256 : pas-un-empreinte\ngeopandas==1.0.0\n",
     ):
         verdict = mod._drift_verdict(entete, {})
-        assert verdict["errors"] == []
         assert verdict["warnings"] == []
-        notes = {entree["rule"] for entree in verdict["notes"]}
-        assert "N3" in notes, f"la note N3 manque pour l'en-tete {entete!r}"
-        note = [entree for entree in verdict["notes"] if entree["rule"] == "N3"][0]
-        assert "n'est donc pas mesuree" in note["detail"]
+        rules = {entree["rule"] for entree in verdict["errors"]}
+        assert "N3" in rules, f"l'entree N3 manque pour l'en-tete {entete!r}"
+        entree = [e for e in verdict["errors"] if e["rule"] == "N3"][0]
+        assert "n'est donc pas mesuree" in entree["detail"]
+
+
+# --- Les formes que la revue NanoClaw du 2026-12-17 a signalees ---------
+
+
+def test_r7_signale_un_epinglage_hors_des_bornes() -> None:
+    """Les bornes du fichier d'exigences contraignent l'epinglage du verrou.
+
+    R7 ne voyait que les `==` (5 exigences sur 107) : `numpy>=1.24,<2.0`
+    face a `numpy==2.1.0` ne produisait aucune regle. La comparaison porte
+    maintenant sur toutes les formes de specificateur.
+    """
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "numpy>=1.24,<2.0\n", "numpy==2.1.0\n", recorded={"requirements-learning.txt": "a" * 64}
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R7"]
+    assert errors, verdict
+    assert ">=1.24,<2.0" in errors[0]["detail"]
+    assert "2.1.0" in errors[0]["detail"]
+
+
+def test_r7_accepte_un_epinglage_dans_les_bornes() -> None:
+    """Le cas nominal des bornes : l'epinglage les respecte, aucune regle."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "numpy>=1.24,<2.0\n", "numpy==1.26.0\n", recorded={"requirements-learning.txt": "a" * 64}
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, current, exempt)
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R7"]
+    assert not errors, verdict
+
+
+def test_une_exigence_avec_extras_n_est_pas_invisible() -> None:
+    """Les **extras** sont un decor du nom : le paquet reste lisible.
+
+    `eth-tester[py-evm]>=0.13.0b1` etait une ligne non lue : R6 ne la
+    voyait pas, l'exigence etait invisible pour la regle.
+    """
+    requirements, unread = mod.parse_requirements_report(
+        "eth-tester[py-evm]>=0.13.0b1\n"
+    )
+    assert unread == []
+    assert requirements["eth-tester"] == ">=0.13.0b1"
+
+
+def test_une_ligne_non_lue_bloque_le_verdict() -> None:
+    """Une ligne que le parseur ne lit pas : R6 n'est pas mesuree sur elle.
+
+    C'est le cas muet : une exigence invisible ne peut pas etre declaree
+    satisfaite.
+    """
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "werkzeug==3.1.9\n", "werkzeug==3.1.9\n", recorded={"requirements-learning.txt": "a" * 64}
+    )
+    verdict = mod.classify_drift(
+        pinned,
+        recorded,
+        requirements,
+        current,
+        exempt,
+        unread=("eth-tester[py-evm]>=0.13.0b1",),
+    )
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R6"]
+    assert errors, verdict
+    assert "eth-tester" in errors[0]["detail"]
+
+
+def test_une_source_introuvable_bloque_le_verdict() -> None:
+    """Une source declaree introuvable : la derive n'est pas mesurable -> KO."""
+    pinned, recorded, requirements, current, exempt = _fixture(
+        "werkzeug==3.1.9\n", "werkzeug==3.1.9\n", recorded={"requirements-learning.txt": "a" * 64}
+    )
+    verdict = mod.classify_drift(pinned, recorded, requirements, {}, exempt)
+    errors = [entry for entry in verdict["errors"] if entry["rule"] == "R5"]
+    assert errors, verdict
+    assert "introuvable" in errors[0]["summary"]
+
+
+def test_une_politique_non_lue_est_nommee(tmp_path: Path) -> None:
+    """La politique de l'image fait partie du verdict : si elle n'est pas lue, on le dit."""
+    assert mod._policy_illisible(tmp_path / "politique-absente.json") is True
+    malformee = tmp_path / "politique.json"
+    malformee.write_text("{pas-du-json", encoding="utf-8")
+    assert mod._policy_illisible(malformee) is True
+    lisible = tmp_path / "politique-ok.json"
+    lisible.write_text("{}", encoding="utf-8")
+    assert mod._policy_illisible(lisible) is False
