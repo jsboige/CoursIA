@@ -883,7 +883,7 @@
     },
     {
       "test": "scripts/tests/test_check_quantconnect_notebook_freshness.py",
-      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "resolution": "racine"
     },
     {
