@@ -1643,6 +1643,12 @@ jobs:
       # remede que scripts/ci/pr_gate_missing.py importe (#30300) : oublier cette
       # ligne arrete la jambe gate-absent sur un ImportError, lu comme un
       # simple warning -- plus rien n'est etiquete tant qu'elle manque.
+      # #32688 : meme contrat pour scripts/ci/pr_gate_skip_token.py, le module
+      # PUR de detection du marqueur de saut de CI (sujet OU corps du message
+      # de tete) importe par pr_gate_missing.py -- il doit etre dans le
+      # sparse-checkout, sans quoi la jambe gate-absent retombe en ImportError.
+      # scripts/ci/pr_gate_missing_causes.py, la couche de PRESCRIPTION des
+      # causes, sortie de l'organe dans la meme PR : meme exigence.
       - name: Checkout sparse (gate-absent + tir-cadence organs)
         # if: always() -- la jambe tir (#15197) est elle-meme always() :
         # quand la re-aggregation echoue (garde NO-OP fail-closed
@@ -1660,7 +1666,9 @@ jobs:
         with:
           sparse-checkout: |
             scripts/ci/pr_gate_missing.py
+            scripts/ci/pr_gate_missing_causes.py
             scripts/ci/pr_gate_missing_texts.py
+            scripts/ci/pr_gate_skip_token.py
             scripts/ci/pr_gate_stale_sweep_tir.py
           sparse-checkout-cone-mode: false
           # #15197 voie (i) : mesure du taux de tir schedule. Ajouté sous
