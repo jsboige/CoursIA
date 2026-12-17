@@ -177,7 +177,10 @@ def test_un_lien_symbolique_vers_l_arbre_est_refuse(tmp_path: Path) -> None:
     racine = tmp_path / "arbre"
     racine.mkdir()
     lien = tmp_path / "lien"
-    lien.symlink_to(racine)
+    try:
+        os.symlink(str(racine), str(lien), target_is_directory=True)
+    except OSError as exc:  # Windows sans privilege de lien symbolique
+        pytest.skip(f"creation de lien symbolique refusee sur ce poste : {exc}")
     with pytest.raises(archive.DestinationDansLeDepot):
         archive.resoudre_destination(str(lien / "traffic"), racine)
 
@@ -493,6 +496,25 @@ def test_un_jeton_absent_donne_une_erreur_de_configuration(
     code = archive.main(["--archive-dir", str(tmp_path)])
     assert code == 2
     assert "GITHUB_TOKEN" in capsys.readouterr().err
+
+
+class _FabriqueApiRefusee(_FabriqueApiFausse):
+    """API factice dont le premier point est refusé par GitHub."""
+
+    def vues_par_jour(self) -> list[dict]:
+        raise archive.ErreurApi("GET /traffic/views : HTTP 403")
+
+
+def test_une_api_refusee_rend_un_et_n_ecrit_rien(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    """Le chemin de sortie 1 : API refusée, rien n'est écrit."""
+    monkeypatch.setenv("GITHUB_TOKEN", "jeton-factice")
+    monkeypatch.setattr(archive, "TrafficApi", _FabriqueApiRefusee)
+    code = archive.main(["--archive-dir", str(tmp_path)])
+    assert code == 1
+    assert "403" in capsys.readouterr().err
+    assert not (tmp_path / archive.NOM_FICHIER).exists()
 
 
 def test_le_jeton_n_est_jamais_ecrit_sur_disque_ni_au_journal(

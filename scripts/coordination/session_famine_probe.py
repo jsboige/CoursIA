@@ -40,8 +40,8 @@ Application.
 
 Usage :
 
-    python scripts/session_famine_probe.py --hours 24
-    python scripts/session_famine_probe.py --hours 24 --json
+    python scripts/coordination/session_famine_probe.py --hours 24
+    python scripts/coordination/session_famine_probe.py --hours 24 --json
 """
 
 from __future__ import annotations
