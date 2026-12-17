@@ -114,6 +114,7 @@ def _search_tools(tmp_path, monkeypatch, oracle):
     state = ProofState(theorem_statement="trivial_true")
     st = SearchTools(state, target, kb=ProofKnowledgeBase(path=tmp_path / "kb.json"))
     st.search_leanexplore = lambda *args, **kwargs: "[]"
+    st._search_leanexplore_impl = lambda *args, **kwargs: "[]"
     return st
 
 

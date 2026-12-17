@@ -210,11 +210,14 @@ class ProofState:
     # Coordinator decided intractable in 139.7s with 0 SearchAgent payload.
     search_agent_consulted: bool = False
 
-    # #1453 (passe 34): budget de recherches par compilation. Compte les
-    # appels `search_mathlib_lemmas` (SearchTools) effectués depuis la dernière
-    # tentative de compilation ; plafonné à SEARCH_CAP_PER_COMPILE. Au-delà,
-    # l'outil refuse la recherche et le workflow (AgentExecutor, Critic et
-    # Coordinator) redirige le routage vers search en next_agent=tactic.
+    # #1453 (passe 34): budget de recherches Mathlib par compilation. Compte
+    # les appels des trois entrées de recherche (SearchTools.search_mathlib_lemmas,
+    # SearchTools.search_leanexplore, CoordinatorTools.search_mathlib_lemmas)
+    # effectués depuis la dernière tentative de compilation ; plafonné à
+    # SEARCH_CAP_PER_COMPILE. Partagé entre les SearchAgents concurrents d'un
+    # même ProofState (les crédits valent par compilation, pas par agent).
+    # Au-delà, les outils refusent la recherche et le workflow (AgentExecutor,
+    # Critic et Coordinator) redirige le routage vers search en next_agent=tactic.
     searches_since_compile: int = 0
 
     # B.8: Checkpoint support — save/restore state between phases

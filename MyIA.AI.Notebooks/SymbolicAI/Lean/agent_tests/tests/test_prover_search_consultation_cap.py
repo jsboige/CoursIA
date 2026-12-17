@@ -43,7 +43,7 @@ from prover.state import (  # noqa: E402
     SEARCH_CAP_PER_COMPILE,
     SorryContext,
 )
-from prover.tools import SearchTools, TacticTools  # noqa: E402
+from prover.tools import CoordinatorTools, SearchTools, TacticTools  # noqa: E402
 from prover.workflow import (  # noqa: E402
     AgentExecutor,
     ProofMessage,
@@ -73,6 +73,7 @@ def _search_tools(tmp_path, state):
     st = SearchTools(state, "", trace=trace,
                      kb=ProofKnowledgeBase(path=tmp_path / "kb.json"))
     st.search_leanexplore = lambda *a, **k: "[]"
+    st._search_leanexplore_impl = lambda *a, **k: "[]"
     return st, trace
 
 
@@ -310,6 +311,112 @@ def test_coordinator_director_without_director_wired_falls_to_search():
 
     assert sent.next_agent == "tactic"
     assert "search_cap_escalation" in trace.roles()
+
+
+# --- les trois entrees de recherche partagent le meme budget ---------------
+
+
+class _FakeLEClient:
+    """LeanExplore client hors ligne : rend un resultat et compte ses appels."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def search(self, query, limit, packages):
+        self.calls += 1
+        hit = MagicMock()
+        hit.name = "Nat.add_comm"
+        hit.source_text = "n + m = m + n"
+        hit.docstring = None
+        hit.module = "Mathlib"
+        hit.source_link = "https://example.invalid/Nat.add_comm"
+        resp = MagicMock()
+        resp.results = [hit]
+        resp.processing_time_ms = 1.0
+        return resp
+
+
+def test_search_leanexplore_consumes_and_refuses_at_cap(tmp_path, monkeypatch):
+    """P2 de la revue NanoClaw : search_leanexplore est expose au SearchAgent
+    et contournait le compteur ; il consomme et refuse au plafond."""
+    fake = _FakeLEClient()
+    monkeypatch.setattr("prover.tools._get_leanexplore_client",
+                        lambda *_a, **_k: (fake, True))
+    state = ProofState(theorem_statement="t")
+    trace = _Trace()
+    st = SearchTools(state, "", trace=trace,
+                     kb=ProofKnowledgeBase(path=tmp_path / "kb.json"))
+
+    for i in range(SEARCH_CAP_PER_COMPILE):
+        out = st.search_leanexplore(f"q{i}")
+        assert json.loads(out)
+    assert state.searches_since_compile == SEARCH_CAP_PER_COMPILE
+    assert fake.calls == SEARCH_CAP_PER_COMPILE
+
+    refused = st.search_leanexplore("q-final")
+    assert refused.startswith("SEARCH_BUDGET_EXHAUSTED")
+    assert fake.calls == SEARCH_CAP_PER_COMPILE
+    assert state.searches_since_compile == SEARCH_CAP_PER_COMPILE
+    assert "search_cap_refused" in trace.roles()
+
+
+def test_search_mathlib_lemmas_counts_leanexplore_once(tmp_path, monkeypatch):
+    """L'appel interne a LeanExplore depuis search_mathlib_lemmas ne consomme
+    qu'un credit (pas de double comptage)."""
+    fake = _FakeLEClient()
+    monkeypatch.setattr("prover.tools._get_leanexplore_client",
+                        lambda *_a, **_k: (fake, True))
+    state = ProofState(theorem_statement="t")
+    st = SearchTools(state, "", trace=_Trace(),
+                     kb=ProofKnowledgeBase(path=tmp_path / "kb.json"))
+
+    st.search_mathlib_lemmas("goal", use_lsp=False)
+
+    assert state.searches_since_compile == 1
+    assert fake.calls == 1
+
+
+def test_coordinator_search_consumes_and_refuses_at_cap(monkeypatch):
+    """P2 de la revue NanoClaw : CoordinatorTools.search_mathlib_lemmas
+    partage le budget et refuse au plafond sans rien chercher."""
+    fake = _FakeLEClient()
+    monkeypatch.setattr("prover.tools._get_leanexplore_client",
+                        lambda *_a, **_k: (fake, True))
+    state = ProofState(theorem_statement="t")
+    trace = _Trace()
+    ct = CoordinatorTools(state, "", trace=trace)
+
+    for i in range(SEARCH_CAP_PER_COMPILE):
+        out = ct.search_mathlib_lemmas(f"goal {i}")
+        json.loads(out)
+    assert state.searches_since_compile == SEARCH_CAP_PER_COMPILE
+    assert fake.calls == SEARCH_CAP_PER_COMPILE
+
+    refused = ct.search_mathlib_lemmas("goal-final")
+    assert refused.startswith("SEARCH_BUDGET_EXHAUSTED")
+    assert fake.calls == SEARCH_CAP_PER_COMPILE
+    assert state.searches_since_compile == SEARCH_CAP_PER_COMPILE
+    assert "search_cap_refused" in trace.roles()
+
+
+def test_coordinator_budget_is_shared_with_search_tools(tmp_path, monkeypatch):
+    """Coordinator et SearchAgent tirent du meme pot : 3 credits au total
+    entre les deux entrees."""
+    fake = _FakeLEClient()
+    monkeypatch.setattr("prover.tools._get_leanexplore_client",
+                        lambda *_a, **_k: (fake, True))
+    state = ProofState(theorem_statement="t")
+    st = SearchTools(state, "", trace=_Trace(),
+                     kb=ProofKnowledgeBase(path=tmp_path / "kb.json"))
+    ct = CoordinatorTools(state, "", trace=_Trace())
+
+    st.search_mathlib_lemmas("g1", use_lsp=False)
+    ct.search_mathlib_lemmas("g2")
+    st.search_leanexplore("g3")
+    assert state.searches_since_compile == SEARCH_CAP_PER_COMPILE
+    assert ct.search_mathlib_lemmas("g4").startswith("SEARCH_BUDGET_EXHAUSTED")
+    assert st.search_mathlib_lemmas("g5", use_lsp=False).startswith(
+        "SEARCH_BUDGET_EXHAUSTED")
 
 
 def test_other_agents_are_not_touched_by_the_guard():
