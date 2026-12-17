@@ -1480,7 +1480,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,c697090a,markd
 **Contribution de Lucas (TP2, PR #25530).**
 
 Cet exemple montre la construction complète d'un SCM à confondeur : `ability` (aptitude, atome de fond) cause à la fois `education` et `income`, sans aucune flèche directe `education → income`. Les deux premiers niveaux de l'échelle de Pearl s'y séparent : observer `education` prédit `income` (corrélation via le confondeur), mais forcer `education` ne transporte plus l'information — et un contrôle par la négation montre que `income` devient **indéterminé**, pas « faux ».",,,,,,,,fcd460b33512358c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,cb6a574f,markdown,fr,c9ff7e48a18d4687,"## 6. Synthèse — L'échelle de Pearl dans Tweety
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,cb6a574f,markdown,fr,370ef44973f66859,"## 6. Synthèse — L'échelle de Pearl dans Tweety
 
 | Niveau | Question | API Tweety | Opérateur mathématique |
 |--------|----------|------------|------------------------|
@@ -1497,7 +1497,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,cb6a574f,markd
 
 ### Limites honnêtes (borne intrinsèque du paradigme qualitatif)
 
-Le moteur causal de Tweety est **qualitatif** (booléen) : il ne calcule pas de probabilités numériques $P(y \mid do(x))$, mais décide si une conclusion *peut* / *doit* suivre causalement. Pour des estimations quantitatives (effets moyens, intervalles de confiance), il faudrait coupler le SCM à un estimateur bayésien ou à des données observationnelles (front-door / back-door adjustment). C'est une frontière de paradigme, pas un bug — le verdict SOTA est **SOTA-OK** pour le raisonnement qualitatif, avec cette borne explicite.
+Le moteur causal de Tweety est **qualitatif** (booléen) : il ne calcule pas de probabilités numériques $P(y \mid do(x))$, mais décide si une conclusion *peut* / *doit* suivre causalement. Pour des estimations quantitatives (effets moyens, intervalles de confiance), il faudrait coupler le SCM à un estimateur bayésien ou à des données observationnelles (front-door / back-door adjustment). C'est une frontière de paradigme, pas un bug — le moteur de Tweety reste l'outil de reference pour le raisonnement qualitatif, avec cette borne explicite.
 
 ### Pour aller plus loin
 - **[Notebook-pont — du graphe causal au do-calculus](../../Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb)** : l'armature formelle unifiée de Pearl (échelle + 3 règles du do-calculus) exécutée sur l'outil de référence `dowhy`, qui relie cette série à Infer-5, PyMC-5 et ICT-5.
@@ -1509,7 +1509,7 @@ Le moteur causal de Tweety est **qualitatif** (booléen) : il ne calcule pas de 
 
 ***
 
-*Notebook 11/12 de la série TweetyProject — capstone de synthèse sur le raisonnement causal (le pont Python/Tweety ⇄ Lean de Tweety-12 prolonge la série).*",,,,,,,,c9ff7e48a18d4687,,,,,,,,,,,,,,,
+*Notebook 11/12 de la série TweetyProject — capstone de synthèse sur le raisonnement causal (le pont Python/Tweety ⇄ Lean de Tweety-12 prolonge la série).*",,,,,,,,370ef44973f66859,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,56ee2b24,markdown,fr,0ee1d718e86771fb,"## 7. Aller plus loin — le même do-calculus, d'autres paradigmes
 
 Tweety traite la causalité en **logique propositionnelle** : `do(X)` y est *qualitatif* — un atome forcé, un SCM réécrit, une réponse vrai/faux. C'est idéal pour *voir* la différence entre `observe` et `do` sans se noyer dans les nombres, mais Tweety **ne chiffre pas** un effet causal (« de combien la probabilité de pluie change-t-elle ? ») ni ne lève quantitativement un paradoxe de Simpson. Les séries probabilistes du dépôt reprennent **exactement ce notebook** avec des distributions :
@@ -8019,12 +8019,12 @@ par ailleurs 17 des 20 problèmes multimodaux, tous en une fraction de seconde (
 - TweetyProject - [logics-ml module](https://tweetyproject.org/).
 - Port C#/.NET via IKVM - EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
 ",,,,,,,,273d73905b3ec3c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,2bdcd76a,markdown,fr,46fdb64eefbad454,"# Tweety-3 - Quantified Boolean Formulas en C#/.NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,2bdcd76a,markdown,fr,b6b3260945fb811c,"# Tweety-3 - Quantified Boolean Formulas en C#/.NET (port natif IKVM)
 
 > **Serie Tweety - port C#/.NET natif.**
 > Ce notebook exploite le module **`logics-qbf`** de [TweetyProject](https://tweetyproject.org) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
-> [IKVM](https://github.com/ikvm-refined/ikvm).
+> [IKVM](https://github.com/ikvmnet/ikvm).
 
 Navigation : [Tweety-2-Basic-Logics-Csharp](Tweety-02-Basic-Logics-CSharp.ipynb) (propositionnel) -
  [Tweety-03-Advanced-Logics-CSharp](Tweety-03-Advanced-Logics-CSharp.ipynb) (Description Logics) -
@@ -8055,9 +8055,9 @@ Cas d'usage classiques :
 Dans ce notebook on manipule :
 
 - les **parsers** : `QbfParser` (syntaxe prefixee `forall x. exists y. (x or y) and (!x or !y)`), `QdimacsParser` (format DIMACS quantifie QDIMACS standard), `QCirParser` ;
-- les **solveurs** : `NaiveQbfReasoner` (enumeration, sémantique de reference), `CaqeSolver`, `CadetSolver`, `QuteSolver`, `GhostQSolver` (solveurs concurrents specialises) ;
+- les **solveurs** : `NaiveQbfReasoner` (enumeration propositionnelle ; limites sur les formules quantifiees detaillees ci-dessous), `CaqeSolver`, `CadetSolver`, `QuteSolver`, `GhostQSolver` (solveurs concurrents specialises) ;
 - les **formules** : `ForallQuantifiedFormula`, `ExistsQuantifiedFormula` (syntaxe).
-",,,,,,,,46fdb64eefbad454,,,,,,,,,,,,,,,
+",,,,,,,,b6b3260945fb811c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,6104ea3f,markdown,fr,9dca421f94238614,"## 1 - Runtime IKVM : charger le module `logics-qbf`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -8163,7 +8163,7 @@ var phi = new ForallQuantifiedFormula(
     x);
 Console.WriteLine($""Formule QBF construite : {phi}"");
 Console.WriteLine($""Atomes de la formule : {string.Join("", "", phi.getAtoms())}"");",,,,,,,,ee6cb97ed2d9e516,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,11c80c3d,markdown,fr,fc524f1ceea31006,"## 3 - Comparaison des solveurs QBF
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,11c80c3d,markdown,fr,90ac717881e9b6ae,"## 3 - Comparaison des solveurs QBF
 
 Les solveurs QBF specialises utilisent des techniques avancees pour atteindre les performances
 requises sur les problemes industriels (model checking, planification) :
@@ -8174,13 +8174,13 @@ requises sur les problemes industriels (model checking, planification) :
   Combine la structure des solveurs CDCL modernes avec la quantification.
 - **`CadetSolver`** : CEGAR-based Dependency Learning. Apprend des dependances entre variables
   pour eliminer des quantificateurs redondants.
-- **`QuteSolver`** : Quantifier Tree Expansion (QE). Expansion recursive des quantificateurs
-  jusqu'a tomber sur une formule SAT.
+- **`QuteSolver`** : solveur QCDCL (apprentissage de contraintes pilote par les conflits),
+  avec apprentissage de dependances.
 
 La cellule suivante compare **ce qui s'execute ici** : le reasoner embarque sur les trois formules
 canoniques (avec leurs valeurs attendues verifiees a la main), des temoins qui bornent sa correction (propositionnel pur : reponses correctes ; des qu'un quantificateur apparait : reponse fausse), puis l'etat des quatre wrappers -
 les trois solveurs specialises sont des wrappers de binaires externes non fournis, leur
-`isInstalled()` rend `False` sur cette machine.",,,,,,,,fc524f1ceea31006,,,,,,,,,,,,,,,
+`isInstalled()` rend `False` sur cette machine.",,,,,,,,90ac717881e9b6ae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,8a857935,code,fr,50287e067c1072d2,"// Demonstration comparative : 3 formules canoniques x le reasoner embarque x les 4 wrappers externes.
 using org.tweetyproject.logics.qbf.reasoner;
 using org.tweetyproject.logics.qbf.syntax;
@@ -8238,34 +8238,23 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,f45a5ebd,markdown
 
 > Stubs **sans `throw`/`raise`** (convention C.1) : le notebook s'execute de bout en bout même non complete.
 ",,,,,,,,081a8067cc15f82b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,fce930ca,markdown,fr,ffdccc046154ee47,"### Exercice 1 - Verifier une formule QBF a 3 variables
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,fce930ca,markdown,fr,7a44e3f56db95a88,"### Exercice 1 - Verifier une formule QBF a 3 variables
 
-Construisez la formule QBF `forall x. exists y. exists z. (x or y) and (x or z) and (!y or !z)` et
-verifiez qu'elle est **insatisfiable** — la ligne du stub affiche `satisfiable : <valeur>` : le verdict du reasoner est `false`, mais le reasoner rend `false` des qu'un quantificateur apparait (cf. la cellule de comparaison) : son verdict ne prouve donc rien a lui seul. Quelle est l'intuition arithmetique ?
-(Indice : on peut choisir `y = x` et `z = x` pour tout `x` — la formule se réduit alors à `x ∧ ¬x`.)
+Construisez la formule QBF `forall x. exists y. exists z. (x or y) and (x or z) and (!y or !z)` et determinez son verdict. Pour chaque valeur possible de `x`, cherchez les affectations de `y` et `z` qui satisfont toute la matrice ; le quantificateur universel exige un temoin pour chacune des valeurs de `x`. La ligne du stub affiche `satisfiable : <valeur>`, mais la cellule de comparaison montre plusieurs formules quantifiees pour lesquelles `NaiveQbfReasoner` renvoie `false` : ce seul verdict ne constitue donc pas une preuve. Le commentaire du stub indique `false` comme verdict attendu : considerez-le comme une hypothese a verifier par cette enumeration.
 
-**Indice** : le parseur embarque echoue sur les prefixes quantifies (cf. la cellule de syntaxe) — construisez la formule par l'API (`ForallQuantifiedFormula` / `ExistsQuantifiedFormula`).
-",,,,,,,,ffdccc046154ee47,,,,,,,,,,,,,,,
+**Indice** : pour une valeur fixee de `x`, quelles contraintes sur `y` et `z` imposent les deux premieres clauses ? Le parseur embarque echoue sur les prefixes quantifies (cf. la cellule de syntaxe) : construisez la formule par l'API (`ForallQuantifiedFormula` / `ExistsQuantifiedFormula`).",,,,,,,,7a44e3f56db95a88,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,1a2ea1ac,code,fr,228c6a1e7db79d1f,"// TODO etudiant : theorie phi = forall x. exists y. exists z. (x or y) and (x or z) and (!y or !z)
 // (construire phi par l'API : le parseur echoue sur les prefixes quantifies - cf. la cellule de syntaxe)
 object satisfiable = null;   // TODO etudiant : bool (naive.query(vide, phi)) -- verdict attendu : false, la formule est insatisfiable
 Console.WriteLine($""phi_xyz = forall x. exists y. exists z. ... satisfiable : {satisfiable ?? ""Exercice a completer""}"");
 ",,,,,,,,228c6a1e7db79d1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,5188125b,markdown,fr,e5e274f0d84760f1,"### Exercice 2 - Comparer les solveurs sur une formule problematique
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,5188125b,markdown,fr,09cbca1dddf8e049,"### Exercice 2 - Comparer les solveurs sur une formule problematique
 
-Testez la formule `forall x1. forall x2. exists y1. exists y2. (x1 and y1) or (!x1 and y2) and (x2 or !y1) and (!x2 or y2)`
-avec les 4 solveurs (Naive, Caqe, Cadet, Qute). Sont-ils tous d'accord ?
+Etudiez la formule `forall x1. forall x2. exists y1. exists y2. ((x1 and y1) or ((!x1 and y2) and (x2 or !y1) and (!x2 or y2)))`. Les parentheses explicitent la precedence habituelle (`and` avant `or`) de la formule initiale. D'abord, etablissez son verdict par enumeration des affectations ; ensuite, comparez-le aux reponses des solveurs effectivement disponibles. Sont-ils tous d'accord ?
 
-**Indice** : la formule peut etre vue comme un petit **problème de planification conditionnelle** :
-selon les valeurs de x1, x2 (controleur), il existe y1, y2 (environnement) tel que certaines contraintes
-sont satisfaites. Reformulez mentalement avant de tester.
+**Indice** : enumerez les quatre couples de valeurs de `x1`, `x2` et, pour chacun, cherchez un couple temoin `y1`, `y2`. Distinguez une reponse effectivement calculee d'un solveur indisponible ou dont les reponses QBF ne sont pas fiables.
 
-**Indice 2** : `CaqeSolver`, `CadetSolver` et `QuteSolver` sont des wrappers de binaires externes, non
-embarqués : avec le chemin testé par la cellule de comparaison, leur `isInstalled` rend `false` dans
-l'exécution enregistrée (il rendrait `true` si les binaires étaient installés à ce chemin).
-`NaiveQbfReasoner` est le seul à répondre — mais ses réponses ne sont pas fiables sur les QBF : la
-cellule de comparaison le montre rendant `false` sur des formules attendues `TRUE`. La question
-« sont-ils tous d'accord ? » se lit donc d'abord comme : que peut répondre chacun ?",,,,,,,,e5e274f0d84760f1,,,,,,,,,,,,,,,
+**Indice 2** : `CaqeSolver`, `CadetSolver` et `QuteSolver` sont des wrappers de binaires externes, non embarques : avec le chemin teste par la cellule de comparaison, leur `isInstalled` rend `false` dans l'execution enregistree (il rendrait `true` si les binaires etaient installes a ce chemin). `NaiveQbfReasoner` est le seul a repondre — mais ses reponses ne sont pas fiables sur les QBF : la cellule de comparaison montre qu'il renvoie `false` sur certaines formules attendues `TRUE`. Le `4x bool` du commentaire du stub indique les quatre resultats a comparer si les quatre solveurs sont disponibles : un wrapper indisponible ne fournit pas de booleen. La question « sont-ils tous d'accord ? » se lit donc d'abord comme : que peut repondre chacun ?",,,,,,,,09cbca1dddf8e049,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,816cd121,code,fr,34b23a46a8132af0,"// TODO etudiant : theorie phi = forall x1. forall x2. exists y1. exists y2. (...) construite par l'API
 // (le parseur echoue sur les prefixes quantifies - cf. la cellule de syntaxe).
 // Verdict executable : naive.query(vide, phi). Les wrappers CaqeSolver, CadetSolver et QuteSolver
@@ -8274,25 +8263,22 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,816cd121,code,fr,
 object resultats4Solveurs = null;   // TODO etudiant : 4x bool (NaiveQbfReasoner.query, CaqeSolver, CadetSolver, QuteSolver)
 Console.WriteLine($""phi_xx_yy compare sur 4 solveurs : {resultats4Solveurs ?? ""Exercice a completer""}"");
 ",,,,,,,,34b23a46a8132af0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,12dc2f8a,markdown,fr,4ea0f78426633f6a,"### Exercice 3 - Model checking simplifie : la propriete AG(p -> EF q)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,12dc2f8a,markdown,fr,54bc556a5da219ad,"### Exercice 3 - Model checking simplifie : la propriete AG(p -> EF q)
 
-En logique temporelle CTL, la propriete `AG(p -> EF q)` signifie : *sur tous les chemins, a chaque etat,
-si p est vrai alors il existe un chemin futur ou q sera vrai*. Pour un modèle fini avec 2 etats (s0, s1)
-ou `p` est vrai en s0 et `q` est vrai en s1, cette formule est-elle satisfaite ?
+En logique temporelle CTL, `AG(p -> EF q)` signifie : sur tous les chemins, a chaque etat, si `p` est vrai alors il existe un chemin futur qui atteint un etat ou `q` est vrai (eventuellement l'etat courant). Considerez deux modeles a etats `s0` et `s1`, tous deux avec etat initial `s0` et les memes etiquettes : `s0 : p=true, q=false` ; `s1 : p=false, q=true`.
 
-Modelisez ca en QBF : soit `p_s0`, `p_s1` les valeurs de p dans chaque etat, `q_s0`, `q_s1` celles de q.
-Avec un unwinding de 2 pas, ecrivez la formule QBF equivalente et verifiez-la.
+- Modele A : transitions `s0 -> s1` et `s1 -> s1`.
+- Modele B : transitions `s0 -> s0` et `s1 -> s1`.
 
-**Indice** : le parseur embarque echoue sur les prefixes quantifies (cf. la cellule de syntaxe) --
-construisez la formule par l'API (`ForallQuantifiedFormula` / `ExistsQuantifiedFormula`), du schema
-`forall s. (p_s -> exists t. (transition_s_t and q_t))`, puis demandez le verdict a `naive.query(vide, phi_AG)`.
-",,,,,,,,4ea0f78426633f6a,,,,,,,,,,,,,,,
+Les relations de transition sont totales dans les deux modeles. La propriete a-t-elle la meme valeur dans les deux ? Depuis `s0`, determinez les etats accessibles ; pour chacun ou `p` est vrai, determinez si un etat etiquete `q` est accessible, en zero ou plusieurs transitions. Distinguez ainsi les etats examines par `AG` du chemin existentiel de `EF`.
+
+**Indice** : les etiquettes seules ne definissent pas le modele ; il faut encoder aussi l'etat initial et la relation de transition. Le stub laisse a l'etudiant la construction de `phi_AG` et un appel a `naive.query` : il ne fournit pas de reduction CTL vers QBF. La cellule de comparaison montre des exemples de formules quantifiees pour lesquels `NaiveQbfReasoner` renvoie `false` : servez-vous du calcul manuel de CTL pour etablir les verdicts, pas de ce reasoner comme oracle.",,,,,,,,54bc556a5da219ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,394f576a,code,fr,b9343122539d5c29,"// TODO etudiant : phi_AG sur 2 etats avec p_s0=true, q_s1=true, construite par l'API
 // (ForallQuantifiedFormula / ExistsQuantifiedFormula) puis verifiee par naive.query(vide, phi_AG).
 object agResult = null;   // TODO etudiant : bool (naive.query(vide, phi_AG))
 Console.WriteLine($""AG(p -> EF q) sur modele 2 etats : {agResult ?? ""Exercice a completer""}"");
 ",,,,,,,,b9343122539d5c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,24f9e6dc,markdown,fr,fb82b263bba48157,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,24f9e6dc,markdown,fr,fa5c52d04d2cb661,"***
 
 ## Conclusion
 
@@ -8315,38 +8301,34 @@ formule logique, evitant la combinatoire exponentielle du model checking naif.
 
 QBF est PSPACE-complet, donc aucun solveur ne domine sur toutes les instances :
 
-- `NaiveQbfReasoner` (enumeration) sert de **reference semantique** - correct mais exponentiel.
+- `NaiveQbfReasoner` enumere les affectations propositionnelles, mais sa reponse devient non fiable des qu'un quantificateur apparait (cf. cellule de comparaison) : ce notebook ne l'emploie pas comme reference semantique.
 - `CaqeSolver` (CAQE) - conflict-driven, robuste sur les problemes structurellement proches de SAT.
 - `CadetSolver` - CEGAR + dependency learning, specialise sur les formules avec beaucoup de quantificateurs.
-- `QuteSolver` - expansion recursive, efficace sur les formules ou les quantificateurs peuvent etre elimines.
+- `QuteSolver` - QCDCL avec apprentissage de dependances.
 
 Sur les benchmarks QBFEVAL (concours annuel de solveurs QBF), les performances varient d'un facteur 100x
 selon la structure du probleme.
 
-### Etat mesure du port sous IKVM 8.15.0
+### Etat du port sous IKVM 8.15.0
 
-Sous le pin courant (**8.15.0** depuis le 2026-11-13, re-execution complete de ce carnet), la DLL
-`org.tweetyproject.tweety-qbf.dll` **expose bien** son API (5 525 types dont 274 sous
-`org.tweetyproject.logics.*`, compte mesure sous le pin 8.14.0 d'alors) : l'ancien diagnostic
-""0 type expose, bug IKVM 8.15"" decrivait les shades d'avant le rebuild C190 sous une 8.15 alors
-defaillante (cf. #5261) ; la re-execution sous 8.15.0 ne le reproduit pas.
-Ce carnet execute reellement : l'analyse des matrices PL plates, la construction
+Sous le pin courant (**8.15.0**), la DLL `org.tweetyproject.tweety-qbf.dll` expose son API
+(5 525 types dont 274 sous `org.tweetyproject.logics.*`, compte mesure sous le pin 8.14.0).
+Ce carnet execute : l'analyse des matrices PL plates, la construction
 programmatique des QBF (`ForallQuantifiedFormula` / `ExistsQuantifiedFormula`),
 et les requetes du reasoner embarque.
 
-Trois frontieres restent ouvertes, mesurees et documentees dans la cellule d'etat :
+Trois frontieres restent ouvertes :
 
 1. **Prefixes quantifies au parseur** : `QbfParser` echoue sur `""forall x. ...""` (action semantique) ;
    la construction programmatique est la voie fiable.
 2. **`NaiveQbfReasoner` faux des qu'un quantificateur apparait** : deux defauts a la source
    chez Tweety (permutations de substitution dedupliquees par `HashSet`, ensembles de variables
-   quantifiees mutables partages) - la cellule de comparaison le demontre : temoins
+   quantifiees mutables partages) - la cellule de comparaison le montre : temoins
    propositionnels corrects, puis reponse fausse des la triviale `exists a. a` et sur les trois
    formules canoniques. Corriger requiert un patch upstream.
 3. **Solveurs externes** : `CaqeSolver` / `CadetSolver` / `QuteSolver` / `GhostQSolver` sont des
-   wrappers de binaires (CAQE Rust, CADET, QUTE, GhostQ) non embarques - pattern
-   RECOVERABLE-USER-HAND : compiler/installer le binaire voulu puis passer son chemin au
-   constructeur.
+   wrappers de binaires (CAQE Rust, CADET, QUTE, GhostQ) non embarques : compiler ou installer
+   le binaire voulu, puis passer son chemin au constructeur.
 
 ### References
 
@@ -8354,13 +8336,13 @@ Trois frontieres restent ouvertes, mesurees et documentees dans la cellule d'eta
   Information and Computation, 117(1), 12-18.
 - Janota, M., Marques-Silva, J. (2015). *Solving QBF by Clause Selection*. IJCAI'15.
 - QBFEVAL - [QBF Solver Evaluation Portal](https://www.qbflib.org/index_eval.php).
-- TweetyProject - [logics-qbf module](https://tweetyproject.org/api/qbf/).
+- TweetyProject - [logics-qbf module](https://tweetyproject.org/javadoc/org/tweetyproject/logics/qbf/reasoner/package-summary.html).
 - Port C#/.NET via IKVM - EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
 
 ***
 
 > Carnet issu de l'EPIC #4667.
-",,,,,,,,fb82b263bba48157,,,,,,,,,,,,,,,
+",,,,,,,,fa5c52d04d2cb661,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m572265,markdown,fr,db103e7127dd8eaa,"# Tweety-4 — Argumentation structurée ASPIC+ en C#/.NET (port natif IKVM)
 
 > **Série Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
@@ -15834,7 +15816,7 @@ var vafExo4 = new VAF();
 // vafExo4.AddAttack(""a"",""b""); vafExo4.AddAttack(""b"",""c""); vafExo4.AddAttack(""c"",""a"");
 Show(""Exo4"", ""Exercice a completer : VAF 3-valeurs cyclique (quel ordre maximise le grounded ?)"");
 ",,,,,,,,0234f7af5fbe471a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,1c1b83ab,markdown,fr,f2159d6ae6492c39,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,1c1b83ab,markdown,fr,a2b6171087715d42,"## Conclusion
 
 Ce jumeau C# a presente les **4 extensions principales** du cadre de Dung, reimplementation from-scratch du twin Python jpype/Tweety JVM.
 
@@ -15856,10 +15838,10 @@ Ce jumeau C# a presente les **4 extensions principales** du cadre de Dung, reimp
 
 La tranche 1 ci-dessus reimplante ADF / SetAF / EAF / VAF **from-scratch** (BCL .NET). La tranche 2 branche la **librairie Java Tweety** cote C# via le pont **IKVM** (runtime Java 8 pour .NET), sur le gabarit de [Tweety-6](Tweety-06-Structured-Argumentation-CSharp.ipynb) :
 
-- **Dung = SOTA-OK** : le reasoner reel Tweety (`SimpleGroundedReasoner`) calcule l'extension fondee `{a,c}` sur la theorie `a->b, b->c` — algorithme du moteur, pas reimplementation.
-- **ADF = librairie chargee (SOTA-OK sur la syntaxe)** : le module `arg.adf` (125 types : 15 conditions d'acceptation + 59 types de reasoner SAT) est atteignable depuis C# via le shade fat `conditional-logics.dll`.
-- **Reasoner ADF SAT = RECOVERABLE-MACHINE (#10411)** : les semantiques ADF (fondee/complete/stable) exigent un `IncrementalSatSolver` **natif** (minisat/picosat/lingeling via `java.library.path`) — meme pre-requis que le jumeau Python (Tweety-1-Setup -> `NATIVE_LIBS_DIR`). Sonde firsthand sous IKVM : `UnsatisfiedLinkError` (backend natif non binde).
-- **Modules absents = RECOVERABLE-MACHINE (#10411)** : `bipolar` / `setaf` / `weighted` / `social` / `extended` ne sont dans **aucun** DLL commite ; leur shade exige la recette `dotnet-build/` (Maven + JDK17 + `~/.m2`).
+- **Dung** : le reasoner Tweety (`SimpleGroundedReasoner`) calcule l'extension fondee `{a,c}` sur la theorie `a->b, b->c` — algorithme du moteur, pas reimplementation.
+- **ADF = librairie chargee** : le module `arg.adf` (125 types : 15 conditions d'acceptation + 59 types de reasoner SAT) est atteignable depuis C# via le shade fat `conditional-logics.dll`.
+- **Reasoner ADF SAT indisponible sous IKVM** : les semantiques ADF (fondee/complete/stable) exigent un `IncrementalSatSolver` **natif** (minisat/picosat/lingeling via `java.library.path`) — meme pre-requis que le jumeau Python (Tweety-1-Setup -> `NATIVE_LIBS_DIR`). Sonde sous IKVM : `UnsatisfiedLinkError` (backend natif non binde).
+- **Modules absents** : `bipolar` / `setaf` / `weighted` / `social` / `extended` ne sont dans **aucun** DLL commite ; leur shade exige la recette `dotnet-build/` (Maven + JDK17 + `~/.m2`).
 
 *« From scratch c'est bien, lib vs lib c'est encore mieux ! »*
 
@@ -15868,7 +15850,7 @@ La tranche 1 ci-dessus reimplante ADF / SetAF / EAF / VAF **from-scratch** (BCL 
 ***
 
 > Carnet issu de l'EPIC #3801.
-",,,,,,,,f2159d6ae6492c39,,,,,,,,,,,,,,,
+",,,,,,,,a2b6171087715d42,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb,166a1b7b,markdown,fr,483e778d39d91127,"# Sémantiques de Classement et Argumentation Probabiliste
 
 **Navigation**: [← Tweety-7-Extended-Frameworks](Tweety-07-Extended-Frameworks-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-8-Agent-Dialogues →](Tweety-08-Agent-Dialogues-Python.ipynb) | [Tweety-7bc (C#)](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb)
@@ -20438,22 +20420,22 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ip
 La lib Tweety retrouve **exactement** la contradiction que le moteur from-scratch de la section 3 avait identifiee : `b => d` et `a => !d` s'attaquent mutuellement (rebuttal sur la conclusion `d`). L'extension fondee exclut les deux arguments attaques et ne retient que ce qui est incontestable (`b`, `c`, et l'argument `b,c => a` qui n'est attaque par personne). Les extensions preferree et stable exposent les deux mondes possibles : soit `b => d` survit, soit `a => !d`.
 
 **Parite tenue** : le moteur pedagogique ecrit a la main (tranche 1) et le moteur de production (tranche 2) s'accordent. C'est ce cross-check qui justifie d'avoir les deux : le from-scratch enseigne le *comment*, la lib Tweety valide le *quoi* et confirme que notre implementation manuelle n'a pas de bug. Le jumeau Python (Tweety-6, section 4.2) obtient le meme resultat via jpype ; les trois chemins (from-scratch C#, IKVM C#, jpype Python) convergent.",,,,,,,,78c732fde15a976e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,6d8fd12b,markdown,fr,2b83b492e9c6b5de,"## 7. Tranche 2 : Frameworks etendus via IKVM / lib Tweety reelle
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,6d8fd12b,markdown,fr,3071e833cece3a9c,"## 7. Tranche 2 : Frameworks etendus via IKVM / lib Tweety reelle
 
-**Prong B** (#3801, RECOVERABLE-LOCAL via IKVM 8.14 + JDK 17) : la **tranche 1** a implemente les 4 extensions
+**Prong B** (#3801, via IKVM 8.14 + JDK 17) : la **tranche 1** a implemente les 4 extensions
 from-scratch (ADF, SetAF, EAF, VAF) en BCL .NET pur, pour des raisons pedagogiques (lecture du code, comprehension
 des algorithmes grounded labelling / reinstatement / value-preference). Mais la **lib Tweety reelle** (Brewka 2024)
 expose deja ces frameworks avec les memes semantiques + extensions avancees (FlattenBased, Recursive,
 SimpleAdmissible, etc.). Cette **tranche 2** charge la DLL `org.tweetyproject.tweety-7a.dll` (compilee via IKVM 8.14
 a partir des sources Tweety 1.19) et execute les memes exemples pour valider la **parite comportementale**.
 
-**Gabarit** : [Tweety-6 ASPIC+ tranche 2 IKVM](Tweety-06-Structured-Argumentation-CSharp.ipynb) (PR #10385, SOTA-OK). Meme pattern : `Assembly.LoadFrom`
+**Gabarit** : [Tweety-6 ASPIC+ tranche 2 IKVM](Tweety-06-Structured-Argumentation-CSharp.ipynb) (PR #10385). Meme pattern : `Assembly.LoadFrom`
 + `using org.tweetyproject.arg.<famille>.syntax;`.
 
-**Verdict SOTA-OK** : la lib Tweety est un outil canonique reconnu par la communaute (ArgSem 2024), installee
-localement (pas de workaround degrade, regle F respectee), et les solveurs invoques sont les **vrais**
+La lib Tweety est un outil canonique reconnu par la communaute (ArgSem 2024), installee
+localement ; les solveurs invoques sont les
 `SimpleGroundedReasoner` / `SimpleWeightedGroundedReasoner` / `IssReasoner` du moteur, pas des reimplementations jouet.
-",,,,,,,,2b83b492e9c6b5de,,,,,,,,,,,,,,,
+",,,,,,,,3071e833cece3a9c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,a53a026c,markdown,fr,8e82a5d7f6951432,"### 7.1 Bibliotheques mises a disposition
 
 La DLL `org.tweetyproject.tweety-7a.dll` agrege les sous-modules argumentatifs qui compilent en
@@ -26998,7 +26980,7 @@ La cellule précédente calcule elle-même la distribution jointe, sans passer p
 Le même bloc mesure le moteur sur ce domaine élargi : les 2^24 mondes dépassent la capacité `(200000L, 200000L)`, le reasoner bascule donc en régime aléatoire — mais ici les tirages valides sont rares devant les mondes valides (`r` très petit), les doublons sont peu nombreux (moins de 1 %), la masse totale reste proche de 1, et la colonne renormalisée par cette masse s'écarte de la référence de l'ordre du centième : dans ce régime, c'est la fluctuation d'échantillonnage qui domine, pas le défaut de normalisation. Ce défaut n'est pas une fatalité uniforme : il s'aggrave quand `r` grandit.
 
 Enfin, `SimpleSamplingMlnReasoner(0.01, 1000)` n'est pas une alternative sur ce réseau, et pour une raison plus grave qu'une imprécision. Sa source accumule la masse satisfaite dans un `long`, alors que le poids maximal d'un monde vaut ici `e^48 ≈ 7×10^20` — au-delà de `Long.MAX_VALUE` (≈ 9.22e18). Le numérateur sature et l'estimation s'effondre d'un facteur de l'ordre du centième. Le témoin est net : `Smokes(anna)` est un fait strict, vrai dans tout monde valide, et l'échantillonneur lui attribue la même valeur dégradée qu'aux autres atomes. Sur le réseau à trois personnes, ce poids maximal (`e^30`) tient dans un `long` : l'estimateur y fluctue simplement. L'exercice 1 fait refaire ce calcul au moteur.",,,,,,,,7f1def8d4559fccd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb,78aed3a7,markdown,fr,bdf8a0859f801ce0,"# Argumentation Abstraite : Grounded Extension - Pont Python/Tweety <=> Lean
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb,78aed3a7,markdown,fr,c08b7e85a1fb2f32,"# Argumentation Abstraite : Grounded Extension - Pont Python/Tweety <=> Lean
 
 **Navigation** : [<- Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb)
 
@@ -27020,7 +27002,8 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.
 
 > **Note de parite cross-langage.** Ce notebook est un **pont pedagogique** entre l'implementation **TweetyProject Java certifiee** (utilisee comme oracle de reference) et le lake **Lean 4** `argumentation_lean/` qui formalise la meme theorie. Le notebook **Tweety-05b-Argumentation-Lean.ipynb** (deja en repo) execute la partie Lean en kernel `lean4-wsl`. Ce notebook-ci utilise **uniquement Python+jpype1** pour rester executable sur toute machine qui a les JARs et le JDK portable.
 
-> **Verdict SOTA.** La lib noyau utilisee est **TweetyProject 1.30** (paquet `org.tweetyproject.arg.dung`) - c'est la **lib de reference canonique** de la communaute argumentation. Aucun workaround degrade : on interroge directement `SimpleGroundedReasoner` qui implemente l'algo de Dung 1995. Axes 1-6 (sota-not-workaround.md) : **(1)** binding .NET natif `IKVM` aurait exige un wrapping .NET -> JAR via IKVM, hors-scope ; **(2)** `P/Invoke` N/A (Tweety = Java) ; **(3)** CLI `Process.Start` N/A (lib JVM, pas binaire externe) ; **(4)** `IKVM` pont Java : les JARs sont deja en JVM, pas besoin de pont ; **(5)** `PythonNet` : N/A car `jpype1` est deja le pont Python-JVM canonique ; **(6)** **lib differente a role equivalent** : aucune lib Python n'implemente les 6+ semantiques de Dung avec le meme niveau de certification que Tweety. **Verdict final = SOTA-OK**.",,,,,,,,bdf8a0859f801ce0,,,,,,,,,,,,,,,
+> **Librairie de reference.** La lib noyau utilisee est **TweetyProject 1.30** (paquet `org.tweetyproject.arg.dung`) - c'est la **lib de reference canonique** de la communaute argumentation. On interroge directement `SimpleGroundedReasoner`, qui implemente l'algo de Dung 1995. Le pont Python-JVM est `jpype1` ; aucune lib Python n'implemente les 6+ semantiques de Dung avec le meme niveau de couverture que TweetyProject.
+",,,,,,,,c08b7e85a1fb2f32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb,4cc423c2,markdown,fr,6e8e0430336e5ed6,"## Initialisation JVM Tweety + Outils Externes
 
 Cette cellule suit le **pattern du notebook Tweety-5** (deja merge) pour demarrer la JVM et charger les JARs. Le pattern `tweety_init.py` exige un `cwd == ArgumentAnalysis/`, donc on inline la detection (identique au notebook fonctionnel).",,,,,,,,6e8e0430336e5ed6,,,,,,,,,,,,,,,
