@@ -178,6 +178,7 @@ classify = _pur.classify
 classify_checks = _pur.classify_checks
 classify_dwell = _pur.classify_dwell
 classify_legs = _pur.classify_legs
+classify_population_tronquee = _pur.classify_population_tronquee
 classify_unreadable = _pur.classify_unreadable
 
 #: Le choix de la base est **partage** par le mode PR et le mode run : il vit
@@ -473,7 +474,18 @@ def analyse(
     if not sha:
         raise RuntimeError(f"PR {pr} : tete introuvable")
 
-    legs = fold_latest(read_check_runs(sha))
+    # La population des check-runs peut etre **tronquee** a la borne de
+    # lecture : les check-runs non lus peuvent porter le rouge. La troncature
+    # est **declaree** (elle porte les check-runs lus), jamais absorbée en
+    # silence : une population partielle ne se lit pas comme une population
+    # entiere (revue du coordinateur sur #32409, 2026-12-17).
+    population = ""
+    try:
+        check_runs = read_check_runs(sha)
+    except _checks.PopulationTronquee as exc:
+        check_runs = list(exc.runs)
+        population = str(exc)
+    legs = fold_latest(check_runs)
     reds = {
         name: leg
         for name, leg in legs.items()
@@ -624,6 +636,11 @@ def analyse(
             classification.insert(
                 0, classify_unreadable(job["name"], job["raison_illisible"])
             )
+    # Une population de check-runs tronquee sort en `inconnu` : les
+    # check-runs non lus peuvent porter le rouge, donc la population lue ne
+    # prouve ni l'absence ni la presence d'un echec.
+    if population:
+        classification.insert(0, classify_population_tronquee(population))
 
     replay: dict[str, list[str]] = {}
     if with_replay:
@@ -662,6 +679,10 @@ def analyse(
         "base_verdict": base_verdict,
         "base_read_errors": base_read_errors,
         "base_lecture": "incomplete" if base_read_errors else "lisible",
+        "population_check_runs": {
+            "tronquee": bool(population),
+            "raison": population,
+        },
         "classification": classification,
         "counts": summarize(classification),
         "replay": replay,

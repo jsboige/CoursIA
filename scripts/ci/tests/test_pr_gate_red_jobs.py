@@ -128,6 +128,55 @@ def test_une_base_tronquee_ne_rend_aucun_verdict():
     assert erreurs and "tronque" in erreurs[0]
 
 
+def test_le_budget_de_jobs_rouges_est_declare():
+    """Au-dela du budget, ce qui reste dehors est **declare**.
+
+    Le budget des jobs rouges n'est pas augmente : les journaux au-dela ne
+    sont pas lus. Mais leur silence ne vaut pas absence d'echec : la lecture
+    est declaree incomplete (revue du coordinateur sur #32409, 2026-12-17 :
+    « sept jobs rouges sur la base, six journaux lisibles sans le test T,
+    septieme portant T »).
+    """
+    erreurs: list[str] = []
+
+    class Lectures:
+        REPO = "jsboige/CoursIA"
+
+        @staticmethod
+        def read_run_jobs(run_id):
+            return [_job(i, "failure") for i in range(1, 8)]
+
+        @staticmethod
+        def read_job_log(job_id):
+            if job_id == 1007:
+                # Le septieme job porte le test T : il ne doit pas etre lu.
+                raise AssertionError("le job hors budget ne doit pas etre lu")
+            return "FAILED a.py::test_U - boom"
+
+    tests, verdict, _checks = jobs.run_evidence(Lectures(), 42, errors=erreurs)
+    assert tests == {"a.py::test_U"}
+    assert verdict is True, "le run a rendu un verdict : il reste lisible"
+    assert len(erreurs) == 1, erreurs
+    assert "hors budget" in erreurs[0], erreurs[0]
+
+
+def test_sans_canal_d_erreur_la_lecture_reste_incomplete():
+    """Sans canal d'erreur, le verdict rendu ne couvre pas les jobs non lus."""
+    class Lectures:
+        REPO = "jsboige/CoursIA"
+
+        @staticmethod
+        def read_run_jobs(run_id):
+            return [_job(i, "failure") for i in range(1, 8)]
+
+        @staticmethod
+        def read_job_log(job_id):
+            return "rien a signaler"
+
+    tests, verdict, _checks = jobs.run_evidence(Lectures(), 42)
+    assert verdict is False, "un verdict sans declaration couvrirait les jobs non lus"
+
+
 def test_l_organe_lit_les_pages_du_run(monkeypatch):
     """L'organe passe bien par la lecture paginee (et non par une page unique)."""
     pages: list[int] = []

@@ -22,7 +22,9 @@ cacher (revue du coordinateur sur #32409, 2026-12-17) :
 * la **lecture incomplete** de la base et la **troncature** de l'inventaire
   des jambes : une base dont une lecture candidate a echoue ne couvre pas
   la lecture perdue, et un inventaire tronque ne se lit pas comme un
-  inventaire complet.
+  inventaire complet ;
+* la **population des check-runs tronquee** : des check-runs non lus
+  peuvent porter le rouge, donc la population lue ne prouve rien.
 """
 from __future__ import annotations
 
@@ -78,6 +80,15 @@ def print_report(result: dict) -> None:
             "ATTENTION : lecture de la base INCOMPLETE — l'imputation "
             "« candidat » est suspendue : "
             + " ; ".join(result["base_read_errors"])
+        )
+    population = result.get("population_check_runs") or {}
+    if population.get("tronquee"):
+        # La population tronquee ne se lit pas comme une population entiere :
+        # des check-runs non lus peuvent porter le rouge.
+        print(
+            "ATTENTION : population des check-runs INCOMPLETE — des "
+            "check-runs non lus peuvent porter le rouge : "
+            + str(population.get("raison") or "")
         )
     if result.get("troncature"):
         print(f"ATTENTION : {result['troncature']}")

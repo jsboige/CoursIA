@@ -157,6 +157,17 @@ REMEDE_TRONCATURE = (
     "sur un inventaire tronque"
 )
 
+#: Le remede d'une **population de check-runs tronquee** : meme nature que
+#: l'inventaire tronque, autre population -- ici, ce sont des check-runs de
+#: la tete qui n'ont pas ete lus.
+REMEDE_POPULATION_TRONQUEE = (
+    "remede : la population des check-runs de la tete a depasse la borne de "
+    "lecture -- des check-runs non lus peuvent porter le rouge ; relire la "
+    "population entiere (`gh api repos/<repo>/commits/<sha>/check-runs "
+    "--paginate`) ; NE PAS conclure « rien a corriger » sur une population "
+    "tronquee"
+)
+
 
 def base_incomplete_reason(base_read_errors: list[str]) -> str:
     """La raison d'une base incomplete : la liste des lectures perdues.
@@ -501,6 +512,27 @@ def classify_tronque(leg_name: str, raison: str) -> dict:
         ),
         "remede": REMEDE_TRONCATURE,
         "cause": "inventaire_tronque",
+    }
+
+
+def classify_population_tronquee(raison: str) -> dict:
+    """Ligne de classification d'une population de check-runs **tronquee**.
+
+    Le verdict est ``inconnu`` : les check-runs non lus peuvent porter le
+    rouge, donc la population lue ne prouve ni l'absence ni la presence
+    d'un echec (revue du coordinateur sur #32409, 2026-12-17 : « retourne
+    silencieusement les dix pages meme si total_count indique une suite »).
+    """
+    return {
+        "test": "population des check-runs",
+        "kind": "check",
+        "verdict": "inconnu",
+        "raison": (
+            f"population des check-runs tronquee a la borne de lecture : "
+            f"{raison} -- des check-runs non lus peuvent porter le rouge"
+        ),
+        "remede": REMEDE_POPULATION_TRONQUEE,
+        "cause": "population_tronquee",
     }
 
 

@@ -156,6 +156,16 @@ def run_evidence(
     Un inventaire **tronque** (au-dela de la borne de lecture) ne rend aucun
     verdict : les jambes non lues peuvent porter l'echec, donc le silence du
     run ne prouve rien. La troncature est portee par `errors`.
+
+    Le **budget de jobs rouges** (`max_jobs`) a le meme contrat : la borne
+    reste, mais ce qu'elle laisse dehors est **declare**. Un run qui porte
+    plus de `max_jobs` job(s) rouge(s) voit ses journaux au-dela de la borne
+    non lus : leur silence ne vaut pas absence d'echec, et le verdict rendu
+    ne les couvre pas. La declaration est portee par `errors` -- c'est elle
+    qui fait passer le classement de « candidat » a « inconnu » (revue du
+    coordinateur sur #32409, 2026-12-17 : « sept jobs rouges sur la base,
+    six journaux lisibles sans le test T, septieme portant T, puis T sur la
+    PR » -- le test etait classe candidat sur une absence non etablie).
     """
     tronque: InventaireTronque | None = None
     try:
@@ -167,7 +177,21 @@ def run_evidence(
         errors.append(f"inventaire des jambes tronque : {tronque}")
     tests: set[str] = set()
     checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
-    for job in [job for job in jobs if (job.get("conclusion") or "") in RED][:max_jobs]:
+    rouges = [job for job in jobs if (job.get("conclusion") or "") in RED]
+    hors_budget = len(rouges) - max_jobs
+    if hors_budget > 0:
+        message = (
+            f"budget de jobs rouges atteint : {len(rouges)} jobs rouges, "
+            f"{max_jobs} lus, {hors_budget} hors budget -- le silence des jobs "
+            "non lus ne vaut pas absence d'echec"
+        )
+        if errors is not None:
+            errors.append(message)
+        else:
+            # Sans canal d'erreur, la lecture reste declaree incomplete : le
+            # verdict rendu ne couvre pas les jobs non lus.
+            verdict = False
+    for job in rouges[:max_jobs]:
         job_id = job.get("id")
         if not job_id:
             continue
