@@ -248,6 +248,22 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "1154 s), pas un etat de CoursIA qui derive a chaque ajout."
         ),
     ),
+    # Cryptography-05 (#32504, PR #32556) : la citation de l'audit de l'issue
+    # nº 2 du depot externe kzoacn/math porte le compte de modules que le
+    # critere 5 demande. Mesure d'un depot externe fige (revision 90fe9f2b),
+    # non recomptee par le carnet -- meme classe que HopfProblem ci-dessus.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb",
+        motif=re.compile(r"Kernel declaration audit passed for 522 modules"),
+        raison=(
+            "Citation verbatim de l'audit rapporte par l'auteur de l'issue nº 2 du "
+            "depot externe kzoacn/math (reconstruction independante, revision "
+            "90fe9f2b) : le chiffre est celui que le tiers publie sur ce depot "
+            "externe, le carnet ne le recompte pas et il ne derive pas avec "
+            "CoursIA ; le critere 5 de #32504 demande ce nombre. Motif etroit "
+            "(la ligne d'audit quotee) : toute reecriture re-signale l'occurrence."
+        ),
+    ),
     # Mesures de la page DarkSnail (EPIC #21310, PR #23302) : toutes decrivent
     # le depot externe sneed-and-feed/projectdarksnail tel que fige a la tete
     # 043c9d26 du 2026-10-29 (blobs cites dans la page de mesure). Ces nombres
