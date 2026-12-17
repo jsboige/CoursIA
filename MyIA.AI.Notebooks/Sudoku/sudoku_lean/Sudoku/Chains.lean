@@ -900,4 +900,45 @@ theorem witness_coloring_not_justified :
     chains_not_justified_of_solution skyW_compatible (by decide),
     chains_not_justified_of_solution skyW_compatible (by decide)⟩
 
+/-- Témoin simple_coloring — les portées : la maison pleine `{0, 1, 2}` porte le lien fort
+    sur la valeur `0`, et les paires `{0, 3}`, `{1, 3}` font de la case `3` une cible qui
+    voit les deux extrémités du chemin. -/
+def colWScopes : Scopes (Fin 4) := {({0, 1, 2} : Finset (Fin 4)), {0, 3}, {1, 3}}
+
+/-- Témoin simple_coloring — l'indice : la case `2` porte la valeur `2`, seule case fixée ;
+    elle n'est pas candidate pour `0`, donc seules `0` et `1` le sont dans la maison. -/
+def colWState : State (Fin 4) (Fin 3) := fun c => if c = 2 then some 2 else none
+
+/-- Témoin simple_coloring — la solution : `0, 1, 2, 2`. -/
+def colWSolution : Solution (Fin 4) (Fin 3) := fun c =>
+  if c = 0 then 0 else if c = 1 then 1 else 2
+
+/-- La solution du témoin simple_coloring respecte les portées et l'indice. -/
+theorem colW_compatible :
+    State.Compatible colWScopes colWState colWSolution := by
+  simp only [State.Compatible, IsSolution, AgreesWith, AllDistinctOn]; decide
+
+/-- Le lien fort `0 — 1` sur la valeur `0` (maison pleine `{0, 1, 2}`). -/
+theorem colW_link : StrongLink colWScopes colWState 0 0 1 := by
+  refine ⟨{0, 1, 2}, by decide, by decide, by decide, by decide, by decide, ?_, ?_⟩
+  · simp only [State.Candidate, IsPeer]; decide
+  · intro σ hσ
+    exact full_house_present σ ({0, 1, 2} : Finset (Fin 4)) 0 (by decide)
+      (hσ.1 ({0, 1, 2} : Finset (Fin 4)) (by decide))
+
+/-- Le chemin de liens forts `0 → 1` du témoin simple_coloring : un seul maillon, donc une
+    longueur paire — les deux couleurs d'une composante connexe. -/
+theorem colWPath : StrongLinkPath colWScopes colWState 0 0 [0, 1] :=
+  StrongLinkPath.cons colW_link (StrongLinkPath.single)
+
+/-- Le témoin simple_coloring s'applique : la case `3` voit les deux extrémités du chemin
+    `0 → 1` (longueur paire, statuts opposés), donc la valeur `0` est éliminée en `3` — et
+    elle y reste candidate avant le pas. -/
+theorem witness_coloring_fires :
+    (candidateBoard colWScopes colWState).cands 3 0 ∧
+      Justified colWScopes (candidateBoard colWScopes colWState) (Effect.elim 3 0) := by
+  refine ⟨Or.inr (by simp only [State.Candidate, IsPeer]; decide), ?_⟩
+  exact coloring_double_visibility_justified colWPath (by decide) (by decide)
+    (by simp only [IsPeer]; decide) (by simp only [IsPeer]; decide)
+
 end Sudoku
