@@ -87,6 +87,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_twin_parity import audit_index  # noqa: E402
 from twin_index_collision_verdict import (  # noqa: E402
+    ATTEST_NAME_RE,
     attestation_date,
     classify_ordinal_collisions,
     exit_code,

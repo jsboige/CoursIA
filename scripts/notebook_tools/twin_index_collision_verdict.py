@@ -2,39 +2,39 @@
 """La couche de VERDICT des collisions d'index twin-pairs (#26364, tranche T7).
 
 L'organe `scripts/notebook_tools/check_twin_index_collisions.py` lit les
-revisions avec git, affiche le rapport et rend le code de sortie du processus.
-Ce module ne lit RIEN : il recoit des registres, des listes de collisions ou
-des revendications DEJA lues et rend les structures de decision.
+révisions avec git, affiche le rapport et rend le code de sortie du processus.
+Ce module ne lit RIEN : il reçoit des registres, des listes de collisions ou
+des revendications DÉJÀ lues et rend les structures de décision.
 
-Ce que ce module decide
+Ce que ce module décide
 -----------------------
-* la regle de collision inter-revisions (`find_conflicts`) ;
+* la règle de collision inter-révisions (`find_conflicts`) ;
 * les inversions ordinal/date de tout-haut (`attestation_date`,
   `top_ordinal_inversions`, `ordinal_order_inversions`,
   `ordinal_date_inversion_reasons`) ;
-* la classification semantique ON-MAIN / MULTI-PR
+* la classification sémantique ON-MAIN / MULTI-PR
   (`classify_ordinal_collisions`) et le geste de correction
   (`ordinal_correction_gist`) ;
 * le verdict de la porte (`gate_verdict`, `exit_code`) ;
 * les verdicts OPEN-PR (`open_pr_reasons`) ;
-* les raisons portees par l'arbre de fusion (`merged_gate_reasons`).
+* les raisons portées par l'arbre de fusion (`merged_gate_reasons`).
 
 Ce qui reste dans l'organe
 --------------------------
-Les effets : l'appel a git (`registry_of_ref`, `registry_of_worktree`,
+Les effets : l'appel à git (`registry_of_ref`, `registry_of_worktree`,
 `merge_tree_sha`), la lecture du fichier de revendications (`--open-claims`),
 l'affichage et le code de sortie du processus.
 
-La purete du module
+La pureté du module
 -------------------
-Aucune lecture de fichier, aucun appel reseau, aucune ecriture, aucune lecture
+Aucune lecture de fichier, aucun appel réseau, aucune écriture, aucune lecture
 de l'horloge, aucune journalisation, aucun `print`, aucun `sys.exit`.
 `exit_code` calcule le contrat de sortie (0 ou 1) sans jamais terminer le
 processus : c'est l'organe qui rend ce code au shell.
 
 `open_pr_reasons` s'appuie sur `collisions_by_ordinal` du module
 `twin_open_claims`, qui est pure elle aussi (elle ne fait que lire des
-structures deja lues). La fleche est a sens unique : l'organe importe ce
+structures déjà lues). La flèche est à sens unique : l'organe importe ce
 module, ce module n'importe jamais l'organe.
 """
 
