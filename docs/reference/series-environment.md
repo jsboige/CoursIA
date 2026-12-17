@@ -1,5 +1,7 @@
 # Environnement des séries Search et SymbolicAI — installation et contrôle
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 > Issue : [#31231](https://github.com/jsboige/CoursIA/issues/31231).
 > Périmètre : les deux séries que les sujets de projet EPITA-IS renvoient —
 > `MyIA.AI.Notebooks/Search` et `MyIA.AI.Notebooks/SymbolicAI`.

@@ -1,5 +1,7 @@
 # Lean 4 Windows-native toolchain — UNBLOCK Lake build depuis MSYS
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 > **Statut (2026-08-07)** : procédure validée firsthand sur la machine
 > `po-2023` (Windows 11 Pro 10.0.26200, elan toolchain
 > `c:\Users\jsboi\.elan\toolchains\leanprover--lean4---v4.31.0-rc1\`).

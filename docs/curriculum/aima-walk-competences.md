@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 <!--
   FICHIER MANUEL — cartographie compétences du parcours pilote (issue #17982, étapes 1-2).
   Compagnon de docs/curriculum/aima-walk.md (EPIC #13844 Phase 2, #15807) : ce fichier

@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).
   Écrit à la main à partir de docs/transients/2026-09-02-curriculum-inventory.md : contrairement aux

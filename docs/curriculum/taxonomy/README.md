@@ -1,5 +1,7 @@
 # Taxonomie pédagogique
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 Cette taxonomie matérialise le nœud de série et les carnets de Compression, jumeaux C# compris (le carnet compagnon Lean reste dans sa sous-série distincte). Les carnets Python et leurs jumeaux C# n'ont pas de sous-série dans le catalogue. Elle part des concepts nommés dans les cellules de titre et d'exposé ; chaque rattachement pointe vers le chemin du carnet et son identifiant de cellule. Les UUID des concepts sont opaques et ne changent pas lorsque leurs chemins taxonomiques évoluent. La tranche pilote en déclarait sept ; la couverture de la série entière est décrite dans « Série Compression — tranche 4 ».
 
 Le format conserve les trois colonnes de repérage d'Argumentum : `path`, `decimal_path` et `depth`. La hiérarchie pédagogique réserve aussi les niveaux `example` et `exercise` sous le carnet ; ils ne sont pas peuplés à ce jour. Les prérequis relient chaque concept aux notions qu'il suppose, dans la série. Le validateur vérifie les références, les cellules, la couverture de chaque carnet déclaré, les prérequis inconnus et les cycles.
