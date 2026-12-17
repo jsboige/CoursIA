@@ -115,8 +115,9 @@ def adapt_panel_did_to_backdoor(differential_pretrend=0.0, n_pre=5):
     Parameters
     ----------
     differential_pretrend : float
-        0 = SUTA satisfaite ; != 0 = violation. Si != 0, l'estimation
-        DiD doit biaiser -- l'adaptateur rapporte ``DESACCORD`` attendu.
+        0 correspond aux tendances paralleles ; une valeur non nulle les
+        rompt et peut biaiser DiD. Le verdict compare les estimateurs entre
+        eux : leur accord ne garantit pas l'absence de biais.
     n_pre : int
         Periodes pre-traitement.
 
