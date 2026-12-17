@@ -31,6 +31,8 @@ from check_axiom_gate_coverage import (  # noqa: E402
     measure,
 )
 
+import check_axiom_gate_coverage as _organ  # noqa: E402
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _REF = os.environ.get("AXIOM_GATE_COVERAGE_REF", "origin/main")
 
@@ -739,4 +741,49 @@ class TestStrictExitCode:
     def test_strict_is_green_when_nothing_is_ungated(self, monkeypatch, capsys):
         self._fake(monkeypatch, [])
         assert self._run(["--check", "--strict", "--json", "--ref", "HEAD"]) == 0
+
+
+class TestGitIoIsBounded:
+    """Le cout git de l'organe est borne (#32583).
+
+    La jambe `Scripts Tests (CPU)` de la CI se faisait tuer par le watchdog
+    xdist apres 480 s de silence : les derniers 6 % de la suite -- les tests de
+    cet organe -- lisaient 194 workflows avec UN `git show` par fichier (465 s
+    mesurees le 2026-12-17) et relisaient 37 suppressions avec UNE marche
+    d'historique par chemin (249 s). Les deux lecteurs passent par UN `git
+    cat-file --batch` et UNE marche.
+
+    Ces deux tests ECHOUENT sur la forme d'avant (195 puis 75 processus git) et
+    PASSENT sur la forme d'apres (2 et 2) : le temoin est mecanique, il ne
+    depend d'aucun seuil de temps.
+    """
+
+    @staticmethod
+    def _count_git(monkeypatch):
+        calls = []
+        real_run = subprocess.run
+
+        def counting_run(cmd, *args, **kwargs):
+            if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "git":
+                calls.append([str(c) for c in cmd])
+            return real_run(cmd, *args, **kwargs)
+
+        monkeypatch.setattr(subprocess, "run", counting_run)
+        return calls
+
+    def test_workflow_bodies_are_read_in_one_batch(self, monkeypatch):
+        calls = self._count_git(monkeypatch)
+        bodies = _organ._workflow_bodies.__wrapped__(_REF)
+        if not bodies:
+            pytest.skip(f"no workflow visible at {_REF}")
+        assert len(calls) == 2, f"lectures non bornees : {calls[:4]}"
+        assert calls[1][:3] == ["git", "cat-file", "--batch"]
+
+    def test_deleted_dispatchers_walk_the_history_once(self, monkeypatch):
+        calls = self._count_git(monkeypatch)
+        entries = _organ.deleted_dispatchers.__wrapped__(_REF)
+        if not entries:
+            pytest.skip(f"no deleted dispatcher visible at {_REF}")
+        assert len(calls) == 2, f"marches non bornees : {calls[:4]}"
+        assert [c[1] for c in calls].count("log") == 1
 

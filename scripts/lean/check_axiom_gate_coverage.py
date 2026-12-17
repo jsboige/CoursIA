@@ -67,6 +67,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+# La lecture des blobs en un seul processus (`git cat-file --batch`) est un
+# organe partage : l'inventaire des regles CI l'utilisait deja, l'organe Lean
+# le consomme ici (les deux lectures coutaient 465 s et 249 s mesurees le
+# 2026-12-17 -- la jambe `Scripts Tests (CPU)` se faisait tuer par le
+# watchdog xdist apres 480 s de silence, #32583).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
+
+from git_batch_blobs import git_blob_contents, git_tree_entries  # noqa: E402
+
+#: Racine du depot : les lectures git y sont ancrees, pas au repertoire
+#: courant d'appel.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
 WORKFLOWS_DIR = ".github/workflows"
 GATE_FILENAME = "lean-axiom.yml"
 MANIFEST = "scripts/lean/ci_lakes.json"
@@ -104,12 +117,15 @@ _ACTION_USE_RE = re.compile(r"^\s*uses:\s*\./\.github/actions/lean-axiom\b", re.
 _PROJECT_PATH_RE = re.compile(r"^\s*project-path:\s*(\S+)", re.M)
 _JOBS_KEY_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
 _JOB_KEY_RE = re.compile(r"^([A-Za-z0-9_.-]+):")
+#: Un sha git complet : la ligne de format `%H` du log des suppressions.
+_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
-def _git(*args: str) -> str:
+def _git(*args: str, cwd: Path | None = None) -> str:
     """Run git with MSYS path conversion disabled (see module docstring)."""
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
-    proc = subprocess.run(["git", *args], capture_output=True, env=env)
+    proc = subprocess.run(["git", *args], capture_output=True, env=env,
+                          cwd=str(cwd) if cwd is not None else None)
     return proc.stdout.decode("utf-8", "replace")
 
 
@@ -120,15 +136,20 @@ def path_exists_at(ref: str, path: str) -> bool:
     ``ls-tree`` renders empty for an absent path and exits 0, so the emptiness
     is the answer -- the exit code is not. Memoized per (ref, path): the tree of
     a ref cannot change within a run, so a cached answer cannot go stale.
+
+    The tree is read ONCE per ref: one ``git ls-tree -r -t`` replaces one
+    ``git ls-tree`` per probed path (the probe is asked for every deleted
+    dispatcher, 37 of them, times a few candidate paths each).
     """
-    return bool(_git("ls-tree", ref, "--", path).strip())
+    return path in git_tree_entries(_REPO_ROOT, ref)
 
 
-# Each of the three readers below spawns one `git` per candidate file (~40 in
-# total), so a test suite that probes several invariants pays that cost several
-# times over (89 s -> 17 s once memoized). Memoized per ref: the measurement is
-# a *read* of a ref that cannot change within a run, so a cached result cannot
-# go stale. Callers must NOT mutate what these return -- the objects are shared.
+# The three readers below read the SAME ref (the workflow corpus, the manifest,
+# the deletion history): each is memoized per ref so a test suite that probes
+# several invariants pays the read once and not once per invariant. The
+# measurement is a *read* of a ref that cannot change within a run, so a cached
+# result cannot go stale. Callers must NOT mutate what these return -- the
+# objects are shared.
 
 
 def iter_jobs(workflow_text: str):
@@ -206,13 +227,20 @@ def _workflow_bodies(ref: str) -> dict[str, str]:
     """Text of every ``.github/workflows/*.yml`` at ``ref`` (memoized per ref).
 
     Memoized *with the bodies in memory* so the two readers below (coverage and
-    the file-wide counterfactual) pay the ~40 ``git show`` calls once between
-    them, not once each.
+    the file-wide counterfactual) pay the workflow reads once between them.
+
+    The reads go through ONE ``git cat-file --batch``: the corpus grew from
+    the ~40 workflows this docstring mentioned to **194**, and one ``git
+    show`` per file cost **465 s** measured on 2026-12-17 (the CI leg
+    ``Scripts Tests (CPU)`` was then killed by the xdist watchdog after 480 s
+    of silence, #32583). A workflow absent at ``ref`` keeps an EMPTY body, as
+    the per-file ``git show`` left it.
     """
     names = [p for p in _git("ls-tree", "-r", "--name-only", ref,
-                             "--", f"{WORKFLOWS_DIR}/").split("\n")
+                             "--", f"{WORKFLOWS_DIR}/", cwd=_REPO_ROOT).split("\n")
              if p.endswith(".yml")]
-    return {Path(p).name: _git("show", f"{ref}:{p}") for p in names}
+    contents = git_blob_contents(_REPO_ROOT, [f"{ref}:{p}" for p in names])
+    return {Path(p).name: (content or "") for p, content in zip(names, contents)}
 
 
 @functools.lru_cache(maxsize=None)
@@ -314,21 +342,38 @@ def deleted_dispatchers(ref: str) -> list[dict]:
     For each deletion commit, ``<sha>^:<path>`` holds the last version that
     existed on the ref's history, so ``had_gate`` and ``gated_paths`` are read
     from there.
+
+    The walk is done ONCE and the last versions are read in ONE batch: the
+    legacy shape paid one history walk per deleted path plus one ``git show``
+    per path (249 s measured on 2026-12-17 for 37 deletions).
     """
-    listed = _git("log", ref, "--diff-filter=D", "--name-only",
-                  "--format=", "--", f"{WORKFLOWS_DIR}/lean-*.yml")
-    paths = sorted({p for p in listed.split("\n") if p.startswith(f"{WORKFLOWS_DIR}/lean-")})
-    out = []
-    for path in paths:
-        sha = _git("log", "-n", "1", "--diff-filter=D", "--format=%H",
-                   ref, "--", path).strip()
-        if not sha:
+    listed = _git("log", ref, "--diff-filter=D", "--name-only", "--format=%H",
+                  "--", f"{WORKFLOWS_DIR}/lean-*.yml", cwd=_REPO_ROOT)
+    # ONE walk answers two questions: the deleted paths AND the commit that
+    # deleted each of them. The log is newest-first, so the FIRST sha that
+    # names a path is the newest deletion of that path -- what the per-path
+    # `git log -n 1 --diff-filter=D` used to answer, one history walk per path.
+    sha_of: dict[str, str] = {}
+    sha = ""
+    for raw in listed.split("\n"):
+        line = raw.strip()
+        if not line:
             continue
-        last = _git("show", f"{sha}^:{path}")
-        if not last.strip():
+        if _SHA_RE.match(line):
+            sha = line
+            continue
+        if sha and line.startswith(f"{WORKFLOWS_DIR}/lean-"):
+            sha_of.setdefault(line, sha)
+    paths = sorted(sha_of)
+    # ONE batch reads the last version of each deleted dispatcher.
+    contents = git_blob_contents(
+        _REPO_ROOT, [f"{sha_of[path]}^:{path}" for path in paths])
+    out = []
+    for path, last in zip(paths, contents):
+        if not last or not last.strip():
             continue  # the parent did not have it (add/delete in one commit)
         out.append({"dispatcher": Path(path).name,
-                    "deleted_by": sha[:10],
+                    "deleted_by": sha_of[path][:10],
                     "had_gate": calls_gate(last),
                     "gated_paths": gate_project_paths(last)})
     return out
