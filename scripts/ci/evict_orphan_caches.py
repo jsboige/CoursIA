@@ -209,6 +209,36 @@ silencieux.
   ete refuse -- c'est-a-dire `evictable == 0 and refused > 0`, le cas
   d'idempotence d'un second passage.
 - exit 2 : l'API caches est injoignable ou rend une erreur HTTP.
+- exit 3 : porte de frequence fermee (`--min-sweep-interval-minutes`) -- le
+  dernier balayage reel s'est termine il y a moins que l'intervalle demande ;
+  rien n'a ete lu ni supprime, et le workflow saute le passage sans erreur.
+
+## Porte de frequence (#27727 tranche 2, mesure du 2026-12-16)
+
+Le cron horaire du workflow est servi avec des heures de retard par le
+planificateur : 40 runs du 26/11 au 16/12 (19,5 jours) au lieu d'un par heure,
+intervalles de 5 a 26 h. Entre deux passages, les overlays CodeQL de `main`
+(une copie par langue et par push : javascript ~55 Mo, csharp ~102 Mo,
+python ~540 Mo) remplissent le quota et evincent les caches `lake-*` -- releve
+du 16/12 16:16Z, neuf heures apres le dernier passage : 29 overlays pour
+6,9 Go sur 10 Go, aucune entree `lake-*`. Le workflow se declenche donc aussi
+a la fin du workflow `CodeQL` sur `main`, et cette porte le garde a au plus
+un balayage par intervalle -- la frequence que #25510 demandait en retirant
+les declencheurs par push (quota d'installation).
+
+Le temoin du dernier balayage est l'artefact `SWEEP_WITNESS_ARTIFACT`
+(`evict-last-sweep`), depose par le workflow a la fin d'un passage qui a
+REELLEMENT execute ses etapes. Un passage saute par la porte sort en exit 3
+que le workflow convertit en run `success` : l'historique des runs ne
+distingue pas un saut d'un balayage, et lire le dernier run `success`
+re-armerait la porte a chaque saut (CodeQL en produit un toutes les ~18 min
+en periode dense -> le balayage reel peut etre repousse des heures). Le
+temoin n'existe que pour un vrai passage : la date lue est son `created_at`.
+
+Asymetrie voulue : les passes d'eviction sont fail-CLOSED (une lecture
+impossible n'evince rien) ; la porte, elle, est fail-OPEN -- une lecture
+impossible du dernier passage n'arrete PAS le balayage, car c'est le balayage
+qui protege le quota.
 
 ## See also
 
@@ -235,6 +265,38 @@ from typing import Any, Optional
 
 import urllib.error
 import urllib.request
+
+# #26364 (tranche T7) : la COUCHE DE MARQUAGE des caches orphelins (les
+# regles de supersession, la deduplication des cles content-addressees,
+# l'orphelinage par scope et par demande, la lecture des steps setup-python)
+# sort dans `scripts/ci/orphan_cache_marks.py` : un module PUR, qui ne lit ni
+# fichier, ni reseau, ni horloge, et ne journalise rien. L'organe garde ses
+# noms dans son espace de noms -- le comportement observable ne change pas.
+try:
+    import orphan_cache_marks as orphan_marks
+except ImportError:  # shim : le module est ICI (scripts/ci)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import orphan_cache_marks as orphan_marks
+
+_next_link = orphan_marks._next_link
+_pick_last_witness = orphan_marks._pick_last_witness
+_swept_too_recently = orphan_marks._swept_too_recently
+_pr_number_from_ref = orphan_marks._pr_number_from_ref
+_parse_iso = orphan_marks._parse_iso
+_strip_quotes = orphan_marks._strip_quotes
+_spec_covers = orphan_marks._spec_covers
+_parse_step = orphan_marks._parse_step
+_demand_from_workflow_text = orphan_marks._demand_from_workflow_text
+_mark_superseded = orphan_marks._mark_superseded
+_mark_superseded_traps = orphan_marks._mark_superseded_traps
+_mark_duplicate_keys = orphan_marks._mark_duplicate_keys
+_mark_superseded_prefix_families = orphan_marks._mark_superseded_prefix_families
+_mark_orphan_branch_caches = orphan_marks._mark_orphan_branch_caches
+_pr_branches_from_payload = orphan_marks._pr_branches_from_payload
+_mark_unrequested_keys = orphan_marks._mark_unrequested_keys
+PR_REF_RE = orphan_marks.PR_REF_RE
+QUARTO_SITE_RE = orphan_marks.QUARTO_SITE_RE
+SETUP_PYTHON_RE = orphan_marks.SETUP_PYTHON_RE
 
 THIS_FILE = Path(__file__).resolve()
 REPO_ROOT = THIS_FILE.parents[2]
@@ -267,6 +329,12 @@ CODEQL_TRAP_RE = re.compile(
 # Header documente par l'API GitHub Actions caches.
 GITHUB_API_VERSION = "2022-11-28"
 
+# #27727 tranche 2 : artefact temoin depose par le workflow a la fin d'un
+# balayage qui a REELLEMENT execute ses etapes. Un passage saute par la porte
+# (exit 3) n'en depose pas ; l'historique des runs, lui, le voit en `success`.
+# La porte de frequence lit la date de ce temoin, pas celle des runs.
+SWEEP_WITNESS_ARTIFACT = "evict-last-sweep"
+
 # #19658 : familles de cles content-addressees dont la duplication entre
 # scopes de branche est de la redondance pure. Mesure du 2026-10-25 : 76
 # entrees `setup-python-*` pour 5 cles distinctes -- 73 copies de
@@ -294,48 +362,6 @@ DEDUPE_KEY_PREFIXES = ("setup-python-", "node-cache-", "slides-node_modules-")
 # `slides-node_modules-Linux-b2b055ed...` en double sur `main` et sur la
 # branche de la PR #31987 (mergee), 224,7 Mo de quota pour deux archives
 # identiques.
-#
-# `refs/pull/<n>/merge` et `refs/pull/<n>/head` : deux formes pour la meme PR.
-PR_REF_RE = re.compile(r"^refs/pull/(\d+)/(?:merge|head)$")
-
-# #27727 tranche 1 : famille du site Quarto, restauree par PREFIXE.
-#
-# La cle exacte est `quarto-site-<id_repo>-<sha>` et la restore-key est le
-# prefixe `quarto-site-<id_repo>-` (.github/workflows/quarto-pages-deploy.yml,
-# etape « Restore previous rendered site »). Une restauration par prefixe rend
-# la PLUS RECENTE entree de la famille -- GitHub rend les cles correspondantes
-# dans l'ordre de creation, la plus recente d'abord. Toute entree plus
-# ancienne est donc INADDRESABLE : elle occupe du quota sans jamais etre
-# relue.
-#
-# La preuve est dans les horodatages de lecture : chaque entree a ete lue
-# pendant la fenetre ou elle etait la plus recente, puis son `last_accessed_at`
-# s'est fige a l'heure de son depot. Mesure du 2026-12-14 : 4 entrees
-# `quarto-site-*` pour 2 180,8 Mo, dont 2 copies de `main` figees (01:27 et
-# 08:16, contre 09:33 pour la plus recente) et une copie sur la branche d'une
-# PR mergee (#31987).
-QUARTO_SITE_RE = re.compile(r"^quarto-site-(?P<repo_id>\d+)-(?P<sha>[0-9a-f]{40})$")
-
-# #19658 (decision A du coordinateur, 2026-10-26) : format de cle
-# `actions/setup-python`, mesure sur les logs de run (job « Golden-set
-# execution (H.7 P3) », run 40270198774, 2026-10-26T04:41Z) :
-#
-#   setup-python-Linux-x64-24.04-Ubuntu-python-3.12.14-pip-<fileHash 64 hex>
-#
-# - `<OS>-<arch>-<image>` : le triplet du runner (le prefixe `24.04-Ubuntu`
-#   est l'image du runner, pas une partie de la version python) ;
-# - `python-<version>` : la version **resolue** par le runner, pas la version
-#   demandee dans le YAML (`3.12` se resout en `3.12.14` sur l'image du pool) ;
-# - `<pm>` : le gestionnaire de paquets (`pip`) ;
-# - `<fileHash>` : le hash des fichiers de `cache-dependency-path`, **independant
-#   de la version** -- c'est pourquoi une meme empreinte apparait sous deux
-#   versions (3.12.14 et 3.12.15 pour le meme job).
-SETUP_PYTHON_RE = re.compile(
-    r"^setup-python-[^-]+-[^-]+-.+-python-"
-    r"(?P<version>\d+\.\d+\.\d+)-"
-    r"(?P<pm>[a-z]+)-"
-    r"(?P<filehash>[0-9a-f]{64})$"
-)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -458,6 +484,17 @@ def _parse_args() -> argparse.Namespace:
         default="main",
         help="Branch reference for ancestry check (default: main).",
     )
+    p.add_argument(
+        "--min-sweep-interval-minutes",
+        type=float,
+        default=0,
+        help="Skip the sweep (exit 3) when the last real sweep (dated by its "
+        "witness artifact) completed less than this many minutes ago (default: "
+        "0 disables). #27727 tranche 2: the sweep is also triggered at the end "
+        "of the CodeQL workflow, and this gate keeps it at most one passage per "
+        "interval -- the frequency #25510 asked for when it removed the "
+        "per-push triggers (installation API quota).",
+    )
     return p.parse_args()
 
 
@@ -484,26 +521,40 @@ def _list_caches(repo: str, token: str | None) -> list[dict[str, Any]]:
     return out
 
 
-def _next_link(link_header: str | None) -> str | None:
-    if not link_header:
-        return None
-    for part in link_header.split(","):
-        seg = part.strip()
-        if seg.endswith('rel="next"'):
-            url = seg.split(";")[0].strip().strip("<>")
-            return url
-    return None
+def _last_sweep_witness_at(repo: str, token: str | None) -> Optional[str]:
+    """Date (ISO) du dernier balayage reel, lue sur son artefact temoin ; '' si aucun, None si inconnaissable.
 
-
-def _pr_number_from_ref(ref: str) -> int | None:
-    """Numero de PR porte par une ref de scope, ou None.
-
-    `refs/pull/<n>/merge` est le scope ou GitHub scelle le cache d'une PR ;
-    `refs/pull/<n>/head` existe aussi selon l'evenement qui a sauve. Une ref
-    de branche (`refs/heads/*`) ne nomme aucune PR : None.
+    None n'est pas « aucun passage » : c'est « je ne sais pas », et
+    `_swept_too_recently` traite l'inconnu comme une porte ouverte. Toutes les
+    pages sont lues : l'ordre rendu par l'API n'est pas garanti (releve du
+    16/12 : 20:33, 20:30, 20:31), et la date retenue est le maximum.
     """
-    m = PR_REF_RE.match(str(ref or ""))
-    return int(m.group(1)) if m else None
+    url = (
+        f"https://api.github.com/repos/{repo}/actions/artifacts"
+        f"?name={SWEEP_WITNESS_ARTIFACT}&per_page=100"
+    )
+    artifacts: list[dict[str, Any]] = []
+    while url:
+        req = urllib.request.Request(url, headers=_gh_headers(token))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                payload = json.load(resp)
+                link = None
+                headers = getattr(resp, "headers", None)
+                if headers is not None:
+                    for k, v in headers.items():
+                        if k.lower() == "link":
+                            link = v
+        except (urllib.error.HTTPError, urllib.error.URLError, OSError) as e:
+            print(
+                f"[WARN] GET {url} -> {getattr(e, 'code', repr(e))} : date du dernier "
+                f"balayage inconnue, la porte de frequence reste ouverte.",
+                file=sys.stderr,
+            )
+            return None
+        artifacts.extend(payload.get("artifacts", []))
+        url = _next_link(link) or ""
+    return _pick_last_witness(artifacts)
 
 
 def _list_open_pr_numbers(repo: str, token: str | None) -> set[int] | None:
@@ -607,13 +658,6 @@ def _is_ancestor(sha: str, remote: str, branch: str) -> Optional[bool]:
     return None
 
 
-def _parse_iso(s: str) -> datetime:
-    # GitHub returns "...Z" or "...+00:00"; fromisoformat handles +00:00 in 3.11+.
-    if s.endswith("Z"):
-        s = s[:-1] + "+00:00"
-    return datetime.fromisoformat(s)
-
-
 def _classify_cache(
     cache: dict[str, Any],
     *,
@@ -697,253 +741,6 @@ def _classify_cache(
     return rec
 
 
-def _mark_superseded(records: list[dict[str, Any]], keep_latest: int) -> None:
-    """Evict the overlays of a family beyond its `keep_latest` most recent ones.
-
-    Only records still classified KEEP are counted and touched : an overlay
-    already evicted for another reason does not take one of the kept slots,
-    and a REFUSE (undecidable ancestry) is never turned into a deletion.
-    Order is `created_at` descending ; `keep_latest <= 0` disables the rule.
-
-    Why (reopening of #16088, 2026-09-28) : each overlay of `main` carries a
-    SHA of `main`, hence an ancestor, and the quota fills in a few hours while
-    the age window is 7 days. Measured : 33 overlays kept, 3.96 GB, quota at
-    10.14 / 10 GB, and the knot_lean `.lake` cache evicted within 10 h of its
-    save -- every Lean build of that lake then ran cold.
-    """
-    if keep_latest <= 0:
-        return
-    families: dict[str, list[dict[str, Any]]] = {}
-    for r in records:
-        if r["verdict"] == "KEEP" and "family" in r:
-            families.setdefault(r["family"], []).append(r)
-    for members in families.values():
-        members.sort(key=lambda r: _parse_iso(r["created_at"]), reverse=True)
-        for r in members[keep_latest:]:
-            r.update(
-                {"verdict": "EVICT", "reason": f"superseded_beyond_latest_{keep_latest}"}
-            )
-
-
-def _mark_superseded_traps(
-    records: list[dict[str, Any]],
-    main_branch: str,
-    keep: int = 1,
-) -> None:
-    """#22937 : evincer les caches TRAP au-dela de la plus recente par famille.
-
-    Un cache TRAP `codeql-trap-<ver>-<toolchain>-<lang>-<sha>` n'a qu'un
-    lecteur possible et partiel (journaux du 2026-10-27, cf. la section
-    « Format de cle TRAP CodeQL » du module) :
-
-    * la branche par defaut ne restaure JAMAIS (« Analyzing default branch.
-      Skipping downloading of TRAP caches. », run 40512896186) -- `main`
-      ne fait qu'ecrire ;
-    * les analyses de PR demandent la cle exacte `...-<lang>-unknown` (job
-      122140111550) et restaurent par restore-key, qui rend la plus
-      RECENTE entree du prefixe. Aucune requete ne peut adresser une
-      entree autre que la plus recente de sa famille.
-
-    Garder `keep` entrees par famille preserve donc exactement 100 % des
-    restaurations possibles ; evincer le reste est sans perte. Mesure du
-    2026-10-27 : 77 entrees `codeql-trap-*` (2 222 Mo), toutes sur
-    `refs/heads/main`, dont 22 jamais lues -- chaque push sur `main` en
-    ecrit une neuve (~28,9 Mo) et rend la precedente inadressable.
-
-    Seules les entrees scellees sur la branche par defaut sont traitees :
-    une entree sur `refs/pull/<n>/merge` reste visible des runs de sa PR
-    (scope GitHub), on ne la touche pas -- elle est affichee
-    `not_default_branch` au dry-run, jamais silencieuse.
-    """
-    if keep <= 0:
-        return
-    default_ref = f"refs/heads/{main_branch}"
-    families: dict[str, list[dict[str, Any]]] = {}
-    for r in records:
-        if r.get("verdict") == "KEEP" and "trap_family" in r:
-            if str(r.get("ref", "")) != default_ref:
-                r["trap_kept"] = "not_default_branch"
-                continue
-            families.setdefault(r["trap_family"], []).append(r)
-    for members in families.values():
-        members.sort(key=lambda r: _parse_iso(r["created_at"]), reverse=True)
-        for r in members[keep:]:
-            r.update({"verdict": "EVICT", "reason": "trap_superseded_by_newer"})
-
-
-def _mark_duplicate_keys(
-    records: list[dict[str, Any]],
-    main_branch: str,
-    open_prs: set[int] | None = None,
-) -> None:
-    """Evict the redundant copies of a content-addressed key (#19658).
-
-    GitHub keys the cache store by `(key, ref)` : the SAME key can be saved
-    once per branch scope, and a lookup serves exactly one entry. For a
-    content-addressed key (`setup-python-...-<hash>`) the copies are therefore
-    interchangeable, and every dead copy is quota spent for no cache-hit.
-
-    Safe by construction, which is why this pass may evict on a criterion the
-    other three never use :
-
-    * every entry on the **default branch** is kept -- that is the entry a
-      branch without its own copy falls back to, so no branch loses the hit ;
-    * a copy on a **live branch** (`refs/heads/*`) outranks a PR merge ref
-      (`refs/pull/*/merge`), so the branch copy is kept even when older ;
-    * a copy whose **PR is still open** is kept (review ai-01, 2026-10-25,
-      head `647f417530`) : `refs/pull/<n>/merge` is readable by the runs of
-      that PR, so evicting it makes every later run of an open PR pay a cold
-      `pip install`, then re-save ~293 MB -- quota returned to `lake-*`, paid
-      back as compute and upload on the whole queue while compute is the
-      scarce resource (#22461). Only copies of **closed or merged** PRs are
-      evicted ;
-    * `open_prs is None` means the open-PR list could not be read. No PR copy
-      is evicted then (fail-CLOSED, same principle as `_is_ancestor`) : the
-      dry-run reports them `open_prs_unknown` rather than guessing ;
-    * only KEEP records carrying `dedupe_key` are touched : a REFUSE (family
-      outside `DEDUPE_KEY_PREFIXES`) is never turned into a deletion.
-
-    Why it matters (measured 2026-10-25) : 75 `setup-python-*` entries for 5
-    distinct keys, 4.85 GB of a 10 GB quota, and the `lake-*` cache evicted
-    within hours of its save -- every Lean build of that lake ran cold.
-    """
-    groups: dict[str, list[dict[str, Any]]] = {}
-    for r in records:
-        if r["verdict"] == "KEEP" and "dedupe_key" in r:
-            groups.setdefault(r["dedupe_key"], []).append(r)
-
-    default_ref = f"refs/heads/{main_branch}"
-
-    def rank(r: dict[str, Any]) -> tuple[int, datetime]:
-        # Une branche vivante avant une ref de PR, puis la plus recente.
-        live = 1 if str(r.get("ref", "")).startswith("refs/heads/") else 0
-        return (live, _parse_iso(r["created_at"]))
-
-    for members in groups.values():
-        if len(members) < 2:
-            continue
-        members.sort(key=rank, reverse=True)
-        for r in members[1:]:
-            if r.get("ref") == default_ref:
-                # L'entree de la branche par defaut est le repli de toute
-                # branche sans copie propre : la retirer ferait perdre le hit.
-                r["dedupe_kept"] = "default_branch"
-                continue
-            pr = _pr_number_from_ref(r.get("ref", ""))
-            if pr is not None:
-                if open_prs is None:
-                    # Liste inconnue : ne pas deviner. `KEEP` explicite, avec
-                    # la raison publiee par le dry-run.
-                    r["dedupe_kept"] = "open_prs_unknown"
-                    continue
-                if pr in open_prs:
-                    # La PR tourne encore : ses runs relisent cette copie.
-                    r["dedupe_kept"] = "pr_open"
-                    continue
-            r.update({"verdict": "EVICT", "reason": "duplicate_key_superseded"})
-
-
-def _mark_superseded_prefix_families(records: list[dict[str, Any]], keep: int = 1) -> None:
-    """Evincer les familles restaurees par PREFIXE au-dela de la plus recente.
-
-    Une restauration par prefixe (`restore-keys`) rend la plus RECENTE entree
-    de la famille : les precedentes ne sont jamais relues, elles occupent
-    du quota pour rien. Le meme raisonnement que les caches TRAP
-    (`_mark_superseded_traps`), applique aux familles de cle prefixee --
-    ici le site Quarto (`quarto-site-<id_repo>-<sha>`).
-
-    Le decoupage se fait par **(famille, scope)** : le scope est la ref du
-    cache, parce que le scope de lecture d'un run est `branche courante +
-    branche par defaut`. Une copie sur une branche de PR reste donc
-    adressable par les runs de cette branche, et une copie de `main` reste
-    le repli de toute branche qui n'a pas la sienne : on garde la plus
-    recente de chaque scope plutot que de la plus recente de la famille
-    entiere. Le cout de cette prudence est borne -- une famille a deux
-    scopes vivants, donc deux entrees conservees.
-
-    `keep <= 0` desactive la passe. Seuls les records KEEP sont comptes :
-    une entree deja evincee pour un autre motif ne prend pas de place.
-    """
-    if keep <= 0:
-        return
-    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for r in records:
-        if r.get("verdict") != "KEEP":
-            continue
-        m = QUARTO_SITE_RE.match(r["key"])
-        if not m:
-            continue
-        family = f"quarto-site-{m.group('repo_id')}"
-        r["prefix_family"] = family
-        scope = str(r.get("ref", ""))
-        groups.setdefault((family, scope), []).append(r)
-    for members in groups.values():
-        if len(members) < 2:
-            continue
-        members.sort(key=lambda r: _parse_iso(r["created_at"]), reverse=True)
-        for r in members[keep:]:
-            r.update({"verdict": "EVICT", "reason": "prefix_superseded_by_newer"})
-
-
-def _mark_orphan_branch_caches(
-    records: list[dict[str, Any]],
-    main_branch: str,
-    dead_branches: set[str] | None,
-) -> None:
-    """Evincer les caches poses sur une branche dont la PR est fermee.
-
-    Le scope d'un cache est la ref qui l'a produit : un cache pose sur
-    `refs/heads/<branche>` n'est lisible que par les runs de CETTE branche.
-    Quand la PR de cette branche est fermee ou mergee, la branche n'a plus
-    de runs : le cache est mort, et il paie le quota.
-
-    `dead_branches is None` signifie « je ne sais pas » (la liste des PRs
-    fermees n'a pas pu etre lue) : rien n'est evince (fail-CLOSED, meme
-    principe que `_is_ancestor` et `_mark_duplicate_keys`).
-
-    Le critere porte sur le SCOPE, pas sur la famille : une entree REFUSE
-    (famille hors perimetre de l'organe) est elle aussi morte si sa branche
-    n'a plus de run. Seules les entrees deja EVINCEes sont epargnees.
-
-    La branche par defaut n'est jamais touchee, et une branche qui est
-    aussi la tete d'une PR **ouverte** a ete retirees de `dead_branches` par
-    l'appelant (une branche reutilisee par une PR nouvelle reste vivante).
-    """
-    if not dead_branches:
-        return
-    default_branch = main_branch
-    for r in records:
-        if r.get("verdict") == "EVICT":
-            continue
-        ref = str(r.get("ref", ""))
-        if not ref.startswith("refs/heads/"):
-            continue
-        branch = ref[len("refs/heads/"):]
-        if not branch or branch == default_branch:
-            continue
-        if branch in dead_branches:
-            r.update({"verdict": "EVICT", "reason": "pr_branch_closed"})
-
-
-def _pr_branches_from_payload(prs: list[dict[str, Any]]) -> set[str]:
-    """Branches tete des PRs d'un payload REST, en ignorant les forks.
-
-    Une PR ouverte depuis un fork a une tete qui n'est PAS dans le depot :
-    son nom de branche ne decrit aucun scope de cache du depot, il doit donc
-    etre ignore.
-    """
-    out: set[str] = set()
-    for pr in prs or []:
-        head = pr.get("head") or {}
-        ref = head.get("ref")
-        if not ref or not isinstance(ref, str):
-            continue
-        if (head.get("repo") or {}).get("fork"):
-            continue
-        out.add(ref)
-    return out
-
-
 def _list_pr_branches(
     repo: str,
     token: str | None,
@@ -989,131 +786,6 @@ def _list_pr_branches(
     return out
 
 
-def _strip_quotes(value: str) -> str:
-    v = (value or "").strip()
-    if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
-        v = v[1:-1]
-    return v.strip()
-
-
-def _spec_covers(spec: str, version: str) -> bool:
-    """Une spec de version YAML couvre-t-elle une version resolue ?
-
-    `3.12` couvre `3.12.14` ; `3.x` couvre `3.12.14` ; `3.12.14` ne couvre
-    que lui-meme. Une spec **illisible** (vide, expression `${{ ... }}`) couvre
-    tout : une demande qu'on ne sait pas lire ne peut pas etre niee.
-    """
-    s = (spec or "").strip()
-    if not s or "${{" in s:
-        return True
-    if s == version:
-        return True
-    parts = s.split(".")
-    vparts = version.split(".")
-    if len(parts) > len(vparts):
-        return False
-    for a, b in zip(parts, vparts):
-        if a in ("x", "X", "*"):
-            return True
-        if a != b:
-            return False
-    return True
-
-
-def _parse_step(rest: str, block: list[str]) -> dict[str, str]:
-    """Extrait les cles d'un step (dont `uses` et le contenu de `with:`)."""
-    out: dict[str, str] = {}
-
-    def add(key: str, value: str) -> None:
-        out.setdefault(key, value)
-
-    m = re.match(r"^(?P<k>[\w.-]+)\s*:\s*(?P<v>.*)$", rest.strip())
-    if m:
-        add(m.group("k"), m.group("v"))
-
-    indents = [len(ln) - len(ln.lstrip()) for ln in block if ln.strip()]
-    if not indents:
-        return out
-    child_indent = min(indents)
-
-    with_indent: Optional[int] = None
-    with_entries: list[tuple[int, str]] = []
-    for ln in block:
-        if not ln.strip():
-            continue
-        ind = len(ln) - len(ln.lstrip())
-        s = ln.strip()
-        if with_indent is not None:
-            if ind <= with_indent:
-                with_indent = None
-            else:
-                with_entries.append((ind, s))
-                continue
-        if ind != child_indent:
-            continue
-        mm = re.match(r"^(?P<k>[\w.-]+)\s*:\s*(?P<v>.*)$", s)
-        if not mm:
-            continue
-        key, value = mm.group("k"), mm.group("v")
-        if key == "with" and not value.strip():
-            with_indent = ind
-            continue
-        add(key, value)
-
-    if with_entries:
-        entry_indent = min(i for i, _ in with_entries)
-        for ind, s in with_entries:
-            if ind != entry_indent:
-                continue
-            mm = re.match(r"^(?P<k>[\w.-]+)\s*:\s*(?P<v>.*)$", s)
-            if mm:
-                add(mm.group("k"), mm.group("v"))
-    return out
-
-
-def _demand_from_workflow_text(text: str) -> list[dict[str, str]]:
-    """Couples (package manager, version) demandes par les steps setup-python.
-
-    Seul un step `actions/setup-python` **avec** une entree `cache:` compte :
-    c'est lui qui écrit une cle de cache Actions. Le couple produit est
-    `(cache, python-version)`.
-    """
-    lines = text.splitlines()
-    out: list[dict[str, str]] = []
-    i = 0
-    while i < len(lines):
-        m = re.match(r"^(?P<indent>\s*)-\s+(?P<rest>.*)$", lines[i])
-        if not m:
-            i += 1
-            continue
-        step_indent = len(m.group("indent"))
-        j = i + 1
-        block: list[str] = []
-        while j < len(lines):
-            ln = lines[j]
-            if not ln.strip():
-                block.append(ln)
-                j += 1
-                continue
-            ind = len(ln) - len(ln.lstrip())
-            if ind <= step_indent:
-                break
-            block.append(ln)
-            j += 1
-        step = _parse_step(m.group("rest"), block)
-        if "actions/setup-python" in str(step.get("uses", "")):
-            cache = _strip_quotes(str(step.get("cache", "")))
-            if cache:
-                out.append(
-                    {
-                        "pm": cache,
-                        "version": _strip_quotes(str(step.get("python-version", ""))),
-                    }
-                )
-        i = j
-    return out
-
-
 def _declared_demand(workflows_dir: Path) -> Optional[list[dict[str, str]]]:
     """Couples (cache, version) declares par les workflows de `main`, a la lecture.
 
@@ -1140,104 +812,19 @@ def _declared_demand(workflows_dir: Path) -> Optional[list[dict[str, str]]]:
     return demand
 
 
-def _mark_unrequested_keys(
-    records: list[dict[str, Any]], demand: Optional[list[dict[str, str]]]
-) -> None:
-    """Evince les cles `setup-python` que plus aucun workflow de `main` ne demande.
-
-    Decision A du coordinateur (2026-10-26, #19658) : une cle de cache
-    `setup-python-<...>-python-<version>-<pm>-<hash>` n'est relisible que par un
-    run dont le workflow **de `main`** pose le meme `cache:` ET resout la meme
-    version. Quand aucun workflow de `main` ne demande plus ce couple
-    `(cache, version)`, la cle est **prouvee orpheline** : elle ne peut plus
-    etre relue ni reecrite, et sa copie sur une PR ouverte n'a plus de valeur
-    (la regle fail-closed « copie de PR ouverte » ne protege que les cles
-    **encore demandees**).
-
-    La regle fail-closed « copie de PR ouverte » reste intacte pour toute cle
-    encore demandee : cette passe ne contourne le garde des PRs ouvertes que
-    pour une cle dont l'orphelinage est etabli.
-
-    `demand is None` (workflows illisibles) : rien n'est evince, chaque cle
-    `setup-python` est conservee avec la raison `unrequested_check_failed`.
-    """
-    for r in records:
-        if r.get("verdict") != "KEEP":
-            continue
-        m = SETUP_PYTHON_RE.match(str(r.get("key", "")))
-        if not m:
-            continue
-        pm = m.group("pm")
-        version = m.group("version")
-        r["setup_python_pm"] = pm
-        r["setup_python_version"] = version
-        r["setup_python_filehash"] = m.group("filehash")
-        if demand is None:
-            # Fail-CLOSED : la demande est inconnue, donc rien n'est affirme.
-            r["reason"] = "unrequested_check_failed"
-            continue
-        covering = [
-            d
-            for d in demand
-            if d.get("pm") == pm and _spec_covers(d.get("version", ""), version)
-        ]
-        if covering:
-            r["reason"] = "requested_by_main"
-            r["declared_by"] = covering[0].get("version", "")
-            continue
-        r.update({"verdict": "EVICT", "reason": "unrequested_by_main_workflows"})
-
-
 def _mark_floating_generations(
     records: list[dict[str, Any]], main_branch: str, idle_hours: int
 ) -> None:
     """Evince les generations MORTES d'une spec python FLOTTANTE (#19658).
 
-    Une cle `setup-python-...-python-3.11.17-pip-<hash>` n'est relisible que
-    par un run qui resout exactement `3.11.17`. Quand le workflow declare
-    `python-version: '3.11'` (spec flottante), chaque patch present sur un
-    runner du parc ecrit SA propre cle pour le meme hash de dependances :
-    mesure du 2026-11-06, trois generations du hash `813bda...` (3.11.16,
-    3.11.17, 3.11.18) coexistent sous `refs/heads/main`, 1 208 Mo pour un
-    seul jeu de dependances. `_mark_unrequested_keys` les protege toutes --
-    la spec flottante « couvre » chaque version resolue -- donc rien ne
-    bornait leur nombre.
-
-    Un cap par RANG (garder les N plus recentes) a ete rejete par la mesure :
-    la generation 3.11.16 etait encore LUE le jour meme (12:27Z), donc
-    l'evincer ne libere rien -- le runner qui la resout la reecrira au run
-    suivant. La seule generation evicible sans churn est celle **prouvee
-    morte** : pas lue depuis `idle_hours`. Quand le parc quitte un patch,
-    son entree devient idle et sort au balayage suivant.
-
-    Une spec EXACTE (`3.11.17 == declared_by`) nomme sa generation : elle
-    reste hors de cette passe. Les copies hors branche par defaut ne sont
-    pas touchees ici (la passe de deduplication reste leur organe).
-
-    Fail-CLOSED herite : cette passe ne voit que des records deja marques
-    `requested_by_main` -- si la demande etait illisible, le reason vaut
-    `unrequested_check_failed` et rien n'est evince.
+    L'organe MESURE l'horloge (`datetime.now`) et le module pur
+    `orphan_cache_marks.mark_floating_generations` DECIDE : la regle complete
+    (spec exacte hors passe, copies hors branche par defaut epargnees,
+    fail-CLOSED herite de `requested_by_main`) vit la-bas, inchangee.
     """
-    if idle_hours <= 0:
-        return
-    default_ref = f"refs/heads/{main_branch}"
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=idle_hours)
-    for r in records:
-        if r.get("verdict") != "KEEP" or r.get("reason") != "requested_by_main":
-            continue
-        if str(r.get("ref", "")) != default_ref:
-            continue
-        declared = str(r.get("declared_by", ""))
-        version = str(r.get("setup_python_version", ""))
-        if not declared or declared == version:
-            continue
-        if _parse_iso(r["last_accessed_at"]) < cutoff:
-            r.update(
-                {
-                    "verdict": "EVICT",
-                    "reason": f"floating_generation_idle_{idle_hours}h",
-                }
-            )
+    orphan_marks.mark_floating_generations(
+        records, main_branch, idle_hours, datetime.now(timezone.utc)
+    )
 
 
 def _print_human(records: list[dict[str, Any]], applied: bool) -> None:
@@ -1292,6 +879,29 @@ def main() -> int:
             "anonyme. Positionner GH_TOKEN avant --apply.",
             file=sys.stderr,
         )
+
+    if args.min_sweep_interval_minutes > 0:
+        # #27727 tranche 2 : porte de frequence, avant toute lecture du magasin.
+        # Date lue sur l'artefact temoin : un saut ne re-arme pas la porte.
+        last = _last_sweep_witness_at(args.repo, token)
+        if _swept_too_recently(
+            last, datetime.now(timezone.utc), args.min_sweep_interval_minutes
+        ):
+            gate = {
+                "skipped": "swept_too_recently",
+                "last_success_at": last,
+                "min_sweep_interval_minutes": args.min_sweep_interval_minutes,
+                "applied": False,
+            }
+            if args.json:
+                json.dump(gate, sys.stdout, indent=1)
+                sys.stdout.write("\n")
+            else:
+                print(
+                    f"[SKIP] dernier balayage reussi trop recent ({last}) : "
+                    f"passage saute."
+                )
+            return 3
 
     caches = _list_caches(args.repo, token)
     records = [
