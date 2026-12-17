@@ -35,6 +35,8 @@
   python: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb
   csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+  known_differences:
+    - "Asymetrie de famille (triplet Sudoku-18b Statistical Comparison, declaree le 2026-12-17 par la PR #32663, lane myia-ai-01:CoursIA-2) : les trois cotes n'ont ni les memes sections, ni les memes exercices, ni les memes interpretations. Le Python enonce le cadre des statistiques inferentielles (variance, bootstrap, test apparié, correction de multiplicite) ; le C# expose l'equivalent via un pont SciPy et statsmodels et donne a ses sections des titres propres ; le Rust est un portage manuel (solveurs, bootstrap et Wilcoxon exact reimplementes a la main) et organise sa demonstration autour de la mesure, avec une section propre « Ce que le portage change ». Ces differences sont STRUCTURELLES : chaque cote organise sa demonstration autour de son moteur. Elles ne portent pas sur le protocole, qui est identique des trois cotes (8 unites experimentales, 120 timings pooles, 15 repetitions par puzzle, 5000 tirages de bootstrap, test apparié de Wilcoxon a loi exacte, correction de Bonferroni sur trois comparaisons). Les grandeurs reellement comparees restent celles du champ `measures` de cette entree, avec la tolerance declaree cote par cote."
   measures:
     - id: n_unites_experimentales
       description: >
