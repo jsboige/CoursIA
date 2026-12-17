@@ -210,20 +210,33 @@ def parse_gate_checks(log: str) -> dict:
 def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> list[dict]:
     """Classe les CHECKS rouges que le gate nomme, quand il n'y a pas de test.
 
-    Trois cas, dans cet ordre :
+    Quatre cas, dans cet ordre :
 
     * le check est mort sans verdict (mur de temps, annulation) : le rouge
       n'est **pas** de contenu -- ``infra_pas_contenu``, et le remede est
       celui que le gate lui-meme ecrit ;
     * le meme check est rouge dans le run de la base : ``herite_de_la_base`` ;
-    * sinon, si la base a rendu un verdict : ``candidat_introduit_par_la_pr`` ;
+    * sinon, si la base a rendu des clauses **comparables** :
+      ``candidat_introduit_par_la_pr`` ;
     * sinon : ``inconnu``.
+
+    La comparaison des checks exige que la base ait rendu des **clauses de
+    gate** : un run de la base qui est un shard ne dit rien des checks
+    (``base_verdict`` parle des **tests**, pas des checks). Sans clause
+    comparable, la base ne peut pas dire si le check y etait rouge, et le
+    verdict reste ``inconnu`` -- un « candidat » fonde sur une base muette
+    enverrait une lane corriger un defaut qui lui appartient pas (mesure du
+    2026-12-16 sur le rouge de #32384 : le test en echec est **herite** de
+    la base, la clause de check, elle, n'a rien a comparer).
     """
     base_names = {
         entry["name"]
         for key in ("failing", "timed_out", "unconcluded")
         for entry in base_checks.get(key, [])
     }
+    base_rendered = any(
+        base_checks.get(key) for key in ("failing", "timed_out", "unconcluded")
+    )
     rows: list[dict] = []
     for key in ("timed_out", "unconcluded"):
         for entry in pr_checks.get(key, []):
@@ -249,11 +262,17 @@ def classify_checks(pr_checks: dict, base_checks: dict, base_verdict: bool) -> l
         if name in base_names:
             verdict = "herite_de_la_base"
             reason = "le meme check est rouge dans le run de la base"
-        elif base_verdict:
+        elif base_verdict and base_rendered:
             verdict = "candidat_introduit_par_la_pr"
             reason = (
                 "le check est rouge ici et ne l'est pas dans le run de la base ; "
                 "la base a pu ne pas l'exercer -- le rejeu local tranche"
+            )
+        elif not base_rendered:
+            verdict = "inconnu"
+            reason = (
+                "la base n'a rendu aucune clause de gate comparable : elle ne "
+                "peut pas dire si ce check y etait rouge"
             )
         else:
             verdict = "inconnu"
@@ -394,6 +413,43 @@ def classify(
             }
         )
     return out
+
+
+def classify_legs(
+    legs: list[dict],
+    base_tests: set[str],
+    base_verdict: bool,
+    base_checks: dict,
+) -> list[dict]:
+    """Classe les jambes rouges a partir de leurs journaux, deja lus.
+
+    Chaque jambe est ``{"name": str, "log": str}``. La fonction ne lit rien :
+    elle ne fait que classer, avec le meme vocabulaire de verdicts que le
+    mode PR. C'est le chemin unique du mode « run » : la question d'une
+    issue de CI (« quels tests ont echoue dans ce shard, et la base les
+    echoue-t-elle aussi ? ») se repond sans lire les journaux a la main.
+
+    L'ordre de restitution est celui du mode PR : les tests, puis les checks
+    du gate, puis le minuteur de DWELL en tete (il dit explicitement qu'il n'y
+    a rien a corriger dans le code).
+    """
+    tests: list[str] = []
+    checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
+    dwells: list[tuple[str, dict]] = []
+    for leg in legs:
+        log = leg.get("log") or ""
+        tests.extend(parse_failing_tests(log))
+        parsed = parse_gate_checks(log)
+        for key in checks:
+            checks[key].extend(parsed[key])
+        dwell = parse_dwell(log)
+        if dwell:
+            dwells.append((leg.get("name") or "", dwell))
+    classification = classify(tests, base_tests, base_verdict)
+    classification += classify_checks(checks, base_checks, base_verdict)
+    for name, dwell in dwells:
+        classification.insert(0, classify_dwell(name, dwell))
+    return classification
 
 
 def summarize(classification: list[dict]) -> dict:

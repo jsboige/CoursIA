@@ -18,7 +18,9 @@ import ast
 import contextlib
 import io
 import pathlib
+import subprocess
 import sys
+
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = HERE / "classify_pr_gate_red.py"
@@ -288,6 +290,23 @@ def test_un_check_rouge_seulement_ici_est_un_candidat():
     assert [row["verdict"] for row in rows] == ["candidat_introduit_par_la_pr"]
 
 
+def test_un_check_sans_clause_comparable_reste_inconnu():
+    """Une base qui n'a rendu **aucune** clause ne peut rien dire du check.
+
+    Mesure du 2026-12-16 sur le rouge de #32384 : la base du shard est un run
+    de `scripts-tests.yml`, dont le journal ne contient aucune clause de
+    gate. Un « candidat » fonde sur cette base muette enverrait la lane
+    corriger un defaut **herite** de la base -- l'erreur que l'organe
+    existe pour empecher.
+    """
+    pr = {"failing": [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure",
+                       "duration": "1m2s", "limit": ""}], "timed_out": [], "unconcluded": []}
+    base = {"failing": [], "timed_out": [], "unconcluded": []}
+    rows = organ.classify_checks(pr, base, True)
+    assert [row["verdict"] for row in rows] == ["inconnu"]
+    assert "aucune clause de gate comparable" in rows[0]["raison"]
+
+
 def test_les_codes_ansi_du_journal_ne_brouillent_pas_la_lecture():
     """Le journal du gate porte des codes couleur autour de ses segments."""
     log = (
@@ -426,8 +445,10 @@ def test_l_organe_reexporte_le_module_pur():
     existants ne changent pas d'adresse."""
     for nom in ("parse_failing_tests", "parse_gate_checks", "classify_checks",
                 "parse_dwell", "classify_dwell", "classify", "summarize",
-                "VERDICT_INFRA", "VERDICT_DWELL", "REMEDES"):
+                "classify_legs", "VERDICT_INFRA", "VERDICT_DWELL", "REMEDES"):
         assert hasattr(organ, nom), f"l'organe ne reexporte plus {nom}"
+
+
 
 
 # --------------------------------------------------------------------------
@@ -466,7 +487,9 @@ def _organe_sur_un_rouge_illisible(monkeypatch) -> None:
         "read_run",
         lambda run_id: {"path": ".github/workflows/scripts-tests.yml"},
     )
-    monkeypatch.setattr(organ, "base_runs_for", lambda path, branch: [123])
+    monkeypatch.setattr(
+        organ, "base_runs_for", lambda path, branch, before=None, **kwargs: [123]
+    )
 
     def _journal_illisible(job_id: int) -> str:
         raise RuntimeError(f"gh api .../jobs/{job_id}/logs -> 1 : lecture refusee")
@@ -573,3 +596,133 @@ def test_le_repli_du_fold_echoue_en_fermant(monkeypatch):
         assert "fail-closed" in str(exc)
     else:
         raise AssertionError("le repli doit echouer, pas rendre un fold faux")
+
+
+# --------------------------------------------------------------------------
+# Les journaux colores : `gh` les refuse sans le drapeau (revue NanoClaw
+# de #32409, P2-1) -- et la base ne peut pas etre le run analyse (P2-3)
+# --------------------------------------------------------------------------
+
+
+def test_le_gh_passe_le_dapeau_d_echappement_et_replie_chez_une_vieille_gh(monkeypatch):
+    """`gh` refuse un journal colore sans `--allow-escape-sequences`.
+
+    Mesure : gh 2.106.0 refuse le journal (« the response contains terminal
+    escape sequences ») ; gh 2.83.2 (ce siege) ne connait pas le drapeau.
+    L'organe tente le drapeau, **retombe sans lui** quand `gh` le refuse, et
+    ne le retentera plus ensuite.
+    """
+    appels: list[list[str]] = []
+
+    def faux_run(cmd, **kwargs):
+        appels.append(list(cmd))
+        if "--allow-escape-sequences" in cmd:
+            return subprocess.CompletedProcess(
+                cmd, 1, "", "unknown flag: --allow-escape-sequences"
+            )
+        return subprocess.CompletedProcess(cmd, 0, "journal lu", "")
+
+    monkeypatch.setattr(organ.subprocess, "run", faux_run)
+    monkeypatch.setattr(organ, "_GH_ESCAPE_SUPPORT", None)
+    assert organ._gh(["repos/x/actions/jobs/1/logs"]) == "journal lu"
+    assert organ._GH_ESCAPE_SUPPORT is False
+    assert appels[0][:3] == ["gh", "api", "--allow-escape-sequences"]
+    assert "--allow-escape-sequences" not in appels[1]
+    # Le support etant connu, le drapeau n'est plus tente.
+    organ._gh(["repos/x/actions/jobs/2/logs"])
+    assert len(appels) == 3
+    assert "--allow-escape-sequences" not in appels[2]
+
+
+def test_une_gh_qui_connait_le_dapeau_ne_rejoue_pas_l_appel(monkeypatch):
+    """Sur une version qui connait le drapeau, un seul appel par lecture."""
+    appels: list[list[str]] = []
+
+    def faux_run(cmd, **kwargs):
+        appels.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, "journal lu", "")
+
+    monkeypatch.setattr(organ.subprocess, "run", faux_run)
+    monkeypatch.setattr(organ, "_GH_ESCAPE_SUPPORT", None)
+    organ._gh(["repos/x/actions/jobs/1/logs"])
+    assert organ._GH_ESCAPE_SUPPORT is True
+    assert len(appels) == 1
+    assert appels[0][:3] == ["gh", "api", "--allow-escape-sequences"]
+
+
+def test_la_base_ne_peut_pas_etre_le_run_analyse_ni_sa_tete(monkeypatch):
+    """Le run analyse et les runs de sa tete sont exclus des candidats."""
+    payload = {
+        "workflow_runs": [
+            {"id": 10, "status": "completed", "conclusion": "failure",
+             "created_at": "2026-12-16T03:00:00Z", "head_sha": "aaa"},
+            {"id": 11, "status": "completed", "conclusion": "failure",
+             "created_at": "2026-12-16T02:00:00Z", "head_sha": "aaa"},
+            {"id": 12, "status": "completed", "conclusion": "failure",
+             "created_at": "2026-12-16T01:00:00Z", "head_sha": "bbb"},
+        ]
+    }
+    monkeypatch.setattr(organ, "_gh_json", lambda args: payload)
+    assert organ.base_runs_for(
+        "w.yml", "main", exclude_run_id=10, exclude_head_sha="aaa"
+    ) == [12]
+
+
+def test_le_scan_des_candidats_est_ordonne_par_horodatage(monkeypatch):
+    """L'ordre des candidats est **explicite**, pas celui de l'API.
+
+    Le balayage s'arrete au quatrieme candidat : un run plus ancien mais
+    lisible ne doit pas pouvoir sortir du balayage par le seul fait que
+    l'API l'a rendu plus tard.
+    """
+    payload = {
+        "workflow_runs": [
+            {"id": 30, "status": "completed", "conclusion": "success",
+             "created_at": "2026-12-16T01:00:00Z"},
+            {"id": 20, "status": "completed", "conclusion": "failure",
+             "created_at": "2026-12-16T05:00:00Z"},
+            {"id": 10, "status": "completed", "conclusion": "failure",
+             "created_at": "2026-12-16T03:00:00Z"},
+        ]
+    }
+    monkeypatch.setattr(organ, "_gh_json", lambda args: payload)
+    # Les rouges d'abord, du plus recent au plus ancien ; puis les verts.
+    assert organ.base_runs_for("w.yml", "main") == [20, 10, 30]
+
+
+def test_le_rapport_ne_double_pas_la_preposition():
+    """La phrase de synthèse ne doit pas dire « ... de du run ».
+
+    Mesure du 2026-12-17 (adjoint, sur la tête `cb645f241ef0f`) : la
+    concaténation brute rendait « les jambes rouges **de du** run » en mode
+    run — la préposition « de » du début de phrase et celle du complément se
+    cumulaient. Le mode PR ne le faisait pas (« de la PR ») : les deux modes
+    ne doivent donc pas utiliser deux prépositions différentes sur la même
+    phrase.
+    """
+    base = {
+        "counts": {},
+        "head": "a" * 40,
+        "base_branch": "main",
+        "base_sources": [],
+        "base_verdict": False,
+        "classification": [],
+    }
+    rendu = {}
+    for mode in ("run", "pr"):
+        result = dict(base)
+        result["mode"] = mode
+        result.update(
+            {"run": 1, "workflow": "w.yml", "event": "push",
+             "conclusion": "failure", "created_at": "2026-12-16T00:00:00Z"}
+            if mode == "run"
+            else {"pr": 42}
+        )
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            organ._print_report(result)
+        rendu[mode] = buffer.getvalue()
+
+    assert "de du run" not in rendu["run"]
+    assert "jambes rouges du run" in rendu["run"]
+    assert "jambes rouges de la PR" in rendu["pr"]
