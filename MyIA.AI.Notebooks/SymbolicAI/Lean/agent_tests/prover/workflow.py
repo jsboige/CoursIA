@@ -34,7 +34,7 @@ from agent_framework import (
     Default,
 )
 
-from .state import SorryContext
+from .state import SorryContext, SEARCH_CAP_PER_COMPILE
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import count_real_sorries
@@ -990,6 +990,49 @@ class AgentExecutor(Executor):
             await ctx.yield_output(msg)
             return
 
+        # #1453 (passe 34) : plafond de recherches par compilation. Le Critic
+        # et le Coordinator routent vers SearchAgent par defaut (ou sur
+        # designation) ; quand le budget de recherches de la compilation
+        # courante est epuise (state.searches_since_compile >=
+        # SEARCH_CAP_PER_COMPILE, alimente par SearchTools.search_mathlib_lemmas
+        # et remis a zero par toute tentative de compilation), ce routage est
+        # refuse et remplace par next_agent=tactic : le TacticAgent agit avec
+        # les candidats deja reunis au lieu de relancer une recherche a vide.
+        # Passe 34 : 18 search_mathlib_lemmas + 14 add_discovered_lemma pour un
+        # seul compile(), 2447 s jusqu'au cap d'iterations.
+        if (self._state is not None
+                and self._agent.name in ("CriticAgent", "CoordinatorAgent")):
+            _searches = getattr(self._state, "searches_since_compile", 0)
+            if self._agent.name == "CriticAgent":
+                # Switch-case Critic : tactic / coordinator / Default -> search.
+                _routes_to_search = msg.next_agent not in ("tactic", "coordinator")
+            else:
+                # Switch-case Coordinator : tactic / director (si cable et
+                # budget restant) / Default -> search.
+                _director_edge = (
+                    msg.next_agent == "director"
+                    and bool(getattr(self._state, "_has_director", False))
+                    and msg.director_calls < getattr(
+                        self._state, "_director_max_calls", 3)
+                )
+                _routes_to_search = (msg.next_agent != "tactic"
+                                     and not _director_edge)
+            if _routes_to_search and _searches >= SEARCH_CAP_PER_COMPILE:
+                msg.next_agent = "tactic"
+                response_text = (
+                    f"[harness] search budget exhausted: {_searches} searches "
+                    f"since the last compile (cap {SEARCH_CAP_PER_COMPILE}). "
+                    f"The route to SearchAgent is refused; act with the "
+                    f"candidates already gathered.\n\n" + response_text
+                )
+                if self._trace:
+                    self._trace.log(
+                        agent=self._agent.name, role="search_cap_escalation",
+                        content=(f"searches_since_compile={_searches} >= "
+                                 f"cap={SEARCH_CAP_PER_COMPILE}; routing to "
+                                 f"search refused, forcing next_agent=tactic"),
+                    )
+
         # Agent output becomes the new content
         msg.content = response_text
 
@@ -1387,6 +1430,13 @@ class VerifyExecutor(Executor):
             persist_on_success=True,  # #1453: write the verified tactic to the
             # REAL file + confirm via real-module rebuild, else success is a lie
         )
+
+        # #1453 (passe 34) : le build de verification est une tentative de
+        # compilation — il rouvre le budget de recherches Mathlib
+        # (SEARCH_CAP_PER_COMPILE) pour le cycle suivant, que le resultat soit
+        # un succes ou un echec.
+        if self._state is not None:
+            self._state.searches_since_compile = 0
 
         if result["success"]:
             msg.proof_found = True

@@ -42,6 +42,18 @@ PHASE_TRANSITIONS = {
     ProofPhase.REFINEMENT: ProofPhase.TACTIC_GEN,
 }
 
+# #1453 (passe 34) : au plus ce nombre de recherches Mathlib (outil
+# `search_mathlib_lemmas` du SearchAgent) entre deux tentatives de compilation.
+# Trace de la passe 34 (Panel.lean L88, `9c7fa75c11`) : 18 appels
+# search_mathlib_lemmas + 14 add_discovered_lemma pour un seul compile() ; les
+# gardes de stagnation sont indexés sur compile() (consecutive_delta0_compiles,
+# consecutive_compile_fail restent à 0) et ne s'armaient jamais — la boucle
+# Critic -> Search tournait jusqu'au cap d'itérations (~2447 s). Le budget
+# repart à chaque tentative de compilation (TacticTools.compile,
+# _record_sorry_count, _bump_compile_fail, reset_stagnation, et le build de
+# verification de VerifyExecutor).
+SEARCH_CAP_PER_COMPILE = 3
+
 
 @dataclass
 class TacticAttempt:
@@ -197,6 +209,13 @@ class ProofState:
     # mark_sorry_intractable can terminate the session. C37 forensic showed
     # Coordinator decided intractable in 139.7s with 0 SearchAgent payload.
     search_agent_consulted: bool = False
+
+    # #1453 (passe 34): budget de recherches par compilation. Compte les
+    # appels `search_mathlib_lemmas` (SearchTools) effectués depuis la dernière
+    # tentative de compilation ; plafonné à SEARCH_CAP_PER_COMPILE. Au-delà,
+    # l'outil refuse la recherche et le workflow (AgentExecutor, Critic et
+    # Coordinator) redirige le routage vers search en next_agent=tactic.
+    searches_since_compile: int = 0
 
     # B.8: Checkpoint support — save/restore state between phases
     _checkpoints: Dict[str, dict] = field(default_factory=dict, repr=False)

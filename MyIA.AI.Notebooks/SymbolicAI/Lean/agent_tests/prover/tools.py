@@ -15,7 +15,12 @@ from collections import deque
 from pathlib import Path
 from typing import Optional, Dict, List
 
-from .state import ProofState, TacticAttempt, SorryContext
+from .state import (
+    ProofState,
+    TacticAttempt,
+    SorryContext,
+    SEARCH_CAP_PER_COMPILE,
+)
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import (
@@ -539,6 +544,31 @@ class SearchTools:
         A name of the goal that Lean's own environment does not hold is
         reported first, as an ``ABSENT:<name>`` entry (#31855).
         """
+        # #1453 (passe 34) : plafond de recherches par compilation. Le budget
+        # (state.searches_since_compile, remis à zéro par toute tentative de
+        # compilation) borne le volume du SearchAgent : sur la trace de la
+        # passe 34, 18 appels search_mathlib_lemmas pour un seul compile().
+        # Au-delà du plafond l'outil refuse sans rien chercher.
+        if self._state is not None:
+            _spent = getattr(self._state, "searches_since_compile", 0)
+            if _spent >= SEARCH_CAP_PER_COMPILE:
+                if self._trace:
+                    self._trace.log(
+                        agent="SearchAgent", role="search_cap_refused",
+                        content=(f"recherche refusee : {_spent} recherches "
+                                 f"depuis la derniere compilation (plafond "
+                                 f"{SEARCH_CAP_PER_COMPILE})"),
+                        duration_s=0.0, tool_name="search_mathlib_lemmas",
+                        tool_args={"goal": goal[:80]},
+                        tool_result="SEARCH_BUDGET_EXHAUSTED",
+                    )
+                return (
+                    f"SEARCH_BUDGET_EXHAUSTED: {_spent} searches already "
+                    f"performed since the last compile (cap "
+                    f"{SEARCH_CAP_PER_COMPILE}). STOP searching: use the "
+                    f"candidates already gathered, submit a tactic with "
+                    f"submit_tactic, or call compile."
+                )
         # F11 loop detection — escalate after 3 same-query-0-results
         same_query_zeros = sum(1 for q, n in self._search_history if q == goal and n == 0)
         if same_query_zeros >= 2:
@@ -562,6 +592,12 @@ class SearchTools:
                 f"3. Add the missing lemma as a sub-goal via `submit_decomposition`"
                 + absent_names_sentence(self._absent_name_entries(goal))
             )
+        # La recherche passe le plafond : elle consomme un crédit du budget
+        # #1453 (passe 34). Compté avant le travail (LSP/LeanExplore), même si
+        # la requête ne rend aucun résultat.
+        if self._state is not None:
+            self._state.searches_since_compile = (
+                getattr(self._state, "searches_since_compile", 0) + 1)
         absent_entries = self._absent_name_entries(goal)
         kb_results = []
         try:
@@ -1500,6 +1536,12 @@ class TacticTools:
                     )
         return None
 
+    def _reset_search_budget(self) -> None:
+        """#1453 (passe 34) : une tentative de compilation ouvre un nouveau
+        budget de recherches Mathlib (SEARCH_CAP_PER_COMPILE)."""
+        if self._state is not None:
+            self._state.searches_since_compile = 0
+
     def reset_stagnation(self):
         """Reset the delta0 stagnation and regression counters (VerifyExecutor on proof_found).
 
@@ -1513,6 +1555,7 @@ class TacticTools:
         self._consecutive_delta0 = 0
         self._consecutive_regressions = 0  # P3: proof found resets regression
         self._consecutive_compile_fail = 0  # P4 (c.317b): BUILD-FAIL also resets on proof_found
+        self._reset_search_budget()
         if self._state is not None:
             self._state.consecutive_delta0_compiles = 0
 
@@ -1524,6 +1567,7 @@ class TacticTools:
         P3 oscillation: consecutive compiles where sorry regressed above the
         session minimum.
         """
+        self._reset_search_budget()
         if self._min_compile_sorry_count is None:
             self._min_compile_sorry_count = sorry_count
         elif sorry_count < self._min_compile_sorry_count:
@@ -1557,6 +1601,7 @@ class TacticTools:
         file_replace_* path finally feeds the same streak the autonomous loop
         already tracked.
         """
+        self._reset_search_budget()
         self._consecutive_compile_fail += 1
         if self._state is not None:
             self._state.consecutive_compile_fail = self._consecutive_compile_fail
@@ -2453,6 +2498,9 @@ class TacticTools:
         if not self._filepath:
             return compile_policy.no_file_configured()
 
+        # #1453 (passe 34) : toute tentative de compilation rouvre le budget
+        # de recherches Mathlib (SEARCH_CAP_PER_COMPILE).
+        self._reset_search_budget()
         project_dir, _module = resolve_lake_module(self._filepath)
         start = time.time()
 
