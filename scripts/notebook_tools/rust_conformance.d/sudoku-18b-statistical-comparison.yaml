@@ -1,4 +1,4 @@
-# Conformance differentielle du triplet 18b (Python <-> Rust).
+# Conformance differentielle du triplet 18b (Python <-> C# <-> Rust).
 #
 # Ce que le triplet mesure : le protocole statistique de la comparaison des
 # solveurs de Sudoku (30 chronometrages deterministes, huit puzzles x 15
@@ -8,24 +8,32 @@
 # Ce qui coincide, et ce qui ne coincide PAS :
 #   - coincident : les grandeurs du PROTOCOLE (8 unites experimentales, 120
 #     timings pooles, 15 repetitions par puzzle, 5000 tirages de bootstrap,
-#     7 regimes de duree, 37/31/27/23 indices de masque) et les VERDICTS
-#     statistiques (p-value de Wilcoxon, p corrigee, taille d'effet, risque
-#     familial) ;
-#   - ne coincident PAS : les temps mesures (microsecondes cote Rust,
-#     millisecondes cote Python), les grilles reellementemployees (NumPy
-#     d'un cote, ChaCha8 de l'autre : les huit puzzles et les quatre densites
-#     de generateurs sont differents), ni le classement par regime, qui
-#     depend des grilles. Ces ecarts sont declares dans la prose du carnet
-#     Rust (« Ce que le portage change ») ; ils ne sont PAS des grandeurs
-#     declarees ici, donc pas des divergences.
+#     7 regimes de duree, 37 et 17 indices de masque) et les VERDICTS
+#     statistiques (p-value de Wilcoxon, p corrigee, taille d'effet) ;
+#   - ne coincident PAS : les temps mesures (millisecondes cote Python et
+#     C#, microsecondes cote Rust), les grilles reellement employees (NumPy
+#     d'un cote, RNG .NET de l'autre, ChaCha8 du troisieme : les huit
+#     puzzles et les quatre densites de generateurs sont differents), ni le
+#     classement par regime, qui depend des grilles. Ces ecarts sont
+#     declares dans la prose du carnet Rust (« Ce que le portage change ») ;
+#     ils ne sont PAS des grandeurs declarees ici, donc pas des divergences.
 #
-# Le cote C# n'est pas declare : le jumeau C# passe par Python.NET pour la
-# reference SciPy et pour l'oracle Holm, et son extraction n'a pas ete
-# verifiee par cette lane.
+# La p-value est comparee en DEUX morceaux : la mantisse et l'exposant.
+# Pourquoi : l'organe lit un seul nombre dans la region capturee et la
+# transformation `float` s'arrete a la premiere suite decimale -- sur
+# « 7.81e-03 » elle lit 7.81, l'exposant est perdu. Comparer les mantisses
+# seules accepterait donc « 7.81e-04 » ; comparer les deux morceaux
+# determine la valeur entiere. Les formes differentes d'un cote a l'autre
+# sont declarees en `absent` (le jumeau C# rend la p-value en decimal).
+#
+# Les sorties C# sont stockees en CRLF (execution sous Windows) : seule la
+# transformation `text_lf` normalise les fins de ligne, et aucune des
+# grandeurs declarees ici n'est une chaine comparee a l'identite.
 
 - name: "Sudoku-18b Statistical Comparison"
   family: Sudoku
   python: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
   measures:
     - id: n_unites_experimentales
@@ -38,6 +46,10 @@
         python:
           cell: 12
           pattern: "n unit[ée]s exp[ée]rimentales = (\\d+)"
+          transform: int
+        csharp:
+          cell: 15
+          pattern: "n=(\\d+) paires"
           transform: int
         rust:
           cell: 11
@@ -52,6 +64,10 @@
           cell: 6
           pattern: "Sur les (\\d+) timings pool"
           transform: int
+        csharp:
+          cell: 11
+          pattern: "Pool (\\d+) chronos"
+          transform: int
         rust:
           cell: 5
           pattern: "Sur les (\\d+) timings pool"
@@ -65,6 +81,11 @@
           cell: 12
           pattern: "une m[ée]diane par puzzle, (\\d+) r[ée]p[ée]titions agr[ée]g[ée]es"
           transform: int
+        csharp:
+          absent: >
+            Le jumeau C# n'annonce pas le nombre de repetitions par puzzle dans
+            ses sorties (il publie les medianes par puzzle et la pool, sans
+            le multiplicateur) : grandeur non localisable de ce cote.
         rust:
           cell: 11
           pattern: "une mediane par puzzle, (\\d+) repetitions agregees"
@@ -78,16 +99,25 @@
           cell: 9
           pattern: "pool \\(95 %, (\\d+) tirages\\)"
           transform: int
+        csharp:
+          absent: >
+            Le jumeau C# publie les percentiles et les largeurs par taille
+            d'echantillon, sans le nombre de tirages : grandeur non
+            localisable de ce cote.
         rust:
           cell: 8
           pattern: "pool \\(95 %, (\\d+) tirages\\)"
           transform: int
     - id: n_clues_norvig_hard1
-      description: "Nombre d indices de la grille norvig_hard1 (regime le plus dur du tableau)"
+      description: "Nombre d'indices de la grille norvig_hard1 (regime le plus dur du tableau)"
       tolerance: 0
       reference: python
       sides:
         python:
+          cell: 18
+          pattern: "norvig_hard1 \\((\\d+)\\)"
+          transform: int
+        csharp:
           cell: 18
           pattern: "norvig_hard1 \\((\\d+)\\)"
           transform: int
@@ -98,7 +128,7 @@
     - id: indice_masque_generateur
       description: >
         Nombre d'indices retenus par le generateur pour le regime le plus
-        simple (protocole : on retire les memes indices dans les deux cotes).
+        simple (protocole : on retire les memes indices dans les trois cotes).
       tolerance: 0
       reference: python
       sides:
@@ -106,48 +136,103 @@
           cell: 18
           pattern: "masque (\\d+) \\(g"
           transform: int
+        csharp:
+          cell: 18
+          pattern: "masque (\\d+) \\(g"
+          transform: int
         rust:
           cell: 17
           pattern: "masque (\\d+) \\(g"
           transform: int
-    - id: p_value_wilcoxon
+    - id: p_value_wilcoxon_mantisse
       description: >
-        p-value du test apparié de Wilcoxon (naif vs MRV) sur les huit
-        medianes par puzzle. Cote Python : SciPy asymptotique. Cote Rust :
-        loi exacte (enumeration des 2^n signatures). Les deux gives
-        7.81e-03 sur ce jeu de donnees.
+        Mantisse de la p-value du test apparié de Wilcoxon (naif vs MRV) sur
+        les huit medianes par puzzle. Cote Python : SciPy asymptotique. Cote
+        Rust : loi exacte (enumeration des 2^n signatures). Les deux valent
+        7,81e-03 sur ce jeu de donnees. L'exposant est compare par la
+        grandeur suivante (l'organe ne lit pas la notation scientifique).
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 12
-          pattern: "p-value = ([\\d.]+e-?\\d+)"
+          pattern: "p-value = ([\\d.]+)e[+-]?\\d+"
           transform: float
+        csharp:
+          absent: >
+            Le jumeau C# rend la p-value en decimal (0.0078125), sans
+            notation scientifique : la forme differe de la reference et
+            l'organe ne compare pas les deux formes. La valeur est la meme
+            (verifiee a la main : 0.0078125 = 7,8125e-03, arrondi a
+            7,81e-03 comme chez Python et Rust).
         rust:
           cell: 11
-          pattern: "p-value = ([\\d.]+e-?\\d+)"
+          pattern: "p-value = ([\\d.]+)e[+-]?\\d+"
           transform: float
-    - id: p_corrigee_bonferroni
-      description: "p-value corrigee de Bonferroni pour la comparaison naif vs MRV"
+    - id: p_value_wilcoxon_exposant
+      description: >
+        Exposant decimal de la p-value de Wilcoxon, compare separement parce
+        que la transformation `float` de l'organe lit « 7.81e-03 » comme
+        7.81. Avec la mantisse, les deux morceaux determinent la valeur.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "p-value = [\\d.]+e([+-]?\\d+)"
+          transform: int
+        csharp:
+          absent: "Meme raison que pour la mantisse : forme decimale chez C#."
+        rust:
+          cell: 11
+          pattern: "p-value = [\\d.]+e([+-]?\\d+)"
+          transform: int
+    - id: p_corrigee_bonferroni_mantisse
+      description: "Mantisse de la p-value corrigee de Bonferroni pour la comparaison naif vs MRV"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 21
-          pattern: "na[iï]f vs MRV\\s+[\\d.]+e-?[\\d+]+\\s+([\\d.]+e-?[\\d+]+)"
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e[+-]?\\d+\\s+([\\d.]+)e[+-]?\\d+"
           transform: float
+        csharp:
+          absent: >
+            Le jumeau C# publie « Bonferroni=0.023438 » (decimal) : forme
+            differente de la reference. La valeur est la meme (verifiee a la
+            main : 0.023438 = 2,3438e-02, arrondi a 2,34e-02 comme chez
+            Python et Rust).
         rust:
           cell: 20
-          pattern: "na[iï]f vs MRV\\s+[\\d.]+e-?[\\d+]+\\s+([\\d.]+e-?[\\d+]+)"
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e[+-]?\\d+\\s+([\\d.]+)e[+-]?\\d+"
           transform: float
+    - id: p_corrigee_bonferroni_exposant
+      description: "Exposant decimal de la p-value corrigee de Bonferroni (meme raison que pour la p-value brute)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e[+-]?\\d+\\s+[\\d.]+e([+-]?\\d+)"
+          transform: int
+        csharp:
+          absent: "Meme raison que pour la mantisse : forme decimale chez C#."
+        rust:
+          cell: 20
+          pattern: "na[iï]f vs MRV\\s+[\\d.]+e[+-]?\\d+\\s+[\\d.]+e([+-]?\\d+)"
+          transform: int
     - id: r_effect_rank_biseriel
-      description: "Taille d'effet rank-biserial appariee (naif vs MRV)"
+      description: "Taille d'effet rank-biseriel appariee (naif vs MRV)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 15
           pattern: "rank-bis[ée]ri[ae]l appari[ée]\\) r = ([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 15
+          pattern: "r sign[ée]=([\\d.]+)"
           transform: float
         rust:
           cell: 14
@@ -162,6 +247,11 @@
           cell: 21
           pattern: "(\\d+)% de risque familial"
           transform: int
+        csharp:
+          absent: >
+            Le jumeau C# publie les trois comparaisons et leurs p corrigees,
+            sans la ligne de risque familial : grandeur non localisable de ce
+            cote.
         rust:
           cell: 20
           pattern: "(\\d+)% de risque familial"
