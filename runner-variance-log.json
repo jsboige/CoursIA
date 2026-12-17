@@ -1,85 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-16T07:00:12.880483Z",
-   "runners": {
-    "myia-po-2026-wsl-1": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
-       "duration_minutes": 10.42,
-       "pool_median_minutes": 1.4,
-       "ratio": 7.44,
-       "conclusion": "success"
-      },
-      {
-       "job": "Scripts & Notebook-Tools Tests :: ADK runtime contracts (18)",
-       "duration_minutes": 8.4,
-       "pool_median_minutes": 0.83,
-       "ratio": 10.08,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2024-linux-docker-1": {
-     "host": "myia-po-2024-linux-docker",
-     "slow": [
-      {
-       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
-       "duration_minutes": 9.47,
-       "pool_median_minutes": 1.48,
-       "ratio": 6.38,
-       "conclusion": "success"
-      },
-      {
-       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
-       "duration_minutes": 9.22,
-       "pool_median_minutes": 1.48,
-       "ratio": 6.21,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-1": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 26.0,
-       "pool_median_minutes": 3.85,
-       "ratio": 6.75,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 15.3,
-       "pool_median_minutes": 2.92,
-       "ratio": 5.25,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-2": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Validation :: validate-notebooks",
-       "duration_minutes": 2.1,
-       "pool_median_minutes": 0.5,
-       "ratio": 4.2,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-16T18:23:54.698136Z",
    "runners": {
     "myia-ai-01-linux-waiter-4": {
@@ -111,10 +32,45 @@
   {
    "ts": "2026-12-17T01:02:55.910789Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-17T07:44:30.076268Z",
+   "runners": {
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.93,
+       "pool_median_minutes": 0.55,
+       "ratio": 5.33,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.68,
+       "pool_median_minutes": 0.55,
+       "ratio": 4.88,
+       "conclusion": "success"
+      },
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.12,
+       "pool_median_minutes": 0.55,
+       "ratio": 3.85,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2024-linux-docker-1": 2,
-  "myia-po-2026-wsl-1": 2
+  "myia-po-2028-linux-docker-1": 2
  }
 }
