@@ -1,0 +1,372 @@
+- name: "SocialChoice-9 Committees-STV-Monroe-ChamberlinCourant"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Rust.ipynb
+  measures:
+    - id: profil
+      description: "Cellule 2 : profil, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?s)^(Profil : .*?Borda max = 3\\))"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(?s)^(Profil : .*?Borda max = 3\\))"
+          transform: "text"
+    - id: rangs
+      description: "Cellule 2 : rangs, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?s)(  Rangs de a : .*Rangs de d : [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(?s)(  Rangs de a : .*Rangs de d : [^\\n]+)"
+          transform: "text"
+    - id: stv
+      description: "STV, quota et rangs du fil rouge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: monroe_comite_quotas
+      description: "Cellule 6 : monroe_comite_quotas, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)^(Monroe : W = .*?Quotas : floor = 2, ceil = 3)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?s)^(Monroe : W = .*?Quotas : floor = 2, ceil = 3)"
+          transform: "text"
+    - id: quotas_equilibres
+      description: "Cellule 6 : quotas_equilibres, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Verification quotas equilibres : (True)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "Verification quotas equilibres : (True)"
+          transform: "text"
+    - id: monroe_affectation_scores
+      description: "Cellule 6 : monroe_affectation_scores, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)(  a represente les votants .*Satisfaction Borda best-in-W[^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?s)(  a represente les votants .*Satisfaction Borda best-in-W[^\\n]+)"
+          transform: "text"
+    - id: cc_brute
+      description: "Comité CC, score et représentations du fil rouge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: z3_fil_rouge
+      description: "Cellule 10 : z3_fil_rouge, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)^(CC Z3 Optimize.*?Verdict confrontation : OK memes optima)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?s)^(CC Z3 Optimize.*?Verdict confrontation : OK memes optima)"
+          transform: "text"
+    - id: temoin_comite
+      description: "Cellule 10 : temoin_comite, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Temoin monroe_z3[^\\n]*W = (\\['a', 'b'\\])"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "Temoin monroe_z3[^\\n]*W = (\\['a', 'b'\\])"
+          transform: "text"
+    - id: temoin_score
+      description: "Cellule 10 : temoin_score, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Temoin monroe_z3[^\\n]*score = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 10
+          pattern: "Temoin monroe_z3[^\\n]*score = (\\d+)"
+          transform: "int"
+    - id: temoin_quotas
+      description: "Cellule 10 : temoin_quotas, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "respecte : (True)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "respecte : (True)"
+          transform: "text"
+    - id: discriminant_brute_monroe
+      description: "Cellule 10 : discriminant_brute_monroe, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(Monroe  \\['a', 'd'\\]  15 +brute : sigma = \\[[^\\n]+\\])"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(Monroe  \\['a', 'd'\\]  15 +brute : sigma = \\[[^\\n]+\\])"
+          transform: "text"
+    - id: discriminant_z3_monroe
+      description: "Cellule 10 : discriminant_z3_monroe, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(Monroe  \\['a', 'd'\\]  15 +Z3)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(Monroe  \\['a', 'd'\\]  15 +Z3)"
+          transform: "text"
+    - id: discriminant_cc
+      description: "Cellule 10 : discriminant_cc, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)(CC +\\['c', 'd'\\] +18 +brute : best-in-W par votant\\nCC +\\['c', 'd'\\] +18 +Z3)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?s)(CC +\\['c', 'd'\\] +18 +brute : best-in-W par votant\\nCC +\\['c', 'd'\\] +18 +Z3)"
+          transform: "text"
+    - id: accord_discriminant
+      description: "Cellule 10 : accord_discriminant, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(Accord Z3 / brute-force : Monroe OK, CC OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(Accord Z3 / brute-force : Monroe OK, CC OK)"
+          transform: "text"
+    - id: comites_differents
+      description: "Cellule 10 : comites_differents, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(Les deux regles elisent des comites differents[^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(Les deux regles elisent des comites differents[^\\n]+)"
+          transform: "text"
+    - id: comparaison_fil_rouge
+      description: "Cellule 12 : comparaison_fil_rouge, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)^(Comparaison sur le fil rouge.*?CC Z3 Optimize[^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)^(Comparaison sur le fil rouge.*?CC Z3 Optimize[^\\n]+)"
+          transform: "text"
+    - id: temoins_structures
+      description: "Cellule 12 : temoins_structures, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)(Temoin R=.*?CC +: \\['a', 'b'\\] \\(Borda 12\\))"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)(Temoin R=.*?CC +: \\['a', 'b'\\] \\(Borda 12\\))"
+          transform: "text"
+    - id: garde_stv
+      description: "Cellule 12 : garde_stv, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(GARDE STV : 200 comites verifies[^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(GARDE STV : 200 comites verifies[^\\n]+)"
+          transform: "text"
+    - id: concordance_5
+      description: "Cellule 10 : concordance_5, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie absente du carnet Python"
+        rust:
+          cell: 10
+          pattern: "(Concordance brute/Z3 : 5/5 \\(100 %\\))"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 15 : exercice_1, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie absente du carnet Python"
+        rust:
+          cell: 15
+          pattern: "(Exercice 1[^\\n]+)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 17 : exercice_2, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie absente du carnet Python"
+        rust:
+          cell: 17
+          pattern: "(Exercice 2[^\\n]+)"
+          transform: "text"
+    - id: chrono_temoin
+      description: "Cellule 17 : chrono_temoin, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie absente du carnet Python"
+        rust:
+          cell: 17
+          pattern: "(Chrono temoin : monroe09 sur le fil rouge = [\\d.]+ ms)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 19 : exercice_3, sortie propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie absente du carnet Python"
+        rust:
+          cell: 19
+          pattern: "(Exercice 3[^\\n]+)"
+          transform: "text"
+    - id: profil_aleatoire_0_accord
+      description: "Cellule 10 : profil_aleatoire_0_accord, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "t=0:[^\\n]* (OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "t=0:[^\\n]* (OK)"
+          transform: "text"
+    - id: profil_aleatoire_1_accord
+      description: "Cellule 10 : profil_aleatoire_1_accord, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "t=1:[^\\n]* (OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "t=1:[^\\n]* (OK)"
+          transform: "text"
+    - id: profil_aleatoire_2_accord
+      description: "Cellule 10 : profil_aleatoire_2_accord, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "t=2:[^\\n]* (OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "t=2:[^\\n]* (OK)"
+          transform: "text"
+    - id: profil_aleatoire_3_accord
+      description: "Cellule 10 : profil_aleatoire_3_accord, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "t=3:[^\\n]* (OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "t=3:[^\\n]* (OK)"
+          transform: "text"
+    - id: profil_aleatoire_4_accord
+      description: "Cellule 10 : profil_aleatoire_4_accord, comparaison des sorties"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "t=4:[^\\n]* (OK)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "t=4:[^\\n]* (OK)"
+          transform: "text"
