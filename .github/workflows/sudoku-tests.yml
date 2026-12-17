@@ -70,7 +70,7 @@ name: Sudoku-DLX-Tests
 # derivation natif, 10 tests). Sa declaration dans `WORKFLOW_COVERAGE` avait
 # ete differee parce que ce fichier etait tenu par la PR ouverte #32206 ;
 # celle-ci a fusionne le 2026-12-16, l'ecart se referme ici. Plancher mesure
-# sur les onze cibles : 397 (387 + 10).
+# sur les onze cibles : 400 (387 + 13).
 
 on:
   push:
@@ -140,7 +140,7 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (397 collected)
+    name: Sudoku DLX certificates pytest (400 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -182,7 +182,7 @@ jobs:
       # #32086 : `test_recipe_trace_bridge.py` ajoute 10 tests (pont recettes
       # candidates -> controle de derivation natif, `scripts/recipe_trace_bridge.py`).
       # Mesure locale du 2026-12-16 (pytest 9.1.1, Windows) sur les ONZE cibles :
-      # 397 tests collectes (387 + 10).
+      # 400 tests collectes (387 + 13).
       #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
       # locale du 2026-12-15 (pytest 9.1.1, Windows) sur les DIX cibles,
@@ -202,7 +202,7 @@ jobs:
       # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
       # le compte CI a chaque run. Si des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 397
+      SUDOKU_DLX_TEST_FLOOR: 400
 
     steps:
       - uses: actions/checkout@v4
@@ -260,8 +260,8 @@ jobs:
       # #30417 tranche 3 : test_recipe_evolution.py ajoute 26 tests
       # (361 -> 387 sur les dix cibles ; cf. env pour le detail des hausses
       # de main depuis la mesure du 2026-12-07).
-      # #32086 : test_recipe_trace_bridge.py ajoute 10 tests (387 -> 397).
-      - name: Collection floor-guard (397)
+      # #32086 : test_recipe_trace_bridge.py ajoute 13 tests (387 -> 400).
+      - name: Collection floor-guard (400)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)

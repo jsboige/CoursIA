@@ -5,8 +5,8 @@ declare et exige une fidelite exacte. Ces tests fixent, sur le sous-ensemble
 de test a six grilles, ce que le pont mesure :
 
 1. une inference de recette transcrite qui **egale** l'effet de la regle
-   nommee est ``represented`` ; le document de trace natif construit pour la
-   grille est accepte par ``verify_document`` (temoignage positif) ;
+   nommee est ``represented`` ; un document complet dont le premier pas est
+   construit depuis la recette est accepte par ``verify_document`` ;
 2. une inference **vraie** d'une recette transcrite qui differe de l'effet de
    la regle nommee est ``true_but_other_effect`` : la fidelite du controle
    natif la refuserait (temoignage differentiant) ;
@@ -18,12 +18,15 @@ de test a six grilles, ce que le pont mesure :
 4. le temoin negatif ``naked_pair_without_eq`` produit un effet que l'oracle
    exact rejette -> ``invalid`` ;
 5. une recette muette rend ``no_match`` ;
-6. la traduction ``(cell, digit) -> (row, col, digit)`` est stable et
-   ``transcribed_rule`` reconnait les six transcriptions.
+6. ``transcribed_rule`` reconnait six transcriptions pour cinq noms, les deux
+   orientations de ``pointing_pair`` partageant un nom. Le classement va de la
+   recette vers la regle : ``no_match`` ne dit pas que la regle est muette.
 """
 from __future__ import annotations
 
 import sys
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -37,6 +40,7 @@ import recipe_search as rs                                    # noqa: E402
 import recipe_trace_bridge as bridge                          # noqa: E402
 from dlx_certificates import solve_certificate                # noqa: E402
 from inference_trace import InferenceSolver                   # noqa: E402
+from trace_document import verify_document                    # noqa: E402
 
 RULE_ORDER = set(InferenceSolver.RULE_ORDER)
 
@@ -229,3 +233,43 @@ def test_silent_recipe_renders_no_match(subset, solutions) -> None:
 def test_rule_effects_rejects_unknown_rule(subset) -> None:
     with pytest.raises(rk.RecipeError):
         bridge.rule_effects(subset[0], "not_a_rule")
+
+
+def test_recipe_step_in_complete_document(subset, solutions, short_recipes) -> None:
+    grid = subset[0]
+    recipes = {r.name: r for r in short_recipes}
+    represented = bridge.classify(recipes["r5938a6c06d"], grid, solutions[grid])
+    other = bridge.classify(recipes["r6f9536760a"], grid, solutions[grid])
+    assert represented.kind == bridge.KIND_REPRESENTED
+    assert represented.rule == "naked_single"
+    assert other.kind == bridge.KIND_NON_REPRESENTABLE
+    doc, native = bridge.verified_trace_document(grid)
+    assert native.accepted and len(doc["steps"]) > 1
+    doc["steps"][0] = bridge.recipe_document_step(represented)
+    accepted = verify_document(doc)
+    assert accepted.accepted and accepted.fidelity_ok and accepted.continuity_ok
+    rejected_doc = deepcopy(doc)
+    rejected_doc["steps"][0] = bridge.recipe_document_step(other, "naked_single")
+    rejected = verify_document(rejected_doc)
+    assert not rejected.accepted and not rejected.fidelity_ok
+    assert rejected.oracle_ok
+    with pytest.raises(rk.RecipeError):
+        bridge.recipe_document_step(other)
+
+
+def test_placement_solution_check_rejects_wrong_digit(subset, solutions) -> None:
+    solution = solutions[subset[0]]
+    cell = next(i for i, value in enumerate(subset[0]) if value in "0.")
+    row, col = divmod(cell, 9)
+    correct = solution[cell]
+    wrong = correct % 9 + 1
+    assert bridge.valid_against_solution([(row, col, correct)], [], solution)
+    assert not bridge.valid_against_solution([(row, col, wrong)], [], solution)
+
+
+def test_transcription_recognised_by_key_not_name() -> None:
+    original = _recipe("naked_single")
+    renamed = replace(original, name="nom_different")
+    impostor = replace(BROKEN, name="naked_single")
+    assert bridge.transcribed_rule(renamed) == "naked_single"
+    assert bridge.transcribed_rule(impostor) is None

@@ -24,7 +24,10 @@ Le module rend cette correspondance mesurable, sans la supposer :
 Trois grandeurs sont rapportees separement, comme la feuille le demande :
 fidelite (la regle nommee reproduit-elle l'effet ?), correction sur l'instance
 (l'effet est-il compatible avec la solution unique ?) et couverture du domaine
-(les cinq regles transposees, pas les vingt-huit de ``RULE_ORDER``). Un exemple
+(six transcriptions pour cinq noms, dont deux orientations de ``pointing_pair``,
+pas les vingt-huit de ``RULE_ORDER``). ``transcribed_rule`` ne conserve que le
+nom, pas l'orientation. Le classement va de la recette vers les regles : une
+recette muette est ``no_match`` meme si sa regle nommee tire. Un exemple
 fini ne prouve pas une correction generale ; l'oracle exact recherche lui-meme,
 ce qui ne transforme pas la trace de l'inference en recherche sans gomme.
 """
@@ -45,7 +48,7 @@ for _path in (str(_SUDOKU), str(_SUDOKU / "scripts")):
 import recipe_kernel as rk                                    # noqa: E402
 import recipe_search as rs                                    # noqa: E402
 import trace_document as td                                   # noqa: E402
-from inference_trace import InferenceSolver                   # noqa: E402
+from inference_trace import InferenceSolver, grid_to_string   # noqa: E402
 
 KIND_REPRESENTED = "represented"
 KIND_TRUE_OTHER = "true_but_other_effect"
@@ -156,6 +159,30 @@ def classify(recipe: rk.Recipe, puzzle: str, solution: Sequence[int]) -> BridgeV
                          rule_placements=own[0] if own else [],
                          rule_eliminations=own[1] if own else [],
                          reasons=reasons)
+
+
+def recipe_document_step(verdict: BridgeVerdict, rule: Optional[str] = None) -> dict:
+    """Construit le pas initial depuis l'effet de recette, pas depuis la regle.
+
+    ``rule`` permet de tester une attribution candidate ; sans elle, seul un
+    verdict represented fournit un nom. Le controle natif reste juge final.
+    """
+    name = rule if rule is not None else verdict.rule
+    if name not in InferenceSolver.RULE_ORDER:
+        raise rk.RecipeError("une regle native connue est requise")
+    if not verdict.recipe_placements and not verdict.recipe_eliminations:
+        raise rk.RecipeError("une inference de recette non vide est requise")
+    solver = InferenceSolver(verdict.puzzle)
+    before = grid_to_string(solver.grid)
+    candidates = td.candidates_snapshot(solver.cands)
+    td._apply_step(solver, verdict.recipe_placements, verdict.recipe_eliminations)
+    return {
+        "index": 0, "rule": name, "premises": f"recette {verdict.recipe}",
+        "placements": [list(p) for p in verdict.recipe_placements],
+        "eliminations": [list(e) for e in verdict.recipe_eliminations],
+        "grid_before": before, "candidates_before": candidates,
+        "grid_after": grid_to_string(solver.grid),
+    }
 
 
 def verified_trace_document(puzzle: str, rule_order: Optional[Sequence[str]] = None
