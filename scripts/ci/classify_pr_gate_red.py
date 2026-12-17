@@ -194,7 +194,15 @@ try:
     import pr_gate_red_replay as _replay
 except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
     from scripts.ci import pr_gate_red_replay as _replay  # type: ignore[no-redef]
+
+#: La lecture des check-runs est **paginee** : elle vit dans son module,
+#: pour la meme raison de plafond que les autres moities.
+try:
+    import pr_gate_red_checks as _checks
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_checks as _checks  # type: ignore[no-redef]
 parse_dwell = _pur.parse_dwell
+
 parse_failing_tests = _pur.parse_failing_tests
 parse_gate_checks = _pur.parse_gate_checks
 parse_job_id = _pur.parse_job_id
@@ -262,14 +270,8 @@ def _gh_json(args: list[str]) -> object:
 # Lecture reseau
 # --------------------------------------------------------------------------
 def read_check_runs(sha: str) -> list[dict]:
-    """Check-runs d'une tete, en REST."""
-    payload = _gh_json(
-        [f"repos/{REPO}/commits/{sha}/check-runs?per_page=100"]
-    )
-    if not isinstance(payload, dict):
-        raise RuntimeError("check-runs : reponse inattendue")
-    runs = payload.get("check_runs") or []
-    return [run for run in runs if isinstance(run, dict)]
+    """Check-runs d'une tete, **paginees** (la population entiere)."""
+    return _checks.read_check_runs(sys.modules[__name__], sha)
 
 
 def fold_latest(legs: list[dict]) -> dict[str, dict]:

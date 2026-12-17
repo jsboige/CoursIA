@@ -67,6 +67,13 @@ def base_runs_for(
     ferait dire « base absente » alors qu'un run plus recent, lui, est
     lisible.
 
+    Chaque groupe est **borne** a MAX_BASE_RUNS : sans cette borne par
+    groupe, les rouges -- quand ils sont tous morts -- etouffent les verts,
+    les seuls lisibles (mesure du 2026-12-17, `perimeter-review-guard.yml`
+    sur `main` : 52 rouges morts pour 15 verts, dont celui du 15/12 se lit ;
+    le balayage s'arretait au quatrieme candidat et rendait « base absente »
+    sur une base parfaitement lisible).
+
     ``before`` (horodatage ISO du run analyse) ne garde que les runs
     **anterieurs** : c'est ce qu'exige le mode « run », dont la base est
     l'etat d'avant le run analyse, et non l'etat d'apres.
@@ -113,7 +120,19 @@ def base_runs_for(
     # essaye (revue NanoClaw de #32409, P3).
     reds.sort(key=lambda item: item[1], reverse=True)
     greens.sort(key=lambda item: item[1], reverse=True)
-    return [run_id for run_id, _ in reds] + [run_id for run_id, _ in greens]
+    # Les rouges les plus recents d'abord, **bornes** a MAX_BASE_RUNS, puis
+    # les verts les plus recents, bornes eux aussi. La borne **par groupe**
+    # est ce qui rend la base atteignable : sans elle, un workflow dont les
+    # runs rouges sont morts (que l'API ne sert plus -- 0 jambe) etouffe les
+    # verts, qui sont precisement les runs lisibles (mesure du 2026-12-17 :
+    # sur `perimeter-review-guard.yml`, `main` portait 52 runs rouges et 15
+    # verts ; les 52 rouges sont tous morts, le vert du 15/12 se lit).
+    return (
+        [run_id for run_id, _ in reds[:MAX_BASE_RUNS]]
+        + [run_id for run_id, _ in greens[:MAX_BASE_RUNS]]
+        + [run_id for run_id, _ in reds[MAX_BASE_RUNS:]]
+        + [run_id for run_id, _ in greens[MAX_BASE_RUNS:]]
+    )
 
 
 def base_run_for(lectures, workflow_path: str, base_branch: str) -> int | None:
@@ -157,7 +176,12 @@ def pick_base_run(
         exclude_head_sha=exclude_head_sha,
     )
     tried: list[int] = []
-    for candidate in candidates[:MAX_BASE_RUNS]:
+    # La fenetre de recherche couvre **les deux groupes** : la liste rendue
+    # par `base_runs_for` place les rouges les plus recents, puis les verts
+    # les plus recents, chacun borne a MAX_BASE_RUNS. Un balayage arrete au
+    # quatrieme candidat ne verrait que des rouges -- morts -- et rendrait
+    # « base absente » la ou un vert lisible permet de trancher.
+    for candidate in candidates[:2 * MAX_BASE_RUNS]:
         tried.append(candidate)
         tests, verdict, checks = lectures.run_evidence(candidate, errors=errors)
         if verdict or tests or checks["failing"] or checks["timed_out"]:

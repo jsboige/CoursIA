@@ -726,3 +726,64 @@ def test_le_rapport_ne_double_pas_la_preposition():
     assert "de du run" not in rendu["run"]
     assert "jambes rouges du run" in rendu["run"]
     assert "jambes rouges de la PR" in rendu["pr"]
+
+
+def test_un_vert_lisible_reste_atteignable_malgre_des_rouges_morts(monkeypatch):
+    """Les runs rouges morts ne doivent pas etouffer la base (2026-12-17).
+
+    Mesure : sur `perimeter-review-guard.yml`, la branche `main` portait 52
+    runs rouges et 15 verts ; les 52 rouges ne rendent **aucune** jambe
+    (l'API ne sert plus leurs enregistrements) et le vert du 15/12 se lit.
+    Le balayage s'arretait au quatrieme candidat -- tous rouges, tous morts
+    -- et la base rendait « absente » : le verdict sortait `inconnu` la ou
+    un run lisible permittait de trancher.
+
+    Le controle est **positif** : la base verte est atteinte, et elle est
+    retenue comme base.
+    """
+    payload = {
+        "workflow_runs": [
+            {"id": 100 + i, "status": "completed", "conclusion": "failure",
+             "created_at": f"2026-12-10T0{i}:00:00Z"}
+            for i in range(6)
+        ] + [
+            {"id": 200, "status": "completed", "conclusion": "success",
+             "created_at": "2026-12-15T10:00:00Z"},
+        ]
+    }
+    monkeypatch.setattr(organ, "_gh_json", lambda args: payload)
+
+    def _run_evidence(run_id, errors=None):
+        # Les rouges ne rendent aucune jambe : ils sont morts.
+        if run_id < 200:
+            return set(), False, {"failing": [], "timed_out": [],
+                                  "unconcluded": []}
+        return set(), True, {"failing": [], "timed_out": [], "unconcluded": []}
+
+    monkeypatch.setattr(organ, "run_evidence", _run_evidence)
+    preuves, run, tried = organ.pick_base_run("w.yml", "main")
+    assert run == 200, f"la base verte n'a pas ete atteinte : {tried}"
+    assert preuves is not None and preuves[1] is True
+
+
+def test_la_population_des_check_runs_est_complete(monkeypatch):
+    """Une tete qui porte plus de cent check-runs doit etre lue entierement.
+
+    Mesure du 2026-12-17 : la tete `80860f81219c` de #31701 porte 132
+    check-runs ; le `PR gate` en echec et les `Always-on guards -- 18
+    organes` en echec sont sur la **deuxieme** page, la premiere ne portant
+    ni l'un ni l'autre. Sans pagination, l'organe classait une PR dont le
+    gate est rouge sur une population qui ne contenait pas le gate.
+    """
+    page_1 = [{"id": i, "name": f"check-{i}", "conclusion": "success"}
+              for i in range(100)]
+    page_2 = [{"id": 200, "name": "PR gate", "conclusion": "failure"}]
+
+    def _gh_json(args):
+        url = args[-1]
+        return {"check_runs": page_2 if "page=2" in url else page_1}
+
+    monkeypatch.setattr(organ, "_gh_json", _gh_json)
+    runs = organ.read_check_runs("a" * 40)
+    assert len(runs) == 101, f"population tronquee : {len(runs)} check-runs"
+    assert any(run.get("name") == "PR gate" for run in runs)
