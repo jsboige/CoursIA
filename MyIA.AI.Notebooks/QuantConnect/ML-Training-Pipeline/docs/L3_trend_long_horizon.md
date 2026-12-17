@@ -79,7 +79,7 @@ plus de signal trend prédictible. Le Sharpe n'est pas monotone non plus.
 
 - Sweep GPU canonique : `scripts/L3_trend_long_horizon_gpu.py` (#1576 / #1417).
 - Notebook d'interprétation (CPU-only, reproduit le verdict sans ré-entraîner) :
-  `research_l3_trend.ipynb` (#4926).
+  `QCPipeline-06-L3-Trend-Python.ipynb` (#4926).
 
 ## Implication pour le ladder
 

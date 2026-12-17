@@ -1,6 +1,6 @@
 """C875 - HMM-alpha rigorous validation: Ledoit-Wolf paired Sharpe-diff DM test.
 
-Fills the validation gap in `hmm_alpha_research.ipynb`: the existing notebook
+Fills the validation gap in `QCPipeline-09-HMM-Alpha-Research-Python.ipynb`: the existing notebook
 runs walk-forward 5-fold x 4 seeds but uses a *heuristic* verdict
 (edge >= 2 sigma). It does NOT run a proper Diebold-Mariano significance test
 against the buy-and-hold benchmark, unlike M3/M4/M11e/M12/M15.
@@ -134,7 +134,7 @@ def load_returns() -> dict[str, pd.Series]:
 def build_joint_features(returns: dict[str, pd.Series]) -> pd.DataFrame:
     """Build the cross-asset feature set used by the joint multi-asset HMM.
 
-    Mirrors `hmm_alpha_research.ipynb` cell `ea883e55` (joint features).
+    Mirrors `QCPipeline-09-HMM-Alpha-Research-Python.ipynb` cell `ea883e55` (joint features).
     """
     df = pd.DataFrame({k: v for k, v in returns.items()})
     df = df.dropna()
@@ -382,7 +382,7 @@ def main() -> int:
         gpu_start = subprocess.run(
             ["nvidia-smi", "--query-gpu=temperature.gpu,memory.used",
              "--format=csv,noheader"],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, check=False, encoding="utf-8", errors="replace",
         ).stdout.strip()
         print(f"[thermal] GPU state at start: {gpu_start}")
     except Exception as e:  # noqa: BLE001
@@ -445,7 +445,7 @@ def main() -> int:
         gpu_end = subprocess.run(
             ["nvidia-smi", "--query-gpu=temperature.gpu,memory.used",
              "--format=csv,noheader"],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, check=False, encoding="utf-8", errors="replace",
         ).stdout.strip()
         print(f"[thermal] GPU state at end:   {gpu_end}")
     except Exception as e:  # noqa: BLE001

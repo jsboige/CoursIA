@@ -10,12 +10,12 @@ Bornes EPIC #5654 P1 respectées : ≤200 KB/fichier, ≤1200 px max-dim, native
 
 | Figure | Notebook source | Cellule | Output | Dimensions | Poids | Alt-text FR |
 |--------|-----------------|---------|--------|------------|-------|-------------|
-| `mltp-hmm-regime.png` | `m5_hmm_regime_research.ipynb` | 6 | 1 | 779×409 | 29,8 KB | Sophistication régime nuit aux horizons longs : bar chart 3 horizons × 2 cryptos |
-| `mltp-har-rv.png` | `m12_har_rv_j_research.ipynb` | 6 | 0 | 715×432 | 33,1 KB | Déconnexion MSE-Sharpe : scatter HRJ vs HAR 18 points 3 horizons |
-| `mltp-dlinear-vol.png` | `m4_dlinear_vol_research.ipynb` | 6 | 1 | 706×404 | 29,9 KB | DLinear vs HAR par coin : BTC domine, autres non significatifs |
-| `mltp-lstm-vol.png` | `m15_lstm_rv_research.ipynb` | 6 | 0 | 719×432 | 39,2 KB | Paradoxe MSE-Sharpe LSTM : scatter dense ~75 points 3 horizons |
-| `mltp-tft-vol.png` | `m9_tft_vol_research.ipynb` | 6 | 1 | 790×409 | 60,3 KB | Diagnostic ensemble : boxplot 5 stratégies Sharpe 35 combos |
-| `mltp-ensemble.png` | `m11e_ensemble_research.ipynb` | 6 | 1 | 832×430 | 29,7 KB | Edge vs n_train : line plot fold 1 catastrophe, tendance croissante |
+| `mltp-hmm-regime.png` | `QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb` | 6 | 1 | 779×409 | 29,8 KB | Sophistication régime nuit aux horizons longs : bar chart 3 horizons × 2 cryptos |
+| `mltp-har-rv.png` | `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb` | 6 | 0 | 715×432 | 33,1 KB | Déconnexion MSE-Sharpe : scatter HRJ vs HAR 18 points 3 horizons |
+| `mltp-dlinear-vol.png` | `QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb` | 6 | 1 | 706×404 | 29,9 KB | DLinear vs HAR par coin : BTC domine, autres non significatifs |
+| `mltp-lstm-vol.png` | `QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb` | 6 | 0 | 719×432 | 39,2 KB | Paradoxe MSE-Sharpe LSTM : scatter dense ~75 points 3 horizons |
+| `mltp-tft-vol.png` | `QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb` | 6 | 1 | 790×409 | 60,3 KB | Diagnostic ensemble : boxplot 5 stratégies Sharpe 35 combos |
+| `mltp-ensemble.png` | `QCPipeline-14-M11e-Ensemble-Research-Python.ipynb` | 6 | 1 | 832×430 | 29,7 KB | Edge vs n_train : line plot fold 1 catastrophe, tendance croissante |
 
 ## Contenu réel vérifié par figure (audit visuel MiniMax M3, c.437)
 

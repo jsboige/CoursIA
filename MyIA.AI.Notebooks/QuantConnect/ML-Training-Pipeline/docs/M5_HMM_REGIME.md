@@ -133,7 +133,7 @@ puisque chaque ligne imprime le verdict brut à côté du recentré. Le décompt
 Le champ `aggregate_verdict` (jambe **brute**) partage désormais la même machine d'états à quatre
 états que la jambe hors biais (#14388). Avant l'unification, la jambe brute n'avait que deux états
 (`BEATS` exigeant 4/4 seeds, sinon `INCONCLUSIVE`) — les configs en 0/4 BEATS étaient
-codées `INCONCLUSIVE`, et `m5_hmm_regime_research.ipynb` en dérivait sa lecture `DEGRADE` à la
+codées `INCONCLUSIVE`, et `QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb` en dérivait sa lecture `DEGRADE` à la
 main. La machine unifiée `_aggregate_state` (script `hmm_regime_vol.py`) fait sortir `NO BEATS`
 directement du verdict brut ; l'artefact `m5_hmm_regime.json` a été re-généré et le notebook
 ré-exécuté pour aligner les counts publiés.
