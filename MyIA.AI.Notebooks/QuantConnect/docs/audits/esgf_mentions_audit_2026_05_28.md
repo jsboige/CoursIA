@@ -44,7 +44,7 @@ Technical documentation referencing ESGF-derived strategies (HAR-RV-Kelly, ensem
 | ML-Training-Pipeline/docs/M11f_TX_COST_SWEEP.md | 2 | Strategy context |
 | ML-Training-Pipeline/docs/M11g_FEE_AWARE_KELLY.md | 1 | Strategy context |
 | ML-Training-Pipeline/docs/M12_M11EF_QC_MIGRATION_PLAN.md | 1 | Migration plan reference |
-| ML-Training-Pipeline/research_what_dl_can_predict.ipynb | 2 | Research notebook output |
+| ML-Training-Pipeline/QCPipeline-03-What-DL-Can-Predict-Python.ipynb | 2 | Research notebook output |
 
 **Action**: Replace "ESGF" with generic context in docs (8 .md files). Research notebook outputs can be refreshed on next execution.
 
