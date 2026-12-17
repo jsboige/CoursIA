@@ -917,7 +917,7 @@ class TestNotebookTargetEnvs:
         "MyIA.AI.Notebooks/SemanticKernel/.env",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/.env",
         "MyIA.AI.Notebooks/QuantConnect/.env",
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/.env",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/.env",
     )
 
     def _target_env_paths(self) -> list[str]:

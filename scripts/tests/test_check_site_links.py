@@ -224,7 +224,7 @@ def test_raw_ipynb_detected_without_http_probe(monkeypatch) -> None:
     """Positive control (#25055): an internal .ipynb href fails the pass
     even when the probe would return 200 (the JSON-source case)."""
     mod = _load()
-    html = ('<a href="MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/'
+    html = ('<a href="MyIA.AI.Notebooks/ML/ApprentissageSymbolique/'
             'SL-11-Capstone-NeuroSymbolic-Python.ipynb">capstone</a>'
             '<a href="ok.html">ok</a>')
     monkeypatch.setattr(mod, "fetch_text", lambda url, timeout=None: html)
@@ -234,7 +234,7 @@ def test_raw_ipynb_detected_without_http_probe(monkeypatch) -> None:
     result = mod.run_check(BASE, ("/",))
     assert result.broken == []
     assert result.raw_ipynb == [{
-        "href": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+        "href": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
                 "SL-11-Capstone-NeuroSymbolic-Python.ipynb",
         "source_page": BASE + "/",
     }]

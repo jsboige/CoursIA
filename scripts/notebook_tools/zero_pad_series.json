@@ -17,7 +17,7 @@
       "SC -- SymbolicAI/SmartContracts/06-Real-World (6 carnets, tous >= 10)"
     ],
     "would_red_on_activation": [
-      "SL -- SymbolicAI/SymbolicLearning (17 violations ; aucun zero de tete -- la migration est portee par la PR #27309, ouverte)",
+      "SL -- ML/ApprentissageSymbolique (17 violations ; aucun zero de tete -- la migration est portee par la PR #27309, ouverte)",
       "ICT -- IIT/ICT-Series (2 violations ; 9 fichiers a zero de tete : la renumerotation 13 -> 09 / 13b -> 09b est en cours, tranches G1/G2/G3 de l'EPIC #20298)",
       "SC -- SymbolicAI/SmartContracts/02-Solidity-Advanced (1 violation ; 5 fichiers a zero de tete)"
     ]

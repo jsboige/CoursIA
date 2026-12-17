@@ -41,8 +41,9 @@ Accès directs : [parcours](#parcours-principal--choisir-son-entrée) · [modèl
 | [Ondelettes et scattering](DataScienceWithAgents/05-Wavelet-Scattering/README.md) | Construire des représentations du signal et comparer invariances conçues et caractéristiques apprises. | Algèbre linéaire et traitement du signal ; les parcours ML et vision facilitent la comparaison. | Confronter une implémentation construite pas à pas à des bibliothèques de référence. |
 | [Agents de données — LangChain/LangGraph](DataScienceWithAgents/06-Agents-de-Donnees/README.md) | Passer de la manipulation manuelle aux outils d'un agent, puis vérifier les analyses produites. | Fondations Python nécessaires ; socle ML conseillé pour juger les résultats. | Orchestration de workflows plus longs. |
 | [Orchestration — Google ADK](DataScienceWithAgents/07-Orchestration-d-Agents/README.md) | Séparer planification, code, exécution et vérification ; gérer outils, mémoire et expériences. | Après les agents de données et les bases ML ; services externes selon le lab. | Comparaison de workflows, ablations, Kaggle et BigQuery. |
+| [Apprentissage symbolique](ApprentissageSymbolique/README.md) | Apprendre à partir de connaissances existantes plutôt que de données brutes : espace d'hypothèses et espace de versions, apprentissage guidé par la connaissance (EBL, RBL), programmation logique inductive, apprentissage actif d'automates, puis intégration neuro-symbolique. | Licence ; logique propositionnelle et notions d'apprentissage supervisé suffisent pour commencer. Neuf jumeaux C# (.NET Interactive). | Carnets de recherche 12 à 15 ; les logiques formelles et les solveurs de la famille [SymbolicAI](../SymbolicAI/README.md). |
 
-Le portail [DataScienceWithAgents](DataScienceWithAgents/README.md) rassemble le fil Python et les ateliers agents. La progression deep learning → vision constitue une branche d'approfondissement ; elle n'est pas un passage obligatoire avant les premiers agents.
+Le portail [DataScienceWithAgents](DataScienceWithAgents/README.md) rassemble le fil Python et les ateliers agents. La progression deep learning → vision constitue une branche d'approfondissement ; elle n'est pas un passage obligatoire avant les premiers agents. La série [ApprentissageSymbolique](ApprentissageSymbolique/README.md) se lit seule : elle apprend à partir de connaissances explicites — règles, programmes logiques, graphes — là où les autres parcours partent de données.
 
 ```mermaid
 flowchart TD
@@ -358,7 +359,7 @@ Le carnet [2.9 — Grokking et généralisation](DataScienceWithAgents/02-ML-Cou
 
 Le projet [learning_theory_lean](learning_theory_lean/README.md) accompagne ces questions avec des définitions et énoncés formels. Le carnet [2.8b — PAC en Lean](DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb) permet de lire les signatures et hypothèses des résultats ; [2.8d — Novikoff](DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) accompagne la borne de convergence ; [2.9f — Théorie effective du grokking](DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb) prolonge le fil théorique.
 
-Le compagnon [SL-01b — apprentissage logique en Lean](../SymbolicAI/SymbolicLearning/SL-01b-LogicalLearning-Lean.ipynb) explore aussi les bornes PAC et le perceptron. Les projets voisins offrent des rapprochements thématiques, à lire avec leurs hypothèses propres :
+Le compagnon [SL-01b — apprentissage logique en Lean](ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb) explore aussi les bornes PAC et le perceptron. Les projets voisins offrent des rapprochements thématiques, à lire avec leurs hypothèses propres :
 
 | Notion abordée en ML | Formalisation voisine |
 |---|---|

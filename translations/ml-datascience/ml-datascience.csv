@@ -3098,7 +3098,7 @@ m_min_ex3 = None     # TODO etudiant : remplacer (m_min_pac(1000, 0.05, 0.1))
 # mesurer l'erreur de test sur plusieurs essais et la comparer a epsilon = 0.05
 print(f""Exercice 3 a completer : m_min PAC pour |H|=1000 = {m_min_ex3}"")
 ",,,,,,,,0c2962cbc038f37d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-21,markdown,fr,7a7f66ee2d50f5a2,"## Synthèse et ponts
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-21,markdown,fr,1096b12ff813b747,"## Synthèse et ponts
 
 **Ce qu'il faut retenir** :
 
@@ -3113,11 +3113,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cel
 
 La théorie PAC n'est pas qu'un cadre abstrait : elle est **appliquée** concrètement dans deux notebooks de la série `SymbolicLearning`, où l'on retrouve exactement les mêmes quantités `ε`, `δ` et `m` :
 
-- **[SL-03 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb)** : la borne PAC est appliquée au **Relevance-Based Learning** (RBL) de l'IA symbolique — combien d'exemples suffisent pour identifier les littéraux pertinents d'un concept conjonctif.
-- **[SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)** : la théorie PAC rencontre l'algorithme **L\\*** d'Angluin pour l'apprentissage actif d'automates (*query learning* + borne d'échantillonnage minimale).
+- **[SL-03 — Relevance Learning](../../ApprentissageSymbolique/SL-03-RelevanceLearning-Python.ipynb)** : la borne PAC est appliquée au **Relevance-Based Learning** (RBL) de l'IA symbolique — combien d'exemples suffisent pour identifier les littéraux pertinents d'un concept conjonctif.
+- **[SL-10 — Active Automata Learning](../../ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)** : la théorie PAC rencontre l'algorithme **L\\*** d'Angluin pour l'apprentissage actif d'automates (*query learning* + borne d'échantillonnage minimale).
 
 Ici, PAC est enseigné **comme socle théorique du ML** ; dans SL-03 et SL-10, il est **réinvesti comme outil**. Aucune duplication de contenu : ce notebook pose les définitions, les notebooks SL les mettent en œuvre sur des objets symboliques.
-",,,,,,,,7a7f66ee2d50f5a2,,,,,,,,,,,,,,,
+",,,,,,,,1096b12ff813b747,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-22,markdown,fr,d4219081c25e28be,"## Conclusion et transition
 
 Nous avons fermé la boucle ouverte en 2.5 : le **compromis biais-variance** n'est pas seulement un phénomène observé, il découle d'une **garantie mathématique**. La théorie PAC dit *quand* un apprenant généralise (probablement, approximativement), la complexité d'échantillonnage dit *combien* d'exemples suffisent **dans le cas réalisable** (`(1/ε)(ln|H| + ln(1/δ))`), et la dimension VC étend cela aux classes infinies. La borne agnostique de Hoeffding, enfin, est la version réaliste qui sous-tend l'estimation d'erreur par validation croisée.
@@ -29022,7 +29022,7 @@ Ces trois points ne sont pas une courbe intégrale du flot effectif (la section 
 descend `l0`, pas `l0 / Z0`), et ce n'est pas nécessaire : l'identité d'Euler est
 algébrique - elle vaut pour tout `E` -, ce qui est exactement ce que dit l'énoncé de
 `loss0_grad_dot_self`, qui ne porte aucune hypothèse de flot.",,,,,,,,1c24739d2856adcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb,758b6d28,markdown,fr,721e680d55b52aea,"## 6. Limites
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb,758b6d28,markdown,fr,19ee3fa7ef55807b,"## 6. Limites
 
 Écrites ici plutôt que découvertes plus tard.
 
@@ -29044,8 +29044,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Eff
   nombre de pas, ni du taux d'apprentissage. La théorie est *effective* - elle
   décrit ce que la représentation doit vérifier à l'équilibre, pas comment y arriver.
 - **La présentation n'est pas la première du dépôt.** Le carnet `SL-01b` de la série
-  `SymbolicAI/SymbolicLearning` (§8) présente déjà ces mêmes déclarations, par
-  `#check`. Ce carnet ne les remplace pas : il les instancie et les mesure.",,,,,,,,721e680d55b52aea,,,,,,,,,,,,,,,
+  `ML/ApprentissageSymbolique` (§8) présente déjà ces mêmes déclarations, par
+  `#check`. Ce carnet ne les remplace pas : il les instancie et les mesure.",,,,,,,,19ee3fa7ef55807b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb,1b4be156,markdown,fr,bcf050d3eafd8b98,"## 7. Exercices
 
 Trois énoncés à compléter. Le corps de ce carnet ne contient aucun `sorry` en dehors
@@ -87742,7 +87742,7 @@ La tolérance d’arrêt du solveur : la resserrer demande en général plus de 
 
 [SMO from scratch](2.7b-SMO-From-Scratch.ipynb) permet de relier les diagnostics à une implémentation explicite.
 ",,,,,,,,45496b999860398e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,28c711e6,markdown,fr,ecbd9dc4281bc273,"## À retenir
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,28c711e6,markdown,fr,fa187af8f87eb9d6,"## À retenir
 
 **Récapitulatif.**
 
@@ -87756,7 +87756,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,28c
 
 **La leçon transférable.** Le cadre PAC transforme la question vague « est-ce que ça généralise ? » en une garantie **ε-δ** mesurable, et la complexité d'échantillonnation `(1/ε)(ln‖H‖ + ln(1/δ))` dit *combien* d'exemples suffisent — dans le cas **réalisable**. La borne est **conservative** : l'expérience atteint le seuil de confiance bien avant la borne. La version **agnostique** (Hoeffding) lève l'hypothèse de réalisabilité au prix d'un facteur ~5.
 
-**Transition.** Voir la théorie PAC **appliquée à des objets symboliques** dans [SL-3 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb) et [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) ; la formalisation Lean vit dans [2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb) et [2.8c — Borne, témoin, concentration](2.8c-Borne-Temoin-Concentration.ipynb).",,,,,,,,ecbd9dc4281bc273,,,,,,,,,,,,,,,
+**Transition.** Voir la théorie PAC **appliquée à des objets symboliques** dans [SL-3 — Relevance Learning](../../ApprentissageSymbolique/SL-03-RelevanceLearning-Python.ipynb) et [SL-10 — Active Automata Learning](../../ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) ; la formalisation Lean vit dans [2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb) et [2.8c — Borne, témoin, concentration](2.8c-Borne-Temoin-Concentration.ipynb).",,,,,,,,fa187af8f87eb9d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,8edc8b4a,markdown,fr,d935017a441f459b,"## Vérifiez votre compréhension
 
 **1. L'expérience confirme-t-elle la borne PAC de m_min = 70 exemples ?**
@@ -87782,14 +87782,14 @@ De l'hypothèse de **réalisabilité** (`h* ∈ H`) et de la **convention de δ*
 
 L'erreur d'entraînement baisse quand le degré croît (train 0.775 à deg 1 → 0.925 à deg 5/7), mais l'erreur de **test** se dégrade au-delà du degré 3 : deg 5 → test 0.914 (écart train−test +0.011), deg 7 → test 0.897 (écart +0.028). C'est la **traduction empirique** du compromis biais-variance que la théorie PAC met sous garantie — le surapparait quand la richesse de la classe dépasse ce que les exemples peuvent contraindre.
 </details>",,,,,,,,d935017a441f459b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,635ed12b,markdown,fr,769197e67aa6013a,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,635ed12b,markdown,fr,38e17821cce72ea0,"## Pour aller plus loin
 
 - **[2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb)** : la formalisation des bornes dans le théoriseur.
 - **[2.8c — Borne, témoin, concentration](2.8c-Borne-Temoin-Concentration.ipynb)** : le triptyque borne / témoin extrémal / concentration, vérifié sur `main`.
-- **[SL-3 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb)** et **[SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)** : la borne PAC réinvestie comme outil sur des objets symboliques.
+- **[SL-3 — Relevance Learning](../../ApprentissageSymbolique/SL-03-RelevanceLearning-Python.ipynb)** et **[SL-10 — Active Automata Learning](../../ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)** : la borne PAC réinvestie comme outil sur des objets symboliques.
 - **[2.5 — Biais-variance, CV, ROC](2.5-Biais-Variance-CV-ROC.ipynb)** : la face empirique du même compromis.
 - **Shalev-Shwartz & Ben-David (2014)** — *Understanding Machine Learning: From Theory to Algorithms* : la référence moderne (cadre PAC, VC, bornes).
-- **Valiant (1984)** — *A Theory of the Learnable* : le modèle PAC à l'origine.",,,,,,,,769197e67aa6013a,,,,,,,,,,,,,,,
+- **Valiant (1984)** — *A Theory of the Learnable* : le modèle PAC à l'origine.",,,,,,,,38e17821cce72ea0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,bfef8cff,markdown,fr,081a1b3cacfb1ea9,"## À retenir
 
 **Récapitulatif.**

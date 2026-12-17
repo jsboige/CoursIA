@@ -12287,7 +12287,7 @@ for nom, data in FAMILLES.items():
     print(f""{nom:6s} classe={st['classe'] or 'copie literal':15s} ""
           f""filtrees={st['filtrees']:4d} verifiees={st['verifiees']:3d} ""
           f""{dt:6.1f} ms  bits={taille_bits(recette):5d}  [{info}]"")",,,,,,,,12b9b24139d44fd9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,0ce824b5,markdown,fr,c68ea6d5954412ca,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,0ce824b5,markdown,fr,5228d78af3eba5ea,"### Lecture.
 
 Sur `SUITE`, le filtre du premier octet laisse quelques dizaines de candidates, la bonne est
 certifiée en une fraction de seconde : la classe d'hypothèses était finie, l'énumération
@@ -12295,10 +12295,10 @@ suffit. Sur `TEXTE` et `ALEA`, la classe échoue **honnêtement** — le proposa
 littérale, jamais une reconstruction approchée. C'est précisément la division du travail du
 sujet : quand la classe fermée ne suffit plus (structures, grammaires, formats), la cascade
 de LLM propose hors grille —
-[SL-09](../../../SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) montre ce rôle
+[SL-09](../../../ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb) montre ce rôle
 d'induction symbolique — mais le **verrou ne bouge pas** : le LLM propose, le vérificateur
 dispose. Et si le modèle proposant est retiré, remplacé ou mis à jour, les recettes déjà
-certifiées restent exactes : le modèle n'est **pas dans le chemin de décodage**.",,,,,,,,c68ea6d5954412ca,,,,,,,,,,,,,,,
+certifiées restent exactes : le modèle n'est **pas dans le chemin de décodage**.",,,,,,,,5228d78af3eba5ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,25c82ff5,markdown,fr,9bf52097450ea1f7,"## 5. Le registre de recettes : signatures, MAC, recyclage
 
 L'innovation système du sujet M9 est un registre **façon antivirus** : à la manière de YARA
