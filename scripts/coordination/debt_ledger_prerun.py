@@ -18,21 +18,30 @@ L'incident qui a rendu la regle visible (#32537) : le 16/12/2026, la chaine
 portait `started_at = 08:32:24Z` et `observed_at = 21:17Z` : elle decrivait
 une fenetre deja commencee, et rien ne l'avait dit.
 
-La regle a ete ELABOREE sur le registre reel, pas sur une intuition : 154
-enveloppes `held` publiees, 20 fenetres encore futures a la publication
-(reservations pre-run), 4 ecarts de quelques secondes (derive d'horloge), et
-**11 annonces tardives** -- dont 7 premieres annonces d'une fenetre deja
-commencee (le cas a interdire) et **4 renouvellements** d'une fenetre deja
-publiee (une fenetre que la flotte connait deja : les refuser casserait la
-liberation du device et le renouvellement de l'occupation).
+La regle a ete ELABOREE sur le registre reel, pas sur une intuition : **155
+enveloppes `held`** dans le registre (154 avec une fenetre datee, 1 sans --
+la regle ne s'y applique pas). Sur les 154 : **20** publiees AVANT le debut
+de leur fenetre (reservations pre-run), **123** publiees dans la tolerance de
+60 s (dont 4 avec une derive de quelques secondes, et 119 autres : 110 quasi
+simultanees, 9 avec une derive de 8 a 57 s), et **11 annonces tardives** --
+dont 7 premieres annonces d'une fenetre deja commencee (le cas a interdire) et
+**4 renouvellements** d'une fenetre deja publiee (une fenetre que la flotte
+connait deja : les refuser casserait la liberation du device et le
+renouvellement de l'occupation). Les quatre formes nommees dans le corps de
+la PR ne designent que 35 des 154 : les **119 autres** sont les enveloppes
+admises par la tolerance.
 
 OU LA REGLE S'APPLIQUE, ET POURQUOI LA :
 
 * **au build** (`append`) -- la regle est refusee. C'est la que l'ecart se
   produit : une enveloppe ne peut pas etre construite si sa fenetre a deja
-  commence ET si cette fenetre n'a jamais ete annoncee. Le build lit
-  l'historique du poste local (spool + archives) pour distinguer une
-  premiere annonce tardive d'un renouvellement ;
+  commence ET si cette fenetre n'a jamais ete annoncee. Le build lit les
+  annonces **PUBLIEES** du poste local (les archives `posted/`) pour
+  distinguer une premiere annonce tardive d'un renouvellement : une annonce
+  restee en attente dans le spool local n'est connue que de ce poste, elle ne
+  prouve pas que la flotte connait la reservation. L'IDENTITE d'une fenetre
+  porte le DEVICE : une fenetre annoncee sur `gpu2` ne rend pas une annonce
+  tardive sur `gpu0` un renouvellement de la sienne ;
 * **pas a la lecture** (`parse_observation`, la reduction, la gate) -- une
   enveloppe deja publiee reste lisible, et la gate garde son contrat. Une
   regle de refus a la lecture rendrait le registre illisible (tout le
@@ -47,6 +56,7 @@ depot git, l'horloge et le journal.
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
@@ -87,27 +97,48 @@ def pre_run_gap(
     return delay
 
 
-def announce_key(
-    *, holder: object, started_at: datetime | None
-) -> tuple[str, str] | None:
-    """L'identite de la fenetre annoncee : ``(detenteur, debut de fenetre)``.
+def entity_key(entity: object) -> str | None:
+    """L'identite du device annonce : la machine et le GPU.
 
-    Deux envelopes qui portent le meme couple designent la MEME fenetre : un
-    renouvellement de cette fenetre ne reserve rien de neuf.
+    Sans elle, deux fenetres de deux machines (ou de deux GPU d'une meme
+    machine) se confondent : une reservation publiee pour `gpu0` heriterait
+    de l'annonce d'une fenetre de `gpu2` qui n'a rien a voir (reserve du
+    coordinateur du 2026-12-17 13:29Z).
+
+    L'entite est rendue sous sa forme canonique (cles triees) : la cle
+    identifie le device, elle n'en cache pas la lecture.
+    """
+    if not isinstance(entity, dict) or not entity:
+        return None
+    return json.dumps(entity, sort_keys=True, ensure_ascii=False)
+
+
+def announce_key(
+    *, holder: object, started_at: datetime | None, entity: object = None
+) -> tuple[str, str, str] | None:
+    """L'identite de la fenetre annoncee : ``(detenteur, debut, device)``.
+
+    Deux envelopes qui portent le meme triplet designent la MEME fenetre : un
+    renouvellement de cette fenetre ne reserve rien de neuf. Le device fait
+    partie de l'identite : une fenetre nouvelle sur un autre GPU (ou sur une
+    autre machine) n'est PAS un renouvellement, meme detenteur et meme debut.
     """
     if not holder or started_at is None:
         return None
-    return (str(holder), started_at.isoformat())
+    device = entity_key(entity)
+    if device is None:
+        return None
+    return (str(holder), started_at.isoformat(), device)
 
 
-def announced_windows(observations: Iterable[Any]) -> set[tuple[str, str]]:
+def announced_windows(observations: Iterable[Any]) -> set[tuple[str, str, str]]:
     """Les fenetres `held` deja annoncees par un ensemble d'observations.
 
     L'appelant fournit les observations (spool local, archives, branche) :
-    ce module ne lit rien. Une observation illisible, sans date ou sans
-    detenteur est ignoree -- elle ne prouve aucune fenetre.
+    ce module ne lit rien. Une observation illisible, sans date, sans
+    detenteur ou sans device est ignoree -- elle ne prouve aucune fenetre.
     """
-    windows: set[tuple[str, str]] = set()
+    windows: set[tuple[str, str, str]] = set()
     for observation in observations:
         if not isinstance(observation, dict):
             continue
@@ -121,7 +152,11 @@ def announced_windows(observations: Iterable[Any]) -> set[tuple[str, str]]:
             started_at = datetime.fromisoformat(str(started_raw).replace("Z", "+00:00"))
         except ValueError:
             continue
-        key = announce_key(holder=fields.get("holder"), started_at=started_at)
+        key = announce_key(
+            holder=fields.get("holder"),
+            started_at=started_at,
+            entity=observation.get("entity"),
+        )
         if key is not None:
             windows.add(key)
     return windows
@@ -133,7 +168,8 @@ def prerun_refusal(
     holder: object = None,
     started_at: datetime | None,
     observed_at: datetime | None,
-    announced: Iterable[tuple[str, str]] = (),
+    entity: object = None,
+    announced: Iterable[tuple[str, str, str]] = (),
 ) -> str | None:
     """Le BUILD doit-il refuser cette observation ? Une raison, ou None.
 
@@ -144,12 +180,15 @@ def prerun_refusal(
 
     Un RENOUVELLEMENT d'une fenetre deja annoncee est ADMIS : la flotte
     connait deja cette occupation, l'enveloppe ne reserve rien de neuf, et la
-    refuser empecherait la liberation du device.
+    refuser empecherait la liberation du device. Cette garantie porte sur ce
+    que la FLOTTE a vu : l'appelant ne fournit donc que des observations
+    **publiees** (reserve du coordinateur du 2026-12-17 13:29Z) -- une
+    annonce restee dans le spool local n'est connue que de ce poste.
     """
     delay = pre_run_gap(state=state, started_at=started_at, observed_at=observed_at)
     if delay is None:
         return None
-    key = announce_key(holder=holder, started_at=started_at)
+    key = announce_key(holder=holder, started_at=started_at, entity=entity)
     if key is not None and key in set(announced):
         return None
     return (

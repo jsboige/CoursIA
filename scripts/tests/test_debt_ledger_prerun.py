@@ -39,6 +39,10 @@ from debt_ledger_parsing import Record  # noqa: E402
 ENTITY = {"machine": "myia-ai-01", "gpu_index": 2}
 LANE = "myia-ai-01:CoursIA-2"
 
+#: La forme canonique du device : c'est la cle d'identite de la fenetre
+#: annoncee (le module pur la rend ainsi).
+_DEVICE_KEY = json.dumps(ENTITY, sort_keys=True, ensure_ascii=False)
+
 #: Les trois instants du scenario : le debut de la fenetre annoncee, la
 #: publication de l'observation, et le moment ou la gate est interrogee.
 STARTED = datetime(2026, 12, 16, 8, 32, 24, tzinfo=timezone.utc)
@@ -111,6 +115,24 @@ def _append(
 def _spool_count(state_dir) -> int:
     spool = state_dir / dl.GPU_RESERVATION / "spool"
     return len([path for path in spool.glob("*.json")])
+
+
+def _publish_pending(state_dir) -> int:
+    """Simule la PUBLICATION : les enveloppes en attente passent dans
+    ``spool/posted/``. C'est ce geste qui prouve que la FLOTTE a vu
+    l'annonce -- une enveloppe restee en attente n'est connue que de ce
+    poste."""
+    spool = state_dir / dl.GPU_RESERVATION / "spool"
+    ids = [path.stem for path in sorted(spool.glob("*.json"))]
+    if not ids:
+        return 0
+    dl.archive_posted(spool, ids)
+    return len(ids)
+
+
+def _posted_count(state_dir) -> int:
+    spool = state_dir / dl.GPU_RESERVATION / "spool" / "posted"
+    return len(list(spool.glob("*.json"))) if spool.is_dir() else 0
 
 
 def _record(
@@ -220,21 +242,29 @@ def test_une_observation_pre_run_n_est_pas_refusee():
 
 def test_les_fenetres_deja_annoncees_sont_reconnues():
     observations = [
+        {"entity": ENTITY, "fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z}},
+        {"entity": ENTITY, "fields": {"state": "released", "holder": LANE, "started_at": STARTED_Z}},
+        {"entity": ENTITY, "fields": {"state": "held", "holder": LANE}},
+        {"entity": ENTITY, "fields": {"state": "held", "holder": LANE, "started_at": "pas une date"}},
+        # une annonce SANS device ne prouve aucune fenetre : elle ne
+        # designe aucun GPU, elle ne peut pas ouvrir une exemption
         {"fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z}},
-        {"fields": {"state": "released", "holder": LANE, "started_at": STARTED_Z}},
-        {"fields": {"state": "held", "holder": LANE}},
-        {"fields": {"state": "held", "holder": LANE, "started_at": "pas une date"}},
         "pas une observation",
     ]
     windows = prerun.announced_windows(observations)
-    assert windows == {(LANE, STARTED.isoformat())}
+    assert windows == {(LANE, STARTED.isoformat(), _DEVICE_KEY)}
 
 
 def test_un_renouvellement_d_une_fenetre_deja_annoncee_est_admis_par_la_decision():
     """La flotte connait deja cette occupation : l'enveloppe ne reserve rien
     de neuf, et la refuser empecherait la liberation du device."""
     announced = prerun.announced_windows(
-        [{"fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z}}]
+        [
+            {
+                "entity": ENTITY,
+                "fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z},
+            }
+        ]
     )
     assert (
         prerun.prerun_refusal(
@@ -242,6 +272,7 @@ def test_un_renouvellement_d_une_fenetre_deja_annoncee_est_admis_par_la_decision
             holder=LANE,
             started_at=STARTED,
             observed_at=PUBLISHED_LATE,
+            entity=ENTITY,
             announced=announced,
         )
         is None
@@ -250,13 +281,69 @@ def test_un_renouvellement_d_une_fenetre_deja_annoncee_est_admis_par_la_decision
 
 def test_un_renouvellement_d_une_fenetre_inconnue_est_refuse():
     announced = prerun.announced_windows(
-        [{"fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z}}]
+        [
+            {
+                "entity": ENTITY,
+                "fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z},
+            }
+        ]
     )
     reason = prerun.prerun_refusal(
         state="held",
         holder=LANE,
         started_at=STARTED + timedelta(hours=1),
         observed_at=PUBLISHED_LATE,
+        entity=ENTITY,
+        announced=announced,
+    )
+    assert reason is not None
+    assert "PRE-RUN" in reason
+
+
+def test_une_annonce_sur_un_autre_device_n_est_pas_un_renouvellement():
+    """Le contre-exemple mesure : une fenetre annoncee sur `gpu2` puis une
+    annonce sur `gpu0`, meme detenteur, meme debut. Sans le device dans la
+    cle, la seconde herite de la premiere -- elle passe pour un
+    renouvellement alors qu'elle annonce une reservation NEUVE (reserve du
+    coordinateur du 2026-12-17 13:29Z)."""
+    announced = prerun.announced_windows(
+        [
+            {
+                "entity": ENTITY,
+                "fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z},
+            }
+        ]
+    )
+    other = {"machine": "myia-ai-01", "gpu_index": 0}
+    reason = prerun.prerun_refusal(
+        state="held",
+        holder=LANE,
+        started_at=STARTED,
+        observed_at=PUBLISHED_LATE,
+        entity=other,
+        announced=announced,
+    )
+    assert reason is not None
+    assert "PRE-RUN" in reason
+
+
+def test_une_annonce_sans_device_n_accorde_pas_de_renouvellement():
+    """Une enveloppe dont l'entite est absente ne designe aucun device :
+    elle ne peut pas prouver que la flotte connait CETTE occupation."""
+    announced = prerun.announced_windows(
+        [
+            {
+                "entity": ENTITY,
+                "fields": {"state": "held", "holder": LANE, "started_at": STARTED_Z},
+            }
+        ]
+    )
+    reason = prerun.prerun_refusal(
+        state="held",
+        holder=LANE,
+        started_at=STARTED,
+        observed_at=PUBLISHED_LATE,
+        entity=None,
         announced=announced,
     )
     assert reason is not None
@@ -287,12 +374,55 @@ def test_une_observation_pre_run_est_admise(tmp_path, capsys):
 def test_un_renouvellement_d_une_fenetre_deja_annoncee_est_admis(tmp_path, capsys):
     """La meme fenetre, re-annoncee apres son debut : admis, parce que la
     flotte la connait deja. C'est la forme mesuree dans le registre reel
-    (4 renouvellements sur 154 enveloppes `held`)."""
+    (4 renouvellements sur 154 enveloppes `held`).
+
+    La fenetre doit avoir ete PUBLIEE : c'est la publication qui prouve que
+    la flotte la connait (reserve du coordinateur du 2026-12-17 13:29Z)."""
     state_dir = _state_dir(tmp_path)
     assert _append(state_dir, observed_at="2026-12-16T08:32:24Z") == 0
+    assert _publish_pending(state_dir) == 1
     assert _append(state_dir, observed_at="2026-12-16T21:17:00Z") == 0
     capsys.readouterr()
-    assert _spool_count(state_dir) == 2
+    assert _spool_count(state_dir) == 1
+    assert _posted_count(state_dir) == 1
+
+
+def test_un_renouvellement_non_publie_est_refuse(tmp_path, capsys):
+    """La fenetre n'a pas ete publiee : elle n'est connue que de ce poste. Le
+    renouvellement n'est donc pas un renouvellement, et l'enveloppe tardive
+    est refusee -- RIEN n'est ecrit."""
+    state_dir = _state_dir(tmp_path)
+    assert _append(state_dir, observed_at="2026-12-16T08:32:24Z") == 0
+    assert _append(state_dir, observed_at="2026-12-16T21:17:00Z") == 1
+    err = capsys.readouterr().err
+    assert "PRE_RUN_HOLD" in err
+    assert _spool_count(state_dir) == 1
+    assert _posted_count(state_dir) == 0
+
+
+def test_une_annonce_tardive_sur_un_autre_device_est_refusee_sans_ecriture(
+    tmp_path, capsys
+):
+    """Le contre-exemple du coordinateur (2026-12-17 13:29Z) : une fenetre
+    publiee sur `gpu2`, puis une annonce TARDIVE sur `gpu0`, meme detenteur,
+    meme debut. La seconde n'est PAS un renouvellement de la premiere : elle
+    annonce une reservation neuve et elle est refusee, sans ecrire."""
+    state_dir = _state_dir(tmp_path)
+    assert _append(state_dir, observed_at="2026-12-16T08:32:24Z") == 0
+    assert _publish_pending(state_dir) == 1
+    assert (
+        _append(
+            state_dir,
+            observed_at="2026-12-16T21:17:00Z",
+            entity="myia-ai-01#gpu0",
+        )
+        == 1
+    )
+    err = capsys.readouterr().err
+    assert "PRE_RUN_HOLD" in err
+    assert "PRE-RUN" in err
+    assert _spool_count(state_dir) == 0
+    assert _posted_count(state_dir) == 1
 
 
 def test_les_autres_formes_ne_bougent_pas(tmp_path, capsys):

@@ -1797,6 +1797,42 @@ def observations_from_git_ledger(
     return observations, rejections
 
 
+def _posted_observations(spool_dir: Path, *, ledger: str) -> list[dict[str, Any]]:
+    """Les seules observations que la FLOTTE a vues : les archives ``posted``.
+
+    Une annonce restee dans le spool local (`PENDING`) n'est connue que de ce
+    poste : elle ne prouve pas que la flotte connait la reservation, donc
+    elle n'ouvre pas l'exemption de renouvellement (reserve du coordinateur du
+    2026-12-17 13:29Z : « une annonce locale non publiee ne prouve pas que
+    la flotte connait la reservation »).
+
+    La source de PUBLICATION reste `_publishable_observations` (spool PENDING
+    + archives) : publier et prouver sont deux actes distincts, et le build
+    ne confond pas les deux.
+
+    Une archive endommagee est ignoree : elle ne doit pas bloquer le
+    transport, ni la publication, ni la preuve de publication.
+    """
+    posted_dir = spool_dir / "posted"
+    if not posted_dir.exists():
+        return []
+    posted: list[dict[str, Any]] = []
+    for path in sorted(posted_dir.glob("*.json")):
+        if path.name.startswith(".superseded-"):
+            continue
+        try:
+            archived = parse_envelope(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ObservationError):
+            continue  # une archive endommagee ne doit pas bloquer le transport
+        if (
+            isinstance(archived, dict)
+            and archived.get("ledger") == ledger
+            and archived.get("observation_id")
+        ):
+            posted.append(archived)
+    return posted
+
+
 def _publishable_observations(spool_dir: Path, *, ledger: str) -> list[dict[str, Any]]:
     """Source de publication : spool PENDING + archives ``posted``, dedupliquees
     par ``observation_id`` et triees par horodatage.
@@ -1807,21 +1843,8 @@ def _publishable_observations(spool_dir: Path, *, ledger: str) -> list[dict[str,
     merged: dict[str, dict[str, Any]] = {}
     for item in spool_pending(spool_dir, ledger=ledger):
         merged[str(item["observation"]["observation_id"])] = item["observation"]
-    posted_dir = spool_dir / "posted"
-    if posted_dir.exists():
-        for path in sorted(posted_dir.glob("*.json")):
-            if path.name.startswith(".superseded-"):
-                continue
-            try:
-                archived = parse_envelope(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, ObservationError):
-                continue  # une archive endommagee ne doit pas bloquer le transport
-            if (
-                isinstance(archived, dict)
-                and archived.get("ledger") == ledger
-                and archived.get("observation_id")
-            ):
-                merged.setdefault(str(archived["observation_id"]), archived)
+    for archived in _posted_observations(spool_dir, ledger=ledger):
+        merged.setdefault(str(archived["observation_id"]), archived)
     return sorted(
         merged.values(),
         key=lambda obs: (str(obs.get("observed_at", "")), str(obs.get("observation_id", ""))),
@@ -2668,8 +2691,13 @@ def _cli_append(args: argparse.Namespace) -> int:
             _observed_at = parse_utc_timestamp(observation["observed_at"])
         except ObservationError:
             _observed_at = None
+        # Seules les observations PUBLIEES (archives `posted/`) ouvrent
+        # l'exemption de renouvellement : une annonce restee dans le spool
+        # local (PENDING) n'est connue que de ce poste, elle ne prouve pas
+        # que la flotte connait la reservation (reserve du coordinateur du
+        # 2026-12-17 13:29Z).
         _announced = prerun.announced_windows(
-            _publishable_observations(
+            _posted_observations(
                 state_dir / args.ledger / "spool", ledger=args.ledger
             )
         )
@@ -2678,6 +2706,7 @@ def _cli_append(args: argparse.Namespace) -> int:
             holder=_fields.get("holder"),
             started_at=_started_at,
             observed_at=_observed_at,
+            entity=observation.get("entity"),
             announced=_announced,
         )
         if _refusal:
