@@ -196,6 +196,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/pt16-sleep-poids-protocole.md](genai/pt16-sleep-poids-protocole.md) | Pré-enregistrement PT-16 volet A — consolidation des poids à l'échelle jouet : onze bras, six gabarits, portes G0/G1/G2, huit hypothèses, protocole scellé avant l'instrument (#27376) |
 | [genai/pt16-sleep-poids-resultats.md](genai/pt16-sleep-poids-resultats.md) | Pilote volet A — calibrage de la graine 1000 : porte de pré-entraînement échouée, pilote non interprétable publié tel quel, diagnostic par quatre sondes et proposition de v1.3 (#27376) |
 | [genai/3d-enveloppe-vram-8go.md](genai/3d-enveloppe-vram-8go.md) | Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go — pic VRAM et débit mesurés |
+| [genai/securite-double-usage-questions-nuisibles.md](genai/securite-double-usage-questions-nuisibles.md) | Inventaire dédié des emplacements de questions nuisibles hors périmètre nommé (écart 6 de #26945) : chemins, structure, rôle pédagogique et précautions de publication, sans recopier aucune question — issue #32152 |
 
 ## QuantConnect (docs/qc/)
 
