@@ -835,6 +835,7 @@ jobs:
           # the three modules are checked out together.
           sparse-checkout: |
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
       - name: 'Compare grain genre vs prev: genre (G-VAR-3)'
@@ -1036,6 +1037,7 @@ jobs:
           # jamais la version gelee dans refs/pull/N/merge (diagnostic #11718).
           sparse-checkout: |
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
       - name: 'Resolve PR head, body, comments -- run gate, post check-run on head SHA'

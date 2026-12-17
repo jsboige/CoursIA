@@ -149,6 +149,7 @@ jobs:
             scripts/ci/fetch_merged_prs_since.py
             scripts/ci/fetch_pr_checkruns.py
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/grain_tag.py
             scripts/variation_light_cap.py
 
