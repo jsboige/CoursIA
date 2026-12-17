@@ -51,7 +51,6 @@
     "scripts/lean/knot_anymoves_search.py",
     "scripts/lean/knot_r3connected_validation.py",
     "scripts/lean/lean_material_map.py",
-    "scripts/lean/lean_theorem_duplicates.py",
     "scripts/lean/life_compose.py",
     "scripts/lean/setup_native_lean4_import.py",
     "scripts/lean/tests/test_lean_exec.py",
