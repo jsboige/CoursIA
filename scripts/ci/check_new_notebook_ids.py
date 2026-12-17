@@ -101,8 +101,19 @@ def _reissue_hint(repo: Path, path: str) -> str:
 
 
 def main(argv: "list[str] | None" = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base", required=True, help="ref de base de la PR (BASE)")
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=("Invocation canonique d'une branche de PR : "
+                "git diff --name-status -M origin/main...HEAD -- "
+                "'MyIA.AI.Notebooks/**/*.ipynb' | python "
+                "scripts/ci/check_new_notebook_ids.py "
+                "--base origin/main --head-ref HEAD"),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--base", required=True,
+                        help="ref de base de la PR (BASE), obligatoire et sans "
+                             "defaut ; invocation canonique d'une branche de PR : "
+                             "--base origin/main --head-ref HEAD")
     parser.add_argument("--main-ref", default="origin/main")
     parser.add_argument("--head-ref", default="HEAD")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())

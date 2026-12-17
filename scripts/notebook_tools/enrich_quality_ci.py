@@ -39,6 +39,10 @@ Usage:
     enrich_quality_ci.py --base <base.ipynb|NONE> --head <head.ipynb> [--repo-root <dir>]
                           [--pr-body-file <file>]
 
+    --base NONE  designe un carnet neuf (aucune base : toute constat HIGH du
+                 head est nouvelle).  C'est le seul litteral special ; --base
+                 ne resout PAS une revision git (#17424).
+
 The PR body can also be supplied via the ENRICH_QUALITY_PR_BODY env var
 (the CI-recommended channel, same policy as MD_CONTENT_LOSS_PR_BODY).
 
@@ -201,7 +205,11 @@ def regressions(base_path: str | None, head_path: str | None, repo_root: Path) -
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Enrich-quality per-PR regression gate.")
-    ap.add_argument("--base", help="path to the base notebook (already extracted to disk), or NONE for a new file. Issue #17424: --base does NOT resolve git revs.")
+    ap.add_argument("--base", help=(
+        "chemin du carnet de base (deja extrait sur disque), ou le litteral "
+        "NONE pour un CARNET NEUF (aucune base : tout constat HIGH du head "
+        "est nouveau). Issue #17424 : --base ne resout PAS les revs git. "
+        "Exemple : --base NONE --head <chemin du nouveau carnet>"))
     ap.add_argument("--head", required=True, help="head (PR) revision of the notebook, at its repo path")
     ap.add_argument("--repo-root", default=None,
                     help="tree against which hrefs resolve (default: the repo containing this script)")

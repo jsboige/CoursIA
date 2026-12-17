@@ -47,6 +47,7 @@ Exit codes:
 Usage:
     python check_math_render.py                       # whole repo
     python check_math_render.py --path <file.ipynb>   # single notebook
+    python check_math_render.py <file.ipynb>          # single notebook (positionnel)
     python check_math_render.py --pr-diff BASE HEAD   # notebooks in range
 """
 
@@ -117,6 +118,17 @@ process.stdin.on("end", () => {
 
 def cell_text(source) -> str:
     return source if isinstance(source, str) else "".join(source)
+
+
+def katex_remede() -> str:
+    """Chemin de reparation quand la jambe KaTeX est sautee (#31733).
+
+    Un organe qui degrade doit nommer le geste qui retablit la jambe : un
+    simple « skipped » se lit comme une panne sans issue.
+    """
+    if shutil.which("node") is None:
+        return "installer Node.js puis `npm i -g katex`"
+    return "`npm i -g katex`"
 
 
 def katex_available() -> bool:
@@ -258,10 +270,19 @@ def main(argv=None) -> int:
     scope.add_argument("--path", metavar="FILE", help="single notebook")
     scope.add_argument("--pr-diff", nargs=2, metavar=("BASE", "HEAD"),
                        help="notebooks changed in BASE...HEAD")
+    p.add_argument("notebook", nargs="?", metavar="FILE", default=None,
+                   help="single notebook (forme positionnelle, equivalent a --path)")
     p.add_argument("--json", action="store_true", help="JSON output")
     p.add_argument("--no-katex", action="store_true",
                    help="skip the KaTeX leg (static classes only)")
     args = p.parse_args(argv)
+
+    # Contrat CLI commun (#31733) : le carnet se donne en positionnel OU par
+    # --path, jamais avec --pr-diff en meme temps.
+    if args.notebook:
+        if args.path or args.pr_diff:
+            p.error("le carnet positionnel s'utilise seul (ni --path ni --pr-diff)")
+        args.path = args.notebook
 
     if args.path:
         targets = [Path(args.path)]
@@ -273,7 +294,7 @@ def main(argv=None) -> int:
     with_katex = not args.no_katex and katex_available()
     if not args.no_katex and not with_katex:
         print("[KATEX] node+katex non resolubles -- jambe KaTeX SAUTEE "
-              "(verdict partiel, pas vert)")
+              f"(verdict partiel, pas vert) ; remede : {katex_remede()}")
 
     results, errors = [], []
     for path in targets:
@@ -289,6 +310,8 @@ def main(argv=None) -> int:
         print(json.dumps({
             "occurrences": sum(len(r["defects"]) for r in results),
             "katex_leg": "on" if with_katex else "skipped",
+            **({"katex_remede": katex_remede()}
+               if not args.no_katex and not with_katex else {}),
             "notebooks": results, "errors": errors}, indent=1))
     else:
         for r in results:
@@ -303,9 +326,11 @@ def main(argv=None) -> int:
         for e in errors:
             print(f"UNREADABLE {e['notebook']} :: {e['error']}")
         total = sum(len(r["defects"]) for r in results)
+        katex_state = ("on" if with_katex else
+                       ("skipped (--no-katex)" if args.no_katex
+                        else f"skipped (remede : {katex_remede()})"))
         print(f"=== {total} occurrence(s) in {len(results)} notebook(s), "
-              f"{len(errors)} unreadable, katex "
-              f"{'on' if with_katex else 'skipped'} ===")
+              f"{len(errors)} unreadable, katex {katex_state} ===")
 
     return 2 if errors and not results else (1 if results else 0)
 
