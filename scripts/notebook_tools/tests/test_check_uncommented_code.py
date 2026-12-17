@@ -495,8 +495,8 @@ def test_artefact_genere_hors_corpus_non_juge(monkeypatch):
     # `SemanticKernel-99-Notebook-Generated-Python` n'est plus reconnu comme
     # un renommage par git (mesure : encore `A` a `-M40`). Sans exclusion,
     # les cellules preexistantes de l'artefact etaient re-jugees comme
-    # neuves. Le motif est celui du socle nav-chain : le controle negatif
-    # joint prouve qu'un carnet ordinaire reste juge dans le meme diff.
+    # neuves. L'exemption vise son chemin exact ; le controle negatif
+    # prouve qu'un carnet ordinaire reste juge dans le meme diff.
     monkeypatch.setattr(organ, "read_notebook_at", _fake_reader(
         heads={
             "MyIA.AI.Notebooks/GenAI/SemanticKernel/"

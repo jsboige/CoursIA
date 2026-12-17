@@ -337,9 +337,8 @@ def test_generated_artifact_hors_corpus_non_juge(tmp_path):
     point que git ne le reconnait plus comme un renommage (mesure : encore
     `A` a `-M40`). L'artefact apparaissait donc « ajoute » et rougissait a
     0 %, alors qu'il vit hors corpus (ledger #18741) et que son contenu est
-    la SORTIE d'un generateur. Le motif d'exclusion est celui du socle
-    nav-chain (`nav_chain_keys.ARTIFACT_RE`) : le controle negatif joint
-    prouve qu'un carnet ordinaire a 0 % reste rouge dans le meme diff.
+    la SORTIE d'un generateur. L'exemption vise son chemin exact ; un
+    autre carnet genere et un carnet ordinaire restent juges.
     """
     src = "\n".join(["import math"] +
                     [f"v{i} = math.sqrt({i}) + {i} * 2"
@@ -348,8 +347,10 @@ def test_generated_artifact_hors_corpus_non_juge(tmp_path):
     (tmp_path / "README.md").write_text("base\n", encoding="utf-8")
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "base")
-    _write_nb(tmp_path /
-              "SemanticKernel-99-Notebook-Generated-Python.ipynb", src)
+    artifact = tmp_path / "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb"
+    artifact.parent.mkdir(parents=True)
+    _write_nb(artifact, src)
+    _write_nb(tmp_path / "autre-output-Python.ipynb", src)
     _write_nb(tmp_path / "SemanticKernel-42-Ordinaire-Python.ipynb", src)
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "ajout")
@@ -357,7 +358,8 @@ def test_generated_artifact_hors_corpus_non_juge(tmp_path):
     base = resolve_base("HEAD~1", cwd=tmp_path)
     pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
     assert pairs == [("SemanticKernel-42-Ordinaire-Python.ipynb",
-                      "SemanticKernel-42-Ordinaire-Python.ipynb")], pairs
+                      "SemanticKernel-42-Ordinaire-Python.ipynb"),
+                     ("autre-output-Python.ipynb", "autre-output-Python.ipynb")], pairs
 
     rows = compare(base, None, pairs, cwd=tmp_path)
     assert rows[0]["added"] is True, rows[0]
