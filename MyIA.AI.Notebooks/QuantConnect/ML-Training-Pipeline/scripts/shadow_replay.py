@@ -9,6 +9,12 @@ Principe (body de #18923) :
 3. **Ne rien retirer** : une candidate qui perd reste suivie. La modifier cree une **nouvelle**
    candidate (nouvel identifiant, nouveau D) ; l'ancienne continue d'etre rejouee.
 
+Une candidate dont **aucun passage ne peut aboutir** (projet QC dans l'espace sponsorise, fin
+de backtest ramenee a J-90 ; contrat de lecture des dates non respecte) n'est pas retiree du
+registre -- la regle 3 est intacte -- : elle est exclue du plan par une liste en **ajout seul**,
+`shadow/retired.json` (identifiant, motif, reference de l'issue, date de la decision). Le
+registre et `passes.csv` ne bougent jamais ; la liste se consulte et se complete (#32179).
+
 Ce module rend ces trois regles mecaniques :
 
 - chaque entree du registre porte une empreinte de ses champs ; `validate` refuse une entree
@@ -164,11 +170,94 @@ def append_row(path: Path, row: dict) -> None:
         w.writerow({k: row[k] for k in CSV_COLUMNS})
 
 
-def due(candidates: list[dict], rows: list[dict], pass_date: str) -> list[dict]:
-    """Candidates a rejouer au passage `pass_date` : gelees avant cette date, sans ligne ce mois-ci."""
+def due(candidates: list[dict], rows: list[dict], pass_date: str,
+        retired: list[dict] | None = None) -> list[dict]:
+    """Candidates a rejouer au passage `pass_date` : gelees avant cette date, sans ligne ce mois-ci.
+
+    Les candidates retirees (liste en ajout seul, `shadow/retired.json`) sont exclues : elles
+    restent au registre -- le protocole ne retire jamais rien -- mais aucun passage ne peut
+    aboutir (projet QC dans l'espace sponsorise, contrat de lecture des dates) : les planifier
+    couterait des appels MCP pour un resultat refuse (#32179).
+    """
     month = pass_date[:7]
     done = {r["candidate"] for r in rows if r["pass_date"][:7] == month}
-    return [c for c in candidates if c["frozen_on"] < pass_date and c["id"] not in done]
+    excluded = {e["id"] for e in (retired or [])}
+    return [c for c in candidates
+            if c["frozen_on"] < pass_date and c["id"] not in done and c["id"] not in excluded]
+
+
+# ---------------------------------------------------------------- candidates retirees
+
+# Une candidate gelee ne disparait jamais du registre : le registre ne retire rien (README,
+# regle 3). Une candidate qu'aucun passage ne peut aboutir est donc exclue du plan par une liste
+# a part, en AJOUT SEUL : `shadow/retired.json` porte, pour chaque candidate exclue, son
+# identifiant, son motif, la reference de l'issue qui a etabli le motif, et la date de la
+# decision. Le registre et `passes.csv` restent intacts ; la liste se consulte, se complete, ne
+# se reecrit jamais (#32179).
+
+RETIRED_FIELDS = ("id", "reason", "issue", "date")
+
+
+def load_retired(path: Path) -> list[dict]:
+    """Liste des candidates exclues du plan. Un fichier absent = liste vide."""
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    entries = data["retired"] if isinstance(data, dict) else data
+    if not isinstance(entries, list):
+        raise ValueError(f"{path}: expected a list of retired candidates")
+    return entries
+
+
+def save_retired(path: Path, entries: list[dict]) -> None:
+    """Ecrit la liste des candidates retirees (LF, UTF-8 sans BOM)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps({"retired": entries}, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def validate_retired(retired: list[dict], candidates: list[dict]) -> list[str]:
+    """Violations de la liste des candidates retirees (vide = liste conforme).
+
+    Une candidate retiree doit exister au registre : la liste ne peut pas exclure une candidate
+    que le registre ignore, sinon l'exclusion planquerait une faute de frappe. Une candidate ne
+    peut pas y figurer deux fois, ni porter un champ manquant, ni une date illisible.
+    """
+    problems = []
+    known = {c["id"] for c in candidates}
+    seen = set()
+    for entry in retired:
+        cid = entry.get("id", "<sans identifiant>")
+        for field in RETIRED_FIELDS:
+            if field not in entry:
+                problems.append(f"retrait {cid}: champ manquant {field!r}")
+        if cid in seen:
+            problems.append(f"retrait {cid}: candidate retiree deux fois")
+        seen.add(cid)
+        if cid not in known:
+            problems.append(f"retrait {cid}: candidate absente du registre")
+        if "date" in entry:
+            try:
+                dt.date.fromisoformat(entry["date"])
+            except (TypeError, ValueError):
+                problems.append(f"retrait {cid}: date {entry['date']!r} illisible")
+    return problems
+
+
+def append_retired(path: Path, entry: dict, candidates: list[dict]) -> dict:
+    """Ajoute une candidate a la liste des retirees (en AJOUT SEUL : rien n'est retire ni modifie).
+
+    Refuse un identifiant absent du registre et un identifiant deja retire.
+    """
+    problems = validate_retired([entry], candidates)
+    if problems:
+        raise ValueError("; ".join(problems))
+    entries = load_retired(path)
+    if any(e.get("id") == entry["id"] for e in entries):
+        raise ValueError(f"candidate {entry['id']!r} already retired")
+    entries.append(entry)
+    save_retired(path, entries)
+    return entry
 
 
 # ---------------------------------------------------------------- metriques
@@ -949,6 +1038,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--registry", type=Path, required=True)
     ap.add_argument("--csv", type=Path, required=True)
+    ap.add_argument("--retired", type=Path, default=None,
+                    help="liste des candidates exclues du plan, en ajout seul "
+                         "(defaut : <registre>/retired.json)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("freeze", help="geler une nouvelle candidate")
@@ -967,6 +1059,14 @@ def main(argv: list[str] | None = None) -> int:
                         "et nomme control-<id>-<D>")
 
     sub.add_parser("validate", help="verifier registre et CSV")
+
+    t = sub.add_parser("retire", help="exclure une candidate du plan (liste en ajout seul)")
+    t.add_argument("--id", required=True)
+    t.add_argument("--reason", required=True,
+                   help="motif de l'exclusion : pourquoi aucun passage ne peut aboutir")
+    t.add_argument("--issue", required=True, help="reference de l'issue qui a etabli le motif")
+    t.add_argument("--date", default=dt.date.today().isoformat(),
+                   help="date de la decision (defaut : aujourd'hui)")
 
     d = sub.add_parser("due", help="lister les candidates a rejouer")
     d.add_argument("--pass-date", default=dt.date.today().isoformat())
@@ -997,14 +1097,32 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     candidates = load_registry(a.registry)
     rows = load_rows(a.csv)
+    retired_path = a.retired or a.registry.parent / "retired.json"
+    try:
+        retired = load_retired(retired_path)
+    except (ValueError, json.JSONDecodeError) as exc:
+        retired = []
+        retired_problems = [f"liste des candidates retirees illisible ({retired_path}) : {exc}"]
+    else:
+        retired_problems = validate_retired(retired, candidates)
 
-    problems = validate(candidates, rows)
+    problems = validate(candidates, rows) + retired_problems
     if a.cmd == "validate" or problems:
         for p in problems:
             print(f"INVALID {p}")
         if not problems:
-            print(f"OK {len(candidates)} candidates, {len(rows)} passes")
+            print(f"OK {len(candidates)} candidates, {len(rows)} passes, {len(retired)} retirees")
         return 1 if problems else 0
+
+    if a.cmd == "retire":
+        entry = {"id": a.id, "reason": a.reason, "issue": a.issue, "date": a.date}
+        try:
+            append_retired(retired_path, entry, candidates)
+        except ValueError as exc:
+            print(f"INVALID {exc}")
+            return 1
+        print(json.dumps(entry, ensure_ascii=False))
+        return 0
 
     if a.cmd == "freeze":
         control = None
@@ -1074,7 +1192,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(row, ensure_ascii=False))
         return 0
 
-    todo = due(candidates, rows, a.pass_date)
+    todo = due(candidates, rows, a.pass_date, retired)
     if a.cmd == "plan-qc":
         for c in (c for c in todo if c["kind"] == "qc"):
             plan = plan_qc(a.repo, c, a.pass_date, a.out_dir)

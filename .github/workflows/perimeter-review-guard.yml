@@ -140,8 +140,15 @@ on:
 # ils restent la surface d'audit de cette tete. Repli `run_id` sous
 # `workflow_dispatch` : pas d'objet pull_request dans le contexte, un groupe
 # unique par run signifie "jamais d'annulation" pour la re-mesure manuelle.
+#
+# L'EVENEMENT entre dans la cle (GO du coordinateur, 16/12) : `pull_request` et
+# `pull_request_review` portent la MEME tete, donc la MEME cle -- une review
+# postee pendant que le run du push tourne annule ce run-la (et l'inverse). Un
+# `cancelled` a cote d'un vert sur la meme tete trompe tout lecteur de la
+# liste brute des checks. Cout assume : deux runs quand une review arrive, la
+# tete reste la surface d'audit.
 concurrency:
-  group: perimeter-review-guard-${{ github.event.pull_request.head.sha || github.run_id }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
+  group: perimeter-review-guard-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.run_id }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
   cancel-in-progress: true
 
 # Moindre privilege (#16185, CodeQL `actions/missing-workflow-permissions`) :

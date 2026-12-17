@@ -1133,6 +1133,64 @@ def test_unstable_un_rouge_advisory_seul_est_accepte(tmp_path):
     assert lines[-1]["reason"].startswith("unstable-accepted:")
 
 
+def test_unstable_le_rouge_du_check_de_revue_copilot_seul_est_accepte(tmp_path):
+    # #32301 : `copilot-pull-request-reviewer` appartient a
+    # `pr_gate.REVIEW_ONLY_CHECKS` -- le gate le range dans le seau
+    # consultatif (#32276). Son rouge ne doit donc pas ecarter de l'organe
+    # de merge une PR que la porte accepte (cas mesure : #32186, #32207).
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["verdict"] == "merged"
+    assert lines[-1]["reason"].startswith("unstable-accepted:")
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_unstable_un_autre_check_rouge_reste_bloquant_a_cote_de_la_revue(tmp_path):
+    # Temoin negatif de #32301 : la revue Copilot est verte, un autre check
+    # non advisory est rouge -> le saut nomme demeure.
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer", "conclusion": "success",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+        {"name": "Scripts Tests (CPU)", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 6},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["reason"] == (
+        "mergeable-state:unstable:Scripts Tests (CPU):failure"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_unstable_un_nom_voisin_du_check_de_revue_reste_bloquant(tmp_path):
+    # Temoin negatif de #32301 : l'appartenance a REVIEW_ONLY_CHECKS est
+    # exacte (casse et espaces des bords mises a part) -- un nom voisin n'en
+    # herite pas, comme dans le gate (`pr_gate._is_advisory_name`).
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer (rerun)", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["reason"] == (
+        "mergeable-state:unstable:copilot-pull-request-reviewer (rerun):failure"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
 def test_unstable_une_jambe_en_vol_sans_jambe_terminee_saute(tmp_path):
     # Une jambe en vol dont le nom n'a AUCUNE jambe terminee : rien n'a ete
     # mesure pour ce nom, donc rien n'est acquis -- saut nomme.

@@ -1,5 +1,7 @@
 # Plan de sauvegarde des données hors-git — workspace `CoursIA-2`
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 > **Tenancier** : `myia-po-2027:CoursIA-2` (machine `myia-po-2027`, workspace `CoursIA-2`).
 > **Mandat** : [jsboige/Maintenance#126](https://github.com/jsboige/Maintenance/issues/126) — « un plan de sauvegarde des configs et de tout ce qui n'est pas sous git […] tous les workspaces doivent avoir un plan de sauvegarde de leurs données critiques » (mandat user du 20/10/2026, incident po-2026).
 > **Inventaire mesuré** : commentaire du 20/10/2026 sur #126 — 13 familles, 3 tests de restauration datés.

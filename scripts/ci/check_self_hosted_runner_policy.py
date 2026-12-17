@@ -145,6 +145,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # Issue #25136 / PR #25168 (owner jsboige): CPU-only notebook ID ratchet;
     # same-repository PR guard, read-only contents permission, no secrets.
     "notebook-cell-id-ratchet.yml",
+    # naming-canon-advisory.yml (#31801) : inventaire Git revisionne de tous
+    # les notebooks (base + PR), blobless et couteux en lecture ; job borne,
+    # contents: read, meme depot uniquement. Routage hybride conserve le pool
+    # heberge par defaut et permet le runner local seulement si CI_OVERFLOW_LOCAL.
+    "naming-canon-advisory.yml",
     # frozen-aggregates-witness.yml (#30822, PR #31546) : temoin des agregats
     # geles -- une PR qui ecrit une baseline gele rend le check rouge. Job
     # self-hosted borne, permissions de lecture.

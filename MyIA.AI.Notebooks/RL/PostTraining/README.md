@@ -143,7 +143,7 @@ Trois noyaux suffisent pour la sous-série. `python3` porte les carnets 00, 00b,
 
 ### Frontière avec GenAI/PostTraining
 
-La sous-série pose ses gestes à la main, sur des mondes synthétiques et de petits modèles ; son pendant outillé vit dans [GenAI/PostTraining](../../GenAI/PostTraining/README.md). Les carnets 02 et 03 ouvrent chacun par une section « Frontière avec GenAI/PostTraining » : le 02 renvoie à [PT-11a](../../GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb) et [PT-11b](../../GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb), qui montrent le déploiement outillé de GRPO ; le 03 à [PT-07](../../GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb), où vit l'outil de détection `rewardspy`. La frontière complète — quel carnet ouvrir pour quelle question — est posée dans le [README de la série RL](../README.md), section « Frontière avec GenAI/PostTraining — où ouvrir `RLPT-*`, où ouvrir `PT_*` ».
+La sous-série pose ses gestes à la main, sur des mondes synthétiques et de petits modèles ; son pendant outillé vit dans [GenAI/PostTraining](../../GenAI/PostTraining/README.md). Les carnets 02 et 03 ouvrent chacun par une section « Frontière avec GenAI/PostTraining » : le 02 renvoie à [PT-11a](../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb) et [PT-11b](../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb), qui montrent le déploiement outillé de GRPO ; le 03 à [PT-07](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb), où vit l'outil de détection `rewardspy`. La frontière complète — quel carnet ouvrir pour quelle question — est posée dans le [README de la série RL](../README.md), section « Frontière avec GenAI/PostTraining — où ouvrir `RLPT-*`, où ouvrir `PT_*` ».
 
 ### Carnet de synthèse
 

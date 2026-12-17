@@ -553,7 +553,7 @@ def test_canonical_transition_scoped_qcpy16_38_to_313_accepted():
     a = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     b = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
 
 
@@ -612,7 +612,7 @@ def test_canonical_transition_scoped_reverse_still_refused():
     a = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     b = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
 
 
@@ -726,7 +726,7 @@ def test_canonical_transition_scoped_series_gametheory_311_accepted():
     b = {"language_version": "3.13.15",
          "kernelspec_name": "coursia-ml-training"}
     path = ("MyIA.AI.Notebooks/GameTheory/"
-            "GameTheory-15c-CooperativeGames-Python.ipynb")
+            "Coalitions-07-Core-LP-Nucleole-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
     # Sans chemin, la derive reste rouge : aucune entree GLOBALE pour ce
     # kernelspec (reserve #22979, ~30 carnets hors serie).
@@ -768,7 +768,7 @@ def test_canonical_transition_scoped_series_gametheory_other_kernels_red():
     assert ckd.accepted_canonical_transition(
         a, b,
         nb_path=("MyIA.AI.Notebooks/GameTheory/"
-                 "GameTheory-15c-CooperativeGames-Python.ipynb"),
+                 "Coalitions-07-Core-LP-Nucleole-Python.ipynb"),
     ) is False
 
 

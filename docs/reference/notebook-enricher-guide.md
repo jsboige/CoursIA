@@ -1,6 +1,6 @@
 # Guide d'enrichissement des notebooks — méthodologie & vocabulaire par domaine
 
-> REFERENCE — vivante — dernière révision 2026-11-14
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 
 
@@ -34,7 +34,7 @@
 
 
 
-- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly (11 cells added, 7.5/10 → 9.0/10)
+- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly-Python (11 cells added, 7.5/10 → 9.0/10)
   - VAE + HMM for anomaly detection and regime switching
   - BOTTOM-to-TOP insertion strategy flawless (11 cells, no errors)
   - Fixed code/markdown ratio from 62/38 to 43/57

@@ -11,7 +11,7 @@ class LSTMModel(nn.Module):
     """
     Modele LSTM pour la prediction de prix.
 
-    Architecture identique a celle entrainee dans research_lstm.ipynb:
+    Architecture identique a celle entrainee dans QC-Py-Research-02-LSTM-Python.ipynb:
     - Input: sequence de prix normalises (seq_length, 1)
     - Hidden: 2 couches LSTM bidirectionnelles de 50 unites
     - Output: prix predit normalise
@@ -56,7 +56,7 @@ class DLLSTMAlgorithm(QCAlgorithm):
     Algorithme de trading utilisant un modele LSTM charge depuis ObjectStore.
 
     Workflow:
-    1. Entrainer le modele dans research_lstm.ipynb
+    1. Entrainer le modele dans QC-Py-Research-02-LSTM-Python.ipynb
     2. Sauvegarder dans ObjectStore via qb.object_store.save_bytes()
     3. Charger dans cet algorithme et utiliser pour les predictions
 
@@ -138,7 +138,7 @@ class DLLSTMAlgorithm(QCAlgorithm):
 
         except Exception as e:
             self.Log(f"ERREUR chargement modele: {str(e)}")
-            self.Log("Veuillez executer research_lstm.ipynb pour entrainer et sauvegarder le modele")
+            self.Log("Veuillez executer QC-Py-Research-02-LSTM-Python.ipynb pour entrainer et sauvegarder le modele")
 
     def OnData(self, data):
         """Appele a chaque nouveau point de donnees."""
@@ -206,4 +206,4 @@ class DLLSTMAlgorithm(QCAlgorithm):
         if self.model is not None:
             self.Log("Algorithme LSTM termine avec succes")
         else:
-            self.Log("ERREUR: Modele non charge - executer research_lstm.ipynb")
+            self.Log("ERREUR: Modele non charge - executer QC-Py-Research-02-LSTM-Python.ipynb")
