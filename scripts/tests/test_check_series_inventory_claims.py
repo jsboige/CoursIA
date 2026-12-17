@@ -133,7 +133,7 @@ def test_accent_fold_matches_both_directions(tmp_path: Path) -> None:
 def test_expect_suppresses_with_reason(percolation: Path) -> None:
     """04-Lean planifie : exemption avec motif, sortie 0."""
     body_file = percolation / "body.txt"
-    body_file.write_text(BODY_19494_ORIG + "\n03b et 03c cites aussi\nPercolation-03b-Critique-L128-L256 Percolation-03c-Critique-L512-Python", encoding="utf-8")
+    body_file.write_text(BODY_19494_ORIG + "\n03b et 03c cites aussi\nPercolation-03b-Critique-L128-L256-Python Percolation-03c-Critique-L512-Python", encoding="utf-8")
     rc = main(
         [
             "--body-file", str(body_file),
