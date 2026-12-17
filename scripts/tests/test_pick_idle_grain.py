@@ -4575,7 +4575,7 @@ def test_delivered_lane_retracte_par_not_delivered_posterieur(monkeypatch):
 
 
 def test_delivered_lane_sans_forme_canonique_ne_sarme_pas():
-    """La sonde pleine exige `\s+lane\b` : `[DELIVERED]` nu en milieu de
+    r"""La sonde pleine exige `\s+lane\b` : `[DELIVERED]` nu en milieu de
     commentaires reste au filtre recent #19768 (dernier commentaire) --
     l'elargir ici ecarterait des grains cites en prose (doc, exemples)."""
     assert pig._DELIVERED_MARKER_RE.search(_VOIE3_BODY) is not None

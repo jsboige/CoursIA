@@ -30,13 +30,13 @@
 
 ```markdown
 # Avant
-| QC-Py-01-Setup.ipynb | [QC-CS-01-Setup.ipynb](CSharp/QC-CS-01-Setup.ipynb) |
+| QC-Py-01-Setup-Python.ipynb | [QC-CS-01-Setup.ipynb](CSharp/QC-CS-01-Setup.ipynb) |
 
 # Après (entries 01-04)
-| QC-Py-01-Setup.ipynb | QC-CS-01-Setup *(a venir)* |
+| QC-Py-01-Setup-Python.ipynb | QC-CS-01-Setup *(a venir)* |
 
 # Après (entries 05-27, dernier fix)
-| QC-Py-05-Universe-Selection.ipynb | QC-CS-05-Universe-Selection *(a venir)* |
+| QC-Py-05-Universe-Selection-Python.ipynb | QC-CS-05-Universe-Selection *(a venir)* |
 ```
 
 **Fichiers modifiés** :

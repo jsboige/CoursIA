@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -74,7 +74,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité jusqu’à n=4 ; stubs aux cellules 18, 28, 38."
 
-- notebook_path: NLP/03_CRF_Etiquetage_Sequentiel.ipynb
+- notebook_path: NLP/05_CRF_Etiquetage_Sequentiel.ipynb
   role: open_subject
   justification: "Exercices 1-3 : décodage marginal, balayage d’hyperparamètres et feature gazetteer ; stubs aux cellules 45, 47, 49."
 
@@ -82,7 +82,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : lissage des règles, comptage des dérivations et renforcement de la lecture nominale ; stubs aux cellules 26, 39, 44."
 
-- notebook_path: NLP/05-HMM-Viterbi.ipynb
+- notebook_path: NLP/03-HMM-Viterbi.ipynb
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage du lissage alpha et extension du corpus avec « couche » ; stubs aux cellules 32, 37, 42."
 
@@ -118,7 +118,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : lissage add-one, comptage des dérivations et extension du treebank ; stubs aux cellules 26, 40, 45."
 
-- notebook_path: NLP/05-HMM-Viterbi-CSharp.ipynb
+- notebook_path: NLP/03-HMM-Viterbi-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage alpha et extension du corpus ; stubs aux cellules 32, 37, 42."
 

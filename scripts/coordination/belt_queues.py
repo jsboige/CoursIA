@@ -72,6 +72,7 @@ import belt_equite as be  # noqa: E402
 import belt_occupation as bo  # noqa: E402
 import belt_queues_render as bqr  # noqa: E402
 import check_lane_claim as clc  # noqa: E402
+import gh_issue_bulk as gbulk  # noqa: E402
 import gh_identity  # noqa: E402
 import grain_tag as gt  # noqa: E402
 import recette_due as rd  # noqa: E402
@@ -235,6 +236,29 @@ def lane_served_since(payload: dict, lane: str, since: str,
     return held is None or bool(held.get("locked"))
 
 
+def _read_payloads(numbers: list[int], fetch_issue) -> tuple[dict[int, dict], dict[int, str]]:
+    """Les issues demandees, lues **en lot** quand le lecteur par defaut est utilise.
+
+    Le lecteur par defaut (``gh_issue_state``) est **sequentiel** : sur une
+    affectation de 15 lanes et ~370 issues, le tableau de decision ne
+    s'affichait pas en 30 minutes (#32177). Le lecteur en lot
+    (``gh_issue_bulk``) rend la meme charge utile en une vingtaine d'appels.
+
+    Un lecteur **injecte** (les tests) reste appele issue par issue : c'est
+    lui qui porte le contrat de mesure.
+    """
+    if fetch_issue is _DEFAULT_ISSUE_READER:
+        return gbulk.fetch_issues(numbers)
+    payloads: dict[int, dict] = {}
+    errors: dict[int, str] = {}
+    for n in numbers:
+        try:
+            payloads[n] = fetch_issue(n)
+        except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            errors[n] = error_label(exc)
+    return payloads, errors
+
+
 def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None = None) -> dict[str, dict]:
     """Ce qui reste dans l'assiette de chaque lane depuis la repartition precedente.
 
@@ -243,17 +267,26 @@ def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None
     qu'on n'a pas pu lire ne peut pas etre declaree servie), et les autres
     items sont mesures normalement. Seul le binaire ``gh`` absent remonte
     (c'est un incident global, pas un incident de lecture).
+
+    Les issues sont lues **en lot** (#32177) quand le lecteur par defaut est
+    utilise ; un lecteur injecte reste appele issue par issue.
     """
     since = previous["assigned_at"]
     plates = {}
+    numbers = [it["number"] for info in previous["lanes"].values() for it in info["queue"]]
+    payloads, errors = _read_payloads(numbers, fetch_issue)
     for lane, info in previous["lanes"].items():
         remaining = []
         unreadable = []
         for it in info["queue"]:
-            try:
-                payload = fetch_issue(it["number"])
-            except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
-                unreadable.append({"number": it["number"], "error": error_label(exc)})
+            number = it["number"]
+            if number in errors:
+                unreadable.append({"number": number, "error": errors[number]})
+                remaining.append(it)
+                continue
+            payload = payloads.get(number)
+            if payload is None:
+                unreadable.append({"number": number, "error": "issue absente de la lecture"})
                 remaining.append(it)
                 continue
             if payload.get("state", "OPEN").upper() != "OPEN" or lane_served_since(payload, lane, since, pr_states):
@@ -496,6 +529,13 @@ def gh_issue_state(number: int) -> dict:
     return json.loads(out.stdout)
 
 
+#: Le lecteur par defaut **au chargement du module**. La lecture en lot ne
+#: s'applique qu'a ce lecteur-la : un lecteur **injecte** (les tests, qui
+#: remplacent `gh_issue_state`) reste appele issue par issue -- c'est lui qui
+#: porte le contrat de mesure.
+_DEFAULT_ISSUE_READER = gh_issue_state
+
+
 def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
           fetch_issue=None, recette=None, open_prs=None, belt_draws=None,
           adherence_measured: bool = True, avec_cap: bool = False) -> dict:
@@ -513,6 +553,10 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
     adherence = measure_adherence(previous, all_lanes, open_prs=open_prs,
                                    belt_draws=belt_draws,
                                    measured=adherence_measured)
+    # Le fetteur du cap est **memoise sur la fenetre** : le creer une fois
+    # pour le tableau entier evite de relire les livraisons fusionnees une
+    # fois PAR LANE (mesure : ~16 s par lane, 15 lanes -- #32177).
+    fetteur_cap = bc.fetteur_memoise()
     for lane in all_lanes:
         plate = plates.get(lane)
         for inc in (plate["unreadable"] if plate else []):
@@ -538,7 +582,7 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
             # #21067 (revue du 07/12) : la charge par lane est une LIGNE
             # D'AVERTISSEMENT, pas un filtre -- le tableau la montre pour que
             # le coordinateur decide, il ne refuse rien.
-            charge, etat = bc.charge_de_lane(lane, now, open_prs)
+            charge, etat = bc.charge_de_lane(lane, now, open_prs, run=fetteur_cap)
             out_lanes[lane]["cap"] = {
                 "etat": etat,
                 "charge": sum(charge.values()) if charge else None,
@@ -745,13 +789,19 @@ def main(argv: list[str] | None = None) -> int:
     recette = None
     try:
         if not args.no_recette and lanes:
-            cache: dict[int, dict] = {}
+            listed = rd.gh_list()
+            # Le tour de recette lisait chaque issue une fois par lane (#32177) :
+            # la lecture est faite EN LOT, une fois pour toutes.
+            recettes, recette_errors = gbulk.fetch_issues(
+                [it["number"] for it in listed], with_body=True)
 
             def fetch(n: int) -> dict:
-                if n not in cache:
-                    cache[n] = rd.gh_issue(n)
-                return cache[n]
-            listed = rd.gh_list()
+                payload = recettes.get(n)
+                if payload is None:
+                    raise subprocess.CalledProcessError(
+                        1, "gh", output="",
+                        stderr=recette_errors.get(n, "issue illisible"))
+                return payload
 
             def recette(lane: str) -> dict:
                 return rd.run(lane, rd.DEFAULT_WINDOW_DAYS, now, list_issues=lambda: listed, fetch_issue=fetch)
