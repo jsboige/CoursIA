@@ -1,0 +1,14 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: bf4df1e1693b4dacaf82e575f5510ababfd80dbb
+csharp_sha: c2b3516ceedb92c7af22f6eee448936cc74afd6d
+content_python_sha: d12b0cf840c5fdb957d03d46e39a6798bf320ddb5b637a84297df042b598ce7f
+content_csharp_sha: dc5aaac8fe859ea20c5411dc08716b6f3ff649d592d71e316199086ad14d5712
+reason: 'Relu le 2026-12-17 (PR de la lane myia-po-2024:CoursIA, #20844) : chaque
+  cellule modifiee du cote C# en entier, avant et apres, contre HEAD~1 (cellules 0,
+  16, 17 et 23) ; toutes markdown, aucune cellule de code, sortie ou metadonnee changee
+  (mesure cellule par cellule). L edition retire les verdicts SOTA-OK ; la section
+  6 devient « Portabilite .NET » (colonne Etat .NET), les constats factuels (FOIL
+  natif, pont clingo, apprentissage ASP) sont conserves. Le cote Python est inchange
+  depuis l attestation precedente (meme blob).'
+audit_kind: manual
