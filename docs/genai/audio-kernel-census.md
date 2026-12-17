@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 # Census du kernel d'exécution de la série GenAI/Audio
 
