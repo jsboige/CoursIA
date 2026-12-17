@@ -74,7 +74,6 @@
     "scripts/notebook_tools/scan_quant_classify.py",
     "scripts/notebook_tools/scan_slidev_composition.py",
     "scripts/notebook_tools/strip_machine_paths.py",
-    
     "scripts/notebook_tools/tests/test_audit_engine_named_not_invoked.py",
     "scripts/notebook_tools/tests/test_audit_solution_leaks.py",
     "scripts/notebook_tools/tests/test_check_c2_compliance.py",
