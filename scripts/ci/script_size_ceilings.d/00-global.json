@@ -5,7 +5,6 @@
   "_comment": "Plafonds de taille des scripts de coordination (#26364, tranche T0). Un test bloquant (`scripts/tests/test_script_size_ratchet.py`) lit ce fichier : un script de `tracked` ne peut pas grossir, une baisse abaisse son plafond, et un script nouveau sous `scripts/` ne depasse pas `new_script_max_lines`. Relever un plafond se fait ICI, dans la PR, par une ligne motivee -- le relecteur la voit. `known_large` est l'etat des lieux : ces scripts depassaient deja le plafond des scripts neufs au 13/11, ou y sont passes depuis (releve au 19/11 : le garde de variation a franchi les 800 lignes -- 767 au 16/11, 813 au 19/11 -- et n'a pas de tranche de refonte planned : il entre par la liste, il n'est pas epingle) ; ils ne sont donc pas concernes par la regle du plafond des 800 lignes, mais ils ne sont pas non plus epingles (seuls les dix-sept de `tracked` le sont). Un module NEUF qui depasse 800 des sa creation n'a pas sa place dans `known_large` : il est epingle dans `tracked` avec son motif, pour que le cliquet le fasse BAISSER.",
   "new_script_max_lines": 800,
   "known_large": [
-    "scripts/audit/check_cost_metadata.py",
     "scripts/audit/check_distillation_archival_order.py",
     "scripts/bibliography/scan_cited_identifiers.py",
     "scripts/check_docs_links.py",
