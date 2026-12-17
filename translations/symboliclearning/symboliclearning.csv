@@ -9126,17 +9126,17 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-3-RelevanceLearning.ipynb,73092
 ***
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-2](SL-2-KnowledgeBasedLearning.ipynb) | [SL-4 >>](SL-4-InductiveLogicProgramming.ipynb)",,,,,,,,2170f0c3a85a9646,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,50a20e10,markdown,fr,388937d4e5ce6d01,"# SL-3 — Apprentissage basé sur la pertinence (twin C# from-scratch)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,50a20e10,markdown,fr,ecc85a3bb76a46df,"# SL-03 — Apprentissage basé sur la pertinence (twin C# from-scratch)
 
-Ce notebook est le **jumeau C# / .NET** de [SL-3-RelevanceLearning.ipynb](SL-3-RelevanceLearning.ipynb) — marathon de parité #4956.
+Ce notebook est le **jumeau C# / .NET** de [SL-03-RelevanceLearning-Python.ipynb](SL-03-RelevanceLearning-Python.ipynb).
 
 La version Python déroule le **Relevance-Based Learning (RBL, AIMA §19.4)** en pur Python. Ce twin C# **réimplémente le moteur
-from-scratch** (BCL .NET 9, 0 NuGet) : déterminations fonctionnelles, treillis des déterminations, clé minimale,
-borne PAC, information mutuelle pour la sélection d'attributs. Le twin Python sélectionne les attributs avec **sklearn** (`mutual_info_classif`) ; ce twin C# branche son pendant .NET de production — **ML.NET** (`PermutationFeatureImportance`, **section 9**, SOTA-OK #10382). Le moteur from-scratch reste la substance.
+from-scratch** (BCL .NET, 0 NuGet) : déterminations fonctionnelles, treillis des déterminations, clé minimale,
+borne PAC, information mutuelle pour la sélection d'attributs. Le twin Python sélectionne les attributs avec **sklearn** (`mutual_info_classif`) ; ce twin C# branche son pendant .NET de production — **ML.NET** (`PermutationFeatureImportance`, **section 9**). Le moteur from-scratch reste la substance.
 
 **Idée centrale (RBL)** : au lieu d'apprendre dans l'espace d'hypothèses complet (2^n sous-ensembles d'attributs),
 on cherche le **plus petit sous-ensemble d'attributs qui détermine fonctionnellement la cible** — la *détermination minimale*.
-Cela réduit exponentiellement l'espace (2^n → 2^d, d ≪ n) et le nombre d'exemples requis devient linéaire en d.",,,,,,,,388937d4e5ce6d01,,,,,,,,,,,,,,,
+Cela réduit exponentiellement l'espace (2^n → 2^d, d ≪ n) et le nombre d'exemples requis devient linéaire en d.",,,,,,,,ecc85a3bb76a46df,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,1a053018,markdown,fr,d69cd043e9deddb9,"## 1. Déterminations fonctionnelles
 
 Une **détermination** `attrs → target` tient si, pour tout groupe de lignes partageant les mêmes valeurs d'`attrs`, la valeur de `target` est constante. C'est l'analogue d'une **dépendance fonctionnelle** en théorie des bases de données. Une violation = deux lignes mêmes attrs, target différent.
@@ -9528,7 +9528,7 @@ List<string>? pruned = null;  // TODO etudiant : PrunedMinimalDet(moleculeData, 
 Show(""Exercice 3 a completer"");
 Show(""  (reflechir : anti-monotonie = si A determine, tout sur-ensemble de A determine aussi)"");
 ",,,,,,,,6305bff372a2de6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,70763225,markdown,fr,d7fd70da02f4f5fb,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,70763225,markdown,fr,12a163ccfa16c85d,"***
 
 ## Synthèse
 
@@ -9546,7 +9546,7 @@ Ce twin C# a réimplémenté **from-scratch** les piliers du Relevance-Based Lea
 La lib Python (sklearn/AIMA) fournit ces constructions en boîte noire ; l'implémentation from-scratch rend **visible**
 pourquoi la détermination minimale réduit exponentiellement l'espace d'hypothèses (2^n → 2^d) et rend le nombre d'exemples linéaire en d.
 
-**Voir aussi** : [SL-3-RelevanceLearning.ipynb](SL-3-RelevanceLearning.ipynb) (Python), [SL-4-InductiveLogicProgramming-Csharp.ipynb](SL-4-InductiveLogicProgramming-Csharp.ipynb), marathon #4956, EPIC #3801.",,,,,,,,d7fd70da02f4f5fb,,,,,,,,,,,,,,,
+**Voir aussi** : [SL-03-RelevanceLearning-Python.ipynb](SL-03-RelevanceLearning-Python.ipynb) (Python), [SL-04-InductiveLogicProgramming-CSharp.ipynb](SL-04-InductiveLogicProgramming-CSharp.ipynb), EPIC #3801.",,,,,,,,12a163ccfa16c85d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb,266f89ed,markdown,fr,b2de25c095fef3bb,"# SL-4 --- Programmation Logique Inductive (ILP)
 
 **Navigation** : [Index](./README.md) | [<< SL-3](SL-3-RelevanceLearning.ipynb)
@@ -11171,11 +11171,11 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Py
 ***
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-3](SL-3-RelevanceLearning.ipynb) | [SL-5 >>](SL-5-InverseResolution.ipynb)",,,,,,,,50d175a667ee2db0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,0539e864,markdown,fr,48e8f4323d557da8,"# SL-4 — Programmation Logique Inductive (ILP) — Twin C# (FOIL from-scratch)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,0539e864,markdown,fr,414016ef993e66ae,"# SL-04 — Programmation Logique Inductive (ILP) — Twin C# (FOIL from-scratch)
 
-**Twin C# (.NET Interactive)** de [SL-4-InductiveLogicProgramming](SL-4-InductiveLogicProgramming.ipynb) — marathon **#4956** (parité .NET ⇄ Python), série **SymbolicLearning**, axe-2 SOTA **#3801** Prong B.
+**Twin C# (.NET Interactive)** de [SL-04-InductiveLogicProgramming-Python](SL-04-InductiveLogicProgramming-Python.ipynb) — parité .NET ⇄ Python, série **SymbolicLearning**, axe-2 SOTA **#3801** Prong B.
 
-Le notebook Python déroule l'ILP **from-scratch** (clauses Horn, unification, FOIL, résolution inverse) sur stdlib pur, **puis** invoque **Popper** (la librairie SOTA d'ILP via ASP/CLINGO + Prolog, Linux/WSL-only). Ce twin **porte tout le moteur from-scratch** en C# (.NET 9, 0 NuGet), puis le **pont §9** invoque **clingo** — le solveur ASP que le jumeau Python pilote via Popper — par `Process.Start`, pour valider sous le moteur SOTA les règles apprises par FOIL (verdict **SOTA-OK**, pont §9 ; le carnet ne lance pas Popper lui-même).
+Le notebook Python déroule l'ILP **from-scratch** (clauses Horn, unification, FOIL, résolution inverse) sur stdlib pur, **puis** invoque **Popper** (la librairie SOTA d'ILP via ASP/CLINGO + Prolog, Linux/WSL-only). Ce twin **porte tout le moteur from-scratch** en C# (.NET 9, 0 NuGet), puis le **pont §9** invoque **clingo** — le solveur ASP que le jumeau Python pilote via Popper — par `Process.Start`, pour valider sous le moteur SOTA les règles apprises par FOIL (pont §9 ; le carnet ne lance pas Popper lui-même).
 
 ## Objectifs d'apprentissage
 
@@ -11184,12 +11184,12 @@ Le notebook Python déroule l'ILP **from-scratch** (clauses Horn, unification, F
 3. Appliquer la **résolution inverse** (ILP bottom-up) : opérateurs **V** (absorption) et **W** (identification).
 4. Apprendre une règle **récursive** sur le problème classique des ancêtres `ancestor(X, Y)`.
 5. Découvrir des règles ILP sur un mini **Knowledge Graph** (symétrie, transitivité).
-",,,,,,,,48e8f4323d557da8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,a71360f7,markdown,fr,acf9111a795b0e49,"## Introduction
+",,,,,,,,414016ef993e66ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,a71360f7,markdown,fr,8e30663a690de472,"## Introduction
 
 ### Pourquoi l'ILP ?
 
-L'apprentissage propositionnel (SL-1 à SL-3) apprend des conjonctions d'attributs fixes. Mais la connaissance du monde réel est **relationnelle** : « X est parent de Y », « si X est ancêtre de Y et Y de Z, alors X est ancêtre de Z ». La **Programmation Logique Inductive** (ILP, AIMA §19.5) apprend de telles **règles logiques du premier ordre** (clauses Horn) à partir d'exemples positifs/négatifs et d'un **background knowledge**.
+L'apprentissage propositionnel (SL-01 à SL-03) apprend des conjonctions d'attributs fixes. Mais la connaissance du monde réel est **relationnelle** : « X est parent de Y », « si X est ancêtre de Y et Y de Z, alors X est ancêtre de Z ». La **Programmation Logique Inductive** (ILP, AIMA §19.5) apprend de telles **règles logiques du premier ordre** (clauses Horn) à partir d'exemples positifs/négatifs et d'un **background knowledge**.
 
 ### Deux familles d'algorithmes
 
@@ -11205,8 +11205,8 @@ FOIL part d'une règle vide et **ajoute** des littéraux pour réduire les néga
 | Aspect | Python (twin) | Twin C# (ici) |
 |--------|---------------|----------------|
 | Moteur from-scratch | stdlib (dataclass) | **record C# + BCL, 0 NuGet** |
-| SOTA ILP | **Popper** (ASP + Prolog) | **SOTA-OK** : pont clingo `Process.Start` (§9) |
-",,,,,,,,acf9111a795b0e49,,,,,,,,,,,,,,,
+| SOTA ILP | **Popper** (ASP + Prolog) | pont clingo `Process.Start` (§9) |
+",,,,,,,,8e30663a690de472,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,98632c76,markdown,fr,793ecb46f5bb0a57,"## 1. Clauses Horn et unification
 
 Un **littéral** = `predicat(arg1, arg2, ...)` éventuellement nié. Convention (suivie par le twin Python) : un argument en **minuscule** est une **variable**, en **majuscule** une **constante**. Une **clause Horn** = une tête (head) et un corps (body de littéraux) : `head :- body1, body2, ...` (« si body alors head »).
@@ -11745,9 +11745,9 @@ public static void LearnTransitivityRule(HashSet<(string S,string P,string O)> k
 }
 display(""Exercice 3 (apprentissage transitivite) : stub a completer."");
 ",,,,,,,,6d44356d9ffbb84b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,9cec227d,markdown,fr,c9d6e71012416780,"## 9. Pont vers le solveur SOTA : clingo (Process.Start)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,9cec227d,markdown,fr,2de5bb19e2a1b3d9,"## 9. Pont vers le solveur SOTA : clingo (Process.Start)
 
-Le twin Python apprend `ancestor/2` via **Popper**, qui formule l'ILP comme un problème ASP (Answer Set Programming) résolu par **clingo** (Potassco). Le verdict **INTRINSIC** (#10406) qui fermait cette section est **révoqué** par l'arbitrage #10382 : clingo est un **binaire** invocable, et le pendant C# honnête est `Process.Start` sur ce même binaire clingo (celui que le twin Python invoque via Popper ; axe **CLI** de la checklist SOTA #10459) — pas une réimplémentation.
+Le twin Python apprend `ancestor/2` via **Popper**, qui formule l'ILP comme un problème ASP (Answer Set Programming) résolu par **clingo** (Potassco). Clingo est un **binaire** invocable ; selon l'arbitrage #10382, le pendant C# honnête est `Process.Start` sur ce même binaire clingo (celui que le twin Python invoque via Popper ; axe **CLI** de la checklist SOTA #10459) — pas une réimplémentation.
 
 La cellule suivante génère le programme ASP du problème `ancestor(X, Y)` à partir :
 1. des **faits** `parent/2` (BACKGROUND, cellule 3) ;
@@ -11755,13 +11755,13 @@ La cellule suivante génère le programme ASP du problème `ancestor(X, Y)` à p
 
 puis invoque clingo (`--outf=2`) et vérifie que les **ancêtres dérivés** correspondent **exactement** aux 9 POSITIVES, sans atteindre aucun des 10 NEGATIVES. C'est la validation croisée du moteur from-scratch par le moteur SOTA — le même patron que le pont Gambit/nashpy de la série GameTheory.
 
-### Verdict SOTA (#3801)
+### Ce que le pont établit (#3801)
 
-| Verdict | Détail |
+| Élément | Détail |
 |---------|--------|
-| **SOTA-OK (pont)** | clingo (Potassco) invoqué depuis C# via `Process.Start` (axe CLI). Axes binding : pas de NuGet .NET (1), pas de P/Invoke (2), **CLI = le canal** (3), pas d'IKVM (4), pas de PythonNet (5). Le from-scratch FOIL (cellules 1-7) est **conservé** : le pont est **en plus**, jamais à la place — FOIL = l'algorithme fondateur d'AIMA §19.5, clingo = le moteur que Popper utilise en interne. |
-",,,,,,,,c9d6e71012416780,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,5aa92035,markdown,fr,405cc8e5cd250f82,"## 10. Résumé
+| **Pont clingo** | clingo (Potassco) invoqué depuis C# via `Process.Start` (axe CLI). Axes binding : pas de NuGet .NET (1), pas de P/Invoke (2), **CLI = le canal** (3), pas d'IKVM (4), pas de PythonNet (5). Le from-scratch FOIL (cellules 1-7) est **conservé** : le pont est **en plus**, jamais à la place — FOIL = l'algorithme fondateur d'AIMA §19.5, clingo = le moteur que Popper utilise en interne. |
+",,,,,,,,2de5bb19e2a1b3d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,5aa92035,markdown,fr,0b00e4bccc2cf96a,"## 10. Résumé
 
 Ce twin C# a reconstruit **from-scratch** (BCL .NET 9, 0 NuGet) le moteur de la programmation logique inductive :
 
@@ -11773,12 +11773,12 @@ Ce twin C# a reconstruit **from-scratch** (BCL .NET 9, 0 NuGet) le moteur de la 
 
 ### Leçon clé
 
-L'ILP est le pont entre **apprentissage** et **logique** : il produit des règles **compréhensibles** (clauses Horn), à l'inverse des modèles boîte-noire. FOIL (top-down, gain d'information) et la résolution inverse (bottom-up, V/W) en sont les deux piliers algorithmiques. La complétude de recherche d'un orchestrateur ILP comme Popper ne se réimplémente pas en .NET pur — le pont §9 la convoque au lieu de la simuler : `Process.Start` vers **clingo** (le solveur ASP que Popper pilote côté Python) rejoue les règles apprises par FOIL et les valide exhaustivement (verdict **SOTA-OK**, pont §9, identique au jumeau SL-6).
+L'ILP est le pont entre **apprentissage** et **logique** : il produit des règles **compréhensibles** (clauses Horn), à l'inverse des modèles boîte-noire. FOIL (top-down, gain d'information) et la résolution inverse (bottom-up, V/W) en sont les deux piliers algorithmiques. La complétude de recherche d'un orchestrateur ILP comme Popper ne se réimplémente pas en .NET pur — le pont §9 la convoque au lieu de la simuler : `Process.Start` vers **clingo** (le solveur ASP que Popper pilote côté Python) rejoue les règles apprises par FOIL et les valide exhaustivement (pont §9, identique au jumeau SL-06).
 
 ***
 
-**Suite logique** : SL-3 (RelevanceLearning) et SL-5 (InverseResolution, déjà twinné).
-",,,,,,,,405cc8e5cd250f82,,,,,,,,,,,,,,,
+**Suite logique** : SL-03 (RelevanceLearning) et SL-05 (InverseResolution, déjà twinné).
+",,,,,,,,0b00e4bccc2cf96a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb,sl9-01,markdown,fr,d4e4591014a56811,"# SL-5 --- Resolution Inverse et Progol (ILP bottom-up)
 
 **Navigation** : [Index](./README.md) | [<< SL-4](SL-4-InductiveLogicProgramming.ipynb) | [SL-6 >>](SL-6-ModernILP.ipynb)
@@ -13082,7 +13082,7 @@ var targetGm = new Clause(
 bool equiv = theoryGm.Any(c => Subsumes(c, targetGm) && Subsumes(targetGm, c));
 Console.WriteLine($""Equivalente a grandmother(X,Y) :- female(X), parent(X,Z), parent(Z,Y) ? {equiv}"");
 ",,,,,,,,630d9fd26a481688,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,adf871959b05e284,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,695bf88e,markdown,fr,29fa52cc99bc7721,"## 7. Pont vers le solveur SOTA : SWI-Prolog (Process.Start)
 
 Le notebook Python [SL-05-InverseResolution-Python.ipynb](SL-05-InverseResolution-Python.ipynb)
 invoque les **vrais moteurs ILP** via `janus_swi` : **Aleph** (Progol en chair et en
@@ -13109,9 +13109,9 @@ La cellule suivante :
 | 5 · PythonNet | N/A — pas besoin de pont CPython, le binaire suffit |
 | 6 · lib équivalente | SWI-Prolog = le moteur SOTA utilisé par Aleph/Metagol/Popper (`janus_swi`) |
 
-Verdict : **SOTA-OK (pont)** — le from-scratch est conservé (il enseigne les
+Verdict : le pont est retenu — le from-scratch est conservé (il enseigne les
 **internes** de Progol), le pont est **en plus**, jamais à la place.
-",,,,,,,,adf871959b05e284,,,,,,,,,,,,,,,
+",,,,,,,,29fa52cc99bc7721,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb,c5938dda,markdown,fr,38f03e5a4e70ac88,"## Exercice : apprendre `uncle/2`
 
 Appliquez `ProgolLearn` pour apprendre `uncle(X, Y)` : X est l'**oncle** de Y,
@@ -14008,15 +14008,18 @@ Metagol, Popper) versus robustesse au bruit et integration neuronale (dILP).
 ***
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-5 Resolution inverse](SL-5-InverseResolution.ipynb) | [SL-7 Neuro-symbolique >>](SL-7-NeuroSymbolic.ipynb)",,,,,,,,87e4854a613777bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,e57472c7,markdown,fr,c9c1162d8c80f981,"# SL-6 (C#) : Moteurs ILP modernes — apprendre des programmes recursifs
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,e57472c7,markdown,fr,f7895b43ce4b2f55,"# SL-06 (C#) : Moteurs ILP modernes — apprendre des programmes recursifs
 
-**Twin C# (.NET Interactive / from-scratch) du notebook Python [SL-6-ModernILP](SL-6-ModernILP.ipynb)** (Aleph, Metagol, Popper, dILP).
+**Twin C# (.NET Interactive / from-scratch) du notebook Python [SL-06-ModernILP-Python](SL-06-ModernILP-Python.ipynb)** (Aleph, Metagol, Popper, dILP).
 
 L'**Inductive Logic Programming (ILP)** apprend un **programme logique** (un ensemble de clauses de Horn) a partir d'exemples positifs/negatifs et d'une base de connaissances de fond (background knowledge). Le defi pedagogique central : apprendre une relation **récursive**. Tous les moteurs du twin Python (Aleph, Metagol, Popper, dILP) resolvent la **même tâche** — inferer la relation `ancestor(X,Y)` a partir de faits `parent(X,Y)`.
 
-Ce twin C# implemente **from-scratch** l'algorithme fondateur **FOIL** (Quinlan 1990) — la reference algorithmique de l'ILP relationnel — qui apprend les deux clauses recursives d'`ancestor` par **recherche dans le graphe de raffinement** guidee par un gain d'information (FOIL_Gain). Les 4 moteurs du twin Python (bases sur SWI-Prolog, clingo/ASP, TensorFlow) relevent de **RECOVERABLE-MACHINE / INTRINSIC** (verdict SOTA section 6) — sauf le pont **§7** : `Process.Start` vers **clingo**, le solveur ASP que le jumeau Python pilote via Popper (**SOTA-OK** ; le carnet ne lance pas Popper lui-même, il rejoue sous clingo le programme appris par FOIL).
+Ce twin C# implemente **from-scratch** l'algorithme fondateur **FOIL** (Quinlan 1990) — la reference algorithmique de l'ILP relationnel — qui apprend les deux clauses recursives d'`ancestor` par **recherche dans le graphe de raffinement** guidee par un gain d'information (FOIL_Gain). Les 4 moteurs du twin Python (bases sur SWI-Prolog, clingo/ASP, TensorFlow) relevent de **RECOVERABLE-MACHINE / INTRINSIC** (etat de portabilite section 6) — sauf le pont **§7** : `Process.Start` vers **clingo**, le solveur ASP que le jumeau Python pilote via Popper (le carnet ne lance pas Popper lui-même, il rejoue sous clingo le programme appris par FOIL).
 
-> **Parite** : le twin Python compare 4 frameworks externes (Aleph/Metagol = Prolog, Popper = ASP+clingo, dILP = TensorFlow). Cote .NET, nous implementons le **noyau algorithmique** (FOIL) en C# pur (0 NuGet), qui est la **substance** que ces frameworks automatisent. Le verdict SOTA (#3801) est explicite section 6.",,,,,,,,c9c1162d8c80f981,,,,,,,,,,,,,,,
+La **section 8** pousse le pont plus loin : le probleme d'apprentissage lui-meme est encode en ASP (biais declaratif, couverture en contraintes dures, theorie minimale) et c'est clingo qui **choisit** les clauses, comme il le fait sous Popper. Le §7 verifie un programme, le §8 en apprend un — et l'evaluateur extensionnel du carnet garde le dernier mot sur les deux.
+
+> **Parite** : le twin Python compare 4 frameworks externes (Aleph/Metagol = Prolog, Popper = ASP+clingo, dILP = TensorFlow). Cote .NET, nous implementons le **noyau algorithmique** (FOIL) en C# pur (0 NuGet), qui est la **substance** que ces frameworks automatisent. La portabilite .NET des 4 moteurs est explicite section 6.
+",,,,,,,,f7895b43ce4b2f55,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,895f0094,code,fr,6033c79d69d65710,"using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -14289,22 +14292,22 @@ foreach (int depth in new[]{5,8,12,16,20}) {
     Console.WriteLine($""{depth,-11} {p2.Count,-8} {pos2.Count,-9} {cls.Count,-8} {sw.Elapsed.TotalMilliseconds:F1}"");
 }
 Console.WriteLine(""\nFOIL apprend toujours 2 clauses (base + recursion) ; le cout croit avec la profondeur."");",,,,,,,,92f2fff86d458478,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,1dd4c812,markdown,fr,3ce6791bf15e841a,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,1dd4c812,markdown,fr,4a3cd43f9bd14da5,"***
 
-## 6. Verdict SOTA : les 4 moteurs du twin Python
+## 6. Portabilite .NET : les 4 moteurs du twin Python
 
-Le twin Python compare 4 frameworks ILP externes. Verdict SOTA (#3801) sur leur portabilite cote .NET :
+Le twin Python compare 4 frameworks ILP externes. Etat de leur portabilite cote .NET :
 
-| Moteur | Techno | Verdict | Raison |
+| Moteur | Techno | Etat .NET | Raison |
 |--------|--------|---------|--------|
-| **FOIL (this twin)** | C# from-scratch | **SOTA-OK** | vrai moteur ILP relationnel, apprend la recursion |
+| **FOIL (this twin)** | C# from-scratch | **natif** | vrai moteur ILP relationnel, apprend la recursion |
 | Aleph / Progol | SWI-Prolog + janus_swi | **RECOVERABLE-MACHINE** | Prolog natif ; bridge .NET improbable (pas de port .NET de SWI) |
 | Metagol (MIL) | SWI-Prolog + metagol.pl | **RECOVERABLE-MACHINE** | idem, Prolog |
-| Popper (LFF) | Python + clingo (ASP) | **SOTA-OK (pont §7)** | pont `Process.Start` vers clingo (le solveur ASP C++ que Popper orchestre côté Python) ; le pont rejoue le programme appris par FOIL — Popper lui-même n'est pas lancé (section 7) |
+| Popper (LFF) | Python + clingo (ASP) | **pont §7** | pont `Process.Start` vers clingo (le solveur ASP C++ que Popper orchestre côté Python) ; le pont rejoue le programme appris par FOIL — Popper lui-même n'est pas lancé (section 7) |
 | dILP / Lernd | TensorFlow | **INTRINSIC** | apprentissage differentiable par gradient (paradigme différent) |
 
-**Lecon** : la **substance algorithmique** de l'ILP relationnel (recherche dans le graphe de raffinement, FOIL_Gain, couverture extensionnelle, recursion via clauses apprises) est entierement capturable en C# from-scratch. Les frameworks externes (Aleph, Metagol, Popper) automatisent cette recherche avec des optimisations (headless Prolog, ASP metier), et dILP est un **paradigme différent** (neuro-symbolique differentiable) — ce sont des compagnons, pas des prerequis.",,,,,,,,3ce6791bf15e841a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,3197dd54,markdown,fr,baee933096258256,"***
+**Lecon** : la **substance algorithmique** de l'ILP relationnel (recherche dans le graphe de raffinement, FOIL_Gain, couverture extensionnelle, recursion via clauses apprises) est entierement capturable en C# from-scratch. Les frameworks externes (Aleph, Metagol, Popper) automatisent cette recherche avec des optimisations (headless Prolog, ASP metier), et dILP est un **paradigme différent** (neuro-symbolique differentiable) — ce sont des compagnons, pas des prerequis.",,,,,,,,4a3cd43f9bd14da5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,3197dd54,markdown,fr,19cd8732e8f2a697,"***
 
 ## Synthese : FOIL vs les 4 moteurs
 
@@ -14314,20 +14317,24 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,3197d
 | Recursion | Oui (clauses apprises dans le corps) | Oui | Oui | Oui |
 | Background | Faits extensionnels | Théorie Prolog | ASP atoms | Tenseurs de probabilites |
 | Bruit | Non (ILP classique) | Partiel | Oui | Oui (naturel) |
-| Paradigme .NET | **Natif (this twin)** | RECOVERABLE-MACHINE | **SOTA-OK (pont §7)** | INTRINSIC |
+| Paradigme .NET | **Natif (this twin)** | RECOVERABLE-MACHINE | **pont §7, apprentissage §8** | INTRINSIC |
 
 **Lecon cles** :
 1. **ILP = apprendre des programmes** : contrairement au ML classique (qui apprend des fonctions/paramètres), l'ILP apprend une **structure logique** interpretable.
 2. **La recursion est le vrai test** : un moteur qui ne sait qu'apprendre des clauses non-recursives rate `ancestor`. FOIL la permet en evaluant le predicat cible via les clauses déjà apprises.
 3. **FOIL_Gain guide la recherche, les departages la decident** : sans heuristique, l'espace des clauses est immense ; le gain d'information privilegie les literals qui purifient la couverture, le bonus de range restriction garde la tete liee, et le biais de mode fait emerger la clause recursive canonique `parent(A,C), ancestor(C,B)` — au gain pur, la seconde clause serait `parent, parent, parent`, sans recursion (mesure de controle #22838).
 4. **Compromis expressivite/bruit** : l'ILP classique (FOIL, Aleph) est déterministe et exact mais fragile au bruit ; dILP sacrifie l'exactitude symbolique pour la robustesse (gradient).
+5. **Un moteur ne fait que ce que la formulation lui demande** : le même clingo calcule une consequence au §7 et cherche une theorie au §8. Ce qui distingue les deux n'est pas le solveur mais l'encodage — choix, contraintes de couverture, minimisation — et le biais qu'on declare, axiome d'irreflexivite compris. Ce que les exemples ne disent pas, il faut l'ecrire.
 
-**Parite avec le twin Python** : la substance algorithmique (sections 2-5) est equivalente. Aleph/Metagol (Prolog) et dILP (TF) n'ont pas de port .NET natif — verdict RECOVERABLE-MACHINE/INTRINSIC section 6, conformement a la discipline SOTA (#3801). **Popper** (ASP) est en revanche **bridge par `Process.Start`** vers clingo (**§7, SOTA-OK**) — le même moteur que le jumeau Python invoque.",,,,,,,,baee933096258256,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c8a49270,markdown,fr,0917de454f2de9f5,"***
+**Parite avec le twin Python** : la substance algorithmique (sections 2-5) est equivalente. Aleph/Metagol (Prolog) et dILP (TF) n'ont pas de port .NET natif — etat de portabilite RECOVERABLE-MACHINE/INTRINSIC section 6. **Popper** (ASP) est en revanche **bridge par `Process.Start`** vers clingo (**§7**) — le même moteur que le jumeau Python invoque — et la **section 8** en fait le generateur d'hypotheses, comme Popper le fait de son cote.
+",,,,,,,,19cd8732e8f2a697,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c8a49270,markdown,fr,0899257280779a6e,"***
 
 ## Exercices
 
-Completez les squelettes ci-dessous (`result = null  // TODO`).",,,,,,,,0917de454f2de9f5,,,,,,,,,,,,,,,
+Completez les squelettes ci-dessous (`result = null  // TODO`).
+**Pour l'exercice 2** : `Foil` construit une tête `ancestor` et `Candidates` ne propose que `parent` et `ancestor` ; `DeriveAncestor` est également spécifique à cette cible. Le squelette actuel ne peut donc pas apprendre directement `grandparent`. Adaptez une copie de ces fonctions pour accepter le nom du prédicat cible et évaluer ses faits dérivés, puis construisez les positifs `grandparent` et les négatifs sur le même domaine. Comparez le programme obtenu à la règle proposée et vérifiez sa couverture ; la non-récursivité de la cible ne garantit pas à elle seule la clause choisie par cette recherche gloutonne.
+",,,,,,,,0899257280779a6e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,eb4afe8f,code,fr,4e8c643ec8d4aa20,"// Exercice 1 : Sur la tache ancestor, combien de clauses FOIL apprend-il ?
 // (re-derive, puis verifiez avec learnedClauses.Count)
 object exo1Result = null;  // TODO etudiant : int attendu
@@ -16794,11 +16801,11 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.i
 
 **Retour** : [Index SymbolicLearning](./README.md) | [<< SL-7](SL-7-NeuroSymbolic.ipynb) | [SL-9 >>](SL-9-LLM-SymbolicLearning.ipynb)
 ",,,,,,,,a7888692c72394b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,0187ac35,markdown,fr,d8aa884bf330652c,"# SL-8 (C#) : ILP Moderne et Knowledge Graphs
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,0187ac35,markdown,fr,a3f0e1c9c15bf438,"# SL-08 (C#) : ILP Moderne et Knowledge Graphs
 
-**Navigation** : [Index](./README.md) | [<< SL-7](SL-7-NeuroSymbolic.ipynb) | [Twin Python >>](SL-8-KnowledgeGraphs-ILP.ipynb)
+**Navigation** : [Index](./README.md) | [<< SL-07](SL-07-NeuroSymbolic-Python.ipynb) | [Twin Python >>](SL-08-KnowledgeGraphs-ILP-Python.ipynb)
 
-> **Twin C# (dotNetRDF 3.4.1)** de [SL-8-KnowledgeGraphs-ILP](SL-8-KnowledgeGraphs-ILP.ipynb) — marathon parite .NET ⇄ Python #4956, Prong B. Compagnon cross-langage du notebook Python (rdflib) sur l'ILP moderne applique aux Knowledge Graphs.
+> **Twin C# (dotNetRDF 3.5.2)** de [SL-08-KnowledgeGraphs-ILP-Python](SL-08-KnowledgeGraphs-ILP-Python.ipynb) — parite .NET ⇄ Python. Compagnon cross-langage du notebook Python (rdflib) sur l'ILP moderne applique aux Knowledge Graphs.
 
 ## Objectifs d'apprentissage
 
@@ -16811,7 +16818,7 @@ A la fin de ce notebook, vous saurez :
 6. Appliquer les règles decouvertes pour **completer** un KG incomplet
 7. Visualiser le KG familial en arbre genealogique ASCII
 
-**Verdict SOTA honnete** : le coeur (dotNetRDF, rule mining from-scratch, PCA confidence, completion, visualisation) est **SOTA-OK** (vrai moteur RDF, algorithmes reimplémentes). La section ASP/**clingo** du notebook Python est **INTRINSIC** en .NET (clingo est une librairie C/Potassco sans binding .NET natif) ; le twin implemente a la place la **saturation au point fixe** from-scratch, qui couvre le cas Datalog non-récursive/documente honnetement la limite (recursion + contraintes d'integrite = clingo superieur, RECOVERABLE-MACHINE via appel externe).
+**Etat .NET** : le coeur (dotNetRDF, rule mining from-scratch, PCA confidence, completion, visualisation) est **natif** (vrai moteur RDF, algorithmes reimplémentes). La section ASP/**clingo** du notebook Python est **INTRINSIC** en .NET (clingo est une librairie C/Potassco sans binding .NET natif) ; le twin implemente a la place la **saturation au point fixe** from-scratch, qui couvre le cas Datalog non-récursive/documente honnetement la limite (recursion + contraintes d'integrite = clingo superieur, RECOVERABLE-MACHINE via appel externe).
 
 ## Correspondance Python ⇄ C#
 
@@ -16822,10 +16829,10 @@ A la fin de ce notebook, vous saurez :
 | `URIRef(...)` | `g.CreateUriNode(""fam:Marie"")` |
 | `g.triples((None, p, None))` | `g.GetTriplesWithPredicate(p)` |
 | `set` de paires `(s,o)` | `HashSet<(string s, string o)>` |
-",,,,,,,,d8aa884bf330652c,,,,,,,,,,,,,,,
+",,,,,,,,a3f0e1c9c15bf438,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,63480710,markdown,fr,7eeb39dbdfcbceaf,"***
 ## 1. Installation et imports dotNetRDF",,,,,,,,7eeb39dbdfcbceaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,9f6c5e13,code,fr,2671f38911eb5d9d,"#r ""nuget: dotNetRDF, 3.4.1""
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,9f6c5e13,code,fr,b65c8463e184ffb7,"#r ""nuget: dotNetRDF, 3.5.2""
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16838,7 +16845,7 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 const string FAM = ""http://example.org/family/"";
-Console.WriteLine(""dotNetRDF 3.4.1 charge. Namespace FAM = "" + FAM);",,,,,,,,2671f38911eb5d9d,,,,,,,,,,,,,,,
+Console.WriteLine(""dotNetRDF 3.5.2 charge. Namespace FAM = "" + FAM);",,,,,,,,b65c8463e184ffb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,0856c7b9,markdown,fr,ae9fb5f4f0d878eb,"***
 ## 2. Construction du Knowledge Graph familial
 
@@ -16953,16 +16960,18 @@ foreach (var pairs in relations.Values)
     foreach (var (s, o) in pairs) { allEntities.Add(s); allEntities.Add(o); }
 Console.WriteLine($""Total entites uniques : {allEntities.Count}"");
 Console.WriteLine($""Total relations : {relations.Count}"");",,,,,,,,c973b7e85532a46f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,c6e5218a,markdown,fr,0d2263bea1d27856,"### Interpretation : Extraction des relations
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,c6e5218a,markdown,fr,04e8fb1ad430afa1,"### Interpretation : Extraction des relations
 
-L'extraction convertit le graphe RDF en dictionnaires de paires. On retrouve `parentOf` (14), `grandparentOf` (5), `siblingOf` (12), `marriedTo` (2).
+L'extraction aplatit le graphe RDF en dictionnaires `prédicat -> {(sujet, objet)}` : le filtre sur le namespace `fam` écarte `rdf:type`, si bien que seules les 4 relations familiales subsistent, couvrant les 14 entités du graphe.
+
+C'est ce format tabulaire — une paire par triplet — que la jointure relationnelle de la section suivante consommera.
 
 ***
 ## 4. Rule Mining : jointure relationnelle et evaluation
 
 On implemente deux briques :
 - **`ComputeBodyPairs`** : jointure `r1(A,B) JOIN r2(B,C) -> (A,C)` (on indexe `r2` par sujet).
-- **`EvaluateRule`** : support, standard confidence, **PCA confidence**.",,,,,,,,0d2263bea1d27856,,,,,,,,,,,,,,,
+- **`EvaluateRule`** : support, standard confidence, **PCA confidence**.",,,,,,,,04e8fb1ad430afa1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,ceafedc4,code,fr,021a10c1f5a4376c,"static HashSet<(string a, string c)> ComputeBodyPairs(
     HashSet<(string a, string b)> r1, HashSet<(string b, string c)> r2)
 {
@@ -17183,16 +17192,16 @@ var roots = allEntities.Where(e => relations[""parentOf""].Any(p => p.s == e) &&
 foreach (var root in roots)
     PrintFamilyTree(relations, root);
 ",,,,,,,,447ee0da6a782763,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,ccfd9430,markdown,fr,bb4844cbffe459b7,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,ccfd9430,markdown,fr,877dc73ae3472929,"***
 ## 9. Comparaison ILP classique vs Rule Mining sur KG
 
-| Dimension | ILP classique (FOIL, SL-4/SL-6) | Rule Mining (AMIE3, ce notebook) |
+| Dimension | ILP classique (FOIL, SL-04/SL-06) | Rule Mining (AMIE3, ce notebook) |
 |-----------|----------------------------------|-----------------------------------|
 | Entrees | Exemples positifs/negatifs etiquetes | KG (faits positifs seulement) |
 | Negatifs | Fournis explicitement | Absents (PCA pour estimer) |
 | Type de règles | Horn générales | Règles fermees (closed rules) |
 | Couverture | Backtracking, couverture exacte | Jointure relationnelle |
-| Sortie | Programme logique récursif | Liste de reglesplatees |",,,,,,,,bb4844cbffe459b7,,,,,,,,,,,,,,,
+| Sortie | Programme logique récursif | Liste de reglesplatees |",,,,,,,,877dc73ae3472929,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,acc19ad6,code,fr,cb05e63f2f58dc33,"// Tableau comparatif synthetique
 Console.WriteLine(""ILP Classique (SL-4/SL-6 FOIL) vs Rule Mining sur KG (SL-8 AMIE3)"");
 Console.WriteLine(new string('=', 65));
@@ -17244,14 +17253,14 @@ Console.WriteLine(""Sur ce KG, les regles sont non-recursives : 1 seule iteratio
 Console.WriteLine(""suffit. clingo ferait la meme chose (point fixe) MAIS saurait"");
 Console.WriteLine(""aussi resoudre ancestorOf recursif et le repair minimal —"");
 Console.WriteLine(""cas honnetement hors scope du twin C# (INTRINSIC sans clingo natif)."");",,,,,,,,6f492197d4aaed20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,7795167a,markdown,fr,95ab9e524b70865c,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,7795167a,markdown,fr,00a03e340578ae07,"***
 ## Exercices
 
 > **Convention** (cf [notebook-conventions.md](../../../.claude/rules/notebook-conventions.md) C.1) : les stubs d'exercice utilisent `pass`-equivalents C# (`// TODO etudiant`, commentaire sans erreur). Le notebook s'execute de bout en bout même exercices non completes.
 
 ### Exemple guide 1 : Ajouter `uncleOf` et rediscover sa règle
 
-> Solution demontree ci-dessous (See #2161). `uncleOf(X,Y) :- parentOf(Z,Y), siblingOf(Z,X)` (le frere d'un parent est l'oncle).",,,,,,,,95ab9e524b70865c,,,,,,,,,,,,,,,
+> Solution demontree ci-dessous. `uncleOf(X,Y) :- parentOf(Z,Y), siblingOf(Z,X)` (le frere d'un parent est l'oncle).",,,,,,,,00a03e340578ae07,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,d378262a,code,fr,2e449424114d7fd4,"// Exemple guide 1 : uncleOf(X,Y) :- parentOf(Z,Y) ^ siblingOf(Z,X)
 // Variante : on ajoute manuellement quelques uncleOf, puis on verifie
 // si le mineur retrouve la regle parentOf(B,Y) ^ siblingOf(A,B) => uncleOf(A,Y).
@@ -17276,9 +17285,9 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.i
 // (enumeration r1^r2^r3 => head, cout |preds|^3).
 var placeholder = 0;  // TODO etudiant
 Console.WriteLine(""Exercice a completer : etendre MineRules aux regles a 3 atomes."");",,,,,,,,de6bcb0494d3ad2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,174ecdf8,markdown,fr,4821eb8beb384f8a,"### Exemple guide 2 : Reimplementer la PCA confidence
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,174ecdf8,markdown,fr,e2d598851fe3003c,"### Exemple guide 2 : Reimplementer la PCA confidence
 
-> Solution demontree (See #2161). On re-calcule la PCA de la règle grandparent et on verifie qu'elle vaut 0.625.",,,,,,,,4821eb8beb384f8a,,,,,,,,,,,,,,,
+> Solution demontree. On re-calcule la PCA de la règle grandparent et on verifie qu'elle vaut 0.625.",,,,,,,,e2d598851fe3003c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,145a5354,code,fr,c09b1c8193b440e1,"// Exemple guide 2 : verification manuelle de la PCA pour grandparent
 var bodyGp = ComputeBodyPairs(relations[""parentOf""], relations[""parentOf""]);
 var headGp = relations[""grandparentOf""];
@@ -17307,7 +17316,7 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.i
 // on levait la contrainte ""fermee"".
 var ex3 = 0;  // TODO etudiant
 Console.WriteLine(""Exercice a completer : regles ouvertes (variable existentielle)."");",,,,,,,,ed570c6bd8c2abfc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,0b622000,markdown,fr,9c84ee282c0af6cc,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,0b622000,markdown,fr,279cdcaa419b4cd5,"***
 ## 11. Resume
 
 | Concept | Description |
@@ -17328,10 +17337,7 @@ Ce notebook a explore l'intersection ILP x Knowledge Graphs. Le twin C# couvre l
 ## Ressources
 
 - Galarraga et al., ""AMIE: Association Rule Mining under Incomplete Evidence in Ontological Knowledge Bases"" (ISWC 2013) — la PCA confidence.
-- [SL-8-KnowledgeGraphs-ILP](SL-8-KnowledgeGraphs-ILP.ipynb) — twin Python original (rdflib + clingo).
-- Marathon parite .NET ⇄ Python #4956.
-
-Co-Authored-By: Claude <noreply@anthropic.com>",,,,,,,,9c84ee282c0af6cc,,,,,,,,,,,,,,,
+- [SL-08-KnowledgeGraphs-ILP-Python](SL-08-KnowledgeGraphs-ILP-Python.ipynb) — twin Python original (rdflib + clingo).",,,,,,,,279cdcaa419b4cd5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb,097196f2,markdown,fr,a62ce19af1fd0ac7,"# SL-9 - LLMs et Apprentissage Symbolique : Generation et Verification d'Hypotheses
 
 **Navigation** : [Index](./README.md) | [<< Knowledge Graphs ILP](SL-8-KnowledgeGraphs-ILP.ipynb)
@@ -19443,13 +19449,13 @@ Avec la graine 42, la perte passe de **1,715** à **1,114** entre les points de 
 Cette variabilité locale s'explique d'abord par la mesure sur un seul mini-lot brassé à chaque point de contrôle : `train_acc` n'est pas une précision cumulée sur tout le jeu d'entraînement. Elle reflète aussi la différence entre les deux régimes du réseau. Pendant `model.train()`, les portes logiques discrètes sont remplacées par des fonctions réelles différentiables afin que la descente de gradient puisse ajuster leurs poids. Une variation continue de ces paramètres peut alors modifier la fonction logique privilégiée par une porte et produire une évolution irrégulière sur un mini-lot particulier. Pendant `model.eval()`, le réseau utilise au contraire sa configuration logique pour effectuer une évaluation cohérente sur l'ensemble de test.
 
 Il ne faut donc pas comparer directement la précision ponctuelle du dernier mini-lot d'entraînement à la précision calculée sur tout le jeu de test : elles ne portent ni sur le même échantillon ni sur le même agrégat. Le snapshot déterministe obtient **0,826 (8261/10000)** sur les 10 000 images de test, dans la fourchette pédagogique attendue pour ce modèle CPU à 2000 itérations. Le papier *difflogic* rapporte des résultats supérieurs avec une campagne et une architecture différentes ; la comparaison sert ici de repère, pas d'équivalence expérimentale. La section suivante inspecte les fonctions logiques apprises afin de relier cette trajectoire à la structure discrète du réseau.",,,,,,,,951df2dfcff7a7cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,2878ea2d,markdown,fr,e7b975e7176b539b,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,2878ea2d,markdown,fr,7a55a43d37d71781,"***
 
 ## 9. Parite lib-vs-lib : ML.NET (PFI) branche un moteur de production
 
-Le twin Python (SL-3-RelevanceLearning.ipynb) sélectionne les attributs avec **sklearn** — `mutual_info_classif` (cellule 21) — une librairie de reference. Jusqu'ici, ce twin C# reimplementait la selection **from-scratch** (section 7 : information mutuelle, base 2). Cette tranche 2 (parite lib-vs-lib, epic #10382) branche **Microsoft.ML**, le moteur d'apprentissage de production .NET, sur le **meme** jeu `moleculeData` (cellule 9) : on entraîne un classifieur binaire (foret gradient-boostee FastTree) et on en tire l'importance des attributs par **PFI** (*Permutation Feature Importance*, Breiman 2001) — le pendant ML.NET de `mutual_info_classif`, qui repond a la meme question : *quels attributs portent l'activite ?*
+Le twin Python (SL-03-RelevanceLearning-Python.ipynb) sélectionne les attributs avec **sklearn** — `mutual_info_classif` (cellule 21) — une librairie de reference. Ce twin C# reimplemente d'abord la selection **from-scratch** (section 7 : information mutuelle, base 2) ; cette section (parite lib-vs-lib, epic #10382) branche **Microsoft.ML**, le moteur d'apprentissage de production .NET, sur le **meme** jeu `moleculeData` (cellule 9) : on entraîne un classifieur binaire (foret gradient-boostee FastTree) et on en tire l'importance des attributs par **PFI** (*Permutation Feature Importance*, Breiman 2001) — le pendant ML.NET de `mutual_info_classif`, qui repond a la meme question : *quels attributs portent l'activite ?*
 
-Le verdict porte sur le **rang** : les attributs que ML.NET juge importants coincident-ils avec (a) le classement de l'information mutuelle from-scratch (cellule 15) et (b) la determination minimale `{mw, logp}` (cellule 9) ?",,,,,,,,e7b975e7176b539b,,,,,,,,,,,,,,,
+Le verdict porte sur le **rang** : les attributs que ML.NET juge importants coincident-ils avec (a) le classement de l'information mutuelle from-scratch (cellule 15) et (b) la determination minimale `{mw, logp}` (cellule 9) ?",,,,,,,,7a55a43d37d71781,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,7de11843,code,fr,4b6d8354aad6a0bc,"// === Tranche 2 : bridge lib-vs-lib vers ML.NET (PFI — moteur de production) ===
 
 #r ""nuget: Microsoft.ML, 5.0.0""
@@ -19534,7 +19540,7 @@ var top2 = importances.Take(2).Select(x => x.Key).ToHashSet();
 var detSet = (molRes.Determination ?? new List<string>()).ToHashSet();
 Show($""Concordance top-2 PFI == determination minimale : {top2.SetEquals(detSet)}"");
 Show(""Stabilite top-2 sur 5 seeds : "" + rankBySeed.Count(r => r.Take(2).ToHashSet().SetEquals(detSet)) + "" / 5"");",,,,,,,,4b6d8354aad6a0bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,6db303b4,markdown,fr,c552cb8485ee9f0a,"### Lecture du résultat : ML.NET (PFI) confirme le classement from-scratch
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,6db303b4,markdown,fr,7d9baf728a09c631,"### Lecture du résultat : ML.NET (PFI) confirme le classement from-scratch
 
 **Contexte pédagogique.** Le bridge ne mesure pas la performance predictive (10 molecules, pas de split train/test) : il mesure la **pertinence des attributs** — la chute d'AUC quand on permute un attribut. C'est exactement la question de la section 7 (information mutuelle) et de la section 4 (determination minimale), posee cette fois par un **moteur de production**.
 
@@ -19544,7 +19550,7 @@ MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipy
 - **PFI ML.NET** : permuter l'attribut porte par la determination minimale fait chuter l'AUC le plus fort → c'est lui que le modele utilise en priorite.
 - **Concordance** : le top-2 PFI {logp, mw} est exactement la determination minimale `{mw, logp}` (cellule 9), et les deux premiers du rang PFI (logp > mw) sont les deux premiers du rang MI from-scratch (logp > mw > hba > hbd, cellule 15). Les attributs hors determination (hbd, hba) sont en queue dans les deux instruments.
 
-**Parite lib-vs-lib (epic #10382).** Le twin Python selectionne via sklearn ; ce twin C# via ML.NET. Les deux jumeaux referencent desormais un **moteur d'apprentissage de production** — `parity_level: native-both`. Le from-scratch (sections 4 et 7) garde sa valeur : il montre *comment* l'information mutuelle se calcule et pourquoi la determination minimale est une contrainte logique ; ML.NET verifie que le resultat du moteur est coherent avec cette lecture.",,,,,,,,c552cb8485ee9f0a,,,,,,,,,,,,,,,
+**Parite lib-vs-lib (epic #10382).** Le twin Python selectionne via sklearn ; ce twin C# via ML.NET. Les deux jumeaux referencent un **moteur d'apprentissage de production** — `parity_level: native-both`. Le from-scratch (sections 4 et 7) garde sa valeur : il montre *comment* l'information mutuelle se calcule et pourquoi la determination minimale est une contrainte logique ; ML.NET verifie que le resultat du moteur est coherent avec cette lecture.",,,,,,,,7d9baf728a09c631,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,b6adf2d6,code,fr,3e9a1f481626b88b,"// === Pont clingo (Process.Start) : le moteur SOTA derrière Popper, invoqué depuis C# ===
 // Parite lib-vs-lib (#10382) : le twin Python apprend `ancestor/2` via Popper, qui formule
 // l'ILP comme un probleme ASP resolu par clingo (Potassco). Verdict INTRINSIC #10406 est
@@ -19786,7 +19792,7 @@ jumeau Python invoque via `janus_swi` pour Aleph : la parité est ici
 > la clause bottom et explore le treillis `[top, bottom]`. Le pont vérifie que ce
 > que la théorie apprend est bien ce que le moteur réel dérive.
 ",,,,,,,,85efd9f54e48bee5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,f0de1ca3,markdown,fr,2943f131e34b1288,"***
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,f0de1ca3,markdown,fr,f9a97ed639d163f8,"***
 
 ## 7. Pont vers le solveur SOTA : clingo (Process.Start)
 
@@ -19807,8 +19813,8 @@ La cellule suivante :
 | 5 · PythonNet | N/A — pas besoin de pont CPython, le binaire suffit |
 | 6 · lib équivalente | clingo (ASP, Potassco) = le moteur SOTA qu'utilise Popper (LFF) — même moteur, les deux jumeaux |
 
-Verdict : **SOTA-OK (pont)** — le from-scratch FOIL est conservé (il enseigne la **recherche dans le graphe de raffinement**), le pont est **en plus**, jamais à la place.
-",,,,,,,,2943f131e34b1288,,,,,,,,,,,,,,,
+Verdict : le pont est retenu — le from-scratch FOIL est conservé (il enseigne la **recherche dans le graphe de raffinement**), le pont est **en plus**, jamais à la place.
+",,,,,,,,f9a97ed639d163f8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c39eb958,code,fr,935d9b63955a3b06,"// === Pont clingo (Process.Start) : le moteur ASP SOTA derrière Popper, invoqué depuis le C# ===
 using System.IO;
 using System.Diagnostics;
@@ -19910,20 +19916,23 @@ Console.WriteLine($""  FP (faux positifs)   = {fp2}"");
 Console.WriteLine($""  TN (vrais negatifs)  = {tn2} / {NEG.Count}"");
 Console.WriteLine($""Verdict parite : {(fn2 == 0 && fp2 == 0 ? ""FOIL from-scratch == clingo (SOTA) sur ancestor/2"" : ""ECART - investiguer"")}"");
 ",,,,,,,,935d9b63955a3b06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c8bc93a3,markdown,fr,5ff2df8fddf0ab49,"### Lecture du résultat : FOIL from-scratch ≡ clingo (SOTA)
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,c8bc93a3,markdown,fr,6450278fe630ad2c,"### Lecture du résultat : le programme du FOIL rejoué sous clingo
 
 clingo dérive exactement les **11 couples** `ancestor/2` de la cloture transitive —
 `TP = 11/11`, `FP = 0`, et les 19 négatifs sont tous exclus (`TN = 19/19`). Les deux
-clauses apprises par le FOIL from-scratch de la cellule 5 (le cas de base
-`ancestor(A,B) :- parent(A,B)` et le pas récursif `ancestor(A,B) :-
-parent(A,C), ancestor(C,B)`) produisent, sur le **même moteur ASP** que Popper
-utilise en interne, exactement le même programme. La parité est **native-both** :
-les deux jumeaux référencent clingo (Popper côté Python, ce pont côté C#).
+clauses apprises par le FOIL from-scratch de la cellule 5, rejouées sur le même binaire
+ASP que Popper utilise en interne, produisent exactement les mêmes faits dérivés.
 
-> Le FOIL from-scratch garde sa valeur pédagogique : il montre *comment* la
-> recherche dans le graphe de raffinement construit ces deux clauses. Le pont
-> vérifie que le résultat est bien ce que le moteur SOTA dérive.
-",,,,,,,,5ff2df8fddf0ab49,,,,,,,,,,,,,,,
+Ce que cette cellule mesure est une **vérification** : le programme lui est donné, le solveur
+ne fait que le calculer. Elle établit que le FOIL from-scratch aboutit à un programme dont les
+conséquences sont celles attendues — elle n'établit pas que clingo sait *chercher* ce
+programme. C'est l'objet de la section 8, où le problème d'apprentissage est encodé et où le
+solveur rend les clauses.
+
+> Le FOIL from-scratch garde sa valeur pédagogique : il montre *comment* la recherche
+> dans le graphe de raffinement construit ces deux clauses. Le pont vérifie que le
+> résultat est bien ce que le moteur SOTA dérive.
+",,,,,,,,6450278fe630ad2c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-CSharp.ipynb,sl1-aima-bridge-md,markdown,fr,21bc8692f82ac726,"## 6bis. Implémentation de référence : aima-python (pont PythonNet)
 
 Le jumeau Python de cette série (section 9) confronte son CBH from-scratch à
@@ -20452,9 +20461,9 @@ section suivante : ses variables `V1`…`V6` partagent toutes l'initiale `V`, et
 test « la cible subsume-t-elle la clause bottom ? » ne doit pas pouvoir les
 confondre.
 ",,,,,,,,0746e30416e85f64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a1,markdown,fr,ec96f3315e4bb6e2,"### Exemple guide — un négatif contradictoire : ce que FOIL fait vraiment
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a1,markdown,fr,04f5129c27b62369,"### Exemple guide — un négatif contradictoire : ce que FOIL fait vraiment
 
-L'énoncé historique de l'exercice 3 annonçait : « ajouter un exemple négatif incorrect (`ancestor(bob, jim)` est VRAI mais marqué négatif) et observer comment FOIL **échoue à couvrir tous les positifs** ». Ce n'est pas ce que l'algorithme produit — et la sortie en était d'ailleurs jamais enregistrée. Regardons ce qui se passe réellement : `(bob, jim)` figure **aussi dans `POS`** (il appartient à la clôture transitive), donc toute clause qui couvre les 11 positifs couvre forcément ce couple, quoi que dise le jeu négatif. L'exemple contradictoire ne peut pas se payer en faux négatif — il se paie en **faux positif**.",,,,,,,,ec96f3315e4bb6e2,,,,,,,,,,,,,,,
+Ajoutons `(bob, jim)` aux négatifs alors que ce couple figure aussi dans `POS` : il appartient à la clôture transitive. Un programme qui couvre les 11 positifs couvre forcément ce couple, quelle que soit son étiquette négative. Tout programme qui couvre ce couple sera compté comme faux positif ; s'il ne le couvre pas, il sera compté comme faux négatif. Aucun programme ne peut donc satisfaire simultanément les deux étiquettes. Observons quel compromis produit cette exécution, sans supposer qu'il sera identique pour d'autres données ou paramètres.",,,,,,,,04f5129c27b62369,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a2,code,fr,82b7c9e3c54eb985,"// Exemple guide : experience executee, sortie enregistree (digestion de l'exercice 3 historique).
 var NEGpoison = new List<(string,string)>(NEG) { (""bob"",""jim"") };
 Console.WriteLine($""Jeu empoisonne : {NEG.Count} negatifs -> {NEGpoison.Count} (ancestor(bob, jim) marque negatif alors qu'il est VRAI)"");
@@ -20469,6 +20478,259 @@ Console.WriteLine(""\nCouverture sur le jeu empoisonne :"");
 Console.WriteLine($""  TP = {tpP} / {POS.Count}   FN = {fnP}   FP = {fps.Count}"");
 foreach (var f in fps) Console.WriteLine($""  faux positif : ancestor({f.Item1}, {f.Item2})"");
 Console.WriteLine($""\nVerdict : {(fnP==0 && fps.Count==0 ? ""PARFAIT"" : ""IMPARFAIT"")} — couverture des positifs {(fnP==0 ? ""maintenue (11/11)"" : ""perdue"")}, l'exemple contradictoire se paie en faux positif"");",,,,,,,,82b7c9e3c54eb985,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a3,markdown,fr,c3f06a6656cb0e33,"**Lecture du résultat** : FOIL n'échoue **pas** à couvrir les positifs — TP = 11/11, FN = 0, et l'unique défaut est un faux positif : `ancestor(bob, jim)` lui-même, qui reste dans `POS` — couvrir les 11 positifs force à le couvrir. Un négatif contradictoire ne casse pas l'apprentissage : il le **paie en précision** (FP = 1). Son autre effet est visible sur le programme : la recherche de raffinement est perturbée — FOIL produit 4 clauses au lieu des 2 de la run de base, dont deux portent des littéraux redondants (`parent(V3,B)`, déjà couvert par `parent(A,V3), ancestor(V3,B)`, et `ancestor(A,V3)`, auto-référentiel). Le jeu d'exemples contradictoire dégrade l'**économie** du programme appris, pas sa couverture. Leçon générale de l'ILP extensionniste : exemples positifs et négatifs ne s'annulent pas — un positif suffit à forcer la couverture, un négatif contradictoire ne peut qu'être violé, une fois.",,,,,,,,c3f06a6656cb0e33,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a3,markdown,fr,982ca8de8a808322,"**Lecture du résultat** : FOIL n'échoue **pas** à couvrir les positifs — TP = 11/11, FN = 0, et l'unique défaut est un faux positif : `ancestor(bob, jim)` lui-même, qui reste dans `POS` — couvrir les 11 positifs force à le couvrir. Dans cette exécution, la contradiction se traduit par une perte de **précision** (FP = 1). Son autre effet est visible sur le programme : la recherche de raffinement est perturbée — FOIL produit 4 clauses au lieu des 2 de la run de base, dont deux portent des littéraux redondants (`parent(V3,B)`, déjà couvert par `parent(A,V3), ancestor(V3,B)`, et `ancestor(A,V3)`, auto-référentiel). Le jeu d'exemples contradictoire dégrade l'**économie** du programme appris, pas sa couverture. La contradiction impose au moins une erreur entre les deux étiquettes, mais pas forcément un faux positif : une autre hypothèse pourrait omettre le couple et produire un faux négatif. Ici, les limites de recherche (`maxBody` et les bornes de boucle) ne garantissent pas la couverture de tous les positifs. Plusieurs contradictions peuvent aussi produire plusieurs erreurs.
+",,,,,,,,982ca8de8a808322,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,ee2839a4,markdown,fr,596f4162a52f315b,"***
 ",,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0004,markdown,fr,a4278f0f4ed1c0aa,"### Lecture : le moteur from-scratch démarre
+
+Le bandeau affiché confirme que c'est le moteur RBL from-scratch qui va tourner dans ce notebook : aucune bibliothèque d'apprentissage n'est encore chargée — le twin Python branche sklearn, et ML.NET n'interviendra qu'à la toute fin du notebook.",,,,,,,,a4278f0f4ed1c0aa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0005,markdown,fr,6af7cef18fc30d85,"### Lecture : le vérificateur de déterminations est en place
+
+Ce bandeau signifie que `CheckDetermination` est compilé dans le noyau avant toute donnée : à chaque appel, il groupera les lignes par signature des attributs testés et produira les trois diagnostics `Holds`, `Violations`, `Coverage`. C'est sur `Holds` que la recherche de la section 4 se prononce, sous-ensemble après sous-ensemble ; `Violations` y garde pour chaque groupe en défaut une paire de lignes en conflit, que le carnet définit sans l'afficher.",,,,,,,,6af7cef18fc30d85,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0006,markdown,fr,7894bf86fd1f292f,"### Lecture : le constructeur de treillis est en place
+
+Le bandeau annonce que chaque sous-ensemble d'attributs sera évalué, y compris le cas limite de l'ensemble vide : celui-ci ne détermine la cible que si elle est constante sur toutes les lignes. Le treillis dirait, pour chaque nœud, s'il détermine — structure anti-monotone : tout sur-ensemble d'un déterminant détermine aussi. Il n'est pas construit dans ce carnet : la section 4 lui préfère une recherche par taille croissante, qui s'arrête au premier déterminant.",,,,,,,,7894bf86fd1f292f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0007,markdown,fr,96610253d40c95fe,"### Lecture : la recherche BFS est en place
+
+Le bandeau signifie que la recherche explorera les sous-ensembles par taille croissante et s'arrêtera au premier qui détermine : la minimalité est alors garantie par construction, sans énumérer le powerset entier. Le compteur `SubsetsTested` rendra ce gain visible sur les données moléculaires de la section 4.",,,,,,,,96610253d40c95fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0000,markdown,fr,2098a90428879a93,"### Lecture du résultat
+
+La recherche s'arrête au niveau 2 : `{mw, logp}` détermine l'activité après 5 sous-ensembles testés sur les 15 du powerset. C'est le cœur du RBL — deux attributs sur quatre suffisent, et l'espace d'hypothèses passe de $O(2^4)$ à $O(2^2)$.",,,,,,,,2098a90428879a93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0001,markdown,fr,9166acaf3f1f067f,"### Lecture du résultat
+
+Pour 100 attributs dont 5 pertinents, la borne PAC passe de 724 à 65 exemples : le gain du RBL n'est pas marginal. L'espace d'hypothèses se réduit exponentiellement ($2^n \to 2^d$), et le nombre d'exemples requis devient linéaire en $d$ au lieu de l'être en $n$ : tout le gain tient à la petitesse de la détermination.",,,,,,,,9166acaf3f1f067f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0002,markdown,fr,27e361af90d4d8d2,"### Lecture du résultat
+
+Une seule violation est signalée — `:Fe` avec deux conductivités distinctes — et le doublon cohérent de `:Cu` est correctement ignoré : répéter un même sujet avec la même valeur n'est pas une incohérence. La détermination RBL et `owl:FunctionalProperty` expriment bien la même contrainte « un sujet → au plus un objet », dans deux formalismes.",,,,,,,,27e361af90d4d8d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb,g85s0003,markdown,fr,ccdd1dccd7f60e08,"### Lecture du résultat
+
+Le classement par information mutuelle place `logp` en tête, puis `mw`, puis `hba`, et `hbd` à zéro bit : ce dernier n'apporte aucune information sur l'activité. Ce rang préfigure la détermination minimale de la section 4 — les deux attributs les plus informatifs sont exactement `{mw, logp}`.",,,,,,,,ccdd1dccd7f60e08,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-unification,markdown,fr,834a309952cc3e3a,"Les deux unifications affichées illustrent le mécanisme : contre un fait clos, la substitution fixe toutes les variables ; contre un littéral partiellement instancié, seule la variable placée face à une constante est liée (`y=Bob`), `x` restant face à elle-même.",,,,,,,,834a309952cc3e3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-briques-foil,markdown,fr,37c7c31e4eab6187,"Les exemples de gain illustrent le filtrage de FOIL : un littéral qui vide la couverture positive reçoit un gain de −∞ et est éliminé ; des deux autres, celui qui garde 8 positifs pour 1 négatif l'emporte nettement (3,320 contre 0,490).",,,,,,,,37c7c31e4eab6187,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-ancetres,markdown,fr,8e136ff80bb4364f,"La sortie pose le problème : les 5 faits `parent`, d'Arthur à Frank, puis les 9 couples ancêtres retenus comme positifs et les 10 couples retenus comme négatifs.",,,,,,,,8e136ff80bb4364f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-clauses,markdown,fr,c561605e2e919620,"Les trois clauses candidates sont évaluées : la clause base couvre les liens directs sans toucher aucun négatif, et les deux clauses à deux littéraux couvrent les mêmes couples transitifs — d'où leur gain identique. Avec les seuls ancêtres directs en arrière-plan, rien ne les départage encore ; c'est le covering séquentiel, plus bas, qui retient la version récursive.",,,,,,,,c561605e2e919620,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-inverse,markdown,fr,4415027ea962d3a4,"Les deux opérateurs sont visibles en action : V absorbe le littéral déjà justifié par un fait, et W recombine deux clauses en résolvant leur littéral commun, reconstruisant ici la clause de départ.",,,,,,,,4415027ea962d3a4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-foil,markdown,fr,d710b5c63bec3c1b,"Le covering séquentiel retrouve les deux règles attendues — d'abord la clause base, puis la clause récursive une fois les positifs directs retirés — et se termine avec une couverture complète, aucun positif restant.",,,,,,,,d710b5c63bec3c1b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb,cell-lecture-mini-kg,markdown,fr,b835778c6f5c337e,"Les trois motifs sont testés sur le mini-graphe. La symétrie du mariage tient sur ses 4 triplets `marriedTo`, et la transitivité de `livesIn` via `locatedIn` infère 4 résidences en France absentes du graphe. La co-résidence des époux n'est confirmée que pour Alice et Bob : Charlie vit à Lyon et Diana à Paris, si bien que ses deux inférences pour ce couple restent non vérifiées.",,,,,,,,b835778c6f5c337e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,08cad120,markdown,fr,d1175d0c2201ab48,"## 8. Apprendre avec clingo : la formulation ASP qui cherche l'hypothèse
+
+La section 7 fait **dériver** clingo : le programme lui est donné, le solveur ne fait que le
+calculer et l'on compte la couverture. C'est un testeur. Or c'est la **recherche** que Popper
+délègue à clingo : le solveur choisit les clauses. Cette section inverse la charge — le problème
+d'apprentissage est encodé en ASP, et c'est clingo qui rend l'hypothèse.
+
+Trois ingrédients, et rien d'autre :
+
+1. **Un biais déclaratif.** Les clauses candidates ne sont pas libres : tête `ancestor(A,B)`,
+   corps d'un ou deux littéraux pris parmi `parent` et `ancestor` sur les variables `A`, `B` et
+   une variable existentielle `C`, avec la contrainte de *range restriction* (les littéraux d'un
+   corps partagent une variable). L'atome de choix `{ theory(C) } :- clause(C).` laisse clingo
+   sélectionner un sous-ensemble ; `#minimize` lui demande le plus petit.
+2. **La couverture comme contrainte, pas comme test.** L'encodage déroule la dérivation sur une
+   profondeur bornée (`derived(X,Y,S+1)` construit depuis `derived(.,.,S)`), puis pose deux
+   contraintes dures : tout positif doit être atteint, aucun négatif ne doit l'être. Une théorie
+   qui échoue n'est jamais visitée — l'échec élague l'espace à l'intérieur du solveur.
+3. **Un axiome déclaré.** `ancestor` est irréflexif : `:- derived(X,X,S).` Sans lui, l'encodage
+   accepte une théorie qui dérive `ann` ancêtre d'`ann`, parce que le jeu d'exemples de la
+   cellule 1 écarte les couples `(x,x)` de ses négatifs. Le trou est dans les exemples, pas dans
+   le solveur — et c'est le genre d'écart qu'un énoncé formel rend visible.
+
+La simplification est à dire : Popper ne déroule pas la dérivation, il teste la couverture avec
+un testeur Prolog incrémental et **dérive des contraintes générales** de chaque échec. Ici la
+couverture est encodée d'emblée et la profondeur est bornée — même famille de formulation (ASP
+borné, cf. XHAIL, ILASP), moins économe sur les grands espaces d'hypothèses.
+",,,,,,,,d1175d0c2201ab48,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,3e88e785,code,fr,7f05c88010332b0f,"// === Apprendre avec clingo : la formulation ASP qui CHERCHE l'hypothese ===
+// La cellule de la section 7 fait deriver clingo sur un programme deja appris par FOIL :
+// clingo y verifie. Ici la question s'inverse -- le probleme d'apprentissage est encode en
+// ASP et c'est le solveur qui rend les clauses. Le resultat est ensuite teste par le
+// Covers/DeriveAncestor de la section 2, evaluateur independant du solveur.
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+// Resolution du binaire : CLINGO_DIR -> ext_tools/clingo du depot -> binding Potassco (python -m clingo).
+static string[] FindClingoForLearning()
+{
+    var name = OperatingSystem.IsWindows() ? ""clingo.exe"" : ""clingo"";
+    var envDir = Environment.GetEnvironmentVariable(""CLINGO_DIR"");
+    if (!string.IsNullOrEmpty(envDir))
+    {
+        var exe = Path.Combine(envDir, name);
+        if (File.Exists(exe)) return new[] { exe };
+    }
+    var repo = Path.Combine(Environment.CurrentDirectory, ""MyIA.AI.Notebooks"", ""SymbolicAI"", ""ext_tools"", ""clingo"", name);
+    if (File.Exists(repo)) return new[] { repo };
+    return new[] { ""python"", ""-m"", ""clingo"" };   // meme moteur C++ Potassco, embarque en binding
+}
+
+// --- 1. Biais declaratif : clauses candidates (tete ancestor(A,B), corps de 1 ou 2 literaux) ---
+var biasTemplates = new List<(string pred, string v1, string v2)>();
+foreach (var pred in new[] { ""parent"", ""ancestor"" })
+    foreach (var v1 in new[] { ""A"", ""B"", ""C"" })
+        foreach (var v2 in new[] { ""A"", ""B"", ""C"" })
+        {
+            if (pred == ""ancestor"" && v1 == ""A"" && v2 == ""B"") continue;   // la tete elle-meme
+            biasTemplates.Add((pred, v1, v2));
+        }
+
+var bias = new List<List<(string pred, string v1, string v2)>>();
+foreach (var t in biasTemplates) bias.Add(new() { t });
+for (int i = 0; i < biasTemplates.Count; i++)
+    for (int j = i + 1; j < biasTemplates.Count; j++)
+    {
+        var l1 = biasTemplates[i]; var l2 = biasTemplates[j];
+        // range restriction : un corps de deux literaux partage au moins une variable
+        if (l1.v1 == l2.v1 || l1.v1 == l2.v2 || l1.v2 == l2.v1 || l1.v2 == l2.v2)
+            bias.Add(new() { l1, l2 });
+    }
+
+// --- 2. Encodage ASP : choix, derivation bornee, couverture en contraintes dures ---
+const int Depth = 6;   // profondeur de derivation (la plus longue chaine de ce graphe fait 3)
+string MapVar(string v) => v == ""A"" ? ""X"" : v == ""B"" ? ""Y"" : ""Cv"";
+var asp = new StringBuilder();
+asp.AppendLine($""step(0..{Depth})."");
+asp.AppendLine($""clause(0..{bias.Count - 1})."");
+asp.AppendLine(""{ theory(C) } :- clause(C)."");
+asp.AppendLine(""person(X) :- parent(X,_)."");
+asp.AppendLine(""person(Y) :- parent(_,Y)."");
+foreach (var (pa, pb) in PARENT) asp.AppendLine($""parent(\""{pa}\"",\""{pb}\"")."");
+for (int i = 0; i < bias.Count; i++)
+{
+    var body = new List<string>();
+    var needExistential = false;
+    foreach (var (pred, v1, v2) in bias[i])
+    {
+        body.Add(pred == ""parent""
+            ? $""parent({MapVar(v1)},{MapVar(v2)})""
+            : $""derived({MapVar(v1)},{MapVar(v2)},S)"");
+        if (v1 == ""C"" || v2 == ""C"") needExistential = true;
+    }
+    if (needExistential) body.Add(""person(Cv)"");
+    asp.AppendLine($""derived(X,Y,S+1) :- theory({i}), step(S), step(S+1), person(X), person(Y), {string.Join("", "", body)}."");
+}
+asp.AppendLine(""covered(X,Y) :- derived(X,Y,S)."");
+foreach (var (pa, pb) in POS) asp.AppendLine($""pos(\""{pa}\"",\""{pb}\"")."");
+foreach (var (na, nb) in NEG) asp.AppendLine($""neg(\""{na}\"",\""{nb}\"")."");
+asp.AppendLine("":- pos(X,Y), not covered(X,Y)."");   // tout positif doit etre atteint
+asp.AppendLine("":- neg(X,Y), covered(X,Y)."");       // aucun negatif ne doit l'etre
+asp.AppendLine("":- derived(X,X,S)."");               // biais declare : ancestor est irreflexif
+asp.AppendLine(""#minimize { 1,C : theory(C) }."");   // minimise le NOMBRE DE CLAUSES
+asp.AppendLine(""#show theory/1."");
+
+// --- 3. Appel du solveur : on garde toutes les theories rendues, on retient la plus petite ---
+var lpPath = Path.Combine(Path.GetTempPath(), $""sl6_learn_{Guid.NewGuid():N}.lp"");
+File.WriteAllText(lpPath, asp.ToString());
+var clingoCmd = FindClingoForLearning();
+var psi = new ProcessStartInfo(clingoCmd[0])
+{
+    RedirectStandardOutput = true, RedirectStandardError = true,
+    UseShellExecute = false, CreateNoWindow = true,
+};
+foreach (var arg in clingoCmd.Skip(1)) psi.ArgumentList.Add(arg);
+psi.ArgumentList.Add(""--models=0"");
+psi.ArgumentList.Add(""--opt-mode=opt"");
+psi.ArgumentList.Add(lpPath);
+var solver = Process.Start(psi);
+string solverOut = solver.StandardOutput.ReadToEnd();
+string solverErr = solver.StandardError.ReadToEnd();
+solver.WaitForExit();
+
+var rendered = new List<List<int>>();
+var chunks = Regex.Split(solverOut, @""^Answer:.*$"", RegexOptions.Multiline);
+for (int k = 1; k < chunks.Length; k++)
+{
+    var ids = Regex.Matches(chunks[k], @""theory\((\d+)\)"")
+                   .Select(mm => int.Parse(mm.Groups[1].Value)).Distinct().OrderBy(v => v).ToList();
+    if (ids.Count > 0) rendered.Add(ids);
+}
+if (rendered.Count == 0)
+    throw new InvalidOperationException(
+        $""Aucune theorie rendue (exit {solver.ExitCode}). stderr : {solverErr.Trim()}"");
+
+Clause BiasToClause(int id) => new Clause(
+    new Literal(""ancestor"", V(""A""), V(""B"")),
+    bias[id].Select(t => new Literal(t.pred, V(t.v1), V(t.v2))).ToList());
+
+int minSize = rendered.Min(r => r.Count);
+var learnedByAsp = rendered.First(r => r.Count == minSize).Select(BiasToClause).ToList();
+
+// --- 4. Verification par l'evaluateur independant du carnet (section 2) ---
+var ancFromAsp = DeriveAncestor(learnedByAsp, parentDB, PEOPLE);
+var ancFromFoil = DeriveAncestor(learnedClauses, parentDB, PEOPLE);
+int tpAsp = POS.Count(p => ancFromAsp.Contains(p));
+int fnAsp = POS.Count(p => !ancFromAsp.Contains(p));
+int fpAsp = NEG.Count(n => ancFromAsp.Contains(n));
+int tnAsp = NEG.Count(n => !ancFromAsp.Contains(n));
+
+Console.WriteLine(""===== Apprendre par ASP (clingo) ====="");
+Console.WriteLine($""Biais : {bias.Count} clauses candidates ({biasTemplates.Count} d'un literal, {bias.Count - biasTemplates.Count} de deux)"");
+Console.WriteLine($""Programme ASP : {asp.ToString().Split('\n').Length - 1} lignes, profondeur de derivation {Depth}"");
+Console.WriteLine($""Solveur : {string.Join("" "", clingoCmd)}"");
+Console.WriteLine($""Theories rendues par le solveur : {rendered.Count} -- tailles {string.Join("", "", rendered.Select(r => r.Count).Distinct().OrderBy(x => x))}"");
+Console.WriteLine($""Theories de taille minimale ({minSize} clause(s)) : {rendered.Count(r => r.Count == minSize)}"");
+Console.WriteLine();
+Console.WriteLine($""Theorie retenue ({learnedByAsp.Count} clause(s), {learnedByAsp.Sum(cl => cl.Body.Count)} literaux de corps) :"");
+foreach (var cl in learnedByAsp) Console.WriteLine($""  {cl.Show}"");
+Console.WriteLine();
+Console.WriteLine($""Couverture mesuree par DeriveAncestor (independant du solveur) :"");
+Console.WriteLine($""  TP = {tpAsp} / {POS.Count}    FN = {fnAsp}    FP = {fpAsp}    TN = {tnAsp} / {NEG.Count}"");
+Console.WriteLine($""Verdict : {(fnAsp == 0 && fpAsp == 0 ? ""theorie correcte sur les exemples"" : ""ECART - investiguer"")}"");
+Console.WriteLine();
+Console.WriteLine($""Ensemble derive identique a celui du FOIL : {ancFromAsp.SetEquals(ancFromFoil)} ({ancFromAsp.Count} couples)"");
+Console.WriteLine($""Couples reflexifs derives (doivent rester 0 grace a l'axiome) : {ancFromAsp.Count(p => p.Item1 == p.Item2)}"");
+",,,,,,,,7f05c88010332b0f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-CSharp.ipynb,2cdbcc98,markdown,fr,e222472de5fc9bec,"### Lecture du résultat : clingo choisit les clauses
+
+Le solveur rend une théorie de deux clauses, et l'évaluateur indépendant de la section 2 la
+confirme : tous les positifs atteints, aucun négatif, aucun couple réflexif.
+
+| Clause apprise par ASP | Rôle | Face au programme du FOIL |
+|---|---|---|
+| `ancestor(A,B) :- parent(A,B), parent(A,C).` | cas de base | ≡ `ancestor(A,B) :- parent(A,B)` : le littéral `parent(A,C)` est **redondant**, il est impliqué par `parent(A,B)` |
+| `ancestor(A,B) :- parent(C,B), ancestor(A,C).` | pas récursif | ≡ `ancestor(A,B) :- parent(A,C), ancestor(C,B)` à renommage des variables près |
+
+Deux enseignements que la comparaison rend visibles, et qui tiennent à la façon dont chaque
+moteur compte :
+
+- **La minimisation porte sur le nombre de clauses, pas sur leur taille.** `#minimize { 1,C :
+  theory(C) }` préfère deux clauses longues à une seule courte, et laisse donc passer un
+  littéral inutile dans le cas de base. Popper minimise aussi le nombre de littéraux : c'est
+  lui qui rend le programme canonique, sans littéral redondant.
+- **Les exemples ne disent pas tout.** Sans l'axiome `:- derived(X,X,S).`, le même encodage
+  accepte une théorie qui dérive `ann` ancêtre d'`ann` : le jeu de la cellule 1 n'a pas de
+  négatif réflexif, donc rien ne l'interdit. Déclarer l'irréflexivité est un acte de
+  modélisation, pas un correctif du solveur.
+
+Les programmes appris par ASP et par FOIL dérivent **le même ensemble** de couples : c'est le
+chemin qui diffère. FOIL raffine clause par clause en suivant un gain ; clingo explore un espace
+déclaré et élimine par contraintes ; Popper ajoute à ce dernier la boucle qui transforme chaque
+échec en contrainte générale — c'est cette boucle, et non le solveur seul, qui fait sa vitesse
+sur les grands espaces d'hypothèses.
+",,,,,,,,e222472de5fc9bec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l01,markdown,fr,6edd55fc368dc85e,"### Lecture du résultat
+
+La sortie confirme que la directive `#r` a résolu le paquet NuGet sans erreur, et affiche l'espace de noms `FAM` défini ici. Ce n'est encore qu'une chaîne : le préfixe `fam:` n'est enregistré dans le graphe que plus loin, à la construction du KG.",,,,,,,,6edd55fc368dc85e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l02,markdown,fr,39e775b4270825c4,"### Lecture du résultat
+
+La sortie décompose la meilleure règle : le support compte les 5 paires à la fois body et head sur 14 paires body, d'où la confiance standard 5/14, tandis que la PCA restreint le dénominateur aux 8 paires dont le sujet possède au moins un triplet head, d'où 5/8. L'écart entre les deux vient des paires dont on ignore si l'absence de head est un vrai négatif ou un trou du KG.",,,,,,,,39e775b4270825c4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l03,markdown,fr,c8e3b78438e42741,"### Lecture du résultat
+
+Les règles retenues (PCA ≥ 0.5) ajoutent 9 triplets : la relation `grandparentOf` passe de 5 à 14 triplets. Les 14 paires du corps `parentOf ∘ parentOf` sont par construction des paires grand-parent/petit-enfant, donc le trou initial du KG est entièrement comblé.",,,,,,,,c8e3b78438e42741,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l04,markdown,fr,22a42996b0a46ee9,"### Lecture du résultat
+
+L'arbre a deux racines, Marie et Pierre : ce sont les seuls parents qui ne sont l'enfant de personne. Claire et Jean ont tous deux Marie et Pierre pour parents dans `parentOf`, donc leur sous-arbre est imprimé sous chacune des deux racines. Ce n'est pas une duplication de personnes : le parcours repart d'un ensemble de nœuds visités vide à chaque racine.",,,,,,,,22a42996b0a46ee9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l05,markdown,fr,2be35c1652c746ff,"### Lecture du résultat
+
+Le tableau récapitule la frontière entre les deux paradigmes : le rule mining consomme des faits positifs seuls (les négatifs sont absents, d'où le recours à la PCA) et produit une liste de règles fermées, sans récursion ; l'ILP classique exige des exemples étiquetés des deux signes et produit un programme logique, qui peut être récursif.",,,,,,,,2be35c1652c746ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l06,markdown,fr,09577b410476ccbd,"### Lecture du résultat
+
+La saturation n'ajoute aucun triplet dès la première itération : la complétion de la section précédente avait déjà ajouté tous les triplets que ces règles produisent, et le point fixe est atteint immédiatement. Ce résultat est cohérent avec des règles non récursives ; il ne le démontre pas à lui seul.",,,,,,,,09577b410476ccbd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l07,markdown,fr,d82938d6b14d5c99,"### Lecture du résultat
+
+La jointure entre `parentOf` et `siblingOf` produit 10 paires oncle ou tante / neveu ou nièce ; la cellule n'en affiche que les 8 premières dans l'ordre alphabétique. Chaque membre d'une fratrie est l'oncle ou la tante des enfants de ses frères et sœurs. Ces paires, construites à la main, sont la cible qu'une règle `uncleOf` minée devrait retrouver.",,,,,,,,d82938d6b14d5c99,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-CSharp.ipynb,g60-sl08-l08,markdown,fr,4d716b53162a300c,"### Lecture du résultat
+
+Le recalcul manuel retrouve un support de 5 sur un dénominateur PCA de 8, soit 5/8 = 0.625 : le `OK` final confirme que la PCA confidence de la règle grandparent vaut bien 5/8, comme l'annonçait l'analyse détaillée.",,,,,,,,4d716b53162a300c,,,,,,,,,,,,,,,
