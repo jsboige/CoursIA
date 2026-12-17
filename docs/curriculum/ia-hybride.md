@@ -136,7 +136,7 @@ contenu — et sa durée catalogue.
 
 ### Bloc 3 — Le LLM comme moteur de recherche (série QuantConnect/Python)
 
-8. **[QC-Py-42 — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb)**
+8. **[QC-Py-42 — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb)**
    (`QC-Py-42`, 45 min)
    - **Apporte** : l'hybride par la génération — un LLM propose des expressions alpha dans
      une grammaire contrainte, au même budget d'évaluations qu'une évolution `deap`, et la

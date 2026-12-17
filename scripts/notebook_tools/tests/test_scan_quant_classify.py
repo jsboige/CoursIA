@@ -1064,9 +1064,9 @@ def _aggregate_total(results):
 _COHORT_ML_DFA = frozenset((
     "01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb",
     "01-Python-For-Data-Science/notebooks/1.3-Analyse_de_Donnees_avec_Pandas.ipynb",
-    "02-ML-Cours/2.1-Workflow-ML.ipynb",
-    "02-ML-Cours/2.2-Descente-de-gradient.ipynb",
-    "02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
+    "02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
+    "02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
+    "02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
     "02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
     "02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
     "02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",

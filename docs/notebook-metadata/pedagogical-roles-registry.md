@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -51,7 +51,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
   role: open_subject
   justification: "6 exercices énoncés et stubbés (cellules 18, 20, 26, 48, 50, 52 — marqueurs « TODO etudiant », corps exécutable) après la fusion #23588 qui a joint l'ancien 05c ; le corps du carnet porte la mesure complète (sections 2 à 7) mais l'étudiant a un travail à produire — le 0 du compteur d'exercices mesuré en #15080 §5 ne vaut plus (relu firsthand 2026-10-30)"
 
-- notebook_path: GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb
+- notebook_path: GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb
   role: open_subject
   justification: "énoncé de challenge (5 images nommées, OUTPUT_DIR, 0.5 pts, soumission par PR) ; a reçu depuis 5 cellules de code exécutées avec stubs C.1 (3 exercices « a completer », OUTPUT_DIR défini cells 4/7/12) — le livrable reste le travail étudiant. NB : chemin déplacé depuis GenAI/Texte/ (le catalogue référence déjà Video/01-Foundation/)"
   # role note: challenge enoncé + 3 exercices stubbés a completer -> le sujet est le livrable etudiant
@@ -74,7 +74,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité jusqu’à n=4 ; stubs aux cellules 18, 28, 38."
 
-- notebook_path: NLP/03_CRF_Etiquetage_Sequentiel.ipynb
+- notebook_path: NLP/05_CRF_Etiquetage_Sequentiel.ipynb
   role: open_subject
   justification: "Exercices 1-3 : décodage marginal, balayage d’hyperparamètres et feature gazetteer ; stubs aux cellules 45, 47, 49."
 
@@ -82,7 +82,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : lissage des règles, comptage des dérivations et renforcement de la lecture nominale ; stubs aux cellules 26, 39, 44."
 
-- notebook_path: NLP/05-HMM-Viterbi.ipynb
+- notebook_path: NLP/03-HMM-Viterbi.ipynb
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage du lissage alpha et extension du corpus avec « couche » ; stubs aux cellules 32, 37, 42."
 
@@ -118,7 +118,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : lissage add-one, comptage des dérivations et extension du treebank ; stubs aux cellules 26, 40, 45."
 
-- notebook_path: NLP/05-HMM-Viterbi-CSharp.ipynb
+- notebook_path: NLP/03-HMM-Viterbi-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage alpha et extension du corpus ; stubs aux cellules 32, 37, 42."
 
