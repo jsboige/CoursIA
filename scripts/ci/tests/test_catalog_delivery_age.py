@@ -30,11 +30,16 @@ import catalog_delivery_age as organ  # noqa: E402
 NOW = datetime(2026, 12, 16, 15, 50, 0, tzinfo=timezone.utc)
 
 
-def _git(repo: Path, *args: str, when: datetime | None = None) -> str:
+def _git(
+    repo: Path,
+    *args: str,
+    when: datetime | None = None,
+    author_when: datetime | None = None,
+) -> str:
     env = None
-    if when is not None:
+    if when is not None or author_when is not None:
         env = {
-            "GIT_AUTHOR_DATE": when.isoformat(),
+            "GIT_AUTHOR_DATE": (author_when or when).isoformat(),
             "GIT_COMMITTER_DATE": when.isoformat(),
             "PATH": "/usr/bin:/bin:/usr/local/bin",
             "HOME": str(repo),
@@ -298,12 +303,12 @@ def test_la_sortie_json_est_lisible_par_la_machine(repo: Path, capsys) -> None:
 
 
 def test_le_workflow_distingue_le_code_127_de_la_promesse_rompue() -> None:
-    """127 = outil absent : instrument incomplet, PAS promesse rompue.
+    """Seul rc=1 prouve une promesse rompue ; tout le reste est « incomplet ».
 
     Le pas du cron lit le code de retour de l'organe. Si 127 (commande
-    introuvable) tombait dans la branche « promesse rompue », un defaut
-    d'outillage serait diagnostique comme une defaillance de publication --
-    le faux le plus couteux de cet instrument.
+    introuvable) — ou 2 (instrument incomplet) — tombait dans la branche
+    « promesse rompue », un defaut d'outillage serait diagnostique comme une
+    defaillance de publication : le faux le plus couteux de cet instrument.
     """
     racine = Path(__file__).resolve().parents[3]
     workflow = (racine / ".github/workflows/catalog-cron.yml").read_text(
@@ -319,12 +324,225 @@ def test_le_workflow_distingue_le_code_127_de_la_promesse_rompue() -> None:
         epure = ligne.strip()
         if epure.startswith("if ") and epure.endswith("then"):
             condition = epure
-        elif "::error title=Catalog promise::" in epure:
+        elif "::error title=Catalogue promise::" in epure:
             paires.append((condition, epure))
 
     assert len(paires) == 2, "le pas doit distinguer deux diagnostics"
-    (condition_incomplet, message_incomplet), (condition_rompu, message_rompu) = paires
+    (condition_rompu, message_rompu), (condition_incomplet, message_incomplet) = paires
     assert "instrument incomplet" in message_incomplet
     assert "ne tient pas sa promesse" in message_rompu
-    assert "127" in condition_incomplet, "le code 127 doit etre lu comme un instrument incomplet"
+    assert condition_rompu == 'if [ "$rc" -eq 1 ]; then', (
+        "seul rc=1 prouve la rupture : tout autre code non nul signifie "
+        "« promesse non mesuree »"
+    )
+    assert condition_incomplet == 'if [ "$rc" -ne 0 ]; then', (
+        "tout code non nul autre que 1 est un instrument incomplet"
+    )
     assert "127" not in condition_rompu, "le code 127 ne doit pas etre lu comme une promesse rompue"
+
+
+def test_la_poussee_directe_du_vehicule_est_un_atterrissage(repo: Path) -> None:
+    """Forme ` on main [skip ci]` : poussee directe du vehicule sur main.
+
+    63 occurrences mesurees sur `origin/main` (aout 2026). La forme est
+    verifiee : elle appartient a la liste close, donc elle est un
+    atterrissage.
+    """
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate on main [skip ci]",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(hours=1)).date()
+
+
+def test_un_sujet_hors_de_la_liste_fermee_n_est_pas_un_atterrissage(
+    repo: Path,
+) -> None:
+    """Forme reellement observee, mais hors liste : le sens reste conservateur.
+
+    Sur `origin/main` (mesure du 2026-12-17), le vehicule a produit une
+    forme de sujet hors liste close -- ` -- renumerotation rattrapee
+    (#20464)`, 1 occurrence le 13/10/2026. Elle n'est **pas** un
+    atterrissage : la date VIEILLE du premier atterrissage reste celle qui
+    est retenue. Le faux rouge possible est nomme, pas laisse decouvrir.
+    """
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate -- renumerotation rattrapee (#20464)",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(days=5)).date()
+
+
+def test_le_sujet_est_ancre_en_fin(repo: Path) -> None:
+    """Un sujet qui COMMENCE par une forme verifiee n'est pas un atterrissage.
+
+    Sans l'ancre de fin, `chore(catalog): scheduled auto-regenerate
+    (#31479) et sa suite` serait lu comme un atterrissage recent.
+    """
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (#31479) et sa suite",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(days=5)).date()
+
+
+def test_la_date_de_committer_prime_sur_la_date_auteur(repo: Path) -> None:
+    """Un commit rebase est date par son COMMITTEUR, pas par son auteur.
+
+    Un commit dont l'auteur date de 127 jours et dont le committer date
+    d'il y a une heure doit etre lu comme un atterrissage d'il y a une
+    heure : c'est la date du committeur qui mesure le temps ecoule sur
+    la branche.
+    """
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (#31999)",
+        when=NOW - timedelta(hours=1),
+        author_when=NOW - timedelta(days=127),
+    )
+    landing = organ.last_landing_date(str(repo), "main")
+    assert landing is not None
+    assert landing.date() == (NOW - timedelta(hours=1)).date()
+
+
+def test_un_merge_non_squash_date_l_atterrissage_par_le_commit_de_fusion(
+    repo: Path,
+) -> None:
+    """Fusion sans squash : l'atterrissage est date par le commit de fusion.
+
+    Le commit reconnu (celui qui porte le sujet du vehicule) vit dans la
+    branche fusionnee et il est vieux ; l'atterrissage, lui, est le moment
+    ou la livraison est devenue visible sur la branche par defaut. Les deux
+    dates sont rapportees, distinctes.
+    """
+    _git(repo, "checkout", "-q", "-b", "livraison")
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate",
+        when=NOW - timedelta(days=5),
+    )
+    _git(repo, "checkout", "-q", "main")
+    _git(
+        repo,
+        "merge",
+        "-q",
+        "--no-ff",
+        "-m",
+        "Merge pull request #31479 from jsboige/livraison",
+        "livraison",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.find_landing(str(repo), "main")
+    assert landing is not None
+    assert landing["kind"] == "fusion"
+    assert landing["date"] == NOW - timedelta(hours=1)
+    assert landing["commit_date"] == NOW - timedelta(days=5)
+
+
+def test_un_merge_qui_n_apporte_pas_de_livraison_n_est_pas_un_atterrissage(
+    repo: Path,
+) -> None:
+    """Un commit de fusion sans apport reconnu n'est pas un atterrissage."""
+    _git(repo, "checkout", "-q", "-b", "autre")
+    _git(
+        repo,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "docs(catalog): note sans rapport",
+        when=NOW - timedelta(days=5),
+    )
+    _git(repo, "checkout", "-q", "main")
+    _git(
+        repo,
+        "merge",
+        "-q",
+        "--no-ff",
+        "-m",
+        "Merge pull request #32030 from jsboige/autre",
+        "autre",
+        when=NOW - timedelta(hours=1),
+    )
+    landing = organ.find_landing(str(repo), "main")
+    assert landing is not None
+    assert landing["kind"] == "sujet"
+    assert landing["date"] == NOW - timedelta(days=5)
+
+
+@pytest.mark.parametrize(
+    ("jours", "tenue"),
+    [(0, True), (1, True), (2, True), (127, False)],
+)
+def test_les_ages_de_0_1_2_127_jours(jours: int, tenue: bool) -> None:
+    """Le seuil est couvert aux quatre ages qui comptent.
+
+    0 et 1 jour : promesse tenue. 2 jours : le seuil exact, tenue
+    (`>=`). 127 jours : promesse rompue.
+    """
+    report = organ.evaluate(NOW - timedelta(days=jours), NOW, max_age_days=2)
+    assert (report["verdict"] == "PROMISE KEPT") is tenue
+    assert report["exit_code"] == (organ.EXIT_KEPT if tenue else organ.EXIT_BROKEN)
+
+
+def test_un_atterrissage_de_127_jours_est_une_promesse_rompue(tmp_path: Path) -> None:
+    """Meme au niveau du CLI : un aterrissage vieux de 127 jours rompt.
+
+    Depot dedie : le seul atterrissage est vieux de 127 jours -- le verdict
+    ne peut pas venir d'un autre atterrissage.
+    """
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "test@example.invalid")
+    _git(tmp_path, "config", "user.name", "test")
+    _git(
+        tmp_path,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "chore(catalog): scheduled auto-regenerate (#31999)",
+        when=NOW - timedelta(days=127),
+    )
+    code = organ.main(
+        [
+            "--repo",
+            str(tmp_path),
+            "--ref",
+            "main",
+            "--max-age-days",
+            "2",
+            "--now",
+            NOW.isoformat(),
+            "--json",
+        ]
+    )
+    assert code == organ.EXIT_BROKEN

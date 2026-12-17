@@ -682,10 +682,14 @@ jobs:
       # The measure is git-only (no API, no checkout): the delivery lands as
       # a squash-merge whose commit carries the vehicle's subject, so the
       # age of the newest such commit on the default branch IS the age of
-      # the last landing. The SUJECT is matched exactly (prefix + verified
-      # suffix): a commit that merely cites the title in its body, or a
-      # `Revert` that repeats it, is not a landing. The organ is fail-CLOSED:
-      # exit 2 means the instrument could not measure, never "promise kept".
+      # the last landing. The SUJET is matched exactly (prefix + closed list
+      # of verified suffixes, anchored at both ends): a commit that merely
+      # cites the title in its body, or a `Revert` that repeats it, is not
+      # a landing. When the branch is merged WITHOUT squash, the landing is
+      # dated by the merge commit, and the date of the recognized commit --
+      # which lives inside the merged branch -- is reported separately. The
+      # organ is fail-CLOSED: exit 2 means the instrument could not measure,
+      # never "promise kept".
       #
       # The step FAILS the job on purpose when the promise is broken: the
       # delivery itself (push + PR refresh) has already happened above, so
@@ -694,18 +698,22 @@ jobs:
         if: steps.drift.outputs.drift_detected == 'true'
         run: |
           set +e
-          python3 scripts/ci/catalog_delivery_age.py --ref origin/main --max-age-days 2 --json > promise.json
+          rapport="${RUNNER_TEMP:-/tmp}/catalog-promise.json"
+          python3 scripts/ci/catalog_delivery_age.py --ref origin/main --max-age-days 2 --json > "$rapport"
           rc=$?
-          cat promise.json
-          # 127 = the tool itself is missing (command not found): the promise
-          # was NOT measured. It must not be read as a broken promise.
-          if [ "$rc" -eq 2 ] || [ "$rc" -eq 127 ]; then
-            echo "::error title=Catalog promise::instrument incomplet -- la promesse n'a pas ete mesuree (voir ci-dessus)."
+          cat "$rapport"
+          # ONLY rc=1 proves a broken promise (the measure succeeded and
+          # the landing is too old). Every other non-zero code -- 2
+          # (instrument incomplete), 127 (python3 missing) or any
+          # unexpected code -- means the promise was NOT measured: it must
+          # not be read as a broken promise.
+          if [ "$rc" -eq 1 ]; then
+            echo "::error title=Catalogue promise::la publication quotidienne ne tient pas sa promesse -- la livraison n'atterrit pas sur main (voir ci-dessus)."
             exit 1
           fi
           if [ "$rc" -ne 0 ]; then
-            echo "::error title=Catalog promise::la publication quotidienne ne tient pas sa promesse -- la livraison n'atterrit pas sur main (voir ci-dessus)."
+            echo "::error title=Catalogue promise::instrument incomplet -- la promesse n'a pas ete mesuree (voir ci-dessus)."
             exit 1
           fi
-          echo "::notice title=Catalog::la promesse de la publication quotidienne est tenue (dernier atterrissage mesure)."
+          echo "::notice title=Catalogue::la promesse de la publication quotidienne est tenue (dernier atterrissage mesure)."
           exit 0

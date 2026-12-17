@@ -20,6 +20,25 @@ vieille de cinq jours serait lue « promesse tenue ». L'organe lit donc les
 sujets (`%s`) et n'accepte que le prefixe du vehicule suivi d'un suffixe
 **verifie** (voir `LANDING_SUFFIXES`).
 
+**Perimetre explicite — la liste des formes acceptees est close, et elle
+est etroite.** Les formes reellement employees par le vehicule sont
+recensees dans `LANDING_SUFFIXES` (et chacune peut etre suivie de la
+reference de la PR de livraison). Une forme **hors liste** n'est pas un
+atterrissage : le sens est conservateur (jamais de faux vert), mais un
+faux rouge est possible sur un vehicule au titre change — il est nomme
+dans la liste, pas laisse decouvrir.
+
+**Deux dates, distinguees.** Un atterrissage porte deux dates : la date du
+**commit reconnu** (celui qui porte le sujet du vehicule) et la date de
+**l'atterrissage** (le moment ou la livraison est devenue visible sur la
+branche par defaut). Elles coincident quand la livraison atterrit en
+squash-merge. Elles different quand la branche du vehicule est fusionnee
+par un **commit de fusion** : le commit reconnu est alors ancien (il vit
+dans la branche fusionnee) et l'atterrissage est recent (le commit de
+fusion). L'organe mesure la **date de l'atterrissage** et **rapporte** la
+date du commit reconnu, pour que la distinction soit lisible au lieu d'etre
+un choix muet.
+
 Verdicts :
 
 * `PROMISE KEPT` (exit 0) -- le dernier atterrissage est plus recent que
@@ -55,16 +74,29 @@ DEFAULT_PATTERN = "chore(catalog): scheduled auto-regenerate"
 #: porte aucun n'est pas un atterrissage.
 #:
 #: * vide — le commit du vehicule tel quel (branche de livraison) ;
-#: * ` (#<PR>)` — le sujet du squash-merge de GitHub : la PR de livraison ne
-#:   porte qu'un commit, donc GitHub reprend son message et ajoute la PR
-#:   (mesure sur `origin/main` le 2026-12-16 : 12 atterrissages, tous de
-#:   cette forme — `(#31479)`, `(#30616)`, `(#30317)`, ...) ;
-#: * ` (long-lived PR)` — le titre long du vehicule #31479.
+#: * ` on main [skip ci]` — poussee directe du vehicule sur la branche
+#:   par defaut (63 occurrences mesurees sur `origin/main` au 2026-12-17,
+#:   toutes d'aout 2026) ;
+#: * ` (long-lived PR)` — le titre long du vehicule #31479 (9 occurrences
+#:   mesurees).
+#:
+#: Chaque forme peut etre suivie de la reference de la PR de livraison
+#: (` (#<PR>)`) : c'est ainsi que le squash-merge de GitHub ecrit le sujet
+#: (36 occurrences mesurees — `(#31479)`, `(#30616)`, `(#30317)`, ...).
+#:
+#: **Hors liste, donc non reconnu** : ` -- renumerotation rattrapee (#20464)`
+#: (1 occurrence mesuree, 13/10/2026). Le sens reste conservateur — jamais
+#: de faux vert — mais un faux rouge est possible ; il est nomme ici.
 #:
 #: Un sujet qui ne fait que **citer** le titre du vehicule — un commit de
 #: documentation, un `Revert` — est rejete : le matcher est ancre sur le
-#: prefixe et n'accepte que ces suffixes.
-LANDING_SUFFIXES: tuple[str, ...] = (" (long-lived PR)",)
+#: prefixe **et sur la fin** du sujet, et n'accepte que ces suffixes.
+LANDING_SUFFIXES: tuple[str, ...] = ("", " on main [skip ci]", " (long-lived PR)")
+
+#: Sujet du commit de fusion cree par GitHub pour une PR fusionnee **sans
+#: squash** (`Merge pull request #<PR> from <branche>`). C'est la forme qui
+#: distingue la date du commit reconnu de la date de l'atterrissage.
+GITHUB_MERGE_SUBJECT = re.compile(r"^Merge pull request #\d+ from \S+")
 
 #: Seuil par defaut : meme convention que l'organe de fraicheur
 #: (`--max-age-days` de `check_catalog_freshness.py`).
@@ -105,19 +137,113 @@ def _run_git(args: list[str], cwd: str | None = None) -> str:
 
 
 def _landing_subject_regex(pattern: str) -> re.Pattern[str]:
-    """Matcher des **sujets** d'atterrissage, ancre sur le prefixe.
+    """Matcher des **sujets** d'atterrissage, ancres aux deux bouts.
 
     Le prefixe est le sujet du vehicule ; la seule partie libre est un
-    suffixe de `LANDING_SUFFIXES` (eventuellement suivi de la reference de
-    la PR de livraison `(#<PR>)`).
+    suffixe de `LANDING_SUFFIXES`, eventuellement suivi de la reference de
+    la PR de livraison `(#<PR>)`. L'ancre de **fin** est indispensable :
+    sans elle, `chore(catalog): scheduled auto-regenerate (#31479) et
+    sa suite` serait lu comme un atterrissage.
     """
-    alternatives = [r" \(#\d+\)"]
+    alternatives = []
     for suffix in LANDING_SUFFIXES:
-        alternatives.append(re.escape(suffix))
-        alternatives.append(re.escape(suffix) + r" \(#\d+\)")
-    return re.compile(
-        r"^" + re.escape(pattern) + r"(?:" + "|".join(alternatives) + r")?$"
+        alternatives.append(re.escape(pattern) + re.escape(suffix) + r"(?: \(#\d+\))?")
+    return re.compile(r"^(?:" + "|".join(alternatives) + r")$")
+
+
+def _merge_landing_commit(
+    repo: str | None,
+    merge_sha: str,
+    first_parent: str,
+    matcher: re.Pattern[str],
+) -> datetime | None:
+    """Date du commit reconnu **dans la branche fusionnee**, s'il y en a un.
+
+    On ne lit que les commits que la fusion **apporte** (`--not <parent
+    principal>`) : sans cette borne, l'ancetre commun — qui peut contenir
+    un atterrissage ancien — serait lu comme un apport de la fusion.
+
+    `None` si la branche fusionnee n'apporte aucun commit reconnu.
+    """
+    out = _run_git(
+        ["log", merge_sha, "--not", first_parent, "--format=%cI%x00%s"],
+        cwd=repo,
     )
+    for line in out.split("\n"):
+        if "\x00" not in line:
+            continue
+        date_part, _, subject = line.partition("\x00")
+        if matcher.match(subject.strip()):
+            return _parse_iso(date_part)
+    return None
+
+
+def find_landing(
+    repo: str | None,
+    ref: str,
+    pattern: str = DEFAULT_PATTERN,
+) -> dict | None:
+    """Decrire le dernier atterrissage de la livraison sur `ref`.
+
+    Renvoie `None` si la branche ne porte aucune trace d'un atterrissage.
+
+    Le retour porte les **deux dates** :
+
+    * `date` — la date de l'**atterrissage** (ce qui est mesure) ;
+    * `commit_date` — la date du **commit reconnu** ;
+    * `kind` — `"sujet"` (squash-merge : les deux dates coincident) ou
+      `"fusion"` (commit de fusion : les deux dates different).
+    """
+    out = _run_git(["log", ref, "--format=%cI%x00%H%x00%P%x00%s"], cwd=repo)
+    matcher = _landing_subject_regex(pattern)
+    entries: list[tuple[datetime, str, list[str], str]] = []
+    for line in out.split("\n"):
+        if "\x00" not in line:
+            continue
+        parts = line.split("\x00")
+        if len(parts) < 4:
+            continue
+        entries.append(
+            (_parse_iso(parts[0]), parts[1], parts[2].split(), parts[3].strip())
+        )
+
+    # Passe 1 — atterrissage direct : le commit porte lui-meme le sujet.
+    direct: dict | None = None
+    for date, sha, _parents, subject in entries:
+        if matcher.match(subject):
+            direct = {
+                "date": date,
+                "commit_date": date,
+                "kind": "sujet",
+                "subject": subject,
+                "sha": sha,
+            }
+            break
+
+    # Passe 2 — atterrissage par fusion **sans squash** : le commit de
+    # fusion porte un sujet de merge, et la branche fusionnee apporte le
+    # commit reconnu. L'atterrissage est date par le commit de fusion ;
+    # la date du commit reconnu est rapportee separement.
+    for date, sha, parents, subject in entries:
+        if not GITHUB_MERGE_SUBJECT.match(subject):
+            continue
+        if direct is not None and date <= direct["date"]:
+            # Les commits sont parcourus du plus recent au plus ancien :
+            # plus rien de plus recent que le commit direct deja trouve.
+            break
+        if len(parents) < 2:
+            continue
+        commit_date = _merge_landing_commit(repo, sha, parents[0], matcher)
+        if commit_date is None:
+            continue
+        return {
+            "date": date,
+            "commit_date": commit_date,
+            "kind": "fusion",
+            "subject": subject,
+            "sha": sha,
+        }
+    return direct
 
 
 def last_landing_date(
@@ -134,15 +260,8 @@ def last_landing_date(
     `None` si la branche ne porte aucune trace d'un atterrissage.
     Leve `RuntimeError` si git echoue (ref illisible, git absent).
     """
-    out = _run_git(["log", ref, "--format=%cI%x00%s"], cwd=repo)
-    matcher = _landing_subject_regex(pattern)
-    for line in out.split("\n"):
-        if "\x00" not in line:
-            continue
-        date_part, _, subject = line.partition("\x00")
-        if matcher.match(subject.strip()):
-            return _parse_iso(date_part)
-    return None
+    landing = find_landing(repo, ref, pattern)
+    return None if landing is None else landing["date"]
 
 
 def _parse_iso(value: str) -> datetime:
@@ -159,6 +278,8 @@ def evaluate(
     last_landing: datetime | None,
     now: datetime,
     max_age_days: float = DEFAULT_MAX_AGE_DAYS,
+    landing_kind: str = "sujet",
+    landing_commit_date: datetime | None = None,
 ) -> dict:
     """Verdict sur l'age du dernier atterrissage."""
     threshold = now - timedelta(days=max_age_days)
@@ -166,6 +287,8 @@ def evaluate(
         return {
             "verdict": "NO LANDING EVER",
             "last_landing": None,
+            "last_landing_kind": None,
+            "last_landing_commit_date": None,
             "age_days": None,
             "max_age_days": max_age_days,
             "threshold": threshold.isoformat(),
@@ -177,6 +300,10 @@ def evaluate(
     return {
         "verdict": "PROMISE KEPT" if kept else "PROMISE BROKEN",
         "last_landing": last_landing.isoformat(),
+        "last_landing_kind": landing_kind,
+        "last_landing_commit_date": (
+            None if landing_commit_date is None else landing_commit_date.isoformat()
+        ),
         "age_days": round(age_days, 3),
         "max_age_days": max_age_days,
         "threshold": threshold.isoformat(),
@@ -213,7 +340,7 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_INSTRUMENT
 
     try:
-        landing = last_landing_date(args.repo, args.ref, args.pattern)
+        landing = find_landing(args.repo, args.ref, args.pattern)
     except (RuntimeError, OSError) as exc:
         # Fail-CLOSED : un instrument qui ne sait pas mesurer ne conclut pas
         # « promesse tenue ». Un git absent (`OSError`) et un ref illisible
@@ -221,7 +348,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error title=Catalogue promise::mesure impossible : {exc}")
         return EXIT_INSTRUMENT
 
-    report = evaluate(landing, now, args.max_age_days)
+    report = evaluate(
+        None if landing is None else landing["date"],
+        now,
+        args.max_age_days,
+        landing_kind="sujet" if landing is None else landing["kind"],
+        landing_commit_date=None if landing is None else landing["commit_date"],
+    )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, sort_keys=True))
     else:
@@ -233,10 +366,17 @@ def main(argv: list[str] | None = None) -> int:
             )
         else:
             state = "tient" if report["verdict"] == "PROMISE KEPT" else "ne tient pas"
+            mention = ""
+            if report["last_landing_kind"] == "fusion":
+                mention = (
+                    " (commit de fusion ; commit reconnu le "
+                    f"{report['last_landing_commit_date']})"
+                )
             print(
                 f"La publication quotidienne {state} sa promesse : "
                 f"dernier atterrissage {report['last_landing']} "
-                f"({report['age_days']} j, seuil {args.max_age_days} j)."
+                f"({report['age_days']} j, seuil {args.max_age_days} j)"
+                f"{mention}."
             )
     return report["exit_code"]
 
