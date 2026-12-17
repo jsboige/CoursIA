@@ -49,13 +49,13 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/IIT/iit_lean` | 3 | 1 | declare | couverte | ok (4) | - | 2026-10-24 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-12-08 |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean` | 3 | 2 | declare | couverte | non consomme | - | 2026-11-30 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-06-15 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | 3 | 0 | declare | couverte | ok (1) | - | 2026-10-22 |
 | `MyIA.AI.Notebooks/GameTheory/conway_cgt_lean` | 2 | 1 | declare | sans gate | ok (1) | - | 2026-06-05 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-20 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | 2 | 1 | declare | couverte | non consomme | - | 2026-10-07 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean` | 2 | 1 | declare | couverte | non consomme | - | 2026-11-30 |
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters` | 0 | 0 | declare | vendu | non consomme | - | 2026-10-05 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream` | 0 | 0 | hors CI | vendu | non consomme | - | 2026-05-16 |
 | `docs/lean/darksnail/build-evidence-2026-10-31` | 0 | 0 | hors CI | hors matrice | non consomme | - | 2026-10-31 |
@@ -66,7 +66,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 
 ### Reconciliation
 
-561 modules + 413 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1011 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
+562 modules + 414 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1013 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
 
 ### Lacs hors CI
 
