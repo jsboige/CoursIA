@@ -265,7 +265,7 @@ L'autre est [Argumentum](https://www.argumentum.games), le *corpus et le produit
 
 Tout l'enjeu pédagogique tient dans la jointure -- où le LLM, fiable pour extraire mais faible pour prouver, passe la main au vérificateur formel, et comment une boucle informel/formel converge vers un verdict. C'est l'incarnation appliquée du fil de la série : le symbolique comme garde-fou du neuronal, mis au service de la pensée critique, du fact-checking et de l'audit de contenus générés par IA.
 
-**[Symbolic Learning](MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md) -- apprendre de la connaissance, pas seulement des données** -- Cette sous-série demande comment apprendre avec peu d'exemples, produire des règles lisibles et réutiliser une théorie du domaine déjà connue. Elle part des espaces de versions et de l'apprentissage par explication, passe par la programmation logique inductive et l'apprentissage actif d'automates, puis rejoint le neuro-symbolique : logiques différentiables, fouille de règles sur graphes et boucles où un LLM propose ce qu'un vérificateur symbolique contrôle. L'apprentissage statistique apporte la généralisation numérique ; l'apprentissage symbolique apporte structure, parcimonie et interprétabilité.
+**[Symbolic Learning](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md) -- apprendre de la connaissance, pas seulement des données** -- Cette série, rangée sous [ML](MyIA.AI.Notebooks/ML/README.md), demande comment apprendre avec peu d'exemples, produire des règles lisibles et réutiliser une théorie du domaine déjà connue. Elle part des espaces de versions et de l'apprentissage par explication, passe par la programmation logique inductive et l'apprentissage actif d'automates, puis rejoint le neuro-symbolique : logiques différentiables, fouille de règles sur graphes et boucles où un LLM propose ce qu'un vérificateur symbolique contrôle. L'apprentissage statistique apporte la généralisation numérique ; l'apprentissage symbolique apporte structure, parcimonie et interprétabilité.
 
 Vue d'ensemble, la série raconte une seule idée déclinée d'une sous-série à l'autre : reformuler une affirmation dans un cadre où elle devient vérifiable. Tweety formalise un débat en sémantiques d'acceptabilité, le Web Sémantique ancre des faits dans un graphe interrogeable, Lean réduit une preuve à ce que son noyau accepte ligne à ligne, les contrats se relisent à l'aune de leur vérification formelle, le planificateur confronte une intention dite en mots à un solveur qui tranche, l'argumentation et l'apprentissage symbolique rebouclent un LLM sur un vérificateur. Ce geste -- changer de représentation jusqu'à ce que la garantie devienne possible -- déborde SymbolicAI : on le retrouve dans les portages Lean de la théorie des jeux (existence de Nash, impossibilité d'Arrow, valeur de Shapley) et dans la théorie de la décision de Probas, partout où le dépôt fait passer un résultat du plausible au contrôlable. C'est la grille que propose [La mer qui monte](docs/cadrage/grothendieckian-lens.md) : à mesure que l'IA bascule vers les grands modèles, la rendre digne de confiance, ce sera trouver le cadre où son affirmation se vérifie.
 
@@ -473,11 +473,12 @@ CoursIA/
     Complexity/                Théorie de la complexité (Python, C#)
     Compression/               Compression de l'information (Python, C#, Lean 4)
     SymbolicAI/                IA symbolique (Python, Lean 4, C#)
-      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/ SymbolicLearning/
+      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/
     Probas/                    Programmation probabiliste (C#, Python)
     GameTheory/                Théorie des jeux (Python, Lean 4)
       Dynamics/ Coalitions/ Metajeux/ SocialChoice/
     ML/                        Machine Learning (C#, Python)
+      ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
     NLP/                       Traitement automatique des langues (Python, C#)
     RL/                        Reinforcement Learning (Python)
     GenAI/                     IA générative (Python, C#)
@@ -778,6 +779,8 @@ Vous pouvez contribuer de deux façons :
 
 - [signaler une erreur ou proposer une amélioration](https://github.com/jsboige/CoursIA/issues/new?template=content-feedback.yml), sans Pull Request obligatoire ;
 - ouvrir une Pull Request, y compris pour proposer une correction d'exercice qui sera transformée en exemple guidé crédité avec un nouvel exercice non résolu.
+
+Pour une question d'usage ou d'installation sans défaut identifié, comme pour montrer une réalisation issue d'un TP, l'espace [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions) est le lieu prévu.
 
 Le [guide de contribution](CONTRIBUTING.md) détaille le processus, les validations et l'accompagnement proposé par les mainteneurs et leurs agents.
 

@@ -25,7 +25,7 @@ Les exercices ajoutent un outil de conversion de température, un outil de stati
 
 ## Notebook
 
-- [Lab6-First-Agent.ipynb](Lab6-First-Agent.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+- [AgD-06-First-Agent-Python.ipynb](AgD-06-First-Agent-Python.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
 
 ## Suite
 

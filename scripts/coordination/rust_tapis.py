@@ -121,7 +121,7 @@ STATIONS: tuple[dict, ...] = (
             "SymbolicAI/SemanticWeb",
             "SymbolicAI/ArgumentAnalysis",
             "SymbolicAI/Planners",
-            "SymbolicAI/SymbolicLearning",
+            "ML/ApprentissageSymbolique",
             "SymbolicAI/SmartContracts",
             "SymbolicAI/SymPy",
             "SymbolicAI/Tweety",

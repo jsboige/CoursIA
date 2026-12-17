@@ -39,7 +39,11 @@ chemin -- ne RESOUT PAS (repo-relative ou relative a C) vers un fichier blob
 de l'arbre. Ceci ferme la classe de faux positif mesuree en re-jouant la
 garde sur la tete REPAREE de #27119 : un consommateur corrige qui porte le
 nouveau chemin (`.../GameTheory-17-MultiAgent-RL/GameTheory-17b-....ipynb`)
-contient le basename comme suffixe et etait re-signalé a tort.
+contient le basename comme suffixe et etait re-signalé a tort. Une queue
+PARTAGEE (`readme/MANIFEST.md`) citee sans designer le fichier deplace --
+glob, etiquette d'un lien, exemple de test -- est neutralisee OCCURRENCE par
+OCCURRENCE (jeton exact, forme exacte) : le fichier reste un consommateur
+vivant (GENERIC_MENTIONS du module pur).
 
 Resolution par la RACINE DES CARNETS : deux registres portent des valeurs
 RELATIVES a MyIA.AI.Notebooks/ (le baseline de couverture de navigation,
@@ -664,10 +668,10 @@ def _run(argv: list[str] | None = None) -> int:
             forms = [form for form, needle in needles_for(rem, path, resolver)
                      if not (is_yaml and needle == posixpath.basename(rem))
                      and occurrence_uncovered(
-                         blob, needle, cdir, tree_files,
-                         require_link=(form == "basename"),
+                         blob, needle, cdir, tree_files, require_link=(form == "basename"),
                          notebooks_relative=is_notebooks_relative_consumer(path),
-                         live_tails=(live_tails if form == "tail" else None))]
+                         live_tails=(live_tails if form == "tail" else None),
+                         neutralised=extraction_orphans_coverage.neutralised_mentions(path, form))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

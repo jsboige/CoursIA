@@ -180,6 +180,7 @@ from issue_concerns_analyse import (
     GRAPHQL_SEARCH,
     LANE_LOGIN,
     QUOTE_STRONG_MIN,
+    SEARCH_CEILING,
     AskFinding,
     ClosureFinding,
     Comment,
@@ -191,6 +192,7 @@ from issue_concerns_analyse import (
     ReserveFinding,
     analyse_comments,
     ask_tag,
+    census_verdict,
     cite_strength,
     cites,
     cites_concern,
@@ -207,6 +209,9 @@ from issue_concerns_analyse import (
     reserve_marker,
     search_args,
     search_query,
+    search_total,
+    types_incoherents,
+    types_sans_total,
 )
 from issue_concerns_analyse import _ACT_ORDER  # l'ordre de lecture du rendu
 
@@ -436,8 +441,8 @@ def gh_json(args: list[str]):
 
 def _search_nodes(
     since: str, state: str, kinds: tuple[str, ...]
-) -> list[tuple[int, Fingerprint]]:
-    """(numero, empreinte) de chaque issue/PR de la fenetre, en un aller par lots.
+) -> tuple[list[tuple[int, Fingerprint]], dict[str, int | None], dict[str, int]]:
+    """(numero, empreinte) de chaque issue/PR, population par type, noeuds lus par type.
 
     L'etat de l'issue descend **avec** la liste (#29333) : plus de lecture
     REST par issue pour savoir si elle est fermee.
@@ -446,16 +451,45 @@ def _search_nodes(
     requete et la lecture des noeuds sont portees par le module pur
     `scripts/ci/issue_concerns_analyse.py`. L'organe garde la lecture, la
     deduplication entre les pages et le tri des types de noeuds.
+
+    #20185 : la recherche GraphQL ne rend pas plus de **1 000 resultats** par
+    type. Le reste de la population disparait **en silence**. La population
+    totale (`issueCount`) est donc mesuree et rendue : la troncature devient
+    un etat publie, plus un ecart invisible entre la liste et la realite.
+
+    La population est mesuree **par type** : un type dont la reponse ne porte
+    pas `issueCount` est note `None` (mesure ABSENTE), jamais `0` (population
+    vide). Le verdict de completude se juge sur cette distinction.
+
+    Les noeuds lus sont comptes **par type** (#32446) : une somme unique se
+    compense entre types (2 issues lues pour 1 annoncee + 3 PR lues pour 2
+    annonces : les deux sommes valent 4), et l'incoherence d'un type
+    disparaissait derriere l'egalite des sommes.
     """
     out: list[tuple[int, Fingerprint]] = []
     seen: set[int] = set()
+    totals: dict[str, int | None] = {}
+    lus_par_type: dict[str, int] = {}
     for kind in kinds:
         query = search_query(REPO, kind, since, state)
         after = None
+        vus: set[int] = set()
         while True:
             args = search_args(query, after)
             data = gh_json(args)["data"]["search"]
+            total = search_total({"search": data})
+            if total is not None:
+                known = totals.get(kind)
+                totals[kind] = total if known is None else max(known, total)
+            elif kind not in totals:
+                # Le type est demande mais sa population n'est pas mesuree :
+                # il est note quand meme. Une mesure ABSENTE n'est pas une
+                # population vide — confondre les deux autorisait un
+                # `COMPLET` a tort (faux vert mesure par l'adjoint le
+                # 16/12 : 2 issues mesurees + 1 PR sans `issueCount`).
+                totals[kind] = None
             for number, fingerprint in fingerprints_from_nodes(data["nodes"]):
+                vus.add(number)
                 if number not in seen:
                     seen.add(number)
                     out.append((number, fingerprint))
@@ -463,7 +497,8 @@ def _search_nodes(
             if not page["hasNextPage"]:
                 break
             after = page["endCursor"]
-    return out
+        lus_par_type[kind] = len(vus)
+    return out, totals, lus_par_type
 
 
 def list_issue_numbers(
@@ -478,7 +513,8 @@ def list_issue_numbers(
     n'est pas garantie par l'API de recherche) puis fusionnes sans doublon,
     issues d'abord. ``kinds=("issue",)`` restore l'ancien perimetre.
     """
-    return [number for number, _ in _search_nodes(since, state, kinds)]
+    pairs, _totals, _lus = _search_nodes(since, state, kinds)
+    return [number for number, _ in pairs]
 
 
 def fetch_comments(number: int) -> list[Comment]:
@@ -711,12 +747,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     fingerprints: dict[int, Fingerprint] = {}
+    populations: dict[str, int | None] = {}
+    lus_par_type: dict[str, int] = {}
     if args.issues:
         numbers = list(dict.fromkeys(args.issues))
     else:
         kinds = ("issue",) if args.issues_only else ("issue", "pr")
         try:
-            pairs = _search_nodes(args.since, args.state, kinds)
+            pairs, populations, lus_par_type = _search_nodes(
+                args.since, args.state, kinds)
         except Exception as exc:
             # #29333 : une liste illisible n'est PAS un « fil propre » : rien
             # n'est recense, et la passe le dit.
@@ -729,6 +768,7 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         numbers = [number for number, _ in pairs]
         fingerprints = {number: fp for number, fp in pairs}
+    lus = len(numbers)
     if args.limit:
         numbers = numbers[: args.limit]
 
@@ -789,6 +829,35 @@ def main(argv: list[str] | None = None) -> int:
             "as_of": args.as_of,
             "classes": list(requested),
             "issues_scanned": len(numbers),
+            # #20185 : la population totale de la fenetre est MESUREE et
+            # publiee. La recherche GraphQL plafonne a 1 000 resultats par
+            # type : sans ce nombre, une liste partielle passerait pour
+            # complete (mesure : 5 378 issues correspondaient a la fenetre,
+            # 1 000 ont ete lues).
+            # `population_par_type` porte `null` pour un type dont la
+            # population n'a pas ete mesuree (reponse sans `issueCount`) :
+            # `null` n'est pas `0` — une population INCONNUE n'est pas une
+            # population vide. `population_totale` est la somme des totaux
+            # MESURES : c'est une borne inferieure tant qu'un type n'est pas
+            # mesure, et `types_sans_total` nomme ces types.
+            "population_totale": sum(
+                total for total in populations.values() if total is not None),
+            "population_par_type": populations,
+            "types_sans_total": types_sans_total(populations),
+            # Les noeuds lus sont comptes **par type** : la somme unique se
+            # compense entre types (un exces de l'un masque un deficit de
+            # l'autre), et le verdict se juge type par type (#32446).
+            "population_lue_par_type": lus_par_type,
+            # `population_lue` = noeuds rendus par la RECHERCHE, avant le
+            # `--limit` ; `issues_scanned` = noeuds analyses apres le
+            # `--limit`. `recensement` qualifie la RECHERCHE (population
+            # mesuree vs noeuds rendus), pas le nombre de noeuds analyses :
+            # un `--limit` qui restreint l'analyse ne rend pas le recensement
+            # tronque, et une population NON MESUREE rend `INCONNU` — jamais
+            # `COMPLET` par defaut. Le verdict se juge **par type** : un
+            # seul type sans total suffit a interdire `COMPLET`.
+            "population_lue": lus,
+            "recensement": census_verdict(populations, lus_par_type),
             "concerns_total": sum(len(r.concerns) for r in reports),
             "concerns_unresolved": sum(
                 1 for r in reports for c in r.concerns if c.status != "REPONDU"
@@ -841,6 +910,57 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(render_text(reports, args.since, args.state, len(numbers), unknown_reports))
+
+    # #20185 : la troncature de la population est un ETAT PUBLIE, jamais un
+    # silence. La recherche GraphQL plafonne a 1 000 resultats par type : une
+    # liste lue en dessous de la population mesuree ne porte pas sur toute la
+    # fenetre, et la campagne doit le savoir.
+    population = sum(total for total in populations.values() if total is not None)
+    verdict_population = census_verdict(populations, lus_par_type)
+    if verdict_population == "TRONQUE":
+        print(
+            f"RECENSEMENT TRONQUE : {lus} noeud(s) lu(s) sur une "
+            f"population de {population} ({populations}) -- le plateau de la "
+            f"recherche GraphQL est {SEARCH_CEILING} noeuds par type ; la "
+            f"liste ne porte que sur la fenetre lue, pas sur toute la "
+            f"population (relancer par fenetres de dates successives).",
+            file=sys.stderr,
+        )
+    elif verdict_population == "INCONNU":
+        # #20185 : une population non mesuree est un etat PUBLIE. Publier
+        # « COMPLET » sur une liste explicite (--issues) ou sur une reponse
+        # GraphQL sans `issueCount` dirait « tout est lu » sans mesure.
+        sans_total = types_sans_total(populations)
+        incoherents = types_incoherents(populations, lus_par_type)
+        if args.issues:
+            raison = (
+                "liste d'issues explicite (--issues) : la population de la "
+                "fenetre n'est pas mesuree"
+            )
+        elif incoherents:
+            # #32446 : un exces par type est une INCOHERENCE, pas un deficit
+            # compense : les types ne se compensent pas.
+            raison = (
+                f"la lecture a rendu PLUS de noeuds que la population "
+                f"mesuree pour le type {', '.join(incoherents)} -- noeuds lus "
+                f"{lus_par_type} pour une population {populations} ; les "
+                f"exces et les deficits de types differents ne se "
+                f"compensent pas"
+            )
+        elif sans_total:
+            raison = (
+                f"la recherche GraphQL n'a pas rendu d'issueCount pour le "
+                f"type {', '.join(sans_total)} : la population de ce type "
+                f"n'est pas mesuree"
+            )
+        else:
+            raison = "la recherche GraphQL n'a pas rendu d'issueCount : la "
+            "population de la fenetre n'est pas mesuree"
+        print(
+            f"RECENSEMENT INCONNU : {raison} -- le verdict de completude "
+            f"n'est pas prononce (ni COMPLET ni TRONQUE).",
+            file=sys.stderr,
+        )
 
     # #17315 : la consommation sort sur stderr, comme le fait B.0 — un
     # compteur publie n'est lu par personne s'il reste dans le JSON.

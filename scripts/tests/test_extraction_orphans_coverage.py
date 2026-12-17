@@ -361,11 +361,16 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/curriculum/trading.md",
     PYODIDE_MD,
     PYODIDE_TSV,
+    "docs/reference/lean-theorem-duplicates.md",
+    "docs/reference/lean-material-map.md",
+    "docs/reference/lean-notebook-lake-map.md",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
     "chemin-exact-ia-symbolique", "chemin-exact-recherche", "chemin-exact-trading",
     "census-pyodide-md", "census-pyodide-tsv",
+    "page-lean-theorem-duplicates", "page-lean-material-map",
+    "page-lean-notebook-lake-map",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
@@ -378,8 +383,10 @@ def test_un_artefact_derive_est_exclu(chemin):
     "docs/reference/genai-services.md",
     "docs/reference/rename-ledger.tsv",
     "scripts/results/arxiv_rescan_2026-09-27.json",
+    "docs/reference/lean-material-map-notes.md",
 ], ids=[
     "page-voisine", "reference-voisine", "rename-ledger", "artefact-date",
+    "page-lean-voisine",
 ])
 def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     """TEMOIN NEGATIF : l'exclusion des derives ne deborde pas sur les
@@ -428,19 +435,113 @@ def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     "scripts/tests/baseline_nb_nav_coverage.json",
     "scripts/tests/baseline_cited_paths_un_autre.json",
     "scripts/ci/extraction_orphans_un_autre.py",
+    ".github/workflows/manifest-description-visuelle-gate.yml",
+    "scripts/notebook_tools/detect_manifest_field.py",
 ], ids=[
     "consommateur-vivant", "suffixe-plan-hors-chemin-exact",
     "suffixe-plan-n-importe-ou", "rapport-voisin", "fixture-non-snapshot",
     "results-sans-date", "date-hors-results",
     "outil-renommage", "test-voisin-de-l-outil-renommage",
     "baseline-navigation-vivante", "baseline-citations-voisine",
-    "registre-exemptions-voisin",
+    "registre-exemptions-voisin", "mention-generique-glob",
+    "mention-generique-code",
 ])
 def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     """TEMOIN NEGATIF : l'exemption est BORNEE (chemin exact pour le plan,
     prefixe `scripts/results/` pour l'artefact date) -- un consommateur
     vivant reste signale."""
     assert not cov.is_historical_record(chemin, AUJOURDHUI)
+
+
+# --- 6 bis. les MENTIONS GENERIQUES d'une queue partagee (revue #32518) -----
+
+
+@pytest.mark.parametrize("consommateur", sorted(cov.GENERIC_MENTIONS))
+def test_un_fichier_porteur_d_une_mention_generique_reste_vivant(consommateur):
+    """TEMOIN NEGATIF (revue #32518) : un fichier qui cite une queue partagee
+    sans designer le fichier deplace est un consommateur VIVANT -- seule
+    l'occurrence est neutralisee. Une premiere version evincait 24 fichiers
+    entiers, `MyIA.AI.Notebooks/README.md` compris."""
+    assert not cov.is_historical_record(consommateur, AUJOURDHUI)
+    assert not cov.is_derived(consommateur)
+
+
+def test_les_formes_path_et_relpath_ne_s_inscrivent_jamais():
+    """Seules `tail` (queue partagee) et `basename` (carnets jouets d'un test)
+    peuvent porter une mention neutralisee : un chemin complet qui ne resout
+    pas est un orphelin."""
+    for formes in cov.GENERIC_MENTIONS.values():
+        assert set(formes) <= {"tail", "basename"}
+        for jetons in formes.values():
+            assert jetons and len(set(jetons)) == len(jetons)
+
+
+def test_chaque_inscription_est_un_n_uplet_de_jetons_de_chemin():
+    """Une valeur qui serait une CHAINE (concatenation sans virgule finale)
+    se reduirait, par `frozenset`, a des caracteres isoles : plus aucune
+    mention ne serait neutralisee. Constat mesure sur la revue #32518."""
+    for formes in cov.GENERIC_MENTIONS.values():
+        for forme, jetons in formes.items():
+            assert isinstance(jetons, tuple)
+            for jeton in jetons:
+                assert jeton == jeton.strip() and " " not in jeton
+                if forme == "tail":
+                    assert jeton.count("/") >= 1
+                else:
+                    assert "/" not in jeton
+
+
+def test_la_neutralisation_est_bornee_au_consommateur_et_a_la_forme():
+    """Le jeton inscrit ne neutralise que SA forme, dans SON fichier."""
+    lecture = "scripts/tests/test_extraction_orphans_coverage.py"
+    assert "readme/MANIFEST.md" in cov.neutralised_mentions(lecture, "tail")
+    for autre in ("path", "relpath", "basename"):
+        assert not cov.neutralised_mentions(lecture, autre)
+    assert not cov.neutralised_mentions("docs/curriculum/README.md", "tail")
+    jouets = "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py"
+    assert cov.neutralised_mentions(jouets, "basename")
+    assert not cov.neutralised_mentions(jouets, "tail")
+
+
+def test_temoin_mixte_mention_neutralisee_et_lien_complet_vers_la_cible_retiree():
+    """TEMOIN MIXTE (revue #32518) : dans un MEME fichier, une mention
+    generique et un lien complet vers une cible retiree portent la meme queue
+    -- la mention seule ne rougit pas, le lien rougit encore."""
+    arbre = {"d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md"}  # queue PARTAGEE
+    aiguille = "readme/MANIFEST.md"
+    neutralises = frozenset({aiguille})
+    mention = "un MANIFEST se declare dans readme/MANIFEST.md"
+    cible_retiree = "d0/" + aiguille
+    lien = f"voir [le manifeste]({cible_retiree})"
+    assert not cov.occurrence_uncovered(
+        mention, aiguille, "serie", arbre, neutralised=neutralises)
+    assert cov.occurrence_uncovered(
+        mention + " ; " + lien, aiguille, "serie", arbre,
+        neutralised=neutralises)
+    # un jeton plus long qui porte la queue n'est pas le jeton inscrit
+    assert cov.occurrence_uncovered(
+        lien, aiguille, "serie", arbre, neutralised=neutralises)
+    # sans l'inscription, la mention seule rougit : c'est bien elle qui neutralise
+    assert cov.occurrence_uncovered(mention, aiguille, "serie", arbre)
+    # l'inscription d'un autre jeton ne suffit pas
+    assert cov.occurrence_uncovered(
+        mention, aiguille, "serie", arbre,
+        neutralised=frozenset({cible_retiree}))
+
+
+def test_une_cible_de_lien_d_un_carnet_jouet_est_neutralisable():
+    """Forme `basename` : la cible de lien d'un carnet JOUET, ecrite dans une
+    chaine d'un test a arbre synthetique, se neutralise comme une queue
+    partagee -- une cible non inscrite reste signalee."""
+    jouet = "[suite](X-Jouet.ipynb)"
+    assert cov.occurrence_uncovered(jouet, "X-Jouet.ipynb", "tests", set(),
+                                    require_link=True)
+    assert not cov.occurrence_uncovered(
+        jouet, "X-Jouet.ipynb", "tests", set(), require_link=True,
+        neutralised=frozenset({"X-Jouet.ipynb"}))
+    assert cov.occurrence_uncovered(
+        "[suite](Y-Reel.ipynb)", "Y-Reel.ipynb", "tests", set(),
+        require_link=True, neutralised=frozenset({"X-Jouet.ipynb"}))
 
 
 def test_un_artefact_date_ne_vaut_que_pour_une_date_passee():

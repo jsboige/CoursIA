@@ -224,7 +224,7 @@ def test_raw_ipynb_detected_without_http_probe(monkeypatch) -> None:
     """Positive control (#25055): an internal .ipynb href fails the pass
     even when the probe would return 200 (the JSON-source case)."""
     mod = _load()
-    html = ('<a href="MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/'
+    html = ('<a href="MyIA.AI.Notebooks/ML/ApprentissageSymbolique/'
             'SL-11-Capstone-NeuroSymbolic-Python.ipynb">capstone</a>'
             '<a href="ok.html">ok</a>')
     monkeypatch.setattr(mod, "fetch_text", lambda url, timeout=None: html)
@@ -234,7 +234,7 @@ def test_raw_ipynb_detected_without_http_probe(monkeypatch) -> None:
     result = mod.run_check(BASE, ("/",))
     assert result.broken == []
     assert result.raw_ipynb == [{
-        "href": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+        "href": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
                 "SL-11-Capstone-NeuroSymbolic-Python.ipynb",
         "source_page": BASE + "/",
     }]
@@ -360,3 +360,80 @@ def test_origine_http_port_par_defaut() -> None:
     assert mod.extract_internal_hrefs(html, 'http://example.test/') == [
         'http://EXAMPLE.TEST:80/a.ipynb'
     ]
+
+
+def test_run_check_rejects_negative_max_links_before_http(monkeypatch) -> None:
+    """#31712 : une borne negative est rejetee avant la premiere requete HTTP.
+
+    Avant le fix, `sorted(links)[:max_links]` agissait comme une fin de
+    slice Python : -1 sondait tous les liens sauf le dernier, -2 tous sauf
+    les deux derniers -- un verdict silencieusement incomplet presente
+    comme un pass. Desormais : zero requete, diagnostic qui nomme l'option et sa
+    valeur, code d'instrument.
+    """
+    mod = _load()
+    requests: list[str] = []
+    monkeypatch.setattr(
+        mod, "fetch_text",
+        lambda url, timeout=None: requests.append(url) or "")
+    monkeypatch.setattr(
+        mod, "probe_status",
+        lambda url, timeout=None: requests.append(url) or 200)
+
+    for bound in (-1, -2, -3300):
+        requests.clear()
+        result = mod.run_check(BASE, ("/", "/parcours.html"), max_links=bound)
+        assert requests == [], f"HTTP request issued for max_links={bound}"
+        assert len(result.instrument_errors) == 1
+        assert "--max-links" in result.instrument_errors[0]
+        assert str(bound) in result.instrument_errors[0]
+        assert result.checked == 0
+        assert result.broken == []
+
+
+def test_main_negative_max_links_reports_rc2_in_json_and_text(monkeypatch, capsys) -> None:
+    """#31712 : la CLI garde le rapport structure et le rc d'instrument (2)."""
+    mod = _load()
+    monkeypatch.setattr(
+        mod, "fetch_text",
+        lambda url, timeout=None: '<a href="a.html">a</a>')
+    monkeypatch.setattr(mod, "probe_status", lambda url, timeout=None: 200)
+
+    assert mod.main(["--base-url", BASE, "--page", "/",
+                     "--max-links", "-1", "--json"]) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["checked"] == 0
+    assert len(report["instrument_errors"]) == 1
+    assert "--max-links" in report["instrument_errors"][0]
+
+    assert mod.main(["--base-url", BASE, "--page", "/", "--max-links", "-1"]) == 2
+    text = capsys.readouterr()
+    assert "INSTRUMENT" in text.err
+    assert "--max-links" in text.err
+
+
+def test_zero_and_positive_max_links_behavior_unchanged(monkeypatch) -> None:
+    """#31712 AC : zero et les bornes positives gardent leur comportement.
+
+    0 : les pages sont recuperees, aucune sonde, troncature signalee.
+    2 : sonde un lien, le reste declare tronque (deja couvert ailleurs,
+    revérifie ici que le rejet negatif n'a pas change la frontiere).
+    """
+    mod = _load()
+    monkeypatch.setattr(
+        mod, "fetch_text",
+        lambda url, timeout=None: '<a href="a.html">a</a><a href="b.html">b</a>')
+    probed: list[str] = []
+    monkeypatch.setattr(
+        mod, "probe_status", lambda url, timeout=None: probed.append(url) or 200)
+
+    result = mod.run_check(BASE, ("/",), max_links=0)
+    assert probed == []
+    assert result.checked == 0
+    assert any(err.startswith("truncated:") for err in result.instrument_errors)
+
+    probed.clear()
+    result = mod.run_check(BASE, ("/",), max_links=2)
+    assert len(probed) == 2
+    assert result.checked == 2
+    assert result.instrument_errors == []

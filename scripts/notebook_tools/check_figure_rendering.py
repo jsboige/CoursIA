@@ -237,6 +237,14 @@ def run(paths: list[Path], base_ref: str | None = None,
     # the merge-base is the common ancestor, so only the PR's own added/changed
     # cells are judged. Unresolvable ref keeps base_ref as-is (fail-open to the
     # prior behaviour, never a false green).
+    # base_resolution records WHICH resolution produced ``base``, so a
+    # fail-open is no longer silent in the report (#32166, decision P3):
+    #   "merge-base"        -- merge-base(base_ref, HEAD) succeeded.
+    #   "raw-ref-fail-open" -- the ref could not be resolved; base_ref is
+    #                          kept as-is (fail-open to the prior behaviour,
+    #                          never a false green).
+    #   None                -- census mode (no --base given).
+    base_resolution: str | None = None
     if base_ref is not None:
         try:
             resolved = subprocess.run(
@@ -246,10 +254,18 @@ def run(paths: list[Path], base_ref: str | None = None,
             ).stdout.strip()
             if resolved:
                 base_ref = resolved
+                base_resolution = "merge-base"
+            else:
+                # merge-base returned nothing (no common ancestor): keep the
+                # raw ref and mark the resolution as fail-open.
+                base_resolution = "raw-ref-fail-open"
         except subprocess.CalledProcessError:
-            pass
+            # Unresolvable ref: keep base_ref as-is and mark fail-open.
+            base_resolution = "raw-ref-fail-open"
     report: dict[str, Any] = {
-        "base": base_ref, "notebooks": {}, "counts": {}, "total": 0,
+        "base": base_ref,
+        "base_resolution": base_resolution,
+        "notebooks": {}, "counts": {}, "total": 0,
     }
     kinds: dict[str, int] = {}
     for path in paths:

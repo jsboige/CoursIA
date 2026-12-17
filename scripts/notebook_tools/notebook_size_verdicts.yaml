@@ -20,7 +20,7 @@ verdicts:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
-  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb:
+  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
   MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."

@@ -17,7 +17,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | Chap. | Titre (4e) | Série porteuse | Organe exécutant | Notebooks |
 |---|---|---|---|---:|
 | 1 | Introduction | — | — (chapitre de cadrage, pas d'organe par nature) | — |
-| 2 | Intelligent Agents | `ML/DataScienceWithAgents/07-Orchestration-d-Agents` | Google ADK (Agent Development Kit), p. ex. `Lab8-ADK-Introduction` | 101 |
+| 2 | Intelligent Agents | `ML/DataScienceWithAgents/07-Orchestration-d-Agents` | Google ADK (Agent Development Kit), p. ex. `OA-08-ADK-Introduction-Python` | 101 |
 | 3 | Solving Problems by Searching | `Search/Part1-Foundations` | A*, heuristiques (implémentations C#/Python + `Search/MetaGeneticSharp`) | 156 (série Search entière) |
 | 4 | Search in Complex Environments | `Search/Part4-Metaheuristics` | métaheuristiques, algos évolutionnaires (`MetaGeneticSharp`, sous-module) | idem |
 | 5 | Adversarial Search and Games | `GameTheory` | OpenSpiel (`pyspiel`), minimax/CFR/MCTS + miroirs C# | 109 |
@@ -29,7 +29,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 11 | Automated Planning | `SymbolicAI/Planners/02-Classical` | Fast Downward (`Planners-04-Fast-Downward-Python`), PDDL, heuristiques (`Planners-5`) | 25 |
 | 12 | Quantifying Uncertainty | `Probas` | Infer.NET (probabilités, réseaux bayésiens) | 75 |
 | 13 | Probabilistic Reasoning | `Probas` · `Probas/Causalite` | Infer.NET, do-calculus (`Causalite-01-Calcul-Do-Python`) | 75 |
-| 14 | Probabilistic Reasoning over Time | `NLP/05-HMM-Viterbi` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
+| 14 | Probabilistic Reasoning over Time | `NLP/03-HMM-Viterbi` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
 | 15 | Probabilistic Programming | `Probas` · `ML/ML.Net` | Infer.NET **est** un langage de programmation probabiliste (cf. `Infer.NETCacheHelper.cs`) | 75 |
 | 16 | Making Simple Decisions | `Probas/DecisionTheory/DecInfer` | fondations d'utilité (`DecInfer-01-Utility-Foundations-CSharp`, Infer.NET) | 75 |
 | 17 | Making Complex Decisions | `RL` (MDP, POMDP) | PPO (`ppo_cartpole.zip`), `RL-11-POMDP-Croyances-Python` | 36 |
@@ -57,7 +57,7 @@ Un cas intermédiaire : **Ch. 20 — Learning Probabilistic Models** (EM, appren
 
 ### Ce que le dépôt exécute au-delà de l'armature
 
-La carte ne doit pas se lire comme un plafond. Le dépôt exécute des sujets **hors AIMA 4e** : information intégrée (`IIT`, PyPhi, 93 carnets — l'IIT n'est pas dans le livre), émergence causale (`IIT/ICT-Series`), contrats intelligents (`SymbolicAI/SmartContracts`, 31), géométrie symbolique (`SciencesCalcul/Mathematiques/Geometry`), apprentissage symbolique (`SymbolicAI/SymbolicLearning`), trading quantitatif (`QuantConnect`, 220 — le plus grand consommateur de RL du dépôt), argumentation datée (`ArgumentAnalysis`). L'armature est un socle de référence, pas le périmètre du dépôt.
+La carte ne doit pas se lire comme un plafond. Le dépôt exécute des sujets **hors AIMA 4e** : information intégrée (`IIT`, PyPhi, 93 carnets — l'IIT n'est pas dans le livre), émergence causale (`IIT/ICT-Series`), contrats intelligents (`SymbolicAI/SmartContracts`, 31), géométrie symbolique (`SciencesCalcul/Mathematiques/Geometry`), apprentissage symbolique (`ML/ApprentissageSymbolique`), trading quantitatif (`QuantConnect`, 220 — le plus grand consommateur de RL du dépôt), argumentation datée (`ArgumentAnalysis`). L'armature est un socle de référence, pas le périmètre du dépôt.
 
 ## Ce que nos gates ne savent pas voir
 

@@ -171,7 +171,7 @@ contenu — et sa durée catalogue.
 - **SymbolicLearning** — `SL-09` (boucle LLM-vérification symbolique, ~40 min, suppose
   SL-01 à SL-04 ≈ 3 h), puis `SL-07` (T-norms différentiables, Logic Tensor Networks) et
   `SL-11` (capstone : du texte brut aux faits découverts, LLM réel aux deux extrémités,
-  suppose SL-01 à SL-10). Cf [README SymbolicLearning](../../MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md).
+  suppose SL-01 à SL-10). Cf [README SymbolicLearning](../../MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md).
 - **Lean 7-10, la preuve à l'ère des LLMs** — intégration LLM, preuve agentique,
   orchestration multi-agents, LeanDojo (suppose les fondations Lean-1 à Lean-6 ≈ 4 h 30).
   Cf [README Lean](../../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md).
