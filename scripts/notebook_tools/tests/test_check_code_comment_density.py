@@ -347,7 +347,8 @@ def test_generated_artifact_hors_corpus_non_juge(tmp_path):
     (tmp_path / "README.md").write_text("base\n", encoding="utf-8")
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "base")
-    artifact = tmp_path / "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb"
+    artifact = (tmp_path / "MyIA.AI.Notebooks" / "GenAI" / "SemanticKernel"
+                / "SemanticKernel-99-Notebook-Generated-Python.ipynb")
     artifact.parent.mkdir(parents=True)
     _write_nb(artifact, src)
     _write_nb(tmp_path / "autre-output-Python.ipynb", src)
