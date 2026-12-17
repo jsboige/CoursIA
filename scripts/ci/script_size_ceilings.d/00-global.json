@@ -123,7 +123,6 @@
     "scripts/qc-mcp-lite/qc_measure.py",
     "scripts/qc-mcp-lite/tests/test_qc_measure.py",
     "scripts/quantconnect/check_pcm_single_source.py",
-    "scripts/research/aima_mapping.py",
     "scripts/secrets/agent_keyring.py",
     "scripts/secrets/render_envs.py",
     "scripts/secrets/tests/test_render_envs.py",
