@@ -115,8 +115,8 @@ Liste des parties et de leurs requirements (mesuré le 2026-12-08) :
 | SymbolicAI | SemanticWeb | `SymbolicAI/SemanticWeb/requirements.txt` |
 | SymbolicAI | SMT | `SymbolicAI/SMT/Z3-API/requirements.txt` (+ `gateway/requirements.txt`) |
 | SymbolicAI | SmartContracts | `SymbolicAI/SmartContracts/requirements.txt` (+ `requirements-optional.txt`) |
-| SymbolicAI | SymbolicLearning | `SymbolicAI/SymbolicLearning/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |
 | SymbolicAI | Tweety | `SymbolicAI/Tweety/requirements.txt` |
+| ML | ApprentissageSymbolique | `ML/ApprentissageSymbolique/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |
 
 ### Étape 3 — les noyaux
 

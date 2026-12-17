@@ -565,7 +565,7 @@ def test_canonical_transition_scoped_sl14_39_to_313_accepted():
     # leve la contrainte : l'entree est nominative, comme 2.8c et ML-06.
     a = {"language_version": "3.9.25", "kernelspec_name": "python3"}
     b = {"language_version": "3.13.18", "kernelspec_name": "python3"}
-    path = ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+    path = ("MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
             "SL-14-AIFeynman-Discover-Equations-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
 
@@ -583,7 +583,7 @@ def test_canonical_transition_scoped_sl14_does_not_leak_to_ict():
                  "ICT-24-PyPhi-Application.ipynb")) is False
     assert ckd.accepted_canonical_transition(
         a, b,
-        nb_path=("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+        nb_path=("MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
                  "SL-02-KnowledgeBasedLearning-Python.ipynb")) is False
 
 
@@ -591,7 +591,7 @@ def test_canonical_transition_scoped_sl14_reverse_still_refused():
     # Direction inverse : rouge meme sur le chemin scope de SL-14.
     a = {"language_version": "3.13.18", "kernelspec_name": "python3"}
     b = {"language_version": "3.9.25", "kernelspec_name": "python3"}
-    path = ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/"
+    path = ("MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
             "SL-14-AIFeynman-Discover-Equations-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
 

@@ -414,12 +414,17 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # ce fichier ; ce motif est expiré (#29450 fusionné), l'écart se referme
     # dans la PR qui porte cette étape -- la cible apparaît déjà verbatim dans
     # les deux blocs `run:` du workflow (pytest et collect-only du plancher).
+    # #30417 tranche 3 : `test_recipe_evolution.py` (26 tests) rejoint la jambe
+    # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
+    # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
+    # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
@@ -501,7 +506,7 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/Probas/Infer/tests": "quotidien",
     "MyIA.AI.Notebooks/Probas/PyMC/tests": "quotidien",
     "MyIA.AI.Notebooks/Search/tests": "quotidien",
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/tests": "quotidien",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/tests": "quotidien",
     # --- dependance absente ou Python requis (T1 #25366) ---
     # La dependance n'est pas dans l'image CI : le lot attend son
     # installation, puis l'etage quotidien (une image dediee).

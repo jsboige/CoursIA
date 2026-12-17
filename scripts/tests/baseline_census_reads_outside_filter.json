@@ -208,7 +208,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1134,6 +1134,21 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/trading.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-material-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/reference/lean-theorem-duplicates.md",
       "resolution": "racine"
     },
     {

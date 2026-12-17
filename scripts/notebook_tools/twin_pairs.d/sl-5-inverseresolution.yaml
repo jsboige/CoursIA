@@ -1,7 +1,7 @@
 - name: "SL-5 InverseResolution"
-  family: SymbolicAI/SymbolicLearning
-  python: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-CSharp.ipynb
+  family: ML/ApprentissageSymbolique
+  python: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Python = `janus_swi` (SWI-Prolog) pour resolution/unification reelle + section dediee a `Aleph` (moteur ILP SOTA, Progol en chair et en os) + LGG (Plotkin 1970) + theta-subsomption + clause bottom + recherche a la Progol. C# = BCL .NET from-scratch pour LGG + theta-subsomption + clause bottom (saturation bornee) + recherche Progol + exemple guide grandmother/2, PLUS pont SOTA #10382 : la section 7 invoque SWI-Prolog via `Process.Start` (axe CLI checklist #10459) sur le programme appris par le Progol from-scratch (la clause grandmother/2) et verifie que le moteur derive exactement le positif (liz,eve) sans atteindre les 10 negatifs (mesure : 1/1, 0/10, verdict `theorie from-scratch == SWI-Prolog (SOTA)`). L'ancien verdict RECOVERABLE-LOCAL (pont declare « hors scope C# pur ») est REVOQUE : SWI-Prolog est un binaire invocable, le pendant C# honnete est `Process.Start` sur le meme executable (mandat #10382 bucket 2). Axes binding : pas de NuGet .NET (1), pas de P/Invoke (2), CLI = le canal (3), pas d'IKVM (4), pas de PythonNet (5). Le from-scratch est conserve (le pont est en plus, jamais a la place). `parity_level: native-both` (les deux jumeaux referencent un moteur externe : SWI-Prolog cote Python via janus_swi, SWI-Prolog cote C# via Process.Start)."

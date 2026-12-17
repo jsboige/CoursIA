@@ -7,7 +7,7 @@ Service Docker pour Stable Diffusion WebUI Forge optimise pour SDXL Turbo.
 | Parametre | Valeur |
 |-----------|--------|
 | GPU Cible | RTX 3080 Ti Laptop (16 GB) |
-| GPU Device ID | 1 (nvidia-smi) |
+| GPU Device ID | `0` dans la configuration Compose de ce dépôt ; vérifier l’index avec `nvidia-smi` sur l’hôte |
 | Port | 17861 (externe) -> 17860 (interne) |
 | Image Base | ghcr.io/ai-dock/stable-diffusion-webui-forge:latest-cuda |
 
@@ -38,28 +38,19 @@ FORGE_PASSWORD=  # a renseigner avant demarrage : compose refuse une valeur vide
 
 ### Arguments CLI
 
-Les arguments sont passes via `CLI_ARGS` dans docker-compose.yml:
-
-```yaml
-CLI_ARGS=--ui-settings-file config-turbo.json \
-         --api \
-         --api-log \
-         --listen \
-         --gradio-auth ${FORGE_USER}:${FORGE_PASSWORD} \
-         --gpu-device-id 1 \
-         --cuda-malloc \
-         --xformers
-```
+[Docker Compose](docker-compose.yml) définit `FORGE_ARGS`, que le
+[superviseur](scripts/supervisor-forge.sh) transmet à Forge. Il n’y a pas de
+fichier de réglages d’interface à créer pour ce lancement.
 
 | Argument | Description |
 |----------|-------------|
-| `--api` | Active l'API REST |
-| `--api-log` | Log des appels API |
-| `--listen` | Ecoute sur 0.0.0.0 |
-| `--gradio-auth` | Authentification Basic |
-| `--gpu-device-id 1` | Utilise la RTX 3080 Ti |
-| `--cuda-malloc` | Optimisation memoire CUDA |
-| `--xformers` | Acceleration attention |
+| `--api` | Active l’API REST |
+| `--api-log` | Journalise les appels API |
+| `--listen` | Écoute sur toutes les interfaces du conteneur ; Compose publie le port sur `127.0.0.1` côté hôte |
+| `--gradio-auth` | Protège l’interface Gradio, pas l’API REST |
+| `--gpu-device-id 0` | Sélectionne le GPU visible dans le conteneur |
+| `--xformers` | Accélère les calculs d’attention |
+| `--skip-install` | Ne réinstalle pas les dépendances au démarrage |
 
 ## Demarrage
 
@@ -74,8 +65,8 @@ docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml 
 ## Acces
 
 - **URL**: http://localhost:17861
-- **Auth**: admin / (mot de passe a definir dans .env — aucune valeur par defaut commitee)
-- **API**: http://localhost:17861/sdapi/v1/
+- **Interface Gradio** : utilisateur défini par `FORGE_USER` et mot de passe à renseigner dans `.env`.
+- **API REST** : http://localhost:17861/sdapi/v1/. L’authentification de l’API n’est pas encore configurée (suivi : [#31690](https://github.com/jsboige/CoursIA/issues/31690)). Conserver la publication sur `127.0.0.1` ; ne pas exposer cette API sur le réseau.
 
 ## Dockerfile Custom
 
@@ -122,7 +113,6 @@ nvidia-smi
 ### Exemple API
 
 ```python
-import os
 import requests
 
 url = "http://localhost:17861/sdapi/v1/txt2img"
@@ -134,7 +124,8 @@ payload = {
     "cfg_scale": 1.0  # Turbo = cfg 1
 }
 
-response = requests.post(url, json=payload, auth=("admin", os.environ["FORGE_PASSWORD"]))
+response = requests.post(url, json=payload, timeout=60)
+response.raise_for_status()
 ```
 
 ## Troubleshooting
@@ -173,9 +164,8 @@ FORGE_PORT=17862
 
 Verifier le mapping GPU:
 ```powershell
-# nvidia-smi GPU 0 = RTX 3080 Ti (device_id 1 pour Forge)
-# nvidia-smi GPU 1 = RTX 3090 (device_id 0 pour ComfyUI)
-nvidia-smi
+# Comparer les index de l’hôte à la réservation GPU dans docker-compose.yml.
+nvidia-smi --query-gpu=index,name,uuid --format=csv
 ```
 
 ## Performance

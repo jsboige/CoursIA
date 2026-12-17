@@ -29,7 +29,7 @@ LANE = "myia-ai-01:CoursIA-2"
 #: Le marqueur reel de #32029 (commentaire 7689176801, 14/12 05:57Z).
 MARQUEUR = (
     "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb, "
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb, "
     "scripts/notebook_tools/twin_pairs.d/sl-9-llm-symboliclearning/"
     "0008-2026-12-14-myia-po-2025-CoursIA.yaml "
     "-- correction Python partielle ; formulation C# reste signalee dans le fil.")

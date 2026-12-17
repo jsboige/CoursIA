@@ -147,6 +147,12 @@ def test_kendall_tau_inverse():
     assert kendall_tau_on_shared(src, rest) == 0.0
 
 
+def test_score_ordre_inverse_cinq_atomes_n_est_pas_kendall():
+    """Le nom historique ne designe pas un tau de Kendall normalise."""
+    source = ["a", "b", "c", "d", "e"]
+    assert abs(kendall_tau_on_shared(source, source[::-1]) - 0.2) < 1e-9
+
+
 def test_kendall_tau_partiellement_inverse():
     """Ordre partiellement inverse -> tau entre 0 et 1."""
     src = ["alpha", "beta", "gamma", "delta"]
