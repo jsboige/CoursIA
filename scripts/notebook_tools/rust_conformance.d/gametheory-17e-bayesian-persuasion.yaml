@@ -1,0 +1,404 @@
+- name: "GameTheory-17e Bayesian-Persuasion"
+  family: "GameTheory/GameTheory-17-MultiAgent-RL"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Rust.ipynb
+  measures:
+    - id: banniere_versions
+      description: "Cellule 4 : banniere de versions propre a Rust (crates highs et plotters)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le Python imprime les versions de numpy et de scipy, pas celles des crates Rust."
+        rust:
+          cell: 4
+          pattern: "(highs 2\\.4\\.0 \\(moteur HiGHS\\) \\| plotters 0\\.3\\.7)"
+          transform: "text"
+    - id: cellule_5
+      description: "Cellule 5 : sortie textuelle complete identique (trois priors, meilleures reponses, v(mu))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_14
+      description: "Cellule 14 : sortie textuelle complete identique (inventaire des trois instances)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_16
+      description: "Cellule 16 : sortie textuelle complete identique (procureur : reperes, signal optimal, posteriors)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_1_entete
+      description: "Cellule 19 : en-tete du message de l'exercice 1 (forme commune ; identifiants Rust ensuite)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(Exercice a completer : calculer )"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(Exercice a completer : calculer )"
+          transform: "text"
+    - id: cellule_21
+      description: "Cellule 21 : sortie textuelle complete identique (alignees : controle negatif)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_2_entete
+      description: "Cellule 24 : en-tete du message de l'exercice 2 (forme commune ; identifiant Rust ensuite)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(Exercice a completer : designer )"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(Exercice a completer : designer )"
+          transform: "text"
+    - id: trois_etats_reperes
+      description: "Cellule 26 : trois reperes de l'instance trois_etats (sans information 0, signal optimal 0.8, divulgation 0.3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(    sans information       : [0-9.]+[\\s\\S]*?    divulgation complete   : [0-9.]+)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(    sans information       : [0-9.]+[\\s\\S]*?    divulgation complete   : [0-9.]+)"
+          transform: "text"
+    - id: trois_etats_partitionnel
+      description: "Cellule 26 : verdict de partitionnalite du signal optimal (non)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(signal optimal partitionnel \\? \\w+)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(signal optimal partitionnel \\? \\w+)"
+          transform: "text"
+    - id: trois_etats_posterior_vendeur
+      description: "Cellule 26 : masse du message qui vend (posterior (5, 2, 1)/8, esperance 1.5000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "posterior \\[0\\.625\\s+0\\.25\\s+0\\.125\\] \\| masse (0\\.8000) \\| esperance 1\\.5000"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "posterior \\[0\\.625\\s+0\\.25\\s+0\\.125\\] \\| masse (0\\.8000) \\| esperance 1\\.5000"
+          transform: "text"
+    - id: trois_etats_posterior_abstention
+      description: "Cellule 26 : masse du message qui fait s'abstenir (posterior degeneree a l'etat bas)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "posterior \\[1\\. 0\\. 0\\.\\] \\| masse (0\\.2000) \\| esperance 1\\.0000"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "posterior \\[1\\. 0\\. 0\\.\\] \\| masse (0\\.2000) \\| esperance 1\\.0000"
+          transform: "text"
+    - id: trois_etats_seuil
+      description: "Cellule 26 : seuil d'achat du receveur (1.5000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "seuil d'achat du receveur : ([0-9.]+)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "seuil d'achat du receveur : ([0-9.]+)"
+          transform: "text"
+    - id: trois_etats_contrainte
+      description: "Cellule 26 : contrainte d'incitation saturee a l'optimum (True)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "contrainte d'incitation serree a l'optimum : (\\w+)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "contrainte d'incitation serree a l'optimum : (\\w+)"
+          transform: "text"
+    - id: conv_entete_et_resolutions_1_a_3
+      description: "Cellule 28 : en-tete de la table et resolutions 1 a 3 (grille 0.3, 0.6, 0.6 ; ecarts 0.5, 0.2, 0.2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(   N   points     grille   ecart au PL\\n   1        3   0\\.300000      0\\.500000\\n   2        6   0\\.600000      0\\.200000\\n   3       10   0\\.600000      0\\.200000\\n)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(   N   points     grille   ecart au PL\\n   1        3   0\\.300000      0\\.500000\\n   2        6   0\\.600000      0\\.200000\\n   3       10   0\\.600000      0\\.200000\\n)"
+          transform: "text"
+    - id: conv_ligne_5
+      description: "Cellule 28 : ligne de la resolution 5 (grille 0.666667, ecart 0.133333)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(   5       21   0\\.666667      0\\.133333\\n)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(   5       21   0\\.666667      0\\.133333\\n)"
+          transform: "text"
+    - id: conv_grille_N4
+      description: "Cellule 28 : grille de la resolution 4 (0.800000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(   4       15   0\\.800000)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(   4       15   0\\.800000)"
+          transform: "text"
+    - id: conv_ecart_N4
+      description: "Cellule 28 : ecart imprime a la resolution 4 (signe du zero : Python -0.000000, Rust 0.000000) ; ecart tolere 1e-12"
+      tolerance: 1e-12
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "   4       15   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
+          transform: "float"
+        rust:
+          cell: 28
+          pattern: "   4       15   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
+          transform: "float"
+    - id: conv_grille_N40
+      description: "Cellule 28 : grille de la resolution 40 (0.800000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(  40      861   0\\.800000)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(  40      861   0\\.800000)"
+          transform: "text"
+    - id: conv_ecart_N40
+      description: "Cellule 28 : ecart imprime a la resolution 40 (signe du zero : Python -0.000000, Rust 0.000000) ; ecart tolere 1e-12"
+      tolerance: 1e-12
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "  40      861   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
+          transform: "float"
+        rust:
+          cell: 28
+          pattern: "  40      861   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
+          transform: "float"
+    - id: conv_monotonie
+      description: "Cellule 28 : monotonie conditionnelle sur les six couples affiches et contre-exemple (4, 5)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Monotonie conditionnelle[\\s\\S]*?Contre-exemple mesure : 4 ne divise pas 5 -- 0\\.800000 puis 0\\.666667\\.)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(Monotonie conditionnelle[\\s\\S]*?Contre-exemple mesure : 4 ne divise pas 5 -- 0\\.800000 puis 0\\.666667\\.)"
+          transform: "text"
+    - id: conv_cloture_liste
+      description: "Cellule 28 : phrase de cloture de la table brute (une ligne commune ; la ligne suivante differe d'un mot, declare)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(La liste brute n'est donc pas monotone, et c'est un fait de structure :)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(La liste brute n'est donc pas monotone, et c'est un fait de structure :)"
+          transform: "text"
+    - id: conv_ancrage
+      description: "Cellule 28 : ancrage a la resolution 1 (divulgation complete 0.300000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Ancrage    : N=1  -> 0\\.300000 \\(sommets du simplexe = divulgation complete 0\\.300000\\))"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(Ancrage    : N=1  -> 0\\.300000 \\(sommets du simplexe = divulgation complete 0\\.300000\\))"
+          transform: "text"
+    - id: conv_convergence_valeur
+      description: "Cellule 28 : valeur de la grille a la resolution 40 (0.800000, programme lineaire 0.800000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Convergence: N=40 -> (0\\.800000) \\(programme lineaire 0\\.800000, ecart -?\\d\\.\\d{3}e[+-]\\d{2}\\)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "Convergence: N=40 -> (0\\.800000) \\(programme lineaire 0\\.800000, ecart -?\\d\\.\\d{3}e[+-]\\d{2}\\)"
+          transform: "text"
+    - id: conv_finale
+      description: "Cellule 28 : phrase de cloture sur l'approximation interieure"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Aucune resolution ne depasse[\\s\\S]*?l'approximation reste interieure\\.)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(Aucune resolution ne depasse[\\s\\S]*?l'approximation reste interieure\\.)"
+          transform: "text"
+    - id: exercice_3_entete
+      description: "Cellule 31 : en-tete du message de l'exercice 3 (forme commune ; identifiant Rust ensuite)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(Exercice a completer : mesurer )"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(Exercice a completer : mesurer )"
+          transform: "text"
+    - id: figure_donnees_panneau_gauche
+      description: "Cellule 32 : donnees du panneau gauche (posteriors, masses, corde au prior 0.30) et titre du panneau droit"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(Panneau gauche -- posteriors du signal optimal du procureur :\\n  posterior \\[1\\. 0\\.\\] \\| masse 0\\.4000 \\| v = 0\\.0000\\n  posterior \\[0\\.5 0\\.5\\] \\| masse 0\\.6000 \\| v = 1\\.0000\\n  la corde au prior 0\\.30 vaut 0\\.6000 \\(sans information : 0\\.0000\\)\\nPanneau droit -- resolution -> valeur :)"
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "(Panneau gauche -- posteriors du signal optimal du procureur :\\n  posterior \\[1\\. 0\\.\\] \\| masse 0\\.4000 \\| v = 0\\.0000\\n  posterior \\[0\\.5 0\\.5\\] \\| masse 0\\.6000 \\| v = 1\\.0000\\n  la corde au prior 0\\.30 vaut 0\\.6000 \\(sans information : 0\\.0000\\)\\nPanneau droit -- resolution -> valeur :)"
+          transform: "text"
+    - id: figure_lignes_N1_a_N3
+      description: "Cellule 32 : lignes N=1 a N=3 du panneau droit (0.3, 0.6, 0.6 ; ecarts 0.5, 0.2, 0.2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(  N=  1 \\(   3 points\\) -> 0\\.300000 \\(ecart 5\\.000e-01\\)\\n  N=  2 \\(   6 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n  N=  3 \\(  10 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n)"
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "(  N=  1 \\(   3 points\\) -> 0\\.300000 \\(ecart 5\\.000e-01\\)\\n  N=  2 \\(   6 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n  N=  3 \\(  10 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n)"
+          transform: "text"
+    - id: figure_ligne_N5
+      description: "Cellule 32 : ligne N=5 du panneau droit (0.666667, ecart 0.133333)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(  N=  5 \\(  21 points\\) -> 0\\.666667 \\(ecart 1\\.333e-01\\)\\n)"
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "(  N=  5 \\(  21 points\\) -> 0\\.666667 \\(ecart 1\\.333e-01\\)\\n)"
+          transform: "text"
+    - id: figure_valeur_N4
+      description: "Cellule 32 : valeur tracee a N=4 (0.800000, egale au programme lineaire)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "  N=  4 \\(  15 points\\) -> (0\\.800000) \\(ecart "
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "  N=  4 \\(  15 points\\) -> (0\\.800000) \\(ecart "
+          transform: "text"
+    - id: figure_valeur_N40
+      description: "Cellule 32 : valeur tracee a N=40 (0.800000)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "  N= 40 \\( 861 points\\) -> (0\\.800000) \\(ecart "
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "  N= 40 \\( 861 points\\) -> (0\\.800000) \\(ecart "
+          transform: "text"
+    - id: figure_legendes
+      description: "Cellule 32 : titres et legendes de la figure plotters, imprimes en texte (sans police dans le SVG)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le Python rend une figure PNG matplotlib dont titres et legendes sont dans l'image."
+        rust:
+          cell: 32
+          pattern: "(Figure, panneau gauche -- Procureur : [^\\n]+\\n  légende : marche bleu foncé[^\\n]+\\nFigure, panneau droit -- Trois etats : [^\\n]+\\n  légende : trait bleu foncé[^\\n]+)"
+          transform: "text"
