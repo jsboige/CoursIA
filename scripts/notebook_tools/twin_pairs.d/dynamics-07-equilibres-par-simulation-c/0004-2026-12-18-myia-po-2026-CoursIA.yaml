@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: afc3b08e2c38bcc101f2b40cf60ccd6bc7c45b50
+csharp_sha: a481c0665080b4e077c45f9784cf715094bd6f69
+content_python_sha: 091af716a3ed0f52b5799535de11f1fb9b0623b5bc5ec2f7bcb6728453492f1f
+content_csharp_sha: b8f973c71d98799a19e39f8de74d32e6c130ff90fb2319beaf5d2f43eb0fc12e
+rust_sha: bdbfe451ff553a2e8f06c377a8eb534725885a99
+content_rust_sha: f425f5e9aa97ae3e07bb768fc7f958d922bbd9b241f7995e532c99ba3a782a9d
+reason: 'Rescelage apres le squash de #32711 (59679bb61b) : l''attestation 0003 attestait
+  le Python de la branche (0668d962), sans le lien de navigation vers le jumeau Rust
+  apporte par #32698 ; le Python de main (afc3b08e) est l''union des deux changements
+  attestes -- cellule 0 (lien de navigation, attestation 0002) et cellule 25 (prose
+  alignee sur le code, attestation 0003). Audit : 0002 -> main ne differe qu''en cellule
+  25, 0003 -> main qu''en cellule 0, cellules de code, execution_count et sorties
+  identiques. C# (a481c066) et Rust (bdbfe451) inchanges depuis 0002 ; l''attestation
+  couvre les trois cotes.'
+audit_kind: manual
