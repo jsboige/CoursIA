@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA-2
+python_sha: 9bc3c1cc54ba5fcaa299c511eade5819263400c0
+csharp_sha: edfba32ff73c2529d8be382509ff9a12a212c2df
+content_python_sha: f03b73e0f786a2c75b408e5827103a167276d3c1ed69bed1e7ef9bd5636b474f
+content_csharp_sha: 40bb26eb84161705126696c1d37fd5b7e959bee39829b848724d76e9ea20d8f6
+reason: Python relu apres re-execution complete sur noyau python3 frais (13 cellules,
+  sequence 1..13, 0 erreur, comptes/types de sorties et IDs identiques au backup)
+  ; C# relu (12 cellules, 1..12, 0 erreur, kernel .net-csharp, inchange depuis l'audit
+  2026-12-13). Asymetrie = triptyque Python seul (#29869), declaree dans known_differences.
+audit_kind: manual
