@@ -1,7 +1,7 @@
 - name: "RL-06c PPO Depuis Zero"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "TorchSharp CPU 0.107.0 fournit réseaux, autograd et Adam réels ; CartPole natif est vérifié contre Gymnasium via PythonNetLoader et pythonnet."

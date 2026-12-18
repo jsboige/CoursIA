@@ -1,7 +1,7 @@
 - name: "RL-06b Actor Critic"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-06b-Actor-Critic-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "TorchSharp CPU 0.107.0 fournit autograd et Adam réels ; CartPole natif est comparé à Gymnasium réel via PythonNetLoader et pythonnet."

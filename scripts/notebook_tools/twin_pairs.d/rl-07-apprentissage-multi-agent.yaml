@@ -1,7 +1,7 @@
 - name: RL-07 Apprentissage Multi Agent
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-07-Apprentissage-Multi-Agent-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le cahier des charges exige la BCL. Le moteur C# reproduit les règles du morpion, le masque et l’encodage par joueur vérifiés contre PettingZoo 1.28.0 ; il exécute la mise à jour terminale de l’IQL du carnet source."

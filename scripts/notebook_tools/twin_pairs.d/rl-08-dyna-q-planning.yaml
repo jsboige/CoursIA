@@ -1,7 +1,7 @@
 - name: "RL-08 Dyna-Q Planning"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-08-Dyna-Q-Planification-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux côtés sont des implémentations pédagogiques tabulaires from-scratch : le contenu source n'invoque ni Gym/SB3 ni moteur RL Python, et l'objectif est d'enseigner le modèle, Dyna-Q, Dyna-Q+ et les rollouts. Le jumeau C# emploie le BCL .NET 9 (tableaux, dictionnaires, générateur aléatoire, PriorityQueue dans l'exercice, SVG inline) ; aucun moteur externe pertinent n'est omis. parity_level semantic : mêmes concepts et expériences, implémentations idiomatiques différentes."

@@ -1,7 +1,7 @@
 - name: "RL-03 Experience Replay HER"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le pont pythonnet (PythonEngine 3.1.0) fait tourner le vrai code Gymnasium / Stable-Baselines3 / matplotlib du cote Python ; C# relit les valeurs, la figure (SVG) et les sorties. Les cellules de valeurs (anneau, mini-experience, structure parking, eval SAC/DDPG, round-trip buffer) portent des assertions levantes : tirages seedes 42, reproductibles a l'identique ou par borne declaree."

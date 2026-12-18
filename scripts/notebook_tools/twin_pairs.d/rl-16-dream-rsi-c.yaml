@@ -1,7 +1,7 @@
 - name: "RL-16-Dream-RSI C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-16-Dream-RSI-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets sont solver-free by design : aucun des deux côtés n'invoque de moteur externe. Imports mesurés le 2026-11-26 (myia-po-2028:claudish) — côté Python : math, random, dataclasses et matplotlib.pyplot pour la figure seule ; côté C# : six using System.*, aucune directive #r, aucun NuGet. La cellule 0 du carnet Python déclare reproduire le mécanisme, et non les benchmarks, en pur Python standard, sans LLM ni GPU : le sujet est écrit à la main de part et d'autre, avec des API idiomatiques différentes, d'où semantic et non native-both. Aucune asymétrie de machinerie à corriger."

@@ -1,7 +1,7 @@
 - name: "RL-13-Curiosite-RND C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le cahier des charges (#30790) demande un jumeau sur la seule BCL, sans NuGet, sans reseau et sans acces au compendium prive ; or le carnet Python s'appuie sur torch pour ses trois briques (couche dense, perceptron multicouche, Adam, erreur quadratique moyenne). Le cote C# n'omet donc aucun moteur disponible : il n'en existe pas dans la BCL. Les quatre briques sont reimplementees formule par formule (produit matriciel, biais, ReLU, descente Adam avec moments, erreur quadratique moyenne et sa derive), et la formule reimplementee est ecrite dans le carnet a cote du code. Aucune quantite n'est remplacee par une sortie de repli : les grandeurs que la source affiche sont reproduites par le jumeau (0,100 / 0,964 / 96 % en partie B, avec assertions executables) ou mesurees sur des invariants declares quand la source tire au hasard (partie A). parity_level semantic : meme contenu conceptuel, meme protocole, API idiomatiques differentes (torch d'un cote, tableaux et boucles explicites de l'autre)."

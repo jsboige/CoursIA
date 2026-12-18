@@ -1,7 +1,7 @@
 - name: RL-20 Capstone Post-Training
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |

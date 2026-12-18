@@ -1,7 +1,7 @@
 - name: RLPT-00 Reward Model Bradley Terry
-  family: RL/PostTraining
-  python: MyIA.AI.Notebooks/RL/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/PostTraining
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: 'PyTorch et TorchSharp-cpu 0.107.0 exécutent réellement embedding, autograd et Adam CPU ; la génération des paires et la perte Bradley–Terry sont le contenu pédagogique.'
