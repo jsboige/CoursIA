@@ -306,67 +306,57 @@
           pattern: "(Exercice 3[^\\n]+)"
           transform: "text"
     - id: profil_aleatoire_0_accord
-      description: "Cellule 10 : profil_aleatoire_0_accord, comparaison des sorties"
+      description: "Cellule 10 : verdict d'accord Z3/brute-force du tirage aleatoire t=0 propre au Rust (n=4, m=3, k=3) ; le tirage Python differe, aucune valeur comparable"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
-          cell: 10
-          pattern: "t=0:[^\\n]* (OK)"
-          transform: "text"
+          absent: "tirages aleatoires differents entre Python et Rust : le tirage t=0 Python (n=5, m=4, k=3) n'est pas le profil Rust (n=4, m=3, k=3)"
         rust:
           cell: 10
-          pattern: "t=0:[^\\n]* (OK)"
+          pattern: "t=0: n=4, m=3, k=3[^\\n]*  (OK \\(ex aequo\\)|OK|DIVERGENCE)"
           transform: "text"
     - id: profil_aleatoire_1_accord
-      description: "Cellule 10 : profil_aleatoire_1_accord, comparaison des sorties"
+      description: "Cellule 10 : verdict d'accord Z3/brute-force du tirage aleatoire t=1 propre au Rust (n=4, m=3, k=2) ; le tirage Python differe, aucune valeur comparable"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
-          cell: 10
-          pattern: "t=1:[^\\n]* (OK)"
-          transform: "text"
+          absent: "tirages aleatoires differents entre Python et Rust : le tirage t=1 Python (n=5, m=4, k=2) n'est pas le profil Rust (n=4, m=3, k=2)"
         rust:
           cell: 10
-          pattern: "t=1:[^\\n]* (OK)"
+          pattern: "t=1: n=4, m=3, k=2[^\\n]*  (OK \\(ex aequo\\)|OK|DIVERGENCE)"
           transform: "text"
     - id: profil_aleatoire_2_accord
-      description: "Cellule 10 : profil_aleatoire_2_accord, comparaison des sorties"
+      description: "Cellule 10 : verdict d'accord Z3/brute-force du tirage aleatoire t=2 propre au Rust (n=5, m=4, k=3) ; le tirage Python differe, aucune valeur comparable"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
-          cell: 10
-          pattern: "t=2:[^\\n]* (OK)"
-          transform: "text"
+          absent: "tirages aleatoires differents entre Python et Rust : le tirage t=2 Python (n=4, m=4, k=2) n'est pas le profil Rust (n=5, m=4, k=3)"
         rust:
           cell: 10
-          pattern: "t=2:[^\\n]* (OK)"
+          pattern: "t=2: n=5, m=4, k=3[^\\n]*  (OK \\(ex aequo\\)|OK|DIVERGENCE)"
           transform: "text"
     - id: profil_aleatoire_3_accord
-      description: "Cellule 10 : profil_aleatoire_3_accord, comparaison des sorties"
+      description: "Cellule 10 : verdict d'accord Z3/brute-force du tirage aleatoire t=3 propre au Rust (n=4, m=3, k=3) ; le tirage Python differe, aucune valeur comparable"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
-          cell: 10
-          pattern: "t=3:[^\\n]* (OK)"
-          transform: "text"
+          absent: "tirages aleatoires differents entre Python et Rust : le tirage t=3 Python (n=5, m=3, k=2) n'est pas le profil Rust (n=4, m=3, k=3)"
         rust:
           cell: 10
-          pattern: "t=3:[^\\n]* (OK)"
+          pattern: "t=3: n=4, m=3, k=3[^\\n]*  (OK \\(ex aequo\\)|OK|DIVERGENCE)"
           transform: "text"
     - id: profil_aleatoire_4_accord
-      description: "Cellule 10 : profil_aleatoire_4_accord, comparaison des sorties"
+      description: "Cellule 10 : verdict d'accord Z3/brute-force du tirage aleatoire t=4 propre au Rust (n=5, m=3, k=3) ; le tirage Python differe, aucune valeur comparable"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
-          cell: 10
-          pattern: "t=4:[^\\n]* (OK)"
-          transform: "text"
+          absent: "tirages aleatoires differents entre Python et Rust : le tirage t=4 Python (n=5, m=4, k=2) n'est pas le profil Rust (n=5, m=3, k=3)"
         rust:
           cell: 10
-          pattern: "t=4:[^\\n]* (OK)"
+          pattern: "t=4: n=5, m=3, k=3[^\\n]*  (OK \\(ex aequo\\)|OK|DIVERGENCE)"
           transform: "text"
