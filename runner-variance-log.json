@@ -96,6 +96,47 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-18T00:58:54.927817Z",
+   "runners": {
+    "myia-ai-01-wsl-2": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
+       "duration_minutes": 15.3,
+       "pool_median_minutes": 2.08,
+       "ratio": 7.34,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-3": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity audit (#8057)",
+       "duration_minutes": 6.87,
+       "pool_median_minutes": 2.2,
+       "ratio": 3.12,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "GitHub Actions 1001222288": {
+     "host": null,
+     "slow": [
+      {
+       "job": "CodeQL :: Analyze (python)",
+       "duration_minutes": 13.5,
+       "pool_median_minutes": 4.3,
+       "ratio": 3.14,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
