@@ -52,7 +52,7 @@ from typing import Iterable, List, Optional, Tuple
 # Shared rename probe (#24068): a notebook staged as a pure rename was only
 # MOVED, so the cells it carries pre-date the move -- a consolidation-by-move
 # must not be blamed for a parse error it did not introduce. Same family as
-# #24039 (scripts/check_subprocess_encoding.py).
+# #24039 (scripts/ci/check_subprocess_encoding.py).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # T3-c (#25366) : probe git_index_renames reloge dans scripts/audit/.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))

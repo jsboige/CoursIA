@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -372,12 +372,19 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 
 **Les trois kernelspecs WSL ne sont pas mesurables par lancement au budget de l'organe** — deux `timeout` à l'étape `readiness` et un `startup_error`, **identiques à 60 s et à 180 s** : ce n'est pas un budget trop court. WSL lui-même est sain (`wsl -l -v` → `Ubuntu Running 2`), `ipykernel 7.4.0` est présent dans les deux venvs, et l'interpréteur déclaré répond quand on l'invoque directement — c'est donc l'amorçage du noyau à travers `wsl.exe` qui échoue, pas l'environnement. **Cause non établie ici** : l'hypothèse la plus probable est le chemin du fichier de connexion (une forme Windows que la distribution ne peut pas ouvrir), les deux noyaux lean la contournant par un script d'enrobage (`/home/jesse/.lean4-kernel-wrapper.py`) que `python3-wsl` n'a pas. Les tuples publiés ci-dessus pour ces trois lignes viennent d'un appel direct de l'interpréteur déclaré, **pas** d'un lancement de noyau — ils disent l'environnement, pas la santé du noyau.
 
-### MYIA-PO-2024 (mesuré 2026-11-14T02:30Z, re-mesuré 2026-11-14T04:02Z après réparation des enregs morts — heure UTC, celle du commit `f9a38a6f878` qui porte la fermeture des 5 pointeurs morts ; l'heure portée avant était l'heure locale +01:00 suffixée `Z` — rangée d'origine : #24883, commentaire `6870260888`)
+### MYIA-PO-2024 (re-mesuré 2026-12-16T07:24Z par `measure_kernels_runtime.py`, 37 kernelspecs ; relevé d'origine 2026-11-14T02:30Z, re-mesuré 2026-11-14T04:02Z après réparation des enregs morts — heure UTC, celle du commit `f9a38a6f878` qui porte la fermeture des 5 pointeurs morts ; l'heure portée avant était l'heure locale +01:00 suffixée `Z` — rangée d'origine : #24883, commentaire `6870260888`)
 
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
 | `.net-csharp{,-r9,-r10,-r10-canon,-r11,-stdio}` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | dotnet-interactive |
+| `rust` (apparu après le 14/11) | non-Python (evcxr) | - | `%USERPROFILE%/.cargo/bin/evcxr_jupyter.exe` |
 | `python3` / `python3-lean` / `mcp-jupyter` / `global-3.13` / `coursia-py313-argu` | 3.13.16 | 2.4.2 | `%USERPROFILE%/AppData/Local/Programs/Python/Python313/python.exe` |
+| `py310-gpu` (apparu après le 14/11) | **3.13.16** | 2.4.2 | `D:/Dev/venvs/py310-gpu/Scripts/python.exe` — **le nom annonce 3.10, le noyau lance 3.13.16** |
+| `audiogen-py310` (apparu après le 14/11) | 3.10.18 | 2.2.6 | `D:/Dev/CoursIA/.venvs/audiogen/Scripts/python.exe` — venv logé dans le checkout d'un **autre workspace** (`D:/Dev/CoursIA`), même classe que les pointeurs `search313` / `python313-tweety` d'ai-01 (voir « Résiduel de la classe ») |
+| `arviz110` / `coursia-arviz110` (apparus après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6-arviz110/Scripts/python.exe` (deux noms, un exécutable) |
+| `coursia-pymc632` (apparu après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6/Scripts/python.exe` |
+| `rl-grpo` (apparu après le 14/11) | 3.13.16 | 2.5.3 | `D:/Dev/venvs/rl-grpo/Scripts/python.exe` |
+| `clipspy-31476` (apparu après le 14/11) | 3.13.16 | **absent** | `D:/Dev/venvs/clipspy-31476/Scripts/python.exe` — le noyau démarre, `import numpy` échoue (`numpy_status: absent`) |
 | `py31315` | 3.13.16 | 2.5.4 | `%USERPROFILE%/.venvs/py31315/Scripts/python.exe` |
 | `sheetsage2-gpu` | 3.13.16 | 2.5.3 | `D:/Dev/venvs/sheetsage2-gpu/Scripts/python.exe` |
 | `ict-py313` | 3.13.7 | 2.5.4 | `D:/Dev/venvs/ict-py3137/Scripts/python.exe` |
@@ -390,9 +397,28 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 | `ft03-gpu` | 3.13.16 | 2.4.2 | `D:/Dev/venvs/ft03-gpu/Scripts/python.exe` — **reconstruit le 14/11** (torch 2.14.0+cu126 CUDA True, transformers 5.15.1, peft 0.20.0, datasets 5.0.1, pillow) ; **noyau lancé et dépendances importées** |
 | `mert2-gpu` | 3.13.16 | 2.5.4 | `D:/Dev/venvs/mert2-gpu/Scripts/python.exe` — **reconstruit le 14/11** (torch 2.6.0+cu126, torchaudio 2.6.0+cu126, transformers 4.53.2, soundfile, scikit-learn, scipy) + `ipykernel` ; **noyau lancé et dépendances importées** |
 | `difflogic-sl12` | 3.13.16 | 2.4.2 | `D:/Dev/venvs/difflogic-sl12/Scripts/python.exe` — **reconstruit le 14/11** ; **noyau lancé, `difflogic.LogicLayer` forward CUDA avec autograd vérifié** |
-| `lean4-wsl` / `python3-wsl` / `python3-wsl-swipl` / `python3-sc16-concrete-wsl` | non-Python (wsl) | - | `wsl.exe` |
+| `lean4-wsl` / `python3-wsl` / `python3-wsl-swipl` / `python3-sc16-concrete-wsl` | non-Python (wsl) au 14/11 ; **interpréteurs sondés le 16/12, voir ci-dessous** | - | `wsl.exe -d Ubuntu -- …` |
+
+**Les quatre noyaux WSL, sondés le 16/12.** Le relevé du 14/11 les rangeait en « non-Python (wsl) » sans les lancer. Le 16/12, l'organe les lance (`--timeout 90`) : **aucun ne devient prêt** — `python3-wsl` et `python3-sc16-concrete-wsl` en `timeout` de readiness, `lean4-wsl` et `python3-wsl-swipl` en `startup_error`. Relancés seuls à `--timeout 240` (2026-12-16T07:32Z), ils rendent **les mêmes quatre statuts** : ce n'est pas une lenteur de démarrage. Les **interpréteurs** derrière eux répondent pourtant, appelés directement par `wsl -d Ubuntu -- <python> -c …` (la sonde de ce document) :
+
+| Kernelspec | Interpréteur (WSL) | Python | numpy |
+|---|---|---|---|
+| `python3-wsl` | `~/.python3-wsl-venv/bin/python` | 3.12.3 | 2.5.2 |
+| `python3-wsl-swipl` | enveloppe `sh` qui traduit le chemin du fichier de connexion Windows en `/mnt/<lecteur>/…` puis lance l'ipykernel du même venv `.python3-wsl-venv`, `PATH` préfixé par `~/.swipl-bin` | 3.12.3 | 2.5.2 |
+| `python3-sc16-concrete-wsl` | `~/.sc16-fhe-venv/bin/python` | 3.12.3 | 1.26.4 |
+| `lean4-wsl` | `~/.lean4-venv/bin/python3` (lien vers `/usr/bin/python3`) | 3.12.3 | **absent** (`ModuleNotFoundError`) |
+
+Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `python3-sc16-concrete-wsl` passent `{connection_file}` tel quel, chemin Windows, à un processus Linux ; seule l'enveloppe swipl le traduit. C'est la cause probable du timeout, **non vérifiée** ici ; l'échec de l'enveloppe swipl elle-même reste à diagnostiquer.
 
 **Canon de re-exécution po-2024** : `python3` → **(3.13.16, numpy 2.4.2)**, `%USERPROFILE%/AppData/Local/Programs/Python/Python313`.
+
+**Re-mesure du 16/12 (32 jours après le relevé d'origine)** : `python scripts/notebook_tools/measure_kernels_runtime.py --timeout 90 --output <scratch>` rend **37 kernelspecs**, avec 24 `ok`, 9 `not_python`, 2 `startup_error` et 2 `timeout` (les quatre WSL). Elle établit cinq faits.
+
+1. **Aucun tuple ne bouge.** Les enregs Python déjà présents le 14/11 rendent le même `(python, numpy)` et le même exécutable, canon compris ; les trois enregs reconstruits le 14/11 (`ft03-gpu`, `mert2-gpu`, `difflogic-sl12`) se lancent toujours.
+2. **La dérive vient d'ajouts.** On compte 8 enregs de plus (29 → 37) : `arviz110`, `coursia-arviz110`, `coursia-pymc632`, `audiogen-py310`, `clipspy-31476`, `py310-gpu`, `rl-grpo` et `rust`. Aucun n'a été retiré ni repointé.
+3. **Un nom ment sur sa version.** `py310-gpu` lance **3.13.16**. Un carnet qui choisirait ce noyau pour obtenir un 3.10 ne l'obtiendrait pas.
+4. **Un enreg dépend d'un autre workspace.** `audiogen-py310` pointe dans le checkout `D:/Dev/CoursIA`. Le noyau vit tant que ce checkout garde son `.venvs/`.
+5. **Un enreg démarre sans numpy.** C'est le cas de `clipspy-31476`. Ce n'est pas un défaut si son carnet n'importe pas numpy ; ce relevé ne l'a pas vérifié.
 
 **Preuve d'exécution, pas seulement de lancement** — les cellules **3** (résolution d'env), **5** (construction du modèle aux dimensions du carnet) et **6** (forward réel) de `SL-12-DifferentiableLogicGateNetworks-Python` s'exécutent **sans erreur** dans l'enreg reconstruit : `difflogic : fork vendor chargé | Python 3.13.16 | PyTorch 2.14.0+cu126 | CUDA dispo : True | Execution : cpu (snapshot reproductible) | Graine : 42 | Algorithmes : deterministes`, puis `DEVICE : cpu | Implementation : python (pure PyTorch, reference CPU) | Modele difflogic : 96 000 parametres`, puis `Logits shape : (100, 10) (attendu : (100, 10)) | OK -- forward pass difflogic fonctionne`. C'est le **carnet lui-même** qui valide son env, pas une sonde exterior. (Cellules 8+ hors périmètre de cette preuve : téléchargement MNIST et campagne de 2 000 itérations.)
 
@@ -400,7 +426,7 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 
 **Classe #23997 re-attestée sur ce siège après les réparations (14/11 05:17Z)** — le prédicat de l'issue (aucun `argv[0]` sous un répertoire temporaire) est **distinct** de la classe des 5 pointeurs morts hors `%TEMP%` refermés ci-dessus, et il est **revérifié séparément** : `python scripts/notebook_tools/check_kernelspec_temp_paths.py --check-exists` rend `29 kernelspec(s) mesure(s), 1 racine(s) temporaire(s)` puis `CLEAN : aucun interpreteur sous un chemin temporaire` (rc 0) ; en JSON, `{"kernels": 29, "temp_roots": ["c:\\users\\jsboi\\appdata\\local\\temp"], "offenders": [], "verdict": "CLEAN"}` — **0 `argv[0]` sous `%TEMP%`** et **0 interpréteur absolu mort**. Les quatre enregs `wsl` (`lean4-wsl`, `python3-wsl`, `python3-wsl-swipl`, `python3-sc16-concrete-wsl`) portent `argv[0] = "wsl.exe"` : c'est une **commande nue** résolue par `PATH`, que l'organe exclut par construction (il ne mesure que les `argv[0]` **absolus**) — ce n'est donc pas un pointeur mort, et le signaler comme tel serait un faux positif.
 
-**`difflogic` n'est PAS « GPU-only » pour la copie du dépôt — le fork vendored l'est.** Le paquet PyPI `difflogic` 0.1.0 déclare `CUDAExtension` inconditionnellement et importe `difflogic_cuda` sans garde : son installation exige un **CUDA Toolkit assorti au torch** (13.3 installé ici, mais les wheels torch cp313 existent en cu126/cu128/cu130 — **pas de cu133**), et son import échoue sans l'extension. La copie **vendored** `SymbolicAI/SymbolicLearning/vendor/difflogic/` corrige cela : `setup.py` ne construit `CUDAExtension` que si le **major** de `nvcc` égale celui de `torch.version.cuda`, et `difflogic.py` garde l'import de `difflogic_cuda` sous `try/except ImportError`. Conséquence mesurée : avec torch cu126 (major 12) face à nvcc 13.3 (major 13), **l'extension est sautée et l'implémentation `python` (PyTorch pur) est la seule disponible** — ce qui est exactement le mode du snapshot commité de `SL-12` (`IMPL = "python"`). Le carnet n'exige donc **ni CUDA Toolkit-matching ni GPU** pour sa ré-exécution ; réinstaller le **fork vendored** (et non le paquet PyPI) suffit. Le mismatch de **major** est le seul bloquant de compilation (`torch/utils/cpp_extension.py` : major différent → `RuntimeError`, minor différent → simple avertissement).
+**`difflogic` n'est PAS « GPU-only » pour la copie du dépôt — le fork vendored l'est.** Le paquet PyPI `difflogic` 0.1.0 déclare `CUDAExtension` inconditionnellement et importe `difflogic_cuda` sans garde : son installation exige un **CUDA Toolkit assorti au torch** (13.3 installé ici, mais les wheels torch cp313 existent en cu126/cu128/cu130 — **pas de cu133**), et son import échoue sans l'extension. La copie **vendored** `ML/ApprentissageSymbolique/vendor/difflogic/` corrige cela : `setup.py` ne construit `CUDAExtension` que si le **major** de `nvcc` égale celui de `torch.version.cuda`, et `difflogic.py` garde l'import de `difflogic_cuda` sous `try/except ImportError`. Conséquence mesurée : avec torch cu126 (major 12) face à nvcc 13.3 (major 13), **l'extension est sautée et l'implémentation `python` (PyTorch pur) est la seule disponible** — ce qui est exactement le mode du snapshot commité de `SL-12` (`IMPL = "python"`). Le carnet n'exige donc **ni CUDA Toolkit-matching ni GPU** pour sa ré-exécution ; réinstaller le **fork vendored** (et non le paquet PyPI) suffit. Le mismatch de **major** est le seul bloquant de compilation (`torch/utils/cpp_extension.py` : major différent → `RuntimeError`, minor différent → simple avertissement).
 
 ### MYIA-PO-2027 (mesuré 2026-11-17T10:45Z — rangée d'origine : #24883, commentaire `6945968196`)
 
