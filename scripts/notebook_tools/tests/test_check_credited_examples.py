@@ -307,12 +307,12 @@ def test_exemption_title_with_inner_colon_sk08():
     Le dernier ``:`` sépare TITLE de REASON ; les ``:`` internes restent dans TITLE.
     Avant le fix, le titre etait tronqué a ``guidé 1``."""
     body = (
-        "exemples-loss: section assumee -- 08-SemanticKernel-MCP.ipynb "
+        "exemples-loss: section assumee -- SemanticKernel-08-MCP-Python.ipynb "
         "section: guidé 1 : Analyseur de capacites MCP : refonte, déplacement daté"
     )
     out = _exemption_markers(body)
     assert len(out) == 1
-    assert out[0]["notebook"] == "08-SemanticKernel-MCP.ipynb"
+    assert out[0]["notebook"] == "SemanticKernel-08-MCP-Python.ipynb"
     assert out[0]["title"] == "guidé 1 : Analyseur de capacites MCP"
     assert out[0]["reason"] == "refonte, déplacement daté"
 
