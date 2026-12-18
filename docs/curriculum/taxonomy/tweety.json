@@ -460,6 +460,102 @@
       "prerequisites": [
         "6b5ae72c-f5f9-4ba5-8964-70d8ccbcbc45"
       ]
+    },
+    {
+      "id": "6c6cf3ab-550d-42ea-81c6-b621f3e23dee",
+      "path": "symbolicai/dimacs-cnf",
+      "decimal_path": "22",
+      "depth": 0,
+      "label_fr": "Format DIMACS CNF",
+      "label_en": "DIMACS CNF format",
+      "definition_fr": "Format textuel standard pour encoder une formule en forme normale conjonctive, avec une ligne d’en-tête décrivant variables et clauses puis une clause par ligne.",
+      "definition_en": "A standard text format for encoding a conjunctive-normal-form formula, with a header describing variables and clauses followed by one clause per line.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
+          "cell_id": "8b5790f8"
+        }
+      ],
+      "prerequisites": [
+        "cec77fda-3494-4baa-9b08-18e0bca09bdb"
+      ]
+    },
+    {
+      "id": "b43abd13-3562-481e-a2e3-601475a06fc6",
+      "path": "symbolicai/tbox",
+      "decimal_path": "23",
+      "depth": 0,
+      "label_fr": "Boîte terminologique (TBox)",
+      "label_en": "Terminological box (TBox)",
+      "definition_fr": "Ensemble d’axiomes terminologiques qui expriment les relations entre concepts et rôles d’une base de connaissances en logique de description.",
+      "definition_en": "A set of terminological axioms expressing relations between concepts and roles in a description-logic knowledge base.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
+          "cell_id": "249053cb"
+        }
+      ],
+      "prerequisites": [
+        "d521f2cd-8071-4d48-be5d-123e110f82f7"
+      ]
+    },
+    {
+      "id": "9fb07761-d9bd-494f-a6bf-3327aadeeaef",
+      "path": "symbolicai/incision-function",
+      "decimal_path": "24",
+      "depth": 0,
+      "label_fr": "Fonction d’incision",
+      "label_en": "Incision function",
+      "definition_fr": "Fonction qui choisit au moins une formule dans chaque sous-ensemble inconsistant minimal afin de les retirer lors d’une contraction de croyances.",
+      "definition_en": "A function that selects at least one formula from each minimal inconsistent subset for removal during belief contraction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "5bd4c0d4"
+        }
+      ],
+      "prerequisites": [
+        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed",
+        "87dd3f37-2068-42ff-b2fa-f44750b4e96d"
+      ]
+    },
+    {
+      "id": "0fedaefb-d3ca-423f-8c08-731c06e9bc3c",
+      "path": "symbolicai/epistemic-entrenchment",
+      "decimal_path": "25",
+      "depth": 0,
+      "label_fr": "Enracinement épistémique",
+      "label_en": "Epistemic entrenchment",
+      "definition_fr": "Relation de préordre qui classe les croyances selon leur résistance à la révision ou à la contraction.",
+      "definition_en": "A preorder ranking beliefs by their resistance to revision or contraction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "5bd4c0d4"
+        }
+      ],
+      "prerequisites": [
+        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed"
+      ]
+    },
+    {
+      "id": "dc9516b1-d05d-42c0-9ada-25d941406ccf",
+      "path": "symbolicai/deductive-argumentation",
+      "decimal_path": "26",
+      "depth": 0,
+      "label_fr": "Argumentation déductive quantitative",
+      "label_en": "Quantitative deductive argumentation",
+      "definition_fr": "Méthode qui construit des arguments à partir de supports minimaux cohérents et évalue les conclusions impliquées par ces supports.",
+      "definition_en": "A method that builds arguments from minimal consistent supports and evaluates the conclusions entailed by those supports.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
+          "cell_id": "06de9718"
+        }
+      ],
+      "prerequisites": [
+        "b148be75-2e31-454a-84d0-5410b8119f14"
+      ]
     }
   ]
 }
