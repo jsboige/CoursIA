@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: fb59e8eb6beb3de2e4316c5b85c76319fa0be304
+csharp_sha: f97ad18aff0b00b5148a098ca2879bc74a91463e
+content_python_sha: 5d7f8782c3778cf7d59eb2f5fe228be88c0818597067ecaa2b1acd11450fe8b2
+content_csharp_sha: 0d795568f9818eaadfe6779aef90763d1b94b81c41c117233dcafadce66e2e96
+rust_sha: b768de15c4a28cae75fb3d5107fed80fe306234e
+content_rust_sha: e0474c11c8a8577060389ef473052749f8c7d0bc2ad61c9f22366aae920cdb38
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Coalitions-02-Assistance-Games-Rust.ipynb,
+  kernel evcxr, 19 cellules, 8 de code, execute de bout en bout (0 erreur). Séquences
+  Python citées et oracle recalculé ; les générateurs diffèrent. Les valeurs aléatoires
+  sont comparées avec une tolérance et les écarts de présentation sont déclarés. Cote
+  Python : seul le lien jumeau Rust de la navigation est ajoute (markdown seul, 0
+  cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured
