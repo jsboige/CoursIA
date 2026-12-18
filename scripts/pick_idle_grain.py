@@ -6930,12 +6930,24 @@ def _enrich_probe_with_workflow_runs(probe: dict | None,
     d'illisibilite, jamais sur absence d'observation. C'est le sens de la
     regle : un instrument de plus ne doit jamais elargir la classe
     `infra_rerun` sans preuve.
+
+    L'effet SUR LE PICKER, dit sans euphemisme (reserve du coordinateur du
+    2026-12-17 07:32Z) : quand l'organe rend un motif, ce motif est un
+    ROUGE PROUVE de `main`, et le picker le propage aux checks qu'il nomme --
+    `red_keys`, donc la classe `base` (heritage), **jamais** `infra_rerun`.
+    Avant correction, le motif du grain du CHECK-RUN ne se propageait a
+    aucun check (il nomme le check, pas le `display_name` du workflow) : la
+    jambe rouge partait en `infra_rerun`, c'est-a-dire « vert corrobore »
+    sur un `main` rouge -- la lane etait envoyee rejouer un rouge reel, et le
+    rouge revenait au tour suivant. Le picker ne *decide* rien ici : il
+    TRANSPORTE le verdict de l'organe ; c'est l'organe qui lit la couleur.
     """
     if probe is None:
         return None
     try:
         from ci.merge_dwell import (_main_red_motif, MAIN_RED_WORKFLOWS,
                                     MAIN_VERDICT_CONCLUSIONS,
+                                    main_red_declared_check,
                                     _gh_json as _organ_fetch)
     except Exception:  # noqa: BLE001 - cross-check optionnel, jamais bloquant
         return probe
@@ -7016,6 +7028,17 @@ def _enrich_probe_with_workflow_runs(probe: dict | None,
             continue
         for cn in _WORKFLOW_YML_TO_CHECK_NAMES.get(yml, frozenset()):
             enriched.update(_observed_legs(names, cn))
+    # Le grain du CHECK-RUN nomme le CHECK qui a echec
+    # (`Scripts Tests (CPU) (3)`), pas le display_name du workflow : sans
+    # cette seconde source, le motif du grain fin ne se propageait a AUCUN
+    # check, et la jambe rouge partait en `infra_rerun` -- c'est-a-dire
+    # « vert corrobore » sur un `main` qui etait ROUGE (reserve Hermes du
+    # 16/12, confirmee par le coordinateur le 2026-12-17 07:32Z). L'organe
+    # rend le nom DECLARE du job ; le picker ne fait que le rapprocher des
+    # jambes qu'il observe.
+    declared = main_red_declared_check(motif)
+    if declared:
+        enriched.update(_observed_legs(names, declared))
     return {"sha": probe.get("sha", ""), "red_keys": enriched,
             "names": names}
 

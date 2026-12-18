@@ -60,6 +60,12 @@ import threading
 import time
 from pathlib import Path
 
+try:  # le module voisin est dans le meme dossier (#32481)
+    from merge_ready_journal import rotate as rotate_journal
+except ImportError:  # pragma: no cover -- chemin de secours, meme dossier
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from merge_ready_journal import rotate as rotate_journal
+
 TASK_NAME = r"CoursIA\merge_ready"
 THIS_FILE = Path(__file__).resolve()
 LOG_DIR = (
@@ -343,6 +349,29 @@ def sync_repo(repo: Path) -> tuple[bool, str]:
     return True, "origin/main"
 
 
+def rotation_du_journal(journal: Path, fh) -> dict | None:
+    """Tourne le journal **si** la variable d'environnement l'autorise.
+
+    ``MERGE_READY_JOURNAL_ROTATION=1`` est le geste explicite : absente (le
+    defaut), la fonction ne fait **rien** et rend ``None``. Le journal de
+    production de l'organe (202 Mo au 2026-12-16) n'est donc jamais deplace
+    par un effet de bord d'une passe ; la rotation est un acte, pas un
+    sous-produit.
+
+    L'echec n'est jamais muet : il est ecrit dans le journal de la tache.
+    """
+    if os.environ.get("MERGE_READY_JOURNAL_ROTATION") != "1":
+        return None
+    try:
+        rapport = rotate_journal(journal)
+        fh.write(f"rotation du journal : {rapport.get('raison')}\n")
+    except Exception as exc:  # noqa: BLE001 -- le journal n'est pas un service
+        rapport = {"rotated": False, "raison": f"exception : {exc}"}
+        fh.write(f"rotation du journal impossible : {exc}\n")
+    fh.flush()
+    return rapport
+
+
 def journal_path() -> Path:
     """Chemin du journal de l'organe.
 
@@ -566,6 +595,17 @@ def cmd_run(repo: Path) -> int:
         # 23/11 : 191 PRs evaluees, 76 octets dans le log de la tache) --
         # sans ce miroir, un run long ne laisse aucune trace lisible.
         journal = journal_path()
+        # #32481 -- rotation du journal, AVANT le calcul de l'offset du
+        # miroir : un offset calcule sur l'ancien fichier ne vaut plus une
+        # fois le journal tourne.
+        #
+        # Desactivee par defaut : la rotation du journal de production
+        # (202 Mo au 2026-12-16) est un **geste explicite**, pose avec la
+        # variable d'environnement `MERGE_READY_JOURNAL_ROTATION=1`. Un
+        # effet de bord d'une passe ne deplace jamais le journal de
+        # l'organe sous les pieds de son redacteur.
+        if os.environ.get("MERGE_READY_JOURNAL_ROTATION") == "1":
+            rotation_du_journal(journal, fh)
         start_offset = journal.stat().st_size if journal.exists() else 0
         stop_event = threading.Event()
         # Le miroir (thread) et le battement de coeur (thread principal)
