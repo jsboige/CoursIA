@@ -1,0 +1,291 @@
+- name: "Dynamics-03 Sympathie Engagement"
+  family: "GameTheory/Dynamics"
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb
+  measures:
+    - id: indiscernabilite
+      description: "Barème, écarts et frontière d'indiscernabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: grille_invariante
+      description: "Grille et invariance des gains propres"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: taux_engagement
+      description: "Cellule 9 : taux engagement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "engagement \\(règle\\)\\s+taux moyen = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "engagement \\(règle\\)\\s+taux moyen = ([\\d.]+)"
+          transform: "float"
+    - id: probabilite_theorique
+      description: "Cellule 9 : probabilite theorique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "4\\.0\\s*\\|\\s*([\\d.]+)\\s*\\|"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "4\\.0\\s*\\|\\s*([\\d.]+)\\s*\\|"
+          transform: "float"
+    - id: exercice_1
+      description: "Message de l'exercice 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: signature_figure
+      description: "Cellule 12 : signature figure"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)(Signature de chaque mécanisme :.*?C'est la PENTE qui les sépare\\.)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)(Signature de chaque mécanisme :.*?C'est la PENTE qui les sépare\\.)"
+          transform: "text"
+    - id: estimateur_pret
+      description: "Message de disponibilité des estimateurs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_2
+      description: "Message de l'exercice 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 17
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: mle_controle
+      description: "Cellule 19 : mle controle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(MLE profilée : alpha=0\\.500, beta=2\\.119, IC=\\[0\\.500, 0\\.500\\])"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(MLE profilée : alpha=0\\.500, beta=2\\.119, IC=\\[0\\.500, 0\\.500\\])"
+          transform: "text"
+    - id: irls_alpha
+      description: "Cellule 19 : irls alpha"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "IRLS \\+ bootstrap graines \\(beta déclaré=2\\.0\\) : alpha=([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 19
+          pattern: "IRLS \\+ bootstrap graines \\(beta déclaré=2\\.0\\) : alpha=([\\d.]+)"
+          transform: "float"
+    - id: controle_sympathie
+      description: "Cellule 21 : controle sympathie"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(0\\.5 dans l'IC \\(ok\\))"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "(0\\.5 dans l'IC \\(ok\\))"
+          transform: "text"
+    - id: controle_engagement
+      description: "Cellule 21 : controle engagement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(marque de la règle \\(taux > 0\\.9 sur la cellule discriminateur\\) : PRÉSENTE \\(ok\\))"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "(marque de la règle \\(taux > 0\\.9 sur la cellule discriminateur\\) : PRÉSENTE \\(ok\\))"
+          transform: "text"
+    - id: robustesse_plancher
+      description: "Cellule 23 : robustesse plancher"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "pente au plancher \\+/-0\\.005 : (PASS)"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "pente au plancher \\+/-0\\.005 : (PASS)"
+          transform: "text"
+    - id: robustesse_alpha
+      description: "Cellule 23 : robustesse alpha"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(0 inclus \\(PASS\\))"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(0 inclus \\(PASS\\))"
+          transform: "text"
+    - id: robustesse_marque
+      description: "Cellule 23 : robustesse marque"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "marque de règle à R_autre=0 : (PASS)"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "marque de règle à R_autre=0 : (PASS)"
+          transform: "text"
+    - id: joueur_alpha
+      description: "Cellule 25 : joueur alpha"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "alpha estimé DEPUIS la pente = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 25
+          pattern: "alpha estimé DEPUIS la pente = ([\\d.]+)"
+          transform: "float"
+    - id: joueur_sympathie
+      description: "Cellule 25 : joueur sympathie"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(compatible sympathie,\\n  incompatible engagement pur)"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(compatible sympathie,\\n  incompatible engagement pur)"
+          transform: "text"
+    - id: joueur_engagement
+      description: "Cellule 26 : joueur engagement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(compatible engagement, incompatible sympathie dans la plage testée\\.)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(compatible engagement, incompatible sympathie dans la plage testée\\.)"
+          transform: "text"
+    - id: joueur_taux
+      description: "Cellule 26 : joueur taux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "R_autre=0 -> ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 26
+          pattern: "R_autre=0 -> ([\\d.]+)"
+          transform: "float"
+    - id: sensibilite_identifiee
+      description: "Cellule 29 : sensibilite identifiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(encore IDENTIFIÉE \\(positive, IC exclut 0\\))"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(encore IDENTIFIÉE \\(positive, IC exclut 0\\))"
+          transform: "text"
+    - id: sensibilite_non_identifiee
+      description: "Cellule 29 : sensibilite non identifiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(NON IDENTIFIÉE à ce niveau de bruit)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(NON IDENTIFIÉE à ce niveau de bruit)"
+          transform: "text"
+    - id: exercice_3
+      description: "Message de l'exercice 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?s)^(.*)"
+          transform: "text"
