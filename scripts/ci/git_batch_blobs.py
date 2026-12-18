@@ -13,7 +13,8 @@ caractere multi-octets (les docs du depot sont accentues).
 
 Les noms d'objets sont passes sur l'**entree standard**, pas dans la ligne de
 commande : c'est ce qui rend ce chemin immunise contre la conversion de
-chemins MSYS de Git Bash, qui transforme ``origin/main:.github/workflows/x.yml``
+chemins MSYS de Git Bash, qui transforme
+``origin/main:.github/workflows/main-red-legibility.yml``
 en ``origin\\main;.github\\...`` quand l'argument passe par l'argv.
 
 Le module ne depend que de la bibliotheque standard : il est importe par un
