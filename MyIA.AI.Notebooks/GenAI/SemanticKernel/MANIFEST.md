@@ -136,9 +136,9 @@ Read all reports in order:
 - **Mode:** BATCH_MODE=true (automated execution)
 
 ### Notebooks Tested
-1. `01-SemanticKernel-Intro.ipynb`
-2. `02-SemanticKernel-Advanced.ipynb`
-3. `03-SemanticKernel-Agents.ipynb`
+1. `SemanticKernel-01-Intro-Python.ipynb`
+2. `SemanticKernel-02-Functions-Advanced-Python.ipynb`
+3. `SemanticKernel-03-Agents-Python.ipynb`
 
 ---
 
@@ -175,8 +175,8 @@ After applying fixes:
 ```bash
 # Re-run tests
 cd MyIA.AI.Notebooks/GenAI/SemanticKernel
-python -m papermill "02-SemanticKernel-Advanced.ipynb" "02-SemanticKernel-Advanced_output_fixed.ipynb" --kernel python3
-python -m papermill "03-SemanticKernel-Agents.ipynb" "03-SemanticKernel-Agents_output_fixed.ipynb" --kernel python3
+python -m papermill "SemanticKernel-02-Functions-Advanced-Python.ipynb" "02-SemanticKernel-Advanced_output_fixed.ipynb" --kernel python3
+python -m papermill "SemanticKernel-03-Agents-Python.ipynb" "03-SemanticKernel-Agents_output_fixed.ipynb" --kernel python3
 
 # Expected: Both should complete with 0 errors
 ```

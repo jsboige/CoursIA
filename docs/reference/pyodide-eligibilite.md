@@ -96,7 +96,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Informatique | 72 | 63 | 9 | 1 | 0 | 1 | 2 | 6 |
-| Lean | 147 | 117 | 30 | 1 | 6 | 5 | 18 | 19 |
+| Lean | 147 | 117 | 30 | 1 | 6 | 5 | 19 | 19 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Mathematiques | 16 | 13 | 3 | 0 | 0 | 1 | 0 | 3 |
@@ -250,18 +250,18 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs/Lab1-PythonForDataScience.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/Lab4-DataWrangling.ipynb` | DataScienceWithAgents | python3 | pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/Lab8-ADK-Introduction.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab10-File-Analyzer.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab11-Planner-Coder-Loop.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12-DS-Star-Workshop.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12b-Sequential-Orchestration.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12c-Agent-Handoff.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12e-Session-Persistence.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star/Lab14-Ablation-Refinement.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star/Lab15-Kaggle-Challenge.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0, xgboost==2.1.4 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/Lab17-Final-Project.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb` | DataScienceWithAgents | python3 | pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0, xgboost==2.1.4 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/OA-17-Final-Project-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb` | DecisionTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb` | DecisionTheory | arviz110 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb` | DecisionTheory | python3 | numpy==2.4.6 | - |
@@ -881,7 +881,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
 | Informatique | gpu, import_absent, reseau, suffisance | pulp (1), stim (1) |
-| Lean | cle, gpu, import_absent, reseau, suffisance | snappy (4), lean_interact (3), lean_interact.interface (3), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
+| Lean | cle, gpu, import_absent, reseau, suffisance | lean_interact (4), snappy (4), lean_interact.interface (3), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |
 | Mathematiques | reseau, suffisance | - |

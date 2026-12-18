@@ -1320,7 +1320,7 @@ Le théorème affirme l'existence de problèmes demandant réellement plus de te
 The theorem asserts the existence of problems genuinely requiring more time, not merely of slow programs. The deep dive [03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) works through the historical result.
 
 **Reference**: Hartmanis, J. and Stearns, R. E. (1965), *On the computational complexity of algorithms*, Transactions of the American Mathematical Society 117, 285–306.",,,,,,,dc4d024e2674478d,45ab3183ea54f002,,,,,,,c6ae4da46ba47ced,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c00,markdown,fr,22db3805d9fafb4e,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c00,markdown,fr,d9b65e8b453c3b3f,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
 
 **Approfondissement de [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb)** | [Version C#](Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb) | [Index de la série](README.md)
 
@@ -1340,13 +1340,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-Hartmani
 > **Écho dans le dépôt.** Ce notebook a été la **pierre inaugurale de la série `Complexity/`** — le
 > geste fondateur de Hartmanis et Stearns (compter les pas d'une machine comme on compte des
 > mètres) manquait au corpus, alors que les séries voisines l'effleurent :
-> [SL-10 — Apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
+> [SL-10 — Apprentissage actif d'automates](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)
 > (automates, sans le théorème qui en fonde la hiérarchie),
 > [App-13 — TSP métaheuristiques](../../../Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb)
 > (Stearns a produit la première analyse de pire cas des heuristiques du voyageur de commerce),
 > et [SocialChoice-01 — Arrow](../../../GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb)
 > (le **tout premier papier** de Stearns, étudiant, portait sur le paradoxe d'Arrow — 1959).
-> Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,22db3805d9fafb4e,,,,,,,,,,,,,,,
+> Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,d9b65e8b453c3b3f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c01,markdown,fr,bfe97f57d04df9a4,"## 0. Pourquoi ce notebook
 
 Le geste de 1965 tient en une phrase : **le temps est une ressource mesurable, et le mesurer
@@ -9224,7 +9224,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-Hierarchi
 - **Lectures** : Baker, Gill et Solovay (1975), *Relativizations of the P=?NP Question*, SIAM J. Comput. 4-4 — le théorème des oracles qui borne la diagonalisation (copie archivée au gisement partagé, dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).
 
 > Carnet issu de l'EPIC #27844.",,,,,,,,b3b4f00204228427,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-000,markdown,fr,8e8b5cb9452b093e,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-000,markdown,fr,456804f6d56c56fa,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
 
 **Approfondissement de [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-CSharp.ipynb)** | [Version Python](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | [Index de la série](README.md)
 
@@ -9246,14 +9246,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-Hartmani
 > **Écho dans le dépôt.** Ce notebook a été la **pierre inaugurale de la série `Complexity/`** — le
 > geste fondateur de Hartmanis et Stearns (compter les pas d'une machine comme on compte des
 > mètres) manquait au corpus, alors que les séries voisines l'effleurent :
-> [SL-10 — Apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
+> [SL-10 — Apprentissage actif d'automates](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)
 > (automates, sans le théorème qui en fonde la hiérarchie),
 > [App-13 — TSP métaheuristiques](../../../Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb)
 > (Stearns a produit la première analyse de pire cas des heuristiques du voyageur de commerce),
 > et [SocialChoice-01 — Arrow](../../../GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb)
 > (le **tout premier papier** de Stearns, étudiant, portait sur le paradoxe d'Arrow — 1959).
 > Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).
-",,,,,,,,8e8b5cb9452b093e,,,,,,,,,,,,,,,
+",,,,,,,,456804f6d56c56fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-001,markdown,fr,83a71e622854c69c,"## 0. Pourquoi ce notebook
 
 Le geste de 1965 tient en une phrase : **le temps est une ressource mesurable, et le mesurer
@@ -12512,12 +12512,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refu
 4. Il peut affirmer **ce que les sources publient** (énoncés, hypothèses, axiomes, présence de `sorry`) et **ce qu'il mesure lui-même** (le mur de l'énumération, les rapports d'exposants). Il ne peut pas affirmer que les théorèmes sont prouvés : les dépôts s'arrêtent sur `sorry` et la preuve (chez anthropics, dans le dossier `proof/`) n'est ni relue ni exécutée ici.
 
 </details>",,,,,,,,4ad82612551e8449,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-30,markdown,fr,ddaa82c35b17659e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-30,markdown,fr,6d03db291ee35861,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Décider sans connaître la suite](Complexity-04-OnlineAlgorithms-CSharp.ipynb) — la question du coût, mais avec l'information qui arrive dans le désordre.
 - **Dans la même série** : [Complexity-02b — le seuil du 3-SAT](Complexity-02b-SAT-PhaseTransition-CSharp.ipynb) — la densité comme variable de contrôle sur le 3-SAT ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-CSharp.ipynb) — le versant empirique de la même vague d'annonces.
-- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
-- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,ddaa82c35b17659e,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
+- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,6d03db291ee35861,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,603f7f1e,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,94c8c037,markdown,fr,743f84f3b6aaf51e,"# Complexity-03d — La réfutation annoncée de l'ETH : deux formalisations lues de près
@@ -12969,13 +12969,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refu
 4. Il peut affirmer **ce que les sources publient** (énoncés, hypothèses, axiomes, présence de `sorry`) et **ce qu'il mesure lui-même** (le mur de l'énumération, les rapports d'exposants). Il ne peut pas affirmer que les théorèmes sont prouvés : les dépôts s'arrêtent sur `sorry` et la preuve (chez anthropics, dans le dossier `proof/`) n'est ni relue ni exécutée ici.
 
 </details>",,,,,,,,a2886fe3ca917cab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,finition-03d-plus-loin,markdown,fr,cddc671b96e35aa9,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,finition-03d-plus-loin,markdown,fr,55e41f571d85f69d,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Décider sans connaître la suite](Complexity-04-OnlineAlgorithms-Python.ipynb) — la question du coût, mais avec l'information qui arrive dans le désordre.
 - **Dans la même série** : [Complexity-02b — le seuil du 3-SAT](Complexity-02b-SAT-PhaseTransition-Python.ipynb) — la densité comme variable de contrôle sur le 3-SAT ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — le versant empirique de la même vague d'annonces.
-- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
+- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne.
-- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,cddc671b96e35aa9,,,,,,,,,,,,,,,
+- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,55e41f571d85f69d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-CSharp.ipynb,db0aeec3,markdown,fr,607b73006be2d5a9,"# Complexity-03e — Barrières d'exposants et word RAM
 
 **Navigation** : [Index](README.md) | [Version Python](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) | [03 — Hiérarchie temporelle](Complexity-03-HierarchieTemporelle-Python.ipynb) | [03f — Réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb)

@@ -117,9 +117,13 @@ ARTIFACT_STEM_RE = re.compile(
     r"|[_-]output(?:[_-]v?\d+)?$"
     # (#18741 Declarations, ledger #11) `SemanticKernel/Notebook-Generated`
     # -- a GENERATED artifact (double-counted as standard + template before
-    # this pattern). Exact-stem form: "Generated" alone is a subject word
-    # elsewhere, the full stem names the artifact.
-    r"|^notebook-generated$"
+    # this pattern). The two-word phrase is token-bounded: "Generated" alone
+    # is a subject word elsewhere (`22_Evaluating_Generated_Text`), the full
+    # phrase names the artifact. Canon #31806 renamed the notebook
+    # `SemanticKernel-99-Notebook-Generated-Python`; the exact-stem form
+    # `^notebook-generated$` stopped matching (measured: the stem fell back
+    # to the standard kind).
+    r"|(?:^|[_-])notebook[-_]generated(?:$|[_-])"
     r"|repro$",
     re.IGNORECASE,
 )
