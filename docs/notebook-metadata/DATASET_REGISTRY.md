@@ -140,7 +140,7 @@ Chaque ligne du registre respecte le schéma :
 
 | Chemin | Taille (B) | SHA256 (16 hex) | Licence | Catégorie | Usage | Card |
 |--------|----------:|-----------------|---------|-----------|-------|------|
-| `MyIA.AI.Notebooks/RL/ppo_cartpole.zip` | 141 463 | `20f3acb383b3b9e…` | SYNTHETIQUE-COURS | rl-model-weights | PPO CartPole weights | — |
+| `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/ppo_cartpole.zip` | 141 463 | `20f3acb383b3b9e…` | SYNTHETIQUE-COURS | rl-model-weights | PPO CartPole weights | — |
 
 ### CaseStudies (2)
 

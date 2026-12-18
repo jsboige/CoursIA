@@ -22,6 +22,6 @@ Le fil relie le capstone 17 aux deux arcs de la sous-série. L'arc information a
 ## Pour aller plus loin
 
 - **Arc information asymétrique** : les formalisations vivent dans le lake [`asymmetric_information_lean`](../asymmetric_information_lean/README.md) ; 17c et 17d en exécutent les certificats.
-- **Arc self-play** : 17g s'appuie sur l'organe multi-agent de la [série RL](../../RL/README.md) et sur le capstone 17.
+- **Arc self-play** : 17g s'appuie sur l'organe multi-agent de la [série RL](../../ML/ApprentissageParRenforcement/README.md) et sur le capstone 17.
 
 [Retour à GameTheory](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)

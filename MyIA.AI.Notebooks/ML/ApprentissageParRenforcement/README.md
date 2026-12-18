@@ -2,7 +2,7 @@
 pagetitle: "RL - Reinforcement Learning"
 ---
 
-[← Notebooks](../README.md) | [↑ ..](../README.md) | [→ GameTheory](../GameTheory/README.md)
+[← Notebooks](../../README.md) | [↑ ..](../../README.md) | [→ GameTheory](../../GameTheory/README.md)
 
 <!-- CATALOG-STATUS
 series: RL
@@ -21,7 +21,7 @@ La série couvre les **fondements théoriques** (bandits, MDP, équation de Bell
 
 **À qui s'adresse cette série** : étudiants en IA, développeurs souhaitant ajouter des capacités décisionnelles à leurs applications, et chercheurs en automatique ou en robotique. Prérequis : Python intermédiaire et bases en calcul différentiel. Aucune expérience préalable du RL n'est nécessaire pour ouvrir le premier carnet.
 
-**Note de frontière — algorithmes online.** Deux carnets d'algorithmique online ont longtemps vécu dans cette série : ils relèvent de l'**analyse compétitive** (garanties de pire cas contre l'optimum offline, sans boucle d'apprentissage) plutôt que du RL stricto sensu. Ils sont désormais rangés dans la série [Complexity](../SciencesCalcul/Informatique/Complexity/README.md), comme lettres **04c** (k-server, work function) et **04d** (secrétaire matroïdal) de la marche 04, qui les présente dans son fil.
+**Note de frontière — algorithmes online.** Deux carnets d'algorithmique online ont longtemps vécu dans cette série : ils relèvent de l'**analyse compétitive** (garanties de pire cas contre l'optimum offline, sans boucle d'apprentissage) plutôt que du RL stricto sensu. Ils sont désormais rangés dans la série [Complexity](../../SciencesCalcul/Informatique/Complexity/README.md), comme lettres **04c** (k-server, work function) et **04d** (secrétaire matroïdal) de la marche 04, qui les présente dans son fil.
 
 ## Comment lire ce README
 
@@ -410,18 +410,18 @@ Plusieurs carnets annoncent un pont vers le RLHF : `RL-09` pour le RL offline, `
 
 | Concept RL (cette série) | Réalisation côté modèle de langue (GenAI) |
 |---|---|
-| Behavior cloning = imitation ([RL-09](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)) | SFT — [PostTraining PT-02](../GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb), [FineTuning FT-03](../GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb) |
-| Contrainte de support BCQ = pénalité KL ([RL-09](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)) | KL contre le modèle de référence dans PPO-RLHF et DPO — [PT-03](../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) |
-| Reward shaping = guider par le signal ([RL-10](RL-10-Reward-Shaping-Curriculum-Python.ipynb)) | Reward model appris sur des préférences — [FineTuning FT-04](../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb) |
-| Biais du shaping naïf = reward hacking ([RL-10](RL-10-Reward-Shaping-Curriculum-Python.ipynb)) | Goodhart et sur-optimisation du reward model — [PT-07](../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) |
-| Policy gradient et PPO ([RL-06c](RL-06c-PPO-Depuis-Zero-Python.ipynb)) | PPO-RLHF et son successeur GRPO — [PT-04](../GenAI/PostTraining/PT-04-grpo-Python.ipynb) |
-| MDP, valeur et Q ([RL-05](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb)) | Le socle policy/value que réutilise tout post-training — [GenAI/PostTraining](../GenAI/PostTraining/README.md) |
+| Behavior cloning = imitation ([RL-09](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)) | SFT — [PostTraining PT-02](../../GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb), [FineTuning FT-03](../../GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb) |
+| Contrainte de support BCQ = pénalité KL ([RL-09](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)) | KL contre le modèle de référence dans PPO-RLHF et DPO — [PT-03](../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) |
+| Reward shaping = guider par le signal ([RL-10](RL-10-Reward-Shaping-Curriculum-Python.ipynb)) | Reward model appris sur des préférences — [FineTuning FT-04](../../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb) |
+| Biais du shaping naïf = reward hacking ([RL-10](RL-10-Reward-Shaping-Curriculum-Python.ipynb)) | Goodhart et sur-optimisation du reward model — [PT-07](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) |
+| Policy gradient et PPO ([RL-06c](RL-06c-PPO-Depuis-Zero-Python.ipynb)) | PPO-RLHF et son successeur GRPO — [PT-04](../../GenAI/PostTraining/PT-04-grpo-Python.ipynb) |
+| MDP, valeur et Q ([RL-05](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb)) | Le socle policy/value que réutilise tout post-training — [GenAI/PostTraining](../../GenAI/PostTraining/README.md) |
 
-En résumé : le DPO est l'aboutissement direct de la ligne « RL offline + contrainte de support + apprentissage par préférences » tracée par les carnets 9 et 10. Pour le voir tourner sur de vrais modèles, suivre [GenAI/PostTraining](../GenAI/PostTraining/README.md) puis [GenAI/FineTuning](../GenAI/FineTuning/README.md).
+En résumé : le DPO est l'aboutissement direct de la ligne « RL offline + contrainte de support + apprentissage par préférences » tracée par les carnets 9 et 10. Pour le voir tourner sur de vrais modèles, suivre [GenAI/PostTraining](../../GenAI/PostTraining/README.md) puis [GenAI/FineTuning](../../GenAI/FineTuning/README.md).
 
 ### Frontière avec GenAI/PostTraining — où ouvrir `RLPT-*`, où ouvrir `PT_*`
 
-La sous-série [`PostTraining/`](PostTraining/) et [GenAI/PostTraining](../GenAI/PostTraining/README.md) couvrent **le même terrain** (post-training d'un modèle de langue) à des niveaux de pile différents. La frontière est posée explicitement pour qu'un lecteur sache quel carnet ouvrir pour quelle question.
+La sous-série [`PostTraining/`](PostTraining/) et [GenAI/PostTraining](../../GenAI/PostTraining/README.md) couvrent **le même terrain** (post-training d'un modèle de langue) à des niveaux de pile différents. La frontière est posée explicitement pour qu'un lecteur sache quel carnet ouvrir pour quelle question.
 
 | Question pédagogique | Ouvrir | Pourquoi |
 |---|---|---|
@@ -433,18 +433,18 @@ La sous-série [`PostTraining/`](PostTraining/) et [GenAI/PostTraining](../GenAI
 | Le reward hacking est-il un attracteur spontané sur un petit modèle, et comment l'inoculer ? | [RLPT-03](PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) | Cas clinique minimal : trois voies pour tenter de déclencher le hack, inoculation comme variable expérimentale, verdict reproductible |
 | Pourquoi le reward hacking arrive-t-il — le reward model est-il vraiment la cause ? | [RLPT-00c](PostTraining/RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb) | Isolation de cause : le biais de longueur est lu dans les poids du reward model appris, puis retiré — la qualité se rétablit, et le basculement est situé |
 | DPO offline contre GRPO online à budget égal : qui gagne ? | [RLPT-04](PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb) | Comparaison à budget égal, préférences auto-fabriquées, verdict multi-graines avec test de Diebold-Mariano |
-| GRPO et RLVR sur un vrai modèle, avec `trl` et un vérificateur ? | [PT-11a](../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb), [PT-11b](../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) | La chaîne appliquée : `trl.GRPOTrainer`, Qwen3.5-0.8B en QLoRA 4 bits, vérificateur Z3/SymPy |
-| Quels sont les détecteurs statistiques du reward hacking ? | [PT-07](../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) | Le catalogue `rewardspy.detectors` (dominance de composante, dérive de longueur…) — `RLPT-03` en est le cas d'usage |
+| GRPO et RLVR sur un vrai modèle, avec `trl` et un vérificateur ? | [PT-11a](../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb), [PT-11b](../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) | La chaîne appliquée : `trl.GRPOTrainer`, Qwen3.5-0.8B en QLoRA 4 bits, vérificateur Z3/SymPy |
+| Quels sont les détecteurs statistiques du reward hacking ? | [PT-07](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb) | Le catalogue `rewardspy.detectors` (dominance de composante, dérive de longueur…) — `RLPT-03` en est le cas d'usage |
 
 **Une phrase à retenir** : `RLPT-*` explore les mécanismes en petit, avec des implémentations maison et des exemples utilisant `trl` ; `GenAI/PostTraining` approfondit les chaînes de post-entraînement, notamment les vérificateurs et les détecteurs de reward hacking. Le tableau ci-dessus aide à choisir selon la question étudiée.
 
 ### Recherche adversariale et jeux
 
-Le pont avec [Search](../README.md) est direct : `RL-08` montre les rollouts et la planification depuis un modèle appris, et le carnet Search consacré à MCTS fait le lien vers AlphaGo (recherche arborescente guidée par un réseau de valeur) ; `RL-19` referme la boucle en entraînant le réseau *par* la recherche, sur un jeu réduit. Côté [GameTheory](../GameTheory/README.md), l'apprentissage multi-agent de `RL-07` et `RL-07b` rejoint la théorie des jeux : l'équilibre que des agents indépendants atteignent n'est pas forcément l'optimum conjoint, et le Climbing Game en donne la démonstration mesurée.
+Le pont avec [Search](../../README.md) est direct : `RL-08` montre les rollouts et la planification depuis un modèle appris, et le carnet Search consacré à MCTS fait le lien vers AlphaGo (recherche arborescente guidée par un réseau de valeur) ; `RL-19` referme la boucle en entraînant le réseau *par* la recherche, sur un jeu réduit. Côté [GameTheory](../../GameTheory/README.md), l'apprentissage multi-agent de `RL-07` et `RL-07b` rejoint la théorie des jeux : l'équilibre que des agents indépendants atteignent n'est pas forcément l'optimum conjoint, et le Climbing Game en donne la démonstration mesurée.
 
 ### Activité de vulgarisation
 
-L'activité [Processus de décision de Markov de l'aspirateur autonome](../GenAI/activites/Activites-Vulgarisation.md#8-processus-de-décision-de-markov-de-laspirateur-autonome) fait lire des politiques optimales sur un grid world bruité, en jeu d'équipe : une entrée sans code dans les mêmes notions.
+L'activité [Processus de décision de Markov de l'aspirateur autonome](../../GenAI/activites/Activites-Vulgarisation.md#8-processus-de-décision-de-markov-de-laspirateur-autonome) fait lire des politiques optimales sur un grid world bruité, en jeu d'équipe : une entrée sans code dans les mêmes notions.
 
 ## Références
 

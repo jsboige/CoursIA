@@ -115,7 +115,7 @@
         {
           "series": "RL",
           "canonical_source": "artifact",
-          "organ_path": "MyIA.AI.Notebooks/RL/requirements.txt",
+          "organ_path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt",
           "note": "Plancher de convergence lu dans le `requirements.txt` de la serie (`numpy>=1.24`). Le depot n'ecrit aucun epinglage dur de numpy : seule une contrainte de version existe, et c'est elle qui fait foi."
         }
       ],

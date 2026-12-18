@@ -380,7 +380,7 @@ Ces principes relient toutes les branches de la famille : comparer des entraîne
 ### Prolonger vers les autres familles
 
 - [Probas](../Probas/README.md) approfondit la modélisation de l'incertitude : passer d'un point prédit à une distribution demande un modèle probabiliste et une procédure d'inférence.
-- [RL](../RL/README.md) traite les décisions séquentielles lorsque les actions influencent les observations futures. Les notions de validation et de généralisation restent utiles, mais l'évaluation doit tenir compte de cette interaction.
+- [RL](ApprentissageParRenforcement/README.md) traite les décisions séquentielles lorsque les actions influencent les observations futures. Les notions de validation et de généralisation restent utiles, mais l'évaluation doit tenir compte de cette interaction.
 - [QuantConnect](../QuantConnect/README.md) fournit un domaine d'application où l'ordre temporel, les coûts et le protocole d'évaluation des stratégies deviennent essentiels.
 - [GenAI](../GenAI/README.md) prolonge architectures génératives, adaptation et applications à outils. Le fil ML donne les mécanismes d'apprentissage et les critères nécessaires pour interpréter ces modèles et leurs évaluations.
 

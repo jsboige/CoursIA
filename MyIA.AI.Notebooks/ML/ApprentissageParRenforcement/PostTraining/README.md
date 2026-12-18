@@ -23,7 +23,7 @@ RLPT-00 est l'entrée autonome : Bradley-Terry y est dérivé depuis le contrat 
 
 ## Comment lire ce README — découverte
 
-Le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
+Le principe [« Choisir sa vitesse de lecture »](../../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
 
 - **Vous découvrez** : lisez les numéros nus du parcours principal, dans l'ordre, sans ouvrir une seule lettre. Ils forment à eux seuls le fil de la sous-série, du reward model écrit à la main jusqu'à la confrontation entre DPO offline et GRPO online.
 - **Vous creusez le palier 00** : la section « Autour de 00 » présente ce que le carnet du palier montre et mesure, puis ce que chaque carnet lettré y ajoute et les prérequis qu'il suppose en plus.
@@ -143,7 +143,7 @@ Trois noyaux suffisent pour la sous-série. `python3` porte les carnets 00, 00b,
 
 ### Frontière avec GenAI/PostTraining
 
-La sous-série pose ses gestes à la main, sur des mondes synthétiques et de petits modèles ; son pendant outillé vit dans [GenAI/PostTraining](../../GenAI/PostTraining/README.md). Les carnets 02 et 03 ouvrent chacun par une section « Frontière avec GenAI/PostTraining » : le 02 renvoie à [PT-11a](../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb) et [PT-11b](../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb), qui montrent le déploiement outillé de GRPO ; le 03 à [PT-07](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb), où vit l'outil de détection `rewardspy`. La frontière complète — quel carnet ouvrir pour quelle question — est posée dans le [README de la série RL](../README.md), section « Frontière avec GenAI/PostTraining — où ouvrir `RLPT-*`, où ouvrir `PT_*` ».
+La sous-série pose ses gestes à la main, sur des mondes synthétiques et de petits modèles ; son pendant outillé vit dans [GenAI/PostTraining](../../../GenAI/PostTraining/README.md). Les carnets 02 et 03 ouvrent chacun par une section « Frontière avec GenAI/PostTraining » : le 02 renvoie à [PT-11a](../../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb) et [PT-11b](../../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb), qui montrent le déploiement outillé de GRPO ; le 03 à [PT-07](../../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb), où vit l'outil de détection `rewardspy`. La frontière complète — quel carnet ouvrir pour quelle question — est posée dans le [README de la série RL](../README.md), section « Frontière avec GenAI/PostTraining — où ouvrir `RLPT-*`, où ouvrir `PT_*` ».
 
 ### Carnet de synthèse
 

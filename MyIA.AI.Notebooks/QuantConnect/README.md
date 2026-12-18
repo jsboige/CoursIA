@@ -276,7 +276,7 @@ Le détail (registre des runs, checkpoints, carnets de recherche, curriculum) vi
 |-------|------|
 | [ML](../ML/README.md) | Les modèles de prédiction (régression, classification, XGBoost) s'appliquent directement aux stratégies (paliers 19 à 21) |
 | [GenAI](../GenAI/README.md) | L'analyse de sentiment (palier 17) et les signaux LLM (palier 26) utilisent les LLMs couverts dans GenAI/Texte |
-| [RL](../RL/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
+| [RL](../ML/ApprentissageParRenforcement/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
 | [Probas](../Probas/README.md) | La modélisation bayésienne des rendements et la gestion du risque s'appuient sur les modèles probabilistes |
 | [Search](../Search/README.md) | L'optimisation d'hyperparamètres (grid search, bayésienne) rejoint les techniques de recherche |
 | [ML.NET](../ML/ML.Net/README.md) | L'analyse technique (palier 11) partage les fondements du forecasting par SSA |

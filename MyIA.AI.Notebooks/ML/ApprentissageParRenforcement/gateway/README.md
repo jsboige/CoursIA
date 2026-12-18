@@ -207,8 +207,8 @@ croisent aussi l'iteration de la valeur : sur les exemples testés, les politiqu
 coïncident et les valeurs sont proches à la tolérance précisée plus haut.
 
 ```bash
-pytest MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
-       MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py -v
+pytest MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
+       MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py -v
 ```
 
 ### Verdict SOTA

@@ -403,7 +403,7 @@ Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là 
 
 Ce dernier pas ouvre la porte des séries voisines. Le multi-agent prolonge directement **GameTheory** -- équilibre de Nash appris au lieu d'être démontré -- tandis que les MDP généralisent les processus décisionnels bayésiens de **Probas**, dont la théorie de l'utilité fournit le socle. Le renforcement partage avec **ML** ses outils (PyTorch, gradients) et avec **Search** sa parenté entre value iteration et exploration d'un espace d'états ; il s'incarne enfin sur données réelles en **QuantConnect**, où acheter et vendre deviennent des actions et le profit une récompense. L'arc post-training rejoint frontalement **GenAI/PostTraining**, qui aborde le même sujet par l'ingénierie des modèles plutôt que par l'algorithmique du renforcement -- les deux séries se lisent en vis-à-vis. Le contraste feed-forward contre récurrent qui structure ses architectures rejoint enfin la question soulevée par **IIT**.
 
-Python | [README détaillé](MyIA.AI.Notebooks/RL/README.md)
+Python | [README détaillé](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)
 
 ### IIT -- Théorie de l'Information Intégrée
 

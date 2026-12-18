@@ -1813,17 +1813,17 @@ def _notebook_with_outputs(outputs: list[str]) -> dict:
 def test_series_prefix_covers_a_sub_series_but_not_a_sibling():
     """La frontiere d'un prefixe de serie est un SEGMENT, pas une chaine."""
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb"
+        "RL", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb"
     )
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb"
+        "RL", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb"
     )
     assert not clv._series_covers("RL", "MyIA.AI.Notebooks/RLance/RL-01.ipynb")
 
 
 def test_series_path_normalises_the_notebooks_root_prefix():
     """Ecrit avec ou sans la racine des series, c'est la meme serie."""
-    assert clv.series_path("MyIA.AI.Notebooks/RL/RL-01.ipynb") == "RL/RL-01.ipynb"
+    assert clv.series_path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01.ipynb") == "RL/RL-01.ipynb"
     assert clv.series_path("RL/RL-01.ipynb") == "RL/RL-01.ipynb"
 
 
@@ -1845,14 +1845,14 @@ def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("torch", "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb")
+        resolver.for_notebook("torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb")
         == "2.13.0"
     )
     # Le prefixe le plus long gagne : PostTraining decrit une sous-serie plus
     # fine que RL.
     assert (
         resolver.for_notebook(
-            "torch", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02.ipynb"
+            "torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02.ipynb"
         )
         == "2.14.0"
     )
@@ -1917,7 +1917,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/RL/RL-06.ipynb")
+        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06.ipynb")
         == "1.24"
     )
 
@@ -2027,7 +2027,7 @@ def test_le_constat_signale_un_recul_de_charge(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -2043,7 +2043,7 @@ def test_une_version_superieure_au_plancher_n_est_pas_un_defaut(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -2058,7 +2058,7 @@ def test_le_delta_ne_signale_pas_une_derive_historique(tmp_path):
     head = _notebook_with_outputs(["torch 2.6.0+cu124\n", "print(2)\n"])
     assert (
         clv.delta_observed_findings(
-            "MyIA.AI.Notebooks/RL/RLPT-02-GRPO-Minimal-Python.ipynb",
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RLPT-02-GRPO-Minimal-Python.ipynb",
             base,
             head,
             manifest,
@@ -2074,7 +2074,7 @@ def test_le_delta_signale_un_recul_introduit_par_la_pr(tmp_path):
     base = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     head = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.delta_observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         base,
         head,
         manifest,
@@ -2397,7 +2397,7 @@ def test_un_siege_declare_avec_une_autre_graphie_couvre_le_meme_kernel(tmp_path)
 def test_le_siege_sans_langage_couvre_la_serie_entiere_mais_jamais_une_autre(tmp_path):
     manifest, resolver = _seat(tmp_path)
     assert clv.seats_for_notebook(manifest, PYTHON_NB, _python(["numpy 2.3.5"])) == manifest.seats
-    other = "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb"
+    other = "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb"
     assert clv.seats_for_notebook(manifest, other, _csharp([BANNER])) == []
     assert clv.seat_findings(other, _csharp([BANNER]), manifest, resolver) == []
     assert clv.seat_advisories(other, _csharp([]), manifest) == []

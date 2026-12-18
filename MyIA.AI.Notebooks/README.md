@@ -48,7 +48,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 | **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : cinq portes (mathématiques, physique, biologie, information, droit). | [SciencesCalcul](SciencesCalcul/README.md) |
 | **GameTheory** | L'optimisation quand les autres aussi optimisent : jeux combinatoires et équilibres, choix social porté en Lean 4. | [GameTheory](GameTheory/README.md) |
 | **ML** | Le ML classique sans folklore, avec ses **jumeaux de parité** Python (sklearn) ⇄ .NET (ML.NET). | [ML](ML/README.md) |
-| **RL** | Apprendre en agissant : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [RL](RL/README.md) |
+| **RL** | Apprendre en agissant : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [RL](ML/ApprentissageParRenforcement/README.md) |
 | **CaseStudies** | Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème. | [CaseStudies](CaseStudies/README.md) |
 | **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) |
 | **cross-series** | Annexe transversale : des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
@@ -81,7 +81,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **[ML](ML/README.md)** — Le machine learning classique, sans folklore : tutoriels ML.NET (classification, régression, clustering) côté C#, agents Python pour la data science côté Python — et des **jumeaux de parité** notebook par notebook (évaluation sklearn ⇄ ML.NET, export ONNX skl2onnx ⇄ OnnxTransformer) qui font toucher du doigt ce que les deux écosystèmes partagent et ce qui les distingue. La série [Apprentissage symbolique](ML/ApprentissageSymbolique/README.md) y apprend à partir de connaissances plutôt que de données (ILP, automates, neuro-symbolique). C'est le socle de méthode sur lequel GenAI et QuantConnect construisent.
 
-**[RL](RL/README.md)** — Apprendre en agissant : Stable-Baselines3, environnements Gym — et un arc *from scratch* en PyTorch pur qui reconstruit DQN, PPO, SAC puis **GRPO**, l'algorithme critic-free de DeepSeek-R1, le tout exécutable sur CPU. Avec, en fil rouge, l'évaluation honnête de ce que valent réellement les politiques apprises.
+**[RL](ML/ApprentissageParRenforcement/README.md)** — Apprendre en agissant : Stable-Baselines3, environnements Gym — et un arc *from scratch* en PyTorch pur qui reconstruit DQN, PPO, SAC puis **GRPO**, l'algorithme critic-free de DeepSeek-R1, le tout exécutable sur CPU. Avec, en fil rouge, l'évaluation honnête de ce que valent réellement les politiques apprises.
 
 **[CaseStudies](CaseStudies/README.md)** — Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème : diagnostic médical assisté par LLM, planification oncologique, analyse de sentiments.
 
@@ -345,7 +345,7 @@ On ouvre le spectre : les deux écosystèmes (Python *et* .NET), tous les média
 2. **[QuantConnect / Python](QuantConnect/README.md)** - le cours progressif complet + le partner-course : du premier backtest à la discipline de validation (walk-forward, multi-seed, coûts de transaction) sans laquelle tout résultat ML est une illusion.
 3. **[SymbolicAI](SymbolicAI/README.md)** (porte symbolique) - SemanticWeb (RDF/SPARQL), SmartContracts (Solidity testnet), Tweety (logiques et argumentation), Planners (PDDL).
 4. **[Probas](Probas/README.md)** - raisonner avec l'incertitude : les mêmes modèles bayésiens en Infer.NET *et* en PyMC.
-5. **[RL](RL/README.md)** - apprendre en agissant (PPO, SAC, Gym) ; **[GameTheory](GameTheory/README.md)** - l'optimisation quand les autres aussi optimisent (OpenSpiel, équilibres).
+5. **[RL](ML/ApprentissageParRenforcement/README.md)** - apprendre en agissant (PPO, SAC, Gym) ; **[GameTheory](GameTheory/README.md)** - l'optimisation quand les autres aussi optimisent (OpenSpiel, équilibres).
 
 ### Niveau 3 - Cœur formel et frontières (~120h+)
 

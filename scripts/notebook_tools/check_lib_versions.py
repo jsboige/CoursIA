@@ -165,7 +165,7 @@ NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 def series_path(notebook_relative: str) -> str:
     """Chemin d'un carnet (ou d'un prefixe de serie) relatif aux series.
 
-    Un prefixe ecrit avec la racine des series (`MyIA.AI.Notebooks/RL`) et
+    Un prefixe ecrit avec la racine des series (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement`) et
     un prefixe ecrit sans (`RL`) designent la meme serie : la normalisation
     les ramene au meme etat.
     """
