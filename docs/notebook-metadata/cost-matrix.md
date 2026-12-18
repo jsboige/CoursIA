@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-18
 
 # Matrice coût/ressource par notebook
 
