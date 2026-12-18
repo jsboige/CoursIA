@@ -33,10 +33,14 @@ on:
       - '.github/workflows/curriculum-ttl-freshness.yml'
   workflow_dispatch:
 
-# Annule les runs obsoletes (push en rafale sur main).
+# Annulation UNIQUEMENT sur la voie PR : sur push:main, github.ref est constant
+# (<name>-refs/heads/main), donc cancel-in-progress: true tuerait chaque run
+# precedent dans une cascade de merges (#13372 / #13488). La voie push se
+# serialise, la voie PR conserve l'annulation (remede canonique de
+# check_concurrency_conj.py).
 concurrency:
   group: curriculum-ttl-freshness-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
