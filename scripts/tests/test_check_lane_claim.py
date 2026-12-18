@@ -6501,7 +6501,7 @@ def test_parse_claimed_amend_open_with_single_line_paths_clause():
     ev = clc.parse_claim_event(comment(
         "[CLAIMED-AMEND] lane myia-po-2027:CoursIA-2 -- paths: "
         "MyIA.AI.Notebooks/ML/learning_theory_lean/**, "
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-1b-*.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-1b-*.ipynb",
         "2026-08-25T23:28:41Z",
     ))
     assert ev is not None

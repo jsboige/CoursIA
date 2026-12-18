@@ -35,7 +35,7 @@ Convention : `translations/<famille>/<série>.csv`, une ligne par cellule de not
 | SymbolicAI — SMT/Z3.Linq | `smt/z3-linq2z3.csv` | 525 | `SymbolicAI/SMT/Z3-Linq2Z3/` |
 | SymbolicAI — Argument | `symbolicai/argumentanalysis.csv` | 421 | `SymbolicAI/ArgumentAnalysis/` |
 | SymbolicAI — Lean | `symbolicai-lean/symbolicai-lean.csv` | 1178 | `SymbolicAI/Lean/` |
-| SymbolicLearning | `symboliclearning/symboliclearning.csv` | 738 | `SymbolicAI/SymbolicLearning/` |
+| SymbolicLearning | `symboliclearning/symboliclearning.csv` | 738 | `ML/ApprentissageSymbolique/` |
 | SmartContracts | `smartcontracts/smartcontracts.csv` | 965 | `SymbolicAI/SmartContracts/` |
 | CaseStudies | `casestudies/casestudies.csv` | 149 | `CaseStudies/` |
 | Search — Part 1 | `search-part1/search-part1.csv` | 1170 | `Search/Part1-Foundations/` |
