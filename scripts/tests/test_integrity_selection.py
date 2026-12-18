@@ -93,7 +93,7 @@ def test_les_jeux_de_lectures_sont_larges():
     ce temoin en garde la forme.
     """
     for fichier, motifs in sel.LECTURES.items():
-        assert any(motif.endswith("/**") or motif.startswith("*.")
+        assert any(motif == "**" or motif.endswith("/**") or motif.startswith("*.")
                    for motif in motifs), (
             f"{fichier} : jeu trop etroit ({', '.join(motifs)})"
         )
@@ -107,6 +107,22 @@ def test_le_semantique_des_motifs():
     assert sel.matche("a/b/c.lean", "**/c.lean")
     assert sel.matche("scripts/ci/x.py", "scripts/ci/x.py")
     assert not sel.matche("scripts/ci/y.py", "scripts/ci/x.py")
+
+
+def test_le_motif_arbre_entier_touche_tout():
+    assert sel.matche("scripts/ci/x.py", "**")
+    assert sel.matche("MyIA.AI.Notebooks/x.ipynb", "**")
+
+
+def test_un_test_qui_lit_l_arbre_entier_est_toujours_joue():
+    """L instrument anti-entropie inventorie le depot : son verdict ne
+    depend pas du diff, donc le test se joue quel que soit le diff."""
+    entrees = ["scripts/tests/test_anti_entropy_register.py::test_x"]
+    for modifies in (["scripts/ci/un_garde.py"],
+                     ["MyIA.AI.Notebooks/GameTheory/x.ipynb"],
+                     ["docs/une-note.md"]):
+        assert "scripts/tests/test_anti_entropy_register.py::test_x" in \
+            sel.selectionner(entrees, modifies)
 
 
 def test_le_chemin_hors_champ_est_connu_mais_played_by_nobody():

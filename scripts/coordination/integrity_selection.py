@@ -58,7 +58,8 @@ from __future__ import annotations
 #: - ``dossier/**``   -> le chemin est sous ``dossier/`` ;
 #: - ``**/nom``       -> le chemin se termine par ``/nom`` ;
 #: - ``*.ext``        -> le chemin se termine par ``.ext`` ;
-#: - ``a/b/c.py``     -> le chemin est exactement celui-la.
+#: - ``a/b/c.py``     -> le chemin est exactement celui-la ;
+#: - ``**``           -> le test lit l'ARBRE ENTIER : il est toujours joue.
 #:
 #: Les jeux sont ecrits LARGES (un prefixe de dossier entier plutot qu'un
 #: fichier) : la sur-approximation protege, l'etroitesse met en danger.
@@ -81,15 +82,13 @@ LECTURES: dict[str, tuple[str, ...]] = {
     "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py": (
         "*.md",
     ),
-    # Le registre anti-entropie : son module, ses instruments, ses epingles.
-    # L'instrument reel lit l'ARBRE FUSIONNE -> ce test depend de tout le
-    # depot ; il est donc joue meme quand le diff ne touche rien de
-    # declare. C'est le terme dominant du cout, traite ailleurs (#32853).
+    # Le registre anti-entropie : son instrument reel lit l'ARBRE FUSIONNE
+    # (il inventorie le depot) -> son verdict depend de TOUT l'arbre, pas
+    # du diff. Il est donc joue quel que soit le diff : la declaration est
+    # `**`, pas un jeu de chemins. C'est le terme dominant du cout de la
+    # suite (107,65 s mesure le 18/12), traite ailleurs (#32853).
     "scripts/tests/test_anti_entropy_register.py": (
-        "scripts/coordination/anti_entropy_register.py",
-        "scripts/notebook_tools/**",
-        "scripts/ci/script_size_ceilings.d/**",
-        "MyIA.AI.Notebooks/**",
+        "**",
     ),
     # Les doublons de theoremes Lean.
     "scripts/lean/tests/test_lean_theorem_duplicates.py": (
@@ -140,6 +139,10 @@ def fichier_de(entree: str) -> str:
 
 def matche(chemin: str, motif: str) -> bool:
     """Le chemin correspond-il au motif ? (semantique simple, explicite)."""
+    if motif == "**":
+        # Le motif « tout l arbre » : un test dont l instrument lit le
+        # depot entier est joue quel que soit le diff.
+        return True
     if motif.endswith("/**"):
         prefixe = motif[:-3].rstrip("/")
         return chemin.startswith(prefixe + "/")
@@ -151,9 +154,15 @@ def matche(chemin: str, motif: str) -> bool:
 
 
 def _tous_les_motifs() -> tuple[str, ...]:
+    """Les motifs qui DECLARENT un chemin connu.
+
+    Le motif ``**`` est exclu : il dit qu'un test lit tout l'arbre, pas que
+    tout chemin du depot est connu. Le confondre ferait disparaitre le
+    fail-CLOSED (tout chemin deviendrait « connu »).
+    """
     motifs: list[str] = []
     for lectures in LECTURES.values():
-        motifs.extend(lectures)
+        motifs.extend(motif for motif in lectures if motif != "**")
     motifs.extend(HORS_CHAMP)
     return tuple(motifs)
 
