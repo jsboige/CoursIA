@@ -11,7 +11,7 @@ Le mot « agent » du titre est à prendre au sens large. Les Labs 2 et 3 constr
 | Lab | Sujet | Concept-phare |
 |-----|-------|---------------|
 | [Lab 2 — RFP Analysis](Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) | d'un appel d'offres à une proposition de PoC | deux chaînes enchaînées : extraire les besoins, puis rédiger la proposition |
-| [Lab 3 — CV Screening](Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb) | pré-qualifier des candidats avec l'IA | le même motif appliqué à une grille de notation de CVs contre une offre |
+| [Lab 3 — CV Screening](Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb) | pré-qualifier des candidats avec l'IA | le même motif appliqué à une grille de notation de CVs contre une offre |
 
 ## Prérequis
 

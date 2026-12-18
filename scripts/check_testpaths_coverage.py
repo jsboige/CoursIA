@@ -506,7 +506,7 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/Probas/Infer/tests": "quotidien",
     "MyIA.AI.Notebooks/Probas/PyMC/tests": "quotidien",
     "MyIA.AI.Notebooks/Search/tests": "quotidien",
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/tests": "quotidien",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/tests": "quotidien",
     # --- dependance absente ou Python requis (T1 #25366) ---
     # La dependance n'est pas dans l'image CI : le lot attend son
     # installation, puis l'etage quotidien (une image dediee).
