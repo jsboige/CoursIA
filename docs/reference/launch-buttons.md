@@ -1,6 +1,6 @@
 # Boutons de lancement des pages de carnet (pli 2.3 de l'Epic #27543)
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 Ce document decrit les **boutons de lancement** que porte chaque page de
 carnet du site publie : Codespaces, Colab, JupyterLite. Il decrit l'organe
@@ -91,7 +91,7 @@ famille de noyau :
 | .net-csharp | `SymbolicAI/OR-tools-Stiegler.ipynb` | Codespaces | 200 |
 | lean4 | `Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb` | Codespaces | 200 |
 | Rust | `Sudoku/Sudoku-02-DancingLinks-Rust.ipynb` | Codespaces | 200 |
-| polyglot-notebook | `GenAI/SemanticKernel/fort-boyard-csharp.ipynb` | Codespaces | 200 |
+| polyglot-notebook | `GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb` | Codespaces | 200 |
 
 L'URL JupyterLite ne peut etre **verifiee en ligne** qu'apres la publication
 du bundle (pli 2.2, #27699) : elle est prise du manifeste, donc egale a

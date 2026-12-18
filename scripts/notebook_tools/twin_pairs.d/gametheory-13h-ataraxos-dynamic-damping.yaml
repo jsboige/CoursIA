@@ -2,8 +2,10 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Kuhn tabulaire et CFR sont explicitement les objets pédagogiques ; les deux carnets énumèrent 64 stratégies pures par joueur pour calculer les meilleures réponses, avec les mêmes budgets. Aucun organe Ataraxos natif n'est revendiqué."
   known_differences:
+    - "2026-12-15 (myia-po-2023:CoursIA-2) #32258 : TROISIEME COTE ajoute a la paire -- GameTheory-13h-Ataraxos-DynamicDamping-Rust.ipynb (kernel evcxr, std seul), 26 cellules dont 9 de code, execute de bout en bout (compteurs 2 a 10 contigus, 0 erreur). Les sorties sont byte-identiques au cote Python (pow UCRT = CPython). Ecart declare unique : le regime `sched` vaut 0,03899 cote Python et Rust contre 0,03895 cote C# (libm), ecart absorbe par la tolerance 1e-4 du registre de conformite. Aucun ecart de structure : memes enonces, meme budget, memes 64 strategies pures par joueur pour les meilleures reponses. --update en DERNIERE operation (cf #8957)."
     - "Gap final sched : les deux carnets coïncident sur le rejeu de référence (0,03899 dans les deux langages). Les tout derniers chiffres varient d'un environnement à l'autre — les rejeux de production donnaient 0,03901 en Python et 0,03895 en C# ; le classement de fin de budget est identique partout, la cause numérique précise de l'écart résiduel n'est pas isolée."

@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2028:CoursIA-2
+python_sha: aeabc95366e4341d0cd2c43b60c15299a775105f
+csharp_sha: 50ad791d3fccf8a0824497b15ffc545036b9ecef
+content_python_sha: 2c79e4c3ca65e210b0038de38063d01737f999d7ec04068be1f264aedf4176e7
+content_csharp_sha: 8987e5f457a0ebb0a29aabe14b7543ae1af07d5135b1c737547d81364a18b11f
+reason: 'Re-seal fournee #26783 : commentaire double-MIME ajoute dans la cellule 1
+  du jumeau C# (reponse reserve P2 revue, #26690). Changement inerte de source : outputs
+  inchanges, re-execution complete deja faite pour le double-MIME. Jumeau Python inchange.
+  Parite verifiee firsthand : seule la source C# a bouge.'
+audit_kind: manual
