@@ -5,7 +5,7 @@
 <!-- CATALOG-STATUS
 series: ML-ApprentissageSymbolique
 pedagogical_count: 29
-breakdown: SymbolicLearning=29
+breakdown: ApprentissageSymbolique=29
 maturity: BETA=27, ALPHA=2
 -->
 

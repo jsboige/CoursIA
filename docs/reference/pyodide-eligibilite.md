@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1636** carnets Python, **674** eligibles, **962** refuses.
+Census : **1641** carnets Python, **676** eligibles, **965** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -70,12 +70,12 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 00-GenAI-Environment | 7 | 0 | 7 | 1 | 4 | 7 | 1 | 6 |
 | 3D | 10 | 3 | 7 | 7 | 0 | 1 | 1 | 2 |
-| AgentSystems | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| AgentSystems | 3 | 2 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Applications | 12 | 11 | 1 | 1 | 0 | 0 | 1 | 0 |
 | ArgumentAnalysis | 41 | 17 | 24 | 1 | 8 | 10 | 12 | 18 |
 | Audio | 51 | 1 | 50 | 29 | 21 | 18 | 20 | 48 |
 | Audit-Algorithme | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
-| Biologie | 13 | 8 | 5 | 0 | 0 | 0 | 2 | 3 |
+| Biologie | 15 | 9 | 6 | 0 | 0 | 0 | 3 | 4 |
 | CLIPS | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | CaseStudies | 4 | 0 | 4 | 0 | 4 | 0 | 0 | 4 |
 | Causalite | 13 | 2 | 11 | 2 | 0 | 1 | 0 | 10 |
@@ -96,10 +96,10 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Informatique | 72 | 63 | 9 | 1 | 0 | 1 | 2 | 6 |
-| Lean | 151 | 120 | 31 | 1 | 6 | 6 | 18 | 20 |
+| Lean | 147 | 117 | 30 | 1 | 6 | 5 | 19 | 19 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
-| Mathematiques | 12 | 10 | 2 | 0 | 0 | 0 | 0 | 2 |
+| Mathematiques | 16 | 13 | 3 | 0 | 0 | 1 | 0 | 3 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
 | MyIA.AI.Notebooks/CaseStudies | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | MyIA.AI.Notebooks/GameTheory | 66 | 44 | 22 | 2 | 3 | 3 | 8 | 12 |
@@ -114,7 +114,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 39 | 38 | 1 | 1 | 0 | 0 | 0 | 0 |
+| Physique | 40 | 39 | 1 | 1 | 0 | 0 | 0 | 0 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
 | Planners | 16 | 3 | 13 | 1 | 2 | 3 | 4 | 11 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
@@ -141,7 +141,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | kelly_lean | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | partner-course-quant-trading | 7 | 0 | 7 | 0 | 0 | 0 | 5 | 4 |
 | projects | 114 | 5 | 109 | 10 | 0 | 3 | 66 | 54 |
-| research | 26 | 5 | 21 | 4 | 0 | 0 | 4 | 17 |
+| research | 27 | 5 | 22 | 4 | 0 | 0 | 4 | 18 |
 | scripts/notebook_tools | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Classes d'ecart de suffisance
@@ -154,8 +154,8 @@ par classe :
 
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
-| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 18 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 34 |
+| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 19 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 35 |
 | `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 184 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
@@ -165,7 +165,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 901 | 674 |
+| Carnets eligibles | 904 | 676 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -211,6 +211,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb` | Biologie | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb` | Biologie | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-03-Avantage-Sexe-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-02-Populations-et-Motifs-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-03-Signaux-et-Complexite-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -411,7 +412,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb` | Informatique | python3 | numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb` | Informatique | coursia-ml-training | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb` | Informatique | python3 | - | - |
@@ -458,9 +459,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Lean | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb` | Lean | python3 | sympy==1.14.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb` | Lean | python3 | sympy==1.14.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb` | Lean | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -585,6 +583,9 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/ML.Net/ML-09b-TSAD-Benchmark-Flaws-Python.ipynb` | ML.Net | python3 | matplotlib==3.10.8, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
@@ -729,6 +730,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb` | Physique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
@@ -857,11 +859,12 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 |---|---|---|
 | 00-GenAI-Environment | cle, gpu, import_absent, reseau, suffisance | psutil (1) |
 | 3D | gpu, import_absent, reseau, suffisance | lpips (1) |
+| AgentSystems | reseau, suffisance | - |
 | Applications | gpu, import_absent | pyro (1), pyro.distributions (1), pyro.distributions.util (1), pyro.infer.abstract_infer (1), pyro.poutine (1) |
 | ArgumentAnalysis | cle, gpu, import_absent, reseau, suffisance | jpype (7), java.util (3), spacy (2), argumentation_analysis.plugins.fallacy_workflow_plugin (1), org.tweetyproject.arg.aspic.ruleformulagenerator (1), org.tweetyproject.arg.aspic.syntax (1) |
 | Audio | cle, gpu, import_absent, reseau, suffisance | torchaudio (8), audiocraft.models (3), chatterbox.tts (2), MIDI (1), TTS.api (1), acestep.pipeline_ace_step (1) |
 | Audit-Algorithme | import_absent | lime.lime_tabular (2), shap (2) |
-| Biologie | import_absent, suffisance | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1) |
+| Biologie | import_absent, suffisance | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1), dit (1), dit.pid (1) |
 | CLIPS | import_absent | clips (2) |
 | CaseStudies | cle, suffisance | - |
 | Causalite | gpu, reseau, suffisance | - |
@@ -878,10 +881,10 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
 | Informatique | gpu, import_absent, reseau, suffisance | pulp (1), stim (1) |
-| Lean | cle, gpu, import_absent, reseau, suffisance | snappy (4), lean_interact (3), lean_interact.interface (3), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
+| Lean | cle, gpu, import_absent, reseau, suffisance | lean_interact (4), snappy (4), lean_interact.interface (3), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |
-| Mathematiques | suffisance | - |
+| Mathematiques | reseau, suffisance | - |
 | Metajeux | gpu, import_absent | Abstraction (1) |
 | MyIA.AI.Notebooks/CaseStudies | suffisance | - |
 | MyIA.AI.Notebooks/GameTheory | cle, gpu, import_absent, reseau, suffisance | pyspiel (5), open_spiel.python (2), open_spiel.python.algorithms (2), humour_banc.organ (1), pulp (1), z3 (1) |
