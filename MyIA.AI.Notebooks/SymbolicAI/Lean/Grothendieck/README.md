@@ -178,8 +178,8 @@ l'exécution ; ce que le carnet ne démontre pas est écrit dans le carnet.
 
 **De la cascade au graphe.** GROTH-11 ne lit plus un texte : il mesure le lac. L'organe
 `scripts/lean/lemma_dependency_graph.py` donne le graphe des modules des trois lacs de la
-série — `grothendieck_lean` (198 modules, 183 arêtes internes, profondeur maximale 8),
-`formal_groups_lean` (13 modules, profondeur 2) et `gkdim_lean` (7 modules, profondeur 1) —
+série — `grothendieck_lean` (le plus vaste, profondeur maximale 8),
+`formal_groups_lean` (profondeur 2) et `gkdim_lean` (profondeur 1) —
 et la frontière que chaque lac partage avec Mathlib. La chaîne la plus longue du premier lac
 descend de la cohomologie des faisceaux au foncteur de Godement, en neuf modules. Ce que la
 mesure ne dit pas est écrit dans le carnet : un module n'est pas un théorème, et le graphe
