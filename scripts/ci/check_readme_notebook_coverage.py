@@ -350,19 +350,54 @@ def _name_pattern(name: str) -> re.Pattern:
     return re.compile(r"(?<![\w.\-])" + re.escape(name) + r"(?![\w.\-])")
 
 
-def _names(text: str, family: str, name: str) -> bool:
+def _bare_name_found(text: str, name: str) -> bool:
+    """Le nom seul est-il cite -- hors segment d'un chemin ?
+
+    Une occurrence precedee de ``/`` appartient a un chemin
+    (``GameTheory/gateway``) : elle nomme la sous-serie de CE chemin-la, pas
+    les autres sous-series qui porteraient le meme nom.
+    """
+
+    for m in _name_pattern(name).finditer(text):
+        if m.start() == 0 or text[m.start() - 1] != "/":
+            return True
+    return False
+
+
+def _names(text: str, family: str, name: str, *,
+           ambiguous: frozenset[str] | set[str] = frozenset(),
+           root_level: bool = False) -> bool:
     """Ce texte nomme-t-il la sous-serie ?
 
     Deux formes acceptes : le chemin ``famille/sous-serie`` (la forme des
     liens) et le nom seul cite comme segment (la forme de la prose : le
     README racine ecrit « sous-series Dynamics, Coalitions, Metajeux »).
+
+    **Ambiguite.** Quand le meme nom porte plusieurs sous-series de
+    familles differentes (``gateway`` sous GameTheory, NLP et RL), le nom
+    seul ne suffit plus a la **racine**, qui melange les familles : le
+    chemin qualifie y est exige. Sans cette borne, un lien vers
+    ``GameTheory/gateway`` masquerait ``NLP/gateway`` et ``RL/gateway`` --
+    un faux vert. Au niveau famille, le texte est deja scope par la famille
+    : le nom seul y suffit.
     """
 
     if not text:
         return False
     if f"{family}/{name}" in text:
         return True
-    return _name_pattern(name).search(text) is not None
+    if root_level and name in ambiguous:
+        return False
+    return _bare_name_found(text, name)
+
+
+def _ambiguous_names(sub_series: list[SubSeries]) -> frozenset[str]:
+    """Noms portes par plus d'une famille : le nom seul ne les distingue pas."""
+
+    counts: dict[str, int] = {}
+    for ss in sub_series:
+        counts[ss.name] = counts.get(ss.name, 0) + 1
+    return frozenset(name for name, n in counts.items() if n > 1)
 
 
 def _readme_text_in_dir(repo_root: Path, dir_rel: str) -> str:
@@ -392,6 +427,7 @@ def chain_findings(repo_root: Path,
     """
 
     sub_series = enumerate_sub_series(repo_root, root_rel)
+    ambiguous = _ambiguous_names(sub_series)
     root_text = _readme_text_in_dir(repo_root, "")
     family_text: dict[str, str] = {}
     findings: list[Finding] = []
@@ -401,13 +437,15 @@ def chain_findings(repo_root: Path,
         family_dir = f"{root_rel}/{ss.family}"
         if family_dir not in family_text:
             family_text[family_dir] = _readme_text_in_dir(repo_root, family_dir)
-        if not _names(family_text[family_dir], ss.family, ss.name):
+        if not _names(family_text[family_dir], ss.family, ss.name,
+                      ambiguous=ambiguous):
             findings.append(Finding(
                 ss.path, SUB_MISSING_FAMILY,
                 f"la sous-serie n'est pas nommee par le README de sa "
                 f"famille ({ss.family})"))
             missing_family += 1
-        if not _names(root_text, ss.family, ss.name):
+        if not _names(root_text, ss.family, ss.name,
+                      ambiguous=ambiguous, root_level=True):
             findings.append(Finding(
                 ss.path, SUB_MISSING_ROOT,
                 "la sous-serie n'est pas nommee par le README racine"))

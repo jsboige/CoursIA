@@ -263,6 +263,43 @@ class TestChaineFamilleRacine:
         make_tree(tmp_path, {f"{ROOT_REL}/Fam/mere.ipynb": nb("mere")})
         assert mod.enumerate_sub_series(tmp_path) == []
 
+    def test_un_basename_partage_ne_nomme_pas_les_autres_familles(self, tmp_path):
+        # Le meme nom porte deux sous-series de familles differentes : un
+        # lien vers l'une ne nomme pas l'autre. Sans cette borne, le lien
+        # `Fam/Sub` masquait `Autre/Sub` (faux vert du compte).
+        root = make_tree(tmp_path, {
+            "README.md": "- [Fam/Sub](MyIA.AI.Notebooks/Fam/Sub/README.md)\n",
+            f"{ROOT_REL}/Fam/README.md": "# Fam\n\nLa sous-serie Sub est ici.\n",
+            f"{ROOT_REL}/Fam/Sub/a.ipynb": nb("a"),
+            f"{ROOT_REL}/Autre/README.md": "# Autre\n\nLa sous-serie Sub est ici.\n",
+            f"{ROOT_REL}/Autre/Sub/b.ipynb": nb("b"),
+        })
+        report = mod.scan(root)
+        found = kinds(report)
+        # le lien qualifie `Fam/Sub` : cette sous-serie est nommee a la racine
+        assert f"{ROOT_REL}/Fam/Sub" not in found[mod.SUB_MISSING_ROOT]
+        # mais il ne nomme PAS `Autre/Sub` : elle reste a nommer a la racine
+        assert found[mod.SUB_MISSING_ROOT] == [f"{ROOT_REL}/Autre/Sub"]
+        # et chaque famille nomme la sienne par son nom seul : le niveau
+        # famille reste scope par la famille, il ne se durcit pas
+        assert mod.SUB_MISSING_FAMILY not in found
+
+    def test_a_la_racine_un_nom_ambigu_exige_le_chemin_qualifie(self, tmp_path):
+        # A la racine, qui melange les familles, le nom seul ne distingue
+        # pas deux sous-series qui le portent : le chemin qualifie est exige.
+        root = make_tree(tmp_path, {
+            "README.md": "# Racine\n\nLa sous-serie Sub est ici.\n",
+            f"{ROOT_REL}/Fam/README.md": "# Fam\n\nLa sous-serie Sub est ici.\n",
+            f"{ROOT_REL}/Fam/Sub/a.ipynb": nb("a"),
+            f"{ROOT_REL}/Autre/README.md": "# Autre\n\nLa sous-serie Sub est ici.\n",
+            f"{ROOT_REL}/Autre/Sub/b.ipynb": nb("b"),
+        })
+        report = mod.scan(root)
+        found = kinds(report)
+        assert found[mod.SUB_MISSING_ROOT] == [f"{ROOT_REL}/Autre/Sub",
+                                              f"{ROOT_REL}/Fam/Sub"]
+        assert mod.SUB_MISSING_FAMILY not in found
+
 
 class TestSousSeriesTouchees:
     """Le delta de chaine : ajout ET deplacement (depot git reel)."""
