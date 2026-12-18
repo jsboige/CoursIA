@@ -108,7 +108,10 @@ def git_tree_entries(root: Path, ref: str) -> frozenset[str]:
     """
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
     proc = subprocess.run(
-        ["git", "ls-tree", "-r", "-t", "--name-only", ref],
+        # `core.quotePath=false` : `ls-tree` emet des chemins, ils doivent
+        # sortir litteralement (le meme drapeau que les autres organes de
+        # `scripts/ci/` qui emettent des chemins).
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "-t", "--name-only", ref],
         cwd=str(root), capture_output=True, env=env,
     )
     listed = proc.stdout.decode("utf-8", "replace")
