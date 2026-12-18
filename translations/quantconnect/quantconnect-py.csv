@@ -45425,7 +45425,7 @@ l'exposition (elle ne revend jamais). Le MaxDD de -23.02 % est cohérent avec ce
 longue permanente : qui est toujours investi encaisse toutes les corrections. Et le win rate de
 53.46 %, mesuré sur les retours journaliers du portefeuille, est celui du marché lui-même plus
 qu'une habileté.",,,,,,,,b3f5eb755704da49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,9ab728d6cd806ed4,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,f1bc7f28d3b4f74c,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
 
 Le tableau donne PPO devant en Sharpe (0.651 vs 0.457), en MaxDD (-23.02 vs -24.55), en rendement (+31.0 vs +19.7) — et imprime « PPO est meilleur en Sharpe Ratio ». Trois lectures à faire de cette table avant d'accepter le verdict imprimé.
 
@@ -45445,9 +45445,9 @@ le MaxDD viennent de l'exposition installée au premier pas — pas de deux habi
 
 **Troisième lecture : que faudrait-il pour un vrai verdict ?** Le même protocole multi-seed que pour toute
 comparaison ML du dépôt : ré-entraîner chaque agent sur plusieurs seeds, pooler, tester. C'est le sujet de
-la série RL Post-Training (`MyIA.AI.Notebooks/RL/`) côté Python local — et la barre méthodologique à
+la série RL Post-Training (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`) côté Python local — et la barre méthodologique à
 garder en tête en lisant toute table de ce genre.
-",,,,,,,,9ab728d6cd806ed4,,,,,,,,,,,,,,,
+",,,,,,,,f1bc7f28d3b4f74c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb,30611202,markdown,fr,553e7c7d4a996f55,"### Interprétation des données téléchargées
 
 La sortie confirme la couverture du jeu de données : **15 tickers sur 15 valides**, sur la période du **2014-01-02 au 2024-12-31**, soit **2768 jours de bourse** (~11 ans de données quotidiennes S&P 500). Les secteurs sont variés : banques (BAC, JPM), consommation (KO, COST, PG, HD), santé (PFE, LLY, UNH, JNJ, MRK), énergie (CVX, XOM), paiements (V, MA).
