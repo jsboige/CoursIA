@@ -92,7 +92,7 @@ potentielle** pour les workers qui piochent dans le pool cross-lane
 | **GenAI/Video** | `MyIA.AI.Notebooks/GenAI/Video/` | ≈5 | **P-NS** | py-ipy | hors parité | GPU-only (Sora/Animatediff) | po-2023 | Idem |
 | **GenAI/Texte** | `MyIA.AI.Notebooks/GenAI/Texte/` | ≈20 | **P-NS** | py-ipy (OpenAI/Anthropic/RooSync) | hors parité | APIs externes | po-2023 | Idem |
 | **SemanticKernel** | `MyIA.AI.Notebooks/SemanticKernel/` | ≈10 | **P-CS** | cs-ipy (.NET) | D-facile | Microsoft.SemanticKernel NuGet | po-2025 | Référence .NET AI |
-| **RL** | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet stable baselines / RLlib | po-2024 | Cross-référencé #1454 |
+| **ML/ApprentissageParRenforcement** | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet stable baselines / RLlib | po-2024 | Cross-référencé #1454 |
 | **CaseStudies** | `MyIA.AI.Notebooks/CaseStudies/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet | po-2024 | Cibles thématiques transverses |
 | **cross-series** | `MyIA.AI.Notebooks/cross-series/` | ≈5 | **P-NS** | py-ipy | hors parité | notebooks transverses | po-2023/2024/2025/2026 | Documentation inter-séries |
 
