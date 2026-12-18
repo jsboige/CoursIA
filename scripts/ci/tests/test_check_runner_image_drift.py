@@ -168,15 +168,19 @@ def test_le_pas_du_slot_ne_rougit_jamais():
     assert re.search(r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" main;', run)
 
 
-def _jouer_le_pas(tmp_path: Path, organe_sur: set[str]) -> subprocess.CompletedProcess:
-    """Joue le pas reel, `curl` simule : l'organe n'existe que sur `organe_sur`."""
+def _jouer_le_pas(
+    tmp_path: Path, organe_sur: set[str], expiration: bool = False
+) -> subprocess.CompletedProcess:
+    """Joue le pas reel avec curl simule, y compris les expirations."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     curl = bin_dir / "curl"
     refs = " ".join(sorted(organe_sur))
     curl.write_text(
         "#!/bin/sh\n"
-        "url=''; dest=''\n"
+        + ("[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n" if expiration else "")
+        + (f"echo timeout >> '{tmp_path / 'timeouts'}'\nexit 28\n" if expiration else "")
+        + "url=''; dest=''\n"
         "while [ $# -gt 0 ]; do\n"
         "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
         "done\n"
@@ -211,5 +215,17 @@ def test_branche_nee_avant_l_organe_se_replie_sur_main(tmp_path):
 def test_organe_introuvable_partout_avertit_sans_rougir(tmp_path):
     proc = _jouer_le_pas(tmp_path, set())
     assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "::warning" in proc.stdout
+    assert "::error" not in proc.stdout
+
+
+@pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
+                    reason="le pas tourne sous bash sur un slot Linux")
+def test_double_expiration_reserve_la_marge_et_avertit(tmp_path):
+    proc = _jouer_le_pas(tmp_path, set(), expiration=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (tmp_path / "timeouts").read_text(encoding="utf-8").splitlines() == [
+        "timeout", "timeout"
+    ]
     assert "::warning" in proc.stdout
     assert "::error" not in proc.stdout

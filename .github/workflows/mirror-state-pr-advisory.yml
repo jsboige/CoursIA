@@ -167,8 +167,10 @@ jobs:
           chemin="scripts/ci/check_runner_image_drift.py"
           dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
           organe=""
+          # 2 x 15 s pour les telechargements + 2 x 30 s pour la sonde :
+          # il reste 30 s sur les 120 s du pas pour produire le diagnostic.
           for ref in "${{ github.event.pull_request.head.sha }}" main; do
-            if curl -fsSL --max-time 60 "$base/$ref/$chemin" -o "$dest"; then
+            if curl -fsSL --max-time 15 "$base/$ref/$chemin" -o "$dest"; then
               organe="$ref"
               break
             fi
