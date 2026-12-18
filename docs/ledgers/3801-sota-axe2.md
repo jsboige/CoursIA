@@ -159,7 +159,7 @@ Chaque entry = 1 audit de famille/source, avec :
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
 | Owner-lane | **SymbolicAI owner-floue** (Argumentum c.371-372 doctrine, owner-floue sur substance SymbolicAI) |
 | Date audit | 2026-07-09 (c.390) |
 | Auditeur | `myia-po-2025:CoursIA-2` |
