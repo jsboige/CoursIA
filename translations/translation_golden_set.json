@@ -116,8 +116,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters/README.md",
    "en": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters/README.en.md",
-   "sha1_fr": "c2747e305afedda4a53c06719172c054150759ec",
-   "sha1_en": "bfdeb7709c19c6f622e3e0bb0ff965577bbef6cc"
+   "sha1_fr": "992072c43da67dc9f14968862e4564aa849f267f",
+   "sha1_en": "572442dea85b731e7af0c354eb9e9634b36b1b95"
   },
   {
    "kind": "lean",
@@ -543,8 +543,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python_en.ipynb",
-   "sha1_fr": "1a77be57f6c2b8f654e7680eedf49265986ad2aa",
-   "sha1_en": "0e108205a2e0f069e916138da7e3e359e059ceb7",
+   "sha1_fr": "7d7a8681504f43f0358d34a100bf18508a0cbfb0",
+   "sha1_en": "ee1b1bef8efac1ba5b8f9ccf3cfe9a95e4af97c5",
    "sources_sha1_fr": "4ea3f81f1db73ea602d02da4e434ff1dcc68eb13",
    "sources_sha1_en": "857b3186238aaa7d6998b095fe3c17f2d0d39dfd"
   },
@@ -552,8 +552,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python_en.ipynb",
-   "sha1_fr": "e8e4f1dffcfe38e89d2b6377ba9b0bae6496ea1c",
-   "sha1_en": "c5443facad21e95a164f7624a5250904b8d54bfe",
+   "sha1_fr": "5672ca534249cbe9996bb82fafe42037e936677f",
+   "sha1_en": "81bfaba1ef5e3822efde2e5058780263937cb977",
    "sources_sha1_fr": "fe9880915385a88c90789fb26e12110df893be3f",
    "sources_sha1_en": "9b485cb6fc9a58a69c39d22691ff3c7665b20daf"
   },
@@ -561,8 +561,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python_en.ipynb",
-   "sha1_fr": "bb977f143b961e16df22d8301d9b7d5cd196fc5d",
-   "sha1_en": "8c4014f7789a296da99409ba26c81f951012dc68",
+   "sha1_fr": "db3b495fb5f818db68756e93174411d8cd4e69ab",
+   "sha1_en": "e5fc83abc1ef3e4b856571630a26c176570f1c63",
    "sources_sha1_fr": "24488e904f44fc5d3ac215ffebc8e81dbf47a094",
    "sources_sha1_en": "1a318e25303b60b405735234bb128187d44010c6"
   },
@@ -570,8 +570,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python_en.ipynb",
-   "sha1_fr": "207dfd8771fb4e3a236b00b6ef7655566e018b24",
-   "sha1_en": "05e5dab7c499bc4dc81cd73f215af52be6111373",
+   "sha1_fr": "8da29a39f1a7a10805bca236ad002da3f3048ded",
+   "sha1_en": "52295eeec7197f9272da1f19301c08dabba221e8",
    "sources_sha1_fr": "47c396b0f79eb3e8a1015b057823cc19bb6668b5",
    "sources_sha1_en": "be7d44e655fad339c0e8eb7a4f3467374dbbd5cf"
   },
@@ -588,10 +588,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python_en.ipynb",
-   "sha1_fr": "5ff5916cdfffd4ee2985e1fa8aee638c98994837",
-   "sha1_en": "03ddec7d61d0e21051646f403755004922f26974",
-   "sources_sha1_fr": "ab8cca26106da4e0c4fd3375c70c3501cb44a6aa",
-   "sources_sha1_en": "517dbbb5097c11efb639b3a19a98c0507785037b"
+   "sha1_fr": "34be744ee490ac604ab393d06af06a7cc51008d3",
+   "sha1_en": "6b687ce73127d1facc48c0fc35de51b765f2cf9c",
+   "sources_sha1_fr": "ab69109580bee773daa23ae3be747dde239a38a5",
+   "sources_sha1_en": "adf08386b1c2474add340e6deaeaaeeb0176d016"
   },
   {
    "kind": "notebook",
@@ -660,8 +660,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
-   "sha1_fr": "1a5044cb1f35539a4842d797b6ff5f81a5605b3e",
-   "sha1_en": "51aeddb0b0ac143f0f0a32ed08258402b7c86f15",
+   "sha1_fr": "24804ae818dc254ea3fd53017d6a5e8b93ea0471",
+   "sha1_en": "fd7260ca35dfac97010d34bfc93535607aab751c",
    "sources_sha1_fr": "6108adee9b840c6dea37b90fbfe61ca2de78a3f2",
    "sources_sha1_en": "15e2cde40e4cafe905c1493fc02d83fc05789dd5"
   },
@@ -669,8 +669,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
-   "sha1_fr": "7cbd037e6c71b6fd71c1316cef00004564756f6a",
-   "sha1_en": "b7c92288b925c0f51adcae82a840e73d932f0423",
+   "sha1_fr": "d1eb0b2c5a5daa0d394150311fb7e9cfb38937f5",
+   "sha1_en": "9a72145907b01b73740271dcc9e9a837c82978cf",
    "sources_sha1_fr": "9f652380969b1a3561ae7cebff56f77acf54d8db",
    "sources_sha1_en": "f07dc4dbfc7d82304abb2fb6be6a37037520f86c"
   },
@@ -699,8 +699,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas_en.lean",
-   "sha1_fr": "cb4a74514bafe618f4daa754e6efcd15c5b201e6",
-   "sha1_en": "9149eab27511c9e5abfdc944553a15ba74f955e3"
+   "sha1_fr": "82b772b5f56a89666c253766837d6249a50dde89",
+   "sha1_en": "2dd8b3147fbc8975f1b9f6773c78d2608d03f12f"
   },
   {
    "kind": "lean",
@@ -1014,8 +1014,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.md",
    "en": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.en.md",
-   "sha1_fr": "2166bdf026561f22c9ae7ab69a5fdb0830a3521a",
-   "sha1_en": "166b84dcd940d3a5397de88ec6f6830a77447b1e"
+   "sha1_fr": "966ba6dc1d450cb408f0210145b2ab47c463c641",
+   "sha1_en": "3a75389423a7612b403938114ad96d603d8db3e7"
   },
   {
    "kind": "lean",
@@ -1077,8 +1077,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly/Fractional.lean",
    "en": "MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly/Fractional_en.lean",
-   "sha1_fr": "a93ee1e04581a7d79433aceac20685d5028648f4",
-   "sha1_en": "fc75dada6ae529964ee704c905b2695cdb061ac4"
+   "sha1_fr": "976167ce35d74b5674ee887a466704ee40947824",
+   "sha1_en": "cc7d77418a5cf7fc4a1a9e06ce3983a5f31d2841"
   },
   {
    "kind": "lean",
@@ -1121,7 +1121,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive_en.ipynb",
-   "sha1_fr": "cde3a1b36ffb4cbf6e94240b339c4c4593347688",
+   "sha1_fr": "e462df2b94690355c8a5043e35c139d13f621b2c",
    "sha1_en": "a1d9fee230ded1efd00b9f08a7c3c69150db0855",
    "sources_sha1_fr": "1c40b3e2310a31a7d680f933e0a4de962437643b",
    "sources_sha1_en": "6e08835b0843d5fcaa84aaa5ea64ef46543524b5"
@@ -1130,7 +1130,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization_en.ipynb",
-   "sha1_fr": "03fa883b8c17c919222571e21689973713239830",
+   "sha1_fr": "99f24104c3b299bb5eb7f7caf8314ebdde5a21ee",
    "sha1_en": "a9cd10c9b251b9ae4a7ef873917b8126ec41a1c6",
    "sources_sha1_fr": "c1c1ed70483e27f1a1d35993c4fb6a6048f3f2ad",
    "sources_sha1_en": "119987767098dbbbc4f9beb62772b1e5c47c22c6"
@@ -1139,7 +1139,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness_en.ipynb",
-   "sha1_fr": "7405ea1a7ab060f5d87be8a8b8adcbcceae032a3",
+   "sha1_fr": "63f697b623dbed69539816b3abdb789470a9be1b",
    "sha1_en": "0e638600bc831ffc029438c4372925742fccceb1",
    "sources_sha1_fr": "3070affc2170dbe081531f6a7afde28ce23c2896",
    "sources_sha1_en": "2e0f515b6d6c142d5f2e44d0d9732304a6f77c74"
@@ -1248,8 +1248,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-LSTM-Prediction/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-LSTM-Prediction/README.en.md",
-   "sha1_fr": "0fa3952fc2f13b4e25a8bf8d7fa3ebb3c79f5222",
-   "sha1_en": "1a53427c100a5c4817b284e13d490269876b4eb3"
+   "sha1_fr": "2e93fc5f3ff25be2792805eda81ec0c45eb886c2",
+   "sha1_en": "17ab73966c190c69fcda4178345882ef7538ba6a"
   },
   {
    "kind": "readme",
@@ -1402,8 +1402,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.en.md",
-   "sha1_fr": "b7e483a0422d98b1d66107b4f163fcff53614117",
-   "sha1_en": "b43d9588e83e647788c111c0e2b2e2d572745f28"
+   "sha1_fr": "6a7e7f85f8eab33d0c110c997f77a0add62d0c61",
+   "sha1_en": "3d8eeb5766593ddf335ffabf70144b133c262d99"
   },
   {
    "kind": "readme",
@@ -1549,8 +1549,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/README.en.md",
-   "sha1_fr": "9b3b99b0c5cc6c579323c34bb1c66cbe1139e1b1",
-   "sha1_en": "3123d6eb5cd8a5c5a3695858dca5ad513a46a1ab"
+   "sha1_fr": "dc358be1c9f06eec99581371a81c3b9d4981fe85",
+   "sha1_en": "27123eda35cef8bc422cc76a16b82129985bb3af"
   },
   {
    "kind": "readme",
@@ -1584,8 +1584,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Sector-ML-Classification/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Sector-ML-Classification/README.en.md",
-   "sha1_fr": "c00184d12ef463b7f0a328e7408f3f26bab02b86",
-   "sha1_en": "7a19d89b39cafc7feb8dc81140c2f1ceb9fda04f"
+   "sha1_fr": "8f33d058ac78bc213eb71877f04e858719b920e9",
+   "sha1_en": "22a883435ec9a0b6801016ac986cc8f7fdad982b"
   },
   {
    "kind": "readme",
@@ -1670,10 +1670,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
-   "sha1_fr": "e52bd75524b93d33be95d3699b5b2479c5174293",
-   "sha1_en": "fdeeff0484f09685e2caf0af889edad1e26f7001",
-   "sources_sha1_fr": "5f31fce879f9c6c313f62c93a099b6d3c916fc1a",
-   "sources_sha1_en": "3ea2fdc36436e45262f32b8f1cb63705248b123c"
+   "sha1_fr": "db5e2e6634b5fa804b73317c3b0e3e7eb43b15b9",
+   "sha1_en": "ff8453860b18fa934e6445db5424584ab6ac3891",
+   "sources_sha1_fr": "28235a93bc61b84b257db4cddd085589f83e8c84",
+   "sources_sha1_en": "bba1a683c84631ea3a002925c411e278ab5f9625"
   },
   {
    "kind": "lean",
@@ -1695,6 +1695,20 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec_en.lean",
    "sha1_fr": "d7571f3b5082ddf236204a17ea537c6812c19c34",
    "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing_en.lean",
+   "sha1_fr": "03071c5b55b415831b71fb2c4a3ebf933edae1d7",
+   "sha1_en": "a29097efa84ced220594d21b948bc3897705cea4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup_en.lean",
+   "sha1_fr": "3d666ee3392f190a6271f5d104d082946557aa7b",
+   "sha1_en": "340c5051e1713c2cc88bc5b17c1f694d5b7d836c"
   },
   {
    "kind": "lean",
@@ -1807,6 +1821,13 @@
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/MeanSplit_en.lean",
    "sha1_fr": "fb2995cacd015ae61bfda5e7773164334519cd41",
    "sha1_en": "6a2cf013b17324f3a10fb8dba0c7a696c4800942"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/NearInvariant.lean",
+   "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/NearInvariant_en.lean",
+   "sha1_fr": "7f961e71504ec4618b2e224dc508d4001afb8458",
+   "sha1_en": "e45a7846a3ee3d424cfa238b7757c7dfe613a41f"
   },
   {
    "kind": "lean",
@@ -1938,8 +1959,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "38c56524b9b292026b2424e9dba27eae47de91e6",
-   "sha1_en": "7176b33c6557052a1ab8b7caaf564d7da614fc09"
+   "sha1_fr": "256c65f7af276f89838f63b3b7ea63f3f8a6b843",
+   "sha1_en": "dcea454bdb6e8cdba39cf4600469e62f50424872"
   },
   {
    "kind": "lean",
@@ -1957,6 +1978,13 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Chains.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Chains_en.lean",
+   "sha1_fr": "516d9af57642ea7a6c00715e8a34a685515b4fed",
+   "sha1_en": "773d8edcdb106020bc8af48c884443d5ecc3f2b9"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/ExactCover.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/ExactCover_en.lean",
    "sha1_fr": "850e175952b7095581c45a6e3cb6196eac028516",
@@ -1964,10 +1992,45 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Fish.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Fish_en.lean",
+   "sha1_fr": "d4d23c3539041f643c760b560f0660e8a05bd2ff",
+   "sha1_en": "81028a1769db668338c1494ce66de2fea7925058"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/HiddenSets.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/HiddenSets_en.lean",
+   "sha1_fr": "5903617335ac0b16cc0abe5be691acd1b1b77c61",
+   "sha1_en": "8507275b71c99e67958f7aa3f6aa73088645dcd2"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/LockedCandidates.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/LockedCandidates_en.lean",
+   "sha1_fr": "ba9eef93dfea1dbccb4b4879566aba5690569232",
+   "sha1_en": "9b0e30e9b8924c87a7d3388d0df34ee65801c68a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/NakedSets.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/NakedSets_en.lean",
+   "sha1_fr": "8f96782c6e891524b2a0a70fe1f7a28163baa463",
+   "sha1_en": "43df9ab83e6c6e02dfc3d5ba75acb44179e6300a"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Propagation.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Propagation_en.lean",
    "sha1_fr": "5816eecb3c051c7f5e92166828eeddd68355971b",
    "sha1_en": "178e4a9e0f41429fffb410c3ffdec8b8ef3081e4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
+   "sha1_fr": "713ae187b025c3d651f6b5fd58b82d753018e9e5",
+   "sha1_en": "269bf14c8c43b43446fbe34645631b4d4d28127d"
   },
   {
    "kind": "lean",
@@ -1998,10 +2061,17 @@
    "sha1_en": "773e3ad213af9ae33678fc4888f980522b33d239"
   },
   {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Wings.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Wings_en.lean",
+   "sha1_fr": "45b44911d5ff99e835e8ba505981a017af37e87d",
+   "sha1_en": "4cb1d35ceb6053a5f1e11636cfd4a57fcc4babbd"
+  },
+  {
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "136693456562765a621be4491b04c0d873373d3d",
+   "sha1_fr": "f5db9a1fca37b01342cb882b1777ba1e725e6ab1",
    "sha1_en": "ecf6248f9e7371411a0fcfb57f674e20ac9fe16c",
    "sources_sha1_fr": "e0ae139e571ea339a59621a0622af55fa5b57534",
    "sources_sha1_en": "7b6d40b28893576705b061d28de3c7dcbc9ca559"
@@ -2010,7 +2080,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb",
-   "sha1_fr": "05faaf2fd675097de8744225d2d3e837206508bd",
+   "sha1_fr": "fc1b748f89c673ea7aa3160ee2a68e4bee2cfabb",
    "sha1_en": "b72e18ec08b8a33e84a03d27ca55e2db73ad8f14",
    "sources_sha1_fr": "437b39498083371ca8181cb3785c1fcce9963a0d",
    "sources_sha1_en": "9c8a0624a431f1c5a9e8a1f2432185b32b931388"
@@ -2019,7 +2089,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb",
-   "sha1_fr": "fc1ed3022d4595622dd59653b4c7181048ed4a68",
+   "sha1_fr": "311bdefc699217961b77f858461a51e78583ca81",
    "sha1_en": "750c3da001060e714ad7019b011c1a27f68ad4e0",
    "sources_sha1_fr": "e15d350f69cbf333a0e9e929e0121c03955aed64",
    "sources_sha1_en": "66662a0f15a7db9b675dda58bd0c378b8f0bcb9b"
@@ -2028,7 +2098,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique_en.ipynb",
-   "sha1_fr": "22573506e0d1c06050009a3c78457f1bea97a4e4",
+   "sha1_fr": "23f22fd5617b68fd5015962bbb07d746cb612585",
    "sha1_en": "68b6dfeb1cd5e0f1b1dd196a0e5b5bcb32ff0801",
    "sources_sha1_fr": "5843d0aabae4d636a61aa806e8bb479b639dee2b",
    "sources_sha1_en": "2308ae705643ca0631a118d8dd3db3dd2966927a"
@@ -2037,7 +2107,7 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
-   "sha1_fr": "47d917e3832472bf37bcaee1cfbd153df18ace44",
+   "sha1_fr": "3b2ce1659afc6f5713aa786d38f2e952a186ea8f",
    "sha1_en": "4212e9534a6756f3b45034c657a4091d09437ec7",
    "sources_sha1_fr": "76923cd5af8bd65b3597492ddf1bc8525d6d1bda",
    "sources_sha1_en": "a35b757290b524459549cc919a573351346825be"
@@ -2046,24 +2116,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb",
-   "sha1_fr": "32308ab7ccd43aca0744dffc4c0de2121babd5ad",
+   "sha1_fr": "a489e523bb2eadd7d2da2ebc719add1c442f69df",
    "sha1_en": "59b89778825b877466b0d04e602ac4deeccb93ca",
    "sources_sha1_fr": "c3e18c351475e7f1e9de56996007679e219f1ee2",
    "sources_sha1_en": "a932c363da6af09182d340ae91e2b8bc33d4247f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing_en.lean",
-   "sha1_fr": "03071c5b55b415831b71fb2c4a3ebf933edae1d7",
-   "sha1_en": "a29097efa84ced220594d21b948bc3897705cea4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/LowerRamificationGroup_en.lean",
-   "sha1_fr": "3d666ee3392f190a6271f5d104d082946557aa7b",
-   "sha1_en": "340c5051e1713c2cc88bc5b17c1f694d5b7d836c"
   },
   {
    "kind": "lean",
@@ -2111,8 +2167,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim_en.lean",
-   "sha1_fr": "642320369c21c5ee9946183497459de1dc6dc7a3",
-   "sha1_en": "3116b9b3a5bcc2e2ec73d1ceec14fa7881265616"
+   "sha1_fr": "92459dd303a1be08c1c3725dc2fe19cb4a1e9a61",
+   "sha1_en": "4f945a4a70e763af34ec3e7be0bb8b049e6b6b9d"
   },
   {
    "kind": "lean",
@@ -2120,6 +2176,13 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Core_en.lean",
    "sha1_fr": "3ae42a8026e1f802bb784b81542b3a8c7464824d",
    "sha1_en": "5052c6c0fa3b2c7e5586c4b9313ab01fda5bf2bb"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Defect.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Defect_en.lean",
+   "sha1_fr": "d6e7dbb26232692c7fcf7fdb830cfc54e2ced50c",
+   "sha1_en": "93c2d1d1d773275db7988f9997afa91fe99a4b89"
   },
   {
    "kind": "lean",
@@ -3049,8 +3112,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars_en.lean",
-   "sha1_fr": "9300b066d271d472b5e1ef9e9284f030684ef775",
-   "sha1_en": "959d1aacbb97f185c75625cfd69917329841761d"
+   "sha1_fr": "e2e8a67b13fc5ae04845491d551f07c93b2a9d1c",
+   "sha1_en": "d0c34841f229070ae12e040f588fcdc4a3ff2171"
   },
   {
    "kind": "lean",
@@ -3189,10 +3252,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
-   "sha1_fr": "28b79ecd8a2c962adf4c91810cae780433eac5ec",
-   "sha1_en": "dc7b4db34ed21b5be8b431655ca63c12db8a5b58",
-   "sources_sha1_fr": "4808984a81f6b9c88fddb4f979eb424ee1470af9",
-   "sources_sha1_en": "3f472ae89daefae7871f1c0114761af3e9496c2c"
+   "sha1_fr": "7bdc01a43eacb416938eb196bdba7fedf71de63d",
+   "sha1_en": "f41fcbf1cf4f5ebbd1c25f37f1715c77eda8dfcb",
+   "sources_sha1_fr": "bb57591bc3d5d5de66bf59530a8dce14364e0b5f",
+   "sources_sha1_en": "49403b41acc9b5ae4b6617fd219542cac1c9538d"
   },
   {
    "kind": "lean",
@@ -3205,8 +3268,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial_en.lean",
-   "sha1_fr": "6f7f8b94274544d19e98638eee56301db67aa3c4",
-   "sha1_en": "7c84e2d8c955802817261f27a875a920b4f748c6"
+   "sha1_fr": "7fc59b33bd5b7fdd84ebe35919ad9e7278f7f445",
+   "sha1_en": "e431864f98fe75e964995f25edfa895626a5c681"
   },
   {
    "kind": "lean",
@@ -3546,6 +3609,13 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerExceptional.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerExceptional_en.lean",
+   "sha1_fr": "ed3db75c5f6a88d8f3a18d07df288c2c4ae21256",
+   "sha1_en": "0f995ecf2291f1acf6a2db2370f78c03209c7ac0"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerOperator.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerOperator_en.lean",
    "sha1_fr": "49d73c2d683326f46ecebb477475c04debdbc1bb",
@@ -3814,7 +3884,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/cross-series/README.md",
    "en": "MyIA.AI.Notebooks/cross-series/README.en.md",
-   "sha1_fr": "0150fbeda013e566053300609a9b6e453d658ff0",
+   "sha1_fr": "019739f64a94a8f56bf8f1293ff630eace40167e",
    "sha1_en": "f0916ef6dad9d063a0bbca6b118039ed6db84b43"
   },
   {
@@ -3828,7 +3898,7 @@
  "counts": {
   "notebook": 29,
   "readme": 94,
-  "lean": 415
+  "lean": 425
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

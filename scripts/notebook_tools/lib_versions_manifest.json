@@ -119,7 +119,7 @@
           "note": "Plancher de convergence lu dans le `requirements.txt` de la serie (`numpy>=1.24`). Le depot n'ecrit aucun epinglage dur de numpy : seule une contrainte de version existe, et c'est elle qui fait foi."
         }
       ],
-      "note": "Version **chargeee**, relevee dans les sorties commitees (ecosysteme `observed`). Le depot n'ecrit aucun pin dur de numpy -- seulement des planchers (`numpy>=1.24`) et deux plafonds (`IIT/requirements.txt` : `numpy<2.0`, `SymbolicLearning/requirements.txt` : `numpy<2.5`) : la dispersion se lit donc dans le recensement, la convergence se decide serie par serie."
+      "note": "Version **chargeee**, relevee dans les sorties commitees (ecosysteme `observed`). Le depot n'ecrit aucun pin dur de numpy -- seulement des planchers (`numpy>=1.24`) et deux plafonds (`IIT/requirements.txt` : `numpy<2.0`, `ML/ApprentissageSymbolique/requirements.txt` : `numpy<2.5`) : la dispersion se lit donc dans le recensement, la convergence se decide serie par serie."
     },
     {
       "id": "SharpZipLib",
