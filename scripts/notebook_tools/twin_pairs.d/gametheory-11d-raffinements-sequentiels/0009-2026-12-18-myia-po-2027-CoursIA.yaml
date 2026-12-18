@@ -1,0 +1,18 @@
+date: '2026-12-18'
+by: myia-po-2027:CoursIA
+python_sha: 528139593663c4b32243a85efcb82ff348192e04
+csharp_sha: 162675ebd4c918b6db7112066ee94c8f7b36bc92
+content_python_sha: 3191c01e0793758e914b3bae638268b2727b20e9b95b056c1656702e8c935f35
+content_csharp_sha: 81261cb1b65499915349d8fa372004067c23971f4d99f9b36063ff8f94b26a42
+rust_sha: 169c092513d85228a701634d907e6e61a2d62b3c
+content_rust_sha: 26d142d3b8f076ce47152fe3383187729bcc60b4d44fd4e08cc840c00cdbeeba
+reason: 'troisieme cote rust declare dans le registre de paire (cle rust et ecart
+  connu date, commit 1) ; le jumeau Python ne change que par la cellule markdown 0
+  (ligne Navigation gagnant le lien Version Rust, saut de ligne final de la cellule
+  tombe a la re-ecriture MCP) : aucune cellule de code, sortie ni metadata touchee
+  ; jumeau C# inchange ; parite lue sur les sorties committees des trois carnets :
+  registre de conformite rust_conformance.d/gametheory-11d-raffinements-sequentiels.yaml,
+  82 mesures de tolerance 0 (26 presentes des trois cotes, 56 absences cote C# confirmees),
+  136 lignes de texte Rust identiques au Python sur 137 (la ligne de tete de la cellule
+  01 est la banniere d''environnement), temoins negatifs rejoues.'
+audit_kind: manual
