@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA
+python_sha: 4ed84d3f63f7784e04e85c8de94164c5d914214b
+csharp_sha: cda35587bb51219a1820d583c05fe7ec9f79d106
+content_python_sha: 924b01c3e1b4e87098cd43982437b32fa5dd8705f7827dc0720a85aae9ea7540
+content_csharp_sha: 35a5814454ab30e5532566401f6a6ade41e0f1c381648ffed9a5bbca951c7b8a
+reason: 'cote Python seul : 2 citations Russell & Norvig et 2 liens reecrits pour
+  le deplacement ; le jumeau C# relu, il ne porte ni ces citations ni ces liens ;
+  markdown seul, 0 cellule code, 0 sortie'
+audit_kind: manual

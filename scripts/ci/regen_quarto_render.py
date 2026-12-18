@@ -133,7 +133,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/",  # tranche 6 #10923 (23)
     # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
@@ -190,7 +190,7 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
-    "MyIA.AI.Notebooks/GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
     # Sondes d'outillage : reproduction du bug .NET #17361, smoke runtime.
     "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",
     "scripts/notebook_tools/verify_runtime_smoke.ipynb",
@@ -1083,7 +1083,9 @@ def _load_added_files(path: str | None) -> set[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Regenerate Quarto render list or check it for staleness."
+    )
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if _quarto.yml render list is stale")
     ap.add_argument("--check-readme-links", action="store_true",

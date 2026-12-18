@@ -1,7 +1,7 @@
 - name: "PT 08 GRPO from scratch toy env"
   family: GenAI/PostTraining
-  python: MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Calculs de reseaux, gradients et Adam effectues par PyTorch et TorchSharp/libtorch natifs ; vrai solveur Z3 des deux cotes. Les objectifs REINFORCE, PPO et GRPO sont depliés pedagogiquement from scratch."

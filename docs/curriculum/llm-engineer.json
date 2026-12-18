@@ -81,10 +81,10 @@
         "GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb",
         "GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb",
         "GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb",
-        "GenAI/PostTraining/PT_01_intro_post_training.ipynb",
-        "GenAI/PostTraining/PT_02_sft_baseline.ipynb",
-        "GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb",
-        "GenAI/PostTraining/PT_06_eval_comparative.ipynb"
+        "GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb",
+        "GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb",
+        "GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb",
+        "GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb"
       ]
     },
     {
@@ -153,12 +153,12 @@
       "description": "Detour post-training avance : GRPO from scratch, multi-seed, controle et interpretabilite, formal verification, RLVR, reward hacking. Pour l'apprenant qui veut aller plus loin que le SFT/DPO de base.",
       "branch": "adaptation",
       "notebooks": [
-        "GenAI/PostTraining/PT_04_grpo.ipynb",
-        "GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb",
-        "GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb",
-        "GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb",
-        "GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb",
-        "GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb"
+        "GenAI/PostTraining/PT-04-grpo-Python.ipynb",
+        "GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb",
+        "GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb",
+        "GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb",
+        "GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb",
+        "GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb"
       ]
     },
     {

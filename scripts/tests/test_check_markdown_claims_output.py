@@ -2031,7 +2031,7 @@ class TestIndexEnumerationFilter:
 
     def test_latex_escaped_braces_are_filtered(self):
         """'\\{2,3\\}' is a LaTeX set literal: the backslashes are delimiters,
-        not content (GameTheory-15c-CSharp md[13])."""
+        not content (Coalitions-07-CSharp md[13])."""
         src = "la stabilite $\\{2,3\\}$ est satisfaite."
         pos = src.find("2,3")
         end = pos + len("2,3")

@@ -306,7 +306,7 @@ pour éviter de retélécharger `~3 GB` à chaque incrément.
 | Projet | Statut | Raison de la séparation |
 |--------|--------|-------------------------|
 | [`conway_cgt_lean/`](../conway_cgt_lean/) | Lake séparé (vihdzp/combinatorial-games) | Théorie des jeux combinatoires (PGame, surréels, nimbers) — Mathlib-only via `SetTheory.PGame` |
-| [`social_choice_lean/`](../social_choice_lean/) | **Absorbé** (PR #6058 mergée) | Contenu (Arrow / Sen / Voting, FR + EN) déplacé sous `game_theory_lean/SocialChoice/` (PR #6058), puis descendu vers le lake autonome [`SocialChoice/social_choice_core_lean/`](../SocialChoice/social_choice_core_lean/) (#24183, T3) ; dossier conservé comme tombstone |
+| `social_choice_lean/` | **Absorbé** (PR #6058 mergée), coquille retirée le 2026-12-14 (#24183, résidu T3) | Contenu (Arrow / Sen / Voting, FR + EN) déplacé sous `game_theory_lean/SocialChoice/` (PR #6058), puis descendu vers le lake autonome [`SocialChoice/social_choice_core_lean/`](../SocialChoice/social_choice_core_lean/) (#24183, T3) ; ses trois documents ont été consolidés dans leurs cibles (README canonique, README peters, curriculum, instantané dans [LEAN_INVENTORY §3](../LEAN_INVENTORY.md)) |
 | [`SocialChoice/social_choice_lean_peters/`](../SocialChoice/social_choice_lean_peters/) | Lake séparé (pinné commit `94a4c650` Peters) | Gibbard-Satterthwaite, Duggan-Schwartz — divergence de rev ; convergence Mathlib v4.32.1 acquise (#12134) |
 | `cooperative_games_lean/` | **Supprimé** (rm #6587, absorbé dans `game_theory_lean/CooperativeGames/`) | contenu (Basic / ConeKernel / Shapley, FR + EN) préservé byte-identique sous `CooperativeGames/` |
 | `stable_marriage_lean/` | **Supprimé** (c.305 finalisation + PR #5971 doublon) | — |
@@ -317,8 +317,8 @@ pour éviter de retélécharger `~3 GB` à chaque incrément.
 
 - [`GameTheory/README.md`](../README.md) — vue d'ensemble du track
   GameTheory (OpenSpiel + Lean)
-- [`social_choice_lean/README.md`](../social_choice_lean/README.md) —
-  tombstone du Lake désormais absorbé sous `SocialChoice/` (Arrow / Sen / électeur médian)
+- [`SocialChoice/social_choice_core_lean/README.md`](../SocialChoice/social_choice_core_lean/README.md) —
+  le lake autonome du choix social (Arrow / Sen / électeur médian), home canonique depuis #24183 T3
 - [`lean_game_defs/README.md`](../lean_game_defs/README.md) — la couche
   introductive (pas un Lake, juste des définitions à copier-coller)
 - [`scripts/README.md`](../scripts/README.md) — configuration du kernel

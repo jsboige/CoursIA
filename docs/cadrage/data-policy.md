@@ -1,5 +1,7 @@
 # Politique de données du dépôt
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 > Statut : **cadrage**, pas une doctrine exécutable. Chaque cas concret appelle un arbitrage dans la matrice §3. Réf. ticket **#13742**.
 
 Ce document fixe les 4 catégories sous lesquelles ranger tout artefact **de donnée** — dataset, état de modèle, sortie d'exécution — qui se présente à un commit. Les binaires natifs **runtime** (DLL de dépendance consommées par le code) ne sont pas des données : ils sont arbitrés comme **exception native documentée** (§2.5), pas rangés dans une catégorie. Il ne décide pas *à la place* des contributeurs : il leur donne une grille. Le verdict final reste un arbitrage par ligne, versionné dans la PR qui modifie l'arborescence.

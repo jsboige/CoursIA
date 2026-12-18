@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: 1daa07eb8eff8fcdbf7d5b31b9bc59d39854901c
+csharp_sha: 5831ed7a517f7c592f0376eec94722af4080060d
+content_python_sha: 17a8eb250a78c18972e3f8cc6978e2c4aa81bd72d2a19806768c020f33bb3c4e
+content_csharp_sha: 05622b417c8652613ee89d296f259843ebf1c6c3d3f78f2197533ca1666d5f37
+reason: Lien de navigation entrant vers l'accretion 07b ajoute en cellule 0 du carnet
+  Python (markdown seul, aucune cellule de code touchee, aucun compteur deplace) ;
+  le jumeau C# reste l'objet du carnet 07 et ne reference pas une accretion qui n'a
+  pas de version C#.
+audit_kind: manual

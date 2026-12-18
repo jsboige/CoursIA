@@ -132,7 +132,14 @@ def _livree(it: dict, e: Etat, evts: list[Evt], maintenant: datetime | None = No
     """
     if e.conteneur or e.consolidation:
         return None  # un [DELIVERED] y livre une tranche, pas l'issue
-    return tapis_livree.motif(it.get("comments") or [], evts, maintenant)
+    motif = tapis_livree.motif(it.get("comments") or [], evts, maintenant)
+    if motif is None:
+        # Le marqueur DESIGNE une PR : la preuve de la livraison est son diff,
+        # pas le fil -- la voie leger ne l'a pas (cf. `tapis_livree`).
+        note = tapis_livree.note_preuve_pendante(it.get("comments") or [])
+        if note:
+            e.notes.append(note)
+    return motif
 
 
 def _mergee(n: int, evts: list[Evt], citations: dict, limite: datetime) -> str | None:

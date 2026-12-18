@@ -1,6 +1,6 @@
 - name: "Actuariat-01 Prime pure et chargement"
   family: Probas/DecisionTheory/Actuariat
-  python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK

@@ -51,7 +51,7 @@ RULE_SEVERITY = {
     "yaml_block_open_no_close": ERROR,
     "setext_oversized": ERROR,
     # Reste WARN : la regle matche aussi des titres de section LEGITIMES.
-    # `### Indices` dans QC-Py-02-Platform-Fundamentals est une vraie section
+    # `### Indices` dans QC-Py-02-Platform-Fundamentals-Python est une vraie section
     # (Principe / Objectif / Indices), pas un commentaire fuite -- la promouvoir
     # rougirait du contenu sain. Mesure du 2026-08-21 : 3 des 9 hits hors
     # baseline sont de cette forme.
@@ -664,7 +664,7 @@ def _is_yaml_block_open_no_close(lines, fenced: set[int]) -> bool:
     oversized setext heading. Reproduced 2026-08-18 on
     ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb`` (descended into GenAI/ via tranche 1 of #13581; was ``MyIA.AI.Notebooks/FallacyDetection/`` pre-2026-08-30)
     pre-#11629 (8 cells ``---\\n### Dataset N -- ...``) AND on
-    ``SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb`` (15 cells
+    ``ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb`` (15 cells
     ``---\\n\\n## Titre`` -- the SECOND outage, 20:27Z, after #11629).
 
     The earlier claim that a blank line after the opening ``---`` made it a

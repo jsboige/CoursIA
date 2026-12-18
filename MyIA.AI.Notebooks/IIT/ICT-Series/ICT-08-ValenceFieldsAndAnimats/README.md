@@ -62,7 +62,7 @@ Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de 
 
 - **La série ICT** — la strate 3 en entier, et la marche complète : [README de la série](../README.md).
 - **La matrice des dissociations** — la factorisation 4 objets $(s, q, \pi, W)$ qui nomme les grandeurs que cette sous-série manipule : [`docs/ict/dissociations-matrix.md`](../../../../docs/ict/dissociations-matrix.md).
-- **Les organes de la décision** (pour ICT-08e) — [DecInfer-05](../../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb), [DecPyMC-05](../../../Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb) et [Actuariat-05](../../../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb) : la mécanique de l'inférence bayésienne et de la valorisation.
+- **Les organes de la décision** (pour ICT-08e) — [DecInfer-05](../../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb), [DecPyMC-05](../../../Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) et [Actuariat-05](../../../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) : la mécanique de l'inférence bayésienne et de la valorisation.
 - **La dette d'irréversibilité** $I(R)$ (pour ICT-08d) — [ICT-18 — Flèche du temps et réversibilisation](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb).
 - **La suite de la marche** — [ICT-09 — Morphodynamique stratégique d'Axelrod](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) : la prégnance devient tournoi.
 - **Le cadrage de la série** — [ICT-0 — Cadrage](../ICT-0-Framing.md).

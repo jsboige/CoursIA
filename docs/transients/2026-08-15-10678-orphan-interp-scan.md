@@ -32,11 +32,11 @@ Vérification cell-by-cell (manuelle) pour distinguer MISPLACED vs LEGIT :
 | 9 | 7_Code_Interpreter.ipynb | cell[40] | LEGIT | closing_interp_immediately_after_last_code |
 | 10 | 9_Production_Patterns.ipynb | cell[41] | LEGIT | closing_interp_immediately_after_last_code |
 | 11 | ML-5-TimeSeries-Python.ipynb | cell[27] | LEGIT | closing_interp_immediately_after_last_code |
-| 12 | QC-Py-15-Parameter-Optimization.ipynb | cell[76] | LEGIT | closing_interp_immediately_after_last_code |
-| 13 | QC-Py-17-Sentiment-Analysis.ipynb | cell[50] | LEGIT | closing_interp_immediately_after_last_code |
-| 14 | QC-Py-18-ML-Features-Engineering.ipynb | cell[58] | LEGIT | closing_interp_immediately_after_last_code |
-| 15 | QC-Py-20-ML-Regression-Prediction.ipynb | cell[65] | LEGIT | closing_interp_immediately_after_last_code |
-| 16 | QC-Py-24-Autoencoders-Anomaly.ipynb | cell[50] | LEGIT | closing_interp_immediately_after_last_code |
+| 12 | QC-Py-15-Parameter-Optimization-Python.ipynb | cell[76] | LEGIT | closing_interp_immediately_after_last_code |
+| 13 | QC-Py-17-Sentiment-Analysis-Python.ipynb | cell[50] | LEGIT | closing_interp_immediately_after_last_code |
+| 14 | QC-Py-18-ML-Features-Engineering-Python.ipynb | cell[58] | LEGIT | closing_interp_immediately_after_last_code |
+| 15 | QC-Py-20-ML-Regression-Prediction-Python.ipynb | cell[65] | LEGIT | closing_interp_immediately_after_last_code |
+| 16 | QC-Py-24-Autoencoders-Anomaly-Python.ipynb | cell[50] | LEGIT | closing_interp_immediately_after_last_code |
 | 17 | App-12b-ConnectFour-Python.ipynb | cell[55] | LEGIT | closing_interp_immediately_after_last_code |
 | 18 | Search-10-SymbolicAutomata.ipynb | cell[88] | LEGIT | closing_interp_immediately_after_last_code |
 | 19 | **Sudoku-03-Genetic-Csharp.ipynb** | **cell[27]** | **POSSIBLE_MISPLACED** | last_code_cell_then_interp_then_only_conclusion (= ORPHAN au sens strict, à vérifier manuellement) |
@@ -198,9 +198,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `QC-Py-15-Parameter-Optimization.ipynb` cell[76]
+### `QC-Py-15-Parameter-Optimization-Python.ipynb` cell[76]
 
-- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-15-Parameter-Optimization.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-15-Parameter-Optimization-Python.ipynb`
 - **idx** : 76 / 78 total cells
 - **prev_code_idx** : 74 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -209,9 +209,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `QC-Py-17-Sentiment-Analysis.ipynb` cell[50]
+### `QC-Py-17-Sentiment-Analysis-Python.ipynb` cell[50]
 
-- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-17-Sentiment-Analysis.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-17-Sentiment-Analysis-Python.ipynb`
 - **idx** : 50 / 52 total cells
 - **prev_code_idx** : 49 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -220,9 +220,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `QC-Py-18-ML-Features-Engineering.ipynb` cell[58]
+### `QC-Py-18-ML-Features-Engineering-Python.ipynb` cell[58]
 
-- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb`
 - **idx** : 58 / 60 total cells
 - **prev_code_idx** : 57 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -231,9 +231,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `QC-Py-20-ML-Regression-Prediction.ipynb` cell[65]
+### `QC-Py-20-ML-Regression-Prediction-Python.ipynb` cell[65]
 
-- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20-ML-Regression-Prediction.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb`
 - **idx** : 65 / 67 total cells
 - **prev_code_idx** : 64 (seul code avant l'interp)
 - **is_last_cell** : False
@@ -242,9 +242,9 @@ Voir aussi : [rapport c.237 original](2026-08-13-10678-interp-positioning-audit.
 - **Sévérité** : **HIGH** (orphan de fin = l'interp n'est jamais lue, donc jamais validée par un code qu'elle interprète)
 - **Action Phase 2** : relocaliser la cellule juste après le code référencé (prev_code_idx+1)
 
-### `QC-Py-24-Autoencoders-Anomaly.ipynb` cell[50]
+### `QC-Py-24-Autoencoders-Anomaly-Python.ipynb` cell[50]
 
-- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24-Autoencoders-Anomaly.ipynb`
+- **Chemin** : `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb`
 - **idx** : 50 / 52 total cells
 - **prev_code_idx** : 49 (seul code avant l'interp)
 - **is_last_cell** : False

@@ -42,6 +42,7 @@ import os
 import platform
 import re
 import subprocess
+import sys
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
@@ -410,6 +411,75 @@ ENV_PACKAGES = ("torch", "transformers", "peft", "bitsandbytes",
 ENV_PILOT_FILES = ("ict25a_scaleup_grpo.py", "ict25_records.py", "ict25_arms.py")
 
 
+def _executed_entrypoint() -> Path | None:
+    """Fichier reellement execute, quand il est identifiable (#32134).
+
+    `sys.argv[0]` designe le script lance ; `__main__.__file__` confirme le
+    meme fichier quand le lancement passe par `runpy`/`exec`. `None` quand
+    rien ne designe un fichier (interpreteur interactif, `python -c`).
+    """
+    candidats = []
+    argv = getattr(sys, "argv", None) or []
+    if argv and argv[0]:
+        candidats.append(argv[0])
+    main_module = sys.modules.get("__main__")
+    main_file = getattr(main_module, "__file__", None)
+    if main_file:
+        candidats.append(main_file)
+    for candidat in candidats:
+        try:
+            chemin = Path(candidat).resolve()
+        except OSError:
+            continue
+        if chemin.is_file():
+            return chemin
+    return None
+
+
+def _pilot_source(name: str, entrypoint: Path | None,
+                  module_dir: Path, explicit_dir: Path | None) -> Path | None:
+    """Fichier reellement utilise pour `name`, ou `None` (#32134).
+
+    L'ordre de recherche dit ce que le bloc atteste :
+
+    1. le module **importe** (son `__file__` reel) ;
+    2. le **point d'entree execute**, quand il porte ce nom ;
+    3. le repertoire explicitement demande (`pilot_dir`) ;
+    4. le repertoire du point d'entree (copie epinglee hors arbre) ;
+    5. le repertoire du module importe.
+
+    Le point 1 passe devant : un module importe vient de la ou l'import
+    l'a resolu, meme si une copie de meme nom dort a cote. Le point 2
+    passe devant le point 4 : le fichier execute est la preuve
+    elle-meme, la copie qui l'accompagne n'est qu'un voisin.
+    """
+    module = sys.modules.get(Path(name).stem)
+    module_file = getattr(module, "__file__", None)
+    if module_file:
+        try:
+            importe = Path(module_file).resolve()
+        except OSError:
+            importe = None
+        if importe is not None and importe.is_file() and importe.name == name:
+            return importe
+    if entrypoint is not None:
+        if entrypoint.name == name:
+            return entrypoint
+        if explicit_dir is not None:
+            candidat = explicit_dir / name
+            if candidat.is_file():
+                return candidat
+        candidat = entrypoint.parent / name
+        if candidat.is_file():
+            return candidat
+    if explicit_dir is not None:
+        candidat = explicit_dir / name
+        if candidat.is_file():
+            return candidat
+    candidat = module_dir / name
+    return candidat if candidat.is_file() else None
+
+
 def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
                       repo_root=None, pilot_dir=None) -> dict:
     """Environnement d'un run, fige au moment de la mesure (#5105).
@@ -421,10 +491,24 @@ def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
     Ce bloc decrit l'environnement de l'invocation qui l'a produit : une
     campagne reprise ecrit donc, pour les graines anterieures,
     l'environnement du run repris -- l'horodatage permet de le voir.
+
+    Ce que chaque section atteste (#32134) :
+
+    - `pilot` atteste les fichiers **reellement utilises** : le point
+      d'entree execute (le runner lance) et les modules importes, chacun
+      depuis l'endroit d'ou il a ete pris. Hacher le repertoire du module
+      importé attesterait le runner de l'**arbre checkout**, qui peut
+      diverger du runner execute sans qu'aucune des deux mesures soit
+      fausse : une campagne qui lance une copie epinglee hors arbre
+      n'etait plus attestee par elle.
+    - `git` atteste l'arbre qui a fourni le module importe (le `sha` de
+      `HEAD` et l'etat du worktree de cet arbre-la).
     """
     here = Path(__file__).resolve().parent
     root = Path(repo_root) if repo_root is not None else here.parents[3]
-    pdir = Path(pilot_dir) if pilot_dir is not None else here
+    module_dir = here
+    explicit_dir = Path(pilot_dir) if pilot_dir is not None else None
+    entrypoint = _executed_entrypoint()
 
     versions = {}
     for name in packages:
@@ -435,10 +519,11 @@ def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
 
     pilot = {}
     for name in pilot_files:
+        source = _pilot_source(name, entrypoint, module_dir, explicit_dir)
         try:
             pilot[name] = "sha256:" + hashlib.sha256(
-                (pdir / name).read_bytes()).hexdigest()
-        except OSError:
+                source.read_bytes()).hexdigest()
+        except (OSError, AttributeError):
             pilot[name] = "absent"
 
     def git(*args) -> str | None:

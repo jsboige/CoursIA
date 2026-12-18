@@ -579,6 +579,14 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 
 </div>
 
+<div style="margin:6px 0 0 10%; max-width:52%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">AgentTriage.rejouer</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">def rejouer(self, segments):     # table apprise, sans re-inferer
+    return {seg.id: self.catalogue[signature(structure_interne(seg))]
+            for seg in segments}</pre>
+</div>
+
 ---
 
 # Agent réflexe
@@ -604,6 +612,16 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 - Artificial Life
 - Cellular Automata
 
+</div>
+
+<div style="margin:6px 0 0 10%; max-width:50%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">CerveauDeterministe.inferer</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">def inferer(self, seg):            # regles conditions / actions
+    s = structure_interne(seg)     # la forme percue
+    forme = signature(s)
+    if forme == "json_obj":
+        return {"op": "decouper", "mode": "cles_json"}</pre>
 </div>
 
 <img src="/images/img_033.png" v-click="1" style="position:absolute; bottom:30px; left:30px; width:90px;" alt="A New Kind of Science - Wolfram" />
@@ -632,6 +650,15 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 - Couches d'automates
 - Emergence
 
+</div>
+
+<div style="margin:6px 0 0 10%; max-width:50%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">AgentTriage.decouvrir</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">while file:                            # l'agent maintient son etat
+    seg = file.pop(0)
+    dec = self.cerveau.inferer(seg)      # historique des percepts
+    self.catalogue[signature(structure_interne(seg))] = dec</pre>
 </div>
 
 <img src="/images/img_036.png" v-click="1" style="position:absolute; bottom:30px; left:30px; width:90px;" alt="Robot Brooks" />
@@ -754,7 +781,7 @@ Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`) couvre les familles listee
 - **Logique** (chapitre 3) : `SymbolicAI/` (Z3 + Tweety + Lean 4 + Argumentum + smart-contracts). Entrée : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb)
 - **Probabilités** (chapitre 4) : `Probas/Infer/` (inférence bayésienne, réseaux de décision, Infer.NET). Entrée : [Infer-01b-Premiers-Modeles](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb)
 - **Jeux** (chapitre 5) : `GameTheory/` (équilibres de Nash, jeux bayésiens, MARL, OpenSpiel). Entrée : [GameTheory-02-NormalForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb)
-- **Apprentissage** (chapitre 6) : `ML/` (classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb)
+- **Apprentissage** (chapitre 6) : `ML/` (classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb)
 - **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)
 - **Trading** : `QuantConnect/` (cours partenaire `partner-course-quant-trading/` + pipelines de recherche `ML-Training-Pipeline/`, stratégies backtestées via QC Cloud). Entrée : [research-ML-RandomForest](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb)
 

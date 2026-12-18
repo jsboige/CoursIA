@@ -360,7 +360,7 @@ class TestConstants:
     def test_known_secret_keys_present(self):
         for k in ("HF_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GITHUB_TOKEN",
                   # #10265: Qwen / ComfyUI-Login bearer, consumed by GenAI
-                  # notebooks (00-5-ComfyUI-Local-Test.ipynb), auth_manager.py,
+                  # notebooks (GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb), auth_manager.py,
                   # and the legacy reconstruct_env.py sync path.
                   "QWEN_API_TOKEN"):
             assert k in render_envs.SECRET_KEYS
@@ -917,7 +917,7 @@ class TestNotebookTargetEnvs:
         "MyIA.AI.Notebooks/SemanticKernel/.env",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/.env",
         "MyIA.AI.Notebooks/QuantConnect/.env",
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/.env",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/.env",
     )
 
     def _target_env_paths(self) -> list[str]:

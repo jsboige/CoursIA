@@ -787,12 +787,14 @@ def _propose_resolution(
         }
     lower, lower_inclusive = _strictest_lower(bounds, distinct)
     upper, upper_inclusive = _strictest_upper(bounds, distinct)
+    parts: list[str] = []
+    if lower:
+        parts.append(f">={lower}" if lower_inclusive else f">{lower}")
+    if upper:
+        parts.append(f"<={upper}" if upper_inclusive else f"<{upper}")
     return {
         "policy": "retenir l'intersection des bornes (la plus stricte)",
-        "version": (
-            (f">={lower}" if lower_inclusive else f">{lower}") if lower else ""
-        )
-        + ((f",<={upper}" if upper_inclusive else f",<{upper}") if upper else ""),
+        "version": ",".join(parts),
         "note": (
             f"bornes communes : lower={lower or '-'} upper={upper or '-'}"
         ),

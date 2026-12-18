@@ -1767,7 +1767,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
     "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/CGTTour.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/FreeWillTheorem.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
@@ -1778,7 +1778,7 @@
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean"
    ],
@@ -2432,6 +2432,7 @@
     "**.ipynb",
     "scripts/notebook_tools/check_obsolete_chat_model.py",
     "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
+    "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -2454,7 +2455,8 @@
     "-m",
     "pytest",
     "-q",
-    "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py"
+    "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
+    "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py"
    ],
    "commenters": []
   }
@@ -3480,6 +3482,45 @@
     "--self-test"
    ],
    "commenters": []
+  },
+  {
+   "name": "Figure rendering ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_figure_rendering.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_figure_rendering.py",
+    "scripts/notebook_tools/tests/test_check_figure_rendering.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_figure_rendering.py",
+    "--self-test"
+   ],
+   "commenters": []
   }
  ],
  "TRANCHE50": [
@@ -3513,6 +3554,76 @@
    "pre_argv": [
     "python",
     "scripts/notebook_tools/enrich_quality_delta.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "H1 ordinal agreement (changed notebooks, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "--json",
+    "--fail",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "scripts/notebook_tools/tests/test_check_h1_ordinal_agreement.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "H1 hygiene scan (changed notebooks, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
     "--self-test"
    ],
    "commenters": []
@@ -3720,6 +3831,50 @@
     "python",
     "scripts/notebook_tools/check_prose_output_numbers.py",
     "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "Exercises ratchet advisory (base vs PR, #32039)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_pr_exercises.py",
+    "--base",
+    "{base_ref}",
+    "--ratchet",
+    "--json",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/notebook_tools/check_pr_exercises.py",
+    "scripts/notebook_tools/count_exercises.py",
+    "scripts/notebook_tools/check_credited_examples.py",
+    "scripts/notebook_tools/tests/test_check_pr_exercises.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "-m",
+    "pytest",
+    "scripts/notebook_tools/tests/test_check_pr_exercises.py",
+    "-q"
    ],
    "commenters": []
   }
@@ -3956,6 +4111,85 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
+   "commenters": []
+  },
+  {
+   "name": "Density-anchor ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "scripts/notebook_tools/tests/test_check_density_anchor.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_density_anchor.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "Duplicate-sections ratchet (base vs PR, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--base",
+    "{base_ref}",
+    "--json",
+    "--fail-on-findings",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "scripts/notebook_tools/tests/test_check_duplicate_sections_cliquet.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_duplicate_sections.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ],

@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA
+python_sha: 955e2fcb3115dc2943d1786902aed491eddd6256
+csharp_sha: 95b107434fdb2facf87e2f85a1637a38cbeadcb2
+content_python_sha: 6746813afb51b33c5bb0d364882f55b97702ccdf453d70a9045c48b1c7ce134d
+content_csharp_sha: 7a9bfe14d1b5cc00d8f94a31f49d775eecffbba30f58fc92e90f39381fc6bae0
+reason: 'reecriture du lien vers SL-10 du deplacement #17417, markdown symetrique
+  des deux cotes, 0 cellule code, 0 sortie'
+audit_kind: manual

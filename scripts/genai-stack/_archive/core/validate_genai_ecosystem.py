@@ -144,9 +144,9 @@ class GenAIValidator:
         self.log("Vérification notebooks essentiels...", "INFO")
         
         essential_notebooks = [
-            "00-GenAI-Environment/00-1-Environment-Setup.ipynb",
-            "00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
-            "00-GenAI-Environment/00-4-Environment-Validation.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb",
             "01-Images-Foundation/01-1-Generation-Image-Texte-API.ipynb",
             "01-Images-Foundation/01-2-GPT-5-Image-Generation.ipynb",
             "01-Images-Foundation/01-3-Basic-Image-Operations.ipynb",

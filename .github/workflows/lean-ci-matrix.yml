@@ -227,11 +227,11 @@ on:
       # axiom target-modules "*" + fail-on-sorry true (defaut matrice) =
       # parametres exacts du wrapper. lean_server/lean_utils deja
       # self-cover ci-dessous, cites au manifeste comme serre100.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lake-manifest.json'
       # planning_lean (herite du wrapper lean-planning.yml supprime, #13751 :
       # 0 sorry verifie de naissance, axiom target-modules "*" -- parametres
       # reportes au manifeste ; lake-manifest.json ajoute au declenchement,
@@ -557,11 +557,11 @@ on:
       # axiom target-modules "*" + fail-on-sorry true (defaut matrice) =
       # parametres exacts du wrapper. lean_server/lean_utils deja
       # self-cover ci-dessous, cites au manifeste comme serre100.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lake-manifest.json'
       # planning_lean (herite du wrapper lean-planning.yml supprime, #13751 :
       # 0 sorry verifie de naissance, axiom target-modules "*" -- parametres
       # reportes au manifeste ; lake-manifest.json ajoute au declenchement,

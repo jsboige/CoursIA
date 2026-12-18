@@ -9,7 +9,8 @@ et l'œuvre) et les ponts vers le libre arbitre et la théorie des nœuds ; FRAC
 l'autre invention computationnelle de Conway, amène la marche à GOL-10, et la
 face **mesurée** de l'émergence (« vie dans la vie ») la prolonge en GOL-11 ;
 GOL-12 ouvre un second terrain, celui des **règles de réécriture sur hypergraphes**,
-où l'on mesure l'espace multiway et le graphe causal.
+où l'on mesure l'espace multiway et le graphe causal ; GOL-13 passe des dépendances
+causales aux dépendances entre modules et théorèmes d'un corpus de preuves.
 
 **Le geste de la sous-série** : faire gravir au Jeu de la Vie « l'échelle des
 témoins » — de la règle elle-même jusqu'à la correction d'un algorithme Hashlife
@@ -32,10 +33,14 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 | GOL-10 | [GOL-10-Fractran](GOL-10-Fractran.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
 | GOL-11 | [GOL-11-Vie-dans-la-vie](GOL-11-Vie-dans-la-vie.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
 | GOL-12 | [GOL-12-Hypergraphe-Physique](GOL-12-Hypergraphe-Physique.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
+| GOL-13 | [GOL-13-Metamathematique-Empirique-Python](GOL-13-Metamathematique-Empirique-Python.ipynb) | Le réseau de preuves comme objet d'étude : imports du lac Conway, petit graphe de théorèmes, frontière entre mesure et intelligibilité | `python3` |
 
 ## Comment lire ce README
 
-La marche est une **échelle des témoins** : GOL-01 pose la règle, GOL-02 et GOL-03 la font tourner (en images d'un côté, au noyau Lean de l'autre), GOL-04 à GOL-06 montrent ce que l'on sait reconnaître, générer et translater, GOL-07 monte d'un cran en prouvant la correction de l'algorithme, GOL-08 et son approfondissement scellent l'impossibilité, GOL-09 mesure le coût, GOL-10 change de formalisme (FRACTRAN), GOL-11 mesure l'émergence, GOL-12 change de **substrat** : de la grille à l'hypergraphe, pour y mesurer le multiway et la causalité.
+La marche est une **échelle des témoins** : GOL-01 pose la règle, GOL-02 et GOL-03 la font tourner (en images d'un côté, au noyau Lean de l'autre), GOL-04 à GOL-06 montrent ce que l'on sait reconnaître, générer et translater, GOL-07 monte d'un cran en prouvant la correction de l'algorithme, GOL-08 et son approfondissement scellent l'impossibilité, GOL-09 mesure le coût, GOL-10 change de formalisme (FRACTRAN), GOL-11 mesure
+l'émergence, GOL-12 change de **substrat** : de la grille à l'hypergraphe, pour y
+mesurer le multiway et la causalité ; GOL-13 observe le corpus de preuves lui-même,
+sans confondre imports de fichiers et dépendances de théorèmes.
 
 Trois portes d'entrée :
 

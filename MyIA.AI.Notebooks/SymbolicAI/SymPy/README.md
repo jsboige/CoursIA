@@ -187,7 +187,7 @@ Sous Windows, activer l'environnement avec `.\.venv-sympy\Scripts\Activate.ps1`.
 
 ## Pour aller plus loin — recherche
 
-**Recherche.** Deux questions restent ouvertes après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde est formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'est pas dérivée dans l'assistant de preuve. Écrire cette dérivation — ou montrer qu'elle n'apporte rien — est un grain à part entière.
+**Recherche.** Deux questions ont été posées après l'étape sur les équations différentielles, et elles sont de nature différente. La première est numérique et reste ouverte : à partir de quel rapport entre le pas et le coefficient de perte un schéma explicite cesse-t-il d'être utilisable, et comment un solveur adaptatif paie-t-il ce coût ? La seconde était formelle : l'énoncé Lean cité certifie une conséquence qualitative, pour le coefficient issu du flot où il est énoncé ; la forme close, elle, n'était pas dérivée dans l'assistant de preuve. Elle l'est désormais : `linearODE_closed_form` ([EffectiveTheory/GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean)) énonce et certifie la formule du facteur intégrant `y(t) = y(0) · exp(∫₀ᵗ κ)` pour toute équation `y' = κ(t) · y` à coefficient `κ` continu — la forme que SymPy-05 calcule numériquement sur `C'(t) = −κ · C(t)` (`dsolve`, puis contrôle par substitution).
 
 ## Ressources — tous niveaux
 

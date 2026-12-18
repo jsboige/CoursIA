@@ -1,0 +1,16 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA-2
+python_sha: 902811e3679175fc0f8b875f53c82b472f3aeb4a
+csharp_sha: dd6af8b086a2a0985881d5385357c29ffc657046
+content_python_sha: 9d56731d791c8dd300bc360d5ae3bca95feac410fd3548823d602bdbf3983bb9
+content_csharp_sha: c06ebdce4ae1e1e053032c65039fc7ff09f8d39f977bf3b3452ec35a50f6245b
+reason: 'Relecture firsthand des deux cotes avant re-attestation (17/12, reponse a
+  la review Hermes de #32509). Cote C# : blob dd6af8b identique a origin/main et a
+  l''audit 0044, diff vide (mesure). Cote Python : 3 cellules markdown (29, 75, 83)
+  corrigees -- comptage « cinq regimes » au lieu de « trois », pointeur de ligne nomme
+  (« Graph-Search, espace infini »), accents retablis dans les paragraphes R9 et l''exercice,
+  « minorer le cout » au lieu de « majonner » ; 0 cellule de code et 0 sortie modifiees
+  (94 cellules, execution_count, nbformat 4/5 et ids inchanges). Variation asymetrique
+  attendue : l''asymetrie cote Python est deja nommee dans known_differences (entree
+  2026-12-16).'
+audit_kind: manual

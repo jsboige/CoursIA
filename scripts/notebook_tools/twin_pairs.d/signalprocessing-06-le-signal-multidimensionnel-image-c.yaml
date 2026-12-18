@@ -1,0 +1,12 @@
+- name: "SignalProcessing-06-Le-Signal-Multidimensionnel-Image C#"
+  family: SciencesCalcul/Informatique/SignalProcessing
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06-Le-Signal-Multidimensionnel-Image-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le carnet Python emploie NumPy pour les convolutions et la FFT, et Matplotlib pour les figures ; l'acceptation de #30762 impose au jumeau le BCL .NET seul, sans NuGet ni réseau. Le C# calcule les mêmes opérations dans ce périmètre (System.Numerics.Complex, FFT radix-2/Bluestein écrite dans le carnet) et les contrôles exécutables couvrent les profils, tailles, écarts de convolution, valeurs du spectre et pics fréquentiels. Les deux carnets ont 11/11 cellules code exécutées avec sorties et sans erreur. Aucune sortie de substitution ni moteur externe autorisé omis ; les figures du C# sont rendues en SVG par le formateur .NET."
+  known_differences:
+    - "Livraison de #31722 (myia-po-2024:CoursIA-2) : les deux carnets ont 33 cellules et les mêmes identifiants de cellules ; 11 cellules code chacun, toutes exécutées, avec sorties et sans erreur. Le notebook C# imprime .NET 10.0.16. Vérifié par inspection MCP des cellules et de leurs sorties : la source Python et le jumeau C# sont exécutés, et les cellules d'exercice restent des stubs compilables."
+    - "Moteurs et précision : NumPy réalise convolution et FFT côté Python ; côté C#, la convolution et la FFT 2D (radix-2 avec Bluestein) sont implémentées dans le carnet avec le BCL, sous la contrainte sans NuGet de #30762. L'image synthétique, les noyaux et les profils sont déterministes ; les écarts entre implémentations flottantes sont bornés par les assertions exécutables AssertClose."
+    - "Figures : Matplotlib produit les figures Python ; le jumeau les restitue en SVG avec un formateur .NET enregistré pour image/svg+xml et le type préféré défini avant le premier affichage. Les cellules source de figures sont les indices 1, 14 et 21 ; les figures C# correspondantes sont également rendues en image/svg+xml."
+    - "Première attestation écrite par check_twin_parity.py --update après validation du registre ; elle épingle les blobs actuels des deux carnets sur origin/main."

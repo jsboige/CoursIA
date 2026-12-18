@@ -73,25 +73,39 @@ la Gemini publie une auto-réplication complète en 33 699 586).
   cellule hors de la boîte initiale à aucun relevé) pendant que la
   population oscille en [63 955, 64 798] : la machinerie tourne et la
   fenêtre ne montre **aucune évasion** — contrairement à l'UnitCell,
-  dont l'ouverture est mesurée. La mesure borne trois questions
-  distinctes et n'en tranche **aucune** : (a) **confinement observé ≠
-  confinement prouvé** — un planeur né entre deux relevés peut
-  interagir ou mourir sans qu'aucun relevé le voie, la fenêtre
-  n'exclut donc aucune sortie transitoire ; (b) **récurrence
-  éventuelle** — même un confinement permanent rendrait l'espace
-  d'états fini et imposerait une entrée en cycle après un transitoire
-  éventuel, sans en dire la longueur ; (c) **retour à l'état initial**
-  — le témoin de période `evolveHashlifeFastMemo 35328 otcaInitial =
-  otcaInitial` reste une **hypothèse ouverte** : ni la période exacte
-  sur le motif isolé ni la faisabilité ne sont confirmées (test de
-  performance du Hashlife mémoïsé à 64 691 cellules). La tranche 4 a
-  **mesuré** le coût de cette faisabilité : l'évaluation `native_decide`
-  du témoin ne termine pas en 2 h sur cette machine (double tentative,
-  replays du lake consommés en quelques secondes puis silence jusqu'au
-  délai, aucun `.olean` produit) — plafond de l'organe **mesuré ici**,
-  levable sur une machine plus dotée. La prédiction « un métapixel isolé sur grille sans bord
-  n'est pas périodique non plus » est donc **ni confirmée ni
-  réfutée** pour l'OTCA.
+  dont l'ouverture est mesurée. La mesure du 2026-10-09 bornait trois
+  questions distinctes sans en trancher aucune ; la mesure du
+  2026-12-14 en tranche une et en laisse une autre ouverte :
+  (a) **confinement observé ≠ confinement prouvé** — un planeur né
+  entre deux relevés peut interagir ou mourir sans qu'aucun relevé le
+  voie, la fenêtre n'exclut donc aucune sortie transitoire ;
+  (b) **récurrence** — l'orbite est **périodique à terme** : à
+  70 656 générations la population vaut 22 755, et les relevés à
+  105 984 comme à 141 312 sont **identiques** à celui de 70 656 —
+  même état, aucun décalage — la période y divise 35 328, sa valeur
+  exacte reste inconnue ; l'état initial, lui, n'appartient **pas**
+  à ce cycle (42 298 cellules de différence) ; (c) **retour à l'état
+  initial** — le
+  témoin de période `evolveHashlifeFastMemo 35328 otcaInitial =
+  otcaInitial` est **mesuré faux** sur le motif archivé (deux moteurs
+  indépendants — Hashlife du lac et dense numpy/numba — qui
+  concordent) : à 35 328 générations la population vaut 64 697 au
+  lieu de 64 691, et les deux états diffèrent de 52 unités (29 du
+  côté du résultat, 23 du côté de l'état initial) — l'état initial
+  n'est donc **pas** retrouvé. Ce qui reste ouvert : la période
+  exacte de l'orbite stabilisée et l'existence d'une autre
+  formulation d'un témoin de période. La faisabilité Lean du témoin,
+  elle, reste non mesurée : la tranche 4 a montré que l'évaluation
+  `native_decide` ne termine pas en 2 h sur cette machine (double
+  tentative, replays du lake consommés en quelques secondes puis
+  silence jusqu'au délai, aucun `.olean` produit) — plafond de
+  l'organe **mesuré ici**, levable sur une machine plus dotée. La
+  prédiction « un métapixel isolé sur grille sans bord ne revient
+  pas à son état initial » est donc **confirmée** au sens fort :
+  l'état initial n'est pas retrouvé — et pas non plus un de ses
+  translatés, la population du cycle (22 755) n'étant pas celle de
+  l'état initial (64 691) ; la mesure ne dit pas encore quelle est
+  la période de l'orbite stabilisée.
 - **Témoins négatifs appariés** (critère 2 de #19989) : `pulsar_period1_negative`
   et `pulsar_period2_negative` accompagnent `pulsar_period3` — la période vaut
   donc **exactement** 3, et non un simple diviseur de 3. C'est le seul témoin de
@@ -299,25 +313,26 @@ pour le pilier correspondant. La preuve est conçue comme un simple
 
 /-- **OTCA metapixel** — Brice Due 2006.
 
-    La première métacellule programmable : 2058 × 2058, 64 691 cellules
-    vivantes, capable d'émuler tout automate cellulaire life-like — Life
+    La première métacellule programmable : 2058 × 2058, population
+    64 691, capable d'émuler tout automate cellulaire life-like — Life
     simulant *lui-même*. Vu de loin, les états ON et OFF de la métacellule
     sont visibles. Le cycle ON→OFF→ON publié dure 35 328 générations
     (source : conwaylife.com/wiki/OTCA_metapixel).
 
-    **Il n'y a toujours pas de témoin de période ici — mais le report
-    est désormais mesuré, pas seulement motivé.** Mesure motivante
-    (simulateur dense, 1 800 générations) : l'étendue reste strictement
-    2058 × 2058, aucune cellule ne quitte la boîte aux relevés, la
-    population oscille en [63 955, 64 798] — confinement **observé**
-    sur la fenêtre, pas prouvé pour toutes les générations. Le témoin
-    `evolveHashlifeFastMemo 35328 otcaInitial = otcaInitial` reste une
-    hypothèse ouverte (récurrence éventuelle et retour à l'état initial
-    non mesurés) ; il attend (a) la confirmation de la période exacte
-    35 328 sur le motif isolé et (b) un test de performance du Hashlife
-    mémoïsé sur une grille de 64 691 cellules — dont la tranche 4 a fait
-    une **première tentative, non concluante** en 2 h sur cette machine
-    (aucun `.olean` produit ; plafond levable sur une machine plus dotée).
+    **Il n'y a toujours pas de témoin de période ici — et le témoin
+    35 328 est désormais mesuré faux.** Mesure du 2026-12-14, deux
+    moteurs indépendants (Hashlife du lac et dense numpy/numba) qui
+    concordent : à 35 328 générations la population vaut 64 697 au
+    lieu de 64 691, et les deux états diffèrent de 52 unités (29 du
+    côté du résultat, 23 du côté de l'état initial) — l'état initial
+    n'est **pas** retrouvé. Ce qui reste ouvert : la période exacte de
+    l'orbite stabilisée (population 22 755 à 70 656 générations, les
+    relevés à 105 984 et 141 312 étant **identiques** à celui de
+    70 656 — la période y divise 35 328) et l'existence d'une autre
+    formulation d'un témoin de période. La faisabilité Lean du témoin
+    reste, elle, non mesurée : la tranche 4 en a fait une **première
+    tentative, non concluante** en 2 h sur cette machine (aucun
+    `.olean` produit ; plafond levable sur une machine plus dotée).
 
     Ce qui est prouvé ici, et **non vacuous**, c'est que la grille chargée
     est réelle : 165 Ko de RLE passés par le même `include_str` +

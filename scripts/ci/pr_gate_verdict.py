@@ -333,6 +333,35 @@ def classify(
     return sorted(pending), sorted(bad), sorted(ok), sorted(advisory)
 
 
+def skipped_only_note(checks: Sequence[dict], ok: Sequence[str]) -> str:
+    """La note qui dit qu'un PASS ne repose que sur des jobs SAUTES.
+
+    Un job `skipped` n'a mesure RIEN du code (voir `_is_skipped`) : c'est
+    l'absence d'un verdict, pas un verdict. Un agregat dont TOUS les
+    seaux `ok` sont des sauts ne dit donc rien du code -- le verdict
+    doit le dire, au lieu de rendre un PASS muet qui se lit comme une
+    mesure (#30481, C3).
+
+    Le calcul est PUR et reprend le meme pli que `classify`
+    (`dedupe_latest`) : la seule question posee est « ce check `ok`
+    est-il un saut ? ». Le module ne redefinit ni le pli ni les seaux.
+
+    VIDE quand un seul check `ok` a reellement mesure : le verdict reste
+    alors exactement ce qu'il etait, la note n'ayant rien a dire.
+    """
+    if not ok:
+        return ""
+    wanted = set(ok)
+    skipped = 0
+    for check in dedupe_latest(checks):
+        name = check.get("name") or "<unnamed>"
+        if name in wanted and _is_skipped(check):
+            skipped += 1
+    if skipped and skipped == len(ok):
+        return f" (-- {skipped} skipped, 0 measured)"
+    return ""
+
+
 # --- le verdict ---------------------------------------------------------------
 
 
@@ -460,6 +489,7 @@ def verdict(
     settled: bool,
     *,
     declared_timeouts: "Mapping[str, int] | None" = None,
+    note: str = "",
 ) -> Outcome:
     """Final decision. Returns the outcome: a code, a kind and a detail.
 
@@ -488,6 +518,13 @@ def verdict(
     unknown-cause clause, which now reports the duration and prescribes the
     CHILD rerun without asserting anything about the code. The fail-closed
     rule is untouched: every branch here still exits 1.
+
+    #30481 (C3) : `note` est la note de MESURE que l'appelant a calculee
+    (voir `skipped_only_note`). Elle ne s'applique qu'a la branche PASS :
+    un agregat compose uniquement de jobs SAUTES ne dit rien du code, et
+    le verdict le dit au lieu de rendre un PASS muet. Elle ne change ni
+    le code de sortie ni aucune branche d'echec : la regle 1 reste
+    entiere.
 
     Note (#11751): the wait loop now re-reads the check set one last time at
     the deadline; an empty `pending` AND empty `bad` at that point is treated
@@ -553,4 +590,4 @@ def verdict(
             kind="fail",
             detail="still pending at settle time: " + ", ".join(pending),
         )
-    return Outcome(code=0, kind="pass", detail="no failing checks")
+    return Outcome(code=0, kind="pass", detail="no failing checks" + note)

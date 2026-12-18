@@ -11,6 +11,7 @@ import Sudoku.HiddenSets
 import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
+import Sudoku.Chains
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -123,6 +124,21 @@ Voir issue #4055 (roadmap Lean #4038).
   XYZ (`witness_xyz_wing_fires`), et la géométrie de la cible est indispensable — sans
   la seconde aile (`counterexample_xy_wing_target_blind_to_wing₂`) ni le pivot
   (`counterexample_xyz_wing_target_blind_to_pivot`) l'élimination n'est plus justifiée.
+- `Sudoku.Chains` : les **règles de chaîne** (T5f de #29197) — la **liaison forte**
+  (deux cases d'une portée, seules candidates d'une valeur qui doit y figurer : l'une
+  ou l'autre la porte, jamais ensemble), la chaîne alternée `ChainS` (lien fort /
+  paire) et son lemme d'extrémité `chainS_endpoint`, puis les cinq règles de la
+  famille « chaîne » du solveur Python : `xchain_elim`, `skyscraper_elim`,
+  `twostringkite_elim` (chaînes à trois maillons, prouvées par dichotomie),
+  `remote_pairs` (chaîne bi-valeur, induction de parité) et `simple_coloring`
+  (chemin de liens forts, alternance), chacune avec sa version `Justified`,
+  0 `sorry`. Les témoins bornent l'énoncé : chaque règle s'applique sur un petit
+  plateau (`witness_x_chain_fires`, `witness_skyscraper_fires`,
+  `witness_two_string_kite_fires`, `witness_remote_pairs_fires`), et cinq
+  contre-exemples montrent que les hypothèses structurelles ne sont pas gratuites
+  (`witness_x_chain_not_justified`, `witness_skyscraper_not_justified`,
+  `witness_two_string_kite_not_justified`, `witness_remote_pairs_not_justified`,
+  `witness_coloring_not_justified`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

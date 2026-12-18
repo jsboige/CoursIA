@@ -297,7 +297,7 @@ def test_student_pacing_regex_matches_table_cell() -> None:
 def test_silence_on_pacing_paren_title() -> None:
     """Le scan doit silencieux sur '## Titre (15 min)' -- c'est du pacing.
 
-    Extrait reel observe dans l'inventaire : QC-Py-07-Futures-Forex 24/24
+    Extrait reel observe dans l'inventaire : QC-Py-07-Futures-Forex-Python 24/24
     findings en cell[0] sommaire de la forme '| **1** | Introduction ... |'.
     """
     nb = _make_nb([
@@ -314,7 +314,7 @@ def test_silence_on_pacing_table_cell() -> None:
     """Le scan doit silencieux sur les cellules de tableau de sommaire.
 
     Extrait reel observe dans l'inventaire : 533/978 findings du sommaire
-    de QC-Py-07-Futures-Forex cell[0] de la forme :
+    de QC-Py-07-Futures-Forex-Python cell[0] de la forme :
         | **1** | Introduction aux Futures | (15 min) |
         | **2** | Donnees de marche | (30 min) |
     Ces durees sont du pacing pedagogique, pas des wallclock.

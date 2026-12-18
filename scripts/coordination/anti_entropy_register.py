@@ -383,7 +383,7 @@ REGISTRE: tuple[Entree, ...] = (
         # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
         # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
         # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
-        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # l'instrument corrige 1 : DecPyMC-07-Sequential-Python, au nom canonique
         # sans index, y etait `ambigu` pour un noyau mesure et publie mais
         # absent de la table ; le dernier qui reste nomme sa raison
         # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans
@@ -447,11 +447,43 @@ REGISTRE: tuple[Entree, ...] = (
                             # ajoutes ou renommes sur `main` depuis le 08/12),
                             # pas de l'instrument -- exactement le cas documente
                             # au huitieme rebasage.
+                            #
+                            # Treizieme rebasage (2026-12-15, PR #32263, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SIXIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et
+                            # le verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : une couche
+                            # de RAPATRIEMENT (le prefetch groupe des blobs
+                            # d'un clone PARTIEL, `git fetch --stdin`), qui
+                            # porte sur l'ACCES aux contenus, pas sur leur
+                            # lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a eb26ebad1158, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 624 entrees, `ambigu` = 4, `conforme` = 2 498,
+                            # `exception` = 122 -- et les 2 624 entrees sont
+                            # identiques octet pour octet ; le SEUL bloc qui
+                            # differe est `instrument` (commit, identite,
+                            # blob), qui nomme precisement l'instrument
+                            # employe. La valeur de reference est donc
+                            # conservee (0.0, point du 2026-12-08) : l'ecart
+                            # 0 -> 4 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@a647ee79d9657c68c67836b03ee0ece7dc8c1598"),
-                            empreinte=("eefe438bb25be153b74264206e086bc1c1e46d52"
-                                       "38a84ad2026117592e893ae2")),
+                                        "@d5360380c617dfc6c8ebc9b1292974e4952c94b5"),
+                            empreinte=("29839b781cbc6537b50b2d2e1701826c28dc18"
+                                       "65c82ecf024400490c26f50cd9")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le

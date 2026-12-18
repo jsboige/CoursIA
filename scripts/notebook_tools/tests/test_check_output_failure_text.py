@@ -458,7 +458,7 @@ def test_metadata_path_clean_silent():
     assert scan({"cells": [], "metadata": {}})["MACHINE_PATH"] == []
     rel = {"cells": [], "metadata": {"path": (
         "MyIA.AI.Notebooks/GenAI/PostTraining/"
-        "PT_11c_rlvr_model_scale.ipynb")}}
+        "PT-11c-rlvr_model_scale-Python.ipynb")}}
     assert scan(rel)["MACHINE_PATH"] == []
 
 
@@ -466,8 +466,8 @@ def test_metadata_papermill_paths_silent():
     # Precaution 1 of #14513: input_path/output_path normalized to a
     # repo-relative path or basename must never fire retroactively.
     pm = {"input_path": ("MyIA.AI.Notebooks/GenAI/PostTraining/"
-                         "PT_11c_rlvr_model_scale.ipynb"),
-          "output_path": "PT_11c_rlvr_model_scale.ipynb"}
+                         "PT-11c-rlvr_model_scale-Python.ipynb"),
+          "output_path": "PT-11c-rlvr_model_scale-Python.ipynb"}
     assert scan({"cells": [], "metadata": {"papermill": pm}})["MACHINE_PATH"] == []
 
 

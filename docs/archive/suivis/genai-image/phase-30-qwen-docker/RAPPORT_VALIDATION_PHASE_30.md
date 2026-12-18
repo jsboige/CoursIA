@@ -9,11 +9,11 @@
 | Chemin du Notebook | Statut Initial | Action Prise | Statut Final | Remarques |
 |--------------------|----------------|--------------|--------------|-----------|
 | **00-GenAI-Environment** | | | | |
-| `00-GenAI-Environment/00-1-Environment-Setup.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK, Timeout évité |
-| `00-GenAI-Environment/00-2-Docker-Services-Management.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK |
-| `00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb` | À faire | Correction + Exec Async | ✅ Validé | Patch `pandas` appliqué |
-| `00-GenAI-Environment/00-4-Environment-Validation.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK |
-| `00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb` | À faire | Exécution Async (Batch) | ❌ Échec | **Erreur :** HTTP 401 Unauthorized (ComfyUI Auth) |
+| `00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK, Timeout évité |
+| `00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK |
+| `00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb` | À faire | Correction + Exec Async | ✅ Validé | Patch `pandas` appliqué |
+| `00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb` | À faire | Exécution Async (Batch) | ✅ Validé | Structure OK |
+| `00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb` | À faire | Exécution Async (Batch) | ❌ Échec | **Erreur :** HTTP 401 Unauthorized (ComfyUI Auth) |
 | **01-Images-Foundation** | | | | |
 | `01-Images-Foundation/01-1-Generation-Image-Texte-API.ipynb` | À faire | Correction + Exec Async | ✅ Validé | Patch chargement `.env` appliqué |
 | `01-Images-Foundation/01-2-GPT-5-Image-Generation.ipynb` | À faire | Correction + Exec Async | ✅ Validé | Patch chargement `.env` appliqué |

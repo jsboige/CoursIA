@@ -1,0 +1,34 @@
+{
+  "retired": [
+    {
+      "id": "halloween",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "halloween-v2",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "drk-kernel",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "drk-kernel-v2",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "btc-voltarget-base",
+      "reason": "lit start/end avec une valeur par défaut, contre la règle 1 du contrat ; remplacée par btc-voltarget-v2",
+      "issue": "#31996",
+      "date": "2026-12-15"
+    }
+  ]
+}

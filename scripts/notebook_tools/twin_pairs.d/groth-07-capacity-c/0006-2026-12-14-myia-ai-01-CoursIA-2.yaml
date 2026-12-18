@@ -1,0 +1,14 @@
+date: '2026-12-14'
+by: myia-ai-01:CoursIA-2
+python_sha: 6100d15f54b0c721a5312aef0fce5e4eba363156
+csharp_sha: 2f213dd8c6a70b28a87d70ca82c308d588a2a2b4
+content_python_sha: 596e7734e484df40e00ba829ac24aedcb33f0bb5bb77f3d9c9ab202823c43b7e
+content_csharp_sha: a6e2fc5b8c6c3864c266c91f10d8232e62e8c363ed740a26c65f6fa1070afeb1
+reason: 'Rebaseline apres la mise en lockstep du jumeau C# : le jumeau Python a ete
+  reexecute le 13/12 (le module Lean a gagne hilbert_poly1_eq_finrank) et sa sortie
+  affiche sept declarations ; le jumeau C# reprenait en dur l''ancienne liste de six.
+  La liste de reference du jumeau C# a ete alignee sur la sortie courante du jumeau
+  Python, la prose de la cellule 17 mise en miroir, et le carnet C# reexecute sur
+  le kernel .net-csharp (0 erreur). Aucun calcul change : seule la declaration hilbert_poly1_eq_finrank
+  s''ajoute a l''affichage du compagnon Lean.'
+audit_kind: manual

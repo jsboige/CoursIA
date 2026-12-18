@@ -169,5 +169,5 @@ de séance, comme le décrit le protocole, sans trimestre perdu.
 
 - **Méthode** : [App-24 — Sparse index tracking walk-forward](../../../Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb) — modèle CP-SAT, validateur, fuite reproduite et lecture pédagogique des présents résultats QC.
 - **Issue** : #14062 (développement d'App-24 côté QuantConnect).
-- **Tracking error sans cardinalité** : [QC-Py-14 — Portfolio Construction & Execution](../../Python/QC-Py-14-Portfolio-Construction-Execution.ipynb) — l'arête manquante que ce projet ajoute.
+- **Tracking error sans cardinalité** : [QC-Py-14 — Portfolio Construction & Execution](../../Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) — l'arête manquante que ce projet ajoute.
 

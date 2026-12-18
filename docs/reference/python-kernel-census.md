@@ -35,7 +35,7 @@ Python est hors canon**.
 Mesure au 2026-12-13 : **50 carnets n'apparaissent pas** dans le compte A — 49 à `kernelspec`
 nommé, plus 1 à `kernelspec` **absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`,
 3.10.22). Parmi eux, **49 sont hors canon par leur version runtime déclarée** ; le 50ᵉ
-(`GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb`, kernel `coursia-ml-training`) n'a
+(`GenAI/PostTraining/PT-13-dapo_drgrpo_corrections-Python.ipynb`, kernel `coursia-ml-training`) n'a
 **pas** de version déclarée : il est **inconnu**, pas « hors canon » (§ 1.2).
 
 | Kernel nommé | Carnets | Versions |
@@ -61,7 +61,7 @@ A n'est pas comparé au prédicat B.** C'est l'objet de la décision D6, tranch�
 ### 1.2 Deux carnets sans version déclarée
 
 `Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb` (`kernelspec: python3`) et
-`PT_13_dapo_drgrpo_corrections.ipynb` (`kernelspec: coursia-ml-training`) n'ont **pas** de
+`PT-13-dapo_drgrpo_corrections-Python.ipynb` (`kernelspec: coursia-ml-training`) n'ont **pas** de
 `language_info.version`. Ils ne sont pas « hors canon » : ils sont **inconnus** — leur version n'a
 pas été enregistrée. Le premier a pourtant bien été exécuté (métadonnées `papermill` du
 2026-12-06) : chacune de ses cellules de code porte un `execution_count` et une sortie. Un
@@ -170,9 +170,9 @@ dans le dossier du 28/11).
 | `GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
 | `GenAI/Texte/11_Quantization.ipynb` | 3.11.15 | API externe | quantification par LLM |
 | `GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb` | 3.12.13 | GPU | OLMoE sur cuda (12,89 Gio lus dans la sortie) |
-| `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
-| `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
-| `GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
+| `GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb` | 3.12.13 | GPU | `torch` cuda |
+| `GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb` | 3.12.13 | API externe | orchestration + LLM |
+| `GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
 | `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
@@ -199,11 +199,11 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 >
 > | Carnet | Cellule | Import porté |
 > |---|---|---|
-> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 5 | `from AlgorithmImports import *` |
-> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 4 | idem |
+> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 5 | `from AlgorithmImports import *` |
+> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
 le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**

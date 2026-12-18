@@ -48,9 +48,18 @@ from typing import Dict, List
 
 from .lean_utils import resolve_lake_module
 
+# The identifier shape is the environment's, not a guessed alphabet (#31977):
+# measured on the 795,211 names of Lean's own environment, 57,885 of them
+# were refused by the former `[À-ʯ]` range, which covers neither Greek letters
+# nor subscripts. A bare component is a letter or '_' followed by letters,
+# digits, '_', "'", '?' or '!'; a purely numeric component and the auxiliary
+# ``_@`` component occur after a dot in private names; a ``«...»`` component
+# quotes a name verbatim (macro rules). Malformed inputs -- spaces, commas,
+# slashes, several names glued, a leading digit -- stay refused.
+_LEAN_IDENT_COMPONENT = r"«[^»]+»|[^\W\d][\w'?!]*"
 LEAN_IDENTIFIER_RE = re.compile(
-    r"^[A-Za-z_À-ʯ][A-Za-z0-9_'À-ʯ]*"
-    r"(?:\.[A-Za-z0-9_'À-ʯ]+)*$")
+    r"^" + _LEAN_IDENT_COMPONENT
+    + r"(?:\.(?:" + _LEAN_IDENT_COMPONENT + r"|_@|\d+))*\Z")
 
 LEAN_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"

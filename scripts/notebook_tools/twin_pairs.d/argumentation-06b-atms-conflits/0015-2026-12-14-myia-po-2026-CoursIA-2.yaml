@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: dddf4f98dd4c9171caf56aec49e3cb7955935adc
+csharp_sha: d52ca039b14a842d09787d3e0f3c2d1e72e1ba7b
+content_python_sha: e9a4115460ffe1a7a827db3722eca01cbc52a71970d3372729aaee360087f4ae
+content_csharp_sha: 6e98f626fef9d81c6f43290f9de736daaafd44f3aa1a70dafe5e133abce98eaf
+reason: Relecture complète des deux carnets au HEAD commité. Les cellules correspondantes
+  donnent toujours z sous {p}/{s}, v sous {q}, et w sous {p,q}/{q,s}; le témoin guidé
+  donne les quatre unions attendues dans les deux versions. Le carnet C# a été réexécuté
+  depuis un kernel .NET neuf (15/15 cellules réussies). Le scellement 0014 avait été
+  lancé avant le commit du commentaire et mesurait le blob parent; cette entrée atteste
+  le HEAD courant.
+audit_kind: manual

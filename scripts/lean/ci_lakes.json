@@ -470,17 +470,17 @@
     },
     {
       "lake": "galois",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean",
       "display-name": "galois_lean",
       "lake-cache": "true",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py"
       ],

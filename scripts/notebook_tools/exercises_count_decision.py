@@ -138,7 +138,7 @@ SETUP_DIR_RE = re.compile(r"environment", re.IGNORECASE)
 
 #: Purely-Lean notebooks -- rule threshold 0-2.
 #: `Lean-03-Propositions-Proofs-Lean`, `GameTheory-11b-Lean-BayesianGamesExt-Lean`,
-#: `DecInfer-07b-Lean-Gittins`.
+#: `DecInfer-07b-Gittins-Lean`.
 LEAN_STEM_RE = re.compile(r"(?:^|[-_])lean(?:$|[-_])", re.IGNORECASE)
 
 #: Legacy material -- rule "Archive / Legacy" row. Matched on DIRECTORY parts
@@ -163,10 +163,10 @@ LEGACY_RE = re.compile(r"legacy", re.IGNORECASE)
 DECLARED_STATUSES: dict[str, tuple[str, int | None]] = {
     # Ledger #10 -- mono-exercise calibration notebook, intent declared in
     # the #18741 issue body.
-    "PT_17_laya_proper_rewards_toy": ("declared-mono-exercise", 0),
+    "PT-17-laya_proper_rewards_toy-Python": ("declared-mono-exercise", 0),
     # Ledger #15 (post-scriptum to the table) -- ablation companion of the
     # LAYA series, 1/3, same declared family as PT_17.
-    "PT_18_laya_ablation_distillation": ("declared-ablation-companion", 0),
+    "PT-18-laya_ablation_distillation-Python": ("declared-ablation-companion", 0),
     # Ledger #13 -- no exercise section; the #18741 body asks for a declared
     # demonstration status OR added tasks. The approved decoupage retains the
     # declared status (adding tasks is separate content work, not counter
@@ -281,7 +281,7 @@ EXERCISE_SECTION_EN_RE = re.compile(r"\bexercises\b", re.IGNORECASE)
 MARKDOWN_HEADER_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.*)", re.MULTILINE)
 
 # A BOLD title line opens with a `**...**` span (#18146). Exercise statements
-# do not always use ATX headers: PT_13_dapo_drgrpo_corrections cells 41/43/45
+# do not always use ATX headers: PT-13-dapo_drgrpo_corrections-Python cells 41/43/45
 # open with `**Exercice 1 -- Reintroduire `/std` dans Dr. GRPO.** Reprendre
 # ...` -- bold instance title followed by prose on the SAME line. An ATX-only
 # reader never saw them, so the three stubs below (cells 40/42/44) had no

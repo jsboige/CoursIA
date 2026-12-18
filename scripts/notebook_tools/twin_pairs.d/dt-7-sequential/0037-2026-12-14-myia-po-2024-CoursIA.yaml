@@ -1,0 +1,15 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA
+python_sha: 2ef50cd3968aef5323d4d2c531ef4c6fd2218977
+csharp_sha: 03186ba810f7ec97fb3741826df06d9bb9f2f7be
+content_python_sha: 20d40a2e319216921a5c9f27cde871d7cabe3b95cb71dec245d66e6bc6e8d14b
+content_csharp_sha: 73e7eb052516ae368cc1e46f3b4f92b442bebc4dd2868e3c0f45b6367f68bd7b
+reason: 'relecture firsthand des deux carnets apres la fusion de origin/main dans
+  la branche (0a227ada) : cote C#, une cellule markdown inseree a l''index 1 (Correspondance
+  avec la serie Python (DecPyMC), apportee par #31649 deja sur main) et les liens
+  de renommage de la tranche 1a aux cellules 0 et 45 -- 59 cellules (58 + 1), 0 difference
+  d''outputs ni de cellule de code, metadonnees de carnet identiques ; cote Python,
+  seuls les liens de renommage de la tranche 1a aux cellules 0, 37 et 41, 43 cellules
+  inchangees ; l''asymetrie est celle, declaree, du carnet C# unique face a la serie
+  Python ventilee (#29160)'
+audit_kind: manual
