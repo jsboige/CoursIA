@@ -57,6 +57,14 @@ INJECTING_RUNNERS = {
 # l'exemption perimee, et l'invariant la reclame alors.
 WITNESS_FILES = {
     "test_quote_path_notebook_organs.py",
+    # Temoin du cite OCTAL : ce fichier epingle `core.quotePath=true` dans
+    # le depot qu'il construit, pour montrer que `git diff --name-status`
+    # sans `-z` cite une destination accentuee en echappements octal. Le
+    # drapeau du depot `core.quotePath=false` neutraliserait le piege que le
+    # temoin mesure -- le temoin doit reproduire le comportement fautif.
+    # L'exemption reste MESUREE : le fichier asserte qu'il attend une sortie
+    # CITEE (le chemin cite commence par un guillemet).
+    "test_cell_order_ci.py",
 }
 
 
