@@ -2,7 +2,7 @@
 """Rotation du journal de ``merge_ready`` : une archive compressee, un seul journal lu.
 
 Le journal de production (``%LOCALAPPDATA%/CoursIA/merge_ready/journal.jsonl``)
-pese 202 462 788 octets au 2026-12-16 13:16Z et grossit a chaque passe : une
+pese 205 803 607 octets au 2026-12-18 00:24Z et grossit a chaque passe : une
 ligne JSON par PR evaluee, ecrite par ``append_journal``
 (``scripts/coordination/merge_ready.py``).
 
@@ -14,19 +14,47 @@ Deux consequences deja codees en dur dans le depot :
 - ``merge_ready_pass_timing.py`` lit le journal **en entier** pour segmenter
   les passages et compter les merges.
 
-Ce module rend la rotation possible **sans rien perdre** :
+Ce module rend la rotation possible **sans rien perdre**. L'ordre des gestes
+est celui **execute dans le code** -- le recit suit le code, pas l'inverse :
 
-- la rotation **renomme** le journal courant en archive compressee
-  (``gzip``) a cote de lui, puis ouvre un journal neuf ;
-- le renommage est atomique : un redacteur qui a le fichier ouvert continue
-  d'ecrire dans l'ancien inode -- l'archive le suit, il ne perd rien ;
-- les lecteurs passent par :func:`iter_journal_lines`, qui rend les lignes des
-  **archives puis** celles du fichier courant, dans l'ordre chronologique --
-  l'archive est donc **transparente** pour eux ;
-- une archive illisible est **dite** (elle ne fait pas croire a un journal
-  vide) ;
-- rien n'est supprime sans preuve : l'archive n'est retiree qu'apres avoir
-  verifie qu'elle se decompresse et qu'elle rend le meme nombre d'octets.
+1. le journal courant est **compresse** dans un fichier temporaire, a cote de
+   lui ; le journal courant **reste en place** et reste lisible pendant toute
+   l'operation ;
+2. sa taille est **re-mesuree** : s'il a bouge pendant la compression, la
+   rotation est **reportee** et rien n'est deplace ;
+3. le temporaire **devient l'archive** (``gzip``), nommee
+   ``journal-<horodatage>-<sequence>.jsonl.gz`` ;
+4. le **delta** ecrit apres la compression (le redacteur qui a le fichier
+   ouvert continue d'ecrire dans l'ancien inode) est **absorbe** dans
+   l'archive ;
+5. la **preuve de preservation** est **re-mesuree** : l'archive decompressee
+   doit rendre **exactement** le nombre d'octets du journal courant. Si le
+   journal bouge encore, le delta est absorbe a nouveau ; a la fin, la
+   rotation est **reportee** plutot que de tourner un journal incomplet ;
+6. le journal courant est alors **renomme** en fichier plain
+   (``journal-<horodatage>-<sequence>.jsonl``) et un **journal neuf** est
+   installe. Une ecriture qui se ferait entre ces deux gestes reste
+   lisible : le fichier plain est une piece du journal ;
+7. la taille du fichier plain est **re-mesuree juste avant sa suppression** :
+   s'il a grossi (le redacteur tient encore l'ancien inode), le delta est
+   absorbe dans l'archive ; si la preuve ne tient toujours pas, le fichier
+   plain est **conserve** -- il est alors la piece qui fait foi.
+
+Les lecteurs passent par :func:`iter_journal_lines`, qui rend les lignes des
+**archives puis** celles du fichier courant, dans l'ordre chronologique --
+l'archive est donc **transparente** pour eux. Un fichier plain (rotation
+interrompue) **remplace** l'archive de meme nom : il en est la version la
+plus recente, jamais une copie a cote.
+
+Ce qui n'est **pas** promis : une ecriture **posterieure** a la suppression du
+fichier plain (le redacteur qui ecrit dans un inode retire) est perdue. La
+fenetre est sub-milliseconde ; elle est **dite** ici plutot que promise.
+
+Une archive illisible est **dite** (elle ne fait pas croire a un journal
+vide). Rien n'est supprime sans preuve : le fichier **plain** (l'ancien inode)
+n'est retire qu'apres avoir verifie que l'archive se decompresse et rend le
+meme nombre d'octets -- et apres une **re-mesure** de cette preuve, juste
+avant la suppression.
 
 Usage :
 
@@ -42,6 +70,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -51,15 +80,28 @@ from typing import Iterator
 #: Taille au-dessus de laquelle le journal est tourne (64 MiB).
 JOURNAL_MAX_BYTES = 64 * 1024 * 1024
 
-#: Prefixe et suffixe des archives : ``journal-<horodatage>.jsonl.gz``.
-#: L'horodatage est en UTC, format compact et **ordonnable lexicographiquement**
-#: (le tri des pieces est donc un tri chronologique).
+#: Prefixe et suffixe des archives : ``journal-<horodatage>-<sequence>.jsonl.gz``.
+#: L'horodatage est en UTC, format compact ; la sequence est un entier sur
+#: deux chiffres. Toutes les pieces portent la **forme** : le tri des noms
+#: est donc un tri chronologique. Le lecteur ne s'y fie pas : il trie par la
+#: **cle lue dans le nom** (horodatage, puis sequence).
 ARCHIVE_PREFIX = "journal-"
 ARCHIVE_SUFFIX = ".jsonl.gz"
+#: Suffixe du fichier **plain** : le journal retire de son inode par une
+#: rotation interrompue. Il porte le meme nom que l'archive, sans ``.gz``.
+SPOOL_SUFFIX = ".jsonl"
+
+#: Nombre de re-mesures de la preuve de preservation avant abandon.
+MAX_TENTATIVES_PREUVE = 5
 
 #: Bornes de la copie de securite : le fichier temporaire ecrit a cote du
 #: journal ne doit pas rester si la rotation echoue.
 _TAIL_BYTES = 8192
+
+#: Le nom d'une piece : ``journal-<horodatage>[-<sequence>].jsonl[.gz]``.
+_PIECE_RE = re.compile(
+    r"^journal-(?P<ts>\d{8}T\d{6}Z)(?:-(?P<seq>\d+))?\.jsonl(?P<gz>\.gz)?$"
+)
 
 
 class JournalError(RuntimeError):
@@ -86,28 +128,73 @@ def _horodatage_utc(moment: datetime | None = None) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def archive_paths(journal_path: Path) -> list[Path]:
-    """Les archives du journal, de la plus ancienne a la plus recente."""
-    dossier = journal_path.parent
+def _cle_piece(nom: str) -> tuple[str, int] | None:
+    """La cle de tri d'une piece : (horodatage, sequence)."""
+    trouve = _PIECE_RE.match(nom)
+    if trouve is None:
+        return None
+    return (trouve.group("ts"), int(trouve.group("seq") or 0))
+
+
+def _pieces_du_dossier(dossier: Path) -> list[tuple[tuple[str, int], Path, bool]]:
+    """Les pieces d'un dossier : (cle, chemin, est_compressee), triees par cle.
+
+    La cle est **lue dans le nom** : le tri ne depend pas de l'ordre du
+    systeme de fichiers, ni de la ponctuation du separateur.
+    """
     if not dossier.is_dir():
         return []
-    trouves = [
+    trouvees: list[tuple[tuple[str, int], Path, bool]] = []
+    for chemin in dossier.iterdir():
+        if not chemin.is_file():
+            continue
+        cle = _cle_piece(chemin.name)
+        if cle is None:
+            continue
+        trouvees.append((cle, chemin, chemin.name.endswith(ARCHIVE_SUFFIX)))
+    trouvees.sort(key=lambda entree: entree[0])
+    return trouvees
+
+
+def archive_paths(journal_path: Path) -> list[Path]:
+    """Les archives compressees du journal, de la plus ancienne a la plus recente.
+
+    Une archive **remplacee** par un fichier plain de meme nom (rotation
+    interrompue) n'est pas listee : le plain en est la version la plus
+    recente, jamais une copie a cote.
+    """
+    pieces = _pieces_du_dossier(journal_path.parent)
+    cles_plain = {cle for cle, chemin, compresse in pieces if not compresse}
+    return [
         chemin
-        for chemin in dossier.iterdir()
-        if chemin.is_file()
-        and chemin.name.startswith(ARCHIVE_PREFIX)
-        and chemin.name.endswith(ARCHIVE_SUFFIX)
+        for cle, chemin, compresse in pieces
+        if compresse and cle not in cles_plain
     ]
-    return sorted(trouves, key=lambda chemin: chemin.name)
+
+
+def spool_paths(journal_path: Path) -> list[Path]:
+    """Les fichiers **plain** : le journal retire de son inode, non supprime."""
+    return [
+        chemin
+        for cle, chemin, compresse in _pieces_du_dossier(journal_path.parent)
+        if not compresse
+    ]
 
 
 def journal_parts(journal_path: Path) -> list[Path]:
     """Les pieces du journal : les archives, puis le fichier courant.
 
-    L'ordre est **chronologique** : le nom d'archive porte un horodatage
-    ordonnable, et le fichier courant est le plus recent.
+    L'ordre est **chronologique** : la cle de chaque piece est lue dans son
+    nom (horodatage puis sequence), et le fichier courant est le plus recent.
+    Un fichier plain **remplace** l'archive de meme cle : c'est la meme
+    donnee, plus recente -- jamais une seconde copie.
     """
-    parties = archive_paths(journal_path)
+    par_cle: dict[tuple[str, int], Path] = {}
+    for cle, chemin, compresse in _pieces_du_dossier(journal_path.parent):
+        if compresse and cle in par_cle:
+            continue  # le plain de meme cle est deja retenu : il fait foi
+        par_cle[cle] = chemin
+    parties = [par_cle[cle] for cle in sorted(par_cle)]
     if journal_path.exists():
         parties.append(journal_path)
     return parties
@@ -165,6 +252,19 @@ def journal_tail(journal_path: Path, limit: int = 8, budget: int = _TAIL_BYTES) 
         if len(lignes) >= limit:
             break
     return [ligne.strip() for ligne in lignes if ligne.strip()][-limit:]
+
+
+def tail_lignes(partie: Path, limit: int = 64, budget: int = _TAIL_BYTES) -> list[str]:
+    """Les dernieres lignes non vides **d'une piece** (lecture bornee).
+
+    Point d'entree public : un lecteur qui doit parcourir les pieces du
+    journal (une queue dans une archive compressee, par exemple) lit la
+    queue de la piece sans decompresser le reste -- sauf que la
+    decompression d'un gzip est sequentielle : le cout de la lecture bornee
+    d'une archive est celui de sa decompression complete. C'est dit ici
+    plutot que masque.
+    """
+    return _tail_lignes(partie, limit, budget)
 
 
 def _tail_lignes(partie: Path, limit: int, budget: int) -> list[str]:
@@ -255,6 +355,65 @@ def _compresser(source: Path, destination: Path) -> int:
     return lus
 
 
+def _prochain_numero(dossier: Path, horodatage: str) -> int:
+    """Le premier numero libre pour cet horodatage (1, 2, 3...).
+
+    Deux rotations dans la **meme seconde** ne doivent pas porter le meme
+    nom ; le numero les distingue et les ordonne.
+    """
+    utilises = {
+        cle[1]
+        for cle, chemin, compresse in _pieces_du_dossier(dossier)
+        if cle[0] == horodatage
+    }
+    numero = 1
+    while numero in utilises:
+        numero += 1
+    return numero
+
+
+def _taille_decompressee(archive: Path) -> int:
+    """Le nombre d'octets que rend l'archive decompressee."""
+    with gzip.open(archive, "rb") as handle:
+        return len(handle.read())
+
+
+def _absorber(archive: Path, source: Path, offset: int) -> None:
+    """Les octets de ``source`` a partir de ``offset`` sont ajoutes a l'archive.
+
+    L'archive est un gzip **multi-membres** : le membre existant est
+    conserve, le delta est un second membre. La decompression rend la
+    concatenation, dans l'ordre.
+    """
+    with source.open("rb") as entree:
+        entree.seek(offset)
+        with gzip.open(archive, "ab") as sortie:
+            shutil.copyfileobj(entree, sortie, length=1024 * 1024)
+
+
+def _rejetter_archive(
+    archive: Path, journal_path: Path, rapport: dict, raison: str
+) -> None:
+    """La rotation est renoncee : l'archive (une **copie**) est retiree.
+
+    Le journal courant porte tous les octets : la copie peut partir. Le
+    journal courant n'a pas ete deplace a ce stade, donc il reste lisible
+    -- c'est le point : aucune branche d'echec ne rend le journal invisible.
+    """
+    archive.unlink(missing_ok=True)
+    rapport["raison"] = raison
+    rapport["archive"] = None
+
+
+def _restaurer(plain: Path, journal_path: Path) -> bool:
+    """Le journal courant est remis en place apres un echec de rotation."""
+    try:
+        os.replace(plain, journal_path)
+        return True
+    except OSError:
+        return False
+
+
 def rotate(
     journal_path: Path,
     *,
@@ -269,6 +428,11 @@ def rotate(
     Une rotation impossible est **dite**, jamais silencieuse : un echec de
     renommage (fichier ouvert par un redacteur, Windows) laisse le journal
     intact et se lit dans ``raison``.
+
+    Le journal courant **reste en place** jusqu'a la preuve de preservation :
+    aucune branche d'echec ne le rend invisible. Le seul instant ou il
+    disparait est entre le renommage de l'ancien inode et l'installation
+    du journal neuf -- et une exception dans cet intervalle le restaure.
     """
     raison = rotation_due(
         journal_path, max_bytes=max_bytes, moment=moment, force=force
@@ -289,80 +453,157 @@ def rotate(
     dossier = journal_path.parent
     dossier.mkdir(parents=True, exist_ok=True)
     horodatage = _horodatage_utc(moment)
-    archive = dossier / f"{ARCHIVE_PREFIX}{horodatage}.jsonl.gz"
-    suffixe = 1
-    while archive.exists():
-        archive = dossier / f"{ARCHIVE_PREFIX}{horodatage}-{suffixe}{ARCHIVE_SUFFIX}"
-        suffixe += 1
-    temporaire = archive.with_suffix(".tmp")
-    plain = dossier / f"{ARCHIVE_PREFIX}{horodatage}.jsonl"
+    numero = _prochain_numero(dossier, horodatage)
+    stem = f"{ARCHIVE_PREFIX}{horodatage}-{numero:02d}"
+    archive = dossier / f"{stem}{ARCHIVE_SUFFIX}"
+    plain = dossier / f"{stem}{SPOOL_SUFFIX}"
+    temporaire = dossier / f"{stem}.tmp"
 
+    # 1. une copie compressee, verifiee contre la taille de la source.
+    #    Le journal courant n'est PAS deplace : il reste lisible.
     try:
-        # 1. une copie compressee, verifiee contre la taille de la source
         lus = _compresser(journal_path, temporaire)
-        taille_apres = _taille(journal_path)
-        if taille_apres != lus:
-            # Le journal a bouge pendant la compression : on renonce plutot
-            # que de tourner un journal ecrit au-dela de ce qui est archive.
-            temporaire.unlink(missing_ok=True)
-            rapport["raison"] = (
-                f"rotation reportee : le journal a bouge pendant la compression "
-                f"({lus} -> {taille_apres} octets)"
-            )
-            return rapport
-        # 2. le renommage atomique : le redacteur qui a le fichier ouvert
-        #    continue d'ecrire dans l'ancien inode -- l'archive le suit.
-        os.replace(journal_path, plain)
+    except OSError as exc:
+        temporaire.unlink(missing_ok=True)
+        rapport["raison"] = f"rotation impossible : {exc}"
+        return rapport
+    taille_apres = _taille(journal_path)
+    if taille_apres != lus:
+        # Le journal a bouge pendant la compression : on renonce plutot
+        # que de tourner un journal ecrit au-dela de ce qui est archive.
+        temporaire.unlink(missing_ok=True)
+        rapport["raison"] = (
+            f"rotation reportee : le journal a bouge pendant la compression "
+            f"({lus} -> {taille_apres} octets)"
+        )
+        return rapport
+
+    # 2. le temporaire devient l'archive ; le journal courant reste en place.
+    try:
+        os.replace(temporaire, archive)
     except OSError as exc:
         temporaire.unlink(missing_ok=True)
         rapport["raison"] = f"rotation impossible : {exc}"
         return rapport
 
-    # 3. l'archive compressee prend la place du fichier plain
-    try:
-        os.replace(temporaire, archive)
-    except OSError as exc:
-        # Le fichier plain est conserve : rien n'est perdu, la rotation est
-        # simplement incomplete et le dit.
-        rapport["raison"] = f"archive non renommee ({exc}) ; le fichier plain est conserve"
-        rapport["archive"] = str(plain)
-        return rapport
-
-    # 4. le delta ecrit apres la compression est ajoute a l'archive
-    delta = _taille(plain) - lus
+    # 3. le delta ecrit apres la compression est absorbe dans l'archive.
+    delta = _taille(journal_path) - lus
     if delta > 0:
         try:
-            with plain.open("rb") as entree:
-                entree.seek(lus)
-                with gzip.open(archive, "ab") as sortie:
-                    shutil.copyfileobj(entree, sortie, length=1024 * 1024)
+            _absorber(archive, journal_path, lus)
         except OSError as exc:
-            rapport["raison"] = f"delta non archive ({exc}) ; le fichier plain est conserve"
-            rapport["archive"] = str(plain)
+            _rejetter_archive(
+                archive,
+                journal_path,
+                rapport,
+                f"delta non archive ({exc}) ; le journal courant est conserve",
+            )
             return rapport
 
-    # 5. preuve de preservation avant la suppression du fichier plain
-    try:
-        with gzip.open(archive, "rb") as handle:
-            taille_archive = len(handle.read())
-    except OSError as exc:
-        rapport["raison"] = f"archive illisible ({exc}) ; le fichier plain est conserve"
-        rapport["archive"] = str(plain)
-        return rapport
-    if taille_archive != _taille(plain):
-        rapport["raison"] = (
-            f"archive incomplete ({taille_archive} octets) ; le fichier plain est conserve"
+    # 4. preuve de preservation, RE-MESUREE : l'archive decompressee doit
+    #    rendre exactement le nombre d'octets du journal courant. Le journal
+    #    peut encore bouger : le delta est alors absorbe a nouveau.
+    taille_archive = _taille_decompressee(archive)
+    for _ in range(MAX_TENTATIVES_PREUVE):
+        taille_vive = _taille(journal_path)
+        if taille_archive == taille_vive:
+            break
+        if taille_vive < taille_archive:
+            _rejetter_archive(
+                archive,
+                journal_path,
+                rapport,
+                f"rotation reportee : le journal a change de taille "
+                f"({taille_archive} -> {taille_vive} octets)",
+            )
+            return rapport
+        try:
+            _absorber(archive, journal_path, taille_archive)
+        except OSError as exc:
+            _rejetter_archive(
+                archive,
+                journal_path,
+                rapport,
+                f"delta non archive ({exc}) ; le journal courant est conserve",
+            )
+            return rapport
+        taille_archive = _taille_decompressee(archive)
+    if taille_archive != _taille(journal_path):
+        _rejetter_archive(
+            archive,
+            journal_path,
+            rapport,
+            "rotation reportee : le journal bouge encore ; le journal courant est conserve",
         )
-        rapport["archive"] = str(plain)
+        return rapport
+
+    # 5. l'ancien inode est retire : le journal courant est renomme en
+    #    fichier plain, puis un journal neuf est installe. Le fichier plain
+    #    reste une piece lisible du journal : rien n'est invisible, meme
+    #    si le processus meurt entre les deux gestes.
+    try:
+        os.replace(journal_path, plain)
+    except OSError as exc:
+        _rejetter_archive(
+            archive,
+            journal_path,
+            rapport,
+            f"rotation impossible : {exc} ; le journal courant est conserve",
+        )
+        return rapport
+    try:
+        journal_path.touch(exist_ok=True)
+    except OSError as exc:
+        restaure = _restaurer(plain, journal_path)
+        _rejetter_archive(
+            archive,
+            journal_path,
+            rapport,
+            f"journal neuf impossible ({exc}) ; "
+            + ("le journal courant est restaure" if restaure else "le fichier plain est conserve"),
+        )
+        if not restaure:
+            rapport["archive"] = str(plain)
+        return rapport
+
+    # 6. le redacteur qui tenait l'ancien inode peut encore ecrire : la
+    #    taille du fichier plain est RE-MESUREE juste avant sa suppression.
+    for _ in range(MAX_TENTATIVES_PREUVE):
+        taille_plain = _taille(plain)
+        taille_archive = _taille_decompressee(archive)
+        if taille_plain == taille_archive:
+            break
+        try:
+            _absorber(archive, plain, taille_archive)
+        except OSError as exc:
+            rapport["raison"] = (
+                f"delta final non archive ({exc}) ; le fichier plain est conserve"
+            )
+            rapport["archive"] = str(archive)
+            return rapport
+    else:
+        rapport["raison"] = (
+            "le fichier plain a continue de grossir ; il est conserve et fait foi"
+        )
+        rapport["archive"] = str(archive)
+        return rapport
+
+    # 7. dernier controle, immediatement avant la suppression : si le plain
+    #    et l'archive ne portent plus le meme nombre d'octets, le plain est
+    #    conserve (il fait foi) plutot que perdu.
+    if _taille(plain) != _taille_decompressee(archive):
+        rapport["raison"] = (
+            "preuve de preservation invalide au dernier moment ; "
+            "le fichier plain est conserve"
+        )
+        rapport["archive"] = str(archive)
         return rapport
     plain.unlink(missing_ok=True)
 
-    # 6. le journal neuf
-    journal_path.touch(exist_ok=True)
     rapport["rotated"] = True
     rapport["raison"] = f"tourne ({raison})"
     rapport["archive"] = str(archive)
-    rapport["taille_archives"] = taille_archive
+    rapport["taille_archives"] = _taille_decompressee(archive)
     return rapport
 
 

@@ -240,6 +240,17 @@ from frozen_campaigns import (  # noqa: E402,F401
     frozen_umbrella_exclusion,
 )
 
+#: La rotation du journal (#32481) rend le journal courant vide et porte la
+#: queue dans une archive : le lecteur de la fenetre des PRs differees doit
+#: parcourir les PIECES, pas seulement le fichier courant -- sinon la
+#: memoire des PRs differees repart vide a chaque rotation (fail-OPEN
+#: assume, impacte la fairness).
+try:  # le module voisin est dans le meme dossier (#32481)
+    from merge_ready_journal import journal_parts, tail_lignes
+except ImportError:  # pragma: no cover -- chemin de secours, meme dossier
+    sys.path.insert(0, str(COORDINATION_DIR))
+    from merge_ready_journal import journal_parts, tail_lignes
+
 # Le canon d'emission du verdict de review vit dans scripts/ci/ : le jeton de
 # review du cluster ne peut poster que des COMMENT (#16926), donc le verdict
 # reel s'ecrit ``VERDICT: <token>`` dans le CORPS de la voix. Importe, jamais
@@ -1326,6 +1337,13 @@ PASS_DEFERRED_WINDOW_S = 7200.0
 #: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
 JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
 
+#: Lecture de la queue d'une **archive compressee** du journal (#32481) : un
+#: gzip ne se lit pas en arriere par blocs, donc la queue est rendue par le
+#: lecteur borne du module de rotation. Le budget borne la memoire ; le cout
+#: de la decompression d'un gzip etant sequentiel, il est dit ici.
+TAIL_LIGNES_ARCHIVE = 20000
+TAIL_BYTES_ARCHIVE = 4 * 1024 * 1024
+
 
 def _ts_de_ligne(ligne: str) -> float | None:
     """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
@@ -1343,35 +1361,32 @@ def _ts_de_ligne(ligne: str) -> float | None:
     return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
 
 
-def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
-    """Les lignes de journal des `window_s` dernieres SECONDES.
+def _lignes_recentes_piece(
+    partie: Path, window_s: float, limite: float | None
+) -> tuple[list[str], float | None]:
+    """Les lignes d'une piece, lues EN ARRIERE, jusqu'a couvrir la fenetre.
 
-    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
-    fenetre est couverte : le journal de production fait 187 Mo et le lire
-    entierement coute 3,0 s et 1,6 Gio de pic par passe.
-
-    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
-    recent), pas par l'horloge du poste : une machine qui dort entre deux
-    passes ne voit donc pas ses expirations disparaitre.
+    `limite` est la borne **deja connue** (la fenetre deduite de la piece
+    la plus recente) : elle est reprise telle quelle, pour que la lecture
+    s'arrete au meme endroit quelle que soit la piece parcourue.
     """
     try:
-        taille = journal_path.stat().st_size
+        taille = partie.stat().st_size
     except OSError:
-        return []
+        return [], limite
     if taille <= 0:
-        return []
+        return [], limite
     lignes: list[str] = []
     position = taille
-    limite: float | None = None
     try:
-        with journal_path.open("rb") as fh:
+        with partie.open("rb") as fh:
             while position > 0:
                 bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
                 position -= bloc
                 fh.seek(position)
                 texte = fh.read(bloc).decode("utf-8", errors="replace")
                 if position > 0:
-                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    # La premiere ligne du bloc est COPIE : elle est jetee.
                     coupure = texte.find("\n")
                     if coupure < 0:
                         lignes = []
@@ -1396,7 +1411,53 @@ def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
                 if ts_min is not None and ts_min < limite:
                     break
     except OSError:
-        return lignes
+        return lignes, limite
+    return lignes, limite
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    Les **PIECES** sont parcourues de la plus recente a la plus ancienne
+    (#32481) : apres une rotation, le journal courant est vide et la queue
+    vit dans l'archive. Sans ce parcours, la memoire des PRs differees
+    repartait vide a chaque rotation -- fail-OPEN assume dans le docstring
+    de ``read_pass_deferred``, mais l'impact est de l'ordre de la fairness.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    lignes: list[str] = []
+    limite: float | None = None
+    for partie in reversed(journal_parts(journal_path)):
+        if partie.name.endswith(".jsonl.gz"):
+            # Un gzip ne se lit pas en arriere par blocs : la queue de la
+            # piece est rendue par le lecteur borne du module de rotation.
+            bloc = tail_lignes(
+                partie, limit=TAIL_LIGNES_ARCHIVE, budget=TAIL_BYTES_ARCHIVE
+            )
+        else:
+            bloc, limite = _lignes_recentes_piece(partie, window_s, limite)
+        if not bloc:
+            continue
+        lignes = bloc + lignes
+        if limite is None:
+            ts_max = None
+            for ligne in lignes[-64:]:
+                ts = _ts_de_ligne(ligne)
+                if ts is not None:
+                    ts_max = ts
+            if ts_max is None:
+                continue
+            limite = ts_max - window_s
+        ts_min = _ts_de_ligne(lignes[0]) if lignes else None
+        if ts_min is not None and ts_min < limite:
+            break
     # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
     # pas a la fenetre des passes recentes.
     ts_max = None
