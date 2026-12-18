@@ -98,8 +98,8 @@ REQUIRED_UNFILTERED_WORKFLOWS: set[str] = {
 
 # Workflows sans ``paths:`` par DECISION ECRITE, hors du perimetre required.
 # Chaque entree porte la reference de sa decision (jamais un oubli).
-# Consolide #15962 depuis scripts/audit_workflow_paths_filters.py L57-76
-# (instrument jumeau supprime par la meme PR -- les entrees couvertes par
+# Consolide #15962 depuis l'instrument jumeau ``audit_workflow_paths_filters``
+# (supprime par la meme PR, ses lignes 57-76 -- les entrees couvertes par
 # REQUIRED_UNFILTERED_WORKFLOWS ci-dessus n'ont pas ete dupliquees).
 EXEMPT_DOCUMENTED: dict[str, str] = {
     # discipline d'auto-couverture paths, ecrite dans le workflow : un seul
@@ -189,8 +189,8 @@ def _pr_target_filter_excludes_main(pr_config: Any) -> bool:
       - ``branches-ignore: [main]``
       - ``branches: [...]`` sans ``main`` dans la liste
 
-    Porte depuis scripts/audit_workflow_paths_filters.py L100-124 (#15165)
-    lors de la consolidation #15962.
+    Porte depuis l'instrument jumeau ``audit_workflow_paths_filters`` (ses
+    lignes 100-124, #15165) lors de la consolidation #15962.
     """
     if not isinstance(pr_config, dict):
         return False
