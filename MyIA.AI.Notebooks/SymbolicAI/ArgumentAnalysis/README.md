@@ -2,12 +2,12 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-ArgumentAnalysis
-pedagogical_count: 60
-breakdown: ArgumentAnalysis=60
-maturity: BETA=60
+pedagogical_count: 61
+breakdown: ArgumentAnalysis=61
+maturity: BETA=61
 -->
 
-[← SmartContracts](../SmartContracts/README.md) | [↑ SymbolicAI](../README.md) | [SymbolicLearning →](../SymbolicLearning/README.md)
+[← SmartContracts](../SmartContracts/README.md) | [↑ SymbolicAI](../README.md) | [SymbolicLearning →](../../ML/ApprentissageSymbolique/README.md)
 
 Cette série apprend à lire un texte argumentatif avec des outils : décomposer un argument, repérer des sophismes, représenter les attaques entre arguments, et assembler une analyse où un modèle de langage propose ce que des outils symboliques peuvent ensuite vérifier. Le dossier s'appelle `ArgumentAnalysis/` ; les carnets, eux, s'appellent Argumentation.
 
