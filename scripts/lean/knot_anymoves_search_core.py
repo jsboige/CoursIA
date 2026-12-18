@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
 """Couche de RECHERCHE de mouvements sur les diagrammes de noeuds (#26364, tranche T7).
 
-\`scripts/lean/knot_anymoves_search.py\` (l'organe) lit la ligne de commande,
+`scripts/lean/knot_anymoves_search.py` (l'organe) lit la ligne de commande,
 ecrit le temoin JSON et rend un code de sortie. Ce module ne fait rien de
 tout cela : il recoit des structures DEJA lues et rend des structures.
 Aucune lecture de fichier, aucun appel reseau, aucune ecriture, aucune
-lecture de l'horloge, aucune journalisation, aucun \`print\`, aucun code de
+lecture de l'horloge, aucune journalisation, aucun `print`, aucun code de
 sortie.
 
 Ce que ce module decide
 -----------------------
-* la validite d'un diagramme (\`wf\`, \`edges\`, \`num_edges_of\`) et sa forme
-  canonique (\`canon\`, \`normalize\`, \`set_at\`, \`sub_label\`, \`sub_label2\`) ;
-* les verificateurs direction-neutres (\`verify_kink_down_any\`,
-  \`verify_bigon_down_any\`, \`verify_r3_fwd\`, \`verify_r3\`,
-  \`verify_any_move\`, \`verify_any_moves\`), miroirs de
-  \`Knots/ReidemeisterAny.lean\` et \`Knots/ReidemeisterMoves.lean\` ;
-* la generation des voisins (\`_kink_up_candidates\`,
-  \`_bigon_up_candidates\`, \`_r3_candidates\`, \`neighbors\`,
-  \`_ordered_neighbors\`) ;
-* le corpus des plis (\`change_crossing\`, \`folds\`) ;
-* les trois recherches bornees : BFS bidirectionnel (\`bidirectional_bfs\`,
-  \`_rebuild\`), A* pondere (\`astar\`), DFS descente-d'abord
-  (\`descent_dfs\`) ;
-* la construction d'un diagramme par poussees seedees (\`push_chain\`).
+* la validite d'un diagramme (`wf`, `edges`, `num_edges_of`) et sa forme
+  canonique (`canon`, `normalize`, `set_at`, `sub_label`, `sub_label2`) ;
+* les verificateurs direction-neutres (`verify_kink_down_any`,
+  `verify_bigon_down_any`, `verify_r3_fwd`, `verify_r3`,
+  `verify_any_move`, `verify_any_moves`), miroirs de
+  `Knots/ReidemeisterAny.lean` et `Knots/ReidemeisterMoves.lean` ;
+* la generation des voisins (`_kink_up_candidates`,
+  `_bigon_up_candidates`, `_r3_candidates`, `neighbors`,
+  `_ordered_neighbors`) ;
+* le corpus des plis (`change_crossing`, `folds`) ;
+* les trois recherches bornees : BFS bidirectionnel (`bidirectional_bfs`,
+  `_rebuild`), A* pondere (`astar`), DFS descente-d'abord
+  (`descent_dfs`) ;
+* la construction d'un diagramme par poussees seedees (`push_chain`).
 
 Ce qui reste dans l'organe
 --------------------------
 Les effets : analyse des arguments, ecriture du temoin JSON, selftest CLI,
-journalisation, code de sortie, et l'orchestration longue (\`search\`,
-\`astar_all_folds\`, \`push_test\`, \`selftest\`, \`main\`). La fleche est a sens
+journalisation, code de sortie, et l'orchestration longue (`search`,
+`astar_all_folds`, `push_test`, `selftest`, `main`). La fleche est a sens
 unique : l'organe importe ce module, ce module n'importe jamais l'organe.
 Les noms extraits restent exposes dans l'espace de noms de l'organe
 (import explicite) : rien ne change pour les scripts et les tests qui
