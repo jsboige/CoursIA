@@ -18620,5 +18620,2437 @@
         "note": "contenu deja sur main : 28/28 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 3 fichier(s) ; PR #29587 (ancre 3) fermee sans fusion"
       }
     ]
+  },
+  "remesure_l576_avant_suppression_2026-12-15_tranche9": {
+    "_doc": "Preuve chiffree d une lecture L576 du manifeste de branches (issue #14238), faite par scripts/ci/measure_branch_cleanup_l576.py. Champs numeriques : added / deleted = lignes significatives ajoutees / supprimees par la branche contre sa base de merge ; on_main_ratio = part des ajouts deja sur main, compte LIGNE ENTIERE EGALE (indentation ignoree), ou, pour une branche qui ne fait que supprimer, part des suppressions deja faites ; sujets_* = ancre 4b (sujet egal sur main, ou suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, une fois par PR, avec leur ancre ; pr_nommee = la PR de l'ancre 4a ; chaque PR porte sa tete (head_sha), sa date de fusion (merged_at), son commit de fusion (merge_commit_sha), sa base et merge_sur_main = preuve que ce commit est ancetre de main -- de quoi re-deriver le jeton de la ligne seule (relire(), scripts/ci) ; ancres_pr_mesurees = les ancres 2, 3 et 4a ont repondu ; note = la preuve versee au manifeste. Fail-CLOSED : arbitration_pending documente un delta mesure non livre, il n autorise aucune suppression. Un jeton superseded ou delivered porte la date implicite de _measured_against : le relire contre le main du jour avant tout geste.",
+    "_measured_at": "2026-12-15",
+    "_measured_against": "c2ee86484b723f1544694d1117c7bd2c743084b2",
+    "_lane": "myia-po-2025:CoursIA",
+    "_organe": "scripts/ci/measure_branch_cleanup_l576.py",
+    "_filtre_note": "",
+    "_population": "84 lignes superseded/delivered du manifeste (tranches 7 et 8) encore presentes au meme SHA sur le remote le 2026-12-15 a 19:41Z, re-mesurees contre main c2ee86484b72 avant la suppression",
+    "_seuils": {
+      "livre": 0.99,
+      "avec_sujets": 0.5,
+      "ligne": 8,
+      "sujet": 12
+    },
+    "compte": {
+      "superseded": 50,
+      "delivered": 4,
+      "arbitration_pending": 30
+    },
+    "branches": [
+      {
+        "branch": "fix/28114-xpass-strict",
+        "sha": "00df78d2142b90ee0e4d443c8da532b997c9ed5a",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 5,
+        "deleted": 8,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 28204,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "5c630bfc3d6d632580cc3d7193d23d0a5f2d1e8d",
+            "head_sha": "00df78d2142b90ee0e4d443c8da532b997c9ed5a",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 5/5 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #28204 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/informationcalcul-subtrees",
+        "sha": "014ca33d1ab58b91919f39f410b6db5292106aec",
+        "ancetre_de_main": true,
+        "commits_ahead": 0,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 0,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 27670,
+            "state": "closed",
+            "merged_at": "2026-11-21T09:42:19Z",
+            "merge_commit_sha": "014ca33d1ab58b91919f39f410b6db5292106aec",
+            "head_sha": "cff43ea3d8e19ecd38016acb8c83efeb054af0a2",
+            "base_ref": "main",
+            "merge_sur_main": true
+          },
+          {
+            "ancre": "ancre 3",
+            "numero": 27592,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": null,
+            "head_sha": "014ca33d1ab58b91919f39f410b6db5292106aec",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "delivered",
+        "note": "tete ancetre de origin/main (ancre 1) ; aucun changement significatif (0 ligne(s) triviale(s)), 0 commit(s) d'avance, 0 fichier(s)"
+      },
+      {
+        "branch": "wt/vibe-relay-g59-symbolicai-16-202612030319",
+        "sha": "015bd0236599995ccf654a4eae2feb38fc222511",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 36,
+        "deleted": 8,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30025,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "9dba7f25c0ad42fd4ddd28f6d1ca214ea5d8f827",
+            "head_sha": "015bd0236599995ccf654a4eae2feb38fc222511",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 36/36 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #30025 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g53-physique-1-202611282035",
+        "sha": "08df63182a4e6b0cf22d17a4a0c5201afb523dd2",
+        "ancetre_de_main": false,
+        "commits_ahead": 5,
+        "files_changed": 2,
+        "added": 27,
+        "deleted": 0,
+        "on_main_ratio": 0.2222,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29206,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "294a4854ac1d01d98e520b45dac1a3043085b016",
+            "head_sha": "08df63182a4e6b0cf22d17a4a0c5201afb523dd2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/27 lignes ajoutees deja sur main (0.222), 5 commit(s) d'avance, 2 fichier(s) ; PR #29206 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/11508-l2-deck02",
+        "sha": "11793cfdc814a98a15c6a11ab874c4e268c2916c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 21,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24200,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "43920d0745d1a7e703663975a92fcdd73f670d9e",
+            "head_sha": "11793cfdc814a98a15c6a11ab874c4e268c2916c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 21/21 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 2 fichier(s) ; PR #24200 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "nb-coder/27104-gibbard-csharp-ci",
+        "sha": "11a06cbed390e103b8014cd0f7544085c84920b0",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 997,
+        "deleted": 6,
+        "on_main_ratio": 0.994,
+        "sujets_presents": 1,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 991/997 lignes ajoutees deja sur main (0.994), 2 commit(s) d'avance, 3 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "docs/22532-budget-convention",
+        "sha": "1367ed3afe8d06ca862a1e96b34d6cbff01a8218",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "fix/sc10-organ-web3tx",
+        "sha": "1b322981546ec04af4170bedfafc93254048cc6b",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 178,
+        "deleted": 179,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 26323,
+            "state": "closed",
+            "merged_at": "2026-11-16T08:29:49Z",
+            "merge_commit_sha": "92b4e5c21148c7d887611a5df8fdd82c5394f07a",
+            "head_sha": "59dede480547f38a221c8a95715c824feb721ec5",
+            "base_ref": "main",
+            "merge_sur_main": true
+          },
+          {
+            "ancre": "ancre 3",
+            "numero": 26321,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "fc07e979d95206d19a2beaed954e742f90741d74",
+            "head_sha": "1b322981546ec04af4170bedfafc93254048cc6b",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 178/178 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 3 fichier(s) ; PR #26321 (ancre 3) fermee sans fusion ; PR #26323 (ancre 2) fusionnee a une autre tete (59dede4805)"
+      },
+      {
+        "branch": "fix/11508-l2-deck03",
+        "sha": "1cc719d3024c8c55444d4251d5832bfbeb7230bd",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 2,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24209,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6a69399b2a34699fa927dc43a6ff39d5e6d548b1",
+            "head_sha": "1cc719d3024c8c55444d4251d5832bfbeb7230bd",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24209 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "docs/20300-ict-jouet-ledger",
+        "sha": "1d51fd3859340d3bfa528f8019ec0dfaff6d86bd",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 2,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 26328,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "2d333211f321ca979d4f27b05bdc752ad9036264",
+            "head_sha": "1d51fd3859340d3bfa528f8019ec0dfaff6d86bd",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #26328 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/17357-serre100-06-bulles-minkowski",
+        "sha": "1e47527c1e2d412acfe0bb162dcfe5c604708867",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 146,
+        "deleted": 140,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 20108,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "56073e81599a5166c99594d8ff8efc97be3634bd",
+            "head_sha": "1e47527c1e2d412acfe0bb162dcfe5c604708867",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 146/146 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #20108 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g6-gametheory-202612031221",
+        "sha": "23d4c1358fd045f6e1128402db82ee91a6b69adf",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 4,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30134,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "d826d138b3aee8e4173239d3ed5a905474a4e545",
+            "head_sha": "23d4c1358fd045f6e1128402db82ee91a6b69adf",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 4/4 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30134 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g30-informationcalcul-6-202611301446",
+        "sha": "244b9925607dfdd11374f7278f5e97884698868c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 11,
+        "deleted": 0,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29609,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "2ffafbc9f72a75141be53091993293590bc0c07a",
+            "head_sha": "244b9925607dfdd11374f7278f5e97884698868c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/11 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29609 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/revert-19370-pending-signoff",
+        "sha": "2519c91a9ec8ade8c6f5e34dcdbe85cc59ab63ed",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 19671,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "dbeb490d34da1b69c8ceaa76b2e664b945ad9683",
+            "head_sha": "2519c91a9ec8ade8c6f5e34dcdbe85cc59ab63ed",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes supprimees absentes de main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #19671 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g51-symbolicai-1-202611301259",
+        "sha": "255b19a8d60db63250eef92ffafb18898160772e",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 38,
+        "deleted": 18,
+        "on_main_ratio": 0.8421,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29588,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "98e64880b716c6162cc246a56352b73b351a17fe",
+            "head_sha": "255b19a8d60db63250eef92ffafb18898160772e",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 32/38 lignes ajoutees deja sur main (0.842), 1 commit(s) d'avance, 2 fichier(s) ; PR #29588 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g5-genai-10-202612030332",
+        "sha": "25b1ab0a7ba5bf9d25855fff39e6564b77f0c754",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 70,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30026,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "896364e386dea31a7efad2459da2245980f94a88",
+            "head_sha": "25b1ab0a7ba5bf9d25855fff39e6564b77f0c754",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 70/70 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30026 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/22334-twin-registry",
+        "sha": "25b65c02484bc5346ece33f5f30e8798fa5c5e8e",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 15,
+        "added": 2,
+        "deleted": 36,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 22350,
+            "state": "closed",
+            "merged_at": "2026-10-24T18:35:19Z",
+            "merge_commit_sha": "881d1fcccd21bcf11e52476568e5e700ab991d3d",
+            "head_sha": "1e71c6bd901aa3ddace58bf0f0f2fc054fec1ee3",
+            "base_ref": "main",
+            "merge_sur_main": true
+          },
+          {
+            "ancre": "ancre 3",
+            "numero": 22338,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "45867ee1083d7ed81593b0319a26d204b2afe9ad",
+            "head_sha": "25b65c02484bc5346ece33f5f30e8798fa5c5e8e",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 15 fichier(s) ; PR #22338 (ancre 3) fermee sans fusion ; PR #22350 (ancre 2) fusionnee a une autre tete (1e71c6bd90)"
+      },
+      {
+        "branch": "wt/vibe-relay-g43-rl-2-202611301246",
+        "sha": "26e10af40873b6c0b80f6ed110c39f2f4ff7abe1",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 22,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29583,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "0fd52574084d1769081408baefee76eedc54fa2e",
+            "head_sha": "26e10af40873b6c0b80f6ed110c39f2f4ff7abe1",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 22/22 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29583 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g66-symbolicai-5-202611301023",
+        "sha": "282221db2b7b1b629d26c3c0dd6d76e9fe35d076",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 36,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29565,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "c9879ee5a29091d733510ee0671722c361e7b4f8",
+            "head_sha": "282221db2b7b1b629d26c3c0dd6d76e9fe35d076",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 36/36 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #29565 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/11508-l2-S6",
+        "sha": "28c01f2b090d6f857e1d3ecc99ab8e9b949c86aa",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24235,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "9bf38fd9c2dd5a25c145314d986b8735a1405dcb",
+            "head_sha": "28c01f2b090d6f857e1d3ecc99ab8e9b949c86aa",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24235 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/11508-l2-S8",
+        "sha": "31e3c03ff51aa39502c597b7c3fc193115f4a4ed",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 5,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24236,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "0e05d2493f41b92cc8fb7acecfdf93cb36d00479",
+            "head_sha": "31e3c03ff51aa39502c597b7c3fc193115f4a4ed",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 5/5 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24236 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/17040-genai-audio-tranche2",
+        "sha": "33980e6fccdd8ec2be60a141296a8a55e51e964e",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 5,
+        "added": 0,
+        "deleted": 160,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 19868,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": null,
+            "head_sha": "33980e6fccdd8ec2be60a141296a8a55e51e964e",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 160/160 lignes supprimees absentes de main (1.000), 1 commit(s) d'avance, 5 fichier(s) ; PR #19868 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g37-physique-2-202611301042",
+        "sha": "3a4b5760e58e0d95d57f6fe1b093209066bd7cf1",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 11,
+        "deleted": 0,
+        "on_main_ratio": 0.5455,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29575,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "674f71bae7f25cd0e3ba073f208576eb40d3f1d9",
+            "head_sha": "3a4b5760e58e0d95d57f6fe1b093209066bd7cf1",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/11 lignes ajoutees deja sur main (0.545), 2 commit(s) d'avance, 2 fichier(s) ; PR #29575 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g27-ml-3-202611301001",
+        "sha": "3b25cda658641a57bd8df7e76ecda751a094dcf2",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 13,
+        "deleted": 7,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29555,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "e88af394d6694f09ef3ab9e4b49da07059c7ada4",
+            "head_sha": "3b25cda658641a57bd8df7e76ecda751a094dcf2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 13/13 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 2 fichier(s) ; PR #29555 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/19493-c1150-anchor-recal",
+        "sha": "40770acd007a1e58a17ec559b3eb94c1a9e7b46c",
+        "ancetre_de_main": false,
+        "commits_ahead": 7,
+        "files_changed": 2,
+        "added": 334,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 2,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 19772,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "adbc63c809efd1006b4ad62344db0ddbb6da475b",
+            "head_sha": "40770acd007a1e58a17ec559b3eb94c1a9e7b46c",
+            "base_ref": "feature/19452-cartier-miller-p1-pilot",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 334/334 lignes ajoutees deja sur main (1.000), 7 commit(s) d'avance, 2 fichier(s) ; PR #19772 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/gt16b-counteraudit",
+        "sha": "40cca9d2a5153ef317ca1b2ca53bce2e2fe9dc1c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 2,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24176,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "4018c4eb7e241de4472ab0755bac048b3380cadc",
+            "head_sha": "40cca9d2a5153ef317ca1b2ca53bce2e2fe9dc1c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24176 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g8-genai-13-202611300202",
+        "sha": "41fd2ab2702d4a2ff125654232bc4557dd916045",
+        "ancetre_de_main": false,
+        "commits_ahead": 4,
+        "files_changed": 3,
+        "added": 63,
+        "deleted": 37,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29427,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "e44a141d03fae86474974c755fd2bb45a5efd924",
+            "head_sha": "41fd2ab2702d4a2ff125654232bc4557dd916045",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 63/63 lignes ajoutees deja sur main (1.000), 4 commit(s) d'avance, 3 fichier(s) ; PR #29427 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g12-ml-2-202611301735",
+        "sha": "443e351cbf259321aa0a33731e9ea2729474d785",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 109,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29635,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6df4f04b3a43c3bd98a26ea7416a2b62d602cbde",
+            "head_sha": "443e351cbf259321aa0a33731e9ea2729474d785",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 109/109 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29635 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g7-genai-1-202612031926",
+        "sha": "47431f267510c15509fb5e48999659f6c73ba74c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 12,
+        "deleted": 1,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30184,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "621310824a1cfddcef38d65c8d51ebe9eda77791",
+            "head_sha": "47431f267510c15509fb5e48999659f6c73ba74c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/12 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30184 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "archive/22740-portage-22741",
+        "sha": "486f1837be52c12f6baffa403a78819d21c10fe5",
+        "ancetre_de_main": false,
+        "commits_ahead": 5,
+        "files_changed": 2,
+        "added": 1194,
+        "deleted": 195,
+        "on_main_ratio": 0.7111,
+        "sujets_presents": 1,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 22811,
+            "state": "closed",
+            "merged_at": "2026-10-31T10:46:06Z",
+            "merge_commit_sha": "b1c11dc6a212442a41514f28ecfe9362e89a6d8f",
+            "head_sha": "486f1837be52c12f6baffa403a78819d21c10fe5",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "delivered",
+        "note": "PR #22811 (ancre 2) fusionnee le 2026-10-31 dans main, tete = sha de la ligne, commit de fusion b1c11dc6a2 ancetre de main"
+      },
+      {
+        "branch": "feature/docs-transients-perenne-c0032",
+        "sha": "49a9f11d2d58eb1875a3370d962ae41c31cf05c9",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 6,
+        "added": 8,
+        "deleted": 8,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 28369,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "a12c8e681d81ed9742743abdcb140f2e9b4bf093",
+            "head_sha": "49a9f11d2d58eb1875a3370d962ae41c31cf05c9",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 8/8 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 6 fichier(s) ; PR #28369 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/sudoku07-norvig-spec-realign",
+        "sha": "505fa52ab291dfb3d9d0d8816863bfd79f07a9bf",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 19,
+        "deleted": 10,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 27914,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "f544947fcc5455f422592939a7ef1bc6c509e8a6",
+            "head_sha": "505fa52ab291dfb3d9d0d8816863bfd79f07a9bf",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 19/19 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #27914 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g7-genai-5-202611301530",
+        "sha": "51b9d26c70db994696c7084647d50e7efb36c537",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 39,
+        "deleted": 14,
+        "on_main_ratio": 0.9744,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29615,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "c9b7c6b32b64cbd0bdb5de7515220dc76086e41d",
+            "head_sha": "51b9d26c70db994696c7084647d50e7efb36c537",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 38/39 lignes ajoutees deja sur main (0.974), 1 commit(s) d'avance, 1 fichier(s) ; PR #29615 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/14446-lean-grain-reanchor",
+        "sha": "542027066ad162b3ab28a075d2e60dd0d8aa04f5",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 5,
+        "deleted": 5,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29773,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "46e0ae3a30aa2e96ce97c4816544751ced772f7d",
+            "head_sha": "542027066ad162b3ab28a075d2e60dd0d8aa04f5",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 5/5 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29773 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/26448-marathon-reserves",
+        "sha": "590341f6d804fb3b580d3506e434b6fcaf3a54c2",
+        "ancetre_de_main": false,
+        "commits_ahead": 12,
+        "files_changed": 7,
+        "added": 528,
+        "deleted": 7,
+        "on_main_ratio": 0.0492,
+        "sujets_presents": 0,
+        "sujets_absents": 11,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 26448,
+            "state": "closed",
+            "merged_at": "2026-11-14T13:23:40Z",
+            "merge_commit_sha": "b905fe0fb6941bf9c2efc9e3a4173fdaa968f579",
+            "head_sha": "590341f6d804fb3b580d3506e434b6fcaf3a54c2",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "delivered",
+        "note": "PR #26448 (ancre 2) fusionnee le 2026-11-14 dans main, tete = sha de la ligne, commit de fusion b905fe0fb6 ancetre de main"
+      },
+      {
+        "branch": "wt/mistral-tellc-g6-notebook-tools",
+        "sha": "5eec1bbf9e83db7990242e23c6097de70c4d0bb4",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "wt/vibe-relay-g56-probas-2-202611282117",
+        "sha": "63c04a02f6c33889c6351b234f232cc43125a206",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 2,
+        "added": 26,
+        "deleted": 14,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29215,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "b75aa626ae365f283681da95b7646b8416ed4c1f",
+            "head_sha": "63c04a02f6c33889c6351b234f232cc43125a206",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 26/26 lignes ajoutees deja sur main (1.000), 3 commit(s) d'avance, 2 fichier(s) ; PR #29215 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/gt16i-counteraudit",
+        "sha": "6523d4d5dbd64436dca7d2c2b3ae3da3f0829054",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24202,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "1060f19d85e684b9cbb639d6dcd66b05be141d33",
+            "head_sha": "6523d4d5dbd64436dca7d2c2b3ae3da3f0829054",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/1 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24202 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "repair/27814-search02c",
+        "sha": "654fbda10f3502d55e20810082ac13b34a44bfb4",
+        "ancetre_de_main": false,
+        "commits_ahead": 4,
+        "files_changed": 1,
+        "added": 463,
+        "deleted": 277,
+        "on_main_ratio": 0.6393,
+        "sujets_presents": 0,
+        "sujets_absents": 4,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 27814,
+            "state": "closed",
+            "merged_at": "2026-11-24T17:28:00Z",
+            "merge_commit_sha": "37a0aeb38dc0350cddd59da1664cd9ee5e3e5894",
+            "head_sha": "97815ca7ca4b470cf6b1a19e1afa5f5ac479abde",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 296/463 lignes ajoutees deja sur main (0.639), 4 commit(s) d'avance, 1 fichier(s) ; PR #27814 (ancre 2) fusionnee a une autre tete (97815ca7ca)"
+      },
+      {
+        "branch": "fix/twin-index-collision-search-02b",
+        "sha": "685a19b2f4e69f39e0d5305627f692e330426265",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 6,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24493,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "871416043280c38ae528971adb60f79e77beecdb",
+            "head_sha": "685a19b2f4e69f39e0d5305627f692e330426265",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 6/6 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 3 fichier(s) ; PR #24493 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g2-gametheory-1-202611301331",
+        "sha": "6a7e43788977692682b27bfb1e4a24eb879f9a9e",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 53,
+        "deleted": 26,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29595,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "36871f7db9193819ebf96f250f28054f7adc5498",
+            "head_sha": "6a7e43788977692682b27bfb1e4a24eb879f9a9e",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 53/53 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #29595 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/organes-tapis-repartie",
+        "sha": "6ca6d45e37287f4b1dec611da844f80659e74c86",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 28937,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "180fe3eb8dc7a27ad97e813f9c6a0d14b151e430",
+            "head_sha": "6ca6d45e37287f4b1dec611da844f80659e74c86",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #28937 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g61-symbolicai-2-202611300944",
+        "sha": "70fea05705d14170853bbfe0b4a91725fd24ad95",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 4,
+        "added": 77,
+        "deleted": 4,
+        "on_main_ratio": 0.9351,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29551,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "382b7cb58e0eb29d236b42985a101da557b5ddea",
+            "head_sha": "70fea05705d14170853bbfe0b4a91725fd24ad95",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 72/77 lignes ajoutees deja sur main (0.935), 2 commit(s) d'avance, 4 fichier(s) ; PR #29551 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g25-informationcalcul-1-202611281556",
+        "sha": "7249a0b56e224847ae8e641c9840040a4ff91d0f",
+        "ancetre_de_main": false,
+        "commits_ahead": 9,
+        "files_changed": 7,
+        "added": 109,
+        "deleted": 31,
+        "on_main_ratio": 0.2752,
+        "sujets_presents": 0,
+        "sujets_absents": 6,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29116,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6d0e2b98f22eea134ba6b1f07c934d70ccaad3a0",
+            "head_sha": "7249a0b56e224847ae8e641c9840040a4ff91d0f",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 30/109 lignes ajoutees deja sur main (0.275), 9 commit(s) d'avance, 7 fichier(s) ; PR #29116 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g10-genai-4-202612040001",
+        "sha": "7b6aaee286cb47bccb531aa01f230f9b9c6e1bae",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 6,
+        "deleted": 6,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 1,
+        "sujets_absents": 0,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30264,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "23274417a7928aafbf1ab1d9d9a507c4c78a0d61",
+            "head_sha": "7b6aaee286cb47bccb531aa01f230f9b9c6e1bae",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/6 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30264 (ancre 3) fermee sans fusion ; sujets des commits sur main mais contenu divergent (ancre 4b)"
+      },
+      {
+        "branch": "fix/twin-0035-duplicate-index",
+        "sha": "7eb326647ad3fbb6b68e27cf86defe0ed07fe4a3",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 6,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 21732,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "362718fbfc8a813e3aa851465971a9227e50f474",
+            "head_sha": "7eb326647ad3fbb6b68e27cf86defe0ed07fe4a3",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 6/6 lignes supprimees absentes de main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #21732 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g1-gametheory-1-202611301413",
+        "sha": "7ee848e7ed672952c4f7f044f82016ac4f9bd88c",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 16,
+        "deleted": 4,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29602,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "21fa5c5878c949f7572cfdaef0c39475e1d673bc",
+            "head_sha": "7ee848e7ed672952c4f7f044f82016ac4f9bd88c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 16/16 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #29602 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/19451-ft00a-timing-claim",
+        "sha": "80ff67196ccaad6eaafdb06e24567cd160389ae4",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 2,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 20535,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "271148af7e79690124ab021ef2ff161efcb12178",
+            "head_sha": "80ff67196ccaad6eaafdb06e24567cd160389ae4",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #20535 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g25-informationcalcul-1-202612030409",
+        "sha": "88bfc9bfffe884b84ac560b1f9c8fc3c49a0e401",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 29,
+        "deleted": 5,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30034,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "30d6db8f0be504b4113814865d0c258474332666",
+            "head_sha": "88bfc9bfffe884b84ac560b1f9c8fc3c49a0e401",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/29 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30034 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g39-ml-16-202612030107",
+        "sha": "8bc59396d8512d79970edc31cc78330fc1488472",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 11,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30014,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "b5847956849469c15734c9be8e5aa79a207ea891",
+            "head_sha": "8bc59396d8512d79970edc31cc78330fc1488472",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 11/11 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #30014 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g44-nlp-2-202611300505",
+        "sha": "9335246001b9ef28dfa1032948b812042be0b15a",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 5,
+        "added": 23,
+        "deleted": 17,
+        "on_main_ratio": 0.5652,
+        "sujets_presents": 1,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29471,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "23a7b7d52fb8eca24d9c8d80beaa7f1067a550f3",
+            "head_sha": "9335246001b9ef28dfa1032948b812042be0b15a",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 13/23 lignes ajoutees deja sur main (0.565), 3 commit(s) d'avance, 5 fichier(s) ; PR #29471 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g31-ml-10-202611301350",
+        "sha": "98aa2d9f6d74b423ffea3fc0a79ec248b406ce2f",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 40,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29598,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "b8b0a5da87572283e6097c6f98436c355536ee04",
+            "head_sha": "98aa2d9f6d74b423ffea3fc0a79ec248b406ce2f",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 40/40 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29598 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/11508-l2-deck06",
+        "sha": "99916b45708f213c83ff77569b354058be10047f",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 1,
+        "added": 60,
+        "deleted": 2,
+        "on_main_ratio": 0.5,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24217,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "33716c43d20623dbb67a09039f486d950d191ba3",
+            "head_sha": "99916b45708f213c83ff77569b354058be10047f",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 30/60 lignes ajoutees deja sur main (0.500), 2 commit(s) d'avance, 1 fichier(s) ; PR #24217 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/mistral-autopreserve/g3-notebook-tools-9ad234743b0d",
+        "sha": "9ad234743b0d132cf53972ed3fb4ec11ecd318c3",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 3 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "wt/vibe-relay-g4-genai-2-202611301442",
+        "sha": "9ad5971032606c04105bb71cb5460be3c0afb2e6",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 28,
+        "deleted": 5,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29607,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "d1466aab13ea950dbc2077870f1b6a76615214ad",
+            "head_sha": "9ad5971032606c04105bb71cb5460be3c0afb2e6",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 28/28 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29607 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g8-genai-12-202611301341",
+        "sha": "9b218dea14c60dc847b00b1bac4ae55d99c3d350",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 105,
+        "deleted": 87,
+        "on_main_ratio": 0.1143,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29596,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "716eaa5494aa7344cb3dcb47147a66609692232b",
+            "head_sha": "9b218dea14c60dc847b00b1bac4ae55d99c3d350",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 12/105 lignes ajoutees deja sur main (0.114), 1 commit(s) d'avance, 2 fichier(s) ; PR #29596 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g39-probas-1-202611301307",
+        "sha": "9e39f0e62067774836b6fcea348fb8ef6157d2a7",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 4,
+        "added": 54,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29590,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "03b8a2f7890d76704f61748976d400654d873c6c",
+            "head_sha": "9e39f0e62067774836b6fcea348fb8ef6157d2a7",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 54/54 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 4 fichier(s) ; PR #29590 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g5-informationcalcul-2-20261204T0516",
+        "sha": "9eabb4a10e08ff2ecfe23074f930f76a8c515a4c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 64,
+        "deleted": 72,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30316,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "4e99659fe341a555f0168adc8f538f2734858cbb",
+            "head_sha": "9eabb4a10e08ff2ecfe23074f930f76a8c515a4c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/64 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; PR #30316 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g7-genai-11-202611301242",
+        "sha": "9fb07bae3f181ed1fa03838ee72d37a6746becbb",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 15,
+        "deleted": 4,
+        "on_main_ratio": 0.8,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29582,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "3b75961d6e82170774ead1480d39eeb6738ae687",
+            "head_sha": "9fb07bae3f181ed1fa03838ee72d37a6746becbb",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 12/15 lignes ajoutees deja sur main (0.800), 1 commit(s) d'avance, 2 fichier(s) ; PR #29582 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g52-genai-3-202611301345",
+        "sha": "a62961510d0bd3c7c3980c3446a1d129264847b2",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 25,
+        "deleted": 0,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29597,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6d734522b9853a1cf4c1b945a8c3c5aa72f1e4dd",
+            "head_sha": "a62961510d0bd3c7c3980c3446a1d129264847b2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/25 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29597 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g23-informationcalcul-5-202611301222",
+        "sha": "a79ed18dfd7c06710bda918b6d91d570d6cbc9f6",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 30,
+        "deleted": 0,
+        "on_main_ratio": 0.2,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29580,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "f217e4b0e0e5be9cce60fb19467116994dcddd05",
+            "head_sha": "a79ed18dfd7c06710bda918b6d91d570d6cbc9f6",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/30 lignes ajoutees deja sur main (0.200), 2 commit(s) d'avance, 2 fichier(s) ; PR #29580 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "claude/marathon2-sav16-gametheory04",
+        "sha": "af38a18ae448b014b40c6e23600a7ea29ea5ffa2",
+        "ancetre_de_main": false,
+        "commits_ahead": 8,
+        "files_changed": 15,
+        "added": 5138,
+        "deleted": 954,
+        "on_main_ratio": 0.9895,
+        "sujets_presents": 0,
+        "sujets_absents": 8,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 26863,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "af1f68fee9c74be65b342e7f93e3394e52a1c108",
+            "head_sha": "af38a18ae448b014b40c6e23600a7ea29ea5ffa2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 5084/5138 lignes ajoutees deja sur main (0.990), 8 commit(s) d'avance, 15 fichier(s) ; PR #26863 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g48-physique-2-202611301354",
+        "sha": "b082f4fde0cc5581a11132fdd72ff9bb4e08a1a2",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 12,
+        "deleted": 0,
+        "on_main_ratio": 0.5,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29599,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "95f56b1dc135f04ffbde3f866061163782584d4b",
+            "head_sha": "b082f4fde0cc5581a11132fdd72ff9bb4e08a1a2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/12 lignes ajoutees deja sur main (0.500), 2 commit(s) d'avance, 2 fichier(s) ; PR #29599 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g19-informationcalcul-2-202611301005",
+        "sha": "b0d1a24a4c843f4abd7e204026c17e946a88cef7",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 20,
+        "deleted": 13,
+        "on_main_ratio": 0.3,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29560,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "3cb125a129cf3a8d59e6defd44b6c6bb88259138",
+            "head_sha": "b0d1a24a4c843f4abd7e204026c17e946a88cef7",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/20 lignes ajoutees deja sur main (0.300), 2 commit(s) d'avance, 3 fichier(s) ; PR #29560 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/22315-calibration-silence",
+        "sha": "b1272361abe482a4de8e3d72d276bec6476e60ee",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 7,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 22350,
+            "state": "closed",
+            "merged_at": "2026-10-24T18:35:19Z",
+            "merge_commit_sha": "881d1fcccd21bcf11e52476568e5e700ab991d3d",
+            "head_sha": "1e71c6bd901aa3ddace58bf0f0f2fc054fec1ee3",
+            "base_ref": "main",
+            "merge_sur_main": true
+          },
+          {
+            "ancre": "ancre 3",
+            "numero": 22322,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "1f0e2e7cb48548ba8c0d3091860394e43baa6cc8",
+            "head_sha": "b1272361abe482a4de8e3d72d276bec6476e60ee",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 7/7 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #22322 (ancre 3) fermee sans fusion ; PR #22350 (ancre 2) fusionnee a une autre tete (1e71c6bd90)"
+      },
+      {
+        "branch": "wt/vibe-relay-g17-symbolicai-10-202612030403",
+        "sha": "b1b09a4bb446f6785bcf489998306fb36c56e52c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 5,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30032,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "2ff31133b25142ce5a4039d0eb94a50c633c7745",
+            "head_sha": "b1b09a4bb446f6785bcf489998306fb36c56e52c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 5/5 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #30032 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g14-genai-2-202612030338",
+        "sha": "b58cc6aa95863ae687989337e96fbdeea9b59760",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 37,
+        "deleted": 1,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30028,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "51df6861d3f3ab55d3ce876f2a416a357cd9132a",
+            "head_sha": "b58cc6aa95863ae687989337e96fbdeea9b59760",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/37 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 2 fichier(s) ; PR #30028 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g63-symbolicai-21-202612030415",
+        "sha": "bb7345d9677f6380184b4162c52c3452d98da4c2",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 24,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 30036,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "ecd67ee06c75e91a2fa6763098c71d290f759276",
+            "head_sha": "bb7345d9677f6380184b4162c52c3452d98da4c2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 24/24 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #30036 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/23988-metajeux",
+        "sha": "c0f82f0026b970a184283f674bf373b7a0e6fded",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 2,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 27584,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "97913c310eafce68026c57ad0a13423463c1f37c",
+            "head_sha": "c0f82f0026b970a184283f674bf373b7a0e6fded",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 2/2 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #27584 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g37-ml-4-202611300520",
+        "sha": "c92b6528fe65dc430316771c7da1002a7f35bc08",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 13,
+        "deleted": 7,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29473,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "9dd80bb692be1501930b96fa990b2694df72050a",
+            "head_sha": "c92b6528fe65dc430316771c7da1002a7f35bc08",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 13/13 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #29473 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g11-ml-1-202611301701",
+        "sha": "ca96a1d61d00923bc58fe9dc3017a6d866a371ff",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 10,
+        "deleted": 2,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29632,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "e396ca781658e6cdb8e6e7ae725fbea954679d1f",
+            "head_sha": "ca96a1d61d00923bc58fe9dc3017a6d866a371ff",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 10/10 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 2 fichier(s) ; PR #29632 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/17357-serre100-05-tables-caracteres",
+        "sha": "cadf530b2c675bb344a110d81117a6dc2114d9ff",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 219,
+        "deleted": 176,
+        "on_main_ratio": 0.9909,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 20106,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "dd342b2b84547b3d5757e50411367f73e7c1ca41",
+            "head_sha": "cadf530b2c675bb344a110d81117a6dc2114d9ff",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 217/219 lignes ajoutees deja sur main (0.991), 1 commit(s) d'avance, 1 fichier(s) ; PR #20106 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "rescue/19322/wt/mistral-tellc-g3-b0-ci-organs",
+        "sha": "cb328af21231da84b019ab20f33e9d0546a1698e",
+        "ancetre_de_main": false,
+        "commits_ahead": 13,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 1,
+        "sujets_absents": 11,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 1/1 lignes ajoutees deja sur main (1.000), 13 commit(s) d'avance, 1 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "wt/vibe-relay-g3-genai-1-202611301433",
+        "sha": "cca20fd7f77730201bd0991cfee15b3466a29f8f",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 60,
+        "deleted": 0,
+        "on_main_ratio": 0.1,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29606,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "28865842346e4e906bc0dd4bd33f66df4e281002",
+            "head_sha": "cca20fd7f77730201bd0991cfee15b3466a29f8f",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/60 lignes ajoutees deja sur main (0.100), 2 commit(s) d'avance, 2 fichier(s) ; PR #29606 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/5105-ict25-arms-main",
+        "sha": "cfd462e510f909c9d958289e4f9c43f523b2f7e8",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 5,
+        "added": 500,
+        "deleted": 84,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 1,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 2",
+            "numero": 29894,
+            "state": "closed",
+            "merged_at": "2026-12-03T07:25:31Z",
+            "merge_commit_sha": "cd4b4e0f9574567135b638f420453206a8ee5365",
+            "head_sha": "cfd462e510f909c9d958289e4f9c43f523b2f7e8",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "delivered",
+        "note": "PR #29894 (ancre 2) fusionnee le 2026-12-03 dans main, tete = sha de la ligne, commit de fusion cd4b4e0f95 ancetre de main"
+      },
+      {
+        "branch": "fix/29030-exposition-profitabilite-15d",
+        "sha": "cfddd7fe32943d1cfe1ccce374459016a7d95293",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 4,
+        "added": 752,
+        "deleted": 219,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 752/752 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 4 fichier(s) ; aucune PR (ancres 2, 3 et 4a mesurees)"
+      },
+      {
+        "branch": "wt/vibe-relay-g65-symbolicai-22-202611301014",
+        "sha": "d19e24c5dfa8d3acd6c95503f9b4bd148cba467d",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 2,
+        "added": 66,
+        "deleted": 0,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29561,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "78e1a3d6f832c8c2cd5d581aa148f118d355c302",
+            "head_sha": "d19e24c5dfa8d3acd6c95503f9b4bd148cba467d",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 66/66 lignes ajoutees deja sur main (1.000), 1 commit(s) d'avance, 2 fichier(s) ; PR #29561 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g10-informationcalcul-3-202611301633",
+        "sha": "db5be4db823148b3c6b9ffb14239a5c5a3cf146a",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 1,
+        "deleted": 1,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29629,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "e401ea204ae83081223ddceb2d540cbb2001f573",
+            "head_sha": "db5be4db823148b3c6b9ffb14239a5c5a3cf146a",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/1 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29629 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g42-rl-1-202611301319",
+        "sha": "e777ca696b4cadd0f50d0137bb5bb80f1f5ff602",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 4,
+        "added": 61,
+        "deleted": 8,
+        "on_main_ratio": 1.0,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29591,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "53fa53081652f589ece2d66f74e54880ce83ae85",
+            "head_sha": "e777ca696b4cadd0f50d0137bb5bb80f1f5ff602",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "superseded",
+        "note": "contenu deja sur main : 61/61 lignes ajoutees deja sur main (1.000), 2 commit(s) d'avance, 4 fichier(s) ; PR #29591 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g8-informationcalcul-1-202611301558",
+        "sha": "f1e15d0bc113b4d5e7cd99868f55b3bfcbbcbaee",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 83,
+        "deleted": 16,
+        "on_main_ratio": 0.0723,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29625,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "e8d518daf8e1f69944373d78726223f438cea62e",
+            "head_sha": "f1e15d0bc113b4d5e7cd99868f55b3bfcbbcbaee",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/83 lignes ajoutees deja sur main (0.072), 2 commit(s) d'avance, 3 fichier(s) ; PR #29625 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/gt18c-counteraudit",
+        "sha": "f5770bdd6b01573396fe2f71cd46acbb0d2b3141",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 4,
+        "deleted": 4,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24241,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "ceb97b880f4326c8c3c879cf33717c24cfea6e45",
+            "head_sha": "f5770bdd6b01573396fe2f71cd46acbb0d2b3141",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/4 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #24241 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g6-genai-4-202611301505",
+        "sha": "f6ee99f21d7fe809867db8a119a3d5724cbac639",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 30,
+        "deleted": 0,
+        "on_main_ratio": 0.0,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29614,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6c9049da0fedc14cb9ea4163833b14e470955b2e",
+            "head_sha": "f6ee99f21d7fe809867db8a119a3d5724cbac639",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 0/30 lignes ajoutees deja sur main (0.000), 1 commit(s) d'avance, 1 fichier(s) ; PR #29614 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g38-physique-3-202611301232",
+        "sha": "fd44dd1bc7913f58efd4e24b0cc5dee6f97e5eab",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 2,
+        "added": 20,
+        "deleted": 0,
+        "on_main_ratio": 0.3,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29581,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "97ef7c19216f6e39d9dbc427a44dba828826bda4",
+            "head_sha": "fd44dd1bc7913f58efd4e24b0cc5dee6f97e5eab",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 6/20 lignes ajoutees deja sur main (0.300), 2 commit(s) d'avance, 2 fichier(s) ; PR #29581 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "wt/vibe-relay-g44-rl-3-202611301250",
+        "sha": "ff337bdc3583d539f80c2e1d08371305245c41b0",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 3,
+        "added": 28,
+        "deleted": 4,
+        "on_main_ratio": 0.8214,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29587,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "ea281b20974e10e56304012dc025605f568b65d1",
+            "head_sha": "ff337bdc3583d539f80c2e1d08371305245c41b0",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : 23/28 lignes ajoutees deja sur main (0.821), 2 commit(s) d'avance, 3 fichier(s) ; PR #29587 (ancre 3) fermee sans fusion"
+      }
+    ]
   }
 }

@@ -669,3 +669,51 @@ jobs:
         # Implementation partagee avec qc-research-monitor.yml :
         # scripts/ci/release_parked_runs.py (#17668).
         run: python3 scripts/ci/release_parked_runs.py --tag Catalog
+
+      # The daily promise -- did the last delivery LAND? (#28962)
+      #
+      # `check_catalog_freshness.py` measures the DIVERGENCE of main's
+      # catalogue; it does not measure the LANDING. The two are different
+      # failures and the second one was silent: measured on 2026-12-16, the
+      # last delivery landed on 2026-12-10 23:16Z, against a threshold of
+      # 2 days, while this workflow reported `success` every morning. The
+      # promise was broken, and nothing said so.
+      #
+      # The measure is git-only (no API, no checkout): the delivery lands as
+      # a squash-merge whose commit carries the vehicle's subject, so the
+      # age of the newest such commit on the default branch IS the age of
+      # the last landing. The SUJET is matched exactly (prefix + closed list
+      # of verified suffixes, anchored at both ends): a commit that merely
+      # cites the title in its body, or a `Revert` that repeats it, is not
+      # a landing. When the branch is merged WITHOUT squash, the landing is
+      # dated by the merge commit, and the date of the recognized commit --
+      # which lives inside the merged branch -- is reported separately. The
+      # organ is fail-CLOSED: exit 2 means the instrument could not measure,
+      # never "promise kept".
+      #
+      # The step FAILS the job on purpose when the promise is broken: the
+      # delivery itself (push + PR refresh) has already happened above, so
+      # the signal costs nothing and cannot stop the delivery.
+      - name: The daily promise -- did the last delivery land?
+        if: steps.drift.outputs.drift_detected == 'true'
+        run: |
+          set +e
+          rapport="${RUNNER_TEMP:-/tmp}/catalog-promise.json"
+          python3 scripts/ci/catalog_delivery_age.py --ref origin/main --max-age-days 2 --json > "$rapport"
+          rc=$?
+          cat "$rapport"
+          # ONLY rc=1 proves a broken promise (the measure succeeded and
+          # the landing is too old). Every other non-zero code -- 2
+          # (instrument incomplete), 127 (python3 missing) or any
+          # unexpected code -- means the promise was NOT measured: it must
+          # not be read as a broken promise.
+          if [ "$rc" -eq 1 ]; then
+            echo "::error title=Catalogue promise::la publication quotidienne ne tient pas sa promesse -- la livraison n'atterrit pas sur main (voir ci-dessus)."
+            exit 1
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=Catalogue promise::instrument incomplet -- la promesse n'a pas ete mesuree (voir ci-dessus)."
+            exit 1
+          fi
+          echo "::notice title=Catalogue::la promesse de la publication quotidienne est tenue (dernier atterrissage mesure)."
+          exit 0

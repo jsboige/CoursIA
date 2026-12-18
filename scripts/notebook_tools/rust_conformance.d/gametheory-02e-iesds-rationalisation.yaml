@@ -1,0 +1,833 @@
+# Conformite differentielle du triplet GameTheory-02e (IESDS et
+# rationalisabilite, issue #32246, station 3a).
+#
+# Le portage Rust (kernel evcxr, `std` seul) reprend le carnet Python a
+# l'identique : memes jeux, memes balayages exhaustifs (4096 jeux 2x3 a gains
+# dans {0, 1}), memes oracles. Le hasard passe par un PRNG maison (mulberry32,
+# le meme que le jumeau C#) ; la reference LP passe par un simplexe maison a
+# deux phases (regle de Bland), transcrit du jumeau C#, la ou le Python
+# appelle scipy.
+#
+# Le Python et le Rust ont la MEME structure de cellules (38 cellules, 14 code
+# aux memes index). Le jumeau C# en a une de plus : sa cellule 14 porte la
+# dominance faible (cellule 15 du Python), sa cellule 17 la Bataille des Sexes
+# (18), et il coupe en deux la cellule 20 du Python (19 : jeu a trois lignes ;
+# 20 : confrontations a la LP). Les autres index coincident.
+#
+# Ecarts de forme DECLARES :
+#
+# - les etiquettes : le Python et le Rust impriment `['R1', 'R2']`, le C#
+#   imprime `[R1, R2]`. Les listes de survivants et de profils sont comparees
+#   avec la transformation `labels` (multiensemble d'etiquettes trie) ; les
+#   profils de Nash du jeu a trois lignes, avec `digits` (les chiffres dans
+#   l'ordre, ce qui garde l'appariement ligne-colonne) ;
+# - le premier contre-exemple de la dominance faible : le jumeau C# imprime un
+#   autre jeu (gains de la Ligne R0 [1, 0, 0], R1 [0, 0, 0]) que le Python et le
+#   Rust (R0 [0. 0. 0.], R1 [0. 0. 1.]). Seul le compte 1536 est commun aux trois
+#   cotes ; le contre-exemple est compare entre Python et Rust, et le cote C#
+#   est declare ABSENT, localise, avec sa propre valeur ;
+# - trois lignes n'existent que dans le portage Rust : le nombre de profils
+#   survivants de l'IESDS (21138), l'exemple ou l'IESDS garde une colonne de
+#   plus que la rationalisabilite, et le lemme de Pearce rejoue sur la famille
+#   entiere (4096 jeux). Leur reference est le Rust ; Python et C# sont declares
+#   ABSENTS, localises sur la cellule qui porterait la ligne.
+- name: "GameTheory-02e IESDS Rationalisation"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb
+  measures:
+    # --- cellule 4 : dominance stricte sur le dilemme du prisonnier -------
+    - id: dilemme_ligne0_dominee
+      description: "Strategie qui domine strictement la ligne 0 (Cooperer)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Ligne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "Ligne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "Ligne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+    - id: dilemme_colonne0_dominee
+      description: "Strategie qui domine strictement la colonne 0 (Cooperer)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Colonne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "Colonne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "Colonne 0 \\(Cooperer\\) dominee par : (\\w+)"
+          transform: text
+    - id: dilemme_ligne1_dominee
+      description: "Strategie qui domine strictement la ligne 1 (Defaire) : aucune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Ligne 1 \\(Defaire\\) dominee par : (\\w+)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "Ligne 1 \\(Defaire\\) dominee par : (\\w+)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "Ligne 1 \\(Defaire\\) dominee par : (\\w+)"
+          transform: text
+    # --- cellule 9 : l'IESDS sur le jeu en cascade ------------------------
+    - id: cascade_dominees_initiales
+      description: "Lignes strictement dominees avant toute elimination"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Ligne   : \\{([^}\\r\\n]*)\\}"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Ligne   : \\{([^}\\r\\n]*)\\}"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Ligne   : \\{([^}\\r\\n]*)\\}"
+          transform: text
+    - id: cascade_etape_1
+      description: "Premiere elimination du journal de l'IESDS"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Etape 1 : ([^\\r\\n]+)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Etape 1 : ([^\\r\\n]+)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Etape 1 : ([^\\r\\n]+)"
+          transform: text
+    - id: cascade_etape_2
+      description: "Seconde elimination du journal de l'IESDS"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Etape 2 : ([^\\r\\n]+)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Etape 2 : ([^\\r\\n]+)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Etape 2 : ([^\\r\\n]+)"
+          transform: text
+    - id: cascade_survivants
+      description: "Strategies qui survivent a l'IESDS sur le jeu en cascade"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Survivants : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 9
+          pattern: "Survivants : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 9
+          pattern: "Survivants : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+    # --- cellule 12 : independance de l'ordre (dominance stricte) ---------
+    - id: ordre_jeux_analyses
+      description: "Jeux 2x3 a gains dans {0, 1} balayes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Jeux 2x3 a gains dans \\{0, 1\\} analyses : (\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "Jeux 2x3 a gains dans \\{0, 1\\} analyses : (\\d+)"
+          transform: int
+        csharp:
+          cell: 12
+          pattern: "Jeux 2x3 a gains dans \\{0, 1\\} analyses : (\\d+)"
+          transform: int
+    - id: ordre_divergences_stricte
+      description: "Jeux dont les survivants de l'IESDS dependent de l'ordre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "dependent de l'ordre : (\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "dependent de l'ordre : (\\d+)"
+          transform: int
+        csharp:
+          cell: 12
+          pattern: "dependent de l'ordre : (\\d+)"
+          transform: int
+    - id: ordre_tirages_par_jeu
+      description: "Ordres d'elimination tires par jeu"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Ordres tires par jeu : (\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "Ordres tires par jeu : (\\d+)"
+          transform: int
+        csharp:
+          cell: 12
+          pattern: "Ordres tires par jeu : (\\d+)"
+          transform: int
+    # --- cellule 15 (C# 14) : dependance a l'ordre en dominance faible ----
+    - id: faible_jeux_dependants
+      description: "Jeux 2x3 ou l'ordre change le resultat en dominance faible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\(dominance faible\\) : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "\\(dominance faible\\) : (\\d+)"
+          transform: int
+        csharp:
+          cell: 14
+          pattern: "\\(dominance faible\\) : (\\d+)"
+          transform: int
+    - id: faible_contre_exemple_ordre_a
+      description: "Survivants du premier contre-exemple, ordre L0, L1, C0, C1, C2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Ordre A : L0, L1, C0, C1, C2  ->  (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 15
+          pattern: "Ordre A : L0, L1, C0, C1, C2  ->  (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 14
+          pattern: "Ordre A : L0, L1, C0, C1, C2  ->  (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+          absent: >-
+            Le jumeau C# imprime un autre premier contre-exemple (lignes [R0]
+            | colonnes [C1] en ordre A) : ce n'est pas le meme jeu. Cote
+            declare ABSENT, localise sur la cellule 14, dont la valeur
+            differente est verifiee par l'organe.
+    - id: faible_contre_exemple_ligne_r1
+      description: "Gains de la Ligne R1 du premier contre-exemple"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\n   R1 \\[([^\\]\\r\\n]*)\\]"
+          transform: digits
+        rust:
+          cell: 15
+          pattern: "\\n   R1 \\[([^\\]\\r\\n]*)\\]"
+          transform: digits
+        csharp:
+          cell: 14
+          pattern: "\\n   R1 \\[([^\\]\\r\\n]*)\\]"
+          transform: digits
+          absent: >-
+            Le contre-exemple du jumeau C# est un autre jeu (R1 [0, 0, 0]) :
+            cote declare ABSENT, localise sur la cellule 14, valeur differente
+            verifiee par l'organe.
+    # --- cellule 18 (C# 17) : rationalisabilite ponctuelle sur la Bataille des Sexes ---
+    - id: bos_nash
+      description: "Equilibres de Nash purs de la Bataille des Sexes (etiquettes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 18
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 17
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: labels
+    - id: bos_rationalisables_ligne
+      description: "Strategies rationalisables ponctuelles de la Ligne"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "ponctuelles \\(Ligne\\) : (\\[[^\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 18
+          pattern: "ponctuelles \\(Ligne\\) : (\\[[^\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 17
+          pattern: "ponctuelles \\(Ligne\\) : (\\[[^\\r\\n]*\\])"
+          transform: labels
+    - id: bos_profils_rationalisables
+      description: "Profils rationalisables ponctuels"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Profils rationalisables ponctuels : (\\d+)"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "Profils rationalisables ponctuels : (\\d+)"
+          transform: int
+        csharp:
+          cell: 17
+          pattern: "Profils rationalisables ponctuels : (\\d+)"
+          transform: int
+    - id: bos_profils_nash
+      description: "Profils de Nash"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Profils de Nash\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "Profils de Nash\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 17
+          pattern: "Profils de Nash\\s+: (\\d+)"
+          transform: int
+    - id: bos_rationalisables_non_nash
+      description: "Profils rationalisables ponctuels qui ne sont pas de Nash (etiquettes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "mais PAS de Nash : (\\[[^\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 18
+          pattern: "mais PAS de Nash : (\\[[^\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 17
+          pattern: "mais PAS de Nash : (\\[[^\\r\\n]*\\])"
+          transform: labels
+    # --- cellule 20 (C# 19) : croyance pure contre croyance mixte, jeu a trois lignes ---
+    - id: trois_lignes_br_pure
+      description: "Lignes meilleures reponses a une croyance pure"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "croyance PURE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "croyance PURE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "croyance PURE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+    - id: trois_lignes_br_mixte
+      description: "Lignes meilleures reponses a une croyance mixte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "croyance MIXTE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "croyance MIXTE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "croyance MIXTE\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+    - id: trois_lignes_gain_r2
+      description: "Gain de R2 contre la croyance p = (1/2, 1/2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[[^,\\]]+, [^,\\]]+, ([\\d.]+)\\]"
+          transform: float
+        rust:
+          cell: 20
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[[^,\\]]+, [^,\\]]+, ([\\d.]+)\\]"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[[^,\\]]+, [^,\\]]+, ([\\d.]+)\\]"
+          transform: float
+    - id: trois_lignes_gain_r0
+      description: "Gain de R0 contre la croyance p = (1/2, 1/2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[([\\d.]+),"
+          transform: float
+        rust:
+          cell: 20
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[([\\d.]+),"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "p = \\(1/2, 1/2\\)\\s+: \\[([\\d.]+),"
+          transform: float
+    - id: trois_lignes_reference_lp
+      description: "Verdict de la reference LP sur les trois lignes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Reference LP \\([^)\\r\\n]*\\)\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "Reference LP \\([^)\\r\\n]*\\)\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "Reference LP \\([^)\\r\\n]*\\)\\s+: (\\[[^\\]\\r\\n]*\\])"
+          transform: text
+    - id: trois_lignes_rationalisables_pures
+      description: "Rationalisables ponctuels (croyance pure)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\(croyance pure\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 20
+          pattern: "\\(croyance pure\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 19
+          pattern: "\\(croyance pure\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+    - id: trois_lignes_rationalisables_mixtes
+      description: "Rationalisables (croyance mixte)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\(croyance mixte\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        rust:
+          cell: 20
+          pattern: "\\(croyance mixte\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 19
+          pattern: "\\(croyance mixte\\) : (lignes \\[[^\\]\\r\\n]*\\] \\| colonnes \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+    - id: trois_lignes_nash
+      description: "Equilibres de Nash purs du jeu a trois lignes (appariement garde)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: digits
+        rust:
+          cell: 20
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: digits
+        csharp:
+          cell: 19
+          pattern: "Equilibres de Nash purs\\s+: (\\[[^\\r\\n]*\\])"
+          transform: digits
+    # --- cellule 20 (C# 20) : confrontation de l'enumeration a la LP ------
+    - id: lp_accords_2x3
+      description: "Accords enumeration / LP sur la famille 2x3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : (\\d+) accords"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : (\\d+) accords"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : (\\d+) accords"
+          transform: int
+    - id: lp_ecarts_2x3
+      description: "Ecarts enumeration / LP sur la famille 2x3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : \\d+ accords, (\\d+) ecarts"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : \\d+ accords, (\\d+) ecarts"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "Confrontation enumeration / LP : \\d+ accords, (\\d+) ecarts"
+          transform: int
+    - id: lp_accords_4_colonnes
+      description: "Accords sur l'echantillon a 4 colonnes (500 jeux)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : (\\d+) accords"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : (\\d+) accords"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : (\\d+) accords"
+          transform: int
+    - id: lp_ecarts_4_colonnes
+      description: "Ecarts sur l'echantillon a 4 colonnes (500 jeux)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : \\d+ accords, (\\d+) ecarts"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : \\d+ accords, (\\d+) ecarts"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "Confrontation 4 colonnes \\(500 jeux\\) : \\d+ accords, (\\d+) ecarts"
+          transform: int
+    - id: lp_temoin_4x4
+      description: "Temoin 4x4 : verdicts de l'enumeration et de la LP"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Temoin 4x4 : (enumeration \\[[^\\]\\r\\n]*\\] \\| LP \\[[^\\]\\r\\n]*\\])"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "Temoin 4x4 : (enumeration \\[[^\\]\\r\\n]*\\] \\| LP \\[[^\\]\\r\\n]*\\])"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "Temoin 4x4 : (enumeration \\[[^\\]\\r\\n]*\\] \\| LP \\[[^\\]\\r\\n]*\\])"
+          transform: text
+    # --- cellule 23 : les inclusions sur la famille entiere ---------------
+    - id: famille_jeux
+      description: "Jeux de la famille 2x3 analyses"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Jeux analyses\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Jeux analyses\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Jeux analyses\\s+: (\\d+)"
+          transform: int
+    - id: famille_jeux_avec_nash
+      description: "Jeux avec au moins un equilibre de Nash pur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "au moins un equilibre de Nash\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "au moins un equilibre de Nash\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "au moins un equilibre de Nash\\s+: (\\d+)"
+          transform: int
+    - id: famille_profils_nash
+      description: "Profils de Nash rencontres au total"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Profils de Nash rencontres au total\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Profils de Nash rencontres au total\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Profils de Nash rencontres au total\\s+: (\\d+)"
+          transform: int
+    - id: famille_profils_rationalisables
+      description: "Profils rationalisables (croyance mixte)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Profils rationalisables rencontres\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Profils rationalisables rencontres\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Profils rationalisables rencontres\\s+: (\\d+)"
+          transform: int
+    - id: famille_profils_ponctuels
+      description: "Profils rationalisables ponctuels"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Profils rationalisables ponctuels rencontres : (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Profils rationalisables ponctuels rencontres : (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Profils rationalisables ponctuels rencontres : (\\d+)"
+          transform: int
+    - id: famille_filtres_coincident
+      description: "Jeux ou les deux filtres coincident"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Jeux ou les deux filtres coincident\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Jeux ou les deux filtres coincident\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Jeux ou les deux filtres coincident\\s+: (\\d+)"
+          transform: int
+    - id: famille_contre_exemples_nash
+      description: "Contre-exemples a Nash inclus dans rationalisable"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Contre-exemples a Nash <= rationalisable\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Contre-exemples a Nash <= rationalisable\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Contre-exemples a Nash <= rationalisable\\s+: (\\d+)"
+          transform: int
+    - id: famille_contre_exemples_iesds
+      description: "Contre-exemples a rationalisable inclus dans IESDS"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Contre-exemples a Rationalisable <= IESDS\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Contre-exemples a Rationalisable <= IESDS\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "Contre-exemples a Rationalisable <= IESDS\\s+: (\\d+)"
+          transform: int
+    - id: famille_iesds_garde_plus
+      description: "Jeux ou l'IESDS garde plus que la rationalisabilite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "garde plus que la rationalisabilite : (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "garde plus que la rationalisabilite : (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          pattern: "garde plus que la rationalisabilite : (\\d+)"
+          transform: int
+    # --- cellule 23 : lignes propres au portage Rust ----------------------
+    - id: famille_profils_iesds
+      description: "Profils survivants de l'IESDS rencontres sur la famille"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: >-
+            Le carnet Python n'imprime pas le nombre de profils survivants de
+            l'IESDS : la ligne est un ajout du portage Rust, qui chiffre
+            l'inclusion stricte Rationalisable < IESDS. Cote declare ABSENT,
+            localise sur la cellule 23.
+        rust:
+          cell: 23
+          pattern: "Profils survivants de l'IESDS rencontres\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 23
+          absent: >-
+            Le jumeau C# n'imprime pas cette ligne (ajout du portage Rust).
+            Cote declare ABSENT, localise sur la cellule 23.
+    - id: famille_exemple_iesds_contre_rationalisable
+      description: "Exemple A = B = [[1, 0, 0], [0, 1, 0]] : colonnes IESDS et colonnes rationalisables"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: >-
+            Le carnet Python ne donne pas d'exemple chiffre de l'inclusion
+            stricte : ajout du portage Rust. Cote declare ABSENT, localise sur
+            la cellule 23.
+        rust:
+          cell: 23
+          pattern: "Exemple A = B = \\[\\[1, 0, 0\\], \\[0, 1, 0\\]\\] : (colonnes IESDS \\[[^\\]\\r\\n]*\\] \\| colonnes rationalisables \\[[^\\]\\r\\n]*\\])"
+          transform: labels
+        csharp:
+          cell: 23
+          absent: >-
+            Le jumeau C# ne donne pas cet exemple (ajout du portage Rust).
+            Cote declare ABSENT, localise sur la cellule 23.
+    # --- cellule 25 : le lemme de Pearce ----------------------------------
+    - id: pearce_echantillon
+      description: "Taille de l'echantillon du lemme de Pearce"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Echantillon du lemme de Pearce \\([^)\\r\\n]*\\) : (\\d+) jeux"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Echantillon du lemme de Pearce \\([^)\\r\\n]*\\) : (\\d+) jeux"
+          transform: int
+        csharp:
+          cell: 25
+          pattern: "Echantillon du lemme de Pearce \\([^)\\r\\n]*\\) : (\\d+) jeux"
+          transform: int
+    - id: pearce_divergences
+      description: "Jeux de l'echantillon ou IESDS et elimination par dominance mixte divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Jeux ou les deux procedures divergent\\s+: (\\d+)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Jeux ou les deux procedures divergent\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 25
+          pattern: "Jeux ou les deux procedures divergent\\s+: (\\d+)"
+          transform: int
+    - id: pearce_famille_divergences
+      description: "Divergences du lemme de Pearce sur la famille entiere (4096 jeux)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 25
+          absent: >-
+            Le carnet Python s'en tient a l'echantillon de 400 jeux : le
+            balayage de la famille entiere est un ajout du portage Rust. Cote
+            declare ABSENT, localise sur la cellule 25.
+        rust:
+          cell: 25
+          pattern: "Famille entiere \\(4096 jeux\\), divergences\\s+: (\\d+)"
+          transform: int
+        csharp:
+          cell: 25
+          absent: >-
+            Le jumeau C# s'en tient a l'echantillon de 400 jeux (ajout du
+            portage Rust). Cote declare ABSENT, localise sur la cellule 25.
