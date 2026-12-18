@@ -14,6 +14,8 @@
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb
+  known_differences:
+    - "Le jumeau C# porte deux sections `### Lecture` (commentaires de la sortie du tournoi) que les jumeaux Python et Rust ne portent pas : cote Python et cote Rust, le commentaire est de la prose sans titre de section. Ecart de structure declare (releve de la revue Hermes du 2026-12-17 sur CoursIA#32555) ; aucune autre divergence de structure : le portage Rust suit le Python pour les sections, les exercices et les interpretations."
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"
