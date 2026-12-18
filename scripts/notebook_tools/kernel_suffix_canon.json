@@ -25,7 +25,7 @@
       "measured": "2026-09-22, PR #13751 tranche Search (worktree e8d76767)"
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/**",
+      "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/**",
       "note": "Serie convergee par renommage explicite (graphie canonique du suffixe kernel, #12933 doctrine #5081) : 8 '-Csharp' renommes en '-CSharp' (SL-1,2,3,4,5,6,8,10), 0 divergence restante dans la serie. Mesure prealable : 0 occurrence '-Csharp' en cellule code et 0 en outputs sur les 8 carnets (9 occurrences navlinks markdown seulement) -- aucun residu .NET attendu, contrairement aux precedents #13751/#27155.",
       "measured": "2026-11-18, PR tranche SymbolicLearning (lane myia-po-2023:CoursIA, base origin/main a18f36f1d18)"
     },

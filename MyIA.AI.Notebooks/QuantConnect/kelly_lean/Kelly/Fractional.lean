@@ -23,7 +23,7 @@ généralement, de toutes les stratégies de *position sizing* qui réduisent la
 fraction optimale pour sacrifier de la log-croissance en échange d'une
 volatilité moindre (cf. Thorp, *The Kelly Criterion in Blackjack, Sports
 Betting, and the Stock Market* ; voir aussi le carnet compagnon
-`Kelly_companion-Fractional-Python.ipynb` qui **mesure** ce compromis).
+`../Kelly-01-Companion-Fractional-Python.ipynb` qui **mesure** ce compromis).
 
 ## Stratégie de preuve
 
