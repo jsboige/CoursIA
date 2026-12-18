@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA-2
+python_sha: 7b94752e56771a4187007b5ba5e52105eb33132c
+csharp_sha: 276fd696d31d68cc053e6c1d4bde889c9bb9c68a
+content_python_sha: a19f3bf9f0316508376f6b53cc79f18bb1190cf339aae6f088fbd381cd82d380
+content_csharp_sha: 6ba93726ae919f3a6b2f21e0c3ad88091ba4811d61ac00a167ecb90ff3dfaed1
+reason: 'Correction markdown symetrique des deux jumeaux (revue ai-01 sur 32190) :
+  refutation du coup du coin (Gale = alternative existentielle), nuance copier-echoue
+  (reponse miroir verifiee sur 3x3), retrait de la mention PSPACE non etayee. Markdown
+  seul (29/31 Python, 27/29 C#), pas de re-execution (C.3).'
+audit_kind: manual
