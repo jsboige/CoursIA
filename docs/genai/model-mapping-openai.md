@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-18
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
