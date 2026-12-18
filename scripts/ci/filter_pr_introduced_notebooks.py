@@ -117,7 +117,7 @@ def _git(*args: str) -> "str | None":
     """Sortie de `git <args>`, ou None si la commande echoue."""
     try:
         proc = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

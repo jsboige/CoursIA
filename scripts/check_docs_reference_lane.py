@@ -232,7 +232,7 @@ def _header_match(lines: list[str]) -> re.Match | None:
 def _git(root: Path, *args: str) -> str:
     """Run git in ``root``; raises CalledProcessError/OSError on failure."""
     proc = subprocess.run(
-        ["git", "-C", str(root), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",

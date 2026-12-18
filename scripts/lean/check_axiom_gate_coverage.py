@@ -109,7 +109,7 @@ _JOB_KEY_RE = re.compile(r"^([A-Za-z0-9_.-]+):")
 def _git(*args: str) -> str:
     """Run git with MSYS path conversion disabled (see module docstring)."""
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
-    proc = subprocess.run(["git", *args], capture_output=True, env=env)
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True, env=env)
     return proc.stdout.decode("utf-8", "replace")
 
 

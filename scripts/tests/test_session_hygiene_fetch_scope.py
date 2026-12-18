@@ -108,7 +108,11 @@ def test_le_fetch_de_l_organe_ne_porte_que_sur_origin_main(monkeypatch, tmp_path
 
     assert captured, "check_fetch n'a lance aucun fetch"
     argv = captured[0]
-    assert argv[:2] == ["git", "fetch"], argv
+    # L'organe porte `-c core.quotePath=false` (#30957) : le drapeau precede
+    # la sous-commande, le reste de l'argv ne change pas.
+    assert argv[0] == "git", argv
+    assert argv[1:3] == ["-c", "core.quotePath=false"], argv
+    assert argv[3] == "fetch", argv
     assert "origin" in argv, argv
     assert "main" in argv, f"le fetch doit nommer la branche comparee : {argv}"
     # un `git fetch origin` nu (sans nom de branche) ramene TOUTES les refs

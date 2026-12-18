@@ -271,7 +271,7 @@ def collect(repo_root: Path) -> dict:
 def _git(root: Path, args: list[str]) -> tuple[int, str]:
     """Execute une commande git dans `root`. Retourne (rc, sortie)."""
     proc = subprocess.run(
-        ["git", *args], cwd=str(root), capture_output=True, text=True,
+        ["git", "-c", "core.quotePath=false", *args], cwd=str(root), capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     return proc.returncode, proc.stdout
