@@ -1,4 +1,4 @@
-"""Tests pour scripts/audio_narration_benchmark.py.
+"""Tests pour scripts/genai/audio_narration_benchmark.py.
 
 Couvre :
 - Structure du module (imports, ENGINES registry, NARRATION_REFERENCE)
@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "audio_narration_benchmark.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "genai" / "audio_narration_benchmark.py"
 
 
 def test_engine_registry_has_three_engines():
