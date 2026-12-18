@@ -4,6 +4,38 @@ Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chac
 
 Le dossier est né de la fournée G5 de l'Epic [#20298](https://github.com/jsboige/CoursIA/issues/20298) : les carnets étaient dispersés à la racine de la série et dans `ICT-20-FeatureCatastrophes/` ; ils sont désormais ici, **sans changement de numéro ni de nom**. Le capstone qui mesurera l'accord entre deux lentilles, `ICT-16-Capstone-Lentilles-Accord`, reste à la racine de la série : il est le point d'entrée du dossier, pas un membre d'un escalier, et il arrive après la fusion de G4 (#28195), qui libère le numéro 16.
 
+## Comment lire ce README
+
+Le dossier se lit par **escaliers** : chaque famille de lentilles a le sien, rangé par l'instrument qui lit le substrat. Trois entrées, selon ce qu'on vient chercher :
+
+- **le parcours principal** — la table [Parcours principal](#parcours-principal) donne les étapes de lecture dans l'ordre, avec ce qu'on y apprend à chacune, et les paliers qui la prolongent ; c'est par elle qu'on commence ;
+- **les paliers lettrés** — les accrétions (`21b`, `21c`, `22b`, `36b` à `36i`, `40a`, `42b` à `42f`) approfondissent un palier du parcours ou outillent un instrument sur le même terrain ; elles ne sont pas des étapes et se lisent dans la section [Approfondissements](#approfondissements), après le carnet dont elles dérivent ;
+- **les tables d'escalier** — chaque escalier se lit dans l'ordre de sa table, sauf l'escalier « papier LSD » (36c à 36h), dont l'ordre de lecture est celui de sa propre table et non celui des lettres.
+
+Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, organes portés en BCL. Chaque carnet porte son statut épistémique en tête.
+
+## Parcours principal
+
+La table suit un ordre de lecture : chaque étape tient dans un carnet, et les paliers lettrés qui la prolongent sont cités en lien court dans la dernière colonne, puis décrits dans [Approfondissements](#approfondissements). Les tables d'escalier plus bas gardent le découpage par famille d'instrument.
+
+| Étape | Carnet | Ce qu'on y apprend | Pour approfondir |
+|---|---|---|---|
+| 1 | [ICT-20-FeatureCatastrophes-Python](ICT-20-FeatureCatastrophes-Python.ipynb) · [jumeau C#](ICT-20-FeatureCatastrophes-CSharp.ipynb) | Ce que les méthodes de détection de transition mesurent sur une **transition anodine** : changepoints (CUSUM), signaux d'alerte précoce (variance, autocorrélation de retard 1) et hystérésis — d'où le fond de non-retour de l'instrument que les lectures suivantes doivent soustraire | |
+| 2 | [ICT-21-SAETrajectoires-Python](ICT-21-SAETrajectoires-Python.ipynb) | Comment un **Sparse Autoencoder** posé sur le flux résiduel d'un transformer (Qwen3.5-9B couche 16, Qwen3.5-2B couche 12) fournit le substrat S4 : sélection différentielle des features, trajectoires d'états discrets, crédit d'émergence au-dessus du shuffle et du modèle-contrôle | [21b](ICT-21b-SAECalibration-Python.ipynb) · [21c](ICT-21c-SAECatastrophes-Python.ipynb) |
+| 3 | [ICT-22-LLMSubstrat-Python](ICT-22-LLMSubstrat-Python.ipynb) | Ce qu'exige le **double contrôle** — shuffle temporel et modèle-contrôle — pour créditer une émergence causale sur un transformer, et pourquoi le même panel de features différentielles sert de capteur aux deux variantes de poids | [22b](ICT-22b-CausalInterventionEngine-Python.ipynb) |
+| 4 | [ICT-23-PersonaCatastrophe-Python](ICT-23-PersonaCatastrophe-Python.ipynb) | Comment la **fronce de Thom** — potentiel V(p ; a, b), avec a = −transgression × charge et b = récompense — rend compte du désalignement émergent : bistabilité, hystérésis, signaux d'alerte de Wissel et Scheffer, signature d'inoculation | |
+| 5 | [ICT-24-WorkspaceIgnition-Python](ICT-24-WorkspaceIgnition-Python.ipynb) | Ce que la lecture **Global Workspace** (Baars ; Dehaene) ajoute à la batterie IIT sur le même substrat S4 : sous-ensemble à fan-out d'influence disproportionné, co-localisation des ignitions et des pics de complexité créditée, ablation sélective des features-workspace | |
+| 6 | [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | Ce que le test F2 de Dehaene demande au self-model — reconnaît-il sa propre trajectoire quand le **store étendu** est vidé ? — et comment les régimes A (store plein), B (store vidé) et C (self-model ablate) tranchent la prédiction | |
+| 7 | [ICT-SAE-JLens-TeteATete-Python](ICT-SAE-JLens-TeteATete-Python.ipynb) | Ce qui sépare deux lentilles du même substrat — la SAE de Qwen-Scope et le J-Lens d'Anthropic, couche 16 — et comment bâtir une métrique de comparaison croisée défendable dans l'espace partagé des positions, avec ablation témoin | |
+| 8 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | L'organisation géométrique des facteurs d'un processus prédictif dans le flux résiduel : sous-espaces additifs, superposés ou orthogonaux, primitives numpy seules et témoins à vérité exacte | [36b](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb) · [36d](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [36e](ICT-36e-FLens-SNR-Python.ipynb) · [36f](ICT-36f-FLens-SpecParam-Python.ipynb) · [36g](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) · [36h](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [36i](ICT-36i-FLens-TroisSpectres-Python.ipynb) |
+| 9 | [ICT-37-FLens-BeliefState-Python](ICT-37-FLens-BeliefState-Python.ipynb) | Si un état prédictif suffisant est **linéairement accessible** dans le flux résiduel, où et quand : sondes Ridge à métriques hors échantillon sur les processus Mess3 et RRXOR, split gelé par identifiant | [40a](ICT-40a-TriangulationCausale-Python.ipynb) |
+| 10 | [ICT-38-SLens-SelfLocation-Python](ICT-38-SLens-SelfLocation-Python.ipynb) | Si la représentation porte la **bonne référence** quand la valeur à produire se trouve à une position déterminée par le contenu : banc `copy_offset` à vérité exacte, oracle qui valide le générateur, plancher de shuffle et échange apparié avec sham | |
+| 11 | [ICT-39-CompositionRegards-Python](ICT-39-CompositionRegards-Python.ipynb) · [jumeau C#](ICT-39-CompositionRegards-CSharp.ipynb) | La différence entre la **lecture avant** (`get`/`play`) et la **demande arrière** (`put`/`coplay`), leur composition et les lois get-put et put-get, sur un banc fini où deux regards s'accordent en avant et divergent en arrière | |
+| 12 | [ICT-42-InoculationBifurcation-Pilot-Python](ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | Comment la représentation réagit à la **suppression partielle croissante** d'un panel de features SAE à mi-profondeur : clamp dosé par l'intensité α, contrôle de plomberie à α = 0, divergence lue au residual final | [42b](ICT-42b-InoculationBifurcation-9B-Python.ipynb) · [42c](ICT-42c-InoculationHysteresis-Python.ipynb) · [42d](ICT-42d-InoculationMatchedPair-Python.ipynb) · [42e](ICT-42e-InoculationNegativeWitness-Python.ipynb) · [42f](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) |
+| 13 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | La **calibration multi-échelle** avant toute comparaison : inventaire des SAE réellement publiés, appariement des échelles, facteur d'expansion et profondeur relative — les écarts contre l'annonce deviennent un résultat | |
+| 14 | [ICT-47-PainAxisDistillation-Python](ICT-47-PainAxisDistillation-Python.ipynb) | Si la douleur est une **direction linéaire unique** du flux résiduel ou un conglomérat de constructions : directions difference-in-means par catégorie, contrôles appariés et lecture causale sous contrat Gate 24 | |
+| 15 | [ICT-49-JLensFideliteCrossTaille-Python](ICT-49-JLensFideliteCrossTaille-Python.ipynb) · [jumeau C#](ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | La **stabilité cross-taille de la fidélité J-Lens** : classement des concepts, tendance par échelle et structure de profondeur de 1.7B à 27B, en notant la provenance mêlée des lentilles (fits locaux et lentilles publiées) | |
+
 ## Comment exécuter un carnet du dossier
 
 Le package `ict/` vit à la racine de la série (`../ict/`), pas dans ce dossier. Deux voies, celles de la série :
@@ -106,6 +138,39 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | [ICT-47-PainAxisDistillation-Python](ICT-47-PainAxisDistillation-Python.ipynb) | **L'axe douleur — direction linéaire unique ou conglomérat ?** (Tagliabue, Dung et Berg, arXiv 2609.16247, adapté à l'échelle de la série) |
 
 Un seul carnet aujourd'hui : l'escalier est ouvert, et il est nommé comme tel plutôt que fondu dans un voisin dont il ne partage pas l'instrument.
+
+## Approfondissements
+
+Les paliers lettrés ne sont pas des étapes du parcours principal : chacun approfondit le palier dont il dérive, sur le même terrain ou sur un banc voisin, et se lit après lui.
+
+### Escalier SAE
+
+- [21b — SAE Calibration](ICT-21b-SAECalibration-Python.ipynb) — ce que chaque SAE reconstruit réellement du flux résiduel à profondeur appariée : vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes), loi d'usage des activations, et mortalité des features selon le seuil.
+- [21c — SAE Catastrophes](ICT-21c-SAECatastrophes-Python.ipynb) — forme du dictionnaire (loi d'usage, Gini, spécialisation par registre) et dynamique sous perturbations appariées par trois ordres (vives, mortes, aléatoire) : seuil f50, path-divergence, analyse d'échelle, inoculation tentée puis réfutée.
+
+### Escalier substrat LLM et persona
+
+- [22b — Causal Intervention Engine](ICT-22b-CausalInterventionEngine-Python.ipynb) — le moteur transversal des cinq opérations (`ablate`, `clamp`, `patch`, `steer`, `interchange`) sous un contrat commun, sur un banc où la causalité est connue par construction et où une cible aléatoire appariée sert de témoin.
+
+### Escalier F-Lens et S-Lens
+
+- [36b — Ruzsa sur la factor geometry](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) — la distance de Ruzsa greffée sur la géométrie factorisée : primitives entropiques de PFR importées avec attribution, et le constat que l'identité d[X; X] = 0 n'est vraie que sur un coset de sous-groupe.
+- [36c — Pont F-Lens × Higuchi](ICT-36c-FLens-HiguchiBridge-Python.ipynb) — la réponse calibrée de quatre instruments de dimensionnalité au nombre de facteurs partagés, à plancher de bruit fixe.
+- [36d — Décorrélation temporelle](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) — la même réponse quand seule varie la persistance des facteurs, carte de facteurs constante : la HFD ne sépare que marginalement, la LZC répond en dôme.
+- [36e — Pont F-Lens × SNR](ICT-36e-FLens-SNR-Python.ipynb) — le plancher de bruit comme variable, à nombre de facteurs fixe : HFD et LZC montent avec lui, seuil de récupération et témoin hors du jouet.
+- [36f — Pont F-Lens × specparam](ICT-36f-FLens-SpecParam-Python.ipynb) — l'instrument spectral du papier LSD : paramétrisation FOOOF vérifiée sur spectres simulés, puis décalage des fréquences de pic (H1) et suppression « genuine » de la puissance oscillatoire (H2), avec le piège de l'aire.
+- [36g — Interaction substance × musique](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) — l'instrument de H3 (plan factoriel, permutation appariée, correction FDR) calibré sur l'absence d'effet et sur la puissance détectable.
+- [36h — Pont F-Lens × Random Forest](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [jumeau C#](ICT-36h-FLens-RFNestedCV-CSharp.ipynb) — le décodeur du paragraphe « Machine learning » du papier LSD sous validation croisée imbriquée : null par permutation et fuites d'une validation non imbriquée.
+- [36i — Trois spectres sur un même processus](ICT-36i-FLens-TroisSpectres-Python.ipynb) — dimension des croyances, exposant temporel et pente du spectre de valeurs propres mesurés côte à côte, un témoin exact par instrument et une tolérance écrite avant la mesure.
+- [40a — Triangulation causale](ICT-40a-TriangulationCausale-Python.ipynb) — le premier verdict causal multi-instrument sur banc factorisé Mess3 × RRXOR : F-Lens belief, SAE et J-Lens lus séparément sur la même machine hookable, avec bras cible, sham et aléatoire.
+
+### Escalier inoculation
+
+- [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
+- [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
+- [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
+- [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?
+- [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
 
 ## Ce que le dossier ne contient pas
 
