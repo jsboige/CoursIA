@@ -779,11 +779,22 @@ class TestGitIoIsBounded:
         assert len(calls) == 2, f"lectures non bornees : {calls[:4]}"
         assert calls[1][:3] == ["git", "cat-file", "--batch"]
 
+    @staticmethod
+    def _subcommand(cmd: list[str]) -> str:
+        """Le sous-commande git, quel que soit le nombre de `-c reglage=valeur`
+        poses devant lui (`core.quotePath=false` est pose sur la commande par
+        les wrappers qui emettent des chemins).
+        """
+        rest = cmd[1:]
+        while len(rest) >= 3 and rest[0] == "-c":
+            rest = rest[2:]
+        return rest[0] if rest else ""
+
     def test_deleted_dispatchers_walk_the_history_once(self, monkeypatch):
         calls = self._count_git(monkeypatch)
         entries = _organ.deleted_dispatchers.__wrapped__(_REF)
         if not entries:
             pytest.skip(f"no deleted dispatcher visible at {_REF}")
         assert len(calls) == 2, f"marches non bornees : {calls[:4]}"
-        assert [c[1] for c in calls].count("log") == 1
+        assert [self._subcommand(c) for c in calls].count("log") == 1
 

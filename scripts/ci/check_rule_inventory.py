@@ -273,9 +273,16 @@ def collect(repo_root: Path) -> dict:
 # --------------------------------------------------------------------------
 
 def _git(root: Path, args: list[str]) -> tuple[int, str]:
-    """Execute une commande git dans `root`. Retourne (rc, sortie)."""
+    """Execute une commande git dans `root`. Retourne (rc, sortie).
+
+    `core.quotePath=false` est pose sur la commande elle-meme : les
+    commandes qui emettent des chemins (`ls-tree --name-only`) doivent
+    rendre le chemin brut, pas sa forme citee (octets non ASCII echappes
+    entre guillemets).
+    """
     proc = subprocess.run(
-        ["git", *args], cwd=str(root), capture_output=True, text=True,
+        ["git", "-c", "core.quotePath=false", *args], cwd=str(root),
+        capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     return proc.returncode, proc.stdout

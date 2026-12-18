@@ -42,6 +42,10 @@ def split_batch(stdout: bytes, expected: int) -> list[str | None]:
     machine (mesure : `blob` rendu `sortie` sur une session francaise), et
     un parseur qui attend `blob` echoue sur un depot sain. Seul le dernier
     jeton, numerique, fait foi.
+
+    La liste rendue a toujours `expected` elements : une sortie tronquee
+    est completee par `None` (objet absent), jamais raccourcie -- les
+    appelants zippent les noms et les contenus.
     """
     chunks: list[str | None] = []
     pos = 0
@@ -60,6 +64,12 @@ def split_batch(stdout: bytes, expected: int) -> list[str | None]:
         size = int(parts[-1])
         chunks.append(stdout[pos:pos + size].decode("utf-8", "replace"))
         pos += size + 1  # le contenu est suivi d'un retour a la ligne
+    # Le contrat de longueur est tenu : une sortie tronquee ne doit pas
+    # faire disparaitre des corps en silence chez les appelants qui
+    # zippent les noms et les contenus. Un manque vaut `None`, comme un
+    # objet absent.
+    while len(chunks) < expected:
+        chunks.append(None)
     return chunks
 
 

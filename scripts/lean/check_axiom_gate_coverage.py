@@ -122,9 +122,18 @@ _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
-    """Run git with MSYS path conversion disabled (see module docstring)."""
+    """Run git with MSYS path conversion disabled (see module docstring).
+
+    `core.quotePath=false` est pose sur la commande elle-meme : les
+    commandes qui emettent des chemins (`ls-tree --name-only`,
+    `log --name-only`) doivent rendre le chemin brut, pas sa forme citee
+    (octets non ASCII echappes entre guillemets). Sans ce reglage, un
+    chemin non ASCII reviendrait cite et ne correspondrait plus a l'entree
+    qu'on cherche -- meme famille que #28632/#28809.
+    """
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
-    proc = subprocess.run(["git", *args], capture_output=True, env=env,
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args],
+                          capture_output=True, env=env,
                           cwd=str(cwd) if cwd is not None else None)
     return proc.stdout.decode("utf-8", "replace")
 
