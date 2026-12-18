@@ -24376,7 +24376,7 @@ suggestions = tactic_agent.generate(""n + 0 = n"", [], lemmas)
 print(""Tactiques suggerees:"")
 for s in suggestions[:5]:
     print(f""  [{s.confidence:.2f}] {s.tactic} - {s.explanation}"")",,,,,,,,55db0dbfa626076c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb,b1073167,markdown,fr,2661a55b9804ea7b,"### 3.2 Interprétation des Résultats - VerifierAgent
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb,b1073167,markdown,fr,63a31844ea2005f4,"### 3.2 Interprétation des Résultats - VerifierAgent
 
 Le vérificateur n'est plus une simulation : `ProofVerifierAgent` envoie chaque tentative à un **serveur REPL Lean réel** via la bibliothèque [LeanInteract](https://pypi.org/project/lean-interact/) (`LeanServer.run(Command(...))`), qui renvoie les messages du noyau et les buts restants (`sorries`).
 
@@ -24421,7 +24421,7 @@ Le premier appel paie le démarrage du serveur Lean (1 493,7 ms mesurés ici) ; 
 | Refus d'une preuve fausse | Impossible (`rfl` accepté partout) | `rfl` refusé sur `a + b = b + a` |
 
 > **Environnement** : le vérificateur suppose un projet Lean et un REPL accessibles (`LEAN_INTERACT_PROJECT_DIR`, `LEAN_INTERACT_REPL_DIR`, valeurs par défaut `~/lean-projects/notebook_context` et `~/repl`). La cellule échoue explicitement (`RuntimeError`) si le projet est absent, plutôt que de retomber sur une heuristique.
-> Pour suivre une preuve ligne par ligne (états de preuve intermédiaires), voir [Lean-10](Lean-10-LeanDojo.ipynb).",,,,,,,,2661a55b9804ea7b,,,,,,,,,,,,,,,
+> Pour suivre une preuve ligne par ligne (états de preuve intermédiaires), voir [Lean-10](Lean-10-LeanDojo-Lean-Python.ipynb).",,,,,,,,63a31844ea2005f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb,e221bf7d,markdown,fr,de703968cee0262b,"## 3. Agent de Vérification
 
 ### 3.1 Rôle
