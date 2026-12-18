@@ -155,9 +155,10 @@ class TestFilterForParcours:
         assert filter_for_parcours(entries, "trading") == []
 
     def test_stale_rl_entry_stays_in_recherche_before_catalog_regen(self):
-        # Catalogue en retard : l'entree porte encore "RL/", serie "RL".
+        # Catalogue en retard : l'entree porte encore "RL/", serie "RL"
+        # (chemin fictif : un chemin deplace serait un consommateur orphelin).
         entries = [
-            {"path": "RL/RL-06-DQN-Policy-Gradient-Python.ipynb", "title": "DQN",
+            {"path": "RL/RL-1.ipynb", "title": "DQN",
              "serie": "RL", "maturity": "BETA", "status": "READY",
              "executable_locally": True},
         ]
