@@ -51,7 +51,7 @@ SUB_SERIES_FORMS: dict[str, str] = {
     "Probas/Fondations": FORME_A,
     "Probas/Applications": FORME_MIXTE,
     "Probas/Applications/Percolation": FORME_B,
-    "RL/PostTraining": FORME_A,
+    "ML/ApprentissageParRenforcement/PostTraining": FORME_A,
 }
 
 

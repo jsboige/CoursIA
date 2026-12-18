@@ -1,7 +1,7 @@
 """Coeur du service MDP — iteration de la valeur (Epic AIMA-Gateway #19571).
 
 Reprise auto-contenue de l'iteration de la valeur du carnet phare
-``RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb`` (
+``ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb`` (
 programmation dynamique sur MDP : backups de Bellman + politique gloutonne).
 Le service est testable hors kernel et hors notebook : aucun import du carnet.
 

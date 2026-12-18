@@ -140,7 +140,7 @@ STATIONS: tuple[dict, ...] = (
     {
         "numero": 6,
         "titre": "ML, RL et Probas",
-        "series": ("ML/DataScienceWithAgents", "RL", "Probas"),
+        "series": ("ML/DataScienceWithAgents", "ML/ApprentissageParRenforcement", "Probas"),
         "issue": None,
         "crates": "linfa, smartcore, candle ou burn ; environnements RL ecrits en Rust",
     },

@@ -1813,18 +1813,22 @@ def _notebook_with_outputs(outputs: list[str]) -> dict:
 def test_series_prefix_covers_a_sub_series_but_not_a_sibling():
     """La frontiere d'un prefixe de serie est un SEGMENT, pas une chaine."""
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb"
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb"
     )
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb"
+        "ML/ApprentissageParRenforcement",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb",
     )
-    assert not clv._series_covers("RL", "MyIA.AI.Notebooks/RLance/RL-01.ipynb")
+    # La frontiere est un segment : un dossier qui prolonge le nom n'est pas couvert.
+    assert not clv._series_covers(
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcementX/RL-01.ipynb"
+    )
 
 
 def test_series_path_normalises_the_notebooks_root_prefix():
     """Ecrit avec ou sans la racine des series, c'est la meme serie."""
-    assert clv.series_path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01.ipynb") == "RL/RL-01.ipynb"
-    assert clv.series_path("RL/RL-01.ipynb") == "RL/RL-01.ipynb"
+    assert clv.series_path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
+    assert clv.series_path("ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
 
 
 def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
@@ -1837,8 +1841,8 @@ def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
                 "observe_outputs": True,
                 "canonical": "1.0.0",
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"},
-                    {"series": "RL/PostTraining", "canonical": "2.14.0"},
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"},
+                    {"series": "ML/ApprentissageParRenforcement/PostTraining", "canonical": "2.14.0"},
                 ],
             }
         ],
@@ -1849,7 +1853,7 @@ def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
         == "2.13.0"
     )
     # Le prefixe le plus long gagne : PostTraining decrit une sous-serie plus
-    # fine que RL.
+    # fine que ML/ApprentissageParRenforcement.
     assert (
         resolver.for_notebook(
             "torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02.ipynb"
@@ -1907,7 +1911,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -1932,7 +1936,7 @@ def test_artifact_source_absent_est_une_erreur_nommee(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -2014,7 +2018,7 @@ def _rl_resolver(tmp_path: Path, canonical: str = "2.13.0"):
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": canonical}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": canonical}
                 ],
             }
         ],
@@ -2094,12 +2098,12 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"}
                 ],
             }
         ],
     )
-    folder = tmp_path / "MyIA.AI.Notebooks" / "RL"
+    folder = tmp_path / "MyIA.AI.Notebooks" / "ML" / "ApprentissageParRenforcement"
     folder.mkdir(parents=True)
     notebook = folder / "RLPT-02-GRPO-Minimal-Python.ipynb"
     notebook.write_text(
@@ -2112,7 +2116,7 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
     assert len(below) == 1
     assert below[0]["version"] == "2.6.0"
     assert below[0]["canonical"] == "2.13.0"
-    assert below[0]["series"] == "RL"
+    assert below[0]["series"] == "ML/ApprentissageParRenforcement"
     rendered = clv.render_census(report)
     assert "Carnets en dessous de la canonique de leur serie" in rendered
 
