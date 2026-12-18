@@ -158,6 +158,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
 | [reference/pr_gate_wait_decision.md](reference/pr_gate_wait_decision.md) | Porte de fusion — la couche de décision de l'attente (`wait_and_decide` de `scripts/pr_gate.py`, tranche T7 de #26364) : le module pur `scripts/ci/pr_gate_wait.py`, ses verdicts épinglés sur fixtures enregistrées, et ce que l'organe garde (réseau, horloge, journal, codes de sortie) |
 
+| [reference/openai-math-formalisations-catalogue.md](reference/openai-math-formalisations-catalogue.md) | Catalogue des configurations de formalisation d'openai/math (grain 3 de #32105, issue #32477) : 458 configurations, `challenge_module` et `solution_module` de chacune, part citée par `status.main_results`, et méthode rejouable |
 | [reference/prune_worktree_decision.md](reference/prune_worktree_decision.md) | Carte des décisions de la purge des worktrees (tranche T7 de #26364) : les dix phases de `main()` et ce que chacune rend, les décisions extraites dans `scripts/ci/prune_worktree_decision.py` (ordre de traitement, borne `--max-removals`, motifs de refus, frontière refus/panne, compte des événements, forme du rapport), et ce qui n'a pas bougé -- le contrat de la CLI de `scripts/ci/prune_merged_worktrees.py` est inchangé |
 ## GenAI (docs/genai/)
 
@@ -179,6 +180,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/audio-fading-remediation.md](genai/audio-fading-remediation.md) | Remédiation FADING audio et verdicts SOTA associés (#11719) — référence opérationnelle ; le détecteur vit dans les scripts, ce document porte le raisonnement |
 | [genai/audio-onset-chunk-detection.md](genai/audio-onset-chunk-detection.md) | Détection onset/mid/end/spread des spans d'omission audio (classifier déterministe CPU, #19739) — convention de hiérarchie et tests verts |
 | [genai/audio-attack-guard.md](genai/audio-attack-guard.md) | Garde d'attaque par chunk — détection positionnelle de l'onset-drop et re-roll ciblé (#19739) — l'organe, son plan de re-roll et leur mesure sur corpus réel |
+| [genai/securite-double-usage-inventaire.md](genai/securite-double-usage-inventaire.md) | Sécurité en double usage — inventaire des techniques offensives et de leurs sources publiques archivées, carnet par carnet, avec verdicts ; organe `check_double_use_biochem.py` et son rappel indépendant (tranche T7 de #26945, critère de #21703) |
 | [genai/audio-bakeoff-bank.md](genai/audio-bakeoff-bank.md) | Format de banc bakeoff audio (schema v1 : `bank_schema_v1.json`, `bake_append.py`, `bake_report.py`, `test_bake_bank.py`) — référence pour les comparaisons inter-modèles ASR/TTS/prosodie (#19695) |
 | [genai/audio-kernel-census.md](genai/audio-kernel-census.md) | Census du kernel d'exécution de la série GenAI/Audio — 52 carnets mesurés, 5 hors 3.13.x, 1 poche restante (ACE-Step) et la barrière de pins `ace_step 0.2.0` documentée (#23930) |
 | [genai/decision-models.md](genai/decision-models.md) | Modèles de décision — relevé et shortlist |
@@ -196,6 +198,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/pt16-sleep-poids-protocole.md](genai/pt16-sleep-poids-protocole.md) | Pré-enregistrement PT-16 volet A — consolidation des poids à l'échelle jouet : onze bras, six gabarits, portes G0/G1/G2, huit hypothèses, protocole scellé avant l'instrument (#27376) |
 | [genai/pt16-sleep-poids-resultats.md](genai/pt16-sleep-poids-resultats.md) | Pilote volet A — calibrage de la graine 1000 : porte de pré-entraînement échouée, pilote non interprétable publié tel quel, diagnostic par quatre sondes et proposition de v1.3 (#27376) |
 | [genai/3d-enveloppe-vram-8go.md](genai/3d-enveloppe-vram-8go.md) | Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go — pic VRAM et débit mesurés |
+| [genai/securite-double-usage-questions-nuisibles.md](genai/securite-double-usage-questions-nuisibles.md) | Inventaire dédié des emplacements de questions nuisibles hors périmètre nommé (écart 6 de #26945) : chemins, structure, rôle pédagogique et précautions de publication, sans recopier aucune question — issue #32152 |
 
 ## QuantConnect (docs/qc/)
 
@@ -349,6 +352,7 @@ Guides pédagogiques et parcours d'apprentissage.
 | [curriculum/decideur.md](curriculum/decideur.md) | Le décideur face à un système d'IA — parcours en 16 étapes et 4 actes, du prix de l'information au coût de l'erreur, à la représentation et à la responsabilité du déploiement (pli P1 de l'EPIC #28136) |
 | [curriculum/qualification/README.md](curriculum/qualification/README.md) | Qualification des carnets — échelle de difficulté et dimension recherche, séries pilotes qualifiées valeur par valeur (#24996) |
 | [curriculum/manifeste-dependances.md](curriculum/manifeste-dependances.md) | Manifeste des dépendances du cursus par famille de noyau — verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé (généré par `scripts/notebook_tools/dependency_manifest.py`, #27544) |
+| [curriculum/metriques-pre-enregistrees.md](curriculum/metriques-pre-enregistrees.md) | Métriques pré-enregistrées — compréhension des apprenants : définitions (rendu d'exercice, décrochage, avant/après), seuil d'effectif, format du rapport agrégé et contraintes mécaniques mesurées ; écrit avant la première cohorte mesurée (fille 2 de l'EPIC #31411, v1.0 datée du 17/12/2026) |
 
 ## Métadonnées notebooks (docs/notebook-metadata/)
 
