@@ -24,9 +24,11 @@ La théorie des jeux pousse ce geste à la limite, presque en clair : l'existenc
 
 ## Avant les coordonnées, les questions que l’on peut poser
 
-À chaque tour, une machine dispose trois pièces sous un couvercle. On peut en découvrir deux, à son choix, jamais les trois. Supposons connues les lois exactes des trois paires ; chacune donne les quatre résultats à parts égales. Quelle chance a-t-on d’obtenir un nombre impair de piles ?
+Changer de représentation suppose de savoir ce que l’on représente. Ce n’est pas toujours le cas. Devant l’intégration, l’émergence ou ce que l’on ose appeler conscience, on dispose d’observations, de quelques interventions, et parfois de descriptions rivales qui produisent exactement les mêmes données. Avant de chercher de meilleures coordonnées, il faut alors se demander quelles questions ces données permettent de trancher. Les mêmes observations peuvent répondre exactement à l’une et ne rien apprendre sur une autre.
 
-Il se pourrait qu’on n’en obtienne jamais. Il se pourrait aussi qu’on en obtienne toujours. Il suffit que la troisième pièce soit disposée, une fois les deux premières tirées à pile ou face indépendamment et sans biais, pour rendre le total pair dans un jeu, impair dans l’autre. Quelles que soient les deux pièces qu’on découvre, on ne distingue pas les jeux. Et pourtant on sait répondre exactement à une autre question : la probabilité que les deux premières montrent pile vaut un quart.
+Une expérience de pensée suffit à le voir. Une machine dispose trois pièces sous un couvercle ; à chaque tour, on peut en découvrir deux, à son choix, jamais les trois. Après de nombreux tours, on connaît exactement la loi de chaque paire : les quatre résultats y sont également probables.
+
+Une question reçoit alors une réponse exacte : les deux premières pièces montrent toutes deux pile une fois sur quatre. Une autre n’en reçoit aucune : la chance d’obtenir un nombre impair de piles sur les trois. Supposons que la machine tire les deux premières pièces à pile ou face, sans biais, puis pose la troisième pour que le total de piles soit toujours pair. Un second jeu la pose pour qu’il soit toujours impair. Quelle que soit la paire découverte, les deux jeux montrent exactement la même chose. La chance d’un total impair vaut zéro dans le premier, un dans le second, et toute valeur intermédiaire si l’on mélange les deux.
 
 La frontière du connaissable passe **entre deux questions sur les mêmes pièces**. Pour la déplacer, nul besoin de lever tout le couvercle. Un seul bit, la parité du tirage, séparerait les deux jeux extrêmes.
 
