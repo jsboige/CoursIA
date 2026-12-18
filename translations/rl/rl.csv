@@ -4794,7 +4794,7 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.
 - **Greedy** : se fixe rapidement mais peut se tromper si l'initialisation est defavorable
 - **e-greedy** : converge vers le meilleur bras tout en continuant a explorer légèrement
 - **UCB** : exploration automatique au debut, puis convergence rapide vers le meilleur bras",,,,,,,,40d125ef62fdd281,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb,2fb2d08c,markdown,fr,a21c3f4c66353f7f,"## Conclusion
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb,2fb2d08c,markdown,fr,f2b286198606aec4,"## Conclusion
 
 | Concept | Ce que nous avons vu |
 |---------|---------------------|
@@ -4837,7 +4837,7 @@ Deux lectures, toutes adossées aux sorties du carnet.
 
 ## Retour et suite
 
-Retour au sommaire de la série : [RL/README.md](README.md). Suite : [RL-04b Terrain et Collectif](RL-04b-Bandits-Terrain-Collectif-Python.ipynb), puis [RL-05 MDP et Q-Learning](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb).",,,,,,,,a21c3f4c66353f7f,,,,,,,,,,,,,,,
+Retour au sommaire de la série : [README.md](README.md). Suite : [RL-04b Terrain et Collectif](RL-04b-Bandits-Terrain-Collectif-Python.ipynb), puis [RL-05 MDP et Q-Learning](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb).",,,,,,,,f2b286198606aec4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb,a0f1e001,markdown,fr,0678dc45d704c032,"# RL-05 : MDP, Programmation Dynamique et Q-Learning Tabulaire
 
 **Serie** : Reinforcement Learning | **Notebook** : 5 | **Duree estimee** : 45-50 min
@@ -29880,10 +29880,10 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipy
 if (rewardsA2c.Length != 600)
     throw new Exception(""Budget A2C incorrect"");
 Console.WriteLine($""600 épisodes ; moyenne finale sur 100 : {rewardsA2c.TakeLast(100).Average():F1}, maximum : {rewardsA2c.Max():F0}."");",,,,,,,,82e20eda13de394a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb,rl06b-14,markdown,fr,2f7bad21e07d28c8,"### Lecture
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb,rl06b-14,markdown,fr,5892957edb3279af,"### Lecture
 
-Sur ce run (graine 42), la moyenne des 100 derniers épisodes atteint 293.0 et le maximum 500 : l'agent atteint au moins une fois la limite des 500 pas de l'épisode, sans s'y tenir en moyenne. La moyenne du run unique ne mesure pas la robustesse entre graines. Les figures suivantes rendent séparément l'évolution et la distribution des retours finaux.
-",,,,,,,,2f7bad21e07d28c8,,,,,,,,,,,,,,,
+Sur ce run (graine 42), la moyenne des 100 derniers épisodes, imprimée ci-dessus, reste sous la limite de 500 pas, que le maximum atteint : l'agent atteint au moins une fois la limite des 500 pas de l'épisode, sans s'y tenir en moyenne. La moyenne du run unique ne mesure pas la robustesse entre graines. Les figures suivantes rendent séparément l'évolution et la distribution des retours finaux.
+",,,,,,,,5892957edb3279af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb,rl06b-15,code,fr,6e4945a52c77137b,"using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -30869,8 +30869,8 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.
 if (mainRewards.Length != 400)
     throw new Exception(""Budget PPO incorrect"");
 Console.WriteLine($""PPO : {mainRewards.Length} épisodes, moyenne finale 50 : {mainRewards.TakeLast(50).Average():F1}, maximum : {mainRewards.Max():F0}."");",,,,,,,,df650bf51c29082c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-34,markdown,fr,bc3b157a88e4374a,"Sur la graine 42, la moyenne des 50 derniers des 400 épisodes vaut 481,8 pas, et au moins un épisode atteint le plafond de 500 pas imposé par la troncature.
-",,,,,,,,bc3b157a88e4374a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-34,markdown,fr,991ed8d0ce6f1602,"Sur la graine 42, la moyenne des 50 derniers des 400 épisodes, imprimée ci-dessus, reste sous le plafond de 500 pas imposé par la troncature, qu'au moins un épisode atteint.
+",,,,,,,,991ed8d0ce6f1602,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-20,markdown,fr,125a2da9348e3440,"### Courbe de l’entraînement
 
 La moyenne mobile réduit le bruit d’un run unique ; elle ne donne pas la dispersion entre graines.
@@ -30942,8 +30942,8 @@ var medianCurves = new Dictionary<string, double[]>
     [""sans clip médiane""] = Enumerable.Range(0, maUnclipped[0].Length).Select(i => Charts.Quantile(maUnclipped.Select(c => c[i]).ToArray(), .5)).ToArray()
 };
 display(new PolicySvg(Charts.Lines(""Médianes des moyennes mobiles : indice 0 = épisode 50"", medianCurves, 1)));",,,,,,,,71c9451ee9b2df2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-36,markdown,fr,f1a51b0472159605,"La cellule affiche trois figures : les dix runs (avec et sans clipping pour chaque graine) lissés sur 50 épisodes, la médiane et l’IQR des moyennes des 50 derniers épisodes par variante, puis la médiane entre graines des moyennes mobiles, où l’indice 0 correspond à l’épisode 50. Le deuxième panneau reprend les valeurs imprimées plus haut : médiane 143,1 avec clipping contre 109,6 sans, IQR [136,8 ; 155,6] contre [26,8 ; 200,4].
-",,,,,,,,f1a51b0472159605,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-36,markdown,fr,88cc8ff0bbc4f0ff,"La cellule affiche trois figures : les dix runs (avec et sans clipping pour chaque graine) lissés sur 50 épisodes, la médiane et l’IQR des moyennes des 50 derniers épisodes par variante, puis la médiane entre graines des moyennes mobiles, où l’indice 0 correspond à l’épisode 50. Le deuxième panneau reprend les valeurs imprimées plus haut : médiane et IQR des moyennes des 50 derniers épisodes, avec clipping et sans clipping.
+",,,,,,,,88cc8ff0bbc4f0ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb,rl06c-26,markdown,fr,d62aac072c57275a,"## 7. Comparer PPO et A2C
 
 A2C utilise une mise à jour par trajectoire ; PPO rejoue des mini-lots sous une politique ancienne. Pour une comparaison équitable, conserver environnement, nombre d’épisodes, graines et métrique ; plusieurs hyperparamètres restent différents.
@@ -41778,7 +41778,7 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CS
 Tout commence par une décision de méthode. Les nombres utilisés plus bas ne sont **pas recopiés** : ils sont **extraits** des sorties committées, par recherche de libellé. Si une sortie change, l'analyse suit — et si un libellé disparaît, l'extraction rend `None` au lieu de rendre un nombre inventé.
 
 L'extraction est insensible aux accents, parce que les sorties du dépôt mélangent les deux orthographes selon le carnet.",,,,,,,,47fb91429d16526b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb,06fb44b6,code,fr,256d0611d45f0d1e,"// Instrument du capstone : tout ce qui suit lit les sorties committées des
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb,06fb44b6,code,fr,e39a8143994ec375,"// Instrument du capstone : tout ce qui suit lit les sorties committées des
 // onze carnets de la sous-série -- rien ici n'entraîne ni ne recalcule un modèle.
 using System;
 using System.Collections.Generic;
@@ -41798,10 +41798,10 @@ static DirectoryInfo TrouverRacine()
     {
         if (Directory.Exists(Path.Combine(c.FullName, ""MyIA.AI.Notebooks"")))
         {
-            return new DirectoryInfo(Path.Combine(c.FullName, ""MyIA.AI.Notebooks"", ""RL""));
+            return new DirectoryInfo(Path.Combine(c.FullName, ""MyIA.AI.Notebooks"", ""ML"", ""ApprentissageParRenforcement""));
         }
     }
-    return new DirectoryInfo(Path.GetFullPath(""MyIA.AI.Notebooks/RL""));
+    return new DirectoryInfo(Path.GetFullPath(""MyIA.AI.Notebooks/ML/ApprentissageParRenforcement""));
 }
 
 var RACINE = TrouverRacine();
@@ -41912,7 +41912,7 @@ foreach (var nom in CARNETS)
     TXT[nom] = SortieTexte(Charger(nom));
 }
 Console.WriteLine($""{TXT.Count} carnets charges | {TXT.Values.Sum(v => v.Length)} caracteres de sortie texte"");
-",,,,,,,,256d0611d45f0d1e,,,,,,,,,,,,,,,
+",,,,,,,,e39a8143994ec375,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb,dec0b38e,code,fr,6c2bd02f7491d373,"// Preuve de charge avant toute extraction : chaque carnet source doit porter
 // son execution_count et ses sorties, sinon la matière première du capstone est creuse.
 var lignes = new List<(string Court, string Noyau, int Code, int Executees, int Sorties)>();
@@ -42394,7 +42394,7 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Py
 Tout commence par une décision de méthode. Les nombres utilisés plus bas ne sont **pas recopiés** : ils sont **extraits** des sorties committées, par recherche de libellé. Si une sortie change, l'analyse suit — et si un libellé disparaît, l'extraction rend `None` au lieu de rendre un nombre inventé.
 
 L'extraction est insensible aux accents, parce que les sorties du dépôt mélangent les deux orthographes selon le carnet.",,,,,,,,47fb91429d16526b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb,c03,code,fr,646f022b9183d8c9,"# Instrument du capstone : tout ce qui suit lit les sorties committees des onze
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb,c03,code,fr,d9e1cbbe38d63c64,"# Instrument du capstone : tout ce qui suit lit les sorties committees des onze
 # carnets de la sous-serie -- rien ici n'entraine ni ne recalcule un modele.
 import json
 import math
@@ -42407,10 +42407,10 @@ from pathlib import Path
 RACINE = None
 for candidat in [Path.cwd(), *Path.cwd().parents]:
     if (candidat / ""MyIA.AI.Notebooks"").is_dir():
-        RACINE = candidat / ""MyIA.AI.Notebooks"" / ""RL""
+        RACINE = candidat / ""MyIA.AI.Notebooks"" / ""ML"" / ""ApprentissageParRenforcement""
         break
 if RACINE is None:
-    RACINE = Path(""MyIA.AI.Notebooks/RL"").resolve()
+    RACINE = Path(""MyIA.AI.Notebooks/ML/ApprentissageParRenforcement"").resolve()
 SOUS_SERIE = RACINE / ""PostTraining""
 
 # Les onze carnets de la sous-serie, dans l'ordre de lecture du README.
@@ -42477,7 +42477,7 @@ def nombre_apres(texte, libelle):
 
 # Le corpus : le texte de toutes les sorties, par carnet.
 TXT = {nom: sortie_texte(charger(nom)) for nom in CARNETS}
-print(len(TXT), ""carnets charges |"", sum(len(v) for v in TXT.values()), ""caracteres de sortie texte"")",,,,,,,,646f022b9183d8c9,,,,,,,,,,,,,,,
+print(len(TXT), ""carnets charges |"", sum(len(v) for v in TXT.values()), ""caracteres de sortie texte"")",,,,,,,,d9e1cbbe38d63c64,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb,c04,code,fr,8efe48fe6bb89535,"# Preuve de charge avant toute extraction : chaque carnet source doit porter son
 # execution_count et ses sorties, sinon la matiere premiere du capstone est creuse.
 lignes = []
@@ -43710,7 +43710,7 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwis
 
 Le bitwise **tient encore à `sigma=0.010`** (`100/100`), puis **casse dès `sigma=0.020`** (`96/100`) et descend vers `71/100` à `0.050`. Le **LQR ne casse pas** dans cette gamme : `500.00` et `100/100` jusqu'à `sigma=0.050`. Le seuil du bitwise est donc **bien plus bas** que celui du LQR. La conclusion est la leçon du carnet : la rapidité et la « gratuité » du bitwise se paient par une **fragilité au bruit de capteur** — lire un bit de signe, c'est dépendre de la traversée de zéro, la situation la plus sensible au bruit.
 ",,,,,,,,ab92f0fc62a2e576,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb,e0e76259,markdown,fr,a06b69d64283b97a,"## Conclusion
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb,e0e76259,markdown,fr,84c8254022095885,"## Conclusion
 
 Dans ce carnet, nous avons :
 
@@ -43780,8 +43780,8 @@ Que la performance ne vient pas d'un signal privilégié mais de la **redondance
 - [RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) : la suite de la série.
 - [RL-06c-PPO-Depuis-Zero-Python.ipynb](RL-06c-PPO-Depuis-Zero-Python.ipynb) : PPO implémenté à la main.
 - [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) : MDP et programmation dynamique (la théorie sous-jacente).
-- Série voisine — [SymbolicAI](../SymbolicAI/README.md) : la programmation logique dont `RL-01c` fait l'aboutissement de ce carnet.
-",,,,,,,,a06b69d64283b97a,,,,,,,,,,,,,,,
+- Série voisine — [SymbolicAI](../../SymbolicAI/README.md) : la programmation logique dont `RL-01c` fait l'aboutissement de ce carnet.
+",,,,,,,,84c8254022095885,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb,a9b6b252,markdown,fr,c02b6e407f822dd1,"**Navigation** : [Index](README.md) | [<< RL-01 Intro](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | [RL-03 HER >>](RL-03-Experience-Replay-HER-Python.ipynb)
 
 # Notebook 2 (jumeau C#) - Wrappers Gym, Sauvegarde/Chargement, Environnements vectorises, Callbacks et Environnements personnalises
@@ -43797,15 +43797,15 @@ Ce carnet est le **jumeau C#** de [RL-02 en Python](RL-02-Wrappers-Sauvegarde-Ca
 5. **Environnement Gym personnalise**
 
 **La difference avec le jumeau Python** : ici, tout le code est en **C#** (.NET Interactive, kernel `.net-csharp`). Il ne reimplemente rien - il **pilote le vrai moteur Stable-Baselines3** (Python) a travers le **pont Python.NET** du depot (`Config/PythonNetLoader.cs`), exactement comme le fait le jumeau C# de RL-01. On ecrirait C#, le moteur d'entrainement tourne en Python de l'autre cote du pont.",,,,,,,,c02b6e407f822dd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb,ccabdadd,markdown,fr,664cc2e9ee0e44ad,"## Le pont .NET -> Python
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb,ccabdadd,markdown,fr,62a348ff306813bb,"## Le pont .NET -> Python
 
 Avant tout le reste, une cellule charge le pont. Trois directives et un appel :
 
 - `#r ""nuget: pythonnet,3.1.0""` - charge la bibliotheque **Python.NET** (le binding .NET -> CPython).
-- `#load ""../Config/PythonNetLoader.cs""` - amené le **chargeur partage** du depot. C'est lui qui cherche un interprete CPython capable d'importer `stable_baselines3` et d'initialiser le moteur Python.NET dessus. Sans lui, chaque carnet porterait sa propre facon de trouver Python - et ses propres oublis.
+- `#load ""../../Config/PythonNetLoader.cs""` - amené le **chargeur partage** du depot. C'est lui qui cherche un interprete CPython capable d'importer `stable_baselines3` et d'initialiser le moteur Python.NET dessus. Sans lui, chaque carnet porterait sa propre facon de trouver Python - et ses propres oublis.
 - `PythonNetLoader.Initialize(...)` - initialise le moteur (une seule fois par session ; un appel suivant renvoie simplement « deja initialise »).
 
-Chaque cellule C# qui suit demarre par `using Python.Runtime;` puis parle a Python via `Py.Import(...)`. Les classes Python (wrappers, callbacks, environnements personnalises) sont definies **en Python** - on les ecrit comme du texte que `PythonEngine.RunSimpleString` execute - puis on les pilote depuis C#.",,,,,,,,664cc2e9ee0e44ad,,,,,,,,,,,,,,,
+Chaque cellule C# qui suit demarre par `using Python.Runtime;` puis parle a Python via `Py.Import(...)`. Les classes Python (wrappers, callbacks, environnements personnalises) sont definies **en Python** - on les ecrit comme du texte que `PythonEngine.RunSimpleString` execute - puis on les pilote depuis C#.",,,,,,,,62a348ff306813bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb,936e453f,code,fr,a387516227947e9e,"#r ""nuget: pythonnet,3.1.0""
 #load ""../../Config/PythonNetLoader.cs""
 
@@ -44336,16 +44336,16 @@ Ce carnet est le **jumeau C#** de [RL-03 en Python](RL-03-Experience-Replay-HER-
 - **sauvegarde / rechargement** du modele et du buffer, et **enregistrement video** sous Windows.
 
 **La difference avec le jumeau Python** : ici, tout le code est en **C#** (.NET Interactive, kernel `.net-csharp`). Il ne reimplemente rien — il **pilote le vrai moteur Stable-Baselines3** (Python) a travers le **pont Python.NET** du depot (`Config/PythonNetLoader.cs`), exactement comme le font les jumeaux C# de RL-01 et RL-02. On ecrirait C# ; l'entrainement SAC/DDPG, le buffer HER et la video tournent en Python de l'autre cote du pont.",,,,,,,,1892176868b28605,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,e1c46ce3,markdown,fr,9bd49714087236bd,"## Le pont .NET -> Python
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,e1c46ce3,markdown,fr,89a7ed01fe7e3c1e,"## Le pont .NET -> Python
 
 Avant tout le reste, une cellule charge le pont. Trois directives et un appel :
 
 - `#r ""nuget: pythonnet,3.1.0""` — charge la bibliotheque **Python.NET** (le binding .NET -> CPython).
-- `#load ""../Config/PythonNetLoader.cs""` — amene le **chargeur partage** du depot. C'est lui qui cherche un interprete CPython capable d'importer `stable_baselines3` (et, pour ce carnet, `highway_env`) et d'initialiser le moteur Python.NET dessus. Sans lui, chaque carnet porterait sa propre facon de trouver Python — et ses propres oublis.
+- `#load ""../../Config/PythonNetLoader.cs""` — amene le **chargeur partage** du depot. C'est lui qui cherche un interprete CPython capable d'importer `stable_baselines3` (et, pour ce carnet, `highway_env`) et d'initialiser le moteur Python.NET dessus. Sans lui, chaque carnet porterait sa propre facon de trouver Python — et ses propres oublis.
 - `PythonNetLoader.Initialize(...)` — initialise le moteur (une seule fois par session ; un appel suivant renvoie simplement « deja initialise, reutilise »).
 
 Chaque cellule C# qui suit demarre par `using Python.Runtime;`, s'entoure de `using (Py.GIL())`, puis parle a Python via `Py.Import(...)`. Les objets Python que ce carnet definit lui-meme (la classe `RingReplayBuffer`, les fonctions video) sont ecrits **en Python** — comme du texte que `PythonEngine.RunSimpleString` execute — puis pilotés depuis C#. Les sorties s'affichent via `Console.WriteLine` : les `print` Python d'un bout du pont ne remontent pas tout seuls sur la sortie du kernel .NET, donc C# relit les valeurs (ou une chaine construite du cote Python) et les affiche.
-",,,,,,,,9bd49714087236bd,,,,,,,,,,,,,,,
+",,,,,,,,89a7ed01fe7e3c1e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,73318253,code,fr,1f10e823871fc05a,"#r ""nuget: pythonnet,3.1.0""
 #load ""../../Config/PythonNetLoader.cs""
 
@@ -46359,15 +46359,15 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collect
 Les classes et fonctions utilisées dans ce carnet (`BernoulliBandit`, `SwitchingBernoulliBandit`, `ValueRegimeBandit`, `run_agent` et les quatre agents) sont celles de RL-04, reprises **à l'octet** dans le module voisin [`rl04_bandits.py`](rl04_bandits.py). C'est une copie pédagogique déclarée : l'implémentation racontée -- comment chaque agent est construit, pourquoi, et ce que ses sorties disent -- reste dans RL-04, section par section. La copie existe pour que ce carnet se tienne seul et mesure ces agents à l'identique.
 
 La cellule suivante importe ce socle ; tout le carnet travaille ensuite avec ces noms, sans les redéfinir.",,,,,,,,1493df567ce38c7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb,f7c9e285,code,fr,7aed6f0c9808df44,"# Socle de code de RL-04 (copie declaree, voir la cellule precedente) : le module
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb,f7c9e285,code,fr,578ad88ef1326921,"# Socle de code de RL-04 (copie declaree, voir la cellule precedente) : le module
 # doit etre trouvable depuis le dossier du carnet comme depuis la racine du depot.
 # Aucun repli silencieux : introuvable = ImportError explicite.
 import sys
 from pathlib import Path
 
 _CANDIDATES = [
-    Path.cwd(),                                      # noyau lance dans RL/
-    Path.cwd() / ""MyIA.AI.Notebooks"" / ""RL"",         # noyau lance a la racine du depot
+    Path.cwd(),  # noyau lance dans le dossier de la serie
+    Path.cwd() / ""MyIA.AI.Notebooks"" / ""ML"" / ""ApprentissageParRenforcement"",  # noyau lance a la racine du depot
 ]
 for _c in _CANDIDATES:
     if (_c / ""rl04_bandits.py"").is_file():
@@ -46391,7 +46391,7 @@ from rl04_bandits import (
 )
 
 print(f""numpy={np.__version__}, matplotlib={matplotlib.__version__}"")
-print(""socle rl04_bandits importe : 8 noms"")",,,,,,,,7aed6f0c9808df44,,,,,,,,,,,,,,,
+print(""socle rl04_bandits importe : 8 noms"")",,,,,,,,578ad88ef1326921,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb,split-b7a469e215f0,markdown,fr,b7a469e215f0cbba,"## 1. Terrains non stationnaires : le troisième facteur
 
 Les sections précédentes de [RL-04](RL-04-Bandits-Manchots-Python.ipynb) ont comparé des agents sur un terrain qui ne bouge jamais. Cette section interroge ce qui était resté implicite : ce que le terrain fait au classement.",,,,,,,,b7a469e215f0cbba,,,,,,,,,,,,,,,

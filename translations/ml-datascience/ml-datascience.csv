@@ -33403,14 +33403,14 @@ else:
         print(""Fixtures AdamW validées"" if ok else ""Réponse incorrecte"")
     except (TypeError,ValueError,IndexError,AttributeError): print(""Réponse incorrecte"")
 ",,,,,,,,3bf922281bcd8d23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,d680cab8,markdown,fr,87b9f5a7eae1a42e,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,d680cab8,markdown,fr,383e1b278d28b975,"***
 
 ## 8. Le pont : retrouver ces optimisateurs dans les autres séries
 
 Ce notebook a ouvert les cinq boîtes ; partout ailleurs du dépôt, elles sont refermées mais
 vous savez maintenant ce qu'elles contiennent :
 
-- **[RL](../../../RL/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
+- **[RL](../../ApprentissageParRenforcement/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
   — les $(\beta_1, \beta_2, \varepsilon)$ par défaut de ce notebook, la correction de biais
   de la section 4 tournant à chaque step ;
 - **ML-Training-Pipeline** : le lr schedule cosine de la section 7 est celui des entraînements
@@ -33419,7 +33419,7 @@ vous savez maintenant ce qu'elles contiennent :
   l'aura déjà écrit.
 
 La règle de lecture : quand une courbe d'entraînement fait quelque chose d'étrange dans les
-100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,87b9f5a7eae1a42e,,,,,,,,,,,,,,,
+100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,383e1b278d28b975,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,65597e6c,markdown,fr,b8fce7a7b69cfaf8,"## Exercice 3 : warmup linéaire
 
 Implémentez `lr * min(1,t/200)` puis comparez sur 400 pas Adam mini-batch 32 avec et sans warmup, pour trois graines et batches appariés. `comparer_warmup` retourne pour chaque graine deux bras `froid` et `warmup`, chacun avec paramètres et huit pertes full-data, une tous les 50 pas. Les fixtures vérifient les bornes du schedule et rejouent les deux bras avec l’optimiseur PyTorch réel.
@@ -33820,12 +33820,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.i
 
 Avec dropout p=0.3 : accuracy de validation finale `89.0%` (vs `84.0%`), mais surtout la **forme** change — le minimum de val loss est repoussé à l'epoch 2497 (vs 1052) et la remontée finale est de `+0.015` (vs `+0.154`, dix fois moins). Le masquage aléatoire modifie l'apprentissage ; ces courbes ne permettent pas d'établir quelles erreurs ont été mémorisées ni d'attribuer le gain à des unités particulières. Le surapprentissage n'est pas éliminé, il est ralenti et amorti. On verra au tableau multi-seed (section 5) son autre bénéfice : la variance entre seeds tombe de `±2.2%` à `±0.2%`.
 ",,,,,,,,9b8b7e190eb751a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,sec3hdr33,markdown,fr,9a47b52051476f58,"## 3. Weight decay : L2 dans la loss ou decay dans l'update ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,sec3hdr33,markdown,fr,39cb72f3f71dda84,"## 3. Weight decay : L2 dans la loss ou decay dans l'update ?
 
-La pénalité L2 ajoute `(lambda/2) * ||w||^2` à la loss — son gradient est `lambda * w`, qui pousse chaque poids vers zéro. En **SGD simple**, l'écrire dans la loss ou directement dans l'update (`w -= lr * (grad + lambda * w)`) est **exactement équivalent**. Avec **momentum**, les deux conventions divergent : en version ""dans la loss"", le terme L2 entre dans la vélocité (il s'accumule) ; en version ""dans l'update"" (style AdamW), il s'applique à chaque pas de façon multiplicative, indépendamment de la vélocité. C'est toute la différence entre `Adam(weight_decay=...)` et `AdamW` — les valeurs par défaut de nos entraînements RL/PostTraining en dépendent.
+La pénalité L2 ajoute `(lambda/2) * ||w||^2` à la loss — son gradient est `lambda * w`, qui pousse chaque poids vers zéro. En **SGD simple**, l'écrire dans la loss ou directement dans l'update (`w -= lr * (grad + lambda * w)`) est **exactement équivalent**. Avec **momentum**, les deux conventions divergent : en version ""dans la loss"", le terme L2 entre dans la vélocité (il s'accumule) ; en version ""dans l'update"" (style AdamW), il s'applique à chaque pas de façon multiplicative, indépendamment de la vélocité. C'est toute la différence entre `Adam(weight_decay=...)` et `AdamW` — les valeurs par défaut de nos entraînements RL de post-training (`ML/ApprentissageParRenforcement/PostTraining/`, carnets `RLPT-*`) en dépendent.
 
 On compare deux intensités : `lambda=3e-3` (douce) et `lambda=1e-2` (forte). Le decay n'agit pas sur les biais.
-",,,,,,,,9a47b52051476f58,,,,,,,,,,,,,,,
+",,,,,,,,39cb72f3f71dda84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,wdrun33,code,fr,30a3895dd1a6ba82,"# Effet du weight decay sur la trajectoire des normes de poids
 _, hist_wd = train(X_train, y_train, X_val, y_val, seed=0, weight_decay=3e-3)
 _, hist_wd2 = train(X_train, y_train, X_val, y_val, seed=0, weight_decay=1e-2)
@@ -91860,14 +91860,14 @@ else
     }
 }
 ",,,,,,,,3b9c613075d7412a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d680cab8,markdown,fr,87b9f5a7eae1a42e,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d680cab8,markdown,fr,383e1b278d28b975,"***
 
 ## 8. Le pont : retrouver ces optimisateurs dans les autres séries
 
 Ce notebook a ouvert les cinq boîtes ; partout ailleurs du dépôt, elles sont refermées mais
 vous savez maintenant ce qu'elles contiennent :
 
-- **[RL](../../../RL/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
+- **[RL](../../ApprentissageParRenforcement/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
   — les $(\beta_1, \beta_2, \varepsilon)$ par défaut de ce notebook, la correction de biais
   de la section 4 tournant à chaque step ;
 - **ML-Training-Pipeline** : le lr schedule cosine de la section 7 est celui des entraînements
@@ -91876,7 +91876,7 @@ vous savez maintenant ce qu'elles contiennent :
   l'aura déjà écrit.
 
 La règle de lecture : quand une courbe d'entraînement fait quelque chose d'étrange dans les
-100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,87b9f5a7eae1a42e,,,,,,,,,,,,,,,
+100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,383e1b278d28b975,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,65597e6c,markdown,fr,e53216426faa11c1,"## Exercice 3 : warmup linéaire
 
 `Warmup` calcule `lr * min(1,t/200)`. `ComparerWarmup` retourne pour chaque graine 0,1,2 les bras `froid` et `warmup`, avec paramètres et huit pertes full-data sur 400 pas mini-batch 32. Les tirages `seed+1000` avec remise sont appariés et les fixtures rejouent les deux bras avec TorchSharp.
