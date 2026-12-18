@@ -272,6 +272,53 @@ class TestCoupeDesBlocsRun:
         covered, floors = inv.partition_run_blocks(texte)
         assert "scripts/lean/tests" in covered
         assert "scripts/lean/tests" not in floors
+        assert "scripts/audit/tests" in floors
+        assert "scripts/audit/tests" not in covered
+
+    def test_commandes_multilignes_de_roles_distincts(self):
+        texte = (
+            "        run: |\n"
+            "          python -m pytest \\\n"
+            "            scripts/audit/tests \\\n"
+            "            --collect-only -q\n"
+            "          echo scripts/fantome/tests\n"
+            "          pytest \\\n"
+            "            scripts/lean/tests -q\n"
+        )
+        covered, floors = inv.partition_run_blocks(texte)
+        assert "scripts/audit/tests" in floors
+        assert "scripts/audit/tests" not in covered
+        assert "scripts/lean/tests" in covered
+        assert "scripts/fantome/tests" not in covered | floors
+
+    def test_lanceur_controles_reste_couvert(self):
+        texte = (
+            "        run: |\n"
+            "          python scripts/ci/run_control_tests.py \\\n"
+            "            --pytest-arg=-v \\\n"
+            "            scripts/secrets/tests/test_control.py\n"
+        )
+        covered, floors = inv.partition_run_blocks(texte)
+        assert "scripts/secrets/tests/test_control.py" in covered
+        assert "scripts/secrets/tests/test_control.py" not in floors
+
+    def test_lanceur_controles_collecte_seule(self):
+        texte = (
+            "        run: |\n"
+            "          python scripts/ci/run_control_tests.py \\\n"
+            "            --pytest-arg=--collect-only \\\n"
+            "            scripts/secrets/tests/test_control.py\n"
+        )
+        covered, floors = inv.partition_run_blocks(texte)
+        assert "scripts/secrets/tests/test_control.py" in floors
+        assert "scripts/secrets/tests/test_control.py" not in covered
+
+    def test_collecte_inline_ne_couvre_pas(self):
+        covered, floors = inv.partition_run_blocks(
+            "        run: pytest scripts/audit/tests --collect-only -q\n"
+        )
+        assert "scripts/audit/tests" in floors
+        assert "scripts/audit/tests" not in covered
 
     def test_deux_blocs_freres_sont_isoles(self):
         """Un floor et un run principal dans deux steps frères ne se melent pas."""
