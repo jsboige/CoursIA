@@ -150,7 +150,7 @@ def test_l_enumeration_voit_les_sites_attendus():
     """
     lecture = [s for s in _sites_gh() if s[2] == f"{BUCKET_LECTURE}()"]
     ecriture = [s for s in _sites_gh() if s[2] == f"{BUCKET_ECRITURE}()"]
-    assert len(lecture) == 10, [s[:3] for s in lecture]
+    assert len(lecture) == 11, [s[:3] for s in lecture]
     assert len(ecriture) == 2, [s[:3] for s in ecriture]
     fonctions = {s[1] for s in lecture + ecriture}
     for attendue in ("_rest_issue_payload", "_gh_issue_comments",
@@ -158,7 +158,7 @@ def test_l_enumeration_voit_les_sites_attendus():
                      "_issue_comment_count", "_gh_repo_name_with_owner",
                      "_gh_graphql", "_gh_pr_files_rest",
                      "_pr_last_lane_activity", "_post_comment",
-                     "_post_comment_rest"):
+                     "_post_comment_rest", "_fetch_pr_patches"):
         assert attendue in fonctions, f"{attendue} absente de l'enumeration"
 
 

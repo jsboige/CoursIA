@@ -900,8 +900,6 @@ dW1 = X.T @ dZ1</pre>
 
 
 ---
-layout: two-cols
----
 
 
 # Mise en œuvre de la rétropropagation
@@ -909,7 +907,7 @@ layout: two-cols
 <div class="dense-list">
 
 - **Une époque** : on somme les mises à jour de gradient sur tous les exemples, puis on les applique.
-- **Courbe d’apprentissage** (restaurant, 100 exemples) : l’erreur d’entraînement converge exactement vers zéro.
+- **Courbe d’apprentissage** (restaurant, 100 exemples) : l’erreur d’entraînement converge exactement vers zéro. La diapositive suivante montre notre propre courbe, sur un autre jeu de données.
 - **Points forts** : bons pour les tâches de reconnaissance complexes. **Limites** : convergence parfois lente, minima locaux, surapprentissage, hypothèses assez opaques.
 - **Contre le surapprentissage** : éviter trop de paramètres ou d’unités, validation croisée, *optimal brain damage* (proche de l’élagage d’arbre), couches de dropout. À l’inverse, le pavage fait croître le réseau, comme l’apprentissage de listes de décision.
 - **Mesuré dans 3.1-Retropropagation** (deux demi-lunes, 600 exemples, 3 000 itérations) : avec des poids initiaux nuls, les gradients de $W_1$ et $W_2$ sont nuls ; la perte reste à **0,6931** ($\ln 2$) et l’accuracy test à **0,500**. Avec l’initialisation de He, la perte descend à **0,1054**.
@@ -917,11 +915,20 @@ layout: two-cols
 
 </div>
 
-::right::
-
-<img src="./images/img_032.png" alt="Courbe d'apprentissage : erreur totale sur l'entraînement en fonction du nombre d'époques" style="display:block; margin:40px auto 0; max-width:92%;">
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (initialisation nulle contre initialisation de He).</p>
+
+
+---
+
+
+# Courbe d’apprentissage : notre réseau, mesuré dans le carnet
+
+<figure class="m-0">
+<img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet 3.1-Retropropagation. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Sortie de la cellule d’entraînement de <strong>3.1-Retropropagation</strong> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
+</figure>
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (cellule d’entraînement : perte d’entraînement et frontière de décision).</p>
 
 
 ---

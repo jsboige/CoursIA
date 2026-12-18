@@ -87,7 +87,6 @@ NOM_FICHIER = "traffic.jsonl"
 SCHEMA = 1
 API_GITHUB = "https://api.github.com"
 VERSION_API = "2022-11-28"
-FENETRE_JOURS = 14
 
 SORTE_VUES = "views"
 SORTE_CLONES = "clones"

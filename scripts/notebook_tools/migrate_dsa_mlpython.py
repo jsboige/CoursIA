@@ -170,12 +170,12 @@ NOTEBOOK_MAP: dict[str, str] = {
     "04-Vision/4.6-Detection-Ultralytics-Difficult-Scenes.ipynb": "04-Vision/Vision-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
     "04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb": "04-Vision/Vision-06b-Detection-Adversarial-Camouflage-Python.ipynb",
     "04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb": "04-Vision/Vision-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-02-Scattering-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-01-Denoising-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-02-Scattering-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
 }
 
 # Histogramme des noyaux du hub, etendu par T2-a a deux noyaux mesures sur main
@@ -385,7 +385,7 @@ def build_replacements(plan: list[tuple[str, str]], only: str | None = None) -> 
         reps.append((HUB_OLD, HUB_NEW))
         reps.append(("DataScienceWithAgents/", "ML.Python/"))
     # formes NOM NU : lien frere-a-frere dans un notebook
-    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch.ipynb)"), script de repro et
+    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)"), script de repro et
     # prose qui nomment un carnet par son seul nom de fichier. Mesure du
     # 2026-10-30 sur la seule tranche 04b : 34 occurrences dans les 11 fichiers
     # touches, invisibles a toutes les regles ci-dessus -- celles-ci portent

@@ -6662,7 +6662,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb,6c104624,markdo
 - Lei, Y., Li, N., Guo, L., Li, N., Yan, T., & Lin, J. (2018). *Machinery health prognostics: A systematic review from data acquisition to RUL prediction*. Mechanical Systems and Signal Processing, 104. — les capteurs industriels (température, pression, vibration) comme signaux de défaillance.",,,,,,,,c6aa6c7aa5b41542,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-1,markdown,fr,7166e91400d75ecb,"# ML-09 : Detection d'anomalies avec Randomized PCA
 
-**Navigation** : [Index](README.md) | [<< Précédent](ML-08-Clustering-CSharp.ipynb) | [TP capstone](TP-Prevision-Ventes-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< Précédent](ML-08-Clustering-CSharp.ipynb) | [TP capstone](ML-10-Prevision-Ventes-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -7025,7 +7025,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-34,markd
 
 - Lei, Y., Li, N., Guo, L., Li, N., Yan, T., & Lin, J. (2018). *Machinery health prognostics: A systematic review from data acquisition to RUL prediction*. Mechanical Systems and Signal Processing, 104, 799-834. --- les capteurs industriels (temperature, pression, vibration) comme signaux de defaillance.
 ",,,,,,,,3cdfdd09e07ce749,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,87303538,markdown,fr,8e9b20a7fd85f245,"# TP : Prevision des ventes d'assurance
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,87303538,markdown,fr,8e9b20a7fd85f245,"# TP : Prevision des ventes d'assurance
 
 **Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb)
 
@@ -7046,7 +7046,7 @@ A la fin de ce TP, vous saurez :
 ### Duree estimee : 45-60 minutes
 
 > **Repère bibliographique.** Ce TP met en oeuvre l'approche **fréquentiste** via ML.NET (algorithme SDCA, Shalev-Shwartz & Zhang, *Stochastic Dual Coordinate Ascent*, 2013) et prépare l'approche **bayésienne** via Infer.NET (Winn & Minka, *Probabilistic Programming with Infer.NET*, Microsoft Research, 2009), qui quantifie l'incertitude par des distributions *a posteriori* sur les poids. Voir Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006, chap. 3 pour la théorie de la régression bayésienne linéaire.",,,,,,,,8e9b20a7fd85f245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,d3090a97,code,fr,ca8c3553143d2c2d,"#r ""nuget: Microsoft.ML, 5.0.0""
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,d3090a97,code,fr,ca8c3553143d2c2d,"#r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.Probabilistic, 0.4.2504.701""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler, 0.4.2504.701""
 #r ""nuget: ScottPlot, 5.0.55""
@@ -7060,11 +7060,11 @@ using ScottPlot;
 using Microsoft.DotNet.Interactive;
 
 Console.WriteLine(""Packages charges avec succes !"");",,,,,,,,ca8c3553143d2c2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,554c0938,markdown,fr,0b3859718fa605c6,"Les packages necessaires sont :
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,554c0938,markdown,fr,0b3859718fa605c6,"Les packages necessaires sont :
 - **Microsoft.ML** : framework principal de machine learning
 - **Microsoft.ML.Probabilistic** : inference bayesienne (Infer.NET)
 - **ScottPlot** : visualisations 2D interactives",,,,,,,,0b3859718fa605c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,95b05b82,markdown,fr,96e8a581709a74a4,"## Partie 1 : Regression simple avec ML.NET
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,95b05b82,markdown,fr,96e8a581709a74a4,"## Partie 1 : Regression simple avec ML.NET
 
 Dans cette première partie, nous construisons un modèle de regression lineaire avec l'algorithme SDCA (Stochastic Dual Coordinate Ascent) pour prédire le montant des ventes d'assurance.
 
@@ -7083,7 +7083,7 @@ Dans cette première partie, nous construisons un modèle de regression lineaire
 | PremiumAmount | float | Montant de la prime |
 | Region | float | Region (0=Urbain, 1=Rural) |
 | **SalesAmount** | float | **Variable cible** : montant des ventes |",,,,,,,,96e8a581709a74a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,7725ae71,code,fr,235a979775ea69b9,"// Definir les schemas des donnees d'entree et de sortie
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,7725ae71,code,fr,235a979775ea69b9,"// Definir les schemas des donnees d'entree et de sortie
 public class SalesData
 {
     public float Age { get; set; }
@@ -7187,7 +7187,7 @@ plt.Add.Scatter(actualSales, predictedSales);
 plt.Axes.SetLimits(0, maxVal, 0, maxVal);
 display(HTML(plt.GetPngHtml(600, 400)));
 ",,,,,,,,235a979775ea69b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,fc697ae5,markdown,fr,024c1d3191af545c,"### Interpretation des résultats (Partie 1)
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,fc697ae5,markdown,fr,024c1d3191af545c,"### Interpretation des résultats (Partie 1)
 
 Ce premier modèle presente une **limitation importante** : il utilise les mêmes données pour l'entrainement ET l'évaluation. Cela conduit a un biais d'évaluation (overfitting non détecté).
 
@@ -7199,12 +7199,12 @@ Ce premier modèle presente une **limitation importante** : il utilise les même
 > **Point critique** : Un R élevé sur les données d'entrainement ne garantit pas une bonne généralisation.
 
 **Visualisation** : Le graphique montre les ventes réelles (axe X) vs prédites (axe Y). Les points proches de la diagonale indiquent de bonnes prédictions.",,,,,,,,024c1d3191af545c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,99bb5d00,markdown,fr,cc58e33690671004,"### Exercice 1 : Prédictions par lot et analyse des residus
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,99bb5d00,markdown,fr,cc58e33690671004,"### Exercice 1 : Prédictions par lot et analyse des residus
 
 Utilisez le modèle de la Partie 1 pour prédire les ventes de 5 nouveaux clients avec des profils varies (jeune celibataire rural, senior marie urbain, etc.). Calculez les residus (erreur = prédiction - valeur attendue) et affichez-les dans un tableau.
 
 **Indice** : Créez une liste de 5 nouveaux `SalesData` avec des combinaisons variees d'Age, Income, FamilyStatus, etc. Utilisez `predictionFunc.Predict()` pour chaque client. Les residus permettent de detecter si le modèle sur-estime ou sous-estime systematiquement certains profils.",,,,,,,,cc58e33690671004,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,2309181a,code,fr,f6847c26277b25b7,"// Exercice 1 : Predictions par lot et analyse des residus
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,2309181a,code,fr,f6847c26277b25b7,"// Exercice 1 : Predictions par lot et analyse des residus
 // TODO etudiant : Creez 5 profils varies et analysez les residus de prediction
 // Indice : residu = prediction - valeur_reelle_attendue
 // Etape 1 : definir 5 nouveaux profils de clients (varier Age, Income, Region, etc.)
@@ -7214,7 +7214,7 @@ MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,2309181a,code,fr,f6
 
 // var residualAnalysis = ... // TODO etudiant : remplacer par l'analyse des residus
 Console.WriteLine(""Exercice a completer : predictions par lot et analyse des residus"");",,,,,,,,f6847c26277b25b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,33f9d34f,markdown,fr,e4998fb46a2e84a6,"## Partie 2 : Regression amelioree (Train/Test Split)
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,33f9d34f,markdown,fr,e4998fb46a2e84a6,"## Partie 2 : Regression amelioree (Train/Test Split)
 
 Pour obtenir une évaluation plus fiable, nous separons les données en :
 - **80% entrainement** : pour apprendre les paramètres du modèle
@@ -7225,7 +7225,7 @@ Pour obtenir une évaluation plus fiable, nous separons les données en :
 2. One-hot encoding des variables categorielles
 3. Normalisation Min-Max des features
 4. évaluation séparée sur train ET test",,,,,,,,e4998fb46a2e84a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,f10d7af0,code,fr,e20e37c4cf988cbb,"var mlContext2 = new MLContext(seed: 42);
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,f10d7af0,code,fr,e20e37c4cf988cbb,"var mlContext2 = new MLContext(seed: 42);
 
 // Charger les donnees
 var fullDataView = mlContext2.Data.LoadFromEnumerable(trainingData);
@@ -7329,7 +7329,7 @@ plt2.Legend.IsVisible = true;
 plt2.Axes.SetLimits(0, maxVal2, 0, maxVal2);
 display(HTML(plt2.GetPngHtml(600, 400)));
 ",,,,,,,,e20e37c4cf988cbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,f5515d05,markdown,fr,3f83dd2639c423a5,"### Interpretation des résultats (Partie 2)
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,f5515d05,markdown,fr,3f83dd2639c423a5,"### Interpretation des résultats (Partie 2)
 
 La separation train/test permet de detecter le **surapprentissage** :
 
@@ -7345,12 +7345,12 @@ La separation train/test permet de detecter le **surapprentissage** :
 - One-hot encoding des variables categorielles
 - Normalisation Min-Max pour mettre toutes les features a la même echelle
 - évaluation séparée sur train ET test pour mesurer la généralisation",,,,,,,,3f83dd2639c423a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,1524b21b,markdown,fr,75d1a06421bfae6f,"### Exercice 2 : Validation croisee avec CrossValidation
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,1524b21b,markdown,fr,75d1a06421bfae6f,"### Exercice 2 : Validation croisee avec CrossValidation
 
 Remplacez le simple `TrainTestSplit` de la Partie 2 par une validation croisee a 5 plis (`CrossValidate`). Comparez les résultats (R2 moyen et ecart-type) avec la separation fixe 80/20. La validation croisee donne une estimation plus robuste de la performance, surtout avec un petit jeu de données.
 
 **Indice** : Utilisez `mlContext.Regression.CrossValidate(data, pipeline, numberOfFolds: 5, labelColumnName: ""SalesAmount"")`. La méthode retourne une collection de `CrossValidationResult<RegressionMetrics>` dont vous pouvez extraire les metriques individuelles. Calculez la moyenne et l'ecart-type du R2 sur les 5 plis.",,,,,,,,75d1a06421bfae6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,87efc995,code,fr,48197ca0899752cd,"// Exercice 2 : Validation croisee avec CrossValidation
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,87efc995,code,fr,48197ca0899752cd,"// Exercice 2 : Validation croisee avec CrossValidation
 // TODO etudiant : Remplacez TrainTestSplit par CrossValidate a 5 plis
 // Indice : utilisez mlContext.Regression.CrossValidate() avec numberOfFolds: 5
 // Etape 1 : charger les donnees dans un IDataView (fullDataView deja existant)
@@ -7360,7 +7360,7 @@ MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,87efc995,code,fr,48
 
 // var crossValResults = ... // TODO etudiant : remplacer par les resultats de cross-validation
 Console.WriteLine(""Exercice a completer : validation croisee a 5 plis"");",,,,,,,,48197ca0899752cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,76210d62,markdown,fr,ee468048dc3792ca,"## Partie 3 : Système de cache Infer.NET
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,76210d62,markdown,fr,ee468048dc3792ca,"## Partie 3 : Système de cache Infer.NET
 
 Infer.NET (Microsoft Research) est un framework de *programmation probabiliste* qui permet de spécifier des modèles bayésiens comme des programmes, l'inférence sur les distributions *a posteriori* étant calculée automatiquement (Winn & Minka, *Probabilistic Programming with Infer.NET*, 2009). Ici, le modèle est une **régression bayésienne linéaire** : les poids des caractéristiques sont des variables aléatoires dont on estime la moyenne et la variance, quantifiant ainsi l'incertitude des prédictions — contrairement à la régression SDCA qui ne produit que des prédictions ponctuelles.
 
@@ -7390,7 +7390,7 @@ Infer.NET Cache Architecture
 | `SaveGeneratedSource()` | Sauvegarde le code source généré par Infer.NET |
 | `LogCacheInfo()` | Affiche l'etat du cache |
 | `ClearCache()` | Nettoie le cache pour forcer une recompilation |",,,,,,,,ee468048dc3792ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,428a9818,code,fr,41f229f3f350cb47,"#load ""Infer.NETCacheHelper.cs""
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,428a9818,code,fr,41f229f3f350cb47,"#load ""Infer.NETCacheHelper.cs""
 
 using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Models.Attributes;
@@ -7403,7 +7403,7 @@ InferNETCacheHelper.LogCacheInfo(""BayesianSalesModel"");
 
 Console.WriteLine(""\nCache Infer.NET initialise !"");
 ",,,,,,,,41f229f3f350cb47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,fa69017f,markdown,fr,3177b165d50b71ef,"### Interpretation des résultats (Partie 3)
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,fa69017f,markdown,fr,3177b165d50b71ef,"### Interpretation des résultats (Partie 3)
 
 Le système de cache Infer.NET permet d'eviter la **recompilation** a chaque exécution :
 
@@ -7425,7 +7425,7 @@ Le système de cache Infer.NET permet d'eviter la **recompilation** a chaque ex�
 > **Pour aller plus loin** : comparer la MAE bayesienne a la MAE frequentiste (Partie 2) sur ces 15 echantillons serait la suite naturelle -- l'avantage attendu de l'approche bayesienne est sa robustesse sur les petits jeux de données.
 
 **Point cle** : l'infrastructure prete ici (cache mutualise, compilation differee) rend l'approche bayesienne praticable en TP ; la quantification d'incertitude qu'elle promet reste a produire lors de l'entrainement du modele.",,,,,,,,3177b165d50b71ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,2c9ac046,markdown,fr,e10900c5167fda1e,"## Resume et conclusion
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,2c9ac046,markdown,fr,e10900c5167fda1e,"## Resume et conclusion
 
 Ce TP a couvert la regression ML.NET a deux niveaux, puis l'infrastructure du modele bayesien :
 
@@ -7442,14 +7442,14 @@ Ce TP a couvert la regression ML.NET a deux niveaux, puis l'infrastructure du mo
 4. Les graphiques réel vs prédit permettent de visualiser la qualite des prédictions
 
 **Navigation** : [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Index](README.md)",,,,,,,,e10900c5167fda1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,b9dfc077,markdown,fr,704285a0c4ae170b,"## Exercices supplementaires
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,b9dfc077,markdown,fr,704285a0c4ae170b,"## Exercices supplementaires
 
 ### Exercice 3 : Feature engineering pour les ventes
 
 Créez de nouvelles features a partir des données existantes : ratios dérivés (revenu par année de contrat, part du revenu consacrée à la prime), variables d'interaction (âge et niveau d'études) et discrétisation par tranches (âge ou revenu). Entrainez un modèle avec ces nouvelles features et comparez les performances avec le modèle de base (Partie 2).
 
 **Indice** : Definissez une nouvelle classe `SalesDataEnhanced` avec les proprietes derivees. Utilisez les opérations LINQ pour enrichir les données. Comparez le R2 et le MAE avec le modèle original.",,,,,,,,704285a0c4ae170b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,4e363bcd,code,fr,afbbe94431744cb1,"// Exercice 3 : Feature engineering pour les ventes
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,4e363bcd,code,fr,afbbe94431744cb1,"// Exercice 3 : Feature engineering pour les ventes
 // TODO etudiant : Creez de nouvelles features temporelles et comparez les performances
 // Indice : derivez des proprietes a partir des donnees existantes
 // Etape 1 : definir une nouvelle classe SalesDataEnhanced avec les features supplementaires
@@ -7459,12 +7459,12 @@ MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,4e363bcd,code,fr,af
 
 // var enhancedModelResults = ... // TODO etudiant : remplacer par les metriques du modele enrichi
 Console.WriteLine(""Exercice a completer : feature engineering pour les ventes"");",,,,,,,,afbbe94431744cb1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,c3166952,markdown,fr,73fb9bed8cfe2f48,"### Exercice 4 : Visualisation des prédictions
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,c3166952,markdown,fr,73fb9bed8cfe2f48,"### Exercice 4 : Visualisation des prédictions
 
 Après avoir effectue des prédictions sur les données de test, tracez un graphique scatter des ventes réelles vs prédites avec ScottPlot et calculez le MAPE (Mean Absolute Percentage Error).
 
 **Indice** : Le MAPE = moyenne(|réel - prédit| / |réel|) * 100. Utilisez ScottPlot pour un scatter plot avec une ligne diagonale de référence (x = y) representant les prédictions parfaites.",,,,,,,,73fb9bed8cfe2f48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,31e03f6c,code,fr,e8670fc004a2d093,"// Exercice 4 : Visualisation des predictions et calcul du MAPE
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,31e03f6c,code,fr,e8670fc004a2d093,"// Exercice 4 : Visualisation des predictions et calcul du MAPE
 // TODO etudiant : Visualisez les predictions et calculez le MAPE
 // Indice : MAPE = moyenne(|reel - predit| / |reel|) * 100
 // Etape 1 : utiliser les predictions du modele (testPredictions de la Partie 2)
@@ -7474,7 +7474,7 @@ MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,31e03f6c,code,fr,e8
 
 var mape = 0.0; // TODO etudiant : remplacer par le calcul du MAPE
 Console.WriteLine(""Exercice a completer : visualisation des predictions et calcul du MAPE"");",,,,,,,,e8670fc004a2d093,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,e9396e6d,markdown,fr,be24b03b703e905d,"## 🎯 Exercice 5: Amélioration du modèle de prévision
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,e9396e6d,markdown,fr,be24b03b703e905d,"## 🎯 Exercice 5: Amélioration du modèle de prévision
 
 Proposez et implémentez une amélioration du modèle de prévision des ventes.
 
@@ -7489,7 +7489,7 @@ Proposez et implémentez une amélioration du modèle de prévision des ventes.
 - LightGbm peut capturer des relations non-linéaires que SDCA ne peut pas
 - Comparez l'écart Train/Test pour détecter l'overfitting
 - Pour plus de données : variez les profils (jeunes, seniors, urbains, ruraux)",,,,,,,,be24b03b703e905d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,694ae505,code,fr,e2089e9fc8b9b8d9,"// Exercice 5 : Amélioration du modèle avec LightGbm
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,694ae505,code,fr,e2089e9fc8b9b8d9,"// Exercice 5 : Amélioration du modèle avec LightGbm
 
 // TODO: Ajouter de nouvelles données d'entraînement
 var extendedTrainingData = new List<SalesData>(trainingData)
@@ -7528,7 +7528,7 @@ Console.WriteLine($""Test R²: {lightGbmTestMetrics?.RSquared:F4}, MAE: {lightGb
 // - Lequel a la meilleure performance sur test ?
 // - Y a-t-il de l'overfitting ?
 // - Quel algorithme recommanderiez-vous ?",,,,,,,,e2089e9fc8b9b8d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb,cfb63bda,markdown,fr,84a3cfa3ea69d4e9,"## Références
+MyIA.AI.Notebooks/ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb,cfb63bda,markdown,fr,84a3cfa3ea69d4e9,"## Références
 
 1. S. Shalev-Shwartz, T. Zhang, *Stochastic Dual Coordinate Ascent Methods for Regularized Loss Minimization*, Journal of Machine Learning Research, 14:567-599, 2013. Algorithme SDCA utilisé dans ML.NET (Partie 1).
 2. J. Winn, T. Minka, *Probabilistic Programming with Infer.NET*, Microsoft Research, septembre 2009. Framework de programmation probabiliste à la base du modèle bayésien (Partie 3).

@@ -82,11 +82,37 @@ def is_windows() -> bool:
 # Project discovery
 # ---------------------------------------------------------------------------
 
+def _repo_root_from_module() -> Optional[Path]:
+    """Racine du depot qui porte ce module (dossier contenant MyIA.AI.Notebooks)."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "MyIA.AI.Notebooks").is_dir():
+            return parent
+    return None
+
+
+def _find_lake_below(root: Path, project_name: str) -> Optional[Path]:
+    """Cherche ``<project_name>/lakefile.lean`` sous ``root``, dossiers caches exclus."""
+    for dirpath, dirnames, _ in os.walk(root):
+        if project_name in dirnames:
+            candidate = Path(dirpath) / project_name
+            if (candidate / "lakefile.lean").exists():
+                return candidate.resolve()
+        dirnames[:] = [
+            d for d in dirnames
+            if not d.startswith(".") and d not in ("node_modules", "__pycache__")
+        ]
+    return None
+
+
 def find_lean_project(project_name: str) -> Path:
     """Find a Lake project directory by walking parent directories.
 
     Searches from multiple starting points to handle both interactive use
     and Papermill execution (where CWD may differ from notebook location).
+    When that walk finds nothing, falls back to a search by name under the
+    repository root: a series relocated outside ``SymbolicAI/Lean`` (#29533,
+    ex. SciencesCalcul/Mathematiques/Galois) can cite the lake of another
+    series (grothendieck_lean) that no longer shares its ancestor chain.
 
     Args:
         project_name: Directory name of the Lake project (e.g. "grothendieck_lean")
@@ -124,6 +150,14 @@ def find_lean_project(project_name: str) -> Path:
             current = current.parent
             if current == current.parent:
                 break
+
+    # Reallocation #29533 : recherche par nom sous la racine du depot. Les
+    # noms de lacs du depot sont uniques (47 lacs, aucune collision au 2026-12-16).
+    repo_root = _repo_root_from_module()
+    if repo_root is not None:
+        found = _find_lake_below(repo_root, project_name)
+        if found is not None:
+            return found
 
     raise FileNotFoundError(
         f"{project_name}/ not found — check working directory. "

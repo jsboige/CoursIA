@@ -223,6 +223,93 @@ def test_un_arbre_tiers_est_excuse(depot):
                                 "upstream/docs/absent.md")] == C.EXCL_ARBRE_TIERS
 
 
+def test_un_inventaire_externe_est_excuse(depot):
+    """Un document qui declare l'inventaire d'un depot tiers est excuse.
+
+    Ses jetons sont **relatifs au repertoire d'execution du depot externe**
+    (cas « chemin relatif au repertoire d'execution » du recensement
+    #26793) : ils ne peuvent pas resoudre contre notre arbre, et les
+    « corriger » fabriquerait une citation vers chez nous.
+    """
+    _ecrire(depot, "docs/transients/2026-12-07-18220-inventaire.md",
+            "> RAPPORT -- 2026-12-07 -- inventaire externe #18220 -- fige\n"
+            "> Source : https://github.com/tiers/depot\n"
+            "\n"
+            "Voir scripts/absent.py dans le depot externe.\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("docs/transients/2026-12-07-18220-inventaire.md",
+                                "scripts/absent.py")] == C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_document_sans_marqueur_d_inventaire_n_est_pas_excuse(depot):
+    """Le marqueur d'en-tete est la condition : sans lui, la citation mord."""
+    _ecrire(depot, "docs/page.md", "Voir scripts/absent.py pour le detail.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+    assert _familles(resultat).get(
+        ("docs/page.md", "scripts/absent.py")) != C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_marqueur_hors_en_tete_n_est_pas_une_declaration(depot):
+    """La declaration vit dans le bloc d'en-tete (12 premieres lignes).
+
+    Une mention du marqueur plus bas dans le corps n'est pas une
+    declaration d'inventaire : la citation reste visible.
+    """
+    remplissage = "\n".join(f"ligne {i}" for i in range(1, 13))
+    _ecrire(depot, "docs/page.md",
+            remplissage + "\ninventaire externe #99999\nVoir scripts/absent.py.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+
+
+def test_un_gabarit_illustratif_est_excuse(depot):
+    """Un nom generique (colonne « Exemple ») est un gabarit, pas une citation.
+
+    Le recensement de #26793 classe « nom generique : foo.py,
+    new_topic.ipynb » en exclusion ; l'exemple canonique est
+    `notebook.ipynb` cite par `.claude/agents/notebook-validator.md`.
+    """
+    _ecrire(depot, "docs/page.md",
+            "Un exemple de carnet : MyIA.AI.Notebooks/ML/notebook.ipynb\n"
+            "Un gabarit : scripts/foo.py\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("docs/page.md",
+                     "MyIA.AI.Notebooks/ML/notebook.ipynb")] == C.EXCL_GABARIT_ILLUSTRATIF
+    assert familles[("docs/page.md", "scripts/foo.py")] == C.EXCL_GABARIT_ILLUSTRATIF
+
+
+def test_le_gabarit_ne_mord_pas_sur_un_vrai_fichier():
+    """La famille ne doit pas avaler les vrais noms de fichiers."""
+    assert not C._est_gabarit_illustratif("scripts/test_notebook_integrity.py")
+    assert not C._est_gabarit_illustratif("MyIA.AI.Notebooks/ML/QC-01.ipynb")
+    assert C._est_gabarit_illustratif("new_topic.ipynb")
+    assert C._est_gabarit_illustratif("FOO.py")
+
+
+def test_un_chemin_local_non_versionne_est_excuse(depot):
+    """Un chemin propre a une machine, gitignore par construction, est excuse.
+
+    Mesure : `.gitignore` couvre `.claude/settings.local.json` ; le
+    recensement de #26793 couvre `.claude/local/...`. Ces cibles ne sont
+    pas verifiables en CI.
+    """
+    _ecrire(depot, "scripts/outil.py",
+            "# la configuration .claude/settings.local.json est locale\n"
+            "# .claude/local/arbitrations-user.md est propre a la machine\n"
+            "x = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("scripts/outil.py",
+                     ".claude/settings.local.json")] == C.EXCL_LOCAL_NON_VERSIONNE
+    assert familles[("scripts/outil.py",
+                     ".claude/local/arbitrations-user.md")] == C.EXCL_LOCAL_NON_VERSIONNE
+
+
 # ---------------------------------------------------------------------------
 # Controle positif qui mord
 # ---------------------------------------------------------------------------

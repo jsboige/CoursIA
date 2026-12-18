@@ -41,7 +41,7 @@
 > de Thompson est tranché par le renommage [PR #26730](https://github.com/jsboige/CoursIA/pull/26730)
 > (arc #26707, journal complet des anciens noms dans `docs/reference/rename-ledger.tsv`) : le carnet
 > Thompson-Sampling prend le slot principal **08** (`DecInfer-08-Thompson-Sampling.ipynb`) et le carnet
-> Théories de la décision le **09** (`DecInfer-09-Theories-Decision-Predicteur-Python.ipynb`), à la suite
+> Théories de la décision, alors le **09** (devenu `ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb`), à la suite
 > du re-flow `02..07`. Conséquence sur ce document : les mentions Thompson de l'arbre, des tables §1/§4
 > et de la ligne §6 sont **réancrées sur les noms courants** — la ligne §6 porte le SHA blob mesuré au
 > main du 2026-11-20 ; les autres lignes des tables **restent le snapshot P0** (HEAD `87dffc2bd9c`).

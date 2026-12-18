@@ -535,24 +535,24 @@ class TestNavLinkDistinctLiveTargets:
         (tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "README.md").write_text(
             "day3", encoding="utf-8")
         (tmp_path / "README.md").write_text("serie", encoding="utf-8")
-        nb = lab6 / "Lab6-First-Agent.ipynb"
+        nb = lab6 / "AgD-06-First-Agent-Python.ipynb"
         nb.write_text(json.dumps(_nb(_md("# Lab6"))), encoding="utf-8")
         return nb
 
     _LAB6_BASE = _nb(
         _md("[Index](../../../../README.md)\n"
-            "[<< Lab5](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
-            "[Lab7 >>](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+            "[<< Lab5](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
+            "[Lab7 >>](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Index ML](../../../../README.md)"),
     )
     _LAB6_HEAD = _nb(
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Journee 3](../../README.md)"),
     )
@@ -707,10 +707,10 @@ class TestNavLinkDistinctLiveTargets:
         (extras / "E.ipynb").write_text("{}", encoding="utf-8")
         lab5 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Labs" / "Lab5-Viz-ML"
         lab5.mkdir()
-        (lab5 / "Lab5-Viz-ML.ipynb").write_text("{}", encoding="utf-8")
+        (lab5 / "AgD-05-Viz-ML-Python.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Prev](../../README.md) [Next](../../Extras/E.ipynb) "
                        "[Sommaire](../../../../README.md)"))
-        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)"))
+        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)"))
         findings = dml._compare_motifs(
             dml._collect_motifs(base), dml._collect_motifs(head),
             nav_base_path=nb, nav_base_ref=None,

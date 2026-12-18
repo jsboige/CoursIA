@@ -634,7 +634,7 @@ layout: section
 - **S6-TweetyProject** : raisonnement en Description Logics (DL) via TweetyProject — complement OWL
 - **S7-Lean** : preuves formelles de proprietes logiques — fondements théoriques des ontologies
 - **03-logique** : cours magistral sur la logique, base pour RDFS/OWL
-- **GameTheory/social_choice_lean** : exemple de formalisation avec Arrow/Sen
+- **GameTheory/social_choice_core_lean** : exemple de formalisation avec Arrow/Sen
 
 ## Standards W3C References
 

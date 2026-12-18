@@ -358,6 +358,12 @@ class TestPedagogyDensityBaselineReadAtMergeBase:
         monkeypatch.setattr(
             module, "BASELINE_FILE",
             tools / "pedagogy_density_baseline.json")
+        # The fragment union is resolved at import time from the real
+        # repository; without this redirection a fragment committed on the
+        # branch under test leaks into the fixture as ORPHAN_KEY.
+        monkeypatch.setattr(
+            module, "BASELINE_FRAGMENTS_DIR",
+            tools / "pedagogy_density_baseline.d")
         return module
 
     def test_no_lost_key_for_a_key_the_fork_did_not_hold(

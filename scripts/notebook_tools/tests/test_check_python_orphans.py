@@ -605,3 +605,26 @@ def test_un_generateur_sous_data_est_du_support(tmp_path):
                + rapport["orphelins_fond"])
     # Le generateur reste dans l'univers -- il est seulement classe support.
     assert rapport["modules_support_exclus"] >= 1
+
+
+
+def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/cross-series/matching-cv"
+    autre = "MyIA.AI.Notebooks/cross-series/autre"
+    _ecrire(racine, f"{projet}/main.py", "import moteur")
+    _ecrire(racine, f"{projet}/moteur.py", "import noyau")
+    _ecrire(racine, f"{projet}/noyau.py", "pass")
+    _ecrire(racine, f"{projet}/scripts/fairness_report.py", "import mesure")
+    _ecrire(racine, f"{projet}/mesure.py", "pass")
+    _ecrire(racine, f"{autre}/main.py", "pass")
+
+    rapport = cpo.analyser(racine, "cross-series")
+    assert rapport["exposes"] == [
+        f"{projet}/{nom}.py" for nom in ("main", "mesure", "moteur", "noyau")
+    ]
+    assert rapport["orphelins_non_couverts"] == [f"{autre}/main.py"]
+    assert rapport["entrees_applicatives"] == [
+        f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
+    ]
+    assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []

@@ -1,0 +1,160 @@
+# Conformité différentielle de Complexity-04-OnlineAlgorithms (portage Rust).
+#
+# Écrite À LA MAIN à la livraison (lane myia-po-2023:CoursIA-2, 2026-12-15)
+# depuis les sorties mesurées des trois carnets : correspondance par index de
+# cellule (le portage garde la structure de cellules du jumeau Python), une
+# mesure par cellule imprimée côté Python. Le carnet RUST déclare son propre
+# flux aléatoire (xorshift64*, graine 42, std seul — protocole ALÉA : les
+# tirages ne se recopient pas d'un jumeau à l'autre) ; les quantités
+# aléatoires ne sont donc JAMAIS comparées d'un côté à l'autre. Seules les
+# cellules déterministes (tables exactes, constantes, bornes théoriques,
+# stubs) sont mesurées en égalité stricte. Le côté C# est comparé où sa
+# cellule imprime le même texte (cellule 10 : lignes cycliques de la
+# pagination, transform text_lf pour neutraliser les CRLF Windows), sinon
+# déclaré absent avec l'écart mesuré. Le fichier n'est jamais réécrit par
+# l'outil une fois présent : à corriger À LA MAIN si une divergence est un
+# écart d'API documenté.
+- name: "Complexity-04-OnlineAlgorithms"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04-OnlineAlgorithms-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04-OnlineAlgorithms-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04-OnlineAlgorithms-Rust.ipynb
+  measures:
+    - id: c2_skis_borne
+      description: "Cellule 2 : bloc déterministe du seuil de skis (table T = 1..10 + ligne « Meilleur seuil : T = 10, pire rapport = 1.9000 = 2 - 1/10 »), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "( seuil T \\| pire rapport[\\s\\S]*?= 2 - 1/10)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "( seuil T \\| pire rapport[\\s\\S]*?= 2 - 1/10)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 imprime le même calcul dans un autre gabarit (bannière « Runtime .NET 10.0.15; culture », « achat B = 10 €, location 1 €/jour », en-tête «    T | pire rapport » sans « seuil », et « T=10 »/« 2-1/10 » sans espaces) : côté déclaré absent, écart mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_skis_randomise
+      description: "Cellule 4 : table déterministe randomise/deterministe/e/(e-1) pour B = 1, 10, 1000, texte intégral identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 porte les mêmes valeurs mais un en-tête accentué (« randomisé | déterministe ») et une ligne explicative supplémentaire (« Espérances calculées par somme exacte des probabilités discrètes, sans simulation. ») : côté déclaré absent, écart mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_pagination_cyclique
+      description: "Cellule 6 : lignes cycliques de la pagination (k = 2..5, T = 60/600, OPT/LRU/FIFO, rapports 1.935..4.839), texte identique sur les trois jumeaux (CRLF neutralisé côté C#)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "( 2 \\| +60 \\| +31[\\s\\S]*?4\\.839 \\| +4\\.839)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "( 2 \\| +60 \\| +31[\\s\\S]*?4\\.839 \\| +4\\.839)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "( 2 \\| +60 \\| +31[\\s\\S]*?4\\.839 \\| +4\\.839)"
+          transform: text_lf
+    - id: c9_convergence
+      description: "Cellule 9 : table de convergence et asymptotes (k = 2..5), texte intégral identique au jumeau Python — seule la casse des booléens diffère (Python « True », Rust « true »), neutralisée par case_insensitive"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de convergence alignée sur la cellule 9 du jumeau Python (structure de cellules différente) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_secretaire_constantes
+      description: "Cellule 11 : ligne de constantes déterministes « 1/e = 0.3679   e/(e-1) = 1.5820   ecart-type d'un sondage a 20000 tirages : 0.0034 », identique au jumeau Python (le tableau de sondages aléatoire n'est pas comparé — protocole ALÉA)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(1/e = 0\\.3679[\\s\\S]*?0\\.0034)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(1/e = 0\\.3679[\\s\\S]*?0\\.0034)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 formule les mêmes constantes dans un autre gabarit (« 1/e=0.3679; e/(e-1)=1.5820; écart-type estimé=0.0034; permutations réelles=320,000; seed=42 ») : côté déclaré absent, écart mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_resume_theoremes
+      description: "Cellule 13 : lignes déterministes du récapitulatif (skis 1.9000 = 2 - 1/B, randomisé 1.58196 = e/(e-1), pagination k = 5 borne 4.839), identiques au jumeau Python (les deux lignes aléatoires ne sont pas comparées — protocole ALÉA)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(Skis, seuil T = B[\\s\\S]*?borne k = 5)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(Skis, seuil T = B[\\s\\S]*?borne k = 5)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 reprend le récapitulatif avec d'autres libellés et largeurs (« Skis T=B, pire rapport », « référence déterministe 2-1/B ») : côté déclaré absent, écart mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_stub_seuil
+      description: "Cellule 15 : stub de l'exercice seuil optimal pour B = 20, texte intégral identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le stub C# (cellule 5) formule le même exercice avec accents et libellés différents : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_stub_eviction
+      description: "Cellule 17 : stub de l'exercice troisième politique d'éviction, texte intégral identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le stub C# (cellule 13) formule le même exercice avec accents et libellés différents : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_stub_1surE
+      description: "Cellule 19 : stub de l'exercice sommet fin autour de 1/e, texte intégral identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le stub C# (cellule 18) formule le même exercice avec accents et libellés différents : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

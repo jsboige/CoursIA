@@ -9996,7 +9996,7 @@ Felicitations ! Vous avez termine les notebooks sur la Decision Theory.
 - Ng, Harada, Russell (1999) : Policy Invariance Under Reward Transformations
 - Kaelbling, Littman, Cassandra (1998) : Planning and Acting in Partially Observable Stochastic Domains
 - Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,2ccbc3fd24d59c33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,e61a8eec0a1a0fd7,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,23bab8459723e973,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/11)
 **Durée estimee** : 60 minutes
@@ -10016,10 +10016,10 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 
 | Précédent | Suivant |
 |-----------|---------|
-| [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [DecInfer-09-Theories-Decision-Predicteur](DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) |
+| [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
 
 > **Pont inter-series** : le traitement des bandits en [DecInfer-07](DecInfer-07-Sequential.ipynb) section 8 implemente epsilon-greedy, UCB1 et un exercice de Thompson **manuel** (comptage des succès/échecs, formule conjuguee codee a la main). Ce notebook en est le versant **moteur** : Infer.NET calcule le posterior Beta de chaque bras par inference variationnelle, et Thompson echantillonne depuis ce posterior.
-> **Sortie de série** : [DecInfer-09-Theories-Decision-Predicteur](DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,e61a8eec0a1a0fd7,,,,,,,,,,,,,,,
+> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,23bab8459723e973,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-e1a1df7a,markdown,fr,ad23d47ce59090f0,"## 1. Exploration vs exploitation — pourquoi Thompson ?
 
 Un **bandit multi-bras** (Robbins, 1952) : K bras, chacun d'une récompense Bernoulli de moyenne inconnue theta_k. A chaque pas de temps on choisit un bras, on percoit une récompense 0/1, et on cherche a **maximiser la récompense cumulee**. Le dilemme :
@@ -12078,16 +12078,16 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb
 - [Index de la série Probas](../../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
 - Le carnet `DecInfer-07` (décision séquentielle) porte la version Python du même matériel ; ce carnet-ci est le companion formel Lean.
 - Le projet Lake voisin `decision_theory_lean` (fichier `Gittins/GittinsTheorem.lean`) rejoue ces définitions avec Mathlib, sur `ℝ` plutôt que sur `Float`.",,,,,,,,d4cfd3e134ffe2e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,c5a07f9a3601d63e,"# DecInfer 09 — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,5cad271f299cb9e5,"# ReglesDeDecision-01b — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
 
-**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
+**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
 
 > **Sources primaires** (archives privées, PDF hors Git) :
 > - Wei Dai (2023). *UDT shows that decision theory is more puzzling than ever*. AI Alignment Forum, 13 septembre 2023. `G:\Mon Drive\MyIA\IA\Bibliographie IA\Probabilistic\2023 - Dai - UDT shows that decision theory is more puzzling than ever.pdf`
 > - Mohajeri (2023). *Conditional causal decision theory reduces to evidential decision theory*. Analytic Philosophy, doi:10.1111/phib.12298. `G:\Mon Drive\MyIA\IA\Bibliographie IA\Probabilistic\2023 - Mohajeri - Conditional causal decision theory reduces to evidential decision theory.pdf`
 > - Tong Mu, Stephan Zheng, Alexander Trott (2022). *Solving Dynamic Principal-Agent Problems with a Rationally Inattentive Principal*. arXiv:2202.01691. `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperation, Institutions and LLM Agents\2022 - Mu Zheng Trott - Modeling Bounded Rationality in Multi-Agent Simulations.pdf`
 
-Le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) a montré, sur une chasse au cerf corrélée, que la décision causale (CDT) et la décision évidentielle (EDT) peuvent désigner des actions différentes. Ce notebook creuse cet écart. Il pose la même question à plusieurs théories de la décision : **que faut-il compter comme conséquence de mon choix, quand un autre agent ou la nature est corrélé à ce choix ?**
+Le notebook [GT-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) a montré, sur une chasse au cerf corrélée, que la décision causale (CDT) et la décision évidentielle (EDT) peuvent désigner des actions différentes. Ce notebook creuse cet écart. Il pose la même question à plusieurs théories de la décision : **que faut-il compter comme conséquence de mon choix, quand un autre agent ou la nature est corrélé à ce choix ?**
 
 | Théorie | Ce qu'elle évalue | Formule |
 |---|---|---|
@@ -12109,11 +12109,11 @@ Le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Pytho
 
 **Durée estimée** : 75 min.
 
-**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,c5a07f9a3601d63e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s0,markdown,fr,4a7c41fa37d1c70c,"## 0. Imports et constantes
+**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,5cad271f299cb9e5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s0,markdown,fr,4a7c41fa37d1c70c,"## 0. Imports et constantes
 
 Les calculs exacts utilisent `fractions.Fraction` : un seuil comme $1001/2000$ se vérifie alors par égalité, pas à une tolérance près. `dowhy.gcm` sert à ajuster un modèle causal sur des données simulées (section 2), `scipy.optimize` à contre-vérifier l'algorithme de Blahut-Arimoto (section 6). Toutes les graines sont fixées.",,,,,,,,4a7c41fa37d1c70c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-imports,code,fr,c8eb724535d92c5b,"import itertools
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-imports,code,fr,c8eb724535d92c5b,"import itertools
 import time
 from dataclasses import dataclass
 from fractions import Fraction as Fr
@@ -12139,7 +12139,7 @@ pd.set_option(""display.width"", 160)
 
 print(f""numpy {np.__version__} | scipy {scipy.__version__} | pandas {pd.__version__} | ""
       f""matplotlib {matplotlib.__version__} | networkx {nx.__version__} | dowhy {dowhy.__version__}"")",,,,,,,,c8eb724535d92c5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s1,markdown,fr,c34b542a5d1162b3,"## 1. Le problème de Newcomb
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s1,markdown,fr,c34b542a5d1162b3,"## 1. Le problème de Newcomb
 
 Deux boîtes sont posées devant vous. La boîte transparente contient $K = 1\,000$ dollars. La boîte opaque contient $M = 1\,000\,000$ dollars **si et seulement si** un prédicteur a prévu, la veille, que vous prendriez la boîte opaque seule. Le prédicteur a raison avec une probabilité $p$. Vous choisissez entre la boîte opaque seule et les deux boîtes (Nozick 1969).
 
@@ -12149,7 +12149,7 @@ Deux boîtes sont posées devant vous. La boîte transparente contient $K = 1\,0
 - **CDT** remarque que le contenu est fixé avant le choix : le geste ne peut plus le modifier. Quelle que soit la crédence $b$ que la boîte soit pleine, prendre les deux boîtes rapporte exactement $K$ de plus. C'est un argument de **dominance**, indépendant de $b$.
 
 La cellule suivante calcule $p^*$ en arithmétique exacte, vérifie la dominance CDT sur 101 crédences et trace les deux espérances d'EDT.",,,,,,,,c34b542a5d1162b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-seuil,code,fr,dd532783722b5b26,"M, K = 1_000_000, 1_000   # boîte opaque, boîte transparente (dollars)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-seuil,code,fr,dd532783722b5b26,"M, K = 1_000_000, 1_000   # boîte opaque, boîte transparente (dollars)
 
 
 def edt_newcomb(p):
@@ -12193,17 +12193,17 @@ ax.set_title(""Newcomb : EDT change d'avis en p*, CDT prend toujours deux boîte
 ax.legend()
 plt.tight_layout()
 plt.show()",,,,,,,,dd532783722b5b26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-seuil-lecture,markdown,fr,da5020fa745b8d46,"### Lecture — le seuil EDT à p* et l'écart constant de CDT
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-seuil-lecture,markdown,fr,da5020fa745b8d46,"### Lecture — le seuil EDT à p* et l'écart constant de CDT
 
 - Le seuil vaut exactement $p^* = 1001/2000 = 0.5005$ : EDT prend une seule boîte dès que le prédicteur fait **à peine mieux que le hasard**. Le rapport $M/K = 1000$ explique ce seuil si bas : un point de précision en plus déplace $20\,000$ dollars d'écart entre les deux espérances, alors que la boîte transparente n'en offre que $1\,000$.
 - Au seuil, les deux actes valent chacun $500\,500$ dollars ; à $p = 0.5$, EDT prend encore les deux boîtes, et dès $p = 0.51$ elle n'en prend plus qu'une.
 - CDT prend les deux boîtes pour les 101 crédences testées, avec un écart constant de $1\,000$ dollars. La colonne « choix CDT » ne dépend pas de $p$ : pour CDT, la précision du prédicteur ne change que la crédence $b$, et l'argument de dominance ne dépend pas de $b$.
 
 Les deux théories ne se disputent donc pas sur un calcul : elles partent du même modèle et ne posent pas la même question. EDT demande « quel choix est la meilleure nouvelle ? », CDT demande « quel choix produit le meilleur résultat, le monde étant ce qu'il est ? ».",,,,,,,,da5020fa745b8d46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s1-mc,markdown,fr,4c3474db693c47b7,"### « Why ain'cha rich? » en simulation
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s1-mc,markdown,fr,4c3474db693c47b7,"### « Why ain'cha rich? » en simulation
 
 L'argument classique en faveur d'une seule boîte (Lewis 1981 lui a donné ce nom pour le critiquer) est empirique : faites passer le test à beaucoup de monde, et ceux qui ne prennent qu'une boîte repartent plus riches. La cellule suivante simule 100 000 agents, moitié de chaque type, face à un prédicteur de précision $p$. Elle calcule aussi le **gain contrefactuel à contenu fixé** : ce qu'aurait obtenu chaque agent en changeant d'acte, la boîte opaque restant telle qu'elle a été remplie. C'est la quantité qui intéresse CDT.",,,,,,,,4c3474db693c47b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-mc,code,fr,f17d2bb1aa5bead1,"rng = np.random.default_rng(SEED)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-mc,code,fr,f17d2bb1aa5bead1,"rng = np.random.default_rng(SEED)
 N_AGENTS = 100_000
 lignes = []
 for p in [0.5, 0.5005, 0.6, 0.9, 0.99]:
@@ -12229,7 +12229,7 @@ for p in [0.5, 0.5005, 0.6, 0.9, 0.99]:
     })
 table_mc = pd.DataFrame(lignes)
 print(table_mc.to_string(index=False, float_format=lambda x: f""{x:,.0f}"" if abs(x) >= 10 else f""{x:.4f}""))",,,,,,,,f17d2bb1aa5bead1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-mc-lecture,markdown,fr,c33abf798ff051f0,"### Lecture — la richesse simulée des agents à une boîte
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-newcomb-mc-lecture,markdown,fr,c33abf798ff051f0,"### Lecture — la richesse simulée des agents à une boîte
 
 - Les moyennes simulées tombent à moins de quatre erreurs-types des espérances d'EDT pour les cinq précisions (les `assert` passent).
 - À $p = 0.99$, les agents à une boîte gagnent en moyenne $990\,547$ dollars et les autres $10\,527$ : l'écart observé ($980\,020$) est à moins de deux erreurs-types ($613$) de l'écart théorique ($979\,000$). C'est le « why ain'cha rich? » : le groupe qui suit EDT est incontestablement plus riche.
@@ -12237,7 +12237,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 - La dernière colonne vaut $+1\,000$ pour toutes les précisions : **chaque** agent à une boîte aurait gagné $1\,000$ dollars de plus en prenant les deux, sa boîte opaque restant telle qu'elle était. C'est la réponse de CDT : les riches ont été récompensés pour leur *type*, que le prédicteur a lu, pas pour leur *geste*. Lewis résume : le jeu est truqué en faveur des irrationnels.
 
 Les deux colonnes décrivent le même tirage. Elles répondent à deux questions différentes, et c'est exactement le désaccord entre EDT et CDT.",,,,,,,,c33abf798ff051f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex1,markdown,fr,204cc9aa17d942ee,"### Exercice 1 — Un prédicteur asymétrique
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex1,markdown,fr,204cc9aa17d942ee,"### Exercice 1 — Un prédicteur asymétrique
 
 Supposons que le prédicteur reconnaisse mieux un type que l'autre : il prédit correctement un agent à une boîte avec probabilité $p_1$, un agent à deux boîtes avec probabilité $p_2$.
 
@@ -12246,7 +12246,7 @@ Supposons que le prédicteur reconnaisse mieux un type que l'autre : il prédit 
 - **Étape 3** : vérifier que l'on retrouve $p^* = 0.5005$ sur la diagonale $p_1 = p_2$. Un prédicteur qui ne se trompe jamais sur les agents à deux boîtes ($p_2 = 1$) suffit-il à faire prendre une boîte à EDT quel que soit $p_1$ ?
 
 *Indice* : seule la probabilité que la boîte opaque soit pleine **sachant l'acte** entre dans le calcul d'EDT. Et CDT change-t-elle d'avis ?",,,,,,,,204cc9aa17d942ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex1-code,code,fr,c1c46dd5bfbfd714,"# Exercice 1 : frontière EDT pour un prédicteur asymétrique.
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex1-code,code,fr,c1c46dd5bfbfd714,"# Exercice 1 : frontière EDT pour un prédicteur asymétrique.
 # TODO étudiant : écrire les deux espérances en fonction de (p1, p2),
 # puis tracer la frontière sur une grille de [0.4, 1]^2.
 
@@ -12254,7 +12254,7 @@ esperances_asymetriques = None  # TODO étudiant : fonction (p1, p2) -> dict des
 frontiere = None  # TODO étudiant : p2 en fonction de p1 sur la frontière
 
 print(""Exercice 1 à compléter : frontière EDT d'un prédicteur asymétrique."")",,,,,,,,c1c46dd5bfbfd714,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s2,markdown,fr,56b544c772088c43,"## 2. La lésion de Fisher : quand EDT se trompe
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s2,markdown,fr,56b544c772088c43,"## 2. La lésion de Fisher : quand EDT se trompe
 
 Newcomb semble donner raison à EDT. Le cas imaginé par Fisher (1958) pour défendre le tabac va dans l'autre sens. Supposons qu'un gène $G$ provoque à la fois l'envie de fumer et le cancer, et que fumer ne cause **rien** d'autre que du plaisir. Fumer reste corrélé au cancer, mais arrêter ne protège de rien.
 
@@ -12270,7 +12270,7 @@ Fumer ajoute toujours 1 : c'est la dominance, cette fois du côté de l'intuitio
 $$G \sim \mathcal{B}(2/5), \qquad P(S = 1 \mid G = 1) = 3/4, \quad P(S = 1 \mid G = 0) = 1/3, \qquad C = G .$$
 
 Le cancer $C$ ne dépend que du gène. La cellule calcule en fractions exactes ce que valent les deux actes pour EDT, qui conditionne sur l'acte, et pour CDT, qui intervient avec $\mathrm{do}(S = s)$ et laisse donc $G$ à sa loi a priori.",,,,,,,,56b544c772088c43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-exact,code,fr,bd424d1b1b9f308f,"PG = Fr(2, 5)                               # P(G = 1)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-exact,code,fr,bd424d1b1b9f308f,"PG = Fr(2, 5)                               # P(G = 1)
 PS_G = {1: Fr(3, 4), 0: Fr(1, 3)}           # P(fumer | G)
 VAL_FISHER = {(""S"", 1): 1, (""S"", 0): 11, (""Q"", 1): 0, (""Q"", 0): 10}   # (acte, cancer) -> valeur
 
@@ -12292,19 +12292,19 @@ assert cdt_fisher == {""fumer"": 7, ""arrêter"": 6}
 print(f""P(fumer) = {p_fumer}   P(cancer | fumer) = {p_c_S}   P(cancer | arrêter) = {p_c_Q}   P(cancer | do(.)) = {PG}"")
 print(f""EDT : fumer {edt_fisher['fumer']}, arrêter {edt_fisher['arrêter']}  -> {max(edt_fisher, key=edt_fisher.get)}"")
 print(f""CDT : fumer {cdt_fisher['fumer']}, arrêter {cdt_fisher['arrêter']}  -> {max(cdt_fisher, key=cdt_fisher.get)}"")",,,,,,,,bd424d1b1b9f308f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-exact-lecture,markdown,fr,10325799e681e760,"### Lecture — Fisher : EDT arrête, CDT fume
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-exact-lecture,markdown,fr,10325799e681e760,"### Lecture — Fisher : EDT arrête, CDT fume
 
 - Le modèle reproduit exactement les deux corrélations de l'article : $P(\text{cancer} \mid \text{fumer}) = 3/5$ et $P(\text{cancer} \mid \text{arrêter}) = 1/5$, pour une proportion de fumeurs de $1/2$.
 - **EDT recommande d'arrêter** ($8 > 5$). Arrêter est une bonne nouvelle : c'est un indice que l'on n'a pas le gène. Mais la décision ne change pas le gène.
 - **CDT recommande de fumer** ($7 > 6$). Sous $\mathrm{do}(S)$, le risque de cancer reste $2/5$ quel que soit l'acte, et fumer ajoute exactement 1.
 
 Newcomb et Fisher ont la même structure : un facteur caché, fixé avant la décision, corrélé à l'acte. Pourtant l'intuition commune prend une boîte dans Newcomb et fume dans Fisher. Aucune des deux théories classiques ne suit l'intuition sur les deux problèmes à la fois : c'est l'observation qui motive la section 4.",,,,,,,,10325799e681e760,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s2-gcm,markdown,fr,d3810692ff6e4e55,"### Recoupement par un modèle causal ajusté (`dowhy.gcm`)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s2-gcm,markdown,fr,d3810692ff6e4e55,"### Recoupement par un modèle causal ajusté (`dowhy.gcm`)
 
 Le calcul exact suppose le modèle connu. La cellule suivante part au contraire de **données** : 20 000 individus tirés du SCM, avec les colonnes $G$, $S$ et $C$. `dowhy.gcm` ajuste un mécanisme par nœud sur le graphe $G \to S$, $G \to C$, puis simule l'intervention $\mathrm{do}(S = s)$.
 
 Pour montrer que le verdict vient du graphe et non des données, on ajuste aussi un **graphe naïf** $S \to C$ sur les mêmes lignes, sans la colonne $G$ : c'est ce que ferait un analyste qui croit que fumer cause le cancer.",,,,,,,,d3810692ff6e4e55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-gcm,code,fr,3145b29a4a515e70,"t0 = time.time()
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-gcm,code,fr,3145b29a4a515e70,"t0 = time.time()
 rng = np.random.default_rng(SEED)
 N_OBS = 20_000
 g = (rng.random(N_OBS) < float(PG)).astype(int)
@@ -12347,19 +12347,19 @@ assert abs(do_naif[""1""] - 0.6) < 0.02 and abs(do_naif[""0""] - 0.2) < 0.02
 assert cdt_estime[""fumer""] > cdt_estime[""arrêter""] and cdt_naif[""fumer""] < cdt_naif[""arrêter""]
 print(f""mécanismes : {', '.join(f'{n}: {type(scm_fisher.causal_mechanism(n)).__name__}' for n in ('G', 'S', 'C'))}""
       f""   ({time.time() - t0:.1f} s)"")",,,,,,,,3145b29a4a515e70,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-gcm-lecture,markdown,fr,7d85b98000204146,"### Lecture — le recoupement causal, bon graphe contre graphe naïf
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-gcm-lecture,markdown,fr,7d85b98000204146,"### Lecture — le recoupement causal, bon graphe contre graphe naïf
 
 - Sur les données, $P(\text{cancer} \mid \text{fumer})$ et $P(\text{cancer} \mid \text{arrêter})$ retrouvent $0.6$ et $0.2$ à la précision d'échantillonnage.
 - Avec le bon graphe, l'intervention $\mathrm{do}(S = s)$ ramène le risque à environ $0.4$ pour les deux actes, c'est-à-dire à $P(G = 1)$ : le modèle ajusté a appris que $S$ n'a pas d'arête vers $C$. Les valeurs CDT estimées sont proches de $7$ et $6$, et CDT fume.
 - Avec le graphe naïf, les **mêmes lignes** donnent $\mathrm{do}(S = s) \approx P(\text{cancer} \mid S = s)$ : sans variable de confusion dans le graphe, l'intervention se confond avec le conditionnement, et « CDT » recommande d'arrêter comme EDT.
 
 Aucune quantité calculée sur les données seules ne sépare les deux lectures. La différence entre EDT et CDT n'est pas une question d'estimation : c'est une hypothèse causale, que l'agent doit apporter.",,,,,,,,7d85b98000204146,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s2-tickle,markdown,fr,66a448025bbec902,"### La défense par le chatouillement (Eells 1982)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s2-tickle,markdown,fr,66a448025bbec902,"### La défense par le chatouillement (Eells 1982)
 
 Les défenseurs d'EDT répondent qu'un agent réel **sent** son envie de fumer avant de décider. Si le gène n'agit sur le choix qu'à travers cette envie $U$, alors, une fois l'envie observée, l'acte n'apporte plus aucune information sur le gène : $U$ fait écran entre $S$ et $G$.
 
 On raffine le SCM en $G \to U \to S$, avec $P(U = 1 \mid G = 1) = 9/10$ et $P(U = 1 \mid G = 0) = 1/5$. Les probabilités $P(S \mid U)$ sont choisies pour que la loi de $S$ sachant $G$ reste exactement celle du modèle précédent : un agent qui n'écoute pas son envie voit donc les mêmes corrélations qu'avant.",,,,,,,,66a448025bbec902,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-tickle,code,fr,9a79811e85591a95,"PU_G = {1: Fr(9, 10), 0: Fr(1, 5)}          # P(envie | G)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-tickle,code,fr,9a79811e85591a95,"PU_G = {1: Fr(9, 10), 0: Fr(1, 5)}          # P(envie | G)
 PS_U = {1: Fr(17, 21), 0: Fr(3, 14)}        # P(fumer | envie)
 for gv in (0, 1):
     assert PU_G[gv] * PS_U[1] + (1 - PU_G[gv]) * PS_U[0] == PS_G[gv]   # même loi de S sachant G
@@ -12395,14 +12395,14 @@ p_u1 = PG * PU_G[1] + (1 - PG) * PU_G[0]
 gain_fumeur_informe = p_u1 * valeur(""S"", p_g1_sachant(u=1)) + (1 - p_u1) * valeur(""S"", p_g1_sachant(u=0))
 print(f""\nSans observer l'envie : EDT fumer {valeur('S', p_g1_sachant(s=1))}, arrêter {valeur('Q', p_g1_sachant(s=0))}"")
 print(f""Agent qui observe son envie puis fume : gain espéré {gain_fumeur_informe}"")",,,,,,,,9a79811e85591a95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-tickle-lecture,markdown,fr,0053bf52098816c9,"### Lecture — Eells : observer l'envie aligne EDT sur CDT
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-fisher-tickle-lecture,markdown,fr,0053bf52098816c9,"### Lecture — Eells : observer l'envie aligne EDT sur CDT
 
 - Sans observer l'envie, EDT retrouve $5$ contre $8$ et arrête : le modèle raffiné contient bien les mêmes corrélations.
 - Une fois l'envie observée, $P(G = 1 \mid U, S) = P(G = 1 \mid U)$ : l'acte ne dit plus rien du gène. EDT et CDT calculent alors **les mêmes nombres** ($7/2$ contre $5/2$ avec l'envie, $133/13$ contre $120/13$ sans), et fumer gagne toujours d'exactement 1.
 - Un agent qui observe son envie puis fume obtient en moyenne $7$, la valeur de CDT.
 
 La défense marche, mais elle a un prix : elle suppose que tout ce par quoi le facteur caché agit sur le choix est **visible par l'agent** avant qu'il décide. Dans Newcomb, le prédicteur lit justement ce que l'agent ne peut pas observer de lui-même : son algorithme de décision. La section 4 pose la question à ce niveau-là.",,,,,,,,0053bf52098816c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s3,markdown,fr,d9289370a5756307,"## 3. La CCDT d'Edgington se ramène à EDT (Mohajeri 2023)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s3,markdown,fr,d9289370a5756307,"## 3. La CCDT d'Edgington se ramène à EDT (Mohajeri 2023)
 
 Edgington (2011) propose une voie médiane, la décision causale conditionnelle (CCDT). La valeur d'un acte y pondère chaque conséquence $C_i$ par la probabilité, **conditionnelle à l'acte**, que l'acte *cause* cette conséquence :
 
@@ -12416,7 +12416,7 @@ Pour le vérifier sans le postuler, la cellule suivante code la relation « $A \
 - **grossière** : la durée de vie seule.
 
 Le même évaluateur est ensuite appliqué au problème de Newcomb, avec des conséquences (contenu de la boîte opaque, boîtes prises).",,,,,,,,d9289370a5756307,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ccdt,code,fr,c1f16a1b4c1e2343,"def ccdt(probleme, acte, grain):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ccdt,code,fr,c1f16a1b4c1e2343,"def ccdt(probleme, acte, grain):
     # exv(A) = somme_i p((A -> C_i) | A) v(C_i), avec A -> C par dépendance contrefactuelle.
     autre = [a for a in probleme[""actes""] if a != acte][0]
     poids = {}
@@ -12460,20 +12460,20 @@ for nom, pb in ((""Fisher"", FISHER), (""Newcomb (p = 0.99, en milliers)"", NEWC
         detail = "", "".join(f""{c}: {p}"" for c, p in poids_fin.items())
         print(f""  {acte:9s} fine : CCDT = {str(v_fin):>9s} = EDT   poids {{{detail}}}"")
         print(f""  {'':9s} grossière : somme des poids = {sum(poids_gros.values())}, CCDT = {v_gros}"")",,,,,,,,c1f16a1b4c1e2343,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ccdt-lecture,markdown,fr,30457733388206e1,"### Lecture — la CCDT égale EDT en description fine
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ccdt-lecture,markdown,fr,30457733388206e1,"### Lecture — la CCDT égale EDT en description fine
 
 - **Description fine** : les poids de la CCDT valent exactement $P(C_i \mid A)$ ($3/5$ et $2/5$ pour fumer, $1/5$ et $4/5$ pour arrêter). La CCDT vaut donc $5$ pour fumer et $8$ pour arrêter, **égale à EDT à la fraction près**, et recommande d'arrêter. Sur Newcomb, elle prend une seule boîte ($990$ contre $11$ milliers de dollars), comme EDT. C'est l'équation (8)-(9) de Mohajeri, obtenue ici par le test contrefactuel et non posée à la main.
 - **Description grossière** : la durée de vie ne dépend jamais de l'acte, donc aucune conséquence n'est « causée » par l'acte. Tous les poids sont nuls, leur somme vaut $0$ et la formule rend $0$ pour chaque acte : la CCDT ne dit plus rien. Pour Newcomb, le contenu de la boîte opaque ne dépend pas non plus du geste, et l'on retombe sur le même vide.
 
 Autrement dit, la CCDT n'a que deux régimes : conséquences assez fines pour contenir l'acte, et elle coïncide avec EDT ; conséquences trop grossières, et elle n'est pas définie. Aucun des deux ne produit le verdict causaliste.",,,,,,,,30457733388206e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s3-edgington,markdown,fr,15a2bdaa947ce4e3,"### D'où venait le « fumer » d'Edgington ?
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s3-edgington,markdown,fr,15a2bdaa947ce4e3,"### D'où venait le « fumer » d'Edgington ?
 
 Edgington obtient $11$ contre $0$ en pondérant chaque acte par la relation causale entre l'acte et **une composante** de la conséquence (la durée de vie), puis en attribuant la valeur de la conséquence complète. Avec $p((A \to x) \mid A) = 0$ pour toute composante $x$ de durée de vie, sa formule devient
 
 $$\mathrm{exv}_{A \to x}(A) = p((A \to x) \mid A)\, v(x \,\&\, j_A) + \big(1 - p((A \to x) \mid A)\big)\, v(\bar{x} \,\&\, j_A) = v(\bar{x} \,\&\, j_A),$$
 
 où $j_A$ est la composante « plaisir » propre à l'acte. Mohajeri remarque que le résultat dépend de la composante $x$ choisie : ses équations (14) et (16), et sa note 7 pour l'acte « arrêter ». La cellule énumère les quatre choix possibles.",,,,,,,,15a2bdaa947ce4e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-edgington,code,fr,9373b2cafccdcf42,"def edgington(acte, composante):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-edgington,code,fr,9373b2cafccdcf42,"def edgington(acte, composante):
     # Edgington (2011) : poids p((A -> x) | A) = 0 sur une composante de durée de vie.
     plaisir = ""plaisir"" if acte == ""fumer"" else ""sans""
     autre_vie = ""longue"" if composante == ""courte"" else ""courte""
@@ -12496,13 +12496,13 @@ table_edg = pd.DataFrame(lignes)
 print(table_edg.to_string(index=False))
 assert table_edg[[""exv(fumer)"", ""exv(arrêter)""]].values.tolist() == [[11, 0], [1, 0], [11, 10], [1, 10]]
 assert table_edg[""verdict""].tolist() == [""fumer"", ""fumer"", ""fumer"", ""arrêter""]",,,,,,,,9373b2cafccdcf42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-edgington-lecture,markdown,fr,d97f7aebee11bac3,"### Lecture — le verdict d'Edgington dépend de la composante choisie
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-edgington-lecture,markdown,fr,d97f7aebee11bac3,"### Lecture — le verdict d'Edgington dépend de la composante choisie
 
 - La première ligne est le calcul d'Edgington, équations (10) et (11) de Mohajeri : composante « vie courte » pour fumer, « vie longue » pour arrêter, d'où $11$ contre $0$ et le verdict « fumer ».
 - Choisir « vie longue » pour fumer (équation 16) fait tomber fumer à $1$ ; choisir « vie courte » pour arrêter (note 7) fait monter arrêter à $10$. Chaque changement isolé laisse le verdict à « fumer », mais les deux ensemble donnent $1$ contre $10$ et le verdict « arrêter », comme le note Mohajeri.
 
 Le verdict dépend donc d'un choix de composante que la théorie ne fixe pas. En réalité, la formule n'évalue même plus la relation causale : elle rend la valeur de la conséquence **opposée** à la composante choisie. Ajoutée au calcul contrefactuel de la cellule précédente, c'est la conclusion de Mohajeri : bien appliquée, la CCDT est EDT ; appliquée comme Edgington, elle n'est pas une théorie bien définie.",,,,,,,,d97f7aebee11bac3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s4,markdown,fr,dafbd1f2e2f12315,"## 4. UDT : choisir une politique plutôt qu'un acte
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s4,markdown,fr,dafbd1f2e2f12315,"## 4. UDT : choisir une politique plutôt qu'un acte
 
 Les sections 1 et 2 laissent un malaise : EDT prend une boîte et arrête de fumer, CDT fume et prend deux boîtes, alors que l'intuition courante prend une boîte **et** fume. La théorie de la décision sans mise à jour (UDT, Wei Dai 2009), et sa variante FDT (Yudkowsky et Soares 2017), déplacent la question. L'agent ne choisit plus un acte après avoir observé le monde : il choisit **une politique** $\pi$, qui associe une action à chaque observation possible, et l'évalue **avant** toute observation.
 
@@ -12518,7 +12518,7 @@ Le cadre générique ci-dessous formalise un problème par cinq ingrédients : l
 - **UDT** : $\arg\max_\pi V(\pi)$, où $V(\pi)$ est le gain moyen quand le monde, prédicteur compris, réagit à $\pi$.
 
 Le prédicteur se trompe avec une probabilité $\varepsilon = 0.01$ : sans ce bruit, certaines observations auraient une probabilité nulle et EDT devrait conditionner sur un événement impossible.",,,,,,,,dafbd1f2e2f12315,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-cadre,code,fr,c2fbee646c523596,"EPS = 0.01   # erreur du prédicteur
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-cadre,code,fr,c2fbee646c523596,"EPS = 0.01   # erreur du prédicteur
 
 
 @dataclass
@@ -12592,7 +12592,7 @@ def uniforme(n):
 
 
 print(""Cadre prêt : EDT et CDT décident au point d'observation, UDT choisit une politique ex ante."")",,,,,,,,c2fbee646c523596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s4-problemes,markdown,fr,7d714b719c7ffebd,"### Six problèmes, un seul cadre
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s4-problemes,markdown,fr,7d714b719c7ffebd,"### Six problèmes, un seul cadre
 
 | Problème | Ce qui est caché | Ce qui le détermine | Observation |
 |---|---|---|---|
@@ -12604,7 +12604,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 | **Auto-stoppeur de Parfit** | être sauvé ou non | le conducteur prédit si l'on paiera en ville | on est en ville |
 
 Les gains sont en milliers de dollars pour Newcomb. Dans le *counterfactual mugging* (Nesov 2009), un parieur honnête lance une pièce : sur pile, il demande $100$ ; sur face, il donne $10\,000$ si et seulement s'il prédit que l'agent aurait payé sur pile. Dans l'auto-stoppeur de Parfit, un conducteur ne vous sauve du désert (mort $= -1\,000$) que s'il prédit que vous lui paierez $1$ une fois arrivé en ville.",,,,,,,,7d714b719c7ffebd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-problemes,code,fr,2bc22e2e3d67f5cf,"GROS, PETIT = 1000.0, 1.0            # Newcomb en milliers de dollars
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-problemes,code,fr,2bc22e2e3d67f5cf,"GROS, PETIT = 1000.0, 1.0            # Newcomb en milliers de dollars
 T, R, P, S = 5, 3, 1, 0              # dilemme du prisonnier
 MATRICE_PD = {(""C"", ""C""): R, (""C"", ""D""): S, (""D"", ""C""): T, (""D"", ""D""): P}
 
@@ -12669,7 +12669,7 @@ assert list(manque.index[manque[""CDT valeur""] > 1e-6]) == [
     ""Newcomb"", ""PD contre un jumeau"", ""Newcomb transparent"", ""Counterfactual mugging"", ""Auto-stoppeur de Parfit""]
 print(f""\nEDT s'écarte de la politique optimale sur {(manque['EDT valeur'] > 1e-6).sum()} problèmes, ""
       f""CDT sur {(manque['CDT valeur'] > 1e-6).sum()}."")",,,,,,,,2bc22e2e3d67f5cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-problemes-lecture,markdown,fr,1c41a47716f655fc,"### Lecture — six problèmes, trois familles de verdicts
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-problemes-lecture,markdown,fr,1c41a47716f655fc,"### Lecture — six problèmes, trois familles de verdicts
 
 - **Newcomb et jumeau** : EDT et UDT prennent une boîte et coopèrent, CDT prend deux boîtes et fait défection. Le prédicteur et le jumeau **calculent la politique** : les deux théories qui tiennent compte de cette dépendance gagnent environ $990$ milliers de dollars et $2.97$, contre $11$ et $1.04$ pour CDT.
 - **Fisher** : CDT et UDT fument ($7$), EDT arrête ($6$). Le gène ne dépend pas de la politique choisie : UDT l'ignore comme CDT. C'est le couple de verdicts que l'intuition courante réclamait à la fin de la section 2.
@@ -12677,7 +12677,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 - Au total, EDT s'écarte de la politique optimale sur 4 problèmes sur 6, CDT sur 5 sur 6.
 
 **Ce tableau n'est pas un arbitrage neutre.** La colonne « valeur » est exactement le critère qu'UDT maximise : UDT ne peut pas y perdre, par construction. Un partisan de CDT contesterait la métrique elle-même, comme la dernière colonne de la simulation de la section 1. Le tableau sert à **localiser** où et pourquoi EDT et CDT s'écartent de la meilleure politique ex ante : EDT là où la corrélation est une cause commune ou où l'observation a déjà tout révélé, CDT partout où un prédicteur lit la politique.",,,,,,,,1c41a47716f655fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-heatmap,code,fr,5f5038ece7e1f580,"matrice = pd.DataFrame(ecarts).T[[""EDT"", ""CDT"", ""UDT""]]
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-heatmap,code,fr,5f5038ece7e1f580,"matrice = pd.DataFrame(ecarts).T[[""EDT"", ""CDT"", ""UDT""]]
 fig, ax = plt.subplots(figsize=(7.5, 4.2))
 im = ax.imshow(matrice.values, cmap=""Reds"", vmin=0, vmax=1, aspect=""auto"")
 ax.set_xticks(range(3), matrice.columns)
@@ -12691,14 +12691,14 @@ ax.set_title(""Écart à la meilleure politique ex ante, normalisé par (meilleu
 plt.tight_layout()
 plt.show()
 print(matrice.round(3).to_string())",,,,,,,,5f5038ece7e1f580,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-heatmap-lecture,markdown,fr,dd95775247f4c453,"### Lecture — les pertes normalisées : se tromper, c'est choisir la pire politique
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-heatmap-lecture,markdown,fr,dd95775247f4c453,"### Lecture — les pertes normalisées : se tromper, c'est choisir la pire politique
 
 Chaque case rapporte la perte d'une théorie à l'écart entre la meilleure et la pire politique du problème : $0$ signifie « politique optimale », $1$ « pire politique possible ». L'échelle rend comparables des problèmes dont l'écart entre meilleure et pire politique va de $1$ (Fisher) à $4\,850$ (mugging).
 
 - La colonne CDT vaut $1$ partout sauf sur Fisher. La colonne EDT vaut $1$ sur Fisher, le mugging et Parfit, et $0.999$ sur le Newcomb transparent.
 - Quand une théorie se trompe ici, elle ne se trompe pas un peu : elle choisit la pire politique disponible. Le $0.999$ du Newcomb transparent vient de ce qu'il existe, parmi ses quatre politiques, une politique à peine pire que « deux boîtes partout » : prendre deux boîtes quand la boîte est pleine et une seule quand elle est vide.
 - La colonne UDT est nulle par construction, comme expliqué ci-dessus.",,,,,,,,dd95775247f4c453,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-cout-ex-post,code,fr,d081740538432127,"lignes = []
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-cout-ex-post,code,fr,d081740538432127,"lignes = []
 for pb in PROBLEMES:
     pol_udt = udt(pb)
     for o in pb.observations:
@@ -12720,14 +12720,14 @@ print(f""\nMugging, avant le lancer de la pièce : s'engager à payer vaut {enga
 assert cout[""coût ex post""].round(6).tolist() == [1.0, 1.5, 1.0, 100.0, 1.0]
 assert ""Fisher"" not in cout[""problème""].tolist()
 assert engagement[""payer""] > engagement[""refuser""]",,,,,,,,d081740538432127,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-cout-ex-post-lecture,markdown,fr,a159e26394f03a88,"### Lecture — le prix local de la cohérence d'UDT
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-cout-ex-post-lecture,markdown,fr,a159e26394f03a88,"### Lecture — le prix local de la cohérence d'UDT
 
 UDT n'est pas gratuit. Une fois l'observation faite et l'état caché fixé, son action est **localement** moins bonne dans cinq des six problèmes. Le coût va d'un millier de dollars laissé sur la table dans les deux Newcomb à $100$ payés pour rien après pile. Contre le jumeau, la défection rapporterait $T - R = 2$ s'il coopère et $P - S = 1$ s'il fait défection, soit $1.5$ sous une crédence de moitié-moitié. Enfin, l'auto-stoppeur paie $1$ au conducteur alors qu'il est déjà sauvé. Fisher n'apparaît pas : UDT y fume, comme CDT, et ne paie rien.
 
 Chacune de ces pertes est le prix d'une **cohérence dans le temps** : l'agent exécute la politique qu'il aurait voulu adopter avant de savoir.
 
 La dernière ligne montre pourquoi même un agent CDT devrait trouver cela raisonnable. Avant le lancer, s'engager à payer vaut $4\,900$ et s'engager à refuser $50$ : un agent CDT capable de se lier les mains **avant** la pièce choisirait de payer. CDT recommande donc de devenir autre chose que CDT dès qu'il en a l'occasion. C'est ce défaut de stabilité réflexive qui a motivé UDT.",,,,,,,,a159e26394f03a88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex2,markdown,fr,15b1af54d82c4464,"### Exercice 2 — Le chantage XOR (Yudkowsky et Soares 2017)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex2,markdown,fr,15b1af54d82c4464,"### Exercice 2 — Le chantage XOR (Yudkowsky et Soares 2017)
 
 Une rumeur dit que votre maison est infestée de termites, ce qui coûterait $1\,000\,000$ de dollars. Vous ignorez si elle est vraie ; a priori, la probabilité est $\rho = 0.01$. Un prédicteur honnête, qui sait la vérité, vous envoie une lettre **si et seulement si exactement une** des deux propositions suivantes est vraie : (i) la rumeur est fausse **et** vous paierez $1\,000$ dollars en recevant la lettre ; (ii) la rumeur est vraie **et** vous ne paierez pas.
 
@@ -12736,7 +12736,7 @@ Une rumeur dit que votre maison est infestée de termites, ce qui coûterait $1\
 - **Étape 3** : expliquer le verdict d'EDT. Le paiement change-t-il quelque chose aux termites ? Qu'est-ce qu'il change à la probabilité d'avoir reçu la lettre ?
 
 *Indice* : on attend qu'EDT paie et que CDT et UDT refusent. Ce problème sépare UDT d'EDT dans le sens inverse de Fisher : ici, la corrélation passe par le prédicteur, mais payer ne modifie que **la lettre**, pas l'état qui coûte cher.",,,,,,,,15b1af54d82c4464,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex2-code,code,fr,b72d53e85f27c7ab,"# Exercice 2 : chantage XOR dans le cadre générique.
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex2-code,code,fr,b72d53e85f27c7ab,"# Exercice 2 : chantage XOR dans le cadre générique.
 # TODO étudiant : définir aleas, type_prior, cache, observe et gain,
 # puis appeler politique_de(edt, ...), politique_de(cdt, ...) et udt(...).
 
@@ -12744,7 +12744,7 @@ RHO = 0.01
 chantage_xor = None  # TODO étudiant : instance de Probleme
 
 print(""Exercice 2 à compléter : chantage XOR (EDT paie, CDT et UDT refusent)."")",,,,,,,,b72d53e85f27c7ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s5,markdown,fr,8469f8d34a456d32,"## 5. 2TDT-1CDT : quand une minorité CDT profite de la coopération UDT
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s5,markdown,fr,8469f8d34a456d32,"## 5. 2TDT-1CDT : quand une minorité CDT profite de la coopération UDT
 
 La section 4 donne l'avantage à UDT problème par problème. Wei Dai (2023) retourne l'argument avec son quatrième problème ouvert :
 
@@ -12767,7 +12767,7 @@ Trois seuils s'en déduisent :
 - **Invasion** : un CDT rare ($f \to 0$) gagne plus qu'un UDT ssi $qP + (1-q)T > R$, c'est-à-dire ssi $q < q^* = \dfrac{T-R}{T-P}$.
 - **Bascule d'UDT** : coopérer par défaut ne vaut plus que la défection systématique (gain $P$) quand $\pi_{\text{UDT}}(f) < P$, c'est-à-dire au-delà de $f_{\text{bascule}} = \dfrac{R-P}{R - qP - (1-q)S}$. Au-delà, tout le monde fait défection et gagne $P$.
 - **Point intérieur** : les deux gains s'égalisent en $f^* = \dfrac{a}{a+b}$, avec $a = R - qP - (1-q)T$ et $b = (1-q)(P-S)$. Il n'existe que si $a > 0$, c'est-à-dire si $q > q^*$.",,,,,,,,8469f8d34a456d32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-forme,code,fr,7fbd48b0e8bdda4d,"T2, R2, P2, S2 = (Fr(x) for x in (5, 3, 1, 0))
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-forme,code,fr,7fbd48b0e8bdda4d,"T2, R2, P2, S2 = (Fr(x) for x in (5, 3, 1, 0))
 
 
 def gains_2tdt(f, q, T=T2, R=R2, P=P2, S=S2):
@@ -12804,7 +12804,7 @@ for q in (Fr(3, 5), Fr(3, 4), Fr(9, 10)):
     _, f_b, f_s = seuils_2tdt(q)
     u, c = gains_2tdt(f_s, q)
     assert u == c and f_s < f_b",,,,,,,,7fbd48b0e8bdda4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-forme-lecture,markdown,fr,f33a4dcf0c73a599,"### Lecture — le puzzle de Dai exact à q nul, renversé dès q > 1/2
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-forme-lecture,markdown,fr,f33a4dcf0c73a599,"### Lecture — le puzzle de Dai exact à q nul, renversé dès q > 1/2
 
 - **Le puzzle de Dai est exact** : à $q = 0$, un CDT rare gagne $T = 5$ contre $R = 3$ pour un UDT. Dans une population qui coopère, faire défection sans être reconnu rapporte la tentation à chaque rencontre.
 - **Il suffit d'une détection partielle pour le renverser** : dès que $q > q^* = 1/2$, le CDT rare gagne moins que $3$ ($2$ à $q = 3/4$, $1.4$ à $q = 9/10$). Le seuil ne dépend que de $T$, $R$ et $P$, pas de $S$.
@@ -12812,12 +12812,12 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 - **Au-delà de $q^*$, deux régimes coexistent** : sous $f^*$ ($1/2$, $4/5$ puis $16/17$ selon $q$), les UDT gagnent plus et les CDT reculent ; au-dessus, les CDT gagnent plus. Le point $f^*$ reste toujours sous $f_{\text{bascule}}$, ce qui laisse une bande où les CDT progressent encore.
 
 La colonne $q = 1/2$ est le cas limite : un CDT rare gagne exactement $R$, ni plus ni moins qu'un UDT.",,,,,,,,f33a4dcf0c73a599,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s5-agents,markdown,fr,1d9478053c0a5a29,"### Vérification par simulation d'agents
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s5-agents,markdown,fr,1d9478053c0a5a29,"### Vérification par simulation d'agents
 
 Les formules supposent une population infinie et des appariements indépendants. La cellule suivante simule une population finie de $2\,000$ agents, dont $10\,\%$ de CDT. À chaque tour, les agents sont appariés au hasard ; un agent UDT face à un CDT le reconnaît avec la probabilité $q$. Le gain moyen de chaque type est comparé à la forme fermée, avec une erreur-type calculée sur les rencontres.
 
 Dans une population finie, un agent UDT rencontre un CDT avec la probabilité $fN/(N-1)$ et non $f$ exactement. L'écart est de l'ordre de $5 \cdot 10^{-5}$ : il reste bien en dessous de l'erreur-type.",,,,,,,,1d9478053c0a5a29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-agents,code,fr,6dbcbf073e5b4f04,"def simule_2tdt(n_agents, f, q, tours, rng):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-agents,code,fr,6dbcbf073e5b4f04,"def simule_2tdt(n_agents, f, q, tours, rng):
     n_cdt = int(round(f * n_agents))
     est_cdt = np.zeros(n_agents, dtype=bool)
     est_cdt[:n_cdt] = True
@@ -12855,7 +12855,7 @@ for q in (0.0, 0.75):
 simu = pd.DataFrame(lignes)
 print(simu.to_string(index=False))
 print(f""({time.perf_counter() - t0:.1f} s)"")",,,,,,,,6dbcbf073e5b4f04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-agents-lecture,markdown,fr,fee73322af32ad36,"### Lecture — la simulation confirme les formes fermées du puzzle
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-agents-lecture,markdown,fr,fee73322af32ad36,"### Lecture — la simulation confirme les formes fermées du puzzle
 
 Les quatre moyennes simulées tombent à moins de trois erreurs-types de la forme fermée. Avec $10\,\%$ de CDT :
 
@@ -12863,14 +12863,14 @@ Les quatre moyennes simulées tombent à moins de trois erreurs-types de la form
 - à $q = 0.75$, les CDT tombent à $0.9 \times (0.75 + 0.25 \times 5) + 0.1 = 1.9$, sous les $2.775$ des UDT.
 
 L'erreur-type des CDT est quatre fois (à $q = 0$) puis sept fois (à $q = 0.75$) plus grande que celle des UDT. Ils sont neuf fois moins nombreux, ce qui la multiplie déjà par trois, et leurs gains varient davantage, de $1$ à $5$.",,,,,,,,fee73322af32ad36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s5-dynamique,markdown,fr,3a05f512e81ff611,"### Dynamique du réplicateur : qui envahit qui ?
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s5-dynamique,markdown,fr,3a05f512e81ff611,"### Dynamique du réplicateur : qui envahit qui ?
 
 Si les stratégies se reproduisent en proportion de leur gain, la fraction de CDT suit la dynamique du réplicateur
 
 $$\dot f = f(1-f)\,\big(\pi_{\text{CDT}}(f) - \pi_{\text{UDT}}(f)\big) = f(1-f)\,\big(f\,b - (1-f)\,a\big).$$
 
 Au-delà de $f_{\text{bascule}}$, les UDT cessent de coopérer et tout le monde gagne $P$ : la dynamique s'arrête. La figure de gauche trace le diagramme des phases en $(q, f)$, celle de droite des trajectoires à $q = 0.25$ et à $q = 0.75$, intégrées par la méthode d'Euler.",,,,,,,,3a05f512e81ff611,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-dynamique,code,fr,8073f62d7cfa6106,"def derive_f(f, q, T=5, R=3, P=1, S=0):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-dynamique,code,fr,8073f62d7cfa6106,"def derive_f(f, q, T=5, R=3, P=1, S=0):
     f_b = (R - P) / (R - q * P - (1 - q) * S)
     if f >= f_b:
         return 0.0   # tout le monde fait défection et gagne P
@@ -12927,7 +12927,7 @@ f_b_025, f_b_075 = (float(seuils_2tdt(q)[1]) for q in (Fr(1, 4), Fr(3, 4)))
 assert all(abs(finales[(0.25, f0)] - f_b_025) < 0.005 for f0 in DEPARTS[0.25])
 assert finales[(0.75, 0.02)] < 1e-3 and finales[(0.75, 0.5)] < 1e-3 and finales[(0.75, 0.79)] < 1e-3
 assert abs(finales[(0.75, 0.81)] - f_b_075) < 0.005 and abs(finales[(0.75, 0.85)] - f_b_075) < 0.005",,,,,,,,8073f62d7cfa6106,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-dynamique-lecture,markdown,fr,e1c22cc2801f2cdb,"### Lecture — invasion de la minorité CDT puis effondrement de la coopération
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-2tdt-dynamique-lecture,markdown,fr,e1c22cc2801f2cdb,"### Lecture — invasion de la minorité CDT puis effondrement de la coopération
 
 - **À $q = 0.25$** (sous $q^*$), les trois trajectoires montent jusqu'à $f_{\text{bascule}} = 8/11 \approx 0.727$, même celle qui part de $2\,\%$ de CDT. La minorité CDT envahit, puis la coopération s'effondre : tout le monde fait défection et gagne $P = 1$, moins que les $R = 3$ de la population UDT de départ. Le gain relatif des CDT détruit le gain absolu de tous.
 - **À $q = 0.75$** (au-dessus de $q^*$), le système est **bistable**. Les départs à $f_0 = 0.5$ et $0.79$, sous $f^* = 0.8$, voient les CDT disparaître. Ceux à $0.81$ et $0.85$ montent jusqu'à $f_{\text{bascule}} = 8/9$, où la coopération cesse.
@@ -12940,7 +12940,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 - **Daniel Kokotajlo** y voit un cas particulier d'un phénomène général : *« it's game-theoretically great to be in a position where people think they are correlated/entangled with you when actually you know they aren't »*. Il est avantageux d'être cru corrélé aux autres quand on sait ne pas l'être.
 
 La simulation donne raison à la troisième lecture sous une forme mesurable. L'avantage CDT n'existe que tant que la corrélation supposée n'est pas vérifiée ($q < q^*$). Dès que les UDT reconnaissent assez souvent qui calcule la même politique qu'eux, la corrélation redevient réelle et la minorité CDT disparaît, sauf si elle part déjà d'une fraction supérieure à $f^*$.",,,,,,,,e1c22cc2801f2cdb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex3,markdown,fr,6576568a7c538bc2,"### Exercice 3 — Un dilemme où coopérer rapporte davantage
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex3,markdown,fr,6576568a7c538bc2,"### Exercice 3 — Un dilemme où coopérer rapporte davantage
 
 Reprendre l'analyse avec les gains $(T, R, P, S) = (7, 5, 1, 0)$ : la tentation reste à $T - R = 2$ au-dessus de la récompense, mais la coopération rapporte maintenant $R - P = 4$ de plus que la défection mutuelle, contre $2$ auparavant.
 
@@ -12949,14 +12949,14 @@ Reprendre l'analyse avec les gains $(T, R, P, S) = (7, 5, 1, 0)$ : la tentation 
 - **Étape 3** : tracer deux trajectoires du réplicateur à $q = 0.5$, l'une partant sous $f^*$ et l'autre au-dessus. La coopération UDT est-elle plus ou moins robuste qu'avec $(5, 3, 1, 0)$ ? Comparer $q^*$, $f_{\text{bascule}}$ et $f^*$ dans les deux cas.
 
 *Indice* : `gains_2tdt` et `seuils_2tdt` acceptent les gains en arguments nommés ; `derive_f` et `trajectoire` utilisent les gains par défaut et doivent être adaptés.",,,,,,,,6576568a7c538bc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex3-code,code,fr,90414f59f0cd7aec,"# Exercice 3 : 2TDT-1CDT avec (T, R, P, S) = (7, 5, 1, 0).
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex3-code,code,fr,90414f59f0cd7aec,"# Exercice 3 : 2TDT-1CDT avec (T, R, P, S) = (7, 5, 1, 0).
 # TODO étudiant : appeler seuils_2tdt(q, T=Fr(7), R=Fr(5), P=Fr(1), S=Fr(0)) pour plusieurs q,
 # vérifier l'égalité des gains en f*, puis intégrer deux trajectoires du réplicateur.
 
 seuils_exercice = None  # TODO étudiant : dictionnaire q -> (q*, f_bascule, f*)
 
 print(""Exercice 3 à compléter : q*, f_bascule et f* pour les gains (7, 5, 1, 0)."")",,,,,,,,90414f59f0cd7aec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s6,markdown,fr,6825f9db284cda00,"## 6. Inattention rationnelle : quand observer coûte
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s6,markdown,fr,6825f9db284cda00,"## 6. Inattention rationnelle : quand observer coûte
 
 Toutes les théories précédentes supposent que l'agent connaît parfaitement ce qu'il observe. Sims (2003) retire cette hypothèse : prêter attention a un coût, mesuré par l'**information mutuelle** $I(s; a)$ entre l'état du monde $s$ et l'action $a$. Une action qui ne dépend pas de l'état ($I = 0$) ne coûte rien ; une action qui suit parfaitement l'état coûte l'entropie de l'état.
 
@@ -12975,7 +12975,7 @@ $$p(a \mid s) = \frac{p(a)\, e^{u(a, s)/\lambda}}{\sum_b p(b)\, e^{u(b, s)/\lamb
 Ce point fixe se calcule par l'algorithme de **Blahut-Arimoto** (1972), conçu à l'origine pour la fonction taux-distorsion en théorie de l'information. Deux conventions à ne pas confondre : l'exponentielle $e^{u/\lambda}$ mesure l'information en **nats**, alors que Mu et al. comptent en **bits**. Les deux coûts sont liés par $\lambda_{\text{bit}} = \lambda_{\text{nat}} \ln 2$.
 
 **Conditions de premier ordre.** À l'optimum, la quantité $c(a) = \sum_s p(s)\, e^{u(a,s)/\lambda} / Z(s)$ vaut exactement $1$ sur le support de $p(a)$, et au plus $1$ en dehors. Cette vérification ne dépend pas de l'algorithme employé.",,,,,,,,6825f9db284cda00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-ba,code,fr,61b12b3843af09f1,"S_VALS = np.arange(5)                       # productivité de l'employé
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-ba,code,fr,61b12b3843af09f1,"S_VALS = np.arange(5)                       # productivité de l'employé
 A_VALS = np.arange(5)                       # prime fixée par le manager
 PRIOR_S = np.array([0.30, 0.25, 0.20, 0.15, 0.10])
 U_RI = -(A_VALS[:, None] - S_VALS[None, :]) ** 2.0
@@ -13043,7 +13043,7 @@ assert all(m == ""-"" or m <= 1 + 1e-9 for m in table_ri[""max c(a) hors support
 assert abs(table_ri[""I(s;a) bits""].iloc[0] - H_PRIOR) < 1e-3
 assert table_ri[""I(s;a) bits""].is_monotonic_decreasing and table_ri[""E[u]""].is_monotonic_decreasing
 assert A_CONSTANTE == 1 and abs(MEILLEURE_CONSTANTE + 2.15) < 1e-12",,,,,,,,61b12b3843af09f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-ba-lecture,markdown,fr,26670841db3f50ad,"### Lecture — l'ensemble de considération se contracte quand lambda croît
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-ba-lecture,markdown,fr,26670841db3f50ad,"### Lecture — l'ensemble de considération se contracte quand lambda croît
 
 - **Attention presque gratuite** ($\lambda = 0.05$ par nat) : $I(s; a) = 2.2282$ bits, soit exactement l'entropie de la loi a priori. Le manager connaît la productivité et paye la prime juste.
 - **Attention de plus en plus chère** : l'information chute de $1.99$ bits à $\lambda = 0.3$ à $0.72$ bit à $\lambda = 1.5$, puis à $0.03$ bit à $\lambda = 6$.
@@ -13051,7 +13051,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 - **Les conditions de premier ordre sont vérifiées à moins de $10^{-9}$** sur le support. Hors support, $c(a)$ reste sous $1$ : ajouter une prime écartée ne rapporterait rien. La solution est donc certifiée indépendamment de l'algorithme.
 - En pratique, $\lambda = 1.5$ par nat correspond à $1.04$ par bit dans la convention de Mu et al.
 - À $\lambda = 6$, l'utilité espérée ($-2.01$) approche déjà celle de la meilleure prime **constante**, $a = 1$, qui rapporte $-2.15$ sans aucune information.",,,,,,,,26670841db3f50ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-courbes,code,fr,cb85b7a85e669a4d,"def entropie_reguliere(U, lam):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-courbes,code,fr,cb85b7a85e669a4d,"def entropie_reguliere(U, lam):
     # régularisation par l'entropie : softmax de référence uniforme, sans marge apprise
     E = np.exp((U - U.max(axis=0, keepdims=True)) / lam)
     return E / E.sum(axis=0, keepdims=True)
@@ -13102,14 +13102,14 @@ assert courbe[""E[u] entropie""].min() < MEILLEURE_CONSTANTE
 assert np.all(np.diff(courbe[""I""]) <= 1e-9)
 assert transitions[""primes""].tolist() == [(0, 1, 2, 3, 4), (0, 1, 2, 3), (0, 1, 3), (1, 3), (1, 2, 3), (1, 2), (1,)]
 assert (courbe[""objectif optimal""] >= courbe[""objectif entropie""] - 1e-9).all()",,,,,,,,cb85b7a85e669a4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-courbes-lecture,markdown,fr,9af7cd45c89ef197,"### Lecture — la disparition non monotone des primes intermédiaires
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-courbes-lecture,markdown,fr,9af7cd45c89ef197,"### Lecture — la disparition non monotone des primes intermédiaires
 
 - **Gauche** : l'information décroît de façon monotone quand $\lambda$ augmente. Le nombre de primes utilisées, lui, **ne décroît pas de façon monotone**. La prime $4$ disparaît la première (vers $\lambda \approx 1.2$ sur cette grille) : elle ne sert qu'à la productivité la plus rare ($10\,\%$) et surpayer coûte cher. La prime $2$ la suit, puis la prime $0$. Vers $\lambda \approx 3.8$, la prime $2$ **revient**, puis la prime $3$ s'efface vers $\lambda \approx 4.4$. Les deux catégories « faible » et « forte » fusionnent alors en un compromis $\{1, 2\}$, avant que la seule prime $1$ ne subsiste au-delà de $\lambda \approx 9.8$.
 - **Droite** : sous le coût d'information mutuelle, l'utilité du manager ne descend jamais sous $-2.15$, la valeur de la meilleure prime constante, atteinte exactement quand l'information tombe à zéro. Ce n'est pas un hasard numérique : la politique constante a une information nulle, donc un coût nul, et reste toujours disponible. L'optimum fait donc au moins aussi bien qu'elle.
 - **La régularisation par l'entropie viole cette borne.** Elle pousse la politique vers le tirage uniforme des primes, qui ne demande pas plus d'attention qu'une prime fixe ($I = 0$ dans les deux cas) mais rapporte $-5.365$ au lieu de $-2.15$. Sur la grille, son utilité descend jusqu'à $-3.53$. Sur la figure, sa courbe reste sous celle de l'information mutuelle : à information égale, elle rapporte moins. La cellule le confirme sous une forme sans interpolation : à chaque $\lambda$ de la grille, la politique d'entropie évaluée avec le coût d'information mutuelle ne dépasse jamais l'optimum de Blahut-Arimoto.
 
 C'est, sur un problème de cinq états, le constat de la figure 1a de Mu et al. : *« under RIRL, $U_p$ approaches this lower bound as increasing $\lambda$ leads the Principal to trade more profitable W's for ones with smaller demands on attention. In contrast, under entropy regularization, increasing $\lambda$ quickly yields W's that violate the $U_p$ lower bound »*. La différence tient à la marge $p(a)$ : le coût d'information mutuelle autorise l'agent à concentrer ses actions sur quelques primes sans payer, alors que l'entropie pénalise toute concentration.",,,,,,,,9af7cd45c89ef197,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-politiques,code,fr,5044948f36080612,"fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-politiques,code,fr,5044948f36080612,"fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
 for ax, lam in zip(axes, (0.3, 1.5, 3.0)):
     marge, cond = SOLUTIONS[lam]
     ax.imshow(cond, cmap=""Blues"", vmin=0, vmax=1, origin=""lower"")
@@ -13131,17 +13131,17 @@ for lam in (0.3, 1.5, 3.0):
     print(f""lambda = {lam}: prime la plus probable par productivité = {cond.argmax(axis=0).tolist()}"")
 assert SOLUTIONS[3.0][1].argmax(axis=0).tolist() == [1, 1, 1, 1, 3]
 assert SOLUTIONS[1.5][1].argmax(axis=0).tolist() == [0, 1, 1, 3, 3]",,,,,,,,5044948f36080612,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-politiques-lecture,markdown,fr,0258e3e15ee8460a,"### Lecture — la politique se réduit à deux primes ordonnées
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-politiques-lecture,markdown,fr,0258e3e15ee8460a,"### Lecture — la politique se réduit à deux primes ordonnées
 
 - À $\lambda = 0.3$, la diagonale domine : chaque productivité reçoit sa propre prime avec une probabilité d'au moins $0.95$, le reste allant à une prime voisine.
 - À $\lambda = 1.5$, les lignes des primes $2$ et $4$ sont vides. Les productivités $3$ et $4$ reçoivent presque toujours la prime $3$ ($0.90$ et $0.99$). La productivité $1$ reçoit surtout la prime $1$ ($0.80$). La productivité $0$ hésite entre $0$ et $1$ ($0.56$ et $0.44$), et la productivité $2$ est payée $1$ deux fois sur trois.
 - À $\lambda = 3$, il ne reste que les primes $1$ et $3$, et la probabilité de recevoir $3$ croît avec la productivité : $0.004$, $0.03$, $0.17$, $0.47$ puis $0.77$. Le manager ne pose plus qu'une question binaire, et il y répond mal : un employé de productivité $4$ reçoit encore la prime basse une fois sur quatre.
 
 La prime la plus probable n'est donc plus une fonction nette de la productivité. L'inattention rationnelle ne produit pas une grille grossière appliquée sans erreur, mais une politique bruitée sur un petit nombre de primes.",,,,,,,,0258e3e15ee8460a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s6-slsqp,markdown,fr,b9423b381803de61,"### Contre-vérification par optimisation directe
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s6-slsqp,markdown,fr,b9423b381803de61,"### Contre-vérification par optimisation directe
 
 Blahut-Arimoto exploite la forme analytique de la solution. Pour s'assurer qu'il n'est pas coincé dans un point fixe sous-optimal, la cellule suivante maximise directement $\mathbb{E}[u] - \lambda I(s; a)$ sur les $25$ probabilités conditionnelles avec `scipy.optimize.minimize` (méthode SLSQP), depuis cinq points de départ tirés dans des lois de Dirichlet. Le coût est compté en nats, comme dans l'algorithme.",,,,,,,,b9423b381803de61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-slsqp,code,fr,85c295f4147690a1,"def moins_objectif(x, lam):
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-slsqp,code,fr,85c295f4147690a1,"def moins_objectif(x, lam):
     c = np.clip(x.reshape(5, 5), 1e-12, None)
     marge = c @ PRIOR_S
     info_nats = float(((c * np.log(c / marge[:, None])) @ PRIOR_S).sum())
@@ -13165,12 +13165,12 @@ for lam in (0.3, 1.5, 3.0):
     assert abs(valeur_ba - meilleure) < 1e-7
 print(pd.DataFrame(lignes).to_string(index=False))
 print(f""({time.perf_counter() - t0:.1f} s)"")",,,,,,,,85c295f4147690a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ri-slsqp-lecture,markdown,fr,0c2edc9aac4bff12,"### Lecture — l'optimum de Blahut-Arimoto confirmé, et les limites de la reproduction
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ri-slsqp-lecture,markdown,fr,0c2edc9aac4bff12,"### Lecture — l'optimum de Blahut-Arimoto confirmé, et les limites de la reproduction
 
 Les deux méthodes s'accordent à moins de $10^{-7}$ sur les trois valeurs de $\lambda$. SLSQP ne trouve aucune politique meilleure que le point fixe de Blahut-Arimoto : ce dernier est bien l'optimum global, ce que la concavité de l'objectif laissait attendre et que les conditions de premier ordre avaient déjà certifié.
 
 **Ce que ce notebook ne reproduit pas.** Mu et al. étudient des acteurs **multiples** (un manager et plusieurs employés, eux-mêmes à rationalité limitée), entraînés par renforcement, avec des politiques récurrentes (LSTM) et une information mutuelle **estimée** par un discriminateur neuronal à partir d'échantillons. Ici, l'état a cinq valeurs, la politique est un tableau $5 \times 5$ et l'information mutuelle se calcule exactement. Cette version réduite isole le mécanisme, contraction de l'ensemble de considération et borne de la politique constante, mais ne dit rien des interactions stratégiques qu'ils observent, comme l'employé qui profite de l'inattention du manager.",,,,,,,,0c2edc9aac4bff12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex4,markdown,fr,53854f4599fe2b00,"### Exercice 4 — Une productivité plutôt élevée
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex4,markdown,fr,53854f4599fe2b00,"### Exercice 4 — Une productivité plutôt élevée
 
 Reprendre l'étude avec une loi a priori décalée vers les productivités élevées : $(0.05, 0.10, 0.15, 0.30, 0.40)$.
 
@@ -13179,14 +13179,14 @@ Reprendre l'étude avec une loi a priori décalée vers les productivités élev
 - **Étape 3** : vérifier les conditions de premier ordre pour deux valeurs de $\lambda$ avec la fonction `cpo`, et comparer la courbe $I(s; a)$ à celle de la loi symétrique. Pourquoi la loi décalée conduit-elle à garder des primes plus élevées ?
 
 *Indice* : `blahut_arimoto(U_RI, prior, lam)` accepte n'importe quelle loi a priori ; le seuil $10^{-6}$ sur $p(a)$ sert à définir le support.",,,,,,,,53854f4599fe2b00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-ex4-code,code,fr,62381dec97fdb19a,"# Exercice 4 : inattention rationnelle avec une loi a priori décalée.
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-ex4-code,code,fr,62381dec97fdb19a,"# Exercice 4 : inattention rationnelle avec une loi a priori décalée.
 # TODO étudiant : calculer la meilleure prime constante, balayer lambda, relever les paliers du support.
 
 PRIOR_DECALE = np.array([0.05, 0.10, 0.15, 0.30, 0.40])
 paliers_support = None  # TODO étudiant : dictionnaire taille du support -> premier lambda observé
 
 print(""Exercice 4 à compléter : paliers du support pour une loi a priori décalée."")",,,,,,,,62381dec97fdb19a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s7,markdown,fr,f28023c6edece82b,"## 7. Frontière de l'implémentation : ce que ce notebook ne résout pas
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s7,markdown,fr,f28023c6edece82b,"## 7. Frontière de l'implémentation : ce que ce notebook ne résout pas
 
 Wei Dai termine son billet par une liste de sept problèmes, dont il écrit : *« As far as I know nobody has found definitive solutions to any of these problems yet, and most are wide open. »* Le tableau situe chacun d'eux par rapport à ce que les sections précédentes calculent.
 
@@ -13207,7 +13207,7 @@ Trois choix de modélisation propres au notebook limitent aussi la portée des r
 - **La reconnaissance $q$ de la section 5 est une extension.** L'énoncé de Dai correspond à $q = 0$. La bistabilité observée à $q = 3/4$ dépend de cette hypothèse, et du fait que tous les UDT partagent une même politique.
 
 Côté inattention rationnelle, la section 6 résout exactement un problème à un seul décideur et cinq états. L'apprentissage par renforcement multi-agent de Mu, Zheng et Trott, avec une information mutuelle estimée par un réseau de neurones, n'est pas reproduit.",,,,,,,,f28023c6edece82b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-s8,markdown,fr,0b6bbadcb186c2a0,"## 8. Conclusion
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s8,markdown,fr,9d678ac32550c840,"## 8. Conclusion
 
 Les sections précédentes posent une seule question à chaque théorie : **qu'est-ce qui compte comme conséquence de mon choix ?** Les réponses se distinguent par leurs chiffres.
 
@@ -13220,8 +13220,8 @@ Les sections précédentes posent une seule question à chaque théorie : **qu'e
 
 Aucune de ces théories ne l'emporte sur tous les critères à la fois. EDT et CDT échouent chacune sur des problèmes que l'autre résout. UDT les réconcilie sur ces problèmes, mais au prix de pertes ex post, d'une vulnérabilité mesurable dans 2TDT-1CDT et des sept problèmes ouverts de la section 7. Le constat de Dai tient : la théorie de la décision est plus difficile qu'on ne le pensait avant UDT.
 
-**Pour aller plus loin** : le notebook [GT-04e](../../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) formalise, avec les oracles réflexifs, un agent qui raisonne sur un autre agent capable de le modéliser, c'est-à-dire la situation du problème 6.",,,,,,,,0b6bbadcb186c2a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,a-retenir-11,markdown,fr,67d5d36666c9f673,"## À retenir
+**Pour aller plus loin** : le notebook [GT-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) formalise, avec les oracles réflexifs, un agent qui raisonne sur un autre agent capable de le modéliser, c'est-à-dire la situation du problème 6.",,,,,,,,9d678ac32550c840,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,a-retenir-11,markdown,fr,67d5d36666c9f673,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
 |---|---|
@@ -13239,7 +13239,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 | L'entropie de la loi a priori fixe le budget d'information : 2,2282 bits pour l'attention la moins chère | `H(prior) = 2.2282 bits ; meilleure prime constante : a = 1, E[u] = -2.15` |
 | L'optimisation directe confirme Blahut-Arimoto, sans jamais faire mieux | `-1.916933` |
 | Sur Newcomb, les théories qui tiennent compte de la dépendance gagnent 990,00 contre 11,00 | `990.00` |",,,,,,,,67d5d36666c9f673,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,verifiez-11,markdown,fr,79e6034bce8d5bb2,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,verifiez-11,markdown,fr,79e6034bce8d5bb2,"## Vérifiez votre compréhension
 
 1. Le seuil p* = 1001/2000 est-il un artefact de la simulation ?
 
@@ -13273,14 +13273,15 @@ Non : UDT paie un **prix local de cohérence**. Quand le prédicteur est parfait
 
 </details>
 ",,,,,,,,79e6034bce8d5bb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,plus-loin-11,markdown,fr,e5e0d15b80d8b32d,"## Pour aller plus loin
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,plus-loin-11,markdown,fr,0d58c3c4f9f12baa,"## Pour aller plus loin
 
-- [Index de la sous-série Decision Theory / DecInfer](README.md) — la place de ce carnet et de ses voisins dans la sous-série.
-- [Index de la série Probas](../../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
-- [Série Decision Theory](../README.md) et son carnet de racine [`ReglesDeDecision-01`](../ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) — là où les théories comparées ici (EDT, CDT, CCDT, UDT) sont dérivées et mesurées sur SCM fini.
+- [Index de la série Decision Theory](README.md) — la place de ce carnet et de ses voisins dans la série.
+- [Index de la série Probas](../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
+- Son carnet de racine [`ReglesDeDecision-01`](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) — là où les théories comparées ici (EDT, CDT, CCDT, UDT) sont dérivées et mesurées sur SCM fini.
+- La sous-série [`DecInfer`](DecInfer/README.md), dont ce carnet prolonge les questions — en particulier `DecInfer-08` (Thompson sampling) qui précède ce carnet dans la navigation.
 - Les carnets `DecInfer-04` (réseaux de décision) et `DecInfer-05` (valeur de l'information) donnent deux cadres à mettre en regard des paradoxes de ce carnet — le réseau de décision d'un côté, l'arbitrage sous incertitude de l'autre. Ni l'un ni l'autre ne repose les six problèmes ci-dessus : ce sont deux mises en regard, pas des références directes.
-- Le paquet `dowhy` (module `dowhy.gcm`) utilisé pour le recoupement causal est celui qui a produit les chiffres cités en section 2.",,,,,,,,e5e0d15b80d8b32d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,136e7b01a36b2c98,"## Références
+- Le paquet `dowhy` (module `dowhy.gcm`) utilisé pour le recoupement causal est celui qui a produit les chiffres cités en section 2.",,,,,,,,0d58c3c4f9f12baa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,9f228a567ecbc005,"## Références
 
 **Théories de la décision**
 
@@ -13311,7 +13312,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 
 Les trois sources primaires citées en tête du notebook sont archivées dans la bibliographie partagée (chemins indiqués dans l'introduction) ; les PDF ne sont pas versionnés.
 
-**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](README.md)",,,,,,,,136e7b01a36b2c98,,,,,,,,,,,,,,,
+**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](DecInfer/README.md)",,,,,,,,9f228a567ecbc005,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,3b27f40e,markdown,fr,92e6c76026d6f34d,"### Exemple guidé — Vérification de l'axiome d'indépendance (contribution de `julianapgir`, PR #28124)
 
 L'exercice demandait de construire les loteries composées 0.6 A + 0.4 C et 0.6 B + 0.4 C et de vérifier que leur classement suit celui de A et B, avec deux fonctions d'utilité. Le rendu factorise le test dans une fonction locale `Tester` appelée avec `sqrt` puis `x^2` : chaque utilité inverse le classement de A et B, et les loteries composées suivent.

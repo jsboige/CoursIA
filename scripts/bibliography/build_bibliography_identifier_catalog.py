@@ -75,6 +75,10 @@ NOM_TRAVAUX = "Bibliographie-travaux"
 #: l'identifiant cite au fichier canonique (version publiee sans identifiant).
 SOURCE_CROSSWALK = "crosswalk_a1"
 
+#: Source d'extraction « nom de fichier » : la seule dont la forme du DOI peut
+#: etre alteree par le nommage maison (voir `_cle_identifiant`).
+SOURCE_NOM_FICHIER = "nom_fichier"
+
 CONTEXTE_MAX = 120
 
 # Nom de fichier : motif nu tolere (nommage curate par nos soins).
@@ -154,12 +158,35 @@ def _clean_doi(raw: str) -> str:
 def _normaliser_doi_underscore(brut: str) -> str:
     """`10.1007_suf-fixe` -> `10.1007/suf-fixe` (forme nom de fichier).
 
-    Seul le PREMIER underscore separe le registre du suffixe ; les suivants
-    appartiennent au suffixe lui-meme. Le `.pdf` final du nom de fichier et la
-    ponctuation enveloppante sont retires avant la normalisation.
+    Seul le PREMIER underscore separe a coup sur le registre du suffixe. Les
+    suivants restent tels quels : chacun peut etre un vrai `_` du DOI, ou
+    remplacer un `:` ou un second `/` que le nom de fichier ne peut pas porter,
+    et le nom seul ne dit pas lequel. Les comparaisons passent donc par
+    `_cle_identifiant`. Le `.pdf` final du nom de fichier et la ponctuation
+    enveloppante sont retires avant la normalisation.
     """
     brut = re.sub(r"\.pdf$", "", brut, flags=re.IGNORECASE)
     return re.sub(r"^(10\.\d{4,9})_", r"\1/", _clean_doi(brut), count=1)
+
+
+def _cle_identifiant(type_id: str, identifiant: str) -> tuple[str, str]:
+    """Cle de comparaison d'un identifiant, tolerante au nommage maison.
+
+    Le nommage maison remplace par `_` tout caractere interdit dans un nom de
+    fichier : le `/` entre registre et suffixe, mais aussi un `:` ou un second
+    `/` du suffixe. Kluwer `10.1023/A:1012487302797` devient
+    `10.1023_A_1012487302797`, AMS `10.1090/mcom/3134` devient
+    `10.1090_mcom_3134`, alors qu'un chapitre Springer garde son vrai `_`
+    (`10.1007/978-0-387-98197-0_19`). Un DOI lu dans un nom de fichier ne se
+    compare donc a sa forme citee que dans l'espace du nommage, ou `/`, `:` et
+    `_` du suffixe se confondent. Mesure : scan complet du gisement du
+    2026-12-16, rapporte sur #30990 (Guyon 2002 non relie a sa table A3).
+    """
+    valeur = identifiant.strip().lower()
+    if type_id != "doi" or "/" not in valeur:
+        return (type_id, valeur)
+    registre, suffixe = valeur.split("/", 1)
+    return (type_id, registre + "/" + re.sub(r"[/:]", "_", suffixe))
 
 
 def _spans_doi(texte: str) -> list[tuple[int, int]]:
@@ -362,7 +389,7 @@ def joindre_a1(catalogue: list[dict], chemins_csv: list[str]) -> dict:
     """
     index: dict[tuple[str, str], dict] = {}
     for ligne in catalogue:
-        cle = (ligne["type_id"], ligne["id"].lower())
+        cle = _cle_identifiant(ligne["type_id"], ligne["id"])
         courante = index.get(cle)
         if courante is None or ligne["confiance"] == "elevee":
             index[cle] = ligne
@@ -385,7 +412,7 @@ def joindre_a1(catalogue: list[dict], chemins_csv: list[str]) -> dict:
                     continue
                 total += 1
                 type_id = _type_id_depuis_valeur(identifiant)
-                hit = index.get((type_id, identifiant.lower()))
+                hit = index.get(_cle_identifiant(type_id, identifiant))
                 if hit is not None:
                     resolus += 1
                     verdicts[hit["confiance"]] = verdicts.get(hit["confiance"], 0) + 1
@@ -423,10 +450,19 @@ def appliquer_crosswalk_a1(catalogue: list[dict], chemins_csv: list[str],
       on ne relie jamais un identifiant a un chemin absent ;
     - si l'identifiant est deja dans le catalogue (pour un autre chemin), on ne
       ajoute rien : deux chemins pour un identifiant, ce serait un doublon.
+
+    La presence se teste par `_cle_identifiant`, tolerante au nommage maison.
+    Quand la ligne deja presente vient du nom de fichier, pointe le meme
+    fichier et porte une autre forme du DOI (`10.1023/A_1012487302797` lue dans
+    le nom, `10.1023/A:1012487302797` citee par la table A1), la forme de la
+    table remplace celle du nom : c'est la forme exacte. Le compteur
+    `formes_corrigees` le dit.
     """
-    index = {(ligne["type_id"], ligne["id"].lower()) for ligne in catalogue}
-    stats = {"appliques": 0, "deja_presents": 0, "sans_fichier": 0,
-             "sans_chemin": 0, "csv_sans_colonne": 0, "par_type": {}}
+    index = {_cle_identifiant(ligne["type_id"], ligne["id"]): ligne
+             for ligne in catalogue}
+    stats = {"appliques": 0, "deja_presents": 0, "formes_corrigees": 0,
+             "sans_fichier": 0, "sans_chemin": 0, "csv_sans_colonne": 0,
+             "par_type": {}}
     for chemin_csv in chemins_csv:
         with open(chemin_csv, newline="", encoding="utf-8-sig") as fh:
             lecteur = csv.DictReader(fh)
@@ -450,9 +486,15 @@ def appliquer_crosswalk_a1(catalogue: list[dict], chemins_csv: list[str],
                     stats["sans_chemin"] += 1
                     continue
                 type_id = _type_id_depuis_valeur(identifiant)
-                cle = (type_id, identifiant.lower())
-                if cle in index:
+                cle = _cle_identifiant(type_id, identifiant)
+                presente = index.get(cle)
+                if presente is not None:
                     stats["deja_presents"] += 1
+                    if (presente["source"] == SOURCE_NOM_FICHIER
+                            and presente["chemin_gisement"] == chemin
+                            and presente["id"].lower() != identifiant.lower()):
+                        presente["id"] = identifiant
+                        stats["formes_corrigees"] += 1
                     continue
                 if not (root / chemin).is_file():
                     stats["sans_fichier"] += 1
@@ -465,7 +507,7 @@ def appliquer_crosswalk_a1(catalogue: list[dict], chemins_csv: list[str],
                     "confiance": "elevee",
                     "contexte": "resolution A1 : identifiant cite -> chemin canonique",
                 })
-                index.add(cle)
+                index[cle] = catalogue[-1]
                 stats["appliques"] += 1
                 stats["par_type"][type_id] = stats["par_type"].get(type_id, 0) + 1
     return stats

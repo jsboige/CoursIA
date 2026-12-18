@@ -19,6 +19,15 @@
 #     cellule sous evcxr), et la cellule 25 qui enumere les 3-colorations n'a
 #     pas d'equivalent execute cote Python ni C# -- declaree ABSENTE de ces
 #     deux cotes, mesuree cote Rust.
+#
+# 13/12/2026 (#31761) : les cellules markdown 12 et 17 du carnet Rust ont ete
+# recalees sur la sortie reellement produite par la cellule de comparaison
+# ('=== Comparaison ===' / 'Glouton first-fit (ordre naturel) : 3 couleurs' /
+# 'Glouton first-fit (ordre defavorable) : 4 couleurs' /
+# 'Z3 (optimum PROUVE) : 3 couleurs') -- le bloc cite recemment un resume
+# invente ('bon ordre' / 'mauvais ordre' / 'Z3 optimal = chi = 3'). Aucun
+# `measures:` de ce registre n'est touche : toutes les grandeurs mesurees
+# sont lues dans les sorties des cellules de code, qui restent inchangees.
 - name: "Z3-11 Coloration de graphe"
   family: Z3-API
   python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb

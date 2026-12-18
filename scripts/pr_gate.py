@@ -282,6 +282,23 @@ DEFAULT_SELF_NAME = "PR gate"
 # dans l'organe : le module de decision ne les redefinit pas.
 ADVISORY_MARKER = "advisory"
 
+# Les checks dont le verdict vit dans la **REVIEW**, pas dans le check-run.
+#
+# Mesure du 2026-12-15 (4 PRs nb_coder : #32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre -- annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid." ;
+# runner vide, aucun step. Un job qui n'a pas demarre n'est pas un verdict :
+# il rend le gate rouge sur un motif qui n'a aucun rapport avec le code de la
+# PR, et la PR ne peut pas etre corrigee (ni `gh run rerun` -- "This workflow
+# run cannot be retried" -- ni une nouvelle demande de revue).
+#
+# Le verdict de Copilot est porte par la **review** elle-meme, que B.0 lit
+# deja par ailleurs : le check-run n'en est que l'ombre. On le range donc dans
+# le seau consultatif (regle 6), au meme titre que les autres advisory : il
+# est imprime dans le log du gate et ne bloque rien.
+REVIEW_ONLY_CHECKS = frozenset({"copilot-pull-request-reviewer"})
+
 # The FORMS of the verdicts the gate renders. The stale sweep's selector
 # (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
 # `grep -E '\[pr-gate\] (PASS|FAIL|STARVED|INCONCLUSIVE|DWELL) -- '` -- and
@@ -666,7 +683,14 @@ def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
     when the job name alone does not match, the workflow-name roster. A second
     copy of this rule would eventually disagree with the first, and the
     disagreement would show up as an advisory check holding the gate open.
+
+    S'y ajoute `REVIEW_ONLY_CHECKS` : un check dont le verdict vit dans la
+    review (et non dans le check-run) n'est pas un code rouge a corriger --
+    il est range dans le meme seau consultatif, donc il ne bloque ni ne
+    tient le gate ouvert.
     """
+    if (name or "").strip().lower() in REVIEW_ONLY_CHECKS:
+        return True
     workflow_label = "advisory" if name in advisory_jobs else ""
     return bool(is_advisory(name, workflow_label) or workflow_label)
 
@@ -804,6 +828,7 @@ def verdict(
     settled: bool,
     *,
     declared_timeouts: "Mapping[str, int] | None" = None,
+    note: str = "",
 ) -> tuple[int, str]:
     """Final decision. Returns (exit_code, human message).
 
@@ -848,9 +873,14 @@ def verdict(
     # selecteur du balayage relit dans sa source. Le recit des regles
     # (regle 1, #13510, #11751, #14976, #15693, #15905) est dans le
     # module.
+
+    #30481 (C3) : `note` est la note de MESURE, calculee par
+    `pr_gate_verdict.skipped_only_note` : un agregat compose uniquement
+    de jobs SAUTES ne dit rien du code, et le PASS le dit au lieu de
+    se lire comme une mesure. La note ne touche qu'a la branche PASS.
     """
     outcome = pr_gate_verdict.verdict(
-        pending, bad, settled, declared_timeouts=declared_timeouts
+        pending, bad, settled, declared_timeouts=declared_timeouts, note=note
     )
     return outcome.code, VERDICT_FORMS[outcome.kind] + outcome.detail
 
@@ -1635,6 +1665,80 @@ def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:
     return runs
 
 
+def _repo_id(payload: Mapping, key: str = "repository") -> "int | None":
+    """L'id du depot porte par un bloc de payload (`repository`, `head_repository`).
+
+    `None` quand le bloc est absent ou ne porte pas d'id : l'absence se
+    dit par une absence, jamais par un 0.
+    """
+    block = payload.get(key)
+    if isinstance(block, Mapping):
+        value = block.get("id")
+        if isinstance(value, int):
+            return value
+    return None
+
+
+def _skipped_workflow_counts(
+    repo: str, sha: str
+) -> "tuple[int | None, int | None, str]":
+    """Combien de workflows ont ete SAUTES (UNE lecture).
+
+    #30481 (C1) : le court-circuit de fork doit nommer ce que la porte
+    n'a pas execute. La lecture est UNIQUE -- pas de boucle, pas de
+    `wait_and_decide` : le chemin de fork ne MESURE pas, il COMPTE.
+
+    La surface est `actions/runs?head_sha=` (le niveau WORKFLOW), pas les
+    check-runs (le niveau JOB) : la question portee par l'issue #30481
+    porte sur les workflows, et le niveau job compterait des jobs de
+    garde.
+
+    L'ATTRIBUTION. `actions/runs` ne porte ni le numero de PR (mesure :
+    `pull_requests` vide sur la tete de fork #30460) ni la branche
+    d'origine (le fork et l'amont partagent le nom de branche). Il porte
+    en revanche `head_repository.id` : un run d'un fork a un depot
+    d'origine DIFFERENT du depot qui l'execute. C'est cette difference
+    qui attribue un run a la PR de fork, meme apres que le meme commit a
+    ete pousse sur l'amont et rejoue (mesure sur #30460 : 14 runs du
+    fork `myia-po-2023/CoursIA` a 18:42, 14 runs de l'amont
+    `jsboige/CoursIA` a 19:15, sur la MEME tete de commit).
+
+    Sans cette attribution (bloc absent), le compte porte sur LA TETE --
+    et le message le dit ("on this head"), pour ne pas faire passer un
+    compte melange pour le compte du fork.
+
+    Une lecture impossible ne rend PAS la porte rouge : la politique
+    #10072 (une PR de fork reste mergeable) passe AVANT la mesure, et le
+    message dit alors que le compte est illisible. On ne fabrique
+    jamais un nombre (#10072 : admission, pas mesure).
+    """
+    try:
+        runs = _fetch_workflow_runs(repo, sha)
+    except Exception:  # noqa: BLE001 -- politique #10072 avant la mesure
+        return None, None, ""
+    concluded = [
+        run for run in runs
+        if str(run.get("conclusion") or "").strip().lower()
+    ]
+    if not concluded:
+        return None, None, ""
+    fork_runs = [
+        run for run in concluded
+        if _repo_id(run, "head_repository") is not None
+        and _repo_id(run) is not None
+        and _repo_id(run, "head_repository") != _repo_id(run)
+    ]
+    if fork_runs:
+        pool, scope = fork_runs, "of this fork"
+    else:
+        pool, scope = concluded, "on this head"
+    skipped = sum(
+        1 for run in pool
+        if str(run.get("conclusion") or "").strip().lower() == "skipped"
+    )
+    return skipped, len(pool), scope
+
+
 # `/actions/runs/<run_id>/job/<job_id>` -- the trailing `/job/<id>` is optional
 # because the same URL is served without it for a whole-run check.
 _DETAILS_RUN_RE = re.compile(r"/actions/runs/(?P<run_id>\d+)(?:/job/\d+)?")
@@ -2019,7 +2123,16 @@ def wait_and_decide(
                 return canary
             _report_advisory(advisory)
             print(pr_gate_wait.settled_message(len(ok)), flush=True)
-            return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
+            return verdict(
+                pending,
+                bad,
+                settled=True,
+                declared_timeouts=timeouts,
+                # #30481 (C3): un agregat compose uniquement de jobs SAUTES
+                # ne dit rien du code -- le PASS le dit au lieu de se lire
+                # comme une mesure.
+                note=pr_gate_verdict.skipped_only_note(checks, ok),
+            )
 
         # -- ETAPE 4 : le deadline est atteint -----------------------
         if now() >= deadline:
@@ -2063,6 +2176,10 @@ def wait_and_decide(
                 return verdict(
                     final_pending, final_bad, settled=True,
                     declared_timeouts=timeouts,
+                    # #30481 (C3): meme note que le chemin de settle.
+                    note=pr_gate_verdict.skipped_only_note(
+                        final_checks, final_ok
+                    ),
                 )
             if decision.kind == "red":
                 # A red we just observed: fail with a message that names the
@@ -2262,7 +2379,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         # Rule #10072 keeps student PRs mergeable without applying internal CI
         # conventions. The success conclusion is an admission signal, not a
         # measurement: say so on both surfaces instead of rendering a bare PASS.
-        outcome = pr_gate_main.fork_outcome()
+        # #30481 (C1): the message also COUNTS what the gate did not run.
+        skipped, total, scope = _skipped_workflow_counts(args.repo, args.sha)
+        outcome = pr_gate_main.fork_outcome(skipped, total, scope)
         message = VERDICT_FORMS[outcome.kind] + outcome.detail
         print(pr_gate_main.verdict_line(message), flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
