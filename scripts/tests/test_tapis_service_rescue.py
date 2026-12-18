@@ -24,7 +24,10 @@ Deux temoins de plus pinnent les DEUX defauts de composition mesures le
 et un grain NON QUALIFIE (non decide) reste un candidat que le repli sert.
 
 Aucun test ne touche le reseau : le `run` de la commande est un faux, et la
-garde de fraicheur est forcee (`MAIN_FRESHNESS_FORCE`).
+garde de fraicheur est forcee (`MAIN_FRESHNESS_FORCE`) ET mesuree sur un
+depot sain factice (`main_freshness.run_defaut` remplace par un runner
+git qui repond sans lancer de processus) -- sinon son verdict dependait du
+runner CI, qui n'a ni reseau ni credentials (#32331).
 
 Ce fichier porte aussi le plafond de lignes du module qu'il livre
 (`tapis_service_secours.py`) : le module est NEUF, il n'entre donc pas dans
@@ -82,6 +85,28 @@ def _vieillir(monkeypatch, tmp_path, heures: float) -> str:
     return str(brut.get("lu_a") or "")
 
 
+def _runner_git_sain(argv, timeout):
+    """Un runner git factice : repond sans lancer aucun processus.
+
+    La garde de fraicheur (`main_freshness.garder`) interroge le depot par
+    `run_defaut` : en CI, le `git fetch origin main` echoue (ni reseau ni
+    credentials dans le checkout), la mesure est IMPOSSIBLE, la garde
+    refuse, et le tapis rend **4** -- avant meme d'atteindre la voie de
+    repli que ces tests mesurent (#32331 : le meme fichier echouait en CI
+    alors qu'il passait en local).
+
+    Ce runner rend un depot **sain** : fetch reussi, ecart nul, aucun
+    organe divergent. La garde garde alors sa logique reelle (forcee par
+    `MAIN_FRESHNESS_FORCE`), sans dependre du runner de la machine.
+    """
+    cmd = " ".join(argv)
+    if "rev-list" in cmd:
+        return 0, "0", ""
+    if "rev-parse" in cmd:
+        return 0, "main", ""
+    return 0, "", ""
+
+
 @pytest.fixture(autouse=True)
 def _etat_neutre(monkeypatch):
     """Aucun etat de lane : ni ancre, ni visitation, ni ecriture."""
@@ -90,6 +115,9 @@ def _etat_neutre(monkeypatch):
     monkeypatch.setattr(tapis_ancre, "proposer", lambda *a, **k: {})
     monkeypatch.setattr(tapis_ancre, "ecrire", lambda lane, etat: etat)
     monkeypatch.setenv("MAIN_FRESHNESS_FORCE", "1")
+    # La garde est forcee, mais sa MESURE ne doit dependre d'aucun runner
+    # reel : un depot sain factice, cout nul (#32331).
+    monkeypatch.setattr(main_freshness, "run_defaut", _runner_git_sain)
 
 
 # --- 1. le repli de 11 h est servi, et il ANNONCE -----------------------------
@@ -346,6 +374,29 @@ def test_le_repli_sert_le_grain_non_qualifie_mais_pas_le_grain_refuse(monkeypatc
     assert rapport["qualification"]["repli_filtres"] == 1
     assert rapport["qualification"]["non_qualifies"] == [9102], \
         "le grain non qualifie reste DECLARE dans le rapport"
+
+
+# --- la garde de fraicheur ne depend d'aucun runner reel ---------------------
+
+def test_la_garde_de_fraicheur_est_mesuree_sur_un_depot_sain_factice():
+    """La garde est MESUREE, et sa mesure ne depend d'aucun runner reel.
+
+    C'est leInvariant de #32331 : le verdict de la garde decide du code de
+    sortie du tapis (4 = refus), donc un test qui la laisse mesurer sur le
+    depot du runner depend de la machine -- en CI, le `git fetch` echoue,
+    la garde refuse, et le tapis rend 4 au lieu du repli mesure ici.
+
+    On verifie donc les deux moities : la mesure est REELLE (la garde ne
+    renvoie pas son court-circuit « pytest », mais un ecart mesure) et elle
+    est factice (le runner git est le faux du module, pas celui du systeme).
+    """
+    v = main_freshness.garder(".", allow_stale=False)
+    assert "passe" not in v, "la garde doit etre mesuree, pas court-circuitee"
+    assert v["branche"] == "main", v
+    assert v["ecart"] == 0, v
+    assert v["ok"] and not v["refuse"], v
+    assert main_freshness.run_defaut is _runner_git_sain, \
+        "le runner git du module doit rester factice"
 
 
 # --- le plafond du module livre ici ------------------------------------------

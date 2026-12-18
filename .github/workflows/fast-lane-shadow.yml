@@ -118,9 +118,13 @@ jobs:
       # setup-python ne fournit pas pyyaml ; sans install, le scan de
       # closure se traduit en ImportError et la cause est reportee a tort
       # comme un _quarto.yml invalide (issue #11850). pytest pour le garde
-      # dwell-narrative-pin (#22279).
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest)"
-        run: pip install --quiet pyyaml Pillow pytest
+      # dwell-narrative-pin (#22279). rdflib pour curriculum-density-advisory
+      # (#26646) : `curriculum_taxonomy.py` l'importe en tete de module ; sans
+      # lui, le garde levait ModuleNotFoundError sur chaque PR depuis sa
+      # creation (#29512) et n'a jamais mesure la densite. Bornes : celles de
+      # catalog-cron.yml et de SymbolicAI/SemanticWeb/requirements.txt.
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, rdflib)"
+        run: pip install --quiet pyyaml Pillow pytest "rdflib>=7.0.0,<8.0.0"
 
       - name: "Gardes de la voie rapide (verdicts en check-runs nommes)"
         env:

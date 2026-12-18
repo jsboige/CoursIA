@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 250
-breakdown: root=153, SocialChoice=34, Dynamics=28, Metajeux=17, GameTheory-17-MultiAgent-RL=9, Coalitions=8, gateway=1
-maturity: BETA=240, ALPHA=5, DRAFT=5
+pedagogical_count: 256
+breakdown: root=150, SocialChoice=39, Dynamics=29, Metajeux=17, Coalitions=11, GameTheory-17-MultiAgent-RL=9, gateway=1
+maturity: BETA=246, ALPHA=7, DRAFT=3
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -137,7 +137,7 @@ Le modèle s'enrichit du temps et de l'incertitude : arbres de jeu et ensembles 
 
 ### Phase 3 : algorithmes, coopération, mécanismes, apprentissage (13 à 17, et les capstones 03c, 15f et 16l)
 
-La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15f (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
+La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15f (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [jumeau Rust](GameTheory-03c-Capstone-Metajeux-Rust.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|

@@ -43,6 +43,13 @@ def texte(r: dict) -> str:
               (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
                f"en tete : {top}."),
               ""]
+    # L'alarme de monoculture (#29540, T3-b) : ses motifs et ses exclusions ne
+    # sont jamais silencieux, comme un tampon ecarte.
+    al = r.get("alarme")
+    if al and al.get("active"):
+        excl = ", ".join(f"#{n}" for n in al.get("exclues") or []) or "aucune"
+        lignes.append(f"Alarme monoculture {al['heures']} h : "
+                      f"{' ; '.join(al['motifs'])} ; exclues au tirage : {excl}.")
     # Le journal du tampon public : un tampon ecarte n'est jamais silencieux.
     for j in (r.get("tampons") or {}).get("journal") or ():
         lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "

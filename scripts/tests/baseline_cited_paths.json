@@ -746,42 +746,42 @@
       "target": "scripts/pisot_monolith.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/build_m23.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/build_m23.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/build_m22.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/build_m23.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/build_m23.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/build_m23.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/gen_l34.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/gen_lean_m22_part2.py"
     },
