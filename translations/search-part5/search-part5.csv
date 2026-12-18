@@ -6313,9 +6313,9 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python
 - **Partie** : [Index de la Partie 5 — Frontières](README.md) — les onze carnets de la famille et leurs audits de garantie
 - **Lectures** : Venturini (2024), *Learning Solver Design: Automating Factorio Balancers* (source canonique, archivée dans la bibliographie partagée) et la documentation **Google OR-Tools** (`linear_solver` pour SCIP et GLOP, `cp_model` pour CP-SAT) — déjà citées en fin de carnet
 ",,,,,,,,a223c6e4b3563761,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-000,markdown,fr,d41293cb4a17cd09,"# Frontieres-03 — MAPF : auditer les garanties des solveurs
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-000,markdown,fr,f7ad61264df07427,"# Frontieres-03 — MAPF : auditer les garanties des solveurs
 
-> **Navigation** : [Partie 5](README.md) · [App-23 PRESENT/SAT](../Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [Search-3 A*](../Part1-Foundations/Search-03-Informed.ipynb) · [CSP-4 Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb) · [Jumeau Python](Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb)
+> **Navigation** : [Partie 5](README.md) · [App-23 PRESENT/SAT](../Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [Search-3 A*](../Part1-Foundations/Search-03-Informed-Python.ipynb) · [CSP-4 Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb) · [Jumeau Python](Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -6338,7 +6338,7 @@ Ce notebook distille le projet G3 *« Coordination de drones par Multi-Agent Pat
 
 Leur appareil combine quatre solveurs — CP-SAT, CBS, ECBS, OD-A* — une API Flask et une visualisation Three.js 3D. Les slides revendiquent des garanties d'optimalité ou de sous-optimalité bornée. CoursIA ne recopie pas ces solveurs : il rejoue trois scénarios, conserve leurs trajectoires sous licence MIT, puis les soumet à un **validateur** et à un **oracle** indépendants. La question n'est donc pas « quel solveur est le plus rapide ? », mais : **quelle preuve autorise chaque étiquette ?**
 
-> **Provenance.** Les données dérivées, le SHA source, le protocole de collecte et les limites sont consignés dans [`data/app24-mapf-audit/SOURCE.md`](data/app24-mapf-audit/SOURCE.md).",,,,,,,,d41293cb4a17cd09,,,,,,,,,,,,,,,
+> **Provenance.** Les données dérivées, le SHA source, le protocole de collecte et les limites sont consignés dans [`data/app24-mapf-audit/SOURCE.md`](data/app24-mapf-audit/SOURCE.md).",,,,,,,,f7ad61264df07427,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-001,markdown,fr,59ee20f58d15f44e,"## 1. Charger le snapshot frais
 
 Le notebook est autonome : il lit un petit snapshot JSON issu du rerun du code étudiant, sans importer le dépôt PrCon ni ses solveurs.
@@ -7337,9 +7337,9 @@ Quatre règles se généralisent au-delà de MAPF :
 La sortie imprime les quatre lignes du tableau de preuves — `CP-SAT étudiant`, `CBS étudiant`, `ECBS étudiant`, `OD-A* étudiant` — avec pour OD-A* « Ce que l'oracle établit » à `sous-optimalité sur 2 scénarios` et « Ce qui reste non prouvé » à `statut `optimal``, les écarts 2 et 4 mesurés en section 6.
 
 > Carnet issu de l'EPIC #26070 (parité C# de la série Search/Part5-Frontières), conventions de livraison #26534.",,,,,,,,6dec3d04a69de137,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb,9dc1a04e,markdown,fr,1084be975a2879f6,"# Frontieres-03 — MAPF : auditer les garanties des solveurs
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb,9dc1a04e,markdown,fr,c9160e583fee7c58,"# Frontieres-03 — MAPF : auditer les garanties des solveurs
 
-> **Navigation** : [<< Frontieres-02 Factorio Balancer](Frontieres-02-Factorio-Balancer-Python.ipynb) · [Partie 5](README.md) · [App-23 PRESENT/SAT](../Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [Search-3 A*](../Part1-Foundations/Search-03-Informed.ipynb) · [CSP-4 Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb) · [Jumeau C#](Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb)
+> **Navigation** : [<< Frontieres-02 Factorio Balancer](Frontieres-02-Factorio-Balancer-Python.ipynb) · [Partie 5](README.md) · [App-23 PRESENT/SAT](../Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [Search-3 A*](../Part1-Foundations/Search-03-Informed-Python.ipynb) · [CSP-4 Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb) · [Jumeau C#](Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -7362,7 +7362,7 @@ Ce notebook distille le projet G3 *« Coordination de drones par Multi-Agent Pat
 
 Leur appareil combine quatre solveurs — CP-SAT, CBS, ECBS, OD-A* — une API Flask et une visualisation Three.js 3D. Les slides revendiquent des garanties d'optimalité ou de sous-optimalité bornée. CoursIA ne recopie pas ces solveurs : il rejoue trois scénarios, conserve leurs trajectoires sous licence MIT, puis les soumet à un **validateur** et à un **oracle** indépendants. La question n'est donc pas « quel solveur est le plus rapide ? », mais : **quelle preuve autorise chaque étiquette ?**
 
-> **Provenance.** Les données dérivées, le SHA source, le protocole de collecte et les limites sont consignés dans [`data/app24-mapf-audit/SOURCE.md`](data/app24-mapf-audit/SOURCE.md).",,,,,,,,1084be975a2879f6,,,,,,,,,,,,,,,
+> **Provenance.** Les données dérivées, le SHA source, le protocole de collecte et les limites sont consignés dans [`data/app24-mapf-audit/SOURCE.md`](data/app24-mapf-audit/SOURCE.md).",,,,,,,,c9160e583fee7c58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb,3054e033,markdown,fr,59ee20f58d15f44e,"## 1. Charger le snapshot frais
 
 Le notebook est autonome : il lit un petit snapshot JSON issu du rerun du code étudiant, sans importer le dépôt PrCon ni ses solveurs.

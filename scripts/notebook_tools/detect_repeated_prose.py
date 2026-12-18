@@ -2,7 +2,7 @@
 """Detecteur de prose repetee intra-notebook (« radotage »).
 
 Incident fondateur (demande user 2026-09-05, fix PR #14794) : dans
-Search-09c-CombinatorialDiscrepancy.ipynb, la section 5 portait trois puces
+Search-09c-CombinatorialDiscrepancy-Python.ipynb, la section 5 portait trois puces
 « ponts vers le reste du parcours » (funnel PyMC, double-Q MGS, anti-fantome
 ICT) qui paraphrasait les trois lignes correspondantes de la table
 « 7. Ponts avec le reste de la serie » -- meme contenu, deux habits, deux

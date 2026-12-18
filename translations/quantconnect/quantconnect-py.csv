@@ -9082,7 +9082,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-
 
 > *Ancre savante -- Bailey, D.H. & Lopez de Prado, M. (2012), The Sharpe Ratio Efficient Frontier, Journal of Risk 15(2):3-44. DOI 10.21314/JOR.2012.255. (Probabilistic Sharpe Ratio, corrige du biais de l'echantillon non-IID.)*
 ",,,,,,,,8c8d64ce7aa72e36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,f20e2d9f,markdown,fr,3bfbe93d8c401d1f,On définit ici le modèle de construction du portefeuille en spécifiant les pondérations cibles et les contraintes d'optimisation.,,,,,,,,3bfbe93d8c401d1f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,f20e2d9f,markdown,fr,89c6b49ed71e9455,On reprend ici le modèle EqualWeighting en lui imposant un rebalancement hebdomadaire (`Expiry.EndOfWeek`).,,,,,,,,89c6b49ed71e9455,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-b52418b6,code,fr,7ab449cd58c5871a,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # EqualWeighting avec options de rebalancement
 # A copier dans l'IDE QuantConnect
@@ -9280,7 +9280,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-
 >
 > *Backtest ID: *
 ",,,,,,,,f5cf2722f262e0cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,861f036e,markdown,fr,0b5c234731934378,On calcule les pondérations optimales des actifs en minimisant le risque pour un rendement cible donné.,,,,,,,,0b5c234731934378,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,861f036e,markdown,fr,707bbccc5e74c0be,On écrit ici un modèle Alpha de momentum qui attache à chaque insight une magnitude et une confiance.,,,,,,,,707bbccc5e74c0be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-c9ef4a72,code,fr,cc1f70032cca95f0,"# Alpha Model personnalise avec magnitude et confidence
 # A copier dans l'IDE QuantConnect
 
@@ -9447,7 +9447,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-
 > *Correctif #3367 : le bloc précédent affichait Net Profit +7.791% / End Equity $107,790.97 / Total Fees $326.83 -- mais avec **Trades = 0**, une contradiction interne (zero trade implique zero fill, zero frais, zero profit). Les valeurs etaient fabriquees.*
 >
 > *Verification QC Cloud (3 tentatives, projet 33048058) : la stratégie ne s'execute pas sur la version Lean actuelle. Deux causes : (1) derive d'API -- les arguments `rebalancingPeriod` et `portfolioBias` du `MeanVarianceOptimizationPortfolioConstructionModel` ont ete supprimes des versions recentes de Lean ; (2) après correction de l'API, le `ConstantAlphaModel` emet des `Insight` sans `magnitude`, que le modèle MeanVariance refuse au runtime (""does not accept None as Insight.magnitude""). L'obtention de metriques reelles necessiterait de redisigner le modèle Alpha (hors scope #3367, qui corrige les metriques fabriquees sans reinventer les algos). Les valeurs ci-dessus documentent la realite verifiee plutot que d'inventer des chiffres.*",,,,,,,,90167fff25a9624d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,71d7b56b,markdown,fr,145b90e220e2224b,On génère les ordres de rééquilibrage nécessaires pour aligner le portefeuille réel sur les pondérations cibles.,,,,,,,,145b90e220e2224b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,71d7b56b,markdown,fr,a89d93e60751fbb6,"On configure ici l'optimisation moyenne-variance avec le biais `PortfolioBias.LongShort`, qui autorise les positions courtes.",,,,,,,,a89d93e60751fbb6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-5d91036f,code,fr,9ea2c1dfd21d9be8,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # Options de PortfolioBias
 # A copier dans l'IDE QuantConnect
@@ -9672,7 +9672,7 @@ print(""\nCaracteristiques:"")
 print(""  - Poids = 1/Volatilite (normalise)"")
 print(""  - Actifs moins volatils -> poids plus eleves"")
 print(""  - Contribution au risque egale pour tous les actifs"")",,,,,,,,1d44dd82ba571d55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,8b4f256e,markdown,fr,7c8f563d76d920d3,On implémente la logique d'exécution des ordres en tenant compte des coûts de transaction et de la liquidité.,,,,,,,,7c8f563d76d920d3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,8b4f256e,markdown,fr,d90e5dafceb3def4,On branche ici le modèle Risk Parity défini ci-dessus dans un algorithme rebalancé tous les 30 jours sur 60 jours d'historique.,,,,,,,,d90e5dafceb3def4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-b9f95688,code,fr,9805f5ff880edebe,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # Utilisation du Risk Parity Portfolio Construction Model
 # A copier dans l'IDE QuantConnect
@@ -10582,7 +10582,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-
 > *Correctif #3367 : le bloc précédent affichait Sharpe 1.56 / CAGR 43.447% avec End Equity $109263.57 -- des valeurs **fabriquees et internement contradictoires** (une End Equity de $109263.57 sur 10 ans = +0.89% de CAGR, incompatible avec le CAGR de 43.447% affiche). Metriques reelles ci-dessus obtenues par redeploiement de l'algorithme verbatim sur QC Cloud (projet 33072197, 2015-2024, $100k). Les champs Sortino / Total Orders / Trades / Win Rate / Total Fees sont omis car non fournis de maniere fiable par l'API read_backtest (toujours 0 / ""-"").*
 >
 > *Backtest ID: ca4aff2968957c672d2629e2ef152e38*",,,,,,,,a6d5efe4c0c89d20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,0faa54cf,markdown,fr,71e88942eab19263,On évalue les écarts de suivi (tracking error) entre le portefeuille construit et le portefeuille cible théorique.,,,,,,,,71e88942eab19263,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,0faa54cf,markdown,fr,6aa3162de05a7ec1,"On utilise ici le StandardDeviationExecutionModel, qui place des ordres à cours limité à quelques écarts-types du prix.",,,,,,,,6aa3162de05a7ec1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-8c7a6ab8,code,fr,2c7ad06e02181130,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # StandardDeviationExecutionModel
 # A copier dans l'IDE QuantConnect
@@ -10751,7 +10751,7 @@ print(""  1. Calcule le spread bid-ask"")
 print(""  2. Si spread < 2x max_slippage -> Market Order"")
 print(""  3. Sinon -> Limit Order a prix avantageux"")
 print(""  4. Reduit le slippage sur marches peu liquides"")",,,,,,,,020e1bbba8ac0eb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,41aab6f7,markdown,fr,787b2cb2fdf1b84d,On finalise la stratégie de construction de portefeuille en intégrant les contraintes réglementaires et les limites de position.,,,,,,,,787b2cb2fdf1b84d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,41aab6f7,markdown,fr,fddf7473b571fe3e,"On branche ici le SmartExecutionModel défini ci-dessus, avec un glissement maximal de 0,1 %, sur des ETF de liquidités inégales.",,,,,,,,fddf7473b571fe3e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-598131d2,code,fr,9705eff3c8cce484,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # Utilisation du SmartExecutionModel
 # A copier dans l'IDE QuantConnect
@@ -10952,7 +10952,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-
 > *Correctif #3367 : le bloc précédent affichait Sharpe 5.664 / CAGR 215.072% avec End Equity $132551.14 -- des valeurs **fabriquees et internement contradictoires** (une End Equity de $132551.14 sur 10 ans = +2.86% de CAGR, incompatible avec le CAGR de 215.072% affiche). Metriques reelles ci-dessus obtenues par redeploiement de l'algorithme verbatim sur QC Cloud (projet 33072072, 2015-2024, $100k). Les champs Sortino / Total Orders / Trades / Win Rate / Total Fees sont omis car non fournis de maniere fiable par l'API read_backtest (toujours 0 / ""-"").*
 >
 > *Backtest ID: 815a39ff4580e56a821100b2f2fe5ed4*",,,,,,,,5ee7d861a5ede9e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,05cdc3e5,markdown,fr,e50924afbe2b2de6,On vérifie la cohérence des pondérations finales et on génère le rapport de construction du portefeuille.,,,,,,,,e50924afbe2b2de6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,05cdc3e5,markdown,fr,2948e854fe7941f7,"On ajoute ici le modèle de risque MaximumSectorExposure, qui plafonne l'exposition de chaque secteur à 20 %.",,,,,,,,2948e854fe7941f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb,cell-588d89b6,code,fr,98daaa4b92353d42,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # MaximumSectorExposureRiskManagementModel
 # A copier dans l'IDE QuantConnect
@@ -14173,7 +14173,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,cel
 > SEC8KAlgorithm — OnData passe ; données SEC 8-K non connectees (souscription requise). Verdict #3801 : **INTRINSIC** (0 trade verifie, 2516 jour(s) boursier(s)).
 
 *Backtest QC Cloud 2015-01-01 -> 2024-12-31 (projet 33177683, bt 8be64c6b3d7af6d57d4904f13991e2dc) - 2516 jour(s) boursier(s), Capital initial: $100,000*",,,,,,,,45e5310dd6b73997,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,d7382434,markdown,fr,b9ad0681442033f9,"On connecte ici une source de données alternatives (sentiment, actualités, données satellitaires) à l'environnement QuantConnect.",,,,,,,,b9ad0681442033f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,d7382434,markdown,fr,bc942d260c8ccd72,"On écrit ici une analyse de sentiment rudimentaire des dépôts SEC, qui compte des mots-clés haussiers et baissiers dans le texte.",,,,,,,,bc942d260c8ccd72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,cell-89ba98d4,code,fr,04f7737d434c88c5,"# Exemple: Analyse NLP simple des SEC Filings
 # Demonstration de keyword detection
 
@@ -14421,7 +14421,7 @@ print(""  1. GetSource(): Retourne l'URL de l'API"")
 print(""  2. Reader(): Parse le JSON et cree des objets"")
 print(""\nProprietes disponibles apres parsing:"")
 print(""  - Title, Description, Source, URL"")",,,,,,,,558f9b8b2649e11f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,82da018f,markdown,fr,3f45b8bf705dec97,On prétraite et normalise les données alternatives pour les rendre exploitables dans un modèle de trading.,,,,,,,,3f45b8bf705dec97,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,82da018f,markdown,fr,907a06f573e75be5,"On ajoute ici un cache à la source NewsAPI : fichiers JSON locaux en backtest, appel de l'API seulement en live.",,,,,,,,907a06f573e75be5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,cell-d371f1ef,code,fr,7e59954068ff7222,"# Exemple avance: Custom Data avec caching
 # A copier dans l'IDE QuantConnect
 
@@ -15208,7 +15208,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,cel
 | Probabilistic Sharpe Ratio | 0.717% |
 
 *Backtest QC Cloud 2015-2024 (projet 33177683, bt f782280c9fb5184328d1e7a182c7469a). Net Profit / Equity finale deduits du CAGR verifie (End = $100,000 x (1+CAGR)^10).*",,,,,,,,982eba42eb735dfe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,a1911fcf,markdown,fr,1eeaf3373a3c099c,On évalue la contribution des données alternatives à la performance globale de la stratégie par une analyse d'attribution.,,,,,,,,1eeaf3373a3c099c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,a1911fcf,markdown,fr,6ef005fec2751768,"On écrit ici une stratégie de momentum avant publication des résultats trimestriels, sur un univers d'actions sélectionné dynamiquement.",,,,,,,,6ef005fec2751768,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-16-Alternative-Data-Python.ipynb,cell-48f113e5,code,fr,ecff72843aaa41ed,"# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici)
 # Strategie Earnings: Pre-Earnings Momentum
 # A copier dans l'IDE QuantConnect
@@ -17256,7 +17256,7 @@ except ImportError as e:
 
 print(""\nImports reussis!"")
 print(""Ce notebook couvre le Feature Engineering pour ML Trading."")",,,,,,,,099bd203898155e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,92e272dc,markdown,fr,f5e18d7fff74ff79,On construit ici les features techniques et fondamentales qui serviront d'entrées au modèle de machine learning.,,,,,,,,f5e18d7fff74ff79,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,92e272dc,markdown,fr,585ccfa2307812c2,"On génère ici des données OHLCV simulées (500 jours ouvrés, graine fixe) qui servent de matière première aux features.",,,,,,,,585ccfa2307812c2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,de487087,code,fr,73133c1784c5dc25,"# Creer des donnees de demonstration (simulees)
 # En production, ces donnees viendraient de QuantConnect
 
@@ -18950,7 +18950,7 @@ print(""   - Utilise mean/std des N derniers jours"")
 print(""\n3. Percentile Rank:"")
 print(""   - Robuste aux outliers"")
 print(""   - Resultat: [0, 1] = percentile actuel"")",,,,,,,,3518f80fcf7128a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,01d85afd,markdown,fr,e5689025c54d1cd0,On sélectionne et normalise les features les plus informatives en appliquant des méthodes de réduction de dimensionnalité.,,,,,,,,e5689025c54d1cd0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,01d85afd,markdown,fr,563d70c31bb3e271,On applique ici la normalisation glissante sur 60 jours aux features retenues et on compare leurs distributions avant et après.,,,,,,,,563d70c31bb3e271,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb,88efdebf,code,fr,bf773ae9638a3654,"# Appliquer rolling normalization
 X_rolling_norm = rolling_normalize(X_filtered, window=60)
 
@@ -28653,7 +28653,7 @@ mamba_model, history = train_mamba_model(
     lr=0.001
 )
 ",,,,,,,,098ef8751816de92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,a83c3bee,markdown,fr,19793a16d3895262,On configure ici l'architecture du Transformer avec les mécanismes d'attention multi-têtes pour la prédiction de séries temporelles financières.,,,,,,,,19793a16d3895262,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,a83c3bee,markdown,fr,f358f932bc0620d2,"On trace ici les courbes de perte et de précision de l'entraînement du modèle Mamba, puis on l'évalue sur l'ensemble de test.",,,,,,,,f358f932bc0620d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,f01c0292,code,fr,8ca6dd977bd2ded8,"# Visualiser l'entraînement
 fig, axes = plt.subplots(1, 2, figsize=(14, 4))
 
@@ -29067,7 +29067,7 @@ models = {
 # Benchmark
 print(""Benchmark des architectures..."")
 results_df = benchmark_models(models, train_loader, val_loader, X_test, y_test, epochs=15)",,,,,,,,3df84bf029b4a818,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,2580e6ee,markdown,fr,63b8125c3051662c,On entraîne le modèle Transformer sur les données historiques de marché et on évalue sa capacité à capturer les dépendances à long terme.,,,,,,,,63b8125c3051662c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,2580e6ee,markdown,fr,ff19c2b29ac98cf4,"On affiche ici le tableau du benchmark et on compare les architectures par taille, temps d'entraînement et précision sur le test.",,,,,,,,ff19c2b29ac98cf4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb,942b3962,code,fr,6f69210e3b1e1098,"# Visualiser les résultats
 print(""\n"" + ""=""*60)
 print(""RÉSULTATS DU BENCHMARK"")
@@ -50070,7 +50070,7 @@ plt.rcParams['axes.grid'] = True
 plt.style.use('seaborn-v0_8-whitegrid')
 
 print(""Imports termines avec succes"")",,,,,,,,d09c936eb5775feb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-83ec50ef,markdown,fr,aea566224f4ee634,On charge ici les données historiques de marché nécessaires à l'entraînement du réseau de neurones LSTM.,,,,,,,,aea566224f4ee634,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-83ec50ef,markdown,fr,01a3a50b62368ef2,On importe ici PyTorch et on vérifie le périphérique de calcul disponible (le CPU dans QuantBook).,,,,,,,,01a3a50b62368ef2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-be7b4168,code,fr,1ac174773da3b597,"# Import PyTorch
 import torch
 import torch.nn as nn
@@ -50105,7 +50105,7 @@ prices = prices.sort_index()
 print(f""Donnees chargees: {len(prices)} jours"")
 print(f""Periode: {prices.index[0].date()} a {prices.index[-1].date()}"")
 prices.head()",,,,,,,,b9b77b368d0cfc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-05b27e88,markdown,fr,8206000b17d435b3,On normalise et structure les séquences temporelles pour les adapter au format d'entrée du modèle LSTM.,,,,,,,,8206000b17d435b3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-05b27e88,markdown,fr,c85dafb5c84f22c4,On trace ici l'historique des prix de clôture de SPY sur les trois années chargées.,,,,,,,,c85dafb5c84f22c4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-6fa2f477,code,fr,b02a5e6c1c550c6f,"# Visualisation des prix
 fig, ax = plt.subplots(figsize=(14, 5))
 ax.plot(prices.index, prices.values, label='SPY Close', linewidth=1.5)
@@ -50125,7 +50125,7 @@ prices_scaled = scaler.fit_transform(prices.values.reshape(-1, 1))
 
 print(f""Forme des donnees normalisees: {prices_scaled.shape}"")
 print(f'Plage: [{prices_scaled.min():.4f}, {prices_scaled.max():.4f}]')",,,,,,,,6944fde727f45e56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-241b9d4a,markdown,fr,8de6b47c174549d1,On construit l'architecture du réseau LSTM avec ses couches récurrentes et les couches denses de sortie.,,,,,,,,8de6b47c174549d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-241b9d4a,markdown,fr,175507ab5df96906,"On découpe ici la série normalisée en fenêtres glissantes de 60 jours, chacune associée au prix du jour suivant.",,,,,,,,175507ab5df96906,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-a2702ded,code,fr,09630df7cef7a842,"def create_sequences(data, seq_length):
     """"""
     Cree des sequences pour l'entree LSTM.
@@ -50275,7 +50275,7 @@ for epoch in range(NUM_EPOCHS):
         print(f""Epoch [{epoch+1}/{NUM_EPOCHS}], Loss: {avg_loss:.6f}"")
 
 print(""\nEntrainement termine!"")",,,,,,,,7d6fd3f851184de0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-55322cb8,markdown,fr,07e96b8c9c3be872,On évalue les prédictions du LSTM sur l'ensemble de validation pour mesurer la précision du modèle.,,,,,,,,07e96b8c9c3be872,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-55322cb8,markdown,fr,2aa46d90f3709d5c,"On trace ici la courbe d'apprentissage, c'est-à-dire la perte MSE moyenne à chaque époque.",,,,,,,,2aa46d90f3709d5c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-030d6dbe,code,fr,8ac081742c35ed1b,"# Visualisation de la loss
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.plot(train_losses, label='Training Loss', color='blue')
@@ -50319,7 +50319,7 @@ ax.set_title(f'Prediction LSTM vs Prix Reel (RMSE: ${rmse:.2f})')
 ax.legend()
 plt.tight_layout()
 plt.show()",,,,,,,,1c145d2b9e336293,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-bce7c93e,markdown,fr,91a81ccdf8fdf404,On génère les signaux de trading à partir des prédictions du LSTM et on les intègre dans la stratégie algorithmique.,,,,,,,,91a81ccdf8fdf404,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-bce7c93e,markdown,fr,2811f0da73a8028e,"On zoome ici sur les 30 derniers jours de l'ensemble de test pour comparer, jour par jour, la prédiction au prix observé.",,,,,,,,2811f0da73a8028e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-ee60c0d3,code,fr,ca5956a4328e0804,"# Zoom sur les 30 derniers jours
 zoom_days = 30
 
@@ -50356,7 +50356,7 @@ qb.object_store.save_bytes('lstm_spy_model', buffer.getvalue())
 
 print(""Modele sauvegarde dans l'ObjectStore: lstm_spy_model"")
 print(f""Taille: {len(buffer.getvalue()) / 1024:.1f} KB"")",,,,,,,,bb7918a6cb5b2494,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-29d4ebba,markdown,fr,10a5f3a17237a35f,On évalue les performances de la stratégie LSTM sur les données hors échantillon pour valider la robustesse du modèle.,,,,,,,,10a5f3a17237a35f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-29d4ebba,markdown,fr,35e33d82140f9436,On relit ici le modèle depuis l'ObjectStore et on recharge le checkpoint pour vérifier que la sauvegarde est exploitable.,,,,,,,,35e33d82140f9436,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-f5d5505a,code,fr,706bd05e7f40e582,"# Verification de la sauvegarde
 saved_data = qb.object_store.read_bytes('lstm_spy_model')
 print(f""Verification: {len(saved_data)} bytes lus depuis l'ObjectStore"")
@@ -57247,7 +57247,7 @@ attendue. La résolution complète demande ~2-3 heures ; un
 engineering comparé, et #3.2 vote multi-modèles) est un bon
 compromis temps / valeur.
 ",,,,,,,,0dfe4c94d865ae2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,5f570345,markdown,fr,7ef643d268556d14,On intègre ici un grand modèle de langage (LLM) pour analyser les actualités financières et en extraire des signaux de sentiment.,,,,,,,,7ef643d268556d14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,5f570345,markdown,fr,7a36f12a38f1dd41,"On regroupe ici la configuration des LLM (modèles, clés lues dans l'environnement, température) dans une classe de données.",,,,,,,,7a36f12a38f1dd41,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,175a0518,markdown,fr,16887d3d830fb3f8,"***
 
 ## Partie 1 : Coûts et Gestion des APIs (10 min)
@@ -57499,7 +57499,7 @@ Analysez l'impact sur le **position sizing** quand le signal LLM et le signal te
 - `# Étape 1` : Créer une liste de scénarios (LLM bullish/bearish) x (technique bullish/bearish)
 - `# Étape 2` : Définir une règle de position sizing pour chaque cas
 - `# Étape 3` : Afficher un tableau recapitulatif des tailles de position",,,,,,,,deee8c6b5d8e2378,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,3cde3b61,markdown,fr,e8d87531e21c9dc8,On combine les signaux LLM avec les indicateurs techniques classiques pour construire une stratégie hybride texte/prix.,,,,,,,,e8d87531e21c9dc8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,3cde3b61,markdown,fr,f72ce09b161f6430,"On visualise ici les signaux hybrides en comparant, pour chaque titre, le signal LLM, le signal technique et le signal fusionné.",,,,,,,,f72ce09b161f6430,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb,81966997,markdown,fr,31a1b6d65739a2ba,"***
 ### Exercice 3.2 : Système de vote LLM multi-modèles
 
@@ -64533,7 +64533,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,b3208
 
 Le couplage entre la tete acteur et la tete critic par la base partagee se règle en pratique par un hyperparametre : `value_coef`, qui pondere la perte du critique dans la perte totale. Une valeur trop haute gele l'apprentissage de la politique au profit du critique ; trop basse, le critique devient bruyant et destabilise la politique. Sa definition complete apparait dans la section ""Agent PPO avec GAE"", quelques cellules plus loin.
 ",,,,,,,,a970873f10932514,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,8688ab1ba2c2d9eb,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,0f0e6c0856d65126,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb)
 
 # QC-Py-42 - Alpha mining par evolution
 
@@ -64545,7 +64545,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipy
 Le dépôt mine ses alphas **a la main**. La littérature recente automatise cette étape par
 **evolution d'expressions** : R&D-Agent(Q), Microsoft Research Asia, arXiv:2505.15155, archive au
 gisement bibliographique `Trading/`. Le dépôt enseigne déjà les algorithmes evolutionnaires
-(`deap`, `Search-05-GeneticAlgorithms.ipynb`) mais ne les a **jamais** appliques a la finance.
+(`deap`, `Search-05-GeneticAlgorithms-Python.ipynb`) mais ne les a **jamais** appliques a la finance.
 
 Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*.cs`, sorties
 `.ipynb` exclues) : `RD-Agent` **0**, `AlphaGen` **0**, `alpha mining` **0**.
@@ -64572,7 +64572,7 @@ Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*
 
 **Durée d'exécution** : quelques minutes sur CPU (population et générations volontairement
 bornees pour un carnet pédagogique) ; le bras LLM ajoute quelques minutes d'appels modèle
-(une centaine d'appels, budget borne).",,,,,,,,8688ab1ba2c2d9eb,,,,,,,,,,,,,,,
+(une centaine d'appels, budget borne).",,,,,,,,0f0e6c0856d65126,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,342bf6c7,markdown,fr,f45c2fe00c8feee0,"## 1. Chargement du panier
 
 Les données viennent du dépôt (`QuantConnect/datasets/yfinance/crypto_panier/`). On ne fait
@@ -65723,7 +65723,7 @@ def gap_train_oos(individual):
 
 
 print(""Exercices a completer : 1, 2, 3"")",,,,,,,,d82072614e594bf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,0b07ad56,markdown,fr,d39e2c3c99fdb6fd,"## 8. Ce que ce carnet ne fait pas
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,0b07ad56,markdown,fr,83d12553ad85930f,"## 8. Ce que ce carnet ne fait pas
 
 - **Pas de backtest QuantConnect.** Le carnet mesure un signal de recherche (IC, portefeuille
   long-short jouet, Sharpe nets de 10 bps de frais) ; le passage a une stratégie LEAN complete
@@ -65737,12 +65737,12 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipy
 - Li, Yang, Yang, Xu, Wang, Liu, Bian - *R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric
   Factors and Model Joint Optimization*, Microsoft Research Asia, arXiv:2505.15155. Archive au
   gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Trading\`.
-- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb` - l'organe evolutionnaire natif.
+- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb` - l'organe evolutionnaire natif.
 - `.claude/rules/pr-review-discipline.md` §C - la doctrine de validation appliquee comme fitness :
   walk-forward **5 blocs**, **4 seeds**, Diebold-Mariano sur une perte de precision (`mse`) et
   **conjonction avec le signe**. Le carnet applique §C ; il ne pretend pas faire plus.
 
-Issue de suivi : #20041 (Part of #19306).",,,,,,,,d39e2c3c99fdb6fd,,,,,,,,,,,,,,,
+Issue de suivi : #20041 (Part of #19306).",,,,,,,,83d12553ad85930f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb,0e59c0e1,markdown,fr,ee5fa8c3eab628a6,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb) | [Suivant : QC-Py-44-Agent-Trading-Multi-LLM-Python >>](./QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb)
 
 # QC-Py-43 — Données financières synthétiques par diffusion

@@ -1,4 +1,4 @@
-# Conformité différentielle de Search-11d-Descente-Sous-Budget (portage Rust nb_coder).
+# Conformité différentielle de Search-11d-Descente-Sous-Budget-Python (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -9,9 +9,9 @@
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
-- name: "Search-11d-Descente-Sous-Budget"
+- name: "Search-11d-Descente-Sous-Budget-Python"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb
   measures:

@@ -36,7 +36,7 @@ le lien conceptuel a cassé, le navlink n'a pas été mis à jour.
 `Search-08-DancingLinks.ipynb` (cellule 0 + cellule 56) déclarait :
 
 ```
-[<< Metaheuristiques](Search-11-Metaheuristics.ipynb)
+[<< Metaheuristiques](Search-11-Metaheuristics-Python.ipynb)
 ```
 
 **Pourquoi c'est un résidu périmé** : pendant la reorg Part1-4, `Search-11-SimulatedAnnealing`
@@ -45,7 +45,7 @@ large). Le `<<` pointait originellement vers SA (lien local-search ↔ exact-cov
 après rename, il pointe vers « Métaheuristiques » au sens large (PSO/ABC/SA…) — Dancing Links
 (algorithme X de Knuth, exact-cover) n'a **aucun lien conceptuel** avec les métaheuristiques.
 
-**Pourquoi le checker 404 ne l'a pas vu** : la cible `Search-11-Metaheuristics.ipynb`
+**Pourquoi le checker 404 ne l'a pas vu** : la cible `Search-11-Metaheuristics-Python.ipynb`
 **existe** (elle résout) — le checker de la vague #6801 ne catche que les 404, pas les
 cibles « résout-vers-existant mais conceptuellement cassées ».
 
@@ -57,7 +57,7 @@ pointe déjà vers `Search-8-DancingLinks`, donc `Search-8 <<` doit pointer vers
 page cellule 56) :
 
 ```
-[<< MCTS](Search-07-MCTS-And-Beyond.ipynb)
+[<< MCTS](Search-07-MCTS-And-Beyond-Python.ipynb)
 ```
 
 Diff +2/−2, markdown-only (C.2-safe, pas de re-exécution — #6722/#6796). Post-fix :

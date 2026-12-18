@@ -541,7 +541,7 @@ def test_magnitude_keeps_its_own_floor():
 
 def test_body_in_memory_from_env_is_read(monkeypatch):
     body = ("## Output-collapse justification\n"
-            "- MyIA.AI.Notebooks/Search/Search-11-Metaheuristics.ipynb"
+            "- MyIA.AI.Notebooks/Search/Search-11-Metaheuristics-Python.ipynb"
             " cellule 7a064277 -- allegement declare\n")
     monkeypatch.setenv("COLLAPSE_PR_BODY", body)
     assert _load_pr_body(None) == body

@@ -241,7 +241,7 @@ _FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 # live INSIDE a blockquote (`> ```bash` ... `> ````) and its content still
 # renders verbatim -- CommonMark keeps the fenced block within the quote.
 # _FENCE_RE alone is blind to the prefix, so `_inside_fence_lines` strips it
-# before matching (Search-10-SymbolicAutomata c23: `> # Windows` bash comments
+# before matching (Search-10-SymbolicAutomata-Python c23: `> # Windows` bash comments
 # inside a blockquoted fence were flagged heading_in_list, a scanner FP).
 _BQ_PREFIX_RE = re.compile(r"^\s{0,3}(?:>\s?){1,3}")
 

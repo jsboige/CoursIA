@@ -441,7 +441,7 @@ class TestSourceListMissingNewlines:
 # joined text, length > 200 chars):
 #
 #   - MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb c#21
-#   - MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb c#67
+#   - MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb c#67
 #     (that cell left the notebook with the accretion cut of #29163, PR #31822; its
 #     content is carried by Search-05d — the pin below is corpus-level, not index-based)
 #   - MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb c#28
@@ -528,7 +528,7 @@ class TestRealCorpusRegressionGuards:
         # notebooks: the detector must flag none of their cells.
         paths = (
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
-            "Search-05-GeneticAlgorithms.ipynb",
+            "Search-05-GeneticAlgorithms-Python.ipynb",
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
             "Search-05d-TSP-Solveurs-Exacts-Python.ipynb",
         )

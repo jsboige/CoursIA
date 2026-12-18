@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2028:CoursIA-2
+python_sha: 49498b7ec5a206a8c7af1aac6a5e6907a248ca52
+csharp_sha: 68630dd1addd044e0922bb6c241089578c7defaa
+content_python_sha: c24bab7efbce94e2b0314dc9c4d3fa793ce95c76855ea568bae8895dd16ca9d5
+content_csharp_sha: 419551ae6eb125186d77b16e0e6c94e1f5caced39f8dae542e42ed5930348ac2
+reason: 'Pliage de origin/main (#32435 rejeu fige LLM, attestation 0014) dans le sweep
+  tranche 1 de la branche : blob python deplace (fusion sweep+rejeu), cote C# inchange
+  (68630dd1). Parite preservee : 0014 atteste rejeu==C#, 0013 atteste sweep==C#.'
+audit_kind: manual

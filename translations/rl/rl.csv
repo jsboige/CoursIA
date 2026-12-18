@@ -40795,7 +40795,7 @@ Parce que c'est la condition pour comparer deux politiques. Les deux panneaux pa
 
 **Navigation série** : [RL-17 Reward Tampering](RL-17-Reward-Tampering-Python.ipynb) — suivant : [RL-19 Auto-Jeu AlphaZero](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) — [README de la série](README.md)
 ",,,,,,,,045e1ee5c7149c1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,948270e2,markdown,fr,5b34831f7389020b,"# RL 19 - Auto-jeu à la AlphaZero : quand le réseau guide l'arbre de recherche
+MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,948270e2,markdown,fr,196f271c14751c8d,"# RL 19 - Auto-jeu à la AlphaZero : quand le réseau guide l'arbre de recherche
 
 > **Position dans la série.** Ce notebook exécute, sur un jeu à information parfaite de taille
 > maîtrisée, la boucle centrale d'*AlphaZero* (Silver et al. 2017, *Mastering Chess and Shogi by
@@ -40806,9 +40806,9 @@ MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,948270e2,markdown,fr,
 > recherche-apprentissage. Le papier raisonne à l'échelle des supercalculateurs ; nous le réduisons
 > à une taille exécutable sur CPU en quelques minutes, sans en trahir la mécanique.
 
-**Navigation** : [README série](README.md) — précédent : [RL-18-Randomisation-Domaine-Sim-to-Real](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) — cousin de recherche : [Search-07-MCTS-And-Beyond](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb)
-",,,,,,,,5b34831f7389020b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,fb8a4a4a,markdown,fr,6a947864a388a296,"## 0. Ce que ce carnet change : la recherche devient l'opérateur d'amélioration
+**Navigation** : [README série](README.md) — précédent : [RL-18-Randomisation-Domaine-Sim-to-Real](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) — cousin de recherche : [Search-07-MCTS-And-Beyond-Python](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb)
+",,,,,,,,196f271c14751c8d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,fb8a4a4a,markdown,fr,500a8167da672646,"## 0. Ce que ce carnet change : la recherche devient l'opérateur d'amélioration
 
 Les carnets précédents de la série améliorent une politique par **gradient direct** sur des
 trajectoires collectées au hasard des interactions (DQN, PPO, GRPO...). Ici la structure s'inverse :
@@ -40819,7 +40819,7 @@ trajectoires collectées au hasard des interactions (DQN, PPO, GRPO...). Ici la 
    partie — une itération de politique dont l'opérateur d'amélioration est la recherche ;
 3. le réseau amélioré **guide la recherche suivante** par ses priors et son évaluation de valeur.
 
-La série [Search](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) exécute déjà le MCTS
+La série [Search](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) exécute déjà le MCTS
 classique (UCB1, rollouts aléatoires) comme **algorithme de recherche** : quatre phases — sélection,
 expansion, simulation, rétropropagation. Nous réutilisons exactement cette terminologie et ce
 squelette, avec deux modifications signature AlphaZero :
@@ -40833,7 +40833,7 @@ squelette, avec deux modifications signature AlphaZero :
 La question expérimentale du carnet — à garder en tête tout du long — est donc : **à budget de
 simulations égal, que vaut la guidance du réseau ?** Nous y répondrons par un tournoi contrôlé
 (section 6) : MCTS+réseau contre MCTS classique à budget identique.
-",,,,,,,,6a947864a388a296,,,,,,,,,,,,,,,
+",,,,,,,,500a8167da672646,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,bc046332,code,fr,748bc4f4341d1cae,"import math
 import random
 import time
@@ -40997,10 +40997,10 @@ MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,93f7acbc,code,fr,0efd
     # Etape 1 : relever les colonnes c telles que jeu.grille[0, c] == 0
     # Etape 2 : retourner le tableau numpy de booleens correspondant
     return None  # TODO etudiant : remplacer par le masque",,,,,,,,0efdb85e16d8f990,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,cada193e,markdown,fr,3c7c2f4e203e9665,"## 3. Le MCTS de référence : UCB1 et rollouts aléatoires
+MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,cada193e,markdown,fr,a6e5e401d7250818,"## 3. Le MCTS de référence : UCB1 et rollouts aléatoires
 
 Nous réimplémentons ici le MCTS classique dans la terminologie de la série Search
-(`Search-07-MCTS-And-Beyond`, section 2) : **sélection** par UCB1 dans l'arbre déjà construit,
+(`Search-07-MCTS-And-Beyond-Python`, section 2) : **sélection** par UCB1 dans l'arbre déjà construit,
 **expansion** d'une feuille, **simulation** par rollout aléatoire jusqu'à la fin de partie,
 **rétropropagation** du résultat le long du chemin. Ce moteur servira de **témoin** au tournoi de
 la section 6 : même budget de simulations, mais aucune connaissance apprise.
@@ -41008,7 +41008,7 @@ la section 6 : même budget de simulations, mais aucune connaissance apprise.
 Chaque nœud de l'arbre correspond à un état du jeu ; pour chaque coup possible il porte un nombre
 de visites $n$ et une somme de valeurs $W$ — **du point de vue du joueur qui choisit à ce nœud**.
 Cette convention de perspective (on alterne le signe en remontant) est la pièce la plus délicate
-du MCTS : une erreur de signe produit un joueur qui coopère avec son adversaire.",,,,,,,,3c7c2f4e203e9665,,,,,,,,,,,,,,,
+du MCTS : une erreur de signe produit un joueur qui coopère avec son adversaire.",,,,,,,,a6e5e401d7250818,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,3ebd4536,code,fr,f9dde5682069580f,"class NoeudClassique:
     __slots__ = (""enfants"", ""N"", ""W"", ""n_total"")
 
@@ -41660,7 +41660,7 @@ MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,9542bc64,markdown,fr,
 Pour prolonger : MuZero (Schrittwieser et al., 2019, arXiv:1911.08265) apprend aussi le **modèle**
 du jeu, ce qui dispense des règles explicites ; la série Search garde le MCTS sans apprentissage
 pour comparer les deux mondes côté recherche.",,,,,,,,5045f68fa96a5f06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,61484517,markdown,fr,3662ab20ba97a049,"## À retenir
+MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,61484517,markdown,fr,9bacb301fa45ca72,"## À retenir
 
 - **La boucle fermée s'exécute sur CPU** : auto-jeu par MCTS guidé, cibles = distributions de
   visites, entraînement deux têtes. Sur la boucle principale, la perte politique baisse dans
@@ -41683,10 +41683,10 @@ MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,61484517,markdown,fr,
   puisque $Q$ s'y calcule à partir de ces $W$, pour être sûr de ne pas construire un joueur qui
   coopère avec son adversaire au lieu de l'affronter.
 - **Filiation Search** : le squelette sélection / expansion / simulation / rétropropagation est
-  celui de `Search-07-MCTS-And-Beyond` ; ce carnet montre ce qui change quand la simulation
+  celui de `Search-07-MCTS-And-Beyond-Python` ; ce carnet montre ce qui change quand la simulation
   devient une évaluation apprise.
 
-**Navigation** : [README série](README.md) — précédent : [RL-18-Randomisation-Domaine-Sim-to-Real](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) — cousin de recherche : [Search-07-MCTS-And-Beyond](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb)",,,,,,,,3662ab20ba97a049,,,,,,,,,,,,,,,
+**Navigation** : [README série](README.md) — précédent : [RL-18-Randomisation-Domaine-Sim-to-Real](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) — cousin de recherche : [Search-07-MCTS-And-Beyond-Python](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb)",,,,,,,,9bacb301fa45ca72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,e5cd6160,markdown,fr,75da371ff0bc4a58,"## Vérifiez votre compréhension
 
 Quatre questions pour vous assurer que le carnet a porté. Les réponses s'appuient sur les sorties
@@ -41730,12 +41730,12 @@ supposées.
    100 parties par checkpoint, un tel écart est au-delà du bruit attendu, mais le carnet ne
    sépare pas la contribution des priors de celle de la valeur.
    </details>",,,,,,,,75da371ff0bc4a58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,6db217b2,markdown,fr,6b09d4529eb9f78c,"## Pour aller plus loin
+MyIA.AI.Notebooks/RL/RL-19-Auto-Jeu-AlphaZero-Python.ipynb,6db217b2,markdown,fr,91b1bdfacc69002a,"## Pour aller plus loin
 
 - **Dans la série RL** : [RL-18-Randomisation-Domaine-Sim-to-Real](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) (le carnet précédent — la randomisation de domaine comme régularisation), [RL-20-Capstone-PostTraining](RL-20-Capstone-PostTraining-Python.ipynb) (le carnet suivant — le capstone qui referme le parcours en relisant les sorties committées de la sous-série PostTraining) et le [README de la série](README.md) pour la place de ce carnet dans l'arc auto-jeu.
-- **Le squelette de recherche** : [Search-07-MCTS-And-Beyond](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) — le carnet de référence pour la boucle sélection / expansion / simulation / rétropropagation que ce carnet reprend quand la simulation devient une évaluation apprise.
+- **Le squelette de recherche** : [Search-07-MCTS-And-Beyond-Python](../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) — le carnet de référence pour la boucle sélection / expansion / simulation / rétropropagation que ce carnet reprend quand la simulation devient une évaluation apprise.
 - **La lignée AlphaZero / MuZero** : Silver et al. 2017, *Mastering Chess, Shogi and Go through self-play with a general reinforcement learning algorithm* (la boucle auto-jeu + réseau deux têtes + sélection PUCT) ; Silver et al. 2019, *Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model* (MuZero — le réseau apprend aussi un *modèle* de l'environnement, de sorte que la planification n'a plus besoin des règles du jeu). C'est l'étape au-delà de ce carnet : ici le réseau *évalue*, MuZero le fait *prédire*.
-- **Ce que ce carnet n'aborde pas** : l'échelle (millions de parties, GPU, batch massif) et le curseur d'exploration `c_puct` à grande profondeur — les budgets CPU de cette exécution sont bornés pour tourner sur une seule machine. La question de recherche ouverte est de savoir quel budget d'entraînement (ou de simulation) convertirait la connaissance apprise en avantage mesurable.",,,,,,,,6b09d4529eb9f78c,,,,,,,,,,,,,,,
+- **Ce que ce carnet n'aborde pas** : l'échelle (millions de parties, GPU, batch massif) et le curseur d'exploration `c_puct` à grande profondeur — les budgets CPU de cette exécution sont bornés pour tourner sur une seule machine. La question de recherche ouverte est de savoir quel budget d'entraînement (ou de simulation) convertirait la connaissance apprise en avantage mesurable.",,,,,,,,91b1bdfacc69002a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-CSharp.ipynb,a260df8e,markdown,fr,d7056c9bdd191bdb,"# Capstone (jumeau C#) — ce que la sous-série PostTraining démontre
 
 **Navigation** : [Version Python](RL-20-Capstone-PostTraining-Python.ipynb) · [README de la série](README.md)

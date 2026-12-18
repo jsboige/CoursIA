@@ -156,7 +156,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
-| `Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb` | `python3` | `Search/search_lean` ; `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
+| `Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb` | `python3` | `Search/search_lean` ; `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/Analyse/kls_lean` | `v4.32.1` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |

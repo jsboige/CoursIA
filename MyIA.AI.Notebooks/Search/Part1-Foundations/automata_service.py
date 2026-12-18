@@ -2,7 +2,7 @@
 
 Frontend FastAPI du contrat `POST /automata/run` (pli 0 v2, #26511). Le meme
 coeur `automata_core.run` sert aussi la cellule d'endpoint Kernel Gateway du
-carnet Search-10-SymbolicAutomata — les deux frontends partagent la validation
+carnet Search-10-SymbolicAutomata-Python — les deux frontends partagent la validation
 et les operations, seuls les codes HTTP vivent ici.
 """
 

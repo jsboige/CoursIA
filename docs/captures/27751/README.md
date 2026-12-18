@@ -32,8 +32,8 @@ Le controle est visuel : il ne se conclut pas sur le texte. Deux copies du
 Les deux pages sont ouvertes au meme emplacement de defilement (la carte
 `Search-01 : Espaces d'etats et formulation de problemes`), puis capturees au
 navigateur (Chromium via Playwright, echelle CSS). Les deux images sont
-ci-dessous : la premiere rangee de cartes (`Search-01`, `Search-02-Uninformed`,
-`Search-02b-NetworkX`) occupe la meme position dans l'une et dans l'autre --
+ci-dessous : la premiere rangee de cartes (`Search-01`, `Search-02-Uninformed-Python`,
+`Search-02b-NetworkX-Python`) occupe la meme position dans l'une et dans l'autre --
 ce sont les cadres gris qui disparaissent, pas les cartes.
 
 ## Avant — `listing-avant.png`

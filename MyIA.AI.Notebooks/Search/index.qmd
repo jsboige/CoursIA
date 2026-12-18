@@ -12,40 +12,40 @@ listing:
   # "Infer-0[2-9]*" de Probas.
   - id: foundations
     contents:
-      - "Part1-Foundations/Search-01-StateSpace.ipynb"
-      - "Part1-Foundations/Search-02-Uninformed.ipynb"
-      - "Part1-Foundations/Search-02b-NetworkX.ipynb"
-      - "Part1-Foundations/Search-02c-QuikGraph.ipynb"
-      - "Part1-Foundations/Search-02d-RRT-Recherche-Continue.ipynb"
-      - "Part1-Foundations/Search-03-Informed.ipynb"
-      - "Part1-Foundations/Search-03b-PatternDatabases.ipynb"
-      - "Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb"
-      - "Part1-Foundations/Search-03d-WeightedAstar.ipynb"
-      - "Part1-Foundations/Search-03e-AStar-Optimality.ipynb"
+      - "Part1-Foundations/Search-01-StateSpace-Python.ipynb"
+      - "Part1-Foundations/Search-02-Uninformed-Python.ipynb"
+      - "Part1-Foundations/Search-02b-NetworkX-Python.ipynb"
+      - "Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb"
+      - "Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb"
+      - "Part1-Foundations/Search-03-Informed-Python.ipynb"
+      - "Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb"
+      - "Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb"
+      - "Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb"
+      - "Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb"
       - "Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb"
-      - "Part1-Foundations/Search-04-LocalSearch.ipynb"
-      - "Part1-Foundations/Search-05-GeneticAlgorithms.ipynb"
-      - "Part1-Foundations/Search-05b-NaturalEvolutionStrategies.ipynb"
-      - "Part1-Foundations/Search-06-AdversarialSearch.ipynb"
-      - "Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb"
-      - "Part1-Foundations/Search-08-DancingLinks.ipynb"
-      - "Part1-Foundations/Search-09-LinearProgramming.ipynb"
-      - "Part1-Foundations/Search-09b-SpuriousMinima.ipynb"
-      - "Part1-Foundations/Search-09c-CombinatorialDiscrepancy.ipynb"
+      - "Part1-Foundations/Search-04-LocalSearch-Python.ipynb"
+      - "Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb"
+      - "Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Python.ipynb"
+      - "Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb"
+      - "Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb"
+      - "Part1-Foundations/Search-08-DancingLinks-Python.ipynb"
+      - "Part1-Foundations/Search-09-LinearProgramming-Python.ipynb"
+      - "Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb"
+      - "Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb"
       - "Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb"
       - "Part1-Foundations/Search-09e-Komlos-Lean.ipynb"
       - "Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb"
-      - "Part1-Foundations/Search-10-SymbolicAutomata.ipynb"
-      - "Part1-Foundations/Search-11-Metaheuristics.ipynb"
-      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep.ipynb"
-      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2.ipynb"
-      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3.ipynb"
-      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4.ipynb"
-      - "Part1-Foundations/Search-11c-Empirical-Algorithm-Selection.ipynb"
-      - "Part1-Foundations/Search-11d-Descente-Sous-Budget.ipynb"
+      - "Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb"
+      - "Part1-Foundations/Search-11-Metaheuristics-Python.ipynb"
+      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb"
+      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb"
+      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb"
+      - "Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb"
+      - "Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb"
+      - "Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb"
       - "Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb"
-      - "Part1-Foundations/Search-12a-Composer-Regards.ipynb"
-      - "Part1-Foundations/Search-13a-Traverser-Murs-Certifies.ipynb"
+      - "Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb"
+      - "Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb"
     type: grid
     sort: "filename"
     page-size: 12
@@ -141,7 +141,7 @@ heuristique **admissible puis consistante** (0 sorry de production, prong-B Epic
 [#3801](https://github.com/jsboige/CoursIA/issues/3801) : terrain pondéré où l'heuristique
 discrimine, pas un cas dégénéré où A\* ≡ BFS). Le companion de la série Search est :
 
-- [Search-03e-AStar-Optimality](Part1-Foundations/Search-03e-AStar-Optimality.ipynb)
+- [Search-03e-AStar-Optimality](Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)
   — visite formelle Python de `search_lean`, descente tranche 1
   [#13662](https://github.com/jsboige/CoursIA/issues/13662) depuis
   `SymbolicAI/Lean/`.

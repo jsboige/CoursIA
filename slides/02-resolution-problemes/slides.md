@@ -374,7 +374,7 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 - Bidirectionnelle
 
-<small>**Corpus** — implémentations Python+C# comparées dans [`Search-02-Uninformed.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb) (BFS, UCS, DFS, DLS, IDS, bidirectionnelle sur taquin et graphe Roumanie). Les notebooks de cette famille (Search-01 à Search-09b) documentent les variantes et leurs complexités mesurées.</small>
+<small>**Corpus** — implémentations Python+C# comparées dans [`Search-02-Uninformed-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb) (BFS, UCS, DFS, DLS, IDS, bidirectionnelle sur taquin et graphe Roumanie). Les notebooks de cette famille (Search-01 à Search-09b) documentent les variantes et leurs complexités mesurées.</small>
 
 ---
 
@@ -385,7 +385,7 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 <div style="display:flex; gap:16px; align-items:flex-start; margin-top:14px;">
 <div style="flex:1; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:8px 14px; font-size:0.66em; line-height:1.4;">
-<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">Search-02-Uninformed.ipynb</code> → <code style="color:#93c5fd;">breadth_first_search()</code>
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">Search-02-Uninformed-Python.ipynb</code> → <code style="color:#93c5fd;">breadth_first_search()</code>
 <pre style="margin:6px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">frontier = deque([node])      # frontiere = file FIFO
 explored = set()               # etats deja explores
 while frontier:
@@ -978,7 +978,7 @@ layout: section
 
 </div>
 
-<small class="corpus-note">**Corpus** — Hill / Recuit simulé / Beam / Algorithmes génétiques dans [`Search-04-LocalSearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb) (N-Queens, TSP). Métaheuristiques avancées dans [`Search-11-Metaheuristics.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics.ipynb) et le deep-dive [`Search-11b-Metaheuristiques-Deep.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep.ipynb) (parties 2-4). Programmation linéaire et espaces continus : [`Search-09-LinearProgramming.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming.ipynb).</small>
+<small class="corpus-note">**Corpus** — Hill / Recuit simulé / Beam / Algorithmes génétiques dans [`Search-04-LocalSearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (N-Queens, TSP). Métaheuristiques avancées dans [`Search-11-Metaheuristics-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) et le deep-dive [`Search-11b-Metaheuristiques-Deep-CSharp.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) (parties 2-4). Programmation linéaire et espaces continus : [`Search-09-LinearProgramming-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb).</small>
 
 ---
 layout: section
@@ -1140,7 +1140,7 @@ fonction LRTA*-Agent(s') retourne une action
 
 </div>
 
-<small>**Corpus** — gloutonne / A* / heuristiques documentées dans [`Search-03-Informed.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb) (comparaison BFS / gloutonne / A* sur taquin avec mesure de noeuds développés vs qualité de la solution). Variantes : [`Search-03b-PatternDatabases.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases.ipynb), [`Search-03c-LimitedDiscrepancySearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb), [`Search-03d-WeightedAstar.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar.ipynb), [`Search-03e-AStar-Optimality.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb).</small>
+<small>**Corpus** — gloutonne / A* / heuristiques documentées dans [`Search-03-Informed-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb) (comparaison BFS / gloutonne / A* sur taquin avec mesure de noeuds développés vs qualité de la solution). Variantes : [`Search-03b-PatternDatabases-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb), [`Search-03c-LimitedDiscrepancySearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb), [`Search-03d-WeightedAstar-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb), [`Search-03e-AStar-Optimality-Lean-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb).</small>
 
 ---
 layout: section
@@ -1241,7 +1241,7 @@ $$
 </div>
 
 <div style="background:#0f172a; color:#e2e8f0; border-left:4px solid #7c3aed; border-radius:6px; padding:3px 10px; margin:4px 0 0; font-size:0.44em; line-height:1.05;">
-<strong style="color:#c4b5fd;">Notre implémentation</strong> · <code style="color:#d8b4fe;">Search-06-AdversarialSearch.ipynb</code> → <code style="color:#d8b4fe;">minimax()</code>
+<strong style="color:#c4b5fd;">Notre implémentation</strong> · <code style="color:#d8b4fe;">Search-06-AdversarialSearch-Python.ipynb</code> → <code style="color:#d8b4fe;">minimax()</code>
 <pre style="margin:2px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">if jeu.est_terminal(etat): return jeu.utilite(etat, joueur_max), None
 # Pour chaque action : valeur = minimax(fils)[0]
 # MAX choisit l'action de valeur max ; MIN, celle de valeur min
@@ -1455,7 +1455,7 @@ li { margin: 0.1em 0; }
 - **Jeux partiellement observables** : état de croyance
 - **MCTS** : méthode générale qui scale à de très grands jeux (Go, Échecs, Poker)
 
-<small>**Corpus** — Minimax / Alpha-Beta / décisions imparfaites documentés dans [`Search-06-AdversarialSearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb) (tic-tac-toe, othello avec élagage mesuré). MCTS : [`Search-07-MCTS-And-Beyond.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) (Go 9×9, UCB1, variantes PUCT/AlphaZero). Dancing Links pour contraintes denses : [`Search-08-DancingLinks.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb).</small>
+<small>**Corpus** — Minimax / Alpha-Beta / décisions imparfaites documentés dans [`Search-06-AdversarialSearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) (tic-tac-toe, othello avec élagage mesuré). MCTS : [`Search-07-MCTS-And-Beyond-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) (Go 9×9, UCB1, variantes PUCT/AlphaZero). Dancing Links pour contraintes denses : [`Search-08-DancingLinks-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb).</small>
 
 ---
 layout: section

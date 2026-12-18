@@ -220,7 +220,7 @@ Un papier « non extractible » l'est à cause du cache, non du document : une c
 
 L'arc SFA est mis en œuvre dans le dépôt sous **trois angles complémentaires**, qui se répondent :
 
-- **Explorer** — [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb), et son [jumeau C#](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) : l'exploration interactive d'un automate symbolique, dans la lignée de Rex (2010).
+- **Explorer** — [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb), et son [jumeau C#](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) : l'exploration interactive d'un automate symbolique, dans la lignée de Rex (2010).
 - **Résoudre** — [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb), et son [jumeau Python](../../Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb) : un automate symbolique au service d'un cas pédagogique (Veanes 2013, *Applications*).
 - **Produire un témoin** — [Z3-Linq2Z3 10](Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) : générer un mot à partir d'une expression régulière, avec la bibliothèque Automata, puis résoudre une contrainte sur une chaîne par Z3.
 
@@ -235,7 +235,7 @@ Le dossier `Resharp/` porte un **package compilé** RE-sharp dans `.deploy/` (`R
 | Série | Carnets | Ce que le fil apporte |
 |-------|---------|-----------------------|
 | [Sudoku](../../Sudoku/README.md) | [Sudoku-12](../../Sudoku/Sudoku-12-Z3-Python.ipynb) (Python, C#, Rust), [Sudoku-12b](../../Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb), [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) | Z3 situé parmi une dizaine d'autres approches d'un même problème NP-complet ; une ligne de Sudoku écrite comme une expression régulière, reconnue par un automate et remplie par Z3 |
-| [Search](../../Search/README.md) | [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb), [CSP-10](../../Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) (Python, C#, Rust) | L'exploration d'un automate symbolique ; la programmation par contraintes avec OR-Tools, dont la dernière étape reformule une optimisation pour Z3 ([partie CSP](../../Search/Part2-CSP/README.md)) |
+| [Search](../../Search/README.md) | [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb), [CSP-10](../../Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) (Python, C#, Rust) | L'exploration d'un automate symbolique ; la programmation par contraintes avec OR-Tools, dont la dernière étape reformule une optimisation pour Z3 ([partie CSP](../../Search/Part2-CSP/README.md)) |
 | [Planners](../Planners/README.md) | [Planners-07](../Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même ordonnancement d'atelier résolu par CP-SAT, à comparer aux carnets 08 de Z3-API et 11 de Z3-Linq2Z3 |
 | [Lean](../Lean/README.md) | [Lean-14](../Lean/Lean-14-Finiteness-Derivatives.ipynb), [Lean-14b](../Lean/Lean-14b-Finiteness-Lean-Companion.ipynb) | Les dérivées booléennes d'expressions régulières étendues et leur formalisation en Lean 4 : le pont entre la théorie des automates et l'exécution certifiée |
 | [Geometry](../../SciencesCalcul/Mathematiques/Geometry/README.md) | [Geometry-02b](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) | Un témoin négatif non dégénéré trouvé par Z3 sur les réels, à côté des bases de Gröbner |

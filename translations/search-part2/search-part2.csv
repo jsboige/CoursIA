@@ -1,7 +1,7 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,5393fa40,markdown,fr,94443f35bd43b412,"# CSP-1 : Fondamentaux des CSP - Version .NET (Choco-solver 4.10.17 via IKVM 8.15.0)
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,5393fa40,markdown,fr,fa4579b50ca3c284,"# CSP-1 : Fondamentaux des CSP - Version .NET (Choco-solver 4.10.17 via IKVM 8.15.0)
 
-**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | [Index](../README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb) | [Version Python](CSP-1-Fundamentals.ipynb)
+**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) | [Index](../README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb) | [Version Python](CSP-1-Fundamentals.ipynb)
 
 **Série .NET** : [Index](../README.md) | [CSP-2-Consistency-CSharp >>](CSP-2-Consistency-CSharp.ipynb)
 
@@ -29,7 +29,7 @@ A la fin de ce notebook, vous saurez :
 
 - **Parité Python** : [CSP-1-Fundamentals.ipynb](CSP-1-Fundamentals.ipynb) -- même plan, version Python
 - **Solveur SOTA** : [Choco-solver 4.10.17](https://github.com/chocoteam/choco-solver) -- solveur CSP open-source de référence en Java, expose via IKVM
-- Voir aussi la série [Sudoku](../../Sudoku/README.md) pour une application complète des CSP.",,,,,,,,94443f35bd43b412,,,,,,,,,,,,,,,
+- Voir aussi la série [Sudoku](../../Sudoku/README.md) pour une application complète des CSP.",,,,,,,,fa4579b50ca3c284,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,9104ce9b,markdown,fr,7148102cb0372bfb,"***
 
 ## 1. Configuration de l environnement (.NET Interactive + IKVM + Choco)
@@ -876,9 +876,9 @@ Ce notebook a introduit les **problemes de satisfaction de contraintes (CSP)** e
 **Voir aussi** :
 - [CSP-2-Consistency.ipynb](CSP-2-Consistency.ipynb) pour les algorithmes de consistance (AC-3, forward checking)
 - [CSP-3-Advanced-CSharp.ipynb](CSP-3-Advanced-CSharp.ipynb) - Contraintes globales et optimisation multi-objectif",,,,,,,,90fa95fd5d60fbdd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,41d9eb7f,markdown,fr,d52e617cfaf48006,"# CSP-1 : Fondamentaux des CSP
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,41d9eb7f,markdown,fr,b415481db0cffc9f,"# CSP-1 : Fondamentaux des CSP
 
-**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | [Index CSP](README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb)
+**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) | [Index CSP](README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb)
 
 ## Problèmes de Satisfaction de Contraintes - Fondamentaux
 
@@ -901,7 +901,7 @@ Ce notebook introduit le formalisme des **CSP** (Constraint Satisfaction Problem
 
 ### Lien avec d'autres séries
 
-Voir aussi la série [Sudoku](../../Sudoku/README.md) pour une application complète des CSP.",,,,,,,,d52e617cfaf48006,,,,,,,,,,,,,,,
+Voir aussi la série [Sudoku](../../Sudoku/README.md) pour une application complète des CSP.",,,,,,,,b415481db0cffc9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,39d1a680,markdown,fr,ed0f8daba56d75cd,"***
 
 ## 1. Introduction (~5 min)
@@ -1999,10 +1999,10 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,feb7518b,markdown,fr
 3. En production, on préfère utiliser une bibliothèque pour gagner en fiabilité et en temps de développement
 
 > **Quand utiliser quoi ?** Implémentation manuelle pour **apprendre** les mécanismes. Bibliothèque pour **résoudre** des problèmes réels.",,,,,,,,8261db7eca9ef64c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,nav-restored,markdown,fr,6ed50a6336e5c30c,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,nav-restored,markdown,fr,49930aab5a5eb868,"***
 
-**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | [Index CSP](README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb)
-",,,,,,,,6ed50a6336e5c30c,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) | [Index CSP](README.md) | [CSP-2-Consistance >>](CSP-2-Consistency.ipynb)
+",,,,,,,,49930aab5a5eb868,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb,2cd7141e,markdown,fr,ae12aa4c5b7c8f09,"***
 
 ## Recapitulatif et exercices

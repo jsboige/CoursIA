@@ -298,7 +298,7 @@ def _selfcheck() -> int:
     # fence fixtures (#11947 residual): validates the fence oracle itself on its
     # false negatives. A detection pattern validates on what it must NOT flag:
     # here, bash comments (`> # Windows`) inside a BLOCKQUOTED fenced block were
-    # the last heading_in_list corpus FP (Search-10-SymbolicAutomata c23) -- the
+    # the last heading_in_list corpus FP (Search-10-SymbolicAutomata-Python c23) -- the
     # prefix-blind _FENCE_RE let them reach the prose rules.
     fence_fixtures: list[tuple[str, list[str], set[int]]] = [
         # (name, lines, expected inside-set)

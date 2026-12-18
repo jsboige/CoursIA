@@ -40,7 +40,7 @@ Le paysage se laisse aussi regarder dans le temps, dans le relief et après une 
 
 Les descriptions visuelles vérifiées de ces figures sont cataloguées dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md).
 
-Contrairement aux Parties 1 et 2 (notebooks Python avec OR-Tools, DEAP, mealpy), cette partie est un **side track C# .NET 9** : elle consomme GeneticSharp et la couche métaheuristique comme sous-modules, et s'exécute via le kernel `dotnet-interactive`. C'est le pont entre la série pédagogique Python et une vraie bibliothèque de code industrialisable — la démonstration que les concepts vus en Python ([Search-5 génétique](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb), [Search-11 métaheuristiques](../Part1-Foundations/Search-11-Metaheuristics.ipynb)) se retrouvent, solidement typés et composables, dans un runtime .NET.
+Contrairement aux Parties 1 et 2 (notebooks Python avec OR-Tools, DEAP, mealpy), cette partie est un **side track C# .NET 9** : elle consomme GeneticSharp et la couche métaheuristique comme sous-modules, et s'exécute via le kernel `dotnet-interactive`. C'est le pont entre la série pédagogique Python et une vraie bibliothèque de code industrialisable — la démonstration que les concepts vus en Python ([Search-5 génétique](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb), [Search-11 métaheuristiques](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb)) se retrouvent, solidement typés et composables, dans un runtime .NET.
 
 **À qui elle s'adresse.** Un lecteur qui a suivi les Parties 1 et 2 — notion de population, opérateurs génétiques, métaheuristiques — et qui veut les *construire* plutôt que les invoquer. Les prérequis d'exécution (SDK .NET, `dotnet-interactive`, sous-module `MetaGeneticSharp` construit) sont en [Installation](#installation).
 
@@ -231,7 +231,7 @@ FastAPI s'impose parce que ce carnet tourne sous kernel **C#** : Kernel Gateway 
 
 - [Fork jsboige/MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp) — code source, tests, feuille de route.
 - [GeneticSharp PR #87](https://github.com/giacomelli/GeneticSharp/pull/87) — origine du projet (couche métaheuristiques).
-- [Search-11-Metaheuristics](../Part1-Foundations/Search-11-Metaheuristics.ipynb) — introduction Python (PSO, ABC, SA, BRO) et benchmarks comparatifs.
+- [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) — introduction Python (PSO, ABC, SA, BRO) et benchmarks comparatifs.
 - [Partie 3 — Cas pratiques](../Part3-Cas-pratiques/README.md) — les carnets d'application GA (détection de bords, optimisation de portefeuille) appartiennent à la Partie 3 ; la série MGS numérotée constitue le cœur propre à la Partie 4.
 - [Série Search](../README.md) — vue d'ensemble des quatre parties.
 - [Catalogue vivant](../../../COURSE_CATALOG.generated.md) — inventaire et statuts.
@@ -251,7 +251,7 @@ La quatrième partie a changé la question : non plus *« quelle métaheuristiqu
 ### Prochaines étapes
 
 - **Le code source de la bibliothèque** : le [fork jsboige/MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp) — code source, tests unitaires et feuille de route — prolonge cette partie vers une vraie bibliothèque industrialisable ; les carnets n'en sont que la vitrine pédagogique.
-- **Retour aux fondamentaux Python** : après avoir reconstruit WOA et EO à la main, reprendre [Search-11-Metaheuristics](../Part1-Foundations/Search-11-Metaheuristics.ipynb) (PSO, ABC, SA, BRO via `mealpy`) — l'appel de fonction y apparaît alors comme un *raccourci* au-dessus des mécanismes que l'on vient de reconstruire.
+- **Retour aux fondamentaux Python** : après avoir reconstruit WOA et EO à la main, reprendre [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) (PSO, ABC, SA, BRO via `mealpy`) — l'appel de fonction y apparaît alors comme un *raccourci* au-dessus des mécanismes que l'on vient de reconstruire.
 - **Le pont vers l'ingénierie** : les patterns de composition (sous-populations spécialisées, migration, hybrides assemblés par grammaire fluente) existent dans la littérature mais sont rares dans les bibliothèques grand public ; cette partie en est le socle, transposable à un runtime .NET typé.
 - **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les quatre parties — celle-ci est le side track C# .NET, qui démontre que les concepts Python se retrouvent, solidement typés et composables, dans un vrai moteur.
 

@@ -132,9 +132,9 @@ class TestLooksNav:
     def test_twin_parity_link_is_not_an_edge(self):
         # Search-03c : `| ↔ Python | [Search-03c — LDS (Python)](...) |` — parite
         # de jumeaux, pas chaine de navigation.
-        line = "| ↔ Python | [Search-03c — LDS (Python)](Search-03c-LimitedDiscrepancySearch.ipynb) | jumeau |"
+        line = "| ↔ Python | [Search-03c — LDS (Python)](Search-03c-LimitedDiscrepancySearch-Python.ipynb) | jumeau |"
         assert not cnc._looks_nav("Search-03c — LDS (Python)",
-                                  "Search-03c-LimitedDiscrepancySearch.ipynb", line, False)
+                                  "Search-03c-LimitedDiscrepancySearch-Python.ipynb", line, False)
 
     def test_weak_words_are_not_line_markers(self):
         # `index`/`prec`/`préc` sont exclus du scan de LIGNE (trop frequents en
