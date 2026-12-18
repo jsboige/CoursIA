@@ -95,7 +95,7 @@ _LONGUEUR_MAX_CITATION = 240
 
 
 def extraire_chemins_pdf(textes: Iterable[str]) -> list[str]:
-    """Citations de PDF dans des corps de texte, basename garde, dedoublonnees.
+    r"""Citations de PDF dans des corps de texte, basename garde, dedoublonnees.
 
     Les noms de fichiers du gisement contiennent des **espaces**
     (« 2026 - Michael and Kenta - Trefoil knots in algebraic geometry.pdf ») :
