@@ -86,7 +86,7 @@ famille de noyau :
 
 | Famille | Carnet | Boutons | Etat |
 |---|---|---|---|
-| python | `CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb` | Codespaces, Colab | 200 / 200 |
+| python | `CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb` | Codespaces, Colab | 200 / 200 |
 | C# | `Complexity/Complexity-01-StepCounting-CSharp.ipynb` | Codespaces | 200 |
 | .net-csharp | `SymbolicAI/OR-tools-Stiegler.ipynb` | Codespaces | 200 |
 | lean4 | `Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb` | Codespaces | 200 |
