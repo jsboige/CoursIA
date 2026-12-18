@@ -90,13 +90,12 @@ class TestPositiveControl:
         result = cpp.check_notebooks([nb])
         assert len(result.paliers_manquants) == 1
 
-    def test_bare_example_title_without_credit_is_flagged(self, tmp_path):
-        """Un titre « Exemple » NU (sans attribution) ne suffit pas au palier.
-        Dans le temoin positif existant, retirer la cellule de calcul laisse
-        titre + stub : cela doit etre signale, pas OK (review ai-01 du 16/12,
-        point 1 : la branche exemple exige un exemple REELLEMENT CREDITE,
-        consomme chez le proprietaire de la convention,
-        `is_credited_example_header`)."""
+    def test_bare_example_title_without_body_is_flagged(self, tmp_path):
+        """Un titre « Exemple » NU (sans corps) ne suffit pas au palier.
+        Retirer le contenu de l'exemple guide laisse titre + stub : cela doit
+        etre signale, pas OK (review ai-01 du 16/12, point 1 : temoin negatif
+        « titre sans corps » -- la branche exemple exige un CONTENU non vide
+        sous le titre, `check_pr_palier._example_with_body`)."""
         cells = [
             _md("# Cours"),
             _md("### Exemple : demonstration pas a pas"),
@@ -116,14 +115,14 @@ class TestPositiveControl:
 
 class TestTrueNegative:
     def test_guided_example_before_exercise_is_ok(self, tmp_path):
-        """Un exemple guide CREDITE (en-tete « Exemple » + attribution inline
-        #NNNN) devant l'exercice satisfait le palier : aucun finding. Un titre
-        nu sans attribution ne satisfait plus le palier (temoin negatif
-        `test_bare_example_title_without_credit_is_flagged`, review ai-01
-        16/12 point 1)."""
+        """Un exemple guide avec corps (en-tete « Exemple » + contenu sous le
+        titre + cellule de calcul) devant l'exercice satisfait le palier :
+        aucun finding. Un titre nu sans corps ne satisfait plus le palier
+        (temoin negatif `test_bare_example_title_without_body_is_flagged`,
+        review ai-01 16/12 point 1)."""
         cells = [
             _md("# Cours"),
-            _md("### Exemple : demonstration pas a pas (credite #42)"),
+            _md("### Exemple : demonstration pas a pas\n\nCette exemple montre le calcul pas a pas."),
             _code("x = 1 + 1\nprint(x)"),
             _md("### Exercice 1 : a vous"),
             _stub(),
@@ -134,17 +133,15 @@ class TestTrueNegative:
         assert len(result.ok) == 1
         assert result.ok[0].status == "ok"
 
-    def test_credited_example_header_alone_satisfies_palier(self, tmp_path):
-        """Frontiere documentee (review ai-01 16/12 point 1) : un en-tete
-        d'exemple CREDITE par metadata (`credited_from`) satisfait la branche
-        exemple meme sans cellule de calcul dessous -- la convention
-        d'attribution (`is_credited_example_header`) est le discriminant, pas
-        le contenu ; le contenu travaille est la branche intermediaire."""
-        header = _md("### Exemple : demonstration (credite #7)")
-        header["metadata"] = {"credited_from": "#7"}
+    def test_example_body_without_credit_satisfies_palier(self, tmp_path):
+        """Frontiere documentee (review ai-01 16/12 point 1) : le CONTENU sous
+        le titre est le critere, pas l'attribution `#NNNN` -- un exemple guide
+        sans attribution (comme le guide GROTH-04 de #32510) satisfait la
+        branche exemple ; la convention d'attribution porte sur la tracabilite,
+        pas sur la valeur pedagogique."""
         cells = [
             _md("# Cours"),
-            header,
+            _md("### Exemple : demonstration pas a pas\n\nCette exemple montre le calcul etape par etape."),
             _md("### Exercice 1 : a vous"),
             _stub(),
         ]
