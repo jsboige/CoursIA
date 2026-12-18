@@ -479,11 +479,42 @@ REGISTRE: tuple[Entree, ...] = (
                             # ajoutes ou renommes sur `main` depuis le 08/12),
                             # pas de l'instrument -- exactement le cas
                             # documente au huitieme rebasage.
+                            #
+                            # QUATORZIEME rebasage (2026-12-18, PR #32957, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SEPTIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et
+                            # le verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : le drapeau
+                            # `core.quotePath=false` sur ses appels `git`
+                            # (invariant #30957). Il porte sur la FORME des
+                            # chemins rendus, pas sur leur lecture ni sur la
+                            # classification -- et l'instrument ne rend ses
+                            # chemins que par `ls-tree -z`, que `git` ne cite
+                            # jamais.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a d686c1083d, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 678 entrees, `ambigu` = 4, `conforme` = 2 552,
+                            # `exception` = 122, `rename_proposed` = 0 -- et
+                            # les 2 678 entrees sont identiques octet pour
+                            # octet ; le SEUL bloc qui differe est
+                            # `instrument` (commit, identite, blob), qui
+                            # nomme precisement l'instrument employe. La
+                            # valeur de reference est donc conservee (0.0,
+                            # point du 2026-12-08).
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@d5360380c617dfc6c8ebc9b1292974e4952c94b5"),
-                            empreinte=("29839b781cbc6537b50b2d2e1701826c28dc18"
-                                       "65c82ecf024400490c26f50cd9")),
+                                        "@4f63c300c1b1605682cf8d8b7b7522efb79c1b0f"),
+                            empreinte=("b1cda94e9d02c7c24cbb6c3bf3f4daa2e9e5f4"
+                                       "3434cf1335650f2b75daf75e03")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
