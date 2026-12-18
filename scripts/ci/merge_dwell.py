@@ -156,58 +156,60 @@ citee dans le body » de l'organe n'est PAS implante : une citation d'issue
 ouverte est porte par la moitie des PRs du depot, l'accepter rendrait la
 derogation atteignable par n'importe quel body -- exactement le bypass que
 l'organe vient de subir. Arbitrage documente dans la PR.
+
+#26364, tranche T7 -- la COUCHE DE DECISION est sortie
+----------------------------------------------------------
+
+Le VERDICT du plancher, la FORME du message « plancher non ecoule », le
+MOTIF d'un rouge, la MORT d'une racine shallow et le PARCOURS d'ascendance
+vivent dans `scripts/ci/merge_dwell_decision.py`, un module NEUF et PUR :
+il ne parle ni a `gh`, ni a `git`, ni au disque, ni a l'horloge. L'organe
+garde les EFFETS -- il mesure -- et le module DECIDE.
+
+Les noms restent accessibles depuis l'organe : `evaluate`,
+`parse_pending_message`, `WAIVER_LABEL`, `SWEEP_MINUTE`,
+`MAIN_RED_WORKFLOWS`, `MAIN_RED_CONCLUSIONS` et `MAIN_VERDICT_CONCLUSIONS`
+y sont RE-EXPORTS, et les quatre fonctions a effet (`_main_red_motif`,
+`_repair_motif`, `prune_dead_shallow_roots`, `_ancestry_readable`) y gardent
+leur signature et leur comportement.
+
 """
 
 from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
-from datetime import datetime, timedelta, timezone
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+
 
 #: Plancher par defaut, en minutes. 120 = le mandat user du 2026-09-07.
 DEFAULT_DWELL_MIN = 120.0
 
-#: Minute du cron de `pr-gate-stale-sweep.yml` (l.102, `cron: '7 * * * *'`).
-#: `lift` est arrondi a l'instant `:07` strictement posterieur au plancher :
-#: c'est l'heure GARANTIE a laquelle un sweep nominal peut franchir, pas la
-#: seule (le `push` heartbeat sert en pratique 89 fois / 100 -- #15770,
-#: mediane 11 min), mais une heure a laquelle la lane qui revient au cron est
-#: sure de trouver la jambe relevee. Si le cron bouge, la constante doit
-#: bouger -- un commentaire en ce sens garde le lien casse si on l'oublie.
-SWEEP_MINUTE = 7
+# La COUCHE DE DECISION du plancher (le verdict, la forme du message, le
+# motif d'un rouge, la mort d'une racine shallow, le parcours d'ascendance)
+# sort dans `scripts/ci/merge_dwell_decision.py` : un module NEUF et PUR.
+# L'organe garde les EFFETS (`gh`, `git`, disque) ; il mesure, le module decide.
+try:
+    import merge_dwell_decision as md
+except ImportError:  # meme shim que check_lib_versions (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import merge_dwell_decision as md
 
-#: Label qui leve le plancher sur une PR donnee.
-WAIVER_LABEL = "merge-dwell-waived"
-
-#: Forme du message « plancher non ecoule », pour les consommateurs qui ne
-#: peuvent pas reevaluer le plancher eux-memes. Le picker en est un : il ne voit
-#: que le TEXTE du gate (ni date de committer ni labels sous la main), et il a
-#: besoin de distinguer « ce rouge est un minuteur » de « ce rouge est un
-#: defaut ». La forme vit ici, avec l'emetteur, parce qu'une copie chez le
-#: lecteur deriverait en silence -- le lecteur cesserait de matcher et le rouge
-#: DWELL redeviendrait un grain dit reparable sans qu'aucun test ne rougisse.
-_DWELL_PENDING_RE = re.compile(
-    r"tete du (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)[^\n]*?"
-    r"plancher (\d+) min[^\n]*?"
-    r"reste (\d+) min[^\n]*?"
-    r"ecoule a (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)"
+from merge_dwell_decision import (  # noqa: E402
+    MAIN_RED_CONCLUSIONS,
+    MAIN_RED_WORKFLOWS,
+    MAIN_VERDICT_CONCLUSIONS,
+    SWEEP_MINUTE,
+    WAIVER_LABEL,
+    evaluate,
+    parse_pending_message,
 )
 
 
-def _next_sweep_after(floor: datetime) -> datetime:
-    """Le premier instant `SWEEP_MINUTE:00:00Z` strictement posterieur a `floor`.
-
-    `floor` est la date-heure a laquelle le plancher est FRAICHEMENT ecoule.
-    Le sweep `:07` qui suit peut et anterieur -- dans ce cas on prend le suivant.
-    But : informer la lane de l'heure GARANTIE du balayage nominal, pas de
-    l'heure du plancher brut (qui tait que le sweep est anterieur).
-    """
-    candidate = floor.replace(minute=SWEEP_MINUTE, second=0, microsecond=0)
-    if candidate <= floor:
-        candidate = candidate + timedelta(hours=1)
-    return candidate
 
 
 class DwellError(RuntimeError):
@@ -235,89 +237,6 @@ def parse_iso8601(value: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
-def evaluate(
-    committed_at: datetime,
-    now: datetime,
-    dwell_min: float,
-    waived: bool = False,
-    waiver_motif: str = "",
-) -> tuple[bool, float, str]:
-    """Decide si le plancher est ecoule. Fonction PURE (testable sans reseau).
-
-    Renvoie `(ok, minutes_restantes, message)`.
-
-    Une horloge qui recule -- tete datee dans le futur, par decalage de machine
-    ou date de committer forgee -- rend l'age negatif : le plancher n'est alors
-    PAS ecoule, et le message le dit. Traiter le futur comme « tres vieux »
-    serait la seule facon de transformer ce garde en passe-plat.
-
-    `waiver_motif` (#18686) : quand la derogation est VERIFIEE, le motif releve
-    (le check de `main` en echec) est rendu dans le message pour rester lisible
-    dans le log du gate -- une derogation sans motif publie serait une ligne de
-    label que rien ne justifie au moment de la relire.
-    """
-    if dwell_min <= 0:
-        return True, 0.0, "dwell desactive (--dwell-min <= 0)"
-    if waived:
-        suffix = " -- {}".format(waiver_motif) if waiver_motif else ""
-        return True, 0.0, (
-            "dwell leve par le label `{}`{} "
-            "(plancher {:.0f} min non applique)".format(
-                WAIVER_LABEL, suffix, dwell_min
-            )
-        )
-
-    age_min = (now - committed_at).total_seconds() / 60.0
-    remaining = dwell_min - age_min
-    stamp = committed_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-    if remaining <= 0:
-        return True, 0.0, (
-            "dwell ecoule: tete du {}, {:.0f} min "
-            "(plancher {:.0f} min)".format(stamp, age_min, dwell_min)
-        )
-    # #15693 : l'heure de LEVEE absolue, pas seulement les minutes restantes.
-    # « 101 min » oblige la lane a refaire le calcul et l'incite a agir ; un
-    # re-push reactionnaire remet le plancher a zero depuis la nouvelle tete
-    # (le defaut multiplie le temps d'attente au lieu de le mesurer).
-    # #16092 : l'heure du plancher brut (tete + dwell_min) **tait** que le
-    # sweep `:07` est anterieur d'une fraction d'heure sur la majorite des PRs.
-    # On arrondit au premier `:07` STRICTEMENT postérieur -- c'est l'heure
-    # GARANTIE du balayage nominal, pas l'heure du plancher.
-    lift = _next_sweep_after(committed_at + timedelta(minutes=dwell_min)).strftime(
-        "%Y-%m-%dT%H:%M:%SZ"
-    )
-    return False, remaining, (
-        "tete du {}, {:.0f} min -- plancher {:.0f} min, reste {:.0f} min ; "
-        "ecoule a {}. "
-        "Rien a corriger dans le code : cette jambe est un minuteur. "
-        "NE PAS ATTENDRE -- enchainer un autre grain ; c'est la candidate "
-        "qui attend, pas la lane. Passe cette heure, la jambe se re-agrege "
-        "au balayage suivant (pr-gate-stale-sweep.yml ; cadence MESUREE "
-        "2 h 33 - 5 h 18 entre tirs, pas horaire malgre son cron "
-        "'7 * * * *' -- #15197), ou tout de suite en la rejouant soi-meme "
-        "(`gh run rerun <run_id> --job <job_id>`). "
-        "Urgence (main rouge) : poser le label `{}` sur "
-        "la PR.".format(stamp, age_min, dwell_min, remaining, lift, WAIVER_LABEL)
-    )
-
-
-def parse_pending_message(message: str) -> "dict | None":
-    """Champs du plancher NON ecoule dans un message de `evaluate`, ou None.
-
-    Inverse de la branche « plancher en cours » de `evaluate` : c'est ce que lit
-    un consommateur qui n'a pas de quoi recalculer le plancher lui-meme (#15910).
-
-    ``None`` couvre les DEUX autres verdicts du gate -- plancher ecoule et
-    derogation par label -- et tout texte etranger. Les distinguer importe : un
-    plancher ecoule est un rouge qui va tomber seul au prochain balayage, une
-    derogation dit que le plancher ne mord pas du tout, et aucun des deux n'est
-    « un plancher de 0 minute ».
-    """
-    match = _DWELL_PENDING_RE.search(message or "")
-    if not match:
-        return None
-    return {"head_at": match.group(1), "dwell_min": int(match.group(2)),
-            "remaining_min": int(match.group(3)), "lift_at": match.group(4)}
 
 
 def _gh_json(path: str) -> object:
@@ -533,10 +452,8 @@ def _first_parent(sha, run_git):
     return parents[0] if parents else None
 
 
-#: Budget de `_ancestry_readable`, en greffes traversees. Un `.git/shallow`
-#: reel en porte quelques-unes (6 sur ai-01, 14 au pire mesure) : au-dela de
-#: ce budget on ne conclut pas, et l'appelant GARDE la frontiere (fail-safe).
-_ANCESTRY_GRAFT_HOPS_MAX = 64
+
+
 
 
 def _ancestry_readable(sha, run_git):
@@ -564,45 +481,32 @@ def _ancestry_readable(sha, run_git):
 
     Lecture impossible, objet absent, budget epuise -> `False`. Le doute ne
     retire jamais rien.
+
+    L'organe garde les EFFETS : il interroge `git` (`rev-list`, `cat-file`)
+    et passe les MESURES au module pur, qui tient le parcours (budget, graft,
+    lecture refusee) et rend le verdict.
     """
-    pending = [sha]
-    seen = set()
-    hops = 0
-    while pending:
-        current = pending.pop()
-        if current in seen:
-            continue  # deja detendu : ne depense pas le budget deux fois
-        seen.add(current)
-        if hops >= _ANCESTRY_GRAFT_HOPS_MAX:
-            return False
-        hops += 1
-        try:
-            rc, out = run_git(["rev-list", "--max-parents=0", current])
-        except (OSError, subprocess.SubprocessError):
-            return False
-        if rc != 0:
-            return False  # objet absent ou lecture refusee
-        roots = (out or "").split()
-        if not roots:
-            return False
-        for root in roots:
-            parents = _raw_parents(root, run_git)
-            if parents is None:
-                return False
-            # Une racine SANS parent brut est une vraie racine d'histoire :
-            # rien a detendre. Une racine qui porte encore un parent brut est
-            # une frontiere de graft, et son ascendance masquee doit etre
-            # parcourue comme les autres. On empile dans les deux cas ; la
-            # boucle s'arrete quand la pile est vide, c'est-a-dire quand
-            # TOUTES les branches atteintes ont rendu une vraie racine.
-            #
-            # Ne JAMAIS rendre True des qu'une branche atteint une vraie
-            # racine : sur une frontiere de FUSION dont un seul cote est
-            # complet, l'autre cote resterait non parcouru et la frontiere
-            # serait retiree alors que son ascendance est tronquee (#23089,
-            # review du coordinateur, 2026-11-01).
-            pending.extend(parents)
-    return True
+    state = md.ancestry_state(sha)
+    while True:
+        verdict, mesure, state = md.ancestry_step(state)
+        if verdict is not None:
+            return verdict
+        kind, cible = mesure
+        if kind == "roots":
+            try:
+                rc, out = run_git(["rev-list", "--max-parents=0", cible])
+            except (OSError, subprocess.SubprocessError):
+                rc, out = 1, ""
+            racines = (out or "").split() if rc == 0 else []
+            verdict, state = md.ancestry_roots(state, rc == 0, racines)
+        else:
+            verdict, state = md.ancestry_parents(
+                state, _raw_parents(cible, run_git)
+            )
+        if verdict is not None:
+            return verdict
+
+
 
 
 #: Borne de lecture des reflogs dans `_alive_tips`. Un reflog de depot actif
@@ -672,6 +576,43 @@ def _reachable_from(sha, tip, run_git):
     return rc == 0
 
 
+def _mesure_racine_shallow(mesure, sha, faits, tips, run_git):
+    """UNE mesure sur une racine shallow : l'organe parle a git, le module decide.
+
+    Les mesures, dans l'ordre ou le module les demande :
+    * `refs` : une ref contient-elle la racine ? (`for-each-ref --contains`) ;
+    * `reachable` : HEAD, HEAD de worktree ou reflog l'atteignent-ils ?
+    * `parents` : les parents BRUTS de la racine (`cat-file commit`) ;
+    * `parent_present` : le premier parent est-il present (`cat-file -e`) ?
+    * `ancestry_readable` : l'ascendance complete est-elle lisible ?
+
+    `None` rend une lecture IMPOSSIBLE : le module la traite comme un doute
+    et garde la racine.
+    """
+    if mesure == "refs":
+        try:
+            rc, out = run_git(
+                ["for-each-ref", "--contains", sha, "--format=%(refname)"]
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return rc == 0 and bool((out or "").strip())
+    if mesure == "reachable":
+        return any(_reachable_from(sha, tip, run_git) for tip in tips)
+    if mesure == "parents":
+        return _raw_parents(sha, run_git)
+    if mesure == "parent_present":
+        parents = faits.get("parents") or []
+        try:
+            rc, _ = run_git(["cat-file", "-e", parents[0] + "^{commit}"])
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return rc == 0
+    if mesure == "ancestry_readable":
+        return _ancestry_readable(sha, run_git)
+    raise ValueError("mesure inconnue: {!r}".format(mesure))
+
+
 def prune_dead_shallow_roots(run_git=None):
     """Retire les racines shallow MORTES du depot courant.
 
@@ -724,32 +665,24 @@ def prune_dead_shallow_roots(run_git=None):
     tips = _alive_tips(run_git)
     dead: list[str] = []
     for sha in boundaries:
-        try:
-            rc, out = run_git(
-                ["for-each-ref", "--contains", sha, "--format=%(refname)"]
+        # L'organe MESURE, le module DECIDE : a chaque etape, le module dit
+        # ce qu'il reste a mesurer, l'organe prend la mesure et la rapporte.
+        # Les mesures sont prises dans le meme ordre qu'avant, et une racine
+        # VIVANTE n'est pas mesuree jusqu'au bout -- une racine morte se
+        # prouve par l'absence de toute attache, pas par une lecture de plus.
+        faits: dict = {}
+        while True:
+            verdict = md.prune_verdict(faits)
+            if verdict is not None:
+                if verdict:
+                    dead.append(sha)
+                break
+            mesure = md.prune_next_measure(faits)
+            faits[mesure] = _mesure_racine_shallow(
+                mesure, sha, faits, tips, run_git
             )
-        except (OSError, subprocess.SubprocessError):
-            continue
-        if rc == 0 and (out or "").strip():
-            continue  # une ref contient cette racine : elle vit
-        if any(_reachable_from(sha, tip, run_git) for tip in tips):
-            continue  # HEAD, HEAD de worktree ou reflog l'atteint : elle vit
-        parents = _raw_parents(sha, run_git)
-        if not parents:
-            # racine d'histoire (ou objet illisible) : rien a retirer
-            continue
-        try:
-            rc, _ = run_git(["cat-file", "-e", parents[0] + "^{commit}"])
-        except (OSError, subprocess.SubprocessError):
-            continue
-        if rc == 0 and not _ancestry_readable(sha, run_git):
-            # Un parent est present, mais son ascendance ne l'est pas : la
-            # frontiere masque encore un historique tronque, on la GARDE.
-            # Mesure (ai-01, 2026-11-01) : les six frontieres du clone du
-            # coordinateur ont toutes leur parent present -- c'est ce cas-ci
-            # qui laissait `is-shallow-repository` a `true` pour toujours.
-            continue
-        dead.append(sha)
+
+
     if not dead:
         return []
     path = _shallow_path(run_git)
@@ -1064,85 +997,17 @@ def _default_branch(repo: str, fetch=_gh_json) -> str:
     return branch
 
 
-#: Liste des workflows dont un rouge sur `main` peut legitimer la derogation
-#: `merge-dwell-waived`. Chaque entree est le couple (yml_path, display_name) :
-#: le `yml_path` est l'identifiant du fichier sous `.github/workflows/` (utilise
-#: dans l'API `actions/workflows/{file}/runs`) ; le `display_name` est le nom
-#: GitHub visible dans la liste des workflow-runs (celui qu'on retrouve dans
-#: la reponse `workflow_runs[].name`). La liste reste explicite et documentee
-#: pour qu'une derive silencieuse d'un nom GitHub ne fausse pas le verdict.
-#:
-#: Pourquoi cette liste : un workflow path-filtre `scripts/**` peut etre
-#: rouge sur main sans rougir la PR candidate -- sauf a toucher les memes
-#: paths, la PR ne declenche pas le workflow et ne voit donc jamais ce
-#: rouge. C'est precisement le cas que la derogation vise : main est
-#: reellement rouge, mais la PR n'a aucun moyen de le voir. A ce jour
-#: (2026-10-04) le seul workflow repondant a ce critere est `Scripts &
-#: Notebook-Tools Tests` (scripts-tests.yml : declencheurs push main ET
-#: pull_request, tous deux filtres par la MEME liste de chemins -- les deux
-#: incluent `tests/**`, `pytest.ini`, `.github/workflows/**` et une poignee
-#: de sujets hors `scripts/` (registre d'attributions, `conway_lean/**`,
-#: `prosody_lab/syllable_pitch.py`, `07-Orchestration-d-Agents/**`, ...). Une PR qui
-#: ne touche AUCUN de ces chemins ne le declenche sur aucun des deux. #19069
-#: corrige ici deux mentions erronees successives : « pas de trigger
-#: pull_request » (version initiale) puis « une PR hors `scripts/**` », qui
-#: ignorait `tests/**` et `.github/workflows/**` (releve Hermes).
-MAIN_RED_WORKFLOWS = (
-    # (yml_path, display_name)
-    ("scripts-tests.yml", "Scripts & Notebook-Tools Tests"),
-)
-
-#: #19180 : conclusions qui portent un verdict ROUGE sur main. `timed_out`
-#: (le workflow a epuise son temps) et `startup_failure` (il n'a pas pu
-#: demarrer) sont des rouges reels : main n'a pas rendu de vert. Seules les
-#: conclusions SANS verdict -- `cancelled`, `skipped`, et toute autre valeur
-#: hors des deux tuples -- se sautent (#19069).
-MAIN_RED_CONCLUSIONS = ("failure", "timed_out", "startup_failure")
-MAIN_VERDICT_CONCLUSIONS = ("success",) + MAIN_RED_CONCLUSIONS
 
 
 def _main_red_motif(repo: str, fetch=_gh_json) -> "str | None":
     """#18686 + #18790 + #18796 : motif de rouge observable sur la branche
     par defaut, ou None si vert.
 
-    Pour chaque workflow de `MAIN_RED_WORKFLOWS`, lit le DERNIER run
-    REELLEMENT CONCLU sur `main` via l'API workflow-directe
-    `repos/{repo}/actions/workflows/{yml_path}/runs?branch={branch}&event=push
-    &status=completed&per_page=10`, puis saute cote client les runs sans
-    verdict (`cancelled`, `skipped` : `status=completed` les inclut, et en
-    passe de merge en rafale la concurrence du workflow annule les runs
-    intermediaires -- le dernier run rendu masquait alors le rouge reel,
-    #19069). Le premier run a verdict rendu -- `success`, ou un rouge de
-    `MAIN_RED_CONCLUSIONS` (#19180 : `timed_out` et `startup_failure` en
-    sont) -- est le verdict le plus frais de ce workflow sur main,
-    **independamment de son anciennete**
-    (limite de la fenetre globale du commit de tete : un merge non lie aux
-    paths du workflow peut evict le run hors de la fenetre de 100 -- CR
-    ai-01 2026-10-02 18:55Z sur #18796).
-
-    Pli latest-wins par `created_at` parmi les workflows consideres : un seul
-    verdict de rouge suffit, le plus frais gagne. La liste explicite reste
-    documentee plus haut ; un nom GitHub derive rend `latest` vide, jamais
-    un faux positif.
-
-    Renvoie le motif releve (nom GitHub du workflow en echec + id du run)
-    pour que le message de derogation reste justifiable a la relecture.
-
-    Pourquoi PAS les check-runs du commit de tete (l'ancienne approche) :
-    `.github/workflows/pr-gate.yml` ne tourne que sur `pull_request`, donc
-    il n'y a aucun check-run `PR gate` sur la tete de main -- `latest`
-    reste `None`, et la derogation ne s'ouvrait jamais, meme quand main
-    etait reellement rouge (mesure du 2026-10-02 par myia-ai-01, tete
-    `d8b7bb9628`, aucun check-run `PR gate`).
-
-    Pourquoi PAS `actions/runs?branch=main&per_page=100` (l'approche
-    fenetre globale, 32968cb51) : la fenetre de 100 runs sur main couvre
-    typiquement 30-40 minutes, et chaque merge ajoute une vingtaine de
-    runs d'autres workflows. Apres 35 a 40 minutes sans merge sous
-    `scripts/**`, le dernier run de `Scripts & Notebook-Tools Tests` sort
-    de la fenetre -- `latest` redevient `None`, et un main reellement
-    rouge redevient invisible (mesure du 2026-10-02 18:55Z, tete
-    `32968cb51` : 100 runs sur main couvraient 35 minutes seulement).
+    L'organe garde les EFFETS : il lit les runs des workflows de
+    `MAIN_RED_WORKFLOWS` sur l'API, puis passe les MESURES au module pur,
+    qui tire le verdict -- le plus frais des workflows, pli latest-wins --
+    et rend le motif. Le raisonnement complet (pourquoi les check-runs de la
+    tete, pourquoi la fenetre globale des runs) est dans le module.
 
     Une couleur ILLISIBLE ne vaut PAS rouge : None, la derogation ne
     franchise jamais sur une absence de preuve -- fail-closed, comme
@@ -1154,7 +1019,7 @@ def _main_red_motif(repo: str, fetch=_gh_json) -> "str | None":
         branch = _default_branch(repo, fetch)
     except DwellError:
         return None
-    latest = None
+    mesures: list = []
     for _yml, display_name in MAIN_RED_WORKFLOWS:
         try:
             payload = fetch(
@@ -1174,43 +1039,11 @@ def _main_red_motif(repo: str, fetch=_gh_json) -> "str | None":
         # En passe de merge en rafale, la concurrence du workflow annule les
         # runs intermediaires et le dernier run rendu n'a alors AUCUN
         # verdict : la derogation restait fermee alors que le dernier run
-        # reellement conclu sur main etait rouge. On saute les runs sans
-        # verdict et on prend le premier reellement conclu. #19180 : un
-        # `timed_out` ou un `startup_failure` EST un verdict (rouge) ; le
-        # sauter remontait jusqu'au vert precedent et declarait main vert.
-        run = next(
-            (
-                r
-                for r in entries
-                if isinstance(r, dict)
-                and r.get("conclusion") in MAIN_VERDICT_CONCLUSIONS
-            ),
-            None,
-        )
-        if run is None:
-            continue
-        # Garde-fou : le display_name GitHub doit matcher le display_name
-        # canonique de l'entree. Un changement de nom cote GitHub ne fait
-        # PAS evoluer silencieusement le verdict : on ignore le run.
-        if run.get("name") != display_name:
-            continue
-        if run.get("conclusion") not in MAIN_RED_CONCLUSIONS:
-            continue
-        created = run.get("created_at") or ""
-        if latest is None or created > (latest.get("created_at") or ""):
-            latest = run
-    if latest is None:
-        return None
-    conclusion = latest.get("conclusion")
-    # Le motif nomme la conclusion quand ce n'est pas un `failure` ordinaire,
-    # pour que la derogation reste justifiable a la relecture (#19180).
-    qualifier = "" if conclusion == "failure" else " ({})".format(conclusion)
-    return "main rouge: workflow `{}` en echec{} sur {} (run {})".format(
-        latest.get("name") or "?",
-        qualifier,
-        branch,
-        (latest.get("html_url") or "").rsplit("/", 1)[-1] or "?",
-    )
+        # reellement conclu sur main etait rouge. Le module saute les runs
+        # sans verdict et prend le premier reellement conclu ; #19180 : un
+        # `timed_out` ou un `startup_failure` EST un verdict (rouge).
+        mesures.append((display_name, entries))
+    return md.main_red_motif(branch, mesures)
 
 
 def _latest_check_runs(repo: str, ref: str, fetch=_gh_json, max_pages: int = 5):
@@ -1316,6 +1149,11 @@ def _repair_motif(repo: str, head_sha: "str | None", pr_number: "int | None",
     plancher de 120 min comme les autres, et `MAIN_RED_WORKFLOWS` ne le
     couvrait pas.
 
+    L'organe garde les EFFETS : il lit les check-runs de la branche par
+    defaut, ceux des commits anterieurs de la PR et ceux de la tete, puis
+    passe les MESURES au module pur, qui tire le verdict (l'organe que la PR
+    fait passer au vert, APRES le rouge) et rend le motif.
+
     Deux sources de rouge, toutes deux reelles et fail-closed :
 
     1. les organes ROUGES a la tete de la branche par defaut, pli
@@ -1346,39 +1184,16 @@ def _repair_motif(repo: str, head_sha: "str | None", pr_number: "int | None",
     main_latest = _latest_check_runs(repo, branch, fetch)
     if main_latest is None:
         return None
-    reds: "dict[str, tuple[dict, str]]" = {}
-    for name, run in main_latest.items():
-        if run.get("conclusion") in MAIN_RED_CONCLUSIONS:
-            reds[name] = (run, "tete de {}".format(branch))
-    for name, run in _pr_earlier_red_organs(
-            repo, pr_number, head_sha, fetch).items():
-        if name not in reds:
-            reds[name] = (run, "commit anterieur de la PR")
+    reds = md.red_organs(
+        branch, main_latest,
+        _pr_earlier_red_organs(repo, pr_number, head_sha, fetch),
+    )
     if not reds:
         return None
     head_latest = _latest_check_runs(repo, head_sha, fetch)
     if not head_latest:
         return None
-    for name in sorted(reds):
-        head_run = head_latest.get(name)
-        if not (isinstance(head_run, dict)
-                and head_run.get("conclusion") == "success"):
-            continue
-        red_run, where = reds[name]
-        if (head_run.get("started_at") or "") <= (red_run.get("started_at") or ""):
-            # Vert ANTÉRIEUR au rouge : la PR a verdi avant que le rouge
-            # n'arrive -- ce n'est pas elle qui l'a repare.
-            continue
-        return (
-            "organe `{}` en echec ({}, check-run {}) -- repare a la tete "
-            "de la PR (check-run {} poste apres le rouge)".format(
-                name,
-                where,
-                red_run.get("id") or "?",
-                head_run.get("id") or "?",
-            )
-        )
-    return None
+    return md.repair_motif(reds, head_latest)
 
 
 def check(

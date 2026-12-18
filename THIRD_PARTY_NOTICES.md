@@ -67,8 +67,8 @@ commit pinné.
 
 | Bibliothèque | Chemin | Licence | Copyright |
 |--------------|--------|---------|-----------|
-| difflogic (Petersen, NeurIPS 2022 — _Differentiable Logic Gate Networks_) | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/difflogic/` | **MIT** | © 2021-2023 Dr. Felix Petersen |
-| Metagol (programmation logique inductive) | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/metagol/` | **BSD-3-Clause** | © 2016, Metagol authors |
+| difflogic (Petersen, NeurIPS 2022 — _Differentiable Logic Gate Networks_) | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/difflogic/` | **MIT** | © 2021-2023 Dr. Felix Petersen |
+| Metagol (programmation logique inductive) | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/metagol/` | **BSD-3-Clause** | © 2016, Metagol authors |
 
 > `foundry-lib/` (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/foundry-lib/`)
 > est un **échafaudage propre** au projet (`foundry.toml` + `lib/`) qui consomme
