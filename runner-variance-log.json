@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-17T01:02:55.910789Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-17T07:44:30.076268Z",
    "runners": {
     "myia-po-2028-linux-docker-2": {
@@ -137,10 +133,140 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-18T07:27:10.896771Z",
+   "runners": {
+    "myia-ai-01-linux-waiter-5": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 22.0,
+       "pool_median_minutes": 7.27,
+       "ratio": 3.03,
+       "conclusion": "failure"
+      },
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 31.72,
+       "pool_median_minutes": 7.27,
+       "ratio": 4.36,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-4": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 24.67,
+       "pool_median_minutes": 7.27,
+       "ratio": 3.39,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-6": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 30.42,
+       "pool_median_minutes": 7.27,
+       "ratio": 4.19,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-5": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 26.22,
+       "pool_median_minutes": 7.27,
+       "ratio": 3.61,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-9": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 22.4,
+       "pool_median_minutes": 7.27,
+       "ratio": 3.08,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-1": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 33.9,
+       "pool_median_minutes": 7.27,
+       "ratio": 4.67,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 3.75,
+       "pool_median_minutes": 0.68,
+       "ratio": 5.49,
+       "conclusion": "success"
+      },
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 3.25,
+       "pool_median_minutes": 0.68,
+       "ratio": 4.76,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.53,
+       "pool_median_minutes": 0.68,
+       "ratio": 3.71,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
+       "duration_minutes": 2.68,
+       "pool_median_minutes": 0.66,
+       "ratio": 4.08,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-1": 2,
-  "myia-po-2028-linux-docker-2": 2
+  "myia-po-2028-linux-docker-1": 3,
+  "myia-ai-01-linux-waiter-5": 2,
+  "myia-po-2026-wsl-1": 2,
+  "myia-po-2028-linux-docker-2": 2,
+  "myia-po-2028-linux-docker-3": 2
  }
 }
