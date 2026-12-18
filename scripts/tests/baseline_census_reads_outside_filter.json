@@ -328,7 +328,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_cjk_residue.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/09_Production_Patterns.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -358,7 +358,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_md_content_loss.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
       "resolution": "racine"
     },
     {
