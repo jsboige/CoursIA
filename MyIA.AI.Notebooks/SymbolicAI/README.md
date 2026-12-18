@@ -24,7 +24,7 @@ Les séries couvrent ensemble le **cycle complet du raisonnement vérifiable** :
 - **agir** dans le monde : Planners pour la planification ;
 - **partager** la connaissance à l'échelle du web : SemanticWeb pour le web de données ;
 - **exécuter** une logique sur blockchain : SmartContracts, qui branche la cryptographie sur cette pile ;
-- **apprendre** à partir de connaissances plutôt que de données : SymbolicLearning, qui couronne le parcours.
+- **apprendre** à partir de connaissances plutôt que de données : SymbolicLearning, qui couronne le parcours et vit rangée sous [ML](../ML/README.md).
 
 Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme pur à la vérification certifiée, jusqu'au moment où le symbolique et le neuronal cessent d'être deux camps pour devenir deux couches d'un même système fiable. Ce fil se lit désormais aussi d'un langage à l'autre : un même carnet existe souvent en Python, en C# et en Rust, et un même énoncé passe du raisonneur qui le calcule au noyau Lean qui le prouve.
 
@@ -34,7 +34,7 @@ Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme p
 2. **Prouver** la correction d'un énoncé par assistant de preuve interactif — types dépendants, isomorphisme de Curry-Howard, tactiques Lean, librairie Mathlib4 côté [Lean](Lean/README.md) (cell.0 de `Lean-01-Setup-Lean-Python.ipynb`), puis lire et interroger des formalisations de recherche dans ses sous-séries (analyse, Grothendieck, Langlands, Serre 100, Riemann 200, nœuds, Jeu de la Vie, algèbre linéaire, vérification) ; démonstration automatique en géométrie (vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre) jusqu'au théorème prouvé au noyau Lean côté [Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) (notebook `Geometry-01-From-Figure-To-Equation-Python`).
 3. **Décider** la satisfiabilité et optimiser sous contraintes — encodeur SMT-LIB, preuves par `unsat`, arithmétique linéaire/non-linéaire, cœurs d'insatisfiabilité, optimisation modulo théories et lexicographique côté [SMT](SMT/README.md) (cell.0 de `Z3-API/Z3-01-Introduction-Python.ipynb`) ; planification classique PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée, CP-SAT, planification temporelle et hiérarchique, mesure de la qualité d'un plan côté [Planners](Planners/README.md) (cell.0 de `00-Environment/Planners-00-Setup-Python.ipynb`).
 4. **Exécuter** dans un monde simulé ou sur blockchain — agents autonomes, recherche heuristique et compromis expressivité/temps de recherche côté Planners (notebooks `Planners-1-*`) ; standards de jetons (ERC-20, ERC-721), DeFi, gouvernance on-chain, ZK, chaînes alternatives, conservation de la valeur observée puis prouvée côté [SmartContracts](SmartContracts/README.md) (cell.0 de `00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb`).
-5. **Apprendre** à partir de connaissances plutôt que de données et **relier** le symbolique au neuronal — version space, explanation-based learning, programmation logique inductive (FOIL), automates, neuro-symbolique, puis portes logiques différentiables, découverte d'équations et conjectures apprises pour un solveur côté [SymbolicLearning](SymbolicLearning/README.md) (cell.0 de `SL-01-LogicalLearning-Python.ipynb`) ; orchestration d'agents LLM validés par Tweety, détection de sophismes, garde-fous et protocole de débat côté Argumentation (notebooks `Argumentation-07-*` à `Argumentation-11-*`).
+5. **Apprendre** à partir de connaissances plutôt que de données et **relier** le symbolique au neuronal — version space, explanation-based learning, programmation logique inductive (FOIL), automates, neuro-symbolique, puis portes logiques différentiables, découverte d'équations et conjectures apprises pour un solveur côté [SymbolicLearning](../ML/ApprentissageSymbolique/README.md) (cell.0 de `SL-01-LogicalLearning-Python.ipynb`) ; orchestration d'agents LLM validés par Tweety, détection de sophismes, garde-fous et protocole de débat côté Argumentation (notebooks `Argumentation-07-*` à `Argumentation-11-*`).
 
 Ces outils ne donnent pas tous le même genre de garantie. Un calcul formel transforme une expression ; un solveur répond à un problème encodé ; une preuve Lean est contrôlée par son noyau sous des hypothèses explicites. Le passage de l'un à l'autre est une question pédagogique à part entière : en géométrie, une figure devient équations puis théorème ; en argumentation, une extension calculée devient objet de preuve ; dans le web de données, une inférence peut être accompagnée d'un certificat vérifié séparément. Les traductions Python, C# et Rust permettent aussi de distinguer l'idée de son implémentation.
 
@@ -93,7 +93,7 @@ flowchart TD
     PL["Planners<br/>Planification<br/>(PDDL, Fast-Downward, CP-SAT)"]
     SC["SmartContracts<br/>Blockchain + crypto<br/>(Solidity, DeFi, ZK)"]
     AA["Argumentation<br/>Pont LLM (sophismes, SK)"]
-    SL["SymbolicLearning<br/>Apprentissage symbolique (AIMA 19)"]
+    SL["SymbolicLearning<br/>Apprentissage symbolique (AIMA 3e éd., ch. 19)"]
     GEO["Geometry<br/>Preuve automatique<br/>(polynomes, Groebner, Wu)"]
 
     %% Ponts conceptuels (fleches pleines = consommation / generalisation)
@@ -141,7 +141,7 @@ L'ordre proposé ci-dessous n'est pas une obligation : chaque série se suit seu
 | 6 | [Planners](Planners/README.md) | PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée en Lean, CP-SAT, planification temporelle et hiérarchique, LLM planificateur, mesure de la qualité des plans | [Planners-00-Setup-Python](Planners/00-Environment/Planners-00-Setup-Python.ipynb) | Licence | Python · C# · Rust |
 | 7 | [SemanticWeb](SemanticWeb/README.md) | RDF, SPARQL, données liées, RDFS et OWL, SHACL, JSON-LD, RDF-Star, graphes de connaissances et GraphRAG, puis des standards composés entre eux | [SW-02-RDFBasics-Python](SemanticWeb/SW-02-RDFBasics-Python.ipynb) · [SW-01-Setup-CSharp](SemanticWeb/SW-01-Setup-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
 | 8 | [SmartContracts](SmartContracts/README.md) | Cryptographie, Solidity, standards de jetons, DeFi, gouvernance, tests et vérification, chaînes alternatives, déploiement réel | [SC-00-Cypherpunk-Origins-Python](SmartContracts/00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) | Découverte → Licence | Python (Foundry) · C# · Rust |
-| 9 | [SymbolicLearning](SymbolicLearning/README.md) | Apprentissage à partir de connaissances (AIMA ch. 19) : Version Space, EBL, programmation logique inductive, automates, neuro-symbolique ; puis la recherche récente — portes logiques différentiables, découverte d'équations, conjectures apprises (Python seul suffit pour commencer) | [SL-01-LogicalLearning-Python](SymbolicLearning/SL-01-LogicalLearning-Python.ipynb) | Licence → Recherche | Python · C# · Lean |
+| 9 | [SymbolicLearning](../ML/ApprentissageSymbolique/README.md) — série rangée sous ML | Apprentissage à partir de connaissances (AIMA 3e éd., ch. 19) : Version Space, EBL, programmation logique inductive, automates, neuro-symbolique ; puis la recherche récente — portes logiques différentiables, découverte d'équations, conjectures apprises (Python seul suffit pour commencer) | [SL-01-LogicalLearning-Python](../ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb) | Licence → Recherche | Python · C# · Lean |
 
 Geometry se prend **à côté** de ce parcours, dès que Lean est abordé :
 
@@ -164,7 +164,7 @@ La famille est couverte sur plusieurs piles, selon les formalismes. Python reste
 | Planners | ● | ● | ◐ | ◐ | PDDL et CP-SAT en Python ; jumeaux C# qui branchent les moteurs de production ; différentiel 5c en Rust ; $h^{+} \leq h^{*}$ en Lean (5b) |
 | SemanticWeb | ● | ● | ◐ | — | dotNetRDF (C#), rdflib et pySHACL (Python), crates oxigraph (SW-03, SW-10) |
 | SmartContracts | ● | ◐ | ◐ | ◐ | Solidity et Foundry pilotés depuis Python ; Nethereum (SC-03, SC-04) ; chaînes alternatives en Rust (SC-21 à SC-23) ; invariant ERC-20 en Lean (7c) |
-| SymbolicLearning | ● | ● | — | ◐ | AIMA ch. 19 ; jumeaux C# qui ajoutent un pont vers un moteur de production ; compagnon PAC en Lean (01b) |
+| SymbolicLearning | ● | ● | — | ◐ | AIMA 3e éd., ch. 19 ; jumeaux C# qui ajoutent un pont vers un moteur de production ; compagnon PAC en Lean (01b) |
 
 Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — absent.
 
@@ -181,8 +181,8 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 | Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
 | L'ordonnancement d'atelier | [Z3-08](SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) ; [Z3-Linq2Z3 11](SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb) ; [Planners-07](Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même problème posé à un solveur SMT, en Python puis en LINQ, et à CP-SAT |
 | La révision de croyances | [Tweety-04](Tweety/Tweety-04-Belief-Revision-Python.ipynb) ; [Argumentation-06c](ArgumentAnalysis/Argumentation-06c-Revision-Croyances-Python.ipynb) | AGM dans la bibliothèque Java, puis appliquée par le pipeline d'analyse, avec les écarts réels du portage |
-| Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
-| Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](SymbolicLearning/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
+| Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](../ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
+| Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](../ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](../ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
 
 ## Sous-séries — découverte
 
@@ -294,10 +294,12 @@ Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argume
 
 ### SymbolicLearning — apprendre à partir de connaissances
 
-- **Parcours léger** — SL-01 à SL-11 suivent le chapitre 19 d'AIMA jusqu'au capstone : Version Space, apprentissage guidé par la connaissance (EBL, RBL), apprentissage par la pertinence, programmation logique inductive (FOIL), résolution inverse et Progol, moteurs ILP modernes (Aleph, Metagol, Popper, ∂ILP), logique différentiable, ILP sur un graphe de connaissances RDF, LLM proposeur d'hypothèses vérifiées, apprentissage actif d'automates (L* d'Angluin), pipeline neuro-symbolique de bout en bout. SL-12 à SL-15 prolongent vers la recherche : portes logiques différentiables, diagnostic DISCOVER de structures TPR émergentes, découverte d'équations avec AI Feynman, conjectures apprises qu'un solveur CP-SAT prend comme point de départ.
+Rangée dans `ML/ApprentissageSymbolique/`, la série se lit seule ; elle reste l'étape 9 du parcours de la famille.
+
+- **Parcours léger** — SL-01 à SL-11 suivent le chapitre 19 d'AIMA (3e éd.) jusqu'au capstone : Version Space, apprentissage guidé par la connaissance (EBL, RBL), apprentissage par la pertinence, programmation logique inductive (FOIL), résolution inverse et Progol, moteurs ILP modernes (Aleph, Metagol, Popper, ∂ILP), logique différentiable, ILP sur un graphe de connaissances RDF, LLM proposeur d'hypothèses vérifiées, apprentissage actif d'automates (L* d'Angluin), pipeline neuro-symbolique de bout en bout. SL-12 à SL-15 prolongent vers la recherche : portes logiques différentiables, diagnostic DISCOVER de structures TPR émergentes, découverte d'équations avec AI Feynman, conjectures apprises qu'un solveur CP-SAT prend comme point de départ.
 - **Pour approfondir** — 01b (l'apprentissage PAC formellement, lake `learning_theory_lean` exécuté au noyau), 12b (synthèse logique spectrale : Fourier booléen, poids ternaires, routage par Sinkhorn), 12c (une reproduction qui ne confirme pas le gain mesuré pour Sinkhorn), 13b (les mêmes états cachés relus par un auto-encodeur à dictionnaire creux). Le README de la série ajoute une note de lecture du chapitre 19 et une séance de restitution qui rassemble les exercices par question de discussion.
 - **Jumeaux C#** — de SL-01 à SL-06, puis SL-08, SL-10 et 12b : chacun reprend les algorithmes de son carnet Python et ajoute un pont vers un moteur de production ou un solveur de référence.
-- [README de la série SymbolicLearning](SymbolicLearning/README.md)
+- [README de la série SymbolicLearning](../ML/ApprentissageSymbolique/README.md)
 
 ### Hors série
 
@@ -320,11 +322,12 @@ SymbolicAI/
 ├── Planners/            # 00-Environment … 04-NeuroSymbolic, lake planning_lean
 ├── SmartContracts/      # 00-Foundations … 06-Real-World, lake erc20_lean
 ├── ArgumentAnalysis/    # série Argumentation ; Observatoire, socle ontologique, _archive/
-├── SymbolicLearning/    # AIMA ch. 19, puis la recherche récente
 └── OR-tools-Stiegler.ipynb
 ```
 
 La série Geometry vit dans `SciencesCalcul/Mathematiques/Geometry/`, à côté de son lake `geometry_lean`.
+
+La série SymbolicLearning vit dans `ML/ApprentissageSymbolique/` : l'apprentissage à partir de connaissances est rangé sous la série ML. Elle reste l'étape 9 du parcours ci-dessus, et ses carnets gardent leur préfixe `SL-`.
 
 ## Installation — pratique, tous niveaux
 
@@ -451,7 +454,7 @@ Ce pipeline est aussi un **cercle**. Une décision Z3 peut être certifiée par 
 | Domaine | Référence | Où dans la famille |
 |---|---|---|
 | IA symbolique (général) | Russell & Norvig, *AIMA* 4e éd., ch. 7-12 | recherche, logique, planification |
-| Apprentissage symbolique | Russell & Norvig, *AIMA* 4e éd., ch. 19 | SymbolicLearning |
+| Apprentissage symbolique | Russell & Norvig, *AIMA* 3e éd., ch. 19 (*Knowledge in Learning*) ; la 4e éd. ne reprend pas ce chapitre — son ch. 19 est *Learning from Examples* | SymbolicLearning (série rangée sous `ML/ApprentissageSymbolique/`) |
 | Théorie des jeux, choix social | Osborne & Rubinstein, *A Course in Game Theory* (1994) | GameTheory, formalisations Lean |
 | Logiques formelles | Enderton, *A Mathematical Introduction to Logic* (2001) | Tweety, Lean |
 | Argumentation | Dung, « On the Acceptability of Arguments » (1995) | Tweety-5, Argumentation |

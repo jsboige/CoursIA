@@ -9,6 +9,7 @@ collecte, absents de la baseline d'inventaire).
 from __future__ import annotations
 
 import importlib.util
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parents[1] / "coordination" / "defect_stages.py"
@@ -169,3 +170,163 @@ def test_le_rouge_d_infra_est_exclu_de_l_etage_organes():
     assert list(organ) == [], "un rouge d'infra n'est pas un defaut de contenu"
     assert inherited == {12}, "le hold herite de main se compte a part"
     assert infra == 1
+
+
+# ---------------------------------------------------------------------------
+# La reprise par une PR CORRECTIVE (#30907) -- correlation par fichier
+# ---------------------------------------------------------------------------
+
+#: Reference de la fenetre : une PR fusionnee le 1er decembre 2026.
+_REF = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+
+def _record(number, when, files, is_correction=False, truncated=False):
+    """Un enregistrement de PR fusionnee, comme l'organe les construit."""
+    return {"number": number, "merged_at": when, "files": files,
+            "files_truncated": truncated, "is_correction": is_correction}
+
+
+def test_une_corrective_touchant_un_fichier_dans_la_fenetre_est_une_reprise():
+    origine = _record(10, _REF, ("scripts/ci/a.py",))
+    corrective = _record(11, _REF + timedelta(days=2), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["originals_observed"] == 1
+    assert resultat["originals_reworked"] == 1
+    assert len(resultat["relations"]) == 1
+    assert resultat["relations"][0]["files"] == ["scripts/ci/a.py"]
+
+
+def test_une_corrective_au_dela_de_la_fenetre_nest_pas_une_reprise():
+    origine = _record(10, _REF, ("scripts/ci/a.py",))
+    corrective = _record(11, _REF + timedelta(days=8), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["relations"] == []
+    assert resultat["originals_reworked"] == 0
+    assert resultat["originals_observed"] == 1, "l'origine reste observable"
+
+
+def test_une_corrective_touchant_un_autre_fichier_nest_pas_une_reprise():
+    origine = _record(10, _REF, ("scripts/ci/a.py",))
+    corrective = _record(11, _REF + timedelta(days=1), ("scripts/ci/b.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["relations"] == []
+
+
+def test_une_pr_non_corrective_touchant_le_meme_fichier_nest_pas_une_reprise():
+    """Seule une PR CORRECTIVE reprend une autre PR : le type se lit sur le titre."""
+    origine = _record(10, _REF, ("scripts/ci/a.py",))
+    neutre = _record(11, _REF + timedelta(days=1), ("scripts/ci/a.py",))
+    resultat = subject.correlate_corrections([origine, neutre], _REF + timedelta(days=30))
+    assert resultat["relations"] == [], "une PR de feature n'est pas une reprise"
+
+
+def test_une_corrective_touchant_plusieurs_fichiers_compte_une_fois():
+    origine = _record(10, _REF, ("scripts/ci/a.py", "scripts/ci/b.py"))
+    corrective = _record(11, _REF + timedelta(days=1),
+                         ("scripts/ci/a.py", "scripts/ci/b.py"), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert len(resultat["relations"]) == 1, "une relation par couple origine/corrective"
+    assert resultat["relations"][0]["files"] == ["scripts/ci/a.py", "scripts/ci/b.py"]
+    assert resultat["originals_reworked"] == 1
+
+
+def test_une_origine_reprise_par_deux_correctives_compte_une_fois():
+    origine = _record(10, _REF, ("scripts/ci/a.py",))
+    premiere = _record(11, _REF + timedelta(days=1), ("scripts/ci/a.py",), is_correction=True)
+    seconde = _record(12, _REF + timedelta(days=2), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, premiere, seconde],
+                                             _REF + timedelta(days=30))
+    assert len(resultat["relations"]) == 2, "deux relations, mais une seule origine reprise"
+    assert resultat["originals_reworked"] == 1
+
+
+def test_une_fenetre_censuree_sort_du_denominateur():
+    """Une origine fusionnee trop recemment : sa fenetre n'est pas complete."""
+    recente = _record(20, _REF, ("scripts/ci/a.py",))
+    corrective = _record(21, _REF + timedelta(days=1), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([recente, corrective], _REF + timedelta(days=3))
+    assert resultat["censored_windows"] == [20]
+    assert resultat["originals_observed"] == 0, "une fenetre censuree n'est pas un zero"
+    assert resultat["fraction"] is None
+
+
+def test_un_jeu_de_fichiers_inconnu_sort_du_denominateur():
+    origine = _record(30, _REF, None)
+    corrective = _record(31, _REF + timedelta(days=1), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["unknown_file_sets"] == [30]
+    assert resultat["originals_observed"] == 0
+
+
+def test_un_jeu_de_fichiers_tronque_sort_du_denominateur():
+    origine = _record(32, _REF, ("scripts/ci/a.py",), truncated=True)
+    corrective = _record(33, _REF + timedelta(days=1), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["unknown_file_sets"] == [32]
+    assert resultat["originals_observed"] == 0
+
+
+def test_une_corrective_a_jeu_de_fichiers_inconnu_ne_produit_pas_de_relation():
+    origine = _record(40, _REF, ("scripts/ci/a.py",))
+    corrective = _record(41, _REF + timedelta(days=1), None, is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["relations"] == [], "un chevauchement non demontrable n'est pas une relation"
+    assert 41 in resultat["unknown_file_sets"]
+
+
+def test_le_format_de_ligne_nome_les_fichiers_et_le_delai():
+    origine = _record(50, _REF, ("scripts/ci/a.py",))
+    corrective = _record(51, _REF + timedelta(days=2), ("scripts/ci/a.py",), is_correction=True)
+    resultat = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    assert resultat["lines"] == ["#50 <- #51 (1 fichier : scripts/ci/a.py) ; +2 j"]
+
+
+def test_le_type_correctif_se_lit_sur_le_titre():
+    assert subject.is_correction_pr("fix(ci,#123): un correctif") is True
+    assert subject.is_correction_pr("Revert \"fix(ci,#123)\"") is True
+    assert subject.is_correction_pr("Refactor(scripts): une reprise de forme") is False
+    assert subject.is_correction_pr("Add(docs,#1): du neuf") is False
+
+
+def test_le_body_du_revert_est_reconnu():
+    assert subject.is_correction_pr("docs: retour arriere", "This reverts commit abc123.") is True
+
+
+def test_le_champ_post_merge_followup_prs_est_renseigne():
+    origine = _record(60, _REF, ("scripts/ci/a.py",))
+    corrective = _record(61, _REF + timedelta(days=1), ("scripts/ci/a.py",), is_correction=True)
+    correlation = subject.correlate_corrections([origine, corrective], _REF + timedelta(days=30))
+    rows = [{"number": 60}, {"number": 61}]
+    subject.attach_followups(rows, correlation)
+    assert rows[0]["post_merge_followup_prs"] == [61]
+    assert rows[1]["post_merge_followup_prs"] == []
+
+
+def test_un_incident_de_passerelle_est_rejoue(monkeypatch):
+    """Un 502 est TRANSITIF : l'appel est rejoue, la mesure n'est pas perdue."""
+    appels = []
+
+    def _faux_run(args, env=None):
+        appels.append(args)
+        if len(appels) == 1:
+            raise RuntimeError("gh: HTTP 502")
+        return "{\"data\": {}}"
+
+    monkeypatch.setattr(subject, "_run", _faux_run)
+    monkeypatch.setattr(subject, "SEARCH_RETRY_PAUSE_SECONDS", 0.0)
+    monkeypatch.setattr(subject, "SEARCH_MIN_INTERVAL_SECONDS", 0.0)
+    sortie = subject._run_search(["gh", "api"], {})
+    assert sortie == "{\"data\": {}}"
+    assert len(appels) == 2
+
+
+def test_une_erreur_de_lecture_du_pool_est_consignee(monkeypatch):
+    """Le lecteur SECONDAIRE ne fait pas perdre la mesure principale."""
+    def _faux_fetch(*args, **kwargs):
+        raise RuntimeError("gh: HTTP 502")
+
+    monkeypatch.setattr(subject.pool_review_verdicts, "fetch_pool", _faux_fetch)
+    monkeypatch.setattr(subject, "SEARCH_RETRY_PAUSE_SECONDS", 0.0)
+    resultat = subject._read_pool_verdicts()
+    assert resultat["complete"] is False
+    assert "502" in resultat["error"]

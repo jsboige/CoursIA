@@ -5,7 +5,10 @@ import numpy as np
 
 from residuals import (
     ALLOCATIONS,
+    DEFAULT_END,
+    DEFAULT_START,
     allocate_weights,
+    backtest_window,
     basket_betas,
     centered_log_prices,
     fourier_signal,
@@ -55,11 +58,19 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
     - allocation: "long" (default, original), "long_short" (dollar-neutral,
       gross exposure 1) or "beta_neutral" (long_short with the short leg
       rescaled so that the beta to the equal-weighted basket nets to zero)
+
+    Backtest window (issue #31791, tranche 2c). The default reproduces the
+    original 2015-2024 window exactly:
+    - start_date, end_date: "YYYY-MM-DD" (default "2015-01-01", "2024-01-01")
     """
 
     def initialize(self):
-        self.set_start_date(2015, 1, 1)
-        self.set_end_date(2024, 1, 1)
+        start, end = backtest_window(
+            self.get_parameter("start_date", DEFAULT_START),
+            self.get_parameter("end_date", DEFAULT_END),
+        )
+        self.set_start_date(*start)
+        self.set_end_date(*end)
         self.set_cash(1_000_000)
         self.set_brokerage_model(BrokerageName.INTERACTIVE_BROKERS_BROKERAGE, AccountType.MARGIN)
         self.settings.minimum_order_margin_portfolio_percentage = 0

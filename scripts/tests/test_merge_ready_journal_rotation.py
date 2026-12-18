@@ -47,6 +47,7 @@ JOURNAL_PATH = COORD / "merge_ready_journal.py"
 TIMING_PATH = COORD / "merge_ready_pass_timing.py"
 INSTALL_PATH = COORD / "install_merge_ready_task.py"
 MERGE_READY_PATH = COORD / "merge_ready.py"
+SESSION_HYGIENE_PATH = COORD / "session_hygiene.py"
 
 
 def _charger(path: Path, nom: str):
@@ -62,6 +63,7 @@ journal = _charger(JOURNAL_PATH, "merge_ready_journal_under_test")
 timing = _charger(TIMING_PATH, "merge_ready_pass_timing_under_test")
 install = _charger(INSTALL_PATH, "install_merge_ready_task_under_test")
 merge_ready = _charger(MERGE_READY_PATH, "merge_ready_under_test")
+session_hygiene = _charger(SESSION_HYGIENE_PATH, "session_hygiene_under_test")
 
 T0 = datetime(2026, 12, 15, 21, 30, 0, tzinfo=timezone.utc)
 
@@ -490,6 +492,28 @@ def test_le_recit_du_module_suit_le_code():
     assert "202 462 788" not in doc
     assert "202 463 686" not in doc
     assert "re-mesuree" in doc
+
+
+def test_le_lecteur_de_vivacite_suit_la_rotation(tmp_path):
+    """``session_hygiene`` lit la queue par pieces, comme les autres lecteurs.
+
+    C'est le fichier que la **fusion avec ``main``** a conflicté (``main`` y a
+    scinde la couche de controle en ``session_hygiene_checks``) : le
+    routage par pieces y est donc verifie par un temoin a part entiere, et
+    pas seulement par le fait que le module l'importe.
+
+    Sans ce routage, un journal fraichement tourne se lirait comme un
+    organe muet -- un **faux rouge** de vivacite.
+    """
+    chemin = tmp_path / "journal.jsonl"
+    ecrire_journal(chemin, 5)
+    avant = session_hygiene._journal_tail(chemin, limit=3)
+
+    journal.rotate(chemin, force=True)
+    apres = session_hygiene._journal_tail(chemin, limit=3)
+
+    assert len(avant) == len(apres) == 3
+    assert apres == avant
 
 
 def test_un_fichier_plain_remplace_son_archive(tmp_path):

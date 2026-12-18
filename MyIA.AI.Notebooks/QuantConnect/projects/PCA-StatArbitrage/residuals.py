@@ -19,6 +19,7 @@ masquer :
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import NamedTuple
 
 import numpy as np
@@ -283,3 +284,39 @@ def allocate_weights(
     weights = pd.concat([long_weights, short_weights])
     weights = weights / weights.abs().sum()
     return weights.sort_values(ascending=False)
+
+
+# ---------------------------------------------------------------------------
+# Fenetre de backtest -- tranche 2c de #31791
+# ---------------------------------------------------------------------------
+# Les tranches 2a et 2b ont toutes tourne sur 2015-2024 : le candidat qu'elles
+# laissent (Fourier sur log-prix bruts, neutre au beta) a ete choisi sur cette
+# fenetre. Pour le confronter a des seances qu'aucun run n'a vues, la fenetre
+# devient un parametre QC ; son defaut reste celui d'origine.
+
+DEFAULT_START = "2015-01-01"
+DEFAULT_END = "2024-01-01"
+
+
+def parse_backtest_date(text: str) -> tuple[int, int, int]:
+    """Lit une date ``AAAA-MM-JJ`` et rend ``(annee, mois, jour)``.
+
+    Une date invalide (format, mois 13, 30 fevrier) leve ``ValueError`` : un
+    backtest lance sur une fenetre mal lue ne doit jamais tourner en silence.
+    """
+    parsed = datetime.strptime(str(text).strip(), "%Y-%m-%d")
+    return parsed.year, parsed.month, parsed.day
+
+
+def backtest_window(
+    start: str = DEFAULT_START, end: str = DEFAULT_END
+) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    """Rend la fenetre ``(debut, fin)`` lue par :func:`parse_backtest_date`.
+
+    Leve ``ValueError`` si la fin ne suit pas strictement le debut.
+    """
+    first = parse_backtest_date(start)
+    last = parse_backtest_date(end)
+    if last <= first:
+        raise ValueError(f"fenetre vide : fin {end} avant ou egale au debut {start}")
+    return first, last

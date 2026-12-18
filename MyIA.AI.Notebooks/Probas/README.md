@@ -95,7 +95,7 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 | Dossier | Point d'entrée | Ce qu'on y apprend |
 |---|---|---|
-| [Fondations](Fondations/README.md) | [Le théorème central limite mesuré](Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb) | Mesurer l'erreur d'une approximation gaussienne, puis diagnostiquer une chaîne qui reste dans un seul mode. Les expériences existent en Python et C#. |
+| [Fondations](Fondations/README.md) | [Le théorème central limite mesuré](Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | Mesurer l'erreur d'une approximation gaussienne, puis diagnostiquer une chaîne qui reste dans un seul mode. Les expériences existent en Python et C#. |
 | [Pont causal](Causalite/README.md) | [Du mentorat observé au mentorat attribué](Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb) | Passer de l'association à l'intervention puis au contrefactuel. Poser l'hypothèse d'identification avant de calculer un effet. |
 | [Décision](DecisionTheory/README.md) | [Utilité en C#](DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) · [en Python](DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | Choisir sous incertitude, chiffrer la valeur d'une observation, puis décider en séquence. Le [parcours actuariel](DecisionTheory/Actuariat/README.md) applique ces idées aux primes, à la ruine et à la souscription. |
 | [Applications](Applications/README.md) | [Un auditeur comprend une exagération](Applications/Pyro_RSA_Hyperbole.ipynb) | Lire une implicature par inférence bayésienne exacte, comparer deux représentations par leur information mutuelle, mesurer la concentration d'une mesure log-concave quand la dimension grandit. |
