@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA-2
+python_sha: 5da6e277be6c9e7954e2c27a12daf6300182888e
+csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
+content_python_sha: 7d30018a2ddc51ad90471e2611843312386f038bdcfdcd3b0c45c45ab3db84f2
+content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
+reason: 'lecture firsthand des deux cotes : cote Python bouge (tranche B + corrections
+  revue coord 32541 : distinction verite mathematique / resultat observe, garde reason_unknown,
+  typos), cote C# inchange (blob identique a l''audit 0028, diff vide vs base) ; un
+  seul cote bouge, asymetrie unilaterale par contenu'
+audit_kind: manual
