@@ -252,13 +252,13 @@ def test_exists_in_catalog_exact_approximatif_et_absent(minimal):
 
 def test_renamed_targets_par_chemin_exact_ou_par_nom_seul():
     table = (
-        ("MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb",
-         "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb"),
+        ("MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb",
+         "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb"),
         ("Autre/Dossier/Serre-6-Ancien.ipynb", "Autre/Dossier/Serre-06-Ancien.ipynb"),
     )
     assert decision._renamed_targets(
-        "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb", table
-    ) == ["MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb"]
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb", table
+    ) == ["MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb"]
     # le nom de fichier seul suffit, meme avec un dossier different
     assert decision._renamed_targets(
         "ailleurs/Serre-6-Ancien.ipynb", table
@@ -269,8 +269,8 @@ def test_renamed_targets_par_chemin_exact_ou_par_nom_seul():
 
 def test_absent_notebooks_recoit_la_table_en_parametre():
     """La table est REÇUE : sans lecture de catalogue, le noyau resout."""
-    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb"
-    nouveau = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb"
+    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb"
+    nouveau = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb"
     catalogue = CatalogueMinimal([nouveau])
     table = ((cite, nouveau),)
     assert decision.absent_notebooks(cite, catalogue) == [cite]
@@ -279,8 +279,8 @@ def test_absent_notebooks_recoit_la_table_en_parametre():
 
 
 def test_absent_notebooks_lit_la_table_du_catalogue_a_defaut():
-    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb"
-    nouveau = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb"
+    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb"
+    nouveau = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb"
     catalogue = CatalogueMinimal([nouveau], ledger=((cite, nouveau),))
     assert decision.absent_notebooks(cite, catalogue) == []
 
@@ -288,7 +288,7 @@ def test_absent_notebooks_lit_la_table_du_catalogue_a_defaut():
 def test_absent_notebooks_suit_une_chaine_de_renommages():
     a = "MyIA.AI.Notebooks/ML/ML.Net/ML-6-Ancien.ipynb"
     b = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Intermediaire.ipynb"
-    c = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb"
+    c = "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb"
     catalogue = CatalogueMinimal([c])
     table = ((a, b), (b, c))
     assert decision.absent_notebooks(a, catalogue, table) == []
@@ -729,12 +729,12 @@ def test_le_veto_de_l_organe_lit_son_armement(monkeypatch):
 
 _LEDGER = (
     "ancien\tnouveau\tdate\tlane\n"
-    "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb\t"
-    "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb\t"
+    "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb\t"
+    "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb\t"
     "2026-10-10\tmyia-po-2023:CoursIA-2\n"
 )
 _CARNETS_RENOMMES = [
-    "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb",
 ]
 
 
@@ -745,8 +745,8 @@ def test_le_catalogue_de_l_organe_porte_la_table_des_renommages(tmp_path):
     registre.write_text(_LEDGER, encoding="utf-8")
     catalogue = cb.NotebookCatalog(_CARNETS_RENOMMES, root=str(tmp_path))
     assert catalogue.ledger == ((
-        "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb",
-        "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Fictive-Python.ipynb",
     ),)
     assert cb.NotebookCatalog(_CARNETS_RENOMMES).ledger == ()
 
@@ -759,7 +759,7 @@ def test_absent_notebooks_de_l_organe_resout_par_la_propriete_du_catalogue(
     registre.parent.mkdir(parents=True, exist_ok=True)
     registre.write_text(_LEDGER, encoding="utf-8")
     catalogue = cb.NotebookCatalog(_CARNETS_RENOMMES, root=str(tmp_path))
-    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Python.ipynb"
+    cite = "MyIA.AI.Notebooks/ML/ML.Net/ML-7-Recommendation-Fictive-Python.ipynb"
     assert cb.absent_notebooks(cite, catalogue) == []
     monkeypatch.setattr(cb, "_rename_ledger", lambda root: ())
     assert cb.absent_notebooks(cite, catalogue) == [cite]
