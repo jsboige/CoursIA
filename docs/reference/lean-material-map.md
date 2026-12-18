@@ -14,7 +14,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean` | 58 | 42 | declare | couverte | 1 hors site (9 carnets) | 2 / 2 | 2026-05-28 |
 | `MyIA.AI.Notebooks/GameTheory/game_theory_lean` | 36 | 20 | declare | couverte | ok (4) | 2 / 2 | 2026-07-10 |
 | `MyIA.AI.Notebooks/Search/discrepancy_lean` | 36 | 28 | declare | couverte | ok (1) | - | 2026-08-25 |
-| `MyIA.AI.Notebooks/ML/learning_theory_lean` | 32 | 30 | declare | couverte | 1 hors site (5 carnets) | - | 2026-06-25 |
+| `MyIA.AI.Notebooks/ML/learning_theory_lean` | 32 | 30 | declare | couverte | ok (5) | - | 2026-06-25 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | 25 | 24 | declare | couverte | non consomme | - | 2026-10-08 |
 | `MyIA.AI.Notebooks/Sudoku/sudoku_lean` | 17 | 16 | declare | couverte | ok (14) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean` | 16 | 2 | declare | couverte | ok (2) | - | 2026-10-12 |
@@ -100,11 +100,10 @@ Traces par git, mais dans aucun dossier portant un `lakefile` : ils ne sont cons
 
 La doctrine demande qu'un lac vive dans le dossier de la (sous-)serie dont les carnets l'importent. La consommation se mesure sur le seul signal objectif disponible sans build : une ligne `import <Module>` d'un carnet, ou `<Module>` est un fichier `.lean` du lac. Les imports de paquets (`Mathlib`, `Batteries`) ne rattachent un carnet a aucun lac -- sans cette restriction, tout carnet Lean consommerait tous les lacs. Un carnet est « au site » quand il vit sous le dossier du lac, « hors site » sinon.
 
-33 lacs sur 47 sont consommes, dont 9 depuis un dossier hors site. Ce n'est pas un defaut en soi : c'est le fait que R1 rend arbitrable, et que la ligne nomme.
+33 lacs sur 47 sont consommes, dont 8 depuis un dossier hors site. Ce n'est pas un defaut en soi : c'est le fait que R1 rend arbitrable, et que la ligne nomme.
 
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean` — 5 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean` — 9 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
-- `MyIA.AI.Notebooks/ML/learning_theory_lean` — 5 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning`
 - `MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean` — 4 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse`
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` — 5 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Tweety`
 - `MyIA.AI.Notebooks/GameTheory/assignment_lean` — 3 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse`
