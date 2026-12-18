@@ -278,7 +278,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_count_exercises.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -443,12 +443,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_notebook_size_census.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Template.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-90-Notebook-Template-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_notebook_size_census.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -643,17 +643,22 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/10-SemanticKernel-NotebookMaker.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/10a-SemanticKernel-NotebookMaker-batch.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb",
       "resolution": "racine"
     },
     {
