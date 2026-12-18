@@ -504,9 +504,24 @@ def analyse(
         for name, leg in legs.items()
         if (leg.get("conclusion") or "").lower() in RED
     }
+    # Les jambes **annulees** ne sont pas rouges (leur conclusion n'est pas
+    # dans `RED`), mais `gh pr checks` les rend `fail` : quand la PR n'a
+    # aucun rouge de contenu, le silence de l'organe laisse croire que tout
+    # va bien. Elles sont donc lues, et nommees -- mais seulement si la PR
+    # n'a **aucun** rouge : sinon la classification n'est pas vide et les
+    # annulations n'ajouteraient que du bruit (mesure du 2026-12-18 sur
+    # #32562 : run 50274126535, etape `Aggregate check verdicts`).
+    annules = {
+        name: leg
+        for name, leg in legs.items()
+        if (leg.get("conclusion") or "").lower() == "cancelled"
+    }
 
     pr_tests, pr_jobs, pr_checks = _jobs.collect_red_legs(
         reds, read_job_log, read_job_payload
+    )
+    annulees = (
+        _jobs.collect_cancelled_logs(annules, read_job_log) if not pr_jobs else []
     )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
@@ -597,6 +612,11 @@ def analyse(
         base_verdict and not base_tests and not any(base_checks.values())
     )
     classification += _pur.classify_steps(pr_jobs, base_green)
+    # Une jambe ANNULEE n'est pas un rouge : elle est nommee quand la PR
+    # n'a aucun rouge de contenu, pour que le silence de l'organe ne se
+    # lise pas comme « rien a corriger » la ou `gh pr checks` rend `fail`.
+    for row in annulees:
+        classification.append(_pur.classify_cancelled(row["name"], row["log"]))
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
@@ -648,6 +668,15 @@ def analyse(
         "pr": pr,
         "head": sha,
         "red_jobs": pr_jobs,
+        "annules": [
+            {
+                "name": row["name"],
+                "job_id": row["job_id"],
+                "starved": _pur.parse_starved(row["log"]),
+                "journal_illisible": row["journal_illisible"],
+            }
+            for row in annulees
+        ],
         "base_branch": base_branch,
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),

@@ -186,3 +186,85 @@ def test_le_compte_par_verdict_connait_le_verdict_des_pas():
     )
     assert counts[pur.VERDICT_ETAPE] == 2
     assert counts[pur.VERDICT_INFRA] == 1
+
+
+# --------------------------------------------------------------------------
+# La jambe ANNULEE (le gate s'annule lui-meme a la famine)
+# --------------------------------------------------------------------------
+#: Le journal reel du `PR gate` annule (run 50282334375, PR #32549), releve le
+#: 2026-12-18 : la conclusion est `cancelled`, et le gate dit pourquoi.
+JOURNAL_GATE_ANNULE = """2026-12-18T11:10:28.1234567Z ##[error]Process completed with exit code 1.
+2026-12-18T11:10:28.2000000Z [pr-gate] STARVED -- constituents still pending, nothing red; cancelling own run 155091480838 so the leg concludes CANCELLED, not FAILURE (#13510/#27768). The PR stays blocked; pr-gate-stale-sweep will re-aggregate.
+"""
+
+
+def test_le_marqueur_de_famine_est_dans_le_journal_du_gate():
+    assert pur.parse_starved(JOURNAL_GATE_ANNULE) is True
+    assert pur.parse_starved("rien a signaler ici") is False
+    assert pur.parse_starved("") is False
+
+
+def test_une_jambe_annulee_par_famine_est_nommee_sans_etre_un_rouge():
+    row = pur.classify_cancelled("PR gate", JOURNAL_GATE_ANNULE)
+    assert row["verdict"] == pur.VERDICT_INFRA
+    assert row["kind"] == "legende"
+    assert "ANNULEE par le gate lui-meme" in row["raison"]
+    assert "STARVED" in row["raison"]
+    # Le remede ne dit pas de relancer le gate : il relit le meme check-run.
+    assert "NE PAS relancer le gate" in row["remede"]
+
+
+def test_une_annulation_sans_marqueur_ne_prete_pas_de_cause():
+    """Sans le marqueur du gate, l'annulation reste une annulation."""
+    row = pur.classify_cancelled("PR gate", "2026-12-18T11:10:28Z ##[error]exit 1")
+    assert row["verdict"] == pur.VERDICT_INFRA
+    assert "ne porte pas le marqueur de famine" in row["raison"]
+    assert "STARVED" in row["raison"]
+
+
+def test_collect_cancelled_logs_lit_le_journal_de_la_jambe_annulee():
+    logs = {"155091480838": JOURNAL_GATE_ANNULE}
+
+    def read_job_log(job_id):
+        return logs[str(job_id)]
+
+    rows = jobs.collect_cancelled_logs(
+        {
+            "PR gate": {
+                "details_url": (
+                    "https://github.com/jsboige/CoursIA/actions/runs/50282334375"
+                    "/job/155091480838"
+                )
+            }
+        },
+        read_job_log,
+    )
+    assert len(rows) == 1
+    assert rows[0]["name"] == "PR gate"
+    assert rows[0]["job_id"] == 155091480838
+    assert pur.parse_starved(rows[0]["log"]) is True
+    assert rows[0]["journal_illisible"] is False
+
+
+def test_un_journal_illisible_est_declare_et_ne_vaut_pas_cause():
+    def read_job_log(job_id):
+        raise RuntimeError("journal indisponible")
+
+    rows = jobs.collect_cancelled_logs(
+        {
+            "PR gate": {
+                "details_url": (
+                    "https://github.com/jsboige/CoursIA/actions/runs/1/job/2"
+                )
+            }
+        },
+        read_job_log,
+    )
+    assert rows[0]["journal_illisible"] is True
+    assert pur.parse_starved(rows[0]["log"]) is False
+    # Une annulation dont le journal est muet reste une annulation : on ne
+    # lui prête pas la cause de la famine.
+    row = pur.classify_cancelled(rows[0]["name"], rows[0]["log"])
+    assert row["verdict"] == pur.VERDICT_INFRA
+    assert "STARVED" in row["raison"]
+

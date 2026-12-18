@@ -225,6 +225,36 @@ def collect_red_legs(
     return pr_tests, pr_jobs, pr_checks
 
 
+def collect_cancelled_logs(annules: dict, read_job_log) -> list[dict]:
+    """Les jambes **ANNULEES** d'une PR, avec leur journal.
+
+    Une annulation n'est pas un echec de contenu ; ce qui la rend
+    **explicable** est son journal -- le marqueur `STARVED` que le gate
+    ecrit quand il s'annule lui-meme a la famine (mesure du 2026-12-18 sur
+    #32562, run 50274126535).
+
+    Le journal illisible ne vaut pas « annulee sans cause » : la ligne
+    simply dit que le journal n'a pas pu etre lu.
+    """
+    out: list[dict] = []
+    for name, leg in sorted(annules.items()):
+        job_id = parse_job_id(leg.get("details_url") or "")
+        log = ""
+        illisible = False
+        if job_id:
+            try:
+                log = read_job_log(job_id)
+            except RuntimeError:
+                log = ""
+                illisible = True
+        else:
+            illisible = True
+        out.append(
+            {"name": name, "job_id": job_id, "log": log, "journal_illisible": illisible}
+        )
+    return out
+
+
 def run_evidence(
     lectures,
     run_id: int,

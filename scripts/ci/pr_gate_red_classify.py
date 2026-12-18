@@ -66,6 +66,31 @@ STEP_RED = {"failure", "timed_out", "startup_failure"}
 #: `skipped` et `neutral` ne sont pas rouges -- ils ne sont pas rendus.
 STEP_INFRA = {"cancelled"}
 
+#: Le marqueur que le `PR gate` ecrit quand il s'annule **lui-meme**.
+#:
+#: Mesure du 2026-12-18 sur #32562 (run 50274126535, etape `Aggregate check
+#: verdicts`) : « [pr-gate] STARVED -- constituents still pending, nothing
+#: red ; cancelling own run <id> so the leg concludes CANCELLED, not
+#: FAILURE ». La conclusion `cancelled` n'est **pas** dans le jeu `RED` de
+#: l'organe : la jambe disparait de l'inventaire des rouges, et
+#: `gh pr checks` rend pourtant `fail`. L'organe rendait alors « aucun test
+#: ni check en echec releve » sur une PR dont la jambe de gate etait
+#: annulee -- le meme silence que le rouge de pas (#32802).
+STARVED_MARKER = "STARVED"
+
+#: Le remede d'une jambe **ANNULEE** : ce n'est pas un defaut du code.
+#:
+#: Il ne faut surtout pas relancer le gate a la main : il relit le meme
+#: check-run fige et ne rejoue rien (#15905). C'est l'enfant qui porte le
+#: travail ; le gate se re-agregera quand l'enfant aura fini.
+REMEDE_ANNULE = (
+    "remede : rien a corriger dans le code -- la jambe est ANNULEE ; si son "
+    "journal porte STARVED, le gate attend que ses constituants finissent et "
+    "se re-agregera au balayage suivant (`pr-gate-stale-sweep.yml`) ; sinon "
+    "relire le run (`gh run view <run_id> --log`) ; NE PAS relancer le gate a "
+    "la main (il relit le meme check-run fige, #15905)"
+)
+
 #: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -613,6 +638,46 @@ def classify_steps(pr_jobs: list[dict], base_green: bool) -> list[dict]:
                 }
             )
     return rows
+
+
+def parse_starved(log: str) -> bool:
+    """Le gate s'est-il annule lui-meme a la famine ?
+
+    Le marqueur est ecrit par le gate lui-meme (#13510). Sans lui, une
+    annulation reste une annulation : on ne lui prete pas une cause.
+    """
+    return STARVED_MARKER in ANSI_ANY.sub("", log or "")
+
+
+def classify_cancelled(job_name: str, log: str) -> dict:
+    """Ligne de classification d'une jambe **ANNULEE**.
+
+    Une jambe annulee n'est pas un echec de contenu : aucun test n'a echoue.
+    La ligne le dit, et distingue la **famine** (le gate s'annule lui-meme,
+    marqueur `STARVED`) d'une coupe ou d'une annulation externe -- sans
+    pretendre une cause que le journal ne dit pas.
+    """
+    if parse_starved(log):
+        raison = (
+            f"la jambe « {job_name} » a ete ANNULEE par le gate lui-meme "
+            "(STARVED -- ses constituants sont encore en file, rien de rouge) "
+            ": ce n'est pas un echec de contenu ; le gate se re-agregera au "
+            "balayage suivant (`pr-gate-stale-sweep.yml`)"
+        )
+    else:
+        raison = (
+            f"la jambe « {job_name} » est ANNULEE (cancelled) : aucun test n'a "
+            "echoue et le journal ne porte pas le marqueur de famine "
+            "(STARVED) -- coupe ou annulation externe, pas un echec de code"
+        )
+    return {
+        "test": job_name,
+        "kind": "legende",
+        "verdict": VERDICT_INFRA,
+        "raison": raison,
+        "remede": REMEDE_ANNULE,
+        "cause": "cancelled",
+    }
 
 
 def classify_tronque(leg_name: str, raison: str) -> dict:
