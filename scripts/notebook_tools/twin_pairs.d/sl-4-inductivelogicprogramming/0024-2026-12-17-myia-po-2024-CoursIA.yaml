@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: 07a001145f33ab212cfc21cd3cdb094b3eb05d34
+csharp_sha: 5a5dbb4fbf5c6aa8b4128ce000837fb9f3bd113c
+content_python_sha: a02920d7968de5e67ceb03ec80a20ca67a2c7c1f100913c9545d3b49b6c82c33
+content_csharp_sha: 2becff658de30c153d4b478ddabddcf0f502f589fb6ad51ec874e8235f4c9ef9
+reason: 'Relu le 2026-12-17 (revue NanoClaw P3-1, PR #32628) : cellules 0, 1, 30 cote
+  C# modifiees (retrait des pointeurs #3801 et du renvoi de checklist #10459), markdown
+  seules, aucune cellule de code, sortie ou metadonnee changee. Jumeau Python inchange.'
+audit_kind: manual
