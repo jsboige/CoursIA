@@ -9,18 +9,25 @@ premier exercice non résolu d'une section. C'est le « palier » : le pas
 pédagogique entre la théorie et le travail de l'élève.
 
 Cet organe est ADVISORY par conception (comme `check_pr_exercises.py`) : il
-sort toujours 0. Le signal exploitable est le LABEL `palier-manquant` que le
-workflow pose quand un carnet modifié n'a pas de palier devant son premier
-exercice -- jamais la conclusion verte du job, verte par construction.
+sort toujours 0. Le signal REELLEMENT livre par cette PR est le payload JSON
+(`labels.palier_manquant` : nom + compte) et la sortie texte, consommes par la
+garde advisory TRANCHE52 de la voie rapide -- jamais la conclusion verte du
+job, verte par construction. La pose d'un LABEL GitHub sur la PR n'est PAS
+cablee par cette PR (promesse retiree a la review ai-01 du 16/12, point 2) :
+le nom `palier-manquant` est un contrat de nommage pour un consommateur
+aval, pas une publication ; la pose eventualle est un grain separe.
 
 Détection (spec littérale de #32039)
 ------------------------------------
 Pour chaque section contenant un exercice non résolu, exiger qu'un **exemple
-guidé** (en-tête markdown « Exemple », consommé chez son propriétaire
-`check_credited_examples._is_example_header`) **ou** une **cellule
-intermédiaire** (cellule de code travaillée : ni stub, ni exercice, ni import
-pur) précède le premier exercice non résolu de la section. Si aucun des deux
-ne précède le premier exercice -> finding `palier-manquant`.
+guidé CRÉDITÉ** (en-tête markdown « Exemple » portant une attribution `#NNNN`
+-- `metadata.credited_from` ou mention inline --, consommé chez le seul
+propriétaire de la convention `check_credited_examples.is_credited_example_header`,
+#23398 ; un titre « Exemple » NU sans attribution ne satisfait PAS le palier,
+review ai-01 du 16/12 point 1) **ou** une **cellule intermédiaire** (cellule
+de code travaillée : ni stub, ni exercice, ni import pur) précède le premier
+exercice non résolu de la section. Si aucun des deux ne précède le premier
+exercice -> finding `palier-manquant`.
 
 La portée du « précède » est ORDONNÉE (n'importe où dans le carnet, avant le
 premier exercice de la section), pas restreinte à la section : un exemple
@@ -34,8 +41,9 @@ Consommation, jamais réimplémentation
 * la classification du corpus (`classify_notebook`) et la détection d'exercices
   (`decide_exercises` + `_credited_example_code_indices`) viennent de
   `count_exercises.py` / `exercises_count_decision.py` ;
-* le vocabulaire « exemple guidé » vient de `check_credited_examples`
-  (`_is_example_header`, `_read_git_blob`, `_read_nb`, `_blob_absent_from_ref`) ;
+* le vocabulaire « exemple guidé credite » vient de `check_credited_examples`
+  (`is_credited_example_header` -- proprietaire unique de la convention
+  d'attribution, `_read_git_blob`, `_read_nb`, `_blob_absent_from_ref`) ;
 * les helpers de stub (`is_stub_code`, `code_cell_mentions_exercise`) et de
   section (`section_header`) viennent de `exercises_count_decision`.
 
@@ -85,9 +93,9 @@ from exercises_count_decision import (  # noqa: E402
 )
 from check_credited_examples import (  # noqa: E402
     _blob_absent_from_ref,
-    _is_example_header,
     _read_git_blob,
     _read_nb,
+    is_credited_example_header,
 )
 
 LABEL_PALIER = "palier-manquant"
@@ -208,9 +216,11 @@ def _palier_before(
     """First guided-example cell and first intermediate cell before ``target_idx``.
 
     Order-based scan over ``cells[:target_idx]``: returns the cell index of the
-    first markdown « Exemple » header (via the owner's `_is_example_header`)
-    and the first worked code cell (`_is_intermediate_cell`), either or both
-    None. A palier is satisfied when at least one is found. ``language`` is
+    first markdown « Exemple » header that is a CREDITED example (via the
+    convention's single owner `is_credited_example_header` -- a bare « Exemple »
+    title without attribution does NOT count, review ai-01 16/12 point 1) and
+    the first worked code cell (`_is_intermediate_cell`), either or both None.
+    A palier is satisfied when at least one is found. ``language`` is
     the notebook kernelspec language, threaded to `_is_intermediate_cell` so
     the non-Python stub override applies only where `_body_computes_result`
     is measured to fail.
@@ -222,8 +232,14 @@ def _palier_before(
         ctype = cell.get("cell_type")
         if ctype == "markdown":
             if example_idx is None:
-                src = "".join(cell.get("source", []))
-                if _is_example_header(src):
+                # Un titre « Exemple » NU ne suffit pas : la branche exemple
+                # exige un exemple REELLEMENT CREDITE (attribution #NNNN,
+                # metadata.credited_from ou mention inline), consomme chez le
+                # seul proprietaire de la convention (`is_credited_example_header`,
+                # #23398). Review ai-01 du 16/12 (PR #32434, point 1) : dans le
+                # temoin positif, retirer la cellule de calcul doit laisser
+                # titre + stub -> finding, pas OK.
+                if is_credited_example_header(cell):
                     example_idx = i
         elif ctype == "code":
             if intermediate_idx is None:
@@ -537,8 +553,9 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "Per-PR advisory check for the missing intermediate step "
             "(palier) before the first exercise (#32039). "
-            "Always exits 0 (advisory): the signal is the "
-            f"'{LABEL_PALIER}' label, not this exit code."
+            "Always exits 0 (advisory): the signal is the payload's "
+            f"'{LABEL_PALIER}' count, not this exit code (no GitHub label "
+            "is applied by this organ)."
         ),
     )
     parser.add_argument(
