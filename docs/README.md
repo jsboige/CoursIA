@@ -180,6 +180,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/audio-fading-remediation.md](genai/audio-fading-remediation.md) | Remédiation FADING audio et verdicts SOTA associés (#11719) — référence opérationnelle ; le détecteur vit dans les scripts, ce document porte le raisonnement |
 | [genai/audio-onset-chunk-detection.md](genai/audio-onset-chunk-detection.md) | Détection onset/mid/end/spread des spans d'omission audio (classifier déterministe CPU, #19739) — convention de hiérarchie et tests verts |
 | [genai/audio-attack-guard.md](genai/audio-attack-guard.md) | Garde d'attaque par chunk — détection positionnelle de l'onset-drop et re-roll ciblé (#19739) — l'organe, son plan de re-roll et leur mesure sur corpus réel |
+| [genai/securite-double-usage-inventaire.md](genai/securite-double-usage-inventaire.md) | Sécurité en double usage — inventaire des techniques offensives et de leurs sources publiques archivées, carnet par carnet, avec verdicts ; organe `check_double_use_biochem.py` et son rappel indépendant (tranche T7 de #26945, critère de #21703) |
 | [genai/audio-bakeoff-bank.md](genai/audio-bakeoff-bank.md) | Format de banc bakeoff audio (schema v1 : `bank_schema_v1.json`, `bake_append.py`, `bake_report.py`, `test_bake_bank.py`) — référence pour les comparaisons inter-modèles ASR/TTS/prosodie (#19695) |
 | [genai/audio-kernel-census.md](genai/audio-kernel-census.md) | Census du kernel d'exécution de la série GenAI/Audio — 52 carnets mesurés, 5 hors 3.13.x, 1 poche restante (ACE-Step) et la barrière de pins `ace_step 0.2.0` documentée (#23930) |
 | [genai/decision-models.md](genai/decision-models.md) | Modèles de décision — relevé et shortlist |
@@ -351,6 +352,7 @@ Guides pédagogiques et parcours d'apprentissage.
 | [curriculum/decideur.md](curriculum/decideur.md) | Le décideur face à un système d'IA — parcours en 16 étapes et 4 actes, du prix de l'information au coût de l'erreur, à la représentation et à la responsabilité du déploiement (pli P1 de l'EPIC #28136) |
 | [curriculum/qualification/README.md](curriculum/qualification/README.md) | Qualification des carnets — échelle de difficulté et dimension recherche, séries pilotes qualifiées valeur par valeur (#24996) |
 | [curriculum/manifeste-dependances.md](curriculum/manifeste-dependances.md) | Manifeste des dépendances du cursus par famille de noyau — verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé (généré par `scripts/notebook_tools/dependency_manifest.py`, #27544) |
+| [curriculum/metriques-pre-enregistrees.md](curriculum/metriques-pre-enregistrees.md) | Métriques pré-enregistrées — compréhension des apprenants : définitions (rendu d'exercice, décrochage, avant/après), seuil d'effectif, format du rapport agrégé et contraintes mécaniques mesurées ; écrit avant la première cohorte mesurée (fille 2 de l'EPIC #31411, v1.0 datée du 17/12/2026) |
 
 ## Métadonnées notebooks (docs/notebook-metadata/)
 

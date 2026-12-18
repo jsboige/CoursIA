@@ -418,6 +418,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
     # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
+    # #32086 : `test_recipe_trace_bridge.py` (10 tests) rejoint la jambe sudoku
+    # dans la PR qui l'ajoute. Sa déclaration avait été différée parce que CE
+    # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
+    # le 2026-12-16, l'écart se referme ici. Plancher mesuré sur les onze
+    # cibles : 397.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
@@ -428,6 +433,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
