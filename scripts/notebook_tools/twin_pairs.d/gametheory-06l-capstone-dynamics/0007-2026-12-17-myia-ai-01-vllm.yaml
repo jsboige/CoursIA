@@ -1,0 +1,14 @@
+date: '2026-12-17'
+by: myia-ai-01:vllm
+python_sha: 3baafdcd1f562291208e47d51ca02c936f8366d5
+csharp_sha: 2b9146a52f825b1c0b07f3e290f35e9b6078af22
+content_python_sha: 33db376c53dd3f0bce4050329965b4ff92a6124701d797b4e82009905ab993bd
+content_csharp_sha: c9e8d035d66843f116629871db442b006b671174528c8d90c6de6e095b1ebc02
+reason: 'rejeu Papermill integral via MCP du carnet Python (10/10 cellules, sorties
+  reelles : c4 numpy 2.5.3 | python 3.13.16 ; c16 lake : game_theory_lean, ProgramGames
+  70 th. 2 sorry, RepeatedGames 75 th. 9 sorry) ; prose c15/c17/c23 distingue le releve
+  scelle b9b42f21 (62 th., 1 sorry ; 4 sorry en preuve) de la lecture courante du
+  17/12 (70 th., 2 sorry ; 2 sorry en preuve) ; jumeau Rust aligne (c4, c16, prose)
+  et reexecute sur le noyau rust (10/10 cellules) ; rust_conformance.d : deux textes
+  absent C# alignes sur la sortie Python'
+audit_kind: manual

@@ -1048,7 +1048,8 @@ def test_26899_sans_les_trois_preuves_le_commit_se_mesure(kwargs):
 def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
                           workflow_runs_by_yml=None, main_check_runs=None,
                           head_check_runs=None, earlier_commits=None,
-                          earlier_check_runs=None):
+                          earlier_check_runs=None, main_history=None,
+                          history_check_runs=None):
     """Fetch fake pour une PR JEUNE (tete a 11:55, NOW=12:00) portant le label.
 
     `workflow_runs` : liste de dict workflow-runs sur `main` pour le workflow
@@ -1066,6 +1067,12 @@ def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
     `earlier_commits` / `earlier_check_runs` (review 5622234166) : commits
     anterieurs de la PR et leurs check-runs par sha -- la mesure reelle des
     organes PR-only, qui n'ont AUCUN check-run sur main. Defaut vide.
+
+    `main_history` / `history_check_runs` (#32470) : l'historique de la
+    branche par defaut (les SHA, du plus recent au plus ancien) et les
+    check-runs de ces commits -- la lecture au GRAIN DU CHECK-RUN, celle de
+    la sentinelle `main-red`. Defaut vide = aucun commit juge, donc cette
+    lecture ne prouve rien.
     """
     by_yml = dict(workflow_runs_by_yml or {})
     if workflow_runs is not None and "scripts-tests.yml" not in by_yml:
@@ -1083,6 +1090,13 @@ def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
             return {"check_runs": list(main_check_runs or [])}
         if path == "repos/o/r/commits/abc/check-runs?per_page=100":
             return {"check_runs": list(head_check_runs or [])}
+        # #32470 : l'historique de la branche par defaut et les check-runs
+        # de ses commits (le grain de la sentinelle `main-red`).
+        if path == "repos/o/r/commits?sha=main&per_page=20":
+            return [{"sha": s} for s in (main_history or [])]
+        for sha, runs in (history_check_runs or {}).items():
+            if path == "repos/o/r/commits/{}/check-runs?per_page=100".format(sha):
+                return {"check_runs": list(runs)}
         if path == "repos/o/r/pulls/42/commits?per_page=10":
             return [{"sha": s} for s in (earlier_commits or [])]
         for sha, runs in (earlier_check_runs or {}).items():
@@ -2130,3 +2144,234 @@ def test_un_graphe_entierement_lisible_rend_vrai():
         grafts={"M"},
     )
     assert merge_dwell._ancestry_readable("M", graphe) is True
+
+
+# --- 10. #32470 -- la derogation lit `main` au grain du CHECK-RUN -----------
+
+#: Sequence REELLE du 16/12/2026 (#32470), rejouee telle quelle :
+#:
+#: - 10:16Z : la sentinelle `main-red` pose la retenue globale
+#:   `0 main-red-sentinel sha=b0584ae3fcc` -- elle lit le check-run
+#:   `Scripts Tests (CPU) (3)` en `failure`, un job TERMINE dans un run
+#:   encore `queued` (saturation des runners) ;
+#: - 10:23Z : la porte DWELL, au grain des RUNS, ne voit que des runs
+#:   `cancelled` (concurrence du workflow en passe de merge) -> couleur
+#:   ILLISIBLE -> derogation fermee, plancher applique a la PR qui reparait
+#:   `main` (#32460) ;
+#: - le commit de tete `58c7838` n'a pas encore de verdict.
+#:
+#: Le grain du check-run lit ce que la sentinelle lit : le verdict TERMINE
+#: d'une jambe, meme si le run qui la porte n'est pas conclu.
+_HEAD_SHA = "58c7838e1588a"
+_RED_SHA = "b0584ae3fcc4d"
+_GREEN_SHA = "0f1e2d3c4b5a"
+
+
+def _leg(name, conclusion, status="completed",
+         started_at="2026-12-16T10:12:00Z"):
+    """Un check-run de job en matrice (`Scripts Tests (CPU) (n)`)."""
+    return {"name": name, "conclusion": conclusion, "status": status,
+            "started_at": started_at, "id": 42}
+
+
+#: Les runs visibles au grain des runs : le run ROUGE n'y est pas (il etait
+#: encore `queued`, donc absent d'une lecture `status=completed`), et les
+#: suivants etaient `cancelled`.
+_CANCELLED_RUNS = [
+    {"id": 37225475490, "name": "Scripts & Notebook-Tools Tests",
+     "conclusion": "cancelled", "created_at": "2026-12-16T10:18:00Z",
+     "html_url": "https://github.com/o/r/actions/runs/37225475490"},
+    {"id": 37225454684, "name": "Scripts & Notebook-Tools Tests",
+     "conclusion": "cancelled", "created_at": "2026-12-16T10:17:00Z",
+     "html_url": "https://github.com/o/r/actions/runs/37225454684"},
+]
+
+
+def _sequence_32470_fetch():
+    """La sequence mesuree, servie par le stub labelle."""
+    return _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_HEAD_SHA, _RED_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "", status="in_progress")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+
+
+def test_32470_run_queued_avec_un_job_failure_ouvre_la_derogation():
+    """Le grain des runs ne rend aucune couleur ; le grain du check-run voit
+    le `failure` d'un job TERMINE dans un run encore `queued`."""
+    motif = merge_dwell._main_red_motif("o/r", fetch=_sequence_32470_fetch())
+    assert motif is not None
+    assert "Scripts Tests (CPU) (3)" in motif
+    assert _RED_SHA[:9] in motif
+
+
+def test_32470_temoin_avant_le_correctif_la_derogation_reste_fermee():
+    """Le TEMOIN : le grain des runs SEUL (le comportement d'avant) ne voit
+    rien sur la MEME sequence. C'est ce qui fait la preuve -- avant, la
+    derogation restait fermee ; apres, elle s'ouvre."""
+    assert merge_dwell._main_red_motif(
+        "o/r", fetch=_sequence_32470_fetch(), checkrun_grain=False
+    ) is None
+
+
+def test_32470_legende_verte_ferme_la_derogation():
+    """Controle NEGATIF : une jambe VERTE sur le commit juge ferme la
+    lecture -- le verdict le plus frais l'emporte, un rouge plus ancien
+    n'est pas un rouge de `main`."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_GREEN_SHA, _RED_SHA],
+        history_check_runs={
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_legende_cancelled_remonte_au_commit_precedent():
+    """Une jambe terminee SANS verdict de code est de l'INFRA : le verdict
+    remonte au commit precedent, comme dans la sentinelle."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_HEAD_SHA, _GREEN_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "cancelled")],
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+        },
+    )
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_lecture_muette_ne_donne_pas_de_rouge():
+    """Fail-closed : une API muette ne prouve pas un rouge."""
+    def fetch(path):
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if "/actions/workflows/" in path:
+            return {"workflow_runs": []}
+        raise merge_dwell.DwellError("API muette")
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_le_grain_des_runs_prime_quand_il_voit_un_rouge():
+    """Le grain des runs garde la priorite : son message ne change pas."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=[
+            {"id": 37225392464, "name": "Scripts & Notebook-Tools Tests",
+             "conclusion": "failure", "created_at": "2026-12-16T10:00:00Z",
+             "html_url": "https://github.com/o/r/actions/runs/37225392464"},
+        ],
+        main_history=[_HEAD_SHA, _RED_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "", status="in_progress")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    motif = merge_dwell._main_red_motif("o/r", fetch=fetch)
+    assert motif == (
+        "main rouge: workflow `Scripts & Notebook-Tools Tests` en echec "
+        "sur main (run 37225392464)"
+    )
+
+
+def test_32470_la_porte_leve_le_plancher_bout_en_bout():
+    """BOUT EN BOUT : la PR porte le label, `main` est rouge au grain du
+    check-run -> le plancher est leve, et le motif vit dans le message."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW, fetch=_sequence_32470_fetch(),
+    )
+    assert ok is True
+    assert "dwell leve par le label" in msg
+    assert "main rouge: check `Scripts Tests (CPU) (3)`" in msg
+
+
+def test_32470_bout_en_bout_main_vert_garde_le_plancher():
+    """Controle NEGATIF bout en bout : `main` vert au grain du check-run ->
+    le plancher reste applique (le label seul ne leve rien)."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_GREEN_SHA, _RED_SHA],
+        history_check_runs={
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW, fetch=fetch,
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+# --------------------------------------------------------------------------
+# #32479 -- les trois corrections de la revue du coordinateur du
+# 2026-12-17 07:32Z (reserve CHANGES_REQUESTED 6395883083 -> 6401xxxx).
+# --------------------------------------------------------------------------
+#: La MEME sequence reelle du 16/12, servie par un stub qui peut rendre
+#: la lecture d'un commit IMPOSSIBLE -- et une jambe dont la conclusion
+#: est posee sans que la jambe soit terminee.
+def _fetch_32479(check_runs_by_sha, unreadable_sha=None):
+    def fetch(path):
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if path == ("repos/o/r/actions/workflows/scripts-tests.yml/runs"
+                    "?branch=main&event=push&status=completed&per_page=10"):
+            return {"workflow_runs": list(_CANCELLED_RUNS)}
+        if path == "repos/o/r/commits?sha=main&per_page=20":
+            return [{"sha": sha} for sha in check_runs_by_sha]
+        for sha, runs in check_runs_by_sha.items():
+            if path == "repos/o/r/commits/{}/check-runs?per_page=100".format(sha):
+                if sha == unreadable_sha:
+                    raise merge_dwell.DwellError("lecture impossible")
+                return {"check_runs": list(runs)}
+        raise AssertionError("chemin inattendu: " + path)
+    return fetch
+
+
+def test_32479_une_legende_non_terminee_n_est_pas_rouge():
+    """Une jambe EN COURS ne porte pas de verdict : `conclusion: failure`
+    sans `status: completed` est un etat transitoire, pas un rouge. Avant
+    la correction, l'organe lisait ce payload comme un rouge de `main`.
+
+    Temoin : le meme payload rendait un motif AVANT (l'organe ne
+    regardait que `conclusion`) et n'en rend aucun APRES.
+    """
+    fetch = _fetch_32479({
+        _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "failure", status="in_progress")],
+    })
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32479_lecture_impossible_du_commit_recent_ferme_la_derogation():
+    """Une lecture API IMPOSSIBLE sur le commit recent n'ouvre pas la
+    derogation : on ne remonte pas vers un commit plus ancien, sinon un
+    VIEUX rouge ouvrirait la porte sur une lecture perdue.
+
+    Temoin : avant la correction, l'organe remontait au commit rouge
+    suivant et rendait un motif ; apres, il n'en rend aucun.
+    """
+    fetch = _fetch_32479({
+        _HEAD_SHA: [],
+        _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+    }, unreadable_sha=_HEAD_SHA)
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32479_le_motif_nomme_le_check_declare():
+    """Le motif du grain du check-run nomme le CHECK ; l'organe rend le nom
+    DECLARE du job, pour qu'un consommateur puisse propager le rouge a ce
+    check sans recopier le format du motif. Le motif du grain des RUNS ne
+    nomme pas de check : il rend None."""
+    motif = merge_dwell._main_red_motif("o/r", fetch=_sequence_32470_fetch())
+    assert motif is not None
+    assert merge_dwell.main_red_declared_check(motif) == "Scripts Tests (CPU)"
+    motif_runs = (
+        "main rouge: workflow `Scripts & Notebook-Tools Tests` en echec "
+        "sur main (run 37225392464)"
+    )
+    assert merge_dwell.main_red_declared_check(motif_runs) is None
+    assert merge_dwell.main_red_declared_check(None) is None
