@@ -244,7 +244,7 @@ class TestShouldSkipArchiveVariants:
 
     def test_archive_subdir_readme_not_skipped(self):
         """A README in a nested `_archive/<date>/` is also scanned."""
-        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SymbolicLearning"
+        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "ApprentissageSymbolique"
              / "_archive" / "2026-07-04-Neurosymbolic-EML-precurseur-SL12"
              / "README.md")
         assert _should_skip(p) is False
@@ -1779,6 +1779,7 @@ class TestRepoScope:
             return subprocess.run(
                 ["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
                 cwd=tmp_path, check=True, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
             ).stdout
 
         script = tmp_path / "scripts" / "check_docs_links.py"
@@ -1789,6 +1790,7 @@ class TestRepoScope:
             return subprocess.run(
                 [sys.executable, str(script), "--scope", "repo", "--check", "--base", "HEAD"],
                 cwd=tmp_path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
             )
 
         git("init", "-q")
