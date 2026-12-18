@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
 import check_lane_claim as clc  # noqa: E402
 import claim_scope as cs  # noqa: E402
+import tapis_marqueurs as tm  # noqa: E402
 
 # L'ancien motif, conservé ici comme témoin de comparaison.
 _ANCIEN_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
@@ -112,6 +113,57 @@ def test_une_regle_de_tirets_ne_provoque_pas_de_backtracking() -> None:
     duree = time.perf_counter() - debut
     assert duree < 2.0, f"backtracking : {duree:.3f} s pour un seul commentaire"
     assert [e["marker"] for e in evenements] == ["CLAIMED"]
+
+
+# La troisieme copie (#32309) : `tapis_marqueurs.py` portait la meme classe,
+# prefixe `^[ \t]*` et suffixe `(?:\*\*|__)?[ \t]*` compris. `check_lane_claim.py`
+# l'appelle par `_qualification_grain`, si bien que le correctif de #32209
+# laissait `check_lane_claim.py 30186` sans verdict.
+_ANCIEN_TM_DECOR = r"^[ \t]*" + _ANCIEN_DECOR + r"(?:\*\*|__)?[ \t]*"
+
+_ANCIEN_TM_MARQUEUR = re.compile(
+    _ANCIEN_TM_DECOR + r"\[\s*(CLAIMED-AMEND|CLAIMED|RELEASED|DELIVERED|OVERRIDE|CANCELLED|ABANDONED"
+    r"|DONE|NOT-DELIVERED|UNFROZEN|FROZEN|CLOSURE REVIEW)\s*\](.*)$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_ANCIEN_TM_INFO_LIVRE = re.compile(
+    _ANCIEN_TM_DECOR + r"\[INFO\][^\n]{0,120}?(?<!not )(?<!non )(?<!pas )\bcandidate-delivered\b",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_LIGNES_TM = _LIGNES + [
+    "- [NOT-DELIVERED] lane x",
+    "-- [CLOSURE REVIEW] verdict: KEEP",
+    "--- [INFO] lane x -- candidate-delivered",
+    "* [INFO] not candidate-delivered",
+    "**[FROZEN]** lane x",
+]
+
+
+def test_tapis_marqueurs_langage_inchange() -> None:
+    """`tapis_marqueurs` : ancien et nouveau motif reconnaissent les MEMES chaines."""
+    for ligne in _LIGNES_TM:
+        assert _signature(tm._MARQUEUR_RE, ligne) == _signature(_ANCIEN_TM_MARQUEUR, ligne), ligne
+        assert _signature(tm._INFO_LIVRE_RE, ligne) == _signature(
+            _ANCIEN_TM_INFO_LIVRE, ligne
+        ), ligne
+
+
+def test_tapis_marqueurs_regle_de_tirets_sans_backtracking() -> None:
+    """Le temoin de #30186 (commentaire 4) : une regle de 68 tirets."""
+    corps = (
+        "[ACTION] lane myia-po-2025:CoursIA-2 -- job de census\n\n"
+        + "-" * 68 + "\n\n"
+        + "[CLAIMED] lane myia-po-2025:CoursIA-2 -- paths: a/**\n"
+    )
+    debut = time.perf_counter()
+    evts = tm.evenements([{"body": corps, "created_at": "2026-12-14T00:00:00Z"}])
+    duree = time.perf_counter() - debut
+    assert duree < 2.0, f"backtracking : {duree:.3f} s pour un seul commentaire"
+    assert [(e.marque, e.lane, e.paths) for e in evts] == [
+        ("CLAIMED", "myia-po-2025:CoursIA-2", "a/**")
+    ]
 
 
 if __name__ == "__main__":  # pragma: no cover

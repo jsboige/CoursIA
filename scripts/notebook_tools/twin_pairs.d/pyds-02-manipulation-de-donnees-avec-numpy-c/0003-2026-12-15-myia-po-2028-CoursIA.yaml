@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-po-2028:CoursIA
+python_sha: 8a4d86f61aa075ccff9b4045dc296e26c829f9c3
+csharp_sha: 66e324592bb2801ded8946abe499828003b69bbf
+content_python_sha: 126362908786f0cb89249c60f90853660523dd037c225143e938a4a42ffd5954
+content_csharp_sha: 242817a29f5a4f511bce09b642305f841d8d9c44fa6ab5c91bb57a2c74c0f74f
+reason: 'Relecture des deux carnets apres reserve 5 (#31776) : C# re-execute par papermill
+  (18/18 cellules, 0 erreur), ids de cellule stables, sorties identiques hors benchmark
+  (cellule 8 : SIMD 0.0080 s, rapport 0.16) et tirage sans graine ; Python inchange
+  depuis 0002 (seule la cellule 0 porte le lien de navigation) ; declaration de divergence
+  du registre alignee sur les sorties commitees.'
+audit_kind: manual

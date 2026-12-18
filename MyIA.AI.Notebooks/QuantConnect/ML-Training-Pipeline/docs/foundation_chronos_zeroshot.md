@@ -37,7 +37,7 @@ allègement** : edge ≥ 2σ cross-seed, ≥3/4 seeds positifs, bat majority-cla
   `coursia-ml-training`, torch 2.5.1+cu121).
 - **Univers** : panier anti-biais (FORBIDDEN FAANG/Mag7) — SPY, TLT, GLD via
   [`data_utils.load_data`](../scripts/data_utils.py) (yfinance daily, data-source-to-convert
-  AUTORISÉ). SPY 2015-2024 (2515 lignes), TLT/GLD 2015-2025 (2765 lignes).
+  AUTORISÉ). SPY 2015-2024, TLT/GLD 2015-2025.
 - **Validation** : walk-forward **5-fold**, **5 seeds** (0/1/7/42/99), coût de transaction
   **10 bps** par rebalancement, baseline majority-class (`max(up_frac, down_frac)`,
   [`compute_majority_baseline`](../scripts/eval_kronos_zeroshot.py)).

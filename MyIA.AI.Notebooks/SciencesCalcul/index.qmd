@@ -21,7 +21,7 @@ Cette carte présente six entrées complémentaires. Choisissez une question plu
 
 **Prérequis.** Une pratique élémentaire de Python aide à expérimenter ; les probabilités discrètes facilitent la lecture de l'entropie.
 
-**Points d'entrée.** [Entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
+**Points d'entrée.** [Entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb) étudie l'information d'une source ; [Compter des pas](Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
 
 **Pour continuer.** Le [hub Information et calcul](Informatique/README.md) relie notamment compression, complexité et automates.
 

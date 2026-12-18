@@ -1,0 +1,178 @@
+- name: "ChoixSocial-01 Arrow-Impossibility"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb
+  measures:
+    - id: config_ok
+      description: "Ligne de configuration (cellule 3) : sortie verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Configuration OK : SocialChoice 01 - Arrow"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Configuration OK : SocialChoice 01 - Arrow"
+          transform: text
+    - id: dictature_non_concordances
+      description: >
+        Cellule 21 : non-concordances de la dictature (pivot = electeur 0)
+        sur 500 profils : déterministe par nature (0/500), tolérance 0.
+        Les comptes de Borda (tirage aléatoire) ne sont PAS déclarés :
+        RNG différent (Mersenne vs ChaCha), conforme à l'issue #32255.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Demonstration avec une DICTATURE.*?Non-concordances : (\\d+)/500"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "Demonstration avec une DICTATURE.*?Non-concordances : (\\d+)/500"
+          transform: int
+    - id: brute_nb_profils
+      description: "Cellule 25 : nombre de profils possibles (216), tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Nombre de profils possibles : (\\d+)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Nombre de profils possibles : (\\d+)"
+          transform: int
+    - id: brute_borda_iia
+      description: "Cellule 25 : violations IIA de Borda sur les paires de profils (1104), déterministe, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "IIA    : VIOLE \\((\\d+)\\) \\(\\d+ violations sur les paires de profils\\)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "IIA    : VIOLE \\((\\d+)\\) \\(\\d+ violations sur les paires de profils\\)"
+          transform: int
+    - id: brute_pluralite_iia
+      description: "Cellule 25 : violations IIA de Pluralité sur les paires de profils (3312), déterministe, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Pluralite :.*?IIA    : VIOLE \\((\\d+)\\)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Pluralite :.*?IIA    : VIOLE \\((\\d+)\\)"
+          transform: int
+    - id: sat_instance
+      description: "Cellule 29 : instance CNF (littéraux, clauses), tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Instance : (\\d+) profils, (\\d+) litteraux, (\\d+) clauses"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "Instance : (\\d+) profils, (\\d+) litteraux, (\\d+) clauses"
+          transform: text
+    - id: sat_verdicts
+      description: "Cellule 29 : verdicts UNSAT (Arrow verifie) des solveurs, tolérance 0 (le nom du solveur s'adapte : Glucose3 vs batsat/varisat)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "UNSAT \\(Arrow verifie\\)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "UNSAT \\(Arrow verifie\\)"
+          transform: text
+    - id: sat_frontiere
+      description: "Cellule 29 : frontière |A| = 2 SAT, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Frontiere \\|A\\| = 2 : SAT"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "Frontiere \\|A\\| = 2 : SAT"
+          transform: text
+    - id: sat_majorite
+      description: "Cellule 29 : la majorité satisfait toute la CNF (OUI), tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Verification directe : la majorite satisfait-elle toute la CNF \\? OUI"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "Verification directe : la majorite satisfait-elle toute la CNF \\? OUI"
+          transform: text
+    - id: exercice_1
+      description: "Cellule 36 : titre de l'exercice 1, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Exercice 1 : Lemme Extremal avec 4 alternatives"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "Exercice 1 : Lemme Extremal avec 4 alternatives"
+          transform: text
+    - id: exercice_2
+      description: "Cellule 38 : titre de l'exercice 2, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "Exercice 2 : Contre-exemple IIA pour Borda"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "Exercice 2 : Contre-exemple IIA pour Borda"
+          transform: text
+    - id: exercice_3
+      description: "Cellule 40 : titre de l'exercice 3, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Exercice 3 : Complexite de la force brute"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "Exercice 3 : Complexite de la force brute"
+          transform: text
+    - id: exercice_4
+      description: "Cellule 42 : titre de l'exercice 4, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "Exercice a completer : Profil de preferences paradoxaux"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "Exercice a completer : Profil de preferences paradoxaux"
+          transform: text

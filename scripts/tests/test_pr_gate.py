@@ -1382,6 +1382,55 @@ def test_advisory_pending_does_not_hold_the_gate():
     assert advisory == ["CJK residue advisory (label, non-blocking) (in_progress)"]
 
 
+# --- le check Copilot : le verdict vit dans la review, pas dans le check-run ---
+#
+# Mesure du 2026-12-15, 4 PRs nb_coder (#32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre (annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid.").
+# Le gate renduait FAIL sur ce seul motif, et la PR ne pouvait pas etre
+# corrigee (`gh run rerun` : "This workflow run cannot be retried").
+
+def test_le_check_copilot_ne_bloque_pas_le_gate():
+    """Un job Copilot qui n'a pas demarre n'est pas un verdict de code."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == [], "un check de revue sans job started ne bloque pas"
+    assert pending == []
+    assert ok == ["Lean CI"]
+    assert advisory == ["copilot-pull-request-reviewer (failure)"]
+    assert pr_gate.verdict(pending, bad, settled=True)[0] == 0
+
+
+def test_un_check_copilot_en_vol_ne_tient_pas_le_gate():
+    """Meme en vol : le check de revue ne fait pas attendre le gate."""
+    checks = [
+        run("copilot-pull-request-reviewer", None, status="in_progress"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert pending == [] and bad == []
+    assert advisory == ["copilot-pull-request-reviewer (in_progress)"]
+
+
+def test_un_autre_check_rouge_bloque_toujours():
+    """Controle negatif : l'exemption est nommee, pas generale."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "failure"),
+    ]
+    _pending, bad, _ok, _advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == ["Lean CI (failure)"]
+
+
+def test_le_check_copilot_est_toujours_imprime():
+    """Regle 6 : un signal consultatif ne disparaît pas du log du gate."""
+    pr_gate._report_advisory(["copilot-pull-request-reviewer (failure)"])
+
+
 def test_advisory_marker_is_case_insensitive():
     checks = [run("Slidev Build ADVISORY", "failure")]
     _pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")

@@ -27,7 +27,7 @@ Les exercices font écrire une grille d'analyse à cinq critères, générer un 
 
 ## Notebook
 
-- [Lab3-CV-Screening.ipynb](Lab3-CV-Screening.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+- [AgD-03-CV-Screening-Python.ipynb](AgD-03-CV-Screening-Python.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
 
 ## Navigation
 

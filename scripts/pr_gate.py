@@ -282,6 +282,23 @@ DEFAULT_SELF_NAME = "PR gate"
 # dans l'organe : le module de decision ne les redefinit pas.
 ADVISORY_MARKER = "advisory"
 
+# Les checks dont le verdict vit dans la **REVIEW**, pas dans le check-run.
+#
+# Mesure du 2026-12-15 (4 PRs nb_coder : #32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre -- annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid." ;
+# runner vide, aucun step. Un job qui n'a pas demarre n'est pas un verdict :
+# il rend le gate rouge sur un motif qui n'a aucun rapport avec le code de la
+# PR, et la PR ne peut pas etre corrigee (ni `gh run rerun` -- "This workflow
+# run cannot be retried" -- ni une nouvelle demande de revue).
+#
+# Le verdict de Copilot est porte par la **review** elle-meme, que B.0 lit
+# deja par ailleurs : le check-run n'en est que l'ombre. On le range donc dans
+# le seau consultatif (regle 6), au meme titre que les autres advisory : il
+# est imprime dans le log du gate et ne bloque rien.
+REVIEW_ONLY_CHECKS = frozenset({"copilot-pull-request-reviewer"})
+
 # The FORMS of the verdicts the gate renders. The stale sweep's selector
 # (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
 # `grep -E '\[pr-gate\] (PASS|FAIL|STARVED|INCONCLUSIVE|DWELL) -- '` -- and
@@ -666,7 +683,14 @@ def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
     when the job name alone does not match, the workflow-name roster. A second
     copy of this rule would eventually disagree with the first, and the
     disagreement would show up as an advisory check holding the gate open.
+
+    S'y ajoute `REVIEW_ONLY_CHECKS` : un check dont le verdict vit dans la
+    review (et non dans le check-run) n'est pas un code rouge a corriger --
+    il est range dans le meme seau consultatif, donc il ne bloque ni ne
+    tient le gate ouvert.
     """
+    if (name or "").strip().lower() in REVIEW_ONLY_CHECKS:
+        return True
     workflow_label = "advisory" if name in advisory_jobs else ""
     return bool(is_advisory(name, workflow_label) or workflow_label)
 

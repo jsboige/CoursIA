@@ -10,7 +10,7 @@ Un agent outillé par MCP approuve un catalogue d'outils — et se fie à leurs 
 
 ## Comment lire ce README (Découverte)
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par les sous-séries et la section « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Vous découvrez la sécurité de la couche outils** : lisez les deux carnets de la série, dans l'ordre du tableau — le théâtre local d'abord, le serveur réel ensuite.
 - **Vous creusez un palier** : cette série n'en porte aucun (voir [Approfondissements](#approfondissements-découverte)).
@@ -41,7 +41,7 @@ Cette série n'en contient pas. Elle est elle-même une sous-série de [GenAI Se
 
 - **Le verdict du carnet** : SOTA-OK — le SDK MCP de référence (`mcp`, API bas niveau `Server` + `ClientSession` sur stdio) est utilisé d'un bout à l'autre, la victime de la mesure est un LLM réel nommé, et aucune attaque n'est simulée par de fausses sorties.
 - **Le verdict du carnet d'audit** : SOTA-OK — le serveur public est interrogé par le SDK MCP de référence (transport HTTP streamable, session cliente réelle), la mesure est jouée sur une réplique locale dont les empreintes de définitions coïncident avec celles du serveur public, et la victime est un modèle réel nommé. La mesure donne un résultat contre-intuitif, écrit tel quel dans le carnet : la forme de consigne qui prend le plus n'est pas celle qui se donne pour une consigne, mais celle qui se présente comme une documentation ; et le contrôle bénin prévu pour valider l'instrument n'a pas été suivi, ce qui invalide une hypothèse et fait une mesure de plus.
-- **Les carnets jumeaux de la série SemanticKernel** qui posent le client MCP de production : [08-SemanticKernel-MCP](../../SemanticKernel/08-SemanticKernel-MCP.ipynb), [11-SemanticKernel-A2A](../../SemanticKernel/11-SemanticKernel-A2A.ipynb) ; le red team de prompts : [09b_Prompt_Security_RedTeam](../../Texte/09b_Prompt_Security_RedTeam.ipynb).
+- **Les carnets jumeaux de la série SemanticKernel** qui posent le client MCP de production : [SemanticKernel-08-MCP-Python](../../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb), [SemanticKernel-11-A2A-Python](../../SemanticKernel/SemanticKernel-11-A2A-Python.ipynb) ; le red team de prompts : [09b_Prompt_Security_RedTeam](../../Texte/09b_Prompt_Security_RedTeam.ipynb).
 - **L'axe frère** : la défense par construction des agents outillés se mesure dans [Capability](../Capability/README.md).
 
 ## Ressources

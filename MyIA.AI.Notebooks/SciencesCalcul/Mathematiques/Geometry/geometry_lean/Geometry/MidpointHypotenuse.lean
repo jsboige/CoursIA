@@ -4,7 +4,7 @@
 
   Premier théorème du lac `geometry_lean` (EPIC #18601 volet B, position 05 du
   programme gradué #17544). C'est le fil rouge de la série Geometry Python :
-  le notebook `Geometry-01-From-Figure-To-Equation.ipynb` part de la figure
+  le notebook `Geometry-01-From-Figure-To-Equation-Python.ipynb` part de la figure
   du milieu de l'hypoténuse ; ce module en donne la preuve formelle.
 
   Formulation : un triangle `ABC` rectangle en `A`, vu depuis `A` prise pour

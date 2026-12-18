@@ -424,11 +424,19 @@ def _read_frozen_payload() -> dict:
 
 
 def _read_fragment_payloads() -> dict[Path, dict]:
-    """Every fragment of the union, in deterministic (sorted) order."""
+    """Every fragment of the union, in deterministic (sorted) order.
+
+    The fragment directory is derived from ``BASELINE_FILE`` at call time, not
+    from the import-time :data:`BASELINE_FRAGMENTS_DIR`: a caller that repoints
+    ``BASELINE_FILE`` (each unit-test fixture does) then repoints the fragment
+    directory with it, so a real fragment in the repo can no longer leak into a
+    fixture's baseline union and surface its keys as ``ORPHAN_KEY``.
+    """
+    fragments_dir = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
     payloads: dict[Path, dict] = {}
-    if not BASELINE_FRAGMENTS_DIR.is_dir():
+    if not fragments_dir.is_dir():
         return payloads
-    for fragment in sorted(BASELINE_FRAGMENTS_DIR.glob("*.json")):
+    for fragment in sorted(fragments_dir.glob("*.json")):
         try:
             payload = json.loads(fragment.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
