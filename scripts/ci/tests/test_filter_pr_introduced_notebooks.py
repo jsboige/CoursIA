@@ -118,7 +118,7 @@ def test_parse_rows_ignores_blank_and_truncated_lines():
 def _git(repo: Path, *args: str) -> str:
     proc = subprocess.run(
         [
-            "git",
+            "git", "-c", "core.quotePath=false",
             "-c", "user.email=ci@example.invalid",
             "-c", "user.name=CI",
             "-c", "commit.gpgsign=false",

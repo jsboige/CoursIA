@@ -226,7 +226,7 @@ class TestBaseRefMode:
         (repo / "old").mkdir(parents=True)
 
         def _git(*args: str) -> _sp.CompletedProcess:
-            return _sp.run(["git", "-C", str(repo), *args],
+            return _sp.run(["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
                            capture_output=True, check=True)
 
         _git("init", "-q")
