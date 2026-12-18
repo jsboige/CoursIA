@@ -141,7 +141,7 @@ Provenance, dimensions et poids de chaque figure : [`assets/readme/MANIFEST.md`]
 
 ### Autour de 06 — Möbius côté Lean
 
-**[06b — Décomposition de Möbius sur le treillis des coalitions](ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb)** · [jumeau C#](ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb). La même loi d'inversion, lue conjointement en Python et en Lean : jeu coopératif sous forme caractéristique, dividendes d'interaction, reconstruction exacte sur le treillis. Prérequis en plus : les bases de Lean 4.
+**[06b — Décomposition de Möbius sur le treillis des coalitions](ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb)** · [jumeau C#](ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb) · [Rust](ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb). La même loi d'inversion, lue conjointement en Python et en Lean : jeu coopératif sous forme caractéristique, dividendes d'interaction, reconstruction exacte sur le treillis. Prérequis en plus : les bases de Lean 4.
 
 ## Repères — concepts clés (découverte et licence)
 
