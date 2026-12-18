@@ -1,6 +1,6 @@
 # Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-18
 
 **Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
 **Second axe** : [#32215](https://github.com/jsboige/CoursIA/issues/32215) (derive du verrou par rapport a ses sources).
@@ -126,7 +126,7 @@ flipper, folium, geopandas, pyproj, rasterio, realalg, shapely, xgboost
 
 `geopandas`, `pyproj` et `shapely` sont importes par les carnets SIG de #32215, qui s'arretent a la cellule 1 dans l'image construite le 2026-12-15. Le garde rendait `VERDICT : OK` sur ce verrou : il etait aveugle a la derive, parce qu'il ne la regardait pas.
 
-**Le verdict sur le verrou commite reste le meme** : `KO`, avec R5 ×2 (les deux empreintes perimees) et R6 ×1 (les huit paquets). Les corrections ci-dessus n'ajoutent **aucune** erreur nouvelle sur les fichiers du depot : mesure independante (PEP 440, 90 epinglages compares) — **0** epinglage hors des bornes de son exigence, **0** ligne non lue sur le fichier d'exigences commite.
+**Le verdict sur le verrou commite reste le meme** : `KO`, avec R5 ×2 (les deux empreintes perimees) et R6 ×1 (les huit paquets). Les corrections ci-dessus n'ajoutent **aucune** erreur nouvelle sur les fichiers du depot : mesure independante (PEP 440, 90 epinglages compares) — **0** epinglage hors des bornes de son exigence ; les lignes d'exigences non lues sont **comptees et nommees** par le garde (regle R6), leur nombre n'est pas reecrit ici.
 
 **Ce que la correction ne fait pas.** Elle ne regenere pas le verrou : la regenereation (recipe du §7) est lourde (`uv pip compile`) et son resultat depend de decisions de contenu qui ne sont pas de la regie d'un garde-fou — notamment l'arbitrage `pyarrow>=26` / `numpy<2`, invisible a tout resolveur (`importlib.metadata.requires('pyarrow')` vaut `None` dans l'image). La regenereation et cet arbitrage appartiennent au coordinateur et a l'owner de l'image.
 
