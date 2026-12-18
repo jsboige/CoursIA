@@ -657,6 +657,46 @@ def test_formes_courtes_des_stems_hors_grammaire_sous_unique_name():
     assert indexed.stem not in anciens
 
 
+def test_formes_courtes_des_stems_mot_plus_index_sous_unique_name():
+    """#31802 : `Fiche4-Triage` ne porte ni identifiant de serie ni index de
+    tete. Sous `unique_name`, le nom de fichier s'ouvre ; le stem nu reste
+    ferme : il est l'homonyme du dossier du meme nom. Fixture fictive."""
+    forme = plan.ref_forms("S/Atelier/Fiche4-Triage.ipynb", "S/Atelier/AT-04-Triage-Python.ipynb")
+    forme.unique_name = True
+    motifs = plan.build_patterns([forme])
+    anciens = {old for _, _, old, _ in motifs}
+    assert "Fiche4-Triage.ipynb" in anciens
+    assert forme.stem not in anciens
+    # Fail-closed : sans la mesure, la forme complete seule.
+    forme.unique_name = False
+    anciens = {old for _, _, old, _ in plan.build_patterns([forme])}
+    assert "Fiche4-Triage.ipynb" not in anciens
+
+
+def test_stem_mot_plus_index_ne_recoiffe_jamais_un_dossier():
+    """Le dossier `Fiche4-Triage` n'est pas renomme : aucun de ses referents
+    ne doit bouger, meme termine par le stem (frontiere D1)."""
+    forme = plan.ref_forms("S/Ateliers/Fiche4-Triage/Fiche4-Triage.ipynb",
+                           "S/Ateliers/Fiche4-Triage/AT-04-Triage-Python.ipynb")
+    forme.unique_name = True
+    dossier = "Path('../Fiche4-Triage') / 'lignes.csv'"
+    for _f, motif, _ancien, _nouveau in plan.build_patterns([forme]):
+        assert motif.search(dossier) is None, motif.pattern
+    # Le carnet, lui, est bien reconnu dans un lien relatif.
+    lien = "[Fiche](Fiche4-Triage.ipynb)"
+    assert any(motif.search(lien) for _f, motif, _a, _n in plan.build_patterns([forme]))
+
+
+def test_word_index_re_lit_index_lettre_d_accretion_et_underscore():
+    """La classe lit l'index simple, a lettre d'accretion et separe par `_` ;
+    elle ne lit ni l'index de tete (autre classe) ni le mot sans index."""
+    for stem in ("Fiche1-Triage", "Fiche12b-Ordre", "Fiche12e-Session",
+                 "TP3_intro", "Part2-Foundations"):
+        assert plan.WORD_INDEX_RE.match(stem), stem
+    for stem in ("3.5-Phenomenes", "Introduction", "ML-7-X", "Fiche", "Atelier-X"):
+        assert plan.WORD_INDEX_RE.match(stem) is None, stem
+
+
 def test_propose_table_filtre_par_prefixe_de_serie():
     """#31873 (c0337) : le filtre `--prefix` vit dans la table, au meme
     endroit que sur l'organe d'un seul tenant -- APRES la lecture du noyau."""

@@ -1,6 +1,6 @@
 # Lancement des sous-agents — détail : mesure, refus d'isolation et plafond
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 Détail durable de [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md), point 8 (« Lancement ») et point 9 (« Arrière-plan et plafond »). La règle porte les prescriptions ; ce fichier porte la **mesure** (713 appels `Agent` du coordinateur ai-01, du 19 au 28/11/2026), les **constats** et le tableau **ce qui relève de la machine**.
 
@@ -133,6 +133,24 @@ Ces écarts ne se corrigent par aucune prescription. Chacun porte son remède et
 | Version du client : le champ `version` du transcript d'ai-01 vaut 2.1.328 (433 appels) puis 2.1.330 (280) ; le binaire `claude` du PATH rapporte 2.1.283 ; po-2027 est signalée en 2.1.280/2.1.283 (Q-13). | Transcript ; `claude --version` | Aucun lien de cause établi avec un échec. À mesurer avant d'harmoniser. | Maintenance, par siège. |
 | MCP absents : `jupyter-papermill` non installé sur po-2024 et po-2026 alors que `NotebookEdit` est interdit ; un seul serveur papermill par session, partagé par tous les sous-agents. | `global` 28/11 ; mémoire dédiée | Provisionner le repli (décision par workspace) ; en attendant, exécution asynchrone et `log_output: false`, jamais un `mode: "sync"` long quand plusieurs agents touchent des carnets. | Le user pour le provisionnement ; la lane pour la règle d'usage. |
 | Recherche sémantique en panne sur plusieurs sièges (`embedding_unreachable`) : outils de découverte indisponibles. | `global` 28/11 ; `machine-myia-po-2026` | `roosync_search` en mode `text` en repli borné ; corriger la variable de poste. | Propriétaire de la configuration ; jamais la lane. |
+
+## 4 bis — Production en série : le sous-agent écrit, la lane construit, exécute et livre (mesure du 2026-12-17)
+
+**Mesure.** Lane `myia-po-2026:CoursIA`, station 3c de #32246 (jumeaux Rust de carnets Python), session du 2026-12-17 : **quatorze PR ouvertes entre 17:32Z et 22:22Z** — douze jumeaux Rust (une PR par carnet), un correctif de prose (#32711), une vague de documentation (#32724) — après une session précédente qui, de 07:03Z à 15:45Z, avait produit de la matière sur le même chantier sans en tirer une seule PR. À l'heure de cette écriture : **zéro fusionnée, zéro revue**. La mesure porte sur des livraisons ; ce que diront les reviews n'est pas établi.
+
+Mandat user du 2026-12-17, verbatim : « Ca a bien fonctionné en tout cas, on doit pouvoir généraliser le modèle, en utilisant éventuellement des sous-agents Haiku ou sk-agent moins chers, mais la production de masse de la sorte a clairement été bien menée vu le nombre de livraisons (on verra encore les reviews, mais c'est un très bon point de départ), il faudra donc diffuser et généraliser ta méthode ».
+
+Ce qui a changé, dans l'ordre où cela a compté :
+
+1. **Livrer le stock au lieu d'écrire de la spec.** Les neuf premières PR sont sorties d'un stock déjà prêt : amorces evcxr exécutées et specs écrites pendant la session creuse. Une amorce exécutée sans erreur est déjà un carnet ; elle part en PR dans le même cycle, et la spec, les registres et l'attestation se construisent autour. Une PR par carnet, chaînée par `prev`, sans attendre la revue de la précédente.
+2. **Le sous-agent écrit, la lane exécute.** Le sous-agent produit `cells/*.rs`, `spec.py`, `notes.md`, et termine son tour par un état (`PASSE DEMANDEE <N>`, `DRYRUN DEMANDE`, `PRET`). La lane construit le carnet, l'exécute sous evcxr (`scripts/notebook_tools/wsl_papermill.py execute --kernel rust`), lance le dry-run, contrôle la spec par organe, lit `notes.md`, puis livre. Cause mesurée : un sous-agent `terra` n'a pas le MCP `jupyter-papermill` et s'arrête — à raison — devant tout instrument qui écrit ou exécute un carnet. C'est la ligne « MCP absents » du §4, lue du côté du sous-agent.
+3. **Une seule barrière de publication.** Un script tient toute la chaîne : construction du carnet, exécution, contrat Rust, conformité des mesures, liens de navigation, registres `twin_pairs` et de conformité, parité et attestation, push, PR. Il est reprenable sans option (machine à états, `--chain <cles>`), donc un échec au milieu ne redonne pas tout à refaire. Deux commits par PR (carnet et registres, puis attestation), puis `[DELIVERED] lane … -- PR #N -- paths:` relu après post.
+4. **Écriture en parallèle, exécution en série.** Un verrou global Rust sérialise les exécutions (de 13 s à environ 125 s par page ; une page, 461 s, à cause de son témoin Lean) ; trois sous-agents en arrière-plan, une page chacun, alimentent la file. Une livraison prend 2 à 6 minutes de chaîne.
+5. **Ce que la lane ne délègue pas** : le claim, l'exécution réelle, les verdicts d'organe, le marqueur `[DELIVERED]`, la réponse au coordinateur (règles 10 et 12).
+
+**Modèles.** `terra`, puis `general-purpose` avec `model: "sonnet"` quand le relais claudish de `terra` a perdu son credential (HTTP 400, 19:4xZ). `haiku` et les presets `mini-*` de sk-agent **n'ont pas été essayés** sur cette chaîne : rien n'est mesuré à leur sujet. Le cadre des mini (extraction verbatim, étiquetage d'un champ structurel ; jamais de verdict) est fixé par le harnais global et n'a pas été levé ici.
+
+**Ce que la mesure ne prouve pas.** Une seule lane, une seule famille de carnets, un seul jour, aucune review. Les instruments sont du scratch de la lane (`.tmp/c53/c0391/` sur un seul poste, ignoré par git : `rust_twin_page.py`, `deliver_page.py`, `build_amorce.py`, `run_amorce.py`, `check_spec.py`, `post_delivered.py`) : tant qu'ils ne sont pas rangés dans `scripts/notebook_tools/`, la méthode n'est pas reproductible d'un poste à l'autre. Les étapes qui restent, nommées : rangement des instruments, puis un essai borné à une page avec `haiku` pour mesurer qualité et coût contre `sonnet`.
 
 ## 5. Passages déplacés de `model-delegation.md`
 
