@@ -120,9 +120,11 @@ def test_predicate_readme_true(path):
     [
         f"{PROJECTS}/README.md",  # l'index des projets n'est pas un README de projet
         f"{EXAMPLES}/README.md",  # la racine des exemples n'en est pas un non plus
-        "MyIA.AI.Notebooks/QuantConnect/Python/README.md",
+        # Chemins synthétiques : un littéral pointant un fichier réel du dépôt
+        # est compté par le census des lectures hors filtre (#31204, volet b).
+        "MyIA.AI.Notebooks/QuantConnect/Python-synthetique/README.md",
         f"{PROJECTS}/AllWeather/README.en.md",
-        "MyIA.AI.Notebooks/GameTheory/README.md",
+        "MyIA.AI.Notebooks/GameTheory-synthetique/README.md",
         f"{PROJECTS}/AllWeather",
         PROJECTS,
     ],
