@@ -47,6 +47,25 @@ VERDICT_INFRA = "infra_pas_contenu"
 #: `FAIL --` y reste muet.
 VERDICT_DWELL = "dwell_minuteur"
 
+#: Verdict d'un rouge porte par un **PAS** du workflow, pas par un test.
+#:
+#: Mesure du 2026-12-18 sur #32802 (tete `eeac7df639`) : les trois jambes
+#: « Scripts Tests (CPU) » sont rouges au pas « Recensement des lectures hors
+#: filtre (#31204) » -- un script qui sort en 1, pas un test pytest. L'organe
+#: lisait le journal, ne trouvait ni identifiant de test ni clause de gate,
+#: et rendait « aucun test ni check en echec releve sur les jambes rouges de
+#: la PR » : le rouge **disparaitait du verdict**. Trois lanes ont alors
+#: rediagnostique a la main le meme run le 18/12 (#32802, #32811, #32812).
+#: Le pas se lit dans la charge utile du job (`steps[]`), sans lecture de
+#: journal supplementaire.
+VERDICT_ETAPE = "etape_de_jeu"
+
+#: Conclusion d'un pas qui est un echec de contenu.
+STEP_RED = {"failure", "timed_out", "startup_failure"}
+#: Conclusion d'un pas qui n'est **pas** un echec de contenu : coupe.
+#: `skipped` et `neutral` ne sont pas rouges -- ils ne sont pas rendus.
+STEP_INFRA = {"cancelled"}
+
 #: Codes couleur ANSI : le journal du gate les porte autour de ses segments.
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -118,6 +137,12 @@ REMEDES = {
         "(`pr-gate-stale-sweep.yml`), ou immediatement en relancant le job "
         "lui-meme (`gh run rerun <run_id> --job <job_id>`) ; urgence (main "
         "rouge) : poser le label `merge-dwell-waived` sur la PR"
+    ),
+    VERDICT_ETAPE: (
+        "remede : lire le journal du pas (`gh run view --job <job_id> --log`) ; "
+        "si la base est verte, mettre a jour la base (`gh pr update-branch`) "
+        "avant de chercher un defaut dans le diff -- un pas de garde-fou peut "
+        "etre vert sur une base a jour"
     ),
 }
 
@@ -496,6 +521,100 @@ def classify(
     return out
 
 
+def failing_steps(job: dict) -> list[dict]:
+    """Les pas rouges d'une jambe, lus dans la charge utile du job.
+
+    `job` est la charge utile de `GET /repos/<o>/<r>/actions/jobs/<job_id>` :
+    elle porte `steps[]`, chaque pas avec sa `conclusion`. Un pas `skipped`
+    ou `neutral` n'est pas rouge : il n'est pas rendu. Un pas `cancelled`
+    est rendu, mais comme une **coupe** -- ce n'est pas un echec de contenu.
+
+    Rend une liste de `{"number", "name", "conclusion"}`.
+    """
+    out: list[dict] = []
+    steps = (job or {}).get("steps") or []
+    if not isinstance(steps, list):
+        return out
+    for step in steps:
+        if not isinstance(step, dict):
+            continue
+        conclusion = str(step.get("conclusion") or "").lower()
+        if conclusion in STEP_RED or conclusion in STEP_INFRA:
+            out.append(
+                {
+                    "number": step.get("number"),
+                    "name": str(step.get("name") or ""),
+                    "conclusion": conclusion,
+                }
+            )
+    return out
+
+
+def classify_steps(pr_jobs: list[dict], base_green: bool) -> list[dict]:
+    """Les lignes de classification des rouges portes par un **PAS**.
+
+    Une jambe rouge peut porter son echec dans un pas du workflow : un script
+    qui sort en 1, un garde-fou qui refuse. Aucun test n'y est nomme, donc
+    le classement par test (herite / candidat) ne s'applique pas : la ligne
+    rend `etape_de_jeu`, avec le nom du pas -- l'information que la lane
+    cherche, et que l'organe rendait muette (mesure du 2026-12-18 sur
+    #32802 : « aucun test ni check en echec releve sur les jambes rouges de
+    la PR », sur trois jambes reellement rouges).
+
+    `base_green` dit si la base a rendu un verdict **vert** : le remede
+    change alors de nature (mettre a jour la base avant de chercher un
+    defaut dans le diff).
+    """
+    rows: list[dict] = []
+    for job in pr_jobs or []:
+        name = job.get("name") or ""
+        for step in job.get("steps") or []:
+            conclusion = str(step.get("conclusion") or "")
+            step_name = step.get("name") or ""
+            label = f"pas {step.get('number')} « {step_name} »"
+            if conclusion in STEP_INFRA:
+                rows.append(
+                    {
+                        "test": f"{name} — {label}",
+                        "kind": "etape",
+                        "verdict": VERDICT_INFRA,
+                        "raison": (
+                            f"le pas « {step_name} » de la jambe « {name} » est "
+                            f"COUPE ({conclusion}) : ce n'est pas un echec de "
+                            "contenu"
+                        ),
+                        "remede": REMEDES[VERDICT_INFRA],
+                        "cause": conclusion,
+                    }
+                )
+                continue
+            if conclusion not in STEP_RED:
+                continue
+            rows.append(
+                {
+                    "test": f"{name} — {label}",
+                    "kind": "etape",
+                    "verdict": VERDICT_ETAPE,
+                    "raison": (
+                        f"le rouge de la jambe « {name} » est porte par le pas "
+                        f"« {step_name} » ({conclusion}), pas par un test : "
+                        "l'organe ne l'attribue ni a la base ni a la PR"
+                        + (
+                            " ; la base est verte : verifier si la base a "
+                            "avance depuis la tete (`gh pr update-branch`) -- "
+                            "le pas peut etre vert sur une base a jour"
+                            if base_green
+                            else " ; la base n'a pas rendu de verdict "
+                            "exploitable"
+                        )
+                    ),
+                    "remede": REMEDES[VERDICT_ETAPE],
+                    "cause": conclusion,
+                }
+            )
+    return rows
+
+
 def classify_tronque(leg_name: str, raison: str) -> dict:
     """Ligne de classification d'un inventaire de jambes **tronque**.
 
@@ -587,6 +706,7 @@ def summarize(classification: list[dict]) -> dict:
         "inconnu": 0,
         VERDICT_INFRA: 0,
         VERDICT_DWELL: 0,
+        VERDICT_ETAPE: 0,
     }
     for row in classification:
         counts[row["verdict"]] = counts.get(row["verdict"], 0) + 1

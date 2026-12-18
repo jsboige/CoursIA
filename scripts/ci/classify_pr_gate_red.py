@@ -330,6 +330,19 @@ def read_job_log(job_id: int) -> str:
     return ANSI_ANY.sub("", _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"]))
 
 
+def read_job_payload(job_id: int) -> dict:
+    """Charge utile d'un job : elle porte les `steps[]` de la jambe.
+
+    C'est la que se lit le **pas** qui a echoue. Le journal, lui, ne dit pas
+    dans quel pas l'echec a eu lieu -- il ne donne que la commande (mesure du
+    2026-12-18 sur #32802 : le rouge des trois jambes « Scripts Tests (CPU) »
+    etait porte par le pas « Recensement des lectures hors filtre (#31204) »,
+    invisible dans le journal).
+    """
+    payload = _gh_json([f"repos/{REPO}/actions/jobs/{job_id}"])
+    return payload if isinstance(payload, dict) else {}
+
+
 def read_run(run_id: int) -> dict:
     """Metadonnees d'un run (dont le chemin de workflow)."""
     payload = _gh_json([f"repos/{REPO}/actions/runs/{run_id}"])
@@ -492,55 +505,9 @@ def analyse(
         if (leg.get("conclusion") or "").lower() in RED
     }
 
-    pr_tests: list[str] = []
-    pr_jobs: list[dict] = []
-    pr_checks: dict[str, list[dict]] = {
-        "failing": [],
-        "timed_out": [],
-        "unconcluded": [],
-    }
-    for name, leg in sorted(reds.items()):
-        job_id = parse_job_id(leg.get("details_url") or "")
-        run_id = parse_run_id(leg.get("details_url") or "")
-        failing: list[str] = []
-        log = ""
-        log_error = ""
-        checks: dict[str, list[dict]] = {
-            "failing": [],
-            "timed_out": [],
-            "unconcluded": [],
-        }
-        if job_id:
-            try:
-                log = read_job_log(job_id)
-            except RuntimeError as exc:
-                # Une lecture qui echoue ne se lit PAS comme « rien » : la
-                # jambe est muette, pas verte (revue Hermes de #32384,
-                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
-                # releve » sur une PR qui portait deux jambes rouges).
-                log = ""
-                log_error = str(exc)
-        else:
-            log_error = "aucun identifiant de job dans l'URL du check-run"
-        failing = parse_failing_tests(log)
-        checks = parse_gate_checks(log)
-        pr_tests.extend(failing)
-        for key in pr_checks:
-            pr_checks[key].extend(checks[key])
-        dwell = parse_dwell(log)
-        pr_jobs.append(
-            {
-                "name": name,
-                "job_id": job_id,
-                "run_id": run_id,
-                "failing_tests": failing,
-                "gate_checks": checks,
-                "dwell": dwell,
-                "journal_illisible": bool(log_error),
-                "raison_illisible": log_error,
-                "url": leg.get("details_url") or "",
-            }
-        )
+    pr_tests, pr_jobs, pr_checks = _jobs.collect_red_legs(
+        reds, read_job_log, read_job_payload
+    )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
     # run le plus recent sur la branche de base. Les jeux d'echecs de la base
@@ -622,6 +589,14 @@ def analyse(
     classification += classify_checks(
         pr_checks, base_checks, base_verdict, base_read_errors
     )
+    # Un rouge porte par un **PAS** du workflow (un script qui sort en 1) ne
+    # porte ni identifiant de test ni clause de gate : sans cette ligne, il
+    # disparaissait du verdict, et la lane le rediagnostiquait a la main
+    # (mesure du 2026-12-18 sur #32802).
+    base_green = bool(
+        base_verdict and not base_tests and not any(base_checks.values())
+    )
+    classification += _pur.classify_steps(pr_jobs, base_green)
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
