@@ -167,7 +167,7 @@ STRICT_EXCEPTIONS_PATH = "scripts/notebook_tools/naming_canon_exceptions.json"
 def _git(args):
     """Sous-process git avec MSYS_NO_PATHCONV (chemins Windows)."""
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(["git"] + args, capture_output=True, text=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
