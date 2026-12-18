@@ -92,7 +92,7 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 
 | Carnet | Ce qu'il mesure |
 |---|---|
-| [ICT-42-InoculationBifurcation-Pilot-Python](ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | **Inoculation et bifurcation représentationnelle — pilote multi-échelle** |
+| [ICT-42-InoculationBifurcation-Pilot-Python](ICT-42-InoculationBifurcation-Pilot-Python.ipynb) · [jumeau C#](ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb) | **Inoculation et bifurcation représentationnelle — pilote multi-échelle** |
 | [ICT-42b-InoculationBifurcation-9B-Python](ICT-42b-InoculationBifurcation-9B-Python.ipynb) | **3e échelle (9B) + fidélité J-lens sur cinq échelles** |
 | [ICT-42c-InoculationHysteresis-Python](ICT-42c-InoculationHysteresis-Python.ipynb) | **Hystérésis de l'inoculation** — insertion contrastive séquentielle |
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
