@@ -762,6 +762,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_check_double_use_biochem.py",
+      "path": "docs/genai/securite-double-usage-inventaire.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_check_harness_weight_delta.py",
       "path": ".claude/rules/git-workflow.md",
       "resolution": "racine"
