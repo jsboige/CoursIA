@@ -5,15 +5,18 @@
 # structure de cellules du jumeau Python, scellée par twin-parity), une
 # mesure par cellule qui imprime côté Python, égalité stricte du texte ;
 # les lignes de durée murale sont des ancres en présence seule. Le côté
-# C# est comparé où sa cellule alignée imprime le même texte, sinon
-# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# C# est comparé cellule par cellule là où sa cellule alignée imprime le
+# même texte, sinon déclaré absent avec l'écart mesuré ; les sections
+# absentes du C# sont déclarées dans known_differences. À corriger À LA
+# MAIN si une divergence est un écart d'API documenté : le fichier n'est
+# jamais réécrit par l'outil une fois présent.
 - name: "GameTheory-16k-Theorie-des-Encheres-Myerson"
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Rust.ipynb
+  known_differences:
+    - "2026-12-18 (myia-ai-01:vllm, revue Hermes #32571) : asymétrie de structure héritée (présente sur main avant la PR, côté Python seul) — deux sections des jumeaux Python et Rust sont absentes du jumeau C# : « ### Mais « 0.53125 » est une fraction — la quadrature du §4 l'approchait » et « ### Lecture — la forme exacte du « résultat central » ». Le jumeau C# ne les porte pas ; le portage Rust les reprend fidèlement du Python."
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"
