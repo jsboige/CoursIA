@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 <!--
   FICHIER MANUEL — parcours narratif écrit à la main, PAS un artefact du
   catalogue. scripts/notebook_tools/generate_parcours.py n'écrit que les
