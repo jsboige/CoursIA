@@ -1240,13 +1240,13 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CShar
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,a8b3be18,markdown,fr,f47b1f888a13084c,"Le tableau confirme la **règle générale** sur toute la famille : non planaire, apex, 3-colorable. L'apex est **stable** sous le changement d'échelle : supprimer un sommet d'une échelle de Möbius laisse toujours une échelle (ordinaire) planaire.
 
 C'est la famille sur laquelle le théorème 2026 gagne le plus : elle est **toute** dans la zone « apex non planaire », et **toute** 3-colorable. Un explorateur du théorème a ici sa salle de jeu naturelle.",,,,,,,,f47b1f888a13084c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,9ca24d4e,markdown,fr,2b813257a1b18925,"### Exercice 3 (à compléter) : la réciproque de l'apex
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,9ca24d4e,markdown,fr,6d9e1a5cec392752,"### Exercice 3 (à compléter) : la réciproque de l'apex
 
 **Énoncé** : la réciproque de l'apex est-elle vraie ? C'est-à-dire : un graphe cubique **3-colorable** est-il nécessairement **apex** ? Écrire `ClasserFamille(graphes)` qui, pour une famille de graphes, classe chacun par (planaire, apex, 3-colorable) et fait apparaître les **non-apex qui restent 3-colorables**.
 
-**Indice** : un tel graphe ne met **pas** le théorème en défaut — l'implication ne va que dans un sens (apex $\Rightarrow$ 3-colorable, pas l'inverse). Pensez au graphe de **Heawood** (l'incidence de Fano) : il est 3-colorable sans être apex.
+**Indice** : un tel graphe ne met **pas** le théorème en défaut — l'implication ne va que dans un sens (apex $\Rightarrow$ 3-colorable, pas l'inverse). Pensez au graphe de **Heawood** (l'incidence de Fano) : il est 3-colorable sans être apex. Le même graphe sert aussi de témoin de borne inférieure de circuit : le carnet [Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb) reconstruit le plan de Fano et son graphe d'incidence (14 sommets, 21 arêtes).
 
-**Attendu** : la famille de test (K33, cube Q3, M8, Petersen, Heawood) fait apparaître au moins un non-apex 3-colorable — le Heawood — qui illustre que l'apex est une **condition suffisante**, pas nécessaire.",,,,,,,,2b813257a1b18925,,,,,,,,,,,,,,,
+**Attendu** : la famille de test (K33, cube Q3, M8, Petersen, Heawood) fait apparaître au moins un non-apex 3-colorable — le Heawood — qui illustre que l'apex est une **condition suffisante**, pas nécessaire.",,,,,,,,6d9e1a5cec392752,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,dcd803ef,code,fr,389ec71bfe3cd0b5,"{
     (string, bool, bool, bool, string)[] ClasserFamille((string, Graphe)[] graphes)
     {
@@ -1857,11 +1857,13 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Pytho
 - **3-colorable** : le cycle extérieur a $n$ arêtes avec $n$ pair, donc il se colorie en alternant deux couleurs ; les barreaux forment un couplage parfait et prennent tous la troisième couleur.
 
 Les échelles de Möbius ne sont donc jamais des snarks. Elles illustrent le théorème de 2026 : des graphes non planaires, mais apex et 3-colorables pour toutes les tailles.",,,,,,,,74c8d9f9786e3f2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb,18ab6446,markdown,fr,be3e3a507ac368e5,"#### Exercice 3 : la réciproque du théorème apex est-elle vraie ?
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb,18ab6446,markdown,fr,c108a3354920eda4,"#### Exercice 3 : la réciproque du théorème apex est-elle vraie ?
 
 Le théorème de 2026 est une **implication** : cubique sans pont **et apex** $\Rightarrow$ 3-colorable. La réciproque est-elle vraie — tout cubique sans pont 3-colorable est-il apex ? La section 5 a montré que la zone apex-non-planaire est habitable ; cherchons maintenant un cubique sans pont, **non apex**, qui reste 3-colorable.
 
-Écrivez `classer_famille(graphes)` qui renvoie, pour chaque graphe nommé, `{""planaire"": ..., ""apex"": ..., ""3-colorable"": ..., ""statut"": ...}` à partir de `describe` et de `edge_coloring_cpsat(k=3)`, puis affichez la table pour la famille ci-dessous. Répondez : quels graphes de la famille sont non-apex et pourtant 3-colorables, et pourquoi cela ne contredit-il pas le théorème ?",,,,,,,,be3e3a507ac368e5,,,,,,,,,,,,,,,
+Écrivez `classer_famille(graphes)` qui renvoie, pour chaque graphe nommé, `{""planaire"": ..., ""apex"": ..., ""3-colorable"": ..., ""statut"": ...}` à partir de `describe` et de `edge_coloring_cpsat(k=3)`, puis affichez la table pour la famille ci-dessous. Répondez : quels graphes de la famille sont non-apex et pourtant 3-colorables, et pourquoi cela ne contredit-il pas le théorème ?
+
+Le graphe de Heawood dépasse cette réciproque : le carnet [Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb) le reconstruit (plan de Fano et son graphe d'incidence, 14 sommets, 21 arêtes) comme témoin explicite d'une borne inférieure de circuit.",,,,,,,,c108a3354920eda4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb,13f09c16,code,fr,8f70729e1f720486,"# Exercice 3 : la reciproque du theoreme apex est-elle vraie ?
 
 def classer_famille(graphes: dict):
@@ -3391,11 +3393,13 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Rust.
 - **3-colorable** : le cycle extérieur a $n$ arêtes avec $n$ pair, donc il se colorie en alternant deux couleurs ; les barreaux forment un couplage parfait et prennent tous la troisième couleur.
 
 Les échelles de Möbius ne sont donc jamais des snarks. Elles illustrent le théorème de 2026 : des graphes non planaires, mais apex et 3-colorables pour toutes les tailles.",,,,,,,,d7d24dd7dc47c7b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Rust.ipynb,44f1b7ed,markdown,fr,dbf8a934bda332fb,"#### Exercice 3 : la réciproque du théorème apex est-elle vraie ?
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Rust.ipynb,44f1b7ed,markdown,fr,c8bb4cf8f08aeee2,"#### Exercice 3 : la réciproque du théorème apex est-elle vraie ?
 
 Le théorème de 2026 est une **implication** : cubique sans pont **et apex** $\Rightarrow$ 3-colorable. La réciproque est-elle vraie — tout cubique sans pont 3-colorable est-il apex ? La section 5 a montré que la zone apex-non-planaire est habitable ; cherchons maintenant un cubique sans pont, **non apex**, qui reste 3-colorable.
 
-Écrivez `classer_famille(graphes)` qui renvoie, pour chaque graphe nommé, `{""planaire"": ..., ""apex"": ..., ""3-colorable"": ..., ""statut"": ...}` à partir de `decrire` et de `coloration_aretes_sat(k=3)`, puis affichez la table pour la famille ci-dessous. Répondez : quels graphes de la famille sont non-apex et pourtant 3-colorables, et pourquoi cela ne contredit-il pas le théorème ?",,,,,,,,dbf8a934bda332fb,,,,,,,,,,,,,,,
+Écrivez `classer_famille(graphes)` qui renvoie, pour chaque graphe nommé, `{""planaire"": ..., ""apex"": ..., ""3-colorable"": ..., ""statut"": ...}` à partir de `decrire` et de `coloration_aretes_sat(k=3)`, puis affichez la table pour la famille ci-dessous. Répondez : quels graphes de la famille sont non-apex et pourtant 3-colorables, et pourquoi cela ne contredit-il pas le théorème ?
+
+Le graphe de Heawood dépasse cette réciproque : le carnet [Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb) le reconstruit (plan de Fano et son graphe d'incidence, 14 sommets, 21 arêtes) comme témoin explicite d'une borne inférieure de circuit.",,,,,,,,c8bb4cf8f08aeee2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Rust.ipynb,574a1388,code,fr,2ee137c496055672,"// Exercice 3 : la reciproque du theoreme apex est-elle vraie ?
 fn classer_famille(
     _graphes: &[(String, Graphe)],
