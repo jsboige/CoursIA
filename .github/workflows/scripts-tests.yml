@@ -153,6 +153,23 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/validate_syntax.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py'
+      # #31204 (volet b) : le cliquet `census_test_reads_outside_filter`
+      # mesure, pour chaque fichier de test collecte, les fichiers du depot
+      # qu'il lit ET que le filtre `paths:` ne couvre pas. Une PR qui ne
+      # touche que ce fichier ne declenche alors pas la jambe, et le test
+      # qui la relit ne tourne jamais sur la PR qui la casse.
+      # Ces quatre lectures sont des carnets, relus par un test dont c'est
+      # le sujet : deux carnets NLP (test de qualification du curriculum) et
+      # les deux carnets GenAI relus par le test de reouverture claudish
+      # (#32451). Les couvrir fait tourner le test sur la PR qui les casse,
+      # au lieu d'accumuler la dette dans la baseline.
+      # La carte des pages derivees (`lean-notebook-lake-map.md`) reste du
+      # ressort de la baseline : c'est un fichier genere, dont le generateur
+      # est deja dans le filtre (remarque de #32460).
+      - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb'
   workflow_dispatch:
 
 permissions:

@@ -158,8 +158,9 @@ from pathlib import Path
 # d'admission, le budget de threads, la forme des messages de la file) et
 # `lean_exec_terminaison.py` (quand et comment un run se termine, quel
 # verdict il rend, la forme du message). L'organe garde ce qui parle au
-# monde -- verrou, lease, registre, sondes, spawn, horloge, journal, tuee
-# -- et les modules ne lisent aucun etat (cliquet `script_size_ceilings.d`).
+# monde -- verrou, lease, registre, sondes, spawn, horloge, tuee -- et ces
+# modules ne lisent aucun etat (cliquet `script_size_ceilings.d`). Le journal
+# des runs (`lean_exec_journal.py`, ajout seul, #31773) ecrit hors de l'organe.
 try:
     from lean_exec_command import (  # noqa: E402
         CLASSE_REJOUABLE,
@@ -172,6 +173,7 @@ try:
         threads_effectifs,
     )
     import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
     from guest_root import (  # noqa: E402
         GuestRoot,
         GuestRootError,
@@ -191,6 +193,7 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
         threads_effectifs,
     )
     import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
     from guest_root import (  # noqa: E402
         GuestRoot,
         GuestRootError,
@@ -449,6 +452,7 @@ def sweep_stale_runs() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, run, "runs")
             except OSError:
                 pass
     return swept
@@ -1868,6 +1872,7 @@ def _emit(result: dict, as_json: bool) -> int:
     (state_dir() / "last_run.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8"
     )
+    journal.fin(state_dir(), result)  # verdict rendu : le run n'est pas mort
     if as_json:
         print(json.dumps(result, indent=2))
     else:
@@ -1951,6 +1956,7 @@ def run_command(
     # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
     started = _horloge_murale()
     started_mono = _horloge_monotone()
+    journal.debut(state_dir(), run_id, caller, cmd, host_id())  # #31773
 
     result: dict = {
         "run_id": run_id,
@@ -2897,6 +2903,7 @@ def _sweep_stale_queue() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, entry, "queue")
             except OSError:
                 pass
     return swept

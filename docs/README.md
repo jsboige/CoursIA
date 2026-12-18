@@ -158,6 +158,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
 | [reference/pr_gate_wait_decision.md](reference/pr_gate_wait_decision.md) | Porte de fusion — la couche de décision de l'attente (`wait_and_decide` de `scripts/pr_gate.py`, tranche T7 de #26364) : le module pur `scripts/ci/pr_gate_wait.py`, ses verdicts épinglés sur fixtures enregistrées, et ce que l'organe garde (réseau, horloge, journal, codes de sortie) |
 
+| [reference/openai-math-formalisations-catalogue.md](reference/openai-math-formalisations-catalogue.md) | Catalogue des configurations de formalisation d'openai/math (grain 3 de #32105, issue #32477) : 458 configurations, `challenge_module` et `solution_module` de chacune, part citée par `status.main_results`, et méthode rejouable |
 | [reference/prune_worktree_decision.md](reference/prune_worktree_decision.md) | Carte des décisions de la purge des worktrees (tranche T7 de #26364) : les dix phases de `main()` et ce que chacune rend, les décisions extraites dans `scripts/ci/prune_worktree_decision.py` (ordre de traitement, borne `--max-removals`, motifs de refus, frontière refus/panne, compte des événements, forme du rapport), et ce qui n'a pas bougé -- le contrat de la CLI de `scripts/ci/prune_merged_worktrees.py` est inchangé |
 ## GenAI (docs/genai/)
 
@@ -196,6 +197,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/pt16-sleep-poids-protocole.md](genai/pt16-sleep-poids-protocole.md) | Pré-enregistrement PT-16 volet A — consolidation des poids à l'échelle jouet : onze bras, six gabarits, portes G0/G1/G2, huit hypothèses, protocole scellé avant l'instrument (#27376) |
 | [genai/pt16-sleep-poids-resultats.md](genai/pt16-sleep-poids-resultats.md) | Pilote volet A — calibrage de la graine 1000 : porte de pré-entraînement échouée, pilote non interprétable publié tel quel, diagnostic par quatre sondes et proposition de v1.3 (#27376) |
 | [genai/3d-enveloppe-vram-8go.md](genai/3d-enveloppe-vram-8go.md) | Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go — pic VRAM et débit mesurés |
+| [genai/securite-double-usage-questions-nuisibles.md](genai/securite-double-usage-questions-nuisibles.md) | Inventaire dédié des emplacements de questions nuisibles hors périmètre nommé (écart 6 de #26945) : chemins, structure, rôle pédagogique et précautions de publication, sans recopier aucune question — issue #32152 |
 
 ## QuantConnect (docs/qc/)
 

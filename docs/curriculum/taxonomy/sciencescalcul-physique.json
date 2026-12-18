@@ -1,0 +1,2045 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Chaines",
+      "decimal_path": "1.1.1",
+      "depth": 2,
+      "label_fr": "Chaînes — la physique comme réseaux de paires intriquées"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/01",
+      "decimal_path": "1.1.1.1",
+      "depth": 3,
+      "label_fr": "L’axiome d’intrication et la constante de structure fine",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/02",
+      "decimal_path": "1.1.1.2",
+      "depth": 3,
+      "label_fr": "La règle de Born, l’unitarité et la relation d’incertitude",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/03",
+      "decimal_path": "1.1.1.3",
+      "depth": 3,
+      "label_fr": "La mesure : le lavage à un acte et la POVM",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/04",
+      "decimal_path": "1.1.1.4",
+      "depth": 3,
+      "label_fr": "L’indiscernabilité et le signe spin-statistique",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/05",
+      "decimal_path": "1.1.1.5",
+      "depth": 3,
+      "label_fr": "L’énergie et l’Hamiltonien : l’opérateur à première puissance et le pas",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/06",
+      "decimal_path": "1.1.1.6",
+      "depth": 3,
+      "label_fr": "L’intégrale de chemin comme somme finie d’enregistrements",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/07",
+      "decimal_path": "1.1.1.7",
+      "depth": 3,
+      "label_fr": "La fonction de Wigner et le signe à N corps",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/07b",
+      "decimal_path": "1.1.1.8",
+      "depth": 3,
+      "label_fr": "Le théorème de Hudson sphérique — noyau auto-dual et négativité",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/08",
+      "decimal_path": "1.1.1.9",
+      "depth": 3,
+      "label_fr": "Les corollaires de mécanique quantique à leurs racines établies",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/09",
+      "decimal_path": "1.1.1.10",
+      "depth": 3,
+      "label_fr": "La coordonnée d’ordre et la chaîne série (2,2)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/10",
+      "decimal_path": "1.1.1.11",
+      "depth": 3,
+      "label_fr": "Le groupe des rotations comme automorphismes des directions dérivées",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/11",
+      "decimal_path": "1.1.1.12",
+      "depth": 3,
+      "label_fr": "Le groupe de Lorentz et la signature un contre trois",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/12",
+      "decimal_path": "1.1.1.13",
+      "depth": 3,
+      "label_fr": "Les boosts et l’unité une",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/13",
+      "decimal_path": "1.1.1.14",
+      "depth": 3,
+      "label_fr": "Le spin, l’hélicité et le groupe spin-c",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/14",
+      "decimal_path": "1.1.1.15",
+      "depth": 3,
+      "label_fr": "P, C, T et CPT",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/15",
+      "decimal_path": "1.1.1.16",
+      "depth": 3,
+      "label_fr": "Le théorème d’ordre : mouvements de groupe et transferts",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/16",
+      "decimal_path": "1.1.1.17",
+      "depth": 3,
+      "label_fr": "L’invariance de jauge comme clause connue : le groupe de face",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/17",
+      "decimal_path": "1.1.1.18",
+      "depth": 3,
+      "label_fr": "Le cône nul comme point de départ : une quantification algébrique de la gravité",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "140fddc3-90e9-53f4-82d8-c18f32376150",
+      "path": "sciencescalcul/axiome-intrication",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Axiome d’intrication",
+      "label_en": "Entanglement axiom",
+      "definition_fr": "Le modèle pose des paires finies de systèmes maximalement intriqués, connus par distillation.",
+      "definition_en": "The model posits finite pairs of maximally entangled systems, known through distillation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "axiome"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "7dacf349-82d1-5816-90d0-e295dba6c6b3",
+      "path": "sciencescalcul/axiome-intrication/support-commun",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Paire sur le support commun",
+      "label_en": "Pair on the common support",
+      "definition_fr": "Une paire de qudits est maximalement intriquée sur leur support commun de dimension minimale.",
+      "definition_en": "A qudit pair is maximally entangled on their common support of minimal dimension.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "axiome"
+        }
+      ],
+      "prerequisites": [
+        "140fddc3-90e9-53f4-82d8-c18f32376150"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e4c5c177-50a6-5d18-b323-963a560d08d8",
+      "path": "sciencescalcul/axiome-intrication/plafond-lisibilite",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Plafond de lisibilité",
+      "label_en": "Readability ceiling",
+      "definition_fr": "Les types lisibles cités sont (2,2) et (2,3) ; le produit des dimensions est au plus 6.",
+      "definition_en": "The cited readable types are (2,2) and (2,3); the dimension product is at most 6.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "plafond-md"
+        }
+      ],
+      "prerequisites": [
+        "140fddc3-90e9-53f4-82d8-c18f32376150"
+      ],
+      "matches": []
+    },
+    {
+      "id": "601b2dfd-ba93-5a82-a0ae-85289f850061",
+      "path": "sciencescalcul/axiome-intrication/charge-hypercharge",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Charge centrale et hypercharge",
+      "label_en": "Central charge and hypercharge",
+      "definition_fr": "La charge centrale agit différemment selon les dimensions des bouts ; la source la relie à l’hypercharge.",
+      "definition_en": "The central charge acts differently according to the endpoint dimensions; the source relates it to hypercharge.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "charge-md"
+        }
+      ],
+      "prerequisites": [
+        "e4c5c177-50a6-5d18-b323-963a560d08d8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "628f8776-a18e-5c4e-99cf-c16a0211c0ef",
+      "path": "sciencescalcul/axiome-intrication/objet-deux-points",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Objet à deux points",
+      "label_en": "Two-point object",
+      "definition_fr": "La configuration citée comprend un qutrit partagé, trois liens vers des qubits et deux lectures.",
+      "definition_en": "The cited configuration has a shared qutrit, three links to qubits and two reads.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "objet-md"
+        }
+      ],
+      "prerequisites": [
+        "601b2dfd-ba93-5a82-a0ae-85289f850061"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ed53c2b6-8b5b-5db5-ab18-7cb8060e5582",
+      "path": "sciencescalcul/axiome-intrication/enregistrements-candidat-alpha",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Enregistrements et candidat alpha",
+      "label_en": "Records and candidate alpha",
+      "definition_fr": "Les 172 enregistrements se répartissent en quatre secteurs pondérés dont la somme donne un candidat pour la constante de structure fine.",
+      "definition_en": "The 172 records fall into four weighted sectors whose sum gives a candidate fine-structure constant.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "lecture-secteurs"
+        }
+      ],
+      "prerequisites": [
+        "628f8776-a18e-5c4e-99cf-c16a0211c0ef"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fcc430c0-bd87-53ac-a4af-aae184299b20",
+      "path": "sciencescalcul/axiome-intrication/conjecture-photon",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Conjecture du photon",
+      "label_en": "Photon conjecture",
+      "definition_fr": "La source conjecture que le lien qutrit–qubit décrit le photon et que le candidat est le couplage électromagnétique à transfert nul.",
+      "definition_en": "The source conjectures that the qutrit–qubit link describes the photon and the candidate is the electromagnetic coupling at zero momentum transfer.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+          "cell_id": "conjecture-md"
+        }
+      ],
+      "prerequisites": [
+        "ed53c2b6-8b5b-5db5-ab18-7cb8060e5582"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ee736992-8e8f-5db4-95e7-25c29e1e4dad",
+      "path": "sciencescalcul/regle-de-born",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Règle de Born",
+      "label_en": "Born rule",
+      "definition_fr": "La probabilité d’une issue associée au projecteur P dans l’état ρ est Tr(ρP) ; la dérivation présentée est conditionnelle.",
+      "definition_en": "The probability of an outcome associated with projector P in state ρ is Tr(ρP); the presented derivation is conditional.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "born-md"
+        }
+      ],
+      "prerequisites": [
+        "8ca016ef-830c-553d-833c-0387314063fc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2daf196a-fed0-5c15-8a49-8cdb5da6390d",
+      "path": "sciencescalcul/regle-de-born/matrice-etat-reduit",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Matrice de coefficients et état réduit",
+      "label_en": "Coefficient matrix and reduced state",
+      "definition_fr": "La matrice des coefficients d’une paire donne l’état réduit par trace partielle, sous la forme CC†.",
+      "definition_en": "The pair coefficient matrix gives the reduced state by partial trace, as CC†.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "paire-md"
+        }
+      ],
+      "prerequisites": [
+        "7dacf349-82d1-5816-90d0-e295dba6c6b3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "24d77129-f51a-5348-987b-552d54cb5082",
+      "path": "sciencescalcul/regle-de-born/pli-plat-unitaire",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Pli plat et unitarité",
+      "label_en": "Flat pair and unitarity",
+      "definition_fr": "Un état réduit plat sur son support équivaut à une matrice de coefficients multiple d’une unitaire sur ce support.",
+      "definition_en": "A reduced state flat on its support is equivalent to a coefficient matrix proportional to a unitary on that support.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "thm40-md"
+        }
+      ],
+      "prerequisites": [
+        "2daf196a-fed0-5c15-8a49-8cdb5da6390d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ca016ef-830c-553d-833c-0387314063fc",
+      "path": "sciencescalcul/regle-de-born/envariance-appariement",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Envariance et appariement",
+      "label_en": "Envariance and pairing",
+      "definition_fr": "Une unitaire sur un bout d’une paire maximalement intriquée est compensée par sa conjuguée sur l’autre.",
+      "definition_en": "A unitary on one end of a maximally entangled pair is undone by its conjugate on the other.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "envariance-md"
+        }
+      ],
+      "prerequisites": [
+        "24d77129-f51a-5348-987b-552d54cb5082"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e9aad33d-886f-50d9-872c-fde22951af97",
+      "path": "sciencescalcul/regle-de-born/lettres-relation-weyl",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Lettres et relation de Weyl",
+      "label_en": "Weyl letters and relation",
+      "definition_fr": "Les opérateurs shift et clock satisfont ZX = ωXZ ; deux lettres commutent quand leur phase de Weyl vaut un.",
+      "definition_en": "Shift and clock operators obey ZX = ωXZ; two letters commute when their Weyl phase is one.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "weyl-md"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "80876a21-be92-5b60-83cd-eef3e7736158",
+      "path": "sciencescalcul/regle-de-born/borne-robertson",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Borne de Robertson",
+      "label_en": "Robertson bound",
+      "definition_fr": "Le produit des incertitudes est borné inférieurement par la moitié du module de l’espérance du commutateur.",
+      "definition_en": "The product of uncertainties is bounded below by half the modulus of the expected commutator.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+          "cell_id": "robertson-md"
+        }
+      ],
+      "prerequisites": [
+        "e9aad33d-886f-50d9-872c-fde22951af97"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5d0ac7d0-edca-539a-aa1e-510e32d42c07",
+      "path": "sciencescalcul/lecture-collective-toile",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Toile de lecture collective",
+      "label_en": "Collective-readout web",
+      "definition_fr": "Le corps à deux docks comporte neuf sites et dix liens ; la mesure d’un lien est le produit des dimensions de ses extrémités.",
+      "definition_en": "The two-dock body has nine sites and ten links; a link measure is the product of its endpoint dimensions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "92ffe53c"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "f9fae7f0-960d-5435-ac6b-583bfb2f0e3a",
+      "path": "sciencescalcul/lecture-collective-toile/espace-paire-cinquante-sept",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Espace des enregistrements de paire",
+      "label_en": "Pair record space",
+      "definition_fr": "La source répartit 57 enregistrements de paire en quatre secteurs de 24, 18, 12 et 3.",
+      "definition_en": "The source partitions 57 pair records into four sectors of 24, 18, 12 and 3.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "3d47b958"
+        }
+      ],
+      "prerequisites": [
+        "5d0ac7d0-edca-539a-aa1e-510e32d42c07"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a9da6a09-59af-53cd-b065-44c7059804f1",
+      "path": "sciencescalcul/lecture-collective-toile/swap-intrication",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Échange d’intrication",
+      "label_en": "Entanglement swapping",
+      "definition_fr": "La distillation au système partagé laisse les partenaires éloignés dans une paire intriquée, avec une lettre de Weyl comme sous-produit.",
+      "definition_en": "Distillation at the shared system leaves the distant partners in an entangled pair, with a Weyl letter as byproduct.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "a046436e"
+        }
+      ],
+      "prerequisites": [
+        "e9aad33d-886f-50d9-872c-fde22951af97"
+      ],
+      "matches": []
+    },
+    {
+      "id": "028bbd1d-803a-5d0e-838a-3a7225677b83",
+      "path": "sciencescalcul/lecture-collective-toile/povm-completude",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "POVM et complétude",
+      "label_en": "POVM and completeness",
+      "definition_fr": "Une mesure généralisée comporte des effets positifs dont la somme est l’identité et les probabilités sont Tr(ρEᵢ).",
+      "definition_en": "A generalized measurement consists of positive effects summing to the identity, with probabilities Tr(ρEᵢ).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "4e627330"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "1c7a7392-7d34-5387-894f-f897a025db92",
+      "path": "sciencescalcul/lecture-collective-toile/trine-qubit",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Trine sur un qubit",
+      "label_en": "Qubit trine",
+      "definition_fr": "La trine est une POVM à trois effets construite pour sommer à l’identité.",
+      "definition_en": "The trine is a three-effect POVM constructed to sum to the identity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "e9036655"
+        }
+      ],
+      "prerequisites": [
+        "028bbd1d-803a-5d0e-838a-3a7225677b83"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7af3188b-4358-551b-817d-fdd05e89aad4",
+      "path": "sciencescalcul/lecture-collective-toile/defaut-completude-electron",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Défaut de complétude des effets",
+      "label_en": "Incompleteness of the effects",
+      "definition_fr": "Dans la construction citée pour l’électron, la somme des dix-sept effets n’est pas identifiée à l’identité du registre.",
+      "definition_en": "In the cited electron construction, the sum of the seventeen effects is not identified with the register identity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "cell_id": "dcb3537d"
+        }
+      ],
+      "prerequisites": [
+        "028bbd1d-803a-5d0e-838a-3a7225677b83"
+      ],
+      "matches": []
+    },
+    {
+      "id": "edbf0085-f7ed-59b7-bdf4-fff4944940a1",
+      "path": "sciencescalcul/limite-signe-spin-statistique",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Limite du signe spin-statistique",
+      "label_en": "Limit of spin-statistics sign",
+      "definition_fr": "Le carnet précise que la correspondance par nom ne démontre pas le lien quantique entre spin et statistique.",
+      "definition_en": "The notebook states that the named correspondence does not establish the quantum link between spin and statistics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "9979b2ca"
+        }
+      ],
+      "prerequisites": [
+        "784ec345-a266-541a-8999-74fabde635ed",
+        "c3d138fd-86cc-5b88-bbc2-1879af0f078b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ad6f3c3c-654d-5c70-ba3f-cf5d800d4965",
+      "path": "sciencescalcul/limite-signe-spin-statistique/double-copie-qudit",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Deux copies comme un qudit",
+      "label_en": "Two copies as one qudit",
+      "definition_fr": "La lecture considère deux copies d’un site de dimension d comme un seul qudit de dimension d².",
+      "definition_en": "The read treats two copies of a dimension-d site as a single qudit of dimension d².",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "18db6116"
+        }
+      ],
+      "prerequisites": [
+        "5d0ac7d0-edca-539a-aa1e-510e32d42c07"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4038d669-9d09-57a1-bfe1-1e9ccc60a8df",
+      "path": "sciencescalcul/limite-signe-spin-statistique/rang-schmidt-bipartition",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Rang de Schmidt et bipartition",
+      "label_en": "Schmidt rank and bipartition",
+      "definition_fr": "La paire de Bell doublée a rang quatre à travers les sites doublés, mais rang un à travers les copies.",
+      "definition_en": "The doubled Bell pair has rank four across doubled sites but rank one across copies.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "a77168fc"
+        }
+      ],
+      "prerequisites": [
+        "ad6f3c3c-654d-5c70-ba3f-cf5d800d4965"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0c041223-a737-5098-889e-b9e4d21fb885",
+      "path": "sciencescalcul/limite-signe-spin-statistique/signe-amplitude-swap",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Signe d’amplitude du swap",
+      "label_en": "Swap amplitude sign",
+      "definition_fr": "L’échange des deux copies fixe le ket de paire doublé avec une amplitude +1.",
+      "definition_en": "Exchanging the two copies fixes the doubled pair ket with amplitude +1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "21268858"
+        }
+      ],
+      "prerequisites": [
+        "4038d669-9d09-57a1-bfe1-1e9ccc60a8df"
+      ],
+      "matches": []
+    },
+    {
+      "id": "784ec345-a266-541a-8999-74fabde635ed",
+      "path": "sciencescalcul/limite-signe-spin-statistique/signe-permutation-etiquettes",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Signe de permutation des étiquettes",
+      "label_en": "Product-label permutation sign",
+      "definition_fr": "L’échange des sous-systèmes permute les étiquettes produit par d(d−1)/2 transpositions.",
+      "definition_en": "Exchanging the subsystems permutes product labels through d(d−1)/2 transpositions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "0b82a874"
+        }
+      ],
+      "prerequisites": [
+        "ad6f3c3c-654d-5c70-ba3f-cf5d800d4965"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c3d138fd-86cc-5b88-bbc2-1879af0f078b",
+      "path": "sciencescalcul/limite-signe-spin-statistique/cycle-impair-echange",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Cycle impair d’échange",
+      "label_en": "Odd exchange cycle",
+      "definition_fr": "Le cycle d’échange de longueur trois porte le signe −1, distinct du signe +1 du swap.",
+      "definition_en": "The exchange cycle of length three carries sign −1, distinct from the swap sign +1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+          "cell_id": "7ee217ed"
+        }
+      ],
+      "prerequisites": [
+        "0c041223-a737-5098-889e-b9e4d21fb885"
+      ],
+      "matches": []
+    },
+    {
+      "id": "22b17448-c42d-5603-9521-f56e58a966a2",
+      "path": "sciencescalcul/operateur-premiere-puissance",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Opérateur à première puissance",
+      "label_en": "First-power operator",
+      "definition_fr": "Dans l’exemple cité, 4176 est valeur propre de multiplicité 57 et l’opérateur commute avec le générateur du pas.",
+      "definition_en": "In the cited example, 4176 is an eigenvalue of multiplicity 57 and the operator commutes with the step generator.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "d568345c"
+        }
+      ],
+      "prerequisites": [
+        "c9ac10ce-88cc-5992-bdb0-9b088410735c",
+        "d158edce-4555-50b4-a12e-0b195804920a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c9ac10ce-88cc-5992-bdb0-9b088410735c",
+      "path": "sciencescalcul/operateur-premiere-puissance/somme-premiere-puissance",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Somme à première puissance",
+      "label_en": "First-power sum",
+      "definition_fr": "La règle citée multiplie la mesure de la toile par son produit hub ; dans l’exemple, 116 × 36 = 4176.",
+      "definition_en": "The cited rule multiplies the web measure by its hub product; in the example, 116 × 36 = 4176.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "0f7f67ab"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "d158edce-4555-50b4-a12e-0b195804920a",
+      "path": "sciencescalcul/operateur-premiere-puissance/gains-face-born",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Gains et face de Born",
+      "label_en": "Gains and Born face",
+      "definition_fr": "Les 57 enregistrements ont des gains 1, 2 et 4 aux multiplicités 24, 30 et 3 ; leur somme pondérée vaut 96.",
+      "definition_en": "The 57 records have gains 1, 2 and 4 with multiplicities 24, 30 and 3; their weighted sum is 96.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "80361edf"
+        }
+      ],
+      "prerequisites": [
+        "f9fae7f0-960d-5435-ac6b-583bfb2f0e3a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "10973d53-7f98-5cc2-9de2-6e540001c9ed",
+      "path": "sciencescalcul/operateur-premiere-puissance/niveaux-hub-dock",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Niveaux hub et dock",
+      "label_en": "Hub and dock levels",
+      "definition_fr": "Les niveaux de l’exemple sont 1392/67 à l’unité hub et 4176/67 à l’unité dock.",
+      "definition_en": "The example levels are 1392/67 in hub units and 4176/67 in dock units.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "45e5a6d9"
+        }
+      ],
+      "prerequisites": [
+        "22b17448-c42d-5603-9521-f56e58a966a2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c1f2b05e-1be7-55d4-9f84-e1d628994e7d",
+      "path": "sciencescalcul/operateur-premiere-puissance/carre-born-energie-repos",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Carré de Born et énergie de repos",
+      "label_en": "Born square and rest energy",
+      "definition_fr": "Pour le corps électron, les niveaux 1 et 3 donnent les carrés de Born 1 et 9, identifiés dans la source à l’énergie de repos.",
+      "definition_en": "For the electron body, levels 1 and 3 give Born squares 1 and 9, identified in the source with rest energy.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "971a2130"
+        }
+      ],
+      "prerequisites": [
+        "10973d53-7f98-5cc2-9de2-6e540001c9ed"
+      ],
+      "matches": []
+    },
+    {
+      "id": "14e93320-df1b-5a27-9f8a-1090508f3a88",
+      "path": "sciencescalcul/operateur-premiere-puissance/limites-generateur-transport",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "Limites du générateur et du transport",
+      "label_en": "Generator and transport limitations",
+      "definition_fr": "La source rapporte que le générateur debout ne coïncide pas directement avec la somme à première puissance aux lectures tabulées.",
+      "definition_en": "The source reports that the standing generator does not directly equal the first-power sum at the tabulated reads.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+          "cell_id": "67d8ed60"
+        }
+      ],
+      "prerequisites": [
+        "22b17448-c42d-5603-9521-f56e58a966a2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7b69d34f-668b-5540-a1f0-be5f21f59ccc",
+      "path": "sciencescalcul/somme-finie-chemins",
+      "decimal_path": "6",
+      "depth": 0,
+      "label_fr": "Somme finie sur les chemins",
+      "label_en": "Finite sum over paths",
+      "definition_fr": "La correspondance citée représente une amplitude finie par une somme de produits d’amplitudes de transfert sur les chemins.",
+      "definition_en": "The cited correspondence represents a finite-system amplitude as a sum of products of transfer amplitudes over paths.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "3be14619"
+        }
+      ],
+      "prerequisites": [
+        "22b17448-c42d-5603-9521-f56e58a966a2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f4ea618b-b060-5b81-ae46-4c8d4b18429d",
+      "path": "sciencescalcul/somme-finie-chemins/ordres-enregistrements-172",
+      "decimal_path": "6.1",
+      "depth": 1,
+      "label_fr": "Ordres des 172 enregistrements",
+      "label_en": "Orders of the 172 records",
+      "definition_fr": "Les ordres 0, 1 et 2 comptent respectivement 79, 90 et 3 enregistrements, soit les mêmes 172 que les secteurs.",
+      "definition_en": "Orders 0, 1 and 2 contain 79, 90 and 3 records respectively, the same 172 as the sector count.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "0681f5a9"
+        }
+      ],
+      "prerequisites": [
+        "7b69d34f-668b-5540-a1f0-be5f21f59ccc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "04a69cd1-6c62-501e-a833-a6cca3383751",
+      "path": "sciencescalcul/somme-finie-chemins/keying-anomalie-chirale",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "Keying et anomalie chirale",
+      "label_en": "Keying and chiral anomaly",
+      "definition_fr": "Le keying relie les entrées QFT à des objets par hash ; 18 sur 19 sont cléées et l’anomalie chirale reste ouverte.",
+      "definition_en": "Keying associates QFT entries with objects by hash; 18 of 19 are keyed and the chiral anomaly remains open.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "e4ac038b"
+        }
+      ],
+      "prerequisites": [
+        "7b69d34f-668b-5540-a1f0-be5f21f59ccc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b740066a-70b5-58bc-97a0-6ae9827e2346",
+      "path": "sciencescalcul/somme-finie-chemins/lecture-ordres-terminaison",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "Ordres de lecture et terminaison",
+      "label_en": "Read orders and termination",
+      "definition_fr": "Les théorèmes conditionnels cités relient l’ordre aux facteurs de gain et arrêtent la série de lecture à l’ordre deux.",
+      "definition_en": "The cited conditional theorems connect order to gain factors and terminate the read series at order two.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "8f1710b0"
+        }
+      ],
+      "prerequisites": [
+        "f4ea618b-b060-5b81-ae46-4c8d4b18429d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d2ce4663-3086-5057-8bc5-a54cfb6f06c8",
+      "path": "sciencescalcul/somme-finie-chemins/echelle-inverse-carre",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "Échelle inverse du carré",
+      "label_en": "Inverse-square scale",
+      "definition_fr": "La correspondance nommée Rydberg donne une échelle en 1/n², illustrée pour huit rangs.",
+      "definition_en": "The named Rydberg correspondence gives a 1/n² scale, illustrated for eight ranks.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "1b8737b5"
+        }
+      ],
+      "prerequisites": [
+        "b740066a-70b5-58bc-97a0-6ae9827e2346"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c5039a30-1ffc-5054-b40e-76a9658862d7",
+      "path": "sciencescalcul/somme-finie-chemins/finitude-chemins-egalite",
+      "decimal_path": "6.5",
+      "depth": 1,
+      "label_fr": "Finitude des chemins et égalité",
+      "label_en": "Path finiteness and equality",
+      "definition_fr": "Dans les 3438 puits cités, les chemins avant sont finis partout mais leur somme égale la première puissance seulement dans deux puits.",
+      "definition_en": "In the 3438 cited wells, forward paths are finite everywhere but their sum equals the first power in only two wells.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+          "cell_id": "4ff9ba62"
+        }
+      ],
+      "prerequisites": [
+        "7b69d34f-668b-5540-a1f0-be5f21f59ccc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2b66f046-7fd5-5d0d-84c3-344392001197",
+      "path": "sciencescalcul/fonction-wigner-phase",
+      "decimal_path": "7",
+      "depth": 0,
+      "label_fr": "Fonction de Wigner",
+      "label_en": "Wigner function",
+      "definition_fr": "Une quasi-distribution réelle sur l’espace des phases dont les marginales sont les distributions de position et d’impulsion.",
+      "definition_en": "A real phase-space quasidistribution whose marginals are the position and momentum distributions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+          "cell_id": "1526d5cd"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "d92d0da2-3789-513d-a383-7fe4cad97407",
+      "path": "sciencescalcul/fonction-wigner-phase/double-paire-swap",
+      "decimal_path": "7.1",
+      "depth": 1,
+      "label_fr": "Double paire et carré swap-face",
+      "label_en": "Double pair and swap-face square",
+      "definition_fr": "La double paire est une toile jointe de deux copies à deux liens d’appariement ; son carré swap-face assemble carrés et termes croisés signés.",
+      "definition_en": "The double pair joins two copies with two pairing links; its swap-face square combines squares and signed cross terms.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+          "cell_id": "bb98b71e"
+        }
+      ],
+      "prerequisites": [
+        "f9fae7f0-960d-5435-ac6b-583bfb2f0e3a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b1e6b4d1-57cb-5f83-bc9c-641aa71b9b5d",
+      "path": "sciencescalcul/fonction-wigner-phase/signe-trois-copies",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "Basculement du signe à trois copies",
+      "label_en": "Sign change at three copies",
+      "definition_fr": "Dans les toiles citées, le carré swap-face devient négatif à trois copies ; le premier nombre de copies négatif est le même pour les deux objets.",
+      "definition_en": "In the cited webs the swap-face square becomes negative at three copies; both objects share the same first negative copy count.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+          "cell_id": "8afadd34"
+        }
+      ],
+      "prerequisites": [
+        "d92d0da2-3789-513d-a383-7fe4cad97407"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7aeac6ac-c663-578c-bb07-d73eaeca5ecc",
+      "path": "sciencescalcul/fonction-wigner-phase/cloture-somme-directe",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Lecture de clôture et somme directe",
+      "label_en": "Closure reading and direct sum",
+      "definition_fr": "Le total de la distribution signée est la somme du carré swap-face et de la lecture de clôture, qui appartient à un anneau de radicaux.",
+      "definition_en": "The signed distribution total is the sum of the swap-face square and the closure reading, which belongs to a radical ring.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+          "cell_id": "70b1ab64"
+        }
+      ],
+      "prerequisites": [
+        "d92d0da2-3789-513d-a383-7fe4cad97407"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d091d899-efc3-51d6-a564-e6b6077a250c",
+      "path": "sciencescalcul/fonction-wigner-phase/hypothese-wigner-swap",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Hypothèse de la cellule swap",
+      "label_en": "Swap-cell hypothesis",
+      "definition_fr": "Le théorème est conditionnel à la lecture de la fonction de Wigner comme cellule swap ; la correspondance échoue au test de recouvrement décrit.",
+      "definition_en": "The theorem is conditional on reading the Wigner function as a swap cell; the stated overlap test fails.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+          "cell_id": "9bbfbf14"
+        }
+      ],
+      "prerequisites": [
+        "2b66f046-7fd5-5d0d-84c3-344392001197"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bf11c48d-db1a-5a5d-af02-0fdc3612cfcf",
+      "path": "sciencescalcul/hudson-spherique-etats-purs",
+      "decimal_path": "8",
+      "depth": 0,
+      "label_fr": "Hudson sphérique et états purs",
+      "label_en": "Spherical Hudson theorem and pure states",
+      "definition_fr": "Le théorème cité concerne la négativité des fonctions de Wigner sphériques des états purs ; le carnet en distingue les formulations et ne démontre pas les théorèmes cités.",
+      "definition_en": "The cited theorem concerns negativity of spherical Wigner functions for pure states; the notebook distinguishes formulations and does not prove the cited theorems.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+          "cell_id": "00b78870"
+        }
+      ],
+      "prerequisites": [
+        "20a644db-1350-51be-b775-8d6a71bbdfa9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "99c5b07c-dd55-517e-87d9-85b9989cbfc7",
+      "path": "sciencescalcul/hudson-spherique-etats-purs/spin-sphere-hilbert",
+      "decimal_path": "8.1",
+      "depth": 1,
+      "label_fr": "Spin et espace de Hilbert",
+      "label_en": "Spin and Hilbert space",
+      "definition_fr": "Un spin j possède un espace de Hilbert de dimension 2j+1 muni de générateurs de rotation et d’une base de Dicke.",
+      "definition_en": "A spin j has a Hilbert space of dimension 2j+1, rotation generators and a Dicke basis.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+          "cell_id": "968dc57b"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "20a644db-1350-51be-b775-8d6a71bbdfa9",
+      "path": "sciencescalcul/hudson-spherique-etats-purs/noyaux-auto-duaux-sphere",
+      "decimal_path": "8.2",
+      "depth": 1,
+      "label_fr": "Noyaux auto-duaux sphériques",
+      "label_en": "Spherical self-dual kernels",
+      "definition_fr": "Les noyaux sphériques sont construits à partir de blocs de multipolarité et d’opérateurs tensoriels irréductibles ; leur famille comporte 2^(2j) noyaux.",
+      "definition_en": "Spherical kernels are built from multipolarity blocks and irreducible tensor operators; their family has 2^(2j) kernels.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+          "cell_id": "97f93efe"
+        }
+      ],
+      "prerequisites": [
+        "99c5b07c-dd55-517e-87d9-85b9989cbfc7"
+      ],
+      "matches": []
+    },
+    {
+      "id": "65a69568-e083-58ce-b877-4228fb7e4ad0",
+      "path": "sciencescalcul/hudson-spherique-etats-purs/wigner-spin-demi",
+      "decimal_path": "8.3",
+      "depth": 1,
+      "label_fr": "Wigner sphérique du spin un demi",
+      "label_en": "Spherical Wigner function for spin one-half",
+      "definition_fr": "Pour un spin un demi, le carnet considère deux noyaux et un état pur décrit par son vecteur de Bloch.",
+      "definition_en": "For spin one-half, the notebook considers two kernels and a pure state described by its Bloch vector.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+          "cell_id": "05d45279"
+        }
+      ],
+      "prerequisites": [
+        "20a644db-1350-51be-b775-8d6a71bbdfa9",
+        "2b66f046-7fd5-5d0d-84c3-344392001197"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3a75a33f-778a-5d78-bc13-026bc9d11874",
+      "path": "sciencescalcul/hudson-spherique-etats-purs/etat-maximalement-mixte-wigner",
+      "decimal_path": "8.4",
+      "depth": 1,
+      "label_fr": "Wigner de l’état maximalement mixte",
+      "label_en": "Wigner function of the maximally mixed state",
+      "definition_fr": "Pour chaque spin et noyau considérés, la fonction de Wigner de l’état maximalement mixte est constante et vaut 1/d.",
+      "definition_en": "For each spin and kernel considered, the maximally mixed state has a constant Wigner function equal to 1/d.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+          "cell_id": "4197ff7c"
+        }
+      ],
+      "prerequisites": [
+        "bf11c48d-db1a-5a5d-af02-0fdc3612cfcf"
+      ],
+      "matches": []
+    },
+    {
+      "id": "73e817e3-e5a8-5aba-8105-6635dbb5324a",
+      "path": "sciencescalcul/census-corollaires-quantiques",
+      "decimal_path": "9",
+      "depth": 0,
+      "label_fr": "Census des corollaires quantiques",
+      "label_en": "Quantum corollary census",
+      "definition_fr": "Le census situe 21 entrées de mécanique quantique à leurs racines : six dérivées, douze gloses et trois conditionnées.",
+      "definition_en": "The census associates 21 quantum mechanics entries with their roots: six derived, twelve glosses and three gated.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+          "cell_id": "cb2dac92"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "34cee533-f061-5f31-9953-4b96c5fcdfca",
+      "path": "sciencescalcul/census-corollaires-quantiques/cartes-signees-born",
+      "decimal_path": "9.1",
+      "depth": 1,
+      "label_fr": "Cartes signées et appariement de Born",
+      "label_en": "Signed maps and Born pairing",
+      "definition_fr": "Les 48 permutations signées de trois axes se divisent en 24 cartes propres et 24 impropres et préservent les appariements de Born considérés.",
+      "definition_en": "The 48 signed permutations of three axes split into 24 proper and 24 improper maps and preserve the Born pairings considered.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+          "cell_id": "48ee154a"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "4189fc12-4ff2-5638-b873-d43f86924cc6",
+      "path": "sciencescalcul/census-corollaires-quantiques/chsh-carre-classique",
+      "decimal_path": "9.2",
+      "depth": 1,
+      "label_fr": "Contrôle CHSH et carré classique",
+      "label_en": "CHSH check and classical square",
+      "definition_fr": "Le contrôle CHSH cité conduit à une espérance au double du carré classique ; le carnet rejoue le contrôle en arithmétique entière.",
+      "definition_en": "The cited CHSH check gives an expectation twice the classical square; the notebook reproduces the check with integer arithmetic.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+          "cell_id": "84521628"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "5369e7bd-9353-58c2-a4c5-f0f2a902afec",
+      "path": "sciencescalcul/census-corollaires-quantiques/contre-test-racine-mesure",
+      "decimal_path": "9.3",
+      "depth": 1,
+      "label_fr": "Contre-test de la racine mesure",
+      "label_en": "Measurement-root counter-test",
+      "definition_fr": "Frapper la racine mesure déplace cinq entrées de dérivée ou glose vers ouvert, dont le postulat de projection en tête.",
+      "definition_en": "Striking the measurement root moves five entries from derived or gloss to open, with the projection postulate first.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+          "cell_id": "fd1b6568"
+        }
+      ],
+      "prerequisites": [
+        "73e817e3-e5a8-5aba-8105-6635dbb5324a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e442193d-cce6-5fa8-9867-ad4a9fea1658",
+      "path": "sciencescalcul/census-corollaires-quantiques/nommage-wigner-ouvert",
+      "decimal_path": "9.4",
+      "depth": 1,
+      "label_fr": "Nommage ouvert de Wigner",
+      "label_en": "Open Wigner identification",
+      "definition_fr": "Le nommage Wigner reste lié à la clause manquante de la face swap comme cellule.",
+      "definition_en": "The Wigner identification remains tied to the missing swap-face-as-cell clause.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+          "cell_id": "4fec13d1"
+        }
+      ],
+      "prerequisites": [
+        "73e817e3-e5a8-5aba-8105-6635dbb5324a",
+        "d091d899-efc3-51d6-a564-e6b6077a250c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1f72f28d-575f-50f3-9425-81a009f43135",
+      "path": "sciencescalcul/coordonnee-ordre-pas",
+      "decimal_path": "10",
+      "depth": 0,
+      "label_fr": "Coordonnée d’ordre comme compte",
+      "label_en": "Order coordinate as a count",
+      "definition_fr": "La coordonnée d’ordre compte des pas-de-un plutôt qu’un flux ; elle augmente à chaque pas de flèche et de profondeur indiqué.",
+      "definition_en": "The order coordinate counts unit steps rather than a flow; it increases at each specified arrow and depth step.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+          "cell_id": "ch09-cell-02"
+        }
+      ],
+      "prerequisites": [
+        "628f8776-a18e-5c4e-99cf-c16a0211c0ef"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d3ac561e-c2e5-5f80-bf2a-2d362fed6739",
+      "path": "sciencescalcul/coordonnee-ordre-pas/cartes-signe-rapport-carre",
+      "decimal_path": "10.1",
+      "depth": 1,
+      "label_fr": "Cartes de signe au rapport carré",
+      "label_en": "Sign maps at square ratio",
+      "definition_fr": "Au rapport carré τ = 1/4, quatre cartes entières de signe préservent l’appariement considéré.",
+      "definition_en": "At square ratio τ = 1/4, four integer sign maps preserve the pairing considered.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+          "cell_id": "ch09-cell-08"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "f1fe8e5f-d41b-524e-ac53-948514ce66fd",
+      "path": "sciencescalcul/coordonnee-ordre-pas/chaine-serie-cinq-lectures",
+      "decimal_path": "10.2",
+      "depth": 1,
+      "label_fr": "Chaîne série et cinq lectures",
+      "label_en": "Series chain and five readings",
+      "definition_fr": "Le théorème conditionnel réunit cinq lectures de la coordonnée d’ordre : ordre, renversement, générateur de pas, opérateur d’ordre et acte.",
+      "definition_en": "The conditional theorem unifies five readings of the order coordinate: order, reversal, step generator, order operator and act.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+          "cell_id": "ch09-cell-09"
+        }
+      ],
+      "prerequisites": [
+        "1f72f28d-575f-50f3-9425-81a009f43135"
+      ],
+      "matches": []
+    },
+    {
+      "id": "45cd8aed-cf45-5797-8eab-15771fa7388d",
+      "path": "sciencescalcul/coordonnee-ordre-pas/quotient-bureau-par-tick",
+      "decimal_path": "10.3",
+      "depth": 1,
+      "label_fr": "Quotient du bureau par tick",
+      "label_en": "Desk quotient per tick",
+      "definition_fr": "Le quotient du bureau du lien série (2,2), rapporté au carré de l’habillage, n’est pas unique à chaque chaîne enregistrée.",
+      "definition_en": "The desk quotient of the series (2,2) link over the dressing square is not unique at every recorded chain.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+          "cell_id": "ch09-cell-14"
+        }
+      ],
+      "prerequisites": [
+        "f1fe8e5f-d41b-524e-ac53-948514ce66fd"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0eb6fb65-0974-586c-9d79-d22bcb17f434",
+      "path": "sciencescalcul/rotations-stabilisateur-unite",
+      "decimal_path": "11",
+      "depth": 0,
+      "label_fr": "Rotations et stabilisateur de l’unité",
+      "label_en": "Rotations and unit stabilizer",
+      "definition_fr": "Le groupe des rotations est présenté conditionnellement comme le stabilisateur de l’unité hermitienne parmi les isométries de la scission hermitienne.",
+      "definition_en": "The rotation group is conditionally presented as the Hermitian unit stabilizer among isometries of the Hermitian split.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-02"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "32989712-e44d-5eef-849d-fcc9b2b6a365",
+      "path": "sciencescalcul/rotations-stabilisateur-unite/rotations-reseau-vingt-quatre",
+      "decimal_path": "11.1",
+      "depth": 1,
+      "label_fr": "Vingt-quatre rotations du réseau",
+      "label_en": "Twenty-four lattice rotations",
+      "definition_fr": "Les rotations du réseau sont les 24 matrices de permutation signée 3×3 de déterminant positif.",
+      "definition_en": "The lattice rotations are the 24 signed 3×3 permutation matrices with positive determinant.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-05"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "1a8211bc-c32b-54ec-aec6-248fa8e30186",
+      "path": "sciencescalcul/rotations-stabilisateur-unite/algebre-lie-rotation-trois",
+      "decimal_path": "11.2",
+      "depth": 1,
+      "label_fr": "Algèbre de Lie des rotations",
+      "label_en": "Rotation Lie algebra",
+      "definition_fr": "Les trois directions dérivées engendrent une algèbre de Lie de dimension trois dont les crochets sont reliés au symbole alterné.",
+      "definition_en": "The three derived directions generate a three-dimensional Lie algebra whose brackets are related to the alternating symbol.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-09"
+        }
+      ],
+      "prerequisites": [
+        "0eb6fb65-0974-586c-9d79-d22bcb17f434"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bd33fb28-c1a3-5106-bd75-f66cca8590d9",
+      "path": "sciencescalcul/rotations-stabilisateur-unite/double-recouvrement-rotation",
+      "decimal_path": "11.3",
+      "depth": 1,
+      "label_fr": "Double recouvrement des rotations",
+      "label_en": "Double cover of rotations",
+      "definition_fr": "Les exponentielles des générateurs donnent un double recouvrement, avec −I au bout qubit et +I sur les directions.",
+      "definition_en": "The generator exponentials give a double cover, with −I at the qubit end and +I on directions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-27"
+        }
+      ],
+      "prerequisites": [
+        "1a8211bc-c32b-54ec-aec6-248fa8e30186"
+      ],
+      "matches": []
+    },
+    {
+      "id": "45e95a19-c0a0-58e6-a438-79f25387a5d7",
+      "path": "sciencescalcul/rotations-stabilisateur-unite/caracteres-commutant-rotation",
+      "decimal_path": "11.4",
+      "depth": 1,
+      "label_fr": "Caractères et commutant",
+      "label_en": "Characters and commutant",
+      "definition_fr": "Les directions portent A2 ⊕ E et l’espace de paire A1 ⊕ A2 ⊕ E ; le commutant de ce dernier est de dimension trois.",
+      "definition_en": "Directions carry A2 ⊕ E and the pair space A1 ⊕ A2 ⊕ E; the latter’s commutant has dimension three.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-14"
+        }
+      ],
+      "prerequisites": [
+        "32989712-e44d-5eef-849d-fcc9b2b6a365"
+      ],
+      "matches": []
+    },
+    {
+      "id": "46c6629c-c12f-5006-9b01-075ffd8d58fa",
+      "path": "sciencescalcul/rotations-stabilisateur-unite/monomiales-bout-qubit",
+      "decimal_path": "11.5",
+      "depth": 1,
+      "label_fr": "Groupe d'identification au bout qubit",
+      "label_en": "Identification group at the qubit end",
+      "definition_fr": "Les 32 matrices monomiales 2×2 à phases racines quatrièmes, dont 4 scalaires ; leur image citée sur les trois directions est d'ordre 32/4 = 8.",
+      "definition_en": "The 32 monomial 2×2 matrices with fourth-root phases, 4 of them scalar; their cited image on the three directions has order 32/4 = 8.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+          "cell_id": "ch10-cell-04"
+        }
+      ],
+      "prerequisites": [
+        "d3ac561e-c2e5-5f80-bf2a-2d362fed6739"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e44ed556-0986-5094-8f5a-428be02cbb68",
+      "path": "sciencescalcul/lorentz-six-generateurs",
+      "decimal_path": "12",
+      "depth": 0,
+      "label_fr": "Six générateurs de Lorentz",
+      "label_en": "Six Lorentz generators",
+      "definition_fr": "Le modèle présente six générateurs d’isométrie : trois rotations et trois boosts.",
+      "definition_en": "The model presents six isometry generators: three rotations and three boosts.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+          "cell_id": "ch11-cell-04"
+        }
+      ],
+      "prerequisites": [
+        "1a8211bc-c32b-54ec-aec6-248fa8e30186",
+        "1f72f28d-575f-50f3-9425-81a009f43135"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d1b25b7a-1d80-58e6-a7c5-dc8709820085",
+      "path": "sciencescalcul/lorentz-six-generateurs/crochets-rotation-boost",
+      "decimal_path": "12.1",
+      "depth": 1,
+      "label_fr": "Crochets des rotations et boosts",
+      "label_en": "Rotation and boost brackets",
+      "definition_fr": "Les rotations se ferment entre elles et les crochets rotation-boost font tourner le boost.",
+      "definition_en": "Rotations close among themselves and rotation–boost brackets rotate the boost.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+          "cell_id": "ch11-cell-06"
+        }
+      ],
+      "prerequisites": [
+        "e44ed556-0986-5094-8f5a-428be02cbb68"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bc0bc150-bcc9-5d91-b7e2-bd1c60be5e71",
+      "path": "sciencescalcul/lorentz-six-generateurs/killing-signature-trois-trois",
+      "decimal_path": "12.2",
+      "depth": 1,
+      "label_fr": "Forme de Killing de signature (3,3)",
+      "label_en": "Killing form with signature (3,3)",
+      "definition_fr": "La forme de Killing mesurée vaut −4 sur chaque rotation et +4 sur chaque boost, sans termes croisés.",
+      "definition_en": "The measured Killing form is −4 on each rotation and +4 on each boost, with zero cross terms.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+          "cell_id": "ch11-cell-10"
+        }
+      ],
+      "prerequisites": [
+        "e44ed556-0986-5094-8f5a-428be02cbb68"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b0fdb1c6-b799-57da-90b6-8bb6811952bf",
+      "path": "sciencescalcul/lorentz-six-generateurs/gram-propagation-un-trois",
+      "decimal_path": "12.3",
+      "depth": 1,
+      "label_fr": "Gram de propagation un contre trois",
+      "label_en": "Propagation Gram matrix one against three",
+      "definition_fr": "À chaque pas de chaîne cité portant un lien (2,2), la Gram de propagation est lue avec une signature un contre trois.",
+      "definition_en": "At each cited chain step carrying a (2,2) link, the propagation Gram matrix has a one-against-three signature.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+          "cell_id": "ch11-cell-14"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "f0955eac-d35f-5a69-8e7c-3f94438dc0af",
+      "path": "sciencescalcul/lorentz-six-generateurs/plan-boost-cone-nul",
+      "decimal_path": "12.4",
+      "depth": 1,
+      "label_fr": "Plan du boost et directions nulles",
+      "label_en": "Boost plane and null directions",
+      "definition_fr": "Dans le plan de l’unité considéré, les deux directions nulles sont (1, 2) et (1, −2).",
+      "definition_en": "In the unit plane considered, the two null directions are (1, 2) and (1, −2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+          "cell_id": "ch11-cell-20"
+        }
+      ],
+      "prerequisites": [
+        "b0fdb1c6-b799-57da-90b6-8bb6811952bf"
+      ],
+      "matches": []
+    },
+    {
+      "id": "21cd0633-1836-5e4b-91a3-a3e48916cfa6",
+      "path": "sciencescalcul/isometrie-boost-coquille",
+      "decimal_path": "13",
+      "depth": 0,
+      "label_fr": "Boost et invariant de coquille",
+      "label_en": "Boost and shell invariant",
+      "definition_fr": "Le boost est présenté comme une isométrie à un paramètre préservant la forme de coquille et mélangeant niveau et direction.",
+      "definition_en": "The boost is presented as a one-parameter isometry preserving the shell form and mixing level and direction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+          "cell_id": "ch12-cell-12"
+        }
+      ],
+      "prerequisites": [
+        "0acedcf9-5f95-5e4e-b154-dcba6b3ffe46"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9aabc0c4-6816-5449-9417-590199ec210b",
+      "path": "sciencescalcul/isometrie-boost-coquille/ordre-directions-appariements",
+      "decimal_path": "13.1",
+      "depth": 1,
+      "label_fr": "Ordre et directions",
+      "label_en": "Order and directions",
+      "definition_fr": "Les 24 rotations et les deux signes de l’ordre produisent 48 cartes dont le bloc ordre vers directions est nul par construction.",
+      "definition_en": "The 24 rotations and two order signs yield 48 maps whose order-to-direction block is zero by construction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+          "cell_id": "ch12-cell-04"
+        }
+      ],
+      "prerequisites": [
+        "32989712-e44d-5eef-849d-fcc9b2b6a365"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0acedcf9-5f95-5e4e-b154-dcba6b3ffe46",
+      "path": "sciencescalcul/isometrie-boost-coquille/gram-lorentzienne-boost",
+      "decimal_path": "13.2",
+      "depth": 1,
+      "label_fr": "Matrice de Gram lorentzienne",
+      "label_en": "Lorentzian Gram matrix",
+      "definition_fr": "La matrice de Gram est proportionnelle à la métrique lorentzienne ; le carré du générateur de boost est la projection sur le plan considéré.",
+      "definition_en": "The Gram matrix is proportional to the Lorentzian metric; the square of the boost generator projects onto the relevant plane.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+          "cell_id": "ch12-cell-09"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "a935ecda-b5ab-547c-83b6-90c49eaf0842",
+      "path": "sciencescalcul/isometrie-boost-coquille/partage-pell-unite",
+      "decimal_path": "13.3",
+      "depth": 1,
+      "label_fr": "Partage des cartes entières",
+      "label_en": "Split of integer maps",
+      "definition_fr": "Pour la forme de rapport carré deux, les cartes entières comprennent une famille de Pell ; pour l’alternat examiné, seules les cartes de signe sont trouvées aux bornes testées.",
+      "definition_en": "For the form with squared ratio two, integer maps include a Pell family; for the examined alternate, only sign maps are found within the tested bounds.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+          "cell_id": "ch12-cell-17"
+        }
+      ],
+      "prerequisites": [
+        "21cd0633-1836-5e4b-91a3-a3e48916cfa6"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ecff035-337c-5f1b-9268-659ddcc35987",
+      "path": "sciencescalcul/groupe-spin-c-paire",
+      "decimal_path": "14",
+      "depth": 0,
+      "label_fr": "Groupe spin-c de la paire",
+      "label_en": "Pair spin-c group",
+      "definition_fr": "Le groupe d’identification de la paire de qubits est identifié au groupe spin-c en quatre dimensions par comparaison de ses générateurs.",
+      "definition_en": "The identification group of the qubit pair is identified with the four-dimensional spin-c group by comparing its generators.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+          "cell_id": "c13-t581"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "a2d7cbad-0af3-52cc-a7d3-bad1314e830b",
+      "path": "sciencescalcul/groupe-spin-c-paire/spin-fins-ouvertes",
+      "decimal_path": "14.1",
+      "depth": 1,
+      "label_fr": "Spin lu aux fins ouvertes",
+      "label_en": "Spin read from open ends",
+      "definition_fr": "Le carnet compare trois lectures du label des bouts qubit ouverts avec les noms de spin ; les lectures divergent du nom pour certains corps.",
+      "definition_en": "The notebook compares three readings of the label of open qubit ends with spin names; the readings differ from the name for some bodies.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+          "cell_id": "c13-l86"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "2a934d83-cc50-5aa5-9993-fee4619cbea1",
+      "path": "sciencescalcul/groupe-spin-c-paire/route-poids-spin",
+      "decimal_path": "14.2",
+      "depth": 1,
+      "label_fr": "Route des poids et spin",
+      "label_en": "Weight route and spin",
+      "definition_fr": "Au quark up, la route des poids reconstruit les labels depuis les bouts ouverts sans règle de Clebsch-Gordan par paires.",
+      "definition_en": "For the up quark, the weight route reconstructs labels from open ends without a pairwise Clebsch–Gordan rule.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+          "cell_id": "c13-lcorps"
+        }
+      ],
+      "prerequisites": [
+        "a2d7cbad-0af3-52cc-a7d3-bad1314e830b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "08d1ff1b-5c5c-5ba0-a1f0-03d3b00ab438",
+      "path": "sciencescalcul/groupe-spin-c-paire/signe-echange-spin",
+      "decimal_path": "14.3",
+      "depth": 1,
+      "label_fr": "Signe d’échange et spin",
+      "label_en": "Exchange sign and spin",
+      "definition_fr": "Le signe d’échange est donné par moins un à la puissance du double du spin dans la table présentée.",
+      "definition_en": "The exchange sign is minus one raised to twice the spin in the table presented.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+          "cell_id": "c13-lechange"
+        }
+      ],
+      "prerequisites": [
+        "a2d7cbad-0af3-52cc-a7d3-bad1314e830b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9f141813-ecc2-5826-903c-19325d49a796",
+      "path": "sciencescalcul/groupe-spin-c-paire/registre-clifford-dirac",
+      "decimal_path": "14.4",
+      "depth": 1,
+      "label_fr": "Registre de Clifford",
+      "label_en": "Clifford register",
+      "definition_fr": "Le registre de Dirac comporte quatre générateurs dont les carrés valent l’identité et qui anticommutent deux à deux.",
+      "definition_en": "The Dirac register has four generators which square to the identity and anticommute pairwise.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+          "cell_id": "c13-lclifford"
+        }
+      ],
+      "prerequisites": [
+        "8ecff035-337c-5f1b-9268-659ddcc35987"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cc3d906f-242f-5291-8c36-6a5ba5d390cf",
+      "path": "sciencescalcul/cpt-operations-lecture",
+      "decimal_path": "15",
+      "depth": 0,
+      "label_fr": "CPT et renversement de lecture",
+      "label_en": "CPT and read reversal",
+      "definition_fr": "CPT compose la base conjuguée au bout loin, le passage le long de la paire et le renversement de l’ordre de lecture.",
+      "definition_en": "CPT combines the conjugate basis at the far end, passage along the pair and reversal of read order.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-cpt"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "4e1772af-c4e8-5a10-920e-e7caf02a6410",
+      "path": "sciencescalcul/cpt-operations-lecture/parite-element-impropre",
+      "decimal_path": "15.1",
+      "depth": 1,
+      "label_fr": "Parité et élément impropre",
+      "label_en": "Parity and improper element",
+      "definition_fr": "Le groupe réseau a 48 permutations signées dont 24 impropres ; l’inversion spatiale est l’élément impropre associé à la parité.",
+      "definition_en": "The lattice group has 48 signed permutations, 24 improper; spatial inversion is the improper element associated with parity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-l90"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-l91"
+        }
+      ],
+      "prerequisites": [
+        "32989712-e44d-5eef-849d-fcc9b2b6a365",
+        "46c6629c-c12f-5006-9b01-075ffd8d58fa"
+      ],
+      "matches": []
+    },
+    {
+      "id": "46eae081-a872-5dc6-93f5-b3ad696d55f9",
+      "path": "sciencescalcul/cpt-operations-lecture/produit-weyl-ordre-quatre",
+      "decimal_path": "15.2",
+      "depth": 1,
+      "label_fr": "Produit de Weyl d’ordre quatre",
+      "label_en": "Order-four Weyl product",
+      "definition_fr": "Le produit ordonné XZ des deux lectures est de carré moins identité et d’ordre quatre.",
+      "definition_en": "The ordered product XZ of the two readings squares to minus the identity and has order four.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-lweyl"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "5301b776-f5cd-5ad8-ab52-eb99e53f5a02",
+      "path": "sciencescalcul/cpt-operations-lecture/reflexions-weyl-paire",
+      "decimal_path": "15.3",
+      "depth": 1,
+      "label_fr": "Réflexions de Weyl de la paire",
+      "label_en": "Weyl reflections of the pair",
+      "definition_fr": "Au type deux-qubits, les lettres de Weyl anticommutent sur un même bout, commutent entre bouts et produisent seize monômes.",
+      "definition_en": "For the two-qubit type, Weyl letters anticommute at the same end, commute across ends and produce sixteen monomials.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-l92"
+        }
+      ],
+      "prerequisites": [
+        "46eae081-a872-5dc6-93f5-b3ad696d55f9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "54ecb881-9b72-5ede-9463-71e136492cf9",
+      "path": "sciencescalcul/cpt-operations-lecture/trois-involutions-orientation",
+      "decimal_path": "15.4",
+      "depth": 1,
+      "label_fr": "Trois involutions d’orientation",
+      "label_en": "Three orientation involutions",
+      "definition_fr": "L’échange des bouts, le renversement de chaîne et celui de lecture sont présentés comme trois involutions dont le produit est l’identité sur les comptes.",
+      "definition_en": "End swap, chain reversal and read reversal are presented as three involutions whose product is the identity on the counts.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+          "cell_id": "c14-t611"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "2ff5be55-967c-5fcf-b176-08d9f86f251d",
+      "path": "sciencescalcul/parametre-ordre-toile",
+      "decimal_path": "16",
+      "depth": 0,
+      "label_fr": "Paramètre d’ordre d’une toile",
+      "label_en": "Web order parameter",
+      "definition_fr": "Le paramètre W est le produit, sur les liens de la toile, des dimensions des supports communs des deux bouts.",
+      "definition_en": "The parameter W is the product over web links of the dimensions of the common supports of their two ends.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+          "cell_id": "c15-cadre"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "5ac7b0d8-0ebc-5990-8009-6c6e9652a08e",
+      "path": "sciencescalcul/parametre-ordre-toile/portes-preservent-ordre",
+      "decimal_path": "16.1",
+      "depth": 1,
+      "label_fr": "Préservation par les portes",
+      "label_en": "Preservation by gates",
+      "definition_fr": "Les mouvements de groupe aux arêtes de porte préservent W par construction, car une porte ne change pas les dimensions.",
+      "definition_en": "Group moves along gate edges preserve W by construction because a gate does not change dimensions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+          "cell_id": "c15-t621"
+        }
+      ],
+      "prerequisites": [
+        "2ff5be55-967c-5fcf-b176-08d9f86f251d",
+        "4e1772af-c4e8-5a10-920e-e7caf02a6410",
+        "46c6629c-c12f-5006-9b01-075ffd8d58fa"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1f1a40b9-06dc-535d-be92-92d67e0fc9f8",
+      "path": "sciencescalcul/parametre-ordre-toile/transferts-attache-ordre",
+      "decimal_path": "16.2",
+      "depth": 1,
+      "label_fr": "Attaches et variation d’ordre",
+      "label_en": "Attachments and order change",
+      "definition_fr": "Dans le modèle examiné, une attache directe augmente W d’un facteur entier ; une attache inverse le diminue.",
+      "definition_en": "In the model examined, a direct attachment increases W by an integer factor; a reverse attachment decreases it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+          "cell_id": "c15-ltransferts"
+        }
+      ],
+      "prerequisites": [
+        "2ff5be55-967c-5fcf-b176-08d9f86f251d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5b3f1840-a7d2-5096-a118-8a0a27fcea7d",
+      "path": "sciencescalcul/parametre-ordre-toile/partition-signe-ordre",
+      "decimal_path": "16.3",
+      "depth": 1,
+      "label_fr": "Partition par le signe de variation",
+      "label_en": "Partition by change sign",
+      "definition_fr": "Les genres de mouvements sont classés selon que le paramètre est préservé, élevé ou abaissé.",
+      "definition_en": "Move kinds are classified according to whether the parameter is preserved, raised or lowered.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+          "cell_id": "c15-lpartition"
+        }
+      ],
+      "prerequisites": [
+        "5ac7b0d8-0ebc-5990-8009-6c6e9652a08e",
+        "1f1a40b9-06dc-535d-be92-92d67e0fc9f8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cea80753-4e17-547a-80ed-1b331b89579c",
+      "path": "sciencescalcul/groupe-face-algebre",
+      "decimal_path": "17",
+      "depth": 0,
+      "label_fr": "Groupe de face",
+      "label_en": "Face group",
+      "definition_fr": "Le groupe de face est présenté comme l’image des unitaires locaux U(2) et U(3), identifiée à une tranche de déterminant.",
+      "definition_en": "The face group is presented as the image of local U(2) and U(3) unitaries, identified with a determinant slice.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+          "cell_id": "c16-algebres-md"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "3be8f374-b1ec-5ef7-998d-7dfebcfe987e",
+      "path": "sciencescalcul/groupe-face-algebre/groupes-monomiaux-jauge",
+      "decimal_path": "17.1",
+      "depth": 1,
+      "label_fr": "Groupes monomiaux d’identification",
+      "label_en": "Monomial identification groups",
+      "definition_fr": "Les groupes d’identification combinent une permutation des directions et une racine quatrième par direction ; leurs ordres sont 4, 32, 384 et 6144.",
+      "definition_en": "Identification groups combine a permutation of directions and one fourth root per direction; their orders are 4, 32, 384 and 6144.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+          "cell_id": "c16-groupes-lecture"
+        }
+      ],
+      "prerequisites": [
+        "46c6629c-c12f-5006-9b01-075ffd8d58fa"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0b562b57-f753-5d7a-ad55-f017e4871ba2",
+      "path": "sciencescalcul/groupe-face-algebre/twirl-reindexation",
+      "decimal_path": "17.2",
+      "depth": 1,
+      "label_fr": "Twirl et re-indexation",
+      "label_en": "Twirl and reindexing",
+      "definition_fr": "La moyenne sur un groupe est invariante sous ses éléments ; le twirl diagonal illustré efface les coefficients hors diagonale.",
+      "definition_en": "A group average is invariant under its elements; the illustrated diagonal twirl removes off-diagonal coefficients.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+          "cell_id": "c16-twirl-lecture"
+        }
+      ],
+      "prerequisites": [
+        "3be8f374-b1ec-5ef7-998d-7dfebcfe987e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "abace4e4-4165-5122-bc73-f6c38151ad41",
+      "path": "sciencescalcul/groupe-face-algebre/twirl-complet-schur",
+      "decimal_path": "17.3",
+      "depth": 1,
+      "label_fr": "Twirl complet et irréductibilité",
+      "label_en": "Full twirl and irreducibility",
+      "definition_fr": "Sur le registre examiné, le groupe produit agit irréductiblement et son twirl complet est scalaire.",
+      "definition_en": "On the register examined, the product group acts irreducibly and its full twirl is scalar.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+          "cell_id": "c16-schur-lecture"
+        }
+      ],
+      "prerequisites": [
+        "0b562b57-f753-5d7a-ad55-f017e4871ba2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "50648281-2045-5776-ad98-5167f8cbf4c7",
+      "path": "sciencescalcul/groupe-face-algebre/revetement-noyau-z6",
+      "decimal_path": "17.4",
+      "depth": 1,
+      "label_fr": "Revêtement et noyau Z6",
+      "label_en": "Covering and Z6 kernel",
+      "definition_fr": "Le revêtement explicite de SU(2) × SU(3) × U(1) vers la tranche possède un noyau cyclique d’ordre six.",
+      "definition_en": "The explicit covering from SU(2) × SU(3) × U(1) to the slice has a cyclic kernel of order six.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+          "cell_id": "c16-revetement-md"
+        }
+      ],
+      "prerequisites": [
+        "cea80753-4e17-547a-80ed-1b331b89579c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9eeb5f41-8369-59a6-af52-20cc92938ad3",
+      "path": "sciencescalcul/cone-nul-spineur",
+      "decimal_path": "18",
+      "depth": 0,
+      "label_fr": "Cône nul et spineur",
+      "label_en": "Null cone and spinor",
+      "definition_fr": "Un point du cône de lumière est représenté par une matrice hermitienne de déterminant nul construite à partir d’un spineur.",
+      "definition_en": "A point on the light cone is represented by a zero-determinant Hermitian matrix constructed from a spinor.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "cell_id": "c17-geo"
+        }
+      ],
+      "prerequisites": [
+        "f0955eac-d35f-5a69-8e7c-3f94438dc0af"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2ea30f2d-9cd7-546d-90dd-a0660e3acd5f",
+      "path": "sciencescalcul/cone-nul-spineur/facteur-type-un",
+      "decimal_path": "18.1",
+      "depth": 1,
+      "label_fr": "Facteur de type I",
+      "label_en": "Type I factor",
+      "definition_fr": "Le preprint cité construit une représentation sur un espace de Hilbert où les observables de bord engendrent un facteur de type I.",
+      "definition_en": "The cited preprint constructs a Hilbert-space representation in which boundary observables generate a type I factor.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "cell_id": "c17-typeI"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "abbc77f2-ea44-5eee-9585-248532326ba8",
+      "path": "sciencescalcul/cone-nul-spineur/identite-rationnelle-entropie",
+      "decimal_path": "18.2",
+      "depth": 1,
+      "label_fr": "Identité rationnelle de l’entropie",
+      "label_en": "Entropy rational identity",
+      "definition_fr": "Pour q égal à 257/302, le calcul donne 257/90 puis 106/45 après soustraction de un demi ; la relation inverse retrouve q.",
+      "definition_en": "For q equal to 257/302, the calculation gives 257/90 and then 106/45 after subtracting one half; the inverse relation recovers q.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "cell_id": "c17-lident"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "7b7061ee-e2f6-5b03-98af-69767699dbd3",
+      "path": "sciencescalcul/cone-nul-spineur/comparaison-coefficient-sen",
+      "decimal_path": "18.3",
+      "depth": 1,
+      "label_fr": "Comparaison du coefficient avec Sen",
+      "label_en": "Coefficient comparison with Sen",
+      "definition_fr": "Le carnet compare 212/45 au coefficient local cité de Sen et obtient 106/45 après le facteur un demi ; il présente cette différence comme une question ouverte.",
+      "definition_en": "The notebook compares 212/45 with Sen’s cited local coefficient and obtains 106/45 after a factor of one half; it presents the difference as an open question.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "cell_id": "c17-lsen"
+        }
+      ],
+      "prerequisites": [
+        "abbc77f2-ea44-5eee-9585-248532326ba8"
+      ],
+      "matches": []
+    }
+  ]
+}
