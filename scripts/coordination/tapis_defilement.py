@@ -500,11 +500,11 @@ def _texte(r: dict, source: str) -> str:
          f" ; rangs moyens {o['consolidation']['rang_moyen']}"),
         (f"Defilement : {d['ouvertes']} ouvertes, {d['attendues']} attendues "
          f"(exclues {len(d['exclues'])} par label, "
-         f"{len(d['exclues_occupation'])} par occupation), "
+         f"{len(d.get('exclues_occupation') or [])} par occupation), "
          f"{d['servies']} servies en {d['tours']} tour(s) ; "
          f"{d['secondes']} s pour une borne de {d['borne_s']} s."),
         (f"  ecartees par l'occupation (exclusions dures I5) : "
-         f"{d['exclues_occupation']}"),
+         f"{d.get('exclues_occupation') or []}"),
         f"  manquantes : {d['manquantes']}",
     ]
     return "\n".join(lignes)
