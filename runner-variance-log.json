@@ -1,42 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-17T07:44:30.076268Z",
-   "runners": {
-    "myia-po-2028-linux-docker-2": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.93,
-       "pool_median_minutes": 0.55,
-       "ratio": 5.33,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-1": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.68,
-       "pool_median_minutes": 0.55,
-       "ratio": 4.88,
-       "conclusion": "success"
-      },
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.12,
-       "pool_median_minutes": 0.55,
-       "ratio": 3.85,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-17T16:07:01.573353Z",
    "runners": {}
   },
@@ -260,13 +224,40 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-18T14:50:00.545169Z",
+   "runners": {
+    "myia-ai-01-wsl-1": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Notebook Math Render :: math-render",
+       "duration_minutes": 10.3,
+       "pool_median_minutes": 1.42,
+       "ratio": 7.27,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "GitHub Actions 1001227819": {
+     "host": null,
+     "slow": [
+      {
+       "job": "Notebook Validation :: validate-notebooks",
+       "duration_minutes": 1.83,
+       "pool_median_minutes": 0.53,
+       "ratio": 3.44,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-1": 3,
   "myia-ai-01-linux-waiter-5": 2,
   "myia-po-2026-wsl-1": 2,
-  "myia-po-2028-linux-docker-2": 2,
   "myia-po-2028-linux-docker-3": 2
  }
 }
