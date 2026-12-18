@@ -27,7 +27,7 @@ Les exercices font formuler ses propres questions (filtrage, analyse temporelle,
 
 ## Notebook
 
-- [Lab7-Data-Analysis-Agent.ipynb](Lab7-Data-Analysis-Agent.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+- [AgD-07-Data-Analysis-Agent-Python.ipynb](AgD-07-Data-Analysis-Agent-Python.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
 
 ## Suite et transition
 
