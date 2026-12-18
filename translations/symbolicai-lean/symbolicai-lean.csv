@@ -44735,9 +44735,9 @@ for p in premiers:
 assert ok
 print(""Les DEUX calculs coincident sur"", len(premiers), ""premiers : compter des points, c'est lire un coefficient."")",,,,,,,,525898ede6f0e0ae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,4b0adbc2,markdown,fr,a0399446e83fdd1e,"Deux calculs **indépendants** — géométrie (énumérer $\mathbb{F}_p \times \mathbb{F}_p$) et analyse (produit infini tronqué) — rendent la même table : de $p = 2$ ($a_2 = -2$) à $p = 31$ ($a_{31} = 7$), les colonnes « a_p geometrie » et « a_p forme modulaire » sont identiques ligne à ligne, sans jamais imprimer « ECART ». La dernière ligne conclut : « Les DEUX calculs coincident sur 10 premiers : compter des points, c'est lire un coefficient. » C'est le pont de modularité, vu de près. C'est aussi le premier maillon de la chaîne qui mène à Fermat : d'une équation $a^p + b^p = c^p$ on tire la **courbe de Frey** (construite formellement dans le lake, `FltRoute.lean`, `freyCurve`), dont l'impossibilité d'être modulaire — le défaut du pont que nous venons de vérifier chez 11a1 — conduit à l'absence de solution. Le lake ne démontre pas la chaîne entière (personne ne le peut en un lake de taille lisible) : il en formalise les premiers gestes.",,,,,,,,a0399446e83fdd1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,fb9a4293,markdown,fr,d1161e82feaabb43,"## 7. Ce que le lake `hecke_lean` formalise, et ce qui reste
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,fb9a4293,markdown,fr,b6711fc689d8c7a0,"## 7. Ce que le lake `hecke_lean` formalise, et ce qui reste
 
-Le lake voisin (`SymbolicAI/Lean/Langlands/hecke_lean/`) est le socle formel de cette série. Énumérons ce qu'il expose, pour donner à chaque calcul du carnet son pendant démontré.",,,,,,,,d1161e82feaabb43,,,,,,,,,,,,,,,
+Le lake voisin (`SciencesCalcul/Mathematiques/Langlands/hecke_lean/`) est le socle formel de cette série. Énumérons ce qu'il expose, pour donner à chaque calcul du carnet son pendant démontré.",,,,,,,,b6711fc689d8c7a0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb,7b042401,code,fr,6bea7ba8a26eb58d,"from pathlib import Path
 
 def trouve_lake():
