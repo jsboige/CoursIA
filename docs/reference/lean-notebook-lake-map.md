@@ -115,7 +115,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 ## Notebooks compagnons qui citent un lake
 
-107 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
+109 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
 
 | Notebook | Kernel déclaré | Lake(s) cité(s) dans le code | Toolchain |
 |---|---|---|---|
@@ -129,6 +129,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/GameTheory-03e-Meta-Actions-Tarifees-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-06l-Capstone-Dynamics-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb` | `python3` | `GameTheory/game_theory_lean` | `v4.33.0` |
+| `GameTheory/GameTheory-06l-Capstone-Dynamics-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb` | `.net-csharp` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb` | `python3` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb` | `.net-csharp` | `GameTheory/SocialChoice/social_choice_core_lean` | `v4.33.0` |
@@ -144,6 +145,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb` | `python3` | `GameTheory/game_theory_lean` | `v4.33.0` |
+| `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
@@ -245,7 +247,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `GameTheory/assignment_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 5 |
 | `GameTheory/asymmetric_information_lean` | `lakefile.toml` | `v4.33.0` | non | oui | 2 | 0 |
 | `GameTheory/conway_cgt_lean` | `lakefile.lean` | `v4.33.0-rc1` | oui | oui | 1 | 2 |
-| `GameTheory/game_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 17 |
+| `GameTheory/game_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 19 |
 | `GameTheory/lean_game_defs` | `lakefile.toml` | `v4.35.0` | non | oui | 0 | 0 |
 | `GameTheory/lean_game_defs_ext` | `lakefile.toml` | `v4.35.0` | non | oui | 0 | 0 |
 | `GameTheory/minimax_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
