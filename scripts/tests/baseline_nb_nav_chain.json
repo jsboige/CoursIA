@@ -272,18 +272,18 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-output-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13-Discover-TPR-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     }
   ],
   "wrapped": [
