@@ -1,0 +1,9 @@
+date: '2026-12-18'
+by: myia-po-2025:CoursIA
+python_sha: e0226b60551ab70954ddc217d915c35c8920381f
+csharp_sha: 75681dc778764ee2b208a2d01cefd1ca49dab6b0
+content_python_sha: f4289919377f1f60bb7afdcb224e966e9064167dbc1fd3b844827a71d62f54ca
+content_csharp_sha: 63c107a03754c4e18ebc1664287ca099958194095cc2918af28820d455f7637d
+reason: Lecture des deux parcours, exercices, sorties G1-G4 et moteurs ; differences
+  stochastiques, numeriques et de rendu documentees dans le registre.
+audit_kind: manual
