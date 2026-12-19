@@ -43,7 +43,6 @@
     "scripts/lean/life_compose.py",
     "scripts/lean/setup_native_lean4_import.py",
     "scripts/lean/tests/test_lean_exec.py",
-    "scripts/notebook_tools/audit_workflow_path_filters.py",
     "scripts/notebook_tools/check_activity_leak.py",
     "scripts/notebook_tools/check_kernel_drift.py",
     "scripts/notebook_tools/check_lib_versions.py",
