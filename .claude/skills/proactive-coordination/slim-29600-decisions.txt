@@ -1,0 +1,51 @@
+# Manifeste des decisions de la couche tete du skill `proactive-coordination`.
+# Chaque ligne doit apparaitre TELLE QUELLE dans le SKILL.md allege ; sinon
+# `check_slim_preservation.py` rend exit 1 (DECISION ABSENTE).
+# Le commentaire de tete indique le numero de ligne dans le SKILL.md de base
+# (220608ed95852) d'ou la decision vient.
+
+# R0 — ordre de session (base L16-L22)
+**Faire avancer tout ce qui peut avancer AVANT de tirer un grain neuf (HARD, mandat user 2026-09-19).**
+Trier par **COÛT DE DOSSIER** (CLEAN-sans-review avant BLOCKED)
+**N PRs de la MÊME classe de défaut = une cause, pas N grains**
+Un **défaut mécanique** se corrige par script sur la branche de la PR
+# R1 — plancher (base L24)
+**≥2 grains livrés entre 2 wakeups, dont ≥1 DEEP portant un genre de CONTENU = PLANCHER, jamais plafond.**
+# R2 — deux tracks (base L25)
+**2 tracks en flight minimum**
+# R3 — side-tracks (base L26)
+**Side-tracks → sous-agents spécialistes async (HARD)**
+# R4 — backlog pickup (base L27)
+**Backlog pickup au wakeup vide (HARD)**
+# R5 — pool global (base L29-L60)
+**Pool = TOUT l'ouvert, cross-lane, jamais siloté (HARD) — domine 1-4.**
+« Rien à faire » alors que `gh issue list` renvoie >0 = **échec de méthode**.
+**Le tirage est le PREMIER GESTE DE CHAQUE CYCLE (HARD)**
+python scripts/coordination/tapis_rapide.py --lane <machine:workspace>
+**Le tapis ordonne, l'agent ne re-trie pas**
+**Urne `umbrella` : confronter le body au réel AVANT de juger l'actionnabilité (HARD, #11900)**
+python scripts/ci/check_umbrella_freshness.py <N> [<N>...]
+**Filtre `candidate-delivered` (#10466)**
+**Réparer son propre rouge, dans le MÊME cycle que la production (HARD, mandat user 2026-08-22 ; l'ordre retiré le 2026-09-12)**
+**PR réparée et mergée = plancher R1**
+**Ce qui bloque vraiment le merge, en 4 causes**
+**Les points de review passent en premier**
+**Organe injoignable ≠ ardoise propre**
+**Rouge non réparable par cette lane**
+**Portée écrite**
+# R6 — variete (base L62-L65)
+**Variété obligatoire — le tarissement est structurellement interdit (HARD).**
+# R7 — never-idle (base L67-L71)
+**Never-idle ancré — le « forensic-floor » n'est PAS un livrable (HARD).**
+# R8 — veine plafonnee (base L73)
+**Veine plafonnée = interdit ciblé (HARD, #11343 tranche 2).**
+# R9 — absence d'instruction (base L75-L77)
+**L'absence d'instruction n'est pas un état (HARD, mandat user 2026-09-12).**
+**Ce que le coordinateur ne peut pas te demander**
+# Lecons ancrees (base L81-L84)
+**L721 ★ — stale-tracker guard**
+**L740 ★ — CronList 7-day verify**
+**L898 ★★★ — collision guard : avant d'ÉCRIRE, pas avant de pousser**
+**L1356 ★★★ — preflight de claim : `--state all`, jamais open**
+# Regle de selection (base L88)
+Un item à la fois (`[CLAIMED]` avant), livrer, **re-piocher aussitôt**

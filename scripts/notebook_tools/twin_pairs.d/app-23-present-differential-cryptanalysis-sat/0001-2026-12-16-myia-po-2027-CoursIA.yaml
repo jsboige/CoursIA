@@ -1,0 +1,12 @@
+date: '2026-12-16'
+by: myia-po-2027:CoursIA
+python_sha: d73c1b6e7865349ef3a3517b7ef1f614dd1fa559
+csharp_sha: 9c4afb2b5d5863dcc960c67ac4c547cea9ccc69f
+content_python_sha: 1a0ceae0c28a61b6af9aec9db5b5fb2201607744a1924cef195d30d10beba63c
+content_csharp_sha: 6d33b1a924136d83528a7ba234e414338736c12dbb0e22c6145ced21fd777c44
+reason: 'Creation de la paire : jumeau C# neuf d''App-23. Audit firsthand : lecture
+  des deux carnets, execution complete du jumeau C# (12 cellules, 0 erreur), comparaison
+  des tailles de modele et des verdicts (minima 2, 4, 8, 12, 20, 24 pour R=1..6 ;
+  R=10 UNSAT a W<=40, SAT a W<=41 ; 19183 variables et 46158 clauses a 10 tours).
+  Cote Python : seul le lien de navigation vers le jumeau a change.'
+audit_kind: manual

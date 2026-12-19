@@ -15,6 +15,7 @@ tier 1).
 Usage:
     python check_exec_sequence.py [path] [--tracked-only] [--json]
                                   [--check] [--fail-on DIRTY] [--verbose]
+                                  [--diff-base REF]
 
     path          notebook file, directory, or family root
                   (default: MyIA.AI.Notebooks)
@@ -33,6 +34,12 @@ Usage:
                   UNORDERED, NOT_FROM_1, GAP) and NONCLEAN (= any verdict other
                   than CLEAN). Unlike --check, --fail-on does NOT honour the
                   declared exemptions.
+    --diff-base REF  option opt-in, avec --check : quand le balayage complet
+                  echoue, dire combien de constats sont ANTERIEURS au diff
+                  REF...HEAD et combien sont INTRODUITS par le diff
+                  (`N anterieur(s), M introduit(s)`). Ne change ni la portee
+                  (le balayage reste complet) ni le verdict : sans cette
+                  option, la sortie ne mentionne pas le diff.
     --verbose     also list CLEAN notebooks
 
 Declared exemptions (issue #19930 criterion 3). A non-CLEAN verdict whose
@@ -263,6 +270,54 @@ def tracked_files(root):
     return {Path(line).as_posix() for line in out.splitlines() if line}
 
 
+def diff_changed_notebooks(ref):
+    """Chemins repo-relatifs POSIX des carnets modifies entre `ref` et HEAD.
+
+    Trois points (merge-base..HEAD), comme les organes freres
+    (`check_math_render.py`, `check_latex_control_chars.py`,
+    `check_notebook_nav_chain.py`) : sur une PR empilee, `ref...HEAD` ne rend
+    que l'apport de la branche.  None si le diff git est impossible (ref
+    inconnue, hors depot) : l'appelant le dit, jamais un 0 silencieux.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{ref}...HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True,
+        ).stdout
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return {line for line in out.splitlines() if line}
+
+
+def partition_by_diff(offenders, ref):
+    """Separe les constats du gate en (anterieurs, introduits) par rapport a `ref`.
+
+    Un constat est « introduit » si son carnet figure dans `ref...HEAD`
+    (l'apport de la branche), « anterieur » sinon.  Retourne None si le diff
+    ou la racine git sont introuvables.
+    """
+    changed = diff_changed_notebooks(ref)
+    if changed is None:
+        return None
+    try:
+        top = Path(subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True,
+        ).stdout.strip())
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    prior, introduced = [], []
+    for r in offenders:
+        try:
+            rel = Path(r["notebook"]).resolve().relative_to(top.resolve()).as_posix()
+        except (ValueError, OSError):
+            rel = Path(r["notebook"]).as_posix()
+        (introduced if rel in changed else prior).append(r)
+    return prior, introduced
+
+
 def head_commit():
     try:
         return subprocess.run(
@@ -332,6 +387,12 @@ def main():
                          "(DIRTY = DUPLICATE|UNORDERED|NOT_FROM_1|GAP)")
     ap.add_argument("--verbose", action="store_true",
                     help="Also list CLEAN notebooks")
+    ap.add_argument("--diff-base", metavar="REF", default=None,
+                    help="Option opt-in (avec --check) : quand le balayage "
+                         "complet echoue, dire combien de constats sont "
+                         "anterieurs au diff REF...HEAD et combien sont "
+                         "introduits. Ne change ni la portee par defaut ni "
+                         "le verdict.")
     ap.add_argument("--self-test", action="store_true",
                     help="Run the detector self-test (positive + negative "
                          "control) and exit")
@@ -366,8 +427,16 @@ def main():
         if r["verdict"] in DIRTY_VERDICTS:
             fam_dirty[r["family"]] = fam_dirty.get(r["family"], 0) + 1
 
+    diff_info = None
+    if args.diff_base:
+        part = partition_by_diff(check_offenders(records), args.diff_base)
+        if part is not None:
+            prior, introduced = part
+            diff_info = {"ref": args.diff_base, "prior": len(prior),
+                         "introduced": len(introduced)}
+
     if args.as_json:
-        print(json.dumps({
+        payload = {
             "basis": {"tracked_only": args.tracked_only,
                       "commit": head_commit(), "root": str(target)},
             "summary": {"scanned": len(records),
@@ -378,7 +447,10 @@ def main():
                         "buckets": bucket_counts,
                         "other": {k: v for k, v in by_verdict.items()
                                   if k not in DIRTY_VERDICTS | {"CLEAN"}}},
-            "records": records}, ensure_ascii=False, indent=1))
+            "records": records}
+        if diff_info is not None:
+            payload["diff_base"] = diff_info
+        print(json.dumps(payload, ensure_ascii=False, indent=1))
         return
 
     basis = (f"tracked-only @ {head_commit()}" if args.tracked_only
@@ -422,6 +494,16 @@ def main():
                 print(f"  {r['verdict']:<12} {r['notebook']}")
             if len(offenders) > 40:
                 print(f"  ... and {len(offenders) - 40} more")
+            if args.diff_base:
+                part = partition_by_diff(offenders, args.diff_base)
+                if part is None:
+                    print(f"diff-base {args.diff_base} : git diff impossible -- "
+                          f"partition anterieur/introduit non calculee "
+                          f"({len(offenders)} constat(s) au total)")
+                else:
+                    prior, introduced = part
+                    print(f"diff-base {args.diff_base} : {len(prior)} anterieur(s), "
+                          f"{len(introduced)} introduit(s)")
             print("Admissible outcomes (issue #19930): re-execute the notebook "
                   "on a fresh kernel (counters become real), or declare it with "
                   "a written justification in exemption_reason().")

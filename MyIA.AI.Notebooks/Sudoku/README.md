@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 57
-breakdown: root=57
-maturity: BETA=57
+pedagogical_count: 60
+breakdown: root=60
+maturity: BETA=60
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
@@ -40,7 +40,7 @@ Une même case vide change de rôle selon la méthode. Pour le retour arrière, 
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue parcours, approfondissements et recherche.
 
-- **Vous découvrez** : commencez par 01, ou par 00 pour le socle C#. La table principale suit les numéros nus ; chaque paire de langages partage une ligne.
+- **Vous découvrez** : commencez par 01, ou par 00 pour le socle, en C# ou en Rust. La table principale suit les numéros nus ; chaque paire de langages partage une ligne.
 - **Vous creusez un palier** : 12b étudie l'interface LINQ de Z3 ; 18b développe la méthode statistique du benchmark.
 - **Vous cherchez des prolongements** : les résultats neuronaux, l'audit des corpus et les preuves de propagation se trouvent dans « Pour aller plus loin ».
 
@@ -61,7 +61,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 00 | Environment — [C#](Sudoku-00-Environment-CSharp.ipynb) | Préparer les grilles, interfaces de solveur et outils de mesure utilisés dans les carnets C#. | Découverte | — |
+| 00 | Environment — [C#](Sudoku-00-Environment-CSharp.ipynb) · [Rust](Sudoku-00-Environment-Rust.ipynb) | Préparer les grilles, interfaces de solveur et outils de mesure utilisés dans les carnets C# et Rust. | Découverte | — |
 | 01 | Backtracking — [C#](Sudoku-01-Backtracking-CSharp.ipynb) · [Python](Sudoku-01-Backtracking-Python.ipynb) · [Rust](Sudoku-01-Backtracking-Rust.ipynb) | Explorer une grille par retour arrière ; relier ordre des choix, validité et coût de recherche. | Découverte | — |
 | 02 | Dancing Links — [C#](Sudoku-02-DancingLinks-CSharp.ipynb) · [Python](Sudoku-02-DancingLinks-Python.ipynb) · [Rust](Sudoku-02-DancingLinks-Rust.ipynb) | Traduire le Sudoku en couverture exacte et organiser la recherche avec les Dancing Links de Knuth. | Découverte | — |
 | 03 | Genetic — [C#](Sudoku-03-Genetic-CSharp.ipynb) · [Python](Sudoku-03-Genetic-Python.ipynb) · [Rust](Sudoku-03-Genetic-Rust.ipynb) | Faire évoluer une population de grilles ; comparer les effets du codage, du croisement et de la mutation. | Découverte | — |
@@ -178,6 +178,10 @@ Ces choix se retrouvent dans l'ordonnancement et l'allocation sous contraintes, 
 ### Comparaison statistique en C#
 
 [Sudoku-18b — Comparaison statistique en C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb). Les solveurs et le bootstrap sont natifs C# ; Python.NET donne accès aux tests de référence SciPy et à l'oracle Holm de statsmodels. L'environnement Python doit fournir NumPy, SciPy et statsmodels ; `PYTHONNET_PYDLL` désigne sa bibliothèque partagée, avec `PYTHONHOME` et `PYTHONPATH` si nécessaire.
+
+### Comparaison statistique en Rust
+
+[Sudoku-18b — Comparaison statistique en Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb) et la [version C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb). Les solveurs, le bootstrap et le test apparié de Wilcoxon sont réimplémentés à la main ; le noyau `rust` fournit le langage, `rand_chacha` les tirages aléatoires et `plotters` les figures. Le protocole est le même des trois côtés — huit puzzles, quinze répétitions agrégées, intervalle bootstrap, Wilcoxon apparié, taille d'effet, correction de Bonferroni — mais les moteurs aléatoires diffèrent (NumPy, RNG .NET, ChaCha8) : les grilles réellement mesurées ne sont pas les mêmes, donc les temps réalisés ne sont pas supposés identiques. Ce qui coïncide est le protocole et le verdict statistique, et l'organe [`scripts/notebook_tools/check_rust_conformance.py`](../../scripts/notebook_tools/check_rust_conformance.py) le vérifie mesure par mesure sur les sorties committées.
 
 ## Installation — pratique, tous niveaux
 

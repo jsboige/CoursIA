@@ -100791,9 +100791,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb
 ",,,,,,,,29c8624ae279bcf7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb,ec7acdd0,markdown,fr,4787f2c476b6ecdc,"**Retour** : [<< GT-04 Nash](GameTheory-04-NashEquilibrium-Python.ipynb) | [Index GameTheory](README.md)
 ",,,,,,,,4787f2c476b6ecdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-000,markdown,fr,b676db35e743439d,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-000,markdown,fr,6b472aff489b214a,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
 
-**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [DecInfer 09-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | [jumeau Python](GameTheory-04e-Reflective-Oracles-Python.ipynb)
+**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [ReglesDeDecision-01b-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | [jumeau Python](GameTheory-04e-Reflective-Oracles-Python.ipynb)
 
 > **Source primaire** : Benja Fallenstein, Jessica Taylor, Paul F. Christiano (2015), *Reflective Oracles: A Foundation for Classical Game Theory*. arXiv : [1508.04145](https://arxiv.org/abs/1508.04145). Bibliothèque canonique privée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperative Games and the Shapley Value\2015 - Fallenstein Taylor Christiano - Reflective Oracles - A Foundation for Classical Game Theory.pdf` (SHA-256 `c0ae7668...ee6653`).
 
@@ -100808,7 +100808,7 @@ Ce notebook étend la grappe `GameTheory-04*` en introduisant l'**auto-référen
 **Position dans le parcours Expert / informatique théorique** : prolonge `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) et `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant — cellule `perturbed_br`, anti-tautologie Prong-B). Le 04c montre qu'**un point fixe peut être rendu discriminant** ; le 04e montre qu'**un agent qui se modélise lui-même peut être rendu fini et illustrable**, sans confondre cette restriction avec l'oracle universel.
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,b676db35e743439d,,,,,,,,,,,,,,,
+",,,,,,,,6b472aff489b214a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-001,markdown,fr,c3279bcfe3681a3a,"## 0. Imports et constantes
 
 L'environnement n'a aucune dépendance exotique : les tableaux .NET pour les vecteurs de probabilités, l'énumération des supports en BCL pour la résolution d'équilibre, et les outils .NET standard. Les seeds sont fixées pour la reproductibilité — un test discriminant n'est crédible que s'il bat la même graine à chaque exécution.
@@ -101801,9 +101801,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
    Non. Ce qui est établi est **fini** : le jeu auxiliaire fini possède un équilibre réflexivement cohérent, par énumération. Le théorème d'existence est établi par Kakutani, en dimension infinie. Le premier **illustre** le second, il ne le démontre pas. La « Frontière de l'implémentation » du carnet le dit : le théorème 2.1 (point fixe de Kakutani) n'est pas implémenté, et la restriction retenue (profondeur 1, ancrage `p = 0.5`) est un cas particulier favorable.
 
    </details>",,,,,,,,e9be9b092f2024fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-040,markdown,fr,ac36476aebdb72b7,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-040,markdown,fr,75174e01196e36a6,"## Pour aller plus loin
 
-**Carnet suivant.** [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, DecInfer-09 les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
+**Carnet suivant.** [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, ReglesDeDecision-01b les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
 
 **Jumeau Python** → [GameTheory-04e-Reflective-Oracles-Python](GameTheory-04e-Reflective-Oracles-Python.ipynb) — le carnet d'origine, en Python.
 
@@ -101817,10 +101817,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier, dont ce carnet est l'accretion sur l'auto-référence.
 - [GameTheory-04b — Lean NashExistence](GameTheory-04b-Lean-NashExistence-Lean.ipynb) -- l'existence formelle, en Lean.
 - [GameTheory-04c — NashExistence](GameTheory-04c-NashExistence-Python.ipynb) -- le point fixe de Brouwer, constructif.
-- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,ac36476aebdb72b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-00,markdown,fr,587ad4399dca6fe9,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
+- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,75174e01196e36a6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-00,markdown,fr,ff6b5f4c79e55b32,"# GameTheory 04e — Oracles réflexifs, décision causale et équilibre de Nash
 
-**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [DecInfer 09-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | [jumeau C#](GameTheory-04e-Reflective-Oracles-CSharp.ipynb)
+**Navigation** : [<< 4d-Marchandage-Asymetrique](GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) | [Index](README.md) | [ReglesDeDecision-01b-Théories-Decision-Predicteur (inter-séries) >>](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | [jumeau C#](GameTheory-04e-Reflective-Oracles-CSharp.ipynb)
 
 > **Source primaire** : Benja Fallenstein, Jessica Taylor, Paul F. Christiano (2015), *Reflective Oracles: A Foundation for Classical Game Theory*. arXiv : [1508.04145](https://arxiv.org/abs/1508.04145). Bibliothèque canonique privée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Cooperative Games and the Shapley Value\2015 - Fallenstein Taylor Christiano - Reflective Oracles - A Foundation for Classical Game Theory.pdf` (SHA-256 `c0ae7668...ee6653`).
 
@@ -101852,7 +101852,7 @@ Ce notebook étend la grappe `GameTheory-04*` en introduisant l'**auto-référen
 Les exercices sont **répartis après leur exemple** et restent non résolus (règle C.1 : `pass` / `print` / `return None`, jamais `raise NotImplementedError`). Le notebook s'exécute de bout en bout sans qu'aucun exercice soit complété.
 
 **Patron méthodologique transversal** (hérité de l'anti-tautologie `perturbed_br` de 04c) : *un vérificateur qui ne sait dire que « oui » ne vérifie rien*. Chaque vérificateur de ce notebook est donc accompagné d'un **contre-exemple qu'il doit rejeter**.
-",,,,,,,,587ad4399dca6fe9,,,,,,,,,,,,,,,
+",,,,,,,,ff6b5f4c79e55b32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-01,markdown,fr,7d184c6800f81e2e,"## 0. Imports et constantes
 
 L'environnement n'a aucune dépendance exotique : `numpy` pour les vecteurs de probabilités, `nashpy` pour la résolution d'équilibre, et les outils Python standard. Les seeds sont fixées pour la reproductibilité — un test discriminant n'est crédible que s'il bat la même graine à chaque exécution.
@@ -102785,9 +102785,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,6cd7
 
    </details>
 ",,,,,,,,e9be9b092f2024fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7dcc12,markdown,fr,55cbc75b8378c38c,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7dcc12,markdown,fr,7120aaad547ac346,"## Pour aller plus loin
 
-**Carnet suivant.** [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, DecInfer-09 les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
+**Carnet suivant.** [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) -- la lecture **conjointive** des stratégies mixtes : là où ce carnet les traite comme des probabilités d'utilité, ReglesDeDecision-01b les traite comme des **croyances**, et pose la question de la prédiction que l'on peut formuler sur un agent qui ne se connaît pas lui-même.
 
 **Jumeau C#** → [GameTheory-04e-Reflective-Oracles-CSharp](GameTheory-04e-Reflective-Oracles-CSharp.ipynb) — le même carnet, porté en C#.
 
@@ -102801,7 +102801,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,ef7d
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier, dont ce carnet est l'accretion sur l'auto-référence.
 - [GameTheory-04b — Lean NashExistence](GameTheory-04b-Lean-NashExistence-Lean.ipynb) -- l'existence formelle, en Lean.
 - [GameTheory-04c — NashExistence](GameTheory-04c-NashExistence-Python.ipynb) -- le point fixe de Brouwer, constructif.
-- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,55cbc75b8378c38c,,,,,,,,,,,,,,,
+- [GameTheory-04g — Supermodularité](GameTheory-04g-Supermodularite-Python.ipynb) -- l'autre direction de l'auto-référence : quand la forme des gains est complémentaire, l'ensemble des équilibria purs s'organise en treillis.",,,,,,,,7120aaad547ac346,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04g-Supermodularite-CSharp.ipynb,04g-000,markdown,fr,01bf61d630f01e9f,"# GameTheory 04g — Supermodularité et treillis des équilibria
 
 **Navigation** : [<< 4e-Reflective-Oracles](GameTheory-04e-Reflective-Oracles-Python.ipynb) | [Index](README.md)
@@ -106395,15 +106395,15 @@ Les trois fonctions restent à compléter. Les valeurs de contrôle ne remplisse
 - [Jumeau C#](GameTheory-04h-Routing-PriceOfAnarchy-CSharp.ipynb)
 - [Compagnon Lean](GameTheory-04h-Routing-PriceOfAnarchy-Lean.ipynb)
 - Roughgarden et Tardos (2002), *How Bad is Selfish Routing?*.",,,,,,,,d9df2ba765915145,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,6c202d06,markdown,fr,2c77627002b9e38d,"# GameTheory-04i — Utilité espérée et aversion au risque
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,6c202d06,markdown,fr,c8105c61a76c45bc,"# GameTheory-04i — Utilité espérée et aversion au risque
 **Navigation** : [<< 4h-Routing-PriceOfAnarchy](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) | [Index](README.md) | [4j-Rationalisabilite >>](GameTheory-04j-Rationalisabilite-Python.ipynb)
 
 
 Le carnet [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) calcule des équilibres de Nash en stratégies mixtes sur des matrices de paiements **numériques**. Mais d'où viennent ces nombres ? La condition d'indifférence qui détermine un équilibre mixte — « le gain espéré de chaque action jouée est égal » — compare des **espérances de nombres**, pas des classements : elle suppose que les paiements sont des **utilités cardinales**, construites depuis des préférences sur des loteries. Ce carnet construit ce chaînon manquant : le théorème de représentation de von Neumann-Morgenstern (vNM), l'élicitation d'une utilité normalisée, l'équivalence certaine et la prime de risque, puis — c'est sa contribution propre — il **mesure ce que l'aversion au risque fait aux équilibres des jeux mêmes du palier 04** (Dilemme du Prisonnier, Stag Hunt, Battle of the Sexes, Matching Pennies).
 
-**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source primaire de ce port : [carnet Python versionné](GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb). La bibliographie ci-dessous est héritée ; ce port ne revendique pas de nouvelle lecture.
+**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source primaire de ce port : [carnet Python versionné](GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb). La bibliographie ci-dessous est héritée ; ce port ne revendique pas de nouvelle lecture.
 **Prérequis** : .NET interactif, Python.NET 3.1.0, CPython compatible et `nashpy` avec ses dépendances. Le [chargeur partagé](../Config/PythonNetLoader.cs) choisit un interpréteur qui importe `nashpy`.
-",,,,,,,,2c77627002b9e38d,,,,,,,,,,,,,,,
+",,,,,,,,c8105c61a76c45bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,c6c373dc,markdown,fr,c91a44aec00c13e9,"## Références
 
 Les références bibliographiques sont reprises du carnet Python versionné. Nashpy est invoqué directement pour l’énumération des supports en section 6.
@@ -107086,7 +107086,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,
 
    </details>
 ",,,,,,,,8de5c86fd705895f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,da998207,markdown,fr,4c17f32784410fe9,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,da998207,markdown,fr,393e86be0b9f4d22,"## Pour aller plus loin
 
 **Carnet suivant.** [GameTheory-04j — Rationalisabilité](GameTheory-04j-Rationalisabilite-Python.ipynb) -- ce que la seule rationalité peut délier : quand la connaissance commune des utilités cardinales n'est plus garantie, la condition de Nash elle-même s'effondre et l'on ne peut plus parler que de profils rationalisables.
 
@@ -107094,14 +107094,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,
 
 - Les références complètes du carnet sont dans la section « Références académiques » : von Neumann & Morgenstern (1944) pour l'axiomatique originale, Bonanno (2015) ch. 4 pour le théorème de représentation et l'exercice 4.11 rejoué ici, Jensen (1906) pour l'inégalité de convexité qui fonde `CE(L) ≤ E[L]`, et Knight & Campbell (2018) pour `nashpy`, qui recalcule les équilibres des jeux transformés indépendamment de la formule d'indifférence.
 - Le carnet [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) (sections 2 et 4) fournit les matrices dont cette section mesure la version transformée : c'est le même jeu, lu avec une utilité.
-- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).
+- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).
 
 **Carnets voisins.**
 
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier : les équilibres mixtes dont ce carnet fournit la chaîne manquante (préférences → utilité → jeu transformé → équilibres recalculés).
 - [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.
-",,,,,,,,4c17f32784410fe9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,214e9c3f,markdown,fr,eecf3cea9a731182,"## Références académiques
+",,,,,,,,393e86be0b9f4d22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,214e9c3f,markdown,fr,56e9453dbeaa1cb9,"## Références académiques
 
 Bibliographie héritée du carnet Python versionné ; aucune lecture nouvelle des articles n'est revendiquée.
 
@@ -107110,9 +107110,9 @@ Bibliographie héritée du carnet Python versionné ; aucune lecture nouvelle de
 3. **Knight, V. & Campbell, J. (2018).** *Nashpy: A Python library for the computation of Nash equilibria.* Journal of Open Source Software 3(30): 904. doi:10.21105/joss.00904. — recalcule ici les équilibres des jeux transformés (section 6), indépendamment de la formule d'indifférence.
 4. **Jensen, J. L. W. V. (1906).** *Sur les fonctions convexes et les inégalités entre les valeurs moyennes.* Acta Mathematica 30: 175-193. — l'inégalité de convexité qui fonde $CE(L) \le \mathbb{E}[L]$ pour toute utilité concave (prime de risque positive de l'averse).
 
-> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,eecf3cea9a731182,,,,,,,,,,,,,,,
+> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,56e9453dbeaa1cb9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb,580a1ee2,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,6c202d06,markdown,fr,95bf5083277a43e5,"# GameTheory-04i — Utilité espérée et aversion au risque
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,6c202d06,markdown,fr,8f7596ad0643fa33,"# GameTheory-04i — Utilité espérée et aversion au risque
 **Version jumelle** : [C#](GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb)
 
 **Navigation** : [<< 4h-Routing-PriceOfAnarchy](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) | [Index](README.md) | [4j-Rationalisabilite >>](GameTheory-04j-Rationalisabilite-Python.ipynb)
@@ -107120,10 +107120,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
 Le carnet [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) calcule des équilibres de Nash en stratégies mixtes sur des matrices de paiements **numériques**. Mais d'où viennent ces nombres ? La condition d'indifférence qui détermine un équilibre mixte — « le gain espéré de chaque action jouée est égal » — compare des **espérances de nombres**, pas des classements : elle suppose que les paiements sont des **utilités cardinales**, construites depuis des préférences sur des loteries. Ce carnet construit ce chaînon manquant : le théorème de représentation de von Neumann-Morgenstern (vNM), l'élicitation d'une utilité normalisée, l'équivalence certaine et la prime de risque, puis — c'est sa contribution propre — il **mesure ce que l'aversion au risque fait aux équilibres des jeux mêmes du palier 04** (Dilemme du Prisonnier, Stag Hunt, Battle of the Sexes, Matching Pennies).
 
-**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source principale : Bonanno (2015), ch. 4 « Expected Utility » — lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
+**Position dans la série** : accretion du palier 04 (les équilibres mixtes deviennent des équilibres *en utilités* ; le carnet [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) couvre l'autre lecture des mixtes, comme croyances, et non comme utilités). Source principale : Bonanno (2015), ch. 4 « Expected Utility » — lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres mixtes dont ce carnet explique l'origine des nombres
-",,,,,,,,95bf5083277a43e5,,,,,,,,,,,,,,,
+",,,,,,,,8f7596ad0643fa33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,c6c373dc,markdown,fr,8951d413728482f2,"## Références
 
 **Bonanno (2015)**, *Game Theory*, ch. 4 « Expected Utility » (§4.1 attitudes face au risque, Théorèmes 4.1-4.2, §4.3 axiomes) : la colonne vertébrale de ce carnet, y compris l'exercice 4.11 (deux individus averses au risque qui classent différemment deux loteries) reproduit ci-dessous avec des fonctions mesurées. **von Neumann & Morgenstern (1944)** : le théorème de représentation original. Gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`. Les jeux mesurés en section 6 sont ceux du palier 04.",,,,,,,,8951d413728482f2,,,,,,,,,,,,,,,
@@ -107556,7 +107556,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
    </details>
 ",,,,,,,,8de5c86fd705895f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,da998207,markdown,fr,4c17f32784410fe9,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,da998207,markdown,fr,393e86be0b9f4d22,"## Pour aller plus loin
 
 **Carnet suivant.** [GameTheory-04j — Rationalisabilité](GameTheory-04j-Rationalisabilite-Python.ipynb) -- ce que la seule rationalité peut délier : quand la connaissance commune des utilités cardinales n'est plus garantie, la condition de Nash elle-même s'effondre et l'on ne peut plus parler que de profils rationalisables.
 
@@ -107564,22 +107564,22 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,
 
 - Les références complètes du carnet sont dans la section « Références académiques » : von Neumann & Morgenstern (1944) pour l'axiomatique originale, Bonanno (2015) ch. 4 pour le théorème de représentation et l'exercice 4.11 rejoué ici, Jensen (1906) pour l'inégalité de convexité qui fonde `CE(L) ≤ E[L]`, et Knight & Campbell (2018) pour `nashpy`, qui recalcule les équilibres des jeux transformés indépendamment de la formule d'indifférence.
 - Le carnet [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) (sections 2 et 4) fournit les matrices dont cette section mesure la version transformée : c'est le même jeu, lu avec une utilité.
-- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [DecInfer-09 — Théories de la décision et prédicteur](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).
+- La lecture **conjointe** des stratégies mixtes — comme croyances plutôt que comme utilités — est traitée dans [ReglesDeDecision-01b — Théories de la décision et prédicteur](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).
 
 **Carnets voisins.**
 
 - [GameTheory-04 — Nash](GameTheory-04-NashEquilibrium-Python.ipynb) -- le track principal du palier : les équilibres mixtes dont ce carnet fournit la chaîne manquante (préférences → utilité → jeu transformé → équilibres recalculés).
-- [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.",,,,,,,,4c17f32784410fe9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,214e9c3f,markdown,fr,de11583992ce0ef2,"## Références académiques
+- [GameTheory-04k — Équilibre corrélé](GameTheory-04k-Equilibre-Correle-Python.ipynb) -- l'autre moyen de dépasser l'équilibre de Nash : non plus changer les utilités, mais changer la **corrélation** des actions.",,,,,,,,393e86be0b9f4d22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,214e9c3f,markdown,fr,cd2255017c038aca,"## Références académiques
 
 1. **von Neumann, J. & Morgenstern, O. (1944).** *Theory of Games and Economic Behavior.* Princeton University Press. — l'axiomatique originale de l'utilité espérée (démonstration que des préférences satisfaisant les axiomes admettent une représentation linéaire en probabilités, unique à transformation affine positive près).
 2. **Bonanno, G. (2015).** *Game Theory* (open access textbook, 165 solved exercises), ch. 4 « Expected Utility ». arXiv:1512.06808. — la source directe de ce carnet : définition 4.1 (attitudes), théorèmes 4.1-4.2 (représentation, unicité affine), exemple d'élicitation, axiomes 1-4 et réduction, exercice 4.11 (deux averses au risque aux classements opposés). Copie archivée dans le gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\` ; licence indiquée : CC BY-NC-ND 4.0.
 3. **Knight, V. & Campbell, J. (2018).** *Nashpy: A Python library for the computation of Nash equilibria.* Journal of Open Source Software 3(30): 904. doi:10.21105/joss.00904. — recalcule ici les équilibres des jeux transformés (section 6), indépendamment de la formule d'indifférence.
 4. **Jensen, J. L. W. V. (1906).** *Sur les fonctions convexes et les inégalités entre les valeurs moyennes.* Acta Mathematica 30: 175-193. — l'inégalité de convexité qui fonde $CE(L) \le \mathbb{E}[L]$ pour toute utilité concave (prime de risque positive de l'averse).
 
-> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,de11583992ce0ef2,,,,,,,,,,,,,,,
+> **Lien avec le palier 04** : les jeux mesurés en section 6 sont exactement ceux de [GameTheory-04-NashEquilibrium-Python.ipynb](GameTheory-04-NashEquilibrium-Python.ipynb) (ses sections 2 et 4). La lecture « croyances » des stratégies mixtes est traitée dans [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb).",,,,,,,,cd2255017c038aca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb,580a1ee2,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,20d99a26,markdown,fr,785a8b2108e94583,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
+MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,20d99a26,markdown,fr,337ed562c0c8d9fc,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
 
 **Version jumelle** : [Python](GameTheory-04j-Rationalisabilite-Python.ipynb)
 
@@ -107593,11 +107593,11 @@ Trois idées structurent le parcours :
 2. le **théorème de Pearce (1984)** — jamais-meilleure-réponse *si et seulement si* dominée par une stratégie mixte — est vérifié numériquement **dans les deux sens**, par programmation linéaire ;
 3. l'**IDSDS cardinal** (itération de la suppression) définit les stratégies rationalisables ; sur les jeux mêmes du palier 04 (Dilemme du Prisonnier, Battle of the Sexes, chasse au cerf, Matching Pennies), on mesure que l'inclusion dans les équilibres est **stricte sur les trois jeux étudiés où aucune dominance n'amorce la purge**.
 
-**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Référence bibliographique du carnet : Bonanno (2015), ch. 5.4.
+**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Référence bibliographique du carnet : Bonanno (2015), ch. 5.4.
 **Source primaire** : carnet Python versionné ; bibliographie héritée sans nouvelle lecture revendiquée. Prérequis : Python.NET 3.1.0, CPython compatible, OR-Tools GLOP et Nashpy ; le [chargeur partagé](../Config/PythonNetLoader.cs) sélectionne CPython.
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,785a8b2108e94583,,,,,,,,,,,,,,,
+",,,,,,,,337ed562c0c8d9fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,f013c184,markdown,fr,5d2a8194eb03fb53,"## Références
 
 Bibliographie héritée du carnet Python versionné ; les calculs LP C# utilisent OR-Tools GLOP et les équilibres Nashpy.
@@ -108274,7 +108274,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,bce09
 Bibliographie héritée du [carnet Python](GameTheory-04j-Rationalisabilite-Python.ipynb) : Pearce (1984), Bonanno (2015), von Neumann et Morgenstern (1944), sans nouvelle lecture revendiquée.
 ",,,,,,,,e9a9058e6c658987,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb,7930bf0b,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,20d99a26,markdown,fr,f6d55ad28eb774e4,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
+MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,20d99a26,markdown,fr,5afef4884182d257,"# GameTheory-04j — Rationalisabilité : ce que la seule rationalité peut délier
 
 **Version jumelle** : [C#](GameTheory-04j-Rationalisabilite-CSharp.ipynb)
 
@@ -108288,10 +108288,10 @@ Trois idées structurent le parcours :
 2. le **théorème de Pearce (1984)** — jamais-meilleure-réponse *si et seulement si* dominée par une stratégie mixte — est vérifié numériquement **dans les deux sens**, par programmation linéaire ;
 3. l'**IDSDS cardinal** (itération de la suppression) définit les stratégies rationalisables ; sur les jeux mêmes du palier 04 (Dilemme du Prisonnier, Battle of the Sexes, chasse au cerf, Matching Pennies), on mesure que l'inclusion dans les équilibres est **stricte sur les trois jeux étudiés où aucune dominance n'amorce la purge**.
 
-**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [DecInfer-09-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Source principale : Bonanno (2015), ch. 5.4 « Strict dominance and rationalizability » (p. 201-204), lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
+**Position dans la série** : accrétion du palier 04 — la rationalisabilité est la question « que délie la seule rationalité, sans équilibre ? » que le calcul des mixtes suppose tranchée. Le carnet 04i (Utilité Espérée et Risque) construit les utilités cardinales que la dominance par stratégies mixtes requiert ; [ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) lit les mixtes comme des croyances ; [GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb](GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb) construit les opérateurs de connaissance que la lecture épistémique (section 5) consomme. Source principale : Bonanno (2015), ch. 5.4 « Strict dominance and rationalizability » (p. 201-204), lu intégralement sur la copie archivée du gisement (`G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`).
 ## Prérequis
 - [04-NashEquilibrium](GameTheory-04-NashEquilibrium-Python.ipynb) — les équilibres de Nash en stratégies mixtes
-",,,,,,,,f6d55ad28eb774e4,,,,,,,,,,,,,,,
+",,,,,,,,5afef4884182d257,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb,f013c184,markdown,fr,81d5de730fc00022,"## Références
 
 **Bonanno (2015)**, *Game Theory*, ch. 5.4 « Strict dominance and rationalizability » : la colonne vertébrale de ce carnet — Table 5.8 (dominance par une stratégie mixte), théorème 5.3 [Pearce, 1984], définition 5.6 (IDSDS cardinal), Figure 5.9 (l'exemple en quatre suppressions, rejoué cellule par cellule en section 3), remarques 5.5-5.6, exercices 5.12-5.14 (repris en section 7). Les jeux de la section 4 sont ceux du palier 04. Gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`.",,,,,,,,81d5de730fc00022,,,,,,,,,,,,,,,
