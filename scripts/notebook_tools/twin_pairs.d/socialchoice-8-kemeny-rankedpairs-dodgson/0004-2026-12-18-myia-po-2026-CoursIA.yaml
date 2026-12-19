@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: ab3e451360fb6dcc84ff782d3b01c7f177642e36
+csharp_sha: ce07018e48d2c97571856e2cc5862098c3946bab
+content_python_sha: 01f99b23bb8c108d897318e282cb9a3a1421a8066fbb09b4ecf5091cfa273a33
+content_csharp_sha: 5b9ce5eedb08f9dd05bea359deb90ec8b3dbf6da35130d47363340320efe2c04
+rust_sha: fcecfaed4812589ea4c07807f68a9d474393f10e
+content_rust_sha: 1cce0ec2b22132891f2ffc370edb45eb79c342e94e2d14245442837892e094c8
+reason: 'Correctif du 18/12 (review ai-01 6410638518, PR #32702) : la cellule markdown
+  14 nomme le bulletin de chaque swap de Dodgson et montre le profil resultant ; le
+  nouveau temoin C est B>C>A -> C>B>A (C bat A et B 2-1), la phrase precedente pouvait
+  se lire comme un echange de candidats dans tout le profil. Cote Rust seulement,
+  cellules de code et sorties inchangees ; Python et C# inchanges dans cette PR.'
+audit_kind: manual

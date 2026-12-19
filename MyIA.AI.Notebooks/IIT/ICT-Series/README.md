@@ -101,6 +101,20 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 
 Le package `ict/` reste à la racine de la série, et les deux voies d'exécution (installation éditable du package, ou lancement depuis `ICT-Series/`) sont celles décrites plus bas.
 
+## Comment lire ce README
+
+Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
+
+La série juxtapose des preuves, des propriétés citées et des mesures expérimentales : ne les confondez pas. Par exemple, ICT-01 distingue l'égalité formelle établie en Lean, l'universalité citée et les collisions effectivement mesurées. Consultez la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md) pour les limites propres aux questions qu'elle couvre.
+
+### Premiers pas : du témoin au tri
+
+| Étape | Ce qu'on y apprend |
+|---|---|
+| [ICT-01 — Universel, fragile](ICT-01-UniverselFragile-Python.ipynb) | Distinguer une égalité formelle, une propriété citée et des collisions mesurées sur le Jeu de la Vie. |
+| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
+| [ICT-03 — Tri comme morphogenèse](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | Relier des règles locales aux trajectoires de tri, puis éprouver la robustesse, l'auto-réparation et les impasses du modèle. |
+
 ## Notebooks
 
 > **Numérotation en cours de refonte.** Le plan de numérotation de la série (fournées G0–G7)
@@ -392,6 +406,14 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 | [ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) · [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) | Greffe 5 — attribution | **Attribution causale de l'intervention sur l'espace atteignable** *(tranche 3/3, consomme `ict.causal_attribution` tranche 1/3 [#13916](https://github.com/jsboige/CoursIA/issues/13916))* : la greffe 2 montre que `+raft` élargit réellement (1/3 → 3/3 buts) quand `+discard` décore — mais sans poser la question causale ; les estimateurs d'attribution sur un panel expérimental construit par imitation du domaine Greffe 2 répondent : l'opérateur est-il la **cause** de l'élargissement, ou un artefact de mesure ? | [#13903](https://github.com/jsboige/CoursIA/issues/13903) |
 
 > La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 réalise littéralement la théorie fondatrice (identité MDL #5099, convergence $\Phi/F/K$ #5090, LLM comme substrat #5102).
+
+## Approfondissements
+
+Les chemins suivants complètent l'escalier des strates sans lui substituer un ordre unique :
+
+- Les [cinq expériences de coopération et de symbolisation](#dimension-d2--coopération-signalisation-et-invention-de-symboles-cinq-expériences-ae) explorent un axe transverse, distinct de la strate 7.
+- Le [dossier des lentilles](lentilles/README.md) regroupe les carnets par instrument de lecture du substrat.
+- La [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) situe les hypothèses, contrôles et limites par question ; la [généalogie de la représentation interne](../../../docs/ict/genealogy-representation-interne.md) propose un fil diachronique complémentaire.
 
 ## Socle théorique transverse — distillation Thom 1991
 
