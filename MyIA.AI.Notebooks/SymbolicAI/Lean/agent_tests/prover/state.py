@@ -81,6 +81,11 @@ class ProofState:
     strategy: ProofStrategy = ProofStrategy.EXPLORATION
 
     discovered_lemmas: List[str] = field(default_factory=list)
+    # #32526 (pass 34 trace): {name refused by the exact oracle: nearest real
+    # names}. An admission refusal is a verdict of the session, not of one
+    # call: the verifier refuses a tactic that uses such a name before any
+    # build (workflow.VerifyExecutor). Filled by ``note_absent_lemma`` only.
+    absent_lemma_names: Dict[str, List[str]] = field(default_factory=dict)
     tactic_history: List[TacticAttempt] = field(default_factory=list)
 
     iteration: int = 0
@@ -185,6 +190,12 @@ class ProofState:
     # is successfully created. Read by workflow.py AgentExecutor to decide
     # whether to force Director invocation at iteration 4.
     _has_director: bool = False
+
+    # F7 (2026-05-15): budget du Director (nombre maximal d'appels par
+    # session). Pose par ProofWorkflowBuilder depuis le graphe, lu par les
+    # gardes de routage de AgentExecutor. Declare ici (#32761) pour que ces
+    # gardes le lisent sur l'etat sans getattr/hasattr defensifs.
+    _director_max_calls: int = 3
 
     # Feature 1: Multi-file loading. Orchestrator pre-loads sibling .lean files.
     # Agents reference files by short name (e.g. "Lemmas.lean"), never by path.
@@ -325,6 +336,28 @@ class ProofState:
         if lemma_info not in self.discovered_lemmas:
             self.discovered_lemmas.append(lemma_info)
         return lemma_id
+
+    def note_absent_lemma(self, name: str, neighbors: Optional[List[str]] = None):
+        """Retient un nom que l'oracle exact a refuse (#32526).
+
+        Seul un refus ``not_in_environment`` de ``lemma_admission`` appelle
+        cette methode : l'environnement de Lean est la source complete qui
+        autorise a dire d'un nom qu'il n'existe pas. Les voisins reels sont
+        gardes avec lui pour que le refus a la soumission les rende.
+
+        Politique de rafraichissement : un nom inconnu (ou retenu sans
+        voisin) est retenu avec les voisins du refus ; un nom deja retenu
+        voit ses voisins remplaces quand un refus ulterieur en apporte, et
+        jamais effaces par un refus qui n'en porte pas (``not known or
+        kept``). Le refus du nom, lui, n'est jamais retire.
+        """
+        name = (name or "").strip()
+        if not name:
+            return
+        kept = [item for item in (neighbors or []) if item]
+        known = self.absent_lemma_names.get(name)
+        if not known or kept:
+            self.absent_lemma_names[name] = kept
 
     def add_verification(self, attempt_id: str, success: bool, output: str,
                          errors: str, exec_time_ms: float = 0.0) -> str:
