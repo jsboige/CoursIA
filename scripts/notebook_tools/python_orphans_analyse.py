@@ -495,6 +495,16 @@ def _fichiers_atteints(imp: _Import, ancres: list[str], index: "Index",
     if imp.module:
         for fichier, paquet_cible in _cibles(imp.module, ancres, index):
             atteints.append(fichier)
+            # Un import qualifie execute les initialiseurs de ses paquets
+            # parents, contrairement a un chargement direct par chemin.
+            parent = PurePosixPath(fichier).parent
+            if fichier.endswith("/__init__.py"):
+                parent = parent.parent
+            for _ in range(len(imp.module.split(".")) - 1):
+                initialiseur = f"{parent}/__init__.py"
+                if initialiseur in index.modules:
+                    atteints.append(initialiseur)
+                parent = parent.parent
             if fichier.endswith("/__init__.py"):
                 for sous in _sous_modules(paquet_cible, imp.noms, index):
                     atteints.append(sous)

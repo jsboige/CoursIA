@@ -25,6 +25,27 @@ Exit codes:
   1  -- body fails one or both checks (missing tag, missing lane, empty body)
   2  -- caller error (no body, unreadable file)
 
+## The exemption, as a query
+
+`exemption(body, head_ref)` answers ONE question -- "does this PR leave the
+variation protocol altogether?" -- and returns the applicable code (#17713,
+#23605) or None. `check()` consumes it, and `--exempt-only` exposes it on
+the CLI:
+
+    {"exempt": true|false, "code": "#17713"|null, "reason": "<one line>"}
+
+Exit code 0 in BOTH cases: it is a question, not a gate.
+
+WHY (measured 2026-12-18): the ADVISORY job of the guard -- the one that
+posts the `variation-tag-missing` label -- reads ONLY the tag extractor. It
+never asks whether the PR is exempt at all. Five OPEN `claude/*` PRs whose
+body declares `Hors flotte` therefore carried `variation-tag-missing`
+although the BLOCKING half exempts them (`--head-ref` -> `required_pass:
+true`): the two halves of the same guard disagree on the same body. The rule
+must be read in ONE place; this CLI is that place, and the advisory job has
+to call it. The wiring is a follow-up -- the live advisory job is the
+"Grain tag advisory" block of `.github/workflows/always-on-guards.yml`.
+
 ## Design rules that matter
 
 1. **The blocking decision is a one-line guard**: `present AND lane`. Nothing
@@ -94,6 +115,48 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import grain_tag as gt  # noqa: E402
 
 
+def exemption(body: str | None, head_ref: str | None = None) -> dict | None:
+    """L'exemption applicable au PR, ou None quand aucune ne s'applique.
+
+    Deux exemptions, deux codes, UNE seule source de regle :
+
+    - **#17713** -- session cloud du mainteneur : la tete de branche commence
+      par ``claude/`` ET le body declare ``Hors flotte``. Les DEUX conditions
+      sont requises : un simple renommage de branche ne suffit pas, et un
+      marqueur ``Hors flotte`` sans prefixe ``claude/`` n'exempte pas non
+      plus (cf. acceptance #17713 point 1) -- une lane de la flotte ne peut
+      pas sortir du protocole en usurpant le marqueur.
+    - **#23605** -- PR de TP relayee par l'enseignant : le relais part d'une
+      branche de l'enseignant (pas de prefixe contraignable), donc
+      l'exemption tient sur la declaration explicite du corps seule
+      (option 1 de l'issue, tranchee au dispatch cclin2). Avant elle, toute
+      PR de TP relayee echouait l'organe PAR CONSTRUCTION, quel que soit son
+      contenu (mesure #22969, job 122392394402). Les variantes accentuees/non
+      accentuees et genrees sont couvertes (``TP relayee``, ``TP relaye``).
+
+    Renvoi : l'advisory job du garde variation-tag pose aujourd'hui
+    ``variation-tag-missing`` sur des PR exemptes parce qu'il ne consulte
+    QUE l'extracteur de tag -- il n'a jamais pose la question de
+    l'exemption (mesure c0426 du 2026-12-18 : 5 PRs ouvertes `claude/*`
+    portant `Hors flotte` portent le label a tort). Interroger cette
+    fonction -- ou son equivalent CLI ``--exempt-only`` -- ferme la
+    divergence ; la regle ne doit pas vivre a deux endroits.
+    """
+    if not body:
+        return None
+    if head_ref and head_ref.startswith("claude/") and "Hors flotte" in body:
+        return {
+            "code": "#17713",
+            "reason": "exempt by #17713 (claude/* + 'Hors flotte' in body)",
+        }
+    if re.search(r"TP\s+relay[eé]", body):
+        return {
+            "code": "#23605",
+            "reason": "exempt by #23605 ('TP relayée' declared in body)",
+        }
+    return None
+
+
 def check(body: str | None, head_ref: str | None = None) -> dict:
     """Return the blocking verdict for a PR body.
 
@@ -123,36 +186,13 @@ def check(body: str | None, head_ref: str | None = None) -> dict:
             "lane": None,
         }
 
-    # #17713 -- exemption : session cloud du mainteneur (branche `claude/*`).
-    # Les deux conditions doivent etre reunies : un simple renommage de
-    # branche ne suffit pas, et un marqueur `Hors flotte` sans prefixe
-    # `claude/` n'exempte pas non plus (cf acceptance #17713 point 1).
-    if (
-        head_ref
-        and head_ref.startswith("claude/")
-        and "Hors flotte" in body
-    ):
+    # Exemptions (#17713, #23605) -- la regle vit dans `exemption()`, une
+    # seule fois pour la moitie bloquante ET pour l'advisory job.
+    exc = exemption(body, head_ref)
+    if exc is not None:
         return {
             "required_pass": True,
-            "reason": "exempt by #17713 (claude/* + 'Hors flotte' in body)",
-            "tier": None,
-            "genre": None,
-            "lane": None,
-        }
-
-    # #23605 -- exemption : PR de TP relayee par l'enseignant.
-    # Le relais part d'une branche de l'enseignant (pas de prefixe
-    # contraignable), donc l'exemption tient sur la declaration explicite
-    # du corps seule (option 1 de l'issue, tranchee au dispatch c2772) :
-    # avant elle, toute PR de TP relayee echouait l'organe PAR CONSTRUCTION,
-    # quel que soit son contenu (mesure #22969, job 122392394402 -- un body
-    # qui declarait pourtant la convention en prose). Les variantes
-    # accentuees/non accentuees et genrees sont couvertes (`TP relayée`,
-    # `TP relayee`, `TP relayé`, `TP relaye`).
-    if re.search(r"TP\s+relay[eé]", body):
-        return {
-            "required_pass": True,
-            "reason": "exempt by #23605 ('TP relayée' declared in body)",
+            "reason": exc["reason"],
             "tier": None,
             "genre": None,
             "lane": None,
@@ -204,6 +244,14 @@ def main(argv: list[str] | None = None) -> int:
         "'claude/' and the body declares 'Hors flotte', the Grain-tag "
         "requirement is waived (#17713).",
     )
+    p.add_argument(
+        "--exempt-only",
+        action="store_true",
+        help="answer ONLY the exemption question instead of the blocking "
+             "verdict: prints {\"exempt\": bool, \"code\": \"#17713\"|null, "
+             "\"reason\": str}. Exit 0 in BOTH cases -- it is a question, not a "
+             "gate; the caller reads `exempt`.",
+    )
     args = p.parse_args(argv)
 
     if args.body_file:
@@ -226,6 +274,15 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     else:
         body = sys.stdin.read()
+
+    if args.exempt_only:
+        exc = exemption(body, head_ref=args.head_ref)
+        print(json.dumps({
+            "exempt": exc is not None,
+            "code": exc["code"] if exc else None,
+            "reason": exc["reason"] if exc else "no exemption applies",
+        }))
+        return 0
 
     verdict = check(body, head_ref=args.head_ref)
     print(json.dumps(verdict))
