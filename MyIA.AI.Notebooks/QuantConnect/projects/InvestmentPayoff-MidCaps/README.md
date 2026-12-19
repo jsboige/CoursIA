@@ -98,7 +98,7 @@ D'où les suites prévues au protocole :
 2. sans les cinq plus gros contributeurs ;
 3. confrontation à la valorisation et au momentum des voisins, pour vérifier que le signal n'est pas un facteur connu déguisé.
 
-Les suites 1 et 2 sont faites : voir la section suivante. La troisième reste ouverte.
+Les trois suites sont faites, ainsi qu'une quatrième ajoutée ensuite dans l'issue #32901 : voir les deux sections suivantes.
 
 ## Suites 1 et 2 : coûts et concentration (QC Cloud, 18/12/2026)
 
@@ -157,23 +157,80 @@ Deux précautions de lecture :
 
 ### Ce que les deux suites changent
 
-Le signal **résiste aux coûts**, mais **pas à la perte de ses gagnants**. Il ne s'agit donc pas d'une stratégie à suivre seule. C'est plutôt un filtre qui concentre le portefeuille sur des entreprises dont l'investissement commence à payer, et une partie de ces paris rapporte beaucoup. Avant d'aller plus loin, deux questions restent ouvertes :
+Le signal **résiste aux coûts**, mais **pas à la perte de ses gagnants**. Il ne s'agit donc pas d'une stratégie à suivre seule. C'est plutôt un filtre qui concentre le portefeuille sur des entreprises dont l'investissement commence à payer, et une partie de ces paris rapporte beaucoup. Deux questions restaient alors ouvertes ; les suites 3 et 4 y répondent dans la section suivante :
 
 - **la suite 3**, prévue au protocole : le signal n'est-il pas un facteur connu, valorisation ou momentum, déguisé ?
-- **la diversification** : un bras élargi (seuils plus souples, davantage de titres par trimestre) garde-t-il l'avance ? Cette question n'était pas pré-inscrite. Elle devra l'être avant tout calcul.
+- **la diversification** : un bras élargi (seuils plus souples, davantage de titres par trimestre) garde-t-il l'avance ? Cette question n'était pas pré-inscrite en #32897 ; elle l'a été dans l'issue #32901, avant tout calcul (suite 4).
 
-### Suites 3 et 4 (#32901) : les bras sont écrits, les mesures restent à faire
+## Suites 3 et 4 : facteurs connus et diversification (QC Cloud, 19/12/2026)
 
-Le protocole et la règle de verdict sont pré-inscrits dans l'issue #32901 **avant tout calcul** ; ce code les applique, sans résultat à ce stade :
+Le protocole et la règle de verdict ont été pré-inscrits dans l'issue #32901 **avant tout calcul**. La règle est celle des suites 1 et 2 (TIENT, FRAGILE, TOMBE). Les tests du module couvrent les règles ajoutées (`is_payoff_wide`, `momentum_12_1`, `top_n`, `overlap`). Dix backtests, tous issus de la même compilation, frais par défaut de LEAN.
 
-- **suite 3, les jumeaux factoriels.** Chaque trimestre, le bras jumeau prend **autant de titres** que le bras `signal`, parmi les **mêmes candidats** (industrielles moyennes dont l'historique est complet), mais classés par un facteur connu :
-  - `value` : le flux de trésorerie disponible rapporté au cours (`valuation_ratios.fcf_yield` de Morningstar), positif seulement ;
-  - `momentum` : la hausse sur douze mois **sans le dernier mois** (`momentum_12_1`, du 252ᵉ au 21ᵉ jour de bourse avant la sélection) ;
-  - `quality`, bras de lecture hors verdict : le rendement du flux du dernier exercice, le même ratio que celui du signal, mais pris seul, sans exiger de hausse.
-  Le verdict compare le signal à `value`, puis à `momentum`, en Sharpe et en CAGR dans les deux fenêtres (TIENT, FRAGILE, TOMBE), et retient le moins bon des deux. L'algorithme publie aussi le **recouvrement** moyen, la part des titres du signal que le jumeau choisit aussi, à titre descriptif ;
-- **suite 4, le bras élargi `wide`.** Il garde les règles du signal sauf une : l'exercice intermédiaire n'est plus exigé. Il suffit que le dernier exercice batte celui d'il y a deux ans en ventes et en rendement du flux, sans hausse du levier. Tout titre du signal entre donc aussi dans `wide`. L'algorithme publie l'**effectif** moyen du portefeuille, pour vérifier que l'élargissement diversifie vraiment. Trois étapes : `wide` contre les pairs (4a), puis sans ses cinq plus gros contributeurs (4b), puis sous le stress de la suite 1 si 4a et 4b tiennent (4c).
+### Suite 3 : le signal contre la valorisation et le momentum
 
-Les tests du module couvrent ces règles (`is_payoff_wide`, `momentum_12_1`, `top_n`, `overlap`). Les backtests ne sont pas encore lancés.
+Chaque trimestre, un bras « jumeau » prend **autant de titres** que le bras `signal`, parmi les **mêmes candidats** (industrielles moyennes dont l'historique est complet), mais les classe selon un facteur connu :
+
+- `value` : le flux de trésorerie disponible rapporté au cours (`valuation_ratios.fcf_yield` de Morningstar), positif seulement ;
+- `momentum` : la hausse sur douze mois **sans le dernier mois** (`momentum_12_1`, du 252ᵉ au 21ᵉ jour de bourse avant la sélection) ;
+- `quality`, bras de lecture **hors verdict** : le rendement du flux du dernier exercice, le même ratio que celui du signal, mais pris seul, sans exiger de hausse.
+
+Le signal est comparé à `value`, puis à `momentum`. Il **tient** s'il devance le jumeau en Sharpe **et** en CAGR dans les deux fenêtres. Il est **fragile** s'il ne le devance que dans une seule, et il **tombe** s'il ne le devance dans aucune. Le verdict de la suite est le moins bon des deux. Le **recouvrement** est la part moyenne des titres du signal que le jumeau choisit aussi : il est donné à titre descriptif.
+
+| Fenêtre | Bras | Sharpe | CAGR | Drawdown max | Recouvrement avec le signal | Backtest |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 2012-2018 | **`signal`** | **0,666** | **14,8 %** | 33,1 % | — | tableau des résultats |
+| F1 2012-2018 | `value` | 0,439 | 10,4 % | 35,4 % | 5 % | `c874d526b485ba6bf52ad04b8d4a4983` |
+| F1 2012-2018 | `momentum` | 0,336 | 8,0 % | 31,0 % | 7 % | `88c3fadaa027f970397e3a866c73faab` |
+| F1 2012-2018 | `quality` (hors verdict) | 0,684 | 14,1 % | 29,6 % | 23 % | `650eef10b0f05745ed49a3edec6e4acb` |
+| F2 2019-2026 | **`signal`** | **0,693** | **23,9 %** | 43,8 % | — | tableau des résultats |
+| F2 2019-2026 | `value` | 0,426 | 15,0 % | 49,6 % | 10,5 % | `a302cde740dcf72e35f4b3cc0affbcf6` |
+| F2 2019-2026 | `momentum` | 0,728 | 30,6 % | 48,1 % | 7 % | `bb57bdca1090e16b68ab06d4d6145225` |
+| F2 2019-2026 | `quality` (hors verdict) | 0,369 | 12,5 % | 35,8 % | 17 % | `bf4d5a09a093cca7e7a7d85674c34db2` |
+
+- **Contre `value` : TIENT.** Le signal devance la valorisation dans les deux fenêtres, en Sharpe comme en CAGR.
+- **Contre `momentum` : FRAGILE.** Le signal devance le momentum en F1. En F2, le momentum fait mieux, en Sharpe (0,728 contre 0,693) comme en CAGR (30,6 % contre 23,9 %).
+
+**Verdict de la suite 3 : FRAGILE.** Dans l'une des deux fenêtres, un facteur connu qui ne lit rien de l'investissement fait aussi bien que le signal, à nombre de titres égal.
+
+Trois lectures :
+
+- **Le signal n'est pas un momentum déguisé.** Les deux portefeuilles ne partagent que 7 % de leurs titres en moyenne. En F2, les cinq plus gros contributeurs du momentum (PL, IESC, AGX, POWL, TPC) n'ont aucun nom en commun avec ceux du signal (BE, STRL, KTOS, HEES, GSL). Le momentum gagne sur d'autres entreprises.
+- **Le momentum change beaucoup d'une fenêtre à l'autre** : Sharpe 0,336 en F1, 0,728 en F2. En F1, ses cinq premiers contributeurs portent 88 % de son gain.
+- **`quality` fait jeu égal avec le signal en F1, puis décroche en F2.** Le rendement du flux pris seul fait un peu mieux en Sharpe en F1 (0,684 contre 0,666), un peu moins bien en CAGR (14,1 % contre 14,8 %). En F2, il tombe à 0,369. C'est donc en F2 que l'exigence d'une hausse fait la différence.
+
+### Suite 4 : un portefeuille élargi, `wide`
+
+Le bras `wide` garde les règles du signal sauf une : l'exercice intermédiaire n'est plus exigé. Il suffit que le dernier exercice batte celui d'il y a deux ans en ventes et en rendement du flux, sans hausse du levier. Tout titre du signal entre donc aussi dans `wide`. Trois étapes étaient prévues : `wide` contre les pairs (4a), puis sans ses cinq plus gros contributeurs (4b), puis sous le stress de la suite 1, mais seulement si 4a et 4b tiennent (4c).
+
+Les titres retirés en 4b sont les cinq plus gros contributeurs de `wide` relevés en 4a : NSP, ODFL, JBLU, TREX et AAON en F1 ; BE, STRL, IESC, KTOS et MATX en F2. Dans le tableau, la dernière colonne donne la part du gain portée par les cinq premiers contributeurs **du bras lui-même**. Pour les lignes « sans les cinq », ce sont donc les cinq suivants.
+
+| Fenêtre | Bras | Sharpe | CAGR | Drawdown max | Effectif moyen (min-max) | Part des cinq premiers | Backtest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 2012-2018 | `peers` (base) | 0,543 | 11,2 % | 25,4 % | 231 (198-249) | — | tableau des résultats |
+| F1 2012-2018 | `wide` (4a) | 0,535 | 11,4 % | 30,6 % | 30,5 (19-39) | 36 % | `7ef7bf75fe0d182493340ab623fdc5cb` |
+| F1 2012-2018 | `wide` sans les cinq (4b) | 0,418 | 9,0 % | 32,4 % | 27,2 (18-37) | 38 % | `069f37270ce048960273e666b07e2e5a` |
+| F2 2019-2026 | `peers` (base) | 0,572 | 18,2 % | 43,1 % | 228 (200-248) | — | tableau des résultats |
+| F2 2019-2026 | `wide` (4a) | 0,679 | 22,6 % | 43,3 % | 31,3 (15-56) | 39 % | `e6f0985a73bf91a3a8c1b373b2d6bdd9` |
+| F2 2019-2026 | `wide` sans les cinq (4b) | 0,519 | 17,2 % | 43,6 % | 29,7 (14-53) | 28 % | `3bc3170dd314c4659bfeb14f9abbabfa` |
+
+- **4a : FRAGILE.** En F2, `wide` devance les pairs en Sharpe et en CAGR. En F1, il les devance de peu en CAGR (11,4 % contre 11,2 %), mais pas en Sharpe (0,535 contre 0,543).
+- **4b : TOMBE.** Sans ses cinq plus gros contributeurs, `wide` passe derrière les pairs dans les deux fenêtres, en Sharpe comme en CAGR.
+- **4c n'est pas lancé**, puisque le protocole le réservait au cas où 4a et 4b tiennent.
+
+L'élargissement diversifie bien le portefeuille. L'effectif passe d'environ 14 titres à environ 30, et la part des cinq premiers contributeurs baisse : de 57 % à 36 % en F1, de 64 % à 39 % en F2. Mais l'avance ne devient pas plus solide pour autant : comme celle du signal, elle disparaît sans ses gagnants. Exiger l'exercice intermédiaire n'était pas un détail. Sans cette exigence, le portefeuille perd presque toute son avance en F1 (3,4 des 3,6 points de CAGR que le signal avait sur les pairs), et moins en F2 (1,3 des 5,7 points).
+
+### Bilan des quatre suites
+
+| Suite | Question | Verdict |
+| --- | --- | --- |
+| 1 | L'avance résiste-t-elle aux coûts ? | TIENT |
+| 2 | Survit-elle sans ses cinq meilleurs titres ? | TOMBE |
+| 3 | Un facteur connu fait-il aussi bien, à nombre de titres égal ? | FRAGILE (contre `value` : TIENT ; contre `momentum` : FRAGILE) |
+| 4 | Un portefeuille élargi garde-t-il l'avance ? | 4a FRAGILE, 4b TOMBE, 4c non lancé |
+
+Le signal ne se ramène ni à la valorisation ni au momentum : il partage avec eux entre 5 et 10,5 % de ses titres. Mais son avance repose sur une poignée de gagnants, et l'élargir ne la rend pas plus solide. **Ce n'est pas une stratégie à suivre seule.** Au mieux, c'est un filtre qui oriente vers des entreprises dont l'investissement commence à payer. Pour le cours, le projet montre une démarche complète : un signal fondamental prometteur au premier backtest, puis passé au crible de quatre suites pré-inscrites qui en mesurent les limites.
+
+Une question reste ouverte. Elle **n'a pas été pré-inscrite** et ne compte donc dans aucun verdict. Le signal et le momentum choisissent des titres différents, et chacun devance l'autre dans une fenêtre différente : le signal en F1, le momentum en F2. Un portefeuille qui combinerait les deux serait-il plus régulier que chacun pris seul ? Ce test devra être pré-inscrit avant tout calcul.
 
 ## Écart au protocole
 
@@ -182,6 +239,6 @@ Le protocole prévoyait des ordres à l'ouverture suivant la sélection. L'algor
 ## Limites, à garder en tête
 
 - **Données américaines seulement.** L'idée vise des industrielles moyennes du monde entier. Les fondamentaux de QuantConnect ne couvrent que les actions américaines : ce projet est un **témoin**, pas la version mondiale.
-- **Deux fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les deux premiers tests sont faits : le signal tient aux coûts, mais pas sans ses gagnants. Reste la comparaison avec la valorisation et le momentum des voisins.
+- **Deux fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les quatre suites sont faites : le signal tient aux coûts, mais pas sans ses gagnants ; il devance la valorisation, mais pas le momentum dans les deux fenêtres ; l'élargir ne rend pas son avance plus solide.
 - **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur quinze ans.
 - **Champs non renseignés.** Une dette, une variation de besoin en fonds de roulement ou des investissements non renseignés valent zéro, ce qui peut flatter un titre mal couvert par Morningstar.
