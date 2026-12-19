@@ -705,7 +705,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
-      "axiom-declarations": "DifferentialGeometry.Topology.poincare_conjecture",
+      "axiom-declarations": "DifferentialGeometry.Topology.poincare_conjecture,DifferentialGeometry.Topology.PiecewiseLinear.exists_isManifold_three,DifferentialGeometry.PDE.RicciFlow.HamiltonPositiveRicci.exists_hamilton_finite_time_flow_on_closed_open,DifferentialGeometry.PDE.RicciFlow.Surgery.Topology.exists_poincare_controlled_extinction,DifferentialGeometry.PDE.RicciFlow.Surgery.Topology.smoothPoincareConjecture_holds",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean",
