@@ -1108,7 +1108,7 @@ def delta_mention_findings(
 
 def _git(repo_root: Path, args: list[str]) -> tuple[int, str, str]:
     proc = subprocess.run(
-        ["git", "-C", str(repo_root)] + args,
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root)] + args,
         capture_output=True,
         text=True,
         encoding="utf-8",
