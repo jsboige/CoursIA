@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 57
-breakdown: root=57
-maturity: BETA=57
+pedagogical_count: 60
+breakdown: root=60
+maturity: BETA=60
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
@@ -178,6 +178,10 @@ Ces choix se retrouvent dans l'ordonnancement et l'allocation sous contraintes, 
 ### Comparaison statistique en C#
 
 [Sudoku-18b — Comparaison statistique en C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb). Les solveurs et le bootstrap sont natifs C# ; Python.NET donne accès aux tests de référence SciPy et à l'oracle Holm de statsmodels. L'environnement Python doit fournir NumPy, SciPy et statsmodels ; `PYTHONNET_PYDLL` désigne sa bibliothèque partagée, avec `PYTHONHOME` et `PYTHONPATH` si nécessaire.
+
+### Comparaison statistique en Rust
+
+[Sudoku-18b — Comparaison statistique en Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb) et la [version C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb). Les solveurs, le bootstrap et le test apparié de Wilcoxon sont réimplémentés à la main ; le noyau `rust` fournit le langage, `rand_chacha` les tirages aléatoires et `plotters` les figures. Le protocole est le même des trois côtés — huit puzzles, quinze répétitions agrégées, intervalle bootstrap, Wilcoxon apparié, taille d'effet, correction de Bonferroni — mais les moteurs aléatoires diffèrent (NumPy, RNG .NET, ChaCha8) : les grilles réellement mesurées ne sont pas les mêmes, donc les temps réalisés ne sont pas supposés identiques. Ce qui coïncide est le protocole et le verdict statistique, et l'organe [`scripts/notebook_tools/check_rust_conformance.py`](../../scripts/notebook_tools/check_rust_conformance.py) le vérifie mesure par mesure sur les sorties committées.
 
 ## Installation — pratique, tous niveaux
 

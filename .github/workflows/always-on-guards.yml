@@ -1286,6 +1286,82 @@ jobs:
           echo "::error::Organe inutilisable (rc=$RC) -- instrument casse, PAS un constat de paire : base ou tete illisible. Ne pas acquitter ce rouge comme une offense de la PR."
           exit 1
 
+      # #31335 : une citation peut casser même si seule sa cible a été déplacée.
+      # #31710 : les deux sorties de l'organe sont distinguées, comme le
+      # voisin `pair_count` (lignes 1278-1287) :
+      #   rc=0 -- aucune citation cassée nouvelle ;
+      #   rc=1 -- une citation cassée nouvelle ; les jetons sont nommés
+      #           (source:ligne [surface] cible) en annotation `::error::` ;
+      #   rc=2 -- l'instrument n'a rien lu (base ou tête illisible) : PAS une
+      #           offense de la PR, mais un rouge muet, qui est pire.
+      # timeout : deux plafonds, deux rôles.
+      #   1. le PLAFOND INTERNE (`timeout 540`) borne la branche coûteuse et
+      #      rend un rc LISIBLE (124) -- l'agregat le voit en `failure` ;
+      #   2. le `timeout-minutes` du step est le filet de sécurité.
+      # Pourquoi le plafond interne est nécessaire : un step tué par
+      # `timeout-minutes` rend `outcome=cancelled`, et l'agregat ne lit que
+      # `failure` (ligne `check cited_paths`) -- le job resterait VERT et
+      # MUET, ce qui est pire qu'un rouge. Avec le plafond interne, le
+      # dépassement est un rc 124 nommé, donc un rouge qui dit pourquoi.
+      # La branche coûteuse est le `git grep` de `_referents` sur les six
+      # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
+      # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
+      # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
+      # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
+      # (100 noms : 52,7 s ; 300 noms : 105,6 s).
+      # 540 s (9 min) reste sous le plafond du step (20 min) et sous celui du
+      # job (25 min) : le filet de sécurité ne déclenche jamais avant le
+      # plafond interne, donc le rouge nommé est toujours celui du step.
+      # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
+      # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
+      # incomplète », jamais en vert muet.
+      - name: "Chemins cités (diff de PR)"
+        id: cited_paths
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          timeout --kill-after=30 540 \
+            python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA" \
+            > /tmp/cited_paths.out 2>/tmp/cited_paths.err && RC=0 || RC=$?
+
+          if [ -s /tmp/cited_paths.err ]; then
+            echo "--- helper stderr ---"
+            cat /tmp/cited_paths.err
+          fi
+          echo "--- verdict ---"
+          cat /tmp/cited_paths.out 2>/dev/null || true
+
+          if [ "$RC" -eq 0 ]; then
+            echo "Aucune citation cassée nouvelle -- organe vert."
+            exit 0
+          fi
+          if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
+            echo "::error::Organe interrompu par son plafond interne (540 s, rc=$RC) -- la branche coûteuse n'a pas abouti. PAS un constat de citation : la mesure est INCOMPLETE, le verdict sur les chemins cités est inconnu."
+            exit 1
+          fi
+          if [ "$RC" -eq 1 ]; then
+            echo "::error::Citation de chemin cassée (nouvelle, hors baseline). Les jetons sont nommés ci-dessous : source:ligne [surface] cible."
+            NB=$(grep -cE '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out || true)
+            NB=${NB:-0}
+            grep -E '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out | head -20 | while IFS= read -r ligne; do
+              corps="${ligne#  }"
+              src="${corps%%:*}"
+              num="${corps#*:}"
+              num="${num%% *}"
+              echo "::error file=${src},line=${num}::citation cassée -- ${corps}"
+            done
+            if [ "$NB" -gt 20 ]; then
+              echo "::error::${NB} jetons cassés au total ; 20 sont annotés ci-dessus (la liste complète est dans le log de l'étape)."
+            fi
+            exit 1
+          fi
+          echo "::error::Organe inutilisable (rc=$RC) -- instrument cassé, PAS un constat de citation : base ou tête illisible. Ne pas acquitter ce rouge comme une offense de la PR."
+          exit 1
+
       # #15890 :: results artifact weight -- BLOQUANT sur les artefacts
       # NOUVEAUX. 7,43 Mo de JSON de resultats sont entres sur main
       # (m16_har_asymmetric_debiased_7asset.json), 40x le plus gros
@@ -1614,6 +1690,7 @@ jobs:
           check identity     "${{ steps.identity.outcome }}"
           check hot_subset   "${{ steps.hot_subset.outcome }}"
           check pair_count_declared "${{ steps.pair_count_declared.outcome }}"
+          check cited_paths "${{ steps.cited_paths.outcome }}"
           check results_weight "${{ steps.results_weight.outcome }}"
           check grothendieck_umbrella "${{ steps.grothendieck_umbrella.outcome }}"
           check secret_paths_ignored "${{ steps.secret_paths_ignored.outcome }}"
