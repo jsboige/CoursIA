@@ -1,0 +1,18 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 13c979712076c41dba72a3c2ce159accd3d7748e
+csharp_sha: 399f95d71e82ff2c26841bff2c15ed9af1873251
+content_python_sha: 6255eb0332357dfe5e370cc6cae13e727c660497167095d7f1a3add884c43613
+content_csharp_sha: 529c5314f1f9939be42f5aa06350aae9b4610021f6524fd062c64981b9e9c3c7
+reason: Au §5 du dilemme du voyageur, une plage d’annonces élevées reçoit une masse
+  totale ε, répartie uniformément de 50 à 100. Les trois éditions sélectionnent 2
+  aux points 1 % et 2 %, puis 96 à 3 %, 5 %, 20 % et 50 %. Les annonces 96 et 97 procurent
+  alors le même gain. Une vérification rationnelle sur les 99 actions donne 2 + 2ε
+  pour le plancher et (3731/51)ε pour la meilleure annonce supérieure. À ε = 102/3629,
+  les actions 2, 96 et 97 ont exactement le même gain. Les témoins des trois noyaux
+  retrouvent les trois ensembles de maxima sous le seuil, au seuil et au-dessus. L’exercice
+  conserve le calcul à réaliser et distingue le point d’indifférence des valeurs où
+  le plancher est strictement dépassé. Le registre différentiel contrôle les ensembles
+  entiers à 2 % et 3 %. Les témoins en fractions de la sous-cotation demeurent propres
+  à Python et à Rust, tandis que C# tabule les paiements avec la BCL.
+audit_kind: manual
