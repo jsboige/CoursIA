@@ -74,7 +74,7 @@ lake build Finiteness
 
 ## Pedagogical notebook
 
-[`Lean-14-Finiteness-Derivatives.ipynb`](../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 — full pedagogical presentation and bridge to the Conway Epic #2162.
 
 ## See also
@@ -116,5 +116,5 @@ Conway** (Perl regex) ≠ **John Horton Conway** (Game of Life).
 ### Where to go next
 
 - **Depth**: the complete constructive proof in the cited upstream repository.
-- **Pedagogy**: the `Lean-14-Finiteness-Derivatives.ipynb` notebook.
+- **Pedagogy**: the `Lean-14-Finiteness-Derivatives-Lean-Python.ipynb` notebook.
 - **Related Epics**: #2978 (Sudoku as a symbolic regex), #2162 (Conway).

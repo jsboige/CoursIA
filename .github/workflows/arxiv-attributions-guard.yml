@@ -53,7 +53,7 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/research_l4_decision_transformer.ipynb'
       - 'MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb'
   schedule:
     - cron: '47 03 * * *'
   workflow_dispatch:

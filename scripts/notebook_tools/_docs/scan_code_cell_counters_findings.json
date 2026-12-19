@@ -35,14 +35,14 @@
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Lean-10-LeanDojo.ipynb",
+    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Lean-10-LeanDojo-Lean-Python.ipynb",
     "cell_index": 6,
     "line_no": 6,
     "text": "# NOTE: Tous les repos Lean 4 incluent ~1500 fichiers de la stdlib.",
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\JeuDeLaVie\\GOL-02-Golly.ipynb",
+    "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\JeuDeLaVie\\GOL-02-Golly-Python.ipynb",
     "cell_index": 25,
     "line_no": 37,
     "text": "# Temps par generation ~ O(W x H) : pour le gun (50x120=6000 cells), 1000 gens a pris gun_time",

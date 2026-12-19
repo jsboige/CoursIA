@@ -1,0 +1,21 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 31cc4025e2f655b62e434e4c2e13fe774e930446
+csharp_sha: 13f5134a4bbab0182eae833af81a1d42b95cccce
+content_python_sha: 62b3d22f86924d6433224fee0e0c85230c931d83cbf4d99c79d2d4c292fa58b1
+content_csharp_sha: edc72b7131a7553e10674f731aa821caf12e46cd89ae893f3eef7d5190dba8a9
+reason: 'Fusion de origin/main bd7dbfef73 dans feature/31803-canon (PR #32019) : sur
+  l''arbre fusionne le cote C# porte a la fois le strip output-only de main (entree
+  0007, banniere de decouverte .NET retiree de la cellule 3) et la ligne de la branche
+  (entree 0006, renvoi canonique de la cellule 1 vers Lean-10-LeanDojo-Lean-Python.ipynb),
+  donc le blob 13f5134a n''est ni celui de 0006 ni celui de 0007. Variation mesuree
+  non-structurel (les deux cotes ont bouge depuis 0007). Audit firsthand des deux
+  cotes sur l''arbre fusionne : Python 29 cellules (14 code, 15 markdown), blob 31cc4025
+  identique a la tete de la PR et a l''entree 0006, main n''a pas touche ce cote ;
+  C# 26 cellules (10 code, 16 markdown), une ligne de markdown differe de main (cellule
+  1) et seule la sortie de la cellule 3 differe de la tete de la PR (display_data
+  text/html de decouverte .NET retiree par main, les 3 flux stdout sont identiques)
+  ; sources des cellules code byte-identiques entre base 760f0e7aa5, tete de la PR,
+  main et arbre fusionne ; 0 erreur, 0 execution_count nul. Aucune cellule de code
+  ne change depuis les attestations 0006 et 0007.'
+audit_kind: manual

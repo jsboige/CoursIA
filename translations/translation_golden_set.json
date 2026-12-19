@@ -2087,8 +2087,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb",
    "sha1_fr": "311bdefc699217961b77f858461a51e78583ca81",
    "sha1_en": "750c3da001060e714ad7019b011c1a27f68ad4e0",
    "sources_sha1_fr": "e15d350f69cbf333a0e9e929e0121c03955aed64",
@@ -2096,8 +2096,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique.ipynb",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
    "sha1_fr": "23f22fd5617b68fd5015962bbb07d746cb612585",
    "sha1_en": "68b6dfeb1cd5e0f1b1dd196a0e5b5bcb32ff0801",
    "sources_sha1_fr": "5843d0aabae4d636a61aa806e8bb479b639dee2b",
@@ -2114,8 +2114,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
    "sha1_fr": "a489e523bb2eadd7d2da2ebc719add1c442f69df",
    "sha1_en": "59b89778825b877466b0d04e602ac4deeccb93ca",
    "sources_sha1_fr": "c3e18c351475e7f1e9de56996007679e219f1ee2",

@@ -99,7 +99,7 @@ ouverte et déclarée.
 8. **Limites** : les trois lignes « non établi / faux » de la table de statut.
 9. **Raccord au corpus** : quatrième module de la série CHSH de `conway_lean`
    (avec `CHSH`, `CHSHRandomized`, `CHSHQuantum`) ; renvois côté notebooks :
-   `Lean-13b-CHSH-Tsirelson-Native` (exécution native de la série sous kernel
+   `Lean-13b-CHSH-Tsirelson-Lean` (exécution native de la série sous kernel
    `lean4-wsl-conway` — une tranche future peut y exécuter les énoncés du
    présent module), `Lean-13-Kochen-Specker`,
    `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python`.

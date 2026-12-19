@@ -83,7 +83,7 @@ conclusion as the FWT, obtained without any coloring.
    bound (see `Conway.CHSHRandomized` for the classical probabilistic
    envelope).
 9. **Corpus connection**: consumed by the notebook
-   `Lean-13d-CHSH-Indeterminisme-Native.ipynb` (cross bridge with
+   `Lean-13d-CHSH-Indeterminisme-Lean.ipynb` (cross bridge with
    `Lean-13e`), prolongation of the 13b/13c series; prerequisites: CHSH
    score and classical frontier (`Lean-13b`).
 10. **Transmission**: native notebook with a computed witness,

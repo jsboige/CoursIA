@@ -1,4 +1,4 @@
-# Conformité différentielle de ANALYSE-08-Ramsey-VdW (portage Rust nb_coder).
+# Conformité différentielle de ANALYSE-08-Ramsey-VdW-Python (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -9,9 +9,9 @@
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
-- name: "ANALYSE-08-Ramsey-VdW"
+- name: "ANALYSE-08-Ramsey-VdW-Python"
   family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW.ipynb
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb
   measures:
     - id: c3_text

@@ -1,0 +1,14 @@
+date: '2026-12-15'
+by: myia-po-2026:CoursIA
+python_sha: 17679d5436cae7b6d215bf6185d03c335fbf3f5f
+csharp_sha: 050918a82d93d45754b5ea0e2e6264e3956dd877
+content_python_sha: 8de0c5f76386d0240e88f601ed106e6f125aa8c25d01de8f9fb4f1218f2ca465
+content_csharp_sha: afcc04ca2cb80af613a68b148805ff4fffbe635bed8deaa6458513a900381b2d
+reason: 'Rescellee sur l''arbre de fusion apres fusion d''origin/main (a2fa4a34a4,
+  PR #32003) dans la PR #32019 : main a renomme le jumeau Python en -Python, deplace
+  la paire vers decpymc-08-actuariat-capstone-python-c et re-excute le capstone ;
+  la branche n''apporte qu''une ligne par cote (cellule 0, renvoi canonique Lean-37-Capstone-Serre100-Python.ipynb,
+  ligne byte-identique des deux cotes). Audit firsthand sur l''arbre fusionne : 19
+  cellules par cote (5 code, 14 markdown), meme sequence de types, 0 erreur, 0 execution_count
+  nul.'
+audit_kind: measured

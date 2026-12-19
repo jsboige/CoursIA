@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Update Lean-10-LeanDojo.ipynb content and references in other notebooks
+Update Lean-10-LeanDojo-Lean-Python.ipynb content and references in other notebooks
 """
 
 import json
@@ -67,7 +67,7 @@ def update_lean9_navigation(nb: Dict[str, Any]) -> int:
         # Update navigation to point to Lean-10-LeanDojo
         new_source = source.replace(
             '[Lean-10-Advanced →](Lean-10-Advanced.ipynb)',
-            '[Lean-10-LeanDojo →](Lean-10-LeanDojo.ipynb)'
+            '[Lean-10-LeanDojo →](Lean-10-LeanDojo-Lean-Python.ipynb)'
         )
         new_source = new_source.replace(
             'Lean-10-Advanced',
@@ -101,7 +101,7 @@ def update_lean9_navigation(nb: Dict[str, Any]) -> int:
 def main():
     """Main execution"""
     notebook_dir = Path(__file__).parent
-    lean10_path = notebook_dir / 'Lean-10-LeanDojo.ipynb'
+    lean10_path = notebook_dir / 'Lean-10-LeanDojo-Lean-Python.ipynb'
     lean9_path = notebook_dir / 'Lean-9-SK-Multi-Agents.ipynb'
 
     print("=" * 80)

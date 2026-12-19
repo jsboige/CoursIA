@@ -82,8 +82,8 @@ RECENT = "2026-11-29T08:00:00+00:00"
 
 @pytest.mark.parametrize("nom,attendu", [
     ("Lean-13-Kochen-Specker.ipynb", "Lean-13"),
-    ("Lean-13b-CHSH-Tsirelson-Native.ipynb", "Lean-13"),
-    ("Lean-13c-CHSH-Landau-Saturation.ipynb", "Lean-13"),
+    ("Lean-13b-CHSH-Tsirelson-Lean.ipynb", "Lean-13"),
+    ("Lean-13c-CHSH-Landau-Saturation-Lean.ipynb", "Lean-13"),
     ("Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb", "Lean-13"),
     ("ICT-08-ValenceFieldsAndAnimats-Python.ipynb", "ICT-08"),
     ("ICT-08b-LearnedValence-Python.ipynb", "ICT-08"),

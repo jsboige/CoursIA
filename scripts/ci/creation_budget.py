@@ -455,7 +455,7 @@ def absent_notebooks(text: str, catalog: NotebookCatalog) -> list[str]:
 
     La correspondance est **approximative** (`-Python`, `-en`, `-CSharp`...) :
     c'est ce qui empeche un audit de citer `Serre100/08-serre-dans-mathlib
-    .ipynb` alors que le depot porte `08-serre-dans-mathlib-Lean.ipynb` de
+    .ipynb` alors que le depot porte `SERRE-08-serre-dans-mathlib-Lean.ipynb` de
     compter pour une creation.
 
     Un nom cite peut aussi avoir ete **renomme** : le registre des

@@ -6,7 +6,7 @@ import Mathlib.GroupTheory.Perm.Sign
 /-!
 # Tables de caractères calculées par le noyau : l'orthogonalité de Schur vérifiée
 
-Pendant kernel du notebook `05-table-de-caracteres.ipynb` (série *Serre 100*,
+Pendant kernel du notebook `SERRE-05-table-de-caracteres-Python.ipynb` (série *Serre 100*,
 EPIC #16334 — voie de graduation « pendants kernel »). Le notebook *mesure* en
 Python les tables de caractères de S₃ et S₄ (règle de Murnaghan–Nakayama) et
 vérifie les deux familles d'orthogonalité de Schur ; ce module fait vérifier

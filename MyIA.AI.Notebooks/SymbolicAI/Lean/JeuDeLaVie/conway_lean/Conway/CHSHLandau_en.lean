@@ -99,7 +99,7 @@ remains open and declared.
 8. **Limits**: the three "not established / false" rows of the status table.
 9. **Corpus connection**: fourth module of the CHSH series of `conway_lean`
    (with `CHSH`, `CHSHRandomized`, `CHSHQuantum`); notebook pointers:
-   `Lean-13b-CHSH-Tsirelson-Native` (native execution of the series under
+   `Lean-13b-CHSH-Tsirelson-Lean` (native execution of the series under
    the `lean4-wsl-conway` kernel — a future tranche may execute this
    module's statements there), `Lean-13-Kochen-Specker`,
    `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python`.

@@ -1,0 +1,15 @@
+date: '2026-12-15'
+by: myia-po-2026:CoursIA
+python_sha: 7ee502b38841f68e7b38aaf5ba362e6f99f5697d
+csharp_sha: 5d2eb87b2d79592def6b120da71dd31a58c39d33
+content_python_sha: 605fdac109c36f5185ec252d6131187111646ef872b144fabb86cbcaef859a21
+content_csharp_sha: ef6f5599274ae218304166a79e4fd2db09e117b77ef23dae24c59cb859cb1284
+reason: 'Rescellee sur l''arbre de fusion de la PR #32019 apres fusion d''origin/main
+  (fdf740b967 puis 24bc11ed6a). main reecrit trois cellules de navigation (0, 2, 5
+  : Geometry-01 et Geometry-02 prennent le suffixe -Python) ; la resolution du conflit
+  de la cellule 0 garde la ligne de main et la ligne de renvoi canonique de la branche
+  (<< Lean-37 Capstone Serre 100). Audit firsthand sur l''arbre fusionne : 27 cellules
+  par cote (8 code, 19 markdown), meme sequence de types, 0 erreur, 0 execution_count
+  nul ; contre origin/main une seule cellule markdown differe par cote, le meme insert
+  des deux cotes ; aucune cellule code ni sortie ne change.'
+audit_kind: measured

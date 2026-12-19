@@ -480,7 +480,7 @@ def self_test() -> int:
     ))
 
     # Negatif 4 -- carve-out #18602 : conversion code->md en place NE signale
-    # PAS la lecture legitime qui suit. Topologie mesuree sur Lean-10-LeanDojo
+    # PAS la lecture legitime qui suit. Topologie mesuree sur Lean-10-LeanDojo-Lean-Python
     # c.60-c.65 (PR #18440) : un code execute (sortie) devient une fence
     # markdown a meme id / meme position ; la lecture md qui suit reste
     # legitime et n'est pas ajoutee. La garde discrimine par id commun

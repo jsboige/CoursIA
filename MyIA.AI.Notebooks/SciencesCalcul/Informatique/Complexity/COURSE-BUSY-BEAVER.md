@@ -361,7 +361,7 @@ L'intuition de départ : cette course ressemble à l'époque où de petits incr�
 grignotaient les limites de la logique dans le Jeu de la Vie, jusqu'à culminer avec le programme
 **Gemini** (Wade, 2010). Le dépôt a ce récit, et le cite plutôt que de le paraphraser.
 
-`GOL-04-Canons` ouvre sur une échelle de quatre barreaux — `| Barreau | Demande | État |`, où le
+`GOL-04-Canons-Python` ouvre sur une échelle de quatre barreaux — `| Barreau | Demande | État |`, où le
 barreau 2 est « **ce notebook** » et les barreaux 3 et 4 « hors d'atteinte, nommé tel quel » — et
 la referme sur un tableau de bilan, reproduit ici verbatim (un seul `[…]` : il retire la taille
 de départ que le carnet donne en chiffre, laissée à sa source) :
@@ -457,7 +457,7 @@ Independent of Set Theory*, arXiv:1605.04343v1 (13 mai 2016), lu dans la copie a
 (SHA-256 `84f4075a00b838205e145c43d0ff12a811059530bc8be4020822a6af03b963b7`).
 
 **Jeu de la Vie** — lus sur `origin/main` au commit de rédaction :
-`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb`,
+`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb`,
 `…/GOL-01-Regles-Vie-Lean-Python.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
 `scripts/hashlife/k_trajectory.py`.
 

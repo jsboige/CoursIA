@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: eb168bb54cab235382bef7d7d0f9f639659251d7
+csharp_sha: bc4605353219998f6078aca6765be3718e9683e8
+content_python_sha: b556b08407032017cbfc4d613ac406ac949e0b283c9441c9000bb54ec5d93ff1
+content_csharp_sha: 30cb1c803820072e3079a49a707d4a5dc80591fe1c58a56602077e937aba39dd
+reason: 'Campagne #16231 : referents reecrits par surface (liens vers les carnets
+  renommes), aucun changement de code executable ni de sortie. Audit firsthand des
+  deux cotes sur le diff base->head : seules des cellules markdown changent.'
+audit_kind: measured
