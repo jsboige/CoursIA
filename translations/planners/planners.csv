@@ -3122,9 +3122,9 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSha
 - [Fast Downward](https://www.fast-downward.org/) — Le solveur planification de référence (utilisé via `unified-planning` côté Python).
 - Russell, S., & Norvig, P. — *Artificial Intelligence: A Modern Approach* (4e éd.), ch. « Planning and Acting in the Real World ».
 ",,,,,,,,9603022450725b9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,1e73cc76,markdown,fr,432092176a9070d3,"# Planners-02-PDDL-Basics-Python
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,1e73cc76,markdown,fr,5c1dc996d64e54b8,"# Planners-02-PDDL-Basics-Python
 
-**Navigation** : [Index](../../README.md) | [<< Introduction](Planners-01-Introduction-Python.ipynb) | [State Space >>](Planners-03-State-Space-Python.ipynb)
+**Navigation** : [Index](../../README.md) | [<< Introduction](Planners-01-Introduction-Python.ipynb) | [State Space >>](Planners-03-State-Space-Python.ipynb) | [jumeau C#](Planners-02-PDDL-Basics-CSharp.ipynb) · [jumeau Rust](Planners-02-PDDL-Basics-Rust.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -3140,7 +3140,7 @@ A la fin de ce notebook, vous saurez :
 - Connaissances basiques en logique propositionnelle
 - Avoir suivi le notebook [Planners-00-Setup-Python](../00-Environment/Planners-00-Setup-Python.ipynb)
 
-### Durée estimee : 40 minutes",,,,,,,,432092176a9070d3,,,,,,,,,,,,,,,
+### Durée estimee : 40 minutes",,,,,,,,5c1dc996d64e54b8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,c4e8063c,markdown,fr,352b146885912d6f,"***
 
 ## 1. Introduction a PDDL
@@ -3494,7 +3494,7 @@ LOGISTICS_PROBLEM = """"""
 """"""
 
 ",,,,,,,,849ec34834b01438,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,3c675d90,markdown,fr,a31c101ae0868322,"### Interpretation : Problème Logistics
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,3c675d90,markdown,fr,ccc974cff0878287,"### Interpretation : Problème Logistics
 
 **Instance définie** : Le problème est instancie avec 6 objets (3 lieux, 2 colis, 1 camion).
 
@@ -3504,17 +3504,19 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Pyth
 | État initial | box1,box2@dépôt, truck1@dépôt(vide) | Tout au dépôt |
 | But | box1@store, box2@warehouse | Livraison spécifique |
 
-**Complexité du problème** :
-- **Espace d'états** : Chaque colis peut etre a 3 lieux ou dans 1 camion = 4^2 = 16 états de colis
-- **Position camion** : 3 lieux possibles
-- **Total** : ~48 états (sans compter l'état vide/plein du camion)
+**Taille de l'espace d'états**
+
+Le camion a trois positions. Vide, il laisse trois emplacements possibles à chacun des deux colis, soit $3 \times 3^2 = 27$ configurations. Chargé, il contient l’un des deux colis. L’autre reste dans l'un des trois lieux. Il y a donc $3 \times 2 \times 3 = 18$ configurations supplémentaires.
+
+Le produit brut $3 \times 4^2 = 48$ inclut une surcharge impossible à chaque position du camion, celle où les deux colis seraient à bord. Le prédicat `empty` est déterminé par le chargement. Le parcours exhaustif de la section 6.4 vérifie que les 45 configurations autorisées sont toutes accessibles depuis le dépôt.
+
 - **Solution optimale** : 7 actions (load, drive, unload, drive, load, drive, unload)
 
 **Contraintes** :
 - Le camion ne peut porter qu'un colis a la fois (prédicat `empty`)
 - Il faut revenir au dépôt pour charger le deuxieme colis
 
-> **Note technique** : C'est un problème de ""transport"" classique. La difficulte vient de la coordination entre les deplacements du vehicule et les chargements/dechargements des colis.",,,,,,,,a31c101ae0868322,,,,,,,,,,,,,,,
+> **Note technique** : C'est un problème de ""transport"" classique. La difficulte vient de la coordination entre les deplacements du vehicule et les chargements/dechargements des colis.",,,,,,,,ccc974cff0878287,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,4ce8d8af,markdown,fr,73b253336d1779e0,"### Visualisation du problème
 
 | Objet | Type | État initial | But |
@@ -3716,8 +3718,10 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Pyth
 - Les buts sont realisables (pas de contradiction)
 
 > **Note technique** : Le problème peut maintenant etre passe a n'importe quel planificateur supporte par unified-planning (pyperplan, Fast Downward, ENHSP, etc.).",,,,,,,,33c6d775344a1a0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,7fae2bfb,markdown,fr,7513026211ba2dfa,### 6.4 Resolution du problème,,,,,,,,7513026211ba2dfa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,bfb011ec,code,fr,104418343c9441f2,"if UP_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,7fae2bfb,markdown,fr,b411d13958ac4cff,"### 6.4 Resolution du problème
+
+Le planificateur recherche une suite d’actions qui satisfait le but. Pour compter les états accessibles, on parcourt aussi le graphe du problème PDDL en largeur. Ce second parcours continue après le premier état but et visite chaque état une seule fois.",,,,,,,,b411d13958ac4cff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,bfb011ec,code,fr,8dc1877552bcded0,"if UP_AVAILABLE:
     from unified_planning.engines import PlanGenerationResultStatus
     from unified_planning.shortcuts import get_environment
     get_environment().credits_stream = None
@@ -3749,8 +3753,32 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Pyth
         print(""  4. drive(truck1, store, depot)"")
         print(""  5. load(box2, truck1, depot)"")
         print(""  6. drive(truck1, depot, warehouse)"")
-        print(""  7. unload(box2, truck1, warehouse)"")",,,,,,,,104418343c9441f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,5e74a1eb,markdown,fr,21f14079b2aeadb9,"### Interpretation de la solution
+        print(""  7. unload(box2, truck1, warehouse)"")
+
+    from collections import deque
+    from unified_planning.io import PDDLReader
+
+    modele_pddl = PDDLReader().parse_problem_string(LOGISTICS_DOMAIN, LOGISTICS_PROBLEM)
+    camion_vide = modele_pddl.fluent(""empty"")(modele_pddl.object(""truck1""))
+    with SequentialSimulator(modele_pddl) as simulateur:
+        initial = simulateur.get_initial_state()
+        distances = {initial: 0}
+        file = deque([initial])
+        while file:
+            etat = file.popleft()
+            for action, parametres in simulateur.get_applicable_actions(etat):
+                suivant = simulateur.apply(etat, action, parametres)
+                if suivant not in distances:
+                    distances[suivant] = distances[etat] + 1
+                    file.append(suivant)
+
+        vides = sum(etat.get_value(camion_vide).is_true() for etat in distances)
+        cout_minimal = min(d for etat, d in distances.items() if simulateur.is_goal(etat))
+        print(f""États accessibles : {len(distances)} (camion vide : {vides}, chargé : {len(distances) - vides})"")
+        print(f""Distance minimale au but : {cout_minimal} actions"")",,,,,,,,8dc1877552bcded0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,5e74a1eb,markdown,fr,f9e02c4101a496ef,"### Interpretation de la solution
+
+Le parcours exhaustif recense 45 états accessibles. Parmi eux, l’état but le plus proche se trouve à 7 actions du départ.
 
 Le planificateur trouve une sequence d'actions qui transforme l'état initial en état but :
 
@@ -3765,7 +3793,7 @@ Le planificateur trouve une sequence d'actions qui transforme l'état initial en
 | 6 | drive(truck1, dépôt, warehouse) | truck1@warehouse |
 | 7 | unload(box2, truck1, warehouse) | box2@warehouse (but 2 OK) |
 
-> **Note** : Ce plan de 7 actions est **optimal en longueur**. Le camion de capacité 1 (prédicat `empty`) ne transporte qu'un colis a la fois : chaque colis impose donc un aller-retour (load -> drive -> unload, puis drive de retour pour aller chercher le suivant), soit 7 actions au minimum -- aucun plan plus court n'existe. pyperplan renvoie l'un des plans optimaux equivalents (l'ordre de traitement de box1/box2 peut varier d'une exécution a l'autre).",,,,,,,,21f14079b2aeadb9,,,,,,,,,,,,,,,
+> **Note** : Ce plan de 7 actions est **optimal en longueur**. Le camion de capacité 1 (prédicat `empty`) ne transporte qu'un colis a la fois : chaque colis impose donc un aller-retour (load -> drive -> unload, puis drive de retour pour aller chercher le suivant), soit 7 actions au minimum -- aucun plan plus court n'existe. pyperplan renvoie l'un des plans optimaux equivalents (l'ordre de traitement de box1/box2 peut varier d'une exécution a l'autre).",,,,,,,,f9e02c4101a496ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb,211821ab,markdown,fr,f376d3e99f61c6d0,"***
 
 ## 7. Extensions PDDL avances
@@ -17148,17 +17176,16 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 - Une interface unifiee pour 10+ planificateurs
 - Support pour PDDL, planification temporelle, et contraintes numériques
 - Comparaison automatique des performances",,,,,,,,746cddfec22e5c79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-supported-planners,markdown,fr,8f14b8c001bc5cb7,"### 1.1 Planificateurs supportes
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-supported-planners,markdown,fr,17ada402aafbc8ee,"### 1.1 Planificateurs supportes
 
 | Planificateur | Type | Optimalite | Spécialités |
 |---------------|------|------------|--------------|
 | **Fast Downward** | Classique | Optimal/Satisficing | Heuristiques LM-cut, FF |
 | **Pyperplan** | Classique | Satisficing | Leger, rapide |
-| **Tamer** | Classique | Satisficing | Planification avec préférences |
-| **ENHSP** | Numérique | Optimal | Fluents numériques, temps |
-| **UP-SMT** | SMT | Optimal | Contraintes complexes |
+| **Tamer** | Temporel | Satisficing | Planification temporelle (PDDL 2.1), préférences |
+| **ENHSP** | Numérique | Satisficing | Fluents numériques (GBFS + hadd) ; `enhsp-opt` = A* optimal sur fragments simples |
 | **LPG** | Temporel | Satisficing | PDDL 2.1, durées |
-| **OSP** | Oversubscription | Partiel | Objectifs multiples |",,,,,,,,8f14b8c001bc5cb7,,,,,,,,,,,,,,,
+| **OSP** | Oversubscription | Partiel | Objectifs multiples |",,,,,,,,17ada402aafbc8ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-install-intro,markdown,fr,a199cf4878c598ad,"### 1.2 Installation et configuration
 
 La bibliotheque s'installe avec pip. Chaque planificateur a son propre package optionnel.",,,,,,,,a199cf4878c598ad,,,,,,,,,,,,,,,
@@ -17567,7 +17594,7 @@ def display_comparison_table(results):
         print(f""Plan le plus court: {shortest['planner']} ({shortest['plan_length']} actions)"")
 
 display_comparison_table(comparison_results)",,,,,,,,cfb268d19d0c0e13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-comparison-interpretation,markdown,fr,0dbd248ef2419b8f,"### Interprétation : qui gagne, et quand ?
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-comparison-interpretation,markdown,fr,73b1b9a68dea3e2f,"### Interprétation : qui gagne, et quand ?
 
 **Sortie obtenue** : sur ce labyrinthe de 15 nœuds, **pyperplan est le plus rapide** —
 l'écart vient du démarrage du moteur, que la cellule de comparaison imprime à chaque
@@ -17590,8 +17617,8 @@ Il n'y a pas de « vainqueur » absolu : chaque moteur a son domaine de prédile
 |---------|------------|---------|-------------|
 | **Pyperplan** | Satisficing | Très rapide (start léger) | Problèmes simples, prototypage |
 | **Fast Downward** | Optimal/Satisficing | Moyenne (start lourd) | Heuristiques puissantes (LM-cut, FF, merge-and-shrink) |
-| **Tamer** | Satisficing | Rapide | Préférences, plans avec qualité |
-| **ENHSP** | Optimal | Lent | Fluents numériques, PDDL 2.1 |
+| **Tamer** | Satisficing | Rapide | Planification temporelle, préférences |
+| **ENHSP** | Satisficing | Lent | Fluents numériques (`enhsp-opt` = A* optimal) |
 | **LPG** | Satisficing | Moyenne | Planification temporelle |
 
 **Points clés** :
@@ -17622,7 +17649,7 @@ que fast-downward (heuristiques configurables) resterait efficace.
 > sa taille. Un solveur excellent sur Block World peut être médiocre sur Logistics.
 > C'est tout l'intérêt d'unified-planning : tester facilement plusieurs solveurs et
 > laisser les métriques (temps, longueur de plan) décider.
-",,,,,,,,0dbd248ef2419b8f,,,,,,,,,,,,,,,
+",,,,,,,,73b1b9a68dea3e2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,57676fdc,markdown,fr,d3fcaf5dbea05d41,"### Interpretation : Qui gagne, et quand ?
 
 **Sortie obtenue** : Sur ce labyrinthe de 15 noeuds, **pyperplan est le plus rapide** (0.018s vs 0.972s), mais les deux solveurs produisent le **meme plan optimal de 6 actions**. Il n'y a pas de ""vainqueur"" absolu : chaque moteur a son domaine de predilection.
@@ -17812,7 +17839,7 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 2. La précondition `GE(battery(), 10)` empeche toute action si la ressource est insuffisante
 3. `add_decrease_effect` modifie le fluent numérique a chaque action — un solveur numérique (ex. ENHSP) en tiendrait compte dans sa recherche (Fast Downward, moteur classique, ne gère pas les fluents numériques)
 4. Le plan attendu minimise les mouvements (2 actions pour A→B→C), consommant 20/50 unites",,,,,,,,6299a393a5375050,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-advanced-interpretation,markdown,fr,e4859c062617baf7,"### Interpretation : Fonctionnalites avancees
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,cell-advanced-interpretation,markdown,fr,b6e95d15d24f1f29,"### Interpretation : Fonctionnalites avancees
 
 **Extensions supportees** :
 
@@ -17821,14 +17848,14 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 | Durée fixe | `set_fixed_duration(n)` | LPG, ENHSP, Temporal planner |
 | Durée variable | `set_duration_constraint(...)` | Planificateurs temporels |
 | Effets temporises | `Start(...)`, `End(...)` | LPG, AOX |
-| Fluents numériques | `IntType()`, `FloatType()` | ENHSP, SMT planners |
+| Fluents numériques | `IntType()`, `FloatType()` | ENHSP, solveurs numériques |
 | Augmentation | `add_increase_effect(...)` | Solveurs numériques |
 | Diminution | `add_decrease_effect(...)` | Solveurs numériques |
 
 **Points clés** :
 1. Les actions duratives permettent le parallélisme (plusieurs actions en même temps)
 2. Les fluents numériques ajoutent un niveau de complexité (solveurs spécifiques necessaires)
-3. Toujours vérifier que le solveur supporte les fonctionnalitees utilisees",,,,,,,,e4859c062617baf7,,,,,,,,,,,,,,,
+3. Toujours vérifier que le solveur supporte les fonctionnalitees utilisees",,,,,,,,b6e95d15d24f1f29,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb,fdc1b802,markdown,fr,c7bc8f0e0033ff21,"### Exercice 3 : Ajouter une action de recharge au robot
 
 Le problème `robot_battery` donne 50 unites de batterie pour 2 mouvements (coût 20). Etendez ce problème pour permettre au robot de recharger sa batterie.
@@ -27574,17 +27601,16 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 - Une interface unifiee pour 10+ planificateurs
 - Support pour PDDL, planification temporelle, et contraintes numériques
 - Comparaison automatique des performances",,,,,,,,3d56582194724664,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-supported-planners,markdown,fr,8f14b8c001bc5cb7,"### 1.1 Planificateurs supportes
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-supported-planners,markdown,fr,17ada402aafbc8ee,"### 1.1 Planificateurs supportes
 
 | Planificateur | Type | Optimalite | Spécialités |
 |---------------|------|------------|--------------|
 | **Fast Downward** | Classique | Optimal/Satisficing | Heuristiques LM-cut, FF |
 | **Pyperplan** | Classique | Satisficing | Leger, rapide |
-| **Tamer** | Classique | Satisficing | Planification avec préférences |
-| **ENHSP** | Numérique | Optimal | Fluents numériques, temps |
-| **UP-SMT** | SMT | Optimal | Contraintes complexes |
+| **Tamer** | Temporel | Satisficing | Planification temporelle (PDDL 2.1), préférences |
+| **ENHSP** | Numérique | Satisficing | Fluents numériques (GBFS + hadd) ; `enhsp-opt` = A* optimal sur fragments simples |
 | **LPG** | Temporel | Satisficing | PDDL 2.1, durées |
-| **OSP** | Oversubscription | Partiel | Objectifs multiples |",,,,,,,,8f14b8c001bc5cb7,,,,,,,,,,,,,,,
+| **OSP** | Oversubscription | Partiel | Objectifs multiples |",,,,,,,,17ada402aafbc8ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-install-intro,markdown,fr,a199cf4878c598ad,"### 1.2 Installation et configuration
 
 La bibliotheque s'installe avec pip. Chaque planificateur a son propre package optionnel.",,,,,,,,a199cf4878c598ad,,,,,,,,,,,,,,,
@@ -27881,7 +27907,7 @@ void ComparisonTable(IReadOnlyList<PlanningRun> rows)
     Console.WriteLine($""Plans les plus courts : {string.Join("", "", solved.Where(run => run.Actions.Length == shortest).Select(run => run.Engine))} ({shortest} actions)."");
 }
 ComparisonTable(comparison);",,,,,,,,c1da5c82c83e9d84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-comparison-interpretation,markdown,fr,5ced71ea1d12d420,"### Interprétation : qui gagne, et quand ?
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-comparison-interpretation,markdown,fr,00634cc6b8c0340e,"### Interprétation : qui gagne, et quand ?
 
 **Sortie obtenue** : sur ce labyrinthe de 15 nœuds, **pyperplan est le plus rapide** dans le tableau ci-dessus. Les deux solveurs
 produisent un **plan de 6 actions**.
@@ -27903,8 +27929,8 @@ Il n'y a pas de « vainqueur » absolu : chaque moteur a son domaine de prédile
 |---------|------------|---------|-------------|
 | **Pyperplan** | Satisficing | Très rapide (start léger) | Problèmes simples, prototypage |
 | **Fast Downward** | Optimal/Satisficing | Moyenne (start lourd) | Heuristiques puissantes (LM-cut, FF, merge-and-shrink) |
-| **Tamer** | Satisficing | Rapide | Préférences, plans avec qualité |
-| **ENHSP** | Optimal | Lent | Fluents numériques, PDDL 2.1 |
+| **Tamer** | Satisficing | Rapide | Planification temporelle, préférences |
+| **ENHSP** | Satisficing | Lent | Fluents numériques (`enhsp-opt` = A* optimal) |
 | **LPG** | Satisficing | Moyenne | Planification temporelle |
 
 **Points clés** :
@@ -27930,7 +27956,7 @@ taille croissante avec le même protocole.
 > **Note importante** : le choix du solveur dépend fortement du type de problème ET de
 > sa taille. Un solveur excellent sur Block World peut être médiocre sur Logistics.
 > C'est tout l'intérêt d'unified-planning : tester facilement plusieurs solveurs et
-> laisser les métriques (temps, longueur de plan) décider.",,,,,,,,5ced71ea1d12d420,,,,,,,,,,,,,,,
+> laisser les métriques (temps, longueur de plan) décider.",,,,,,,,00634cc6b8c0340e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-temporal-intro,markdown,fr,e10a97e6f1cbdff7,"***
 
 ## 4. Fonctionnalites Avancees
@@ -28075,7 +28101,7 @@ using (Py.GIL())
     batteryProblem.add_goal(at(c));
     Console.WriteLine($""{batteryProblem.name} | batterie initiale 50 | but C à deux mouvements."");
 }",,,,,,,,96360753ac2a1fe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-advanced-interpretation,markdown,fr,4d4c4166ad70c211,"### Interpretation : Fonctionnalites avancees
+MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,cell-advanced-interpretation,markdown,fr,57539216556d99e5,"### Interpretation : Fonctionnalites avancees
 
 **Extensions supportees** :
 
@@ -28084,14 +28110,14 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Plann
 | Durée fixe | `set_fixed_duration(n)` | LPG, ENHSP, Temporal planner |
 | Durée variable | `set_duration_constraint(...)` | Planificateurs temporels |
 | Effets temporises | `StartTiming()`, `EndTiming()` | Planificateurs temporels compatibles |
-| Fluents numériques | `IntType()`, `RealType()` | ENHSP, SMT planners |
+| Fluents numériques | `IntType()`, `RealType()` | ENHSP, solveurs numériques |
 | Augmentation | `add_increase_effect(...)` | Solveurs numériques |
 | Diminution | `add_decrease_effect(...)` | Solveurs numériques |
 
 **Points clés** :
 1. Les actions duratives permettent le parallélisme (plusieurs actions en même temps)
 2. Les fluents numériques ajoutent un niveau de complexité (solveurs spécifiques necessaires)
-3. Toujours vérifier que le solveur supporte les fonctionnalitees utilisees",,,,,,,,4d4c4166ad70c211,,,,,,,,,,,,,,,
+3. Toujours vérifier que le solveur supporte les fonctionnalitees utilisees",,,,,,,,57539216556d99e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb,e58b9419,markdown,fr,d48967cf0919e6f8,"### Exemple guide 1 : Resolution complete du problème robot_battery
 
 Le problème `robot_battery` est maintenant défini avec un robot qui doit aller de A a C en passant par B, avec une contrainte de batterie (50 unites, 10 par mouvement). Verifions que le problème est coherent et tentons de le résoudre avec Fast Downward (moteur classique qui ne supporte pas les fluents numériques — le plan affiché est le résultat attendu, calculé à la main).",,,,,,,,d48967cf0919e6f8,,,,,,,,,,,,,,,
@@ -30043,3 +30069,1150 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSha
 
 **Notebook suivant** : [Planners-04-Fast-Downward-CSharp](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb)
 ",,,,,,,,7c0cde5cd7d96bcb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,cfc04df5,markdown,fr,e156c93a1ee4698b,"# Planners-02-PDDL-Basics-Rust
+
+**Navigation** : [Index](../../README.md) | [<< Introduction](Planners-01-Introduction-Python.ipynb) | [State Space >>](Planners-03-State-Space-Python.ipynb) | Jumeau Python : [Planners-02 (Python)](Planners-02-PDDL-Basics-Python.ipynb) | Jumeau C# : [Planners-02 (C#)](Planners-02-PDDL-Basics-CSharp.ipynb)
+
+## Objectifs d'apprentissage
+
+À la fin de ce notebook, vous saurez :
+1. Lire et comprendre la syntaxe PDDL (Planning Domain Definition Language)
+2. Écrire un fichier domaine PDDL avec prédicats et actions
+3. Écrire un fichier problème PDDL avec objets, état initial et but
+4. Lire un modèle PDDL **typé** en Rust avec la crate `pddl`, sans réécrire le parseur
+5. Résoudre un problème avec un planificateur natif (crate `miniplan`) et lire ce que la stratégie de recherche change
+
+### Prérequis
+- Rust 1.88 ou plus récent, noyau Jupyter `evcxr` (noyau `rust`)
+- Connaissances de base en logique propositionnelle
+- Avoir suivi le notebook [Planners-01-Introduction](Planners-01-Introduction-Python.ipynb)
+
+**Kernel** : Rust (`evcxr`). Chaque cellule de code est compilée à l'exécution.
+
+### Organes utilisés et licences
+
+| Crate | Rôle dans ce carnet | Licence | Usage |
+|---|---|---|---|
+| `pddl` | parseur PDDL 3.1 fortement typé | EUPL-1.2 **ou** MPL-2.0 | dépendance crates.io, branche MPL-2.0 retenue |
+| `miniplan` | grounding et recherche (BFS, A*, GBFS…) | EUPL-1.2 | dépendance crates.io, sans vendoring |
+
+Ce carnet **appelle** ces deux organes, il ne les recopie pas : aucun de leur code source n'est inclus dans le dépôt. Mentions : [THIRD_PARTY_NOTICES.md](../../../../THIRD_PARTY_NOTICES.md).
+
+### Durée estimée : 40 minutes",,,,,,,,e156c93a1ee4698b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,7bff6d6e,markdown,fr,352b146885912d6f,"***
+
+## 1. Introduction a PDDL
+
+**PDDL** (Planning Domain Definition Language) est le langage standard pour decrire des problèmes de planification automatique. Developpe en 1998 pour la première competition internationale de planification (IPC), il est base sur le modèle STRIPS avec des extensions.
+
+### Pourquoi PDDL ?
+
+| Avantage | Description |
+|----------|------------|
+| **Standardisation** | Format commun pour tous les planificateurs |
+| **Separation** | Domaine (reutilisable) vs Problème (spécifique) |
+| **Expressivite** | Typage, prédicats, actions parametrees |
+| **Extensibilite** | Nombreuses extensions (temporel, numérique, etc.) |
+
+### Architecture PDDL
+
+Un problème de planification en PDDL se compose de **deux fichiers** :
+
+1. **Domaine** (`domain.pddl`) : Définit les types, prédicats et actions disponibles
+2. **Problème** (`problem.pddl`) : Définit les objets, l'état initial et le but",,,,,,,,352b146885912d6f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,66475648,markdown,fr,5344abc8a21b733b,"### 1.1 STRIPS : La base de PDDL
+
+PDDL est base sur le modèle **STRIPS** (Stanford Research Institute Problem Solver, 1971). Dans STRIPS, une action est définie par :
+
+| Composante | Description |
+|------------|-------------|
+| **Nom** | Identifiant de l'action |
+| **Paramètres** | Variables instanciees lors de l'exécution |
+| **Préconditions** | Conditions necessaires pour executer l'action |
+| **Effets** | Changements après l'exécution (ajouts et suppressions) |
+
+#### Exemple STRIPS : Monde des blocs
+
+```
+pickup(X)
+  P: gripping() ^ clear(X) ^ ontable(X)
+  A: gripping(X)
+  D: ontable(X) ^ gripping()
+
+putdown(X)
+  P: gripping(X)
+  A: ontable(X) ^ gripping() ^ clear(X)
+  D: gripping(X)
+
+stack(X, Y)
+  P: gripping(X) ^ clear(Y)
+  A: on(X,Y) ^ gripping() ^ clear(X)
+  D: gripping(X) ^ clear(Y)
+
+unstack(X, Y)
+  P: gripping() ^ clear(X) ^ on(X,Y)
+  A: gripping(X) ^ clear(Y)
+  D: on(X,Y) ^ gripping()
+```
+
+> **Notation** : P = Préconditions, A = Ajouts (Add), D = Suppressions (Delete)",,,,,,,,5344abc8a21b733b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,b3bdb52c,markdown,fr,faf7308d48223a68,"***
+
+## 2. Structure d'un fichier domaine PDDL
+
+Le fichier **domaine** définit la structure du monde : types d'objets, prédicats (propriétés) et actions possibles.
+
+### Syntaxe générale
+
+```pddl
+(define (domain nom-du-domaine)
+  (:requirements <requirements...>)
+  (:types <types...>)
+  (:predicates <predicates...>)
+  (:action nom-action
+    :parameters (<params...>)
+    :precondition <precond>
+    :effect <effets>)
+  ...
+)
+```",,,,,,,,faf7308d48223a68,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,89944af9,markdown,fr,edd934b79f1b3d47,"### 2.1 En-tete et requirements
+
+```pddl
+(define (domain logistics)
+  (:requirements :strips :typing)
+  ...
+)
+```
+
+| Requirement | Description |
+|-------------|-------------|
+| `:strips` | Support de base STRIPS (requis) |
+| `:typing` | Types d'objets hiérarchiques |
+| `:negative-preconditions` | Préconditions avec `not` |
+| `:disjunctive-preconditions` | Préconditions avec `or` |
+| `:equality` | Test d'egalite `=` entre objets |
+| `:conditional-effects` | Effets conditionnels `when` |
+| `:adl` | Combinaison de plusieurs requirements |",,,,,,,,edd934b79f1b3d47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,0fc263bf,markdown,fr,35cebbc62a02b6c8,"### 2.2 Types d'objets
+
+```pddl
+(:types 
+  location vehicle - object
+  truck airplane - vehicle
+  city place - location
+)
+```
+
+**Syntaxe** : `sous-type1 sous-type2 - type-parent`
+
+Les types permettent de contraindre les paramètres des actions et de reduire l'espace de recherche.",,,,,,,,35cebbc62a02b6c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,8a9168a7,markdown,fr,a9188d8f598446ac,"### 2.3 Prédicats
+
+Les **prédicats** representent les propriétés et relations du monde. Ils peuvent être vrais ou faux dans un état donne.
+
+```pddl
+(:predicates
+  (at ?obj - object ?loc - location)
+  (in ?obj - object ?veh - vehicle)
+  (connected ?from ?to - location)
+  (empty ?veh - vehicle)
+)
+```
+
+**Notation** :
+- `?var` : Variable (commence par `?`)
+- `?var - Type` : Variable avec type
+- Les prédicats sans paramètres sont des propositions atomiques",,,,,,,,a9188d8f598446ac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,4d2069f5,markdown,fr,b9c9bc0730686b3e,"### 2.4 Actions
+
+Les **actions** (ou schemas d'action) definissent les transitions possibles entre états.
+
+```pddl
+(:action load
+  :parameters (?obj - object ?veh - vehicle ?loc - location)
+  :precondition (and (at ?obj ?loc) (at ?veh ?loc) (empty ?veh))
+  :effect (and (in ?obj ?veh) (not (at ?obj ?loc)) (not (empty ?veh)))
+)
+```
+
+#### Composantes d'une action
+
+| Composante | Description |
+|------------|-------------|
+| `:parameters` | Variables avec leurs types |
+| `:precondition` | Conditions logiques (conjonction, disjonction, negation) |
+| `:effect` | Changements : additions et suppressions de prédicats |",,,,,,,,b9c9bc0730686b3e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,40b0ac1a,markdown,fr,e1a043f69459dcc6,"***
+
+## 3. Exemple complet : Domaine Logistics
+
+Le domaine **Logistics** est un classique de la planification. Un robot doit déplacer des colis entre des lieux en utilisant des véhicules (camions, avions).",,,,,,,,e1a043f69459dcc6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,446800e7,code,fr,3e23e0d4ce653571,"// Les deux organes du carnet. Sous evcxr, chaque cellule de code est compilee :
+// un `:dep` declare plus bas recompilerait tout et effacerait les variables des
+// cellules precedentes. Les dependances se declarent donc ici, et nulle part ailleurs.
+:dep pddl = ""0.5""
+:dep miniplan = ""0.5""
+
+use miniplan::search::PlannerKind;
+
+// Temoins de vie : les strategies de recherche que le planificateur expose.
+let strategies: Vec<String> = PlannerKind::ALL.iter().map(|s| s.name().to_string()).collect();
+println!(""Planificateur miniplan : {} strategies de recherche"", strategies.len());
+println!(""  {}"", strategies.join("", ""));",,,,,,,,3e23e0d4ce653571,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,e8b73e1b,code,fr,f4586e9e63ca8b9d,"// Definition du domaine PDDL - Logistics (texte identique au jumeau Python)
+let logistics_domain: &str = r#""
+(define (domain logistics-simple)
+  (:requirements :strips :typing)
+  (:types 
+    location - object
+    package vehicle - object
+    truck - vehicle
+  )
+  
+  (:predicates
+    ;; Position des objets et vehicules
+    (at-loc ?p - package ?l - location)
+    (at-veh ?v - vehicle ?l - location)
+    
+    ;; Chargement
+    (in ?p - package ?v - vehicle)
+    (empty ?v - vehicle)
+  )
+  
+  ;; Action : Charger un colis dans un vehicule
+  (:action load
+    :parameters (?p - package ?v - vehicle ?l - location)
+    :precondition (and 
+                    (at-loc ?p ?l) 
+                    (at-veh ?v ?l) 
+                    (empty ?v))
+    :effect (and 
+              (in ?p ?v) 
+              (not (at-loc ?p ?l)) 
+              (not (empty ?v)))
+  )
+  
+  ;; Action : Decharger un colis d'un vehicule
+  (:action unload
+    :parameters (?p - package ?v - vehicle ?l - location)
+    :precondition (and 
+                    (in ?p ?v) 
+                    (at-veh ?v ?l))
+    :effect (and 
+              (at-loc ?p ?l) 
+              (not (in ?p ?v)) 
+              (empty ?v))
+  )
+  
+  ;; Action : Deplacer un vehicule entre deux lieux
+  (:action drive
+    :parameters (?v - vehicle ?from ?to - location)
+    :precondition (at-veh ?v ?from)
+    :effect (and 
+              (at-veh ?v ?to) 
+              (not (at-veh ?v ?from)))
+  )
+)
+""#;
+
+use pddl::Parser;
+let domaine = pddl::Domain::from_str(logistics_domain).expect(""le domaine se parse"");
+
+println!(""Domaine PDDL defini : {}"", domaine.name());
+println!(""Requirements : {}"", domaine.requirements().len());
+println!(""Types : {}"", domaine.types().len());
+println!(""Predicats : {}"", domaine.predicates().len());
+println!(""Actions : {}"", domaine.structure().len());",,,,,,,,f4586e9e63ca8b9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,c869b1f0,markdown,fr,ff3625b91cb7ec37,"### Interprétation : Domaine Logistics
+
+**Sortie obtenue** : le domaine est analysé par la crate `pddl`, qui rend 3 actions, 4 prédicats et 4 types (`truck` hérite de `vehicle`).
+
+| Élément | Type | Signification |
+|---------|------|---------------|
+| **Types** | location, package, vehicle, truck | Hiérarchie d'objets |
+| **Prédicats** | at-loc, at-veh, in, empty | États du monde |
+| **Actions** | load, unload, drive | Opérations possibles |
+
+**Structure des actions** :
+- `load(p, v, l)` : Charge le colis p dans le vehicule v au lieu l
+  - Préconditions: colis present, vehicule present, vehicule vide
+  - Effets: colis dans vehicule, plus au lieu, vehicule n'est plus vide
+  
+- `unload(p, v, l)` : Decharge le colis p du vehicule v au lieu l
+  - Préconditions: colis dans vehicule, vehicule au lieu
+  - Effets: colis au lieu, plus dans vehicule, vehicule vide
+  
+- `drive(v, from, to)` : Deplace le vehicule v de from vers to
+  - Préconditions: vehicule au lieu de départ
+  - Effets: vehicule au lieu d'arrivee, plus au lieu de départ
+
+> **Note technique** : Le domaine est reutilisable pour tous les problèmes de logistique (nombre de colis, lieux, véhicules variable).",,,,,,,,ff3625b91cb7ec37,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,fc8aeb62,markdown,fr,5d137315a7630c57,"***
+
+## 4. Structure d'un fichier problème PDDL
+
+Le fichier **problème** définit une instance spécifique du domaine.",,,,,,,,5d137315a7630c57,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,e2b0c84c,markdown,fr,f575a83097dc9960,"### 4.1 Syntaxe générale
+
+```pddl
+(define (problem nom-du-problème)
+  (:domain nom-du-domaine)
+  (:objects <objets...>)
+  (:init <etat-initial...>)
+  (:goal <but...>)
+)
+```
+
+| Section | Description |
+|---------|-------------|
+| `:domain` | Référence au domaine utilise |
+| `:objects` | Instances concretes des types |
+| `:init` | Prédicats vrais a l'état initial |
+| `:goal` | Condition a atteindre |",,,,,,,,f575a83097dc9960,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,a4026dc0,markdown,fr,95fb7bdf27d3a3cc,"### 4.2 Declaration des objets
+
+```pddl
+(:objects
+  ;; Lieux
+  depot warehouse store - location
+  
+  ;; Colis
+  box1 box2 box3 - package
+  
+  ;; Vehicules
+  truck1 truck2 - truck
+)
+```
+
+**Syntaxe** : `obj1 obj2 obj3 - type` (plusieurs objets du même type)",,,,,,,,95fb7bdf27d3a3cc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,9caba017,markdown,fr,355cddf5694c4c82,"### 4.3 État initial
+
+L'état initial définit les prédicats qui sont **vrais** au debut. Tous les autres sont supposes **faux** (hypothèse du monde ferme).
+
+```pddl
+(:init
+  ;; Positions initiales
+  (at-loc box1 depot)
+  (at-loc box2 depot)
+  (at-veh truck1 warehouse)
+  (at-veh truck2 store)
+  
+  ;; Vehicules vides
+  (empty truck1)
+  (empty truck2)
+)
+```
+
+> **Hypothèse du monde ferme** : Tout prédicat non mentionne dans `:init` est suppose faux.",,,,,,,,355cddf5694c4c82,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,60f78f4e,markdown,fr,61d991e191b8aeec,"### 4.4 But
+
+Le but définit l'état a atteindre. C'est une formule logique (généralement une conjonction).
+
+```pddl
+(:goal (and 
+  (at-loc box1 store)
+  (at-loc box2 warehouse)
+))
+```
+
+**Le planificateur** doit trouver une sequence d'actions qui rend tous les prédicats du but vrais.",,,,,,,,61d991e191b8aeec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,481d6119,markdown,fr,2e3f8b810e23cb18,"***
+
+## 5. Exemple complet : Problème Logistics",,,,,,,,2e3f8b810e23cb18,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,883e9114,code,fr,bb223a6c84bbeb52,"// Definition du probleme PDDL - Logistics (texte identique au jumeau Python)
+let logistics_problem: &str = r#""
+(define (problem logistics-simple-1)
+  (:domain logistics-simple)
+  
+  (:objects
+    ;; Lieux
+    depot warehouse store - location
+    
+    ;; Colis a livrer
+    box1 box2 - package
+    
+    ;; Vehicules
+    truck1 - truck
+  )
+  
+  (:init
+    ;; Positions initiales des colis
+    (at-loc box1 depot)
+    (at-loc box2 depot)
+    
+    ;; Position initiale du camion
+    (at-veh truck1 depot)
+    
+    ;; Le camion est vide
+    (empty truck1)
+  )
+  
+  (:goal (and
+    ;; box1 doit etre au store
+    (at-loc box1 store)
+    
+    ;; box2 doit etre au warehouse
+    (at-loc box2 warehouse)
+  ))
+)
+""#;
+
+use pddl::Parser;
+let probleme = pddl::Problem::from_str(logistics_problem).expect(""le probleme se parse"");
+
+println!(""Probleme PDDL defini : {}"", probleme.name());
+println!(""Domaine reference : {}"", probleme.domain());
+let noms_objets: Vec<String> = probleme.objects().iter().map(|o| o.value().to_string()).collect();
+println!(""Objets : {}"", noms_objets.join("", ""));
+println!(""Faits initiaux : {}"", probleme.init().len());
+println!(""Buts : {}"", probleme.goals().len());",,,,,,,,bb223a6c84bbeb52,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,ea458f90,markdown,fr,f097155ea85cf525,"### Interprétation : Problème Logistics
+
+**Instance définie** : Le problème est instancie avec 6 objets (3 lieux, 2 colis, 1 camion).
+
+| Élément | Valeur | Signification |
+|---------|--------|---------------|
+| Objets | dépôt, warehouse, store, box1, box2, truck1 | Instances concrètes |
+| État initial | box1,box2@dépôt, truck1@dépôt(vide) | Tout au dépôt |
+| But | box1@store, box2@warehouse | Livraison spécifique |
+
+**Espace d’états de cette instance.** Le camion occupe l’un des trois lieux. Lorsqu’il est vide, chaque colis peut occuper l’un des trois lieux, soit (3 × 3 × 3 = 27) configurations. Lorsqu’il est chargé, on choisit le colis à bord, le lieu de l’autre colis et celui du camion, soit (2 × 3 × 3 = 18) configurations.
+
+Le produit brut (4² × 3 = 48) inclut trois configurations impossibles : les deux colis dans le camion, à chacun de ses trois emplacements. Le prédicat `empty` est entièrement déterminé par le chargement. Après l’instanciation des actions en section 6, on pourra vérifier que les 45 configurations restantes sont toutes accessibles depuis le dépôt.
+
+- **Solution optimale** : 7 actions (load, drive, unload, drive, load, drive, unload)
+
+**Contraintes** :
+- Le camion ne peut porter qu'un colis a la fois (prédicat `empty`)
+- Il faut revenir au dépôt pour charger le deuxieme colis
+
+> **Note technique** : C'est un problème de ""transport"" classique. La difficulté vient de la coordination entre les deplacements du vehicule et les chargements/dechargements des colis.",,,,,,,,f097155ea85cf525,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,c95fe327,markdown,fr,4cf8cb7d46adee27,"### Visualisation du problème
+
+| Objet | Type | État initial | But |
+|-------|------|--------------|-----|
+| `box1` | package | dépôt | store |
+| `box2` | package | dépôt | warehouse |
+| `truck1` | truck | dépôt (vide) | - |
+
+Une solution possible (celle que le planificateur retrouvera en section 6.3) :
+1. `load(box1, truck1, depot)`
+2. `drive(truck1, depot, store)`
+3. `unload(box1, truck1, store)`
+4. `drive(truck1, store, depot)`
+5. `load(box2, truck1, depot)`
+6. `drive(truck1, depot, warehouse)`
+7. `unload(box2, truck1, warehouse)`",,,,,,,,4cf8cb7d46adee27,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,761949fc,markdown,fr,9d9babb136f7b69f,"***
+
+## 6. PDDL en Rust : la crate `pddl` et la crate `miniplan`
+
+Le jumeau Python construit son modèle avec la bibliothèque `unified-planning`, qui permet de définir types, prédicats et actions par appel d'API. En Rust, les deux organes se répartissent autrement le travail, et c'est ce partage que ce carnet montre :
+
+| Étape | Organe | Ce qu'il fait |
+|---|---|---|
+| Analyser le texte PDDL | crate `pddl` | rend un **arbre de syntaxe typé** : chaque élément PDDL a son type Rust |
+| Instancier les schémas d'action | `miniplan::ground` | remplace les variables par les objets du problème |
+| Chercher un plan | `miniplan::search` | BFS, A*, GBFS et d'autres stratégies |
+
+**Le point d'apprentissage Rust** : le texte PDDL n'est pas manipulé comme une chaîne de caractères. Une fois analysé, un domaine est une valeur `pddl::Domain` dont on **lit** les champs — et le compilateur garantit qu'un prédicat ne se confond pas avec un type, ni une action avec un objet.
+
+> **Licences.** `pddl` est publiée sous EUPL-1.2 **ou** MPL-2.0 : c'est la branche MPL-2.0 qui est retenue. `miniplan` est sous EUPL-1.2. Dans les deux cas le carnet dépend de la crate via crates.io, sans vendoring : aucune ligne de leur code source n'entre dans ce dépôt (MIT). Voir [THIRD_PARTY_NOTICES.md](../../../../THIRD_PARTY_NOTICES.md).",,,,,,,,9d9babb136f7b69f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,7e77c338,markdown,fr,b9303d954ed70921,### 6.1 Lire le domaine analysé,,,,,,,,b9303d954ed70921,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,1d270c9f,code,fr,dd6b1053820d51fe,"// Une variable typée, relue dans l'arbre de syntaxe : ""?p - package"".
+fn var_tapee(v: &pddl::Typed<pddl::Variable>) -> String {
+    format!(""{} - {}"", v.value(), v.type_())
+}
+
+println!(""Requirements :"");
+for r in domaine.requirements().iter() {
+    println!(""  {}"", r);
+}
+println!(""Types :"");
+for t in domaine.types().iter() {
+    println!(""  {} - {}"", t.value(), t.type_());
+}
+println!(""Predicats :"");
+for p in domaine.predicates().iter() {
+    let variables: Vec<String> = p.variables().iter().map(var_tapee).collect();
+    println!(""  ({} {})"", p.name(), variables.join("" ""));
+}
+println!(""Actions :"");
+for element in domaine.structure().iter() {
+    if let pddl::StructureDef::Action(action) = element {
+        let parametres: Vec<String> = action.parameters().iter().map(var_tapee).collect();
+        let nom: &pddl::Name = action.symbol();
+        println!(""  {} ({})"", nom, parametres.join("" ""));
+    }
+}
+;",,,,,,,,dd6b1053820d51fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,9ac2a848,markdown,fr,c456f30454e3c1e4,"### Interprétation : le domaine relu champ par champ
+
+**Sortie obtenue** : les mêmes éléments que ceux écrits dans le texte PDDL, un par un, avec leurs types.
+
+| Élément PDDL | Type Rust | Ce qu'on lit |
+|--------------|-----------|--------------|
+| `:strips`, `:typing` | `pddl::Requirement` | les deux requirements du domaine |
+| `truck - vehicle` | `pddl::Typed<pddl::Name>` | un type et son parent |
+| `(at-loc ?p - package ?l - location)` | `pddl::AtomicFormulaSkeleton` | un prédicat et ses variables typées |
+| `(:action load …)` | `pddl::ActionDefinition` | un symbole et ses paramètres typés |
+
+**Points clés** :
+1. `domaine.requirements()` ou `domaine.predicates()` rend une **référence** vers l'arbre déjà analysé : rien n'est réanalysé.
+2. `Typed` porte deux accès, `value()` et `type_()` : le type d'une variable est une **valeur** du programme, pas une annotation perdue.
+3. Le parcours des actions distingue les actions instantanées des actions duratives et des prédicats dérivés : c'est le `match` sur `StructureDef`.
+
+> **Note technique** : `truck` apparaît comme `truck - vehicle`. L'héritage de type est donc lisible dans l'arbre ; c'est lui qui permettra au grounding d'accepter `truck1` partout où un `vehicle` est attendu.
+
+### 6.2 Instancier les schémas : le grounding
+
+Un schéma d'action comme `load(?p, ?v, ?l)` est une **règle à variables**. Le grounding la remplace par toutes les actions **instanciées** dont les paramètres sont des objets du problème, bien typés. C'est l'équivalent Rust de « l'instanciation des schémas d'action » du jumeau Python.",,,,,,,,c456f30454e3c1e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,6abca7eb,code,fr,3e999eb90eb71490,"let tache = miniplan::ground::ground(&domaine, &probleme).expect(""le grounding reussit"");
+
+println!(""Faits : {}"", tache.facts.len());
+println!(""Operateurs : {}"", tache.operators.len());
+println!(""Exemple : {}"", tache.operators[0].name.replace(',', "", ""));
+
+{
+    use std::collections::{HashSet, VecDeque};
+    use miniplan::task::Fact;
+
+    // Partir de l'état initial et poursuivre le parcours même après un but.
+    let mut visites = HashSet::from([tache.init.clone()]);
+    let mut file = VecDeque::from([tache.init.clone()]);
+    while let Some(etat) = file.pop_front() {
+        for op in &tache.operators {
+            if etat.applicable(op) {
+                let suivant = etat.apply(op);
+                if visites.insert(suivant.clone()) {
+                    file.push_back(suivant);
+                }
+            }
+        }
+    }
+
+    let vide = tache.fact_id(&Fact {
+        predicate: ""empty"".into(),
+        args: vec![""truck1"".into()],
+    }).expect(""le domaine contient empty(truck1)"");
+    let vides = visites.iter().filter(|etat| etat.contains(vide)).count();
+    println!(""États accessibles : {} (camion vide : {}, chargé : {})"",
+             visites.len(), vides, visites.len() - vides);
+}",,,,,,,,3e999eb90eb71490,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,3ecc4109,markdown,fr,a7f5273627b239ae,"### Interprétation : d'où viennent ces nombres
+
+**Sortie obtenue** : 12 faits et 21 opérateurs.
+
+**Les faits** sont les prédicats instanciés — un prédicat appliqué à des objets. On les compte sans exécuter quoi que ce soit :
+
+| Prédicat | Objets possibles | Faits |
+|----------|------------------|-------|
+| `at-loc(?p, ?l)` | 2 colis × 3 lieux | 6 |
+| `at-veh(?v, ?l)` | 1 camion × 3 lieux | 3 |
+| `in(?p, ?v)` | 2 colis × 1 camion | 2 |
+| `empty(?v)` | 1 camion | 1 |
+| **Total** | | **12** |
+
+**Les opérateurs** suivent la même règle, un jeu de paramètres par action :
+
+| Action | Paramètres | Opérateurs |
+|--------|------------|------------|
+| `load(?p, ?v, ?l)` | 2 × 1 × 3 | 6 |
+| `unload(?p, ?v, ?l)` | 2 × 1 × 3 | 6 |
+| `drive(?v, ?from, ?to)` | 1 × 3 × 3 | 9 |
+| **Total** | | **21** |
+
+> **À retenir** : le grounding ne regarde pas les préconditions. `drive(truck1, depot, depot)` est bien dans les 21, alors qu'elle ne sert à rien : c'est la recherche qui l'éliminera.
+
+Le parcours épuise la file des états accessibles même s’il rencontre déjà un état but. Le nombre de nœuds développés pendant la recherche d’un plan peut être inférieur à ce total, car la recherche s’arrête dès qu’elle trouve une solution.
+
+### 6.3 Résolution du problème",,,,,,,,a7f5273627b239ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,00952b76,code,fr,43412db6dbc5cbe2,"// Resolution d'une tache groundingee par une strategie donnee. Rend le plan
+// (noms des actions instanciees) et les compteurs de la recherche.
+struct Mesure {
+    strategie: String,
+    plan: Vec<String>,
+    cout: f64,
+    developpes: u64,
+    generes: u64,
+}
+
+fn resoudre(tache: &miniplan::task::Task, strategie: miniplan::search::PlannerKind) -> Mesure {
+    use miniplan::search::{PlannerChoice, SearchLimits, SearchOutcome, Solver};
+
+    let solveur = Solver::new();
+    let choix = PlannerChoice::new(strategie);
+    let limites = SearchLimits::default();
+    match solveur
+        .solve_task(tache, &choix, &limites)
+        .expect(""la recherche rend un resultat"")
+    {
+        SearchOutcome::Plan(plan, stats) => Mesure {
+            strategie: strategie.name().to_string(),
+            plan: plan.steps.iter().map(|s| s.op_name.replace(',', "", "")).collect(),
+            cout: stats.plan_cost,
+            developpes: stats.nodes_expanded,
+            generes: stats.nodes_generated,
+        },
+        _ => Mesure { strategie: strategie.name().to_string(), plan: Vec::new(), cout: f64::NAN, developpes: 0, generes: 0 },
+    }
+}
+
+fn afficher_plan(mesure: &Mesure) {
+    println!(""Strategie : {}"", mesure.strategie);
+    println!(""=================================================="");
+    for (i, action) in mesure.plan.iter().enumerate() {
+        println!(""  {}. {}"", i + 1, action);
+    }
+    println!(""=================================================="");
+    println!(""Longueur du plan: {} actions"", mesure.plan.len());
+}",,,,,,,,43412db6dbc5cbe2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,50c0e74f,code,fr,6077fef5df42980d,"let bfs = resoudre(&tache, miniplan::search::PlannerKind::Bfs);
+afficher_plan(&bfs);
+println!(""Cout : {} | noeuds developpes : {} | noeuds generes : {}"", bfs.cout, bfs.developpes, bfs.generes);",,,,,,,,6077fef5df42980d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,521c8eaa,markdown,fr,5c156a9d8e9e8e0a,"### Interprétation de la solution
+
+Le planificateur trouve une séquence d'actions qui transforme l'état initial en état but — **la même** que le jumeau Python (pyperplan) et le jumeau C# (Fast Downward) :
+
+| Étape | Action | État après |
+|-------|--------|------------|
+| 0 | (initial) | box1,box2@dépôt, truck1@dépôt |
+| 1 | `load(box1, truck1, depot)` | box1 in truck1 |
+| 2 | `drive(truck1, depot, store)` | truck1@store |
+| 3 | `unload(box1, truck1, store)` | box1@store (but 1 OK) |
+| 4 | `drive(truck1, store, depot)` | truck1@dépôt |
+| 5 | `load(box2, truck1, depot)` | box2 in truck1 |
+| 6 | `drive(truck1, depot, warehouse)` | truck1@warehouse |
+| 7 | `unload(box2, truck1, warehouse)` | box2@warehouse (but 2 OK) |
+
+> **Note** : ce plan de 7 actions est **optimal en longueur**, et ici on sait *pourquoi* sans argumenter sur le camion. La recherche en largeur d'abord explore les états par distance croissante à l'état initial : le premier plan trouvé est forcément un plus court. La contrainte `empty` (un seul colis à la fois) force un aller-retour par colis, d'où 7 actions au minimum.
+
+### 6.4 Trois stratégies, un même plan : ce que la recherche change
+
+La largeur d'abord est systématique et coûteuse. Deux autres stratégies sont disponibles dans le même organe :
+
+- **A\*** : une heuristique estime la distance restante, et l'exploration part des états les plus prometteurs — tout en gardant l'optimalité ;
+- **GBFS** (greedy best-first) : la même estimation, mais sans garantie d'optimalité.
+
+Le même problème, les trois stratégies :",,,,,,,,5c156a9d8e9e8e0a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,75be64e7,code,fr,db3f9cfeb2106d93,"println!(""{:<10} {:>8} {:>10} {:>22} {}"", ""strategie"", ""plan"", ""cout"", ""noeuds developpes"", ""meme plan que BFS"");
+for strategie in [miniplan::search::PlannerKind::Bfs, miniplan::search::PlannerKind::Astar, miniplan::search::PlannerKind::Gbfs] {
+    let m = resoudre(&tache, strategie);
+    println!(""{:<10} {:>8} {:>10} {:>22} {}"", m.strategie, m.plan.len(), m.cout as i64, m.developpes, m.plan == bfs.plan);
+}
+;",,,,,,,,db3f9cfeb2106d93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,a26f8c97,markdown,fr,6ee4949f399a60ef,"### Interprétation : le plan ne bouge pas, l'effort oui
+
+**Sortie obtenue** : les trois stratégies rendent le **même plan de 7 actions**, pour un nombre de nœuds développés très différent.
+
+| Stratégie | Nœuds développés | Garantie |
+|-----------|------------------|----------|
+| `bfs` | 36 | plan le plus court |
+| `astar` | 18 | plan le plus court |
+| `gbfs` | 8 | aucune |
+
+**Points clés** :
+1. Le plan est une propriété du **problème** ; le nombre de nœuds développés est une propriété de la **stratégie**. Le jumeau ne compare que le premier, parce que c'est lui qui doit coïncider d'un langage à l'autre.
+2. Sur ce problème minuscule, l'heuristique divise déjà le nombre de nœuds développés par deux (`astar`) ou par plus de quatre (`gbfs`).
+3. `gbfs` trouve ici le plan optimal, mais rien ne le garantit : c'est le sujet du notebook Planners-05.
+
+> **Note technique** : ces compteurs sont des **mesures**, pas des constantes du carnet. Ils peuvent changer d'une version de la crate à l'autre ; ce qui doit rester stable, c'est le plan et sa longueur.",,,,,,,,6ee4949f399a60ef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,490613a2,markdown,fr,f376d3e99f61c6d0,"***
+
+## 7. Extensions PDDL avances
+
+PDDL dispose de nombreuses extensions au-delà de STRIPS de base.",,,,,,,,f376d3e99f61c6d0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,36198e12,markdown,fr,b2d07986e48cb6c8,"### 7.1 Preconditions negatives
+
+Requirement `:negative-preconditions`
+
+```pddl
+(:action enter
+  :parameters (?robot - robot ?room - location)
+  :precondition (and 
+                  (at ?robot ?room)
+                  (not (locked ?room)))  ;; negation
+  :effect (inside ?robot ?room)
+)
+```",,,,,,,,b2d07986e48cb6c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,e050a800,markdown,fr,d2dfc243756a4dab,"### 7.2 Effets conditionnels
+
+Requirement `:conditional-effects`
+
+```pddl
+(:action move
+  :parameters (?v - vehicle ?from ?to - location)
+  :precondition (at-veh ?v ?from)
+  :effect (and 
+            (at-veh ?v ?to) 
+            (not (at-veh ?v ?from))
+            ;; Effet conditionnel : si le vehicule a des passagers,
+            ;; leur position change aussi
+            (when (has-passengers ?v) 
+                  (forall (?p - passenger) 
+                    (when (in ?p ?v) 
+                          (and (at ?p ?to) (not (at ?p ?from))))))
+          )
+)
+```",,,,,,,,d2dfc243756a4dab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,97133556,markdown,fr,2661c4d8483b800f,"### 7.3 Quantificateurs universels
+
+Requirement `:universal-preconditions` et `:conditional-effects`
+
+```pddl
+;; Tous les colis doivent etre livres
+(:goal (forall (?p - package) 
+          (exists (?l - location) 
+            (and (destination ?p ?l) (at-loc ?p ?l)))))
+```",,,,,,,,2661c4d8483b800f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,0318cecd,markdown,fr,9a15718ec91e711d,"### 7.4 Resume des requirements
+
+| Requirement | Description | Exemple d'usage |
+|-------------|-------------|-----------------|
+| `:strips` | Base STRIPS | Toujours requis |
+| `:typing` | Types d'objets | `(:types truck car - vehicle)` |
+| `:negative-preconditions` | `not` dans préconditions | `(not (locked ?r))` |
+| `:disjunctive-preconditions` | `or` dans préconditions | `(or (at ?x A) (at ?x B))` |
+| `:equality` | Test `=` | `(not (= ?x ?y))` |
+| `:conditional-effects` | `when` dans effets | `(when (cond) (effect))` |
+| `:adl` | ADL complet | Combine plusieurs requirements |",,,,,,,,9a15718ec91e711d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,2ee2c9af,markdown,fr,58ffbeb88f1fe758,"***
+
+## 8. Exemple : Domaine du Gripper
+
+Le **Gripper** est un problème classique : un robot avec deux pinces doit déplacer des balles entre deux pieces.",,,,,,,,58ffbeb88f1fe758,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,d91860fe,code,fr,0c6f9a28393625cd,"// Domaine PDDL du Gripper (classique) - texte identique au jumeau Python
+let gripper_domain: &str = r#""
+(define (domain gripper-strips)
+  (:requirements :strips :typing)
+  (:types room ball gripper)
+  
+  (:predicates
+    (room ?r - room)
+    (ball ?b - ball)
+    (gripper ?g - gripper)
+    (at-robby ?r - room)        ;; position du robot
+    (at ?b - ball ?r - room)    ;; position d'une balle
+    (free ?g - gripper)         ;; pince libre
+    (carry ?b - ball ?g - gripper)  ;; balle tenue
+  )
+  
+  ;; Action : deplacer le robot entre deux pieces
+  (:action move
+    :parameters (?from ?to - room)
+    :precondition (and (room ?from) (room ?to) (at-robby ?from))
+    :effect (and (at-robby ?to) (not (at-robby ?from)))
+  )
+  
+  ;; Action : prendre une balle avec une pince
+  (:action pick
+    :parameters (?obj - ball ?room - room ?gripper - gripper)
+    :precondition (and 
+                    (ball ?obj) 
+                    (room ?room) 
+                    (gripper ?gripper) 
+                    (at ?obj ?room) 
+                    (at-robby ?room) 
+                    (free ?gripper))
+    :effect (and 
+              (carry ?obj ?gripper) 
+              (not (at ?obj ?room)) 
+              (not (free ?gripper)))
+  )
+  
+  ;; Action : poser une balle
+  (:action drop
+    :parameters (?obj - ball ?room - room ?gripper - gripper)
+    :precondition (and 
+                    (ball ?obj) 
+                    (room ?room) 
+                    (gripper ?gripper) 
+                    (at-robby ?room) 
+                    (carry ?obj ?gripper))
+    :effect (and 
+              (at ?obj ?room) 
+              (free ?gripper) 
+              (not (carry ?obj ?gripper)))
+  )
+)
+""#;
+
+use pddl::Parser;
+let domaine_gripper = pddl::Domain::from_str(gripper_domain).expect(""le domaine Gripper se parse"");
+
+println!(""Domaine Gripper defini : {}"", domaine_gripper.name());
+println!(""Types : {}"", domaine_gripper.types().len());
+println!(""Predicats : {}"", domaine_gripper.predicates().len());
+println!(""Actions : {}"", domaine_gripper.structure().len());",,,,,,,,0c6f9a28393625cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,6aa34cd8,markdown,fr,5481a44b8ceff340,"### Interprétation : Domaine Gripper
+
+**Sortie obtenue** : Le domaine Gripper est défini avec 3 actions et 7 prédicats (3 de typage + 4 relationnels).
+
+| Élément | Description |
+|---------|-------------|
+| **Types** | room (lieu), ball (balle), gripper (pince) |
+| **Prédicats de typage** | room, ball, gripper (declarations des sortes d'objets) |
+| **Prédicats relationnels** | at-robby (robot), at (balle), free (pince libre), carry (balle tenue) |
+| **Actions** | move (déplacer), pick (prendre), drop (poser) |
+
+**Specificites du domaine** :
+- Le robot a **deux pinces** (left, right) indépendantes
+- Les balles peuvent être transportees simultanément
+- Le robot peut se déplacer entre les pieces
+
+**Actions detaillees** :
+- `move(from, to)` : Deplace le robot d'une piece a l'autre
+- `pick(ball, room, gripper)` : Prend une balle avec une pince (doit être dans la même piece)
+- `drop(ball, room, gripper)` : Pose une balle dans une piece
+
+> **Note technique** : Ce domaine illustre l'importance de bien modéliser les ressources (les 2 pinces). Une mauvaise modélisation serait d'avoir un seul prédicat `free` sans preciser quelle pince.",,,,,,,,5481a44b8ceff340,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,b651a57b,markdown,fr,377e7324f849f548,"Definition du problème PDDL correspondant au domaine Gripper, instanciant les objets concrets, l'état initial et le but a atteindre.",,,,,,,,377e7324f849f548,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,d29a787e,code,fr,584441f1a72cc978,"// Probleme PDDL du Gripper - texte identique au jumeau Python
+let gripper_problem: &str = r#""
+(define (problem strips-gripper2)
+  (:domain gripper-strips)
+  (:objects 
+    rooma roomb - room
+    ball1 ball2 - ball
+    left right - gripper
+  )
+  (:init 
+    ;; Definition des objets (optionnel dans certains planificateurs)
+    (room rooma) (room roomb)
+    (ball ball1) (ball ball2)
+    (gripper left) (gripper right)
+    
+    ;; Position initiale du robot
+    (at-robby rooma)
+    
+    ;; Pinces libres
+    (free left) (free right)
+    
+    ;; Positions initiales des balles
+    (at ball1 rooma)
+    (at ball2 rooma)
+  )
+  (:goal (and 
+    (at ball1 roomb)
+    (at ball2 roomb)
+  ))
+)
+""#;
+
+use pddl::Parser;
+let probleme_gripper = pddl::Problem::from_str(gripper_problem).expect(""le probleme Gripper se parse"");
+let tache_gripper = miniplan::ground::ground(&domaine_gripper, &probleme_gripper).expect(""le grounding reussit"");
+
+println!(""Probleme Gripper defini : {}"", probleme_gripper.name());
+println!(""Objets : {} | Faits initiaux : {} | Buts : {}"",
+    probleme_gripper.objects().len(), probleme_gripper.init().len(), probleme_gripper.goals().len());
+println!(""Faits : {} | Operateurs : {}"", tache_gripper.facts.len(), tache_gripper.operators.len());",,,,,,,,584441f1a72cc978,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,4f371825,code,fr,e96c9680e66a9be5,"let plan_gripper = resoudre(&tache_gripper, miniplan::search::PlannerKind::Bfs);
+afficher_plan(&plan_gripper);
+println!(""Cout : {} | noeuds developpes : {} | noeuds generes : {}"", plan_gripper.cout, plan_gripper.developpes, plan_gripper.generes);",,,,,,,,e96c9680e66a9be5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,7d41c6e1,markdown,fr,ec4614de22ff0a83,"### Interprétation : le problème Gripper
+
+**Instance définie** : le problème est instancié avec 6 objets et 11 prédicats initiaux.
+
+| Élément | Valeur | Signification |
+|---------|--------|---------------|
+| Objets | 2 rooms, 2 balls, 2 grippers | Instances du monde |
+| État initial | Robot + balles dans rooma, pinces libres | Tout au départ |
+| But | Les 2 balles dans roomb | Transport complet |
+| Exemple de plan | pick (×2), move, drop (×2) | Une séquence valide |
+
+**Analyse de l'état initial** :
+- `at-robby rooma` : le robot est dans la pièce rooma
+- `at ball1 rooma`, `at ball2 rooma` : les deux balles sont dans rooma
+- `free left`, `free right` : les deux pinces sont libres
+
+**Plan optimal** (5 actions), trouvé ci-dessus par la recherche en largeur d'abord :
+1. `pick(ball1, rooma, left)`
+2. `pick(ball2, rooma, right)`
+3. `move(rooma, roomb)`
+4. `drop(ball1, roomb, left)`
+5. `drop(ball2, roomb, right)`
+
+Chaque `pick` trouve une balle et une pince libre dans `rooma` ; après le déplacement,
+chaque `drop` pose une balle dans `roomb`. Le but est donc atteint.
+Chaque balle exige au moins une prise et un dépôt, et le robot doit changer
+de pièce au moins une fois : aucune solution ne peut avoir moins de 5 actions.
+
+> **Observation** : le robot peut porter les 2 balles en même temps car il a deux
+> pinces. Un planificateur qui ignorerait cette capacité ferait 7 actions au lieu
+> de 5 (prendre, déplacer, poser, revenir, reprendre, déplacer, poser).",,,,,,,,ec4614de22ff0a83,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,cd7d57fe,markdown,fr,e9256b940778e759,"***
+
+## 9. Exercices",,,,,,,,e9256b940778e759,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,a9354c3c,markdown,fr,c3e84d28799cc9a1,"### Exercice 9.1 - Etendre le problème Gripper
+
+Le problème Gripper de la section 8 transporte **2 balles** entre **2 pieces**. A vous de jouer : ecrivez le **problème PDDL** (le domaine `gripper-strips` reste inchange) pour la variante suivante :
+
+- **3 pieces** : `rooma`, `roomb`, `roomc`
+- **3 balles** : `ball1`, `ball2`, `ball3`, toutes initialement dans `rooma`
+- **Robot** : demarre dans `rooma`, ses deux pinces `left` et `right` sont libres
+- **But** : `ball1` et `ball2` dans `roomc`, `ball3` dans `roomb`
+
+Completez le squelette de la cellule suivante en reutilisant la structure de `gripper_problem` (sections `:objects`, `:init`, `:goal`).
+
+> **Indice** : le robot ne possede que 2 pinces mais doit livrer dans 2 pieces différentes. Une partie du transport necessitera donc un aller-retour. Reportez-vous a l'encadre methodologique ci-dessous pour la demarche.",,,,,,,,c3e84d28799cc9a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,02b75087,code,fr,bd8d4861b122565f,"// Exercice 9.1 : Probleme Gripper a 3 pieces / 3 balles
+// Le domaine gripper-strips (defini plus haut) reste INCHANGE : seul le
+// probleme change. Completez la chaine PDDL ci-dessous en vous inspirant
+// de gripper_problem (section 8) et de l'enonce.
+let gripper_problem_3: &str = r#""
+(define (problem strips-gripper3)
+  (:domain gripper-strips)
+  (:objects
+    ;; TODO etudiant : declarez les pieces, les balles et les pinces
+  )
+  (:init
+    ;; TODO etudiant : position du robot, etat des pinces, position des balles
+  )
+  (:goal (and
+    ;; TODO etudiant : l'etat but a atteindre
+  ))
+)
+""#;
+
+// Une fois gripper_problem_3 complete, il se resout comme en section 6.3 :
+//   let p3 = pddl::Problem::from_str(gripper_problem_3)
+//   let t3 = miniplan::ground::ground(&domaine_gripper, &p3)
+// Question subsidiaire : avec seulement 2 pinces, combien d'actions au
+// minimum pour ce but reparti sur 2 pieces destination ?
+
+println!(""Exercice a completer"");",,,,,,,,bd8d4861b122565f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,17cc6a95,markdown,fr,fd53a61b3df73ae4,"**Indice : Pour aborder les exercices**
+
+**Conseils pour reussir** :
+
+1. **Commencez par identifier les types** : Quels sont les objets du problème ? (ex: bloc, lieu, robot)
+2. **Listez les prédicats** : Quelles propriétés sont importantes ? (ex: position, état)
+3. **Definissez les actions** : Quelles opérations sont possibles ? (préconditions + effets)
+4. **Instanciez le problème** : Quels objets concrets ? Quel état initial ? Quel but ?
+
+**Methodologie** :
+- Dessinez l'état initial et le but sur papier
+- Identifiez les actions necessaires pour passer de l'un a l'autre
+- Verifiez que chaque action a des préconditions realisables
+- Testez avec le planificateur de la section 6.3 (grounding puis `resoudre`)
+
+**Erreurs courantes a éviter** :
+- Oublier de declarer un type dans `:types`
+- Confondre préconditions et effets
+- Oublier les effets négatifs `(not ...)`
+- Créer des actions inutiles ou redondantes
+
+***",,,,,,,,fd53a61b3df73ae4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,2e632b3e,markdown,fr,358a7d31eb0904e2,"### Exemple guide : Domaine Robot-Entrepot
+
+Avant de passer a l'Exercice 9.2, voici un exemple complet de definition d'un domaine PDDL simplifie. Le contexte est proche : un robot dans un entrepot peut **saisir** un objet et le **deposer** sur une etagere.
+
+**Ce que nous allons modéliser** :
+- 2 types : `objet` et `etagere`
+- 3 prédicats : position de l'objet, robot libre, objet sur une etagere
+- 2 actions : `saisir` et `deposer`
+
+Observez comment chaque action declare ses **préconditions** (conditions necessaires) et ses **effets** (ajouts et suppressions de prédicats).
+
+| Action | Préconditions | Effets |
+|--------|---------------|--------|
+| `saisir(objet, etagere)` | Objet sur étagère et robot libre | Le robot tient l’objet, qui quitte l’étagère ; le robot n’est plus libre |
+| `deposer(objet, etagere)` | Le robot tient l’objet | L’objet est sur l’étagère, le robot est libre et ne tient plus l’objet |
+
+Chaque effet négatif `(not ...)` indique au planificateur ce qui cesse d’être vrai après l’action.",,,,,,,,358a7d31eb0904e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,537c9458,code,fr,6ce172b6fbb2f4b2,"// Exemple guide : Domaine PDDL Robot-Entrepot (solution complete)
+let robot_entrepot_domain: &str = r#""
+(define (domain robot-entrepot)
+  (:requirements :strips :typing)
+  (:types objet etagere - object)
+
+  (:predicates
+    ;; L'objet est dans une etagere
+    (sur-etagere ?o - objet ?e - etagere)
+    ;; Le robot tient un objet
+    (tient ?o - objet)
+    ;; Le robot a les mains libres
+    (robot-libre)
+  )
+
+  ;; Action : saisir un objet depuis une etagere
+  (:action saisir
+    :parameters (?o - objet ?e - etagere)
+    :precondition (and
+                    (sur-etagere ?o ?e)
+                    (robot-libre))
+    :effect (and
+              (tient ?o)
+              (not (sur-etagere ?o ?e))
+              (not (robot-libre)))
+  )
+
+  ;; Action : deposer un objet sur une etagere
+  (:action deposer
+    :parameters (?o - objet ?e - etagere)
+    :precondition (and
+                    (tient ?o))
+    :effect (and
+              (sur-etagere ?o ?e)
+              (robot-libre)
+              (not (tient ?o)))
+  )
+)
+""#;
+
+// Verification structurelle : la crate pddl analyse le domaine, on compte
+// dans l'arbre de syntaxe. Pas de decompte de parentheses approximatif.
+use pddl::Parser;
+let domaine_robot = pddl::Domain::from_str(robot_entrepot_domain).expect(""le domaine Robot-Entrepot se parse"");
+
+let noms_actions: Vec<String> = domaine_robot.structure().iter()
+    .filter_map(|e| match e {
+        pddl::StructureDef::Action(a) => {
+            let nom: &pddl::Name = a.symbol();
+            Some(nom.to_string())
+        }
+        _ => None,
+    })
+    .collect();
+println!(""Actions definies : {} ({})"", noms_actions.len(), noms_actions.join("", ""));
+println!(""Predicats definis : {}"", domaine_robot.predicates().len());
+println!(""Types definis : {}"", domaine_robot.types().len());",,,,,,,,6ce172b6fbb2f4b2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,41a4163c,markdown,fr,caf0ac1b70580907,"### Interprétation : l'analyseur vérifie ce que le texte dit
+
+**Sortie obtenue** : 2 actions (`saisir`, `deposer`), 3 prédicats, 2 types.
+
+Le jumeau Python compte le nombre d'occurrences de `(:action` dans la chaîne, et obtient déjà 2. La différence apparaît sur le nombre de prédicats : le jumeau Python l'**estime** en comptant des parenthèses, parce qu'une chaîne ne distingue pas une parenthèse de regroupement d'un prédicat. Ici, le nombre est **lu dans l'arbre analysé**.
+
+> **À retenir** : une chaîne de caractères se compte, un arbre de syntaxe se **parcourt**. Dès qu'une question porte sur la structure d'un domaine PDDL, c'est l'analyseur qui répond — pas une expression régulière.
+
+### Exercice 9.2 - Domaine PDDL Robot-Cuisine",,,,,,,,caf0ac1b70580907,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,254d9f6e,code,fr,26d3617e74b9dec3,"// Exercice 9.2 : Domaine PDDL Robot-Cuisine
+let robot_cuisine_domain: &str = r#""(define (domain robot-cuisine)
+  (:requirements :strips :typing)
+  (:types ingredient location plat - object)
+  (:predicates
+    (at ?i - ingredient ?l - location)
+    (in-fridge ?i - ingredient)
+    (holding ?i - ingredient)
+    (in-plate ?i - ingredient ?p - plat)
+    (robot-free)
+  )
+  ;; TODO etudiant: ajoutez les 2 actions (prendre et poser)
+)
+""#;
+
+println!(""Domaine Robot-Cuisine:
+{}"", robot_cuisine_domain);
+println!(""Exercice a completer"");
+// Une fois les deux actions ecrites, verifiez la syntaxe avec l'analyseur :
+//   let d = pddl::Domain::from_str(robot_cuisine_domain);
+//   println!(""{:?}"", d.map(|d| d.structure().len()));",,,,,,,,26d3617e74b9dec3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,69a8e655,markdown,fr,11298d2880df7efa,"### Exercice 9.3 - Résoudre une instance du domaine Robot-Entrepot
+
+Le domaine `robot-entrepot` est écrit et analysé (exemple guidé ci-dessus). À vous d'écrire son **problème** : deux objets sur des étagères, un état initial, et un but où l'un a changé d'étagère.
+
+**Objectif** : compléter la chaîne PDDL ci-dessous, puis la résoudre avec le planificateur comme en section 6.3.
+
+**Indices** :
+- `// Etape 1` : déclarer deux objets `objet` et deux étagères `etagere`
+- `// Etape 2` : état initial — chaque objet sur une étagère, `robot-libre`
+- `// Etape 3` : but — un objet sur l'autre étagère
+- `// Etape 4` : le robot n'a qu'une main : combien d'actions faut-il au minimum ?",,,,,,,,11298d2880df7efa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,e69856b4,code,fr,efecf2a18398e1a3,"// Exercice 9.3 : probleme du domaine robot-entrepot, a ecrire puis a resoudre.
+// Remplacez None par Some(r#"" ... votre probleme PDDL ... ""#).
+let robot_entrepot_problem: Option<&str> = None;  // TODO etudiant
+
+use pddl::Parser;
+
+match robot_entrepot_problem {
+    Some(texte) => {
+        let p = pddl::Problem::from_str(texte).expect(""le probleme se parse"");
+        let t = miniplan::ground::ground(&domaine_robot, &p).expect(""le grounding reussit"");
+        afficher_plan(&resoudre(&t, miniplan::search::PlannerKind::Bfs));
+    }
+    None => println!(""Exercice a completer""),
+}
+;",,,,,,,,efecf2a18398e1a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,94f39aa8,markdown,fr,d0b24201735b50fa,"***
+
+## 10. Resume
+
+### Points clés
+
+| Concept | Description |
+|---------|-------------|
+| **PDDL** | Langage standard pour la planification automatique |
+| **Domaine** | Définit types, prédicats et actions (reutilisable) |
+| **Problème** | Définit objets, état initial et but (spécifique) |
+| **Prédicats** | Proprietes/relations binaires (vrai/faux) |
+| **Actions** | Transitions avec préconditions et effets |
+| **STRIPS** | Modèle de base (add/delete lists) |
+
+### Structure PDDL
+
+```
+domain.pddl          problem.pddl
+    |                     |
+    v                     v
+(:types ...)        (:objects ...)
+(:predicates ...)   (:init ...)
+(:action ...)       (:goal ...)
+```
+
+### Prochaines étapes
+
+Dans le notebook suivant **Planners-03-State-Space-Python**, nous explorerons :
+- La représentation des espaces d'états
+- La recherche dans un graphe d'états
+- Les algorithmes de recherche (BFS, DFS, A*)",,,,,,,,d0b24201735b50fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,459e2c65,markdown,fr,2c5697807b6ad533,"***
+
+## 11. Conclusion
+
+Ce notebook a couvert les fondamentaux de PDDL, le langage standard de la planification automatique, en le lisant et en le résolvant depuis Rust.
+
+### Résumé des acquis
+
+| Compétence | Statut | Pratique |
+|------------|--------|----------|
+| Lire un domaine PDDL | OK | Exemples Logistics, Gripper |
+| Écrire un domaine PDDL | OK | Exercices |
+| Lire un problème PDDL | OK | Exemples Logistics, Gripper |
+| Écrire un problème PDDL | OK | Exercices |
+| Analyser et résoudre avec un organe natif | OK | crates `pddl` et `miniplan` |
+
+### Concepts fondamentaux
+
+| Concept | Description | Exemple |
+|---------|-------------|---------|
+| **Domaine** | Types, prédicats, actions (réutilisable) | `logistics-simple` |
+| **Problème** | Objets, état initial, but (spécifique) | `logistics-simple-1` |
+| **Prédicat** | Propriété binaire (vrai/faux) | `(at ?obj ?loc)` |
+| **Action** | Transition avec préconditions et effets | `load`, `unload`, `drive` |
+| **Grounding** | Schémas → actions instanciées | 3 schémas → 21 opérateurs |
+
+### Prochaines étapes
+
+1. **Planners-03-State-Space** : comprendre comment les planificateurs explorent l'espace d'états
+2. **Planners-04-Fast-Downward** : utiliser un planificateur industriel
+3. **Planners-05-Heuristics** : découvrir les heuristiques pour accélérer la recherche
+
+> **Point clé** : PDDL sépare le **quoi** (domaine, actions générales) du **comment** (problème, instance spécifique). Cette séparation permet de réutiliser un domaine pour plusieurs problèmes.
+
+***",,,,,,,,2c5697807b6ad533,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb,dd386b3f,markdown,fr,0ef363ee0e103fd3,"***
+
+## Ressources
+
+- [PDDL Reference](https://planning.wiki/) — Documentation complète
+- [`pddl` (pddl-rs)](https://github.com/sunsided/pddl-rs) — parseur PDDL 3.1 typé (EUPL-1.2 ou MPL-2.0)
+- [`miniplan`](https://github.com/sunsided/miniplan) — planificateur PDDL classique (EUPL-1.2)
+- [unified-planning](https://github.com/aiplan4eu/unified-planning) — la bibliothèque du jumeau Python
+- [IPC Benchmarks](https://github.com/aibasel/downward-benchmarks) — Problèmes PDDL standards
+- [Fast Downward](https://www.fast-downward.org/) — Planificateur de référence
+
+***
+
+**Notebook suivant** : [Planners-03-State-Space-Python](Planners-03-State-Space-Python.ipynb)",,,,,,,,0ef363ee0e103fd3,,,,,,,,,,,,,,,
