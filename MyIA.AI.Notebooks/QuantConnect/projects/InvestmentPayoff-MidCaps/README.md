@@ -46,6 +46,14 @@ Le bras `control` est un **contrôle négatif**. S'il fait aussi bien que le sig
 
 Paramètres QuantConnect : `arm` (`peers`, `signal`, `heavy`, `control`), `start` et `end` (AAAA-MM-JJ).
 
+Trois paramètres de robustesse, dont la valeur par défaut laisse l'algorithme inchangé :
+
+- `fee_mult` multiplie les frais du modèle par défaut de LEAN (défaut 1) ;
+- `slip` impose un glissement constant par ordre, en fraction du prix (défaut 0) ;
+- `exclude` retire du bras des titres, désignés par leur identifiant QuantConnect, **après** la classification : les pairs et la médiane de la phase d'investissement ne changent pas.
+
+L'algorithme mesure aussi la **contribution de chaque titre** : la somme des flux de ses exécutions, frais compris, plus la valeur de la position à la fin. Les cinq plus gros contributeurs et leur part du gain total sont publiés en statistiques d'exécution.
+
 ## Fenêtres
 
 Deux fenêtres chronologiques, mesurées séparément, chacune avec quatre ans et quatre mois de préchauffage pour accumuler les exercices :
@@ -90,6 +98,70 @@ D'où les suites prévues au protocole :
 2. sans les cinq plus gros contributeurs ;
 3. confrontation à la valorisation et au momentum des voisins, pour vérifier que le signal n'est pas un facteur connu déguisé.
 
+Les suites 1 et 2 sont faites : voir la section suivante. La troisième reste ouverte.
+
+## Suites 1 et 2 : coûts et concentration (QC Cloud, 18/12/2026)
+
+Le protocole a été pré-inscrit dans l'issue #32897 **avant tout calcul**. La règle de verdict est la même pour les deux suites :
+
+- **TIENT** : le signal ainsi modifié reste devant les pairs, en Sharpe **et** en CAGR, dans les deux fenêtres ;
+- **FRAGILE** : il reste devant dans une seule fenêtre ;
+- **TOMBE** : il ne reste devant dans aucune.
+
+**Étape 0, neutralité.** Relancé avec les paramètres par défaut, le bras `signal` retrouve les chiffres du tableau des résultats : Sharpe 0,666 en F1 (`6f20fbff300e4674d3fb06abd0c13260`) et 0,693 en F2 (`3c498030d2f9a7b5b96bc031d9fdc8a5`). Le code ajouté ne change donc rien quand il est éteint. Dans les deux cas, la somme des contributions par titre égale le gain du portefeuille.
+
+### Suite 1 : frais doublés et glissement de 20 points de base
+
+Les frais du modèle par défaut sont multipliés par deux, et chaque ordre subit un glissement de 0,2 % du prix. Le stress s'applique aux **deux** bras. Les frais seuls pèsent peu à cette rotation : c'est l'écart d'achat-vente des moyennes capitalisations qui pèse davantage, d'où le glissement ajouté.
+
+| Fenêtre | Bras | Sharpe | CAGR | Drawdown max | Backtest |
+| --- | --- | --- | --- | --- | --- |
+| F1 2012-2018 | `peers` | 0,536 | 11,1 % | 25,5 % | `ed214f9d15bdd9335418d92b754352b8` |
+| F1 2012-2018 | **`signal`** | **0,638** | **14,2 %** | 33,2 % | `d7ac330e8a0372742b7b98163dfd719c` |
+| F2 2019-2026 | `peers` | 0,564 | 18,0 % | 43,2 % | `91bb225c94b5325c27e7a7408a5242d1` |
+| F2 2019-2026 | **`signal`** | **0,673** | **23,3 %** | 44,1 % | `ebf9004c70b15872e4009a7b3b51abea` |
+
+**Verdict : TIENT.** Sous stress, le signal reste devant les pairs en Sharpe et en CAGR dans les deux fenêtres. Le stress lui coûte 0,6 point de CAGR en F1 et 0,7 en F2, contre 0,1 et 0,2 point aux pairs.
+
+Le **coût de point mort** dit la même chose autrement. On mesure la rotation annuelle de chaque bras : le volume échangé, divisé par le nombre d'années puis par la valeur moyenne du portefeuille (moyenne logarithmique entre le début et la fin). Le point mort est l'écart de CAGR divisé par l'écart de rotation. C'est le coût par dollar échangé au-delà duquel le surcroît d'échanges du signal effacerait son avance.
+
+| Fenêtre | Rotation du signal | Rotation des pairs | Écart de CAGR | Point mort |
+| --- | --- | --- | --- | --- |
+| F1 | 2,98 par an | 0,72 par an | 3,6 points | environ 160 points de base |
+| F2 | 2,47 par an | 0,80 par an | 5,7 points | environ 340 points de base |
+
+Les frais moyens observés valent 1 à 3 points de base par dollar échangé. Le point mort est donc loin de ce que coûte l'exécution sur ces titres, même avec un écart d'achat-vente large.
+
+### Suite 2 : sans les cinq plus gros contributeurs
+
+Dans chaque fenêtre, on relève les cinq titres qui ont le plus rapporté au signal, puis on relance le signal **sans eux**. L'exclusion est faite après coup, par construction : c'est un test de dépendance à quelques titres, pas une stratégie exécutable. Le signal ainsi amputé se compare aux pairs **de base**.
+
+| Fenêtre | Titres retirés | Part du gain qu'ils portaient |
+| --- | --- | --- |
+| F1 | JBLU, TREX, HII, GBX, OC | 57 % |
+| F2 | BE, STRL, KTOS, HEES, GSL | 64 % |
+
+| Fenêtre | Bras | Sharpe | CAGR | Drawdown max | Backtest |
+| --- | --- | --- | --- | --- | --- |
+| F1 2012-2018 | `peers` (base) | 0,543 | 11,2 % | 25,4 % | tableau des résultats |
+| F1 2012-2018 | `signal` sans les cinq | 0,427 | 9,4 % | 34,6 % | `8fb8ff47fd69f8c7385376a2a630c1a2` |
+| F2 2019-2026 | `peers` (base) | 0,572 | 18,2 % | 43,1 % | tableau des résultats |
+| F2 2019-2026 | `signal` sans les cinq | 0,505 | 17,2 % | 43,8 % | `161db0547c71c4e71829c7e6aa4a3183` |
+
+**Verdict : TOMBE.** Sans ses cinq meilleurs titres, le signal passe derrière les pairs dans les deux fenêtres, en Sharpe comme en CAGR. Son avance repose sur une poignée d'entreprises ; elle ne se répartit pas sur l'ensemble des titres retenus.
+
+Deux précautions de lecture :
+
+- **Le test est volontairement dur.** Retirer après coup les meilleurs titres pénalise n'importe quel portefeuille. Il pénalise d'autant plus un portefeuille concentré : chez les pairs, les cinq plus gros contributeurs ne portent qu'environ 8 % du gain (mesuré dans les backtests de la suite 1). Le test répond donc à une seule question, posée d'avance : l'avance survit-elle sans ses gagnants ? La réponse est non.
+- **La concentration est une propriété du portefeuille, pas de cinq titres.** Une fois les cinq premiers retirés, les cinq suivants portent encore 57 % du gain en F1 et 55 % en F2. Avec une quinzaine de titres, le résultat dépend toujours de quelques gagnants, quels qu'ils soient.
+
+### Ce que les deux suites changent
+
+Le signal **résiste aux coûts**, mais **pas à la perte de ses gagnants**. Il ne s'agit donc pas d'une stratégie à suivre seule. C'est plutôt un filtre qui concentre le portefeuille sur des entreprises dont l'investissement commence à payer, et une partie de ces paris rapporte beaucoup. Avant d'aller plus loin, deux questions restent ouvertes :
+
+- **la suite 3**, prévue au protocole : le signal n'est-il pas un facteur connu, valorisation ou momentum, déguisé ?
+- **la diversification** : un bras élargi (seuils plus souples, davantage de titres par trimestre) garde-t-il l'avance ? Cette question n'était pas pré-inscrite. Elle devra l'être avant tout calcul.
+
 ## Écart au protocole
 
 Le protocole prévoyait des ordres à l'ouverture suivant la sélection. L'algorithme passe ses ordres **au deuxième jour de bourse** du mois de rééquilibrage, 30 minutes après l'ouverture. La raison : en données quotidiennes, un titre ajouté à l'univers le premier jour n'a pas encore de prix ce jour-là, et LEAN ne passe pas d'ordre sur un prix nul. L'écart d'un jour s'applique de la même façon aux quatre bras, donc la comparaison entre eux n'est pas biaisée.
@@ -97,11 +169,6 @@ Le protocole prévoyait des ordres à l'ouverture suivant la sélection. L'algor
 ## Limites, à garder en tête
 
 - **Données américaines seulement.** L'idée vise des industrielles moyennes du monde entier. Les fondamentaux de QuantConnect ne couvrent que les actions américaines : ce projet est un **témoin**, pas la version mondiale.
-- **Deux fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires :
-  - frais doublés ;
-  - sans les plus gros contributeurs ;
-  - comparaison avec la valorisation et le momentum des voisins.
-
-  Il ne prouve pas que la stratégie bat le marché.
+- **Deux fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les deux premiers tests sont faits : le signal tient aux coûts, mais pas sans ses gagnants. Reste la comparaison avec la valorisation et le momentum des voisins.
 - **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur quinze ans.
 - **Champs non renseignés.** Une dette, une variation de besoin en fonds de roulement ou des investissements non renseignés valent zéro, ce qui peut flatter un titre mal couvert par Morningstar.
