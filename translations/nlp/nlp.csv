@@ -746,15 +746,15 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,bbbe0c
 - Avoir parcouru `01_TAL` (corpus et notion d'entité nommée)
 
 ### Durée estimée : 75 minutes",,,,,,,,bbbe0c58cf838611,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m003,markdown,fr,090cbd8b83c5c39d,"## 1. Le corpus NER fil rouge — annoté BIO, splitté une fois
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m003,markdown,fr,65785beb63d43aa8,"## 1. Le corpus NER fil rouge — annoté BIO, splitté une fois
 
-Le 23 mesurait le NER de spaCy sur le registre RGPD. Ici nous **construisons le corpus d'entraînement nous-mêmes** : assez grand pour que le CRF ait quelque chose à apprendre, assez petit pour être **relu à la main** ligne à ligne.
+Le 01 mesurait le NER de spaCy sur le registre RGPD. Ici nous **construisons le corpus d'entraînement nous-mêmes** : assez grand pour que le CRF ait quelque chose à apprendre, assez petit pour être **relu à la main** ligne à ligne.
 
 Trois choix pédagogiques :
 
 1. **Trois types d'entités** — `PER` (personnes), `ORG` (organisations), `LOC` (lieux). Le référentiel `RGPD` / la « loi Informatique et Libertés » sont annotés `ORG`, conformément à la convention CoNLL-2003 qui range normes et référentiels dans cette catégorie.
 2. **Schéma BIO** : `B-X` ouvre une entité de type X, `I-X` la continue, `O` est hors entité. Ce schéma est ce qui rend la contrainte « un `I-X` ne suit qu'un `B-X` ou un `I-X` » **exprimable** — donc apprenable par les transitions du CRF, et vérifiable dans sa matrice de transition (section 4).
-3. **Split déterministe par phrase entière** : aucune phrase n'appartient aux deux ensembles. C'est la règle absolue de l'évaluation séquentielle — une fuite entre train et test rendrait les scores de la section 6 illisibles.",,,,,,,,090cbd8b83c5c39d,,,,,,,,,,,,,,,
+3. **Split déterministe par phrase entière** : aucune phrase n'appartient aux deux ensembles. C'est la règle absolue de l'évaluation séquentielle — une fuite entre train et test rendrait les scores de la section 6 illisibles.",,,,,,,,65785beb63d43aa8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c004,code,fr,8730acd28278ca78,"from collections import Counter
 
 # Corpus NER francais annote a la main.
@@ -1651,7 +1651,7 @@ for k in range(len(TEST)):
         for name, n_ok, n_gold, n_fp in inter:
             print(f""      {name:7s} -> {n_ok}/{n_gold} entites correctes, {n_fp} inventee(s)"")
         print()",,,,,,,,fdbbb47bb3494543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m043,markdown,fr,2a648a3cb11dae35,"### Lecture — le croisement des trois systèmes : données, structure ou optimisation
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m043,markdown,fr,8d5a044abfb7e3bf,"### Lecture — le croisement des trois systèmes : données, structure ou optimisation
 
 Ce tableau surligne ce que les scores agrégés masquent : **sur quels cas précis les trois systèmes divergent-ils ?**
 
@@ -1661,7 +1661,7 @@ Deux motifs se dégagent, et ils sont instructifs :
 - **Aucune erreur n'est propre au greedy dans cette exécution** : il manque `Marseille` comme le CRF from scratch. On ne peut donc pas clamer ici un gain causé par la structure.
 - **L'erreur du CRF from scratch que le témoin ne fait pas** est compatible avec un effet d'optimisation : après 100 époques à pas fixe, il manque `Marseille`, alors que L-BFGS le retrouve. L'exercice 2 permet de tester cette hypothèse sans la transformer en certitude.
 
-Cette lecture **croisée** est la vraie valeur de la section : un seul modèle qui se trompe ne dit rien ; trois modèles dont on sait lequel se trompe et pourquoi disent où est la difficulté — dans les données, dans la structure, ou dans l'optimisation. C'est la même discipline que la comparaison mots/lemmes/BPE du 23 et l'étalonnage contre `sacrebleu` du 22.",,,,,,,,2a648a3cb11dae35,,,,,,,,,,,,,,,
+Cette lecture **croisée** est la vraie valeur de la section : un seul modèle qui se trompe ne dit rien ; trois modèles dont on sait lequel se trompe et pourquoi disent où est la difficulté — dans les données, dans la structure, ou dans l'optimisation. C'est la même discipline que la comparaison mots/lemmes/BPE du 01 et l'étalonnage contre `sacrebleu` du 22.",,,,,,,,8d5a044abfb7e3bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m044,markdown,fr,f035a9e0214f35e7,"## Exercices
 
 Trois exercices sur le code et les données du notebook. Rappel de la règle C.1 du dépôt : le notebook s'exécute **de bout en bout** même non complété — les stubs affichent un message et rendent `None`, jamais une erreur volontaire.",,,,,,,,f035a9e0214f35e7,,,,,,,,,,,,,,,
@@ -1737,7 +1737,7 @@ extract_with_gazetteer(TEST[0])
 # P, R, F1, *_ = entity_prf1(TEST, preds)
 # print(f""avec gazetteer : P={P:.3f} R={R:.3f} F1={F1:.3f}"")
 # print(f""sans gazetteer : P={resultats['complet'][0]:.3f} R={resultats['complet'][1]:.3f} F1={resultats['complet'][2]:.3f}"")",,,,,,,,48acefb41b25c1cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,970b506578009a52,"## À retenir
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,5bd9b25b69c4bb8b,"## À retenir
 **La structure comme hypothèse, la mesure comme preuve.**
 
 
@@ -1745,7 +1745,7 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,970b50
 
 1. **Un linear-chain CRF complet from scratch** : features binaires locales, scores d'émission et de transition, forward/backward en log-espace (log-partition exacte en `O(T·|𝒴|²)`), NLL et gradient en forme exponentielle, décodage Viterbi — sur CPU, sans dépendance au-delà de NumPy ;
 2. **Un gradient vérifié numériquement** contre une différence finie centrée, et un témoin de partition `log Z = T·log|𝒴|` sur le modèle non entraîné — l'instrument prouvé avant d'être utilisé ;
-3. **Un corpus NER français embarqué et reproductible** : 20 phrases annotées BIO, dérivées du registre RGPD du 23, split train/test déterministe par phrase entière, sans fuite ;
+3. **Un corpus NER français embarqué et reproductible** : 20 phrases annotées BIO, dérivées du registre RGPD du 01, split train/test déterministe par phrase entière, sans fuite ;
 4. **Trois niveaux de comparaison honnête** : classe majoritaire, baseline token-wise (régression logistique greedy, mêmes features), témoin bibliothèque (`sklearn-crfsuite`/CRFsuite L-BFGS, mêmes splits) — le from scratch tient la comparaison et converge vers la même grammaire BIO ;
 5. **Une métrologie étalonnée** : P/R/F1 entité-level strictes (style CoNLL) **validées à l'arrondi affiché contre `seqeval`** — nouvel étalon de la série après `sacrebleu` (22) ;
 6. **Une ablation mesurée** qui identifie la casse/forme comme signal dominant sur ce split, le contexte ±1 comme redondant et le bigramme comme légèrement nuisible à cette échelle ;
@@ -1759,7 +1759,7 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,970b50
 
 **Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `01_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `03_Structured_Outputs`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (01) vers l'étiquetage structuré construit from scratch (05).
 
-**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,970b506578009a52,,,,,,,,,,,,,,,
+**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,5bd9b25b69c4bb8b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,13393e23,markdown,fr,d5e36dec3d84f859,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. HMM et Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)
