@@ -158,8 +158,9 @@ from pathlib import Path
 # d'admission, le budget de threads, la forme des messages de la file) et
 # `lean_exec_terminaison.py` (quand et comment un run se termine, quel
 # verdict il rend, la forme du message). L'organe garde ce qui parle au
-# monde -- verrou, lease, registre, sondes, spawn, horloge, journal, tuee
-# -- et les modules ne lisent aucun etat (cliquet `script_size_ceilings.d`).
+# monde -- verrou, lease, registre, sondes, spawn, horloge, tuee -- et ces
+# modules ne lisent aucun etat (cliquet `script_size_ceilings.d`). Le journal
+# des runs (`lean_exec_journal.py`, ajout seul, #31773) ecrit hors de l'organe.
 try:
     from lean_exec_command import (  # noqa: E402
         CLASSE_REJOUABLE,
@@ -172,6 +173,13 @@ try:
         threads_effectifs,
     )
     import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
+    )
 except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from lean_exec_command import (  # noqa: E402
@@ -185,6 +193,13 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
         threads_effectifs,
     )
     import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
+    )
 
 # Les codes de sortie d'un run ADMIS et termine sont decides par
 # `lean_exec_terminaison` ; ceux d'un run qui n'a jamais demarre restent ici.
@@ -437,6 +452,7 @@ def sweep_stale_runs() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, run, "runs")
             except OSError:
                 pass
     return swept
@@ -860,9 +876,19 @@ def save_backends(registry: dict) -> None:
     tmp.replace(path)
 
 
-def _lake_key(lake_root: Path) -> str:
+def _lake_key(lake_root) -> str:
     """Cle stable d'un lake : chemin resolu normalise POSIX, casse-agnostique
-    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage)."""
+    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage).
+
+    Une racine RESIDENTE dans l'invite (un `GuestRoot`) n'a pas de forme
+    hote : sa cle est sa forme POSIX, **casse preservee** et non resolue
+    (POSIX distingue la casse, contrairement au chemin hote). Sur l'hote
+    ou vit l'invite (Windows), une cle native commence par une lettre de
+    lecteur et une cle POSIX par `/` : les deux espaces de cles sont
+    disjoints, donc une racine invite n'est jamais en conflit
+    d'epinglage avec un lac natif (#32283)."""
+    if isinstance(lake_root, GuestRoot):
+        return guest_lake_key(lake_root.posix)
     return str(Path(lake_root).resolve()).replace("\\", "/").lower()
 
 
@@ -970,7 +996,18 @@ def preflight_backends(
     return out
 
 
-def _cache_present(lake_root: Path) -> bool:
+def _cache_present(lake_root) -> bool:
+    """Le cache `.lake/build` est-il present ?
+
+    Une racine RESIDENTE dans l'invite n'est pas visible depuis l'hote :
+    le cache y est pourtant present (c'est la racine preparee). La
+    reponse est donc **conservatrice** -- `True` -- : c'est elle qui
+    empeche l'auto-epinglage de trancher a l'aveugle une bascule qui
+    couterait des heures de recompilation. Le decider reste fail-closed
+    (cf. `decider_backend`, palier « cache d'origine inconnue »).
+    """
+    if isinstance(lake_root, GuestRoot):
+        return True
     return (Path(lake_root) / ".lake" / "build").exists()
 
 
@@ -1087,6 +1124,7 @@ def _host_is_windows() -> bool:
 def backend_command(
     cmd: list[str], backend: str, env: dict,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
 ) -> tuple[list[str], dict]:
     """Traduit la commande pour son backend. WSL depuis Windows :
     ``wsl --cd <wslpath> -- bash -lc '<cmd>'`` — le PATH de login seul voit
@@ -1095,15 +1133,30 @@ def backend_command(
     travail demande par ``run --cwd`` (forme hote ; defaut : ``Path.cwd()``,
     comportement historique). Echec de traduction = OSError (le
     demandeur refuse, pas de repli silencieux en natif qui viserait le cache
-    du mauvais backend)."""
-    if backend != "wsl" or not _host_is_windows():
-        return cmd, env
-    wsl_cwd = wsl_path_of(Path(cwd) if cwd else Path.cwd())
-    if not wsl_cwd:
-        raise OSError(
-            "wslpath a echoue : chemin WSL du cwd introuvable "
-            "(backend wsl epingle, refus plutot que repli natif)"
-        )
+    du mauvais backend).
+
+    ``guest_cwd`` = repertoire de travail d'un lac **resident dans
+    l'invite** : c'est deja une forme POSIX, elle est donc reprise
+    TELLE QUELLE par ``wsl --cd`` (aucune traduction : la traduire
+    donnerait `/mnt/...`, c'est-a-dire la forme longue que la racine
+    invite vient justement de remplacer)."""
+    if guest_cwd:
+        if backend != "wsl":
+            raise OSError(
+                "racine invite {} : le backend `{}` ne la rejoint pas -- "
+                "seul `wsl` partage une racine de l'invite".format(
+                    guest_cwd, backend)
+            )
+        wsl_cwd = guest_cwd
+    else:
+        if backend != "wsl" or not _host_is_windows():
+            return cmd, env
+        wsl_cwd = wsl_path_of(Path(cwd) if cwd else Path.cwd())
+        if not wsl_cwd:
+            raise OSError(
+                "wslpath a echoue : chemin WSL du cwd introuvable "
+                "(backend wsl epingle, refus plutot que repli natif)"
+            )
     joined = " ".join(shlex.quote(c) for c in cmd)
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
@@ -1819,6 +1872,7 @@ def _emit(result: dict, as_json: bool) -> int:
     (state_dir() / "last_run.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8"
     )
+    journal.fin(state_dir(), result)  # verdict rendu : le run n'est pas mort
     if as_json:
         print(json.dumps(result, indent=2))
     else:
@@ -1888,6 +1942,7 @@ def run_command(
     backend: str = "auto",
     repin: bool = False,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
     stdout_file: str | None = None,
     stderr_file: str | None = None,
     stdin_file: str | None = None,
@@ -1901,6 +1956,7 @@ def run_command(
     # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
     started = _horloge_murale()
     started_mono = _horloge_monotone()
+    journal.debut(state_dir(), run_id, caller, cmd, host_id())  # #31773
 
     result: dict = {
         "run_id": run_id,
@@ -1924,11 +1980,45 @@ def run_command(
     # travail de l'enfant depuis ce repertoire, pas depuis le cwd du
     # processus appelant. L'appelant migre (lean_notebook_utils.run_lake)
     # passe la forme HOTE — l'organe traduit lui-meme vers le dialecte WSL.
-    start_dir = Path(cwd).resolve() if cwd else Path.cwd()
-    result["cwd"] = str(start_dir)
+    #
+    # --guest-cwd : le lac est RESIDENT dans l'invite. La racine est une
+    # forme POSIX : elle n'existe pas sur l'hote, `find_lake_root` n'a donc
+    # rien a chercher -- la racine EST le lac, par contrat. La cle
+    # d'epinglage est cette forme POSIX (cf. `_lake_key`), ce qui la
+    # distingue de tout epinglage natif : ni `--repin`, ni purge (#32283).
+    guest_root: GuestRoot | None = None
+    if guest_cwd and cwd:
+        result.update(status="refused", exit_code=EXIT_REFUSED,
+                      reason="--cwd et --guest-cwd se contredisent : "
+                             "l'un est une racine hote, l'autre une racine "
+                             "de l'invite")
+        return _emit(result, as_json)
+    if guest_cwd:
+        try:
+            guest_root = GuestRoot(guest_cwd)
+        except GuestRootError as exc:
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason="racine invite refusee : {}".format(exc))
+            return _emit(result, as_json)
+        if backend not in ("wsl", "auto"):
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason=("racine invite {} : le backend `{}` ne la "
+                                  "rejoint pas -- seul `wsl` partage une "
+                                  "racine de l'invite").format(
+                                      guest_root.posix, backend))
+            return _emit(result, as_json)
+        start_dir = None
+        lake_root = guest_root
+        cwd_effective = guest_root.posix
+        result["cwd"] = cwd_effective
+        result["guest_root"] = cwd_effective
+    else:
+        start_dir = Path(cwd).resolve() if cwd else Path.cwd()
+        cwd_effective = str(start_dir)
+        result["cwd"] = cwd_effective
+        lake_root = find_lake_root(start_dir)
     if stdin_file is not None:
         result["stdin_file"] = str(stdin_file)
-    lake_root = find_lake_root(start_dir)
     result["tree"] = str(lake_root) if lake_root else None
 
     # Preflight HORS verrou : les sondes de backend (wsl bash -lc, 10 s)
@@ -2039,9 +2129,18 @@ def run_command(
             env["LEAN_NUM_THREADS"] = str(threads_effectifs(
                 env.get("LEAN_NUM_THREADS"), granted))
             try:
-                spawn_cmd, spawn_env = backend_command(
-                    bound_command(cmd, granted), lean_backend, env,
-                    cwd=str(start_dir))
+                # La forme de l'appel reste celle d'avant pour un lac
+                # HOTE : le parametre `guest_cwd` n'est passe que pour une
+                # racine invite (les doublures d'organe -- `backend_command`
+                # simule dans les tests -- gardent leur signature).
+                _commande = bound_command(cmd, granted)
+                if guest_root is not None:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env,
+                        cwd=cwd_effective, guest_cwd=guest_root.posix)
+                else:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env, cwd=cwd_effective)
             except OSError as exc:
                 # backend_command leve OSError quand la traduction WSL
                 # echoue (wslpath, :950) : sans ce relai, l'OSError fuit
@@ -2060,10 +2159,12 @@ def run_command(
 
             job = None
             popen_kwargs: dict = {"env": spawn_env}
-            if cwd is not None:
+            if cwd is not None and start_dir is not None:
                 # Natif : l'enfant travaille depuis start_dir. En WSL,
                 # ``wsl --cd`` prime et ce cwd hote ne sert que de point
                 # de lancement a wsl.exe (meme effect).
+                # Racine invite : le cwd est deja POSIX, il ne peut pas
+                # devenir un cwd de processus hote -- `wsl --cd` le porte.
                 popen_kwargs["cwd"] = str(start_dir)
             # Capture par fichier (capacite #15666 case 1) : sous Windows,
             # le petit-enfant spawn confine (CREATE_NO_WINDOW + job) n'herite
@@ -2136,7 +2237,7 @@ def run_command(
                 "pid": proc.pid,
                 "host": host_id(),
                 "cmd": cmd,
-                "cwd": str(start_dir),
+                "cwd": cwd_effective,
                 "tree": str(lake_root) if lake_root else None,
                 "caller": caller,
                 "budget": budget,
@@ -2455,6 +2556,7 @@ def dry_run(
     budget: int | None = None,
     cap: int | None = None,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
     as_json: bool = False,
 ) -> int:
     """Previsualisation d'un run : backend qui serait choisi, ressources
@@ -2475,7 +2577,17 @@ def dry_run(
     eff_cap = cfg["cap"] if cap is None else cap
     eff_budget = cfg["budget"] if budget is None else budget
     start_dir = Path(cwd) if cwd else Path.cwd()
-    root = find_lake_root(start_dir)
+    # Racine RESIDENTE dans l'invite : la forme POSIX remplace la
+    # recherche d'un lakefile sur l'hote (la racine EST le lac).
+    if guest_cwd:
+        try:
+            root = GuestRoot(guest_cwd)
+            start_dir = None
+        except GuestRootError as exc:
+            root = None
+            print("racine invite refusee : {}".format(exc), file=sys.stderr)
+    else:
+        root = find_lake_root(start_dir)
     try:
         registry = load_backends()
         registry_error: str | None = None
@@ -2531,7 +2643,7 @@ def dry_run(
     )
 
     payload = {
-        "start_dir": str(start_dir),
+        "start_dir": str(root) if guest_cwd else str(start_dir),
         "lake_root": str(root) if root else None,
         "backend": {
             "requested": requested,
@@ -2791,6 +2903,7 @@ def _sweep_stale_queue() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, entry, "queue")
             except OSError:
                 pass
     return swept
@@ -3006,6 +3119,13 @@ def main(argv: list[str] | None = None) -> int:
                             "cwd du processus appelant). Capacite #15666 "
                             "case 1, requise par la migration de "
                             "lean_notebook_utils.run_lake.")
+    p_run.add_argument("--guest-cwd", default=None,
+                       help="Repertoire de travail d'un lac RESIDENT dans "
+                            "l'invite (forme POSIX, /home/<user>/<dir>). "
+                            "La cle d'epinglage est cette forme : elle ne "
+                            "confirme avec aucun lac natif, donc ni "
+                            "--repin ni purge (#32283). Impose le backend "
+                            "`wsl`.")
     p_run.add_argument("--stdout-file", default=None,
                        help="Fichier de capture du stdout de l'enfant. "
                             "Sous Windows l'enfant confine (CREATE_NO_WINDOW"
@@ -3045,6 +3165,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="Cap machine-wide a simuler (defaut: config)")
     p_dry.add_argument("--cwd", default=None,
                        help="Repertoire depuis lequel chercher le lakefile")
+    p_dry.add_argument("--guest-cwd", default=None,
+                       help="Racine d'un lac resident dans l'invite "
+                            "(forme POSIX) : la cle d'epinglage est cette "
+                            "forme (#32283)")
     p_dry.add_argument("--json", action="store_true")
 
     p_doctor = sub.add_parser(
@@ -3085,7 +3209,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "dry-run":
             return dry_run(
                 requested=args.backend, repin=args.repin, budget=args.budget,
-                cap=args.cap, cwd=args.cwd, as_json=args.json,
+                cap=args.cap, cwd=args.cwd, guest_cwd=args.guest_cwd,
+                as_json=args.json,
             )
         if args.action == "doctor":
             return doctor(as_json=args.json)
@@ -3106,6 +3231,7 @@ def main(argv: list[str] | None = None) -> int:
                 budget_override=args.budget, as_json=args.json,
                 wait_s=args.wait, caller=args.caller,
                 backend=args.backend, repin=args.repin, cwd=args.cwd,
+                guest_cwd=args.guest_cwd,
                 stdout_file=args.stdout_file, stderr_file=args.stderr_file,
                 stdin_file=args.stdin_file,
             )

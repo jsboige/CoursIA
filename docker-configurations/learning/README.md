@@ -74,7 +74,7 @@ Les consommateurs sont mesurés par `grep -rlE "localhost:PORT"` sur
 | orchestrator (passerelle) | 8090 | CPU (ses services modèles sont GPU) | aucun carnet direct mesuré |
 | tts-gateway ([tts-multi](../services/tts-multi/)) | 8196 | CPU (ses backends kokoro/tada/qwen sont GPU) | GenAI Audio Audio-02-05-Multi-Model-TTS-Gateway-Python, Audio-04-07-TTS-Voice-Benchmark-Python |
 | [comfyui-qwen](../services/comfyui-qwen/) | 8188 | GPU | GenAI GenAIEnv-00-1-Environment-Setup-Python, GenAIEnv-00-5-ComfyUI-Local-Test-Python |
-| [comfyui-video](../services/comfyui-video/) | 8189 | GPU | GenAI 00-1, Video 02-3-Wan-Video-Generation |
+| [comfyui-video](../services/comfyui-video/) | 8189 | GPU | GenAI 00-1, Video Video-02-3-Wan-Video-Generation-Python |
 | orchestrator : flux-1-dev / stable-diffusion-35 / comfyui-workflows | 8189 / 8190 / 8191 | GPU | via la passerelle orchestrator |
 | [whisper-api](../services/whisper-api/) | 8190 | GPU | GenAI 00-1, Audio Audio-04-13-Audiobook-FishAudio-S2Pro-Python |
 | [tts-api](../services/tts-api/) (kokoro) | 8191 | GPU | Audio Audio-04-10-Annotation-Prosodique-Python, Audio-04-11-Generation-TTS-Python |

@@ -62,6 +62,15 @@ COORDINATION_DIR = pathlib.Path(__file__).resolve().parent.parent / "coordinatio
 if str(COORDINATION_DIR) not in sys.path:
     sys.path.insert(0, str(COORDINATION_DIR))
 
+# La reconnaissance des identites d'App de lane vit dans `gh_identity`
+# (meme dossier) : l'organe l'IMPORTE, il ne recopie ni le prefixe ni le
+# roster — une copie locale divergerait au premier changement de lanes.
+_CI_DIR = pathlib.Path(__file__).resolve().parent
+if str(_CI_DIR) not in sys.path:
+    sys.path.insert(0, str(_CI_DIR))
+
+from gh_identity import is_fleet_app_login  # noqa: E402
+
 # Les formes de reference d'une issue servie, dans le body d'une PR.
 _SERVED_RE = re.compile(
     r"(?i)\b(?:closes|see|part of|fixes|refs)\s+#(\d+)")
@@ -180,9 +189,14 @@ def is_fleet(pr: dict) -> bool:
     (un compte qui n'est pas de la flotte) sont hors perimetre. Le depot
     d'origine n'entre pas dans le critere : une PR de flotte ouverte depuis
     un fork d'organisation reste de la flotte.
+
+    Les **App de lane** sont de la flotte : leurs PRs sont verifiees comme
+    les autres (mesure du 14/12 : 36 PRs ouvertes portees par une App de
+    lane, toutes sorties `EXEMPTE` « PR etrangere a la flotte » par
+    l'ancien predicat, donc jamais verifiees).
     """
     login = ((pr.get("author") or {}).get("login") or "")
-    return login.startswith(FLEET_PREFIXES)
+    return login.startswith(FLEET_PREFIXES) or is_fleet_app_login(login)
 
 
 def lang_suffix(nom: str) -> str | None:

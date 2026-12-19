@@ -245,7 +245,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-1-Video-Operations-Basics.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb",
           "title": "Opérations de Base sur les Videos",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -258,7 +258,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb",
           "title": "AnimateDiff - Introduction a la Generation Text-to-Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -332,7 +332,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-1-Multi-Model-Video-Comparison.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles de Generation Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb",
           "title": "Orchestration de Pipelines Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -406,7 +406,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-python.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -676,7 +676,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
           "title": "SK-1-Fundamentals : Introduction a Semantic Kernel",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -689,7 +689,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
           "title": "SK-3-Agents : Agent Framework Semantic Kernel",
           "duration_minutes": 15,
           "kernel": "Python 3",
@@ -702,7 +702,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb",
           "title": "SK-4-Filters : Filtres et Observabilite",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -715,7 +715,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb",
           "title": "SK-8-MCP : Model Context Protocol et Integration",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -728,7 +728,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-csharp.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -946,7 +946,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb",
           "title": "LTX-Video - Generation Video Rapide et Legere",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -959,7 +959,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
           "title": "SVD - Stable Video Diffusion (Image-to-Video)",
           "duration_minutes": 45,
           "kernel": "Python 3",

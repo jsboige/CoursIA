@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: 0c1fcc71db9212a4b0b7867143d5c12eb4200b54
+csharp_sha: 751494ff1d9c8ce17878f0408ca5369ba31a3c11
+content_python_sha: ab5a394b14e868f223b092c792d7d62c6be0b0f330a0b4bf33b2b0b636d7bb39
+content_csharp_sha: 690820c3c4de01c95a0e22950d4ce220f1a3cb275c9997b30b7f02feb22e92c4
+reason: 'Prose du jumeau Python recalee sur les sorties mesurees (#31761) : bloc ''===
+  Comparaison ==='' et libelles, durees inventees retirees, figure 600x600, coloration
+  mesuree -- markdown-only, aucune cellule de code ni sortie touchee'
+audit_kind: manual

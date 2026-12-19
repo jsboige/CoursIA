@@ -123,6 +123,21 @@ Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, 
 
 Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
 
+### Les candidates retirées du plan — `shadow/retired.json`
+
+« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
+
+```bash
+# Exclure une candidate du plan (le motif et la référence d'issue sont exigés)
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
+  retire --id <identifiant> --reason "<motif>" --issue <#issue> --date <AAAA-MM-JJ>
+
+# Le plan mensuel exclut les retirées et les nomme à part, avec leur motif
+python scripts/shadow_schedule.py plan --on 2027-01-04
+```
+
+Une entrée dont l'identifiant est absent du registre est refusée (une exclusion qui planquerait une faute de frappe n'est pas une exclusion), de même qu'un identifiant déjà retiré, un champ manquant ou une date illisible. La liste est lue par défaut à l'emplacement du registre (`<registre>/retired.json`), et `--retired` permet d'en lire une autre.
+
 ```bash
 # Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
 python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \

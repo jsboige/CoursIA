@@ -1320,7 +1320,7 @@ Le théorème affirme l'existence de problèmes demandant réellement plus de te
 The theorem asserts the existence of problems genuinely requiring more time, not merely of slow programs. The deep dive [03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) works through the historical result.
 
 **Reference**: Hartmanis, J. and Stearns, R. E. (1965), *On the computational complexity of algorithms*, Transactions of the American Mathematical Society 117, 285–306.",,,,,,,dc4d024e2674478d,45ab3183ea54f002,,,,,,,c6ae4da46ba47ced,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c00,markdown,fr,22db3805d9fafb4e,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c00,markdown,fr,d9b65e8b453c3b3f,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
 
 **Approfondissement de [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb)** | [Version C#](Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb) | [Index de la série](README.md)
 
@@ -1340,13 +1340,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-Hartmani
 > **Écho dans le dépôt.** Ce notebook a été la **pierre inaugurale de la série `Complexity/`** — le
 > geste fondateur de Hartmanis et Stearns (compter les pas d'une machine comme on compte des
 > mètres) manquait au corpus, alors que les séries voisines l'effleurent :
-> [SL-10 — Apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
+> [SL-10 — Apprentissage actif d'automates](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)
 > (automates, sans le théorème qui en fonde la hiérarchie),
 > [App-13 — TSP métaheuristiques](../../../Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb)
 > (Stearns a produit la première analyse de pire cas des heuristiques du voyageur de commerce),
 > et [SocialChoice-01 — Arrow](../../../GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb)
 > (le **tout premier papier** de Stearns, étudiant, portait sur le paradoxe d'Arrow — 1959).
-> Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,22db3805d9fafb4e,,,,,,,,,,,,,,,
+> Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,d9b65e8b453c3b3f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb,c01,markdown,fr,bfe97f57d04df9a4,"## 0. Pourquoi ce notebook
 
 Le geste de 1965 tient en une phrase : **le temps est une ressource mesurable, et le mesurer
@@ -5197,19 +5197,21 @@ quant-ph/0701104 — le cadre de la déquantification et les classes de simulate
 — Gidney, C. (2021). « Stim: a fast stabilizer circuit simulator ». *Quantum* 5, 497.
 — Nielsen, M. A., & Chuang, I. L. (2010). *Quantum Computation and Quantum
 Information*, Cambridge University Press — chapitre 10.5, le formalisme stabilisateur.",,,,,,,,e96a6e2656989baa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb,relativisation-bgs,markdown,fr,045652b4e750e680,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb,relativisation-bgs,markdown,fr,493bc3d899f24fd4,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
 
 Les trois tableaux de ce carnet — budgets imbriqués, diagonale finie, simulation bornée — illustrent les **mécanismes** d'une preuve de séparation. Le théorème réel (Hartmanis–Stearns 1965) est inconditionnel : il sépare des classes de problèmes, pas seulement des programmes. Mais la technique qui le porte — la diagonalisation — a une limite connue depuis 1975, et cette limite mérite sa place ici parce qu'elle dit exactement ce que ce type de geste peut et ne peut pas trancher.
 
 **Le théorème des oracles (Baker–Gill–Solovay 1975).** Il existe un oracle récursif A tel que `P^A = NP^A`, et un oracle récursif (sparse) B tel que `P^B ≠ NP^B`. Un oracle est une boîte noire gratuite ajoutée aux deux côtés de l'équation ; le résultat fabriqué par BGS montre que la question « P = NP ? » a les **deux** réponses selon l'oracle. Conséquence immédiate : toute technique de preuve qui *relativise* — qui s'applique tel quel en présence d'un oracle arbitraire — est structurellement neutre sur P vs NP, dans les deux sens. Les auteurs l'écrivent dès leur introduction : la diagonalisation ordinaire est du nombre des techniques que l'on attend relativisantes, et l'on ne voit pas non plus de méthode générale de simulation qui échapperait à l'objection. (Baker, Gill, Solovay, *Relativizations of the P NP question*, SIAM Journal on Computing 4(4), 1975, p. 431 — copie archivée au gisement bibliographique du cluster.)
 
-**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.","## Relativisation: what a finite diagonal cannot settle
+**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.
+
+**Et les deux autres barrières ?** La relativisation est la première des trois barrières connues. Le carnet [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) mesure les deux autres — *natural proofs* (Razborov–Rudich) et *algébrisation* (Aaronson–Wigderson) — sur des objets exécutables. Rien de ce carnet n'y est re-démontré.","## Relativisation: what a finite diagonal cannot settle
 
 The three tables of this notebook — nested budgets, finite diagonal, bounded simulation — illustrate the **mechanisms** of a separation proof. The actual theorem (Hartmanis–Stearns 1965) is unconditional: it separates classes of problems, not merely programs. But the technique that carries it — diagonalisation — has a limit known since 1975, and that limit deserves its place here because it says exactly what this kind of move can and cannot settle.
 
 **The oracle theorem (Baker–Gill–Solovay 1975).** There exists a recursive oracle A such that `P^A = NP^A`, and a recursive (sparse) oracle B such that `P^B ≠ NP^B`. An oracle is a free black box added to both sides of the equation; the result produced by BGS shows that the question ""P = NP?"" has **both** answers depending on the oracle. Immediate consequence: any proof technique that *relativises* — that applies as it stands in the presence of an arbitrary oracle — is structurally neutral on P vs NP, in both directions. The authors say so in their introduction: ordinary diagonalisation is among the techniques one expects to relativise, and one sees no general simulation method that would escape the objection either. (Baker, Gill, Solovay, *Relativizations of the P NP question*, SIAM Journal on Computing 4(4), 1975, p. 431 — copy archived in the cluster's bibliographic repository.)
 
-**What this changes for the diagonal of this notebook.** Mentally add an ""oracle"" column to the table of section 2: the finite contradiction (machines ≠ at the diagonal point) survives unchanged. That is the mark of a relativising argument — it can therefore conclude nothing about P vs NP, only about the finite objects it exhibits. This is not a flaw of the notebook: the Hartmanis–Stearns separation itself is proved; the lesson is that the diagonal move taught here is the right tool for time hierarchies and the wrong one for the P vs NP question.",,,,,,,045652b4e750e680,174045e298e9a5a7,,,,,,,045652b4e750e680,,,,,,,
+**What this changes for the diagonal of this notebook.** Mentally add an ""oracle"" column to the table of section 2: the finite contradiction (machines ≠ at the diagonal point) survives unchanged. That is the mark of a relativising argument — it can therefore conclude nothing about P vs NP, only about the finite objects it exhibits. This is not a flaw of the notebook: the Hartmanis–Stearns separation itself is proved; the lesson is that the diagonal move taught here is the right tool for time hierarchies and the wrong one for the P vs NP question.",,,,,,,493bc3d899f24fd4,174045e298e9a5a7,,,,,,,045652b4e750e680,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb,relativisation-mesure,markdown,fr,6efab6583930be41,"**Une nuance de mesure.** Mehlhorn (rapporté §3 de BGS) : les oracles X avec `P^X = NP^X` forment un ensemble *maigre* — en un sens précis, « la plupart » des oracles séparent. L'intuition catégorielle penche donc séparation, et pourtant la question reste ouverte : la relativisation n'est pas un indice de réponse, c'est la preuve que les méthodes standard n'en fournissent pas.
 
 **Écho contemporain.** Le doute exprimé par Wolfram en 2026 — résoudre P vs NP par une preuve finie depuis les axiomes standard, « the results here make me doubt it » — est la face empirique de la même prudence : là où BGS démontre un théorème *sur les techniques de preuve*, le recensement empirique des machines de Turing petites n'offre qu'une attente. Ces deux propos ont des statuts distincts : résultat démontré sur une méthode de preuve et attente empirique. Le second n’ajoute aucune conclusion au théorème des oracles.","**A measurement caveat.** Mehlhorn (quoted in §3 of BGS): the oracles X with `P^X = NP^X` form a *meagre* set — in a precise sense, ""most"" oracles separate. The categorical intuition therefore leans towards separation, and yet the question remains open: relativisation is not a sign of an answer, it is the proof that the standard methods supply none.
@@ -9007,13 +9009,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-Hierarchi
 Le théorème affirme l'existence de problèmes demandant réellement plus de temps, et non seulement de programmes lents. L'approfondissement [03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) travaille le résultat historique.
 
 **Référence** : Hartmanis, J. et Stearns, R. E. (1965), *On the computational complexity of algorithms*, Transactions of the American Mathematical Society 117, 285–306.",,,,,,,,dc4d024e2674478d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb,relativisation-bgs,markdown,fr,045652b4e750e680,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb,relativisation-bgs,markdown,fr,493bc3d899f24fd4,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
 
 Les trois tableaux de ce carnet — budgets imbriqués, diagonale finie, simulation bornée — illustrent les **mécanismes** d'une preuve de séparation. Le théorème réel (Hartmanis–Stearns 1965) est inconditionnel : il sépare des classes de problèmes, pas seulement des programmes. Mais la technique qui le porte — la diagonalisation — a une limite connue depuis 1975, et cette limite mérite sa place ici parce qu'elle dit exactement ce que ce type de geste peut et ne peut pas trancher.
 
 **Le théorème des oracles (Baker–Gill–Solovay 1975).** Il existe un oracle récursif A tel que `P^A = NP^A`, et un oracle récursif (sparse) B tel que `P^B ≠ NP^B`. Un oracle est une boîte noire gratuite ajoutée aux deux côtés de l'équation ; le résultat fabriqué par BGS montre que la question « P = NP ? » a les **deux** réponses selon l'oracle. Conséquence immédiate : toute technique de preuve qui *relativise* — qui s'applique tel quel en présence d'un oracle arbitraire — est structurellement neutre sur P vs NP, dans les deux sens. Les auteurs l'écrivent dès leur introduction : la diagonalisation ordinaire est du nombre des techniques que l'on attend relativisantes, et l'on ne voit pas non plus de méthode générale de simulation qui échapperait à l'objection. (Baker, Gill, Solovay, *Relativizations of the P NP question*, SIAM Journal on Computing 4(4), 1975, p. 431 — copie archivée au gisement bibliographique du cluster.)
 
-**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.",,,,,,,,045652b4e750e680,,,,,,,,,,,,,,,
+**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.
+
+**Et les deux autres barrières ?** La relativisation est la première des trois barrières connues. Le carnet [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) mesure les deux autres — *natural proofs* (Razborov–Rudich) et *algébrisation* (Aaronson–Wigderson) — sur des objets exécutables. Rien de ce carnet n'y est re-démontré.",,,,,,,,493bc3d899f24fd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb,relativisation-mesure,markdown,fr,6efab6583930be41,"**Une nuance de mesure.** Mehlhorn (rapporté §3 de BGS) : les oracles X avec `P^X = NP^X` forment un ensemble *maigre* — en un sens précis, « la plupart » des oracles séparent. L'intuition catégorielle penche donc séparation, et pourtant la question reste ouverte : la relativisation n'est pas un indice de réponse, c'est la preuve que les méthodes standard n'en fournissent pas.
 
 **Écho contemporain.** Le doute exprimé par Wolfram en 2026 — résoudre P vs NP par une preuve finie depuis les axiomes standard, « the results here make me doubt it » — est la face empirique de la même prudence : là où BGS démontre un théorème *sur les techniques de preuve*, le recensement empirique des machines de Turing petites n'offre qu'une attente. Ces deux propos ont des statuts distincts : résultat démontré sur une méthode de preuve et attente empirique. Le second n’ajoute aucune conclusion au théorème des oracles.",,,,,,,,6efab6583930be41,,,,,,,,,,,,,,,
@@ -9185,13 +9189,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-Hierarchi
 Le théorème affirme l'existence de problèmes demandant réellement plus de temps, et non seulement de programmes lents. L'approfondissement [03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) travaille le résultat historique.
 
 **Référence** : Hartmanis, J. et Stearns, R. E. (1965), *On the computational complexity of algorithms*, Transactions of the American Mathematical Society 117, 285–306.",,,,,,,,dc4d024e2674478d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Rust.ipynb,cell-015,markdown,fr,045652b4e750e680,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Rust.ipynb,cell-015,markdown,fr,493bc3d899f24fd4,"## Relativisation : ce qu'une diagonale finie ne peut pas trancher
 
 Les trois tableaux de ce carnet — budgets imbriqués, diagonale finie, simulation bornée — illustrent les **mécanismes** d'une preuve de séparation. Le théorème réel (Hartmanis–Stearns 1965) est inconditionnel : il sépare des classes de problèmes, pas seulement des programmes. Mais la technique qui le porte — la diagonalisation — a une limite connue depuis 1975, et cette limite mérite sa place ici parce qu'elle dit exactement ce que ce type de geste peut et ne peut pas trancher.
 
 **Le théorème des oracles (Baker–Gill–Solovay 1975).** Il existe un oracle récursif A tel que `P^A = NP^A`, et un oracle récursif (sparse) B tel que `P^B ≠ NP^B`. Un oracle est une boîte noire gratuite ajoutée aux deux côtés de l'équation ; le résultat fabriqué par BGS montre que la question « P = NP ? » a les **deux** réponses selon l'oracle. Conséquence immédiate : toute technique de preuve qui *relativise* — qui s'applique tel quel en présence d'un oracle arbitraire — est structurellement neutre sur P vs NP, dans les deux sens. Les auteurs l'écrivent dès leur introduction : la diagonalisation ordinaire est du nombre des techniques que l'on attend relativisantes, et l'on ne voit pas non plus de méthode générale de simulation qui échapperait à l'objection. (Baker, Gill, Solovay, *Relativizations of the P NP question*, SIAM Journal on Computing 4(4), 1975, p. 431 — copie archivée au gisement bibliographique du cluster.)
 
-**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.",,,,,,,,045652b4e750e680,,,,,,,,,,,,,,,
+**Ce que cela change pour la diagonale de ce carnet.** Ajoutez mentalement une colonne « oracle » au tableau de la section 2 : la contradiction finie (machines ≠ au point diagonal) survit inchangée. C'est la marque d'un argument qui relativise — il ne peut donc rien conclure sur P vs NP, seulement sur les objets finis qu'il exhibe. Ce n'est pas un défaut du carnet : la séparation de Hartmanis–Stearns, elle, est démontrée ; la leçon est que le geste diagonal enseigné ici est le bon outil pour les hiérarchies de temps, et le mauvais pour la question P vs NP.
+
+**Et les deux autres barrières ?** La relativisation est la première des trois barrières connues. Le carnet [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) mesure les deux autres — *natural proofs* (Razborov–Rudich) et *algébrisation* (Aaronson–Wigderson) — sur des objets exécutables. Rien de ce carnet n'y est re-démontré.",,,,,,,,493bc3d899f24fd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Rust.ipynb,cell-016,markdown,fr,98b4fef7cfd14ae9,"**Une nuance de mesure.** Mehlhorn (rapporté §3 de BGS) : les oracles X avec `P^X = NP^X` forment un ensemble *maigre* — en un sens précis, « la plupart » des oracles séparent. L'intuition catégorielle penche donc séparation, et pourtant la question reste ouverte : la relativisation n'est pas un indice de réponse, c'est la preuve que les méthodes standard n'en fournissent pas.
 
 **Écho contemporain.** Le doute exprimé par Wolfram en 2026 — résoudre P vs NP par une preuve finie depuis les axiomes standard, « the results here make me doubt it » — est la face empirique de la même prudence : là où BGS démontre un théorème *sur les techniques de preuve*, le recensement empirique des machines de Turing petites n'offre qu'une attente. Ces deux propos ont des statuts distincts : résultat démontré sur une méthode de preuve et attente empirique. Le second n'ajoute aucune conclusion au théorème des oracles.",,,,,,,,98b4fef7cfd14ae9,,,,,,,,,,,,,,,
@@ -9224,7 +9230,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-Hierarchi
 - **Lectures** : Baker, Gill et Solovay (1975), *Relativizations of the P=?NP Question*, SIAM J. Comput. 4-4 — le théorème des oracles qui borne la diagonalisation (copie archivée au gisement partagé, dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).
 
 > Carnet issu de l'EPIC #27844.",,,,,,,,b3b4f00204228427,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-000,markdown,fr,8e8b5cb9452b093e,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-000,markdown,fr,456804f6d56c56fa,"# Complexity-03b — Le théorème de hiérarchie temporelle de Hartmanis et Stearns (1965)
 
 **Approfondissement de [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-CSharp.ipynb)** | [Version Python](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | [Index de la série](README.md)
 
@@ -9246,14 +9252,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-Hartmani
 > **Écho dans le dépôt.** Ce notebook a été la **pierre inaugurale de la série `Complexity/`** — le
 > geste fondateur de Hartmanis et Stearns (compter les pas d'une machine comme on compte des
 > mètres) manquait au corpus, alors que les séries voisines l'effleurent :
-> [SL-10 — Apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
+> [SL-10 — Apprentissage actif d'automates](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)
 > (automates, sans le théorème qui en fonde la hiérarchie),
 > [App-13 — TSP métaheuristiques](../../../Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb)
 > (Stearns a produit la première analyse de pire cas des heuristiques du voyageur de commerce),
 > et [SocialChoice-01 — Arrow](../../../GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb)
 > (le **tout premier papier** de Stearns, étudiant, portait sur le paradoxe d'Arrow — 1959).
 > Précédent d'hommage par l'œuvre : [Coalitions-04 — Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).
-",,,,,,,,8e8b5cb9452b093e,,,,,,,,,,,,,,,
+",,,,,,,,456804f6d56c56fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb,cell-001,markdown,fr,83a71e622854c69c,"## 0. Pourquoi ce notebook
 
 Le geste de 1965 tient en une phrase : **le temps est une ressource mesurable, et le mesurer
@@ -11955,12 +11961,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-Complexi
 4. Un lecteur prendrait une frontière non mesurée pour un résultat établi. La distinction Mesuré / Cité / Ouvert est ce qui rend la carte utilisable : elle dit où l'on peut vérifier de soi-même et où l'on ne peut que lire une source.
 
 </details>",,,,,,,,8d2da58ed4a500ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb,rust-m29,markdown,fr,3cc293723dac4144,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb,rust-m29,markdown,fr,0dad621946b3e71e,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) — une annonce de réfutation, lue à la source et confrontée au mur mesuré.
 - **Dans la même série** : [Complexity-04 — Décider sans connaître la suite](Complexity-04-OnlineAlgorithms-Python.ipynb) — l'algorithme en ligne, l'autre moitié du Zoo ; [Complexity-05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) — la classe #P et la permanent.
+- **Les deux autres barrières** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — la relativisation de ce carnet n'est que la première des trois barrières connues ; 03g mesure les deux autres (*natural proofs*, *algébrisation*) sur des objets exécutables.
 - **Carnet voisin d'une autre série** : [CSP-3 — Advanced](../../../Search/Part2-CSP/CSP-03-Advanced-Python.ipynb) — le solveur SAT et ses budgets, dans une autre série.
-- **Lectures** : Baker, Gill et Solovay (1975), *Relativizations of the P=?NP Question* (copie archivée au gisement partagé, dossier `Bibliographie IA/Automata/`) ; *The CP-SAT Primer — Using and Understanding Google OR-Tools' CP-SAT Solver* (2023), pour le solveur SAT de référence et la lecture de ses coûts (dossier `Bibliographie IA/Constraint Programming/`).",,,,,,,,3cc293723dac4144,,,,,,,,,,,,,,,
+- **Lectures** : Baker, Gill et Solovay (1975), *Relativizations of the P=?NP Question* (copie archivée au gisement partagé, dossier `Bibliographie IA/Automata/`) ; *The CP-SAT Primer — Using and Understanding Google OR-Tools' CP-SAT Solver* (2023), pour le solveur SAT de référence et la lecture de ses coûts (dossier `Bibliographie IA/Constraint Programming/`).",,,,,,,,0dad621946b3e71e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,4f7a2c91,code,fr,59358a96bb198db1,"// Parameters
 // Parametres de batch : le carnet reste executable de bout en bout sans interaction.
 string BATCH_MODE = ""true"";",,,,,,,,59358a96bb198db1,,,,,,,,,,,,,,,
@@ -12411,11 +12418,13 @@ La ligne à retenir pour la série : la réfutation annoncée ne touche ni P vs 
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-19,markdown,fr,7c01dacc6cd85de8,"## 7. Encart gap Mathlib
 
 [03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) posait le constat : Mathlib a des machines (`Turing.FinTM2`) mais pas de $\mathrm{TIME}(f)$, pas de classes de complexité usuelles. Les deux dépôts d'octobre comblent ce gap **depuis l'extérieur** : chacun définit son $\mathrm{TIME}$-à-soi contre les machines disponibles (`TM2OutputsInTime` chez anthropics, `runtimeBound` + `visitedSpace` chez openai) et énonce l'ETH dedans — aucun des deux ne touche à Mathlib, aucun des deux n'exigeait une couche complexité dans le dépôt central. L'EPIC #19898 (pli 1, arbitrage du 09/10) avait classé les résultats de la vague du 6 octobre « non-distillation écrite » — motif : aucun lake du dépôt ne porte la théorie — en confiant la matière **en veille à cette série** ; ce carnet en est le premier dépôt pour la pièce ETH, en prose mesurée, sans lake nouveau.",,,,,,,,7c01dacc6cd85de8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-20,markdown,fr,d9ba2185ecea376c,"## 8. La place du carnet dans la série
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-20,markdown,fr,bced810ccc21d6d9,"## 8. La place du carnet dans la série
 
 [07c](Complexity-07c-LeBilanMathocalypse-CSharp.ipynb) clôt le bilan de la vague du 6 octobre : 372 résultats sur ~4 000 problèmes posés, UGC, L=BPL, les barrières d'exposants cassées, et le contrepoint Williams–Alman du 5 octobre 2026 au soir (3SUM en $O(n^{1.9992})$, APSP en $O(n^{2.9995})$, SETH déclarée intacte **cette semaine-là**). Trois semaines plus tard, la pièce ETH arrive — et avec elle un changement de régime : la réfutation frappe une **hypothèse structurante** (800+ articles, §6), pas une barrière d'exposant isolée. Le carnet frère **03e** prendra le contrepoint 3SUM/APSP sous-cubique sur word RAM formalisé — même série, même README.
 
-Pour l'étudiant, la leçon reste celle de 03b : une classe de complexité, ici « $s_3 > 0$ », est un **énoncé mathématique** — on peut le définir, le nier, le formaliser, le réfuter. Le fait que Mathlib n'ait pas de $\mathrm{TIME}(f)$ n'empêche pas deux équipes d'écrire l'ETH et sa négation contre ses machines : le gap se comble par les bords.",,,,,,,,d9ba2185ecea376c,,,,,,,,,,,,,,,
+Pour l'étudiant, la leçon reste celle de 03b : une classe de complexité, ici « $s_3 > 0$ », est un **énoncé mathématique** — on peut le définir, le nier, le formaliser, le réfuter. Le fait que Mathlib n'ait pas de $\mathrm{TIME}(f)$ n'empêche pas deux équipes d'écrire l'ETH et sa négation contre ses machines : le gap se comble par les bords.
+
+La même discipline de lecture vaut pour une annonce qui n'est pas un preprint : le carnet [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) la confronte à un **registre vivant** — des énoncés proposés, vérifiés, réfutés par la vérification de leur négation, ou retirés avec remplacement et motif — et y ajoute les deux barrières (natural proofs, algébrisation) que la relativisation de 03 et 03c ne couvre pas.",,,,,,,,bced810ccc21d6d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-21,markdown,fr,d21fe20c5d1e922d,"## 9. Exercices
 
 Trois exercices, tous exécutables sans erreur même non complétés (la série ne casse pas un carnet sur un stub).
@@ -12512,12 +12521,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refu
 4. Il peut affirmer **ce que les sources publient** (énoncés, hypothèses, axiomes, présence de `sorry`) et **ce qu'il mesure lui-même** (le mur de l'énumération, les rapports d'exposants). Il ne peut pas affirmer que les théorèmes sont prouvés : les dépôts s'arrêtent sur `sorry` et la preuve (chez anthropics, dans le dossier `proof/`) n'est ni relue ni exécutée ici.
 
 </details>",,,,,,,,4ad82612551e8449,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-30,markdown,fr,ddaa82c35b17659e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb,cell-30,markdown,fr,6d03db291ee35861,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Décider sans connaître la suite](Complexity-04-OnlineAlgorithms-CSharp.ipynb) — la question du coût, mais avec l'information qui arrive dans le désordre.
 - **Dans la même série** : [Complexity-02b — le seuil du 3-SAT](Complexity-02b-SAT-PhaseTransition-CSharp.ipynb) — la densité comme variable de contrôle sur le 3-SAT ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-CSharp.ipynb) — le versant empirique de la même vague d'annonces.
-- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
-- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,ddaa82c35b17659e,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
+- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,6d03db291ee35861,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,603f7f1e,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,94c8c037,markdown,fr,743f84f3b6aaf51e,"# Complexity-03d — La réfutation annoncée de l'ETH : deux formalisations lues de près
@@ -12969,13 +12978,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refu
 4. Il peut affirmer **ce que les sources publient** (énoncés, hypothèses, axiomes, présence de `sorry`) et **ce qu'il mesure lui-même** (le mur de l'énumération, les rapports d'exposants). Il ne peut pas affirmer que les théorèmes sont prouvés : les dépôts s'arrêtent sur `sorry` et la preuve (chez anthropics, dans le dossier `proof/`) n'est ni relue ni exécutée ici.
 
 </details>",,,,,,,,a2886fe3ca917cab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,finition-03d-plus-loin,markdown,fr,cddc671b96e35aa9,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb,finition-03d-plus-loin,markdown,fr,55e41f571d85f69d,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Décider sans connaître la suite](Complexity-04-OnlineAlgorithms-Python.ipynb) — la question du coût, mais avec l'information qui arrive dans le désordre.
 - **Dans la même série** : [Complexity-02b — le seuil du 3-SAT](Complexity-02b-SAT-PhaseTransition-Python.ipynb) — la densité comme variable de contrôle sur le 3-SAT ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — le versant empirique de la même vague d'annonces.
-- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
+- **Carnet voisin d'une autre série** : [SL-10 — Active Automata Learning](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) — apprendre une machine par l'expérimentation, le pendant constructif de ces annonces.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne.
-- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,cddc671b96e35aa9,,,,,,,,,,,,,,,
+- **Lectures** : le preprint Anthropic *A $2^{o(n)}$ Time Algorithm for 3-SAT* (26 octobre 2026) et le preprint OpenAI *The Exponential Time Hypothesis is False* (25 octobre 2026), tous deux copiés au gisement partagé (dossier `Bibliographie IA/Automata/`) ; Impagliazzo et Paturi (2001), *On the Complexity of k-SAT* (même dossier).",,,,,,,,55e41f571d85f69d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-CSharp.ipynb,db0aeec3,markdown,fr,607b73006be2d5a9,"# Complexity-03e — Barrières d'exposants et word RAM
 
 **Navigation** : [Index](README.md) | [Version Python](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) | [03 — Hiérarchie temporelle](Complexity-03-HierarchieTemporelle-Python.ipynb) | [03f — Réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb)
@@ -17186,7 +17195,7 @@ List<string>? ColonnesUtilité(Dictionary<string, double> mesurees) {
 
 Console.WriteLine(""Exercice 3 : colonnes_utilite renvoie "" + (ColonnesUtilité(mesurees) is null ? ""null"" : ""une phrase par propriete""));
 ",,,,,,,,0afcc73b6382fddf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb,f2ee1a29,markdown,fr,d0aa4c26b2117308,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb,f2ee1a29,markdown,fr,35e3dd59851b30c7,"## 7. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -17238,9 +17247,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Ba
   de l'exercice 3 de
   [Frontieres-01 — Edge coloring et Tutte](../../../Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb) ;
   le couplage hongrois est implémenté par
-  [Sudoku-15](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) et la permanente
-  est l'objet de `05`/`05b` — **le même objet combinatoire, trois régimes : compter,
-  optimiser, borner**.
+  [Sudoku-15 — jumeau C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) et
+  [jumeau Python](../../../Sudoku/Sudoku-15-Infer-Python.ipynb), et par
+  [Coalitions-04 — Kuhn-Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb)
+  ([jumeau C#](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb)) ;
+  la permanente est l'objet de `05`/`05b` — **le même objet combinatoire, trois
+  régimes : compter, optimiser, borner**.
 - **Sources**, toutes archivées dans le gisement partagé
   (`Bibliothèque IA/Automata/Complexity Theory and Hardness/`) :
   - Baker–Gill–Solovay, *Relativizations of the P versus NP Question*,
@@ -17252,7 +17264,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Ba
     STOC 2008 ; version étendue **ACM Transactions on Computation Theory 1(1),
     2009** — dite *TOCT* dans le tableau de la section 1 — (copie archivée :
     résumé étendu STOC, 10 pages).
-",,,,,,,,d0aa4c26b2117308,,,,,,,,,,,,,,,
+",,,,,,,,35e3dd59851b30c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb,64133fb1,code,fr,f084950f3978aa7f,"// --- Controle de parite avec le jumeau Python (PR #28573) -------------------
 // Les valeurs attendues sont celles des SORTIES COMMITTEES du jumeau Python.
 // Elles sont reproductibles : la population est complete et la famille
@@ -18443,7 +18455,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Ba
 
 
 print(""Exercice 3 : colonnes_utilite renvoie"", colonnes_utilite(mesurees))",,,,,,,,4afd7c98405fe8f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb,db435ccc,markdown,fr,e4798e1d265ac8e8,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb,db435ccc,markdown,fr,e62fb4db04ea8ca4,"## 7. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -18496,9 +18508,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Ba
   de l'exercice 3 de
   [Frontieres-01 — Edge coloring et Tutte](../../../Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb) ;
   le couplage hongrois est implémenté par
-  [Sudoku-15](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) et la permanente
-  est l'objet de `05`/`05b` — **le même objet combinatoire, trois régimes : compter,
-  optimiser, borner**.
+  [Sudoku-15 — jumeau C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) et
+  [jumeau Python](../../../Sudoku/Sudoku-15-Infer-Python.ipynb), et par
+  [Coalitions-04 — Kuhn-Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb)
+  ([jumeau C#](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb)) ;
+  la permanente est l'objet de `05`/`05b` — **le même objet combinatoire, trois
+  régimes : compter, optimiser, borner**.
 - **Sources**, toutes archivées dans le gisement partagé
   (`Bibliothèque IA/Automata/Complexity Theory and Hardness/`) :
   - Baker–Gill–Solovay, *Relativizations of the P versus NP Question*,
@@ -18514,7 +18529,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Ba
   mémorisée se trompe — `arXiv:0801.0976` ne désigne **pas** « Algebrization » (il
   renvoie à un autre article), et la version de revue de *Natural Proofs* est de
   1997, non de 1994. Les titres, auteurs et éditions ont donc été lus sur la
-  première page des copies archivées.",,,,,,,,e4798e1d265ac8e8,,,,,,,,,,,,,,,
+  première page des copies archivées.",,,,,,,,e62fb4db04ea8ca4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-CSharp.ipynb,f7da9bb1,markdown,fr,ac3c2d906d6a1ec6,"# Complexity-03h - L'exposant du produit matriciel est 9/4
 
 **Serie Complexity** - accretion 03h - preprint OpenAI du 24 novembre 2026
@@ -35518,14 +35533,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingH
 3. Chaque permutation contribue 1 exactement quand elle définit un couplage parfait.
 
 </details>",,,,,,,,0ba0d2037cbcef7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb,fin-plus-05,markdown,fr,645d6033f34a7d35,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb,fin-plus-05,markdown,fr,fd30c8eef395bb32,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la même fonction devient une loi de probabilité : $|\mathrm{perm}|^2$ gouverne la sortie d'un interféromètre, et le mur du comptage devient un candidat d'avantage quantique.
 - **Dans la même série** : [Complexity-02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) — le mur exponentiel de l'énumération, côté existence ; [Complexity-06 — Simuler un circuit quantique classiquement](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) — l'autre bord de la frontière quantique.
 - **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages, cette fois avec une preuve formelle de l'autre côté.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne ; [Sudoku-15 — Solveurs probabilistes (version C#)](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — un facteur *AllDiff* d'arité 9 y reçoit ses deux messages exacts : sum-product par la permanente (formule de Ryser), max-product par l'affectation hongroise.
+- **Le même objet, un troisième régime** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — le plan de Fano et son graphe d'incidence y sont reconstruits cellule par cellule comme témoin d'une borne inférieure de circuit, citée avec sa restriction de forme étoile. Un graphe biparti se lit ainsi en trois régimes : **compter** ses couplages parfaits (la permanente de ce carnet), **optimiser** le meilleur (l'affectation hongroise), **borner** ce qu'un circuit en calcule.
 - **Lectures** : les références complètes (Valiant 1979, Aaronson-Arkhipov 2011, Minc 1978) figurent en fin de section « À retenir ».
-",,,,,,,,645d6033f34a7d35,,,,,,,,,,,,,,,
+",,,,,,,,fd30c8eef395bb32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ec47a020,markdown,fr,28243cf2c9705ea4,"# Complexity-05b — La permanente, frontière quantique : BosonSampling
 
 [Source Python](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) · [Index](README.md) · [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) · [06 — Simulation classique](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb)
@@ -36335,7 +36351,7 @@ Le source rappelle que l'approximation change de statut selon le domaine : il ra
 Le Python relevait aussi, le 2026-09-19 sur la branche master, après lecture de l’arborescence `Mathlib/LinearAlgebra/Matrix/` et du fichier `Permanent.lean`, l'existence de `Matrix.permanent` dans `Mathlib/LinearAlgebra/Matrix/Permanent.lean` sous sa forme par permutations, $\sum_{\sigma}\prod_i M_{\sigma(i),i}$, et distinguait cette définition de la formule de Ryser et de la couche de complexité. Il décrivait quelques lemmes algébriques disponibles et une théorie du déterminant plus développée ; définir la permanente n'est pas encore prouver l'algorithme de Ryser ni formaliser #P. Ce relevé est rapporté comme historique, sans nouvelle recherche exhaustive dans Mathlib pour ce port.
 Le relevé d’absence de Ryser est borné à cette arborescence : le Python précise qu’une recherche exhaustive du code demandait une session GitHub. Il rapportait le fichier de M. Firsching (2024), une dizaine de lemmes et un dossier consacré au déterminant.
 ",,,,,,,,b6310908a176fec8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ba7583ce,markdown,fr,79a1d0d0abd34fec,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ba7583ce,markdown,fr,7af5245ba8dc5680,"## À retenir
 
 1. **Le signe différencie permanente et déterminant.** Une matrice 0/1 fait de la permanente un compteur de couplages parfaits ; nos deux petits graphes le vérifient indépendamment.
 2. **Une définition n'est pas un coût minimal prouvé.** Les formules $n!$, $2^n$ et cubique décrivent les algorithmes instrumentés ; les chronos dépendent de leurs implémentations.
@@ -36364,6 +36380,8 @@ Le cadrage philosophique attribué par le Python à Aaronson rappelle que la com
 
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne ; [Sudoku-15 — Solveurs probabilistes (version C#)](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — un facteur *AllDiff* d'arité 9 y reçoit ses deux messages exacts : sum-product par la permanente (formule de Ryser), max-product par l'affectation hongroise.
 
+- **Le même objet, un troisième régime** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — le graphe d'incidence du plan de Fano (graphe de Heawood : 14 sommets, 21 arêtes) y est reconstruit comme témoin d'une borne inférieure de circuit, citée avec sa restriction de forme étoile. Compter (la permanente de ce carnet), optimiser (l'affectation), borner (03g) : le même objet combinatoire, trois régimes.
+
 **Références rapportées par le Python** (publications non consultées pour ce port) :
 
 - Aaronson et Arkhipov (2013), « The Computational Complexity of Linear Optics », *Theory of Computing* 9(1), 143–252 (prépublication 2011).
@@ -36372,7 +36390,7 @@ Le cadrage philosophique attribué par le Python à Aaronson rappelle que la com
 - Jerrum, Sinclair et Vigoda (2004), « A Polynomial-time Approximation Algorithm for the Permanent of a Matrix with Nonnegative Entries », *JACM* 51(4), 671–697.
 - Mezzadri (2007), « How to Generate Random Matrices from the Classical Compact Groups », *Notices of the AMS* 54(5), 592–604.
 - Aaronson (2013), « Why Philosophers Should Care About Computational Complexity », dans *Computability: Turing, Gödel, Church, and Beyond*, MIT Press (prépublication 2011).
-",,,,,,,,79a1d0d0abd34fec,,,,,,,,,,,,,,,
+",,,,,,,,7af5245ba8dc5680,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-000,code,fr,475f1542cd12fcec,"// Parameters
 static class Parametres
 {
@@ -61987,7 +62005,7 @@ lignes_axiomes = [l.strip() for l in sortie.splitlines() if ""axioms"" in l.lowe
 print(""\n"".join(lignes_axiomes))
 print(""code de retour :"", code_retour)
 ",,,,,,,,597d2373fcdffe53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,d9b8a9e2,code,fr,a5688f0f27db29be,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,d9b8a9e2,code,fr,4f8c0143258e6614,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
 INTERDITS = {""sorryAx"", ""Lean.ofReduceBool"", ""Lean.trustCompiler""}
 
 
@@ -62003,18 +62021,18 @@ def axiomes_cites(lignes):
 
 
 cites = axiomes_cites(lignes_axiomes)
+print(""code de retour Lean :"", code_retour)
 print(""axiomes cites :"", sorted(cites) if cites else ""(aucun)"")
 print(""hors liste blanche :"", sorted(cites - AUTORISES) or ""(aucun)"")
 print(""interdits presents :"", sorted(cites & INTERDITS) or ""(aucun)"")
-print(""audit concluant :"", cites <= AUTORISES and not (cites & INTERDITS))",,,,,,,,a5688f0f27db29be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b991a323,markdown,fr,2263bc2bf50f51c7,"### Lecture de l'audit
+print(""audit concluant :"", code_retour == 0 and cites <= AUTORISES and not (cites & INTERDITS))",,,,,,,,4f8c0143258e6614,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b991a323,markdown,fr,df7fdfca10d39fdd,"### Lecture de l'audit
 
 Chaque théorème doit rendre une ligne `depends on axioms: …` dont le contenu est un sous-ensemble de la liste blanche, ou `does not depend on any axioms`. Les trois axiomes autorisés sont ceux du noyau de Lean et de Mathlib : `propext` (propositional extensionality), `Classical.choice` (choix classique), `Quot.sound` (quotients). Aucun n'est un trou de preuve.
 
-`audit concluant : True` est le seul résultat acceptable. Un `sorryAx` signalerait une preuve laissée vide chez l'amont ; un `Lean.ofReduceBool` signalerait un appel à `native_decide`, dont la confiance repose sur le compilateur plutôt que sur le noyau.
+`audit concluant : True` est le seul résultat acceptable, et il tient à deux conditions : les lignes d'axiomes lues tiennent dans la liste blanche **et** `lake env lean` rend le code de retour 0. Un code non nul — 125 quand l'exécuteur borné refuse la compilation, 1 quand Lean rejette le module — rend l'audit non concluant même si les lignes lues sont propres : ce qui n'a pas été réélaboré ne prouve rien. Un `sorryAx` signalerait une preuve laissée vide chez l'amont ; un `Lean.ofReduceBool` signalerait un appel à `native_decide`, dont la confiance repose sur le compilateur plutôt que sur le noyau.
 
-Ce verdict mécanique double un garde que l'amont porte lui-même : `PA196.Audit` encadre ses `#print axioms` de `#guard_msgs` qui figent l'ensemble attendu, si bien qu'un axiome supplémentaire fait échouer la compilation du paquet — donc notre build, avant nos propres lignes. Le carnet mesure la même chose dans son propre journal, et à la même révision.
-",,,,,,,,2263bc2bf50f51c7,,,,,,,,,,,,,,,
+Ce verdict mécanique double un garde que l'amont porte lui-même : `PA196.Audit` encadre ses `#print axioms` de `#guard_msgs` qui figent l'ensemble attendu, si bien qu'un axiome supplémentaire fait échouer la compilation du paquet — donc notre build, avant nos propres lignes. Le carnet mesure la même chose dans son propre journal, et à la même révision.",,,,,,,,df7fdfca10d39fdd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b3f60ce9,markdown,fr,ab4297b6aac8d376,"## 6. Les nombres du papier
 
 Le résultat est un théorème, mais son énoncé cite des nombres : 196 états de travail, une table de transition complète, 58 154 pas pour rejoindre le cadre du programme de registres, et une réduction de 13 états sur la construction publiée précédemment (209 états).

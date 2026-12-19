@@ -1,5 +1,7 @@
 # Clé unique d'exercice — l'identité d'un exercice de TP, partageable entre classes
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Issue** : [#31232](https://github.com/jsboige/CoursIA/issues/31232) (escalade EPF des soutenances du 08/12 : « Faire en sorte que les collisions entre deux classes ne soient plus possibles »).
 **Organe** : [`scripts/notebook_tools/exercise_key.py`](../../scripts/notebook_tools/exercise_key.py) — calcul de clé, résolution de réservation, état d'un catalogue.
 **Porteur de la conception** : lane `myia-ai-01:CoursIA-2` ; conception postée dans le fil de l'issue le 08/12/2026.

@@ -1,0 +1,11 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA-2
+python_sha: 69b4f03723959aca03c0eb3e938f992b771297dc
+csharp_sha: 05e947116f644573e47ab96f0266655d77cafc00
+content_python_sha: 641450adaa181fa97f79971ef773bf4987b1c4415ae346163f58d238059ed535
+content_csharp_sha: 61bc73a4e6956673fb39be1789931822203271f8e1cd08886e05005ab56dfd75
+reason: 'Re-secelage apres alignement DEG #32074 (de8a5a00ca8ef) et strip du banner
+  probeAddresses (d527f7bdc24ca) : seul le cote C# a bouge ; re-execution papermill
+  .net-csharp 0 erreur ; conformite csp-01-fundamentals revérifiee (48 mesures, 0
+  divergence) ; attestation 0058 orpheline confirmee par la garde CI.'
+audit_kind: manual

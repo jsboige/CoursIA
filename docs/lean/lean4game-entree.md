@@ -1,5 +1,7 @@
 # Lean 4 — Entrer par le jeu : la table « monde du jeu → chapitre de nos carnets »
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Date :** 2026-11-29 · **Lane :** `myia-po-2026:CoursIA-3` · **EPIC :** [#24838](https://github.com/jsboige/CoursIA/issues/24838) (pli 1), fille [#29282](https://github.com/jsboige/CoursIA/issues/29282)
 **Statut :** document **vivant** — l'inventaire et la table sont re-mesurés à chaque révision du jeu.
 

@@ -21,8 +21,16 @@ Usage :
     # sur le diff d'une PR (compare head vs base, ne juge que les AJOUTS)
     python scripts/notebook_tools/check_density_anchor.py --pr 16492
 
+    # cliquet local sur des carnets changes vs une ref git (voie rapide, #32037) :
+    # ne juge que les cellules AJOUTEES vs la base, un constat herite n'est pas
+    # impute a la PR.
+    python scripts/notebook_tools/check_density_anchor.py --base origin/main carnet.ipynb
+
     # sortie machine
     python scripts/notebook_tools/check_density_anchor.py --pr 16492 --json
+
+    # controles du cliquet
+    python scripts/notebook_tools/check_density_anchor.py --self-test
 
 Code de sortie : 0 si aucun defaut, 1 si au moins une lecture est mal ancree,
 2 en cas d'erreur d'invocation.
@@ -36,6 +44,9 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Une cellule markdown est une « lecture » si elle annonce qu'elle commente un
 # resultat. Volontairement large : un faux positif coute une relecture, un faux
@@ -117,6 +128,44 @@ def cells_at_ref(repo: str, path: str, ref: str) -> list[dict] | None:
         return None
 
 
+def load_cells_local(ref: str, path: str) -> list[dict] | None:
+    """Cellules d'un notebook a un ref git LOCAL (None = introuvable).
+
+    Mode `--base` de la voie rapide : le garde lit la base par `git show`
+    (cwd = racine du depot), sans passer par l'API `gh` ni par le numerique de
+    PR. Meme patron que `check_reading_anchor.load_cells` (tranche13) : le
+    verdict est un DELTA base/tete, et `git show` est disponible hors CI comme
+    dedans. Un ref absent ou un fichier absent de ce ref rendent None -- pour
+    un carnet NEUF (absent de la base), l'appelant interpretera ce None comme
+    « base vide » et jugera toutes les cellules (tout est ajoute).
+    """
+    proc = subprocess.run(["git", "show", "%s:%s" % (ref, path)],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=REPO_ROOT)
+    if proc.returncode != 0:
+        return None
+    try:
+        return json.loads(proc.stdout)["cells"]
+    except (json.JSONDecodeError, KeyError):
+        return None
+
+
+def repo_relative(path: str) -> str:
+    """Chemin d'un notebook relatif a la racine du depot (pour `git show`).
+
+    La voie rapide passe des chemins deja relatifs (cwd = racine) ; un appel
+    local peut donner un chemin absolu sous la racine -- on le ramene a sa
+    forme relative. Hors racine : rendu tel quel (le `git show` echouera alors,
+    ce qui est le comportement attendu pour un fichier hors depot).
+    """
+    try:
+        # as_posix() : `git show` attend des forward slashes, pas les backslashes
+        # Windows -- un chemin a backslashes ferait echouer la lecture de la base.
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path
+
+
 def audit(head_cells: list[dict], base_cells: list[dict] | None) -> list[dict]:
     """Defauts d'ancrage parmi les cellules de lecture AJOUTEES.
 
@@ -161,13 +210,71 @@ def audit(head_cells: list[dict], base_cells: list[dict] | None) -> list[dict]:
     return findings
 
 
+def self_test() -> int:
+    """Controles du cliquet : positifs (mord sur un ajout) et negatifs (ignore
+    l'herite de la base). Un garde qui ne prouve pas qu'il tire ne doit pas
+    rendre vert (#11685)."""
+    ok = True
+
+    def check(label, cond):
+        nonlocal ok
+        print("  [%s] %s" % ("OK " if cond else "ERR", label))
+        ok = ok and cond
+
+    def code(src, out_text=None):
+        cell = {"cell_type": "code", "source": [src], "outputs": [],
+                "execution_count": 1}
+        if out_text is not None:
+            cell["outputs"] = [{"output_type": "stream", "text": [out_text]}]
+        return cell
+
+    def md(text):
+        return {"cell_type": "markdown", "source": [text]}
+
+    # Positif : une lecture ajoutee sur un stub sans output doit etre refusee.
+    head = [code("# TODO\npass"),
+            md("### Lecture du resultat\nOn observe une convergence nette.")]
+    f = audit(head, [])
+    check("positif : lecture sur stub sans output -> 1 finding (stub)",
+          len(f) == 1 and f[0]["stub"] is True)
+
+    # Negatif fondateur du cliquet : la MEME lecture, deja dans la base, n'est
+    # pas jugee -- un constat herite n'est pas impute a la PR (#32037 critere 3).
+    lecture = "### Lecture du resultat\nOn observe une convergence nette."
+    head = [code("# TODO\npass"), md(lecture)]
+    f = audit(head, [md(lecture)])
+    check("negatif : lecture heritee de la base -> 0 finding", not f)
+
+    # Negatif : une lecture ancoree sur un vrai output n'est pas jugee.
+    head = [code("print(x)", out_text="y" * 400),
+            md("### Lecture du resultat\nLe score atteint 0.94.")]
+    f = audit(head, [])
+    check("negatif : lecture sur output reel -> 0 finding", not f)
+
+    # Negatif : un fichier qui n'est pas un carnet au HEAD rend None (JSON
+    # invalide) -- l'appelant lit ce None comme une base vide.
+    non_nb = load_cells_local("HEAD", "scripts/notebook_tools/check_density_anchor.py")
+    check("negatif : git show sur un fichier non-carnet -> None", non_nb is None)
+
+    print("\nself-test:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("notebooks", nargs="*", help="fichiers .ipynb locaux")
     parser.add_argument("--pr", type=int, help="numero de PR : n'audite que les cellules ajoutees")
+    parser.add_argument("--base", help="ref git LOCAL de la base (ex. origin/main) : "
+                                       "ne juge que les cellules AJOUTEES vs cette base "
+                                       "(cliquet -- #32037 critere 3)")
     parser.add_argument("--repo", default="jsboige/CoursIA")
     parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument("--self-test", action="store_true",
+                        help="controles positifs/negatifs du cliquet (lecon #11685)")
     args = parser.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     if not args.notebooks and args.pr is None:
         parser.error("donner des notebooks ou --pr")
@@ -188,8 +295,17 @@ def main(argv: list[str] | None = None) -> int:
 
     for path in args.notebooks:
         with open(path, encoding="utf-8") as handle:
+            head_cells = json.load(handle)["cells"]
+        if args.base is not None:
+            # Cliquet (#32037 critere 3) : on ne juge que les cellules absentes de
+            # la base. Un carnet NEUF (absent de la base) rend une base vide ->
+            # toutes ses cellules sont des ajouts, toutes sont jugees.
+            base_cells = load_cells_local(args.base, repo_relative(path))
             results.append({"path": path,
-                            "findings": audit(json.load(handle)["cells"], None)})
+                            "findings": audit(head_cells, base_cells or [])})
+        else:
+            results.append({"path": path,
+                            "findings": audit(head_cells, None)})
 
     failed = any(r.get("findings") for r in results)
 

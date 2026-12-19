@@ -329,6 +329,8 @@ Colab est une **machine Linux ephemere** avec un terminal et un acces Internet. 
 
 Deux variantes selon le type de cellule. **Ne melangez pas les deux** : la fence doit contenir du `bash` quand elle contient des commandes shell, et du `python` quand elle contient du Python. Une fence `bash` qui contient `import os` n'est pas du bash — ni pour le lecteur, ni pour un executeur.
 
+**Avant la premiere cellule** : deposez la cle dans les *Secrets* Colab (icone de cle dans le panneau de gauche), sous le nom `OPENROUTER_API_KEY`, et activez l'acces au notebook pour ce secret. La cle n'apparait ainsi dans aucune cellule ni aucune sortie.
+
 **Variante A — cellule Python** (le defaut dans Colab) :
 
 ```python
@@ -338,33 +340,47 @@ Deux variantes selon le type de cellule. **Ne melangez pas les deux** : la fence
 # 2. Verifier
 !claude --version
 
-# 3. Authentifier par JETON, jamais par navigateur
+# 3. Authentifier par JETON, jamais par navigateur : la cle est lue dans les Secrets
 import os
-os.environ["ANTHROPIC_BASE_URL"]    = "https://openrouter.ai/api"
-os.environ["ANTHROPIC_AUTH_TOKEN"]  = "sk-or-v1-VOTRE_CLE"   # jamais en clair dans un notebook committe
-os.environ["ANTHROPIC_MODEL"]       = "anthropic/claude-haiku-5.5"
+from google.colab import userdata
+
+try:
+    cle = userdata.get("OPENROUTER_API_KEY")
+except Exception as e:  # secret absent, ou acces au notebook refuse
+    cle = None
+    print("Secret indisponible :", type(e).__name__)
+
+if cle:
+    os.environ["ANTHROPIC_BASE_URL"]   = "https://openrouter.ai/api"
+    os.environ["ANTHROPIC_AUTH_TOKEN"] = cle
+    os.environ["ANTHROPIC_MODEL"]      = "anthropic/claude-haiku-5.5"
+    print("Cle chargee (non affichee).")
+else:
+    print("Ajoutez le secret OPENROUTER_API_KEY et activez l'acces au notebook, puis relancez cette cellule.")
 
 # 4. Tester — doit rendre un mot et un code retour 0
 !claude -p "Reponds uniquement: OK"
 ```
 
-**Variante B — cellule `%%bash`** : les trois `export` **remplacent** le bloc `os.environ` de la variante A, ils ne s'y ajoutent pas :
+Un secret absent se signale par un nom d'erreur, sans jamais afficher la cle : `SecretNotFoundError` est le nom releve dans un runtime reel (voir « La trace Colab sans cle » plus bas).
+
+**Variante B — cellule `%%bash`** : une cellule shell n'a pas acces aux *Secrets* Colab, et la cle ne s'y ecrit pas non plus. Le jeton vient donc de l'etape 3 de la variante A, jouee **avant** dans une cellule Python : `os.environ` est vu par une cellule `%%bash` qui suit (mesure plus bas). Les deux `export` restants **remplacent** les lignes `ANTHROPIC_BASE_URL` et `ANTHROPIC_MODEL` de la variante A, ils ne s'y ajoutent pas :
 
 ```bash
 # 1. Installer la CLI et verifier
 npm install -g @anthropic-ai/claude-code
 claude --version
 
-# 2. Authentifier par JETON (les trois export, dans CETTE cellule)
+# 2. Le jeton ANTHROPIC_AUTH_TOKEN est deja pose par la cellule Python (Secrets Colab)
 export ANTHROPIC_BASE_URL="https://openrouter.ai/api"
-export ANTHROPIC_AUTH_TOKEN="sk-or-v1-VOTRE_CLE"   # jamais en clair dans un notebook committe
 export ANTHROPIC_MODEL="anthropic/claude-haiku-5.5"
+echo "jeton : ${ANTHROPIC_AUTH_TOKEN:+pose}"   # affiche « pose », jamais la valeur
 
 # 3. Tester, dans la MEME cellule
 claude -p "Reponds uniquement: OK"
 ```
 
-En cellule `%%bash`, les trois `export` valent **seulement dans la cellule qui les porte**. Un `!export ...` lance dans une cellule Jupyter ouvre un **sous-shell** : la variable meurt avec lui et la cellule suivante ne la voit pas. C'est une source d'echec silencieuse classique en Colab, et elle ressemble au symptome de jeton absent decrit plus bas — d'ou la regle : pour une valeur qui doit survivre d'une cellule a l'autre, passez par `os.environ` (le runtime Python est partage entre cellules) et non par `!export`.
+En cellule `%%bash`, les `export` valent **seulement dans la cellule qui les porte**. Un `!export ...` lance dans une cellule Jupyter ouvre un **sous-shell** : la variable meurt avec lui et la cellule suivante ne la voit pas. C'est une source d'echec silencieuse classique en Colab, et elle ressemble au symptome de jeton absent decrit plus bas — d'ou la regle : pour une valeur qui doit survivre d'une cellule a l'autre, passez par `os.environ` (le runtime Python est partage entre cellules) et non par `!export`.
 
 Mesure du 2026-11-25 dans un runtime Colab reel, quatre cas : une valeur posee par `os.environ` est vue par le `!` d'une cellule **suivante** et par une cellule `%%bash` ; un `export` pose par un `!` n'est vu ni par le `!` suivant ni par le `%%bash` ; un `export` pose **dans** un `%%bash` n'est pas vu par le noyau Python (`os.environ` y rend `None`). `os.environ` est donc le **seul** canal qui traverse les cellules dans les deux sens.
 

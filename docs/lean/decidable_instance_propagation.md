@@ -1,5 +1,7 @@
 # Lean 4 — Piège : l'instance `Decidable` ne se propage pas à travers une `def : Prop`
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Date :** 2026-08-07
 **Auteur :** myia-po-2026 (PR #9780, Livrable B #9568)
 **Portée :** cross-lake — tout wrapper `def ... : Prop` autour d'une Prop qui a une instance `Decidable`.

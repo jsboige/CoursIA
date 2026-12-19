@@ -84,6 +84,55 @@ def test_l_argv_de_l_organe_porte_le_payload_apres_le_separateur(tmp_path):
     assert argv[separateur + 1:] == ["lake", "build", "Demo.Alpha"]
 
 
+def test_le_backend_par_defaut_est_natif(tmp_path):
+    """Le defaut est `native` : rien ne change pour qui joue la commande."""
+    argv = _lean_exec_argv(
+        ["lake", "build"],
+        lake_dir=tmp_path,
+        timeout=60.0,
+        stdout_file=tmp_path / "stdout.txt",
+        stderr_file=tmp_path / "stderr.txt",
+    )
+    assert argv[argv.index("--backend") + 1] == "native"
+
+
+def test_le_backend_choisi_suit_l_option(tmp_path):
+    """Le backend passe dans l'argv construit -- c'est ce qu'on mesure (#32283).
+
+    Le remede contre la longueur du chemin d'ecriture Windows (249 caracteres
+    sur la forme physique) est le backend WSL de l'organe confine : l'option
+    doit se voir dans l'argv, pas dans une intention.
+    """
+    argv = _lean_exec_argv(
+        ["lake", "build"],
+        lake_dir=tmp_path,
+        timeout=60.0,
+        stdout_file=tmp_path / "stdout.txt",
+        stderr_file=tmp_path / "stderr.txt",
+        backend="wsl",
+    )
+    assert argv[argv.index("--backend") + 1] == "wsl"
+
+
+def test_le_backend_arrive_jusqu_a_l_argv_construit(monkeypatch, tmp_path):
+    """La CHAINE `run_lake_build` -> `_lean_exec_argv` est exercee.
+
+    Le test ne moque pas `_lean_exec_argv` : il capture l'argv REELlement
+    construit par la chaine, avec le backend demande. Une option declaree
+    mais non propagee se voit ici.
+    """
+    captured: dict = {}
+
+    def fake_run(cmd, **kwargs):
+        captured["cmd"] = list(cmd)
+        return _FakeProc()
+
+    monkeypatch.setattr(attest_local_build, "_run", fake_run)
+    attest_local_build.run_lake_build(tmp_path, timeout=1.0, targets=[], backend="wsl")
+    argv = captured["cmd"]
+    assert argv[argv.index("--backend") + 1] == "wsl"
+
+
 def test_le_point_d_appel_de_build_lake_passe_des_kwargs_que_la_signature_accepte(
     monkeypatch, tmp_path
 ):

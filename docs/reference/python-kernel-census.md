@@ -165,14 +165,14 @@ dans le dossier du 28/11).
 | `GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
 | `GenAI/Image/examples/science-diagrams.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |
-| `GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb` | 3.12.3 | sans barrière | client MCP, sans appel LLM dans le code |
+| `GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb` | 3.12.3 | sans barrière | client MCP, sans appel LLM dans le code |
 | `GenAI/Texte/06_PDF_Web_Search.ipynb` | 3.12.11 | API externe | recherche web + LLM |
 | `GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb` | 3.11.9 | sans barrière (lecture) | sous-processus .NET + modèles GGUF : barrière hors lecture |
 | `GenAI/Texte/11_Quantization.ipynb` | 3.11.15 | API externe | quantification par LLM |
 | `GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb` | 3.12.13 | GPU | OLMoE sur cuda (12,89 Gio lus dans la sortie) |
-| `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
-| `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
-| `GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
+| `GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb` | 3.12.13 | GPU | `torch` cuda |
+| `GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb` | 3.12.13 | API externe | orchestration + LLM |
+| `GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
 | `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
@@ -199,11 +199,11 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 >
 > | Carnet | Cellule | Import porté |
 > |---|---|---|
-> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 5 | `from AlgorithmImports import *` |
-> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 5 | idem |
-> | `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 4 | idem |
+> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 5 | `from AlgorithmImports import *` |
+> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
 le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
@@ -277,7 +277,7 @@ la version **juste**, pas une dette.
 | `IIT/IIT-10-ModeleBoucle…` | 3.9.23 | carnet ajouté par #30198 (`pyphi`) |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | carnet ajouté par #30963, corrigé en markdown par #31115 (C.3 : pas de ré-exécution) |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv…` | 3.8.0 | hors du dossier du 28/11 |
-| `GenAI/SemanticKernel/08-SemanticKernel-MCP…` | 3.12.3 | hors du dossier du 28/11 |
+| `GenAI/SemanticKernel/SemanticKernel-08-MCP-Python…` | 3.12.3 | hors du dossier du 28/11 |
 | `GenAI/Texte/06_PDF_Web_Search…` | 3.12.11 | hors du dossier du 28/11 |
 
 **Le cas des neuf carnets « sous PR ouverte » du dossier du 28/11** : leurs PR sont fusionnées,

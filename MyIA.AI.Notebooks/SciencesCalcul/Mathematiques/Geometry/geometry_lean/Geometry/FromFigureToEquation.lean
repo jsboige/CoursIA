@@ -4,7 +4,7 @@
 
   Troisième module du lac `geometry_lean` (EPIC #18601 volet B, tranche 4 :
   « Companions 03 (Wu) puis 01 (figure vers équation) »). Il double
-  `Geometry-01-From-Figure-To-Equation.ipynb` en formalisant l'étape que le
+  `Geometry-01-From-Figure-To-Equation-Python.ipynb` en formalisant l'étape que le
   notebook exécute numériquement : **la traduction d'une figure en équations
   polynomiales, et ce que le test numérique peut et ne peut pas prouver**.
 

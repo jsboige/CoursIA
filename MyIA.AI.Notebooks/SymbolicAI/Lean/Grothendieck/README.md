@@ -88,6 +88,7 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 07b | [La capacité en relief : Python](GROTH-07b-Capacity-Relief-Python.ipynb) · [jumeau C#](GROTH-07b-Capacity-Relief-CSharp.ipynb) | Passer à deux variables et voir la capacité séparer des sous-espaces de même dimension ; réduire le calcul à l'ombre d'un ensemble de monômes ; vérifier la sous-modularité et le plateau ; lire la capacité comme un nombre de chemins disjoints (Menger) ; voir la pyramide graduée absorber tout un étage ; lire l'éventail des pentes que le théorème du trou interdit | Master ; algèbre linéaire sur F₂, flot maximal | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
+| 10 | [Tiges, faisceaux constants, gratte-ciel : du tag Stacks à la déclaration du lac](GROTH-10-SheavesOnSpaces-Python.ipynb) | Lire les tags du chapitre 6 du Stacks Project et calculer sur un espace fini à trois points la condition de faisceau, les tiges et la séparation ; distinguer l'échec d'existence du préfaisceau constant de l'échec d'unicité du préfaisceau fantôme ; vérifier la dichotomie des tiges du gratte-ciel sur la clôture de son point d'attache ; appliquer la faisceautisation au préfaisceau constant ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-09](GROTH-09-Sites-Topologies-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -166,6 +167,14 @@ que `F(U) = 2` sections ne recollent pas, là où le faisceau constant recolle ;
 ne fait pas est écrit dans le carnet : il ne démontre aucun théorème du texte et ne recompile
 pas le lac — le pont vaut vérification de correspondance, pas preuve.
 
+**Des tiges aux faisceaux constants sur un espace fini.** GROTH-10 prend le chapitre 6
+(des tags `006A` à `0H7I`) et calcule sur l'espace fini `X = {a,b,c}` : le préfaisceau
+constant échoue à recoller sur `{a,b}`, le préfaisceau fantôme échoue à séparer deux sections
+qui ont les mêmes germes, le gratte-ciel en `a` vérifie la dichotomie `009B` sur la clôture
+`{a,c}`, et la faisceautisation du préfaisceau constant donne le faisceau constant section
+par section. Le pont lit les déclarations du lac `grothendieck_lean` sur le disque à
+l'exécution ; ce que le carnet ne démontre pas est écrit dans le carnet.
+
 ## Installation — pratique, tous niveaux
 
 Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
@@ -173,7 +182,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 
 | Usage | Dépendances |
 |---|---|
-| GROTH-05b, GROTH-07 (Python), GROTH-08 et GROTH-09 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 lit en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signale quand elle ne l'est pas |
+| GROTH-05b, GROTH-07 (Python), GROTH-08, GROTH-09 et GROTH-10 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 et GROTH-10 lisent en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signalent quand elle ne l'est pas |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-07b (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; les trois figures sont dessinées en SVG par le carnet lui-même |
 | GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |

@@ -1,5 +1,7 @@
 # Série pilote `NLP` — qualification complète
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 Onze carnets, onze valeurs justifiées. La série `MyIA.AI.Notebooks/NLP` a été
 choisie comme pilote parce qu'elle est **assez petite pour être qualifiée
 valeur par valeur** (onze carnets) et **assez large pour couvrir l'étendue**
@@ -16,9 +18,9 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 |---|---|---|---|---|---|---|
 | 01_TAL_Du_Mot_Aux_Dependances.ipynb | **D2** | R1 | 1 | 3 | 2 | Python 3 (coursia-ml-training) |
 | 02_NGrammes_Modeles_De_Langue.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
-| 03_CRF_Etiquetage_Sequentiel.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
+| 05_CRF_Etiquetage_Sequentiel.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
 | 04_PCFG_CYK_Parsing.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
-| 05-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
+| 03-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
 | 06-Recherche-Information-TFIDF-BM25.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
 | 07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb | **D2** | R1 | 2 | 1 | 2 | Python 3 |
 | 08-Word2Vec-CBOW-SkipGram.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
@@ -60,7 +62,7 @@ Prérequis : notions de probabilité (MLE, perplexité, lissage) — niveau lice
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `coursia-ml-training` · exigences api=False gpu=False cloud=False wsl=False
 
-### 03_CRF_Etiquetage_Sequentiel.ipynb
+### 05_CRF_Etiquetage_Sequentiel.ipynb
 
 **D3 · R2** — prérequis 3, outillage 2, autonomie 3
 
@@ -76,7 +78,7 @@ Prérequis : grammaires formelles, forme normale de Chomsky, PCFG et treebank �
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (coursia-ml-training)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 05-HMM-Viterbi.ipynb
+### 03-HMM-Viterbi.ipynb
 
 **D3 · R2** — prérequis 2, outillage 2, autonomie 3
 

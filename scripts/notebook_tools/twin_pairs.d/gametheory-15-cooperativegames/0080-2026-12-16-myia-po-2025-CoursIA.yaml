@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: 565caa9f650b9117ef0dc0a7541bd45bea0b2da6
+csharp_sha: fb0faeb6523e7cbd01ac180048135b75eebe15da
+content_python_sha: 05c9ff5856e4107a5ebdfa14169f2329b85ef85d55150b8c828c6383cc4e8173
+content_csharp_sha: 6d71cc9c0977168fa86fe11badd8ee6cea714754523c2ad745078ea5f7c530a0
+reason: 'Issue #31986 reste C#, apres fusion de main (#32298, #31984) : carnet C#
+  fusionne relu, cellules de cette PR (23/25 code, 26/52 markdown) et de #32298 (16/54
+  markdown) disjointes, aucune cellule code touchee par la fusion, 19/19 cellules
+  code avec sorties, 0 erreur. Cote Python : blob de main apres #32298 (Bondareva-Shapley,
+  temoin Python-only declare dans known_differences) relu. Attestation prise sur le
+  commit de fusion c8d9a136e13a.'
+audit_kind: manual

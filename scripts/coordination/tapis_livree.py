@@ -27,6 +27,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from coordination import delivery_grammar
+from coordination import tapis_lisibles
 from coordination.tapis_marqueurs import _JAMAIS, Evt, _dt, _rouverte
 
 
@@ -154,3 +155,31 @@ def motif(comments: list[dict], evts: list[Evt],
         if verdict == "KEEP" and dossier_vivant_expire(date_evenement, maintenant):
             return None
     return mot_forme(forme_evenement, verdict)
+
+
+def note_preuve_pendante(comments: list[dict]) -> str | None:
+    """Le marqueur **designe** une PR : la preuve de la livraison est son diff.
+
+    Un `[DELIVERED] ... PR #N -- paths: ...` n'est **pas** une preuve de
+    livraison : il **designe** la PR a verifier -- c'est la doctrine ecrite
+    dans le bandeau de `coordination.tapis_diff`.
+
+    La voie leger n'a pas le diff : elle ne peut donc pas dire « qualifie »,
+    ni promettre « le claimer (paths:) puis le servir » quand la porte de
+    claim **refuse** ce claim (le claim livre reste verrouille sur les chemins
+    livres). Elle **nomme la preuve qui manque**, pour que la lane verifie
+    avant de servir.
+
+    Une livraison qui ne designe aucune PR (attestation, dossier de cloture)
+    n'a rien a verifier : la note est alors absente.
+    """
+    ev = tapis_lisibles.derniere(comments)
+    if ev is None:
+        return None
+    pr = tapis_lisibles.pr_designee(tapis_lisibles.ligne(ev))
+    if not pr:
+        return None
+    return (f"livraison designee a la PR #{pr} : la preuve de la livraison est "
+            "le diff de la PR, pas le fil -- la verifier "
+            "(scripts/coordination/tapis_prise_en_charge.py) avant de servir ; "
+            "la tranche livree ne se re-sert pas")

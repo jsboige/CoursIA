@@ -182,21 +182,40 @@ def _touched_pairs(repo: Path, base: str, head: str) -> list[str]:
     merge_base = _git(repo, ["merge-base", base, head]).strip()
     if not merge_base:
         raise Unreadable(f"merge-base vide entre {base} et {head}")
-    out = _git(repo, ["diff", "--name-only", merge_base, head, "--", REGISTRY])
+    out = _git(repo, [
+        "diff", "--name-status", "--find-renames=20%", merge_base, head,
+        "--", REGISTRY,
+    ])
     pairs = set()
     prefix = REGISTRY.split("/")
-    for path in out.split():
+
+    def slug_of(path: str) -> str | None:
         parts = path.split("/")
         if parts[:3] != prefix:
-            continue
+            return None
         if len(parts) >= 5:
-            # <REGISTRY>/<slug>/<fichier>.yaml  ->  <slug>
-            slug = parts[3]
-        elif len(parts) == 4 and parts[3].endswith(".yaml"):
-            # <REGISTRY>/<slug>.yaml  ->  <slug>  (le descripteur de la paire ;
-            # son nom porte l'extension, il n'est PAS le nom de la paire).
-            slug = parts[3][: -len(".yaml")]
-        else:
+            return parts[3]
+        if len(parts) == 4 and parts[3].endswith(".yaml"):
+            return parts[3][: -len(".yaml")]
+        return None
+
+    for row in out.splitlines():
+        fields = row.split("\t")
+        status = fields[0]
+        path = fields[-1]
+        if status.startswith("R") and len(fields) == 3:
+            old_slug = slug_of(fields[1])
+            new_slug = slug_of(fields[2])
+            if old_slug and new_slug:
+                # Un descripteur renomme ne vit plus sous son ancien nom dans
+                # l'arbre de fusion. Ne garder que sa destination : sans ce
+                # filtre, l'ancien nom produisait un NODESC fantome (#32003).
+                # Un renommage HORS du registre garde son ancien nom, donc
+                # continue d'echouer ferme comme une suppression.
+                pairs.discard(old_slug)
+                path = fields[2]
+        slug = slug_of(path)
+        if slug is None:
             continue
         if twin_parity_base.est_documentation_registre(slug):
             # `_schema.yaml` est la DOCUMENTATION du format, pas le

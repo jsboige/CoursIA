@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: IIT-ICT-Series
-pedagogical_count: 149
-breakdown: ICT-Series=149
-maturity: BETA=146, DRAFT=2, ALPHA=1
+pedagogical_count: 155
+breakdown: ICT-Series=155
+maturity: BETA=152, DRAFT=2, ALPHA=1
 -->
 
 [← IIT](../README.md) | [↑ Notebooks](../../README.md) | [→ Probas](../../Probas/README.md)
@@ -92,6 +92,7 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 | Sous-série | Ce qu'on y redescend | Carnets |
 |---|---|---|
 | [capstone `ICT-08`](ICT-08-DissociationSaillancePregnance-Python.ipynb) → [`ICT-08-ValenceFieldsAndAnimats/`](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | Champs de valence et animats — les rôles de la scène actantielle de Thom cessent d'être des correspondances nommées et deviennent des grandeurs mesurées, puis apprises, incarnées, inhibées, et enfin valorisées par l'information | 08 (capstone), ICT-12, 12b, 12c, 12d, 12e |
+| [capstone `ICT-11`](ICT-11-Capstone-PhiFK-Python.ipynb) | Convergence conditionnelle de Φ/F/K sur le quartet du fil A, obstruction de Čech, diagnostic par nerf simplicial et recollement de frontière ; les quatre verdicts restent propres à leurs organes et à leurs bancs | 11 |
 | [`ICT-15-IntegratedComplexity/`](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) | La convergence Φ/F/K sur le banc cross-substrat, puis ses obstructions : sensibilité, méta-proxy, cochaîne de Čech, nerf simplicial, recollement des macrocells | ICT-15, puis 15b à 15l |
 
 ### Le dossier `lentilles/` — les carnets rangés par instrument
@@ -99,6 +100,20 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 [`lentilles/`](lentilles/README.md) n'est pas une sous-série : une sous-série redescend **une marche** de l'escalier autour d'un carnet de tête, alors que ce dossier traverse les strates et regroupe les carnets par **l'instrument qui lit le substrat** — dictionnaire SAE, substrat LLM et persona, F-Lens et S-Lens, inoculation, axe douleur. Trente et un carnets (les jumeaux C# suivent leur carnet Python) y sont rangés en cinq escaliers, chacun décrit dans le README du dossier ; les numéros et les noms ne changent pas, seules les arêtes du dossier changent. Le capstone `ICT-16-Capstone-Lentilles-Accord` mesurera l'accord entre deux lentilles et sera le point d'entrée du dossier, depuis la racine de la série.
 
 Le package `ict/` reste à la racine de la série, et les deux voies d'exécution (installation éditable du package, ou lancement depuis `ICT-Series/`) sont celles décrites plus bas.
+
+## Comment lire ce README
+
+Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
+
+La série juxtapose des preuves, des propriétés citées et des mesures expérimentales : ne les confondez pas. Par exemple, ICT-01 distingue l'égalité formelle établie en Lean, l'universalité citée et les collisions effectivement mesurées. Consultez la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md) pour les limites propres aux questions qu'elle couvre.
+
+### Premiers pas : du témoin au tri
+
+| Étape | Ce qu'on y apprend |
+|---|---|
+| [ICT-01 — Universel, fragile](ICT-01-UniverselFragile-Python.ipynb) | Distinguer une égalité formelle, une propriété citée et des collisions mesurées sur le Jeu de la Vie. |
+| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
+| [ICT-03 — Tri comme morphogenèse](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | Relier des règles locales aux trajectoires de tri, puis éprouver la robustesse, l'auto-réparation et les impasses du modèle. |
 
 ## Notebooks
 
@@ -112,7 +127,7 @@ Le package `ict/` reste à la racine de la série, et les deux voies d'exécutio
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) | **Capstone de la strate 0 — trois faces du témoin, trois statuts épistémiques** : une égalité entre évolutions est **prouvée en Lean** ; la calibration Python est vérifiée séparément, sans être certifiée par cette preuve. L'universalité du Jeu de la Vie est **citée**, non redémontrée ; le carnet mesure aussi le transport d'un glider. Deux collisions de même population initiale, aux offsets 0 et 8, ont des destins différents à l'horizon étudié. Sur un tore 3×3, les partitions par destin et par population donnent deux lectures différentes de l'émergence causale. Ces résultats ne certifient pas les autres substrats de la série. |
+| [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) · [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb) | **Capstone de la strate 0 — trois faces du témoin, trois statuts épistémiques** : une égalité entre évolutions est **prouvée en Lean** ; la calibration Python est vérifiée séparément, sans être certifiée par cette preuve. L'universalité du Jeu de la Vie est **citée**, non redémontrée ; le carnet mesure aussi le transport d'un glider. Deux collisions de même population initiale, aux offsets 0 et 8, ont des destins différents à l'horizon étudié. Sur un tore 3×3, les partitions par destin et par population donnent deux lectures différentes de l'émergence causale. Ces résultats ne certifient pas les autres substrats de la série. |
 
 ### Strate 1 — le tri auto-organisé (transparent et calculable)
 
@@ -129,7 +144,7 @@ Le point de départ de l'escalier : une grille qui se trie elle-même, et les co
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-03-SelfSortingMorphogenesis-Python](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | **Tête de la sous-série** — Le tri auto-organisé comme morphogenèse : trajectoire dans le morphospace, robustesse aux cellules défectueuses, délai de gratification, auto-réparation, impasses chimériques |
+| [ICT-03-SelfSortingMorphogenesis-Python](ICT-03-SelfSortingMorphogenesis-Python.ipynb) · [jumeau C#](ICT-03-SelfSortingMorphogenesis-CSharp.ipynb) | **Tête de la sous-série** — Le tri auto-organisé comme morphogenèse : trajectoire dans le morphospace, robustesse aux cellules défectueuses, délai de gratification, auto-réparation, impasses chimériques |
 
 ![Métriques d'auto-réparation : gauche « Inversions (désordre global) » 60→0 en ~220 pas, droite « Sortedness vs erreur de monotonie » (sortedness 0.5→1.0 croissante, erreur locale qui décroît)](assets/readme/ict2-selfsorting.png)
 
@@ -144,9 +159,9 @@ D'abord quantifier l'émergence causale (information effective, causal emergence
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-04-CausalEmergence-Python](ICT-04-CausalEmergence-Python.ipynb) | **Tête de la sous-série** — Émergence causale : $\Phi$ et information effective aux échelles micro/macro, recherche systématique du coarse-graining (vrai `pyphi.macro`), émergence discriminante (Jansma & Hoel, 2025) |
+| [ICT-04-CausalEmergence-Python](ICT-04-CausalEmergence-Python.ipynb) · [jumeau C#](ICT-04-CausalEmergence-CSharp.ipynb) | **Tête de la sous-série** — Émergence causale : $\Phi$ et information effective aux échelles micro/macro, recherche systématique du coarse-graining (vrai `pyphi.macro`), émergence discriminante (Jansma & Hoel, 2025) |
 | [ICT-04b-SortingToTPM-CausalEmergence-Python](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) · [jumeau C#](ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb) | **Pont vers la marche précédente** — Pont tri → TPM : chaîne de Markov estimée depuis les trajectoires de tri d'ICT-2, puis émergence causale multi-échelles avec l'outillage *Causal Emergence 2.0* (Hoel, 2025) au-delà de la borne de taille de PyPhi — le **jumeau C#** réécrit le moteur en BCL pure (générateur MT19937 porté bit à bit du CPython, aucune dépendance externe) et re-mesure les mêmes grandeurs : la chaîne déterministe (trajectoires, TPM, profil causal, chemin d'échelles, EC, portes G1 et G2) est **identique chiffre à chiffre**, seule la porte G3 — le seuil nul — est re-tirée (même loi de Dirichlet, tirages différents, divergence déclarée et attestée en fin de carnet) |
-| [ICT-04c-ScaleFreeSignatures-Python](ICT-04c-ScaleFreeSignatures-Python.ipynb) | **Témoin négatif de la sous-série** — Signatures scale-free & criticalité : détecter une loi de puissance *sans se faire avoir* (MLE de Hill, choix de $x_{\min}$, KS, à la Clauset et al.) ; étalon critique (branchement, exposant $3/2$) vs tri qui *paraît* sans échelle mais possède une taille caractéristique |
+| [ICT-04c-ScaleFreeSignatures-Python](ICT-04c-ScaleFreeSignatures-Python.ipynb) · [jumeau C#](ICT-04c-ScaleFreeSignatures-CSharp.ipynb) | **Témoin négatif de la sous-série** — Signatures scale-free & criticalité : détecter une loi de puissance *sans se faire avoir* (MLE de Hill, choix de $x_{\min}$, KS, à la Clauset et al.) ; étalon critique (branchement, exposant $3/2$) vs tri qui *paraît* sans échelle mais possède une taille caractéristique |
 
 ### Strate 2 — morphogenèse dynamique (paysages d'attracteurs)
 
@@ -225,6 +240,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 
 | Notebook | Sujet | Issue |
 |----------|-------|-------|
+| [ICT-11-Capstone-PhiFK-Python](ICT-11-Capstone-PhiFK-Python.ipynb) | **Capstone du palier 11 — convergence conditionnelle, obstruction et recollement** : mesure Φ/F/K sur le quartet Gray–Scott, Axelrod, grokking et May ; confronte le verdict Gate 4 au cocycle de Čech, au nerf du banc ICT-15j et aux trois cas scellés de recollement de frontière. Les diagnostics ne sont pas agrégés en un score commun | [#28195](https://github.com/jsboige/CoursIA/issues/28195) |
 | [ICT-15-IntegratedComplexity-Python](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) | Convergence Φ/F/K sur le banc cross-substrat, gate de convergence sur le squelette de Thom | [#5090](https://github.com/jsboige/CoursIA/issues/5090) |
 | [ICT-15b-SensitivityCanonicity-Python](ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb) | **Sensibilité — canonicité du banc Φ/F/K** — raffinement d'ICT-15 sur la stabilité du verdict de convergence aux perturbations contrôlées du substrat (bruit d'implémentation, recalibrage des coarse-grainings), protocole de re-mesure multi-graines sur le banc cross-substrat | [#7288](https://github.com/jsboige/CoursIA/issues/7288) |
 | [ICT-15c-MetaProxyObstruction-Python](ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-Python.ipynb) | **Méta-proxy obstruction** — exploration des obstructions possibles au verdict d'ICT-15 : quand un proxy Φ/F/K cache une divergence de régime (faux-positif de convergence) ; banc adversarial sur substrats où le triplet co-varie par construction | [#7395](https://github.com/jsboige/CoursIA/issues/7395) |
@@ -239,6 +255,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 | [ICT-34-BancRecollementLectures-Python](ICT-34-BancRecollementLectures-Python.ipynb) · [jumeau C#](ICT-34-BancRecollementLectures-CSharp.ipynb) | **Le banc de recollement des lectures — quatre spécialistes, un seul verdict** *(prototype)* : transpose à un recouvrement **disciplinaire** le banc géométrique d'[ICT-15k](ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb) (quadtree de Hashlife) — la question reste celle du §2 de [#12206](https://github.com/jsboige/CoursIA/issues/12206) : *un défaut de compatibilité entre les sections d'un même objet se convertit-il en témoin exploitable ?* | [#12206](https://github.com/jsboige/CoursIA/issues/12206) |
 | [ICT-15l-IndependanceGenerateur-Python](ICT-15-IntegratedComplexity/ICT-15l-IndependanceGenerateur-Python.ipynb) | **Indépendance au générateur de nouveauté — le relief b1 passe le contrôle de dimension ?** (audit du discriminant nerf d'ICT-15j) : deux générateurs structurellement distincts (resemencement uniforme sur catalogue fermé vs dérive génomique 5 bits à vocabulaire ouvert, 26-27 comportements nouveaux par trajectoire) + un **contrôle négatif** (simplexe doublé d'étiquettes : dimension 12, zéro nouveauté), graines et paramètres appariés, verdict **pré-enregistré et calculé programmatiquement** : `CONFONDU_AVEC_LA_DIMENSION` — le contrôle produit le même relief que les générateurs (R3 ≈ R1 ≈ 0,35 > τ = 0,05) : le relief accompagne le turnover stochastique de population finie, pas la nouveauté stratégique ; en prime, la duplication interleaved est révélée **no-op bit-exact** (`integers(0,12)//2 == integers(0,6)`), preuve de grossièreté du discriminant | [#13308](https://github.com/jsboige/CoursIA/issues/13308), [#13303](https://github.com/jsboige/CoursIA/issues/13303), [#12673](https://github.com/jsboige/CoursIA/issues/12673) |
 | [ICT-16-MDLTwoPartCode-Python](ICT-16-MDLTwoPartCode-Python.ipynb) | $F$ est la partie résiduelle du code $K$ + bosse complexité-entropie | [#5099](https://github.com/jsboige/CoursIA/issues/5099) |
+| [ICT-16b-ModeleLePlusSimple-MDL-Python](ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb) | **Le modèle le plus simple — quatre hypothèses, un critère** : banc MDL à deux flux et quatre candidats ; C4 **partiellement confirmée** (P1/P2/P3/P5 tenues, P4 non tenue : M2 ne gagne pas dans le scénario indépendant) | [#30657](https://github.com/jsboige/CoursIA/issues/30657) |
 
 ![Bosse complexité-entropie (Crutchfield-Feldman 1998) — axe X = taux d'entropie H (bits/symbole, 0.5-3.0), axe Y = longueur de code du modèle C (bits, du creux ~-48 au pic C*≈38) ; points gris = trajectoires échantillonnées, courbe rouge = médiane par bucket, étoile = pic C*≈38.3 bits à H*≈1.99](assets/readme/ict16-mdl-bosse.png)
 
@@ -250,7 +267,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 | [ICT-13b-Grokking-CompressionProgress-Python](ICT-13b-Grokking-CompressionProgress-Python.ipynb) | **Grokking — compression & progrès** — applique l'instrumentation $\epsilon$-machine d'ICT-13 à la phase de **grokking** (compression post-généralisation tardive, Power et al. 2022) sur un réseau-jouet : mesure de la chute de complexité statistique au moment où la généralisation apparaît, contraste avec la persistance $\Phi$ du substrat | [#5100](https://github.com/jsboige/CoursIA/issues/5100) (sub-issue grokking) |
 | [ICT-13c-TorchLens-InspectionRepresentations-Python](ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb) | **TorchLens — l'inspection des représentations comme instrument** *(raffinement lettré du palier 17)* : `tl.trace` sur modèle en mémoire (jamais `tl.load()` — sécurité bundles), graphe forward rendu, activations par adresse, interventions falsifiables (ablation → sortie = biais seul, patching croisé bit-exact `allclose 1e-6`) ; **résultat** : la lisibilité linéaire de la bissection $(a\cdot b \bmod 23) < 11$ par sonde MM-IID **précède** le grokking (0.98 dès le step 100, saut de test 1500–3200) — le réseau « sait » avant de « répondre » ; moisson multi-couches alimentant `ict/probes.py` sans modifier les 6 scripts dédiés | [#25465](https://github.com/jsboige/CoursIA/issues/25465) |
 | [ICT-18-ArrowOfTimeReversibilization-Python](ICT-18-ArrowOfTimeReversibilization-Python.ipynb) | Flèche du temps & réversibilisation — production d'entropie, detailed balance, « que perd-on à réversibiliser ? » (ancré ICT-3, Levin/Fridman) *(GPU-free)* | [#5279](https://github.com/jsboige/CoursIA/issues/5279) |
-| [ICT-18b-ReversibilityBudget-Python](ICT-18b-ReversibilityBudget-Python.ipynb) | **Budget de réversibilité — la jambe « fin »** — la triade moyen / fin / enjeu enfin mesurée : $B_\text{state}$ (Monte-Carlo, primaire) + $B_\text{work}$ (distance à $P_\text{rev}$, témoin) ; 3 prédictions pré-enregistrées sur S2/S4/S3 (P1 PASS, P2 DISSOCIATION honnête, P3 PASS) *(GPU-free)* | [#7287](https://github.com/jsboige/CoursIA/issues/7287) |
+| [ICT-18b-ReversibilityBudget-Python](ICT-18b-ReversibilityBudget-Python.ipynb) · [jumeau C#](ICT-18b-ReversibilityBudget-CSharp.ipynb) | **Budget de réversibilité — la jambe « fin »** — la triade moyen / fin / enjeu enfin mesurée : $B_\text{state}$ (Monte-Carlo, primaire) + $B_\text{work}$ (distance à $P_\text{rev}$, témoin) ; 3 prédictions pré-enregistrées sur S2/S4/S3 (P1 PASS, P2 DISSOCIATION honnête, P3 PASS) *(GPU-free)* | [#7287](https://github.com/jsboige/CoursIA/issues/7287) |
 | [ICT-18c-FlecheCompression-MDL-Python](ICT-18c-FlecheCompression-MDL-Python.ipynb) | **La flèche du temps relue en compression** : MDL total, profil du résidu et excès sur un jumeau réversibilisé (`ict.time_arrow`) ; H1/H1′/H2 réfutées, H3 confirmée ⇒ *partiellement réfutée*. Un code adaptatif à alphabet fixe est **exactement invariant par renversement** : l'asymétrie observée venait du point de partage du code, pas de la flèche | [#30657](https://github.com/jsboige/CoursIA/issues/30657) |
 | [ICT-19-EnjeuBattery-Python](ICT-19-EnjeuBattery-Python.ipynb) | **Batterie de l'ENJEU** — auto-maintien vs pur dissipateur, retour-au-bassin après `do(·)` sur Gray-Scott S4 (cadrage B, spec [#5483](https://github.com/jsboige/CoursIA/issues/5483)) ; raffinée par [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (#5728 : mesure S4 en espace de champ, résout le faux nul) | [#5489](https://github.com/jsboige/CoursIA/issues/5489) |
 | [ICT-20-FeatureCatastrophes-Python](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | Calibration — changepoints, EWS et hystérésis en feature-space | [#5103](https://github.com/jsboige/CoursIA/issues/5103) |
@@ -334,11 +351,11 @@ Le manifeste de Ruffini n'apporte aucune preuve : c'est un programme de question
 | R2 | Le code en deux parties ; « la valeur d'une théorie scientifique » tient à sa compression (§1.7) | `ict/mdl.py` (`two_part_code`, `kt_codelength`), `ict/compression.py` (contraste shuffle) | **couvert** |
 | R3 | Le cerveau est une « pattern lock loop machine » : il se verrouille sur les régularités du flux | `ict/epsilon_machine.py` (ICT-13), `ict/free_energy.py` (ICT-14) | **partiel** — des modèles qui compriment, aucun agent mesuré contre la limite |
 | R4 | « Pain may be equated to poor modeling » ; le flux d'alerte porte « the uncaptured complexity » (§2.2) | `ict/free_energy.py`, `ict/valence.py`, [ICT-14c](ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb) | **mesuré — non concluant** : le protocole pré-enregistré déclare son instrument non informatif et mesure les trois causes du refus |
-| R5 | Le sujet « will tend to select the simplest explanation » : main de caoutchouc, illusion de Pinocchio (§2.1) | `ict/self_model_minimal.py`, `ict/attention_schema.py` | **absent** — aucun banc de sélection entre modèles concurrents (C4 de #30657, à servir) |
-| R6 | Musique et humour : « we are addicted to pattern catching » (§2.5) | ICT-35, 35b, 35c, 35d, [ICT-35e](ICT-35e-HumorCompression-Python.ipynb), `ict/humor_compression.py` | **partiel** — l'humour est mesuré sur activations (aucune feature stable) ; la jambe « plaisir de compression » a son carnet (ICT-35e) et se dit **non concluante** au niveau de surface : la statistique pré-enregistrée mesurait la longueur de la chute |
+| R5 | Le sujet « will tend to select the simplest explanation » : main de caoutchouc, illusion de Pinocchio (§2.1) | `ict/self_model_minimal.py`, `ict/attention_schema.py`, [ICT-16b](ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb) | **mesuré — C4 partiellement confirmée** : P1/P2/P3/P5 tenues ; P4 non tenue (M2 = 0,000 au lieu de ≥ 0,50 dans le scénario indépendant) |
+| R6 | Musique et humour : « we are addicted to pattern catching » (§2.5) | ICT-35, 35b, 35c, 35d, [ICT-35e](ICT-35e-HumorCompression-Python.ipynb), `ict/humor_compression.py` | **partiel** — ICT-35e mesure un code de surface corrélé à la longueur de la chute (`r = +1,000 / +0,996`) ; l'instrument n'a pas de puissance pour tester la thèse de compression subjective (requalification #31115), sans confirmer ni réfuter la thèse |
 | R7 | « Can we make a chaotic system capable of "tuning" to patterns? » (§2.7) | `ict/analog_waves.py` (ICT-05c), `ict/kuramoto_boundary.py`, `lentilles/ICT-36f-FLens-SpecParam-Python.ipynb` | **partiel** — oscillateurs et ondes mesurés, pas la convergence vers un motif |
 | R8 | Gödel et les énoncés incompressibles (§1.4) ; machines de Turing dans les systèmes dynamiques (§1.5) ; règle 110 et algorithmes génétiques (§1.6) | `Complexity-08` (règle 30 / 110), `Complexity-08c` (Gödel), `Complexity-08d` (Busy Beaver), `ict/life.py`, ICT-48 | **couvert sauf l'AG** — l'esquisse de §1.6 n'est implémentée nulle part |
-| R9 | Le temps, « abstraction atteinte par les changements des choses » ; problème de Tait ; flèche du temps « from simple to complex » (§4.1, §4.4) | `ict/time_arrow.py` (ICT-18), ICT-18b, ICT-46 ; `Compression-10` | **en cours** — le problème de Tait a son carnet dans la série Compression (`Compression-10`) ; la flèche du temps n'est pas encore relue en compression (C2 de #30657) |
+| R9 | Le temps, « abstraction atteinte par les changements des choses » ; problème de Tait ; flèche du temps « from simple to complex » (§4.1, §4.4) | `ict/time_arrow.py` (ICT-18), ICT-18b, ICT-46, [ICT-18c](ICT-18c-FlecheCompression-MDL-Python.ipynb), [Compression-10](../../SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | **mesuré — C1 livré (#30664) ; C2 partiellement réfuté (#30778)** : H1/H1′/H2 réfutées, H3 confirmée ; le coût de l'état est invariant par renversement, mais l'égalité du coût résiduel ne vaut que pour les trajectoires clairsemées mesurées |
 | R10 | « The universe is just a number » ; la réalité comme sous-produit du traitement de l'information ; mécaniques statistique et quantique = travail sur information partielle (§4.5-4.7) | `ICT-MUH-FibreTegmark`, `ict/hoffman_interface_toy.py`, `ict/mixed_state.py` | **cité, non mesurable ici** |
 
 ### Strates 6 et 7
@@ -389,6 +406,14 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 | [ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) · [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) | Greffe 5 — attribution | **Attribution causale de l'intervention sur l'espace atteignable** *(tranche 3/3, consomme `ict.causal_attribution` tranche 1/3 [#13916](https://github.com/jsboige/CoursIA/issues/13916))* : la greffe 2 montre que `+raft` élargit réellement (1/3 → 3/3 buts) quand `+discard` décore — mais sans poser la question causale ; les estimateurs d'attribution sur un panel expérimental construit par imitation du domaine Greffe 2 répondent : l'opérateur est-il la **cause** de l'élargissement, ou un artefact de mesure ? | [#13903](https://github.com/jsboige/CoursIA/issues/13903) |
 
 > La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 réalise littéralement la théorie fondatrice (identité MDL #5099, convergence $\Phi/F/K$ #5090, LLM comme substrat #5102).
+
+## Approfondissements
+
+Les chemins suivants complètent l'escalier des strates sans lui substituer un ordre unique :
+
+- Les [cinq expériences de coopération et de symbolisation](#dimension-d2--coopération-signalisation-et-invention-de-symboles-cinq-expériences-ae) explorent un axe transverse, distinct de la strate 7.
+- Le [dossier des lentilles](lentilles/README.md) regroupe les carnets par instrument de lecture du substrat.
+- La [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) situe les hypothèses, contrôles et limites par question ; la [généalogie de la représentation interne](../../../docs/ict/genealogy-representation-interne.md) propose un fil diachronique complémentaire.
 
 ## Socle théorique transverse — distillation Thom 1991
 

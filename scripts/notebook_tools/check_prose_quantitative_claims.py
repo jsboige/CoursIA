@@ -248,6 +248,22 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "1154 s), pas un etat de CoursIA qui derive a chaque ajout."
         ),
     ),
+    # Cryptography-05 (#32504, PR #32556) : la citation de l'audit de l'issue
+    # nº 2 du depot externe kzoacn/math porte le compte de modules que le
+    # critere 5 demande. Mesure d'un depot externe fige (revision 90fe9f2b),
+    # non recomptee par le carnet -- meme classe que HopfProblem ci-dessus.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb",
+        motif=re.compile(r"Kernel declaration audit passed for 522 modules"),
+        raison=(
+            "Citation verbatim de l'audit rapporte par l'auteur de l'issue nº 2 du "
+            "depot externe kzoacn/math (reconstruction independante, revision "
+            "90fe9f2b) : le chiffre est celui que le tiers publie sur ce depot "
+            "externe, le carnet ne le recompte pas et il ne derive pas avec "
+            "CoursIA ; le critere 5 de #32504 demande ce nombre. Motif etroit "
+            "(la ligne d'audit quotee) : toute reecriture re-signale l'occurrence."
+        ),
+    ),
     # Mesures de la page DarkSnail (EPIC #21310, PR #23302) : toutes decrivent
     # le depot externe sneed-and-feed/projectdarksnail tel que fige a la tete
     # 043c9d26 du 2026-10-29 (blobs cites dans la page de mesure). Ces nombres
@@ -348,7 +364,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # du renommage T4 (#25008) -- leur valeur ne derive pas avec le depot.
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
-        motif=re.compile(r"QC-Py-24-Autoencoders-Anomaly \(11 cells added"),
+        motif=re.compile(
+            r"QC-Py-24-Autoencoders-Anomaly(?:-Python)? \(11 cells added"
+        ),
         raison=(
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-24. Provenance historique declaree "
@@ -371,6 +389,20 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-23. Provenance historique, meme "
             "classe que l'entree QC-Py-24 ci-dessus."
+        ),
+    ),
+    # Audit date du 2026-08-13 (#10678) : l'en-tete de section compte les
+    # constats releves dans ce carnet ce jour-la. La ligne reapparait en ajout
+    # par le seul renommage canonique de la serie QC Python (#31813), qui
+    # reecrit le chemin du carnet ; le nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"QC-Py-08-Multi-Asset-Strategies(?:-Python)?\.ipynb` \(1 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
     ArtifactExemption(
@@ -559,20 +591,14 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
-    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
-    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
-    # des faits FIGES de la curation (le fichier est joint, et se recompte a
-    # la commande de la section « Verification du v7 »), pas des etats qui
-    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
-    ArtifactExemption(
-        path="docs/reference/branch-cleanup-manifest.README.md",
-        motif=re.compile(r"16 512\*\* lignes"),
-        raison=(
-            "« 16 512 lignes » = total du manifeste a la date de la v7 "
-            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
-            "etat du depot resynchronise a chaque version."
-        ),
-    ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — la taille
+    # du .tsv.gz au snapshot du jour du geste est un fait FIGE de la curation
+    # (le fichier est joint, et se recompte a la commande de la section
+    # « Verification du v7 »), pas un etat qui deriverait a chaque ajout.
+    # L'entree « 16 512** lignes » (total du manifeste v7) a ete RETIREE le
+    # 14/12 : perimee — le formatage du manifeste a change (le total n'apparait
+    # plus qu'en « **16 512 lignes** ») et la soeur vivante ci-dessous couvre
+    # toujours le meme compteur ; l'organe --all la signalait [ALLOWLIST-PERIMEE].
     ArtifactExemption(
         path="docs/reference/branch-cleanup-manifest.README.md",
         motif=re.compile(r"16 512 lignes"),
