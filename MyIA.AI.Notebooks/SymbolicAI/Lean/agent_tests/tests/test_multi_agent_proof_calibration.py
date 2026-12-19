@@ -233,6 +233,9 @@ def test_multi_cli_batch_prepares_each_calibration_target(
     tmp_path, monkeypatch, capsys
 ):
     launcher = importlib.import_module("multi_agent_proof")
+    # La trace batch s'écrit sous un chemin relatif au répertoire courant :
+    # on s'y place dans tmp_path pour ne rien laisser dans l'arbre de travail.
+    monkeypatch.chdir(tmp_path)
     target = _target(tmp_path)
     original = target.read_bytes()
     seen = []

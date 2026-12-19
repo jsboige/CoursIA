@@ -61,18 +61,18 @@ erreur de l'organe.
 
 Témoin à réponse connue, rejoué par `pytest tests/test_image_provenance.py -k temoin` : un mot
 de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **68 fois
-sur 129 essais**, contre **21** pour une diapositive tirée au hasard (graine 7, 4 decks
+sur 129 essais**, contre **11** pour une diapositive tirée au hasard (graine 7, 4 decks
 certifiés). Sans cet écart, deux erreurs de cumul pourraient se compenser sans qu'on le voie.
 L'écart agrégé ne dit pas qu'il tient deck par deck :
 
 | Deck certifié | Essais | Touches | Hasard tiré | Hasard attendu | P(≥ ces touches) au hasard | Témoin |
 |---|---|---|---|---|---|---|
-| `05-theorie-des-jeux` | 47 | 19 | 9 | 3.0 | 3.2e-13 | soutient |
-| `06-apprentissage` | 46 | 25 | 5 | 4.2 | 2.8e-17 | soutient |
-| `S1-argumentation` | 8 | 1 | 1 | 0.3 | 0.247 | non concluant |
-| `S2-ia-exploratoire-symbolique` | 28 | 23 | 6 | 7.9 | 3.3e-14 | soutient |
+| `05-theorie-des-jeux` | 47 | 19 | 3 | 3.0 | 3.2e-13 | soutient |
+| `06-apprentissage` | 46 | 25 | 4 | 4.2 | 2.8e-17 | soutient |
+| `S1-argumentation` | 8 | 1 | 0 | 0.3 | 0.247 | non concluant |
+| `S2-ia-exploratoire-symbolique` | 28 | 23 | 4 | 7.9 | 3.3e-14 | soutient |
 
-« Hasard tiré » est la part de chaque deck dans les 21 du tirage au sort ; « hasard attendu »
+« Hasard tiré » est la part de chaque deck dans les 11 du tirage au sort ; « hasard attendu »
 est l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au
 moins autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité
 reste au plus de 1 %.
