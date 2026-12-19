@@ -133,7 +133,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/",  # tranche 6 #10923 (23)
     # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
@@ -145,11 +145,10 @@ NOTEBOOK_SUBTREES = (
     # couverts par leurs entrees individuelles ci-dessus restent dedup
     # (precedent Integrations-DotNet/ <- Aspire/, tranche 18 #13581).
     "MyIA.AI.Notebooks/SymbolicAI/",                  # tranche finale #18423 (prefix famille, +1 racine)
-    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # sous-serie Cryptography du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL) ; sous-serie du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369) -- entree unique, doublon retire (#31335)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
-    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored
