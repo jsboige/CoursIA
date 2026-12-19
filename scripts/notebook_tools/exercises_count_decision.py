@@ -108,7 +108,7 @@ KIND_MINIMUM: dict[str, int | None] = {
 
 #: Execution / research artifacts, matched on the notebook stem.
 #: Covers `research.ipynb`, `Research.ipynb`, `quantbook.ipynb`, `output_v2.ipynb`,
-#: `research_robustness.ipynb`, `m12_har_rv_j_research.ipynb`,
+#: `research_robustness.ipynb`, `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`,
 #: `sector_momentum_research_v2.ipynb`, `CrossSubmissionCaptureRepro.ipynb`.
 ARTIFACT_STEM_RE = re.compile(
     r"^(?:research|quantbook|output)(?:[_-]v?\d+)?$"
