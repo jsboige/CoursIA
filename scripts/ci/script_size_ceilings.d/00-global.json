@@ -38,7 +38,6 @@
     "scripts/genai-stack/_archive/utils/comfyui_client_helper.py",
     "scripts/grain_tag.py",
     "scripts/lean/attest_local_build.py",
-    "scripts/lean/knot_anymoves_search.py",
     "scripts/lean/knot_r3connected_validation.py",
     "scripts/lean/lean_material_map.py",
     "scripts/lean/life_compose.py",
