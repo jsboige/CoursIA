@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Constructeur",
+      "decimal_path": "1.1.3",
+      "depth": 2,
+      "label_fr": "Constructeur — les lois comme tâches"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-Python",
+      "decimal_path": "1.1.3.1",
+      "depth": 3,
+      "label_fr": "Théorie du constructeur — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-CSharp",
+      "decimal_path": "1.1.3.2",
+      "depth": 3,
+      "label_fr": "Théorie du constructeur — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-Rust",
+      "decimal_path": "1.1.3.3",
+      "depth": 3,
+      "label_fr": "Théorie du constructeur — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "31418001-0000-4000-8000-000000000001",
+      "path": "sciencescalcul/theorie-du-constructeur",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Théorie du constructeur",
+      "label_en": "Constructor theory",
+      "definition_fr": "Cadre qui formule les lois physiques comme des énoncés sur les transformations possibles et impossibles, plutôt que d’abord comme des lois d’évolution dynamique.",
+      "definition_en": "A framework that formulates physical laws as statements about possible and impossible transformations, rather than primarily as dynamical laws of evolution.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "2588aae8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "09313bdb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000002",
+      "path": "sciencescalcul/theorie-du-constructeur/tache-constructeur",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Tâche et constructeur",
+      "label_en": "Task and constructor",
+      "definition_fr": "Une tâche spécifie une transformation d’un attribut d’entrée vers un attribut de sortie ; un constructeur l’accomplit tout en conservant la capacité de l’accomplir à nouveau.",
+      "definition_en": "A task specifies a transformation from an input attribute to an output attribute; a constructor performs it while retaining the ability to perform it again.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "3d09f4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "1cd04e3a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ebf6fe5c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "a0679005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-002"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000001"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000003",
+      "path": "sciencescalcul/theorie-du-constructeur/possible-impossible",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Tâches possibles ou impossibles",
+      "label_en": "Possible and impossible tasks",
+      "definition_fr": "Une tâche est impossible si aucun constructeur ne peut l’accomplir à une précision arbitraire ; l’échec d’un constructeur particulier ne suffit pas à l’établir.",
+      "definition_en": "A task is impossible if no constructor can perform it to arbitrary accuracy; the failure of one particular constructor is not sufficient to establish impossibility.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "3d09f4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "57ed5c06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ebf6fe5c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "41689fb8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-017"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000002"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000004",
+      "path": "sciencescalcul/theorie-du-constructeur/lois-comme-principes",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Lois physiques comme principes de possibilité",
+      "label_en": "Physical laws as principles of possibility",
+      "definition_fr": "La théorie du constructeur énonce des principes sur les tâches que les lois permettent ou excluent et complète les descriptions dynamiques, sans les remplacer.",
+      "definition_en": "Constructor theory states principles about the tasks that laws permit or rule out and complements, rather than replaces, dynamical descriptions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f3d7b6a4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "c8e18c18"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000003"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000005",
+      "path": "sciencescalcul/theorie-du-constructeur/conservation-energie",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Conservation de l’énergie comme tâche impossible",
+      "label_en": "Energy conservation as an impossible task",
+      "definition_fr": "La conservation de l’énergie exclut la tâche d’un constructeur qui rend du travail tout en revenant à son état initial sans apport d’énergie ; le carnet relie cette lecture aux quantités conservées du théorème de Noether.",
+      "definition_en": "Energy conservation rules out a task in which a constructor delivers work and returns to its initial state without energy input; the notebook relates this interpretation to the conserved quantities of Noether’s theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "0af6767c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "ba37648f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "c9d7b338"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "135081e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000003"
+      ],
+      "matches": [
+        {
+          "concept": "39f76912-6909-5fac-9849-e4e6deed6d71",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000006",
+      "path": "sciencescalcul/theorie-du-constructeur/support-information",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Support d’information",
+      "label_en": "Information medium",
+      "definition_fr": "Système physique dont les états permettent toutes les permutations, ainsi que la tâche de copie ; la définition est formulée sans référence à un observateur.",
+      "definition_en": "A physical system whose states permit all permutations as well as the copying task; the definition is stated without reference to an observer.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "acb99c41"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "0ad05480"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000002"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000007",
+      "path": "sciencescalcul/theorie-du-constructeur/support-information/interoperabilite",
+      "decimal_path": "1.5.1",
+      "depth": 2,
+      "label_fr": "Interopérabilité des supports d’information",
+      "label_en": "Interoperability of information media",
+      "definition_fr": "Deux supports d’information, composés, forment encore un support d’information de capacité accrue.",
+      "definition_en": "Two information media, when composed, remain an information medium with increased capacity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000006"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000008",
+      "path": "sciencescalcul/theorie-du-constructeur/support-information/no-cloning",
+      "decimal_path": "1.5.2",
+      "depth": 2,
+      "label_fr": "No-cloning comme tâche impossible",
+      "label_en": "No-cloning as an impossible task",
+      "definition_fr": "La copie d’un état quantique inconnu est une tâche impossible ; dans l’illustration, le bit classique satisfait la définition du support d’information alors que le qubit inconnu ne la satisfait pas.",
+      "definition_en": "Copying an unknown quantum state is an impossible task; in the illustration, a classical bit meets the definition of an information medium while an unknown qubit does not.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "acb99c41"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "0ad05480"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000006"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000009",
+      "path": "sciencescalcul/theorie-du-constructeur/localite",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Principe de localité",
+      "label_en": "Locality principle",
+      "definition_fr": "Une transformation agissant sur le système A seul ne peut changer le système B ; le carnet distingue explicitement cette localité de la causalité en tant que telle.",
+      "definition_en": "A transformation acting on system A alone cannot change system B; the notebook explicitly distinguishes this locality principle from causality itself.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "05bb6014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "6b53caf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000010",
+      "path": "sciencescalcul/theorie-du-constructeur/temoin-non-classicite",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Théorème général des témoins de non-classicité",
+      "label_en": "General witness theorem for non-classicality",
+      "definition_fr": "Si un médiateur intrique deux systèmes quantiques par des interactions locales avec chacun d’eux, ce médiateur ne peut être classique.",
+      "definition_en": "If a mediator entangles two quantum systems through local interactions with each of them, that mediator cannot be classical.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "75e0f65d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "13135a43"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-009"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000009"
+      ]
+    },
+    {
+      "id": "31418001-0000-4000-8000-000000000011",
+      "path": "sciencescalcul/theorie-du-constructeur/temoin-non-classicite/simulation-bmv",
+      "decimal_path": "1.7.1",
+      "depth": 2,
+      "label_fr": "Simulation du test BMV et négativité",
+      "label_en": "BMV test simulation and negativity",
+      "definition_fr": "La simulation compare une interaction de médiateur quantique et une phase classique commune au moyen de la négativité de la transposée partielle ; les résultats concernent le modèle jouet, pas une preuve expérimentale que la gravité est quantique.",
+      "definition_en": "The simulation compares a quantum-mediator interaction with a shared classical phase using the negativity of the partial transpose; its results concern the toy model, not experimental proof that gravity is quantum.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "4dfc4487"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ba401845"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-010"
+        }
+      ],
+      "prerequisites": [
+        "31418001-0000-4000-8000-000000000010"
+      ]
+    }
+  ]
+}
