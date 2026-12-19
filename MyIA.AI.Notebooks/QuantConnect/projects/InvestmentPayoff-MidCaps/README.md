@@ -164,14 +164,14 @@ Le signal **résiste aux coûts**, mais **pas à la perte de ses gagnants**. Il 
 
 ### Suites 3 et 4 (#32901) : les bras sont écrits, les mesures restent à faire
 
-Les règles des deux suites sont fixées dans le code **avant tout calcul**, sans résultat à ce stade :
+Le protocole et la règle de verdict sont pré-inscrits dans l'issue #32901 **avant tout calcul** ; ce code les applique, sans résultat à ce stade :
 
 - **suite 3, les jumeaux factoriels.** Chaque trimestre, le bras jumeau prend **autant de titres** que le bras `signal`, parmi les **mêmes candidats** (industrielles moyennes dont l'historique est complet), mais classés par un facteur connu :
   - `value` : le flux de trésorerie disponible rapporté au cours (`valuation_ratios.fcf_yield` de Morningstar), positif seulement ;
   - `momentum` : la hausse sur douze mois **sans le dernier mois** (`momentum_12_1`, du 252ᵉ au 21ᵉ jour de bourse avant la sélection) ;
-  - `quality` : le rendement du flux du dernier exercice, le même ratio que celui du signal, mais pris seul, sans exiger de hausse.
-  L'algorithme publie le **recouvrement** moyen, la part des titres du signal que le jumeau choisit aussi. Si un jumeau rejoint le signal en rendement avec un fort recouvrement, le signal n'est qu'un facteur connu déguisé ;
-- **suite 4, le bras élargi `wide`.** Il garde les règles du signal sauf une : l'exercice intermédiaire n'est plus exigé. Il suffit que le dernier exercice batte celui d'il y a deux ans en ventes et en rendement du flux, sans hausse du levier. Tout titre du signal entre donc aussi dans `wide`. L'algorithme publie l'**effectif** moyen du portefeuille, pour vérifier que l'élargissement diversifie vraiment.
+  - `quality`, bras de lecture hors verdict : le rendement du flux du dernier exercice, le même ratio que celui du signal, mais pris seul, sans exiger de hausse.
+  Le verdict compare le signal à `value`, puis à `momentum`, en Sharpe et en CAGR dans les deux fenêtres (TIENT, FRAGILE, TOMBE), et retient le moins bon des deux. L'algorithme publie aussi le **recouvrement** moyen, la part des titres du signal que le jumeau choisit aussi, à titre descriptif ;
+- **suite 4, le bras élargi `wide`.** Il garde les règles du signal sauf une : l'exercice intermédiaire n'est plus exigé. Il suffit que le dernier exercice batte celui d'il y a deux ans en ventes et en rendement du flux, sans hausse du levier. Tout titre du signal entre donc aussi dans `wide`. L'algorithme publie l'**effectif** moyen du portefeuille, pour vérifier que l'élargissement diversifie vraiment. Trois étapes : `wide` contre les pairs (4a), puis sans ses cinq plus gros contributeurs (4b), puis sous le stress de la suite 1 si 4a et 4b tiennent (4c).
 
 Les tests du module couvrent ces règles (`is_payoff_wide`, `momentum_12_1`, `top_n`, `overlap`). Les backtests ne sont pas encore lancés.
 
