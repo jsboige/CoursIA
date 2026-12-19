@@ -297,7 +297,14 @@ def machine_hostname() -> str:
 
 
 def machine_account(hostname: str | None = None) -> str:
-    """Compte GitHub de la machine locale.
+    """Compte GitHub de la machine locale — CARTOGRAPHIE d'identite du siege.
+
+    La table lue est ``NOMINAL_SEAT_ACCOUNTS`` : elle porte l'IDENTITE d'un
+    siege (le siege EST son compte nominal, que la Phase C l'ait cree ou
+    non — la cartographie existe deja pour tous les sieges). La table
+    ``HOST_ACCOUNTS``, elle, ne porte que des comptes REELS et sert a la
+    question du JETON : « ce siege peut-il resoudre un jeton machine ? »
+    (``gh_seat_config.py``).
 
     ``COURSIA_GH_ACCOUNT`` est une configuration EXPLICITE (tests, machines au
     nom hors convention) — pas un repli : elle ne masque rien, elle designe.
@@ -307,11 +314,11 @@ def machine_account(hostname: str | None = None) -> str:
         return explicit
     host = (hostname if hostname is not None else machine_hostname()).lower()
     try:
-        return HOST_ACCOUNTS[host]
+        return NOMINAL_SEAT_ACCOUNTS[host]
     except KeyError:
         raise GhIdentityError(
             f"hostname '{host}' n'a pas de compte machine connu. "
-            f"Comptes mappees : {', '.join(sorted(HOST_ACCOUNTS))}. "
+            f"Comptes mappees : {', '.join(sorted(NOMINAL_SEAT_ACCOUNTS))}. "
             "Poser COURSIA_GH_ACCOUNT=<compte> si cette machine doit en "
             "utiliser un, ou COURSIA_GH_PINNING=off pendant la transition "
             "vers les identites App (#17437)."
@@ -331,6 +338,14 @@ def resolve_gh_token() -> str:
     if existing:
         return existing
     account = machine_account()
+    if (not os.environ.get("COURSIA_GH_ACCOUNT")
+            and account not in set(HOST_ACCOUNTS.values())):
+        raise GhIdentityError(
+            f"compte machine '{account}' n'existe pas sur GitHub (404 mesure "
+            f"le 19/12) : ce siege est un siege a APP, son jeton vient de "
+            f"github_app_token.py (plan #17437 Phase C) -- pas du trousseau "
+            f"machine."
+        )
     try:
         proc = subprocess.run(
             ["gh", "auth", "token", "--user", account],
