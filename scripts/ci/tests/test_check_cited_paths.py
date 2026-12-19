@@ -633,3 +633,38 @@ def test_diff_nouvelle_citation_cassee_reste_rouge_apres_deplacement(depot, caps
     assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
     assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == [
         "scripts/encore_absent.py"]
+
+
+def test_le_parallelisme_du_grep_ne_change_pas_le_verdict(depot, monkeypatch):
+    """Le nombre de threads de la passe `git grep` ne change QUE le cout.
+
+    `git grep -l` rend un ENSEMBLE de chemins : l'ordre de sortie n'a
+    aucune valeur semantique, et le resultat est immediatement converti
+    en `set`. Le parallelisme ne peut donc pas changer les fichiers
+    trouves -- il ne peut que changer le temps de la passe.
+
+    Ce temoin verrouille l'invariant : le meme jeu de noms, a 1 thread et
+    a N threads, donne le meme ensemble de referents. Il mord si quelqu'un
+    reintroduit une dependance a l'ORDRE (ce que `--threads=1` pouvait
+    laisser croire etrophée).
+    """
+    _ecrire(depot, "docs/guide.md", "Voir scripts/absent.py et scripts/absent2.py.\n")
+    _ecrire(depot, "cours/notes.py", "# scripts/absent.py\n")
+    _ecrire(depot, "cours/autre.py", "# scripts/absent2.py\n")
+    _version(depot, "base")
+
+    arbre = C.DIFF.Arbre(str(depot), "HEAD")
+    noms = {"absent.py", "absent2.py"}
+    reference = C.DIFF._referents(arbre, noms)
+
+    vues = []
+    for threads in (1, C.DIFF._THREADS_GREP):
+        monkeypatch.setattr(C.DIFF, "_THREADS_GREP", threads)
+        vues.append(C.DIFF._referents(arbre, noms))
+
+    assert vues[0] == vues[1] == reference
+    assert reference, "le temoin doit trouver des referents : sinon il ne mord pas"
+    assert C.DIFF._THREADS_GREP > 1, (
+        "la passe doit rester parallele : a --threads=1, un deplacement de "
+        "masse (5 654 noms) depasse le plafond interne de 540 s du step "
+        "cited_paths, et le job finit en ROUGE NOMME « mesure INCOMPLETE »")

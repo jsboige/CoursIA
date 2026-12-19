@@ -10,6 +10,35 @@ from pathlib import Path
 
 SURFACES = (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs")
 
+# Nombre de threads de la passe `git grep` de `_referents`.
+#
+# Pourquoi ce nombre n'est plus 1 : la passe `-F` (noms entiers, TOUTES les
+# surfaces) est la branche couteuse de l'organe, et son cout est lineaire en
+# le nombre de noms. Sur un deplacement de masse (la migration miroir de
+# `twin_pairs.d`, #31742), la base perd 8 189 chemins, dont 8 159 sont des
+# RENOMMAGES git -- l'organe les traite comme des suppressions, ce qui porte
+# la preselection a 5 654 basenames. A `--threads=1`, la passe seule depasse
+# le plafond interne de 540 s du step `cited_paths` : le job finit en ROUGE
+# NOMME « mesure INCOMPLETE » (rc=124), jamais en vert muet.
+#
+# Mesure (hote 20 CPU, clone local, passe `-F` sur les six globs de surface) :
+#   300 noms  : 89,6 s a --threads=1,  24,3 s a --threads=4, 16,1 s a --threads=8
+#   (facteur 5,6 entre 1 et 8 threads)
+#
+# Pourquoi le parallelisme ne change pas le verdict : `git grep -l` rend un
+# ENSEMBLE de chemins (`-l` : un nom par fichier qui correspond). L'ordre de
+# sortie n'a aucune valeur semantique ici -- le resultat est immediately
+# converti en `set` (ligne plus bas), et l'aval de l'organe ne lit que cet
+# ensemble. Le nombre de threads ne peut donc changer QUE le cout, jamais
+# les fichiers trouves.
+#
+# Pourquoi 8 et pas `os.cpu_count()` : le pas tourne sur un pool Linux
+# auto-heberge, dont la capacity CPU n'est pas celle du poste de mesure, et
+# un `git grep` a un cout surtout disks (lecture des blobs de surface). Un
+# nombre FIXE evite que la mesure depende de la machine ou du jour, et 8 est
+# deja le point mesure (le gain 8 -> 16 est marginal sur 300 noms).
+_THREADS_GREP = 8
+
 
 class ErreurGit(RuntimeError):
     """Une lecture Git incomplète ne donne pas de verdict."""
@@ -136,7 +165,7 @@ def _referents(arbre, noms):
 
     def chercher(mode, motifs, globs):
         lignes = ("\n".join(sorted(motifs)) + "\n").encode("ascii")
-        fichiers = _git(arbre.root, "grep", "--threads=1", "--no-textconv", "-z", "-l", mode, "-f", "-",
+        fichiers = _git(arbre.root, "grep", f"--threads={_THREADS_GREP}", "--no-textconv", "-z", "-l", mode, "-f", "-",
                         arbre.rev, "--", *globs, stdin=lignes, codes=(0, 1))
         prefixe = arbre.rev + ":"
         return {p.removeprefix(prefixe) for p in _chemins(fichiers)}
