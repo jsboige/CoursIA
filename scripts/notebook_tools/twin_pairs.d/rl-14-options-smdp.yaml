@@ -6,4 +6,5 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets implementent FourRooms, BFS et Q-learning a options from scratch ; Python emploie NumPy et Matplotlib, C# la BCL. Aucun moteur externe HRL n'est invoque par la source."
   known_differences:
+  - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 39 ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
   - "Generateurs aleatoires distincts ; les mesures par graine peuvent differer. Python utilise Matplotlib et C# un SVG statique."
