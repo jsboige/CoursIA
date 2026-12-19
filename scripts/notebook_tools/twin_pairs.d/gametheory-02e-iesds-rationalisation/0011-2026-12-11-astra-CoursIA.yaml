@@ -1,0 +1,21 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 82eb998f8ccba2d627f3d33555e58fca7fe443cc
+csharp_sha: 4d2b8b4284e66ade8542fed4743c511971893134
+content_python_sha: 02daa34886f879567d6fd63973a5c4ceefafc3e9c9dd5bd7e88e55ee13b6b70c
+content_csharp_sha: 6a30ca75f80c2995227ecf129783f3d4886bfd72dcc5cdd90727c22861a86e16
+reason: Les deux éditions distinguent les équilibres de Nash purs, les profils rationalisables
+  pour des croyances mixtes et les survivants de l’élimination par dominance stricte
+  pure. Pour les deux matrices de l’exemple du §5, C0 rapporte zéro aux deux lignes.
+  La loterie équiprobable sur C1 et C2 rapporte un demi dans les deux cas. Deux profils
+  sont des équilibres purs, quatre sont rationalisables et six survivent à la dominance
+  pure. Sur les 4 096 jeux binaires 2 × 3, les deux carnets donnent 11 520 profils
+  de Nash purs, 20 286 rationalisables et 372 jeux où la seconde inclusion est stricte.
+  Une énumération indépendante par inégalités rationnelles retrouve ces comptes et
+  21 138 profils à l’issue de l’IESDS. Python confronte l’énumération à SciPy et C#
+  à son simplexe à deux phases. Les sorties des deux solveurs indiquent zéro désaccord
+  sur les 1 440 puis 4 000 cas de confrontation. Les deux jeux du §4 séparent dans
+  les deux sens la meilleure réponse ponctuelle et l’absence de dominance faible.
+  Les cellules qui présentent le filtre et l’exercice 3 conservent les fonctions du
+  cours dans les deux langages.
+audit_kind: manual
