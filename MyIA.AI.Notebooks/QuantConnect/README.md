@@ -50,7 +50,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 18 | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | 90 min | Extraction de features, labellisation, train/test split, importance | |
 | 19 | [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
 | 20 | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
-| 21 | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
+| 21 | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | 80 min | Markowitz augmenté ML, estimation de covariance par ML | [21b — Intégration QuantConnect](Python/QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) |
 | 22 | [QC-Py-22-Deep-Learning-LSTM-Python](Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | 90 min | Architectures de séries temporelles (LSTM, Transformers, DLinear), fenêtres glissantes, baseline DLinear en PyTorch | [22b — TimeMixer et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb), [22c — Substrats de régime](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) |
 | 23 | [QC-Py-23-State-Space-Models-Python](Python/QC-Py-23-State-Space-Models-Python.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) |
 | 24 | [QC-Py-24-Autoencoders-Anomaly-Python](Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | 75 min | Autoencodeurs pour détection d'anomalies et changement de régime | |
@@ -59,7 +59,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 27 | [QC-Py-27-Production-Deployment-Python](Python/QC-Py-27-Production-Deployment-Python.ipynb) | 75 min | Paper trading, passage en live, monitoring, déploiement | |
 | 28 | [QC-Py-28-Market-Regime-Detection-Python](Python/QC-Py-28-Market-Regime-Detection-Python.ipynb) | 75 min | HMM, détection de régime, allocation adaptative | |
 
-Temps de lecture du parcours principal : 36 h 15 au total — fondations 4 h 15, univers et classes d'actifs 5 h, trading avancé et gestion du risque 5 h 15, Algorithm Framework 4 h, données alternatives et préparation ML 4 h, machine learning classique 4 h, deep learning 4 h 15, IA avancée et production 5 h 30. Les compléments de la section [Approfondissements](#approfondissements) s'ajoutent selon la voie choisie.
+Temps de lecture du parcours principal : 36 h 05 au total — fondations 4 h 15, univers et classes d'actifs 5 h, trading avancé et gestion du risque 5 h 15, Algorithm Framework 4 h, données alternatives et préparation ML 4 h, machine learning classique 3 h 50, deep learning 4 h 15, IA avancée et production 5 h 30. Les compléments de la section [Approfondissements](#approfondissements) s'ajoutent selon la voie choisie.
 
 ### L'Algorithm Framework (paliers 13 à 15)
 
@@ -93,6 +93,7 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 | [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
 | [20b — De la prédiction au signal](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Palier 20 | Seuil de signal, rendement brut et net de coûts, cadran de régime, stratégie QuantConnect de référence |
 | [20c — Ancrage canonique, mesuré](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | Palier 20 | Linéaire, arbres et réseau sous walk-forward, multi-graines et Diebold-Mariano, contrôle négatif, net de coûts, confrontés à Gu, Kelly et Xiu |
+| [21b — Intégration QuantConnect : le portefeuille ML en production](Python/QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) | Palier 21 | Portfolio Construction Model QuantConnect (garde-fous, plafond par actif), stratégie complète qui l'entoure, coût in-sample du plafond mesuré avec l'optimiseur du modèle |
 | [22b — TimeMixer, comparaison et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Palier 22 | TimeMixer face à DLinear sur le même protocole, contrôle CPU contre GPU, intégration QuantConnect (ObjectStore, alpha model) |
 | [22c — Le classement dépend-il du substrat ?](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | Palier 22 | Cadran de régime, trois substrats et quatre graines face à la prévision naïve, régime à cible directement prévisible |
 | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
