@@ -89,7 +89,7 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
 | 10 | [Tiges, faisceaux constants, gratte-ciel : du tag Stacks à la déclaration du lac](GROTH-10-SheavesOnSpaces-Python.ipynb) | Lire les tags du chapitre 6 du Stacks Project et calculer sur un espace fini à trois points la condition de faisceau, les tiges et la séparation ; distinguer l'échec d'existence du préfaisceau constant de l'échec d'unicité du préfaisceau fantôme ; vérifier la dichotomie des tiges du gratte-ciel sur la clôture de son point d'attache ; appliquer la faisceautisation au préfaisceau constant ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-09](GROTH-09-Sites-Topologies-Python.ipynb) |
-| 11 | [Métamathématique empirique : le graphe de dépendances de nos propres lacs](GROTH-11-Metamathematique-Empirique-Python.ipynb) | Mesurer sur les trois lacs de la série le graphe de dépendances des modules — nœuds, arêtes d'import, profondeurs, composantes connexes, frontière Mathlib — puis lire la chaîne la plus longue, de la cohomologie des faisceaux au foncteur de Godement ; dire ce que la mesure ne dit pas : le graphe des modules est une borne supérieure du graphe des théorèmes | Master ; Python seul, aucun paquet | [GROTH-10](GROTH-10-SheavesOnSpaces-Python.ipynb) |
+| 11 | [Métamathématique empirique : le graphe de dépendances de nos propres lacs](GROTH-11-Metamathematique-Empirique-Python.ipynb) | Mesurer sur les trois lacs de la série le graphe de dépendances des modules — nœuds, arêtes d'import, profondeurs, composantes connexes, frontière Mathlib — puis lire la chaîne la plus longue, de la cohomologie des faisceaux au foncteur de Godement ; dire ce que la mesure ne dit pas : le graphe des modules est une sur-approximation des dépendances possibles entre modules, par accessibilité | Master ; Python seul, aucun paquet | [GROTH-10](GROTH-10-SheavesOnSpaces-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -183,7 +183,9 @@ série — `grothendieck_lean` (le plus vaste, profondeur maximale 8),
 et la frontière que chaque lac partage avec Mathlib. La chaîne la plus longue du premier lac
 descend de la cohomologie des faisceaux au foncteur de Godement, en neuf modules. Ce que la
 mesure ne dit pas est écrit dans le carnet : un module n'est pas un théorème, et le graphe
-des modules est une **borne supérieure** du graphe des théorèmes.
+des modules est une **sur-approximation** des dépendances possibles entre modules — par
+accessibilité, deux modules peuvent se trouver liés sans qu'aucune citation ne soit visible
+au niveau des fichiers. Ce n'est pas une borne sur le graphe nu des théorèmes.
 
 ## Installation — pratique, tous niveaux
 
@@ -241,8 +243,9 @@ trois lacs de la série, avec l'organe `scripts/lean/lemma_dependency_graph.py` 
 arêtes d'import internes, profondeurs, composantes connexes, frontière externe. La
 frontière est Mathlib, citée 370 fois par le lac `grothendieck_lean` ; la chaîne la plus
 longue descend de la cohomologie des faisceaux au foncteur de Godement. La limite est
-assumée et écrite dans le carnet : le graphe des modules est une borne supérieure du graphe
-des théorèmes, et le raffinement par théorème n'est pas fait.
+assumée et écrite dans le carnet : le graphe des modules est une sur-approximation des
+dépendances possibles entre modules (par accessibilité), et le raffinement par théorème
+n'est pas fait.
 
 ### Deux repères de provenance Stacks
 
