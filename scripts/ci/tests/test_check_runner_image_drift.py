@@ -163,9 +163,15 @@ def test_le_pas_du_slot_ne_rougit_jamais():
     run = _pas_du_slot()
     assert "::error" not in run
     assert "exit 1" not in run
-    # Le repli : la tete de la PR d'abord, puis `main`, ou l'organe vit.
+    # Le repli : la tete de la PR d'abord, puis sa base, puis `main` --
+    # ou l'organe vit (#32529 : la base de la PR s'intercale entre les deux).
     assert "github.event.pull_request.head.sha" in run
-    assert re.search(r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" main;', run)
+    assert "github.event.pull_request.base.sha" in run
+    assert re.search(
+        r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" '
+        r'"\$\{\{ github\.event\.pull_request\.base\.sha \}\}" main;',
+        run,
+    )
 
 
 def _jouer_le_pas(
@@ -194,7 +200,12 @@ def _jouer_le_pas(
     python3 = bin_dir / "python3"
     python3.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
     python3.chmod(0o755)
-    script = _pas_du_slot().replace("${{ github.event.pull_request.head.sha }}", "tete0123")
+    # GitHub substitue les expressions AVANT bash : le shim doit les
+    # remplacer toutes les deux, sinon `${{ ... }}` reste litteral et bash
+    # echoue sur une substitution invalide.
+    script = (_pas_du_slot()
+              .replace("${{ github.event.pull_request.head.sha }}", "tete0123")
+              .replace("${{ github.event.pull_request.base.sha }}", "base0456"))
     env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
                RUNNER_TEMP=str(tmp_path), GITHUB_STEP_SUMMARY=str(tmp_path / "summary.md"))
     return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
@@ -221,11 +232,17 @@ def test_organe_introuvable_partout_avertit_sans_rougir(tmp_path):
 
 @pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
                     reason="le pas tourne sous bash sur un slot Linux")
-def test_double_expiration_reserve_la_marge_et_avertit(tmp_path):
+def test_expiration_de_toutes_les_refs_reserve_la_marge_et_avertit(tmp_path):
+    """Toutes les refs expirent : une tentative de 15 s par ref, pas plus.
+
+    Le pas essaie trois refs (tete, base de la PR, main) : trois tentatives
+    de 15 s, soit 45 s sur les 120 s du pas, plus 2 x 30 s pour la sonde de
+    l'organe. L'enveloppe reste bornee et le pas avertit, il ne rougit pas.
+    """
     proc = _jouer_le_pas(tmp_path, set(), expiration=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert (tmp_path / "timeouts").read_text(encoding="utf-8").splitlines() == [
-        "timeout", "timeout"
+        "timeout", "timeout", "timeout"
     ]
     assert "::warning" in proc.stdout
     assert "::error" not in proc.stdout
