@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "14532d24f2357cae999b7b5ed2370c3734a27b6a",
+  "generated_from": "0c291d065446b5552c31c3e9a3ac6535603e2199",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 24108,
-    "notebooks": 2698,
+    "tracked_files": 24123,
+    "notebooks": 2700,
     "dependency_files": 59,
     "curriculum_dependency_files": 51,
     "infra_dependency_files": 8,
@@ -7216,9 +7216,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 7,
-        "python3": 19
+        "python3": 20
       },
-      "notebook_count": 26,
+      "notebook_count": 27,
       "dependency_files": [],
       "package_count": 81,
       "requires_python": "",
@@ -9192,9 +9192,9 @@
         "lean4-wsl": 1,
         "python3": 17,
         "python3-wsl": 2,
-        "rust": 1
+        "rust": 2
       },
-      "notebook_count": 32,
+      "notebook_count": 33,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt"
       ],
