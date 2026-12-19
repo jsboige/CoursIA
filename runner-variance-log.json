@@ -1,35 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-18T14:50:00.545169Z",
-   "runners": {
-    "myia-ai-01-wsl-1": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Notebook Math Render :: math-render",
-       "duration_minutes": 10.3,
-       "pool_median_minutes": 1.42,
-       "ratio": 7.27,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "GitHub Actions 1001227819": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Notebook Validation :: validate-notebooks",
-       "duration_minutes": 1.83,
-       "pool_median_minutes": 0.53,
-       "ratio": 3.44,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-19T01:52:33.816905Z",
    "runners": {
     "myia-po-2028-linux-docker-3": {
@@ -86,6 +57,95 @@
        "pool_median_minutes": 3.68,
        "ratio": 3.73,
        "conclusion": "success"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-19T17:53:04.692770Z",
+   "runners": {
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.62,
+       "pool_median_minutes": 0.6,
+       "ratio": 4.36,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "GitHub Actions 1001238001": {
+     "host": null,
+     "slow": [
+      {
+       "job": "CodeQL :: Analyze (python)",
+       "duration_minutes": 11.93,
+       "pool_median_minutes": 3.47,
+       "ratio": 3.44,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "GitHub Actions 1001238182": {
+     "host": null,
+     "slow": [
+      {
+       "job": "CodeQL :: Analyze (python)",
+       "duration_minutes": 11.4,
+       "pool_median_minutes": 3.47,
+       "ratio": 3.29,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-5": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 27.37,
+       "pool_median_minutes": 3.8,
+       "ratio": 7.2,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-6": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 23.4,
+       "pool_median_minutes": 3.8,
+       "ratio": 6.16,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-2": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 28.4,
+       "pool_median_minutes": 3.8,
+       "ratio": 7.47,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-4": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 23.68,
+       "pool_median_minutes": 3.8,
+       "ratio": 6.23,
+       "conclusion": "failure"
       }
      ]
     }
