@@ -1208,12 +1208,12 @@
     },
     {
       "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb",
       "resolution": "racine"
     },
     {

@@ -49,8 +49,8 @@ BIBLIOTHEQUES_IMPURES = {
     "threading", "multiprocessing", "pickle", "sqlite3", "platform",
 }
 
-CARNET_10B = RACINE / "MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb"
-CARNET_10C = RACINE / "MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb"
+CARNET_10B = RACINE / "MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb"
+CARNET_10C = RACINE / "MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb"
 
 
 def _imports_du_module() -> set[str]:
