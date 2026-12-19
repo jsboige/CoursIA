@@ -13,7 +13,10 @@ ordre, et jamais dans un autre :
 Régénérer d'abord écrase les réponses non récoltées : `publish` sans
 `--dry-run` REFUSE (exit 2) tant qu'aucune récolte n'a été faite depuis le
 dernier export et qu'elle est plus récente que la dernière publication.
-`--force` passe outre, explicitement.
+`--force` passe outre, explicitement. Une feuille sans section ni question
+est refusée avant tout appel (exit 1) : publier remplacerait le Doc par un
+registre vide. Toute tentative de publication est inscrite dans l'état,
+même quand l'appel lève, et à l'instant de l'inscription, pas du lancement.
 
 Deux outils Drive, et aucun autre : `get_drive_file_download_url` (export) et
 `update_drive_file` (publication). Le jeton du compte n'a que le scope Drive :
@@ -61,6 +64,7 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from maintainer_doc_core import (  # noqa: E402
     OrganError,
+    check_sheet_publishable,
     diff_harvests,
     docx_document,
     harvest_answers,
@@ -611,14 +615,21 @@ def run_publish(
     call_tool: CallTool,
     now: str,
 ) -> int:
-    """Feuille -> HTML -> Doc. `--dry-run` écrit le HTML et n'appelle rien."""
+    """Feuille -> HTML -> Doc. `--dry-run` écrit le HTML et n'appelle rien.
+
+    Une feuille sans section ni question est refusée avant tout appel :
+    publier remplacerait le Doc par un registre vide. Toute tentative est
+    inscrite, même quand l'appel lève ; l'instant inscrit est celui de
+    l'inscription (après le retour ou l'échec de l'appel), pas du lancement.
+    """
     check_tool_allowed(TOOL_PUBLISH)
     try:
-        sheet_text = sheet.read_text(encoding="utf-8")
+        sheet_text = sheet.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise OrganError(f"feuille illisible : {sheet}") from exc
     label = stamp if stamp is not None else default_stamp(now)
     page, counts = render_sheet_html(sheet_text, label)
+    check_sheet_publishable(counts)
     target = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
     _write_text_atomic(target, page)
     allowed, reason = publish_verdict(read_state(config.state_file))
@@ -646,15 +657,23 @@ def run_publish(
         "mode": "replace",
         "user_google_email": config.account,
     }
-    result = call_tool(TOOL_PUBLISH, arguments)
-    ok = not result.is_error and "successfully updated" in result.text.lower()
-    # Toute tentative est inscrite : après un appel, le Doc est présumé régénéré
-    # et la garde exigera une nouvelle récolte -- même si l'outil a échoué.
-    record_event(
-        config, "publish", now, html=str(target),
-        sections=counts["sections"], questions=counts["questions"],
-        forced=forced, ok=ok,
-    )
+    ok, error = False, ""
+    try:
+        result = call_tool(TOOL_PUBLISH, arguments)
+        ok = not result.is_error and "successfully updated" in result.text.lower()
+    except BaseException as exc:  # KeyboardInterrupt comprise : inscrite, puis relayée
+        error = type(exc).__name__
+        raise
+    finally:
+        # Toute tentative est inscrite : après un appel, le Doc est présumé régénéré
+        # et la garde exigera une nouvelle récolte -- même si l'outil a échoué ou que
+        # l'appel a levé. Seul le nom de l'exception est inscrit, jamais son texte
+        # (il peut porter un jeton) ; l'instant est celui de l'inscription.
+        record_event(
+            config, "publish", clock(), html=str(target),
+            sections=counts["sections"], questions=counts["questions"],
+            forced=forced, ok=ok, error=error,
+        )
     if not ok:
         raise _drive_failure(result)
     summary["called"] = True

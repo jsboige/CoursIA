@@ -345,9 +345,18 @@ dernier export (un export plus récent n'a pas été récolté) **et** après la
 dernière publication (le Doc a pu changer depuis). Un état local illisible
 refuse. `--force` passe outre, explicitement, et l'événement porte
 `forced: true`. Toute tentative de publication est inscrite dans l'état,
-même quand l'outil Drive échoue : après un appel, le Doc est présumé régénéré
-et la garde exigera une nouvelle récolte. Un export qui échoue n'inscrit
+même quand l'outil Drive échoue ou que l'appel lève : l'événement porte alors
+`ok: false` et le nom de l'exception, jamais son texte ; après un appel, le
+Doc est présumé régénéré et la garde exigera une nouvelle récolte. L'instant
+inscrit est celui de l'inscription, après le retour (ou l'échec) de l'appel,
+et non celui du lancement de la commande. Un export qui échoue n'inscrit
 rien : la récolte qui reste valide est celle du dernier export réussi.
+
+**Feuille vide refusée.** La feuille se lit en UTF-8, BOM compris. Une
+feuille analysée sans section ou sans question est refusée avant tout appel
+(sortie `1`), `--dry-run` et `--force` compris : publier remplacerait le Doc
+par un registre vide. L'en-tête publié n'invite qu'à répondre sur la ligne
+« Ta réponse » de la fiche : un commentaire Google Docs n'est jamais récolté.
 
 **Deux outils Drive, aucun autre.** `get_drive_file_download_url` (export)
 et `update_drive_file` (publication) ; la liste est fermée et vérifiée avant
@@ -384,7 +393,8 @@ du serveur workspace-mcp va sur stderr : il nomme le compte et le fichier,
 il ne se recopie nulle part.
 
 Codes de sortie : `0` ok ; `1` erreur (appel Drive refusé, fichier invalide,
-configuration absente) ; `2` publication refusée par la garde, ou usage.
+feuille sans section ni question, configuration absente) ; `2` publication
+refusée par la garde, ou usage.
 Le rendu feuille -> HTML (vérifié à l'import) vit dans
 `maintainer_doc_core.py`, avec la récolte et le diff : fonctions pures, sans
 horloge ni environnement. Tests hermétiques (transport stdio simulé) :

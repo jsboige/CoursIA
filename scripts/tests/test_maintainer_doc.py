@@ -2,8 +2,9 @@
 
 Un contrôle positif par refus (faux DOCX, outil hors liste fermée, état sans
 récolte, récolte antérieure à l'export ou à la publication, état illisible,
-échec de l'outil Drive, configuration absente ou inconnue) plus les chemins
-nominaux simulés. Le transport stdio de workspace-mcp est entièrement simulé :
+échec de l'outil Drive, appel qui lève, feuille sans section ni question,
+configuration absente ou inconnue) plus les chemins nominaux simulés. Le
+transport stdio de workspace-mcp est entièrement simulé :
 aucun réseau, aucun processus, aucun identifiant réel.
 
 Run: python -m pytest scripts/tests/test_maintainer_doc.py
@@ -244,6 +245,13 @@ def test_rendu_un_titre_numerote_comme_un_titre():
     assert '<h3 id="q-001">1. Première question</h3>' in page
     assert '<a href="#q-001">1. Première question</a>' in page
     assert "<ol>" in page and "<li>1. Première question" not in page
+
+
+def test_en_tete_publie_n_invite_qu_a_ce_que_la_recolte_lit():
+    # Un commentaire Google Docs n'est jamais récolté : l'en-tête ne l'invite pas.
+    page, _ = core.render_sheet_html(SHEET)
+    assert "écrire sur la ligne surlignée" in page
+    assert "commentaire" not in page.lower()
 
 
 # --- garde « récolter avant publier » ------------------------------------
@@ -488,7 +496,8 @@ def test_publish_refuse_sans_recolte_puis_authorise_apres(cfg, env, tmp_path, ca
     assert arguments["source_format"] == "html" and arguments["mode"] == "replace"
     assert arguments["user_google_email"] == _account() and "<html>" in arguments["content"]
     state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
-    assert state["last_publish_at"] == "2026-12-15T18:00:40Z" and state["last_publish_ok"] is True
+    # Lancée à 18:00:40 ; l'instant inscrit est lu après le retour de l'appel.
+    assert state["last_publish_at"] == "2026-12-15T18:00:50Z" and state["last_publish_ok"] is True
     assert json.loads(capsys.readouterr().out)["called"] is True
     assert mod.main(publish, call_tool=drive, environ=env) == mod.EXIT_REFUSED
     assert len(drive.calls) == appels + 1
@@ -514,9 +523,107 @@ def test_publish_en_echec_inscrit_la_tentative_et_sort_en_erreur(cfg, env, tmp_p
     argv = ["publish", "--sheet", sheet, "--config", cfg]
     assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
     apres = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
-    assert apres["last_publish_ok"] is False and apres["last_publish_at"] == "2026-12-15T18:00:10Z"
+    assert apres["last_publish_ok"] is False and apres["last_publish_at"] == "2026-12-15T18:00:20Z"
     capsys.readouterr()
     assert mod.publish_verdict(apres)[0] is False  # une nouvelle récolte est exigée
+
+
+def _etat_recolte_fraiche(cfg: str, env: dict[str, str]) -> None:
+    """Un état local où la garde autorise : récolte postérieure au dernier export."""
+    state = {"last_export_at": "2026-12-15T10:00:00Z", "last_harvest_at": "2026-12-15T10:05:00Z"}
+    _state(cfg, env).parent.mkdir(parents=True, exist_ok=True)
+    _state(cfg, env).write_text(json.dumps(state), encoding="utf-8")
+
+
+@pytest.mark.parametrize("levee", [RuntimeError("serveur mort : FAUX-JETON-123"), KeyboardInterrupt()])
+def test_publish_inscrit_la_tentative_quand_l_appel_leve_puis_relaye(levee, cfg, env, tmp_path):
+    class Mort(FakeDrive):
+        """Un transport qui lève au lieu de rendre une réponse."""
+
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            self.calls.append((tool, arguments))
+            raise levee
+
+    _etat_recolte_fraiche(cfg, env)
+    fake = Mort()
+    argv = ["publish", "--sheet", _sheet(tmp_path), "--config", cfg]
+    with pytest.raises(type(levee)):
+        mod.main(argv, call_tool=fake, environ=env)
+    assert len(fake.calls) == 1
+    apres = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    evenement = apres["history"][-1]
+    assert evenement["action"] == "publish" and evenement["ok"] is False
+    assert evenement["error"] == type(levee).__name__ and evenement["forced"] is False
+    assert apres["last_publish_at"] == evenement["at"] == "2026-12-15T18:00:20Z"
+    assert "FAUX-JETON" not in _state(cfg, env).read_text(encoding="utf-8")  # jamais le texte
+    assert mod.publish_verdict(apres)[0] is False  # une nouvelle récolte est exigée
+
+
+@pytest.mark.parametrize(
+    "feuille",
+    [
+        "",
+        "# Feuille vide\n\nAucune section, aucune fiche.\n",
+        "## A — Section sans fiche\n\nIntro de la section.\n",
+        "## A — Première section\n\nIntro.\n\n## Z — Nouvelles questions\n",
+    ],
+)
+def test_publish_refuse_une_feuille_sans_section_ni_question_avant_tout_appel(
+    feuille, cfg, env, tmp_path, capsys
+):
+    path = tmp_path / "feuille.md"
+    path.write_text(feuille, encoding="utf-8")
+    _etat_recolte_fraiche(cfg, env)  # la garde autoriserait : le refus vient de la feuille
+    fake = FakeDrive(text="Successfully updated file: registre")
+    for options in ([], ["--force"], ["--dry-run"]):
+        argv = ["publish", "--sheet", str(path), "--config", cfg, *options]
+        assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    assert "registre vide" in capsys.readouterr().err
+    apres = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert "last_publish_at" not in apres and "history" not in apres  # rien à inscrire
+
+
+def test_publish_lit_une_feuille_avec_bom_comme_sans_bom(cfg, env, tmp_path, capsys):
+    # La feuille commence par `## ` : un BOM non retiré masquerait la première section.
+    contenu = "## " + SHEET.partition("## ")[2]
+    path = tmp_path / "bom.md"
+    path.write_text(contenu, encoding="utf-8-sig")
+    _etat_recolte_fraiche(cfg, env)
+    fake = FakeDrive(text="Successfully updated file: registre")
+    argv = ["publish", "--sheet", str(path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_OK
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["sections"] == 2 and rapport["questions"] == 3
+    assert "Première section" in fake.calls[0][1]["content"]
+
+
+def test_publish_inscrit_l_instant_de_l_effet_pas_celui_du_lancement(cfg, env, tmp_path, _clock):
+    config = mod.load_config(cfg, env)
+
+    class Lent(FakeDrive):
+        """L'appel dure : pendant celui-ci, une récolte (d'un export antérieur) s'inscrit."""
+
+        def __init__(self) -> None:
+            super().__init__(text="Successfully updated file: registre")
+
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            self.calls.append((tool, arguments))
+            _clock.moment += timedelta(minutes=2)
+            mod.record_event(config, "harvest", _clock())
+            _clock.moment += timedelta(minutes=3)
+            return self.result
+
+    _etat_recolte_fraiche(cfg, env)
+    fake = Lent()
+    argv = ["publish", "--sheet", _sheet(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_OK
+    apres = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    # Lancée à 18:00:10 ; récolte pendant l'appel à 18:02:20 ; l'appel rend la main
+    # à 18:05:20 : l'instant inscrit est lu après ce retour, et il fait foi.
+    assert apres["last_harvest_at"] == "2026-12-15T18:02:20Z"
+    assert apres["last_publish_at"] == "2026-12-15T18:05:30Z"
+    assert mod.publish_verdict(apres)[0] is False  # la récolte est antérieure à la publication
 
 
 def test_status_ne_revele_aucune_valeur_de_configuration(cfg, env, capsys):

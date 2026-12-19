@@ -35,10 +35,12 @@ SHEET_ANSWER_HTML = (
     '<p><strong>Ta réponse :</strong> '
     '<span style="background-color:#fff2a8">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p>'
 )
+# L'en-tête ne promet que ce que la récolte lit : un commentaire Google Docs
+# (`word/comments.xml`) n'est jamais récolté, l'en-tête ne l'invite donc pas.
 SHEET_HEADER_MARKDOWN = (
     "Une fiche par question encore ouverte, posée par une lane du cluster CoursIA. "
     "**Pour répondre** : écrire sur la ligne surlignée « Ta réponse » de la fiche "
-    "(une lettre, ou une phrase libre), ou poser un commentaire Google Docs sur la fiche.\n\n"
+    "(une lettre, ou une phrase libre).\n\n"
     "**Ce qui se passe ensuite** : ai-01 relève les réponses à chaque cycle (toutes les deux heures), "
     "les relaie à la lane concernée, puis retire la fiche ; la réponse mot pour mot reste dans "
     "le journal des réponses enregistrées. Les nouvelles questions arrivent dans la dernière section (Z).\n\n"
@@ -251,3 +253,19 @@ def render_sheet_html(sheet_markdown: str, stamp: str = "") -> tuple[str, dict[s
             )
     parts.append("</body></html>")
     return "\n".join(parts), {"sections": len(sections), "questions": number}
+
+
+def check_sheet_publishable(counts: Mapping[str, int]) -> None:
+    """Refuse une feuille à 0 section ou 0 question ; ne rend rien sinon.
+
+    `publish` remplace le Doc entier : une feuille mal lue (mauvais encodage,
+    titres `## ` non reconnus) y laisserait un registre vide. Le refus précède
+    tout appel à l'outil Drive, `--dry-run` et `--force` compris.
+    """
+    sections, questions = int(counts["sections"]), int(counts["questions"])
+    if sections == 0 or questions == 0:
+        raise OrganError(
+            f"feuille non publiable ({sections} section(s), {questions} question(s)) : "
+            "publier remplacerait le Doc par un registre vide -- vérifier la feuille "
+            "et ses titres `## ` / `### `"
+        )
