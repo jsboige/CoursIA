@@ -26,7 +26,13 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -193,6 +199,61 @@
       "depth": 3,
       "label_fr": "Le cône nul comme point de départ : une quantification algébrique de la gravité",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Jauge",
+      "decimal_path": "1.1.2",
+      "depth": 2,
+      "label_fr": "Jauge — de Noether au réseau de Wilson"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/01",
+      "decimal_path": "1.1.2.1",
+      "depth": 3,
+      "label_fr": "Théorème de Noether",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/02",
+      "decimal_path": "1.1.2.2",
+      "depth": 3,
+      "label_fr": "Invariance de jauge U(1) et SU(2)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/03",
+      "decimal_path": "1.1.2.3",
+      "depth": 3,
+      "label_fr": "Action de Wilson et confinement",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/03b",
+      "decimal_path": "1.1.2.4",
+      "depth": 3,
+      "label_fr": "Transition U(1) compact",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/04",
+      "decimal_path": "1.1.2.5",
+      "depth": 3,
+      "label_fr": "Points, spineurs et twisteurs",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Jauge/05",
+      "decimal_path": "1.1.2.6",
+      "depth": 3,
+      "label_fr": "Twisteurs euclidiens et modèle standard",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb"
     }
   ],
   "concepts": [
@@ -1981,7 +2042,8 @@
         }
       ],
       "prerequisites": [
-        "f0955eac-d35f-5a69-8e7c-3f94438dc0af"
+        "f0955eac-d35f-5a69-8e7c-3f94438dc0af",
+        "c744f220-d0c3-5874-b546-f37f943a1ba6"
       ],
       "matches": []
     },
@@ -2038,6 +2100,664 @@
       ],
       "prerequisites": [
         "abbc77f2-ea44-5eee-9585-248532326ba8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "39f76912-6909-5fac-9849-e4e6deed6d71",
+      "path": "sciencescalcul/theoreme-noether",
+      "decimal_path": "19",
+      "depth": 0,
+      "label_fr": "Théorème de Noether",
+      "label_en": "Noether theorem",
+      "definition_fr": "Le carnet vérifie sur des exemples le lien entre symétrie continue et grandeur conservée.",
+      "definition_en": "The notebook checks the connection between continuous symmetry and a conserved quantity on examples.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+          "cell_id": "c2dcd547"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "4f159ee7-f21d-57db-91db-46f89e533889",
+      "path": "sciencescalcul/theoreme-noether/euler-lagrange",
+      "decimal_path": "19.1",
+      "depth": 1,
+      "label_fr": "Équations d’Euler-Lagrange",
+      "label_en": "Euler–Lagrange equations",
+      "definition_fr": "Les équations du mouvement découlent de la stationnarité de l’action.",
+      "definition_en": "The equations of motion follow from stationarity of the action.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+          "cell_id": "84641fad"
+        }
+      ],
+      "prerequisites": [
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "898f3aa7-9378-5d30-bbf7-a2cbfb7d8fd7",
+      "path": "sciencescalcul/theoreme-noether/symetrie-continue",
+      "decimal_path": "19.2",
+      "depth": 1,
+      "label_fr": "Symétrie continue",
+      "label_en": "Continuous symmetry",
+      "definition_fr": "Une symétrie continue est étudiée par la variation du lagrangien.",
+      "definition_en": "A continuous symmetry is studied through the variation of the Lagrangian.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+          "cell_id": "f458298e"
+        }
+      ],
+      "prerequisites": [
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "27d7a08a-494e-5203-9431-cfd2f7bbaccd",
+      "path": "sciencescalcul/theoreme-noether/courant-noether",
+      "decimal_path": "19.3",
+      "depth": 1,
+      "label_fr": "Courant de Noether",
+      "label_en": "Noether current",
+      "definition_fr": "Le courant associé à une symétrie est vérifié sur les équations du mouvement.",
+      "definition_en": "The current associated with a symmetry is checked on the equations of motion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+          "cell_id": "6a88c268"
+        }
+      ],
+      "prerequisites": [
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e240a727-5877-59e0-becd-7d3c7061e26d",
+      "path": "sciencescalcul/theoreme-noether/oscillateur-anisotrope",
+      "decimal_path": "19.4",
+      "depth": 1,
+      "label_fr": "Contre-témoin anisotrope",
+      "label_en": "Anisotropic counterexample",
+      "definition_fr": "L’oscillateur anisotrope sert de contre-témoin lorsque la symétrie est brisée.",
+      "definition_en": "The anisotropic oscillator serves as a counterexample when the symmetry is broken.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+          "cell_id": "45807e81"
+        }
+      ],
+      "prerequisites": [
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6ca3340f-899a-5d77-9eb7-453f2c43ffab",
+      "path": "sciencescalcul/invariance-jauge",
+      "decimal_path": "20",
+      "depth": 0,
+      "label_fr": "Invariance de jauge locale",
+      "label_en": "Local gauge invariance",
+      "definition_fr": "Le carnet construit la jauge locale U(1) puis étudie la structure SU(2).",
+      "definition_en": "The notebook constructs local U(1) gauge symmetry and then studies SU(2) structure.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "93b001aa"
+        }
+      ],
+      "prerequisites": [
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c4db37e1-2eff-5309-bfc6-90167b1d366a",
+      "path": "sciencescalcul/invariance-jauge/symetrie-u1-globale",
+      "decimal_path": "20.1",
+      "depth": 1,
+      "label_fr": "Symétrie U(1) globale",
+      "label_en": "Global U(1) symmetry",
+      "definition_fr": "Une phase constante agit sur un champ scalaire complexe.",
+      "definition_en": "A constant phase acts on a complex scalar field.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "d0d8b21f"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "503a369c-7f32-5447-9c5c-e07a2665a727",
+      "path": "sciencescalcul/invariance-jauge/derivee-covariante",
+      "decimal_path": "20.2",
+      "depth": 1,
+      "label_fr": "Dérivée covariante",
+      "label_en": "Covariant derivative",
+      "definition_fr": "La dérivée covariante introduit un champ de jauge pour traiter les phases locales.",
+      "definition_en": "The covariant derivative introduces a gauge field to handle local phases.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "86b586d3"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "61a15f56-e6ef-5535-bd2a-fd596cbd8c88",
+      "path": "sciencescalcul/invariance-jauge/tenseur-champ",
+      "decimal_path": "20.3",
+      "depth": 1,
+      "label_fr": "Tenseur de champ",
+      "label_en": "Field strength tensor",
+      "definition_fr": "Le tenseur de champ intervient dans le lagrangien de jauge complet.",
+      "definition_en": "The field strength tensor enters the complete gauge Lagrangian.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "cfd41048"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5f93b756-53fd-5530-8fc4-c547643336af",
+      "path": "sciencescalcul/invariance-jauge/structure-su2",
+      "decimal_path": "20.4",
+      "depth": 1,
+      "label_fr": "Structure SU(2)",
+      "label_en": "SU(2) structure",
+      "definition_fr": "Les matrices de Pauli illustrent la structure de l’algèbre SU(2).",
+      "definition_en": "Pauli matrices illustrate the structure of the SU(2) algebra.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "b4cf727f"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0f3573b2-162e-5412-99af-8879e667d77a",
+      "path": "sciencescalcul/invariance-jauge/courbure-non-abelienne",
+      "decimal_path": "20.5",
+      "depth": 1,
+      "label_fr": "Courbure non abélienne",
+      "label_en": "Non-Abelian curvature",
+      "definition_fr": "La courbure non abélienne apparaît dans le commutateur des dérivées covariantes.",
+      "definition_en": "Non-Abelian curvature appears in the commutator of covariant derivatives.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+          "cell_id": "188b368c"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bf29327c-ad56-5930-9cd8-3ba4575ab502",
+      "path": "sciencescalcul/action-wilson",
+      "decimal_path": "21",
+      "depth": 0,
+      "label_fr": "Action de Wilson sur réseau",
+      "label_en": "Wilson lattice action",
+      "definition_fr": "Le carnet présente l’action de Wilson et étudie le confinement par des observables sur réseau.",
+      "definition_en": "The notebook presents the Wilson action and studies confinement through lattice observables.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "50e1824c"
+        }
+      ],
+      "prerequisites": [
+        "6ca3340f-899a-5d77-9eb7-453f2c43ffab",
+        "39f76912-6909-5fac-9849-e4e6deed6d71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7cdf72b8-3638-553e-b16e-01702a790a6a",
+      "path": "sciencescalcul/action-wilson/transport-parallele",
+      "decimal_path": "21.1",
+      "depth": 1,
+      "label_fr": "Transport parallèle sur réseau",
+      "label_en": "Lattice parallel transport",
+      "definition_fr": "Les variables de lien représentent le transport parallèle discret.",
+      "definition_en": "Link variables represent discrete parallel transport.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "7e0f573b"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "988c08e3-a06d-5f01-8cca-dc8d74b51d86",
+      "path": "sciencescalcul/action-wilson/plaquette",
+      "decimal_path": "21.2",
+      "depth": 1,
+      "label_fr": "Plaquette de jauge",
+      "label_en": "Gauge plaquette",
+      "definition_fr": "La plaquette et sa transformation décrivent la jauge discrète sur une boucle élémentaire.",
+      "definition_en": "The plaquette and its transformation describe discrete gauge symmetry on an elementary loop.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "10c8fdc4"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "99c88b01-4a56-544e-aea0-63391ed7e308",
+      "path": "sciencescalcul/action-wilson/boucle-wilson",
+      "decimal_path": "21.3",
+      "depth": 1,
+      "label_fr": "Boucle de Wilson",
+      "label_en": "Wilson loop",
+      "definition_fr": "Les lois d’aire et de périmètre caractérisent le comportement des boucles de Wilson.",
+      "definition_en": "Area and perimeter laws characterize Wilson loop behavior.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "8605d53b"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e35acf41-43a3-592b-8b66-97223c0482b5",
+      "path": "sciencescalcul/action-wilson/monte-carlo-u1",
+      "decimal_path": "21.4",
+      "depth": 1,
+      "label_fr": "Monte Carlo U(1) en deux dimensions",
+      "label_en": "Two-dimensional U(1) Monte Carlo",
+      "definition_fr": "Une simulation Monte Carlo U(1) est confrontée à une loi exacte en deux dimensions.",
+      "definition_en": "A U(1) Monte Carlo simulation is compared with an exact law in two dimensions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "af0d2088"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8a3adbb9-bdfa-56a1-9eda-027434e8966d",
+      "path": "sciencescalcul/action-wilson/transition-quatre-dimensions",
+      "decimal_path": "21.5",
+      "depth": 1,
+      "label_fr": "Transition en quatre dimensions",
+      "label_en": "Four-dimensional transition",
+      "definition_fr": "Le carnet présente un contre-témoin de transition de phase en dimension quatre.",
+      "definition_en": "The notebook presents a four-dimensional phase-transition counterexample.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+          "cell_id": "6df49729"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "238bb488-25c4-5946-b57f-b4d71ef0819e",
+      "path": "sciencescalcul/transition-u1-compact",
+      "decimal_path": "22",
+      "depth": 0,
+      "label_fr": "Transition du U(1) compact en quatre dimensions",
+      "label_en": "Four-dimensional compact U(1) transition",
+      "definition_fr": "Le carnet localise une transition sur deux volumes finis à partir d’un balayage numérique.",
+      "definition_en": "The notebook locates a transition on two finite volumes using a numerical scan.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+          "cell_id": "bd83f0a0"
+        }
+      ],
+      "prerequisites": [
+        "bf29327c-ad56-5930-9cd8-3ba4575ab502"
+      ],
+      "matches": []
+    },
+    {
+      "id": "041339eb-871f-5957-b7d9-46759871bca1",
+      "path": "sciencescalcul/transition-u1-compact/plaquette-observable",
+      "decimal_path": "22.1",
+      "depth": 1,
+      "label_fr": "Plaquette comme observable",
+      "label_en": "Plaquette observable",
+      "definition_fr": "La plaquette sert de paramètre de suivi du balayage.",
+      "definition_en": "The plaquette is used as a monitoring observable in the scan.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+          "cell_id": "2bdb4e8a"
+        }
+      ],
+      "prerequisites": [
+        "238bb488-25c4-5946-b57f-b4d71ef0819e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f966bf4b-29bf-5479-aad2-48daad35815b",
+      "path": "sciencescalcul/transition-u1-compact/controles-simulation",
+      "decimal_path": "22.2",
+      "depth": 1,
+      "label_fr": "Contrôles de simulation",
+      "label_en": "Simulation checks",
+      "definition_fr": "Deux contrôles précèdent la recherche du pic.",
+      "definition_en": "Two checks precede the search for the peak.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+          "cell_id": "57eaf11a"
+        }
+      ],
+      "prerequisites": [
+        "238bb488-25c4-5946-b57f-b4d71ef0819e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4f291b74-919e-579c-98e8-00ba81226b51",
+      "path": "sciencescalcul/transition-u1-compact/incertitude-autocorrelation",
+      "decimal_path": "22.3",
+      "depth": 1,
+      "label_fr": "Incertitude et autocorrélation",
+      "label_en": "Uncertainty and autocorrelation",
+      "definition_fr": "L’estimation de l’incertitude tient compte de l’autocorrélation.",
+      "definition_en": "Uncertainty estimation accounts for autocorrelation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+          "cell_id": "3fac448b"
+        }
+      ],
+      "prerequisites": [
+        "238bb488-25c4-5946-b57f-b4d71ef0819e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "52ac2d47-ff5c-58dd-99ed-ebe861a16097",
+      "path": "sciencescalcul/transition-u1-compact/balayage-preregistre",
+      "decimal_path": "22.4",
+      "depth": 1,
+      "label_fr": "Balayage pré-enregistré",
+      "label_en": "Preregistered scan",
+      "definition_fr": "Le protocole du balayage en quatre dimensions est fixé avant son analyse.",
+      "definition_en": "The four-dimensional scan protocol is fixed before analysis.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+          "cell_id": "41888db1"
+        }
+      ],
+      "prerequisites": [
+        "238bb488-25c4-5946-b57f-b4d71ef0819e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "18fdd5e4-2f9b-59d2-b77d-907585be5abb",
+      "path": "sciencescalcul/incidence-twisteurs",
+      "decimal_path": "23",
+      "depth": 0,
+      "label_fr": "Relation d’incidence des twisteurs",
+      "label_en": "Twistor incidence relation",
+      "definition_fr": "Le carnet relie points, spineurs et rayons lumineux par la relation d’incidence.",
+      "definition_en": "The notebook connects points, spinors and light rays through the incidence relation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+          "cell_id": "03731e6b"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "1ff014d7-eb7f-513b-9f72-e63a5b9388fc",
+      "path": "sciencescalcul/incidence-twisteurs/matrice-hermitienne",
+      "decimal_path": "23.1",
+      "depth": 1,
+      "label_fr": "Point et matrice hermitienne",
+      "label_en": "Point and Hermitian matrix",
+      "definition_fr": "Un point d’espace-temps est représenté par une matrice hermitienne deux par deux.",
+      "definition_en": "A spacetime point is represented by a two-by-two Hermitian matrix.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+          "cell_id": "f8ba3a06"
+        }
+      ],
+      "prerequisites": [
+        "18fdd5e4-2f9b-59d2-b77d-907585be5abb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c744f220-d0c3-5874-b546-f37f943a1ba6",
+      "path": "sciencescalcul/incidence-twisteurs/cone-lumiere-spineur",
+      "decimal_path": "23.2",
+      "depth": 1,
+      "label_fr": "Cône de lumière et spineur",
+      "label_en": "Light cone and spinor",
+      "definition_fr": "Un point du cône de lumière est relié à un spineur.",
+      "definition_en": "A point on the light cone is related to a spinor.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+          "cell_id": "ea6f4e80"
+        }
+      ],
+      "prerequisites": [
+        "18fdd5e4-2f9b-59d2-b77d-907585be5abb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "32999517-ae71-5d43-8b96-1c7fda6272b8",
+      "path": "sciencescalcul/incidence-twisteurs/su2-rotations",
+      "decimal_path": "23.3",
+      "depth": 1,
+      "label_fr": "SU(2) et rotations",
+      "label_en": "SU(2) and rotations",
+      "definition_fr": "SU(2) fournit un double revêtement du groupe des rotations SO(3).",
+      "definition_en": "SU(2) provides a double cover of the rotation group SO(3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+          "cell_id": "c4e2655b"
+        }
+      ],
+      "prerequisites": [
+        "18fdd5e4-2f9b-59d2-b77d-907585be5abb",
+        "5f93b756-53fd-5530-8fc4-c547643336af"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15f5ca00-c44a-54ce-a545-a44968499ec2",
+      "path": "sciencescalcul/incidence-twisteurs/invariance-incidence",
+      "decimal_path": "23.4",
+      "depth": 1,
+      "label_fr": "Invariance de l’incidence par rotation",
+      "label_en": "Rotational invariance of incidence",
+      "definition_fr": "La loi de transformation préserve la relation d’incidence par rotation.",
+      "definition_en": "The transformation law preserves the incidence relation under rotations.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+          "cell_id": "15f046c5"
+        }
+      ],
+      "prerequisites": [
+        "18fdd5e4-2f9b-59d2-b77d-907585be5abb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e842ac8a-570f-5857-9dc6-e74969b45c94",
+      "path": "sciencescalcul/twisteurs-euclidiens",
+      "decimal_path": "24",
+      "depth": 0,
+      "label_fr": "Twisteurs euclidiens et modèle standard",
+      "label_en": "Euclidean twistors and the Standard Model",
+      "definition_fr": "Le carnet explore la géométrie des twisteurs euclidiens et le comptage des états d’une génération.",
+      "definition_en": "The notebook explores Euclidean twistor geometry and the state count of one generation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c00-md-c466eb4b"
+        }
+      ],
+      "prerequisites": [
+        "18fdd5e4-2f9b-59d2-b77d-907585be5abb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "04e8f9a0-b64d-5775-952d-423c881fbd23",
+      "path": "sciencescalcul/twisteurs-euclidiens/structures-complexes",
+      "decimal_path": "24.1",
+      "depth": 1,
+      "label_fr": "Sphère de structures complexes",
+      "label_en": "Sphere of complex structures",
+      "definition_fr": "Une sphère paramètre des structures complexes sur l’espace réel de dimension quatre.",
+      "definition_en": "A sphere parametrizes complex structures on real four-dimensional space.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c01-md-7c46bacc"
+        }
+      ],
+      "prerequisites": [
+        "e842ac8a-570f-5857-9dc6-e74969b45c94"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e5f626f9-ac79-5303-a500-d238f9003e30",
+      "path": "sciencescalcul/twisteurs-euclidiens/fibre-hopf",
+      "decimal_path": "24.2",
+      "depth": 1,
+      "label_fr": "Fibré de Hopf",
+      "label_en": "Hopf fibration",
+      "definition_fr": "Le fibré de Hopf relie la sphère de dimension trois à celle de dimension deux.",
+      "definition_en": "The Hopf fibration connects the three-sphere to the two-sphere.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c06-md-a25a61af"
+        }
+      ],
+      "prerequisites": [
+        "e842ac8a-570f-5857-9dc6-e74969b45c94"
+      ],
+      "matches": []
+    },
+    {
+      "id": "29837cd2-f602-5cfd-aeed-113136e339a6",
+      "path": "sciencescalcul/twisteurs-euclidiens/spineurs-weyl",
+      "decimal_path": "24.3",
+      "depth": 1,
+      "label_fr": "Spineurs de Weyl et poids",
+      "label_en": "Weyl spinors and weights",
+      "definition_fr": "Le carnet examine les poids des spineurs de Weyl et l’origine de la puissance un demi.",
+      "definition_en": "The notebook examines Weyl spinor weights and the origin of the one-half power.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c17-md-619aa317"
+        }
+      ],
+      "prerequisites": [
+        "e842ac8a-570f-5857-9dc6-e74969b45c94"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f2fed594-5611-5478-b561-1de326f294f4",
+      "path": "sciencescalcul/twisteurs-euclidiens/espace-twisteurs",
+      "decimal_path": "24.4",
+      "depth": 1,
+      "label_fr": "Dimension de l’espace des twisteurs",
+      "label_en": "Dimension of twistor space",
+      "definition_fr": "Le carnet effectue le compte de dimension de l’espace projectif des twisteurs.",
+      "definition_en": "The notebook counts the dimension of projective twistor space.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c24-md-85ec7dc2"
+        }
+      ],
+      "prerequisites": [
+        "e842ac8a-570f-5857-9dc6-e74969b45c94"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a8c60f1e-1800-5a88-be24-67fb090fa979",
+      "path": "sciencescalcul/twisteurs-euclidiens/seize-etats",
+      "decimal_path": "24.5",
+      "depth": 1,
+      "label_fr": "Seize états d’une génération",
+      "label_en": "Sixteen states of one generation",
+      "definition_fr": "Le carnet compte seize états pour une génération.",
+      "definition_en": "The notebook counts sixteen states for one generation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb",
+          "cell_id": "c27-md-70a2ab12"
+        }
+      ],
+      "prerequisites": [
+        "e842ac8a-570f-5857-9dc6-e74969b45c94"
       ],
       "matches": []
     }

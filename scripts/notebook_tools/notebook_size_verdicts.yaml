@@ -8,9 +8,9 @@ verdicts:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb:
     garde: "Introduction de la série HumorDetection."
-  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb:
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
-  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb:
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
   MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."

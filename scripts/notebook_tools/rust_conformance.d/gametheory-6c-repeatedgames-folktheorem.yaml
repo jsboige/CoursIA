@@ -1,0 +1,226 @@
+- name: "GameTheory-6c RepeatedGames-FolkTheorem"
+  family: "GameTheory/Dynamics"
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb
+  measures:
+    - id: sortie_3
+      description: "Cellule 3 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_5
+      description: "Cellule 5 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_7
+      description: "Cellule 7 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_9
+      description: "Cellule 9 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_11
+      description: "Cellule 11 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_16
+      description: "Cellule 16 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_18
+      description: "Cellule 18 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_20
+      description: "Cellule 20 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_23
+      description: "Cellule 23 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_30
+      description: "Cellule 30 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_32
+      description: "Cellule 32 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sortie_34
+      description: "Cellule 34 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: folk_region
+      description: "Cellule 13 : folk_region"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(La region faisable & IR[^\\n]*\\nsoutenables comme SPNE[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(La region faisable & IR[^\\n]*\\nsoutenables comme SPNE[^\\n]*)"
+          transform: "text"
+    - id: conditions
+      description: "Cellule 26 : conditions"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(Condition d'interpretabilite[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(Condition d'interpretabilite[^\\n]*)"
+          transform: "text"
+    - id: grille
+      description: "Cellule 26 : grille"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(Grille R_autre[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(Grille R_autre[^\\n]*)"
+          transform: "text"
+    - id: bootstrap_zero
+      description: "Cellule 26 : bootstrap_zero"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(couvre 0 : True)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(couvre 0 : True)"
+          transform: "text"
+    - id: separation
+      description: "Cellule 26 : separation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(separees toutes les deux depuis la seule courbe de cooperation)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(separees toutes les deux depuis la seule courbe de cooperation)"
+          transform: "text"

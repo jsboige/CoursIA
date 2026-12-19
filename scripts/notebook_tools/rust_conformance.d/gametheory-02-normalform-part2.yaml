@@ -1,0 +1,198 @@
+# Conformite differentielle du triplet GameTheory-02 Part2 (Support Enumeration NxN).
+#
+# Le carnet Rust (kernel `evcxr`, `std` seul — aucun `:dep`) rejoue la
+# tranche 2 cellule pour cellule : esperances face a une strategie mixte,
+# elimination de Gauss, sous-ensembles de taille k, enumeration des supports,
+# puis les quatre jeux canoniques (RPS, RPS biaise, Prisonnier, Pile ou Face).
+# Le Python et le Rust ont les memes index de cellules ; le C# en a deux de
+# plus (cellules de transition), d'ou un decalage d'index cote C#.
+#
+# Ecarts de FORME declares (le contenu est le meme, la mise en forme change) :
+#   - le C# termine ses profils par une espace ("S:0.333 ") ; les motifs ne
+#     capturent que les paires action:probabilite ;
+#   - la valeur du jeu biaise s'ecrit "Valeur du jeu pour j1 : 0.0000" cote
+#     Python/Rust et "Valeur du jeu (esperance j1) = 0.0000" cote C#.
+#
+# Ecart de FOND declare : la verification du §8 differe par cote (nashpy en
+# Python, gambit-enummixed en C#, exploitabilite en Rust). Les grandeurs
+# comparees ici sont celles des quatre jeux, communes aux trois cotes ; la
+# verification elle-meme n'est pas une grandeur commune.
+#
+# Tolerance 0 sur les comptes et les profils (chaines a trois decimales) ;
+# 1e-4 sur les flottants imprimes a quatre decimales.
+- name: "GameTheory-02 NormalForm Part2 (Support Enumeration)"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Rust.ipynb
+  measures:
+    - id: gauss_x
+      description: "Test de Gauss : 2x + y = 3 ; x - 3y = -2 donne x = 1"
+      tolerance: 0.0001
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'x=([-\d.]+),'
+          transform: float
+        csharp:
+          cell: 8
+          pattern: 'x=([-\d.]+),'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'x=([-\d.]+),'
+          transform: float
+    - id: rps_n_eq
+      description: "Pierre-Feuille-Ciseaux : nombre d'equilibres trouves"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Pierre-Feuille-Ciseaux : (\d+) equilibre'
+          transform: int
+        csharp:
+          cell: 16
+          pattern: 'Pierre-Feuille-Ciseaux : (\d+) equilibre'
+          transform: int
+        rust:
+          cell: 13
+          pattern: 'Pierre-Feuille-Ciseaux : (\d+) equilibre'
+          transform: int
+    - id: rps_sigma1
+      description: "Pierre-Feuille-Ciseaux : profil du joueur 1 (uniforme)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+        csharp:
+          cell: 16
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+        rust:
+          cell: 13
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+    - id: biased_n_eq
+      description: "RPS biaise : nombre d'equilibres trouves"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: 'Equilibres trouves : (\d+)'
+          transform: int
+        csharp:
+          cell: 19
+          pattern: 'Equilibres trouves : (\d+)'
+          transform: int
+        rust:
+          cell: 16
+          pattern: 'Equilibres trouves : (\d+)'
+          transform: int
+    - id: biased_sigma1
+      description: "RPS biaise : profil du joueur 1 (Paper a 50 %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+        csharp:
+          cell: 19
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+        rust:
+          cell: 16
+          pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
+          transform: text
+    - id: biased_value_j1
+      description: "RPS biaise : valeur du jeu pour le joueur 1"
+      tolerance: 0.0001
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: 'Valeur du jeu pour j1 : ([-\d.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'Valeur du jeu \(esperance j1\) = ([-\d.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: 'Valeur du jeu pour j1 : ([-\d.]+)'
+          transform: float
+    - id: pd_n_eq
+      description: "Dilemme du Prisonnier : nombre d'equilibres trouves"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'Dilemme du Prisonnier : (\d+) equilibre'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: 'Dilemme du Prisonnier : (\d+) equilibre'
+          transform: int
+        rust:
+          cell: 19
+          pattern: 'Dilemme du Prisonnier : (\d+) equilibre'
+          transform: int
+    - id: pd_sigma1
+      description: "Dilemme du Prisonnier : profil du joueur 1 (Defect pur)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'sigma1 = (Coop:\S+ Defect:\S+)'
+          transform: text
+        csharp:
+          cell: 22
+          pattern: 'sigma1 = (Coop:\S+ Defect:\S+)'
+          transform: text
+        rust:
+          cell: 19
+          pattern: 'sigma1 = (Coop:\S+ Defect:\S+)'
+          transform: text
+    - id: mp_n_eq
+      description: "Pile ou Face : nombre d'equilibres trouves"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: 'Pile ou Face : (\d+) equilibre'
+          transform: int
+        csharp:
+          cell: 25
+          pattern: 'Pile ou Face : (\d+) equilibre'
+          transform: int
+        rust:
+          cell: 22
+          pattern: 'Pile ou Face : (\d+) equilibre'
+          transform: int
+    - id: mp_sigma1
+      description: "Pile ou Face : profil du joueur 1 (0,5 ; 0,5)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: 'sigma1 = (Heads:\S+ Tails:\S+)'
+          transform: text
+        csharp:
+          cell: 25
+          pattern: 'sigma1 = (Heads:\S+ Tails:\S+)'
+          transform: text
+        rust:
+          cell: 22
+          pattern: 'sigma1 = (Heads:\S+ Tails:\S+)'
+          transform: text
