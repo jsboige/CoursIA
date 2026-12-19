@@ -101,7 +101,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Règles exactes vs appartenance floue](../../MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue.ipynb) | BETA | Oui |
+| 1 | [Règles exactes vs appartenance floue](../../MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb) | BETA | Oui |
 | 2 | [Facteurs de certitude : propager une confiance le long…](../../MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | BETA | Oui |
 
 ## SymbolicAI/Lean (217 notebooks)
