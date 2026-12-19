@@ -84,6 +84,7 @@ class Tournament:
         self.repetitions = repetitions
         self.noise = noise
         self.results: Optional[TournamentResults] = None
+        self._self_play_scores: Dict[str, float] = {}
 
     def run(self) -> TournamentResults:
         """
@@ -98,6 +99,7 @@ class Tournament:
 
         # Track scores
         scores = {s.name: 0.0 for s in strategies}
+        self_play_scores: Dict[str, float] = {}
         match_results = []
 
         # Round-robin: each pair plays
@@ -129,7 +131,9 @@ class Tournament:
 
                 scores[strategies[i].name] += avg1
 
-                if i != j:  # Don't double-count self-play
+                if i == j:
+                    self_play_scores[strategies[i].name] = avg1
+                else:
                     match_results.append(MatchResult(
                         player1=strategies[i].name,
                         player2=strategies[j].name,
@@ -148,6 +152,7 @@ class Tournament:
             rankings=rankings
         )
 
+        self._self_play_scores = self_play_scores
         return self.results
 
     def get_payoff_matrix(self) -> np.ndarray:
@@ -164,6 +169,8 @@ class Tournament:
         matrix = np.zeros((n, n))
 
         name_to_idx = {name: i for i, name in enumerate(self.results.strategies)}
+        for name, score in self._self_play_scores.items():
+            matrix[name_to_idx[name], name_to_idx[name]] = score
 
         for match in self.results.match_results:
             i = name_to_idx[match.player1]
