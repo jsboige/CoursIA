@@ -2939,7 +2939,7 @@ def test_paths_clause_brace_scope_now_blocks():
     assert clc._path_matches_any(
         ["scripts/notebook_tools/twin_pairs.d/search-6-astar.yaml"], scope)
     assert not clc._path_matches_any(
-        ["scripts/notebook_tools/twin_pairs.d/app-20-sudokubenchmark.yaml"],
+        ["scripts/notebook_tools/twin_pairs.d/Search/Part3-Cas-pratiques/app-20-sudokubenchmark.yaml"],
         scope)
 
 

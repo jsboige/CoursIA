@@ -120,10 +120,12 @@ def _entries(repo: Path, registry_rel: str) -> list[tuple[str, dict[str, Any]]]:
     registry = repo / registry_rel
     if not registry.is_dir():
         return []
+    from twin_pairs_layout import discover_fiches  # noqa: E402
     found: list[tuple[str, dict[str, Any]]] = []
-    for yaml_path in sorted(registry.glob("*.yaml")):
-        if yaml_path.name.startswith("_"):
-            continue
+    # discover_fiches (#31742) : registre plat OU arborescence miroir, meme
+    # regle que `check_twin_alignment._entries`. La fiche est rendue par son
+    # chemin RELATIF au depot (le chemin reel change en disposition miroir).
+    for yaml_path in discover_fiches(registry):
         try:
             with yaml_path.open(encoding="utf-8") as handle:
                 data = yaml.safe_load(handle)
@@ -135,9 +137,10 @@ def _entries(repo: Path, registry_rel: str) -> list[tuple[str, dict[str, Any]]]:
             entries = [data]
         else:
             entries = []
+        rel = yaml_path.relative_to(repo).as_posix()
         for entry in entries:
             if isinstance(entry, dict):
-                found.append((yaml_path.name, entry))
+                found.append((rel, entry))
     return found
 
 
@@ -145,7 +148,7 @@ def families(repo: Path) -> list[dict[str, Any]]:
     """Toutes les familles declarees, avec leurs membres presents sur disque."""
     result: list[dict[str, Any]] = []
     for registry_rel, keys in REGISTRIES:
-        for name, entry in _entries(repo, registry_rel):
+        for fiche_rel, entry in _entries(repo, registry_rel):
             members: dict[str, str] = {}
             for key in keys:
                 rel = entry.get(key)
@@ -153,8 +156,9 @@ def families(repo: Path) -> list[dict[str, Any]]:
                     members[key] = rel
             if len(members) >= 2:
                 result.append({
-                    "famille": name,
+                    "famille": Path(fiche_rel).name,
                     "registre": registry_rel,
+                    "fiche": fiche_rel,
                     "membres": members,
                 })
     return result
@@ -171,8 +175,9 @@ def touched_families(repo: Path, base: str, head: str) -> list[dict[str, Any]]:
     touched: list[dict[str, Any]] = []
     for family in families(repo):
         members = set(family["membres"].values())
-        registry_file = f"{family['registre']}/{family['famille']}"
-        if members & changed or registry_file in changed:
+        # La fiche elle-meme changee (#31742) : chemin relatif reel, plat ou
+        # miroir — pas de chemin reconstruit.
+        if members & changed or family["fiche"] in changed:
             touched.append(family)
     return touched
 

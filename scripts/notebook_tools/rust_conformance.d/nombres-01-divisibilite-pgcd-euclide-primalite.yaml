@@ -19,7 +19,7 @@
 # divisions tentees par la factorisation d'un echantillon.
 #
 # Ce qu'il ne compare pas, et pourquoi (declare dans
-# `twin_pairs.d/nombres-01-divisibilite-pgcd-euclide-primalite.yaml`) :
+# `twin_pairs.d/SciencesCalcul/Mathematiques/Nombres/nombres-01-divisibilite-pgcd-euclide-primalite.yaml`) :
 #
 # - les temoins externes `sympy` n'existent pas cote Rust : la sortie de la
 #   cellule 27 n'a pas les lignes `sympy.isprime` / `sympy.factorint`, celle

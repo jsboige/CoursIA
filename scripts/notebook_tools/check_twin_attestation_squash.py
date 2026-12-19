@@ -124,6 +124,14 @@ SHA_KEYS = ("python", "csharp", "rust")
 
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
+#: Nom d'un fichier de journal d'attestation : ordinal (zero-pade `NNNN-...`,
+#: cle de tri du journal, #14911) suivi de la date `YYYY-MM-DD`. Les anciens
+#: journals a ordinal sur 2 chiffres (`01-2026-...`, `03-2026-...`) existent
+#: toujours dans le registre et doivent rester des journals : le motif accepte
+#: 2 a 4 chiffres. Sert a distinguer un journal d'un descripteur de paire au
+#: moment dederive le slug (#31742).
+_JOURNAL_NAME_RE = re.compile(r"^\d{2,4}-\d{4}-\d{2}-\d{2}-")
+
 
 class Unreadable(Exception):
     """La mesure n'a pas pu etre faite (erreur git, timeout, sortie vide)."""
@@ -193,10 +201,20 @@ def _touched_pairs(repo: Path, base: str, head: str) -> list[str]:
         parts = path.split("/")
         if parts[:3] != prefix:
             return None
-        if len(parts) >= 5:
-            return parts[3]
-        if len(parts) == 4 and parts[3].endswith(".yaml"):
-            return parts[3][: -len(".yaml")]
+        # Dispositions (#31742) : plat `<REGISTRY>/<slug>.yaml` +
+        # `<REGISTRY>/<slug>/<fichier>.yaml` ; miroir
+        # `<REGISTRY>/<fam>/<slug>.yaml` +
+        # `<REGISTRY>/<fam>/<slug>/<fichier>.yaml`, `fam` pouvant porter
+        # plusieurs niveaux. Le slug se lit depuis la FIN du chemin,
+        # independamment de la profondeur : un fichier `NNNN-...` est un
+        # journal (le slug est le dossier qui le contient), un `.yaml` sans
+        # ordinal est un descripteur de paire (le slug est son nom sans
+        # extension).
+        last = parts[-1]
+        if _JOURNAL_NAME_RE.match(last):
+            return parts[-2]
+        if last.endswith(".yaml"):
+            return last[: -len(".yaml")]
         return None
 
     for row in out.splitlines():
@@ -328,6 +346,31 @@ def _attested_shas(raw: str | None) -> dict[str, str]:
     return found
 
 
+def _pair_paths_in_tree(blobs: dict[str, str], pair: str) -> tuple[str | None, list[str]]:
+    """(descripteur, attestations triees) d'une paire dans un arbre git (#31742).
+
+    Meme regle que `twin_pairs_layout.discover_fiches`, appliquee aux chemins
+    de l'arbre : un descripteur est un `<slug>.yaml` dont le dossier parent
+    n'est PAS un dossier d'attestation (homonyme `<parent>.yaml` absent) ;
+    une attestation vit dans un dossier d'attestation porte le nom de la
+    paire. Plat comme miroir.
+    """
+    fiche: str | None = None
+    audits: list[str] = []
+    for path in blobs:
+        if not path.endswith(".yaml"):
+            continue
+        parts = path.split("/")
+        parent = "/".join(parts[:-1])
+        if parts[-1] == f"{pair}.yaml":
+            if f"{parent}.yaml" not in blobs:
+                fiche = path
+        elif len(parts) >= 2 and parts[-2] == pair \
+                and f"{parent}.yaml" in blobs:
+            audits.append(path)
+    return fiche, sorted(audits)
+
+
 def _attested_content_shas(raw: str | None) -> dict[str, str]:
     """Empreintes de contenu attestees (`content_<cote>_sha`), cote par cote.
 
@@ -416,16 +459,15 @@ def check(repo: Path, base: str, head: str) -> dict:
     # le tri lexicographique des noms est donc l'ordre chronologique.
     wanted: list[str] = []
     attestations: dict[str, str] = {}
+    descriptors: dict[str, str | None] = {}
     for pair in pairs:
-        prefix = f"{REGISTRY}/{pair}/"
-        names = sorted(
-            path for path in blobs
-            if path.startswith(prefix) and path.endswith(".yaml")
-        )
+        fiche, names = _pair_paths_in_tree(blobs, pair)
+        descriptors[pair] = fiche
         if names:
             attestations[pair] = names[-1]
             wanted.append(names[-1])
-        wanted.append(f"{REGISTRY}/{pair}.yaml")
+        if fiche:
+            wanted.append(fiche)
     contents = _cat_files(repo, tree, wanted)
 
     entries: list[dict] = []
@@ -433,18 +475,20 @@ def check(repo: Path, base: str, head: str) -> dict:
         entry = {"pair": pair, "verdict": "OK",
                  "attestation": attestations.get(pair), "details": [],
                  "diverged": [], "meta_only": []}
-        paths = _descriptor_paths(contents.get(f"{REGISTRY}/{pair}.yaml"))
+        descriptor = descriptors.get(pair)
+        paths = _descriptor_paths(contents.get(descriptor) if descriptor else None)
         if not paths:
             entry["verdict"] = "NODESC"
             entry["details"].append(
-                f"descripteur {REGISTRY}/{pair}.yaml illisible dans l'arbre de fusion"
+                f"descripteur {descriptor or REGISTRY + '/' + pair + '.yaml'} "
+                "illisible dans l'arbre de fusion"
             )
             entries.append(entry)
             continue
         attestation = attestations.get(pair)
         if not attestation:
             entry["verdict"] = "NODESC"
-            entry["details"].append(f"aucune attestation dans {REGISTRY}/{pair}/")
+            entry["details"].append(f"aucune attestation pour la paire {pair!r}")
             entries.append(entry)
             continue
         attested = _attested_shas(contents.get(attestation))

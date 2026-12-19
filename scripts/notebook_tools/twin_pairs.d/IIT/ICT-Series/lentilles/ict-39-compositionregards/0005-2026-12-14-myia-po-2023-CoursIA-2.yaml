@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: 81a392ec948441c706e8c1e9030f7f8c7b1ad073
+csharp_sha: 0eabf8fa3be897f9f8ef12fa3490e18dca817fcf
+content_python_sha: 4192fa2279b12938bb288e8eddeb6f37e8729d49dfa64571f9ad7a8813f3406f
+content_csharp_sha: 5e6b8bf19ce3a9a3d5303edbf35d148b943f8aa156d6e3a332cb03a57f48c695
+reason: 'Relecture complete des DEUX carnets de la paire (diff a0a162e7ec..HEAD lu
+  : seuls les commentaires/markdown pointant le registre ont bouge, chemin plat mis
+  a jour vers le chemin miroir twin_pairs.d/... ; aucune cellule de code ni sortie
+  modifiee ; cote Python inchange). Variation asymetrique = mise a jour des references
+  orphelines vers le miroir, pas une rupture de parite.'
+audit_kind: manual

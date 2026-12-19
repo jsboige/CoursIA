@@ -1,0 +1,15 @@
+date: '2026-12-16'
+by: myia-po-2023:CoursIA-2
+python_sha: 565caa9f650b9117ef0dc0a7541bd45bea0b2da6
+csharp_sha: 1727dff7e8de95100c5c1ae3a11de20e3092ef65
+content_python_sha: 05c9ff5856e4107a5ebdfa14169f2329b85ef85d55150b8c828c6383cc4e8173
+content_csharp_sha: bd8c3041348c714ddb5ba5e9771e9784b92f8eb492546ce7e1119dbfb96c6ad2
+reason: 'Re-seal de la tete de branche apres merge de main : #32298 (b31dc274d6) a
+  bouge les deux carnets (blobs 565caa9f / 1727dff7, contenus 05c9ff58 / bd8c3041).
+  La fiche 0078 de la branche (myia-po-2023:CoursIA-2, 2026-12-15) enregistrait l''etat
+  pre-#32298 (contenus a6d1385c / 066ca16e) ; l''organe lit l''ordinal max, d''ou
+  le DRIFT_INTRODUCED mesure par la CI. Les hashes courants sont ceux de la fiche
+  0077 de main (myia-po-2025:CoursIA, post-#31984) : le re-seal aligne la branche
+  sur une attestation deja validee sur main, aucune reparation de parite. Carnets
+  identiques entre branche et main (blobs verifies 565caa9f / 1727dff7 aux deux tetes).'
+audit_kind: manual

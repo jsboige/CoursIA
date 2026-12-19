@@ -193,7 +193,6 @@ TIER_TERMINAL = pr_path_collisions_detect.TIER_TERMINAL
 MERGED_STATE = pr_path_collisions_detect.MERGED_STATE
 TERMINAL_MIN_OVERLAP_RATIO = pr_path_collisions_detect.TERMINAL_MIN_OVERLAP_RATIO
 EXCLUDED_EXACT_PATHS = pr_path_collisions_detect.EXCLUDED_EXACT_PATHS
-EXCLUDED_PATH_RES = pr_path_collisions_detect.EXCLUDED_PATH_RES
 _CITES_RE = pr_path_collisions_detect._CITES_RE
 _is_signal_path = pr_path_collisions_detect._is_signal_path
 PathCollision = pr_path_collisions_detect.PathCollision
@@ -735,7 +734,7 @@ def _self_test() -> int:
     artifacts = detect_path_collisions([
         PrRow(number=900020, title="a", paths=(
             "COURSE_CATALOG.generated.json", "COURSE_CATALOG.generated.md",
-            "scripts/notebook_tools/twin_pairs.d/app-1-nqueens.yaml")),
+            "scripts/notebook_tools/twin_pairs.d/Search/Part3-Cas-pratiques/app-1-nqueens.yaml")),
         PrRow(number=900021, title="b", paths=(
             "COURSE_CATALOG.generated.json",
             "scripts/notebook_tools/twin_pairs.d/app-2-pct.yaml")),
@@ -747,9 +746,9 @@ def _self_test() -> int:
     # (every --update attestation of a pair touches it: structural overlap).
     pair_level_only = detect_path_collisions([
         PrRow(number=900022, title="a", paths=(
-            "scripts/notebook_tools/twin_pairs.d/gametheory-11-bayesiangames.yaml",)),
+            "scripts/notebook_tools/twin_pairs.d/GameTheory/gametheory-11-bayesiangames.yaml",)),
         PrRow(number=900023, title="b", paths=(
-            "scripts/notebook_tools/twin_pairs.d/gametheory-11-bayesiangames.yaml",)),
+            "scripts/notebook_tools/twin_pairs.d/GameTheory/gametheory-11-bayesiangames.yaml",)),
     ])
     check("twin pair-level file overlap produces no collision",
           pair_level_only.n_collisions == 0)

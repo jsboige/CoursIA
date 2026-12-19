@@ -153,11 +153,11 @@ def load_registry(path: Path) -> list:
         raise SystemExit("Erreur : PyYAML requis (pip install pyyaml).")
     if not path.exists():
         raise SystemExit(f"Erreur : registre introuvable : {path}")
+    from twin_pairs_layout import discover_fiches  # noqa: E402
     entries: list = []
     if path.is_dir():
-        for f in sorted(path.glob("*.yaml")):
-            if f.name.startswith("_"):
-                continue
+        # discover_fiches (#31742) : plat ou arborescence miroir, meme regle.
+        for f in discover_fiches(path):
             data = yaml.safe_load(f.read_text(encoding="utf-8"))
             items = data if isinstance(data, list) else [data]
             for item in items:
@@ -176,12 +176,23 @@ def load_registry(path: Path) -> list:
 
 
 def _load_audits_from_files(registry_dir: Path, slug: str) -> list:
-    """Reconstruit `audits:` depuis le sous-repertoire `<slug>/` (cf #14911)."""
-    d = registry_dir / slug
-    if not d.is_dir():
-        return []
+    """Reconstruit `audits:` depuis les dossiers d'attestation de la paire
+    (cf #14911). Disposition (#31742) : le dossier adjacent au descripteur,
+    plat ou miroir, plus la forme plate pendant la transition."""
+    from twin_pairs_layout import audit_dirs_for, AUDIT_NAME_RE  # noqa: E402
     audits = []
-    for f in sorted(d.glob("*.yaml")):
+    seen: set[Path] = set()
+    files: list[Path] = []
+    for d in audit_dirs_for(registry_dir, slug):
+        if not d.is_dir():
+            continue
+        for f in d.glob("*.yaml"):
+            if not AUDIT_NAME_RE.match(f.name):
+                continue
+            if f not in seen:
+                seen.add(f)
+                files.append(f)
+    for f in sorted(files, key=lambda p: (p.name, p.as_posix())):
         data = yaml.safe_load(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)

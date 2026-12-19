@@ -54,11 +54,15 @@ TERMINAL_MIN_OVERLAP_RATIO = detect.TERMINAL_MIN_OVERLAP_RATIO
 CATALOGUE_JSON = "COURSE_CATALOG.generated.json"
 CATALOGUE_MD = "COURSE_CATALOG.generated.md"
 # Le yaml de NIVEAU PAIRE du registre des jumeaux : recouvrement structurel.
-PAIRE_JUMEAU = "scripts/notebook_tools/twin_pairs.d/gametheory-11-bayesiangames.yaml"
+# Le registre est mire en sous-dossiers par serie (#31742) : la fixture suit.
+PAIRE_JUMEAU = (
+    "scripts/notebook_tools/twin_pairs.d/GameTheory/"
+    "gametheory-11-bayesiangames.yaml"
+)
 # Le JOURNAL par entrée, un niveau plus bas : c'est du SIGNAL (#23515/#23520).
 JOURNAL_ENTREE = (
-    "scripts/notebook_tools/twin_pairs.d/gametheory-11-bayesiangames/"
-    "0020-2026-10-29-myia-po-2023-CoursIA-2.yaml"
+    "scripts/notebook_tools/twin_pairs.d/GameTheory/"
+    "gametheory-11-bayesiangames/0020-2026-10-29-myia-po-2023-CoursIA-2.yaml"
 )
 
 

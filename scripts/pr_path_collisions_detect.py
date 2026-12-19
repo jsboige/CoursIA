@@ -106,19 +106,24 @@ TERMINAL_MIN_OVERLAP_RATIO = 0.5
 
 # Artefacts générés, à recouvrement structurel permanent et signal nul
 # (#13615 : une garde qui rapporte tout ne rapporte rien). Le yaml de NIVEAU
-# PAIRE du registre des jumeaux (un segment de chemin sous twin_pairs.d/) en
-# est un : chaque attestation --update d'une paire le touche. Les fichiers de
-# JOURNAL par entrée, un niveau plus bas, sont du SIGNAL et non du bruit --
-# deux PRs ouvertes partageant un seul NNNN-<lane>.yaml, c'est exactement la
-# remédiation de doublon que cet organe existe pour signaler (mesuré :
-# #23515/#23520, 2026-10-30, angle mort de l'exclusion blanket précédente).
+# PAIRE du registre des jumeaux en est un : chaque attestation --update d'une
+# paire le touche. Il vit désormais à TOUTE profondeur -- plate `<pair>.yaml`
+# (un segment) ou miroir `<famille>/<pair>.yaml` (#31742). Les fichiers de
+# JOURNAL par entrée sont du SIGNAL et non du bruit -- deux PRs ouvertes
+# partageant un seul NNNN-<lane>.yaml, c'est exactement la remédiation de
+# doublon que cet organe existe pour signaler (mesuré : #23515/#23520,
+# 2026-10-30, angle mort de l'exclusion blanket précédente). Le journal se
+# reconnaît à son ordinal `NNNN-` complété de zéros, pas à sa profondeur.
 EXCLUDED_EXACT_PATHS = frozenset({
     "COURSE_CATALOG.generated.json",
     "COURSE_CATALOG.generated.md",
 })
-EXCLUDED_PATH_RES = (
-    re.compile(r"^scripts/notebook_tools/twin_pairs\.d/[^/]+\.yaml$"),
-)
+_TWIN_FICHE_RE = re.compile(r"^scripts/notebook_tools/twin_pairs\.d/(?:[^/]+/)*[^/]+\.yaml$")
+_TWIN_JOURNAL_RE = re.compile(r"/\d{4}-[^/]+\.yaml$")
+
+
+def _is_excluded_twin_fiche(path: str) -> bool:
+    return bool(_TWIN_FICHE_RE.match(path)) and not _TWIN_JOURNAL_RE.search(path)
 
 # Mots-clés de corps citant une issue (le titre porte déjà le `#N` nu par
 # convention `fix(scope,#N): ...` ; les corps exigent le mot-clé pour ne
@@ -133,7 +138,7 @@ def _is_signal_path(path: str) -> bool:
     """False pour les artefacts générés dont le partage ne porte aucune info."""
     if path in EXCLUDED_EXACT_PATHS:
         return False
-    return not any(rx.match(path) for rx in EXCLUDED_PATH_RES)
+    return not _is_excluded_twin_fiche(path)
 
 
 @dataclass(frozen=True)

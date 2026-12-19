@@ -24,7 +24,7 @@
 # le `sh:message` d'une forme que sur la contrainte qui le porte : une forme
 # `sh:or` rend `OR not satisfied`, et une contrainte sans message rend le
 # message par defaut du moteur (`MinCount(1) not satisfied`). Ces ecarts sont
-# declares dans `twin_pairs.d/sw-8-shacl.yaml`.
+# declares dans `twin_pairs.d/SymbolicAI/SemanticWeb/sw-8-shacl.yaml`.
 - name: "SW-08 SHACL"
   family: SemanticWeb
   python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb

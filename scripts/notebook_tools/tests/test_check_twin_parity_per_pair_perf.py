@@ -11,14 +11,19 @@ recoit l'ensemble des noms selectionnes et ne fait `git show` que les fichiers
 des paires visees **et leurs fichiers d'audit**. `names=None` (mode plein, sans
 selecteur) ne filtre rien.
 
-Ces tests pinnent la garantie en **comptant les appels `git show`**, DECOMPOSES
-en lectures de fichiers de **paire** (profondeur 1 sous le registre) et de
-fichiers d'**audit** (profondeur 2, forme file-per-audit #14911) :
+Ces tests pinnent la garantie en **comptant les lectures de fichiers du
+base-ref**, DECOMPOSEES en fichiers de **paire** (profondeur 1 sous le registre)
+et de **fichiers d'audit** (profondeur 2, forme file-per-audit #14911) :
 
   - avec `--pair`, seule la paire visee est lue (1 fichier de registre) + TOUS
     ses fichiers d'audit — le compte est EXACT, pas un plafond arbitraire ;
   - sans selecteur, le mode plein du gate CI reste integral : 1 lecture par
     fichier de registre + 1 par fichier d'audit, pour TOUTES les paires.
+
+Depuis le remede B (#31742), ces lectures passent par UN `git cat-file
+--batch` (un fork au lieu de N `git show`) : le comptage decompose les lignes
+du stdin du batch avec le meme critere de profondeur. La garantie pinnee — le
+nombre de fichiers LUS est exact — est inchangee ; seul le mecanisme change.
 
 La fixture porte des audits (une version antérieure du test en etait depourvue
 : la borne `<= 3` ne mesurait que le cas sans audit et son commentaire « au
@@ -153,26 +158,44 @@ def _build_repo(tmp_path: Path, n: int,
 
 
 def _counting_run_git(monkeypatch, reg_rel: str) -> dict:
-    """Monkeypatch `_run_git` pour compter les `git show` du base-ref,
-    DECOMPOSES en lectures de fichiers de PAIRE (profondeur 1 sous le registre)
-    et d'AUDITS (profondeur 2) — la decomposition qui evite de masquer le cas
-    avec audits derriere une borne arbitraire. `reg_rel` est le chemin du
-    registre relatif a la racine du depot (`twin_pairs.d`)."""
+    """Monkeypatch `_run_git` pour compter les LECTURES de fichiers du base-ref,
+    DECOMPOSES en fichiers de PAIRE (profondeur 1 sous le registre) et d'AUDITS
+    (profondeur 2) — la decomposition qui evite de masquer le cas avec audits
+    derriere une borne arbitraire. `reg_rel` est le chemin du registre relatif
+    a la racine du depot (`twin_pairs.d`).
+
+    Depuis le remede B (#31742), la lecture du registre se fait en UN
+    `git cat-file --batch` : le comptage decompose les lignes de son stdin
+    (`<ref>:<path>`) avec le meme critere de profondeur. La garantie pinnee est
+    inchangee — le NOMBRE DE FICHIERS LUS au base-ref est exact — seul le
+    mecanisme (un batch vs N `git show`) change. Le branch `git show` est
+    conserve : il compte toujours les lectures residuelles sous le registre
+    (repli legacy mono-fichier, par exemple)."""
     counts = {"pair": 0, "audit": 0, "other": 0, "cat-file": 0}
     prefix = reg_rel.rstrip("/") + "/"
     real = ctp._run_git
 
+    def _compter_chemin(path: str) -> None:
+        if path.startswith(prefix):
+            segs = [s for s in path[len(prefix):].split("/") if s]
+            counts[{1: "pair", 2: "audit"}.get(len(segs), "other")] += 1
+        else:
+            counts["other"] += 1
+
     def wrapper(args, **kwargs):
         if len(args) >= 3 and args[1] == "show":
             spec = args[2]
-            path = spec.split(":", 1)[1] if ":" in spec else spec
-            if path.startswith(prefix):
-                segs = [s for s in path[len(prefix):].split("/") if s]
-                counts[{1: "pair", 2: "audit"}.get(len(segs), "other")] += 1
-            else:
-                counts["other"] += 1
+            _compter_chemin(spec.split(":", 1)[1] if ":" in spec else spec)
         elif len(args) >= 2 and args[1] == "cat-file":
             counts["cat-file"] += 1
+            if "--batch" in args:
+                inp = kwargs.get("input_data")
+                if inp:
+                    texte = (inp.decode("utf-8", errors="replace")
+                             if isinstance(inp, bytes) else inp)
+                    for ligne in texte.splitlines():
+                        _compter_chemin(ligne.split(":", 1)[1]
+                                        if ":" in ligne else ligne)
         return real(args, **kwargs)
 
     monkeypatch.setattr(ctp, "_run_git", wrapper)
@@ -183,11 +206,11 @@ def _counting_run_git(monkeypatch, reg_rel: str) -> dict:
 
 
 def test_per_pair_selector_reads_only_target_at_base(tmp_path, monkeypatch):
-    """`--per-pair --base HEAD --pair <nom>` ne fait `git show` au base-ref que
-    le fichier de registre de la paire visee + TOUS ses fichiers d'audit, pas
-    les N fichiers du registre. Rougit si le chargement redevient integral
-    (#21972). Le compte est EXACT (1 lecture de paire + K lectures d'audit),
-    pas un plafond arbitraire : le chargeur lit TOUS les audits de la paire."""
+    """`--per-pair --base HEAD --pair <nom>` ne lit au base-ref que le fichier
+    de registre de la paire visee + TOUS ses fichiers d'audit, pas les N
+    fichiers du registre. Rougit si le chargement redevient integral (#21972).
+    Le compte est EXACT (1 lecture de paire + K lectures d'audit), pas un
+    plafond arbitraire : le chargeur lit TOUS les audits de la paire."""
     n = 12
     k = 5  # fichiers d'audit de la paire ciblee
     repo, pairs_dir = _build_repo(tmp_path, n, audits={"Pair-00": k})
@@ -222,9 +245,9 @@ def test_per_pair_no_selector_still_reads_all(tmp_path, monkeypatch):
     """`--per-pair --base HEAD` (sans selecteur) charge au base-ref TOUS les
     fichiers de registre + TOUS les fichiers d'audit : le filtre #21972 ne doit
     PAS degrader le mode plein (acceptance : le verdict du mode plein est
-    identique avant/apres). La decomposition paire/audit est EXACTE : 1 `git
-    show` par fichier de registre + 1 par fichier d'audit, pour TOUTES les
-    paires (pas un seuil lache qui laisserait passer une lecture en moins)."""
+    identique avant/apres). La decomposition paire/audit est EXACTE : 1 lecture
+    par fichier de registre + 1 par fichier d'audit, pour TOUTES les paires
+    (pas un seuil lache qui laisserait passer une lecture en moins)."""
     n = 12
     per = 2  # fichiers d'audit par paire
     audits = {f"Pair-{i:02d}": per for i in range(n)}

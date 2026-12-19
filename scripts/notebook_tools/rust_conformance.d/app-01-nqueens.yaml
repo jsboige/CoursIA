@@ -22,7 +22,7 @@
 #     de min-conflicts et les nœuds des tailles achevées des deux côtés le sont ;
 #   - cellule 60, colonnes « gain » : rapports de temps, machine-dépendants.
 # Le carnet C# n'est pas membre de ce registre : sa parité avec le Python est
-# tenue par twin_pairs.d/app-1-nqueens.yaml.
+# tenue par twin_pairs.d/Search/Part3-Cas-pratiques/app-1-nqueens.yaml.
 - name: App-01-NQueens
   family: Search/Part3-Cas-pratiques
   python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-Python.ipynb

@@ -1,0 +1,14 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA-2
+python_sha: 565caa9f650b9117ef0dc0a7541bd45bea0b2da6
+csharp_sha: fb0faeb6523e7cbd01ac180048135b75eebe15da
+content_python_sha: 05c9ff5856e4107a5ebdfa14169f2329b85ef85d55150b8c828c6383cc4e8173
+content_csharp_sha: 6d71cc9c0977168fa86fe11badd8ee6cea714754523c2ad745078ea5f7c530a0
+reason: 'Re-seal de la tete de branche : la fiche 0081 (2026-12-16) enregistrait le
+  C# 1727dff7 (etat post-#32298, b31dc274d6). Main a depuis bouge le C# vers fb0faeb6
+  via #32302 (e6cbac7f23, perte Paperclip, bornes exactes) ; la fiche main 0080 (myia-po-2025:CoursIA,
+  2026-12-16) atteste deja fb0faeb6 / contenu 6d71cc9c. La branche a fusionne main
+  (95b7784) : les carnets sont ceux de main (blobs verifies fb0faeb6 / 565caa9f a
+  e9dd7d46 et 95b7784). Le re-seal aligne la branche sur l''etat deja atteste sur
+  main ; cote Python inchange (565caa9f). Aucune reparation de parite.'
+audit_kind: manual

@@ -9,7 +9,7 @@
 # allocation de taches. Seules les durees (`0.000s`, colonne temps(ms)) sont
 # exclues du motif : elles ne sont pas comparables d'un langage a l'autre.
 #
-# Cote C# : jumeau declare dans twin_pairs.d/csp-9-distributed.yaml, non
+# Cote C# : jumeau declare dans twin_pairs.d/Search/Part2-CSP/csp-9-distributed.yaml, non
 # mesure dans ce pli (parite semantic Python/C# attestee par ailleurs ; le C#
 # n'a pas la section exercices 1b-4c et ses flux aleatoires different).
 # Les figures (cellules 13, 37, 51 : matplotlib cote Python, SVG emis par

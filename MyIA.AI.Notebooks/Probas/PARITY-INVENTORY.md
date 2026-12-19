@@ -157,7 +157,7 @@ jamais de composite renommage + contenu.
 >   `Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb` (ajouté le 2026-11-22, #27229) a
 >   retiré sa prémisse au retrait du suffixe `-CSharp` : les deux carnets forment la paire
 >   enregistrée `Probas-7b TrueSkill Formules Fermees`
->   (`twin_pairs.d/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
+>   (`twin_pairs.d/Probas/Infer/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
 >   **compagnon déclaré de la paire `Probas-7 TrueSkill`** — et non une extension
 >   unilatérale.
 > - **D — `01b`** : `Infer-01b-Premiers-Modeles` reste une **extension unilatérale C#,
