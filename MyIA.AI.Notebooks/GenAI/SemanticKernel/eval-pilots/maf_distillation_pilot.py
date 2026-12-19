@@ -3,7 +3,7 @@
 Deuxieme replique du pilote identique dans les trois moteurs. Ce qui ne change
 PAS par rapport a P1 (replica SK, `sk_distillation_pilot.py`) :
 - la charge : la fixture figee `distill_charge_fixture.md` (cellules 0..8 de
-  01-SemanticKernel-Intro.ipynb, tete 8e9eaaaa0) — byte-stable entre moteurs ;
+  SemanticKernel-01-Intro-Python.ipynb, tete 8e9eaaaa0) — byte-stable entre moteurs ;
 - les trois roles et leurs instructions : producteur (<= 120 mots), critique a
   verdict impose (`VERDICT: ACCEPTE|REVISION:`), arbitre (`DECISION:`) ;
 - la politique de tour : producteur -> critique -> [revision -> producteur ->

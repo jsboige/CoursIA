@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: bf4df1e1693b4dacaf82e575f5510ababfd80dbb
+csharp_sha: 46982568d3ee8abefba00446728439cd654f2f48
+content_python_sha: d12b0cf840c5fdb957d03d46e39a6798bf320ddb5b637a84297df042b598ce7f
+content_csharp_sha: 3c8ff910271527d80d3e9c8048c3042232bbd4598c57add6bb08665662ca198c
+reason: 'Relu le 2026-12-17 (revue NanoClaw P3-1, PR #32628) : cellule 17 cote C#
+  modifiee (libelle Verdict retire, en-tete de tableau sans renvoi #10459), markdown
+  seule, aucune cellule de code, sortie ou metadonnee changee. Jumeau Python inchange.'
+audit_kind: manual
