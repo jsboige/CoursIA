@@ -396,3 +396,42 @@ def test_semantic_conflict_is_red_only_on_the_merged_tree(tmp_path):
     assert _git(repo, "rev-parse", "pr") == pr_tip
     assert merged.worktree_left is None and alone.worktree_left is None
     assert "wt2" not in _git(repo, "worktree", "list")
+
+
+# --- #22938 : le cout par PR doit etre DECOMPOSE, pas un total ---------------
+#
+# Le debit de `merge_ready` est le goulot mesure du depot : une passe
+# n'evalue que quelques PRs parce que chaque evaluation coute plusieurs
+# minutes. Tant que l'organe ne rend qu'un total, on ne sait pas quel poste
+# domine -- et toute reduction de cout est alors une SUPPOSITION.
+
+
+def test_le_verdict_porte_la_duree_de_chaque_etape(tmp_path):
+    v = _check(FakeRunner(), tmp_path)
+    assert set(v.steps_s) >= {"merge_tree", "commit_tree", "worktree", "pytest"}
+    assert all(isinstance(d, float) and d >= 0 for d in v.steps_s.values())
+
+
+def test_le_fetch_est_horodate_quand_un_numero_de_pr_est_donne(tmp_path):
+    v = _check(FakeRunner(), tmp_path, pr=42)
+    assert "fetch" in v.steps_s
+
+
+def test_le_verdict_porte_le_nombre_de_workers_reellement_demande(tmp_path):
+    wt = _worktree_with(tmp_path, "t/test_a.py")
+    v = pc.check(FakeRunner(), tmp_path, base="base", head="head", worktree=wt,
+                 tests=("t/test_a.py",), workers=8, timeout_s=5)
+    assert v.workers == 8
+
+
+def test_le_nombre_de_workers_par_defaut_est_borne_par_la_machine(monkeypatch):
+    # 32 coeurs (le poste qui porte `merge_ready`) -> 8 workers ;
+    # un poste plus petit ne descend JAMAIS sous le 4 d'aujourd'hui.
+    monkeypatch.setattr(pc.os, "cpu_count", lambda: 32)
+    assert pc._default_workers() == 8
+    monkeypatch.setattr(pc.os, "cpu_count", lambda: 8)
+    assert pc._default_workers() == 4
+    monkeypatch.setattr(pc.os, "cpu_count", lambda: 4)
+    assert pc._default_workers() == 4
+    monkeypatch.setattr(pc.os, "cpu_count", lambda: None)
+    assert pc._default_workers() == 4
