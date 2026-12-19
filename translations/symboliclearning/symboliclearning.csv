@@ -1,7 +1,7 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-01,markdown,fr,4046b9072a4655cb,"# SL-10 --- Apprentissage Actif d'Automates (L* d'Angluin)
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-01,markdown,fr,63023ab0bc858032,"# SL-10 --- Apprentissage Actif d'Automates (L* d'Angluin)
 
-**Navigation** : [Index](./README.md) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb) | [Version C#](SL-10-ActiveAutomataLearning-CSharp.ipynb)
+**Navigation** : [Index](./README.md) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb) | [Version C#](SL-10-ActiveAutomataLearning-CSharp.ipynb) | [Version Rust](SL-10-ActiveAutomataLearning-Rust.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -40,7 +40,7 @@ probabiliste. Deux **annexes** facultatives en fin de carnet :
   des automates (LL(k), régularité, hiérarchies).
 
 **Déjà à l'aise avec DFA et table d'observation ?** Sauter directement à la
-section 8.",,,,,,,,4046b9072a4655cb,,,,,,,,,,,,,,,
+section 8.",,,,,,,,63023ab0bc858032,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-02,markdown,fr,2cccd5f8f5354d58,"***
 
 ## 1. Du passif a l'actif : le modèle MAT
@@ -1294,7 +1294,7 @@ Elle fait partie integrante de la presentation attendue.
 | **Ex. 3 (prefixes vs suffixes)** | Exhibez le pire cas : une famille de langages ou les contre-exemples sont longs et ou la variante prefixes fait exploser $\vert S\vert $. La variante de Rivest-Schapire n'ajoute qu'UN suffixe trouve par dichotomie sur le contre-exemple : quel est son cout en MQ et pourquoi est-ce le bon compromis ? |
 | **Ex. 4 (oracle bruite)** | Peut-on reparer L* par vote majoritaire (poser chaque MQ 2k+1 fois) ? Calculez le surcout en requêtes et la probabilite residuelle d'erreur ; comparez avec la degradation *graduelle* d'un classifieur statistique sous le même bruit. Que conclure sur le contrat exactitude-contre-robustesse du symbolique ? |
 ",,,,,,,,e12a0bd8b488de68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-30,markdown,fr,1aaf99c1d92bb151,"***
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-30,markdown,fr,19089fc220dbf2d0,"***
 
 ## Ressources
 
@@ -1307,8 +1307,8 @@ MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python
 
 ***
 
-**Retour** : [Index SymbolicLearning](./README.md) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb)
-",,,,,,,,1aaf99c1d92bb151,,,,,,,,,,,,,,,
+**Retour** : [Index SymbolicLearning](./README.md) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb) | [Version Rust](SL-10-ActiveAutomataLearning-Rust.ipynb)
+",,,,,,,,19089fc220dbf2d0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,1074edf7,markdown,fr,e14ead80fbc4e78f,"# SL-10 --- Apprentissage Actif d'Automates (L* d'Angluin) --- twin C# .NET
 
 **Navigation** : [Index](./README.md) | [twin Python](SL-10-ActiveAutomataLearning-Python.ipynb) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb)
@@ -16392,7 +16392,7 @@ La référence externe d'AIMA, initialisée comme dans le jumeau, rend une hypot
 Les cinq lignes `D1` à `D5` énumèrent les disjonctions trouvées, et le bilan `12/12` affirme que
 cette hypothèse disjonctive classe parfaitement les douze exemples : la limite observée en section
 5 est bien celle de la représentation conjonctive, pas un défaut des algorithmes écrits à la main.",,,,,,,,07e1cb107c8c29b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,6b0e8fee,markdown,fr,7b23666d638cdcb4,"# SL-01 - Apprentissage Logique : CBH Search et Version Space
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,6b0e8fee,markdown,fr,6014d144f2963cd6,"# SL-01 - Apprentissage Logique : CBH Search et Version Space
 
 **Navigation** : [Index](./README.md) | [Twin C#](SL-01-LogicalLearning-CSharp.ipynb) | [EBL & RBL >>](SL-02-KnowledgeBasedLearning-Python.ipynb) | [Version Lean](SL-01b-LogicalLearning-Lean.ipynb)
 
@@ -16409,13 +16409,8 @@ A la fin de ce notebook, vous saurez :
 ### Prerequis
 - Python 3.10+
 - Connaissances basiques en logique propositionnelle et predicats
-- Notions de generalisation / specialisation en apprentissage
 
-### Duree estimee : 50 minutes
-
-### References
-- Russell & Norvig, *Artificial Intelligence: A Modern Approach*, 3e ed., Chapitre 19.1
-- Tom Mitchell, *Machine Learning*, Chapitre 2 (Concept Learning)",,,,,,,,7b23666d638cdcb4,,,,,,,,,,,,,,,
+### Duree estimee : 50 minutes",,,,,,,,6014d144f2963cd6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,2b4d29e4,markdown,fr,9e7eee651515dab6,"***
 
 ## 1. Le problème restaurant (AIMA)
@@ -17260,7 +17255,7 @@ L'evolution du Version Space suit un schema previsible :
 - Si `|G|` et `|S|` restent petits : l'espace est bien contraint
 - Si `|G|` explose : trop d'hypotheses générales possibles (besoin de plus d'exemples negatifs)
 - Si le VS devient vide : les données sont bruitees ou l'hypothese n'est pas representable en conjonction pure",,,,,,,,41ab98dd87c21560,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,f98934d2,markdown,fr,e9361ba481ae6bf5,"***
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,f98934d2,markdown,fr,b7d86c9071058801,"***
 
 ## 8. Limites du Version Space conjonctif
 
@@ -17268,14 +17263,14 @@ Les sections 4 et 5 ont travaille sur une representation **conjonctive** des hyp
 Cette section recense ses limites en distinguant deux natures :
 
 - des limites **fondamentales**, partagees par CBH et le Version Space, qui ont reellement
-  motive le passage a d'autres familles de modèles (8.1, 8.3, 8.4 ci-dessous) ;
+  motive le passage a d'autres familles de modèles (8.1 ci-dessous) ;
 - une limite de **representation** --- l'impossibilite des disjonctions (8.2) --- qui n'est
   *pas* une impasse : elle se leve en enrichissant le langage d'hypotheses, ce que fait déjà
   l'opération `add_or` introduite en section 3 et exercee en section 9.
 
 ### 8.1 Sensibilite au bruit
 
-Un seul exemple mal etiquete peut vider le Version Space completement.",,,,,,,,e9361ba481ae6bf5,,,,,,,,,,,,,,,
+Un seul exemple mal etiquete peut vider le Version Space completement.",,,,,,,,b7d86c9071058801,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb,0ff352e0,code,fr,c2b5bf45ab8c8ea6,"# Demonstration : ajout d'un exemple bruite
 noisy_examples = EXAMPLES.copy()
 
@@ -31160,3 +31155,4120 @@ MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Pyt
 
 **Verdict honnête de l'étude** (coloration 60 sommets, DEG=3, run déterministe ; seconde famille couverture 40 ensembles × 30 éléments) : la conjecture apprise **aide dans les deux familles** — massivement à l'unité (−62 % médian), modérément en bloc (−18,4 % et −15,9 %) — et le plongeon paie même conflictuel. La boucle **conjecture → réfutation → réparation** est exécutée de bout en bout (conflits ramenés à zéro, re-solve ; le hint réparé conserve le gain en coloration et en perd une part en couverture) : le geste de l'oracle n'est pas neutre, il dépend de la **nature du défaut** — contrainte ajoutée à tort contre nécessité oubliée. Le résultat qui structure la doctrine n'est donc pas « le plongeon dégrade » (lecture que Frontieres-10 attribue à un artefact de parallélisme) mais **« l'empilement dilue »** : le signal vit dans une conjecture isolée bien choisie, et le rôle de l'oracle est de réfuter et réparer le reste. C'est exactement la morale neuro-symbolique de la série : l'apprenant propose, le vérificateur dispose.",,,,,,,,dff866294b313e1d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb,735d54c9,markdown,fr,b739e16c73e78569,"**Bibliographie** : Nair et al. 2021, *Solving Mixed Integer Programs Using Neural Networks* — au gisement partagé (`Bibliographie IA/Search/`). Le benchmark agrégé et les familles d'instances : [Frontieres-10 (série Search)](../../Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb). La frontière anti-duplication et le suivi : issue #17605.",,,,,,,,b739e16c73e78569,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-000,markdown,fr,34f3ac3c47b35e9f,"# SL-10 --- Apprentissage Actif d'Automates (L* d'Angluin) --- twin Rust
+
+**Navigation** : [Index](./README.md) | [twin Python](SL-10-ActiveAutomataLearning-Python.ipynb) | [twin C#](SL-10-ActiveAutomataLearning-CSharp.ipynb) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb)
+
+## Objectifs d'apprentissage
+
+A la fin de ce notebook, vous saurez :
+1. Distinguer apprentissage **passif** (exemples imposes, SL-01) et **actif** (l'apprenant pose des questions)
+2. Formaliser le modèle **MAT** (Minimally Adequate Teacher) : requêtes d'appartenance et d'equivalence
+3. Implementer la **table d'observation** d'Angluin (fermeture, consistance)
+4. Derouler l'algorithme **L*** complet et apprendre un DFA inconnu
+5. Relier la garantie de **minimalite** au theoreme de Myhill-Nerode
+6. Mesurer ce qui se passe quand l'oracle d'equivalence devient **approximatif** (echantillonnage, PAC)
+
+### Prerequis
+- SL-01 (espaces d'hypotheses, apprentissage passif)
+- Notions d'automates finis déterministes (rappel complet en section 1)
+- Rust std seul : aucune dépendance externe dans ce notebook (noyau evcxr, 0 crate)
+
+### Duree estimee : 60 minutes
+
+### Comment lire ce carnet
+
+L'histoire en **neuf sections** : on part d'un DFA que l'apprenant ne voit pas
+(sections 1-2), on lui construit l'outil qui le devine — la table d'observation
+et sa conjecture (sections 3-4) — on déroule l'algorithme **L*** complet et on
+mesure ce qu'il garantit, puis ce qui le fragilise face au bruit (sections 5-6).
+La section **7** fait pratiquer sur quatre exercices. La section **8** est le
+payoff du carnet : le même automate exact se réécrit en chaîne probabiliste —
+l'algorithme *forward* implémenté ici en Rust — quand l'oracle devient bruite,
+avec l'agrégation de preuves. La section **9** conclut.
+
+**Le fil à suivre** : exactitude → fragilité au bruit → pont vers le
+probabiliste. Deux **annexes** facultatives en fin de carnet :
+
+- **Annexe A — Postérité : le model learning** : les descendants industriels de
+  L* (LearnLib, rétro-ingénierie de protocoles, LLM comme professeur) ;
+- **Annexe B — Hommage à Richard Stearns** : le contexte historique de la théorie
+  des automates (LL(k), régularité, hiérarchies).
+
+**Déjà à l'aise avec DFA et table d'observation ?** Sauter directement à la
+section 8.",,,,,,,,34f3ac3c47b35e9f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-001,markdown,fr,2cccd5f8f5354d58,"***
+
+## 1. Du passif a l'actif : le modèle MAT
+
+Tous les algorithmes de la serie jusqu'ici sont **passifs** : l'apprenant recoit un
+jeu d'exemples qu'il n'a pas choisi (les 12 restaurants de SL-01, les triples du KG
+de SL-08) et doit s'en contenter. Or certains concepts sont *exponentiellement* plus
+faciles a apprendre si l'apprenant peut **poser des questions**.
+
+Dana Angluin (1987) formalise cela avec le **MAT** (*Minimally Adequate Teacher*),
+un professeur qui repond a exactement deux types de requêtes :
+
+| Requête | Question | Reponse |
+|---------|----------|---------|
+| **Appartenance** (MQ) | « le mot $w$ est-il dans le langage cible $L$ ? » | Oui / Non |
+| **Equivalence** (EQ) | « mon hypothese $H$ est-elle exactement $L$ ? » | Oui, ou un **contre-exemple** $w \in H \triangle L$ |
+
+La cible est ici un **langage regulier** : un ensemble de mots reconnu par un
+**automate fini déterministe** (DFA). C'est un objet pleinement symbolique --- etats,
+transitions, etats acceptants --- et le theoreme central d'Angluin est remarquable :
+
+> **Theoreme (Angluin 1987).** L* apprend le DFA minimal de tout langage regulier
+> avec un nombre de requêtes **polynomial** en le nombre d'etats $n$ du DFA minimal
+> et la longueur $m$ du plus long contre-exemple.
+
+A titre de comparaison, apprendre un DFA *passivement* (trouver le plus petit DFA
+consistant avec un echantillon donne) est **NP-difficile** (Gold 1978). Le droit de
+poser des questions change la classe de complexite du problème.
+
+Commencons par la cible : un DFA jouet que L* devra decouvrir *sans jamais regarder
+sa structure*, uniquement en l'interrogeant.",,,,,,,,2cccd5f8f5354d58,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-002,code,fr,7e5a040d88006794,"// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+// Etats : (pair, pair), (pair, impair), ...
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+let TARGET = cible();
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Verification rapide sur quelques mots
+let tests = ["""", ""a"", ""b"", ""ab"", ""aabb"", ""abab"", ""aab"", ""bbaa"", ""abba""];
+println!(""Cible : {}  (structure invisible pour l'apprenant)"", TARGET);
+println!(""{:>8} | nb_a | nb_b | dans L ?"", ""mot"");
+println!(""{}"", ""-"".repeat(36));
+for w in tests {
+    let na = w.chars().filter(|c| *c == 'a').count();
+    let nb = w.chars().filter(|c| *c == 'b').count();
+    let lab = if w.is_empty() { ""ε"" } else { w };
+    println!(""{:>8} | {:>4} | {:>4} | {}"", lab, na, nb, if membership_query(w) { ""OUI"" } else { ""non"" });
+};
+",,,,,,,,7e5a040d88006794,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-003,markdown,fr,c5f8512bc2245e55,"### Pourquoi ce langage ?
+
+Le mot vide est accepte (0 est pair), `ab` est rejete (1 'a', 1 'b'), `aabb` et
+`abab` sont acceptes. Le DFA minimal a exactement **4 etats** --- le produit des
+deux parites --- et aucune conjonction d'attributs a la SL-01 ne peut le representer :
+l'appartenance depend d'un *compteur modulaire*, pas de la presence ou l'absence
+d'un motif. C'est un concept hors de portee des espaces d'hypotheses de SL-01, et
+parfaitement dans celui de L*.
+
+L'apprenant ne voit que `membership_query` : une boite noire mot -> booléen.
+Tout l'enjeu est de reconstruire la structure (etats, transitions) a partir de
+reponses oui/non bien choisies.",,,,,,,,c5f8512bc2245e55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-004,markdown,fr,d921c606f2207eec,"### Schema : le DFA cible (invisible pour l'apprenant)
+
+Le langage cible -- *nombre pair de `a` **et** pair de `b`* -- est reconnu par le DFA
+minimal a **4 etats**, un par couple (parite des `a`, parite des `b`). C'est cette
+structure (etats + transitions) que L* doit reconstruire a partir des seules reponses
+oui/non de l'oracle ; elle lui est **cachee**. La voici :
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ee
+    ee --> oe : a
+    ee --> eo : b
+    oe --> ee : a
+    oe --> oo : b
+    eo --> oo : a
+    eo --> ee : b
+    oo --> eo : a
+    oo --> oe : b
+    ee : ee (pair a, pair b)
+    oe : oe (impair a, pair b)
+    eo : eo (pair a, impair b)
+    oo : oo (impair a, impair b)
+    classDef accept fill:#d1e7dd,stroke:#0f5132,stroke-width:3px,color:#0a3622
+    class ee accept
+```
+
+> **Lecture.** L'etat initial `ee` (pair, pair) est aussi le **seul etat acceptant**
+> (en vert) : un mot est dans le langage si, en le lisant lettre par lettre, on revient
+> en `ee`. Chaque `a` bascule la parite des `a` (colonne gauche/droite), chaque `b`
+> bascule celle des `b` -- d'ou la symetrie en damier. Aucune conjonction d'attributs a
+> la SL-01 ne capture ce **compteur modulaire** : c'est précisément ce qui place ce
+> concept hors de portee de l'apprentissage passif et dans celui de L*.",,,,,,,,d921c606f2207eec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-005,markdown,fr,f66f959a35f4cf76,"***
+
+## 2. La table d'observation
+
+L* organise ses requêtes d'appartenance dans une **table d'observation** $(S, E, T)$ :
+
+- $S$ : un ensemble de **prefixes d'acces** (chaque $s \in S$ est un chemin candidat
+  vers un etat du DFA) ;
+- $E$ : un ensemble de **suffixes distinguants** (des « expériences » qui separent
+  les etats) ;
+- $T(s \cdot e) \in \{0, 1\}$ : la reponse de l'oracle a la requête $s \cdot e \in L$ ?
+
+La **ligne** d'un prefixe $s$ est le vecteur $row(s) = (T(s \cdot e))_{e \in E}$.
+L'intuition centrale : *deux prefixes qui ont la même ligne menent (provisoirement)
+au même etat*. C'est une approximation finie de la congruence de Myhill-Nerode :
+$u \equiv_L v \iff \forall w,\; uw \in L \Leftrightarrow vw \in L$ --- ici on ne
+teste pas *tous* les suffixes $w$, seulement ceux de $E$.
+
+Pour pouvoir construire un DFA a partir de la table, deux proprietes sont requises :
+
+| Propriete | Definition | Si violee... |
+|-----------|------------|--------------|
+| **Fermeture** | $\forall s \in S, a \in \Sigma$, $row(s a)$ est la ligne d'un élément de $S$ | la transition $row(s) \xrightarrow{a} {?}$ sort de la table : **promouvoir** $sa$ dans $S$ |
+| **Consistance** | $row(s_1) = row(s_2) \Rightarrow \forall a, row(s_1 a) = row(s_2 a)$ | deux etats fusionnes a tort : **ajouter** le suffixe $a e$ qui les separe a $E$ |",,,,,,,,f66f959a35f4cf76,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-006,code,fr,9d726c363d8c5431,"// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+use std::collections::BTreeMap;
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+struct Table {
+    s: Vec<String>,          // prefixes d'acces
+    e: Vec<String>,          // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,             // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) { return *v; }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s { for a in [""a"", ""b""] { lignes.push(format!(""{}{}"", s, a)); } }
+        let es = self.e.clone();
+        for s in &lignes { for e in &es { self.ask(mq, &format!(""{}{}"", s, e)); } }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es { r.push(self.ask(mq, &format!(""{}{}"", s, e))); }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list { rows.push(self.row(mq, s)); }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) { return Some(sa); }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) { continue; }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) { return Some(format!(""{}{}"", a, e)); }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s { let l = s.chars().count() + 2; if l > w { w = l; } }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) { continue; }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Table initiale : S = {epsilon}, E = {epsilon}
+let mut table = Table::new();
+table.fill(&mut membership_query);
+println!(""Table initiale (haut : S ; bas : les successeurs S.A) :\n"");
+table.show(&mut membership_query);
+let sa = table.find_unclosed(&mut membership_query);
+println!(""\nRequetes MQ posees : {}"", table.n_mq);
+match sa {
+    None => println!(""Fermee ? oui""),
+    Some(sa) => println!(""Fermee ? NON : row('{}') absente de S"", sa),
+};
+",,,,,,,,9d726c363d8c5431,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-007,markdown,fr,346614ffc6241391,"### Lecture de la table initiale
+
+La ligne de $\varepsilon$ vaut $(1)$ (le mot vide est dans $L$), mais celles de
+`a` et `b` valent $(0)$ : la table n'est **pas fermee** --- l'automate conjecture
+aurait une transition vers un etat qui n'existe pas encore. Le remede est mecanique :
+promouvoir le prefixe fautif dans $S$, ce qui *créé* l'etat manquant, puis re-remplir
+la table. L'algorithme L* n'est rien d'autre que la repetition disciplinee de ce
+geste, plus le traitement des contre-exemples.",,,,,,,,346614ffc6241391,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-008,markdown,fr,dd28e82d9b311a3a,"***
+
+## 3. L'algorithme L*
+
+```text
+L*(alphabet, MQ, EQ):
+    initialiser la table (S = E = {epsilon})
+    repeter:
+        tant que la table n'est pas fermee ou pas consistante:
+            non fermee      -> promouvoir le prefixe s.a fautif dans S
+            non consistante -> ajouter le suffixe a.e separateur a E
+        H <- DFA conjecture a partir des lignes de la table
+        si EQ(H) repond OUI : retourner H
+        sinon (contre-exemple c) : ajouter TOUS les prefixes de c a S
+```
+
+La **conjecture** se lit directement dans la table : les etats sont les lignes
+distinctes de $S$, l'etat initial est $row(\varepsilon)$, un etat est acceptant si
+sa première colonne ($e = \varepsilon$) vaut 1, et la transition par $a$ envoie
+$row(s)$ sur $row(sa)$ --- la fermeture garantit que cette ligne existe, la
+consistance qu'elle ne depend pas du representant $s$ choisi.",,,,,,,,dd28e82d9b311a3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-009,code,fr,965ce0043e2fd03b,"// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s {
+            let l = s.chars().count() + 2;
+            if l > w {
+                w = l;
+            }
+        }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) {
+                    continue;
+                }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+println!(""L* implemente : ObservationTable + conjecture + boucle de raffinement."");",,,,,,,,965ce0043e2fd03b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-010,markdown,fr,1166641d402347af,"***
+
+## 4. Exécution complete sur le langage cible
+
+Lancons L* contre la boite noire. L'oracle d'equivalence est ici *exact* (BFS sur
+l'automate produit) : un luxe possible seulement parce que nous connaissons la cible
+--- la section 6 le remplacera par ce qu'on a vraiment en pratique.",,,,,,,,1166641d402347af,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-011,code,fr,55241859f473ef09,"// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s {
+            let l = s.chars().count() + 2;
+            if l > w {
+                w = l;
+            }
+        }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) {
+                    continue;
+                }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// all_words : """" puis les mots de longueur 1..=max_len en ordre lexicographique.
+fn all_words(max_len: usize) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut frontier = vec![String::new()];
+    for _ in 0..max_len {
+        let mut next = Vec::new();
+        for w in &frontier {
+            for a in [""a"", ""b""] {
+                next.push(format!(""{}{}"", w, a));
+            }
+        }
+        for w in &next {
+            out.push(w.clone());
+        }
+        frontier = next;
+    }
+    out
+}
+
+// La table finale est affichee (show prend &mut self) : les deux premiers
+// elements du tuple sont donc declares mutables.
+let (mut learned, mut final_table, n_eq) = lstar(&mut membership_query,
+    &mut |h: &Dfa| find_counterexample(h, &cible()), true);
+
+println!(""\nDFA appris : {}"", learned);
+println!(""Requetes d'appartenance : {}"", final_table.n_mq);
+println!(""Requetes d'equivalence  : {}"", n_eq);
+let e_list: Vec<String> = final_table.e.iter().map(|e| format!(""'{}'"", e)).collect();
+println!(""\nTable finale (S = {} prefixes, E = [{}]) :\n"", final_table.s.len(), e_list.join("", ""));
+final_table.show(&mut membership_query);
+
+// Verification independante exhaustive jusqu'a la longueur 10
+let all = all_words(10);
+let mismatch = all.iter().filter(|w| learned.accepts(w) != cible().accepts(w)).count();
+let total = all.len();
+println!(""\nVerification exhaustive : {}/{} mots (longueur <= 10) identiques"", total - mismatch, total);",,,,,,,,55241859f473ef09,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-012,markdown,fr,4cedd9a008ffe110,"### Interpretation : que s'est-il passe ?
+
+1. **La première conjecture est minuscule et fausse.** Avec $S = E = \{\varepsilon\}$
+   stabilises, la table ne distingue que « accepte / rejette » : 2 etats. Le
+   professeur repond par un contre-exemple court.
+
+2. **Le contre-exemple force la croissance.** Ses prefixes entrent dans $S$, la
+   consistance casse, des suffixes distinguants entrent dans $E$ --- chaque rejet
+   d'une conjecture ajoute *au moins un etat* a la suivante. Comme le DFA minimal a
+   4 etats, il y a au plus 4 conjectures : la terminaison est garantie, pas
+   seulement esperee.
+
+3. **Le cout total est modeste** : quelques dizaines de MQ et une poignee d'EQ pour
+   identifier exactement un langage infini. Comparez avec SL-01 : 12 exemples
+   *imposes* n'avaient pas suffi a stabiliser une simple conjonction. Le choix actif
+   des questions est la source de l'efficacite --- chaque requête de la table sert a
+   trancher une distinction precise entre deux etats candidats.",,,,,,,,4cedd9a008ffe110,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-013,markdown,fr,785bbd987cf3c9b9,"***
+
+## 5. Garanties : minimalite et complexite polynomiale
+
+Le theoreme de **Myhill-Nerode** (1958) donne la borne inferieure structurelle : le
+nombre d'etats du DFA minimal de $L$ est exactement le nombre de classes de la congruence $u \equiv_L v \iff \forall w,\; uw \in L \Leftrightarrow vw \in L$.
+
+> **Origine.** L'exposition canonique du theoreme de Myhill-Nerode et de son rôle pour la minimalite des automates se trouve dans Hopcroft, J. E., Motwani, R. & Ullman, J. D., *Introduction to Automata Theory, Languages, and Computation* (3e ed., Pearson/Addison-Wesley). Le theoreme (Myhill 1958, Nerode 1958) caracterise un langage regulier par sa congruence syntactique : deux prefixes sont equivalents s'ils ne peuvent etre distingues par aucun suffixe.
+congruence $u \equiv_L v \iff \forall w,\; uw \in L \Leftrightarrow vw \in L$.
+
+L* s'y adosse directement :
+
+- chaque paire de lignes **distinctes** de la table est un *certificat* de
+  non-equivalence (un suffixe de $E$ separe les deux prefixes), donc la conjecture
+  n'a jamais *plus* d'etats que le DFA minimal ;
+- l'oracle d'equivalence fournit des contre-exemples tant qu'elle en a *moins* ;
+- l'algorithme s'arrete donc précisément sur le DFA minimal --- il ne peut pas
+  retourner autre chose.
+
+Cote complexite : $O(n)$ requêtes d'equivalence et $O(|\Sigma| \cdot m \cdot n^2)$
+requêtes d'appartenance, ou $n$ est le nombre d'etats du minimal et $m$ la longueur
+du plus long contre-exemple. Verifions empiriquement la croissance sur la famille
+$L_k$ = « le nombre de 'a' est divisible par $k$ » (DFA minimal a $k$ etats) :
+",,,,,,,,785bbd987cf3c9b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-014,code,fr,ec9b85e7dd11ec8f,"// Verification empirique 1 : les classes de Myhill-Nerode du langage cible
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s {
+            let l = s.chars().count() + 2;
+            if l > w {
+                w = l;
+            }
+        }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) {
+                    continue;
+                }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// all_words : """" puis les mots de longueur 1..=max_len en ordre lexicographique.
+fn all_words(max_len: usize) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut frontier = vec![String::new()];
+    for _ in 0..max_len {
+        let mut next = Vec::new();
+        for w in &frontier {
+            for a in [""a"", ""b""] {
+                next.push(format!(""{}{}"", w, a));
+            }
+        }
+        for w in &next {
+            out.push(w.clone());
+        }
+        frontier = next;
+    }
+    out
+}
+
+// Partitionne les prefixes par leur comportement sur tous les suffixes courts.
+fn nerode_classes(mq: &mut dyn FnMut(&str) -> bool, max_prefix: usize, max_suffix: usize) -> Vec<(Vec<bool>, Vec<String>)> {
+    let suffixes = all_words(max_suffix);
+    let mut classes: Vec<(Vec<bool>, Vec<String>)> = Vec::new();
+    for u in all_words(max_prefix) {
+        let mut sig = Vec::new();
+        for w in &suffixes {
+            sig.push(mq(&format!(""{}{}"", u, w)));
+        }
+        let mut trouve = false;
+        for (s, members) in classes.iter_mut() {
+            if !trouve && *s == sig {
+                members.push(u.clone());
+                trouve = true;
+            }
+        }
+        if !trouve {
+            classes.push((sig, vec![u]));
+        }
+    }
+    classes
+}
+
+let classes = nerode_classes(&mut membership_query, 4, 4);
+println!(""Classes de Myhill-Nerode empiriques (prefixes <= 4, suffixes <= 4) : {}"", classes.len());
+for (_, members) in &classes {
+    let lab = if members[0].is_empty() { ""ε"".to_string() } else { members[0].clone() };
+    println!(""  classe de {:>6} : {} prefixes"", format!(""'{}'"", lab), members.len());
+}
+
+// Verification empirique 2 : croissance du cout en fonction de k
+println!(""\n{:>3} | etats appris | MQ | EQ"", ""k"");
+println!(""{}"", ""-"".repeat(34));
+for k in 2..7 {
+    let delta: Vec<[usize; 2]> = (0..k).map(|q| [(q + 1) % k, q]).collect();
+    let mut accepting = vec![false; k];
+    accepting[0] = true;
+    let dk = Dfa { n: k, start: 0, accepting, delta };
+    let (hyp, tbl, neq) = lstar(&mut |word: &str| word.chars().filter(|c| *c == 'a').count() % k == 0,
+        &mut |h: &Dfa| find_counterexample(h, &dk), false);
+    println!(""{:>3} | {:>12} | {:>4} | {:>2}"", k, hyp.n, tbl.n_mq, neq);
+};
+",,,,,,,,ec9b85e7dd11ec8f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-015,markdown,fr,9119cb1d4cfec988,"### Interpretation
+
+Les classes empiriques de Myhill-Nerode sont bien au nombre de **4** --- et L* a
+appris un DFA a 4 etats : la garantie de minimalite n'est pas un a-cote théorique,
+c'est le mécanisme même de l'algorithme. Sur la famille $L_k$, le nombre d'etats
+appris suit exactement $k$ et le nombre de requêtes croit polynomialement, très
+loin de l'explosion exponentielle qu'exigerait l'enumeration des DFA candidats.
+
+A noter : c'est un des rares algorithmes de la serie a venir avec une garantie
+*exacte* (identification du concept, pas approximation). Le prix est le professeur :
+sans oracle d'equivalence fiable, la garantie s'evapore --- voyons précisément
+comment.",,,,,,,,9119cb1d4cfec988,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-016,markdown,fr,b5294d19d8e6aa3d,"***
+
+## 6. L'oracle d'equivalence en pratique
+
+Dans le monde reel (retro-ingenierie d'un protocole, test d'un composant boite
+noire), personne ne sait repondre exactement a « ton hypothese est-elle correcte ? ».
+On *approxime* l'EQ par echantillonnage : tirer $N$ mots au hasard, comparer
+l'hypothese et le système, renvoyer le premier desaccord. S'il n'y en a aucun,
+declarer l'hypothese correcte... en croisant les doigts.
+
+C'est exactement le cadre **PAC** (SL-03) : le DFA retourne est *probablement
+approximativement correct* --- mais plus *exactement* correct. Et la nuance n'est
+pas academique : elle depend entierement de la **densite des desaccords** entre une
+hypothese fausse et la cible. Mesurons-la sur deux langages aux profils opposes :
+le langage des parites (ou une hypothese fausse se trompe sur environ un mot sur
+quatre) et un langage-aiguille, « les mots contenant le facteur `aabbaabb` », ou
+les mots discriminants sont rares.",,,,,,,,b5294d19d8e6aa3d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-017,code,fr,914c282f96b3b7e6,"// MT19937 (random.Random de CPython) : rejoue a l'identique sous graine.
+struct Random {
+    mt: [u32; 624],
+    mti: usize,
+}
+
+impl Random {
+    fn new(seed: u64) -> Random {
+        let mut r = Random { mt: [0; 624], mti: 624 };
+        r.init_by_array(seed);
+        r
+    }
+    fn init_genrand(&mut self, s: u32) {
+        self.mt[0] = s;
+        for i in 1..624 {
+            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+        }
+        self.mti = 624;
+    }
+    fn init_by_array(&mut self, seed: u64) {
+        // Cle = abs(seed) en octets little-endian lus par mots u32 (0 -> [0]) ; keyused = (bits + 7) / 8.
+        let mut key: Vec<u32> = Vec::new();
+        let mut x = seed;
+        if x == 0 {
+            key.push(0);
+        } else {
+            while x > 0 {
+                key.push((x & 0xffff_ffff) as u32);
+                x >>= 32;
+            }
+        }
+        self.init_genrand(19650218);
+        let klen = key.len();
+        let mut i = 1usize;
+        let mut j = 0usize;
+        let mut k = if 624 > klen { 624 } else { klen };
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            if j >= klen {
+                j = 0;
+            }
+            k -= 1;
+        }
+        let mut k = 623;
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            k -= 1;
+        }
+        self.mt[0] = 0x8000_0000;
+    }
+    fn genrand(&mut self) -> u32 {
+        if self.mti >= 624 {
+            for kk in 0..227 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk + 397] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            for kk in 227..623 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk - 227] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            let y = (self.mt[623] & 0x8000_0000) | (self.mt[0] & 0x7fff_ffff);
+            self.mt[623] = self.mt[396] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            self.mti = 0;
+        }
+        let mut y = self.mt[self.mti];
+        self.mti += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^= y >> 18;
+        y
+    }
+    fn random(&mut self) -> f64 {
+        // random_random : 53 bits (deux tirages).
+        let a = (self.genrand() >> 5) as f64;
+        let b = (self.genrand() >> 6) as f64;
+        (a * 67108864.0 + b) * (1.0 / 9007199254740992.0)
+    }
+    fn getrandbits(&mut self, k: u32) -> u32 {
+        // random_getrandbits, k <= 32.
+        self.genrand() >> (32 - k)
+    }
+    fn randbelow(&mut self, n: u32) -> u32 {
+        // _randbelow_with_getrandbits : rejet tant que r >= n.
+        let k = 32 - n.leading_zeros();
+        let mut r = self.getrandbits(k);
+        while r >= n {
+            r = self.getrandbits(k);
+        }
+        r
+    }
+    fn randint(&mut self, a: u32, b: u32) -> u32 {
+        a + self.randbelow(b - a + 1)
+    }
+}
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s {
+            let l = s.chars().count() + 2;
+            if l > w {
+                w = l;
+            }
+        }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) {
+                    continue;
+                }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// Oracle d'equivalence approximatif : N mots aleatoires, premier desaccord.
+struct SamplingEq {
+    rng: Random,
+    n_samples: usize,
+    max_len: usize,
+}
+
+impl SamplingEq {
+    fn new(n_samples: usize, max_len: usize, seed: u64) -> SamplingEq {
+        SamplingEq { rng: Random::new(seed), n_samples, max_len }
+    }
+    fn eq(&mut self, hyp: &Dfa, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        for _ in 0..self.n_samples {
+            let n = self.rng.randint(0, self.max_len as u32) as usize;
+            let mut w = String::new();
+            for _ in 0..n {
+                w.push(if self.rng.randbelow(2) == 0 { 'a' } else { 'b' });
+            }
+            if hyp.accepts(&w) != mq(&w) {
+                return Some(w);
+            }
+        }
+        None
+    }
+}
+
+// Le langage-aiguille : mots contenant le facteur ""aabbaabb"".
+// Son DFA minimal est l'automate de Knuth-Morris-Pratt du motif : 9 etats.
+fn factor_dfa(pattern: &str) -> Dfa {
+    let p: Vec<char> = pattern.chars().collect();
+    let n = p.len();
+    let mut delta = vec![[0usize; 2]; n + 1];
+    for q in 0..=n {
+        for (ai, ch) in ['a', 'b'].iter().enumerate() {
+            if q == n {
+                delta[q][ai] = n;              // motif deja vu : etat absorbant
+            } else if p[q] == *ch {
+                delta[q][ai] = q + 1;          // on avance dans le motif
+            } else {                           // repli KMP : plus long prefixe
+                let mut s: Vec<char> = p[..q].to_vec();  // du motif encore suffixe de s
+                s.push(*ch);
+                let mut best = 0usize;
+                for k in 0..=s.len() {
+                    if s.ends_with(&p[..k]) {
+                        best = k;
+                    }
+                }
+                delta[q][ai] = best;
+            }
+        }
+    }
+    Dfa { n: n + 1, start: 0, accepting: (0..=n).map(|q| q == n).collect(), delta }
+}
+
+// Tableau N essais -> etats / exactitude, pour une cible donnee.
+fn table_eq(name: &str, tgt: &Dfa, needle_mode: bool) {
+    println!(""Langage {} :"", name);
+    println!(""{:>9} | etats | DFA exact ?"", ""N essais"");
+    for n_samples in [1usize, 10, 100, 1000] {
+        let mut eq = SamplingEq::new(n_samples, 20, 7);
+        let (hyp, _tbl, _neq) = if needle_mode {
+            let nd = factor_dfa(""aabbaabb"");
+            lstar(&mut |w: &str| nd.accepts(w), &mut |h: &Dfa| eq.eq(h, &mut |w: &str| nd.accepts(w)), false)
+        } else {
+            lstar(&mut membership_query, &mut |h: &Dfa| eq.eq(h, &mut membership_query), false)
+        };
+        let exact = find_counterexample(&hyp, tgt).is_none();
+        println!(""{:>9} | {:>5} | {}"", n_samples, hyp.n, if exact { ""OUI"" } else { ""NON"" });
+    }
+    println!();
+}
+
+table_eq(""parites (desaccords DENSES)"", &cible(), false);
+table_eq(""contient 'aabbaabb' (desaccords RARES)"", &factor_dfa(""aabbaabb""), true);",,,,,,,,914c282f96b3b7e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-018,markdown,fr,8f1b26919aef581b,"### Interpretation : tout depend de la densite des desaccords
+
+Sur les **parites**, un seul mot aleatoire par appel suffit déjà : une hypothese
+fausse y est en desaccord avec la cible sur environ un mot sur quatre, le premier
+tirage venu fait office de contre-exemple. La garantie *semble* intacte --- mais
+c'est une propriete du langage, pas de l'algorithme.
+
+Sur le **langage-aiguille**, un mot aleatoire de longueur $\le 20$ ne contient le
+facteur qu'avec une probabilite de quelques pourcents. A $N = 1$ ou $10$ essais,
+l'EQ approximatif ne voit jamais de desaccord et accepte la *toute première*
+conjecture : un DFA a **un etat qui rejette tout**. Le résultat est grossierement
+faux et *rien dans l'exécution ne le signale* --- c'est le sens exact du PAC :
+correct avec probabilite $1 - \delta$ *sur la distribution d'echantillonnage*,
+rien de plus. A $N = 100$, le contre-exemple finit par sortir, et un seul suffit :
+ses prefixes injectent dans la table tout le materiel necessaire, et L* deroule
+les 9 etats sans aide supplementaire.
+
+C'est la même lecon que SL-09, vue de l'autre cote : la-bas, un générateur faillible
+(le LLM) etait discipline par un oracle exact ; ici, un apprenant exact est
+fragilise par un oracle faillible. Dans un pipeline neuro-symbolique, *identifier
+qui joue le rôle de l'oracle et ce qu'il garantit vraiment* est la première
+question d'architecture.",,,,,,,,8f1b26919aef581b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-019,markdown,fr,c4be120f350d4872,"***
+
+## 7. Exercices
+
+### Tableau recapitulatif
+
+| Concept | Definition | Implementation |
+|---------|------------|----------------|
+| Requête MQ / EQ | $w \in L$ ? / $H = L$ ? | `membership_query`, `find_counterexample` |
+| Table d'observation | $(S, E, T)$, lignes = etats candidats | `ObservationTable` |
+| Fermeture | $row(sa)$ presente dans $S$ | `find_unclosed()` |
+| Consistance | lignes egales -> successeurs egaux | `find_inconsistency()` |
+| Conjecture | DFA des lignes distinctes | `conjecture()` |
+| EQ approximatif | echantillonnage, garantie PAC | `make_sampling_eq()` |",,,,,,,,c4be120f350d4872,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-020,code,fr,3688e5948b4d8e25,"// Exemple guide 1 : Apprendre le langage ""contient 'abb' comme facteur""
+//
+// On apprend par L* le langage des mots (sur {a, b}) qui contiennent la
+// sous-chaine ""abb"", SANS construire le DFA cible : l'apprenant n'a acces
+// qu'a la requete d'appartenance (l'operateur 'in') et a un oracle
+// d'equivalence par echantillonnage.
+
+// MT19937 (random.Random de CPython) : rejoue a l'identique sous graine.
+struct Random {
+    mt: [u32; 624],
+    mti: usize,
+}
+
+impl Random {
+    fn new(seed: u64) -> Random {
+        let mut r = Random { mt: [0; 624], mti: 624 };
+        r.init_by_array(seed);
+        r
+    }
+    fn init_genrand(&mut self, s: u32) {
+        self.mt[0] = s;
+        for i in 1..624 {
+            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+        }
+        self.mti = 624;
+    }
+    fn init_by_array(&mut self, seed: u64) {
+        let mut key: Vec<u32> = Vec::new();
+        let mut x = seed;
+        if x == 0 {
+            key.push(0);
+        } else {
+            while x > 0 {
+                key.push((x & 0xffff_ffff) as u32);
+                x >>= 32;
+            }
+        }
+        self.init_genrand(19650218);
+        let klen = key.len();
+        let mut i = 1usize;
+        let mut j = 0usize;
+        let mut k = if 624 > klen { 624 } else { klen };
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            if j >= klen {
+                j = 0;
+            }
+            k -= 1;
+        }
+        let mut k = 623;
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            k -= 1;
+        }
+        self.mt[0] = 0x8000_0000;
+    }
+    fn genrand(&mut self) -> u32 {
+        if self.mti >= 624 {
+            for kk in 0..227 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk + 397] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            for kk in 227..623 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk - 227] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            let y = (self.mt[623] & 0x8000_0000) | (self.mt[0] & 0x7fff_ffff);
+            self.mt[623] = self.mt[396] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            self.mti = 0;
+        }
+        let mut y = self.mt[self.mti];
+        self.mti += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^= y >> 18;
+        y
+    }
+    fn getrandbits(&mut self, k: u32) -> u32 {
+        self.genrand() >> (32 - k)
+    }
+    fn randbelow(&mut self, n: u32) -> u32 {
+        let k = 32 - n.leading_zeros();
+        let mut r = self.getrandbits(k);
+        while r >= n {
+            r = self.getrandbits(k);
+        }
+        r
+    }
+    fn randint(&mut self, a: u32, b: u32) -> u32 {
+        a + self.randbelow(b - a + 1)
+    }
+}
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::BTreeMap;
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+    fn show(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let eps = ""ε"";
+        let mut w = 6usize;
+        for s in &self.s {
+            let l = s.chars().count() + 2;
+            if l > w {
+                w = l;
+            }
+        }
+        let cols: Vec<String> = self.e.iter().map(|e| if e.is_empty() { eps.to_string() } else { e.clone() }).collect();
+        let entete: Vec<String> = cols.iter().map(|c| format!(""{:>4}"", c)).collect();
+        println!(""{} | {}"", "" "".repeat(w), entete.join("" ""));
+        let bar = ""-"".repeat(w + 3 + 5 * cols.len());
+        println!(""{}"", bar);
+        let s_list = self.s.clone();
+        for s in &s_list {
+            let r: Vec<String> = self.row(mq, s).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+            let lab = if s.is_empty() { eps.to_string() } else { s.clone() };
+            println!(""{:>w$} | {}"", lab, r.join("" ""), w = w);
+        }
+        println!(""{}"", bar);
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if s_list.contains(&sa) {
+                    continue;
+                }
+                let r: Vec<String> = self.row(mq, &sa).iter().map(|v| format!(""{:>4}"", if *v { 1 } else { 0 })).collect();
+                println!(""{:>w$} | {}"", sa, r.join("" ""), w = w);
+            }
+        }
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// Oracle d'equivalence approximatif : N mots aleatoires, premier desaccord.
+struct SamplingEq {
+    rng: Random,
+    n_samples: usize,
+    max_len: usize,
+}
+
+impl SamplingEq {
+    fn new(n_samples: usize, max_len: usize, seed: u64) -> SamplingEq {
+        SamplingEq { rng: Random::new(seed), n_samples, max_len }
+    }
+    fn eq(&mut self, hyp: &Dfa, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        for _ in 0..self.n_samples {
+            let n = self.rng.randint(0, self.max_len as u32) as usize;
+            let mut w = String::new();
+            for _ in 0..n {
+                w.push(if self.rng.randbelow(2) == 0 { 'a' } else { 'b' });
+            }
+            if hyp.accepts(&w) != mq(&w) {
+                return Some(w);
+            }
+        }
+        None
+    }
+}
+
+// Etape 1 : requete d'appartenance -- une ligne suffit ('abb' in word)
+fn mq_abb(word: &str) -> bool {
+    word.contains(""abb"")
+}
+
+// Etape 2 : lancer L* avec un oracle d'equivalence par echantillonnage
+let mut eq = SamplingEq::new(2000, 20, 0);
+let (learned, final_table, n_eq) = lstar(&mut mq_abb, &mut |h: &Dfa| eq.eq(h, &mut mq_abb), false);
+
+println!(""DFA appris : {}"", learned);
+println!(""  Conjectures (equivalences) : {}"", n_eq);
+println!(""  |S| = {}, |E| = {}, MQ posees = {}"", final_table.s.len(), final_table.e.len(), final_table.n_mq);
+
+// Etape 3 : interpretation des etats (prediction theorique : 4 etats)
+//   - ""rien vu""  : aucune amorce du motif
+//   - ""'a' vu""   : un 'a' isole, pas encore suivi de 'bb'
+//   - ""'ab' vu""  : debut du motif, il manque encore un 'b'
+//   - ""'abb' vu"" : motif trouve, etat absorbant acceptant
+println!();
+println!(""Prediction theorique : 4 etats (rien vu / 'a' vu / 'ab' vu / 'abb' vu)."");
+println!(""-> observe : {} etats ({})."", learned.n, if learned.n == 4 { ""confirme"" } else { ""a commenter"" });
+
+// Etape 4 : verification sur 10 mots
+let test_words = ["""", ""a"", ""ab"", ""abb"", ""abbb"", ""babb"", ""aaabb"", ""abab"", ""abbabb"", ""bbabb""];
+println!();
+println!(""{:>10} | DFA | vrai | OK ?"", ""mot"");
+println!(""{}"", ""-"".repeat(34));
+for w in test_words {
+    let pred = learned.accepts(w);
+    let vrai = w.contains(""abb"");
+    let lab = if w.is_empty() { ""(eps)"" } else { w };
+    println!(""{:>10} | {:>3} | {:>4} | {}"", lab, pred as i32, vrai as i32, if pred == vrai { ""OK"" } else { ""ECHEC"" });
+};
+",,,,,,,,3688e5948b4d8e25,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-021,markdown,fr,68430ae9962c130e,"### Exercice 1 (variation) : Apprendre un autre langage-facteur
+
+Reprenez la méthode de l'exemple guide pour apprendre par L* le langage des mots (sur {a, b}) qui contiennent la sous-chaîne **""ba""** (au lieu de ""abb""). Combien d'etats le DFA minimal comporte-t-il, et pourquoi ?
+
+**Étapes** :
+1. Ecrire `mq_ba(word)` : appartenance au langage ""contient 'ba' comme facteur""
+2. Lancer L* avec `make_sampling_eq(mq_ba, ALPHABET, 2000)`
+3. Donner le nombre d'etats du DFA appris et expliquer chacun (prediction théorique : 3 etats)
+4. Verifier sur 8 mots de votre choix
+
+Vérifiez cette prédiction et interprétez chaque état.",,,,,,,,68430ae9962c130e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-022,code,fr,c4e9dfde74e153d0,"// Exercice 1 (variation) : apprendre le langage ""contient 'ba' comme facteur""
+// TODO etudiant : reprenez l'exemple guide ci-dessus avec le motif ""ba"".
+//
+// Etape 1 : requete d'appartenance au langage ""contient 'ba'""
+// fn mq_ba(word: &str) -> bool { word.contains(""ba"") }  // TODO etudiant
+//
+// Etape 2 : lancer L* avec un oracle d'equivalence par echantillonnage
+// let (learned_ba, _table_ba, n_eq_ba) = lstar(&mut mq_ba, &mut |h| eq.eq(h, &mut mq_ba), false);
+//
+// Etape 3 : nombre d'etats et interpretation (prediction : 3 etats)
+// println!(""DFA appris : {} ({} equivalences)"", learned_ba, n_eq_ba);
+//
+// Etape 4 : verification sur 8 mots
+// for w in [...] { println!(...) }
+//
+// Indice : le motif ""ba"" est plus court que ""abb"" -> moins d'etats ""amorce"".
+// let learned_ba: Option<Dfa> = None;  // TODO etudiant : le DFA appris
+println!(""Exercice a completer : apprenez le langage 'contient ba' par L*"");",,,,,,,,c4e9dfde74e153d0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-023,markdown,fr,4a01f3a396902583,"L'exercice suivant quantifie ce que la section 6 a montre qualitativement : la
+fiabilite de l'oracle d'equivalence par echantillonnage est une variable aleatoire,
+qui se mesure en repetant l'expérience.",,,,,,,,4a01f3a396902583,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-024,code,fr,5154113c05cf74e6,"// Exemple guide 2 : Fiabilite de l'oracle d'equivalence approximatif
+//
+// L'oracle d'equivalence par echantillonnage est une variable aleatoire :
+// sa fiabilite se mesure en repetant l'experience. Pour plusieurs tailles
+// d'echantillon et 20 graines, on mesure le TAUX de runs qui produisent
+// un DFA exactement correct (verifie par l'oracle EXACT find_counterexample).
+
+// MT19937 (random.Random de CPython) : rejoue a l'identique sous graine.
+struct Random {
+    mt: [u32; 624],
+    mti: usize,
+}
+
+impl Random {
+    fn new(seed: u64) -> Random {
+        let mut r = Random { mt: [0; 624], mti: 624 };
+        r.init_by_array(seed);
+        r
+    }
+    fn init_genrand(&mut self, s: u32) {
+        self.mt[0] = s;
+        for i in 1..624 {
+            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+        }
+        self.mti = 624;
+    }
+    fn init_by_array(&mut self, seed: u64) {
+        // Cle = abs(seed) en octets little-endian lus par mots u32 (0 -> [0]) ; keyused = (bits + 7) / 8.
+        let mut key: Vec<u32> = Vec::new();
+        let mut x = seed;
+        if x == 0 {
+            key.push(0);
+        } else {
+            while x > 0 {
+                key.push((x & 0xffff_ffff) as u32);
+                x >>= 32;
+            }
+        }
+        self.init_genrand(19650218);
+        let klen = key.len();
+        let mut i = 1usize;
+        let mut j = 0usize;
+        let mut k = if 624 > klen { 624 } else { klen };
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            if j >= klen {
+                j = 0;
+            }
+            k -= 1;
+        }
+        let mut k = 623;
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            k -= 1;
+        }
+        self.mt[0] = 0x8000_0000;
+    }
+    fn genrand(&mut self) -> u32 {
+        if self.mti >= 624 {
+            for kk in 0..227 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk + 397] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            for kk in 227..623 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk - 227] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            let y = (self.mt[623] & 0x8000_0000) | (self.mt[0] & 0x7fff_ffff);
+            self.mt[623] = self.mt[396] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            self.mti = 0;
+        }
+        let mut y = self.mt[self.mti];
+        self.mti += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^= y >> 18;
+        y
+    }
+    fn getrandbits(&mut self, k: u32) -> u32 {
+        // random_getrandbits, k <= 32.
+        self.genrand() >> (32 - k)
+    }
+    fn randbelow(&mut self, n: u32) -> u32 {
+        // _randbelow_with_getrandbits : rejet tant que r >= n.
+        let k = 32 - n.leading_zeros();
+        let mut r = self.getrandbits(k);
+        while r >= n {
+            r = self.getrandbits(k);
+        }
+        r
+    }
+    fn randint(&mut self, a: u32, b: u32) -> u32 {
+        a + self.randbelow(b - a + 1)
+    }
+}
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::BTreeMap;
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: std::collections::VecDeque<(String, usize, usize)> = std::collections::VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// Oracle d'equivalence approximatif : N mots aleatoires, premier desaccord.
+struct SamplingEq {
+    rng: Random,
+    n_samples: usize,
+    max_len: usize,
+}
+
+impl SamplingEq {
+    fn new(n_samples: usize, max_len: usize, seed: u64) -> SamplingEq {
+        SamplingEq { rng: Random::new(seed), n_samples, max_len }
+    }
+    fn eq(&mut self, hyp: &Dfa, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        for _ in 0..self.n_samples {
+            let n = self.rng.randint(0, self.max_len as u32) as usize;
+            let mut w = String::new();
+            for _ in 0..n {
+                w.push(if self.rng.randbelow(2) == 0 { 'a' } else { 'b' });
+            }
+            if hyp.accepts(&w) != mq(&w) {
+                return Some(w);
+            }
+        }
+        None
+    }
+}
+
+// Le langage-aiguille : mots contenant le facteur ""aabbaabb"".
+// Son DFA minimal est l'automate de Knuth-Morris-Pratt du motif : 9 etats.
+fn factor_dfa(pattern: &str) -> Dfa {
+    let p: Vec<char> = pattern.chars().collect();
+    let n = p.len();
+    let mut delta = vec![[0usize; 2]; n + 1];
+    for q in 0..=n {
+        for (ai, ch) in ['a', 'b'].iter().enumerate() {
+            if q == n {
+                delta[q][ai] = n;              // motif deja vu : etat absorbant
+            } else if p[q] == *ch {
+                delta[q][ai] = q + 1;          // on avance dans le motif
+            } else {                           // repli KMP : plus long prefixe
+                let mut s: Vec<char> = p[..q].to_vec();  // du motif encore suffixe de s
+                s.push(*ch);
+                let mut best = 0usize;
+                for k in 0..=s.len() {
+                    if s.ends_with(&p[..k]) {
+                        best = k;
+                    }
+                }
+                delta[q][ai] = best;
+            }
+        }
+    }
+    Dfa { n: n + 1, start: 0, accepting: (0..=n).map(|q| q == n).collect(), delta }
+}
+
+// Etape 1 : taux de reussite sur n_seeds graines
+fn taux_fiabilite(needle: bool, n_samples: usize, n_seeds: usize) -> f64 {
+    let target = if needle { factor_dfa(""aabbaabb"") } else { cible() };
+    let mut corrects = 0;
+    for seed in 0..n_seeds {
+        let mut seq = SamplingEq::new(n_samples, 20, seed as u64);
+        let (hyp, _, _) = if needle {
+            lstar(&mut |w: &str| target.accepts(w), &mut |h: &Dfa| seq.eq(h, &mut |w: &str| target.accepts(w)), false)
+        } else {
+            lstar(&mut membership_query, &mut |h: &Dfa| seq.eq(h, &mut membership_query), false)
+        };
+        if find_counterexample(&hyp, &target).is_none() {
+            corrects += 1;
+        }
+    }
+    corrects as f64 / n_seeds as f64
+}
+
+// Etape 2 : tableau n_samples -> taux de reussite (sur 20 runs), NEEDLE vs TARGET
+// Le format Python {t:>25.0%} n'a pas d'equivalent en Rust : on multiplie par
+// 100, on formate a 0 decimale, on ajoute le signe %, puis on aligne.
+println!(""Fiabilite de l'oracle d'equivalence par echantillonnage (20 graines)"");
+println!(""{}"", ""="".repeat(64));
+println!(""{:>10} | {:>26} | {:>24}"", ""n_samples"", ""NEEDLE (desaccords rares)"", ""TARGET parites (denses)"");
+println!(""{}"", ""-"".repeat(64));
+for n_samples in [1usize, 10, 50, 100, 500] {
+    let t_needle = taux_fiabilite(true, n_samples, 20);
+    let t_target = taux_fiabilite(false, n_samples, 20);
+    let s_needle = format!(""{:.0}%"", t_needle * 100.0);
+    let s_target = format!(""{:.0}%"", t_target * 100.0);
+    println!(""{:>10} | {:>25} | {:>23}"", n_samples, s_needle, s_target);
+}
+
+// Etape 3 : seuil de fiabilite + pourquoi il depend du langage
+println!();",,,,,,,,5154113c05cf74e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-025,markdown,fr,555dd3027ed50cb1,"### Lecture
+
+Lecture : le seuil de fiabilite (n_samples au-dela duquel le taux tend
+vers 100%) depend fortement du langage. NEEDLE (contient 'aabbaabb') a
+des desaccords RARES -- peu de mots distinguent une hypothese fausse de
+la cible, il faut donc beaucoup d'echantillons pour tomber sur un mot
+revelateur. TARGET (parite des 'a' et 'b') a des desaccords DENSES --
+pres de la moitie des mots distinguent deux DFAs differents -- donc peu
+d'echantillons suffisent. La fiabilite d'un oracle PAC est plafonnee par
+la DENSITE des contre-exemples dans le langage cible.",,,,,,,,555dd3027ed50cb1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-026,markdown,fr,15b2707100073e3e,"### Exercice 2 (variation) : Fiabilite vs longueur des mots echantillonnes
+
+Pour NEEDLE, le contre-exemple revelateur est un mot LONG (il faut un mot contenant ""aabbaabb""). L'oracle echantillonne des mots de longueur `<= max_len` : que se passe-t-il si `max_len < 8` (aucun mot genere ne peut contenir le motif) ? Mesurez le taux de fiabilite pour `max_len` dans `[5, 8, 12, 20]`, a `n_samples` fixe.
+
+**Étapes** :
+1. Reutiliser `taux_fiabilite` en variant `max_len` (paramètre de `make_sampling_eq`) avec `n_samples=200` fixe, sur NEEDLE
+2. Tableau `max_len` -> taux de reussite (20 graines)
+3. Pourquoi `max_len < len(motif)` annule-t-il la fiabilite même avec beaucoup d'echantillons ?",,,,,,,,15b2707100073e3e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-027,code,fr,7aa5be25902641e2,"// Exercice 2 (variation) : fiabilite vs longueur des mots echantillonnes
+// TODO etudiant : pour NEEDLE, la fiabilite depend de max_len (longueur max
+// des mots tires par l'oracle d'equivalence).
+//
+// Etape 1 : taux_fiabilite en variant max_len, n_samples=200 fixe, sur NEEDLE
+// fn taux_fiabilite_maxlen(max_len: usize, n_samples: usize, n_seeds: usize) -> f64 {
+//     let mut corrects = 0;
+//     for seed in 0..n_seeds {
+//         let mut seq = SamplingEq::new(n_samples, max_len, seed as u64);
+//         let nd = factor_dfa(""aabbaabb"");
+//         let (hyp, _, _) = lstar(&mut |w: &str| nd.accepts(w), &mut |h: &Dfa| seq.eq(h, &mut |w: &str| nd.accepts(w)), false);
+//         if find_counterexample(&hyp, &nd).is_none() { corrects += 1; }
+//     }
+//     corrects as f64 / n_seeds as f64
+// }
+//
+// Etape 2 : tableau max_len -> taux (20 graines)
+// for max_len in [5, 8, 12, 20] {
+//     println!(""  max_len={:>2} : {:.0%}"", max_len, taux_fiabilite_maxlen(max_len, 200, 20));
+// }
+//
+// Etape 3 : pourquoi max_len < len(motif) annule-t-il la fiabilite ?
+//
+// Indice : si aucun mot genere ne peut contenir le motif 'aabbaabb',
+// l'oracle ne trouvera JAMAIS de contre-exemple, meme avec n_samples infini.
+// let resultat: Option<std::collections::BTreeMap<usize, f64>> = None;  // TODO etudiant : dict {max_len: taux}
+println!(""Exercice a completer : fiabilite vs longueur des mots echantillonnes"");
+println!(""Etape 1 : reutilisez taux_fiabilite en variant max_len (n_samples=200 fixe)"");
+println!(""Etape 2 : affichez le tableau max_len -> taux sur NEEDLE"");
+println!(""Etape 3 : expliquez pourquoi max_len < 8 annule la fiabilite"");",,,,,,,,7aa5be25902641e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-028,markdown,fr,0c9706b76fa5766d,"L'exercice suivant touche au coeur algorithmique : la maniere d'integrer le
+contre-exemple. Angluin ajoute tous ses **prefixes** a $S$ ; la variante de
+Maler-Pnueli ajoute tous ses **suffixes** a $E$ --- même garantie, couts différents.",,,,,,,,0c9706b76fa5766d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-029,code,fr,3c895cb87e375b4e,"// Exemple guide 3 : Variante de traitement du contre-exemple (suffixes vs prefixes)
+//
+// Angluin (1987) ajoute tous les PREFIXES du contre-exemple a S. La variante
+// de Maler-Pnueli ajoute tous ses SUFFIXES a E : meme garantie de terminaison,
+// mais un profil de cout different (|E| croit, |S| reste compact).
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt;
+
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+impl fmt::Display for Dfa {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, ""DFA({} etats, {} acceptants)"", self.n, self.accepting.iter().filter(|x| **x).count())
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// L* d'Angluin. eq(hyp) renvoie None (equivalent) ou un contre-exemple.
+fn lstar(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, verbose: bool) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut round_ = 0usize;
+    loop {
+        // 1. Stabiliser la table
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non fermee -> S += '{}'"", sa);
+                }
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae.clone());
+                table.fill(mq);
+                if verbose {
+                    println!(""  table non consistante -> E += '{}'"", ae);
+                }
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        round_ += 1;
+        let cex = eq(&hyp);
+        if verbose {
+            let verdict = match &cex {
+                None => ""ACCEPTEE"".to_string(),
+                Some(c) => format!(""contre-exemple '{}'"", c),
+            };
+            println!(""Conjecture {} : {} etats -> {}"", round_, hyp.n, verdict);
+        }
+        match cex {
+            None => return (hyp, table, n_eq),
+            Some(c) => {
+                // 3. Integrer le contre-exemple (tous ses prefixes dans S, Angluin 1987)
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+}
+
+// L* variante Maler-Pnueli : integre le contre-exemple par ses SUFFIXES
+// (ajoutes a E) plutot que par ses prefixes (ajoutes a S).
+fn lstar_suffixes(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>) -> (Dfa, Table, usize) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    loop {
+        // 1. Stabiliser la table (fermeture + consistance)
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa);
+                table.fill(mq);
+                continue;
+            }
+            if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae);
+                table.fill(mq);
+                continue;
+            }
+            break;
+        }
+        // 2. Conjecturer et interroger le professeur
+        let hyp = conjecture(&mut table, mq);
+        n_eq += 1;
+        let cex = eq(&hyp);
+        if cex.is_none() {
+            return (hyp, table, n_eq);
+        }
+        // 3. Maler-Pnueli : ajouter les SUFFIXES cex[i:] du contre-exemple a E
+        let c = cex.unwrap();
+        for i in 0..c.len() {
+            let suf = &c[i..];
+            if !table.e.iter().any(|x| x == suf) {
+                table.e.push(suf.to_string());
+            }
+        }
+        table.fill(mq);
+    }
+}
+
+// Deuxieme langage de comparaison : L_5 = mots de longueur divisible par 5.
+fn l5_dfa() -> Dfa {
+    let delta: Vec<[usize; 2]> = (0..5).map(|q| [(q + 1) % 5, (q + 1) % 5]).collect();
+    let mut accepting = vec![false; 5];
+    accepting[0] = true;
+    Dfa { n: 5, start: 0, accepting, delta }
+}
+
+// Etape 2 : comparaison prefixes (Angluin) vs suffixes (Maler-Pnueli)
+println!(""Comparaison Angluin (prefixes -> S) vs Maler-Pnueli (suffixes -> E)"");
+println!(""{}"", ""="".repeat(70));
+println!(""{:<22} | {:<13} | {:>4} | {:>4} | {:>7} | {:>5} | {:>3}"", ""Langage"", ""Variante"", ""|S|"", ""|E|"", ""|S|x|E|"", ""MQ"", ""EQ"");
+println!(""{}"", ""-"".repeat(70));
+
+let l5 = l5_dfa();
+let langages: Vec<(&str, Dfa)> = vec![(""TARGET (parites)"", cible()), (""L_5 (longueur % 5)"", l5)];
+for (nom, tgt) in langages {
+    for (variante, use_suffixes) in [(""Angluin"", false), (""Maler-Pnueli"", true)] {
+        let (hyp, tbl, n_eq) = if use_suffixes {
+            lstar_suffixes(&mut |w: &str| tgt.accepts(w), &mut |h: &Dfa| find_counterexample(h, &tgt))
+        } else {
+            lstar(&mut |w: &str| tgt.accepts(w), &mut |h: &Dfa| find_counterexample(h, &tgt), false)
+        };
+        let taille = tbl.s.len() * tbl.e.len();
+        println!(""{:<22} | {:<13} | {:>4} | {:>4} | {:>7} | {:>5} | {:>3}"", nom, variante, tbl.s.len(), tbl.e.len(), taille, tbl.n_mq, n_eq);
+    }
+}
+
+// Etape 3 : lecture
+println!();",,,,,,,,3c895cb87e375b4e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-030,markdown,fr,0408ff689bfa5d15,"### Lecture
+
+Lecture : les deux variantes echangent |S| contre |E|. Angluin ajoute
+des PREFIXES a S (un acces par etat revele par le contre-exemple) ;
+Maler-Pnueli ajoute des SUFFIXES a E (un distinguant par contre-exemple).
+Sur TARGET (4 etats) les deux coincident. Sur L_5, Maler-Pnueli garde |S|
+plus petit (5 vs 6) mais grossit |E| (6 vs 4) : le total |S|x|E| et le
+nombre de MQ sont alors legerement PLUS eleves (41 vs 34). La compacite
+globale n'avantage donc AUCUNE des deux variantes en general. L'interet
+reel de la variante suffixes est structurel : ajouter des suffixes a E ne
+fait que raffiner le partitionnement des lignes (chaque colonne ne peut
+que distinguer davantage de lignes egales), donc elle ne peut PAS
+introduire d'inconsistance -- elle la resout, d'ou moins de passes de
+re-stabilisation de la table.",,,,,,,,0408ff689bfa5d15,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-031,markdown,fr,7fc4ba503857c918,"### Exercice 3 (variation) : Variante Rivest-Schapire (un seul suffixe, par dichotomie)
+
+Angluin ajoute **tous** les prefixes, Maler-Pnueli **tous** les suffixes. La variante de Rivest-Schapire (1993) est plus parcimonieuse : par **recherche dichotomique** sur le contre-exemple, elle identifie **un seul** suffixe distinguant et l'ajoute a `E`. Implementez cette recherche.
+
+**Étapes** :
+1. Soit un contre-exemple `c` ou l'hypothese et la cible differentent : trouvez par dichotomie un indice `i` tel que le suffixe `c[i:]` separe la ligne d'acces correspondante de celle de la cible
+2. Ajoutez ce **seul** suffixe `c[i:]` a `E` (pas tous les suffixes)
+3. Comparez le nombre total de MQ avec la variante Maler-Pnueli (tous les suffixes) sur `TARGET` : Rivest ajoute-t-il moins de colonnes ?",,,,,,,,7fc4ba503857c918,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-032,code,fr,6701e674e9a13a40,"// Exercice 3 (variation) : variante Rivest-Schapire (un seul suffixe par dichotomie)
+// TODO etudiant : au lieu d'ajouter TOUS les suffixes du contre-exemple a E,
+// n'en ajouter qu'UN, trouve par recherche dichotomique.
+//
+// Etape 1 : recherche dichotomique d'un suffixe distinguant dans le contre-exemple
+// fn suffixe_distinguant_rivest(table: &mut Table, cex: &str) -> Option<String> {
+//     // cex = contre-exemple ou hyp et target differentent
+//     // renvoyer un seul suffixe cex[i:] a ajouter a E
+//     None  // TODO etudiant
+// }
+//
+// Etape 2 : lstar_rivest : copiez lstar_suffixes, remplacez l'ajout de tous les
+// suffixes par l'ajout du SEUL suffixe renvoye par suffixe_distinguant_rivest
+// fn lstar_rivest(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>) -> (Dfa, Table, usize) {
+//     ...
+// }
+//
+// Etape 3 : comparer n_mq et |E| avec Maler-Pnueli sur TARGET
+//
+// Indice : la dichotomie exploite le fait que si row(cex[0:]) (hyp) != row(cex[0:])
+// (target) mais row(cex[k:]) (hyp) == row(cex[k:]) (target), alors il existe un
+// point de bascule i ; cex[i:] est le suffixe cherche. O(log|cex|) ajout au lieu de |cex|.
+// let resultat: Option<Dfa> = None;  // TODO etudiant : le DFA appris par lstar_rivest
+println!(""Exercice a completer : variante Rivest-Schapire (un seul suffixe par dichotomie)"");
+println!(""Etape 1 : ecrivez suffixe_distinguant_rivest(table, cex) (recherche dichotomique)"");
+println!(""Etape 2 : ecrivez lstar_rivest (copie de lstar_suffixes, ajout d'un seul suffixe)"");
+println!(""Etape 3 : comparez n_mq et |E| avec Maler-Pnueli sur TARGET"");",,,,,,,,6701e674e9a13a40,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-033,markdown,fr,623f03afd2197a45,"Dernier exercice : la robustesse. Tous les algorithmes de la serie rencontrent
+tot ou tard cette question, et la reponse de L* est singuliere.",,,,,,,,623f03afd2197a45,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-034,code,fr,e98f47b13a8f063f,"// Exemple guide 4 : Oracle d'appartenance bruite
+//
+// On enveloppe membership_query dans un oracle qui MENT avec probabilite p,
+// de facon DETERMINISTE par mot (la premiere reponse est memoisee -- sinon la
+// table T cacherait deja les mensonges pour nous). On borne L* (max_rounds)
+// car un oracle bruite peut rendre la fonction d'appartenance non reguliere
+// (donc la stabilisation de la table peut ne jamais converger).
+
+// MT19937 (random.Random de CPython) : rejoue a l'identique sous graine.
+use std::cell::RefCell;
+use std::collections::{BTreeMap, VecDeque};
+
+struct Random {
+    mt: [u32; 624],
+    mti: usize,
+}
+
+impl Random {
+    fn new(seed: u64) -> Random {
+        let mut r = Random { mt: [0; 624], mti: 624 };
+        r.init_by_array(seed);
+        r
+    }
+    fn init_genrand(&mut self, s: u32) {
+        self.mt[0] = s;
+        for i in 1..624 {
+            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+        }
+        self.mti = 624;
+    }
+    fn init_by_array(&mut self, seed: u64) {
+        // Cle = abs(seed) en octets little-endian lus par mots u32 (0 -> [0]) ; keyused = (bits + 7) / 8.
+        let mut key: Vec<u32> = Vec::new();
+        let mut x = seed;
+        if x == 0 {
+            key.push(0);
+        } else {
+            while x > 0 {
+                key.push((x & 0xffff_ffff) as u32);
+                x >>= 32;
+            }
+        }
+        self.init_genrand(19650218);
+        let klen = key.len();
+        let mut i = 1usize;
+        let mut j = 0usize;
+        let mut k = if 624 > klen { 624 } else { klen };
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            if j >= klen {
+                j = 0;
+            }
+            k -= 1;
+        }
+        let mut k = 623;
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            k -= 1;
+        }
+        self.mt[0] = 0x8000_0000;
+    }
+    fn genrand(&mut self) -> u32 {
+        if self.mti >= 624 {
+            for kk in 0..227 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk + 397] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            for kk in 227..623 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk - 227] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            let y = (self.mt[623] & 0x8000_0000) | (self.mt[0] & 0x7fff_ffff);
+            self.mt[623] = self.mt[396] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            self.mti = 0;
+        }
+        let mut y = self.mt[self.mti];
+        self.mti += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^= y >> 18;
+        y
+    }
+    fn random(&mut self) -> f64 {
+        // random_random : 53 bits (deux tirages).
+        let a = (self.genrand() >> 5) as f64;
+        let b = (self.genrand() >> 6) as f64;
+        (a * 67108864.0 + b) * (1.0 / 9007199254740992.0)
+    }
+    fn getrandbits(&mut self, k: u32) -> u32 {
+        // random_getrandbits, k <= 32.
+        self.genrand() >> (32 - k)
+    }
+    fn randbelow(&mut self, n: u32) -> u32 {
+        // _randbelow_with_getrandbits : rejet tant que r >= n.
+        let k = 32 - n.leading_zeros();
+        let mut r = self.getrandbits(k);
+        while r >= n {
+            r = self.getrandbits(k);
+        }
+        r
+    }
+    fn randint(&mut self, a: u32, b: u32) -> u32 {
+        a + self.randbelow(b - a + 1)
+    }
+}
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Table d'observation (S, E, T) d'Angluin, remplie par requetes MQ.
+struct Table {
+    s: Vec<String>,            // prefixes d'acces
+    e: Vec<String>,            // suffixes distinguants (E[0] = mot vide, toujours)
+    t: BTreeMap<String, bool>, // cache mot -> bool
+    n_mq: usize,               // compteur de requetes reelles
+}
+
+impl Table {
+    fn new() -> Table {
+        Table { s: vec![String::new()], e: vec![String::new()], t: BTreeMap::new(), n_mq: 0 }
+    }
+    fn ask(&mut self, mq: &mut dyn FnMut(&str) -> bool, w: &str) -> bool {
+        if let Some(v) = self.t.get(w) {
+            return *v;
+        }
+        let v = mq(w);
+        self.t.insert(w.to_string(), v);
+        self.n_mq += 1;
+        v
+    }
+    fn fill(&mut self, mq: &mut dyn FnMut(&str) -> bool) {
+        let mut lignes = self.s.clone();
+        for s in &self.s {
+            for a in [""a"", ""b""] {
+                lignes.push(format!(""{}{}"", s, a));
+            }
+        }
+        let es = self.e.clone();
+        for s in &lignes {
+            for e in &es {
+                self.ask(mq, &format!(""{}{}"", s, e));
+            }
+        }
+    }
+    fn row(&mut self, mq: &mut dyn FnMut(&str) -> bool, s: &str) -> Vec<bool> {
+        let es = self.e.clone();
+        let mut r = Vec::new();
+        for e in &es {
+            r.push(self.ask(mq, &format!(""{}{}"", s, e)));
+        }
+        r
+    }
+    fn find_unclosed(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let mut rows: Vec<Vec<bool>> = Vec::new();
+        for s in &s_list {
+            rows.push(self.row(mq, s));
+        }
+        for s in &s_list {
+            for a in [""a"", ""b""] {
+                let sa = format!(""{}{}"", s, a);
+                if !rows.contains(&self.row(mq, &sa)) {
+                    return Some(sa);
+                }
+            }
+        }
+        None
+    }
+    fn find_inconsistency(&mut self, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        let s_list = self.s.clone();
+        let e_list = self.e.clone();
+        for i in 0..s_list.len() {
+            for j in (i + 1)..s_list.len() {
+                let s1 = s_list[i].clone();
+                let s2 = s_list[j].clone();
+                if self.row(mq, &s1) != self.row(mq, &s2) {
+                    continue;
+                }
+                for a in [""a"", ""b""] {
+                    for e in &e_list {
+                        let w1 = format!(""{}{}{}"", s1, a, e);
+                        let w2 = format!(""{}{}{}"", s2, a, e);
+                        if self.ask(mq, &w1) != self.ask(mq, &w2) {
+                            return Some(format!(""{}{}"", a, e));
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+}
+
+// Construit le DFA des lignes distinctes de S.
+fn conjecture(t: &mut Table, mq: &mut dyn FnMut(&str) -> bool) -> Dfa {
+    let mut reps: Vec<(Vec<bool>, String)> = Vec::new();  // ligne -> prefixe representant
+    let s_list = t.s.clone();
+    for s in &s_list {
+        let r = t.row(mq, s);
+        if !reps.iter().any(|(rr, _)| *rr == r) {
+            reps.push((r, s.clone()));
+        }
+    }
+    let mut delta = vec![[0usize; 2]; reps.len()];
+    for (i, (_, s)) in reps.clone().iter().enumerate() {
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let r = t.row(mq, &format!(""{}{}"", s, a));
+            let j = match reps.iter().position(|(rr, _)| *rr == r) {
+                Some(k) => k,
+                None => 0,
+            };
+            delta[i][ai] = j;
+        }
+    }
+    let start_row = t.row(mq, """");
+    let mut start = 0usize;
+    for (k, (rr, _)) in reps.iter().enumerate() {
+        if *rr == start_row {
+            start = k;
+        }
+    }
+    let accepting: Vec<bool> = reps.iter().map(|(r, _)| r[0]).collect();  // E[0] = epsilon
+    Dfa { n: reps.len(), start, accepting, delta }
+}
+
+// Oracle d'equivalence EXACT : BFS sur l'automate produit, renvoie le plus
+// court mot sur lequel hyp et target different (None si equivalents).
+fn find_counterexample(hyp: &Dfa, target: &Dfa) -> Option<String> {
+    let start = (hyp.start, target.start);
+    let mut seen: Vec<(usize, usize)> = vec![start];
+    let mut queue: VecDeque<(String, usize, usize)> = VecDeque::new();
+    queue.push_back((String::new(), start.0, start.1));
+    while let Some((w, qh, qt)) = queue.pop_front() {
+        if hyp.accepting[qh] != target.accepting[qt] {
+            return Some(w);
+        }
+        for (ai, a) in [""a"", ""b""].iter().enumerate() {
+            let nxt = (hyp.delta[qh][ai], target.delta[qt][ai]);
+            if !seen.contains(&nxt) {
+                seen.push(nxt);
+                queue.push_back((format!(""{}{}"", w, a), nxt.0, nxt.1));
+            }
+        }
+    }
+    None
+}
+
+// Oracle d'equivalence approximatif : N mots aleatoires, premier desaccord.
+struct SamplingEq {
+    rng: Random,
+    n_samples: usize,
+    max_len: usize,
+}
+
+impl SamplingEq {
+    fn new(n_samples: usize, max_len: usize, seed: u64) -> SamplingEq {
+        SamplingEq { rng: Random::new(seed), n_samples, max_len }
+    }
+    fn eq(&mut self, hyp: &Dfa, mq: &mut dyn FnMut(&str) -> bool) -> Option<String> {
+        for _ in 0..self.n_samples {
+            let n = self.rng.randint(0, self.max_len as u32) as usize;
+            let mut w = String::new();
+            for _ in 0..n {
+                w.push(if self.rng.randbelow(2) == 0 { 'a' } else { 'b' });
+            }
+            if hyp.accepts(&w) != mq(&w) {
+                return Some(w);
+            }
+        }
+        None
+    }
+}
+
+// Oracle d'appartenance qui ment avec probabilite p, deterministe par mot.
+// Interior mutabilite (RefCell) : l'oracle est partage entre la table et l'eq.
+struct Noisy {
+    rng: RefCell<Random>,
+    p: f64,
+    cache: RefCell<BTreeMap<String, bool>>,
+}
+
+impl Noisy {
+    fn new(p: f64, seed: u64) -> Noisy {
+        Noisy { rng: RefCell::new(Random::new(seed)), p, cache: RefCell::new(BTreeMap::new()) }
+    }
+    fn ask(&self, vrai: &Dfa, w: &str) -> bool {
+        if let Some(v) = self.cache.borrow().get(w) {
+            return *v;
+        }
+        let truth = vrai.accepts(w);
+        let lie = self.rng.borrow_mut().random() < self.p;
+        let v = if lie { !truth } else { truth };
+        self.cache.borrow_mut().insert(w.to_string(), v);
+        v
+    }
+}
+
+// L* borne. Evite la boucle infinie si mq est inconsistant (oracle bruite).
+// On ne conjecture QUE sur une table fermee ET consistante : un oracle bruite
+// peut rendre la fonction non reguliere, auquel cas la stabilisation echoue
+// (max_steps) et l'on retourne (None, table, n_eq, False) = non-stabilise.
+fn lstar_bounded(mq: &mut dyn FnMut(&str) -> bool, eq: &mut dyn FnMut(&Dfa) -> Option<String>, max_rounds: usize, max_steps: usize) -> (Option<Dfa>, Table, usize, bool) {
+    let mut table = Table::new();
+    let mut n_eq = 0usize;
+    let mut hyp: Option<Dfa> = None;
+    for _round in 1..=max_rounds {
+        // Stabiliser la table ; max_steps contre la non-regularite du bruit.
+        let mut steps = 0usize;
+        loop {
+            if let Some(sa) = table.find_unclosed(mq) {
+                table.s.push(sa);
+                table.fill(mq);
+            } else if let Some(ae) = table.find_inconsistency(mq) {
+                table.e.push(ae);
+                table.fill(mq);
+            } else {
+                break;
+            }
+            steps += 1;
+            if steps > max_steps {
+                break;
+            }
+        }
+        // Table non stabilisee -> impossible de conjecturer proprement.
+        if table.find_unclosed(mq).is_some() || table.find_inconsistency(mq).is_some() {
+            return (hyp, table, n_eq, false);   // non-stabilise
+        }
+        let h = conjecture(&mut table, mq);
+        n_eq += 1;
+        let cex = eq(&h);
+        hyp = Some(h);
+        match cex {
+            None => return (hyp, table, n_eq, true),    // stabilise
+            Some(c) => {
+                for i in 1..=c.len() {
+                    let pre = &c[..i];
+                    if !table.s.iter().any(|x| x == pre) {
+                        table.s.push(pre.to_string());
+                    }
+                }
+                table.fill(mq);
+            }
+        }
+    }
+    (hyp, table, n_eq, false)           // max_rounds atteint
+}
+
+// Etape 2 et 3 : L* borne sous oracle bruite, pour p = 0.05 puis 0.01 et 0.20
+println!(""Oracle d'appartenance bruite : comportement de L* (cible TARGET = 4 etats)"");
+println!(""{}"", ""="".repeat(66));
+for p in [0.05f64, 0.01, 0.20] {
+    let noisy = Noisy::new(p, 0);
+    let mut seq = SamplingEq::new(300, 20, 1);
+    let (hyp, _tbl, n_eq, stable) = lstar_bounded(
+        &mut |w: &str| noisy.ask(&cible(), w),
+        &mut |h: &Dfa| seq.eq(h, &mut |w: &str| noisy.ask(&cible(), w)),
+        8, 60);
+    let hyp = match hyp {
+        None => {
+            println!(""p={:>4.2} : NON-STABILISE (aucun DFA coherrent) apres {} conjectures"", p, n_eq);
+            continue;
+        }
+        Some(h) => h,
+    };
+    let cex_real = find_counterexample(&hyp, &cible());
+    let exact = cex_real.is_none();
+    let statut = if stable { ""stable"" } else { ""max_rounds"" };
+    let verdict = match cex_real {
+        None => ""EXACT vs TARGET"".to_string(),
+        Some(c) => format!(""ecart (contre-ex '{}')"", c),
+    };
+    println!(""p={:>4.2} : {:>2} etats | {:>10} | {:>2} EQ | {}"", p, hyp.n, statut, n_eq, verdict);
+}
+
+println!();
+println!();",,,,,,,,e98f47b13a8f063f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-035,markdown,fr,d529acf82a5505f2,"### Lecture
+
+Lecture : le resultat n'est PAS monotone en p -- il depend de QUELS mots
+l'oracle ment, pas seulement de combien. Ici le cas le moins bruite
+(p=0.01) a ete le plus catastrophique : quelques mensonges mal places
+creent une explosion d'etats (autant de distinctions de Myhill-Nerode
+FANTOMES, memorisees dans T), alors que p=0.05 et p=0.20 retombent par
+chance sur la cible de 4 etats. Avec une autre graine, l'issue serait
+differente. Lecon centrale : un apprenant EXACT comme L* n'a AUCUNE
+degradation gracieuse face au bruit -- son comportement est path-dependent
+(un seul mensonge peut tout casser), la ou un classifieur statistique se
+degrade SMOOTHMENT avec p (loi des grands nombres).
+Reponse a la question : pourquoi UNE seule reponse fausse cree-t-elle un
+etat fantome permanent ? L* memorise dans T la (fausse) valeur du mot et
+la traite comme une VERITE de Myhill-Nerode. Cette distinction persiste
+dans toutes les conjectures suivantes -- le filet statistique (moyenner
+plusieurs tirages) n'existe pas. Un mensonge est pour L* une constante,
+pas un bruit : c'est le prix de sa garantie d'exactitude.",,,,,,,,d529acf82a5505f2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-036,markdown,fr,2fdd38f0fd923fb8,"### Exercice 4 (variation) : Robustesse par vote majoritaire
+
+Le bruit de l'oracle d'appartenance casse l'hypothese d'exactitude de L*. La parade classique : pour chaque mot, poser la requête `K` fois a l'oracle bruite et garder la **reponse majoritaire** (le vrai verdict ressort des que `K` est grand devant le taux de mensonges). Implementez ce `robust_mq` et montrez qu'il permet a L* de retrouver le DFA exact.
+
+**Étapes** :
+1. Ecrire `make_robust_mq(noisy_mq, K)` : pour chaque mot, echantillonne `K` reponses bruitees et renvoie la majorite (memoire par mot, comme le bruite)
+2. Lancer `lstar_bounded` avec `robust_mq` (K=21) sur un oracle bruite a p=0.05
+3. Le DFA appris est-il exact vs `TARGET` ? Quel `K` minimal suffit pour p=0.05 ? pour p=0.20 ?",,,,,,,,2fdd38f0fd923fb8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-037,code,fr,75593c788429ce54,"// Exercice 4 (variation) : robustesse par vote majoritaire
+// TODO etudiant : diluez le bruit en posant K fois chaque requete et en
+// gardant la reponse majoritaire.
+//
+// Etape 1 : oracle robuste par vote majoritaire
+// fn make_robust_mq(noisy_mq: &Noisy, k: usize) -> impl Fn(&str) -> bool {
+//     // Pour chaque mot, pose K fois la requete bruitee et renvoie la majorite.
+//     // cache : BTreeMap<String, bool> ; K appels, majorite (somme > K/2)
+// }
+//
+// Etape 2 : lancer lstar_bounded avec robust_mq (K=21) sur un bruite p=0.05
+// let noisy = Noisy::new(0.05, 0);
+// let robust = make_robust_mq(&noisy, 21);
+// let mut eq_r = SamplingEq::new(1000, 20, 1);
+// let (hyp, _, _, _) = lstar_bounded(&mut |w| robust(w), &mut |h| eq_r.eq(h, &mut |w| robust(w)), 15, 60);
+//
+// Etape 3 : exactitude vs TARGET + K minimal pour p=0.05 et p=0.20
+//
+// Indice : le vote majoritaire marche seulement si chaque appel bruite est
+// INDEPENDANT. Ici make_noisy_mq memoise par mot -> il faut lever la memoire
+// (un oracle bruite NON memoise) pour que K tirages soient independants.
+// let resultat: Option<Dfa> = None;  // TODO etudiant : le DFA robuste appris
+println!(""Exercice a completer : robustesse par vote majoritaire"");
+println!(""Etape 1 : ecrivez make_robust_mq(noisy_mq, K) (vote majoritaire par mot)"");
+println!(""Etape 2 : lancez lstar_bounded avec robust_mq (K=21) sur un bruite p=0.05"");
+println!(""Etape 3 : le DFA est-il exact vs TARGET ? K minimal pour p=0.05 ? p=0.20 ?"");",,,,,,,,75593c788429ce54,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-038,markdown,fr,9e40f3881fbb0eb5,"***
+
+## 8. Pont vers la reconnaissance probabiliste : du DFA exact a la chaine forward
+
+La section 6 et l'exemple guide 4 ont etabli le talon d'Achille de L* : il est *exact* et donc
+*fragile*. L'exemple guide 4 (oracle d'appartenance bruite) l'a montre nettement
+-- un seul mensonge memorise dans la table T créé un etat fantome permanent --
+et concluait par une promesse :
+
+> un apprenant EXACT comme L* n'a aucune degradation gracieuse face au bruit, la
+> ou un classifieur statistique se degrade *smoothment* (loi des grands nombres).
+
+Cette section construit ce classifieur statistique, et montre qu'il est le
+pendant probabiliste exact de l'automate appris par L*. C'est le pont vers la
+**reconnaissance probabiliste de sequences** : l'algorithme *forward* est
+implemente ici en Rust, sur la std seule.
+
+### Le changement de modèle
+
+| | Automate exact (L*) | Chaîne probabiliste (forward Rust) |
+|---|---|---|
+| Objet | DFA déterministe | automate *pondere* / HMM |
+| Verdict | `accepte` / `rejette` (binaire) | `P(accepte)` (probabilite calibree) |
+| Bruit | aucun modèle -- un mensonge = une verite | modèle de canal explicite (`epsilon`) |
+| Inference | parcours d'etat | algorithme *forward* (somme-produit) |
+
+Au lieu d'un oracle qui *ment* sur l'appartenance (section 6), on adopte le
+cadre naturel de la reconnaissance de motifs : un **canal d'observation bruite**
+sur les symboles eux-mêmes (pensez OCR, parole, capteurs). Le mot vrai `w` passe
+dans un canal qui retourne chaque symbole correct avec probabilite `1 - epsilon`
+et le corrompt avec probabilite `epsilon`. On observe `w` *abime* et l'on cherche
+`P(w vrai appartient au langage | observation)`.",,,,,,,,9e40f3881fbb0eb5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-039,code,fr,c703b3c94b8480c9,"// Reconnaissance probabiliste : l'algorithme forward sur les etats du DFA.
+//
+// On reutilise EXACTEMENT le meme automate cible (TARGET, 4 etats de parite) que
+// L* devait apprendre. Mais au lieu de le parcourir en dur sur l'observation, on
+// marginalise sur le mot VRAI inconnu, pondere par le modele de canal :
+//   alpha_t[q] = masse des prefixes vrais finissant dans l'etat q, sachant o_1..o_t
+//   alpha_t[q'] = somme_q somme_s  alpha_{t-1}[q] * P(s) * P(o_t | s) * [delta(q,s)=q']
+// C'est une passe somme-produit sur la chaine -- un automate pondere.
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+// P(mot vrai accepte par dfa | observation bruitee), canal symetrique.
+fn forward_accept_prob(dfa: &Dfa, observed: &str, epsilon: f64) -> f64 {
+    let m = 2.0f64;
+    let p_flip = if m > 1.0 { epsilon / (m - 1.0) } else { 0.0 };   // masse repartie sur les mauvais symboles
+    let mut alpha = vec![0.0f64; dfa.n];
+    alpha[dfa.start] = 1.0;
+    for o in observed.chars() {
+        let mut nxt = vec![0.0f64; dfa.n];
+        for q in 0..dfa.n {
+            let mass = alpha[q];
+            if mass == 0.0 {
+                continue;
+            }
+            for (si, s) in ['a', 'b'].iter().enumerate() {
+                let lik = if *s == o { 1.0 - epsilon } else { p_flip };   // P(observer o | vrai s)
+                nxt[dfa.delta[q][si]] += mass * (1.0 / m) * lik;
+            }
+        }
+        let z = nxt.iter().sum::<f64>();
+        let z = if z == 0.0 { 1.0 } else { z };   // renormalise (anti-underflow)
+        for q in 0..dfa.n {
+            alpha[q] = nxt[q] / z;
+        }
+    }
+    let z = alpha.iter().sum::<f64>();
+    if z > 0.0 {
+        alpha.iter().enumerate().filter(|(q, _)| dfa.accepting[*q]).map(|(_, v)| *v).sum::<f64>() / z
+    } else {
+        0.0
+    }
+}
+
+// Garde-fou : a epsilon = 0, le canal est parfait -> le forward DOIT redonner le
+// verdict exact du DFA (1.0 ou 0.0). C'est la coherence avec L*.
+for w in ["""", ""a"", ""ab"", ""aabb"", ""abab"", ""aab"", ""bbaa"", ""abba""] {
+    let p0 = forward_accept_prob(&cible(), w, 0.0);
+    let mq = membership_query(w);
+    assert!((p0 > 0.5) == mq && (p0 - if mq { 1.0 } else { 0.0 }).abs() < 1e-9);
+}
+println!(""Coherence epsilon=0 : le forward redonne le verdict exact du DFA. OK\n"");
+
+// Une observation bruitee d'un mot VRAI du langage ('aabb' : 2 a, 2 b -> accepte).
+let true_w = ""aabb"";
+println!(""Mot vrai w = 'aabb'  (appartient a L ? {})"", if membership_query(true_w) { ""True"" } else { ""False"" });
+println!(""{:>7} | {:>16} | lecture"", ""epsilon"", ""P(accepte | obs)"");
+println!(""{}"", ""-"".repeat(52));
+for eps in [0.0f64, 0.05, 0.10, 0.20, 0.35] {
+    let p = forward_accept_prob(&cible(), true_w, eps);
+    let note = if p > 0.95 { ""certain"" } else if p > 0.5 { ""penche accepte"" } else { ""doute"" };
+    println!(""{:>7.2} | {:>16.3} | {}"", eps, p, note);
+};
+",,,,,,,,c703b3c94b8480c9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-040,markdown,fr,60e424e845de1656,"### Lecture : une probabilite calibree, pas un meilleur verdict
+
+A partir d'**une seule** observation, la decision a seuil 0.5 du recognizer
+probabiliste coincide avec le parcours dur du DFA sur l'observation : pour
+`epsilon < 0.5`, le symbole le plus probable reste celui observe. Ce que le
+modèle probabiliste apporte d'emblee n'est donc pas une meilleure *exactitude*
+sur un coup, mais une **confiance calibree** : `P(accepte)` glisse *doucement*
+vers 0.5 quand le bruit monte -- jamais le basculement catastrophique de L*, qui
+construisait un automate faux. La degradation est gracieuse.
+
+Le vrai gain d'exactitude vient quand on dispose de **plusieurs** observations
+bruitees du même mot (plusieurs lectures OCR, plusieurs trames audio). C'est la
+version probabiliste -- et correcte -- du vote majoritaire de l'exercice 4.",,,,,,,,60e424e845de1656,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-041,code,fr,eb639eadb3ab5e3a,"// Agregation de preuves : k observations independantes du meme mot vrai.
+// Le canal corrompt independamment chaque copie. La vraisemblance par position
+// se multiplie sur les k copies -- la chaine integre l'evidence.
+//
+// Figure non portee : la source trace la courbe avec matplotlib ; la cellule
+// Rust n'imprime que le tableau texte ci-dessous (sortie comparee, figure non).
+
+// MT19937 (random.Random de CPython) : rejoue a l'identique sous graine.
+struct Random {
+    mt: [u32; 624],
+    mti: usize,
+}
+
+impl Random {
+    fn new(seed: u64) -> Random {
+        let mut r = Random { mt: [0; 624], mti: 624 };
+        r.init_by_array(seed);
+        r
+    }
+    fn init_genrand(&mut self, s: u32) {
+        self.mt[0] = s;
+        for i in 1..624 {
+            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+        }
+        self.mti = 624;
+    }
+    fn init_by_array(&mut self, seed: u64) {
+        // Cle = abs(seed) en octets little-endian lus par mots u32 (0 -> [0]) ; keyused = (bits + 7) / 8.
+        let mut key: Vec<u32> = Vec::new();
+        let mut x = seed;
+        if x == 0 {
+            key.push(0);
+        } else {
+            while x > 0 {
+                key.push((x & 0xffff_ffff) as u32);
+                x >>= 32;
+            }
+        }
+        self.init_genrand(19650218);
+        let klen = key.len();
+        let mut i = 1usize;
+        let mut j = 0usize;
+        let mut k = if 624 > klen { 624 } else { klen };
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            if j >= klen {
+                j = 0;
+            }
+            k -= 1;
+        }
+        let mut k = 623;
+        while k > 0 {
+            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                self.mt[0] = self.mt[623];
+                i = 1;
+            }
+            k -= 1;
+        }
+        self.mt[0] = 0x8000_0000;
+    }
+    fn genrand(&mut self) -> u32 {
+        if self.mti >= 624 {
+            for kk in 0..227 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk + 397] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            for kk in 227..623 {
+                let y = (self.mt[kk] & 0x8000_0000) | (self.mt[kk + 1] & 0x7fff_ffff);
+                self.mt[kk] = self.mt[kk - 227] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            }
+            let y = (self.mt[623] & 0x8000_0000) | (self.mt[0] & 0x7fff_ffff);
+            self.mt[623] = self.mt[396] ^ (y >> 1) ^ if y & 1 != 0 { 0x9908_b0df } else { 0 };
+            self.mti = 0;
+        }
+        let mut y = self.mt[self.mti];
+        self.mti += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^= y >> 18;
+        y
+    }
+    fn random(&mut self) -> f64 {
+        // random_random : 53 bits (deux tirages).
+        let a = (self.genrand() >> 5) as f64;
+        let b = (self.genrand() >> 6) as f64;
+        (a * 67108864.0 + b) * (1.0 / 9007199254740992.0)
+    }
+    fn randbelow(&mut self, n: u32) -> u32 {
+        // _randbelow_with_getrandbits : rejet tant que r >= n.
+        let k = 32 - n.leading_zeros();
+        let mut r = self.genrand() >> (32 - k);
+        while r >= n {
+            r = self.genrand() >> (32 - k);
+        }
+        r
+    }
+    fn randint(&mut self, a: u32, b: u32) -> u32 {
+        a + self.randbelow(b - a + 1)
+    }
+}
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Comme forward_accept_prob mais avec k observations du meme mot vrai.
+fn forward_accept_prob_multi(dfa: &Dfa, observations: &[String], epsilon: f64) -> f64 {
+    let m = 2.0f64;
+    let p_flip = if m > 1.0 { epsilon / (m - 1.0) } else { 0.0 };
+    let obs: Vec<Vec<u8>> = observations.iter().map(|s| s.as_bytes().to_vec()).collect();
+    let t = obs[0].len();
+    let mut alpha = vec![0.0f64; dfa.n];
+    alpha[dfa.start] = 1.0;
+    for i in 0..t {
+        let mut nxt = vec![0.0f64; dfa.n];
+        for q in 0..dfa.n {
+            let mass = alpha[q];
+            if mass == 0.0 {
+                continue;
+            }
+            for (si, s) in [b'a', b'b'].iter().enumerate() {
+                let mut lik = 1.0f64;
+                for o in &obs {                    // produit de vraisemblance sur les k copies
+                    lik *= if *s == o[i] { 1.0 - epsilon } else { p_flip };
+                }
+                nxt[dfa.delta[q][si]] += mass * (1.0 / m) * lik;
+            }
+        }
+        let z = nxt.iter().sum::<f64>();
+        let z = if z == 0.0 { 1.0 } else { z };    // renormalise (anti-underflow)
+        for q in 0..dfa.n {
+            alpha[q] = nxt[q] / z;
+        }
+    }
+    let z = alpha.iter().sum::<f64>();
+    if z > 0.0 {
+        alpha.iter().enumerate().filter(|(q, _)| dfa.accepting[*q]).map(|(_, v)| *v).sum::<f64>() / z
+    } else {
+        0.0
+    }
+}
+
+fn corrupt(word: &str, eps: f64, rng: &mut Random) -> String {
+    word.chars().map(|c| {
+        if rng.random() >= eps { c } else { if c == 'b' { 'a' } else { 'b' } }
+    }).collect()
+}
+
+// Exactitude : verdict dur sur 1 obs  vs  forward sur k obs, sur n_words mots.
+fn batch_accuracy(eps: f64, k: usize, n_words: usize, seed: u64) -> (f64, f64) {
+    let mut rng = Random::new(seed);
+    let target = cible();
+    let mut hard1 = 0usize;
+    let mut probk = 0usize;
+    for _ in 0..n_words {
+        let n = rng.randint(0, 12) as usize;
+        let mut w = String::new();
+        for _ in 0..n {
+            w.push(if rng.randbelow(2) == 0 { 'a' } else { 'b' });
+        }
+        let y = membership_query(&w);              // verite terrain (mot propre)
+        let mut obs: Vec<String> = Vec::new();
+        for _ in 0..k {                            // les k lectures de la position i
+            obs.push(corrupt(&w, eps, &mut rng));
+        }
+        hard1 += (target.accepts(&obs[0]) == y) as usize;   // baseline : DFA dur sur 1 lecture
+        probk += ((forward_accept_prob_multi(&target, &obs, eps) > 0.5) == y) as usize;
+    }
+    (hard1 as f64 / n_words as f64, probk as f64 / n_words as f64)
+}
+
+println!(""Recuperation par agregation de k observations (n=3000 mots) :"");
+println!(""{:>6} | {:>11} | {:>15}"", ""k obs"", ""dur (1 obs)"", ""forward (k obs)"");
+println!(""{}"", ""-"".repeat(40));
+for k in [1usize, 3, 5, 9, 15, 25] {
+    let (h20, p20) = batch_accuracy(0.20, k, 3000, 7);
+    let (_, p30) = batch_accuracy(0.30, k, 3000, 7);
+    println!(""{:>6} | {:>11.3} | eps=.20 {:.3}  eps=.30 {:.3}"", k, h20, p20, p30);
+};
+",,,,,,,,eb639eadb3ab5e3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-042,markdown,fr,27220107e7c9cbb1,"### Le pont : le forward est du passage de messages
+
+Trois faits reunis ferment la boucle :
+
+1. **L'algorithme forward est du passage de messages.** La recursion
+   `alpha_t[q'] = somme ...` est l'algorithme *somme-produit* sur le graphe de
+   facteurs en chaîne `etat_0 -- etat_1 -- ... -- etat_T`. C'est le même moteur
+   qui calcule les marginales d'un HMM.
+
+2. **La programmation probabiliste automatise ce passage de messages.** On y
+   *declare* le modèle generatif -- un mot vrai tire d'un prior, un canal qui le
+   bruite, des observations -- et le moteur infere la posterieure. Surtout,
+   les langages de programmation probabiliste (Infer.NET pour .NET) savent
+   raisonner directement sur des **distributions de sequences**
+   (`StringDistribution`), c'est-a-dire des **automates ponderes** : la version
+   probabiliste *native* du DFA que L* apprend.
+
+3. **C'est la synthese neuro-symbolique de la serie.** L* fournit la *structure*
+   exacte (l'automate minimal, garanti) ; l'inference probabiliste l'enveloppe
+   d'une *inference* statistique robuste au bruit. Structure symbolique +
+   inference probabiliste : ni l'exactitude fragile seule, ni le tout-statistique
+   opaque.
+
+### Ou continuer dans le depot
+
+| Notebook | Ce qu'il apporte au pont |
+|----------|--------------------------|
+| [`Probas/Infer/Infer-13-Sequences`](../../Probas/Infer/Infer-13-Sequences.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
+| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
+| [`Probas/Infer/Infer-03-Factor-Graphs`](../../Probas/Infer/Infer-03-Factor-Graphs.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
+| [`HMM Gaussian Alpha`](../../QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb) | le même HMM gaussien, cote Python (hmmlearn) |
+
+### Pour aller plus loin (exercice du pont)
+
+Le canal ci-dessus est *symetrique* (même `epsilon` dans les deux sens). Beaucoup
+de capteurs reels sont *asymetriques* : confondre `a` en `b` est plus frequent
+que l'inverse. Reprenez `forward_accept_prob` avec une matrice de confusion
+`P(observe | vrai)` quelconque (2x2, lignes sommant a 1) au lieu du scalaire
+`epsilon`, puis verifiez que la coherence canal-parfait (matrice identite =
+verdict exact) tient toujours. Indice : seule la ligne `lik = ...` change.",,,,,,,,27220107e7c9cbb1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-043,code,fr,2fd0c218ca28b5c3,"// Exercice du pont : canal d'observation ASYMETRIQUE (matrice de confusion).
+//
+// Objectif : generaliser forward_accept_prob a une matrice de confusion
+//   confusion[(vrai, observe)] = P(observer 'observe' | vrai symbole 'vrai')
+// chaque ligne (vrai fixe) sommant a 1. Le canal symetrique en est le cas
+// particulier confusion[(s, s)] = 1 - epsilon, confusion[(s, autre)] = epsilon.
+
+// Un DFA = (etats, alphabet, transitions, etat initial, etats acceptants)
+struct Dfa {
+    n: usize,
+    start: usize,
+    accepting: Vec<bool>,
+    delta: Vec<[usize; 2]>,
+}
+
+impl Dfa {
+    fn accepts(&self, word: &str) -> bool {
+        let mut q = self.start;
+        for ch in word.chars() {
+            q = self.delta[q][if ch == 'a' { 0 } else { 1 }];
+        }
+        self.accepting[q]
+    }
+}
+
+// Langage cible (cache pour L*) : mots sur {a, b} avec un nombre PAIR de 'a'
+// ET un nombre PAIR de 'b'. Etat = (parite des a, parite des b) -> 4 etats.
+fn cible() -> Dfa {
+    Dfa { n: 4, start: 0, accepting: vec![true, false, false, false], delta: vec![[2, 1], [3, 0], [0, 3], [1, 2]] }
+}
+
+// L'apprenant n'aura acces qu'a cette fonction (la requete d'appartenance) :
+// (reservee a l'exercice : le stub ci-dessous ne l'appelle pas encore)
+#[allow(dead_code)]
+fn membership_query(word: &str) -> bool {
+    cible().accepts(word)
+}
+
+// Matrice de confusion : (vrai, observe) -> probabilite.
+// Les parametres ne sont pas encore consommes : le corps est un stub.
+#[allow(unused_variables)]
+fn forward_accept_prob_confusion(dfa: &Dfa, observed: &str, confusion: &[(char, char, f64)]) -> Option<f64> {
+    // Indice : recopier forward_accept_prob et remplacer la ligne
+    //   lik = (1 - epsilon) if s == o else p_flip
+    // par
+    //   lik = confusion[(s, o)]
+    // TODO etudiant : implementer la passe forward avec la matrice de confusion.
+    None
+}
+
+// Verification attendue une fois implemente (canal parfait = identite -> verdict exact) :
+// let identite: Vec<(char, char, f64)> = [('a','a',1.0), ('a','b',0.0), ('b','a',0.0), ('b','b',1.0)];
+// for w in [""aabb"", ""aab"", ""abba""] {
+//     let p = forward_accept_prob_confusion(&cible(), w, &identite);
+//     assert!(p.is_some() && (p.unwrap() > 0.5) == membership_query(w));
+// }
+println!(""Exercice du pont a completer : forward avec matrice de confusion."");",,,,,,,,2fd0c218ca28b5c3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-044,markdown,fr,def0cadf3d9df22e,"***
+
+## 9. Conclusion
+
+### Recapitulatif
+
+1. **Le modèle MAT** (Angluin 1987) donne a l'apprenant le droit de poser des
+   questions : appartenance (MQ) et equivalence (EQ). Ce droit change la classe de
+   complexite du problème --- l'inference passive du plus petit DFA consistant est
+   NP-difficile, l'inference active est polynomiale.
+
+2. **La table d'observation** $(S, E, T)$ approxime la congruence de Myhill-Nerode
+   avec un ensemble fini de suffixes distinguants. Fermeture et consistance sont
+   les deux conditions pour qu'elle definisse un DFA.
+
+3. **L*** alterne stabilisation de la table, conjecture, et integration du
+   contre-exemple. Chaque conjecture rejetee gagne au moins un etat : terminaison
+   et minimalite sont garanties, en au plus $n$ equivalences.
+
+4. **L'oracle d'equivalence exact n'existe pas en pratique** : on echantillonne, et
+   la garantie exacte devient garantie PAC. La fiabilite du résultat est plafonnee
+   par celle du professeur.
+
+5. **Le model learning** (Annexe A) industrialise tout cela (LearnLib, machines de
+   Mealy, protocoles reels) --- et la variante moderne « LLM comme professeur, L*
+   comme apprenant » re-applique la division du travail de SL-09.
+
+### Position dans la serie
+
+| Méthode | Type | L'apprenant... | Garantie |
+|---------|------|----------------|----------|
+| Version Space (SL-01) | passif, symbolique | subit les exemples | convergence si realisable |
+| FOIL (SL-04) | passif, relationnel | subit les exemples | heuristique (gain) |
+| LTN (SL-07) | passif, neuro-symbolique | subit les exemples | satisfaction approchee |
+| **L* (SL-10)** | **actif, symbolique** | **choisit ses questions** | **identification exacte, DFA minimal** |
+
+### Connexions
+
+| Direction | Sujet | Lien |
+|-----------|-------|------|
+| Prerequis | Espaces d'hypotheses, PAC | [SL-01](SL-01-LogicalLearning-Python.ipynb), [SL-03](SL-03-RelevanceLearning-Python.ipynb) |
+| Suite | Resolution inverse, Progol | [SL-05](SL-05-InverseResolution-Python.ipynb) |
+| Capstone | LLM professeur / oracle symbolique | [SL-11](SL-11-Capstone-NeuroSymbolic-Python.ipynb) |
+| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb), [Infer-13-Sequences](../../Probas/Infer/Infer-13-Sequences.ipynb) |
+| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,def0cadf3d9df22e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-045,markdown,fr,703a65ee98797354,"***
+
+## Defi presentation
+
+Modalite du cours : chaque groupe choisit **un exercice** de la serie, le prepare,
+et le presente en seance. Resoudre l'exercice est le minimum ; ce qui distingue une
+presentation qui maitrise le sujet, c'est la **question-twist** associee ci-dessous.
+Elle fait partie integrante de la presentation attendue.
+
+| Exercice | Question-twist a traiter en plus |
+|----------|----------------------------------|
+| **Ex. 1 (langage 'abb')** | Verifiez que le DFA appris est *minimal* en exhibant, pour chaque paire d'etats, un suffixe qui les distingue (certificat de Myhill-Nerode). Pourquoi L* est-il structurellement incapable de retourner un DFA non minimal ? |
+| **Ex. 2 (fiabilite de l'EQ)** | Reliez votre taux de reussite empirique a la borne PAC : combien d'echantillons la théorie exige-t-elle pour $\varepsilon = 0.01, \delta = 0.05$ ? Construisez une distribution de tirage qui fait echouer l'echantillonnage quel que soit $N$ raisonnable. |
+| **Ex. 3 (prefixes vs suffixes)** | Exhibez le pire cas : une famille de langages ou les contre-exemples sont longs et ou la variante prefixes fait exploser $\vert S\vert$. La variante de Rivest-Schapire n'ajoute qu'UN suffixe trouve par dichotomie sur le contre-exemple : quel est son cout en MQ et pourquoi est-ce le bon compromis ? |
+| **Ex. 4 (oracle bruite)** | Peut-on reparer L* par vote majoritaire (poser chaque MQ 2k+1 fois) ? Calculez le surcout en requêtes et la probabilite residuelle d'erreur ; comparez avec la degradation *graduelle* d'un classifieur statistique sous le même bruit. Que conclure sur le contrat exactitude-contre-robustesse du symbolique ? |",,,,,,,,703a65ee98797354,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-046,markdown,fr,1aaf99c1d92bb151,"***
+
+## Ressources
+
+- D. Angluin, *Learning Regular Sets from Queries and Counterexamples*, Information and Computation 75(2), 1987
+- M. Kearns & U. Vazirani, *An Introduction to Computational Learning Theory*, ch. 8 (MIT Press, 1994)
+- F. Vaandrager, *Model Learning*, Communications of the ACM 60(2), 2017
+- R. Rivest & R. Schapire, *Inference of Finite Automata Using Homing Sequences*, Information and Computation 103(2), 1993
+- [LearnLib](https://learnlib.de/) --- bibliotheque de reference du model learning
+- E. M. Gold, *Complexity of Automaton Identification from Given Data*, Information and Control 37, 1978
+
+***
+
+**Retour** : [Index SymbolicLearning](./README.md) | [<< SL-09](SL-09-LLM-SymbolicLearning-Python.ipynb) | [SL-11 >>](SL-11-Capstone-NeuroSymbolic-Python.ipynb)",,,,,,,,1aaf99c1d92bb151,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-047,markdown,fr,dce6fa7b5914464a,"***
+
+## Annexe A — Postérité : le *model learning*
+
+> *Annexe facultative — prolongement industriel. Le fil principal (sections 1-9)
+> est complet sans elle ; elle répond à « et après L*, que s'est-il passé ? »*
+
+L* n'est pas reste un résultat théorique. Sous le nom de **model learning**
+(Vaandrager, CACM 2017), ses descendants directs apprennent des machines a etats
+de systèmes reels, en branchant les MQ sur le système lui-même :
+
+- **Retro-ingenierie de protocoles** : les implementations de TLS, TCP, SSH ou des
+  cartes bancaires ont ete apprises comme des machines de Mealy ; plusieurs
+  violations de specification et failles ont ete trouvees en *lisant le DFA appris*
+  (etats parasites, transitions interdites presentes).
+- **[LearnLib](https://learnlib.de/)** (open source, Java) industrialise L* et ses
+  variantes modernes (TTT, Rivest-Schapire, ADT), avec des EQ approximatifs
+  intelligents (W-method, echantillonnage dirige).
+- **Verification** : le DFA appris sert d'interface formelle d'un composant boite
+  noire, sur laquelle un model checker peut ensuite prouver des proprietes
+  (assume-guarantee reasoning).
+
+Et la boucle se referme avec les LLM : des travaux recents utilisent un LLM comme
+*professeur approximatif* (repondre aux MQ sur un format textuel, proposer des
+contre-exemples) et L* comme *apprenant exact* qui en extrait un automate verifiable
+--- la division générateur faillible / verificateur symbolique de SL-09, devenue
+protocole d'apprentissage.",,,,,,,,dce6fa7b5914464a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-048,markdown,fr,bbff7d732bcf7189,"***
+
+## Annexe B — Hommage : Richard Stearns et la théorie des automates
+
+> *Annexe facultative — contexte historique. Aucun contenu de cet encart n'est
+> utilisé par les sections 1-9 ; il rend hommage à un artisan central de la
+> théorie des automates que ce notebook met en pratique.*
+
+> **Stearns et la théorie des automates : LL(k), régularité, hiérarchies**
+>
+> Richard E. Stearns (1936–2026), co-lauréat du prix Turing 1993 pour avoir fondé la théorie de la complexité computationnelle, est aussi un artisan central de la théorie des **langages formels** que ce notebook met en pratique :
+>
+> - **Lewis & Stearns, « Syntax-Directed Transduction » (*JACM*, 1968) a défini les grammaires LL(k)** — la famille de parseurs descendants que la bibliographie ACM présente comme la première méthode d'analyse que les étudiants rencontrent ; les propriétés théoriques ont été établies avec Knuth puis Rosenkrantz & Stearns (1970).
+> - **Stearns, « A Regularity Test for Pushdown Machines » (1967)** : si un langage régulier possède un DPDA de taille n, il possède un DFA de taille au plus n^(n^(n^O(n))) — un écart super-exponentiel mais **calculable**, resserré depuis par Valiant (2^(2^O(n))). C'est l'un des rares exemples où l'écart entre deux modèles de machines dépasse l'exponentiel sans devenir indécidable.
+> - Stearns a aussi montré que les langages hors-contexte se reconnaissent en espace O(log² n) et établi une **hiérarchie en espace** — le pendant spatial de la hiérarchie en temps de Hartmanis–Stearns (1965).
+>
+> Hommage complet (hiérarchie de Hartmanis–Stearns, série `Complexity/`) : issue [#15949](https://github.com/jsboige/CoursIA/issues/15949) ; autres résonances — paradoxe d'Arrow 1959 et jeux répétés à information incomplète (voir `GameTheory/SocialChoice/` et `GameTheory/game_theory_lean/README.md`).
+>
+> *Sources : [bibliographie officielle du prix Turing ACM](https://amturing.acm.org/bib/stearns_1081900.cfm) ; [blog Computational Complexity](https://blog.computationalcomplexity.org/2026/09/richard-stearns-1936-2026.html) (Gasarch, 04/09/2026) ; [CACM, In Memoriam](https://cacm.acm.org/news/in-memoriam-richard-e-stearns-1936-2026/).*
+
+> Carnet issu de l'EPIC #20250.",,,,,,,,bbff7d732bcf7189,,,,,,,,,,,,,,,
