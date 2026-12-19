@@ -1771,7 +1771,7 @@
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/Hecke/FltRoute.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/FltRoute.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSH.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSHRandomized.lean",
