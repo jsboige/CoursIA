@@ -479,11 +479,55 @@ REGISTRE: tuple[Entree, ...] = (
                             # ajoutes ou renommes sur `main` depuis le 08/12),
                             # pas de l'instrument -- exactement le cas
                             # documente au huitieme rebasage.
+                            #
+                            # Quatorzieme rebasage (2026-12-18, PR #32853, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SEPTIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : une LECTURE
+                            # CIBLEE du kernelspec (le seul
+                            # `metadata.kernelspec` est lu dans la revision
+                            # mesuree, par `git grep` sur cette revision ou
+                            # par blob, au lieu de transiter chaque carnet
+                            # complet), la lecture exhaustive restant le
+                            # repli. Elle porte sur l'ACCES aux contenus, pas
+                            # sur leur lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a 94d4535976d4, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 674 entrees, `ambigu` = 4, `conforme` = 2 548,
+                            # `exception` = 122, `rename_proposed` = 0,
+                            # denominateur 2 674 -- et les 2 674 entrees sont
+                            # identiques octet pour octet (empreinte SHA-256 de
+                            # la liste des entrees : 92611ed6cce8cb6d dans les
+                            # DEUX sorties) ; le SEUL bloc qui differe est
+                            # `instrument` (chemin, blob, commit, identite),
+                            # qui nomme precisement l'instrument employe. Le
+                            # reste du JSON -- `baseline`, `denominator`,
+                            # `ref`, `entries` -- est identique cle par cle.
+                            #
+                            # La valeur de reference est donc CONSERVEE
+                            # (0.0, point du 2026-12-08) : l'ecart 0 -> 4
+                            # vient de l'ARBRE (des carnets ont ete ajoutes ou
+                            # renommes sur `main` depuis le 08/12), pas de
+                            # l'instrument -- exactement le cas documente au
+                            # huitieme rebasage. L'empreinte remplace
+                            # l'identite comme voie qui tient apres le squash
+                            # : c'est le CODE de l'instrument qui sera pose
+                            # sur `main`, pas le sha de sa branche.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@d5360380c617dfc6c8ebc9b1292974e4952c94b5"),
-                            empreinte=("29839b781cbc6537b50b2d2e1701826c28dc18"
-                                       "65c82ecf024400490c26f50cd9")),
+                                        "@9c9d90172d0d529b53373a346b9d3ce57e47bd4b"),
+                            empreinte=("f0ca0e6f008ecfab9d5eb323fc82b6d3"
+                                       "f1443d88b8189cce8997b28932d6de30")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
