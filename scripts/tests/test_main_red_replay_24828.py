@@ -20,12 +20,22 @@ Ce que ce fichier fait, et ne fait pas :
   vertes, fusionnees sans arriere-plan de test) -- la seule maniere
   reproductible de reproduire la fenetre residuelle de #24821 ;
 * il alimente la sentinelle par le seam `fetch` / `fetch_checks`, donc
-  **aucun appel GitHub** : la sentinelle lit GitHub, un depot jetable n'est
-  pas GitHub ;
+  **aucun appel GitHub pour le rejeu lui-meme** : la sentinelle lit GitHub,
+  un depot jetable n'est pas GitHub. Le seul appel reseau du fichier est
+  celui du test opt-in du seuil (voir ci-dessous) ;
 * il mesure la **latence de detection** sur l'episode fabrique, et verifie
   qu'elle tient le seuil des 15 min ;
 * il fait rejouer `merge_ready` sur le meme episode et verifie que la
   retenue est posee ET que le run REFUSE de merger.
+
+Le seuil des 15 min n'est pas recopie : il est lu dans le body de #24828,
+qui est sa source. Cette lecture est **opt-in** (``COURSIA_NETWORK_TESTS=1``),
+absente de la CI ordinaire : l'API publique est plafonnee a 60 appels par
+heure et par adresse IP, les runners sont partages entre PRs, et le texte du
+body est reecrit par les lanes -- un titre renomme ou une phrase reformulee
+rougirait la CI de tout le monde pour un fait editorial. Sans la variable,
+le test est **saute** : il ne vaut pas un echec. La confrontation du seuil
+au critere courant se fait donc **manuellement**.
 
 Ce que ce fichier NE fait pas, et qu'il faut dire :
 
@@ -443,8 +453,17 @@ def _critere_sortie_issue_24828() -> str:
     return section.group(1)
 
 
+@pytest.mark.skipif(
+    os.environ.get("COURSIA_NETWORK_TESTS") != "1",
+    reason=(
+        "test reseau opt-in : lit le body de #24828 sur api.github.com, dont "
+        "l'API anonyme est plafonnee a 60 appels par heure et par adresse IP "
+        "(runners partages) et dont le texte est reecrit par les lanes. "
+        "Lancer avec COURSIA_NETWORK_TESTS=1 pour la verification manuelle."
+    ),
+)
 def test_le_seuil_de_15_min_est_le_seuil_du_critere():
-    """Le seuil mesure est extrait du critere courant de #24828."""
+    """Le seuil mesure est extrait du critere courant de #24828 (opt-in reseau)."""
     critere = _critere_sortie_issue_24828()
     seuil = re.search(
         r"\ben moins de\s+([0-9]+(?:[.,][0-9]+)?)\s+min\b",
