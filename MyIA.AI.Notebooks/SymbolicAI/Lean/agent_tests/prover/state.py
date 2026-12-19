@@ -191,6 +191,12 @@ class ProofState:
     # whether to force Director invocation at iteration 4.
     _has_director: bool = False
 
+    # F7 (2026-05-15): budget du Director (nombre maximal d'appels par
+    # session). Pose par ProofWorkflowBuilder depuis le graphe, lu par les
+    # gardes de routage de AgentExecutor. Declare ici (#32761) pour que ces
+    # gardes le lisent sur l'etat sans getattr/hasattr defensifs.
+    _director_max_calls: int = 3
+
     # Feature 1: Multi-file loading. Orchestrator pre-loads sibling .lean files.
     # Agents reference files by short name (e.g. "Lemmas.lean"), never by path.
     loaded_files: Dict[str, str] = field(default_factory=dict)

@@ -118,6 +118,39 @@ FAIL_STREAK_HARDCAP = 12
 FREEZE_LOOP_HARDCAP = int(os.environ.get("PROVER_FREEZE_LOOP_HARDCAP", "3"))
 
 
+# #32761 : source unique des decisions de routage Critic / Coordinator.
+# Le graphe (build(), add_switch_case_edge_group) et le garde du plafond de
+# recherches (AgentExecutor.handle, role search_cap_escalation) consomment ces
+# memes fonctions : la cible calculee ici est celle que le switch-case suit,
+# donc le garde sait s'il s'agit d'une route vers search sans dupliquer la
+# table de routage.
+def _critic_route(msg: "ProofMessage") -> str:
+    """Cible du switch-case Critic : tactic / coordinator / search (Default)."""
+    if msg.next_agent == "tactic":
+        return "tactic"
+    if msg.next_agent == "coordinator":
+        return "coordinator"
+    return "search"
+
+
+def _coordinator_director_edge(msg: "ProofMessage", has_director: bool,
+                               director_max_calls: int) -> bool:
+    """Arete Coordinator -> Director : cablee et budget Director restant."""
+    return (msg.next_agent == "director"
+            and bool(has_director)
+            and msg.director_calls < director_max_calls)
+
+
+def _coordinator_route(msg: "ProofMessage", has_director: bool,
+                       director_max_calls: int) -> str:
+    """Cible du switch-case Coordinator : director / tactic / search (Default)."""
+    if _coordinator_director_edge(msg, has_director, director_max_calls):
+        return "director"
+    if msg.next_agent == "tactic":
+        return "tactic"
+    return "search"
+
+
 def _transient_backoff_s(attempt: int) -> float:
     """Exponential backoff for transient provider retries (#5869).
 
@@ -349,14 +382,9 @@ class AgentExecutor(Executor):
             self._state.remaining_iterations = max(
                 0, msg.max_iterations - msg.iteration)
         _director_budget_remaining = (
-            self._state
-            and hasattr(self._state, '_has_director')
+            self._state is not None
             and self._state._has_director
-            and msg.director_calls < (
-                self._state._director_max_calls
-                if hasattr(self._state, '_director_max_calls')
-                else 3
-            )
+            and msg.director_calls < self._state._director_max_calls
         )
         _over_cap = msg.max_iterations and msg.iteration > msg.max_iterations
         _director_in_flight = (
@@ -489,8 +517,7 @@ class AgentExecutor(Executor):
         # Search→Tactic loop, Director never reached).
         if (msg.iteration == 4
                 and msg.director_calls == 0
-                and self._state
-                and hasattr(self._state, '_has_director')
+                and self._state is not None
                 and self._state._has_director):
             msg.next_agent = "director"
             if self._trace:
@@ -1010,21 +1037,18 @@ class AgentExecutor(Executor):
         if (self._state is not None
                 and self._agent.name in ("CriticAgent", "CoordinatorAgent")):
             _searches = getattr(self._state, "searches_since_compile", 0)
+            # #32761 : la route consommee ici est celle du switch-case de
+            # build() (_critic_route / _coordinator_route), pas une copie.
             if self._agent.name == "CriticAgent":
-                # Switch-case Critic : tactic / coordinator / Default -> search.
-                _routes_to_search = msg.next_agent not in ("tactic", "coordinator")
+                _route_target = _critic_route(msg)
             else:
-                # Switch-case Coordinator : tactic / director (si cable et
-                # budget restant) / Default -> search.
-                _director_edge = (
-                    msg.next_agent == "director"
-                    and bool(getattr(self._state, "_has_director", False))
-                    and msg.director_calls < getattr(
-                        self._state, "_director_max_calls", 3)
+                _route_target = _coordinator_route(
+                    msg,
+                    has_director=self._state._has_director,
+                    director_max_calls=self._state._director_max_calls,
                 )
-                _routes_to_search = (msg.next_agent != "tactic"
-                                     and not _director_edge)
-            if _routes_to_search and _searches >= SEARCH_CAP_PER_COMPILE:
+            if (_route_target == "search"
+                    and _searches >= SEARCH_CAP_PER_COMPILE):
                 msg.next_agent = "tactic"
                 response_text = (
                     f"[harness] search budget exhausted: {_searches} searches "
@@ -2001,6 +2025,10 @@ class ProofWorkflowBuilder:
             if director_agent else None
         )
         self._director_max_calls = 3
+        # #32761 : le budget Director vit sur ProofState (declare dans
+        # state.py) ; le graphe le pose ici, seule ecriture du graphe.
+        if state is not None:
+            state._director_max_calls = self._director_max_calls
         self._verify = VerifyExecutor(
             sorry_context, imports, trace, kb=kb,
             has_director=bool(self._director),
@@ -2091,10 +2119,8 @@ class ProofWorkflowBuilder:
         if self._director:
             verify_cases.append(
                 Case(
-                    condition=lambda msg: (
-                        msg.next_agent == "director"
-                        and msg.director_calls < self._director_max_calls
-                    ),
+                    condition=lambda msg: _coordinator_director_edge(
+                        msg, True, self._director_max_calls),
                     target=self._director,
                 )
             )
@@ -2111,11 +2137,11 @@ class ProofWorkflowBuilder:
             source=self._critic,
             cases=[
                 Case(
-                    condition=lambda msg: msg.next_agent == "tactic",
+                    condition=lambda msg: _critic_route(msg) == "tactic",
                     target=self._tactic,
                 ),
                 Case(
-                    condition=lambda msg: msg.next_agent == "coordinator",
+                    condition=lambda msg: _critic_route(msg) == "coordinator",
                     target=self._coordinator,
                 ),
                 Default(target=self._search),
@@ -2128,14 +2154,13 @@ class ProofWorkflowBuilder:
                 source=self._coordinator,
                 cases=[
                     Case(
-                        condition=lambda msg: (
-                            msg.next_agent == "director"
-                            and msg.director_calls < self._director_max_calls
-                        ),
+                        condition=lambda msg: _coordinator_route(
+                            msg, True, self._director_max_calls) == "director",
                         target=self._director,
                     ),
                     Case(
-                        condition=lambda msg: msg.next_agent == "tactic",
+                        condition=lambda msg: _coordinator_route(
+                            msg, True, self._director_max_calls) == "tactic",
                         target=self._tactic,
                     ),
                     Default(target=self._search),
@@ -2146,7 +2171,8 @@ class ProofWorkflowBuilder:
                 source=self._coordinator,
                 cases=[
                     Case(
-                        condition=lambda msg: msg.next_agent == "tactic",
+                        condition=lambda msg: _coordinator_route(
+                            msg, False, self._director_max_calls) == "tactic",
                         target=self._tactic,
                     ),
                     Default(target=self._search),
