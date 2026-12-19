@@ -231,6 +231,10 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe pas hypothesis (maquette AlgorithmImports, stdlib + pytest)
         # et passe depuis la racine sous PYTHONNOUSERSITE=1 (36 tests, 0,2 s).
         "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests",
+        # InvestmentPayoff-MidCaps/tests (#32799) : dossier neuf apporte avec
+        # le module de regles `payoff_rules` (stdlib + pytest, zero reseau ;
+        # 13 tests). Cable des trois cotes dans la meme PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un
@@ -418,6 +422,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
     # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
+    # #32086 : `test_recipe_trace_bridge.py` (10 tests) rejoint la jambe sudoku
+    # dans la PR qui l'ajoute. Sa déclaration avait été différée parce que CE
+    # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
+    # le 2026-12-16, l'écart se referme ici. Plancher mesuré sur les onze
+    # cibles : 397.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
@@ -428,6 +437,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
@@ -506,7 +516,7 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/Probas/Infer/tests": "quotidien",
     "MyIA.AI.Notebooks/Probas/PyMC/tests": "quotidien",
     "MyIA.AI.Notebooks/Search/tests": "quotidien",
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/tests": "quotidien",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/tests": "quotidien",
     # --- dependance absente ou Python requis (T1 #25366) ---
     # La dependance n'est pas dans l'image CI : le lot attend son
     # installation, puis l'etage quotidien (une image dediee).

@@ -4,7 +4,7 @@ Troisieme et derniere replique du pilote identique. Ce qui ne change PAS par
 rapport a P1 (SK, `sk_distillation_pilot.py`) et P2 (MAF,
 `maf_distillation_pilot.py`) :
 - la charge : la fixture figee `distill_charge_fixture.md` (cellules 0..8 de
-  01-SemanticKernel-Intro.ipynb, tete 8e9eaaaa0, cellule 8 tronquee declaree) ;
+  SemanticKernel-01-Intro-Python.ipynb, tete 8e9eaaaa0, cellule 8 tronquee declaree) ;
 - les trois roles et leurs instructions : producteur (<= 120 mots), critique a
   verdict impose (`VERDICT: ACCEPTE|REVISION:`), arbitre (`DECISION:`) ;
 - la politique de tour : producteur -> critique -> [revision -> producteur ->
