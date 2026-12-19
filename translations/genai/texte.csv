@@ -7800,8 +7800,8 @@ SK extrait le **schema** (nom, description, paramètres + types) depuis la signa
 docstring → le kernel sait les **decouvrir** et les **invoquer**. Les arguments passent par
 `KernelArguments(**params)`.
 
-> Pont vers la série SemanticKernel : voir `MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb`
-> (plugins de base) et `03-SemanticKernel-Agents.ipynb` (agents qui orchestrent des plugins).
+> Pont vers la série SemanticKernel : voir `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb`
+> (plugins de base) et `SemanticKernel-03-Agents-Python.ipynb` (agents qui orchestrent des plugins).
 
 On définit maintenant un **verificateur** reutilisable (extraction d'entier, herite de NB-16/17),
 puis nos trois plugins.
@@ -8000,7 +8000,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,ca77
 
 Encode le flux ""routeur -> moteur -> verificateur -> mémoire"" comme un **Process Framework** SK
 (états + transitions) plutot que des appels de plugins. Pont direct vers
-`SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb`.
+`SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb`.
 
 **Indice :** kernel.add_process(...) avec des steps (BoNStep, ReflexionStep, MemoryStep) et des
 edges ; le process orchestre les plugins sans orchestration manuelle.

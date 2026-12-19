@@ -1315,20 +1315,20 @@ print(f""\n{'r':>3} {'params entrainables':>20} {'predit 196608*r':>16} {'VRAM p
 for res in resultats_ex2:
     print(f""{res['r']:>3} {res['trainable']:>20,} {res['predit']:>16,} {res['vram_peak']:>8.2f} G ""
           f""{res['loss']:>13.4f} {res['temps']:>6.1f} s"")",,,,,,,,a04d7f89c918e1df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,0dd9c769,markdown,fr,a805c84691daea4a,"### Exemple guidé 3 : double quantization
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,0dd9c769,markdown,fr,d3a07074ddc8f121,"### Exemple guidé 3 : double quantization
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 La double quantization (`bnb_4bit_use_double_quant=True`) compresse les constantes de quantization elles-mêmes en FP8, économisant ~0,37 bit/param. Comparer avec et sans pour mesurer l'impact réel sur la VRAM et la qualité.
 
 **Protocole** : mesurer la VRAM de chargement dans les deux configurations avec `reset_peak_memory_stats()` avant chaque `from_pretrained` (protocole de la section 3). L'écart attendu — ~56 Mo pour les ~1,21 Md de paramètres effectivement quantifiés d'OPT-1.3B (× 0,373 bit ÷ 8) — est petit devant le bruit des pics de chargement : exécuter chaque mesure 3 fois et comparer les minima, pas les pics uniques. Un écart nul ne veut pas dire « la double quantization ne marche pas » : vérifier d'abord que les deux `BitsAndBytesConfig` ne diffèrent bien que par `bnb_4bit_use_double_quant`.","### Guided example 3: double quantization
 
-*Student contribution from Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution from @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Double quantization (`bnb_4bit_use_double_quant=True`) compresses the quantization constants themselves into FP8, saving ~0.37 bit/param. Compare with and without it to measure the real impact on VRAM and quality.
 
 **Protocol**: measure the loading VRAM in both configurations with `reset_peak_memory_stats()` before each `from_pretrained` (protocol of section 3). The expected gap -- ~56 MB for the ~1.21B parameters actually quantized in OPT-1.3B (x 0.373 bit / 8) -- is small compared with the noise of the loading peaks: run each measurement 3 times and compare the minima, not the single peaks. A zero gap does not mean ""double quantization does not work"": first check that the two `BitsAndBytesConfig` differ only by `bnb_4bit_use_double_quant`.
-",,,,,,,a805c84691daea4a,ae91f8bf227db153,,,,,,,,,,,,,,
+",,,,,,,d3a07074ddc8f121,c425f84aac73adfc,,,,,,,d3a07074ddc8f121,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,c1471986,code,fr,a60f63a2800a011e,"# Exemple guide 3 : Double quantization on/off
 # Contribution etudiante de @nassimJaz (PR #18550)
 # Protocole : reset_peak_memory_stats avant chaque from_pretrained, 3 repetitions, on garde les minima.
@@ -5474,9 +5474,9 @@ speed values are hard-coded orders of magnitude, not measurements from this note
 They come from the QLoRA paper and from theoretical weight ratios (16 bits -> 2 bytes,
 4 bits -> 0.5 byte per parameter). The only memory measurements of this run are those of
 sections 5 and 8 and of guided example 1, cited above.",,,,,,,0dbb0ae5c35a10a0,0ec5e5ea467074ac,,,,,,,0dbb0ae5c35a10a0,,,,,,,verbatim
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4_md,markdown,fr,a2092eb001b2de1f,"### Exemple guidé 4 : casser l'invariant d'initialisation
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4_md,markdown,fr,5cebd068312dfb7b,"### Exemple guidé 4 : casser l'invariant d'initialisation
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 L'invariant de la section 4 : `LoRALinear` initialise `B` à zéro, donc `ΔW = B·A = 0` et le modèle fine-tunable démarre exactement comme le pré-entraîné. Cet exemple casse exprès cet invariant : initialiser `B` à `normal(0, b_std)` au lieu de zéro, et observer ce que ce choix détruit.
 
@@ -5487,7 +5487,7 @@ Mesures :
 
 **Indice de raisonnement** : reprendre la classe de la section 4 et remplacer uniquement l'initialisation de B ; si A et B étaient tous deux nuls, les gradients seraient nuls et rien n'apprendrait jamais.","### Guided example 4: breaking the initialization invariant
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 The invariant of section 4: `LoRALinear` initializes `B` to zero, so `ΔW = B·A = 0` and the fine-tunable model starts exactly as the pre-trained one. This example deliberately breaks that invariant: initialize `B` to `normal(0, b_std)` instead of zero, and observe what this choice destroys.
 
@@ -5496,7 +5496,7 @@ Measurements:
 1. For b_std = 0, 0.001, 0.01, 0.1 on an `nn.Linear` layer 512x512 identical to section 4's: maximum norm of the initial `ΔW`, ratio `|s·ΔW| / |W₀|`, test `torch.allclose(lora(x), base(x))` before any training, maximum output gap.
 2. Redo the regression of section 4 (50 SGD steps, same learning rate) with B = 0 then B ≠ 0: compare the initial and final losses.
 
-**Reasoning hint**: take the class from section 4 and change only B's initialization; if A and B were both zero, the gradients would be zero and nothing would ever learn.",,,,,,,a2092eb001b2de1f,b07e34d8d5be8c2c,,,,,,,,,,,,,,
+**Reasoning hint**: take the class from section 4 and change only B's initialization; if A and B were both zero, the gradients would be zero and nothing would ever learn.",,,,,,,5cebd068312dfb7b,24494a65269d4052,,,,,,,5cebd068312dfb7b,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4,code,fr,e3a41d60fb779dc8,"# Exemple guide 4 : initialiser B NON nul et observer le démarrage
 # Contribution etudiante de @nassimJaz (PR #18550)
 def init_b_nonzero(base_layer, r=8, lora_alpha=16, b_std=0.01):
@@ -5545,9 +5545,9 @@ for b_std in [0.0, 0.1]:
         loss.backward()
         opt4.step()
     print(f""  b_std={b_std:<4} : loss initiale = {losses[0]:.4f} -> finale = {losses[-1]:.4f}"")",,,,,,,,e3a41d60fb779dc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-md,markdown,fr,ebd2b66a37ca7d6c,"### Exemple guidé 1 : impact de la précision (INT8 vs NF4 vs FP16)
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-md,markdown,fr,18f83c714115cbe5,"### Exemple guidé 1 : impact de la précision (INT8 vs NF4 vs FP16)
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 Comparer INT8 (`load_in_8bit=True`), NF4 (4-bit avec double quantization) et FP16 sur le même OPT-1.3B. Pour chaque précision : mesurer la VRAM de chargement (pic), l'empreinte des poids (`get_memory_footprint`), générer en greedy sur un même prompt, et calculer la perplexité sur les 10 extraits d'entraînement comme mesure chiffrée de la dégradation.
 
@@ -5559,7 +5559,7 @@ Comparer INT8 (`load_in_8bit=True`), NF4 (4-bit avec double quantization) et FP1
 2. Pour chacune : `reset_peak_memory_stats()`, charger, mesurer pic et empreinte, générer, calculer la perplexité sur les extraits, puis libérer la mémoire.
 3. Résumer dans un tableau avec l'économie de VRAM relative au FP16.","### Guided example 1: precision impact (INT8 vs NF4 vs FP16)
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Compare INT8 (`load_in_8bit=True`), NF4 (4-bit with double quantization), and FP16 on the same OPT-1.3B. For each precision: measure the loading VRAM (peak), the weight footprint (`get_memory_footprint`), generate greedily on the same prompt, and compute the perplexity over the 10 training excerpts as a quantified measure of the degradation.
 
@@ -5569,7 +5569,7 @@ Steps followed by the solution:
 
 1. Define the three loading configurations (one `torch_dtype`, two `BitsAndBytesConfig`).
 2. For each: `reset_peak_memory_stats()`, load, measure peak and footprint, generate, compute the perplexity over the excerpts, then free the memory.
-3. Summarize in a table with the VRAM saving relative to FP16.",,,,,,,ebd2b66a37ca7d6c,2adf94d93319e483,,,,,,,,,,,,,,
+3. Summarize in a table with the VRAM saving relative to FP16.",,,,,,,18f83c714115cbe5,33e7da21d752ae99,,,,,,,18f83c714115cbe5,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-lecture,markdown,fr,e5ba002cf3fc1fae,"### Lecture du résultat — exemple guidé 1 : la précision achète de la VRAM, pas de la qualité
 
 - **VRAM** : les pics de chargement des trois formats sont ici **presque identiques** — FP16
@@ -5619,9 +5619,9 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg
   decomposition, whereas NF4 dequantizes by blocks in FP16. INT8 is therefore not an
   obvious compromise: for memory-constrained fine-tuning, NF4 is the best choice, which
   justifies QLoRA.",,,,,,,e5ba002cf3fc1fae,8c4a4cd09d4745e4,,,,,,,e5ba002cf3fc1fae,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-md,markdown,fr,e945707fe21b90d7,"### Exemple guidé 2 : rang LoRA et mémoire (r = 4, 16, 64)
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-md,markdown,fr,c7550838c7525f39,"### Exemple guidé 2 : rang LoRA et mémoire (r = 4, 16, 64)
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 Entraîner QLoRA sur OPT-1.3B pour trois rangs — r = 4, 16, 64 — en gardant tout le reste identique. Pour chaque rang : nombre de paramètres entraînables, pic VRAM d'entraînement, perte finale, durée, et une génération sur un prompt fixe (graine fixée). Pour que la comparaison soit équitable, `alpha = 2r` : l'échelle `alpha/r = 2` est la même pour les trois rangs, seule la capacité change.
 
@@ -5633,7 +5633,7 @@ Entraîner QLoRA sur OPT-1.3B pour trois rangs — r = 4, 16, 64 — en gardant 
 2. L'appeler pour r = 4, 16, 64 ; mesurer à chaque fois pic VRAM, perte finale et durée.
 3. Comparer dans un tableau : rang, paramètres entraînables (mesurés contre prédits par 196 608 × r), pic VRAM, perte finale, temps.","### Guided example 2: LoRA rank and memory (r = 4, 16, 64)
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Train QLoRA on OPT-1.3B for three ranks -- r = 4, 16, 64 -- keeping everything else identical. For each rank: number of trainable parameters, training VRAM peak, final loss, duration, and one generation on a fixed prompt (fixed seed). For the comparison to be fair, `alpha = 2r`: the scale `alpha/r = 2` is the same for the three ranks, only the capacity changes.
 
@@ -5643,7 +5643,7 @@ Steps followed by the solution:
 
 1. Define a function that loads OPT-1.3B in NF4, grafts a rank-r LoRA (alpha = 2r), and trains 15 epochs with the hyperparameters of section 6.
 2. Call it for r = 4, 16, 64; measure each time the VRAM peak, the final loss, and the duration.
-3. Compare in a table: rank, trainable parameters (measured against predicted by 196,608 x r), VRAM peak, final loss, time.",,,,,,,e945707fe21b90d7,1749b480458f351e,,,,,,,,,,,,,,
+3. Compare in a table: rank, trainable parameters (measured against predicted by 196,608 x r), VRAM peak, final loss, time.",,,,,,,c7550838c7525f39,663c2992e640112a,,,,,,,c7550838c7525f39,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-lecture,markdown,fr,f4b4295f0b2a5dc8,"### Lecture du résultat — exemple guidé 2 : le rang achète de la capacité, pas un meilleur modèle
 
 - **Paramètres entraînables** : ils suivent exactement la formule `196 608 × r` démontrée en

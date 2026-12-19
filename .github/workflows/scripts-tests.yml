@@ -177,6 +177,11 @@ on:
       - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb'
+      # #32525 (revue Hermes) : la suite pytest de PCA-StatArbitrage/tests
+      # (cablee l.1011) n'avait aucun declencheur sur ses propres sources --
+      # aucun motif paths: ne matchait le dossier, si bien qu'une PR qui ne
+      # touche que lui n'executait jamais la suite (le motif #10416).
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/**'
   workflow_dispatch:
 
 permissions:
