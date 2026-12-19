@@ -84,6 +84,12 @@ _HEADER_RE = re.compile(r"^(#{1,6})\s+(\d+(?:\.\d+)*)\b[.\)\-:]?\s*(.*)$")
 _EXO_RE = re.compile(
     r"^(?:#{1,6}\s+|\*\*\s*)(exerc\w*|exemple|example)\s*(?:n[o°]?\s*)?(\d+)\b", re.I)
 
+# "Partie 7" / "Partie 1" section header. These carry no dotted number, so
+# _HEADER_RE never matches them; scan_section_order is blind to a notebook
+# whose Parties run in reverse (7, 6, 5, ...). Anchored to the header start so
+# a prose "partie 3" mid-sentence is not taken for a section label.
+_PARTIE_RE = re.compile(r"^(#{1,6})\s+Partie\s+(\d+)\b", re.I)
+
 # Announce-imminent-code detection, precision-first (two tiers):
 #  - a code-NOUN phrase ("le code suivant", "la cellule ci-dessous", "voici le
 #    code"...) always counts as an announcement;
@@ -508,6 +514,41 @@ def scan_exercise_order(cells: list[dict]) -> list[dict]:
     return findings
 
 
+def scan_partie_order(cells: list[dict]) -> list[dict]:
+    """Flag 'Partie N' headers whose number runs backwards (global reversal).
+
+    A notebook whose 'Partie N' sections appear in reverse order (7, 6, 5, ...)
+    is a global reordering that scan_section_order cannot see: those headers
+    carry no dotted number, so _HEADER_RE never matches them. This detection
+    tracks the running maximum of 'Partie N' and flags each header that falls
+    below it. A reset to 1 starts a fresh group (legitimate), as in
+    scan_section_order. Anchored to headers, so prose 'partie 3' is ignored.
+    """
+    findings = []
+    last = 0
+    for i, cell in enumerate(cells):
+        if cell.get("cell_type") != "markdown":
+            continue
+        for ln in _lines(cell.get("source", [])):
+            m = _PARTIE_RE.match(ln.strip())
+            if not m:
+                continue
+            n = int(m.group(2))
+            if last and n < last and n == 1:
+                last = 1  # legitimate new numbering group
+            elif last and n < last:
+                findings.append({
+                    "cell_index": i, "category": "PARTIE_ORDER", "severity": "HIGH",
+                    "evidence": ln.strip()[:120],
+                    "message": f"Partie {n} appears after Partie {last} "
+                               f"(Partie numbering goes backwards)",
+                })
+                last = max(last, n)
+            else:
+                last = max(last, n)
+    return findings
+
+
 def scan_enchainement(cells: list[dict]) -> list[dict]:
     """Read begin/end of cells: dangling intros and misplaced interpretations."""
     findings = []
@@ -584,6 +625,7 @@ def scan_notebook(path: Path) -> dict:
     findings = (
         scan_section_order(cells)
         + scan_exercise_order(cells)
+        + scan_partie_order(cells)
         + scan_enchainement(cells)
         + scan_consecutive_code(cells)
     )

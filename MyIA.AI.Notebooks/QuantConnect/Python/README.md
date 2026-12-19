@@ -49,7 +49,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering-Python.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification-Python.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
 | 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction-Python.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 42. |
-| 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Contraintes de risque en 35. |
+| 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Intégration QuantConnect en 21b ; contraintes de risque en 35. |
 | 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models-Python.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
 | 24 | [Autoencodeurs et détection d'anomalies](QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | Détecter l'anomalie par défaut de reconstruction. | Après 23. | Régimes en 28. |
@@ -90,6 +90,7 @@ Des carnets approfondissent une étape du parcours sans la remplacer. Leur numé
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
 | 20b | [De la prédiction au signal de trading](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Ce que 20 laisse en suspens : convertir une prédiction en position, juger le rendement net de coûts, mesurer avec un cadran de régime ce qu'un classement vaut sur un random walk, puis assembler la stratégie QuantConnect de référence. |
 | 20c | [L'ancrage canonique, mesuré](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | La hiérarchie linéaire, arbres et réseau de 20 soumise à un protocole falsifiable : walk-forward, multi-graines, Diebold-Mariano, contrôle négatif et signal dosé, net de coûts, confrontée à Gu, Kelly et Xiu (2020). |
+| 21b | [Intégration QuantConnect : le portefeuille ML en production](QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) | Ce que 21 laisse en local : le Portfolio Construction Model QuantConnect qui reçoit les insights de l'alpha et recalcule les poids cibles, la stratégie complète qui l'entoure (univers, alpha momentum, exécution), et le coût in-sample du plafond de 25 % par actif, mesuré avec l'optimiseur du modèle. Les gabarits QuantConnect y sont en référence ; leur backtest se lance sur QC Cloud. |
 | 22b | [TimeMixer, comparaison et déploiement](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Un challenger de la baseline DLinear de 22 : TimeMixer, MLP multi-échelle sans attention, entraîné sur les mêmes données et selon le même protocole, un contrôle CPU contre GPU, puis l'intégration des deux modèles dans QuantConnect (ObjectStore, alpha model). |
 | 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
@@ -183,7 +184,8 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-20-ML-Regression-Prediction-Python | EXÉCUTÉ | CPU local (scikit-learn) |
 | QC-Py-20b-Regression-Trading-Signals-Python | EXÉCUTÉ | CPU local ; classes QCAlgorithm en référence |
 | QC-Py-20c-Regression-Canonical-Anchoring-Python | EXÉCUTÉ | CPU local (scikit-learn, organe dm_test.py) |
-| QC-Py-21-Portfolio-Optimization-ML-Python | NON EXÉCUTÉ | |
+| QC-Py-21-Portfolio-Optimization-ML-Python | EXÉCUTÉ | CPU local (scikit-learn) |
+| QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python | EXÉCUTÉ | CPU local (scikit-learn) ; gabarits QuantConnect en référence, backtest sur QC Cloud |
 | QC-Py-22-Deep-Learning-LSTM-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
 | QC-Py-22b-TimeMixer-Benchmark-Deployment-Python | EXÉCUTÉ | GPU local (PyTorch) ; alpha model QCAlgorithm en référence |
 | QC-Py-22c-Regime-Substrates-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
