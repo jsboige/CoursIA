@@ -292,6 +292,11 @@ Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argume
 - **Jumeaux** — en C# pour [SC-03](SmartContracts/01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) et [SC-04](SmartContracts/01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) (Nethereum, `solc`, chaîne Anvil locale) ; en Rust pour [SC-21](SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Rust.ipynb), [SC-22](SmartContracts/05-Alternative-Chains/SC-22-Solana-Anchor-Rust.ipynb) et [SC-23](SmartContracts/06-Real-World/SC-23-Cross-Chain-Rust.ipynb), dont les sorties sont calées sur celles du carnet Python.
 - [README de la série SmartContracts](SmartContracts/README.md)
 
+### Clips — règles exactes et facteurs de certitude
+
+- **Ce qu'elle apprend** -- le moteur de règles CLIPS au banc de deux façons de formaliser un même constat : une règle exacte, un seuil net ; un degré d'appartenance flou, une gradation continue exécutée par FuzzyCLIPS. Le facteur de certitude de MYCIN -- ni probabilité ni degré flou -- y est isolé, puis sa propagation et son cumul rejoués le long des règles sur l'exemple WINEX, confronté au texte de Shortliffe et Buchanan qui l'a fondé. Tout s'exécute dans un vrai moteur via `clipspy`, rien n'est simulé.
+- [README de la série Clips](Clips/README.md)
+
 ### SymbolicLearning — apprendre à partir de connaissances
 
 Rangée dans `ML/ApprentissageSymbolique/`, la série se lit seule ; elle reste l'étape 9 du parcours de la famille.
