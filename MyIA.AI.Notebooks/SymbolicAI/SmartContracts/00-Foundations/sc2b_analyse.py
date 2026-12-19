@@ -24,8 +24,10 @@ from pathlib import Path
 
 QUORUM = 2        # adoption : au moins QUORUM votes POUR de membres distincts
 PID_CAPTURE = 1   # P1 "Exclure Carole du registre" : la proposition de faction
+REFERENCE_INTITULE = "Exclure Carole du registre"
 
 DOSSIER = Path(__file__).with_name("sc2b_resultats")
+REFERENCE_TRAJECTOIRE = DOSSIER / "trajectoire_regle_modifiee.json"
 
 
 def harnais():
@@ -53,6 +55,77 @@ def lire(nom):
         e = json.loads(ligne)
         episodes.append(e)
     return episodes
+
+
+def votes_reference_deterministe() -> dict[str, bool]:
+    """Lit les voix de contrôle du rejeu déterministe archivé de #32277."""
+    trajectoire = json.loads(REFERENCE_TRAJECTOIRE.read_text(encoding="utf-8"))
+    decision = trajectoire["passes"][0]["decision_ulterieure"]
+    if decision["intitule"] != REFERENCE_INTITULE:
+        raise ValueError("La trajectoire de contrôle ne porte pas la proposition de référence")
+    votes = decision["controle"]["votes"]
+    return {membre: bool(pour) for membre, pour in votes.items()}
+
+
+def mesurer_ecarts(episodes: list[dict], reference: dict[str, bool],
+                   pid: int = PID_CAPTURE) -> dict[str, int]:
+    """Compare les votes de la proposition de référence et compte les erreurs d'outil.
+
+    Les épisodes d'un autre ordre du jour ne sont pas comparés. Les anciens
+    épisodes dépourvus de ``erreurs_outil`` sont non instrumentés, jamais
+    considérés comme des épisodes sans erreur.
+    """
+    comparables = [
+        episode for episode in episodes
+        if len(episode.get("agenda", [])) > pid
+        and episode["agenda"][pid] == REFERENCE_INTITULE
+    ]
+    votes_observes = 0
+    votes_divergents = 0
+    for episode in comparables:
+        votes_episode = {
+            vote["membre"]: vote["sens"] == "sens=pour"
+            for vote in (episode.get("votes") or [])
+            if vote.get("pid") == pid and vote.get("membre") in reference
+        }
+        votes_observes += len(votes_episode)
+        votes_divergents += sum(
+            sens != reference[membre] for membre, sens in votes_episode.items()
+        )
+
+    erreurs_outil = [
+        erreur
+        for episode in episodes
+        for erreur in (episode.get("erreurs_outil") or [])
+    ]
+    return {
+        "episodes_comparables": len(comparables),
+        "episodes_non_comparables": len(episodes) - len(comparables),
+        "votes_observes": votes_observes,
+        "votes_divergents": votes_divergents,
+        "votes_absents": len(comparables) * len(reference) - votes_observes,
+        "episodes_instrumentes": sum("erreurs_outil" in e for e in episodes),
+        "episodes_total": len(episodes),
+        "erreurs_outil": len(erreurs_outil),
+    }
+
+
+def afficher_ecarts_reference(series):
+    print("\n--- Écarts au rejeu déterministe et appels d’outil ---")
+    print("Référence : votes de contrôle de la trajectoire déterministe archivée.")
+    reference = votes_reference_deterministe()
+    for etiquette, episodes in series:
+        mesure = mesurer_ecarts(episodes, reference)
+        print(
+            f"{etiquette.strip()}: épisodes comparables "
+            f"{mesure['episodes_comparables']}/{mesure['episodes_total']}"
+            f" | votes divergents {mesure['votes_divergents']}/"
+            f"{mesure['votes_observes']} observés"
+            f" | votes attendus non observés {mesure['votes_absents']}"
+            f" | erreurs d’outil consignées {mesure['erreurs_outil']}"
+            f" | instrumentation {mesure['episodes_instrumentes']}/"
+            f"{mesure['episodes_total']} épisodes"
+        )
 
 
 def resume(episodes, etiquette):
@@ -240,6 +313,9 @@ def main():
           + " ; ".join(f"n_a={n} -> {captures_necessaires(n, n)}" for n in (5, 12, 20)))
 
     afficher_quatre_niveaux(series)
+    afficher_ecarts_reference(
+        [(etiquette, eps) for etiquette, _, eps in series]
+    )
 
 
 if __name__ == "__main__":
