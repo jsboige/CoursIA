@@ -10,6 +10,35 @@ from pathlib import Path
 
 SURFACES = (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs")
 
+#: Nombre de threads de la passe `git grep` de la preselection.
+#:
+#: La passe rend un ENSEMBLE de chemins (`git grep -l`) : l'ordre n'a aucune
+#: valeur semantique, le parallélisme ne peut donc changer que le COUT,
+#: jamais le verdict. Mesure sur l'arbre reel du depot (19/12, poste
+#: 20 CPU), 300 noms de base de surfaces, meme construction que l'organe
+#: (modes `-F`, memes globs) : **3852 chemins dans les deux cas, ensembles
+#: IDENTIQUES**, pour 95,6 s a `--threads=1` contre 21,4 s a `--threads=8`
+#: (facteur 4,46x).
+#:
+#: Pourquoi c'est un cout qui BLOQUE : la preselection porte 5 654 basenames
+#: sur la base de la migration miroir de `twin_pairs.d` (#31742, 8 262
+#: fichiers), et le plafond interne de l'organe est de 540 s (`timeout 540`
+#: dans `always-on-guards.yml`). Le depassement rend un ROUGE NOMME
+#: « mesure INCOMPLETE » -- pas un constat de citation, mais un ROUGE qui
+#: bloque le `PR gate`.
+#:
+#: La valeur est bornee par le nombre de coeurs reels, avec un plancher :
+#: une machine a un seul coeur doit rester sur 1, et une machine a 64
+#: coeurs ne doit pas lancer 64 threads sur un arbre de 8 000 fichiers.
+#:
+#: Elle est CALCULEE a chaque appel, et non figee a l'import : le nombre de
+#: coeurs est une propriete de la machine d'execution, pas du fichier lu.
+#: Figee a l'import, la valeur serait celle de la machine qui a importe le
+#: module -- une autre que celle qui execute l'organe.
+def threads_grep() -> int:
+    """Nombre de threads pour la passe `git grep` de la preselection."""
+    return max(1, min(8, os.cpu_count() or 1))
+
 
 class ErreurGit(RuntimeError):
     """Une lecture Git incomplète ne donne pas de verdict."""
@@ -20,7 +49,7 @@ def est_surface(rel: str) -> bool:
 
 
 def _git(root, *args, stdin=None, codes=(0,)):
-    p = subprocess.run(["git", "-C", str(root), *args], input=stdin, capture_output=True)
+    p = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(root), *args], input=stdin, capture_output=True)
     if p.returncode not in codes or (p.stderr and args[0] == "grep"):
         raise ErreurGit(f"git {args[0]} (rc={p.returncode}) : {os.fsdecode(p.stderr).strip()[:240]}")
     return p.stdout
@@ -136,7 +165,7 @@ def _referents(arbre, noms):
 
     def chercher(mode, motifs, globs):
         lignes = ("\n".join(sorted(motifs)) + "\n").encode("ascii")
-        fichiers = _git(arbre.root, "grep", "--threads=1", "--no-textconv", "-z", "-l", mode, "-f", "-",
+        fichiers = _git(arbre.root, "grep", f"--threads={threads_grep()}", "--no-textconv", "-z", "-l", mode, "-f", "-",
                         arbre.rev, "--", *globs, stdin=lignes, codes=(0, 1))
         prefixe = arbre.rev + ":"
         return {p.removeprefix(prefixe) for p in _chemins(fichiers)}
