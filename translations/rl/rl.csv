@@ -7561,18 +7561,18 @@ except Exception:
 
 print(f""Environnement cible : {target_env}"")
 print(""Exercice a completer : adapter SAC a un nouvel environnement"")",,,,,,,,ae48e8c1bdf03770,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,28ac4bae,markdown,fr,6f600e62ee293663,"## Application : RL pour le trading algorithmique
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,28ac4bae,markdown,fr,30b4306f89b6fd98,"## Application : RL pour le trading algorithmique
 
 Le RL avec actions continues est directement applicable au **trading algorithmique**. Dans un contexte financier :
 
-- **Etat** : prix de marche, indicateurs techniques, position du portefeuille
+- **État** : prix de marche, indicateurs techniques, position du portefeuille
 - **Action** : quantite a acheter/vendre (action continue, comme dans SAC)
-- **Recompense** : rendement ajuste du risque (Sharpe ratio, PnL)
-- **Environnement** : simulateur de marche avec couts de transaction
+- **Récompense** : rendement ajuste du risque (Sharpe ratio, PnL)
+- **Environnement** : simulateur de marche avec coûts de transaction
 
-Les algorithmes off-policy comme SAC sont particulierement adaptes : le replay buffer permet de reutiliser les données historiques de marche, et la gestion automatique de la temperature aide a explorer les stratégies dans un environnement non-stationnaire.
+Les algorithmes off-policy comme SAC sont particulierement adaptes : le replay buffer permet de reutiliser les données historiques de marche, et la gestion automatique de la température aide a explorer les stratégies dans un environnement non-stationnaire.
 
-> **Pour approfondir** : la serie [QuantConnect](../../QuantConnect/README.md) implemente des stratégies de trading algorithmique. Le pipeline [ML-Training-Pipeline](../../QuantConnect/ML-Training-Pipeline/README.md) entraine notamment des modèles RL (PPO, Decision Transformer) pour l'allocation de portefeuille. Pour voir le RL (PPO/SAC) applique a un environnement de marche concret, le notebook [QCResearch-22-RL-PPO-Python](../../QuantConnect/research/QCResearch-22-RL-PPO-Python.ipynb) construit un agent de trading RL bout-en-bout (etat = fenêtre de prix, action = signal long/short, recompense = Sharpe ajuste du risque).",,,,,,,,6f600e62ee293663,,,,,,,,,,,,,,,
+> **Pour approfondir** : la série [QuantConnect](../../QuantConnect/README.md) implemente des stratégies de trading algorithmique. Le pipeline [ML-Training-Pipeline](../../QuantConnect/ML-Training-Pipeline/README.md) entraine notamment des modèles RL (PPO, Decision Transformer) pour l'allocation de portefeuille. Pour voir le RL (PPO/SAC) applique a un environnement de marche concret, le notebook [QCResearch-22-RL-PPO-Python](../../QuantConnect/research/QCResearch-22-RL-PPO-Python.ipynb) construit un agent de trading RL bout-en-bout (état = fenêtre de prix, action = signal long/short, récompense = Sharpe ajuste du risque).",,,,,,,,30b4306f89b6fd98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb,1dda5f94,markdown,fr,b770436d82c741dc,"# GRPO (Group Relative Policy Optimization) depuis zero
 
 > **Serie RL from scratch** | [RL-06c PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) · [RL-06d SAC](RL-06d-SAC-Depuis-Zero-Python.ipynb) · **RL-06e GRPO**
@@ -9855,9 +9855,9 @@ Le second est de chercher **quel facteur du protocole** fabrique ce classement, 
 
 Si le classement se retourne quand on egalise ce budget, le carnet a sa reponse et il n'y a rien d'autre a chercher. S'il ne se retourne pas, c'est que le terrain lui-meme rend l'exploration gratuite -- et dans ce cas aucun reglage de protocole ne fera apparaitre ce que les methodes d'exploration savent faire. C'est ce troisieme facteur, absent de tout ce qui precede, qu'une section ulterieure met a l'epreuve.
 ",,,,,,,,7e666057460b410b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-c3094261,markdown,fr,7a1a95bb33634804,"# SAC (Soft Actor-Critic) depuis zero
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-c3094261,markdown,fr,275bb586a38e32ed,"# SAC (Soft Actor-Critic) depuis zero
 
-**Serie** : Reinforcement Learning | **Notebook** : 6d | **Duree estimee** : 45-50 min
+**Série** : Reinforcement Learning | **Notebook** : 6d | **Durée estimee** : 45-50 min
 
 **Navigation** : [[Notebook précédent] PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) | [Index](README.md) | [[Notebook suivant] GRPO depuis zéro](RL-06e-GRPO-Depuis-Zero-Python.ipynb) | [Étage réel : SAC avec Stable-Baselines3](RL-06f-SAC-Reel-Comparaison-Python.ipynb)
 
@@ -9865,20 +9865,20 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.
 
 A la fin de ce notebook, vous serez capable de :
 
-1. **Expliquer** le cadre du RL a entropie maximale et le rôle de la temperature alpha
+1. **Expliquer** le cadre du RL a entropie maximale et le rôle de la température alpha
 2. **Implementer** l'algorithme SAC avec twin Q-networks et reparameterisation
 3. **Comparer** SAC avec DQN, A2C et PPO en termes d'efficacite et de robustesse
 
-## Prerequis
+## Prérequis
 
 - **Notebook [Actor-Critic (A2C)](RL-06b-Actor-Critic-Python.ipynb)** : architecture actor-critic, calcul de l'avantage
 - **Notebook [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb)** : politique stochastique, clipping
 - PyTorch (tenseurs, autograd, `torch.nn`, `torch.distributions`)
 - Concepts RL de base (policy, reward, discount, on-policy vs off-policy)
 
-**Duree estimee** : 45-50 minutes
-",,,,,,,,7a1a95bb33634804,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-cf7f32af,markdown,fr,2362b6feceec3d85,"## Pourquoi SAC ?
+**Durée estimee** : 45-50 minutes
+",,,,,,,,275bb586a38e32ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-cf7f32af,markdown,fr,53566ec64bf67a73,"## Pourquoi SAC ?
 
 Dans les notebooks précédents, nous avons couvert quatre algorithmes :
 
@@ -9893,30 +9893,30 @@ Dans les notebooks précédents, nous avons couvert quatre algorithmes :
 
 1. **Off-policy** : reutilise les expériences via un replay buffer (comme DQN)
 2. **Actions continues** : politique gaussienne avec squashing (contrairement a DQN)
-3. **Entropie maximale** : l'agent maximise a la fois la recompense ET l'entropie de sa politique, ce qui encourage une exploration naturelle et robuste
+3. **Entropie maximale** : l'agent maximise a la fois la récompense ET l'entropie de sa politique, ce qui encourage une exploration naturelle et robuste
 4. **Twin Q-networks** : deux critiques prennent le minimum de leurs estimations, reduisant la surestimation de Q
 
-SAC est l'algorithme de reference pour les environnements a actions continues. Il est sample-efficient, robuste aux hyperparametres, et converge souvent plus vite que PPO sur ces tâches.",,,,,,,,2362b6feceec3d85,,,,,,,,,,,,,,,
+SAC est l'algorithme de référence pour les environnements a actions continues. Il est sample-efficient, robuste aux hyperparamètres, et converge souvent plus vite que PPO sur ces tâches.",,,,,,,,53566ec64bf67a73,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-837311ca,markdown,fr,0c6558c3dabcb298,## 1. Setup et imports,,,,,,,,0c6558c3dabcb298,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-c24e32bd,markdown,fr,fb0d1a3b06e56e99,"Nous travaillons sur **Pendulum-v1**, un environnement de contrôle classique avec un espace d'actions **continu** dans $[-2, 2]$. L'observation est un vecteur de dimension 3 (cos et sin de l'angle, vitesse angulaire). C'est un benchmark standard pour les algorithmes a actions continues.",,,,,,,,fb0d1a3b06e56e99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-052cf312,markdown,fr,a74c6b715c073f95,"## 2. Le cadre du RL a entropie maximale
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-052cf312,markdown,fr,708a4bbe8e434ef0,"## 2. Le cadre du RL a entropie maximale
 
-L'innovation cle de SAC est de **maximiser simultanement** la recompense et l'entropie de la politique. L'objectif devient :
+L'innovation cle de SAC est de **maximiser simultanément** la récompense et l'entropie de la politique. L'objectif devient :
 
 $$J(\pi) = \sum_{t=0}^{T} \mathbb{E}_{(s_t, a_t) \sim \rho_\pi}\left[r(s_t, a_t) + \alpha \, H\big(\pi(\cdot|s_t)\big)\right]$$
 
-ou $H(\pi) = -\int \pi(a \mid s) \log \pi(a \mid s) \, da$ est l'entropie de la politique et $\alpha > 0$ est le **coefficient de temperature**.
+ou $H(\pi) = -\int \pi(a \mid s) \log \pi(a \mid s) \, da$ est l'entropie de la politique et $\alpha > 0$ est le **coefficient de température**.
 
 **Pourquoi maximiser l'entropie ?**
 - **Exploration** : une politique a haute entropie explore plus diversement les actions possibles
 - **Robustesse** : l'agent ne s'engage pas prematurement sur une stratégie sub-optimale
 - **Multi-modalite** : si plusieurs stratégies sont aussi bonnes, l'agent les preserve toutes
 
-Le paramètre $\alpha$ contrôle le compromis exploitation/exploration. SAC propose un reglage **automatique** de $\alpha$ (auto-tuning) en traitant $\alpha$ comme un paramètre apprenable.",,,,,,,,a74c6b715c073f95,,,,,,,,,,,,,,,
+Le paramètre $\alpha$ contrôle le compromis exploitation/exploration. SAC propose un reglage **automatique** de $\alpha$ (auto-tuning) en traitant $\alpha$ comme un paramètre apprenable.",,,,,,,,708a4bbe8e434ef0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-c1df0067,markdown,fr,fab405a7e24d52ea,### 2.1 Visualisation : entropie de différentes distributions,,,,,,,,fab405a7e24d52ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-8acac39f,markdown,fr,0e51611bf33b3fa8,"### Interpretation : entropie et exploration
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-8acac39f,markdown,fr,ea69714fdf193879,"### Interprétation : entropie et exploration
 
-**Sortie obtenue** : trois gaussiennes avec des ecarts-types croissants.
+**Sortie obtenue** : trois gaussiennes avec des écarts-types croissants.
 
 | Gaussienne latente | sigma | Entropie latente (nats) | Dispersion avant tanh |
 |--------------------|-------|-------------------------|-----------------------|
@@ -9926,35 +9926,35 @@ MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.
 
 **Attention** : la figure montre la gaussienne latente avant `tanh` (malgré l'axe « Action ») ; son entropie croît avec $\sigma$, mais celle des actions normalisées peut évoluer autrement. La gaussienne de $\sigma=0.1$ est concentrée, pas déterministe.
 
-Pour $u=\sigma Z$, $Z\sim\mathcal N(0,1)$, et $a=\tanh(u)\in(-1,1)$, le changement de variable donne $H(a)=\log(\sigma\sqrt{2\pi e})-2\mathbb E[\log\cosh(u)]$. En nats pour une action normalisée, $H(a)\approx0.6698$ à $\sigma=1$ mais $-0.0012$ à $\sigma=2$ : la comparaison s'inverse après `tanh`. SAC optimise aussi la récompense ; il ne choisit pas nécessairement la distribution de droite.",,,,,,,,0e51611bf33b3fa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-fbed0978,markdown,fr,c1e72baed94095f8,"## 3. Composants de SAC
+Pour $u=\sigma Z$, $Z\sim\mathcal N(0,1)$, et $a=\tanh(u)\in(-1,1)$, le changement de variable donne $H(a)=\log(\sigma\sqrt{2\pi e})-2\mathbb E[\log\cosh(u)]$. En nats pour une action normalisée, $H(a)\approx0.6698$ à $\sigma=1$ mais $-0.0012$ à $\sigma=2$ : la comparaison s'inverse après `tanh`. SAC optimise aussi la récompense ; il ne choisit pas nécessairement la distribution de droite.",,,,,,,,ea69714fdf193879,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-fbed0978,markdown,fr,b47aca50072631b3,"## 3. Composants de SAC
 
 SAC comporte quatre composants principaux :
 
 | Composant | Rôle | Analogie |
 |-----------|------|----------|
 | **GaussianPolicy** (Actor) | Politique $\pi_\phi(a \mid s)$ gaussienne avec squashing tanh | Comme l'actor de A2C, mais pour actions continues |
-| **TwinQNetwork** (Critic) | Deux Q-networks $Q_{\theta_1}, Q_{\theta_2}$ ; on prend le minimum | Comme DQN, mais deux reseaux reduisent la surestimation |
+| **TwinQNetwork** (Critic) | Deux Q-networks $Q_{\theta_1}, Q_{\theta_2}$ ; on prend le minimum | Comme DQN, mais deux réseaux reduisent la surestimation |
 | **Target networks** | Copies lentes des Q-networks pour stabiliser l'apprentissage | Identique au target network de DQN |
-| **Temperature alpha** | Paramètre apprenable qui contrôle le poids de l'entropie | Remplace le epsilon de epsilon-greedy |",,,,,,,,c1e72baed94095f8,,,,,,,,,,,,,,,
+| **Température alpha** | Paramètre apprenable qui contrôle le poids de l'entropie | Remplace le epsilon de epsilon-greedy |",,,,,,,,b47aca50072631b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-8221d887,markdown,fr,70f8b968d46a2b14,"### 3.1 Replay Buffer
 
 SAC est off-policy : il stocke les transitions $(s, a, r, s', done)$ dans un buffer et echantillonne des mini-lots pour l'apprentissage. Cela permet de reutiliser chaque expérience plusieurs fois.",,,,,,,,70f8b968d46a2b14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-fb3b5f1c,markdown,fr,6e769fe2d912922c,"### 3.2 Politique gaussienne (Actor)
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-fb3b5f1c,markdown,fr,367fd0f2f60c6a9c,"### 3.2 Politique gaussienne (Actor)
 
-L'actor de SAC produit une **distribution gaussienne latente** $\mathcal{N}(\mu(s), \sigma^2(s))$ avant transformation en actions normalisées. Pour garantir que les actions restent dans $[-1, 1]$, on applique un **squashing tanh** avec la correction de log-probabilite correspondante.
+L'actor de SAC produit une **distribution gaussienne latente** $\mathcal{N}(\mu(s), \sigma^2(s))$ avant transformation en actions normalisées. Pour garantir que les actions restent dans $[-1, 1]$, on applique un **squashing tanh** avec la correction de log-probabilité correspondante.
 
 $$a = \tanh(\mu + \sigma \cdot \epsilon), \quad \epsilon \sim \mathcal{N}(0, 1)$$
 
 Le **log_prob** est corrige pour tenir compte du changement de variable :
 
-$$\log \pi(a \mid s) = \log \mu_{\mathcal{N}}(u) - \sum_{i=1}^{D} \log(1 - \tanh^2(u_i))$$",,,,,,,,6e769fe2d912922c,,,,,,,,,,,,,,,
+$$\log \pi(a \mid s) = \log \mu_{\mathcal{N}}(u) - \sum_{i=1}^{D} \log(1 - \tanh^2(u_i))$$",,,,,,,,367fd0f2f60c6a9c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-f7ab7d2a,markdown,fr,ed0e71814b7d2bfc,"Le **reparameterization trick** (`rsample`) est essentiel : il permet aux gradients de circuler a travers l'echantillonnage stochastique, ce qui rend possible l'optimisation de la politique par descente de gradient.",,,,,,,,ed0e71814b7d2bfc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-559b4f34,markdown,fr,aa912c05be470ec0,"### 3.3 Twin Q-Networks (Critic)
 
 SAC utilise **deux Q-networks** et prend le minimum de leurs estimations pour reduire la surestimation de la valeur Q. C'est le même principe que TD3 (Twin Delayed DDPG). Chaque Q-network est un MLP simple.",,,,,,,,aa912c05be470ec0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-b735d478,markdown,fr,464cf85b0522cd48,"L'entree du Q-network est la concatenation $[s, a]$ de l'etat et de l'action. Les deux reseaux Q1 et Q2 ont la même architecture mais des poids independants. Lors de l'apprentissage, on utilise $\min(Q_1, Q_2)$ comme cible pour la mise a jour du critic.",,,,,,,,464cf85b0522cd48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-0926a70f,markdown,fr,fb63f5dbdeb42f8d,"## 4. Algorithme SAC
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-b735d478,markdown,fr,be920bbe91cd2356,"L'entree du Q-network est la concatenation $[s, a]$ de l'état et de l'action. Les deux réseaux Q1 et Q2 ont la même architecture mais des poids independants. Lors de l'apprentissage, on utilise $\min(Q_1, Q_2)$ comme cible pour la mise a jour du critic.",,,,,,,,be920bbe91cd2356,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-0926a70f,markdown,fr,b9c44100353d9af3,"## 4. Algorithme SAC
 
 L'algorithme SAC effectue trois mises a jour a chaque pas de temps :
 
@@ -9972,61 +9972,61 @@ L'actor maximise $Q - \alpha \log \pi$ :
 
 $$L_\phi = \mathbb{E}_{s \sim \mathcal{D}}\left[\alpha \log \pi_\phi(\tilde{a}|s) - \min(Q_{\theta_1}(s, \tilde{a}), Q_{\theta_2}(s, \tilde{a}))\right]$$
 
-### 4.3 Mise a jour de la temperature (auto-tuning)
+### 4.3 Mise a jour de la température (auto-tuning)
 
 Le code optimise $\beta=\log\alpha$, avec $\alpha=e^\beta$ :
 
 $$L_\beta = -\mathbb E[\beta\,(\log\pi(a\mid s)+\bar H)] ,\qquad g_t=\frac{\partial L_\beta}{\partial\beta}=H_t-\bar H,\quad H_t=-\mathbb E[\log\pi(a\mid s)].$$
 
-Les log-probabilités sont détachées pour cette mise à jour. Pour une descente SGD sans historique, $\beta_{t+1}=\beta_t-\eta g_t$ : si $H_t<\bar H$, $g_t<0$ et $\beta$ donc $\alpha$ augmentent ; si $H_t>\bar H$, ils diminuent. Mais le code utilise Adam : son pas dépend des moments lissés du gradient ($m_t$ et $v_t$), pas seulement du signe de $g_t$ à cet instant. Après un changement de signe, l'élan accumulé peut donc encore faire baisser $\beta$ et $\alpha$. La cible $\bar H=-\dim(\mathcal A)$ est une heuristique sur les actions normalisées, ici $-1$ nat.",,,,,,,,fb63f5dbdeb42f8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-56ecf37f,markdown,fr,97949a5e10103839,"### SAC — points clés de l'implémentation
+Les log-probabilités sont détachées pour cette mise à jour. Pour une descente SGD sans historique, $\beta_{t+1}=\beta_t-\eta g_t$ : si $H_t<\bar H$, $g_t<0$ et $\beta$ donc $\alpha$ augmentent ; si $H_t>\bar H$, ils diminuent. Mais le code utilise Adam : son pas dépend des moments lissés du gradient ($m_t$ et $v_t$), pas seulement du signe de $g_t$ à cet instant. Après un changement de signe, l'élan accumulé peut donc encore faire baisser $\beta$ et $\alpha$. La cible $\bar H=-\dim(\mathcal A)$ est une heuristique sur les actions normalisées, ici $-1$ nat.",,,,,,,,b9c44100353d9af3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-56ecf37f,markdown,fr,6de06b8aa6eba09c,"### SAC — points clés de l'implémentation
 
 | Mécanisme | Detail |
 |-----------|--------|
 | **Soft update** | $\theta_{target} \leftarrow \tau \theta + (1-\tau) \theta_{target}$ avec $\tau = 0.005$ (moyenne exponentielle lente) |
-| **Clipped double Q** | $\min(Q_1, Q_2)$ reduit la surestimation sans introduire de biais negatif |
+| **Clipped double Q** | $\min(Q_1, Q_2)$ réduit la surestimation sans introduire de biais négatif |
 | **Reparameterization** | `rsample()` permet les gradients a travers l'echantillonnage |
 | **Auto-alpha** | `log_alpha` est un paramètre apprenable, `alpha = exp(log_alpha)` reste positif |
-| **Tanh squashing** | Les actions sont projetees dans $[-1, 1]$ puis mises a l'echelle de l'environnement |",,,,,,,,97949a5e10103839,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-b0485c05,markdown,fr,46861176693732a5,## 5. Entrainement sur Pendulum-v1,,,,,,,,46861176693732a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-ea0826c6,markdown,fr,a19ec8f9e5e44777,"La boucle d'entrainement suit le schema classique off-policy :
+| **Tanh squashing** | Les actions sont projetees dans $[-1, 1]$ puis mises a l'échelle de l'environnement |",,,,,,,,6de06b8aa6eba09c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-b0485c05,markdown,fr,62c3b3965ab172d3,## 5. Entraînement sur Pendulum-v1,,,,,,,,62c3b3965ab172d3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-ea0826c6,markdown,fr,0988a59fee93d66d,"La boucle d'entraînement suit le schema classique off-policy :
 1. Collecter une transition $(s, a, r, s', done)$ dans l'environnement
 2. La stocker dans le replay buffer
-3. Echantillonner un mini-lot et mettre a jour les reseaux
+3. Echantillonner un mini-lot et mettre a jour les réseaux
 4. Repeter
 
-Nous entrainons pendant 200 episodes (rappel : scafold court, CPU-only).",,,,,,,,a19ec8f9e5e44777,,,,,,,,,,,,,,,
+Nous entrainons pendant 200 épisodes (rappel : scafold court, CPU-only).",,,,,,,,0988a59fee93d66d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-14b0fce8,markdown,fr,dba50053cf4179ab,### Interpretation : courbe d'apprentissage SAC,,,,,,,,dba50053cf4179ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-114ab189,markdown,fr,3f414582eadfa755,"**Sortie obtenue** : la courbe progresse de -900.5 au premier bloc a -166.8 au deuxieme, puis derive entre -236.2 et -217.3 sur les deux derniers : sur ce budget court, la politique oscille autour de son plateau au lieu de converger monotonement.
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-114ab189,markdown,fr,4372778b7dd7678c,"**Sortie obtenue** : la courbe progresse de -900.5 au premier bloc a -166.8 au deuxieme, puis derive entre -236.2 et -217.3 sur les deux derniers : sur ce budget court, la politique oscille autour de son plateau au lieu de converger monotonement.
 
-| Metrique | Valeur mesuree (ce run) | Signification |
+| Métrique | Valeur mesuree (ce run) | Signification |
 |----------|------------------------|---------------|
-| Reward au bloc 50 ep | -900.5 | Politique quasi aleatoire, le pendule tombe |
+| Reward au bloc 50 ep | -900.5 | Politique quasi aléatoire, le pendule tombe |
 | Reward au bloc 100 ep | -166.8 | Meilleur bloc du run : le pendule est tenu par intermittence |
-| Reward final (50 ep) | -217.3 | Remontee de bruit : pas de convergence monotone sur 200 episodes |
-| Alpha final | 0.1015 | Temperature auto-ajustee ; 0.0981 a l'episode 150 puis 0.1015 a 200 |
+| Reward final (50 ep) | -217.3 | Remontee de bruit : pas de convergence monotone sur 200 épisodes |
+| Alpha final | 0.1015 | Température auto-ajustee ; 0.0981 a l'épisode 150 puis 0.1015 a 200 |
 
-**Points cles** :
-1. SAC est **off-policy** : il reutilise les experiences passees, donc il apprend plus vite qu'A2C ou PPO
-2. La temperature alpha est auto-adjustee par l'agent (elle fluctue au fil de l'entrainement selon le besoin d'exploration, cf. trace Alpha ci-dessus)
-3. Pendulum-v1 est un probleme de controle continu : impossible avec DQN pur",,,,,,,,3f414582eadfa755,,,,,,,,,,,,,,,
+**Points clés** :
+1. SAC est **off-policy** : il reutilise les expériences passees, donc il apprend plus vite qu'A2C ou PPO
+2. La température alpha est auto-adjustee par l'agent (elle fluctue au fil de l'entraînement selon le besoin d'exploration, cf. trace Alpha ci-dessus)
+3. Pendulum-v1 est un problème de contrôle continu : impossible avec DQN pur",,,,,,,,4372778b7dd7678c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-96df13bb,markdown,fr,68d66cf13722b208,## 6. Exercices,,,,,,,,68d66cf13722b208,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-e0f85535,markdown,fr,952ebee9b0abe85c,"### Exercice 1 : Planification de la temperature
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-e0f85535,markdown,fr,aa97393c44ff64b2,"### Exercice 1 : Planification de la température
 
-Dans cette version de SAC, la temperature alpha est apprise automatiquement. Implementez une **planification manuelle** de alpha qui decroit lineairement au fil de l'entrainement.
+Dans cette version de SAC, la température alpha est apprise automatiquement. Implementez une **planification manuelle** de alpha qui decroit lineairement au fil de l'entraînement.
 
 **Objectif** : observer comment le profil d'exploration affecte la convergence.
 
 **Indices** :
 - `# Indice` : Alpha initialement eleve (ex: 0.5) encourage l'exploration ; alpha final bas (ex: 0.05) favorise l'exploitation
-- `# Indice` : Vous pouvez modifier la boucle d'entrainement pour calculer alpha en fonction du numéro d'episode
+- `# Indice` : Vous pouvez modifier la boucle d'entraînement pour calculer alpha en fonction du numéro d'épisode
 - `# Indice` : Comparez avec la courbe SAC auto-tune obtenue ci-dessus
 
 **Étapes** :
 - `# Étape 1` : Modifiez SACAgent pour accepter un alpha fixe (desactivez auto-tuning)
-- `# Étape 2` : Dans train_sac, calculez alpha = alpha_start + (alpha_end - alpha_start) * episode / num_episodes
-- `# Étape 3` : Lancez l'entrainement et comparez la courbe avec auto-tuning",,,,,,,,952ebee9b0abe85c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-a37b83ed,markdown,fr,56a8182fb9052cce,"### Exercice 2 : Ablation des twin Q-networks
+- `# Étape 2` : Dans train_sac, calculez alpha = alpha_start + (alpha_end - alpha_start) * épisode / num_episodes
+- `# Étape 3` : Lancez l'entraînement et comparez la courbe avec auto-tuning",,,,,,,,aa97393c44ff64b2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-a37b83ed,markdown,fr,e6f67dd824093996,"### Exercice 2 : Ablation des twin Q-networks
 
 SAC utilise deux Q-networks et prend le minimum pour reduire la surestimation. Comparez SAC avec **un seul Q-network** (sans le min) et la version twin.
 
@@ -10039,13 +10039,13 @@ SAC utilise deux Q-networks et prend le minimum pour reduire la surestimation. C
 
 **Étapes** :
 - `# Étape 1` : Créez un agent SAC avec un seul Q-network (ou ignorez Q2)
-- `# Étape 2` : Entrainez sur Pendulum-v1 avec les mêmes hyperparametres
-- `# Étape 3` : Superposez les deux courbes de reward (twin vs single)",,,,,,,,56a8182fb9052cce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-49873c3f,markdown,fr,064897a792694b7a,"### Exercice 3 : Adapter SAC a un autre environnement
+- `# Étape 2` : Entrainez sur Pendulum-v1 avec les mêmes hyperparamètres
+- `# Étape 3` : Superposez les deux courbes de reward (twin vs single)",,,,,,,,e6f67dd824093996,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-49873c3f,markdown,fr,6e7dfb289a79080d,"### Exercice 3 : Adapter SAC a un autre environnement
 
 Adaptez l'agent SAC pour fonctionner sur **LunarLanderContinuous-v2** (atterrissage d'un module lunaire avec actions continues). Cet environnement a un espace d'observation différent (dim=8) et un espace d'action différent (dim=2, dans $[-1, 1]$).
 
-**Objectif** : verifier que l'implementation SAC est generique et fonctionne sur différents environnements.
+**Objectif** : vérifier que l'implementation SAC est generique et fonctionne sur différents environnements.
 
 **Indices** :
 - `# Indice` : LunarLanderContinuous-v2 : state_dim=8, action_dim=2, max_action=1.0
@@ -10055,10 +10055,10 @@ Adaptez l'agent SAC pour fonctionner sur **LunarLanderContinuous-v2** (atterriss
 **Étapes** :
 - `# Étape 1` : Créez l'environnement LunarLanderContinuous-v2 (ou Pendulum avec hidden_dim modifie)
 - `# Étape 2` : Initialisez un SACAgent avec les bonnes dimensions
-- `# Étape 3` : Entrainez et observez si la convergence est similaire",,,,,,,,064897a792694b7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-2bb70d23,markdown,fr,1a978be23aa46f19,"## 7. Comparaison SAC vs DQN / A2C / PPO
+- `# Étape 3` : Entrainez et observez si la convergence est similaire",,,,,,,,6e7dfb289a79080d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-2bb70d23,markdown,fr,625b4a0577f65217,"## 7. Comparaison SAC vs DQN / A2C / PPO
 
-Après avoir implemente SAC, voici une synthese des algorithmes couverts dans cette serie :
+Après avoir implemente SAC, voici une synthese des algorithmes couverts dans cette série :
 
 | Aspect | DQN | REINFORCE | A2C | PPO | SAC |
 |--------|-----|-----------|-----|-----|-----|
@@ -10075,8 +10075,8 @@ Après avoir implemente SAC, voici une synthese des algorithmes couverts dans ce
 **Quand utiliser SAC ?**
 - Actions continues (robotique, contrôle moteur, trading)
 - Sample efficiency importante (peu d'interactions avec l'environnement)
-- Robustesse aux hyperparametres (SAC est tolerante aux mauvais choix de lr)",,,,,,,,1a978be23aa46f19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-9de85a75,markdown,fr,878d192bb9ba16b2,"## Conclusion
+- Robustesse aux hyperparamètres (SAC est tolerante aux mauvais choix de lr)",,,,,,,,625b4a0577f65217,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,cell-9de85a75,markdown,fr,ae7b8912ba61163c,"## Conclusion
 
 Dans ce notebook, nous avons :
 
@@ -10085,24 +10085,24 @@ Dans ce notebook, nous avons :
 | **RL a entropie maximale** | Formula mathematique et visualisation de l'entropie |
 | **Politique gaussienne** | Implementation avec squashing tanh et correction log_prob |
 | **Twin Q-networks** | Double critique pour reduire la surestimation |
-| **Temperature automatique** | Alpha appris comme paramètre reseau |
+| **Température automatique** | Alpha appris comme paramètre réseau |
 | **Algorithme SAC complet** | Off-policy avec replay buffer et soft update |
 
-### Ponts avec la serie : ou est l'etage reel
+### Ponts avec la série : ou est l'etage réel
 
-Tout ce qui precede est ecrit **a la main** : chaque tenseur, chaque perte, chaque mise a jour. C'est exactement le propos du carnet — rendre l'algorithme lisible et manipulable — mais l'agent produit ici ne resout pas encore une tache de controle telle qu'on la confierait a un outil. Les carnets suivants de la serie ferment cette distance, et il vaut mieux savoir ou :
+Tout ce qui precede est écrit **a la main** : chaque tenseur, chaque perte, chaque mise a jour. C'est exactement le propos du carnet — rendre l'algorithme lisible et manipulable — mais l'agent produit ici ne resout pas encore une tâche de contrôle telle qu'on la confierait a un outil. Les carnets suivants de la série ferment cette distance, et il vaut mieux savoir ou :
 
 | Carnet | Ce qu'il montre | Lien avec ce carnet |
 |--------|-----------------|---------------------|
-| [RL-01 Premiers pas](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | Le vocabulaire de Stable-Baselines3 : environnements vectorises, evaluation, sauvegarde | Les briques qui permettent de **mesurer** un agent autrement qu'a l'oeil |
-| [RL-02 Wrappers, sauvegarde, callbacks](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | `SAC(""MlpPolicy"", ""Pendulum-v1"")` **reel**, sur le meme environnement | Le meme algorithme et le meme environnement, mais employe comme API (`save`/`load`, callbacks) et non comme agent evalue |
-| [RL-03 Experience Replay et HER](RL-03-Experience-Replay-HER-Python.ipynb) | SAC avec `replay_buffer_class=HerReplayBuffer` | Le twin-Q et la temperature auto de ce carnet, reemployes par la librairie ; le buffer, relu par hindsight |
-| [RL-06f SAC reel](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | Le SAC de Stable-Baselines3 entraine pour de vrai sur Pendulum-v1, plusieurs graines, meme protocole d'evaluation que le jouet | Compare chiffre a chiffre : nombre de parametres, cout d'execution, reward final |
-| [RL-15 Comparatif multi-graines](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | Deux algorithmes compares sur graines appariees | La meme exigence de protocole : une courbe unique ne prouve rien |
+| [RL-01 Premiers pas](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | Le vocabulaire de Stable-Baselines3 : environnements vectorises, évaluation, sauvegarde | Les briques qui permettent de **mesurer** un agent autrement qu'a l'oeil |
+| [RL-02 Wrappers, sauvegarde, callbacks](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | `SAC(""MlpPolicy"", ""Pendulum-v1"")` **réel**, sur le même environnement | Le même algorithme et le même environnement, mais employe comme API (`save`/`load`, callbacks) et non comme agent evalue |
+| [RL-03 Experience Replay et HER](RL-03-Experience-Replay-HER-Python.ipynb) | SAC avec `replay_buffer_class=HerReplayBuffer` | Le twin-Q et la température auto de ce carnet, reemployes par la librairie ; le buffer, relu par hindsight |
+| [RL-06f SAC reel](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | Le SAC de Stable-Baselines3 entraine pour de vrai sur Pendulum-v1, plusieurs graines, même protocole d'évaluation que le jouet | Compare chiffre a chiffre : nombre de paramètres, coût d'exécution, reward final |
+| [RL-15 Comparatif multi-graines](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | Deux algorithmes compares sur graines appariees | La même exigence de protocole : une courbe unique ne prouve rien |
 
-**Ce que le jouet dit mieux que le moteur reel** : le role de chaque terme. Quand le reward final plafonne autour de -146 apres 40000 pas (mediane des finales par graine, les deux conditions confondues), on peut remonter a l'alpha appris (~0.04 en mediane sur les dix runs) et voir la temperature se stabiliser ; avec une librairie, la meme faiblesse se lit comme un chiffre sans cause visible.
+**Ce que le jouet dit mieux que le moteur réel** : le rôle de chaque terme. Quand le reward final plafonne autour de -146 après 40000 pas (mediane des finales par graine, les deux conditions confondues), on peut remonter a l'alpha appris (~0.04 en mediane sur les dix runs) et voir la température se stabiliser ; avec une librairie, la même faiblesse se lit comme un chiffre sans cause visible.
 
-**Ce que le jouet ne dit pas** : si l'implementation est correcte. Un algorithme ecrit a la main peut converger tout en portant une erreur discrete — une correction de log_prob oubliee, un soft update trop agressif — et rien dans le reward ne le signale. C'est le role de RL-06f : le meme environnement, la meme evaluation, mais un SAC dont l'exactitude est l'affaire d'une librairie maintenue. L'ecart entre les deux courbes ne mesure donc pas la qualite pedagogique du carnet ; il mesure le prix de l'implementation maison, en parametres et en temps de calcul.
+**Ce que le jouet ne dit pas** : si l'implementation est correcte. Un algorithme écrit a la main peut converger tout en portant une erreur discrete — une correction de log_prob oubliee, un soft update trop agressif — et rien dans le reward ne le signale. C'est le rôle de RL-06f : le même environnement, la même évaluation, mais un SAC dont l'exactitude est l'affaire d'une librairie maintenue. L'écart entre les deux courbes ne mesure donc pas la qualité pédagogique du carnet ; il mesure le prix de l'implementation maison, en paramètres et en temps de calcul.
 
 ### References
 
@@ -10113,11 +10113,11 @@ Tout ce qui precede est ecrit **a la main** : chaque tenseur, chaque perte, chaq
 
 ## À retenir
 
-- **Deux modules, trois reseaux.** La politique gaussienne tient en **4 546** parametres (entree 3, sortie 1, cache 64) ; le critique jumeau en **9 090** (entree 3 + 1, deux sorties Q) : le critique coute deux fois la politique.
-- **Le min(Q1, Q2) est deja visible a l'initialisation.** Q1 = **0.0885**, Q2 = **-0.0799**, min = **-0.0799** : la borne inferieure est choisie avant tout entrainement, et c'est la que se joue le biais de surestimation.
-- **Alpha est appris, pas fixe.** Il demarre a **1.0000**, vaut **0.2263** a l'episode 50, **0.1043** a 100, **0.0981** a 150 puis **0.1015** a 200 (40 000 pas) ; la mediane sur les dix runs (twin et single confondus) est d'environ **0.04**. La temperature s'ajuste a l'exploration au lieu d'etre un hyperparametre a choisir.
-- **Le double critique ne se voit pas sur la performance.** A 5 graines, la mediane du reward final est **-145.7** [IQR -150.6 - -137.4] avec le twin-Q contre **-146.8** [-152.7 - -145.8] avec un seul Q : sur ce protocole, les deux conditions sont indiscernables. Le seul ecart mesure porte sur Q1 : **-27.6** en mediane contre **-17.1**.
-- **Le run unique et la mediane ne disent pas la meme chose.** L'entrainement se termine a **-217.3** de moyenne et la figure affiche **-331.7** sur les 20 derniers episodes, alors que la mediane par graine plafonne vers **-146** : pres de 190 points separent la courbe d'une graine de la valeur reproductible.
+- **Deux modules, trois réseaux.** La politique gaussienne tient en **4 546** paramètres (entree 3, sortie 1, cache 64) ; le critique jumeau en **9 090** (entree 3 + 1, deux sorties Q) : le critique coute deux fois la politique.
+- **Le min(Q1, Q2) est déjà visible a l'initialisation.** Q1 = **0.0885**, Q2 = **-0.0799**, min = **-0.0799** : la borne inferieure est choisie avant tout entraînement, et c'est la que se joue le biais de surestimation.
+- **Alpha est appris, pas fixe.** Il demarre a **1.0000**, vaut **0.2263** a l'épisode 50, **0.1043** a 100, **0.0981** a 150 puis **0.1015** a 200 (40 000 pas) ; la mediane sur les dix runs (twin et single confondus) est d'environ **0.04**. La température s'ajuste a l'exploration au lieu d'être un hyperparametre a choisir.
+- **Le double critique ne se voit pas sur la performance.** A 5 graines, la mediane du reward final est **-145.7** [IQR -150.6 - -137.4] avec le twin-Q contre **-146.8** [-152.7 - -145.8] avec un seul Q : sur ce protocole, les deux conditions sont indiscernables. Le seul écart mesure porte sur Q1 : **-27.6** en mediane contre **-17.1**.
+- **Le run unique et la mediane ne disent pas la même chose.** L'entraînement se termine a **-217.3** de moyenne et la figure affiche **-331.7** sur les 20 derniers épisodes, alors que la mediane par graine plafonne vers **-146** : pres de 190 points separent la courbe d'une graine de la valeur reproductible.
 
 ## Vérifiez votre compréhension
 
@@ -10125,11 +10125,11 @@ Tout ce qui precede est ecrit **a la main** : chaque tenseur, chaque perte, chaq
 
 <details><summary>Réponse</summary>
 
-Sur le reward final, non : les deux medianes coincident a un point pres et les intervalles se recouvrent. Le seul ecart mesure porte sur la valeur Q1 finale : **-27.6** en mediane avec le twin-Q contre **-17.1** avec un seul critique. Autrement dit, sur ce protocole, le double critique ne se paie pas en performance -- et le carnet le dit lui-meme en conclusion : le reward final plafonne vers -146 dans les deux conditions. La comparaison chiffres a chiffres avec le SAC de Stable-Baselines3 est l'affaire de RL-06f, pas de ce carnet.
+Sur le reward final, non : les deux medianes coincident a un point pres et les intervalles se recouvrent. Le seul écart mesure porte sur la valeur Q1 finale : **-27.6** en mediane avec le twin-Q contre **-17.1** avec un seul critique. Autrement dit, sur ce protocole, le double critique ne se paie pas en performance -- et le carnet le dit lui-même en conclusion : le reward final plafonne vers -146 dans les deux conditions. La comparaison chiffres a chiffres avec le SAC de Stable-Baselines3 est l'affaire de RL-06f, pas de ce carnet.
 
 </details>
 
-**2. Alpha passe de 1.0000 a 0.1015 en 200 episodes, et sa mediane sur dix runs est d'environ 0.04. Pourquoi l'apprendre plutot que le fixer ?**
+**2. Alpha passe de 1.0000 a 0.1015 en 200 épisodes, et sa mediane sur dix runs est d'environ 0.04. Pourquoi l'apprendre plutot que le fixer ?**
 
 <details><summary>Réponse</summary>
 
@@ -10137,23 +10137,23 @@ Alpha dose le bonus d'entropie et s'adapte aux écarts à la cible, au lieu d'ê
 
 </details>
 
-**3. L'entrainement affiche -217.3 et la figure -331.7, alors que la mediane par graine plafonne vers -146. Lequel de ces chiffres faut-il citer ?**
+**3. L'entraînement affiche -217.3 et la figure -331.7, alors que la mediane par graine plafonne vers -146. Lequel de ces chiffres faut-il citer ?**
 
 <details><summary>Réponse</summary>
 
-La mediane. -217.3 (moyenne finale du run principal) et -331.7 (moyenne des 20 derniers episodes tracee sur la figure) decrivent **une** graine, a un moment ou l'agent oscille encore : l'ecart entre la courbe et la mediane atteint pres de 190 points. La valeur reproductible, c'est la mediane des finales par graine (~-146, les deux conditions confondues, apres 40 000 pas), celle que le carnet resume dans sa section « Ponts avec la serie ». C'est elle qui autorise une comparaison -- et c'est elle que le protocole multi-graines rend citable.
+La mediane. -217.3 (moyenne finale du run principal) et -331.7 (moyenne des 20 derniers épisodes tracee sur la figure) decrivent **une** graine, a un moment ou l'agent oscille encore : l'écart entre la courbe et la mediane atteint pres de 190 points. La valeur reproductible, c'est la mediane des finales par graine (~-146, les deux conditions confondues, après 40 000 pas), celle que le carnet resume dans sa section « Ponts avec la série ». C'est elle qui autorise une comparaison -- et c'est elle que le protocole multi-graines rend citable.
 
 </details>
 
 ## Pour aller plus loin
 
-- **[RL-06e — GRPO depuis zero](RL-06e-GRPO-Depuis-Zero-Python.ipynb)** : le carnet suivant de la famille -- la troisieme facon de stabiliser une politique (par la KL vers la reference), apres le clipping de PPO et l'entropie maximale de SAC.
-- **[RL-06f — SAC reel, comparaison](RL-06f-SAC-Reel-Comparaison-Python.ipynb)** : l'etage reel, ou l'on compare chiffre a chiffre le SAC de Stable-Baselines3 a celui de ce carnet -- une courbe unique ne prouve rien.
+- **[RL-06e — GRPO depuis zero](RL-06e-GRPO-Depuis-Zero-Python.ipynb)** : le carnet suivant de la famille -- la troisieme facon de stabiliser une politique (par la KL vers la référence), après le clipping de PPO et l'entropie maximale de SAC.
+- **[RL-06f — SAC reel, comparaison](RL-06f-SAC-Reel-Comparaison-Python.ipynb)** : l'etage réel, ou l'on compare chiffre a chiffre le SAC de Stable-Baselines3 a celui de ce carnet -- une courbe unique ne prouve rien.
 - **[PT-04 — GRPO sur LLM](../../GenAI/PostTraining/PT-04-grpo-Python.ipynb)** : le pendant GenAI de la stabilite -- la contrainte KL, l'autre facon d'empecher l'effondrement de la politique.
-- **[QCResearch-22-RL-PPO-Python — la version QuantConnect](../../QuantConnect/research/QCResearch-22-RL-PPO-Python.ipynb)** : le meme protocole applique a des donnees de marche.
-- Themes que ce carnet ouvre : TD3 (Twin Delayed DDPG, autre algorithme off-policy pour actions continues), SAC + HER (combine avec Hindsight Experience Replay pour les taches a objectifs), SAC discret (adaptation aux espaces d'actions discrets) et le multi-agent, traite dans le notebook [RL-07 Multi-Agent](RL-07-Apprentissage-Multi-Agent-Python.ipynb).
+- **[QCResearch-22-RL-PPO-Python — la version QuantConnect](../../QuantConnect/research/QCResearch-22-RL-PPO-Python.ipynb)** : le même protocole applique a des données de marche.
+- Thèmes que ce carnet ouvre : TD3 (Twin Delayed DDPG, autre algorithme off-policy pour actions continues), SAC + HER (combine avec Hindsight Experience Replay pour les tâches a objectifs), SAC discret (adaptation aux espaces d'actions discrets) et le multi-agent, traite dans le notebook [RL-07 Multi-Agent](RL-07-Apprentissage-Multi-Agent-Python.ipynb).
 - Lectures : Haarnoja et al. (2018), *Soft Actor-Critic: Off-Policy Maximum Entropy Deep RL with a Stochastic Actor*, et *Soft Actor-Critic Algorithms and Applications* ; la lecture en ligne [Spinning Up — SAC](https://spinningup.openai.com/en/latest/algorithms/sac.html).
-",,,,,,,,878d192bb9ba16b2,,,,,,,,,,,,,,,
+",,,,,,,,ae7b8912ba61163c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb,rl10-verif-interp,markdown,fr,3291c220cf66303f,"### Interpretation : pourquoi le test affiche `False` (et pourquoi le theoreme tient quand meme)
 
 La cellule precedente verifie le theoreme de Ng-Harada-Russell et affiche `False` : l'action optimale semble **differente** avec et sans shaping. Ce resultat **contre-intuitif** ne contredit pas le theoreme — il reflete une limite de la verification numerique.
@@ -10211,18 +10211,18 @@ Pour le calcul du retour, on **n'annule le bootstrap de la valeur critique que s
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb,c2b9d4e1,markdown,fr,fd3ebdbbef4cacb0,"**Detail subtil : `terminated` vs `truncated` dans le calcul GAE (API Gymnasium >= 0.26).**
 
 PPO collecte des trajectoires par **horizon** (2048 pas), au sein desquelles plusieurs episodes peuvent s'achever. Dans `compute_gae`, le facteur `(1 - dones[t])` masque le bootstrap depuis `values[t+1]` : il ne doit s'annuler **que sur une vraie terminaison** (`terminated`), pas sur une **troncature** (`truncated` = timeout 500 pas). Un episode tronque est encore « vivant » -> sa valeur future reste une estimée valide. On stocke donc `float(terminated)` dans `dones`, tandis que `done = terminated or truncated` ne sert qu'au **controle** (reset de l'environnement, comptage d'episodes). La frontiere d'horizon, elle, bootstrappe toujours via `last_value = critic(s_horizon)` (coupure arbitraire, pas une fin d'episode). Meme convention que le DQN du notebook RL-06 et l'A2C du notebook RL-06b.",,,,,,,,fd3ebdbbef4cacb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,1e77cabb,markdown,fr,9563295a6ad2dedb,"### Subtilite importante : `terminated` vs `truncated` dans le replay buffer
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,1e77cabb,markdown,fr,5e3382d0edaaa4dd,"### Subtilite importante : `terminated` vs `truncated` dans le replay buffer
 
-Gymnasium (>= 0.26) decompose la fin d'un episode en **deux signaux distincts**, et SAC y est particulierement sensible car le replay buffer stocke un booleen `done` utilise comme **masque de bootstrap** dans la cible de Bellman $y = r + \gamma (1 - done)[\min(Q_1', Q_2') - \alpha \log \pi']$ :
+Gymnasium (>= 0.26) decompose la fin d'un épisode en **deux signaux distincts**, et SAC y est particulierement sensible car le replay buffer stocke un booléen `done` utilise comme **masque de bootstrap** dans la cible de Bellman $y = r + \gamma (1 - done)[\min(Q_1', Q_2') - \alpha \log \pi']$ :
 
-- **`terminated = True`** : fin **naturelle** (l'agent est mort, la tache a echoue ou reussi). Il n'y a pas d'etat suivant exploitable : le terme $Q(s')$ doit etre **annule** ($done = 1$), sinon l'agent apprendrait depuis un etat impossible.
-- **`truncated = True`** : l'episode est **coupe par timeout** (ex. Pendulum a 200 pas), mais l'agent est **encore vivant**. L'etat $s'$ est parfaitement valide, et $Q(s')$ est un **bootstrap legitime** vers le futur. Annuler ce bootstrap ($done = 1$) biaiserait systematiquement la cible vers une valeur myope ($y \approx r$).
+- **`terminated = True`** : fin **naturelle** (l'agent est mort, la tâche a echoue ou reussi). Il n'y a pas d'état suivant exploitable : le terme $Q(s')$ doit être **annule** ($done = 1$), sinon l'agent apprendrait depuis un état impossible.
+- **`truncated = True`** : l'épisode est **coupe par timeout** (ex. Pendulum a 200 pas), mais l'agent est **encore vivant**. L'état $s'$ est parfaitement valide, et $Q(s')$ est un **bootstrap legitime** vers le futur. Annuler ce bootstrap ($done = 1$) biaiserait systematiquement la cible vers une valeur myope ($y \approx r$).
 
-**Piege classique** : ecrire `done = terminated or truncated` puis stocker `done` dans le replay buffer. Cela traite chaque timeout comme une fin naturelle et **tue le bootstrap** a chaque frontiere d'episode. Pour une tache a **horizon infini** comme Pendulum-v1 (qui ne termine jamais naturellement, `terminated` est toujours `False`), cela signifie que la **derniere transition de chaque episode** apprend une cible sans valeur future -- alors que le pendule, lui, continuerait physiquement au-dela du pas 200.
+**Piège classique** : écrire `done = terminated or truncated` puis stocker `done` dans le replay buffer. Cela traite chaque timeout comme une fin naturelle et **tue le bootstrap** a chaque frontière d'épisode. Pour une tâche a **horizon infini** comme Pendulum-v1 (qui ne termine jamais naturellement, `terminated` est toujours `False`), cela signifie que la **dernière transition de chaque épisode** apprend une cible sans valeur future -- alors que le pendule, lui, continuerait physiquement au-delà du pas 200.
 
-**Correction adoptee ci-dessous** : on stocke `float(terminated)` (et non `float(done)`) dans le replay buffer. La variable `done` (=`terminated or truncated`) continue de piloter le **controle de boucle** (reset de l'environnement), mais seul un vrai etat terminal annule le bootstrap. C'est la meme convention que dans les notebooks jumeaux `RL-06` (DQN), `RL-06b` (A2C) et `RL-06c` (PPO) de cette serie.
+**Correction adoptee ci-dessous** : on stocke `float(terminated)` (et non `float(done)`) dans le replay buffer. La variable `done` (=`terminated or truncated`) continue de piloter le **contrôle de boucle** (reset de l'environnement), mais seul un vrai état terminal annule le bootstrap. C'est la même convention que dans les notebooks jumeaux `RL-06` (DQN), `RL-06b` (A2C) et `RL-06c` (PPO) de cette série.
 
-> **Pour aller plus loin** : ce detail est documente dans la spec Gymnasium ([https://gymnasium.farama.org/] - ""Terminated and Truncated"") et discute par Sutton & Barto (chapitre sur le bootstrapping aux frontieres d'episode). Le retrogradage d'un vieux code Gym (`done` unique) vers Gymnasium est une source frequente de bugs silencieux dans les implementations SAC/DQN from-scratch.",,,,,,,,9563295a6ad2dedb,,,,,,,,,,,,,,,
+> **Pour aller plus loin** : ce detail est documente dans la spec Gymnasium ([https://gymnasium.farama.org/] - ""Terminated and Truncated"") et discute par Sutton & Barto (chapitre sur le bootstrapping aux frontieres d'episode). Le retrogradage d'un vieux code Gym (`done` unique) vers Gymnasium est une source frequente de bugs silencieux dans les implementations SAC/DQN from-scratch.",,,,,,,,5e3382d0edaaa4dd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb,add22e7e,markdown,fr,86c17486cf5bf7a0,"# RL Post-Training — 1 : PPO pour l'alignement d'un petit modèle de langage (RLHF toy)
 
 **Série RL Post-Training** (`rlpt_*`) — cette série explore les techniques de **post-training** de modèles,
@@ -13755,14 +13755,14 @@ Le mecanisme attendu est exactement celui de la section 3.6 : 4 epochs de miniba
 
 Limite honnete : a 300 episodes, la condition clippee elle-meme n'a pas convergi (mediane 167.5, contre 495.2 au run de reference a 400 episodes). Le budget court est deliberé : il rend la divergence visible pendant que les deux conditions apprennent encore, au lieu d'attendre une convergence que la condition non-clippee n'atteint simplement jamais sur la plupart des graines.
 ",,,,,,,,dae2a1c57a88b9d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,ea00bccf,markdown,fr,449a6373b0e458bc,"### Ablation executee : le twin-Q reduit-il vraiment la surestimation ?
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,ea00bccf,markdown,fr,25c184c67933860a,"### Ablation executee : le twin-Q réduit-il vraiment la surestimation ?
 
-La section precedente presente l'avantage twin-Q (« reduit la surestimation », tableau de synthese) sur le run unique ci-dessus, sans isolement experimental. Comme en RL-06, RL-06b et RL-06c, on mesure : **5 graines** {42, 0, 1, 7, 99} × deux conditions strictement alignees (meme buffer, memes hyperparametres, 200 episodes) :
+La section précédente presente l'avantage twin-Q (« réduit la surestimation », tableau de synthese) sur le run unique ci-dessus, sans isolement experimental. Comme en RL-06, RL-06b et RL-06c, on mesure : **5 graines** {42, 0, 1, 7, 99} × deux conditions strictement alignees (même buffer, mêmes hyperparamètres, 200 épisodes) :
 
-- **twin Q** : SAC tel que defini, cible $y = r + \gamma[\min(Q_1', Q_2') - \alpha \log \pi']$ ;
+- **twin Q** : SAC tel que défini, cible $y = r + \gamma[\min(Q_1', Q_2') - \alpha \log \pi']$ ;
 - **single Q** : `twin_q=False` -- la cible et l'actor ne lisent que $Q_1$, seule sa perte est minimisee.
 
-Le biais de surestimation est suivi par le temoin `q1_mean` journalise pendant l'entrainement : la moyenne de $Q_1$ sur les mini-lots de chaque episode. Le mecanisme attendu (Fujimoto et al. 2018) : la cible $\max$-biaisee (ici via un seul estimateur bruite) se propage de bootstrap en bootstrap, et $Q_1$ derive au-dela de la valeur realisable ; $\min(Q_1, Q_2)$ garde la cible proche de l'estimation la plus pessimiste. Si l'effet est faible sur Pendulum a 200 episodes, c'est un resultat a rapporter tel quel -- pas a masquer.",,,,,,,,449a6373b0e458bc,,,,,,,,,,,,,,,
+Le biais de surestimation est suivi par le témoin `q1_mean` journalise pendant l'entraînement : la moyenne de $Q_1$ sur les mini-lots de chaque épisode. Le mécanisme attendu (Fujimoto et al. 2018) : la cible $\max$-biaisee (ici via un seul estimateur bruite) se propage de bootstrap en bootstrap, et $Q_1$ derive au-delà de la valeur realisable ; $\min(Q_1, Q_2)$ garde la cible proche de l'estimation la plus pessimiste. Si l'effet est faible sur Pendulum a 200 épisodes, c'est un résultat a rapporter tel quel -- pas a masquer.",,,,,,,,25c184c67933860a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,7f7294ee,code,fr,441e08739915f23d,"ABL_SEEDS = [42, 0, 1, 7, 99]
 ABL_CONDITIONS = {""twin Q"": True, ""single Q"": False}
 
@@ -13826,20 +13826,20 @@ axes[1].set_title(""Dispersion inter-graines (trait = IQR, rond = mediane)"")
 axes[1].grid(alpha=0.3, axis=""y"")
 plt.tight_layout()
 plt.show()",,,,,,,,802d64c5a6e34d21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,64b6556c,markdown,fr,a787b0bd4267e54d,"### Interpretation de la mesure
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb,64b6556c,markdown,fr,d754e262b902b35b,"### Interprétation de la mesure
 
-| Condition | Reward final mediane | IQR | Finales par graine | Temoin Q1 final (mediane) |
+| Condition | Reward final mediane | IQR | Finales par graine | Témoin Q1 final (mediane) |
 |-----------|---------------------|-----|--------------------|---------------------------|
 | twin Q | -145.7 | -150.6 a -137.4 | -137, -146, -116, -170, -151 | **-27.6** |
 | single Q | -146.8 | -152.7 a -145.8 | -146, -147, -136, -169, -153 | -17.1 |
 
-Verdict honnete, en trois temps :
+Verdict honnête, en trois temps :
 
-1. **Sur la mediane, l'ablation n'ameliore rien.** -145.7 contre -146.8 : l'ecart d'un point est negligeable devant l'IQR (une dizaine de points). Sur Pendulum-v1 a 200 episodes, un seul critic fait aussi bien que deux -- le twin-Q n'achete pas de performance mediane ici.
-2. **Le temoin Q1 montre l'ecart d'optimisme attendu.** Le critic unique croit a une valeur mediane de -17.1 quand le jumeau pessimiste en croit -27.6 : les deux conditions ont des recompenses reelles quasi identiques, donc l'ecart ~10.5 points est bien du biais, pas de la valeur. C'est la signature mesurable de la derivation du bootstrap : la cible `min(Q1', Q2')` tire l'estimation vers le bas, le critic seul s'auto-alimente son propre optimisme.
-3. **Aucun effet de queue etabli.** Ce run ne produit aucune graine qui degenerere : les pires finales (-170 cote twin-Q, -169 cote single-Q) prolongent chacune leur condition a distance comparable, et l'axe queue n'est tout simplement pas sollicite. Une mesure sans trajectoire degeneree ne peut ni confirmer ni refuter la protection du min ; l'idee que le twin-Q elimine les trajectoires qui degenerent reste non etablie sur ces donnees.
+1. **Sur la mediane, l'ablation n'ameliore rien.** -145.7 contre -146.8 : l'écart d'un point est negligeable devant l'IQR (une dizaine de points). Sur Pendulum-v1 a 200 épisodes, un seul critic fait aussi bien que deux -- le twin-Q n'achete pas de performance mediane ici.
+2. **Le témoin Q1 montre l'écart d'optimisme attendu.** Le critic unique croit a une valeur mediane de -17.1 quand le jumeau pessimiste en croit -27.6 : les deux conditions ont des récompenses reelles quasi identiques, donc l'écart ~10.5 points est bien du biais, pas de la valeur. C'est la signature mesurable de la derivation du bootstrap : la cible `min(Q1', Q2')` tire l'estimation vers le bas, le critic seul s'auto-alimente son propre optimisme.
+3. **Aucun effet de queue etabli.** Ce run ne produit aucune graine qui degenerere : les pires finales (-170 cote twin-Q, -169 cote single-Q) prolongent chacune leur condition a distance comparable, et l'axe queue n'est tout simplement pas sollicite. Une mesure sans trajectoire degeneree ne peut ni confirmer ni refuter la protection du min ; l'idee que le twin-Q elimine les trajectoires qui degenerent reste non etablie sur ces données.
 
-En resume : le claim exact que ces mesures soutiennent est : le twin-Q garde le critic plus pessimiste (temoin Q1, ~10.5 points d'ecart) sans gain median sur ce benchmark court ; la protection de queue n'est pas etablie a 5 graines -- plus etroit que le claim generique du tableau de synthese, mais mesure.",,,,,,,,a787b0bd4267e54d,,,,,,,,,,,,,,,
+En resume : le claim exact que ces mesures soutiennent est : le twin-Q garde le critic plus pessimiste (témoin Q1, ~10.5 points d'écart) sans gain median sur ce benchmark court ; la protection de queue n'est pas etablie a 5 graines -- plus etroit que le claim generique du tableau de synthese, mais mesure.",,,,,,,,d754e262b902b35b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb,452c985a,markdown,fr,91fe903bdf370c0e,"**Lecture chiffree — l'echelle de la demonstration.** `PyTorch 2.11.0+cpu, CUDA=False`, `GRPO config: G=6 trajectoires/groupe, 50 episodes, seeds=[0, 7, 42]`. Ce GRPO-la tourne sur CPU en minutes : l'algorithme exact qui, dans [RLPT-02](PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb), aligne un Qwen 0.8B sur GPU est ici demontre sur un portefeuille jouet de quelques milliers de parametres — memes pieces (avantage de groupe, clip, penalite KL), echelle divisee par des ordres de grandeur. A noter aussi la convention multi-seed assumee des l'entete : 3 graines, pas une, parce que la section verdict jugera l'edge en sigma cross-seed ; G=6 fixe la taille des groupes dont l'exercice 1 fera varier la valeur.
 ",,,,,,,,91fe903bdf370c0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb,afaebb16,markdown,fr,6228dc5dfdbbcae5,"**Lecture chiffree — la geometrie de l'environnement.** `Env : 48 dims d'etat, 4 dims d'action, 2000 jours synthetises`. Les 48 dimensions se decomposent exactement : 4 actifs x 12 jours de lookback = 48 — l'etat EST la fenetre des rendements recents, rien d'autre. Les 4 dimensions d'action sont les concentrations d'une Dirichlet : le vecteur d'action vit sur le simplexe (poids positifs, somme 1), ce qui evite toute projection de contrainte. Et les 2000 jours sont synthetiques, tires d'un processus moyenne-reversant bruite : aucun fichier externe, le meme generateur sert a l'entrainement et a l'evaluation — la reproductibilite est totale, au prix d'un marche volontairement sans signal fort (la lecture du verdict en tirera la consequence).
@@ -27202,7 +27202,7 @@ foreach (int n_bees in SIZES_SWARM)
 // la fraction finale moyenne sur le meilleur bras pour chaque taille.
 Console.WriteLine(""Exercice a completer"");
 ",,,,,,,,abb5571ed816f6c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,7b3fc493,markdown,fr,4cbbea72f89997b2,"## Conclusion
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,7b3fc493,markdown,fr,291bca65ae8e669d,"## Conclusion
 
 | Concept | Ce que nous avons vu |
 |---------|---------------------|
@@ -27249,8 +27249,8 @@ Les questions sur le terrain changeant et sur l'écart apparié entre l'essaim e
 
 ## Retour et suite
 
-Retour au sommaire de la série : [RL/README.md](README.md). Suite : [RL-04b Terrain et Collectif](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), puis [RL-05 MDP et Q-Learning](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb).
-",,,,,,,,4cbbea72f89997b2,,,,,,,,,,,,,,,
+Retour au sommaire de la série : [README.md](README.md). Suite : [RL-04b Terrain et Collectif](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), puis [RL-05 MDP et Q-Learning](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb).
+",,,,,,,,291bca65ae8e669d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb,345c6e22,markdown,fr,888171ec6b0f5653,"# RL-05 : MDP, Programmation Dynamique et Q-Learning Tabulaire (C#)
 
 Ce carnet est le jumeau C# de [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb). Il couvre le meme enchainement, avec les memes experiences et les memes hyperparametres : MDP, Iteration de Valeur, Iteration de Politique, Q-Learning tabulaire, CliffWalking, SARSA, Expected SARSA, n-step TD.
@@ -44625,7 +44625,7 @@ La configuration de `HerReplayBuffer` est centrale ici. Nous choisissons :
 
 > **Cote pont** : la construction `SAC(""MultiInputPolicy"", env, replay_buffer_class=HerReplayBuffer, ...)` et l'appel `learn(total_timesteps=5000)` sont assemblés en Python du cote du pont, puis déclenchés depuis C# par un seul `InvokeMethod(""learn"", ...)`. Le GPU est retenu par SB3 de l'autre cote ; C# ne fait que lancer et ensuite relire le resultat.
 ",,,,,,,,2f09b7a06da5ff31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,f459123f,code,fr,df080976bf00c6ca,"using Python.Runtime;
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,f459123f,code,fr,43b78a8ea33d3f2e,"using Python.Runtime;
 using (Py.GIL())
 {
     // La construction + entrainement SAC (5000 pas, GPU) + sauvegarde du modele et
@@ -44647,12 +44647,18 @@ with contextlib.redirect_stdout(captured):
     model_sac.save_replay_buffer('her_sac_parking_replay_buffer')
     del model_sac
 sac_boot = captured.getvalue()
+# Controle levant (acceptation #30785) : la chaine HER a demarre et le
+# modele + le buffer de rejeu sont ecrits sur le disque.
+assert 'Wrapping the env' in sac_boot, 'ECHEC : boot SAC silencieux, chaine HER non demarree'
+from pathlib import Path
+assert Path('her_sac_parking.zip').exists(), 'ECHEC : modele SAC absent du disque'
+assert list(Path('.').glob('her_sac_parking_replay_buffer*.pkl')), 'ECHEC : buffer de rejeu SAC absent du disque'
+
 "");
     var main = Py.Import(""__main__"");
     string sacBoot = main.GetAttr(""sac_boot"").As<string>();
     Console.Write(sacBoot);
-}
-",,,,,,,,df080976bf00c6ca,,,,,,,,,,,,,,,
+}",,,,,,,,43b78a8ea33d3f2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,fd2041ad,markdown,fr,6b941959de40cb85,"**Lecture des lignes de boot.** `Using cuda device` : SB3 a detecte le GPU et l'a retenu pour l'entrainement SAC qui suit. `Wrapping the env with a 'Monitor' wrapper` puis `Wrapping the env in a DummyVecEnv.` : l'environnement gym passe par l'encapsulation standard de stable_baselines3 — Monitor pour journaliser les episodes, DummyVecEnv pour presenter l'interface vectorisee qu'attend l'algo. Rien d'exotique : ces lignes sont le temoin que la chaine HER (env -> buffer -> SAC) demarre sur le device et l'API attendus.
 
 **Focus sur la strategie `goal_selection_strategy=""future""`**
@@ -44706,7 +44712,7 @@ Nous pouvons reproduire la meme idee avec un autre algorithme off-policy (DDPG).
 
 > **Cote pont** : meme mecanique que pour SAC — la construction DDPG (+ `NormalActionNoise`), l'appel `learn(10_000)` et la sauvegarde tournent en Python ; les tables de progression de SB3 (`verbose=1`) sont capturees et relues par C# pour figer la sortie.
 ",,,,,,,,a40fe411a4fd5907,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,304e0d14,code,fr,36a2a502ce82841b,"using Python.Runtime;
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,304e0d14,code,fr,ec882b6cda00040a,"using Python.Runtime;
 using (Py.GIL())
 {
     // DDPG + NormalActionNoise, 10 000 pas (GPU), puis sauvegarde. Les tables de
@@ -44731,11 +44737,17 @@ with contextlib.redirect_stdout(captured):
     model_ddpg.save('her_ddpg_parking')
     del model_ddpg
 ddpg_tables = captured.getvalue()
+# Controle levant (acceptation #30785) : les tables de progression DDPG
+# sont non vides et le modele est ecrit sur le disque.
+assert 'ep_rew_mean' in ddpg_tables, 'ECHEC : tables DDPG sans colonne de recompense'
+assert 'total_timesteps' in ddpg_tables, 'ECHEC : tables DDPG sans total_timesteps'
+from pathlib import Path
+assert Path('her_ddpg_parking.zip').exists(), 'ECHEC : modele DDPG absent du disque'
+
 "");
     var main = Py.Import(""__main__"");
     Console.Write(main.GetAttr(""ddpg_tables"").As<string>());
-}
-",,,,,,,,36a2a502ce82841b,,,,,,,,,,,,,,,
+}",,,,,,,,ec882b6cda00040a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,d7e2a38c,markdown,fr,13ed373ac1ecb487,"Chargement du modele DDPG entraine avec HER pour comparaison.
 ",,,,,,,,13ed373ac1ecb487,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,106d18ec,code,fr,61e59bc8ac03218f,"using Python.Runtime;
@@ -44876,7 +44888,7 @@ video_fns_ok = 'Fonctions video enregistrees (record_video, show_videos)'
 ",,,,,,,,82c6483539898a92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,8b2d2ea8,markdown,fr,17958c9d581b158b,"Pour tester, nous pouvons enregistrer une video de `model_sac`. (Attention : `parking-v0` peut boucler un peu longtemps si on met un `video_length` trop grand.)
 ",,,,,,,,17958c9d581b158b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,323f5c31,code,fr,bd75e6dca35068f1,"using Python.Runtime;
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,323f5c31,code,fr,e319f55a323c8001,"using Python.Runtime;
 using (Py.GIL())
 {
     // L'enregistrement de 500 steps de la politique SAC (rgb_array, sans xvfb)
@@ -44892,12 +44904,17 @@ video_files = [p.name for p in Path('videos').glob('sac-parking*.mp4')]
 video_line = 'Video enregistree : ' + ', '.join(video_files)
 video_size = sum(p.stat().st_size for p in Path('videos').glob('sac-parking*.mp4'))
 video_size_line = f'(fichier sur le disque : {video_size} octets)'
+# Controle levant (acceptation #30785) : la video ecrite sur le disque
+# est non vide et son nom encode la fenetre filmee (0 a 500).
+assert video_files, 'ECHEC : aucun fichier video sac-parking ecrit sur le disque'
+assert video_size > 0, 'ECHEC : fichier video vide (0 octet)'
+assert any('step-0-to-step-500' in n for n in video_files), 'ECHEC : fenetre 0-500 absente des noms de video'
+
 "");
     var main = Py.Import(""__main__"");
     Console.WriteLine(main.GetAttr(""video_line"").As<string>());
     Console.WriteLine(main.GetAttr(""video_size_line"").As<string>());
-}
-",,,,,,,,bd75e6dca35068f1,,,,,,,,,,,,,,,
+}",,,,,,,,e319f55a323c8001,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb,6c2f98f6,markdown,fr,bfa12d636a7d01d1,"**Lecture chiffree — la video rendue sous Windows.** La sortie rend le verdict : `Video enregistree : sac-parking-step-0-to-step-500.mp4`. Deux lectures : le pipeline Windows en mode `rgb_array` tient sans xvfb ; et le nom du fichier encode la fenetre filmee (pas 0 a 500), soit les 500 premieres steps de la politique SAC chargee. Cette video est elle-meme **reproductible** : l'environnement de rendu est cree par `gym.make(env_id, render_mode=""rgb_array"")` puis amorce par `env.reset(seed=42)` ; sans cette graine, les images — donc le mp4 produit — changeraient d'un run a l'autre. Elle montre cette politique en action, celle meme que l'evaluation a chiffree a -79.86 +/- 70.95.
 
 > **Cote pont** : le jumeau Python embarquait le mp4 en base64 dans une sortie HTML (`IPython.display.HTML`). Le kernel .NET n'a pas ce rendu de balise `<video>` ; le jumeau C# rend donc le **nom du fichier** et sa **taille** — la video existe bel et bien sur le disque (`videos/sac-parking-*.mp4`), c'est son mode d'affichage inline qui differe.
