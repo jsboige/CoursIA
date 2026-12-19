@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -9,6 +11,12 @@ import subprocess
 from pathlib import Path
 
 SURFACES = (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs")
+
+#: Nombre de motifs fixes en dessous duquel la passe n'est PAS decoupee.
+#:
+#: En dessous de ce seuil, un seul `git grep` suffit : le cout du decoupage
+#: (un processus par paquet) ne serait pas amorti.
+SEUIL_DECOUPAGE = 64
 
 #: Nombre de threads de la passe `git grep` de la preselection.
 #:
@@ -153,6 +161,59 @@ def _renommages(root, base, head):
     return {nouveau: ancien for _, ancien, nouveau in zip(champs, champs, champs, strict=True)}
 
 
+def _paquets(motifs: Sequence[str], k: int) -> list[list[str]]:
+    """Découpe une liste de motifs en `k` paquets DISJOINTS."""
+    if not motifs:
+        return []
+    k = max(1, min(k, len(motifs)))
+    taille = -(-len(motifs) // k)
+    return [motifs[i:i + taille] for i in range(0, len(motifs), taille)]
+
+
+def _grep_f_paquet(
+    root: Path, rev: str, noms: Sequence[str], globs: Sequence[str], threads: int
+) -> bytes:
+    """Une passe `git grep` à motifs fixes, sur un paquet de motifs."""
+    lignes = ("\n".join(sorted(noms)) + "\n").encode("ascii")
+    return _git(root, "grep", f"--threads={threads}", "--no-textconv", "-z", "-l",
+                "-F", "-f", "-", rev, "--", *globs, stdin=lignes, codes=(0, 1))
+
+
+def _grep_f(
+    root: Path, rev: str, noms: Sequence[str], globs: Sequence[str]
+) -> set[str]:
+    """La passe à motifs FIXES de la présélection, en paquets parallèles.
+
+    `git grep` applique les motifs fixes l'un après l'autre sur l'arbre
+    entier. Sur le même arbre et les mêmes globs `-F`, les temps mesurés
+    augmentent avec le nombre de motifs : 100 noms = 14,3 s ; 1 000 = 79,9 s ;
+    5 660 = 449,8 s (arbre principal, 19/12/2026). La passe `-E` de l'organe
+    n'est PAS une comparaison équivalente : elle ne vise que les notebooks
+    et un jeu de motifs différent.
+
+    Découper les motifs en paquets DISJOINTS et les traiter en parallèle
+    réduit le temps mesuré sans garantir une accélération linéaire : sur le
+    merge ref `cd60a0db` de #32023, quatre paquets à un thread ont pris
+    399,2 s contre 424,6 s en monolithique, avec les mêmes 37 fichiers cités.
+    L'égalité est par construction : un fichier est cité si et seulement
+    s'il contient l'un des motifs ; l'union des paquets donne donc exactement
+    l'ensemble de la passe monolithique.
+
+    Le découpage ne vaut que pour les motifs fixes : une alternative ERE ne
+    se coupe pas en morceaux indépendants.
+    """
+    if len(noms) < SEUIL_DECOUPAGE:
+        fichiers = [_grep_f_paquet(root, rev, noms, globs, threads_grep())]
+    else:
+        paquets = _paquets(sorted(noms), threads_grep())
+        with ThreadPoolExecutor(max_workers=len(paquets)) as pool:
+            fichiers = list(pool.map(
+                lambda p: _grep_f_paquet(root, rev, p, globs, 1), paquets))
+    prefixe = rev + ":"
+    return {p.removeprefix(prefixe)
+            for brut in fichiers for p in _chemins(brut)}
+
+
 def _referents(arbre, noms):
     """Présélection par nom de cible ; la décision appartient au parseur de surface.
 
@@ -164,6 +225,8 @@ def _referents(arbre, noms):
         return set()
 
     def chercher(mode, motifs, globs):
+        if mode == "-F":
+            return _grep_f(arbre.root, arbre.rev, motifs, globs)
         lignes = ("\n".join(sorted(motifs)) + "\n").encode("ascii")
         fichiers = _git(arbre.root, "grep", f"--threads={threads_grep()}", "--no-textconv", "-z", "-l", mode, "-f", "-",
                         arbre.rev, "--", *globs, stdin=lignes, codes=(0, 1))

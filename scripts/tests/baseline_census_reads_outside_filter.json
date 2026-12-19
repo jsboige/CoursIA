@@ -832,6 +832,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_check_lane_claim_root_scope.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_lane_claim_root_scope.py",
+      "path": "docs/cadrage/README.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_check_pr_perimeter.py",
       "path": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
       "resolution": "racine"

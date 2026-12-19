@@ -11,19 +11,24 @@ citation ne soit en cause.
 
 Ce que ces tests prouvent :
 
-1. **le temoin mord** : a `--threads=1`, l'organe passe le `git grep` en
-   serie ; avec la constante, il passe en parallele. Un retour du `--threads=1`
-   fait echouer le test ;
+1. **le temoin mord** : la passe n'est JAMAIS une passe serie. Deux
+   regimes : peu de motifs -> une passe avec le nombre de threads de la
+   constante ; beaucoup de motifs -> une passe par paquet, chacune avec
+   `--threads=1`, mais lancees EN PARALLELE : la somme des threads reste
+   celle de la constante. Sur le code d'avant (une seule passe), le second
+   regime ne se produit pas ;
 2. **le verdict ne bouge pas** : les DEUX executions rendent le MEME
    ensemble de chemins, sur un depot jetable construit pour l'occasion ;
 3. **la valeur est bornee** : elle suit le nombre de coeurs reels, avec un
    plancher de 1 et un plafond de 8.
 
+Le decoupage en paquets lui-meme (et l'egalite de l'ensemble rendu) est
+prouve dans `test_cited_paths_preselection.py`.
+
 Ce que ces tests ne prouvent pas : que la passe passe sous 540 s sur le
-runner de la CI. Cela se mesure sur la base qui decline (8 262 fichiers,
-5 654 basenames), pas sur une fixture de test -- et c'est ce que la
-migration miroir de `twin_pairs.d` (#31742) declenche. C'est un fait de
-production, mesure a part.
+runner de la CI. Cela se mesure sur le merge ref de #32023 (8 195 fichiers
+perdus, 5 660 noms de surface), pas sur une fixture de test ; la mesure est
+consignée séparément.
 """
 
 import os
@@ -85,10 +90,20 @@ def _preselection(root: pathlib.Path, noms: list[str], threads: str):
 # 1. le temoin mord
 # ---------------------------------------------------------------------------
 
-def test_la_passe_ne_force_plus_le_threads_1(monkeypatch):
-    """Le temoin mord : un retour du `--threads=1` echoue ici.
+def test_la_passe_ne_reste_pas_serie(monkeypatch):
+    """Le temoin mord : la passe n'est JAMAIS une passe serie.
 
     On observe l'argv reellement passe a `git`, en interceptant `_git`.
+
+    Deux regimes :
+    - peu de motifs -> une passe, avec le nombre de threads de la constante ;
+    - beaucoup de motifs -> une passe par paquet, chacune avec
+      `--threads=1`, mais lancees EN PARALLELE : le nombre de processus est
+      celui des coeurs, donc la somme des threads reste celle de la
+      constante.
+
+    Sur le code d'avant, une seule passe est lancee : le second regime
+    n'existe pas, et ce test echoue la-bas.
     """
     vus: list[list[str]] = []
 
@@ -119,6 +134,23 @@ def test_la_passe_ne_force_plus_le_threads_1(monkeypatch):
         assert "--threads=1" not in argv, (
             f"le --threads=1 en dur est le cout qui bloque la mesure : {argv}"
         )
+
+    # Regime des motifs multiples : une passe par paquet, en parallele.
+    vus.clear()
+    noms = [f"absent_{i:04d}.yaml" for i in range(CPD.SEUIL_DECOUPAGE + 10)]
+    CPD._referents(arbre, noms)
+    greps = [a for a in vus if a and a[0] == "grep"]
+    greps_f = [a for a in greps if "-F" in a]
+    assert len(greps_f) > 1, (
+        f"les motifs multiples ne sont pas traites en paquets paralleles : "
+        f"une seule passe lancee ({greps})"
+    )
+    assert all("--threads=1" in argv for argv in greps_f), (
+        f"chaque paquet se traite dans un seul thread : {greps_f}"
+    )
+    assert len(greps_f) == CPD.threads_grep(), (
+        f"le nombre de paquets doit suivre le nombre de coeurs : {greps_f}"
+    )
 
 
 # ---------------------------------------------------------------------------
