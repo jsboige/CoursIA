@@ -3,7 +3,7 @@
 // du notebook SK-4 (#10474, Epic #10473 *The Unexpected AI Stack*).
 //
 // Ce hôte n'orchestre AUCUNE ressource de notre pile GenAI. Il sert exclusivement
-// de backend OTLP pour le notebook Python 04-SemanticKernel-Filters-Observability
+// de backend OTLP pour le notebook Python SemanticKernel-04-Filters-Observability-Python
 // (section 6 « OpenTelemetry ») : le dashboard Aspire et l'endpoint OTLP sont
 // exposés au démarrage (cf. apphost.run.json, OTLP piné sur localhost:4317).
 //

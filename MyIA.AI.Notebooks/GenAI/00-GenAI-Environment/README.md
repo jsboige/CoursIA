@@ -42,6 +42,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 | 5 | [GenAIEnv-00-5-ComfyUI-Local-Test-Python](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | Vérifier que le service ComfyUI local répond, et ce qu'un silence côté serveur signifie |
 | 6 | [GenAIEnv-00-6-Local-Docker-Deployment-Python](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | Déployer l'infrastructure GenAI complète sur un poste de travail, GPU compris |
 | 7 | [GenAIEnv-00-7-Terminal-Long-Runs-Python](GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | Tenir un job long dans tmux et joindre une machine distante par tunnel SSH sans le perdre au délog |
+| 8 | [GenAIEnv-00-8-Admission-et-charge-partagee-Python](GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | Admettre ou refuser un job sur un poste partagé : la charge de commit de l'hôte, la marge qui reste, et la trace du refus |
 
 ## Approfondissements
 
