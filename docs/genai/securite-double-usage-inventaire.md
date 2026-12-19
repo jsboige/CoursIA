@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-19
 
 # Sécurité en double usage — inventaire des techniques offensives et de leurs sources
 
