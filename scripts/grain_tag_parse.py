@@ -182,7 +182,7 @@ _LANE_RE = re.compile(
 # `[CLAIMED] #9764 - myia-po-2025:CoursIA 2026-08-07T00:52Z`. Requiring the
 # literal `lane` token made those claims invisible (counted as unattributed),
 # and the reducer then blocked the author on its own issue. Per
-# [variation-protocol.md](../../.claude/rules/variation-protocol.md), the
+# [variation-protocol.md](../.claude/rules/variation-protocol.md), the
 # decisive check is the SUBSTANCE: a `<machine>:<workspace>` token in the line
 # carrying the marker IS a lane attribution.
 #
