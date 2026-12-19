@@ -113,7 +113,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | Actes et dialogues du 04 ; le module `knowledge_base.py` | Approfondissement |
+| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) · [Rust](Argumentation-04b-Knowledge-Base-Rust.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | Actes et dialogues du 04 ; le module `knowledge_base.py` | Approfondissement |
 
 ### Autour de 05 — choisir et évaluer un solveur
 
