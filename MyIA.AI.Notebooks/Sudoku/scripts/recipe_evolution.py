@@ -76,16 +76,24 @@ corpus) est l'outil de comparaison, pas du budget : elle est declaree separes
 des evaluations ``k``, identique pour les deux recherches, et mesuree sur le jeu
 de recettes utiles accumule (rang ``sound_useful``) a la fin du budget.
 
+La courbe budget/ couverture (tranche 4)
+---------------------------------------
+``budget_curve`` relance les deux recherches pour chaque plafond ``k`` declare,
+avec la meme graine et les memes parametres a chaque point. L'axe horizontal est
+le plafond demande ; le compte reel de recettes distinctes evaluees reste affiche
+separement car une evolution peut s'arreter avant son plafond. La couverture est
+celle du jeu de recettes ``sound_useful`` cumule par chaque run, sur le meme
+corpus et par le meme solveur. Un point n'est donc ni le meilleur individuel ni
+une estimation lisse : il publie le resultat observe de chaque recherche seedee.
+
 Ce que le module ne fait pas (declare)
 --------------------------------------
 - Il ne juge pas la correction : tout verdict de soundness vient de l'ecran de
   la tranche 2, contre l'oracle exact.
-- Il ne mesure pas la courbe complete resolues/k : c'est la tranche 4. Ici, un
-  point de comparaison a budget egal, mesure et rapporte honnetement -- y
-  compris quand l'evolution ne bat pas le plancher (l'enumeration par longueur
-  croissante commence par les recettes courtes, qui mordent plus tot ; un ecart
-  a budget egal est un resultat, pas un echec du module).
 - Il ne fait pas de parite cross-langage avec MetaGeneticSharp (see plus haut).
+- La piste AlexNot est suivie dans #30948, mais ne demontre pas la confrontation
+  a un moteur ILP de SL-06 sur ce langage et ce meme oracle ; cette comparaison
+  reste a faire. Les moteurs de SL-06 sont presentes sur des taches Prolog distinctes.
 """
 from __future__ import annotations
 
@@ -111,6 +119,7 @@ __all__ = [
     "GeneTables",
     "Genotype",
     "build_tables",
+    "budget_curve",
     "compare",
     "crossover",
     "decode",
@@ -644,7 +653,16 @@ def reference_enumeration(*, puzzles: Sequence[str],
     evaluator = Evaluator(puzzles, solutions, budget, tables=tables, grammar=grammar,
                           sample_rate=sample_rate, grids_per_recipe=grids_per_recipe,
                           max_steps=max_steps, fire_first=fire_first)
-    recipes = rs.enumerate_recipes(max_length=max_length, grammar=grammar)
+    if max_length is None and budget > 0:
+        recipes: list[rk.Recipe] = []
+        for length in range(1, grammar.motif_max + 1):
+            recipes = rs.enumerate_recipes(max_length=length, grammar=grammar)
+            if len(recipes) >= budget:
+                break
+    elif max_length is None:
+        recipes = []
+    else:
+        recipes = rs.enumerate_recipes(max_length=max_length, grammar=grammar)
     for recipe in recipes:
         if evaluator.remaining <= 0:
             break
@@ -722,6 +740,62 @@ def compare(*, puzzles: Sequence[str], solutions: Mapping[str, Sequence[int]],
     }
 
 
+def budget_curve(*, puzzles: Sequence[str], solutions: Mapping[str, Sequence[int]],
+                 budgets: Sequence[int], tables: GeneTables | None = None,
+                 grammar: rs.Grammar = rs.GRAMMAR, algorithm: str = "ga",
+                 seed: int = DEFAULT_SEED, population: int = 24,
+                 generations: int = 12, island_nb: int = 4,
+                 migration_period: int = 5,
+                 reference_max_length: int | None = None,
+                 sample_rate: int = 1,
+                 grids_per_recipe: int | None = None, max_steps: int = 60,
+                 fire_first: bool = True,
+                 coverage_max_steps: int = 200) -> dict[str, object]:
+    """Mesure les deux recherches pour chaque plafond ``k`` declare.
+
+    Chaque point est un run frais, reinitialise avec la meme graine et les memes
+    parametres. ``budget`` est le plafond de recettes distinctes a ecranter ; les
+    comptes reels sont conserves par cote car l'evolution peut s'arreter avant.
+    Les points sont tries et dedupliques afin de fournir un axe ``k`` ordonne.
+    """
+    if not budgets:
+        raise ValueError("la courbe exige au moins un budget")
+    if any(not isinstance(budget, int) or isinstance(budget, bool) or budget < 0
+           for budget in budgets):
+        raise ValueError("les budgets doivent etre des entiers positifs ou nuls")
+
+    points: list[dict[str, int]] = []
+    for budget in sorted(set(budgets)):
+        result = compare(
+            puzzles=puzzles, solutions=solutions, budget=budget, tables=tables,
+            grammar=grammar, algorithm=algorithm, seed=seed,
+            population=population, generations=generations,
+            island_nb=island_nb, migration_period=migration_period,
+            reference_max_length=reference_max_length,
+            sample_rate=sample_rate, grids_per_recipe=grids_per_recipe,
+            max_steps=max_steps, fire_first=fire_first,
+            coverage_max_steps=coverage_max_steps)
+        reference = result["reference"]
+        evolution = result["evolution"]
+        assert isinstance(reference, dict) and isinstance(evolution, dict)
+        points.append({
+            "budget": budget,
+            "reference_evaluations": int(reference["evaluations"]),
+            "reference_solved": int(reference["solved"]),
+            "reference_useful": int(reference["useful_count"]),
+            "evolution_evaluations": int(evolution["evaluations"]),
+            "evolution_solved": int(evolution["solved"]),
+            "evolution_useful": int(evolution["useful_count"]),
+            "gap": int(result["gap"]),
+        })
+    return {
+        "grids": len(puzzles),
+        "algorithm": algorithm,
+        "seed": seed,
+        "points": points,
+    }
+
+
 # --------------------------------------------------------------------------- #
 # 8. Ligne de commande : mesure sur le corpus pilote
 # --------------------------------------------------------------------------- #
@@ -756,7 +830,30 @@ def _load_corpus(corpus_dir: Path, limit: int | None
 
 
 def _render_markdown(result: dict[str, object]) -> str:
-    """Tableau de la comparaison a budget egal."""
+    """Rend un point de comparaison ou une courbe de budgets en tableau."""
+    points = result.get("points")
+    if isinstance(points, list):
+        grids = result["grids"]
+        lines = [
+            f"Courbe : {len(points)} plafonds, {grids} grilles",
+            f"Algorithme : {result['algorithm']} (graine {result['seed']})",
+            "Chaque point est un run frais ; k est un plafond, les evaluations "
+            "reelles sont affichees separement.",
+            "",
+            "| k | Enumeration evals | Grilles resolues | Evolution evals | "
+            "Grilles resolues | Ecart evolution - enumeration |",
+            "|---:|---:|---:|---:|---:|---:|",
+        ]
+        for point in points:
+            assert isinstance(point, dict)
+            lines.append(
+                f"| {point['budget']} | {point['reference_evaluations']} | "
+                f"{point['reference_solved']} / {grids} | "
+                f"{point['evolution_evaluations']} | "
+                f"{point['evolution_solved']} / {grids} | {point['gap']:+d} |"
+            )
+        return "\n".join(lines) + "\n"
+
     reference = result["reference"]
     evolution = result["evolution"]
     assert isinstance(reference, dict) and isinstance(evolution, dict)
@@ -783,15 +880,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Compare le plancher et l'evolution a budget egal sur le corpus pilote."""
     parser = argparse.ArgumentParser(
         description="Evolution MGS des recettes a budget d'evaluations egal "
-                    "(#30417, tranche 3) : comparaison au plancher de "
-                    "l'enumeration canonique.")
+                    "(#30417, courbe de la tranche 4) : comparaison au plancher "
+                    "de l'enumeration canonique.")
     parser.add_argument("--corpus-dir", type=Path,
                         default=Path(__file__).resolve().parents[1] / "Puzzles",
                         help="dossier des six corpus du pilote")
     parser.add_argument("--limit", type=int, default=None,
                         help="borne le nombre de grilles distinctes (diagnostic)")
-    parser.add_argument("--budget", type=int, default=400,
+    budget_args = parser.add_mutually_exclusive_group()
+    budget_args.add_argument("--budget", type=int, default=400,
                         help="evaluations (recettes distinctes ecranteees) par recherche")
+    budget_args.add_argument(
+        "--budgets", type=str, default=None,
+        help="courbe de plafonds separes par des virgules, ex. 25,50,100,200,400")
     parser.add_argument("--algorithm", choices=ALLOWED_ALGORITHMS, default="ga")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--population", type=int, default=24)
@@ -809,18 +910,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     puzzles, solutions = _load_corpus(args.corpus_dir, args.limit)
-    result = compare(
-        puzzles=puzzles, solutions=solutions, budget=args.budget,
-        algorithm=args.algorithm, seed=args.seed, population=args.population,
-        generations=args.generations, island_nb=args.island_nb,
-        migration_period=args.migration_period,
-        reference_max_length=args.reference_max_length,
-        sample_rate=args.sample_rate, grids_per_recipe=args.grids_per_recipe,
-        max_steps=args.max_steps)
+    options = {
+        "algorithm": args.algorithm,
+        "seed": args.seed,
+        "population": args.population,
+        "generations": args.generations,
+        "island_nb": args.island_nb,
+        "migration_period": args.migration_period,
+        "reference_max_length": args.reference_max_length,
+        "sample_rate": args.sample_rate,
+        "grids_per_recipe": args.grids_per_recipe,
+        "max_steps": args.max_steps,
+    }
+    if args.budgets is None:
+        result = compare(
+            puzzles=puzzles, solutions=solutions, budget=args.budget, **options)
+    else:
+        try:
+            budgets = [int(value.strip()) for value in args.budgets.split(",")]
+        except ValueError:
+            parser.error("--budgets attend des entiers separes par des virgules")
+        result = budget_curve(
+            puzzles=puzzles, solutions=solutions, budgets=budgets, **options)
     if args.json is not None:
         args.json.write_text(json.dumps(result, indent=1, ensure_ascii=False),
                              encoding="utf-8")
-    if args.markdown:
+    if args.markdown or "points" in result:
         print(_render_markdown(result))
     else:
         reference = result["reference"]
