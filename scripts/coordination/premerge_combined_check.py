@@ -108,7 +108,25 @@ INTEGRITY_TESTS: tuple[str, ...] = (
 )
 
 DEFAULT_TIMEOUT_S = 600
-DEFAULT_WORKERS = 4
+
+
+def _default_workers() -> int:
+    """Workers xdist de l'etape pytest (#22938), bornes par la machine.
+
+    Mesure du 18/12/2026 sur le poste qui porte `merge_ready` (32 coeurs) :
+    la suite d'integrite (224 tests) prend **166,6 s a 4 workers** et
+    **120,8 s a 12**. Le cout de cette etape est le poste dominant de l'arbre
+    combine (mesure de l'organe : 273,3 s au total, dont 166,6 s de pytest).
+
+    On s'arrete a **8** : le gain 8 -> 12 est marginal (il reste a mesurer
+    dans la passe), et le poste est partage avec la flotte. La borne basse
+    (4) est celle d'aujourd'hui : on ne degrade jamais un poste plus petit.
+    """
+    coeurs = os.cpu_count() or 4
+    return max(4, min(8, coeurs // 4))
+
+
+DEFAULT_WORKERS = _default_workers()
 # Identite du commit de fusion jetable : fixee ici pour ne dependre d'aucune
 # configuration git locale (le commit n'est jamais reference ni pousse).
 _COMMIT_ENV = {
@@ -195,6 +213,14 @@ class Verdict:
     #: l'identifiant du test rouge -- et l'on suppose la cause au lieu de la
     #: mesurer. Bornee : les derniers caracteres suffisent.
     output_tail: str = ""
+    #: Duree de chaque etape, en secondes (#22938). Sans elle, le cout par PR
+    #: de l'arbre combine est un TOTAL : on ne sait pas ce qui le domine, et
+    #: toute reduction est alors une SUPPOSITION. Les cles : `fetch`,
+    #: `merge_tree`, `worktree`, `pytest`.
+    steps_s: dict[str, float] = field(default_factory=dict)
+    #: Nombre de workers xdist reellement utilises (mesure, pas un reglage
+    #: suppose) : le cout de l'etape pytest depend de ce nombre.
+    workers: int = 0
 
     @property
     def exit_code(self) -> int:
@@ -277,9 +303,19 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
           reuse_worktree: bool = False) -> Verdict:
     """Joue ``tests`` sur l'arbre que le merge de ``head`` dans ``base`` produirait."""
     started = time.monotonic()
+    #: Duree de chaque etape (#22938) : sans la decomposition, le cout par PR
+    #: est un total et toute reduction reste une supposition.
+    steps: dict[str, float] = {}
+
+    def mark(name: str, since: float) -> float:
+        now = time.monotonic()
+        steps[name] = round(now - since, 1)
+        return now
 
     def done(v: Verdict) -> Verdict:
         v.duration_s = round(time.monotonic() - started, 1)
+        v.steps_s = dict(steps)
+        v.workers = workers
         return v
 
     if pr is not None:
@@ -297,8 +333,10 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
         # l'ALLER-RETOUR reseau, pas la ref. Un `main` par passe
         # n'economiserait que 2 % du fetch -- et acheterait une base
         # perimee. La levee de ce cout-la est ailleurs : le worktree.
+        t_fetch = time.monotonic()
         fetch = _git(runner, repo, "fetch", "--quiet", "origin", "main",
                      f"pull/{pr}/head")
+        mark("fetch", t_fetch)
         if fetch.returncode != 0:
             return done(Verdict("UNREADABLE", "fetch"))
     base_sha = _rev(runner, repo, base)
@@ -306,7 +344,9 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
     if base_sha is None or head_sha is None:
         return done(Verdict("UNREADABLE", "rev-parse", base_sha, head_sha))
 
+    t_tree = time.monotonic()
     mt = _git(runner, repo, "merge-tree", "--write-tree", base_sha, head_sha)
+    mark("merge_tree", t_tree)
     if mt.returncode == 1:
         return done(Verdict("CONFLICT", "merge-tree", base_sha, head_sha))
     tree = (mt.stdout.splitlines() or [""])[0].strip()
@@ -314,9 +354,11 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
         return done(Verdict("UNREADABLE", "merge-tree", base_sha, head_sha))
 
     env = {**os.environ, **_COMMIT_ENV}
+    t_commit = time.monotonic()
     ct = _git(runner, repo, "commit-tree", tree, "-p", base_sha, "-p",
               head_sha, "-m", f"premerge combined check (PR {pr or '?'})",
               env=env)
+    mark("commit_tree", t_commit)
     merge_sha = ct.stdout.strip()
     if ct.returncode != 0 or not merge_sha:
         return done(Verdict("UNREADABLE", "commit-tree", base_sha, head_sha))
@@ -330,15 +372,18 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
     # retire en fin de passe). `worktree add` + `worktree remove` reste le
     # chemin par defaut (appel isole).
     reuse = reuse_worktree
+    t_worktree = time.monotonic()
     if reuse and (worktree / ".git").exists():
         co = runner.run(["git", "-C", str(worktree), "checkout", "--detach",
                          "--force", "--quiet", merge_sha], env=env)
+        mark("worktree", t_worktree)
         if co.returncode != 0:
             return done(Verdict("UNREADABLE", "worktree-checkout", base_sha,
                                 head_sha, merge_sha))
     else:
         add = _git(runner, repo, "worktree", "add", "--detach", "--quiet",
                    str(worktree), merge_sha)
+        mark("worktree", t_worktree)
         if add.returncode != 0:
             return done(Verdict("UNREADABLE", "worktree-add", base_sha,
                                 head_sha, merge_sha))
@@ -350,9 +395,11 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
             verdict.reason = "no-tests-present"
         else:
             run_env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+            t_pytest = time.monotonic()
             res = runner.run(pytest_command(present, workers),
                              cwd=str(worktree), env=run_env,
                              timeout=timeout_s)
+            mark("pytest", t_pytest)
             output = res.stdout + "\n" + res.stderr
             if res.timed_out:
                 verdict.reason = "timeout"
