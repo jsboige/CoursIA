@@ -136,7 +136,7 @@ TARGET_ENVS = [
     # introduced.
     REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "DataScienceWithAgents" / "07-Orchestration-d-Agents" / ".env",
     # SemanticKernel notebooks (.NET Interactive). 0-AI-settings.ipynb +
-    # 09-SemanticKernel-Building-CLR consume this via Settings.LoadFromFile
+    # SemanticKernel-09-Building-CLR-Python consume this via Settings.LoadFromFile
     # (config/settings.json is gitignored and derived from this key -- see
     # render_settings_json.py).
     REPO_ROOT / "MyIA.AI.Notebooks" / "SemanticKernel" / ".env",
