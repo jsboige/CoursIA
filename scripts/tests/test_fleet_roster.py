@@ -57,16 +57,30 @@ def test_host_accounts_covers_every_roster_machine_with_account():
     """Chaque machine du roster a un compte, ou est declaree en attente.
 
     Une machine sans entree dans HOST_ACCOUNTS est soit nouvelle (compte
-    GitHub pas encore cree -- ``myia-po-2028`` et ``myia-web2`` au
-    2026-10-20), soit un oubli. Le test n'exige pas que le compte existe :
+    GitHub pas encore cree), soit un siege dont le login **n'existe pas** et
+    qui tourne donc a App. Le test n'exige pas que le compte existe :
     il exige que l'ecart soit FINI, nomme et borne -- il rougit des qu'un
     troisieme hostname manque, et des qu'un compte cree n'est pas mappe
     (l'ensemble d'attente se reduit alors, et ce test passe a condition de
     le retirer).
+
+    L'ensemble d'attente contient aujourd'hui ``myia-po-2028`` et
+    ``myia-web2`` (comptes jamais crees) et ``myia-po-2024`` a
+    ``myia-po-2027`` (logins mesures **404** le 19/12, en anonyme comme en
+    authentifie -- la table ``HOST_ACCOUNTS`` n'accepte que des comptes
+    reels, sinon le siege se croit en mode « compte » et ecrit sous une
+    identite fantome).
     """
     hosts = set(gh_identity.HOST_ACCOUNTS)
     missing = ROSTER - hosts
-    assert missing <= {"myia-po-2028", "myia-web2"}, (
+    assert missing <= {
+        "myia-po-2024",
+        "myia-po-2025",
+        "myia-po-2026",
+        "myia-po-2027",
+        "myia-po-2028",
+        "myia-web2",
+    }, (
         f"machines du roster sans compte mappe : {sorted(missing)} -- "
         "ajouter le login a HOST_ACCOUNTS des sa creation"
     )

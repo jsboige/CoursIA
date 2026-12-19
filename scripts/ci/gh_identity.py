@@ -64,16 +64,22 @@ SHARED_LOGIN = "jsboige"
 HOST_ACCOUNTS = {
     "myia-ai-01": "myia-ai-01",
     "myia-po-2023": "myia-po-2023",
-    "myia-po-2024": "myia-po-2024",
-    "myia-po-2025": "myia-po-2025",
-    "myia-po-2026": "myia-po-2026",
-    "myia-po-2027": "myia-po-2027",
     "myia-web1": "MyIA-Web1",
-    # Compte GitHub a creer aupres du siege concerne : myia-po-2028 et
-    # myia-web2 n'ont pas encore de login mesure (gh api users -> 404 le
-    # 2026-10-20). Ils restent hors de cette table tant que le login n'existe
-    # pas -- la table n'accepte que des comptes reels, sinon le message
-    # d'erreur en cite de faux.
+    # La table n'accepte que des comptes REELS : un login cite par un siege
+    # qui n'existe pas fait que le siege se croit en mode « compte » et
+    # ecrit sous une identite fantome. Mesure du 19/12 (API GitHub) :
+    # `users/myia-po-2024`, `users/myia-po-2025`, `users/myia-po-2026` et
+    # `users/myia-po-2027` repondent **404**, en anonyme comme en
+    # authentifie, et ne sont pas des Apps non plus (`apps/<login>` ->
+    # 404) ; les vrais slugs d'App suivent `coursia-lane-<lane>`
+    # (`APP_DOSSIER_LANES`).
+    #
+    # Ces quatre sieges sont donc des sieges a App, comme `myia-po-2028` et
+    # `myia-web2` qui n'ont pas de login mesure : la regle « compte absent
+    # de la table -> siege a App » les y place par construction, et non par
+    # l'etat local du trousseau. Le nom des machines en attente est porte
+    # par le test croise des rosters (`scripts/tests/test_fleet_roster.py`),
+    # qui exige que l'ecart soit fini, nomme et borne.
 }
 
 # --- Identites d'auteur des dossiers (#17437) -------------------------------
