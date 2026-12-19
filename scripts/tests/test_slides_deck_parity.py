@@ -1,6 +1,7 @@
 """Tests of `scripts/slides/deck_parity_core.py` (issue #29716): verdict rule and the two guards.
 
-Fixtures are built by hand: no browser, no deck. The thresholds under test
+Core fixtures are built by hand; the SVG regression uses Chromium and a deck figure.
+The thresholds under test
 are the ones frozen on 2026-11-27 (issue #25773): 85 % under the reference,
 100 % on one axis for MIEUX, 1.4 px noise floor on both guards. The width
 axis is corrected on 2026-12-03: the 4:3 reference width share is converted
