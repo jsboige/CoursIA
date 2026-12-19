@@ -43,7 +43,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml24-frontiere.png
 
-- **Source** : notebook `2.4-Arbres-Forets-Ensembles.ipynb` (cellule 13, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-04-Arbres-Forets-Ensembles-Python.ipynb` (cellule 13, output 0, `display_data` `image/png`)
 - **SHA** : `e2f86181761686d8` (taille 180 300 octets)
 - **Description visuelle** : Figure matplotlib **2 panneaux côte-à-côte** 1070×441 px (std 51.6/58.8/57.5 RGB, std le plus élevé du lot = signature des fonds pastel rouge/bleu). Axes communs x = mean radius (7.5→27.5), y = mean texture (10→40). ~570 points **bleus** (maligne) / **rouges** (bénigne) entremêlés du dataset `load_breast_cancer` réel, projection 2 features sur 30. **Gauche** : « Arbre seul (forte variance) » — frontière en marches d'escalier rectangles rigides ~5-6 paliers. **Droite** : « Foret aleatoire (variance reduite) » — frontière plus lisse mais peu différente visuellement (l'enseignement est dans l'alignement meilleur des rectangles de fond sur les classes). std G/B très élevés = signature des 2 fonds pastel rouge/bleu distincts.
 - **Alt-text (FR)** : Forêt aléatoire : la frontière de décision, escalier d'un arbre seul vs lissage par l'ensemble (réduction de variance géométrique, jeu de cancer du sein `mean radius` × `mean texture`).
@@ -54,7 +54,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml25-roc.png
 
-- **Source** : notebook `2.5-Biais-Variance-CV-ROC.ipynb` (cellule 15, output 1, `display_data` `image/png`)
+- **Source** : notebook `MLC-05-Biais-Variance-CV-ROC-Python.ipynb` (cellule 15, output 1, `display_data` `image/png`)
 - **SHA** : `a0a81cae1ece87bc` (taille 33 556 octets)
 - **Description visuelle** : Figure matplotlib single panel 590×490 px (std 40.3/37.3/36.1 RGB) « Courbe ROC - Diagnostic cancer du sein ». Axes x = Taux de faux positifs FPR (0.0→1.0), y = Taux de vrais positifs TPR=rappel (0.0→1.0). **1 courbe bleue en marches d'escalier** « Regression logistique (AUC = 0.988) » qui monte quasi-verticalement dans le coin haut-gauche (TPR ~0.95 à FPR ~0.05), puis s'aplatit progressivement vers (1.0, 1.0). **Diagonale pointillée noire** « Hasard (AUC = 0.5) » du coin (0,0) au coin (1,1). Légende coin bas-droite avec les 2 labels et AUC. AUC 0.988 = quasi-parfait.
 - **Alt-text (FR)** : Courbe ROC et AUC : le coût du seuil, arbitrage entre faux positifs et faux négatifs (régression logistique sur cancer du sein, AUC = 0.988).

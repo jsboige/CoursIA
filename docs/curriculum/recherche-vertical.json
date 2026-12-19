@@ -43,8 +43,8 @@
       "id": "valider-une-experience",
       "description": "La methodologie qui decide si un resultat tient : biais-variance et validation croisee, calibration des probabilites predites, analyse d'erreurs par slice, optimisation d'hyperparametres sans fuite de test, explicabilite SHAP/LIME avec ses contrefactuels. Le socle partage avec le parcours ML Engineer, lu ici par le chercheur : une experience non validee n'est pas un resultat.",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb"
