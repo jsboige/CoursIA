@@ -1,0 +1,11 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: aeabc95366e4341d0cd2c43b60c15299a775105f
+csharp_sha: 60e0f29333c63eba9dfc1d2714814ed431202081
+content_python_sha: 2c79e4c3ca65e210b0038de38063d01737f999d7ec04068be1f264aedf4176e7
+content_csharp_sha: f54acb41291be5e95d262b02eac5e2bee8b70fdc9873b9824ae2d253e232b9ce
+reason: 'Re-sealing fournee #26783 : jumeau C# re-execute (SVG html-only vers double-MIME
+  image/svg+xml et text/html) puis strip bandeaux ; blob et contenu C# ont bouge.
+  Jumeau Python inchange. Parite verifiee firsthand : correction cote C# uniquement
+  car defaut etait cote C#.'
+audit_kind: manual
