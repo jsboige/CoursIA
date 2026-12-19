@@ -15,7 +15,12 @@ from collections import deque
 from pathlib import Path
 from typing import Optional, Dict, List
 
-from .state import ProofState, TacticAttempt, SorryContext
+from .state import (
+    ProofState,
+    TacticAttempt,
+    SorryContext,
+    SEARCH_CAP_PER_COMPILE,
+)
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import (
@@ -332,6 +337,49 @@ def _get_leanexplore_client(trace: TraceLogger = None,
         return None, False
 
 
+def _search_budget_gate(state: ProofState, trace: TraceLogger, agent: str,
+                        tool_name: str, arg_preview: dict,
+                        consume: bool = True) -> Optional[str]:
+    """#1453 (passe 34) : garde partagée des recherches Mathlib.
+
+    Contrôle le budget ``state.searches_since_compile`` (plafonné à
+    ``SEARCH_CAP_PER_COMPILE``, remis à zéro par toute tentative de
+    compilation) et, si ``consume`` est vrai, consomme un crédit. Retourne le
+    message de refus (``SEARCH_BUDGET_EXHAUSTED``, trace
+    ``search_cap_refused``, aucun crédit consommé) quand le plafond est atteint,
+    ``None`` sinon.
+
+    Les trois entrées de recherche Mathlib l'appellent : les deux méthodes de
+    ``SearchTools`` et ``CoordinatorTools.search_mathlib_lemmas``. Avec
+    ``consume=False`` elle ne fait que contrôler (l'appelant consomme le crédit
+    après ses propres refus locaux, p.ex. la détection de boucle F11).
+    """
+    if state is None:
+        return None
+    spent = getattr(state, "searches_since_compile", 0)
+    if spent >= SEARCH_CAP_PER_COMPILE:
+        if trace:
+            trace.log(
+                agent=agent, role="search_cap_refused",
+                content=(f"recherche refusee : {spent} recherches "
+                         f"depuis la derniere compilation (plafond "
+                         f"{SEARCH_CAP_PER_COMPILE})"),
+                duration_s=0.0, tool_name=tool_name,
+                tool_args=arg_preview,
+                tool_result="SEARCH_BUDGET_EXHAUSTED",
+            )
+        return (
+            f"SEARCH_BUDGET_EXHAUSTED: {spent} searches already "
+            f"performed since the last compile (cap "
+            f"{SEARCH_CAP_PER_COMPILE}). STOP searching: use the "
+            f"candidates already gathered, submit a tactic with "
+            f"submit_tactic, or call compile."
+        )
+    if consume:
+        state.searches_since_compile = spent + 1
+    return None
+
+
 def _resolve_file_content(state: ProofState, filepath: str,
                           path: str = "") -> tuple[str, str]:
     """Resolve which file to read: path="" → target file, path="Name.lean" → loaded file.
@@ -464,7 +512,23 @@ class SearchTools:
         Requires LEANEXPLORE_API_KEY environment variable. Returns JSON list of
         results with {name, statement, namespace, relevance, source, module, docstring}.
         Falls back gracefully if unavailable.
+
+        #1453 (passe 34) : expose au SearchAgent, cette entree consomme le
+        budget de recherches Mathlib comme ``search_mathlib_lemmas`` (garde
+        partagee ``_search_budget_gate``) ; au plafond elle refuse.
         """
+        refusal = _search_budget_gate(
+            self._state, self._trace, "SearchAgent", "search_leanexplore",
+            {"query": query[:80], "packages": packages or ["Mathlib"]})
+        if refusal:
+            return refusal
+        return self._search_leanexplore_impl(query, max_results=max_results,
+                                             packages=packages)
+
+    def _search_leanexplore_impl(self, query: str, max_results: int = 10,
+                                 packages: Optional[list] = None) -> str:
+        """Corps de ``search_leanexplore`` sans garde de budget (appel interne
+        depuis ``search_mathlib_lemmas`` apres sa propre consommation)."""
         client, available = _get_leanexplore_client(self._trace, "SearchAgent")
         if not available:
             return "[]"
@@ -539,6 +603,17 @@ class SearchTools:
         A name of the goal that Lean's own environment does not hold is
         reported first, as an ``ABSENT:<name>`` entry (#31855).
         """
+        # #1453 (passe 34) : plafond de recherches par compilation. Le budget
+        # (state.searches_since_compile, remis à zéro par toute tentative de
+        # compilation) borne le volume du SearchAgent : sur la trace de la
+        # passe 34, 18 appels search_mathlib_lemmas pour un seul compile().
+        # Au-delà du plafond l'outil refuse sans rien chercher. Garde partagée
+        # avec search_leanexplore et CoordinatorTools.search_mathlib_lemmas.
+        refusal = _search_budget_gate(
+            self._state, self._trace, "SearchAgent", "search_mathlib_lemmas",
+            {"goal": goal[:80]}, consume=False)
+        if refusal:
+            return refusal
         # F11 loop detection — escalate after 3 same-query-0-results
         same_query_zeros = sum(1 for q, n in self._search_history if q == goal and n == 0)
         if same_query_zeros >= 2:
@@ -562,6 +637,12 @@ class SearchTools:
                 f"3. Add the missing lemma as a sub-goal via `submit_decomposition`"
                 + absent_names_sentence(self._absent_name_entries(goal))
             )
+        # La recherche passe le plafond : elle consomme un crédit du budget
+        # #1453 (passe 34). Compté avant le travail (LSP/LeanExplore), même si
+        # la requête ne rend aucun résultat.
+        _search_budget_gate(
+            self._state, None, "SearchAgent", "search_mathlib_lemmas",
+            {"goal": goal[:80]}, consume=True)
         absent_entries = self._absent_name_entries(goal)
         kb_results = []
         try:
@@ -591,7 +672,7 @@ class SearchTools:
         # #1401: LeanExplore semantic search (between KB and LSP)
         leanexplore_results = []
         try:
-            le_json = self.search_leanexplore(goal, max_results=max_results)
+            le_json = self._search_leanexplore_impl(goal, max_results=max_results)
             if le_json and le_json != "[]":
                 leanexplore_results = json.loads(le_json)
         except Exception:
@@ -804,6 +885,11 @@ class SearchTools:
         """
         decision = admit_discovered_lemma(name, self._filepath)
         if not decision["admitted"]:
+            # #32526: the exact oracle's refusal holds for the whole session;
+            # the verifier refuses a tactic that uses the name before any build.
+            if decision["reason"] == "not_in_environment":
+                self._state.note_absent_lemma(
+                    decision["name"], decision.get("neighbors"))
             if self._trace:
                 self._trace.log(
                     agent="SearchAgent", role="tool",
@@ -1500,6 +1586,12 @@ class TacticTools:
                     )
         return None
 
+    def _reset_search_budget(self) -> None:
+        """#1453 (passe 34) : une tentative de compilation ouvre un nouveau
+        budget de recherches Mathlib (SEARCH_CAP_PER_COMPILE)."""
+        if self._state is not None:
+            self._state.searches_since_compile = 0
+
     def reset_stagnation(self):
         """Reset the delta0 stagnation and regression counters (VerifyExecutor on proof_found).
 
@@ -1513,6 +1605,7 @@ class TacticTools:
         self._consecutive_delta0 = 0
         self._consecutive_regressions = 0  # P3: proof found resets regression
         self._consecutive_compile_fail = 0  # P4 (c.317b): BUILD-FAIL also resets on proof_found
+        self._reset_search_budget()
         if self._state is not None:
             self._state.consecutive_delta0_compiles = 0
 
@@ -1524,6 +1617,7 @@ class TacticTools:
         P3 oscillation: consecutive compiles where sorry regressed above the
         session minimum.
         """
+        self._reset_search_budget()
         if self._min_compile_sorry_count is None:
             self._min_compile_sorry_count = sorry_count
         elif sorry_count < self._min_compile_sorry_count:
@@ -1557,6 +1651,7 @@ class TacticTools:
         file_replace_* path finally feeds the same streak the autonomous loop
         already tracked.
         """
+        self._reset_search_budget()
         self._consecutive_compile_fail += 1
         if self._state is not None:
             self._state.consecutive_compile_fail = self._consecutive_compile_fail
@@ -2453,6 +2548,9 @@ class TacticTools:
         if not self._filepath:
             return compile_policy.no_file_configured()
 
+        # #1453 (passe 34) : toute tentative de compilation rouvre le budget
+        # de recherches Mathlib (SEARCH_CAP_PER_COMPILE).
+        self._reset_search_budget()
         project_dir, _module = resolve_lake_module(self._filepath)
         start = time.time()
 
@@ -3223,6 +3321,13 @@ class CoordinatorTools:
 
     def search_mathlib_lemmas(self, goal: str, max_results: int = 10) -> str:
         """Search for Mathlib lemmas relevant to a proof goal."""
+        # #1453 (passe 34) : garde partagee avec les recherches du SearchAgent
+        # (state.searches_since_compile) ; au plafond, l'outil refuse.
+        refusal = _search_budget_gate(
+            self._state, self._trace, "CoordinatorAgent",
+            "search_mathlib_lemmas", {"goal": goal[:80]})
+        if refusal:
+            return refusal
         # #1401: Try LeanExplore semantic search first (shared client)
         leanexplore_results = []
         try:
