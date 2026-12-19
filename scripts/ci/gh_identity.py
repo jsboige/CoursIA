@@ -53,9 +53,9 @@ from pathlib import Path
 SHARED_LOGIN = "jsboige"
 
 # Comptes machine mesures le 2026-09-22 (#17418) : ai-01, po-2023 et Web1
-# existent ; po-2024..2027 sont 404 jusqu'a la Phase B. Ils figurent deja ici
-# pour que la Phase C ne demande AUCUN changement de code : des que le jeton
-# est dans le trousseau, les organes l'epinglent.
+# existent ; po-2024..2027 repondent 404 (mesure du 19/12, API GitHub --
+# voir le commentaire de la table). La Phase C (#17437) leur creera un
+# compte ; jusqu'a la, ils n'ont pas de jeton propre et passent par leur App.
 #
 # Roster de la flotte = FLEET_ROSTER dans ``scripts/secrets/agent_keyring.py``
 # (9 machines au 2026-10-20, roster RooSync propage le meme jour -- #21687).
@@ -80,6 +80,36 @@ HOST_ACCOUNTS = {
     # l'etat local du trousseau. Le nom des machines en attente est porte
     # par le test croise des rosters (`scripts/tests/test_fleet_roster.py`),
     # qui exige que l'ecart soit fini, nomme et borne.
+}
+
+# --- Comptes NOMINAUX de siege ---------------------------------------------
+#
+# `HOST_ACCOUNTS` repond a une question de JETON (« quel compte resout le
+# token de ce siege ? ») : elle n'accepte que des comptes REELS, et c'est
+# bien ainsi qu'elle doit se lire.
+#
+# L'IDENTITE d'une PR est une autre question (« le compte qui a ouvert cette
+# PR est-il celui de la lane ? »), et elle ne depend pas de l'existence du
+# compte : la garde `check_lane_pr_identity.py` doit reconnaitre le compte
+# d'un siege comme identite de la lane, que ce compte existe aujourd'hui
+# (mesure 404) ou non -- le plan #17437 Phase C le cree pour chaque siege.
+#
+# Sans cette separation, un siege sans compte reel perdait son identite : la
+# garde classait IDENTITE-INCONNUE une PR ouverte sous le compte de son
+# siege (regression mesuree le 19/12 sur #33013 : 3 tests rouges).
+#
+# `SIEGES_SANS_COMPTE_REEL` nomme les sieges dont le login a ete mesure
+# ABSENT ; le login NOMINAL d'un siege est son nom (convention portee par
+# `HOST_ACCOUNTS` : `myia-po-2025` -> `myia-po-2025`).
+SIEGES_SANS_COMPTE_REEL = (
+    "myia-po-2024",
+    "myia-po-2025",
+    "myia-po-2026",
+    "myia-po-2027",
+)
+NOMINAL_SEAT_ACCOUNTS = {
+    **HOST_ACCOUNTS,
+    **{siege: siege for siege in SIEGES_SANS_COMPTE_REEL},
 }
 
 # --- Identites d'auteur des dossiers (#17437) -------------------------------

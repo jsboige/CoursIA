@@ -95,3 +95,34 @@ def test_expected_gh_only_maps_roster_machines():
     assert normalised <= ROSTER, (
         f"EXPECTED_GH hors roster : {sorted(normalised - ROSTER)}"
     )
+
+
+def test_nominal_seat_accounts_englobe_comptes_reels_et_sieges_absents():
+    """Les deux tables font deux questions distinctes, et se repondent.
+
+    `HOST_ACCOUNTS` resout un JETON : elle n'accepte que des comptes REELS.
+    `NOMINAL_SEAT_ACCOUNTS` designe l'IDENTITE d'un siege : elle porte ces
+    comptes reels ET les sieges dont le login a ete mesure ABSENT (404 le
+    19/12), parce que la garde d'identite d'ouverture des PR doit
+    reconnaitre le compte d'un siege comme identite de la lane, que ce
+    compte existe aujourd'hui ou non (plan #17437 Phase C).
+
+    Sans cette separation, un siege sans compte reel perdait son identite :
+    la garde classait IDENTITE-INCONNUE une PR ouverte sous le compte de son
+    siege (regression mesuree le 19/12 sur #33013 : 3 tests rouges).
+    """
+    accounts = gh_identity.HOST_ACCOUNTS
+    nominal = gh_identity.NOMINAL_SEAT_ACCOUNTS
+    for host, login in accounts.items():
+        assert nominal.get(host) == login, (
+            f"compte REEL non porte par la table nominale : {host}"
+        )
+    for siege in gh_identity.SIEGES_SANS_COMPTE_REEL:
+        assert siege in ROSTER, f"siege hors roster : {siege}"
+        assert nominal.get(siege) == siege, (
+            f"siege mesure ABSENT, sans identite nominale : {siege}"
+        )
+        assert siege not in accounts, (
+            f"{siege} est mesure ABSENT (404) : il ne doit pas figurer dans "
+            "la table des comptes REELS"
+        )
