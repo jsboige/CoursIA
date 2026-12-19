@@ -566,16 +566,6 @@
       "target": "docs/MONKEYS.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
-      "surface": "notebook",
-      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
-      "surface": "notebook",
-      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
-    },
-    {
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb",
       "surface": "notebook",
       "target": "docs/reports/FP2_FALLBACK_THEATER_CENSUS.md"
@@ -679,6 +669,16 @@
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/restitution_evidential_roles.ipynb"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_fallacy_workflow_plugin.py",
@@ -844,6 +844,16 @@
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
       "surface": "notebook",
       "target": "scripts/novelty_probe.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/check.sh"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/check.sh"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
@@ -1143,47 +1153,117 @@
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_01_intro_post_training.ipynb"
+      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-29-Derivatives-Valuation.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/intraday_volume_periodicity.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_idio_vol_anomaly.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_quality_lowvol.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-04-MeanReversion.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_intro.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-06-PCA-StatArb.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_ppo.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-08-ValueFactor-ZScore.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Dataset-Workflow.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C.ipynb"
     },
     {
       "source": "docs/reference/regles-validation-detail.md",
@@ -2066,6 +2146,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 25140,
-  "fichiers": 10131
+  "occurrences": 25404,
+  "fichiers": 10171
 }
