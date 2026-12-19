@@ -6,6 +6,13 @@ tag, AND of the short-header trio `Quoi: / Preuve: / Perimetre:` introduced
 by issue #9861 (one-line answers to "what does this PR change?", "what
 attests it?", "what does it touch? -- and what is explicitly out of scope?").
 
+WHERE THE CODE IS (#26364, tranche T7) -- since that tranche, the PARSING
+lives in the pure module `scripts/grain_tag_parse.py` (no I/O, no clock, no
+network, no printing); THIS file keeps the CLI (`--check-body`) and
+RE-EXPORTS the 27 names it used to define. Every consumer keeps working
+unchanged: `import grain_tag as gt`, `from grain_tag import parse_grain_tag`,
+`python3 scripts/grain_tag.py`.
+
 Consumed by:
 
   - scripts/variation_light_cap.py  (G-VAR-2 organ, via import)
@@ -39,12 +46,14 @@ discipline). Each key is a single line, anywhere after the Grain tag:
 Tolerant to bold (`**Quoi** :`), case, and extra whitespace. c.10330 / PR
 retired the `check-short-header` CI job that labelled `variation-short-header-missing`
 on 69 % of PRs without the convention ever being promulgated in the harness
-(#10330). The parser stays in place (pure function, no cost when no caller
-invokes it); a future convention rollout would re-cable a job and pair it
-with a harnais rule.
+(#10330). The parser stays in place (`scripts/grain_tag_parse.py`, pure
+function, no cost when no caller invokes it); a future convention rollout
+would re-cable a job and pair it with a harnais rule.
 
 `parse_short_header` returns {quoi, preuve, perimetre} (each | None).
-`parse_grain_tag` is unchanged (back-compat for the variation_light_cap organ).
+`parse_grain_tag` is unchanged (back-compat for the variation_light_cap
+organ) -- it now comes from `scripts/grain_tag_parse.py` and is re-exported
+here.
 """
 from __future__ import annotations
 
@@ -54,7 +63,18 @@ import sys
 from pathlib import Path
 
 # Couche de parsing pure extraite (#26364, tranche T7) : l'organe la reexporte.
-from grain_tag_parse import (
+#
+# L'import ci-dessous est NU : il suppose que le dossier de ce fichier est
+# dans `sys.path`. La CLI (`python3 scripts/grain_tag.py`) et les workflows
+# (`PYTHONPATH=scripts`) le fournissent, mais un consommateur qui charge ce
+# fichier par `importlib.util.spec_from_file_location`, sans ajouter le
+# dossier, echouerait en `ModuleNotFoundError`. L'insertion ci-dessous rend
+# le contrat explicite et le module autonome sur SON propre dossier. Elle
+# se fait en FIN de liste, jamais en tete : un module de meme nom ailleurs
+# dans le chemin doit rester prioritaire.
+sys.path.append(str(Path(__file__).resolve().parent))
+
+from grain_tag_parse import (  # noqa: E402
     CLOSE_KW_REF_RE,
     CLOSING_KEYWORDS,
     CODE_SPAN_RE,
