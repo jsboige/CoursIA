@@ -217,6 +217,26 @@ def test_un_module_atteint_par_l_outillage_est_du_support(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_import_qualifie_execute_les_paquets_parents(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["from app.sous.service import demo"])
+    for chemin, source in {
+        "app/__init__.py": "import dependance",
+        "app/sous/__init__.py": "",
+        "app/sous/service.py": "def demo(): return 1",
+        "dependance.py": "",
+        "autre/__init__.py": "",
+    }.items():
+        _ecrire(racine, f"{serie}/{chemin}", source)
+    rapport = cpo.analyser(racine)
+    assert set(rapport["exposes"]) == {
+        f"{serie}/app/__init__.py", f"{serie}/app/sous/__init__.py",
+        f"{serie}/app/sous/service.py", f"{serie}/dependance.py",
+    }
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/autre/__init__.py"]
+
+
 def test_une_serie_a_deux_niveux_est_resolue(tmp_path):
     """Regle 1 : `IIT/ICT-Series` -- la chaine des ancres va jusqu'a la racine.
 
