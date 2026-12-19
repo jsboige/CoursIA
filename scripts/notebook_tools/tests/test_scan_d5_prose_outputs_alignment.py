@@ -1439,7 +1439,7 @@ class TestNotebookCrossReferenceFilter:
     La prose pedagogique pointe un autre notebook de la serie via un lien
     markdown dont le TEXTE est l'indice : « la theorie du
     [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du
-    [2.6](2.6-Clustering-KMeans-PCA.ipynb) ». Le nombre (2.8, 2.6) est
+    [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) ». Le nombre (2.8, 2.6) est
     l'IDENTIFIANT du notebook pointe, pas une mesure. Verifie firsthand :
     25/10895 orphelins corpus (0.23%), concentres dans
     ML\\DataScienceWithAgents\\02-ML-Cours (cellules de conclusion/navigation).

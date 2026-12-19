@@ -285,7 +285,7 @@ _BIBLIO_CONTEXT_WINDOW = 200  # fenêtre de recherche du contexte (chars avant/a
 # de la serie. La prose pedagogique pointe frequemment un notebook voisin via un
 # lien markdown dont le TEXTE et/ou l'URL portent l'indice du notebook :
 # « la theorie du [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du
-# [2.6](2.6-Clustering-KMeans-PCA.ipynb) », « [<< 2.8-Theorie-PAC](...ipynb) ».
+# [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) », « [<< 2.8-Theorie-PAC](...ipynb) ».
 # Le nombre extrait (2.8, 2.6, 1.3) est l'IDENTIFIANT du notebook pointe, pas une
 # mesure calculee -- aucun output ne peut le verifier. SAFE par construction : on
 # ne filtre la decimale N.M que si TOUTES ses occurrences dans la cellule
