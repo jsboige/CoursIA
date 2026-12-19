@@ -56,6 +56,11 @@
       "target": "scripts/ict25a_scaleup_grpo.py"
     },
     {
+      "source": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb",
+      "surface": "notebook",
+      "target": "scripts/ict25a_scaleup_grpo.py"
+    },
+    {
       "source": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/ConeKernel.lean",
       "surface": "code-comment",
       "target": "docs/BONDAREVA_FARKAS_PLAN.md"
@@ -146,7 +151,7 @@
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/fort-boyard-csharp.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
       "surface": "notebook",
       "target": "../config/Settings.json"
     },
@@ -946,6 +951,16 @@
       "target": "../../ext_tools/marco.py"
     },
     {
+      "source": "MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/notes.md"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/notes.md"
+    },
+    {
       "source": "docker-configurations/shared/models/README.md",
       "surface": "md-prose",
       "target": "../../docs/genai-services.md"
@@ -1019,6 +1034,11 @@
       "source": "docs/genai/genai-services.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Config/settings.json"
+    },
+    {
+      "source": "docs/genai/securite-double-usage-inventaire.md",
+      "surface": "md-prose",
+      "target": "docs/cadrage/frontier-labs-position.md"
     },
     {
       "source": "docs/genai/securite-double-usage-questions-nuisibles.md",
@@ -1198,37 +1218,17 @@
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/Image/05-History/05-0d-Groupes-De-Frise-Python.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-SpectralLogicSynthesis-Python.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/Image/05-History/05-0e-MDL-Mesure-Unique-Python.ipynb"
     },
     {
       "source": "docs/reference/regles-validation-detail.md",
@@ -1269,6 +1269,11 @@
       "source": "docs/reference/submodule-maintenance-detail.md",
       "surface": "md-prose",
       "target": ".github/workflows/dotnet-ci.yml"
+    },
+    {
+      "source": "docs/reference/tapis-rapide.md",
+      "surface": "md-prose",
+      "target": "scripts/diagnostic/check-degraded-escalations.py"
     },
     {
       "source": "docs/reference/user-blocker-signaling-detail.md",
@@ -1319,6 +1324,21 @@
       "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb"
     },
     {
       "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
@@ -1672,6 +1692,11 @@
     },
     {
       "source": "scripts/coordination/claims_sans_avancee.py",
+      "surface": "code-comment",
+      "target": "scripts/diagnostic/check-degraded-escalations.py"
+    },
+    {
+      "source": "scripts/coordination/tapis_files.py",
       "surface": "code-comment",
       "target": "scripts/diagnostic/check-degraded-escalations.py"
     },
@@ -2106,6 +2131,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 26224,
-  "fichiers": 10322
+  "occurrences": 26563,
+  "fichiers": 10396
 }

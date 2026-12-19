@@ -2,6 +2,7 @@
   family: GameTheory/Dynamics
   python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Python utilise scipy.stats.t.ppf et NumPy ; C# invoque MathNet.Numerics
@@ -11,3 +12,4 @@
     compris n=8 ; les budgets MLE et bootstrap sont préservés.'
   - 'Les générateurs NumPy et .NET diffèrent : le contrôle bruité à 95 % échoue sur
     la réalisation .NET car son IC bootstrap exclut zéro ; aucun réglage de graine.'
+  - "2026-12-17 (myia-po-2026:CoursIA) #32246 (station 3c) : TROISIEME COTE ajoutee a la paire, Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb (evcxr, 40 cellules, 14 cellules de code aux indices 4/7/9/11/12/15/17/19/21/23/25/26/29/31, 0 erreur ; durées 9.185582, 0.591111, 0.51412, 0.466645, 0.889057, 0.459751, 0.47042, 0.637587, 0.683057, 0.706063, 0.790701, 0.637256, 0.636733, 0.847605 s). Les tirages et bootstrap StdRng diffèrent de NumPy : taux, pentes, intervalles et intercept IRLS diffèrent ; les propriétés et conclusions communes sont comparées. Le zéro de pente de la règle s'affiche +0 côté Rust et -0 côté Python. Le quantile de Student est calculé par le code Rust et le système IRLS 2×2 est résolu directement, au lieu de SciPy et NumPy. La figure est SVG Plotters en Rust au lieu de PNG Matplotlib ; la légende textuelle Rust est supplémentaire. Les exercices exposent des signatures Rust et leurs sondes, avec les mêmes messages de squelette incomplet. Conformité : 22 mesures, tolérance zéro."
