@@ -846,32 +846,32 @@
       "target": "scripts/novelty_probe.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v2.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v3.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v4.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v2.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v3.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v4.py"
     },

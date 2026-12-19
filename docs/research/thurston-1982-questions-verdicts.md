@@ -144,7 +144,7 @@ Deux passages de l'article vont dans le même sens :
 
 **Le calcul que l'article raconte**. L'article décrit son propre programme (p. 362) : les exemples étudiés sont des fibrés en tores sur le cercle, avec une chirurgie de Dehn le long d'une section ; « I wrote a computer program which found hyperbolic structures for particular Dehn surgeries on particular torus bundles over the circle ». La sortie du programme est décrite p. 362 : « the output from my computer program which performs Dehn surgery on torus bundles over the circle is a tesselation of the plane minus the origin by triangles », le motif combinatoire étant fixé et certains triangles devant être semblables.
 
-**Ce que le dépôt calcule déjà**. `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb`, cellule 15, remplit le complément du nœud de huit selon neuf pentes et affiche volume et type de solution. Les pentes 2/1 et 3/1 rendent un volume nul et le type « contains flat tetrahedra » ; les sept autres rendent des volumes strictement croissants avec la pente, de 0.9813688288922321 (5/1) à 2.02653772044226 (101/1), sous le volume 2.029883212819307 du complément.
+**Ce que le dépôt calcule déjà**. `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb`, cellule 15, remplit le complément du nœud de huit selon neuf pentes et affiche volume et type de solution. Les pentes 2/1 et 3/1 rendent un volume nul et le type « contains flat tetrahedra » ; les sept autres rendent des volumes strictement croissants avec la pente, de 0.9813688288922321 (5/1) à 2.02653772044226 (101/1), sous le volume 2.029883212819307 du complément.
 
 **Source non archivée.** [Th 1], auquel la question renvoie, n'est pas au gisement.
 
@@ -391,10 +391,10 @@ aBB Pseudo-Anosov 3.732050807
 
 **Verdict : établi dans le dépôt.** Un artefact du dépôt met la question en œuvre et le montre ; l'artefact et la commande qui le montre sont cités.
 
-**L'artefact**. `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb`, cellule 3 (triangulation du complément du nœud de huit en deux tétraèdres idéaux, volume par tétraèdre) et cellule 12 (total $2 \cdot D(z)$ comparé au volume rapporté par SnapPy). La commande qui lit la cellule 12 et sa sortie committée :
+**L'artefact**. `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb`, cellule 3 (triangulation du complément du nœud de huit en deux tétraèdres idéaux, volume par tétraèdre) et cellule 12 (total $2 \cdot D(z)$ comparé au volume rapporté par SnapPy). La commande qui lit la cellule 12 et sa sortie committée :
 
 ```bash
-python -c "import json;p='MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb';nb=json.load(open(p,encoding='utf-8'));c=nb['cells'][12];print(''.join(c['source']));print('--- sortie commitee ---');print(''.join(c['outputs'][0]['text']))"
+python -c "import json;p='MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb';nb=json.load(open(p,encoding='utf-8'));c=nb['cells'][12];print(''.join(c['source']));print('--- sortie commitee ---');print(''.join(c['outputs'][0]['text']))"
 ```
 
 sa sortie :
@@ -486,7 +486,7 @@ Une demande de dépôt de ces sources est enregistrée au registre des questions
 
 Cet inventaire désigne **la question 20** comme celle qui se rend calculable dans un carnet, et désigne le carnet qui la rend calculable :
 
-`MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb`
+`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb`
 
 Le carnet doit, sur le modèle du théorème 5.5 (p. 375) :
 

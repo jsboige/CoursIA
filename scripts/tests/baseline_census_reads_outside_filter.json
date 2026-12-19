@@ -118,12 +118,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Lidman.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Lidman.lean",
       "resolution": "racine"
     },
     {

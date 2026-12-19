@@ -45,7 +45,7 @@ from scan_knots_extracts import (  # noqa: E402
 # Helpers
 # ---------------------------------------------------------------------------
 
-KNOTS_REL = Path("MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds")
+KNOTS_REL = Path("MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds")
 
 
 def _md(source: str) -> dict:

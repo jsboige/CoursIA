@@ -1,10 +1,10 @@
 # KNOTS — théorie des nœuds, du récit au lac
 
-Sous-série de la série [Lean](../README.md) (décision de gradation #17545, 24/09) : la théorie des nœuds descend ici avec son lac [`knot_lean`](knot_lean/README.md). L'arc interne va du récit mathématique (Conway, la sliceness du nœud 11n34 et la preuve de Piccirillo) vers le lac réel : chaque carnet finit par interroger les déclarations `Knots.*` qui vivent dans ce dossier.
+Sous-série de la série [Lean](../../../SymbolicAI/Lean/README.md) (décision de gradation #17545, 24/09) : la théorie des nœuds descend ici avec son lac [`knot_lean`](knot_lean/README.md). L'arc interne va du récit mathématique (Conway, la sliceness du nœud 11n34 et la preuve de Piccirillo) vers le lac réel : chaque carnet finit par interroger les déclarations `Knots.*` qui vivent dans ce dossier.
 
 La série principale garde son tutoriel (numéros 1 à 14) et ses hommages (Lean-16 pour Conway, l'homme et l'œuvre) ; le présent dossier porte l'arc nœuds. Les numéros de la table ci-dessous renvoient à l'ancien identifiant de série (`Lean-17a` → `KNOTS-01`, etc. — table de correspondance dans `docs/reference/rename-ledger.tsv`).
 
-**Escalier depuis la série principale** : [Lean-16 — Conway, l'homme et l'œuvre](../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) présente Conway ; KNOTS-01 en explore la face cachée (le nœud de Conway, la question de sa sliceness ouverte 50 ans, résolue par Lisa Piccirillo en moins d'une semaine).
+**Escalier depuis la série principale** : [Lean-16 — Conway, l'homme et l'œuvre](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) présente Conway ; KNOTS-01 en explore la face cachée (le nœud de Conway, la question de sa sliceness ouverte 50 ans, résolue par Lisa Piccirillo en moins d'une semaine).
 
 ## Parcours principal
 
@@ -34,6 +34,6 @@ Trois portes d'entrée, selon ce qu'on vient chercher :
 
 KNOTS-05 existe en deux exemplaires : la version Python et son jumeau .NET rendent la même chose, et la parité de sortie entre les deux fait partie de ce qu'on y apprend. KNOTS-06 a lui aussi son jumeau .NET, lié dans la table : c'est un portage du carnet Python, enregistré comme paire. Le choix se fait sur l'outil, pas sur le contenu. Sa section 5 — l'empilement maximal, calculé par Newton sur les angles, la convergence de Rodin–Sullivan mesurée, et le pont avec le zipper continu de Riemann200/08 — est pour l'instant portée par le seul carnet Python ; le portage de cette section dans le jumeau .NET reste à faire.
 
-**Prérequis d'entrée** : le tutoriel de la série principale (numéros 1 à 6, tactiques et Mathlib) ; la lecture de [Lean-16](../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) donne le contexte humain, sans être bloquante.
+**Prérequis d'entrée** : le tutoriel de la série principale (numéros 1 à 6, tactiques et Mathlib) ; la lecture de [Lean-16](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) donne le contexte humain, sans être bloquante.
 
 **Statut du lac** : `knot_lean` est en research-HOLD théorie des nœuds (#2874) — baseline sorry réelle 8, synchronisée avec `lean-knot.yml` et `LEAN_INVENTORY.md` (cf. `knot_lean/README.md`, table des sorries).

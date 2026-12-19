@@ -28,7 +28,7 @@ import dependency_manifest_rendu as rendu
 #: Extensions des fichiers de dependances, toutes conventions de nom confondues.
 _DEPENDENCY_FILE_SUFFIXES = (".txt", ".yml", ".yaml")
 
-#: Convention `<Carnet>-requirements.txt` (serie `SymbolicAI/Lean/Noeuds`), avec
+#: Convention `<Carnet>-requirements.txt` (serie `SciencesCalcul/Mathematiques/Noeuds`), avec
 #: ses variantes suffixees et sa forme conda. Le nom du carnet precede un tiret.
 _NOTEBOOK_PREFIXED_DEPENDENCY = re.compile(
     r"-(?:requirements|environment)(?:-[A-Za-z0-9_.]+)?\.(?:txt|ya?ml)$"

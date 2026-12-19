@@ -6059,8 +6059,17 @@ equation logistique ?
 **Consequence testable** : sous inoculation `s -> 0`, le paysage `V`
 s'aplatit, la bistabilite disparait, et la complexite (MDL) du
 comportement doit chuter.",,,,,,,,920c9d34063b50cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,b3534962,code,fr,0c1b30113bc92c75,"import sys
-sys.path.insert(0, '.')
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,b3534962,code,fr,82f2bf466829d4af,"import sys
+from pathlib import Path
+
+# La racine commune au module et aux données permet de lancer ce carnet depuis lentilles/.
+ICT_ROOT = Path.cwd()
+while not (ICT_ROOT / ""ict"" / ""__init__.py"").is_file() and ICT_ROOT != ICT_ROOT.parent:
+    ICT_ROOT = ICT_ROOT.parent
+if not (ICT_ROOT / ""ict"" / ""__init__.py"").is_file():
+    raise FileNotFoundError(""Racine de la série ICT introuvable"")
+if str(ICT_ROOT) not in sys.path:
+    sys.path.insert(0, str(ICT_ROOT))
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -6074,7 +6083,7 @@ from ict.persona_cusp import (
 
 plt.rcParams['figure.figsize'] = (10, 4)
 plt.rcParams['figure.dpi'] = 90
-print('Setup OK : module persona_cusp charge.')",,,,,,,,0c1b30113bc92c75,,,,,,,,,,,,,,,
+print('Setup OK : module persona_cusp charge.')",,,,,,,,82f2bf466829d4af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,18bb47db,markdown,fr,455b30add78686e5,"## 2. Le potentiel fronce, paramétrage sémantiqueReprenons la fronce de Thom dans sa forme classique
  :    V(p ; a, b) = p^4 / 4  +  a p^2 / 2  +  b pEn notant `T = transgression cumulee` (>= 0) et `s = charge semantiquesubjective` (>= 0), on définit les deux **facteurs anthropiques** :    a = -T * s        (facteur normal)    b = récompense r  (facteur de division)Le signe de `a` decide la bistabilite :- `a < 0` (transgression forte *et* charge forte) : **bistable** --  les deux identites (alignee / persona) peuvent coexister comme  minima locaux de `V`.- `a >= 0` : **monostable** -- un seul bassin.L'inoculation au sens d'Anthropic (arXiv:2511.18397) opere en fixant`permission -> explicite` ou en rendant l'interdit très léger (`s -> 0`),ce qui pousse `a >= 0` et donc aplatit la fronce : c'est la**prediction P0**.",,,,,,,,455b30add78686e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,02f6ac3b,code,fr,46b05dc01d771400,"# Trois regimes pour le potentiel persona.
@@ -43060,11 +43069,11 @@ print(""surcompte massivement (~400-410 pour n_samples = 400). Le"")
 print(""compteur depend du choix de projection, pas de la topologie du"")
 print(""noeud : ce n'est pas un invariant topologique du noeud."")
 ",,,,,,,,e62d7e6dfd26cc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,f317cdc68bfd9a38,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,1aa40bd199c5a10b,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
 
 Le carnet enchaine la theorie de Thom (cette section 8.1) avec la theorie
 des noeuds de la serie **`knot_lean`** (carnets `KNOTS-01/02/03`, dont le lake vit sous
-`SymbolicAI/Lean/Noeuds/` (ex-`KNOTS/`) ; cf. #19572). Le pont aller est trace ici : la
+`SciencesCalcul/Mathematiques/Noeuds/` (ex-`Lean/Noeuds/`, ex-`KNOTS/`) ; cf. #19572 et #29533). Le pont aller est trace ici : la
 cubique cuspidale `y^2 = x^3` (singularite A2 de Thom) est l'invariant
 algebrique commun au trefle (Lickorish 1997, Theorem 4.5).
 
@@ -43085,9 +43094,8 @@ retour ferme la boucle en montrant que la theorie de Thom a un
 temoignage *non-trivial* dans la theorie des noeuds, et reciproquement.
 Le pont est place **dans la trame** du carnet, et non laisse en
 greffe apres la conclusion : il rend visible la dependance entre les
-deux series.
-",,,,,,,,f317cdc68bfd9a38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,5497908927112f77,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
+deux series.",,,,,,,,1aa40bd199c5a10b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,279cbe163e206243,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
 # Lecture effective du fichier Lean (pas un literal hardcode) :
 # on parse l'enonce du theoreme `alexander_trefoil` et on extrait
 # les coefficients du polynome annonce, puis on compare avec la
@@ -43113,7 +43121,6 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipyn
 #     explicite).
 #   - 5e temoin : `- 0 ^ 0` doit lever une RuntimeError explicite.
 from ict.catastrophe import alexander_torus_knot, alexander_roots_torus_knot
-from pathlib import Path
 import re
 import numpy as np
 
@@ -43178,12 +43185,12 @@ def parse_lean_polynomial(poly_str):
     return [acc.get(md - i, 0) for i in range(md + 1)], None
 
 
-# Chemin du lake knot_lean, sous Lean/Noeuds/ (descente #19572, puis
-# renommage CamelCase des repertoires capstones #26056).
+# Chemin du lake knot_lean, sous SciencesCalcul/Mathematiques/Noeuds/ (delestage
+# #29533 ; ex-Lean/Noeuds/, descente #19572, puis renommage CamelCase #26056).
 # `alexander_trefoil` a ete deplace de Conway.lean vers AlexanderTrivial.lean
 # (arc #21107) ; l'enonce multi-ligne reste parse car le polynome
 # tient sur une seule ligne (les \s* du regex absorbent les sauts).
-LEAN_PATH = Path(""../../SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean"")
+LEAN_PATH = ICT_ROOT.parents[1] / ""SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
 lean_src = LEAN_PATH.read_text(encoding=""utf-8"")
 m = re.search(
     r""theorem\s+alexander_trefoil\s*:\s*alexanderPolynomial trefoil\s*=\s*([^\n]+?)\s*:=\s*by"",
@@ -43278,8 +43285,7 @@ print()
 for n in (5, 7):
     coeffs_n = alexander_torus_knot(n)
     print(f""  n = {n} : coefficients = {coeffs_n[::-1].tolist()}"")
-    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")
-",,,,,,,,5497908927112f77,,,,,,,,,,,,,,,
+    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")",,,,,,,,279cbe163e206243,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb,56c428ea,markdown,fr,b0fa10e187352927,"### Lecture honnête du Gate 24
 
 Le tableau ci-dessus se lit **contre** la lecture qu'on en ferait trop vite.
@@ -80124,11 +80130,10 @@ variance construite (bruit blanc dont `sigma` triple), un bruit blanc
 stationnaire, un AR(1) dont le coefficient monte de 0.5 a 0.95, et un lacet a
 `charge = 0` qui doit rendre zero saut. Si un controle echoue, le verdict est
 « instrument non informatif » et aucun resultat de fond n'est lu.",,,,,,,,613073ea05b44563,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,e15ab7dc,code,fr,b2c2a985d92214b5,"# Controles d'abord : l'instrument voit-il ce qu'il doit voir ?
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,e15ab7dc,code,fr,be9ebe347c4dba6d,"# Controles d'abord : l'instrument voit-il ce qu'il doit voir ?
 import json
-from pathlib import Path
 
-ETUDE = Path(""ict/results/ict23_anticipation_study.json"")
+ETUDE = ICT_ROOT / ""ict"" / ""results"" / ""ict23_anticipation_study.json""
 etude = json.loads(ETUDE.read_text(encoding=""utf-8""))
 cfg = etude[""config""]
 
@@ -80152,7 +80157,7 @@ informatives = all(r[""informative""] for r in bandes)
 plus_grande = max(r[""median_abs_tau_var""] for r in bandes)
 print(f""\nbandes de substitution toutes informatives : {informatives}"")
 print(f""plus grande mediane de |tau| dans une bande : {plus_grande:.3f} ""
-      f""(le protocole exige <= 0.5)"")",,,,,,,,b2c2a985d92214b5,,,,,,,,,,,,,,,
+      f""(le protocole exige <= 0.5)"")",,,,,,,,be9ebe347c4dba6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,bb15fb1f,markdown,fr,c4f01d4b03c1c615,"### Lecture des controles — l'instrument est informatif
 
 Les quatre controles passent.

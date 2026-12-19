@@ -282,7 +282,7 @@ def test_le_classement_lit_les_deux_conventions(nom: str, attendu: bool):
     les deux conventions de nom du depot. Lire l'une sans l'autre laisse
     une serie entiere hors du manifeste (#28878).
     """
-    chemin = f"MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/{nom}"
+    chemin = f"MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/{nom}"
     assert dmb.is_dependency_file(chemin) is attendu
 
 
@@ -297,13 +297,13 @@ def test_un_chemin_a_contre_barres_est_classe_comme_l_organe_d_avant():
     """
     cas = [
         # (chemin, attendu sur Windows, attendu ailleurs)
-        ("SymbolicAI\\Lean\\Noeuds\\requirements.txt", True, False),
+        ("SciencesCalcul\\Mathematiques\\Noeuds\\requirements.txt", True, False),
         ("C:\\depot\\environment.yml", True, False),
         ("C:\\depot\\environment-cpu.yaml", True, False),
-        ("SymbolicAI\\Lean\\Noeuds\\KNOTS-02-Invariants-Python-requirements.txt",
+        ("SciencesCalcul\\Mathematiques\\Noeuds\\KNOTS-02-Invariants-Python-requirements.txt",
          True, True),
-        ("SymbolicAI\\Lean\\Noeuds\\KNOTS-02-Invariants-Python.ipynb", False, False),
-        ("SymbolicAI\\Lean\\Noeuds\\requirements.md", False, False),
+        ("SciencesCalcul\\Mathematiques\\Noeuds\\KNOTS-02-Invariants-Python.ipynb", False, False),
+        ("SciencesCalcul\\Mathematiques\\Noeuds\\requirements.md", False, False),
     ]
     for chemin, sur_windows, ailleurs in cas:
         attendu = sur_windows if os.name == "nt" else ailleurs
