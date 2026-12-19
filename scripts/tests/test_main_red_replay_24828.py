@@ -44,9 +44,11 @@ calee ; il ne prouve pas que la cadence des runners la respecte.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import pytest
 
@@ -423,17 +425,32 @@ def test_le_rejeu_echoue_sans_le_temoin_du_test(tmp_path, monkeypatch):
     assert "test-non-identifie-dans-le-check" in texte
 
 
-def test_le_seuil_de_15_min_est_le_seuil_du_critere():
-    """Le seuil employe ici est celui du BODY de #24828, pas un chiffre choisi.
-
-    Une constante recopiee peut derivationner du critere qu'elle doit
-    mesurer : ce test la lit dans le texte de l'issue. Si le body change,
-    le test echoue et la mesure est revue.
-    """
-    corps = (
-        "Rejeu : un merge concurrent fabrique dans un depot jetable donne un "
-        "rouge nomme en moins de 15 min, et le run ``merge_ready`` suivant "
-        "refuse de merger tant que le rouge tient."
+def _critere_sortie_issue_24828() -> str:
+    """Lit la section de critere canonique depuis l'API publique GitHub."""
+    requete = Request(
+        "https://api.github.com/repos/jsboige/CoursIA/issues/24828",
+        headers={"Accept": "application/vnd.github+json"},
     )
-    assert "15 min" in corps
-    assert SEUIL_MINUTES == 15.0
+    with urlopen(requete, timeout=10) as reponse:
+        payload = json.load(reponse)
+    corps = payload.get("body")
+    assert isinstance(corps, str), "le body public de #24828 doit etre lisible"
+    section = re.search(
+        r"(?ms)^## Critère de sortie[ \t]*\r?\n(.*?)(?=^## |\Z)",
+        corps,
+    )
+    assert section is not None, "la section 'Critère de sortie' manque dans #24828"
+    return section.group(1)
+
+
+def test_le_seuil_de_15_min_est_le_seuil_du_critere():
+    """Le seuil mesure est extrait du critere courant de #24828."""
+    critere = _critere_sortie_issue_24828()
+    seuil = re.search(
+        r"\ben moins de\s+([0-9]+(?:[.,][0-9]+)?)\s+min\b",
+        critere,
+        flags=re.IGNORECASE,
+    )
+    assert seuil is not None, "le critere de #24828 ne nomme plus le seuil en minutes"
+    seuil_minutes = float(seuil.group(1).replace(",", "."))
+    assert SEUIL_MINUTES == seuil_minutes
