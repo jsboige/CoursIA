@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: IIT-ICT-Series
-pedagogical_count: 149
-breakdown: ICT-Series=149
-maturity: BETA=146, DRAFT=2, ALPHA=1
+pedagogical_count: 155
+breakdown: ICT-Series=155
+maturity: BETA=152, DRAFT=2, ALPHA=1
 -->
 
 [← IIT](../README.md) | [↑ Notebooks](../../README.md) | [→ Probas](../../Probas/README.md)
@@ -100,6 +100,20 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 [`lentilles/`](lentilles/README.md) n'est pas une sous-série : une sous-série redescend **une marche** de l'escalier autour d'un carnet de tête, alors que ce dossier traverse les strates et regroupe les carnets par **l'instrument qui lit le substrat** — dictionnaire SAE, substrat LLM et persona, F-Lens et S-Lens, inoculation, axe douleur. Trente et un carnets (les jumeaux C# suivent leur carnet Python) y sont rangés en cinq escaliers, chacun décrit dans le README du dossier ; les numéros et les noms ne changent pas, seules les arêtes du dossier changent. Le capstone `ICT-16-Capstone-Lentilles-Accord` mesurera l'accord entre deux lentilles et sera le point d'entrée du dossier, depuis la racine de la série.
 
 Le package `ict/` reste à la racine de la série, et les deux voies d'exécution (installation éditable du package, ou lancement depuis `ICT-Series/`) sont celles décrites plus bas.
+
+## Comment lire ce README
+
+Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
+
+La série juxtapose des preuves, des propriétés citées et des mesures expérimentales : ne les confondez pas. Par exemple, ICT-01 distingue l'égalité formelle établie en Lean, l'universalité citée et les collisions effectivement mesurées. Consultez la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md) pour les limites propres aux questions qu'elle couvre.
+
+### Premiers pas : du témoin au tri
+
+| Étape | Ce qu'on y apprend |
+|---|---|
+| [ICT-01 — Universel, fragile](ICT-01-UniverselFragile-Python.ipynb) | Distinguer une égalité formelle, une propriété citée et des collisions mesurées sur le Jeu de la Vie. |
+| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
+| [ICT-03 — Tri comme morphogenèse](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | Relier des règles locales aux trajectoires de tri, puis éprouver la robustesse, l'auto-réparation et les impasses du modèle. |
 
 ## Notebooks
 
@@ -241,6 +255,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 | [ICT-34-BancRecollementLectures-Python](ICT-34-BancRecollementLectures-Python.ipynb) · [jumeau C#](ICT-34-BancRecollementLectures-CSharp.ipynb) | **Le banc de recollement des lectures — quatre spécialistes, un seul verdict** *(prototype)* : transpose à un recouvrement **disciplinaire** le banc géométrique d'[ICT-15k](ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb) (quadtree de Hashlife) — la question reste celle du §2 de [#12206](https://github.com/jsboige/CoursIA/issues/12206) : *un défaut de compatibilité entre les sections d'un même objet se convertit-il en témoin exploitable ?* | [#12206](https://github.com/jsboige/CoursIA/issues/12206) |
 | [ICT-15l-IndependanceGenerateur-Python](ICT-15-IntegratedComplexity/ICT-15l-IndependanceGenerateur-Python.ipynb) | **Indépendance au générateur de nouveauté — le relief b1 passe le contrôle de dimension ?** (audit du discriminant nerf d'ICT-15j) : deux générateurs structurellement distincts (resemencement uniforme sur catalogue fermé vs dérive génomique 5 bits à vocabulaire ouvert, 26-27 comportements nouveaux par trajectoire) + un **contrôle négatif** (simplexe doublé d'étiquettes : dimension 12, zéro nouveauté), graines et paramètres appariés, verdict **pré-enregistré et calculé programmatiquement** : `CONFONDU_AVEC_LA_DIMENSION` — le contrôle produit le même relief que les générateurs (R3 ≈ R1 ≈ 0,35 > τ = 0,05) : le relief accompagne le turnover stochastique de population finie, pas la nouveauté stratégique ; en prime, la duplication interleaved est révélée **no-op bit-exact** (`integers(0,12)//2 == integers(0,6)`), preuve de grossièreté du discriminant | [#13308](https://github.com/jsboige/CoursIA/issues/13308), [#13303](https://github.com/jsboige/CoursIA/issues/13303), [#12673](https://github.com/jsboige/CoursIA/issues/12673) |
 | [ICT-16-MDLTwoPartCode-Python](ICT-16-MDLTwoPartCode-Python.ipynb) | $F$ est la partie résiduelle du code $K$ + bosse complexité-entropie | [#5099](https://github.com/jsboige/CoursIA/issues/5099) |
+| [ICT-16b-ModeleLePlusSimple-MDL-Python](ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb) | **Le modèle le plus simple — quatre hypothèses, un critère** : banc MDL à deux flux et quatre candidats ; C4 **partiellement confirmée** (P1/P2/P3/P5 tenues, P4 non tenue : M2 ne gagne pas dans le scénario indépendant) | [#30657](https://github.com/jsboige/CoursIA/issues/30657) |
 
 ![Bosse complexité-entropie (Crutchfield-Feldman 1998) — axe X = taux d'entropie H (bits/symbole, 0.5-3.0), axe Y = longueur de code du modèle C (bits, du creux ~-48 au pic C*≈38) ; points gris = trajectoires échantillonnées, courbe rouge = médiane par bucket, étoile = pic C*≈38.3 bits à H*≈1.99](assets/readme/ict16-mdl-bosse.png)
 
@@ -336,11 +351,11 @@ Le manifeste de Ruffini n'apporte aucune preuve : c'est un programme de question
 | R2 | Le code en deux parties ; « la valeur d'une théorie scientifique » tient à sa compression (§1.7) | `ict/mdl.py` (`two_part_code`, `kt_codelength`), `ict/compression.py` (contraste shuffle) | **couvert** |
 | R3 | Le cerveau est une « pattern lock loop machine » : il se verrouille sur les régularités du flux | `ict/epsilon_machine.py` (ICT-13), `ict/free_energy.py` (ICT-14) | **partiel** — des modèles qui compriment, aucun agent mesuré contre la limite |
 | R4 | « Pain may be equated to poor modeling » ; le flux d'alerte porte « the uncaptured complexity » (§2.2) | `ict/free_energy.py`, `ict/valence.py`, [ICT-14c](ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb) | **mesuré — non concluant** : le protocole pré-enregistré déclare son instrument non informatif et mesure les trois causes du refus |
-| R5 | Le sujet « will tend to select the simplest explanation » : main de caoutchouc, illusion de Pinocchio (§2.1) | `ict/self_model_minimal.py`, `ict/attention_schema.py` | **absent** — aucun banc de sélection entre modèles concurrents (C4 de #30657, à servir) |
-| R6 | Musique et humour : « we are addicted to pattern catching » (§2.5) | ICT-35, 35b, 35c, 35d, [ICT-35e](ICT-35e-HumorCompression-Python.ipynb), `ict/humor_compression.py` | **partiel** — l'humour est mesuré sur activations (aucune feature stable) ; la jambe « plaisir de compression » a son carnet (ICT-35e) et se dit **non concluante** au niveau de surface : la statistique pré-enregistrée mesurait la longueur de la chute |
+| R5 | Le sujet « will tend to select the simplest explanation » : main de caoutchouc, illusion de Pinocchio (§2.1) | `ict/self_model_minimal.py`, `ict/attention_schema.py`, [ICT-16b](ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb) | **mesuré — C4 partiellement confirmée** : P1/P2/P3/P5 tenues ; P4 non tenue (M2 = 0,000 au lieu de ≥ 0,50 dans le scénario indépendant) |
+| R6 | Musique et humour : « we are addicted to pattern catching » (§2.5) | ICT-35, 35b, 35c, 35d, [ICT-35e](ICT-35e-HumorCompression-Python.ipynb), `ict/humor_compression.py` | **partiel** — ICT-35e mesure un code de surface corrélé à la longueur de la chute (`r = +1,000 / +0,996`) ; l'instrument n'a pas de puissance pour tester la thèse de compression subjective (requalification #31115), sans confirmer ni réfuter la thèse |
 | R7 | « Can we make a chaotic system capable of "tuning" to patterns? » (§2.7) | `ict/analog_waves.py` (ICT-05c), `ict/kuramoto_boundary.py`, `lentilles/ICT-36f-FLens-SpecParam-Python.ipynb` | **partiel** — oscillateurs et ondes mesurés, pas la convergence vers un motif |
 | R8 | Gödel et les énoncés incompressibles (§1.4) ; machines de Turing dans les systèmes dynamiques (§1.5) ; règle 110 et algorithmes génétiques (§1.6) | `Complexity-08` (règle 30 / 110), `Complexity-08c` (Gödel), `Complexity-08d` (Busy Beaver), `ict/life.py`, ICT-48 | **couvert sauf l'AG** — l'esquisse de §1.6 n'est implémentée nulle part |
-| R9 | Le temps, « abstraction atteinte par les changements des choses » ; problème de Tait ; flèche du temps « from simple to complex » (§4.1, §4.4) | `ict/time_arrow.py` (ICT-18), ICT-18b, ICT-46 ; `Compression-10` | **en cours** — le problème de Tait a son carnet dans la série Compression (`Compression-10`) ; la flèche du temps n'est pas encore relue en compression (C2 de #30657) |
+| R9 | Le temps, « abstraction atteinte par les changements des choses » ; problème de Tait ; flèche du temps « from simple to complex » (§4.1, §4.4) | `ict/time_arrow.py` (ICT-18), ICT-18b, ICT-46, [ICT-18c](ICT-18c-FlecheCompression-MDL-Python.ipynb), [Compression-10](../../SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | **mesuré — C1 livré (#30664) ; C2 partiellement réfuté (#30778)** : H1/H1′/H2 réfutées, H3 confirmée ; le coût de l'état est invariant par renversement, mais l'égalité du coût résiduel ne vaut que pour les trajectoires clairsemées mesurées |
 | R10 | « The universe is just a number » ; la réalité comme sous-produit du traitement de l'information ; mécaniques statistique et quantique = travail sur information partielle (§4.5-4.7) | `ICT-MUH-FibreTegmark`, `ict/hoffman_interface_toy.py`, `ict/mixed_state.py` | **cité, non mesurable ici** |
 
 ### Strates 6 et 7
@@ -391,6 +406,14 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 | [ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) · [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) | Greffe 5 — attribution | **Attribution causale de l'intervention sur l'espace atteignable** *(tranche 3/3, consomme `ict.causal_attribution` tranche 1/3 [#13916](https://github.com/jsboige/CoursIA/issues/13916))* : la greffe 2 montre que `+raft` élargit réellement (1/3 → 3/3 buts) quand `+discard` décore — mais sans poser la question causale ; les estimateurs d'attribution sur un panel expérimental construit par imitation du domaine Greffe 2 répondent : l'opérateur est-il la **cause** de l'élargissement, ou un artefact de mesure ? | [#13903](https://github.com/jsboige/CoursIA/issues/13903) |
 
 > La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 réalise littéralement la théorie fondatrice (identité MDL #5099, convergence $\Phi/F/K$ #5090, LLM comme substrat #5102).
+
+## Approfondissements
+
+Les chemins suivants complètent l'escalier des strates sans lui substituer un ordre unique :
+
+- Les [cinq expériences de coopération et de symbolisation](#dimension-d2--coopération-signalisation-et-invention-de-symboles-cinq-expériences-ae) explorent un axe transverse, distinct de la strate 7.
+- Le [dossier des lentilles](lentilles/README.md) regroupe les carnets par instrument de lecture du substrat.
+- La [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) situe les hypothèses, contrôles et limites par question ; la [généalogie de la représentation interne](../../../docs/ict/genealogy-representation-interne.md) propose un fil diachronique complémentaire.
 
 ## Socle théorique transverse — distillation Thom 1991
 

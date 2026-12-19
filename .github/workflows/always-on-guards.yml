@@ -157,7 +157,20 @@ jobs:
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
 
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 25
+    # #32933 : le plafond du JOB doit couvrir l'enveloppe MESUREE, pas
+    # seulement le plafond du step -- le `cited_paths` ne demarre qu'APRES
+    # la fast lane. Mesures sur le run 50477254195 (PR #32023, tete
+    # cd60a0db, 19/12/2026, 3 tentatives du meme run) : setup 10:38:47Z ->
+    # 10:40:50Z (2 min 03 s), fast lane 10:40:50Z -> 11:02:54Z (22 min
+    # 04 s), plafond interne du `cited_paths` 540 s (9 min), etapes
+    # suivantes + cloture ~1 min -- soit 34 min 17 s. Sous 25 min, le mur
+    # du job tranchait AVANT le plafond interne : le step rendait
+    # `cancelled` -- outcome que l'agregat ne lisait pas -- et la
+    # tentative 2 finissait VERTE et MUETTE (agregat "Tous les organes
+    # always-on sont verts" alors que `cited_paths` n'avait pas ete
+    # mesure). 40 min laisse le plafond interne -- et lui seul -- nommer
+    # le depassement (rc 124).
+    timeout-minutes: 40
 
     # Env partage par les organes metadata (portes depuis leurs jobs
     # d'origine ; perimeter utilisait github.token, meme valeur que
@@ -1286,6 +1299,89 @@ jobs:
           echo "::error::Organe inutilisable (rc=$RC) -- instrument casse, PAS un constat de paire : base ou tete illisible. Ne pas acquitter ce rouge comme une offense de la PR."
           exit 1
 
+      # #31335 : une citation peut casser même si seule sa cible a été déplacée.
+      # #31710 : les deux sorties de l'organe sont distinguées, comme le
+      # voisin `pair_count` (lignes 1278-1287) :
+      #   rc=0 -- aucune citation cassée nouvelle ;
+      #   rc=1 -- une citation cassée nouvelle ; les jetons sont nommés
+      #           (source:ligne [surface] cible) en annotation `::error::` ;
+      #   rc=2 -- l'instrument n'a rien lu (base ou tête illisible) : PAS une
+      #           offense de la PR, mais un rouge muet, qui est pire.
+      # timeout : deux plafonds, deux rôles.
+      #   1. le PLAFOND INTERNE (`timeout 540`) borne la branche coûteuse et
+      #      rend un rc LISIBLE (124) -- l'agregat le voit en `failure` ;
+      #   2. le `timeout-minutes` du step est le filet de sécurité.
+      # Pourquoi le plafond interne est nécessaire : un step tué par
+      # `timeout-minutes` rend `outcome=cancelled`. L'agregat lit cet
+      # outcome comme bloquant (#32933), mais le rouge qu'il rend dit
+      # « annulé », pas « mesure incomplète » : seul le plafond interne
+      # produit le rc 124 nommé qui dit POURQUOI la mesure n'a pas eu lieu.
+      # La branche coûteuse est le `git grep` de `_referents` sur les six
+      # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
+      # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
+      # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
+      # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
+      # (100 noms : 52,7 s ; 300 noms : 105,6 s).
+      # 540 s (9 min) reste sous le plafond du step (20 min) : le filet de
+      # sécurité ne déclenche jamais avant le plafond interne, donc le rouge
+      # nommé est toujours celui du step.
+      # Il reste aussi sous le MUR DU JOB -- mais pas parce que 540 s < 40 :
+      # le `cited_paths` démarre APRÈS la fast lane, donc c'est le RESTE du
+      # budget du job qui doit contenir 540 s. Le plafond du job (40 min)
+      # couvre l'enveloppe mesurée (setup + fast lane + plafond interne +
+      # queue = 34 min 17 s sur le run 50477254195) ; sous 25 min, le mur
+      # tranchait avant le plafond interne et le dépassement devenait un
+      # `cancelled` muet.
+      # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
+      # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
+      # incomplète », jamais en vert muet.
+      - name: "Chemins cités (diff de PR)"
+        id: cited_paths
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          timeout --kill-after=30 540 \
+            python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA" \
+            > /tmp/cited_paths.out 2>/tmp/cited_paths.err && RC=0 || RC=$?
+
+          if [ -s /tmp/cited_paths.err ]; then
+            echo "--- helper stderr ---"
+            cat /tmp/cited_paths.err
+          fi
+          echo "--- verdict ---"
+          cat /tmp/cited_paths.out 2>/dev/null || true
+
+          if [ "$RC" -eq 0 ]; then
+            echo "Aucune citation cassée nouvelle -- organe vert."
+            exit 0
+          fi
+          if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then
+            echo "::error::Organe interrompu par son plafond interne (540 s, rc=$RC) -- la branche coûteuse n'a pas abouti. PAS un constat de citation : la mesure est INCOMPLETE, le verdict sur les chemins cités est inconnu."
+            exit 1
+          fi
+          if [ "$RC" -eq 1 ]; then
+            echo "::error::Citation de chemin cassée (nouvelle, hors baseline). Les jetons sont nommés ci-dessous : source:ligne [surface] cible."
+            NB=$(grep -cE '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out || true)
+            NB=${NB:-0}
+            grep -E '^  [^ ].*:[0-9]+ \[' /tmp/cited_paths.out | head -20 | while IFS= read -r ligne; do
+              corps="${ligne#  }"
+              src="${corps%%:*}"
+              num="${corps#*:}"
+              num="${num%% *}"
+              echo "::error file=${src},line=${num}::citation cassée -- ${corps}"
+            done
+            if [ "$NB" -gt 20 ]; then
+              echo "::error::${NB} jetons cassés au total ; 20 sont annotés ci-dessus (la liste complète est dans le log de l'étape)."
+            fi
+            exit 1
+          fi
+          echo "::error::Organe inutilisable (rc=$RC) -- instrument cassé, PAS un constat de citation : base ou tête illisible. Ne pas acquitter ce rouge comme une offense de la PR."
+          exit 1
+
       # #15890 :: results artifact weight -- BLOQUANT sur les artefacts
       # NOUVEAUX. 7,43 Mo de JSON de resultats sont entres sur main
       # (m16_har_asymmetric_debiased_7asset.json), 40x le plus gros
@@ -1606,14 +1702,22 @@ jobs:
             # l'expression actions (steps.<id>.outcome) au templating du
             # workflow, PAS au runtime shell : pas de reference dynamique de
             # step possible, chaque organe est enumere explicitement.
-            if [ "$2" = "failure" ]; then
-              FAILED="$FAILED $1"
-            fi
+            # #32933 : `cancelled` COMPTE comme bloquant. Un step tue par un
+            # plafond -- celui du step OU celui du job -- rend
+            # `outcome=cancelled` : l'organe n'a PAS ete mesure, et un vert
+            # muet est pire qu'un rouge (mesure du 19/12 : la tentative 2 du
+            # run 50477254195 a conclu "verts" avec un `cited_paths` coupe
+            # par le mur du job). `skipped` reste ignore : c'est le skip
+            # d'evenement (hors PR), pas un organe tombe.
+            case "$2" in
+              failure|cancelled) FAILED="$FAILED $1" ;;
+            esac
           }
           check fastlane     "${{ steps.fastlane.outcome }}"
           check identity     "${{ steps.identity.outcome }}"
           check hot_subset   "${{ steps.hot_subset.outcome }}"
           check pair_count_declared "${{ steps.pair_count_declared.outcome }}"
+          check cited_paths "${{ steps.cited_paths.outcome }}"
           check results_weight "${{ steps.results_weight.outcome }}"
           check grothendieck_umbrella "${{ steps.grothendieck_umbrella.outcome }}"
           check secret_paths_ignored "${{ steps.secret_paths_ignored.outcome }}"
