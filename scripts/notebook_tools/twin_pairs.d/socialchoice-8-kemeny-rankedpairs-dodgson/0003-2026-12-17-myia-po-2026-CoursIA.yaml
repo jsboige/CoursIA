@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: ab3e451360fb6dcc84ff782d3b01c7f177642e36
+csharp_sha: ce07018e48d2c97571856e2cc5862098c3946bab
+content_python_sha: 01f99b23bb8c108d897318e282cb9a3a1421a8066fbb09b4ecf5091cfa273a33
+content_csharp_sha: 5b9ce5eedb08f9dd05bea359deb90ec8b3dbf6da35130d47363340320efe2c04
+rust_sha: 1006004701bcc4c1f7d8b96a4600f3f1381be642
+content_rust_sha: 50cb95d2a573a38f4110de50cc8fc09db01b86263adb5c1e3f4b8f9f89bbde2a
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb,
+  kernel evcxr, 35 cellules, 11 de code, execute de bout en bout (0 erreur). Sorties
+  Python conservees comme reference ; representant Z3 et alea ne sont pas compares
+  valeur a valeur. Les deux profils fixes, scores et vainqueurs sont confrontes. Cote
+  Python : seul le lien jumeau Rust de la navigation est ajoute (markdown seul, 0
+  cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured
