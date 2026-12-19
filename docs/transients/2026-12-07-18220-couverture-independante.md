@@ -19,7 +19,7 @@ La recherche sémantique du corpus CoursIA est explicitement partielle et périm
 
 Les inventaires `2026-12-07-18220-ml-ai-engineering-cookbook.md` (modules 10, lignes 74–79) et `2026-12-07-18220-zero-to-ai.md` (phases 05–08, lignes 20–23 et modules détaillés 90–95) annoncent embeddings, bases vectorielles et RAG; le Cookbook ajoute Recall@k, MRR, index, recherche hybride et reranking.
 
-Dans CoursIA, `MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb` contient les cellules markdown `df441695` et `fa3463d5` sur Recall@k/nDCG@k, bi-encoder, HyDE et cross-encoder, et une section 5 avec benchmark comparatif. `01-Hands-On-Grounding.ipynb`, cellule `7540adfd`, met en œuvre un corpus, la recherche sémantique, des filtres et un index vectoriel.
+Dans CoursIA, `MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb` (nommé `02-Retrieval-Avance` à la date de ce rapport, renommage #31804) contient les cellules markdown `df441695` et `fa3463d5` sur Recall@k/nDCG@k, bi-encoder, HyDE et cross-encoder, et une section 5 avec benchmark comparatif. `RAG-01-Hands-On-Grounding-Python`, cellule `7540adfd`, met en œuvre un corpus, la recherche sémantique, des filtres et un index vectoriel.
 
 **Classement : couverture étayée** des notions de retrieval/ranking et de comparaison. Pas de preuve ici que chaque méthode externe (p. ex. MRR, RAGAS, MMR ou filtres avancés) soit enseignée de manière équivalente.
 
