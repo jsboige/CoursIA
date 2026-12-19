@@ -96,6 +96,7 @@ def test_la_passe_ne_force_plus_le_threads_1(monkeypatch):
         vus.append(list(args))
         return b""
 
+    monkeypatch.setattr(os, "cpu_count", lambda: 8)
     monkeypatch.setattr(CPD, "_git", _espion)
     arbre = CPD.Arbre.__new__(CPD.Arbre)
     arbre.root = pathlib.Path(".")
@@ -124,7 +125,7 @@ def test_la_passe_ne_force_plus_le_threads_1(monkeypatch):
 # 2. le verdict ne bouge pas
 # ---------------------------------------------------------------------------
 
-def test_le_parallelisme_ne_change_pas_le_verdict(tmp_path):
+def test_le_parallelisme_ne_change_pas_le_verdict(tmp_path, monkeypatch):
     """Les deux executions rendent le MEME ensemble de chemins.
 
     C'est le pari de fond : `git grep -l` rend un ensemble, dont l'ordre
@@ -132,6 +133,7 @@ def test_le_parallelisme_ne_change_pas_le_verdict(tmp_path):
     parallélisme pourrait changer le verdict de l'organe -- et le correctif
     serait alors interdit.
     """
+    monkeypatch.setattr(os, "cpu_count", lambda: 8)
     root = _depot(tmp_path)
     noms = ["outil.py", "page.md"]
     serie = _preselection(root, noms, "1")
