@@ -49,7 +49,7 @@ def est_surface(rel: str) -> bool:
 
 
 def _git(root, *args, stdin=None, codes=(0,)):
-    p = subprocess.run(["git", "-C", str(root), *args], input=stdin, capture_output=True)
+    p = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(root), *args], input=stdin, capture_output=True)
     if p.returncode not in codes or (p.stderr and args[0] == "grep"):
         raise ErreurGit(f"git {args[0]} (rc={p.returncode}) : {os.fsdecode(p.stderr).strip()[:240]}")
     return p.stdout
