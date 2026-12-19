@@ -1,0 +1,51 @@
+name: Notebook introduction advisory
+
+on:
+  pull_request:
+    paths:
+      - '**/*.ipynb'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebook-introduction-advisory-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  notebook-introduction:
+    name: Notebook introduction (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check opening purpose statements
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python scripts/notebook_tools/check_notebook_introduction.py \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --json > notebook_introduction.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("notebook_introduction.json").read_text(encoding="utf-8"))
+          print("## Notebook introduction advisory")
+          print(f"Scanned: {report['scanned']} changed notebook(s).")
+          if report["findings"]:
+              print("\nFindings (advisory; they do not fail this check):")
+              print(json.dumps(report["findings"], ensure_ascii=False, separators=(",", ":")))
+          else:
+              print("\nNo missing opening purpose statements found.")
+          PY
