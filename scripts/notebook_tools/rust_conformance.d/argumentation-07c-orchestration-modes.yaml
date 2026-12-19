@@ -181,17 +181,17 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 14 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 18, texte identique au jumeau Python (cellule entière : le budget dérivé 1081 s et les durées viennent des mesures embarquées, déterministes, comparées en égalité stricte ; revue Hermes P3-1 sur #32888)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 18
-          pattern: "\\A(?:.*?)(?m:^Budget\\ derive\\ \\(projection\\ max\\ x\\ 1,2\\)\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^Budget\\ du\\ run\\ calibre\\ reel\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^Mode\\ complet\\ le\\ plus\\ long\\ au\\ calibre\\ :\\ pipeline_standard\\ \\(\\d+(?:[.,]\\d+)?\\ s\\)\\r?$)"
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           cell: 18
-          pattern: "\\A(?:.*?)(?m:^Budget\\ derive\\ \\(projection\\ max\\ x\\ 1,2\\)\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^Budget\\ du\\ run\\ calibre\\ reel\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^Mode\\ complet\\ le\\ plus\\ long\\ au\\ calibre\\ :\\ pipeline_standard\\ \\(\\d+(?:[.,]\\d+)?\\ s\\)\\r?$)"
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "La cellule C# 18 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
