@@ -5,11 +5,43 @@ from payoff_rules import AnnualHistory, AnnualRecord, select_arm
 # Investissement qui paie : actions industrielles américaines moyennes (#32799).
 # Protocole pré-inscrit dans l'issue avant tout calcul : quatre bras (pairs, signal, lourd,
 # contrôle), deux fenêtres chronologiques, verdict fixé d'avance. Voir README.md.
+# Suites pré-inscrites dans #32897 : stress de coûts (`fee_mult`, `slip`) et concentration
+# (`exclude`, contributions par titre). Leurs valeurs par défaut laissent l'algorithme inchangé.
 
 REBALANCE_MONTHS = (1, 4, 7, 10)
 MIN_CAP, MAX_CAP = 0.5e9, 10e9
 MIN_PRICE, MIN_DOLLAR_VOLUME = 5.0, 1e6
 WARM_UP = timedelta(days=4 * 365 + 120)
+TOP_CONTRIBUTORS = 5
+
+
+class ScaledFeeModel(FeeModel):
+    """Les frais du modèle d'origine, multipliés par un facteur."""
+
+    def __init__(self, base, factor):
+        super().__init__()
+        self._base = base
+        self._factor = factor
+
+    def get_order_fee(self, parameters):
+        fee = self._base.get_order_fee(parameters)
+        return OrderFee(CashAmount(float(fee.value.amount) * self._factor, fee.value.currency))
+
+
+class CostStressInitializer(BrokerageModelSecurityInitializer):
+    """L'initialisation par défaut, puis des frais multipliés et un glissement constant."""
+
+    def __init__(self, brokerage_model, fee_mult, slip):
+        super().__init__(brokerage_model, SecuritySeeder.NULL)
+        self._fee_mult = fee_mult
+        self._slip = slip
+
+    def initialize(self, security):
+        super().initialize(security)
+        if self._fee_mult != 1.0:
+            security.set_fee_model(ScaledFeeModel(security.fee_model, self._fee_mult))
+        if self._slip > 0:
+            security.set_slippage_model(ConstantSlippageModel(self._slip))
 
 
 class InvestmentPayoffAlgorithm(QCAlgorithm):
@@ -22,6 +54,14 @@ class InvestmentPayoffAlgorithm(QCAlgorithm):
         self.set_start_date(datetime.strptime(start, '%Y-%m-%d'))
         self.set_end_date(datetime.strptime(end, '%Y-%m-%d'))
         self.set_cash(1_000_000)
+        # Suites de #32897 : `fee_mult` multiplie les frais, `slip` est un glissement par ordre
+        # (fraction du prix), `exclude` liste des SID retirés du bras après la classification.
+        fee_mult = float(self.get_parameter('fee_mult', '1'))
+        slip = float(self.get_parameter('slip', '0'))
+        if fee_mult != 1.0 or slip > 0:
+            self.set_security_initializer(CostStressInitializer(self.brokerage_model, fee_mult, slip))
+        self._exclude = {s.strip() for s in self.get_parameter('exclude', '').split(',') if s.strip()}
+        self._flows = {}          # symbole -> somme des flux d'exécution, frais compris
         self._spy = self.add_equity('SPY', Resolution.DAILY).symbol
         self.set_benchmark(self._spy)
 
@@ -80,7 +120,8 @@ class InvestmentPayoffAlgorithm(QCAlgorithm):
             if years:
                 candidates[f.symbol] = years
 
-        self._selected = select_arm(candidates, self._arm)
+        self._selected = [s for s in select_arm(candidates, self._arm)
+                          if str(s.id) not in self._exclude]
         self._pending = True
         self.plot('Selection', 'Pairs', len(candidates))
         self.plot('Selection', 'Bras', len(self._selected))
@@ -101,3 +142,31 @@ class InvestmentPayoffAlgorithm(QCAlgorithm):
             return
         weight = 0.99 / len(tradable)
         self.set_holdings([PortfolioTarget(s, weight) for s in tradable])
+
+    def on_order_event(self, order_event):
+        if order_event.status not in (OrderStatus.FILLED, OrderStatus.PARTIALLY_FILLED):
+            return
+        flow = -float(order_event.fill_quantity) * float(order_event.fill_price)
+        flow -= float(order_event.order_fee.value.amount)
+        self._flows[order_event.symbol] = self._flows.get(order_event.symbol, 0.0) + flow
+
+    def _final_value(self, symbol):
+        if not self.portfolio.contains_key(symbol):
+            return 0.0
+        holding = self.portfolio[symbol]
+        return float(holding.quantity) * float(holding.price)
+
+    def on_end_of_algorithm(self):
+        # Contribution d'un titre : flux de ses exécutions, plus la valeur de la position finale.
+        contributions = {symbol: flow + self._final_value(symbol)
+                         for symbol, flow in self._flows.items()}
+        total = sum(contributions.values())
+        ranked = sorted(contributions.items(), key=lambda kv: kv[1], reverse=True)
+        top = ranked[:TOP_CONTRIBUTORS]
+        for rank, (symbol, value) in enumerate(top, start=1):
+            self.set_runtime_statistic(f'Top{rank}', f'{symbol.value}|{symbol.id}|{value:.0f}')
+        self.set_runtime_statistic('Titres', str(len(contributions)))
+        self.set_runtime_statistic('Contribution totale', f'{total:.0f}')
+        if total:
+            self.set_runtime_statistic('Part du top', f'{sum(v for _, v in top) / total:.3f}')
+        self.log('Contributeurs : ' + ' ; '.join(f'{s.value}|{s.id}|{v:.0f}' for s, v in top))
