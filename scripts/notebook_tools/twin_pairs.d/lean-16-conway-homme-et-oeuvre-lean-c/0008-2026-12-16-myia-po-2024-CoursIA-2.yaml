@@ -1,0 +1,12 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA-2
+python_sha: ea991555b7978dea2a48b99e20d63611d3f2ab10
+csharp_sha: 824646f597d2ac37caf77db63baf9fdd602c9c4c
+content_python_sha: f995a561a9f4f7b3b7fd2277120f9661dc190d21c82b0c7ac6afc8394bfff6c7
+content_csharp_sha: 536de3d176a3471809729e149bcd9fbcbd384e3d13736ba26860bf4aeeb2a3e6
+reason: 'Relecture des deux cotes : le Python a ete re-execute (papermill 48/48, Conway
+  8804 jobs exit 0, CGTTour 1737 jobs exit 0) ; le C# ne compile pas (il lit le corpus
+  et interroge l''organe canonique) -- la variation Python est non-structurelle (sorties
+  de build), le C# est inchange ; la parite semantique est maintenue (known_differences
+  documentent l''asymetrie compile vs lit).'
+audit_kind: manual

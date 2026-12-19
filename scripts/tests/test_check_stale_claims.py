@@ -345,3 +345,59 @@ def test_famille3_ratio_without_operands_stays_stale(tmp_path):
     )
     assert rc == 1
     assert "40" in [f["claimed"] for f in out["findings"]]
+
+
+# --- #24289 famille 1 : tous les outputs, pas une fenetre locale ---
+
+
+def test_famille1_value_printed_far_above_is_not_stale(tmp_path):
+    # La recherche porte sur TOUS les outputs committes du carnet : une
+    # valeur imprimee six cellules plus haut prouve encore la claim.
+    cells = [_code("gain = 7.00\n")]
+    cells += [_code(f"bruit_{i}\n") for i in range(6)]
+    cells.append(_md(INTERP + "le gain vaut ≈ 7.00."))
+    rc, out = _run(cells, tmp_path)
+    assert rc == 0 and out["anomaly_count"] == 0, out["findings"]
+
+
+def test_famille1_value_printed_nowhere_stays_stale(tmp_path):
+    # Faux negatif donne : le meme « ≈ 7.00 » sans l'output qui le porte.
+    cells = [_code(f"bruit_{i}\n") for i in range(6)]
+    cells.append(_md(INTERP + "le gain vaut ≈ 7.00."))
+    rc, out = _run(cells, tmp_path)
+    assert rc == 1
+    assert [f["claimed"] for f in out["findings"]] == ["7.00"]
+
+
+# --- #24289 famille 2 : nombre extrait d'un identifiant ---
+
+
+def test_famille2_identifier_slug_not_a_claim():
+    # Composant de nom de modele (separateur de slug avant le nombre) :
+    # jamais une mesure, meme colle a un signe de claim.
+    mod = _load_module()
+    assert all(tok != "4.5" for tok, _, _ in mod._claim_numbers("modele haiku-4.5%"))
+    assert any(tok == "4.5" for tok, _, _ in mod._claim_numbers("gain de 4.5%"))
+
+
+def test_famille2_doi_identifier_not_a_claim(tmp_path):
+    # Identifiant bibliographique entier : « DOI ≈ 10.1016/... » extrait
+    # 10.1016, absent des sorties, mais ce n'est pas une mesure.
+    rc, out = _run(
+        [_code("done\n"),
+         _md(INTERP + "Le DOI ≈ 10.1016/j.geb.2017.04.008 est cite.")],
+        tmp_path,
+    )
+    assert rc == 0 and out["anomaly_count"] == 0, out["findings"]
+
+
+def test_famille2_doi_like_value_without_identifier_context_stays_stale(tmp_path):
+    # Faux negatif donne : le meme « ≈ 10,1016 » hors contexte DOI reste
+    # un finding -- le filtre ne vise que l'identifiant entier.
+    rc, out = _run(
+        [_code("mesure : 3\n"),
+         _md(INTERP + "le taux atteint ≈ 10,1016 ici.")],
+        tmp_path,
+    )
+    assert rc == 1
+    assert "10,1016" in [f["claimed"] for f in out["findings"]]
