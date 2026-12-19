@@ -360,21 +360,33 @@ def test_surviving_glob_matches_pathlib_glob(tmp_path):
     the walk, excluded parts are never entered, and directories are not matched.
     The comparison is set equality, path by path: a sweep that quietly scanned
     less would read as a cleaner corpus.
+
+    The zero-directory case of `**/` is DERIVED from each pattern, never spelled
+    as a literal: for the README pattern its relative name is also that of a
+    tracked file, and the read census of #31204 (volet b) takes a literal equal
+    to a tracked path for a read of that file. Nothing tracked is read here --
+    every case is written under tmp_path.
     """
+    patterns = organ.SCAN_GLOBS + (organ.DECK_GLOB,)
+    zero_directory = sorted(
+        f"{head.removesuffix('**').rstrip('/')}/{tail.replace('*', 'C-1-x')}"
+        for head, _, tail in (pattern.rpartition("/") for pattern in patterns)
+    )
+    assert not any("*" in rel for rel in zero_directory)
+
     for rel in (
         "MyIA.AI.Notebooks/Serie/A-1-x.ipynb",
         "MyIA.AI.Notebooks/Serie/notebook-deep/B-2-x.ipynb",
         "MyIA.AI.Notebooks/B-1-x.ipynb",
         "MyIA.AI.Notebooks/Serie/README.md",
-        "MyIA.AI.Notebooks/README.md",
         "MyIA.AI.Notebooks/Serie/.lake/packages/batteries/docs/README.md",
         "MyIA.AI.Notebooks/Serie/.lake/packages/X-3-x.ipynb",
         "MyIA.AI.Notebooks/Serie/notes.txt",
         "docs/reference/a.md",
         "docs/b.md",
         "slides/deck1/slides.md",
-        "slides/slides.md",
         "README.md",
+        *zero_directory,
     ):
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
