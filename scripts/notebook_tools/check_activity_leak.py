@@ -169,8 +169,8 @@ _URL_FRAGMENT_RE = re.compile(r"#L\d{3,4}(?:-L\d{3,4})?")
 # meme forme que le renvoi aux lecons, sens inverse. Un carnet qui documente
 # une serie parametree par la taille du systeme (L, N, k) herite d'un faux
 # positif STRUCTUREL des qu'il lie ses voisins : Percolation-05 (#23004,
-# PR #22153) liait ``Percolation-03b-Critique-L128-L256.ipynb`` (L128 + L256
-# = 4 points) et ``Percolation-03c-Critique-L512.ipynb`` (L512 = 2 points),
+# PR #22153) liait ``Percolation-03b-Critique-L128-L256-Python.ipynb`` (L128 + L256
+# = 4 points) et ``Percolation-03c-Critique-L512-Python.ipynb`` (L512 = 2 points),
 # soit 6 points sur 665 caracteres -- densite 9/1000 au-dessus du seuil de 8,
 # pour une cellule « Pour aller plus loin » faite exclusivement de liens de
 # navigation. C'est exactement le geste que la navigation d'une serie
