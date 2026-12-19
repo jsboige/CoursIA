@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- DlxLib 1.3.0 ne cible que .NET Framework 4.0 : le banc est compile
+         en net48 et s'execute dans un processus .NET Framework distinct.
+         Il ne peut pas etre charge dans un kernel .NET moderne. -->
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>DlxBenchmark</AssemblyName>
+    <RootNamespace>DlxBenchmark</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DlxLib" Version="1.3.0" />
+    <!-- Permet de compiler net48 avec un SDK .NET moderne sur une machine
+         qui n'a pas les assemblages de reference .NET Framework installes. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

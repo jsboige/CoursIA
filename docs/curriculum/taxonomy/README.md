@@ -1,5 +1,7 @@
 # Taxonomie pédagogique
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 Cette taxonomie matérialise le nœud de série et les carnets de Compression, jumeaux C# compris (le carnet compagnon Lean reste dans sa sous-série distincte). Les carnets Python et leurs jumeaux C# n'ont pas de sous-série dans le catalogue. Elle part des concepts nommés dans les cellules de titre et d'exposé ; chaque rattachement pointe vers le chemin du carnet et son identifiant de cellule. Les UUID des concepts sont opaques et ne changent pas lorsque leurs chemins taxonomiques évoluent. La tranche pilote en déclarait sept ; la couverture de la série entière est décrite dans « Série Compression — tranche 4 ».
 
 Le format conserve les trois colonnes de repérage d'Argumentum : `path`, `decimal_path` et `depth`. La hiérarchie pédagogique réserve aussi les niveaux `example` et `exercise` sous le carnet ; ils ne sont pas peuplés à ce jour. Les prérequis relient chaque concept aux notions qu'il suppose, dans la série. Le validateur vérifie les références, les cellules, la couverture de chaque carnet déclaré, les prérequis inconnus et les cycles.
@@ -33,7 +35,7 @@ Trois règles ont guidé la densification. **Les 18 concepts du pilote sont inta
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py --density --json
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
-  concepts --notebook MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb
+  concepts --notebook MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb
 ```
 
 Les notions qu'un carnet nomme sans les définir ni les démontrer restent hors taxonomie : la description de la PR de la tranche en tient la liste. Les ponts **inter-séries** relèvent de la tranche 3 de #26646 : à ce jour `--bridges` ne relève aucune paire candidate impliquant Compression.

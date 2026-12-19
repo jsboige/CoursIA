@@ -35,11 +35,15 @@
        SymbolicAI/SMT/Z3.Linq (binaire .deploy, pas une reimplementation). Le pont
        FirstOrder ancre les quantificateurs sur le domaine fini et delegue la
        decision de satisfiabilite au solveur. Les HintPaths visent le .deploy du
-       sous-module, epingle par son gitlink (a19c7480) : les DLLs vivent dans
-       l'arbre du sous-module, elles ne sont pas recopiees dans ce depot-ci. -->
+       sous-module, epingle par son gitlink : les DLLs vivent dans l'arbre du
+       sous-module, elles ne sont pas recopiees dans ce depot-ci.
+       Dual-TFM (#32168) : la racine .deploy/Z3.Linq.dll est le binaire net10.0
+       (famille notebooks .NET 10) ; ce projet net9.0 consomme la variante
+       .deploy/net8.0/Z3.Linq.dll : la racine net10.0 leve CS1705 sur un
+       consommateur net9.0 (System.Runtime 10.0.0.0 > 9.0.0.0). -->
   <ItemGroup>
     <Reference Include="Z3.Linq">
-      <HintPath>..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq\.deploy\Z3.Linq.dll</HintPath>
+      <HintPath>..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq\.deploy\net8.0\Z3.Linq.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Z3">
       <HintPath>..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq\.deploy\Microsoft.Z3.dll</HintPath>

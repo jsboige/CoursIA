@@ -1,0 +1,18 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 578c71f8406f11a5ed440a92507993b853839a9e
+csharp_sha: f7b43663d6a0f3f04faf52af64a90717a22fa8e2
+content_python_sha: de2a7e722f55d32d94f6c11658fd9bca7b28746ff86ac75527384aaf41e51aee
+content_csharp_sha: 96906dd833b508e44f16598a977765a3b42c417c7bb5939c5651c853a623afaf
+reason: 'Read the full Python notebook in MCP slices (cells 0-31) and C# source/output;
+  verified corresponding measures and assertions, retained exercise stubs, and inspected
+  the fresh .net-csharp execution (11 cells, zero errors). Fingerprint: only C# content
+  changed non-structurally (code comments and metadata/output regeneration), Python
+  unchanged; no cell/code/exercise/assert/output-coverage structure changed. Semantic
+  pairing re-read and confirmed against both notebooks.'
+audit_kind: manual
+prior_audit_provenance: >-
+  Supersedes 0001-2026-12-11-myia-po-2026-CoursIA-2.yaml. Its attested C# blob
+  was absent from branch history (orphan-gate finding); its firsthand semantic
+  review and .NET execution provenance are carried forward in this record's
+  reason and reverified for the current notebook above.

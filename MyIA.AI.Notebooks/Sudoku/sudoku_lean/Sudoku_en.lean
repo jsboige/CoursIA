@@ -6,6 +6,12 @@ import Sudoku.State_en
 import Sudoku.Step_en
 import Sudoku.Uniqueness_en
 import Sudoku.Singles_en
+import Sudoku.NakedSets_en
+import Sudoku.HiddenSets_en
+import Sudoku.LockedCandidates_en
+import Sudoku.Wings_en
+import Sudoku.Fish_en
+import Sudoku.Chains_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -64,6 +70,72 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   from it the instance for the 27 scopes of the standard Sudoku. Two negative
   witnesses show that the premises are not free
   (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
+- `Sudoku.NakedSets`: the **naked sets** (T5a of #29197) — the premise `NakedCombo`
+  (`n` free cells of a scope whose union of candidates has `n` values), the pigeonhole
+  principle `NakedCombo.values_eq_image`, the statement of the rule
+  `naked_combo_elim_justified` and its corollary `naked_combo_preserves`, then the
+  three instances frozen in `RULE_ORDER`: `naked_pair_elim_justified` (with the
+  premise of the code, `NakedPair`), `naked_triple_elim_justified` and
+  `naked_quad_elim_justified`, 0 `sorry`. Three witnesses bound the statement: the
+  naked pair removes a value that is still a candidate (`witness_naked_pair_fires`),
+  the variant without the equality of the cardinalities is false
+  (`counterexample_naked_combo_unbalanced`), and without any constraint nothing is
+  justified (`witness_naked_combo_not_justified`).
+- `Sudoku.HiddenSets`: the **hidden sets** (T5b of #29197), the dual rule of the naked
+  sets — the premise `HiddenCombo` (`n` values of a scope whose candidate positions are
+  confined to `n` free cells), the **presence** premise the rule requires in addition
+  (`hidden_present_of_full_house`), the heart `HiddenCombo.values_eq_image`, the
+  statement `hidden_combo_elim_justified` and its corollary `hidden_combo_preserves`,
+  then the three instances `n = 2`, `3`, `4` (`hidden_pair_elim_justified`,
+  `hidden_triple_elim_justified`, `hidden_quad_elim_justified`) and the 9×9 instance
+  `hidden_combo_elim_justified_nine`, 0 `sorry`. Four witnesses bound the statement: the
+  hidden pair removes a value that is still a candidate
+  (`witness_hidden_pair_fires`), it says nothing about cells outside the combo
+  (`witness_hidden_pair_outside_not_justified`) nor about which cell of the combo
+  carries each value (`witness_hidden_pair_inside_not_justified`), and without the full
+  house a genuine `HiddenCombo` justifies a false elimination
+  (`counterexample_hidden_combo_without_presence`).
+- `Sudoku.LockedCandidates`: the **locked candidates** (T5c of #29197) — the premise
+  `Locked` (the candidate positions of a value in a scope all lie confined in a second
+  scope, and there is at least one), the **presence** premise inherited from the hidden
+  set (`hidden_present_of_full_house`), the heart `Locked.cell_of`, the statement
+  `locked_elim_justified` and its corollary `locked_preserves`, then the two instances
+  frozen in `RULE_ORDER` (`pointing_elim_justified`, `claiming_elim_justified`) — one
+  single proof, read in both directions — and the 9×9 instance
+  `locked_elim_justified_nine`, 0 `sorry`. Witnesses bound the statement: pointing and
+  claiming each remove a value that is still a candidate (`witness_pointing_fires`,
+  `witness_claiming_fires`), the rule says nothing about a position
+  (`witness_pointing_spot_not_justified`), and three variants are false — without
+  presence (`counterexample_locked_without_presence`), without confinement
+  (`counterexample_locked_without_confined`), without a position
+  (`counterexample_locked_without_spot`).
+- `Sudoku.Wings`: the **wing rules** (T5e of #29197) — the `XYWing` pattern (a pivot
+  with two values `{x, y}`, two wings that are peers of the pivot with two values
+  `{x, z}` and `{y, z}`) and the `XYZWing` pattern (a pivot with **three** values
+  `{x, y, z}`), the statements `xy_wing_elim_justified` / `xyz_wing_elim_justified` and
+  their preservation corollaries, the value premises being stated **at the solution
+  level** (the Lean `candidateBoard` is the *initial* board, it cannot express the
+  solver's working grid — the statements are therefore weaker than the Python rule,
+  which suffices for soundness), 0 `sorry`. Witnesses bound the statement: the XY
+  pattern does fire the elimination (`witness_xy_wing_fires`), so does the XYZ pattern
+  (`witness_xyz_wing_fires`), and the target's geometry is essential — without the
+  second wing (`counterexample_xy_wing_target_blind_to_wing₂`) nor the pivot
+  (`counterexample_xyz_wing_target_blind_to_pivot`) the elimination is no longer
+  justified.
+- `Sudoku.Chains`: the **chain rules** (T5f of #29197) — the **strong link** (two
+  cells of a scope, the only candidates of a value that must appear there: one or the
+  other carries it, never together), the alternating chain `ChainS` (strong link /
+  pair) and its endpoint lemma `chainS_endpoint`, then the five rules of the
+  "chain" family of the Python solver: `xchain_elim`, `skyscraper_elim`,
+  `twostringkite_elim` (three-link chains, proved by dichotomy), `remote_pairs`
+  (bivalue chain, parity induction) and `simple_coloring` (strong-link path,
+  alternation), each with its `Justified` version, 0 `sorry`. Witnesses bound the
+  statement: each rule applies on a small board (`witness_x_chain_fires`,
+  `witness_skyscraper_fires`, `witness_two_string_kite_fires`,
+  `witness_remote_pairs_fires`), and five counterexamples show the structural
+  hypotheses are not free (`witness_x_chain_not_justified`,
+  `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
+  `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

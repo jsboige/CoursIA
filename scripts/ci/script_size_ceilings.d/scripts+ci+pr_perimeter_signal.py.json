@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/pr_perimeter_signal.py",
+  "lines": 428,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUCHE DE DECISION du CANAL de l organe de perimetre -- le BLOQUANT ou le SIGNAL de chaque probleme (#11648, #11712, #11985), le REGLEMENT de la NON-MESURE (#14292), le CODE DE SORTIE et la FORME du rapport -- extraite de `scripts/check_pr_perimeter.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees sur des fixtures enregistrees dans `scripts/tests/test_pr_perimeter_signal.py` (40 tests). L API publique du module est une seule fonction de decision (`decide_verdict`) et une seule classe de resultat (`Verdict`) ; les types structurels du contrat (`_CandidateLike`, `_MoveLike`, `_CarriedLike`) restent prives, et le module ne depend pas de l organe. Un organe propose, il ne fait pas autorite : ce module ne parle a PERSONNE et rend une DECISION, pas un rapport affiche ; `check_pr_perimeter` reste le seul point d entree, le seul a parler au reseau et au journal, et le seul a fixer le code de sortie affiche."
+}

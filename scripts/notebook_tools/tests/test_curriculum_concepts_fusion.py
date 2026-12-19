@@ -27,7 +27,7 @@ from query_curriculum import (
 
 REPO_ROOT = curriculum_taxonomy.REPO_ROOT
 TAXONOMY_DIR = REPO_ROOT / curriculum_taxonomy.TAXONOMY_DIR
-COMPRESSION_NOTEBOOK = "InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
+COMPRESSION_NOTEBOOK = "SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
 
 
 def compression_concept_count() -> int:

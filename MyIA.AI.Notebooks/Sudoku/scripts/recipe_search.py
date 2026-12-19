@@ -119,9 +119,14 @@ def _atom_text(atom: rk.Atom, names: Mapping[str, str]) -> str:
     return f"{atom.pred}{bounds}({args})"
 
 
-def _symmetric(pred: str) -> bool:
-    """Predicats conjonctifs sur leurs arguments : l'ordre ne porte rien."""
-    return pred in {"CARD", "SPOTS", "EQ"}
+def _canonical_atom_args(atom: rk.Atom, names: Mapping[str, str]) -> list[str]:
+    """Ordonne seulement les arguments interchangeables d'un predicat."""
+    args = [names[arg] for arg in atom.args]
+    if atom.pred in {"CARD", "SPOTS", "EQ", "SEES", "NOSEES"}:
+        return sorted(args)
+    if atom.pred == "EQ_ALIGNED":
+        return sorted(args[:2]) + args[2:]
+    return args
 
 
 def canonical_key(recipe: rk.Recipe) -> CanonicalKey:
@@ -149,9 +154,7 @@ def canonical_key(recipe: rk.Recipe) -> CanonicalKey:
     atom_parts: list[str] = []
     for atom in atoms:
         bounds = f"[{atom.lo},{atom.hi}]" if atom.lo is not None else ""
-        args = [names[arg] for arg in atom.args]
-        if _symmetric(atom.pred):
-            args = sorted(args)
+        args = _canonical_atom_args(atom, names)
         atom_parts.append(f"{atom.pred}{bounds}({','.join(args)})")
     atom_parts.sort()
 
@@ -245,10 +248,9 @@ def _atom_candidates(pattern: Sequence[rk.Binder], grammar: Grammar) -> list[rk.
             for lo, hi in grammar.card_bounds:
                 found.append(rk.Atom("CARD", (first, second), lo, hi))
             found.append(rk.Atom("EQ", (first, second)))
+            # SEES and NOSEES are symmetric; emit one canonical orientation.
             found.append(rk.Atom("SEES", (first, second)))
-            found.append(rk.Atom("SEES", (second, first)))
             found.append(rk.Atom("NOSEES", (first, second)))
-            found.append(rk.Atom("NOSEES", (second, first)))
 
     identity = {name: name for name in units + cells + values}
     unique: dict[str, rk.Atom] = {}

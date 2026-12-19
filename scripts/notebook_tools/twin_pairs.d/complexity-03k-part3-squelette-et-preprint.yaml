@@ -1,7 +1,7 @@
 - name: "Complexity-03k Part3 Squelette et preprint"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part3-SqueletteEtPreprint-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part3-SqueletteEtPreprint-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Aucun moteur externe des deux cotes : le volet execute un jouet inspire de Karger-Klein-Tarjan (Boruvka, echantillon, filtre) et le trace de l'interieur, ecrit a la main en Python comme en C# ; une bibliotheque de graphes ne rendrait ni la trace ni les comparaisons qui font l'objet du carnet."

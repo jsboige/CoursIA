@@ -1,0 +1,11 @@
+- name: "RL-06 DQN Policy Gradient"
+  family: RL/.NET-Parity
+  python: MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb
+  csharp: MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes implementent a la main DQN (replay buffer + target network) et REINFORCE (politique softmax + gradient de politique) sur le MEME reseau 4-128-128-2 de 17410 parametres et le MEME plateau CartPole : l'ALGORITHME est l'objet pedagogique, aucun moteur de production (Stable-Baselines3, PyTorch-RLLib) n'est invoque du cote C#. Cote Python, torch.nn/torch.optim fournissent le reseau, l'autograd et Adam, et gymnasium fournit CartPole. Cote C#, le BCL seul (aucun NuGet, aucune directive #r) reconstruit a la main le reseau (forward + backward `Bwd`), l'optimiseur Adam, le replay buffer, le target network, le CartPole et les figures SVG inline. La reconstruction BCL n'est pas l'omission d'un outil meilleur : c'est la demonstration pedagogique (reconstituer l'autograd en BCL pur), verifiee contre les valeurs de reference seedees. parity_level semantic : meme contenu algorithmique et meme protocole, API idiomatiques differentes (PyTorch d'un cote, BCL de l'autre)."
+  known_differences:
+    - "Moteur : Python s'appuie sur torch (autograd + Adam) et gymnasium (CartPole) ; C# reconstruit a la main en BCL pur le reseau (forward/backward), Adam, le replay buffer, le target network et l'environnement CartPole. La parite est conceptuelle (meme algorithme, meme dimension 17410), pas une invocation du meme solveur."
+    - "Generateurs aleatoires : NumPy/PyTorch d'un cote, System.Random de l'autre — les trajectoires ne sont pas identiques au bit pres, mais le protocole l'est (200 episodes, meme graine 42, meme reseau). Les sorties C# sont seedees et reproductibles : le port C# les tient a leurs valeurs de reference par quatre gardes executables (DQN reward final/moyenne-20, ablation mean10 des 4 configurations, REINFORCE reward final/moyenne-20, evaluation moyennes + comptage d'episodes a 500), qui lèvent en cas de derive."
+    - "Figures : matplotlib (PNG) cote Python, SVG statique inline (text/html via le formateur PlotSvg) cote C#, sans bibliotheque graphique pour le contenu."

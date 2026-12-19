@@ -1,7 +1,7 @@
 - name: "Complexity-06c ClassicalAtHeart"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le propos du carnet est l'implementation classique de l'operation quantique : des deux cotes, une permutation explicite des etats de base place le support de l'etat cible (numpy d'un cote, BCL de l'autre) ; le jouet mesure ensuite l'ecart L2 et le recouvrement entre l'etat ainsi produit et la cible, puis constate que reporter les amplitudes decrites annule cet ecart. Une permutation ne fabrique aucune superposition : les amplitudes restent une donnee de la description classique de la cible, et le carnet le dit. Le moteur quantique n'est ni appele ni simule par un tiers -- le carnet le remplace volontairement par son equivalent classique, qui est l'objet de la demonstration. Aucun outil externe n'est omis ni presente a la place d'un autre."

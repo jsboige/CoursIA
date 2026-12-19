@@ -14,7 +14,7 @@ Calibration baseline c.259 on 1042 pedagogical notebooks (run 2026-08-20) :
   - SymbolicAI/SemanticWeb : 5 (SW-1, SW-6, SW-6b, SW-7, SW-12)
   - QuantConnect/Python     : 5 (QC-Py-14, 17, 22, ...)
   - SymbolicAI/Lean         : 2 (Lean-7)
-  - GenAI/Vibe-Coding       : 1 (03-Claude-CLI-References)
+  - GenAI/Vibe-Coding       : 1 (Vibe-03-Claude-CLI-References)
 
 Prevalence 0.96 % — narrow enough that each hit can be processed as substance
 in its own right (not bulk-sweep like detect_degraded_mode.py).
@@ -182,7 +182,7 @@ Comparaison Random Forest vs XGBoost
 """
 
 # Anti-faux-positif : cadre decoratif Unicode autour d'un dialogue
-# (GenAI/Vibe-Coding/Claude-Code/notebooks/03-Claude-CLI-References.ipynb c21).
+# (GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-03-Claude-CLI-References-Python.ipynb c21).
 # Ce N'EST PAS un flowchart : une seule boite sans connecteur reel, juste un
 # encadrement visuel. Le discriminateur ne doit PAS la signaler comme HIT.
 
@@ -264,7 +264,7 @@ class TestFlowchartFound:
 
     def test_unicode_decorative_frame_excluded(self):
         """Anti-faux-positif : cadre Unicode decoratif autour d'un dialogue
-        (03-Claude-CLI-References c21). Ce N'EST PAS un flowchart — une seule
+        (Vibe-03-Claude-CLI-References c21). Ce N'EST PAS un flowchart — une seule
         boite sans connecteur reel. Le discriminateur ne doit PAS la signaler.
         `_RE_BOX_UNICODE.match` matche cette boite,
         mais la branche du discriminant (boxes >= 3) l'exclut naturellement.
@@ -615,7 +615,7 @@ class TestJsonModeWarningFlood:
 #                  23 findings / 18 files (substance LIVREE : 10 fichiers
 #                  supplementaires detectes dont QC-Py-01 LEAN Engine,
 #                  DecInfer-01 utility pipeline, DecInfer-06 system expert,
-#                  et 03-Claude-CLI-References comparaison avant/apres).
+#                  et Vibe-03-Claude-CLI-References comparaison avant/apres).
 # Tous les nouveaux fichiers sont des vrais positifs ou borderline pedagogique
 # (cadres Unicode de comparaison, diagrammes LEAN, pipeline Infer.NET) -- le
 # discriminant les a TOUS verifies un par un avant ce pin.

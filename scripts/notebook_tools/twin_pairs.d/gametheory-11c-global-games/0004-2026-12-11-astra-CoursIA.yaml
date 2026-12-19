@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 6b182837730b320f62be149e88512b0aba1e2ac8
+csharp_sha: 414ee4598ad812e7b406ce2db315fc127ab5a7e3
+content_python_sha: 0f64b7601ecea122c948496deb4bee8afb5655f53fc2c7a238c5c2817df9a127
+content_csharp_sha: 871ee79953340592e15832d85e900e6836d1a2173516d112b284408510adba2c
+reason: Les deux variantes exposent le seuil et les trois régimes de bruit. Le Python
+  calcule aussi en cellule le tremble critique que le C# explique en prose. Cinq liens
+  du C# visent les carnets frères de sa langue. Le renvoi au carnet 11 cite ses méthodes
+  GetConditionalProb et ComputeExpectedPayoff. Les cellules de calcul et leurs sorties
+  sont identiques à la relecture précédente.
+audit_kind: manual

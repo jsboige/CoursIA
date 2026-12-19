@@ -28,10 +28,10 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 01 | QC-Py-01-Setup | ✅ VALIDE | Instructions signup/Lab vérifiées, cohérentes avec UI 2026 |
-| 02 | QC-Py-02-Platform-Fundamentals | ✅ VALIDE | QCAlgorithm lifecycle bien documenté |
-| 03 | QC-Py-03-Data-Management | ✅ VALIDE | History API, consolidators |
-| 04 | QC-Py-04-Research-Workflow | ✅ VALIDE | QuantBook pour recherche, pourrait fonctionner en local |
+| 01 | QC-Py-01-Setup-Python | ✅ VALIDE | Instructions signup/Lab vérifiées, cohérentes avec UI 2026 |
+| 02 | QC-Py-02-Platform-Fundamentals-Python | ✅ VALIDE | QCAlgorithm lifecycle bien documenté |
+| 03 | QC-Py-03-Data-Management-Python | ✅ VALIDE | History API, consolidators |
+| 04 | QC-Py-04-Research-Workflow-Python | ✅ VALIDE | QuantBook pour recherche, pourrait fonctionner en local |
 
 **Recommandations** :
 - QC-Py-01 : Vérifier manuellement que les screenshots/références UI sont à jour (last check: Jan 2025)
@@ -41,10 +41,10 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 05 | QC-Py-05-Universe-Selection | ✅ VALIDE | Coarse/Fine selection, filtres |
-| 06 | QC-Py-06-Options-Trading | ✅ VALIDE | Options chains, Greeks - nécessite données payantes? |
-| 07 | QC-Py-07-Futures-Forex | ✅ VALIDE | Futures, Forex - vérifier free tier compatibility |
-| 08 | QC-Py-08-Multi-Asset-Strategies | ✅ VALIDE | Portfolio multi-classes |
+| 05 | QC-Py-05-Universe-Selection-Python | ✅ VALIDE | Coarse/Fine selection, filtres |
+| 06 | QC-Py-06-Options-Trading-Python | ✅ VALIDE | Options chains, Greeks - nécessite données payantes? |
+| 07 | QC-Py-07-Futures-Forex-Python | ✅ VALIDE | Futures, Forex - vérifier free tier compatibility |
+| 08 | QC-Py-08-Multi-Asset-Strategies-Python | ✅ VALIDE | Portfolio multi-classes |
 
 **Recommandations** :
 - QC-Py-06/07 : Vérifier la compatibilité free tier pour Options/Futures (README indique Equity/Crypto/Forex free)
@@ -53,10 +53,10 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 09 | QC-Py-09-Order-Types | ✅ VALIDE | Market, Limit, Stop orders |
-| 10 | QC-Py-10-Risk-Portfolio-Management | ✅ VALIDE | Kelly, position sizing |
-| 11 | QC-Py-11-Technical-Indicators | ✅ VALIDE | Indicateurs LEAN intégrés |
-| 12 | QC-Py-12-Backtesting-Analysis | ✅ VALIDE | Métriques (Sharpe, Sortino, drawdown) |
+| 09 | QC-Py-09-Order-Types-Python | ✅ VALIDE | Market, Limit, Stop orders |
+| 10 | QC-Py-10-Risk-Portfolio-Management-Python | ✅ VALIDE | Kelly, position sizing |
+| 11 | QC-Py-11-Technical-Indicators-Python | ✅ VALIDE | Indicateurs LEAN intégrés |
+| 12 | QC-Py-12-Backtesting-Analysis-Python | ✅ VALIDE | Métriques (Sharpe, Sortino, drawdown) |
 
 **Recommandations** : Aucune, phase solide.
 
@@ -64,9 +64,9 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 13 | QC-Py-13-Alpha-Models | ✅ VALIDE | Alpha models, insights |
-| 14 | QC-Py-14-Portfolio-Construction-Execution | ✅ VALIDE | Portfolio construction + execution models |
-| 15 | QC-Py-15-Parameter-Optimization | ✅ VALIDE | Optimisation paramètres, genetic algorithms |
+| 13 | QC-Py-13-Alpha-Models-Python | ✅ VALIDE | Alpha models, insights |
+| 14 | QC-Py-14-Portfolio-Construction-Execution-Python | ✅ VALIDE | Portfolio construction + execution models |
+| 15 | QC-Py-15-Parameter-Optimization-Python | ✅ VALIDE | Optimisation paramètres, genetic algorithms |
 
 **Recommandations** : Vérifier que l'API Optimization n'a pas changé (API v2).
 
@@ -74,9 +74,9 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 16 | QC-Py-16-Alternative-Data | ✅ VALIDE | NewsAPI gratuit (workaround free tier) |
-| 17 | QC-Py-17-Sentiment-Analysis | ✅ VALIDE | TextBlob, VADER - libs Python standard |
-| 18 | QC-Py-18-ML-Features-Engineering | ✅ VALIDE | Feature extraction pour ML |
+| 16 | QC-Py-16-Alternative-Data-Python | ✅ VALIDE | NewsAPI gratuit (workaround free tier) |
+| 17 | QC-Py-17-Sentiment-Analysis-Python | ✅ VALIDE | TextBlob, VADER - libs Python standard |
+| 18 | QC-Py-18-ML-Features-Engineering-Python | ✅ VALIDE | Feature extraction pour ML |
 
 **Recommandations** :
 - QC-Py-16 : Vérifier que NewsAPI gratuit (100 req/jour) est toujours disponible
@@ -86,9 +86,9 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 19 | QC-Py-19-ML-Supervised-Classification | ✅ VALIDE | RandomForest, XGBoost, ObjectStore persistence |
-| 20 | QC-Py-20-ML-Regression-Prediction | ✅ VALIDE | Linear regression, SVR |
-| 21 | QC-Py-21-Portfolio-Optimization-ML | ✅ VALIDE | ML-enhanced Markowitz |
+| 19 | QC-Py-19-ML-Supervised-Classification-Python | ✅ VALIDE | RandomForest, XGBoost, ObjectStore persistence |
+| 20 | QC-Py-20-ML-Regression-Prediction-Python | ✅ VALIDE | Linear regression, SVR |
+| 21 | QC-Py-21-Portfolio-Optimization-ML-Python | ✅ VALIDE | ML-enhanced Markowitz |
 
 **Recommandations** :
 - Tester ObjectStore API (persistence modèles) pour vérifier compatibilité free tier
@@ -97,9 +97,9 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 22 | QC-Py-22-Deep-Learning-LSTM | ✅ VALIDE | TensorFlow/Keras, CPU-first design |
-| 23 | QC-Py-23-State-Space-Models | ✅ VALIDE | State Space Models (S4, Mamba) pour séries temporelles |
-| 24 | QC-Py-24-Autoencoders-Anomaly | ✅ VALIDE | Autoencoders, anomaly detection |
+| 22 | QC-Py-22-Deep-Learning-LSTM-Python | ✅ VALIDE | TensorFlow/Keras, CPU-first design |
+| 23 | QC-Py-23-State-Space-Models-Python | ✅ VALIDE | State Space Models (S4, Mamba) pour séries temporelles |
+| 24 | QC-Py-24-Autoencoders-Anomaly-Python | ✅ VALIDE | Autoencoders, anomaly detection |
 
 **Recommandations** :
 - QC-Py-22/23/24 : Notebooks conçus pour CPU (free tier), GPU optionnel (paid tier)
@@ -109,9 +109,9 @@
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
-| 25 | QC-Py-25-Reinforcement-Learning | ✅ VALIDE | PPO/DQN, Stable-Baselines3, CPU-first |
-| 26 | QC-Py-26-LLM-Trading-Signals | ✅ VALIDE | OpenAI/Anthropic API, prompt engineering |
-| 27 | QC-Py-27-Production-Deployment | ✅ VALIDE | Paper/live trading, monitoring |
+| 25 | QC-Py-25-Reinforcement-Learning-Python | ✅ VALIDE | PPO/DQN, Stable-Baselines3, CPU-first |
+| 26 | QC-Py-26-LLM-Trading-Signals-Python | ✅ VALIDE | OpenAI/Anthropic API, prompt engineering |
+| 27 | QC-Py-27-Production-Deployment-Python | ✅ VALIDE | Paper/live trading, monitoring |
 | 28 | QC-Py-28-Walk-Forward-Validation | ✅ VALIDE | Walk-forward analysis, regime detection |
 
 **Recommandations** :
@@ -130,7 +130,7 @@
 - **Action** : Upload dans QC Lab pour exécution
 
 **Notebooks potentiellement locaux** (avec adaptation) :
-- QC-Py-04-Research-Workflow : QuantBook peut fonctionner en local avec LEAN CLI
+- QC-Py-04-Research-Workflow-Python : QuantBook peut fonctionner en local avec LEAN CLI
 
 ### 2. Free Tier vs Paid Tier
 
@@ -170,7 +170,7 @@ Les notebooks référencent des modules Python dans `shared/` :
 ## Tests Recommandés
 
 ### Test 1 : Premier Backtest Cloud (Critical Path)
-**Notebook** : QC-Py-01-Setup
+**Notebook** : QC-Py-01-Setup-Python
 **Objectif** : Valider que les étudiants peuvent créer un compte et exécuter leur premier backtest
 **Steps** :
 1. Créer un compte QC gratuit
@@ -182,7 +182,7 @@ Les notebooks référencent des modules Python dans `shared/` :
 **Critères de succès** : Backtest s'exécute sans erreur, résultats affichés
 
 ### Test 2 : Alternative Data Free Tier
-**Notebook** : QC-Py-16-Alternative-Data
+**Notebook** : QC-Py-16-Alternative-Data-Python
 **Objectif** : Valider que NewsAPI gratuit fonctionne
 **Steps** :
 1. Créer API key NewsAPI (gratuit)
@@ -193,7 +193,7 @@ Les notebooks référencent des modules Python dans `shared/` :
 **Critères de succès** : News récupérées, sentiment analysé
 
 ### Test 3 : ML avec ObjectStore
-**Notebook** : QC-Py-19-ML-Supervised-Classification
+**Notebook** : QC-Py-19-ML-Supervised-Classification-Python
 **Objectif** : Valider la persistence de modèles ML
 **Steps** :
 1. Entraîner un modèle RandomForest
@@ -204,7 +204,7 @@ Les notebooks référencent des modules Python dans `shared/` :
 **Critères de succès** : Modèle sauvegardé et rechargé sans erreur
 
 ### Test 4 : Deep Learning CPU
-**Notebook** : QC-Py-22-Deep-Learning-LSTM
+**Notebook** : QC-Py-22-Deep-Learning-LSTM-Python
 **Objectif** : Valider que le DL fonctionne en mode CPU
 **Steps** :
 1. Configurer TensorFlow CPU

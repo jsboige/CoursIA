@@ -171,9 +171,9 @@ class TestScanNotebook(unittest.TestCase):
 
 
 class TestEscapedAndPostfixDollar(unittest.TestCase):
-    """v5 : \$ est un littéral (jamais un délimiteur, aucun moteur ne
+    r"""v5 : \$ est un littéral (jamais un délimiteur, aucun moteur ne
     l'apparie) et la devise française postfixée (180$) n'est pas de la
-    math. Instance fondatrice : QC-Py-09-Order-Types, 8 ODD-DOLLARS dont
+    math. Instance fondatrice : QC-Py-09-Order-Types-Python, 8 ODD-DOLLARS dont
     zéro défaut réel de math -- que de la devise en prose."""
 
     _nb = TestScanNotebook._nb

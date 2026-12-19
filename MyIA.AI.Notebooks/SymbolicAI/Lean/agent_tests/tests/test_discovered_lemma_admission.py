@@ -107,6 +107,74 @@ def test_empty_name_refused(tmp_path, monkeypatch):
     assert state.discovered_lemmas == []
 
 
+# ── the environment's alphabet (#31977) ─────────────────────────────────────
+
+# Witnesses of the issue, each one present verbatim in the dump of Lean's own
+# environment (795,211 names): subscripts, Greek letters, '?' and '!' suffixes.
+ENVIRONMENT_WITNESSES = [
+    "Polynomial.eval₂",
+    "AEMeasurable.indicator₀",
+    "AbstractCompletion.extend₂",
+    "Action.forget_ε",
+    "Action.Iso.conj_ρ",
+    "Std.ExtTreeSet.get_eq_get!",
+    "Lean.AssocList.findEntry?",
+    "_private.Lean.Meta.Basic.0.Lean.Meta.mkFreshExprMVarImpl",
+    "_private.X._@.Y.123",
+    'Dioph.«term_D∨_»',
+]
+
+
+def test_names_the_environment_writes_are_identifiers():
+    """A name the environment holds is never 'not a Lean identifier': the
+    former ``[À-ʯ]`` range refused 57,885 of the 795,211 names it writes."""
+    for name in ENVIRONMENT_WITNESSES:
+        assert admission.LEAN_IDENTIFIER_RE.match(name), name
+
+
+def test_malformed_names_stay_refused():
+    """Widening the shape does not admit what is not one declaration name."""
+    for name in ("Tendsto.mul / Tendsto.div", "Foo.bar baz", "a,b", "a/b",
+                 "2foo", "a..b", "foo@bar", "«»"):
+        assert not admission.LEAN_IDENTIFIER_RE.match(name), name
+        decision = admit_discovered_lemma(name, "")
+        assert decision["admitted"] is False, name
+        assert decision["reason"] == "invalid_identifier", name
+
+
+def test_oracle_authorises_a_subscript_name(monkeypatch):
+    """``Polynomial.eval₂`` is held by the environment: admitted by it, not
+    refused as a malformed name."""
+    oracle = _FakeOracle({"Polynomial.eval₂"})
+    monkeypatch.setattr(admission, "environment_index_or_none",
+                        lambda lake_root=None: oracle)
+    decision = admit_discovered_lemma("Polynomial.eval₂", "")
+    assert decision["admitted"] is True
+    assert decision["source"] == "lean-environment"
+
+
+def test_local_scanner_reads_unicode_declarations(tmp_path):
+    """``scan_local_declarations`` sees a project declaration whatever its
+    spelling: subscripts and Greek letters included."""
+    root = tmp_path / "lake"
+    root.mkdir()
+    (root / "Panel.lean").write_text(
+        "theorem foo_π : True := trivial\n"
+        "theorem bar₂ : True := trivial\n"
+        "theorem qux₀ : True := trivial\n", encoding="utf-8")
+    names = scan_local_declarations(root)
+    assert {"foo_π", "bar₂", "qux₀"} <= names
+
+
+def test_private_names_stay_unwritable():
+    """The neighbour filter is unchanged: a private or auxiliary name is not
+    something an agent writes, even now that the shape reads it."""
+    assert admission.writable_name("Polynomial.eval₂") is True
+    assert admission.writable_name("_private.Mathlib.Free.0.Foo") is False
+    assert admission.writable_name("Foo.bar._proof_1") is False
+    assert admission.writable_name("_private.X._@.Y.123") is False
+
+
 # ── confirmed admissions ─────────────────────────────────────────────────────
 
 def test_index_member_admitted_verbatim(tmp_path, monkeypatch):

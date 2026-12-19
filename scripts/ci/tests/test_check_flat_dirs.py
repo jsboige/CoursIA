@@ -19,9 +19,12 @@ apport. Ce qui est fige, c'est la **forme** de la mesure et le verdict du
 cliquet.
 """
 
+import json
 import pathlib
 import subprocess
 import sys
+
+import pytest
 
 ICI = pathlib.Path(__file__).resolve().parent
 FLAT_DIRS = ICI.parent / "flat_dirs"
@@ -192,3 +195,92 @@ def test_le_self_test_de_l_organe_mord():
     )
     assert proc.returncode == 0, proc.stderr
     assert "self-test ok" in proc.stdout
+
+
+def test_canon_du_commit_et_noms_neufs_seuls(tmp_path):
+    root = _depot_temporaire(tmp_path)
+    workflows = root / ".github/workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "historique.yml").touch()
+    canon = {
+        "directories": [
+            {"path": "scripts/ci", "max_direct_files": 0},
+            {"path": ".github/workflows", "flat_by_constraint": True, "max_direct_files": 0},
+            {"path": "scripts/tests", "out_of_scope": True, "max_direct_files": 0},
+            {"path": "registre", "exception": "flat_by_design", "max_direct_files": 0},
+        ],
+        "workflow_prefix_register": {"prefixes": [{"prefix": "ci"}], "renaming_debt": {"files": 1}},
+    }
+    path = root / C.CANON_PATH
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(canon), encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "canon initial"], cwd=root, check=True)
+
+    canon["workflow_prefix_register"]["prefixes"].append({"prefix": "cours"})
+    path.write_text(json.dumps(canon), encoding="utf-8")
+    for name in ("cours-rejeu.yml", "hors-rejeu.yml", "ci-.yml", "ci-valide.yaml", "notes.md"):
+        (workflows / name).touch()
+    for ignored in ("scripts/tests/f.py", "registre/entree.yml", ".github/workflows/sous/ignore.yml"):
+        target = root / ignored
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.touch()
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "nouveau domaine et workflows"], cwd=root, check=True)
+    # Une édition locale non indexée ne doit pas changer le verdict du commit.
+    path.write_text("{}", encoding="utf-8")
+    cli = [sys.executable, str(FLAT_DIRS / "check_flat_dirs.py")]
+    proc = subprocess.run([*cli, "HEAD^", "--json"], cwd=root, check=True,
+                          capture_output=True, text=True, encoding="utf-8")
+    report = json.loads(proc.stdout)["canon"]
+    assert report["exceeded"] == [{"path": "scripts/ci", "direct": 1, "limit": 0}]
+    new = [".github/workflows/" + n for n in ("ci-.yml", "ci-valide.yaml", "hors-rejeu.yml")]
+    assert report["new_workflows_outside_register"] == new
+    assert report["workflows_outside_register"] == sorted([*new, ".github/workflows/historique.yml"])
+    assert report["declared_workflow_debt"] == 1
+
+    text = subprocess.run([*cli, "HEAD^"], cwd=root, check=True, capture_output=True,
+                          text=True, encoding="utf-8").stdout
+    assert "scripts/ci : 1 (seuil de fichiers directs : 0)" in text
+    assert "Nouveau workflow hors registre : .github/workflows/hors-rejeu.yml" in text
+    assert ".github/workflows/historique.yml" not in text
+    index = subprocess.run([*cli, "--all", "--json"], cwd=root, check=True, capture_output=True,
+                           text=True, encoding="utf-8")
+    inventory = json.loads(index.stdout)["canon"]
+    assert inventory["workflows_outside_register"] == report["workflows_outside_register"]
+    assert inventory["new_workflows_outside_register"] is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="noms de fichiers réservés sur Windows")
+def test_la_cli_conserve_les_noms_git_litteraux_dans_la_tete_et_l_index(tmp_path):
+    root = _depot_temporaire(tmp_path)
+    path = root / C.CANON_PATH
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({
+        "directories": [],
+        "workflow_prefix_register": {"prefixes": [{"prefix": "ci"}], "renaming_debt": {"files": 0}},
+    }), encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "canon"], cwd=root, check=True)
+
+    workflows = root / ".github/workflows"
+    workflows.mkdir(parents=True)
+    names = ['hors"nom.yml', r"hors\nom.yml", "hors\nnom.yml", "hors\rnom.yml"]
+    for name in names:
+        (workflows / name).touch()
+    # Le premier nom est un fichier à la racine et le second ne finit pas par .yml.
+    (root / r".github\workflows\faux.yml").touch()
+    (workflows / "ignore.yml ").touch()
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-qm", "noms Git littéraux"], cwd=root, check=True)
+
+    expected = sorted(".github/workflows/" + n for n in names)
+    cli = [sys.executable, str(FLAT_DIRS / "check_flat_dirs.py"), "--json"]
+    for arg in ("HEAD^", "--all"):
+        proc = subprocess.run([*cli, arg], cwd=root, capture_output=True, check=True)
+        report = json.loads(proc.stdout)
+        assert report["canon"]["workflows_outside_register"] == expected
+        row = next(r for r in report["directories"] if r["path"] == ".github/workflows")
+        assert row["direct"] == len(names) + 1
+        if arg == "HEAD^":
+            assert report["canon"]["new_workflows_outside_register"] == expected

@@ -926,7 +926,7 @@ def test_lane_latin1_hyphenated_workspace_still_works():
 
 
 def test_lane_latin1_bare_date_still_rejected():
-    """Non-regression #12719: a bare date immediately after the workspace
+    r"""Non-regression #12719: a bare date immediately after the workspace
     must NOT be swallowed by the continuation clause. The widening does
     not touch the `(?!\d{4}-\d{2}-\d{2})` negative lookahead, but the
     test pins that down explicitly.

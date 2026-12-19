@@ -1,0 +1,14 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA
+python_sha: 264b3f305eff909e95be9b6427df04d7ed519a7d
+csharp_sha: 6163c61ebb16e42696cef8fd219b5f82d524bdfa
+content_python_sha: 43caa7b03457711e0bbb599d3a2e7fa1b16977b9cd7be36cafcc86ec2d0dd544
+content_csharp_sha: 2f518c7d4f6fb682c4206ffdc655a70c291ce8bf8a8574744063a3763677f538
+reason: 'Lecture cellule a cellule des deux carnets apres la fusion de main dans #31289.
+  Cote Python, un seul ecart depuis l''audit du 2026-12-09 : cellule 0 (markdown de
+  navigation), main a ajoute le lien [jumeau C#](...-CSharp.ipynb) ; aucune source
+  de cellule code, aucune sortie, aucun compteur d''execution ne bougent. Cote C#
+  : blob identique a l''audit du 2026-12-09 ; sa cellule 0 porte deja [version Python](...-Python.ipynb),
+  le lien ajoute par main complete la navigation croisee, il n''y a rien a porter.
+  Parite pedagogique maintenue.'
+audit_kind: manual

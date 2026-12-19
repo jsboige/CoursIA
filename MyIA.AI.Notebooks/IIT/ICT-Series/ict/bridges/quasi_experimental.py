@@ -20,7 +20,7 @@ backdoor sur la periode) et :func:`ict.causal_attribution.iv_estimate` (2SLS
 est l'implementation canonique de l'IV d'Angrist-Krueger). Les adaptateurs
 ici prennent les generateurs/estimateurs de l'organe natif et les passent
 dans l'interface analytique close-form de :mod:`ict.causal_attribution`
-pour produire un verdict tri-etat (cf. ICT-12e EVSI).
+pour produire un verdict tri-etat (cf. ICT-08e EVSI).
 
 Pourquoi ce module n'a plus de copies (issue #14051)
 -----------------------------------------------------
@@ -204,7 +204,7 @@ def adapt_iv_replay_to_iv_estimate(coef_z=1.0, n_samp=2000, n_rep=10, seed0=0):
 
     # Echantillon unique pour iv_estimate (meme seed que la premiere rep).
     # On capture l'exception NON PERTINENT : c'est le **resultat legitime**
-    # quand l'instrument est trop faible (cf. protocole ICT-12e).
+    # quand l'instrument est trop faible (cf. protocole ICT-08e).
     rs = np.random.RandomState(seed0)
     u = rs.normal(0, 1, n_samp)
     z = rs.normal(0, 1, n_samp)

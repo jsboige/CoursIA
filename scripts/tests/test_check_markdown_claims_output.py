@@ -2031,7 +2031,7 @@ class TestIndexEnumerationFilter:
 
     def test_latex_escaped_braces_are_filtered(self):
         """'\\{2,3\\}' is a LaTeX set literal: the backslashes are delimiters,
-        not content (GameTheory-15c-CSharp md[13])."""
+        not content (Coalitions-07-CSharp md[13])."""
         src = "la stabilite $\\{2,3\\}$ est satisfaite."
         pos = src.find("2,3")
         end = pos + len("2,3")
@@ -2774,6 +2774,73 @@ class TestFpFamilies24289:
         result = self._scan_tmp(tmp_path, cells)
         assert result["verdict"] == "FABRICATION_DETECTED"
         assert any(f["normalized"] == "40.0" for f in result["findings"])
+
+    # --- famille 2, suite : identifiants bibliographiques ------------------
+
+    def test_famille2_doi_identifier_not_a_measurement(self, tmp_path):
+        """FP mesure (GT-15d c.51, GT-16 c.52) : `doi:10.1016/j.geb...`
+        extrait '10.1016', un identifiant bibliographique, pas une mesure."""
+        cells = [
+            _code_cell("cite()", [_stream_output("done\n")]),
+            _md_cell(
+                "Voir l'article doi:10.1016/j.geb.2017.04.008 pour le detail."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+
+    def test_famille2_doi_like_number_in_prose_stays_detected(self, tmp_path):
+        """Faux negatif donne : '10,1016' HORS contexte DOI reste un claim
+        controle -- le filtre ne vise que l'identifiant entier."""
+        cells = [
+            _code_cell("cite()", [_stream_output("done\n")]),
+            _md_cell("Le rendement mesure vaut 10,1016 sur le corpus."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "10.1016" for f in result["findings"])
+
+    # --- famille 3, variante complement : 85 = 100 - 15,0 -----------------
+
+    def test_famille3_complement_percent_written_and_printed(self, tmp_path):
+        """FP donne (GT-20c c.14) : « 15,0 % ... 85,0 % » avec 15.0 %
+        imprime par la cellule de code -- 85 = 100 - 15,0, derivation
+        lisible dans la cellule."""
+        cells = [
+            _code_cell("count()", [_stream_output(
+                "raccourcis : 77760  (15.0 %)\n")]),
+            _md_cell(
+                "## Conclusion\n\n15,0 % des paires raccourcissent ; "
+                "85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+
+    def test_famille3_complement_without_printed_complement_stays_detected(
+            self, tmp_path):
+        """Faux negatif donne : le complement 15,0 n'est imprime nulle part
+        -- le solveur ne trouve rien, 85,0 % reste un finding."""
+        cells = [
+            _code_cell("count()", [_stream_output("autre mesure : 42\n")]),
+            _md_cell(
+                "## Conclusion\n\n15,0 % des paires raccourcissent ; "
+                "85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "85.0" for f in result["findings"])
+
+    def test_famille3_complement_not_written_in_cell_stays_detected(
+            self, tmp_path):
+        """Faux negatif donne : le complement est imprime mais la cellule ne
+        l'ecrit pas avec son % -- la derivation n'est pas montree."""
+        cells = [
+            _code_cell("count()", [_stream_output(
+                "raccourcis : 77760  (15.0 %)\n")]),
+            _md_cell("## Conclusion\n\n85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "85.0" for f in result["findings"])
 
 
 class TestFpFamilies24289Residual:

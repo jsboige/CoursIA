@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: myia-po-2028:CoursIA
+python_sha: fa5b5266264a3972f11692652e6d232277fe76e9
+csharp_sha: 8a00e9560ed1179ed88b55724738cd7df7aa6add
+content_python_sha: 0e896039d4f40d40bb1cc508f00538f1b9c0ebae7d906155a75d597dee9008ad
+content_csharp_sha: a641c0b8fe80e029074a5b2d174c8c3710a2af57f14098e3f692a1f9ce076863
+reason: 'Retrait symetrique des deux cotes, sur reserve de review sur la PR #31417
+  : les deux phrases de la note de bas de page attribuant un taux de 0,06 a Silburt
+  et al. sont retirees des cellules Bibliographie et de la puce qui y renvoyait ;
+  la phrase etait recopiee du carnet Python, deja sur main depuis la PR #30597. Markdown
+  seul, aucune cellule de code ni sortie touchee ; lecture cellule a cellule des deux
+  carnets (metadonnees, sorties, identifiants et autres cellules identiques).'
+audit_kind: manual

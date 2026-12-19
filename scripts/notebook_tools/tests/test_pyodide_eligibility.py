@@ -1,7 +1,6 @@
 """Tests for scripts/notebook_tools/pyodide_eligibility.py — critere et classification.
 
-Quatre comportements a verrouiller, chacun ne d'une correction mesuree sur le
-census initial :
+Comportements du critere d'eligibilite couverts par ces tests :
 
 1. la famille Python se lit sur ``language_info.name`` d'abord (le nom du
    ``kernelspec`` nomme un environnement, pas une langue : 94 carnets Python
@@ -13,12 +12,15 @@ census initial :
 4. la **suffisance** au bundle (#27583) : le bundle publie des fichiers et
    n'installe rien, donc une roue pure que le carnet n'installe pas lui-meme,
    un module d'une autre serie, ou une dependance absente de la distribution
-   ne sont pas fournis -- le carnet est alors refuse.
+   ne sont pas fournis -- le carnet est alors refuse ;
+5. la bibliotheque standard utilisee pour le census est celle du Python
+   indique par le lock Pyodide (#31559).
 
 Issue #27549, alignement #27583.
 """
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,8 +30,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pyodide_eligibility import (  # noqa: E402
     analyse_notebook,
     is_python_notebook,
+    main,
 )
 from pyodide_eligibility_report import sanitize_verdict  # noqa: E402
+from pyodide_target_stdlib import target_stdlib_names  # noqa: E402
 
 STDLIB = set(sys.stdlib_module_names)
 
@@ -61,6 +65,72 @@ def _write(root: Path, rel: str, nb: dict) -> Path:
 def _verdict(root: Path, rel: str, nb: dict, pyodide=None, cache=None, probe=False):
     _write(root, rel, nb)
     return analyse_notebook(root, rel, pyodide or {}, cache or {}, STDLIB, probe)
+
+
+def _census(root, notebooks, lock):
+    for nom, source in notebooks.items():
+        _write(root, f"MyIA.AI.Notebooks/Serie/{nom}.ipynb", _nb([source]))
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "MyIA.AI.Notebooks"], cwd=root, check=True)
+    out = root / "census.json"
+    args = ["--repo", str(root), "--format", "json", "--detail", "--out", str(out)]
+    if lock is not None:
+        path = root / "pyodide-lock.json"
+        path.write_text(json.dumps(lock), encoding="utf-8")
+        args.extend(["--pyodide-lock", str(path)])
+    assert main(args) == 0
+    carnets = json.loads(out.read_text(encoding="utf-8"))["carnets"]
+    return {Path(v["path"]).stem: v for v in carnets}
+
+
+class TestBibliothequeStandardCible:
+    @pytest.mark.parametrize("stdlib_hote", [
+        {"cgi", "json"},
+        {"compression", "annotationlib", "paquet_tiers"},
+    ])
+    def test_le_lock_classe_les_imports_directs_et_transitifs(
+            self, tmp_path, monkeypatch, stdlib_hote):
+        monkeypatch.setattr(sys, "stdlib_module_names", frozenset(stdlib_hote))
+        serie = tmp_path / "MyIA.AI.Notebooks" / "Serie"
+        serie.mkdir(parents=True)
+        (serie / "codec_local.py").write_text("from compression import zstd\n", encoding="utf-8")
+        verdicts = _census(tmp_path, {
+            "direct": "from compression import zstd\nimport annotationlib\nimport json",
+            "transitif": "import codec_local",
+            "absents": "import cgi\nimport paquet_tiers",
+        }, {"info": {"python": "3.14.2"}, "packages": {}})
+
+        assert verdicts["direct"]["eligible"]
+        assert verdicts["direct"]["stdlib_count"] == 3
+        assert verdicts["transitif"]["eligible"]
+        assert verdicts["transitif"]["local_count"] == 1
+        assert not verdicts["absents"]["eligible"]
+        assert verdicts["absents"]["motifs"] == ["import_absent"]
+        assert verdicts["absents"]["missing_imports"] == ["cgi", "paquet_tiers"]
+
+    @pytest.mark.parametrize("lock", [None, {"packages": {}}], ids=["sans-lock", "lock-sans-python"])
+    def test_sans_version_python_le_census_garde_la_stdlib_hote(self, tmp_path, monkeypatch, lock):
+        monkeypatch.setattr(sys, "stdlib_module_names", frozenset({"cgi"}))
+        verdicts = _census(tmp_path, {
+            "historique": "import cgi", "recent": "import compression",
+        }, lock)
+        assert verdicts["historique"]["eligible"]
+        assert verdicts["recent"]["missing_imports"] == ["compression"]
+
+    @pytest.mark.parametrize("version", ["3.14.bad", "42.0.1"])
+    def test_version_invalide_ou_inconnue_signalee_par_la_cli(self, tmp_path, capsys, version):
+        lock = tmp_path / "pyodide-lock.json"
+        lock.write_text(json.dumps({"info": {"python": version}}), encoding="utf-8")
+        with pytest.raises(SystemExit) as exc:
+            main(["--repo", str(tmp_path), "--pyodide-lock", str(lock)])
+        assert exc.value.code == 2
+        assert version in capsys.readouterr().err
+
+    @pytest.mark.skipif(sys.implementation.name != "cpython" or sys.version_info[:2] == (3, 14),
+                        reason="ce cas cible un CPython dont la stdlib n'est pas figee")
+    def test_version_cible_identique_au_cpython_hote(self):
+        version = f"{sys.version_info.major}.{sys.version_info.minor}.0"
+        assert target_stdlib_names(version) == set(sys.stdlib_module_names)
 
 
 class TestFamillePython:

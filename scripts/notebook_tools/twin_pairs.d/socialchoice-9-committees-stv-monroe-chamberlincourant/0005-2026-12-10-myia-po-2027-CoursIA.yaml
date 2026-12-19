@@ -1,0 +1,12 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: a1bd00c730242d2e146b01b4ca6d12bbe363e5d9
+csharp_sha: 7e56ddd7b2b158c09a8501b46965bfa0b7098757
+content_python_sha: 7583d559a10637e721c4fb25783b34b02fc814e55a258ae8d44a212369976895
+content_csharp_sha: a394fac7d8f03b579fae03458f76686b034d47d5a4e2f4c09d9c26b74e4446c1
+reason: 'PR 31424 a edite la cellule exercice 1 des DEUX cotes (py a81cd459 / cs cell-014)
+  : intro et item 1 reecrits pour decrire ce que fait reellement le code (eliction
+  au quota de Droop, elimination, transfert fractionnaire du surplus a l''election,
+  methode de Gregory). Contenu verifie identique des deux cotes apres normalisation
+  Stv/stv (864 vs 865 chars, un espace final).'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: cfba081fb4c76b321f11e66a50454b4997beb911
+csharp_sha: 546672828230c99e1912d346c975090f4fc20051
+content_python_sha: cc1584d12840cbe8112f79e4fec71248f113dd1d0e297d76efb5695981f40b52
+content_csharp_sha: 67e3dd9d480be27956d94d69920b6a48dc20395e138bafac0480d1cf0f9e804e
+reason: Lecture complete des deux notebooks et contrôle de leurs sorties. Le scénario
+  guidé calcule indépendamment le produit des supports alternatifs, vérifie l'antichaîne
+  des prémisses, des unions et de la mesure native, et rejette le témoin emboîté {g1}
+  / {g1,g2}; les deux versions produisent les quatre unions attendues. La tête commitée
+  inclut le carnet C# fraîchement réexécuté depuis un kernel neuf; aucune cellule
+  source n'a changé dans ce dernier commit.
+audit_kind: manual

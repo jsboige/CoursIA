@@ -1,0 +1,11 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 801321982094096612649ee7814a772c5938e0a5
+csharp_sha: 8df8363a2a23382a2c9ddb6fe42c087c7931f917
+content_python_sha: 354c262c7b762cba7a800d770f7fb62fc11e25ca1c3799dad233b4606c4f5416
+content_csharp_sha: e85cce5df63a2a0a298f8ec118a601ae2f0c6e26b2841f82af557c3e298ae3a9
+reason: 'Lecture comparee des deux carnets apres execution reelle : operations exactes
+  portees en BCL, assertions T1/Ceva, cinq pseudo-restes, initials, verification Groebner
+  saturee et temoin negatif. Les tie-breaks Chou peuvent changer les expressions de
+  chaine sans changer le verdict verifie.'
+audit_kind: manual

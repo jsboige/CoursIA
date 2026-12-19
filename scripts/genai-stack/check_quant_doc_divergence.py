@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -77,6 +78,13 @@ class Loader:
         self.repo = repo
         self.as_of = as_of
 
+    def _git_paths(self, *args: str) -> list[str]:
+        """Lit des chemins Git délimités par NUL, sans traduction des retours ligne."""
+        proc = subprocess.run(
+            ["git", "-C", str(self.repo), *args], capture_output=True,
+        )
+        return [os.fsdecode(path) for path in proc.stdout.split(b"\0") if path]
+
     def read(self, relpath: str) -> str | None:
         if self.as_of:
             proc = subprocess.run(
@@ -94,15 +102,8 @@ class Loader:
 
     def list_service_dirs(self) -> list[str]:
         if self.as_of:
-            proc = subprocess.run(
-                ["git", "-C", str(self.repo), "ls-tree", "-d", "--name-only",
-                 f"{self.as_of}:{SERVICES_PATH}"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
-            return sorted(p.strip() for p in proc.stdout.splitlines() if p.strip())
+            return sorted(self._git_paths(
+                "ls-tree", "-d", "--name-only", "-z", f"{self.as_of}:{SERVICES_PATH}"))
         base = self.repo / SERVICES_PATH
         if not base.is_dir():
             return []
@@ -113,15 +114,8 @@ class Loader:
         « mentionne » (`resolve_service`)."""
         rel = f"{SERVICES_PATH}/{owner}"
         if self.as_of:
-            proc = subprocess.run(
-                ["git", "-C", str(self.repo), "ls-tree", "-d", "--name-only",
-                 f"{self.as_of}:{rel}"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
-            return sorted(p.strip() for p in proc.stdout.splitlines() if p.strip())
+            return sorted(self._git_paths(
+                "ls-tree", "-d", "--name-only", "-z", f"{self.as_of}:{rel}"))
         base = self.repo / rel
         if not base.is_dir():
             return []
@@ -154,19 +148,24 @@ class Loader:
     def grep_services(self, pattern: str) -> list[str]:
         """Chemins (relatifs au dépôt) où `pattern` apparaît sous `services/`."""
         if self.as_of:
-            proc = subprocess.run(
-                ["git", "-C", str(self.repo), "grep", "-l", "-i", "-E", pattern,
-                 self.as_of, "--", SERVICES_PATH],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
+            # L'ERE de `git grep` est lue octet par octet sur certaines builds
+            # (Git for Windows 2.50) : `\b` n'y borne jamais une lettre non ASCII,
+            # et `\bcafé\b` ne trouve rien là où `re` le trouve dans l'arbre.
+            # `git grep` ne sert donc qu'à lister les candidats, sans les `\b` ;
+            # chaque candidat est confirmé par la même expression que l'arbre.
+            rx = re.compile(pattern, re.IGNORECASE)
+            paths = self._git_paths("grep", "-l", "-z", "-i", "-E",
+                                    pattern.replace(r"\b", ""),
+                                    self.as_of, "--", SERVICES_PATH)
             out = []
-            for line in proc.stdout.splitlines():
-                _, _, path = line.partition(":")
-                if path:
-                    out.append(path)
+            prefix = f"{self.as_of}:"
+            for line in paths:
+                rel = line[len(prefix):] if line.startswith(prefix) else ""
+                if not rel:
+                    continue
+                text = self.read(rel)
+                if text is not None and rx.search(text):
+                    out.append(rel)
             return sorted(set(out))
         hits = []
         base = self.repo / SERVICES_PATH
@@ -192,7 +191,7 @@ class Loader:
             except OSError:
                 continue
             if rx.search(text):
-                hits.append(str(path.relative_to(self.repo)).replace("\\", "/"))
+                hits.append(path.relative_to(self.repo).as_posix())
         return sorted(hits)
 
 
@@ -453,8 +452,13 @@ def main(argv: list[str] | None = None) -> int:
     failing = [f for f in findings if f["verdict"] in FAILING]
 
     if args.json:
-        print(json.dumps({"findings": findings, "failing": len(failing)}, indent=2,
-                         ensure_ascii=False))
+        result = {"findings": findings, "failing": len(failing)}
+        rendered = json.dumps(result, indent=2, ensure_ascii=False)
+        try:
+            rendered.encode(sys.stdout.encoding or "utf-8")
+        except UnicodeEncodeError:
+            rendered = json.dumps(result, indent=2, ensure_ascii=True)
+        print(rendered)
     elif not args.quiet:
         width = max(len(f["service"]) for f in findings) if findings else 10
         for f in findings:

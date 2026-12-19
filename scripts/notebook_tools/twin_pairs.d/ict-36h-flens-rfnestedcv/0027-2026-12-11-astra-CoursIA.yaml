@@ -1,0 +1,17 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 4f5359715c1c4aa5f2c4480c813dbe58fe1c79e6
+csharp_sha: 82659993e0e114b88b0d3bc99d10de826703da84
+content_python_sha: e49be34ec548d469c9be24696768c7a4a65f8652b9dd11b28e60abf11a2d00f0
+content_csharp_sha: 807fb9f73ff3aaac2127a98aae437817ffc33375c8f33e5f0d3ed515c2b8edb8
+reason: 'Les cellules Markdown 39 et 40 du Python s’appuient sur ses sorties Q1 à
+  Q4. Avec 200 permutations, le score observé de 0,752 dépasse le maximum de 0,597
+  et atteint le plancher de p (1/201). Les biais moyens sont +0,002 et −0,008, la
+  fuite de groupe vaut +0,084 et le témoin à η = 0 vaut 0,483 (p = 0,716). Le C# conserve
+  sa propre expérience et ses tables de confrontation : score observé de 0,744 en
+  Q1, biais de −0,009 et −0,003, fuite de +0,136, témoin de 0,509 (p = 0,393). Le
+  seuil de puissance est franchi à η = 0,02 en Python et à 0,04 en C#. Les deux variantes
+  gardent les mêmes protocoles de validation malgré ces écarts déjà documentés. Le
+  code, les sorties et les métadonnées des deux carnets sont identiques à la base
+  de #31490.'
+audit_kind: manual

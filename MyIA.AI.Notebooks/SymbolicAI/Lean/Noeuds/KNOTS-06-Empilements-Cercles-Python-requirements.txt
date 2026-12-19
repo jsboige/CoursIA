@@ -8,12 +8,16 @@
 # decomposition de l'ecart, qui mobilisent les tableaux complexes de numpy.
 # Le trace passe par matplotlib.
 #
-# Borne de numpy alignee sur l'image d'apprentissage (#29054) : numpy>=1.24,<2.0.
+# Borne de numpy : numpy>=1.24, sans borne superieure.
+# La borne haute <2.0 datait de l'image d'apprentissage (#29054) ; ce n'etait
+# pas une dependance reelle de l'API, et l'execution enregistree dans le
+# carnet (numpy 2.5.2, Python 3.13.16) violait deja ce contrat.
 # Le carnet n'emploie de numpy que des API presentes en 1.x et inchangees en
-# 2.x (tableaux complexes, solveur lineaire, log-log).
+# 2.x (tableaux complexes, solveur lineaire, log-log) : aucune des API
+# retirees en numpy 2.0 n'y est utilisee.
 #
 # Les versions de l'execution enregistree dans le carnet (matplotlib, numpy)
 # sont imprimees par la cellule 1 ; la version Python figure dans language_info.
 
 matplotlib>=3.8
-numpy>=1.24,<2.0
+numpy>=1.24

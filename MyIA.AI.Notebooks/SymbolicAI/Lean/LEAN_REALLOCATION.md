@@ -177,8 +177,8 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `Geometry/Geometry-01-From-Figure-To-Equation.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 01 — De la figure à l'équation | `geometry_lean` | 13 | — |
-| `Geometry/Geometry-02-From-Equation-To-Proof.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 02 — Prouver par l'algèbre | `geometry_lean` | 11 | #29467 |
+| `Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 01 — De la figure à l'équation | `geometry_lean` | 13 | — |
+| `Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 02 — Prouver par l'algèbre | `geometry_lean` | 11 | #29467 |
 | `Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 02b — Saturation et Nullstellensatz : l'opération derrière l'astuce | `geometry_lean` (dir.) | 6 | — |
 | `Geometry/Geometry-03-Wu-Method-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 03 — La méthode de Wu | `geometry_lean` | 17 | #29192 |
 | `Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 03b — Décomposition de Ritt et composantes dégénérées | `geometry_lean` | 13 | — |

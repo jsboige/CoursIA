@@ -16,6 +16,10 @@
 # Result: a fresh checkout with --recurse-submodules + .NET SDK can run every
 # SMT/Z3-Linq2Z3 notebook self-contained (no publish account, offline-friendly).
 #
+# Dual-TFM (CoursIA #32168): .deploy/ root = net10.0 wrapper (the .NET 10
+# notebooks) + .deploy/net8.0/ = net8.0 wrapper variant consumed by the
+# net9.0 family (MyIA.AI.Shared csproj HintPath and its dependents).
+#
 # Decision: ai-01 [DECISION COORD] 2026-06-13, option (b) refined.
 # See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb (cell 1)
 
@@ -61,17 +65,22 @@ if (-not $dotnet) {
 }
 
 # --- idempotency check -----------------------------------------------------------------
-# .deploy/ is complete when all 4 required DLLs are present.
+# .deploy/ is complete when all 4 required root DLLs AND the nested net8.0
+# wrapper variant are present (dual-TFM, CoursIA #32168: root = net10.0 for the
+# .NET 10 notebooks, net8.0/ = net8.0 variant for the net9.0 MyIA.AI.Shared
+# family -- a root net10.0 DLL raises CS1705 on a net9.0 consumer).
 $requiredDlls = @("Z3.Linq.dll", "Microsoft.Z3.dll", "libz3.dll", "ExpressionUtils.dll")
+$requiredNested = @("net8.0\Z3.Linq.dll")
 $complete = $false
 if ((Test-Path $deployDir) -and -not $Force) {
     $missing = $requiredDlls | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
-    if (-not $missing) {
+    $missingNested = $requiredNested | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
+    if (-not $missing -and -not $missingNested) {
         $complete = $true
     }
 }
 if ($complete) {
-    Write-Host ".deploy/ already complete (4 DLLs present). Use -Force to rebuild." -ForegroundColor Green
+    Write-Host ".deploy/ already complete (4 root DLLs + net8.0 variant present). Use -Force to rebuild." -ForegroundColor Green
     exit 0
 }
 
@@ -86,10 +95,17 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$buildOut = Join-Path $submodule "solutions\Z3.Linq\bin\$Configuration\net8.0"
-$builtWrapper = Join-Path $buildOut "Z3.Linq.dll"
+# Dual-TFM (#32168) : le csproj du fork est multi-cible (net8.0;net10.0) ;
+# les DEUX sorties sont consommees -- root = net10.0, net8.0/ = net8.0.
+$buildOutNet10 = Join-Path $submodule "solutions\Z3.Linq\bin\$Configuration\net10.0"
+$buildOutNet8 = Join-Path $submodule "solutions\Z3.Linq\bin\$Configuration\net8.0"
+$builtWrapper = Join-Path $buildOutNet10 "Z3.Linq.dll"
 if (-not (Test-Path $builtWrapper)) {
-    Write-Host "ERROR: build succeeded but Z3.Linq.dll not found at $builtOut" -ForegroundColor Red
+    Write-Host "ERROR: build succeeded but Z3.Linq.dll (net10.0) not found at $buildOutNet10" -ForegroundColor Red
+    exit 1
+}
+if (-not (Test-Path (Join-Path $buildOutNet8 "Z3.Linq.dll"))) {
+    Write-Host "ERROR: build succeeded but Z3.Linq.dll (net8.0) not found at $buildOutNet8" -ForegroundColor Red
     exit 1
 }
 
@@ -106,9 +122,14 @@ if ($bytes -notmatch "CollectionHandling") {
 if (Test-Path $deployDir) { Remove-Item -Recurse -Force $deployDir }
 New-Item -ItemType Directory -Path $deployDir -Force | Out-Null
 
-# 1. wrapper + native solver from the local build output
-Copy-Item (Join-Path $buildOut "Z3.Linq.dll") $deployDir -Force
-Copy-Item (Join-Path $buildOut "libz3.dll") $deployDir -Force
+# 1. wrapper + native solver from the local build output.
+#    Dual-TFM (#32168) : root = net10.0 (famille notebooks .NET 10),
+#    net8.0/ = variante net8.0 (famille net9.0 : MyIA.AI.Shared et ses
+#    consommateurs -- la racine net10.0 levere CS1705 sur ces consommateurs).
+New-Item -ItemType Directory -Path (Join-Path $deployDir "net8.0") -Force | Out-Null
+Copy-Item (Join-Path $buildOutNet10 "Z3.Linq.dll") $deployDir -Force
+Copy-Item (Join-Path $buildOutNet8 "Z3.Linq.dll") (Join-Path $deployDir "net8.0") -Force
+Copy-Item (Join-Path $buildOutNet8 "libz3.dll") $deployDir -Force
 
 # 2. managed dependencies from the NuGet package cache.
 #    Microsoft.Z3 + MiaPlaza.ExpressionUtils are netstandard2.0; dotnet build of a
@@ -142,9 +163,10 @@ Get-ChildItem $deployDir -Filter "*.dll" | ForEach-Object {
 }
 
 $missing = $requiredDlls | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
-if ($missing) {
+$missingNested = $requiredNested | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
+if ($missing -or $missingNested) {
     Write-Host ""
-    Write-Host "FAILED: missing DLLs: $($missing -join ', ')" -ForegroundColor Red
+    Write-Host "FAILED: missing DLLs: $(@($missing) + @($missingNested) -join ', ')" -ForegroundColor Red
     exit 1
 }
 

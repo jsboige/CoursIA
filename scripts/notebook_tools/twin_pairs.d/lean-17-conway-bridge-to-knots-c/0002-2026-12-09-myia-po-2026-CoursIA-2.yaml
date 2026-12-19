@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA-2
+python_sha: a4574c492bda52f1200df26adf341c3710f99e50
+csharp_sha: a80b483eb131d88a2776cbb07fdf28e55ca0e584
+content_python_sha: 0c08f7c9bd4aa380e7e39ea8ae87ec6e38158d0b98e8930c59318c6f0420c32d
+content_csharp_sha: 1494e597a5035ee2787093bee4f609bf4db19ee97b4d94ddbdeafca3f3fe1e18
+reason: 'Audit firsthand apres execution des deux cotes et commit : 13 cellules C#
+  (6 code) contre 14 Python (6 code) ; mesures Life recalculees et assertees, sections
+  de mutation et faits cites confrontes. Parite semantic verifiee, representations
+  et sorties specifiques au langage.'
+audit_kind: manual

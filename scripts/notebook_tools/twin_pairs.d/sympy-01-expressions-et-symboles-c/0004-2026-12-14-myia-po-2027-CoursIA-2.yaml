@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2027:CoursIA-2
+python_sha: f998985785225065099e15ec887aec94e5810b3a
+csharp_sha: 5d40ec70db340be80fcc4f3c10bce9b6c719e40f
+content_python_sha: 0a1ee8f3e0afb939e9b1038eff565f2a7169c72f6618adadee16130550631c61
+content_csharp_sha: c0de0b82313fc7919b10ea9f31d2f410f1dbf47ce95a3b910d162840cd3594a1
+reason: 'relecture markdown-only des deux jumeaux : 1 ligne par cote (cellule ''Carnet
+  disponible''), stale-claim c36 corrige symetriquement (etapes du plan desormais
+  toutes ecrites) ; code et sorties inchanges'
+audit_kind: manual

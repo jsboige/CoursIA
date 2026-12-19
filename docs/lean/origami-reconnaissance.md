@@ -126,7 +126,7 @@ Verdict SOTA pour Pli 2 : **`RECOVERABLE-MACHINE`** (po-2023 ou po-2024 GPU/CPU 
 
 ## 5. Pli 3 — Usages (à déplier)
 
-À déplier au Pli 3 si Pli 2 réussit : carnets pédagogiques qui consomment les fermetures vérifiées. Sources canoniques ICT-series pour les ponts (analogie avec `ICT-17b-Grokking-CompressionProgress.ipynb` qui consomme la compression tierce).
+À déplier au Pli 3 si Pli 2 réussit : carnets pédagogiques qui consomment les fermetures vérifiées. Sources canoniques ICT-series pour les ponts (analogie avec `ICT-13b-Grokking-CompressionProgress-Python.ipynb` qui consomme la compression tierce).
 
 ## 6. Bibliographie
 

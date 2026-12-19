@@ -193,4 +193,4 @@ contre l'inflation à l'or seul et ajoute XLP comme actif défensif.
 
 - Ray Dalio: "Principles" (chapitre sur l'All-Weather)
 - Bridgewater Associates: "The All Weather Story"
-- Notebook : [QC-Py-08-Multi-Asset-Strategies.ipynb](../../Python/QC-Py-08-Multi-Asset-Strategies.ipynb)
+- Notebook : [QC-Py-08-Multi-Asset-Strategies-Python.ipynb](../../Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb)

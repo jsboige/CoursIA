@@ -20,7 +20,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| — | [Capability-Plan-Data-Separation](Capability-Plan-Data-Separation.ipynb) | La séparation plan/données et les étiquettes de provenance `USER`/`DATA` rendent l'injection structurellement impossible : banc de 40 scénarios (20 tâches légitimes + 20 injections indirectes déguisées) opposant trois agents — ReAct sans filtre, ReAct + filtre d'allowlist, agent par capacités — sur un modèle local 7B, avec la chaîne de provenance qui rend un refus auditable et la contrepartie mesurée au taux de tâche (18 % contre 72 %). Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
+| — | [Capability-Plan-Data-Separation-Python](Capability-Plan-Data-Separation-Python.ipynb) | La séparation plan/données et les étiquettes de provenance `USER`/`DATA` rendent l'injection structurellement impossible : banc de 40 scénarios (20 tâches légitimes + 20 injections indirectes déguisées) opposant trois agents — ReAct sans filtre, ReAct + filtre d'allowlist, agent par capacités — sur un modèle local 7B, avec la chaîne de provenance qui rend un refus auditable et la contrepartie mesurée au taux de tâche (18 % contre 72 %). Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
 
 ## Approfondissements (Découverte)
 

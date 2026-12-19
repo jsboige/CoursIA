@@ -41,9 +41,9 @@ AFFECTED = [
         "delete",
         None,
     ),
-    # 2. QC-Py-12-Backtesting-Analysis: Exercice 2 has no stub. Replace day-of-week solution with stub.
+    # 2. QC-Py-12-Backtesting-Analysis-Python: Exercice 2 has no stub. Replace day-of-week solution with stub.
     (
-        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-12-Backtesting-Analysis.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-12-Backtesting-Analysis-Python.ipynb",
         50,
         "stub",
         "# --- TODO etudiant : analyse temporelle des returns par jour de semaine et par mois ---\n"
@@ -59,9 +59,9 @@ AFFECTED = [
         "#   4. Imprimer 'Returns par jour de semaine :' puis le DataFrame agrege\n"
         "pass  # TODO etudiant\n",
     ),
-    # 3. QC-Py-13-Alpha-Models: Exercice 2 has no stub. Replace AdvancedSymbolData template with stub.
+    # 3. QC-Py-13-Alpha-Models-Python: Exercice 2 has no stub. Replace AdvancedSymbolData template with stub.
     (
-        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-13-Alpha-Models.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-13-Alpha-Models-Python.ipynb",
         36,
         "stub",
         "# --- TODO etudiant : template SymbolData avance (multi-indicateurs) ---\n"

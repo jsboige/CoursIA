@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2025:CoursIA
+python_sha: 95bf5eb4082560b586f6d5205d13ee6d021f9378
+csharp_sha: 16227ae18d9a0fea6f0f6c578f6590df854ca92b
+content_python_sha: e3228fbaebbff350cacb5c7c813bd55bf9e9d03b391435618ba9727275e1652e
+content_csharp_sha: 2ec0413e249d700a04a49bf748be6d5dea0f05f77fd4e965322cde72aee82ede
+reason: 'Lecture des sorties et des cellules de verification des deux jumeaux : FP=0
+  etablit la consistance sur les exemples, non une validite generale ; la correction
+  Python aligne R1 sur le run affiche. Les regles et sorties C# correspondent a un
+  autre run et ne sont pas remplacees.'
+audit_kind: manual

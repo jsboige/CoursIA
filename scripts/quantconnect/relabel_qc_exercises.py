@@ -19,25 +19,25 @@ REPO = Path(__file__).resolve().parent.parent.parent
 
 # Only truly scrambled notebooks (excluding per-section duplicates [1,1,2,2,3,3])
 RELABEL_MAP = {
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28-Market-Regime-Detection.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28-Market-Regime-Detection-Python.ipynb": [
         (7, 3, 1), (11, 1, 3), (16, 3, 4), (24, 2, 5), (32, 1, 6),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb": [
         (6, 2, 1), (8, 1, 2), (14, 2, 4),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb": [
         (14, 3, 1), (17, 1, 2),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb": [
         (5, 2, 1), (8, 3, 2), (10, 1, 3),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb": [
         (6, 2, 1), (8, 1, 2),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-10-RL-DQN-Trading.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb": [
         (10, 3, 2), (12, 2, 3),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb": [
         (2, 2, 1), (4, 1, 2),
     ],
 }

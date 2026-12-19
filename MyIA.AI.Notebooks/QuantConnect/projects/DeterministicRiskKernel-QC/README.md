@@ -1,6 +1,6 @@
 # DeterministicRiskKernel-QC — le noyau de risque de Steward dans LEAN
 
-Portage LEAN du noyau de risque déterministe décrit par Feng et al. (*Governed Self-Evolution for Autonomous Investing*, arXiv:2610.30557, section 5.5, table 11). C'est l'étape 2 de l'issue #24698. L'étape 1 est le carnet `QuantConnect/Python/QC-Py-45-Noyau-Risque-Deterministe.ipynb` (PR #24728), qui mesure ce noyau avec un moteur vectorisé sur les données yfinance.
+Portage LEAN du noyau de risque déterministe décrit par Feng et al. (*Governed Self-Evolution for Autonomous Investing*, arXiv:2610.30557, section 5.5, table 11). C'est l'étape 2 de l'issue #24698. L'étape 1 est le carnet `QuantConnect/Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb` (PR #24728), qui mesure ce noyau avec un moteur vectorisé sur les données yfinance.
 
 Ce projet sert de **vérification indépendante** du carnet, sur son chemin momentum puis sur son ablation à 50 graines d'entrées aléatoires, qui porte le verdict. Le carnet et l'algorithme partagent les règles, mais ni les données, ni le moteur d'exécution : ici, ce sont les données QuantConnect et le modèle d'exécution de LEAN.
 

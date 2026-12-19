@@ -149,3 +149,83 @@ def test_sync_check_unreachable_vault_exit0(capsys, hermetic):
     assert rc == 0
     out = capsys.readouterr().out
     assert "UNKNOWN" in out and "non compare" in out
+
+
+# --------------------------------------------------------------------------- #
+# master.env ABSENT : le coffre MyIA-Keys tient la reference (#17558 phase 6)
+# --------------------------------------------------------------------------- #
+# Topologie ciblee par le mandat user : « le coffre a vocation a devenir le
+# master principal qui fait foi ». Dans cette topologie master.env a disparu,
+# et l'organe NE POUVAIT rien mesurer : il sortait sur « not found » avant
+# d'atteindre la comparaison de la phase 4 -- precisement sur les machines
+# qui ont acheve la migration. Les tests ci-dessous prouvent que --check
+# mesure desormais, et que le coffre n'est JAMAIS ecrit.
+
+@pytest.fixture()
+def hermetic_no_master(tmp_path, monkeypatch, mod):
+    """master.env ABSENT + une cible .env ; rend (run, set_target)."""
+    master = tmp_path / "master.env"          # jamais cree
+    target = tmp_path / "svc" / ".env"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("OPENAI_API_KEY=vault_value\n", encoding="utf-8")
+    monkeypatch.setattr(mod, "MASTER_ENV", master)
+    monkeypatch.setattr(mod, "TARGET_ENVS", [target])
+
+    def run(entries, reachable=True, strict=False, target_value=None):
+        if target_value is not None:
+            target.write_text(f"OPENAI_API_KEY={target_value}\n",
+                              encoding="utf-8")
+        fake = _FakeVault(entries, reachable)
+        monkeypatch.setitem(sys.modules, "agent_keyring", fake)
+        return mod.sync(check_only=True, strict=strict)
+
+    return run
+
+
+def test_check_without_master_uses_vault_as_reference(capsys, hermetic_no_master):
+    rc = hermetic_no_master({"OPENAI_API_KEY": "vault_value"})
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "reference = coffre MyIA-Keys" in out
+    assert "master.env" in out
+
+
+def test_check_without_master_names_diverging_key_without_value(capsys,
+                                                               hermetic_no_master):
+    rc = hermetic_no_master({"OPENAI_API_KEY": "vault_value"},
+                            target_value="consumer_value")
+    assert rc == 1
+    out = capsys.readouterr().out
+    assert "OPENAI_API_KEY" in out and "DIVERGE" in out
+    # aucune valeur du coffre ni du consommateur ne sort
+    assert "vault_value" not in out and "consumer_value" not in out
+
+
+def test_check_without_master_and_unreachable_vault_fails_closed(capsys,
+                                                                 hermetic_no_master):
+    rc = hermetic_no_master({}, reachable=False)
+    assert rc == 1
+    out = capsys.readouterr().out
+    assert "UNKNOWN" in out and "doctor" in out
+
+
+def test_check_without_master_strict_names_declared_secret_absent_from_vault(capsys,
+                                                                             hermetic_no_master):
+    # le coffre ne porte pas OPENAI_API_KEY -> la cle declaree manque
+    rc = hermetic_no_master({}, strict=True)
+    assert rc == 1
+    out = capsys.readouterr().out
+    assert "OPENAI_API_KEY" in out
+
+
+def test_render_envs_stays_read_only_on_the_vault():
+    """Le coffre reste une source LECTURE SEULE pour render_envs.
+
+    Garde de source : render_envs n'appelle AUCUN ecrivain du coffre
+    (``set`` / ``cmd_set``) -- le coffre est un magasin a ecrivain unique
+    (#17558 phase 3), l'organe ne fait que lire.
+    """
+    src = ORGANE.read_text(encoding="utf-8")
+    assert "agent_keyring.set" not in src
+    assert "cmd_set" not in src
+    assert "agent_keyring.cmd_" not in src

@@ -1,0 +1,8 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 5098eeae88798cbc5dcccf1ab66e6e4d80725756
+csharp_sha: d1772f23be9bd45992bc6e20929cc818ae8ed2a0
+content_python_sha: 48224501595b0e4b5565e02ead86b340200fc42c533f702261a6e3cb4cdcc442
+content_csharp_sha: 10bef9e2d9344bb5f009d39b62dbb1a4d65607623c6cca0a9feb5a48cc8c4d29
+reason: 'Correction Markdown de quatre lectures ASP et dialectiques dans Tweety-06 : définition des answer sets par le réduit de Gelfond–Lifschitz, dérivation de l’unicité de Suspects, et score dialectique −2.0. Reprise des sources corrigées de la réserve 84e36a9 sur l’arbre main 1d38db5 ; aucune cellule de code, sortie, execution_count ou métadonnée modifiée.'
+audit_kind: manual

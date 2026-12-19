@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/debt_ledger_reduce.py",
+  "lines": 483,
+  "note": "Module NEUF de #26364 (T7) : la couche de DECISION de la REDUCTION du registre, extraite de `scripts/coordination/debt_ledger.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees une par une dans `scripts/tests/test_debt_ledger_reduce.py`. Il porte son propre plafond (483 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele debt_ledger_publish #26364, meme tranche). Un organe propose, il ne fait pas autorite : ce module ne LIT aucun etat (ni disque, ni reseau, ni horloge) et n'ecrit rien ; `debt_ledger.reduce_ledger` reste le seul point d'entree, et le seul a parler a l'horloge, a la LECTURE (export, baseline, checkpoint) et au MODELE (lignes fusionnees, resume, texte de statut)."
+}

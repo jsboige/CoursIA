@@ -10,12 +10,12 @@
 
 La série couvre la théorie de la décision avec Infer.NET :
 
-- **DecInfer-01-Utility-Foundations** — fondements de l'utilité, rationalité, axiomes von Neumann–Morgenstern.
-- **DecInfer-02-Utility-Money** — utilité de la richesse, aversion au risque, fonction d'utilité CRRA.
-- **DecInfer-03-Multi-Attribute** — utilité multi-attributs, pondération, trade-offs.
-- **DecInfer-04-Decision-Networks** — réseaux de décision (influence diagrams), valeur de l'information structurelle.
-- **DecInfer-05-Value-Information** — valeur espérée de l'information (EVPI/EVSI), Infer.NET inference.
-- **DecInfer-06-Expert-Systems** — systèmes experts probabilistes, règles bayésiennes.
+- **DecInfer-01-Utility-Foundations-CSharp** — fondements de l'utilité, rationalité, axiomes von Neumann–Morgenstern.
+- **DecInfer-02-Utility-Money-CSharp** — utilité de la richesse, aversion au risque, fonction d'utilité CRRA.
+- **DecInfer-03-Multi-Attribute-CSharp** — utilité multi-attributs, pondération, trade-offs.
+- **DecInfer-04-Decision-Networks-CSharp** — réseaux de décision (influence diagrams), valeur de l'information structurelle.
+- **DecInfer-05-Value-Information-CSharp** — valeur espérée de l'information (EVPI/EVSI), Infer.NET inference.
+- **DecInfer-06-Expert-Systems-CSharp** — systèmes experts probabilistes, règles bayésiennes.
 - **DecInfer-07-Sequential** — décision séquentielle, équations de Bellman, horizon fini.
 - **DecInfer-08-Thompson-Sampling** — échantillonnage de Thompson, compromis exploration/exploitation.
 
@@ -26,12 +26,12 @@ La série couvre la théorie de la décision avec Infer.NET :
 ```bash
 # Depuis la racine du dépôt :
 python scripts/translation/extract_cells_to_csv.py \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb \
-    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb \
+    MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb \
     MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb \
     MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb \
     -o translations/probas-decinfer/probas_decinfer.csv \
@@ -58,6 +58,6 @@ DecInfer est une série .NET (Infer.NET probabilistic programming) sans labs age
 
 ## Hors scope
 
-- `DecInfer-01b-Lean-ExpectedUtility.ipynb`, `DecInfer-01c-Lean-Coherence.ipynb`, `DecInfer-07b-Lean-Gittins.ipynb` — notebooks **Lean 4** exclus (EPIC #4980, sibling-pair FR-first, piste i18n distincte gérée par po-2026). Convention cohérente avec `probas_infer.csv` / `probas_pymc.csv` (aucun notebook Lean en CSV).
+- `DecInfer-01b-ExpectedUtility-Lean.ipynb`, `DecInfer-01c-Coherence-Lean.ipynb`, `DecInfer-07b-Gittins-Lean.ipynb` — notebooks **Lean 4** exclus (EPIC #4980, sibling-pair FR-first, piste i18n distincte gérée par po-2026). Convention cohérente avec `probas_infer.csv` / `probas_pymc.csv` (aucun notebook Lean en CSV).
 - `Probas/DecisionTheory/PyMC/` (DecPyMC-01..07) — série Python PyMC, owner po-2025 (cf owner-lock `Probas-DecPyMC`). Non incluse ici.
 - `Probas/Causalite/` — série causale Python standalone, non encore seedée.

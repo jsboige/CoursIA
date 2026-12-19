@@ -27,7 +27,7 @@ Trois faits sont mesures sur l'organe, pas supposes :
    nomme et non par la lecture de la prose du module ; ce que ce predicat ne
    voit pas est publie plus bas.
 2. **La correspondance regle -> methode est conventionnelle** (``_<regle>``) :
-   les 25 noms de ``RULE_ORDER`` ont leur methode, aucune table ecrite a la main
+   chaque nom de ``RULE_ORDER`` a sa methode, aucune table ecrite a la main
    ne peut deriver du code.
 3. **L'enumeration se lit dans la cloture d'appels**, pas dans la seule methode
    d'entree : ``_naked_triple`` delegue a ``_naked_tuple``, ``_swordfish`` a

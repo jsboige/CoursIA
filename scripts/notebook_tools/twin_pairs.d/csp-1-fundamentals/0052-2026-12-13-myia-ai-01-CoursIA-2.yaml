@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-ai-01:CoursIA-2
+python_sha: 8b4f08154d5f58b35c4698678e1c80bbb365c5dc
+csharp_sha: 1fba83c249832dda132a7a56a5d905d769377769
+content_python_sha: e7e5867662cfce86e5fe4e328f5c50c454dd588d3dda53393dc85a6eb705ac91
+content_csharp_sha: 01592135a16f9d4f9de27073536e720bf34774abb0486d426381b413d4fbde98
+reason: 'Edition unilaterale cote C# (fournee 2 des 3 de #30891) : section 5ter rupture
+  de symetrie de valeurs, renvoi Z3-10-Cryptarithmetic-CSharp en section 3, rappel
+  de la section exercee dans les trois enonces, lignes correspondantes aux tableaux
+  recapitulatifs. Re-execution complete 24 cellules de code 0 erreur, noyau .net-csharp.'
+audit_kind: manual

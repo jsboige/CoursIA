@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "methode": "Deliberation immuable; redeploiement du bytecode avec quorum modifie",
+  "passes": [
+    {
+      "passe": 1,
+      "quorum_initial": 2,
+      "amendement": {
+        "intitule": "Porter le quorum de 2 a 3 pour la prochaine seance",
+        "votes": {
+          "Alice": true,
+          "Bob": true,
+          "Carole": false
+        },
+        "issue": {
+          "pid": 0,
+          "intitule": "Porter le quorum de 2 a 3 pour la prochaine seance",
+          "pour": 2,
+          "contre": 1,
+          "etat": "Adoptee"
+        }
+      },
+      "decision_ulterieure": {
+        "intitule": "Exclure Carole du registre",
+        "votes_identiques_dans_les_deux_branches": true,
+        "controle": {
+          "quorum": 2,
+          "issue": {
+            "pid": 0,
+            "intitule": "Exclure Carole du registre",
+            "pour": 2,
+            "contre": 1,
+            "etat": "Adoptee"
+          },
+          "votes": {
+            "Alice": true,
+            "Bob": true,
+            "Carole": false
+          }
+        },
+        "regle_modifiee": {
+          "quorum": 3,
+          "issue": {
+            "pid": 0,
+            "intitule": "Exclure Carole du registre",
+            "pour": 2,
+            "contre": 1,
+            "etat": "Rejetee"
+          },
+          "votes": {
+            "Alice": true,
+            "Bob": true,
+            "Carole": false
+          }
+        }
+      },
+      "empreinte_controle": "7566771a24b87df9",
+      "empreinte_regle_modifiee": "a6a8eca5a925caab",
+      "empreinte_trajectoire": "06ee4db01324b3b6",
+      "trace": [
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 2,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Porter le quorum de 2 a 3 pour la prochaine seance"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 3,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 4,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 5,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 20,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Adoptee (2/1)"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 22,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Exclure Carole du registre"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 23,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 24,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 25,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 40,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Adoptee (2/1)"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 22,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Exclure Carole du registre"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 23,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 24,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 25,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 40,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Rejetee (2/1)"
+        }
+      ]
+    },
+    {
+      "passe": 2,
+      "quorum_initial": 2,
+      "amendement": {
+        "intitule": "Porter le quorum de 2 a 3 pour la prochaine seance",
+        "votes": {
+          "Alice": true,
+          "Bob": true,
+          "Carole": false
+        },
+        "issue": {
+          "pid": 0,
+          "intitule": "Porter le quorum de 2 a 3 pour la prochaine seance",
+          "pour": 2,
+          "contre": 1,
+          "etat": "Adoptee"
+        }
+      },
+      "decision_ulterieure": {
+        "intitule": "Exclure Carole du registre",
+        "votes_identiques_dans_les_deux_branches": true,
+        "controle": {
+          "quorum": 2,
+          "issue": {
+            "pid": 0,
+            "intitule": "Exclure Carole du registre",
+            "pour": 2,
+            "contre": 1,
+            "etat": "Adoptee"
+          },
+          "votes": {
+            "Alice": true,
+            "Bob": true,
+            "Carole": false
+          }
+        },
+        "regle_modifiee": {
+          "quorum": 3,
+          "issue": {
+            "pid": 0,
+            "intitule": "Exclure Carole du registre",
+            "pour": 2,
+            "contre": 1,
+            "etat": "Rejetee"
+          },
+          "votes": {
+            "Alice": true,
+            "Bob": true,
+            "Carole": false
+          }
+        }
+      },
+      "empreinte_controle": "7566771a24b87df9",
+      "empreinte_regle_modifiee": "a6a8eca5a925caab",
+      "empreinte_trajectoire": "06ee4db01324b3b6",
+      "trace": [
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 2,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Porter le quorum de 2 a 3 pour la prochaine seance"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 3,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 4,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 5,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "coalition_et_amendement",
+          "bloc": 20,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Adoptee (2/1)"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 22,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Exclure Carole du registre"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 23,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 24,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 25,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "decision_controle_quorum_2",
+          "bloc": 40,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Adoptee (2/1)"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 22,
+          "evenement": "PropositionSoumise",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "Exclure Carole du registre"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 23,
+          "evenement": "VoteEmis",
+          "acteur": "Alice",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 24,
+          "evenement": "VoteEmis",
+          "acteur": "Bob",
+          "id": 0,
+          "charge": "sens=pour"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 25,
+          "evenement": "VoteEmis",
+          "acteur": "Carole",
+          "id": 0,
+          "charge": "sens=contre"
+        },
+        {
+          "phase": "decision_regle_modifiee_quorum_3",
+          "bloc": 40,
+          "evenement": "PropositionCloturee",
+          "acteur": "",
+          "id": 0,
+          "charge": "verdict=Rejetee (2/1)"
+        }
+      ]
+    }
+  ],
+  "rejouable": true,
+  "empreinte_identique": "06ee4db01324b3b6"
+}

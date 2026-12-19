@@ -342,7 +342,7 @@ def test_support_d_un_recomptage_nul_vaut_none() -> None:
 def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
     """Aucun pas d'une regle vue dans les traces ne rend ``support`` non defini.
 
-    Sur les six corpus du pilote, quatre regles ne tirent pas dans l'ordre par
+    Sur les six corpus du pilote, cinq regles ne tirent pas dans l'ordre par
     defaut : leur support est controle sur des premisses sculptees dans un test
     distinct.
 
@@ -366,6 +366,12 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
       passent de 131 a 133. Ses premisses citent ses deux toits : le compte
       est verifie sur des premisses sculptees, comme pour les trois regles
       precedentes.
+    * ``remote_pairs`` : depuis le lot 11 (#27533), le rectangle vide le
+      precede dans ``RULE_ORDER`` et joue son dernier pas avant lui -- mesure
+      du 07/12 sur les 186 grilles distinctes du pilote : remote_pairs 1 -> 0
+      pas, x_chain 3 -> 2, empty_rectangle 8 pas, et les grilles resolues
+      passent de 133 a 134. Son support est controle sur des premisses
+      sculptees, comme pour les quatre regles precedentes.
 
     Toutes les autres regles doivent apparaitre dans les traces -- dont
     ``w_wing``, qui tire cinq pas sur le Top95.
@@ -378,7 +384,8 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 assert support(pas.rule, pas.step.premises, pas.before) is not None
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
     assert rules_seen == set(InferenceSolver.RULE_ORDER) - {
-        "avoidable_rectangle", "simple_coloring", "jellyfish", "skyscraper"}
+        "avoidable_rectangle", "simple_coloring", "jellyfish", "skyscraper",
+        "remote_pairs"}
 
 
 @pytest.mark.parametrize("rule", ["simple_coloring", "w_wing"])

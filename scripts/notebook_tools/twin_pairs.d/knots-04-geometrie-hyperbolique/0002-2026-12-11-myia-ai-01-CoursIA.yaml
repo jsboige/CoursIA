@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: d71e5de1279f5c398524d2f18c5f47b0c65b64a8
+csharp_sha: 70c72f8ece029bba433bed4a0c5f1e3d9d6593bc
+content_python_sha: 7b8b35e94ee9b371a908cf24c0444af07305b96fa97ee2c5ffdfcc7e79c085c2
+content_csharp_sha: 50c140bda7ac997048da2511bd0d42b2e1aa40c143712b7d1cc6ee9325bad150
+reason: rescellement apres l'ajout de l'identifiant stable du carnet C# (metadonnees
+  seules, cbf0559a) ; audit firsthand de myia-po-2023:CoursIA-2 (0001) inchange sur
+  le fond
+audit_kind: manual

@@ -1655,7 +1655,7 @@ def test_solve_plays_only_the_selected_rules() -> None:
 
 
 def test_lot6_corpus_oracle_and_coverage() -> None:
-    """Ordre du lot 6, les motifs des lots posterieurs (8 et 10) ecartes :
+    """Ordre du lot 6, les motifs des lots posterieurs (8, 10 et 11) ecartes :
     toutes les traces des trois corpus generes restent acceptees par l'oracle,
     la couverture progresse par rapport au lot 5 (mesure #27533 lot 6 :
     difficile 6/10 -> 9/10), et les deux regles du lot 6 tirent.
@@ -1664,12 +1664,16 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
     eliminations : sur les 187 grilles du pilote, ``x_chain`` passe de 69 a 14
     pas et ``remote_pairs`` de 6 a 1 sous le seul lot 8 ; sur les trois corpus
     generes du temoin, le lot 10 fait passer ``x_chain`` de 6 a 1 et
-    ``remote_pairs`` de 1 a 0 (mesure du 07/12). Ce temoin du lot 6 se mesure
-    donc a ordre constant, en ecartant ``skyscraper``, ``two_string_kite``,
-    ``finned_x_wing`` et ``finned_swordfish``.
+    ``remote_pairs`` de 1 a 0 (mesure du 07/12). Le rectangle vide du lot 11
+    agit de meme : dans l'ordre du lot 6 ou seuls les lots 8 et 10 sont
+    ecartes, il tire 14 pas sur huit grilles difficiles et fait tomber
+    ``x_chain`` de 6 a 1 et ``remote_pairs`` de 1 a 0, sans changer la
+    couverture. Ce temoin du lot 6 se mesure donc a ordre constant, en ecartant
+    ``skyscraper``, ``two_string_kite``, ``finned_x_wing`` et
+    ``finned_swordfish``, puis ``empty_rectangle``.
     """
     later = ("skyscraper", "two_string_kite",
-             "finned_x_wing", "finned_swordfish")
+             "finned_x_wing", "finned_swordfish", "empty_rectangle")
     rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     fired: set[str] = set()
     for name, minimum in (("Sudoku_gen_facile.txt", 10),
@@ -1686,16 +1690,18 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
 
 
 def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
-    """Grilles reelles, ordre du lot 6 (lots 8 et 10 ecartes) : la 6e grille du
-    corpus difficile porte deux pas de chaine X puis un pas de paires
+    """Grilles reelles, ordre du lot 6 (lots 8, 10 et 11 ecartes) : la 6e grille
+    du corpus difficile porte deux pas de chaine X puis un pas de paires
     distantes ; la 17e grille du Top95 porte un pas de paires distantes a deux
     cibles. Les traces sont acceptees. Dans l'ordre par defaut, les lots 8 et
     10 jouent ces eliminations avant les chaines (pilote : ``x_chain`` 69 -> 14
     et ``remote_pairs`` 6 -> 1 pour le lot 8 ; trois corpus generes :
     ``x_chain`` 6 -> 1 et ``remote_pairs`` 1 -> 0 des que le lot 10 entre dans
-    l'ordre), donc le temoin se mesure a ordre constant."""
+    l'ordre), puis le rectangle vide du lot 11 : sur la 17e du Top95, quatre
+    de ses pas jouent les quatre eliminations du pas de paires distantes. Le
+    temoin se mesure donc a ordre constant."""
     later = ("skyscraper", "two_string_kite",
-             "finned_x_wing", "finned_swordfish")
+             "finned_x_wing", "finned_swordfish", "empty_rectangle")
     rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve(rules=rules)
     assert verify_trace(trace).accepted
@@ -2605,3 +2611,125 @@ def test_coverage_render_shows_every_rule_and_the_never_fired_line():
         assert f"`{rule}`" in text
     if report["rules_never_fired"]:
         assert "ne tirent dans aucun document accepte" in text
+
+
+# -- lot 11 (#27533) : rectangle vide -----------------------------------------
+
+
+def test_empty_rectangle_removes_the_value_at_the_far_corner() -> None:
+    """Cas colonne : dans le bloc (0,0), 5 n'a de places qu'en ligne 0 et en
+    colonne 2, et le coin (0,2) n'en porte pas. La colonne 5 a deux places :
+    le pivot (0,5) est sur la ligne du coin, l'autre extremite (7,5) est hors
+    du bloc. (7,2) voit (7,5) et ferme la colonne 2 : il ne porte pas 5.
+    Une troisieme place en ligne 7, (7,8), empeche le lien fort que cette
+    ligne formerait sinon, lequel conclurait aussi sur (0,5) : la sculpture ne
+    porte qu'un motif."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (1, 2), (2, 2),   # places du bloc
+                           (0, 5), (7, 5),                    # lien fort, colonne 5
+                           (7, 2),                           # cible
+                           (7, 8)])                          # pas de lien fort en ligne 7
+    before = _lot5_state(solver)
+    step = solver._empty_rectangle()
+    assert step is not None and step.rule == "empty_rectangle"
+    assert step.eliminations == [(7, 2, 5)]
+    assert step.premises == (
+        "rectangle vide de coin (0,2) et lien fort de colonne 5 entre (0,5) "
+        "et (7,5) : 5 elimine en (7,2)")
+    assert support(step.rule, step.premises, before) == 4
+    for (r, c) in [(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (7, 5)]:
+        assert 5 in solver.cands[r][c], "les cases du motif restent candidates"
+
+
+def test_empty_rectangle_transposed_reads_a_strong_link_in_a_row() -> None:
+    """Cas ligne, transpose du precedent : dans le bloc (0,0), 5 n'a de places
+    qu'en colonne 0 et en ligne 2, coin (2,0) libre ; la ligne 5 a deux places,
+    le pivot (5,0) est sur la colonne du coin, (5,7) en est l'autre extremite ;
+    (2,7) ne porte pas 5. Une troisieme place en colonne 7, (8,7), empeche le
+    lien fort que cette colonne formerait sinon, lequel conclurait aussi sur
+    (5,0)."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (1, 0), (2, 1), (2, 2),   # places du bloc
+                           (5, 0), (5, 7),                    # lien fort, ligne 5
+                           (2, 7),                           # cible
+                           (8, 7)])                          # pas de lien fort en colonne 7
+    before = _lot5_state(solver)
+    step = solver._empty_rectangle()
+    assert step is not None and step.rule == "empty_rectangle"
+    assert step.eliminations == [(2, 7, 5)]
+    assert step.premises == (
+        "rectangle vide de coin (2,0) et lien fort de ligne 5 entre (5,0) "
+        "et (5,7) : 5 elimine en (2,7)")
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_empty_rectangle_silent_when_the_target_lies_in_the_block() -> None:
+    """Temoin negatif : l'autre extremite (2,5) est dans la bande du bloc, la
+    cible (2,2) tombe donc dans le bloc -- et c'est elle-meme une place de 5.
+    Vraie, elle fournit la place du bloc et rien ne se contredit ; la regle
+    conclut rien, le candidat reste."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (2, 5)])
+    assert solver._empty_rectangle() is None
+    assert 5 in solver.cands[2][2], "aucune elimination ne doit survenir"
+
+
+def test_empty_rectangle_silent_without_a_strong_link_on_the_corner_line() -> None:
+    """Temoin negatif : sans paire conjuguee sur la ligne du coin (5 n'a qu'une
+    place en colonne 5), ou quand aucune extremite n'est sur cette ligne
+    ((4,5) et (7,5)), le motif ne conclut rien."""
+    for cells in ([(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (7, 2)],
+                  [(0, 0), (0, 1), (1, 2), (2, 2), (4, 5), (7, 5), (7, 2)]):
+        solver = _blank_solver()
+        _keep_only(solver, 5, cells)
+        assert solver._empty_rectangle() is None
+        assert 5 in solver.cands[7][2], "aucune elimination ne doit survenir"
+
+
+def test_lot11_fires_on_a_pilot_grid_and_the_oracle_accepts() -> None:
+    """Grille reelle (mesure #27533 lot 11) : la 19e grille du Top95 porte deux
+    pas du meme motif, le coin (0,8) et un lien fort en colonne 0 dont le
+    pivot (0,0) est sur la ligne du coin -- la valeur sort de (5,8), pour 1
+    puis pour 4. La grille se resout ensuite ; sans le rectangle vide, elle ne
+    se resout pas. C'est la seule du corpus que le lot 11 ajoute au lot 10."""
+    puzzle = _load("Sudoku_top95.txt", 19)[18]
+    trace = InferenceSolver(puzzle).solve()
+    assert trace.solved
+    assert verify_trace(trace).accepted
+    steps = [step for step in trace.steps if step.rule == "empty_rectangle"]
+    assert len(steps) == 2
+    assert [step.premises for step in steps] == [
+        "rectangle vide de coin (0,8) et lien fort de colonne 0 entre (0,0) "
+        "et (5,0) : 1 elimine en (5,8)",
+        "rectangle vide de coin (0,8) et lien fort de colonne 0 entre (0,0) "
+        "et (5,0) : 4 elimine en (5,8)"]
+    assert [step.eliminations for step in steps] == [[(5, 8, 1)], [(5, 8, 4)]]
+    without = tuple(r for r in InferenceSolver.RULE_ORDER if r != "empty_rectangle")
+    assert not InferenceSolver(puzzle).solve(rules=without).solved
+
+
+def test_lot11_pilot_grids_oracle_and_coverage() -> None:
+    """Garde d'integration du lot 11 (mesure du 07/12, lot 10 sous-jacent) :
+    sur les six corpus, toutes les traces restent acceptees par l'oracle. Le
+    rectangle vide tire 8 pas, sur le seul corpus ou il s'applique une fois les
+    fish a ailerons en place : le Top95, grilles 18, 19, 28, 47, 64 et 88, ou
+    la couverture passe de 50 a 51 grilles sur 95. Joue avant les ailes et les
+    chaines, il prive ``x_chain`` d'un pas (3 -> 2) et ``remote_pairs`` de son
+    dernier (1 -> 0) sur les 186 grilles distinctes du pilote (meme mesure)."""
+    fired: dict[str, list[int]] = {}
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt", "Sudoku_Easy51.txt",
+                 "Sudoku_hardest.txt", "Sudoku_top95.txt"):
+        rows = measure_coverage(_load(name))
+        assert all(row.trace_accepted for row in rows), name
+        fired[name] = [i for i, row in enumerate(rows)
+                       if row.rules_used.get("empty_rectangle")]
+    assert {name: grids for name, grids in fired.items() if grids} == {
+        "Sudoku_top95.txt": [18, 19, 28, 47, 64, 88]}
+    top = measure_coverage(_load("Sudoku_top95.txt"))
+    assert sum(row.solved_by_inference for row in top) >= 51, (
+        "couverture Top95 : >= 51/95 apres le lot 11 (50 au lot 10)")
+    assert sum(row.rules_used.get("empty_rectangle", 0) for row in top) == 8
+    hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
+    assert sum(row.solved_by_inference for row in hard) >= 9, (
+        "couverture difficile : >= 9/10 (garde du lot 6 preservee)")

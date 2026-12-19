@@ -1,0 +1,14 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: a40032c935d21b418ba98fa0eb66376fe772a073
+csharp_sha: 6bc1bcce479751448264f282e4b7872cbb37bb64
+content_python_sha: 70ea2d26e566c8573533753fd6335140bf4b15f058d037f9c761edb2e8735397
+content_csharp_sha: 7581b763bc87dbd492ea8ed71302c9abb7f22559db7d095fba1823c1508262ee
+rust_sha: be693d6a6417948ca7e4bf59f02eb7fdb118c960
+content_rust_sha: 4a23de9d0eb9992fbb4079557b792c36f26fdb8bd20a2b3b70a188f3c5b496ad
+reason: 'Portage Rust #32006 : ajout du jumeau Rust (bibliotheque standard, 39 cellules
+  dont 14 de code), mise a jour de navigation du carnet Python (cellules markdown
+  1 et 38 seulement, execution_counts et sorties de code intacts, verifie cellule
+  par cellule). Ecarts declares dans known_differences : flux SplitMix64 contre default_rng,
+  chronometre evcxr, texte cp1252 de la cellule 7 compare par booleens.'
+audit_kind: manual

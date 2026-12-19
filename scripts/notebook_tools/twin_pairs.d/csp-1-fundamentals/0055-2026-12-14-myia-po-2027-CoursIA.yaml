@@ -1,0 +1,25 @@
+date: '2026-12-14'
+by: myia-po-2027:CoursIA
+python_sha: 8b4f08154d5f58b35c4698678e1c80bbb365c5dc
+csharp_sha: f54da46c042287c6db8a4c4c72be3046f3bca2db
+content_python_sha: e7e5867662cfce86e5fe4e328f5c50c454dd588d3dda53393dc85a6eb705ac91
+content_csharp_sha: 6bcd7a851b1c4643a0ead6312d05919a4b5955874b57a21c9882c94c4e08de80
+reason: 'EDITION UNILATERALE COTE C# SEUL (lecture des deux cotes avant re-attestation).
+  PR #32117, issue #32076 : le carnet C# comptait l arbre exhaustif pour la variante
+  MRV + LCV (102 / 102 / 102) alors que le jumeau Python compte les affectations testees
+  jusqu a la premiere solution (11 / 15 / 15). Delta mesure entre le blob atteste
+  d9687dded28ddf8d4c79d31b97697f2b43b775ae et le blob courant f54da46c042287c6db8a4c4c72be3046f3bca2db
+  : 62 cellules avant et apres, identifiants et ordre conserves ; 1 cellule code editee
+  en place (id 858509d3 : arret a la premiere solution trouvee au lieu du parcours
+  complet) et 1 cellule markdown editee en place (id f691a71f : tableau d interpretation
+  11 / 15 / 15 et definition du compteur). Sortie commitee de la cellule e02b0c4f
+  : 11 / 15 / 15, identiques aux valeurs imprimees par le jumeau Python sur origin/main
+  (ids 980eb07f et 189519f8). Six autres cellules ont des sorties identiques a la
+  base une fois les chiffres masques (date de build de la DLL, temps en ms). Re-execution
+  Papermill complete : 24 cellules de code, 0 erreur, execution_count inchange. Cote
+  Python : blob 8b4f08154d5f58b35c4698678e1c80bbb365c5dc, identique a l attestation
+  precedente, non touche. Parite semantique du socle commun (classe CSP, backtracking,
+  MRV, LCV) retablie sur le point corrige : c est une reparation d un ecart de comportement
+  du cote C#, pas une extension. Re-attestation manuelle apres lecture des deux cotes,
+  exigee par le refus de variation asymetrique de l organe (#22267).'
+audit_kind: manual

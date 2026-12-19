@@ -1,6 +1,6 @@
 """Generateur du cache de reponses LLM pour le tournoi Oversight-Nim (issue #23263).
 
-Le carnet `Oversight-Scaling-Laws-Nim.ipynb` rejoue le tournoi a partir du fichier
+Le carnet `Oversight-Scaling-Laws-Nim-Python.ipynb` rejoue le tournoi a partir du fichier
 `oversight-nim-llm-cache.json` committe : la re-execution ne demande donc ni reseau
 ni cle. Ce script est l'outil qui (re)produit ce cache, et il documente le protocole.
 

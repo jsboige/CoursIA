@@ -24,7 +24,10 @@ C'est la garde des lots suivants (#27533) : la 26e regle choisit sa classe
 avant que le chiffre de tete puisse bouger. Elle a ete exercee au lot 10 : les
 regles 26 et 27 (``finned_x_wing``, ``finned_swordfish``) sont declarees
 ``cas_borne``, la preuve examinant deux cas (aucun aileron vrai, un aileron
-vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas.
+vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas. Elle l'est a nouveau
+au lot 11 : la 28e regle (``empty_rectangle``) est declaree ``cas_borne``, sa
+preuve supposant la cible porte la valeur pour en tirer une contradiction ; le
+chiffre de tete ne bouge pas davantage.
 
 Le critere de classement est celui que les docstrings du module nomment deja :
 
@@ -36,6 +39,11 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     conflit de couleur -- chaine, comme ``x_chain`` dont elle est la variante
     coloriee ; son pas de conflit conclut un placement par reductio sur la
     dichotomie des couleurs, ce que le commentaire de mesure signale ;
+  - ``empty_rectangle`` : rectangle vide plus paire conjuguee, dont la
+    conclusion est une preuve par un cas borne (la cible porte la valeur, d'ou
+    contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
+    examine explicitement une hypothese de valeur, la ou ``skyscraper`` et
+    ``two_string_kite`` concluent par propagation sans hypothese ;
   - les trois rectangles : supposent la grille a solution unique.
 
 Usage :
@@ -90,7 +98,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 27 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 28 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -122,6 +130,9 @@ RULE_CLASSES: Dict[str, str] = {
     # motif redevient un fish ordinaire) ou un aileron vrai (il ferme son bloc).
     "finned_x_wing": "cas_borne",
     "finned_swordfish": "cas_borne",
+    # Lot 11 (#27533) : la preuve suppose la cible porte la valeur et en tire
+    # une contradiction -- un cas examine, comme ``xy_chain``.
+    "empty_rectangle": "cas_borne",
     # Unicite : suppose la grille a solution unique (hypothese du corpus).
     "unique_rectangle": "unicite",
     "hidden_rectangle": "unicite",

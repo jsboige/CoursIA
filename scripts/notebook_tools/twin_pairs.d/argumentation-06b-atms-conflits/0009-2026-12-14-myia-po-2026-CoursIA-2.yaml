@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: c1c368ada888ee5c4bc31b8b012cb0dd097bcc33
+csharp_sha: a326b9faab15161a07c42180223d5aa11e271394
+content_python_sha: b6d39ab912b897ce7404746488b1257dc8665faa3c45568967c9cdf7f931ac09
+content_csharp_sha: d257c420d01ab2d75ac0ddb14f72f9a69916f722cab3f288c8c6c766461b88fd
+reason: Ré-exécution complète du carnet C# après correction de la cellule 10; lecture
+  complète des deux carnets. Les deux exemples mesurent les mêmes quatre unions minimales
+  et la sortie C# du moteur réel concorde avec le produit proposé. La face Python,
+  inchangée dans cette reprise, a été relue et sa sortie persistée confirme le même
+  résultat.
+audit_kind: manual

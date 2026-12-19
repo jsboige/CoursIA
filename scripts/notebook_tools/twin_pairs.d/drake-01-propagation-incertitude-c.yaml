@@ -1,0 +1,13 @@
+- name: "Drake-01 Propagation-Incertitude C#"
+  family: Probas/Applications
+  python: MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Solver-free by design des deux cotes : la propagation d'incertitude est faite a la main (quadrature de Simpson, convolution directe, Monte-Carlo), sans moteur externe a brancher en .NET. Le seul usage Python non-BCL est scipy.stats (loguniform.mean, norm.ppf, poisson) ; le jumeau C# reimplemente erfc/ppf (Acklam + Newton) et les series, avec les formules ecrites dans les cellules."
+  known_differences:
+    - "La table de cellules de l'issue #30764 (41 cellules, 11 de code) est anterieure au carnet Python courant (47 cellules, 13 de code) : le jumeau suit le carnet, pas la table."
+    - "scipy.stats n'a pas d'equivalent BCL : loguniform.mean() est remplace par la formule ecrite dans la cellule ; norm.ppf/erf par une reimplementation (Acklam + deux iterations de Newton, erfc par serie) verifiee sur des valeurs de reference dans le prelude ; scipy.stats.poisson par la serie fermee P(X=k)=lambda^k e^-lambda/k!."
+    - "fftconvolve est remplace par une convolution directe sur grille, a pas fixe 0.002 : les quantiles de la route exacte coincident a la precision affichee (quatre decimales), pas bit a bit."
+    - "Le generateur aleatoire est un xorshift64* maison (graine 20261205 pour le Monte-Carlo de la somme, 20261206 pour l'echantillonnage par rejet) au lieu du PCG64 de numpy : les deux cellules aleatoires ne peuvent donc pas reproduire les tirages Python a l'identique. Elles sont jugees sur invariants declares (erreur standard, acceptance, ecart a la quadrature), et les valeurs affichees par la source sont citees dans la section « Alea »."
+    - "Les assertions de rendu comparent la CHAINE affichee (formatage .nG / .nE / .nF) au texte imprime par la source, pas les flottants bruts : c'est le contrat « memes valeurs affichees » de l'issue."

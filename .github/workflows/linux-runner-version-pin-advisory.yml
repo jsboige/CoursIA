@@ -42,6 +42,7 @@ on:
 
 permissions:
   contents: read   # checkout du script + lecture des fichiers de pin
+  checks: write    # #30633 : publication du check NEUTRE (signal advisory)
 
 concurrency:
   group: linux-runner-version-pin-advisory
@@ -97,4 +98,30 @@ jobs:
       - name: Compare runner version pin to GitHub requirement
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/ci/check_runner_version_pin.py
+        run: |
+          set +e
+          # #30633 : cette advisory NE PEINT PAS le commit de main en rouge.
+          # Son verdict part en check-run NEUTRE (signal lisible sur la page
+          # du commit), le job reste VERT. Le pas d'origine
+          # (`run: python scripts/ci/check_runner_version_pin.py`) sortait
+          # en 1 sur PIN_STALE et PEIGNAIT le commit (run 48922012770 du
+          # 12/12 : "PIN_STALE : pin en retard sur la derniere release
+          # publiee du runner (2.338.0 < 2.339.0)").
+          #
+          # Codes de la sonde : rc 0 = PIN_OK (rien a publier) ; rc 1 =
+          # PIN_STALE / IN_PHASE_FAILURE (bump d'image a faire) ; rc 2 =
+          # UNCHECKED_REQUIREMENT (release illisible -- un defaut de lecture
+          # ne justifie JAMAIS un vert, et ne justifie pas non plus un
+          # rouge de commit : le rapport le nomme UNKNOWN).
+          python3 scripts/ci/check_runner_version_pin.py > advisory-report.txt 2>&1
+          rc=$?
+          cat advisory-report.txt
+          if [ "$rc" -eq 2 ]; then
+            echo "::warning::[runner-version-pin] derniere release du runner ILLISIBLE (rc 2) -- mesure NON CONCLUANTE : ni vert, ni rouge (#30633)"
+          fi
+          if [ "$rc" -ne 0 ]; then
+            python3 scripts/ci/publish_neutral_advisory.py \
+              --name "Linux runner version pin advisory (signal)" \
+              < advisory-report.txt || true
+          fi
+          exit 0

@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-ai-01:CoursIA-2
+python_sha: b3442fe63ab08dd3a09ba1e11c1a27aa933e4d94
+csharp_sha: 8bc740175b94fe88d7a1fc58f1103c356372546c
+content_python_sha: fd10751a403bed9a53e5b7f2f4f31d7741938546ca5f0629118a83f1d99f5d18
+content_csharp_sha: 124bd941f37abcf058c9c514ac49eb772cdfab8581215f69918c2342c773053b
+reason: Rebaseline after adding three navigation links to GROTH-07b in the C# notebook.
+  Manual review of both twins confirms the Python notebook remains unchanged and the
+  C# changes are navigation-only Markdown plus JSON indentation; calculations and
+  outputs are unchanged.
+audit_kind: manual

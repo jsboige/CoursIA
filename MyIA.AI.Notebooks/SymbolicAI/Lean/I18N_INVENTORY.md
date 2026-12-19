@@ -70,7 +70,7 @@ détaillée par type de lake, (3) PR pilote sur un lake cible.
 > massivement la couverture réelle. Principaux écarts : (a) **`conway_lean` 64 %→96 %**
 > — les 5 grains type-C propres identifiés le 15/07 (`Doomsday`, `Fractran`,
 > `FreeWillTheorem`, `LookAndSay`, `Nim`) sont **désormais livrés** ; seul
-> `Conway/Life/HashlifeCorrectness.lean` (3790 lignes, preuve recherche EPIC #6724
+> `Conway/Life/HashlifeCorrectness.lean` (preuve recherche EPIC #6724
 > GOL-S4) reste sans sibling — cible prover, pas un grain i18n. (b) **`grothendieck_lean` 58 %→92 %**
 > (+8 siblings livrés). (c) **`knot_lean` 75 %→100 %**, **`decision_theory_lean` 92 %→100 %**
 > (Coherence/Gittins/Utility complets via #6154/#6138). (d) **`mathlib_examples` 0 %→50 %**

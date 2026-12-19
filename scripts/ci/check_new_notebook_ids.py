@@ -37,6 +37,9 @@ nouveau en est prive (ou hors format) -- le cliquet ne recule pas ;
 from __future__ import annotations
 
 import argparse
+import codecs
+import os
+import shlex
 import sys
 from pathlib import Path
 
@@ -73,9 +76,44 @@ def new_notebook_paths(
     return out
 
 
+def _checkout_path(field: str) -> str:
+    """Traduit un champ du diff Git en nom de fichier pour le checkout."""
+    if not (field.startswith('"') and field.endswith('"')):
+        return field
+    # Les échappements C de Git représentent des octets. Avec quotePath=false,
+    # les accents peuvent aussi être écrits en clair entre les guillemets.
+    raw, _ = codecs.escape_decode(os.fsencode(field[1:-1]))
+    return os.fsdecode(raw)
+
+
+def _display_path(path: str) -> str:
+    """Garde le chemin lisible dans une annotation sur une seule ligne."""
+    return path if path.isprintable() else repr(path)
+
+
+def _reissue_hint(repo: Path, path: str) -> str:
+    """Construit le remède pour le même fichier que celui lu par la garde."""
+    if notebook_ids.resolve_notebook_path(repo, path) != repo / path:
+        return "mint --reissue ne peut pas resoudre ce chemin litteral"
+    if not path.isprintable():
+        return "passer le chemin exact en un seul argument a mint --reissue"
+    return f"`python scripts/notebook_tools/notebook_ids.py mint --reissue {shlex.quote(path)}`"
+
+
 def main(argv: "list[str] | None" = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base", required=True, help="ref de base de la PR (BASE)")
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=("Invocation canonique d'une branche de PR : "
+                "git diff --name-status -M origin/main...HEAD -- "
+                "'MyIA.AI.Notebooks/**/*.ipynb' | python "
+                "scripts/ci/check_new_notebook_ids.py "
+                "--base origin/main --head-ref HEAD"),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--base", required=True,
+                        help="ref de base de la PR (BASE), obligatoire et sans "
+                             "defaut ; invocation canonique d'une branche de PR : "
+                             "--base origin/main --head-ref HEAD")
     parser.add_argument("--main-ref", default="origin/main")
     parser.add_argument("--head-ref", default="HEAD")
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
@@ -101,8 +139,10 @@ def main(argv: "list[str] | None" = None) -> int:
         by_id.setdefault(v, []).append(key)
 
     failures: list[str] = []
-    for rel in new_paths:
-        nb = args.repo_root / rel
+    for field in new_paths:
+        path = _checkout_path(field)
+        rel = _display_path(path)
+        nb = repo / path
         if not nb.is_file():
             # Un ajoute manque au checkout : l'instrument ne peut pas conclure.
             print(
@@ -128,9 +168,9 @@ def main(argv: "list[str] | None" = None) -> int:
             if others:
                 failures.append(
                     f"{rel} : identifiant {ident} deja porte par "
-                    + ", ".join(sorted(others))
+                    + ", ".join(_display_path(other) for other in sorted(others))
                     + " (cree par copie ?) -- re-issu : "
-                    + f"`python scripts/notebook_tools/notebook_ids.py mint --reissue {rel}`"
+                    + _reissue_hint(repo, path)
                 )
 
     if failures:

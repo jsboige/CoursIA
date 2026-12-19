@@ -92,7 +92,7 @@ _TITLE_LINE_RE = re.compile(
 
 
 def _strip_title_hashes(flat: str) -> str:
-    """Strip line-leading markdown decoration only on lines that begin with a
+    r"""Strip line-leading markdown decoration only on lines that begin with a
     recognised key.
 
     Splitting into lines is cheap and gives us byte-level control. Three

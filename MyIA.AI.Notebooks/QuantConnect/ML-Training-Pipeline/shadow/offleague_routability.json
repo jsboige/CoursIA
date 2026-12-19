@@ -1,0 +1,641 @@
+{
+  "pockets": [
+    {
+      "id": "clustering-fundamentals-ml",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py",
+      "source_revision": "02fb2e1a154",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Univers d'actions par données fondamentales, poids égaux 1/N ; SPY n'est qu'une ancre de calendrier mensuel.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:48 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:66-68 les plus liquides par dollar_volume, sans filtre de pays",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:37-40 SPY ancre du calendrier mensuel seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:119 poids 1/N positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:122 cible PortfolioTarget positive"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:119 poids 1/N, brut 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Clustering-Fundamentals-ML/main.py@02fb2e1a154:120-125 seul set_holdings, sans levier"
+      ]
+    },
+    {
+      "id": "composite-c2-equityfactor",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py",
+      "source_revision": "d89054e45aa",
+      "instruments": "MIXED_STOCKS_ETF",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Vingt-cinq actions américaines les plus capitalisées, quatre modèles alpha (Value, Quality, LowVol, momentum) n'émettant que des insights UP ou FLAT, exposition plafonnée à 65 %. SPY est ajouté pour le benchmark (lignes 42 et 101) mais LowVolAlpha et MomentumFactorAlpha parcourent toutes les valeurs actives sans l'exclure (alpha_models.py, lignes 204 et 268) : non établi à la source si l'ETF entre en pratique dans le portefeuille, car cela dépend d'un classement en données ; classe prudente retenue.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:45-50 univers par sélection fine fondamentale",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:113-118 les vingt-cinq actions les plus capitalisées",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:41-42 SPY ajouté, le commentaire dit que c'est pour le benchmark",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:101 SPY en benchmark",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:204 LowVolAlpha parcourt toutes les valeurs actives, SPY compris",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:227-233 insight UP pour le quart le moins volatil de ces valeurs",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:268 MomentumFactorAlpha parcourt aussi toutes les valeurs actives"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:95-104 ValueAlpha : insights UP ou FLAT seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:165-174 QualityAlpha : insights UP ou FLAT seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:229-238 LowVolAlpha : insights UP ou FLAT seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/alpha_models.py@d89054e45aa:296-305 MomentumFactorAlpha : insights UP ou FLAT seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/portfolio_construction.py@d89054e45aa:70-72 mode par poches (défaut) : parts égales des poches à poids de score positifs",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/portfolio_construction.py@d89054e45aa:106-110 poids = direction x poids de score, jamais négatif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/portfolio_construction.py@d89054e45aa:103 poids = direction x part de l'exposition, jamais négatif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/risk_management.py@d89054e45aa:54-62 le modèle de risque n'émet que des cibles nulles"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:75 max_exposure vaut 0.65 par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:82 pcm_mode vaut sleeve par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py@d89054e45aa:39 levier d'univers 1.0",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/portfolio_construction.py@d89054e45aa:76-77 exposition totale plafonnée à max_exposure (mode par poches, défaut)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/portfolio_construction.py@d89054e45aa:116-120 renormalisation à max_exposure (mode symbole)"
+      ]
+    },
+    {
+      "id": "congress-trades-copy",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py",
+      "source_revision": "4b8ff3b11b5",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": true,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Levier 1,5 par défaut, plafonné à 10 % par titre : le brut vise 1,5 quand le plafond ne mord pas (au moins une quinzaine de titres), et reste au plus 1 avec 10 titres ou moins. SPY n'est que benchmark et ancre ; le mode non par défaut rebalance=window est à poids égaux 1/N, et aucun modèle de courtage n'est posé dans le fichier.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:91-92 univers QuiverQuant Congress filtré sur les achats",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:118 seules les transactions BUY d'actions sont retenues",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:52 SPY benchmark seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:94 SPY ancre du calendrier hebdomadaire"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:118 filtre BUY : aucun signal de vente",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:186 poids cible positif"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:56 levier par défaut 1,5",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:57 plafond 10 % par titre",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/main.py@4b8ff3b11b5:186 poids = min(plafond, 1,5 x part) : brut jusqu'à 1,5"
+      ]
+    },
+    {
+      "id": "dividend-harvesting-ml",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py",
+      "source_revision": "4305d6be0e2",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Univers = 100 plus lourds constituants de QQQ, poids proportionnels au rendement de dividende prédit (non négatif) et normalisés à 1 ; QQQ n'est qu'une ancre de calendrier, jamais négocié.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:43-47 univers des constituants de l'ETF QQQ",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:86-91 les 100 plus lourds constituants retenus, actions US",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:36-37 QQQ ancre du calendrier mensuel seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:133-134 aucune cible si la somme des prédictions est négative ou nulle",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:136 poids = prédiction / somme des prédictions",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/symboldata.py@4305d6be0e2:78-80 étiquette = dividende / prix de référence, non négative"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:136 poids normalisés par leur somme, brut 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Dividend-Harvesting-ML/main.py@4305d6be0e2:139 cibles envoyées telles quelles"
+      ]
+    },
+    {
+      "id": "etf-pairs",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/main.py",
+      "source_revision": "0ec2fc74135",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Malgré son nom et son README, le projet négocie les 10 plus lourds constituants d'IYM (actions US), jamais l'ETF : paires long/short, chaque jambe bornée à 0,20. SPY n'est que benchmark et horloge.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/universe.py@0ec2fc74135:12-13 univers des constituants de l'ETF IYM",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/universe.py@0ec2fc74135:21 les 10 plus lourds constituants retenus, pas l'ETF",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/main.py@0ec2fc74135:75 paires formées sur les titres actifs de l'univers",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/main.py@0ec2fc74135:18 SPY benchmark seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/alpha.py@0ec2fc74135:58 insight Down sur la première jambe",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/alpha.py@0ec2fc74135:64 insight Down sur la seconde jambe",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/portfolio.py@0ec2fc74135:85 poids signé par la direction de l'insight"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/portfolio.py@0ec2fc74135:81-82 jambes normalisées par la somme de leurs valeurs absolues",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/portfolio.py@0ec2fc74135:86 chaque jambe bornée à 0,20 : brut d'une paire au plus 0,40"
+      ]
+    },
+    {
+      "id": "filing-language-stability",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py",
+      "source_revision": "fd43909085d",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Optimiseur max-Sharpe borné à [0, 1], poids positifs normalisés à 1 ; SPY n'est que benchmark et ancre. Le dossier contient un second algorithme, main_edgar.py : panier de 5 actions US à poids égaux (mode spy : SPY à 100 %).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:51 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:65-67 les 100 plus liquides par dollar_volume",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:78 univers de dépôts restreint aux titres du premier",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:39 SPY benchmark seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main_edgar.py@fd43909085d:10 second algorithme : panier de 5 actions US"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:49 optimiseur borné à [0, 1] : pas de poids négatif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:120 seuls les poids strictement positifs deviennent des cibles",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main_edgar.py@fd43909085d:120 poids égal 1/N positif"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:42 levier d'univers 1,0",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/main.py@fd43909085d:118 poids divisé par la somme des poids positifs, brut 1"
+      ]
+    },
+    {
+      "id": "highbooktomarketfscore-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/main.py",
+      "source_revision": "8e3fb33d7de",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Univers d'actions par données fondamentales (F-Score de Piotroski), insights Up uniquement, poids égaux ; SPY n'est qu'une ancre de calendrier.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/main.py@8e3fb33d7de:36-40 univers PiotroskiScore sur données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/universe.py@8e3fb33d7de:27-30 filtre sur données fondamentales, prix et volume",
+        "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/main.py@8e3fb33d7de:31 SPY ancre du calendrier mensuel seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/main.py@8e3fb33d7de:42 alpha constant, insights Up seulement"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/HighBookToMarketFScore-QC/main.py@8e3fb33d7de:44 EqualWeighting sur des insights Up : poids 1/N, brut 1"
+      ]
+    },
+    {
+      "id": "ichimokuenergysector-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py",
+      "source_revision": "c996a92c500",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Insights Up ou Down des 10 plus grandes actions du secteur de l'énergie, en EqualWeighting (biais LongShort par défaut de LEAN) : un insight Down donne un poids négatif. XLE n'est que le benchmark en mode strategy ; le mode non par défaut xle_hold détient l'ETF à 100 %.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:60 univers des 10 premières actions de l'énergie",
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:92-97 secteur Morningstar ENERGY, top 10 par capitalisation",
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:48 XLE benchmark seulement",
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:51-53 mode non par défaut xle_hold : ETF XLE"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:123 direction Down",
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:128 insight émis avec cette direction",
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:58 EqualWeighting sans argument : biais LongShort par défaut"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/IchimokuEnergySector-QC/main.py@c996a92c500:58 EqualWeighting : brut 1, Up ou Down"
+      ]
+    },
+    {
+      "id": "lowbeta-industries-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py",
+      "source_revision": "7829fda49ea",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Bras article par défaut : poids positifs (rang de bêta), 1 réparti à parts égales entre industries ; SPY n'est que référence de bêta et horloge. Bras non par défaut : bab (jambe vendeuse), spy (SPY à 100 %), 6040 (SPY et IEF).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:64 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:148-151 les plus liquides par groupe d'industrie Morningstar",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:120 SPY référence du marché pour la bêta",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:62 SPY ancre du calendrier"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:110-111 poids = rang de bêta rapporté à sa somme, positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:116 cibles positives, 1/nombre d'industries",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:114 position abandonnée ciblée à 0"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:111 poids d'une industrie de somme 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/main.py@7829fda49ea:116 divisés par le nombre d'industries, brut 1"
+      ]
+    },
+    {
+      "id": "maxeffect-vixleverage-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py",
+      "source_revision": "201104ff058",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": true,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Mode par défaut max-vix : achat seul du décile inférieur du facteur MAX (au plus 25 actions, équi-pondéré), mais l'overlay VIX porte la somme des poids cibles au levier courant, 1,5 quand le VIX ≤ 15 et 1,0 quand le VIX ≥ 30 : emprunt. Le VIX (donnée personnalisée) ne sert qu'à l'overlay, SPY n'est que benchmark et horloge (détenu seulement en mode spy) et les modes max-only et spy visent une exposition 1,0 ; main.py ne fixe pas de modèle de courtage, et le README signale que le pouvoir d'achat peut refuser des ordres à 1,5x (exposition effective à lire dans les journaux).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:59 univers d'actions par données fondamentales (SelectAssets)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:75-79 filtres de l'article, hors REIT et récépissés de dépôt, avec données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:56 VIX en donnée personnalisée, lue pour l'overlay de levier seulement, jamais négocié",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:36 SPY en benchmark seulement (horloge du calendrier en l. 65, détenu seulement en mode spy, l. 51-52)"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:115 poids 1/N, positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:127-128 cibles leverage x weight, positives (levier entre 1,0 et 1,5)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:124-126 liquidation des titres sortis du décile, vente d'une position longue existante",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:182-183 rescale des lignes détenues à un poids positif"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:38 mode par défaut max-vix",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:48-49 levier 1,5 quand le VIX est bas et 1,0 quand il est haut (défauts)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:117-118 levier courant de l'overlay appliqué en mode max-vix",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:135-136 levier 1,5 rendu quand le VIX est au seuil bas ou en dessous",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:127 somme des poids cibles = levier, jusqu'à 1,5",
+        "MyIA.AI.Notebooks/QuantConnect/projects/MAXEffect-VIXLeverage-QC/main.py@201104ff058:182 lignes détenues rescalées au levier courant"
+      ]
+    },
+    {
+      "id": "ml-chronos-foundation",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py",
+      "source_revision": "ca7c75f0b85",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Les 10 plus grandes capitalisations de l'univers fondamental US (universe_size 10 par défaut), en rebalancement mensuel : poids positifs proportionnels au Sharpe prévu, bornés à [0,05 ; 0,25] et renormalisés à 1, ni vente à découvert ni emprunt malgré le compte sur marge. SPY n'est qu'une horloge de calendrier (Symbol.create, jamais abonné) ; si le modèle Chronos ne se charge pas, repli sur une prévision de momentum, sans effet sur ces faits ; main_finetuned.py (variante ré-entraînée, non exécutable en CI) prend les 5 plus liquides avec des poids de [0, 1] de somme 1, sans changer la classe.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:70 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:102-109 les plus grandes capitalisations, universe_size 10 par défaut (l. 50-52)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:65-68 SPY créé seulement comme horloge du calendrier mensuel, jamais abonné ni négocié"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:213-215 seuls les Sharpe estimés positifs sont retenus",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:231-233 poids = part du Sharpe positif, borné à [0,05 ; 0,25], positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:216-220 sans Sharpe positif, liquidation des positions détenues",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main_finetuned.py@ca7c75f0b85:145-148 variante ré-entraînée, poids bornés à [0, 1] et de somme 1"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:239-245 renormalisation à 1 quand la somme des poids dépasse 1,0",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:53-54 bornes de poids 0,05 et 0,25",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:41 compte sur marge du modèle de courtage, sans poids qui l'utilisent",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main.py@ca7c75f0b85:247 set_holdings sur ces seules cibles, avec liquidation du reste",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/main_finetuned.py@ca7c75f0b85:145-148 variante ré-entraînée, contrainte de somme 1"
+      ]
+    },
+    {
+      "id": "ml-ensemble",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py",
+      "source_revision": "4e6c064bc7c",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Trente actions US, achats seulement : chaque lundi, liquidation complète puis au plus 12 positions à 0,08 chacune (brut au plus 0,96), malgré le compte sur marge ; SPY ne sert que d'horloge d'ouverture. Le README parle de 29 titres pour le verdict de recherche du quantbook ; main.py en liste 30 (l. 23-28).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:23-28 liste de 30 actions US",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:32 abonnement des actions par AddEquity",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:42-44 SPY seulement comme horloge d'ouverture du marché, jamais abonné ni négocié"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:229-230 entrée à position_size, positif, quand la prédiction dépasse 0,005",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:224 liquidation complète avant les entrées : seules des positions achetées sont vendues"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:38-39 au plus 12 positions à 0,08 chacune, brut au plus 0,96",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:229-230 nombre d'entrées plafonné à max_positions",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/main.py@4e6c064bc7c:20 compte sur marge du modèle de courtage, sans poids qui l'utilisent"
+      ]
+    },
+    {
+      "id": "ml-featureengineering",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py",
+      "source_revision": "f7990dd26c4",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Dix actions US, achats seulement : 90 % du portefeuille réparti entre au plus 5 titres au poids positif, malgré le compte sur marge ; SPY ne sert que d'horloge aux événements planifiés. Le README annonce « US Equities/ETF » mais main.py ne négocie aucun ETF.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:26-29 liste de 10 actions US, aucun ETF",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:33 abonnement des actions par AddEquity",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:48-55 SPY seulement comme horloge des événements planifiés, jamais abonné ni négocié"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:364-366 poids bruts au moins 0,01, positifs",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:357-371 liquidation des positions hors cible, SetHoldings à poids positif"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:367-371 poids normalisés à 0,90 au total",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:44 au plus 5 positions",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering/main.py@f7990dd26c4:23 compte sur marge du modèle de courtage, sans poids qui l'utilisent"
+      ]
+    },
+    {
+      "id": "ml-finbert-sentiment",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py",
+      "source_revision": "b78c72b3752",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Un seul actif négocié, le plus volatil des 10 plus liquides de l'univers fondamental US, en rebalancement mensuel : long 100 % ou position vendeuse à -0,25 selon le sentiment agrégé, soit une vente à découvert dans la configuration par défaut, avec une exposition brute au plus 1. SPY est abonné (l. 135, écart n2) mais jamais ciblé par un ordre, TiingoNews n'est qu'une entrée du modèle et main.py ne fixe pas de modèle de courtage ; main_finetuned.py (variante ré-entraînée sur GPU, non exécutable en CI) applique le même poids 1 ou -0,25.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:109 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:144-153 les 10 plus liquides par dollar_volume, le plus volatil retenu seul",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:186 l'ordre porte sur l'actif retenu par l'univers",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:135 SPY abonné (écart n2), jamais ciblé par un ordre",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:170-172 TiingoNews en entrée du modèle de sentiment, jamais négocié"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:238 poids 1 ou -0,25 selon le sentiment agrégé",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:239 set_holdings de l'actif retenu à ce poids, position vendeuse à -0,25",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:71-72 docstring, long 100 % ou short 25 %",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main_finetuned.py@b78c72b3752:316-317 variante ré-entraînée, même poids 1 ou -0,25"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:238 un seul actif, poids de valeur absolue 1 au plus",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-FinBERT-Sentiment/main.py@b78c72b3752:239 cible envoyée telle quelle à set_holdings"
+      ]
+    },
+    {
+      "id": "ml-gaussian-classifier",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py",
+      "source_revision": "02fb2e1a154",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Les 10 plus grandes actions technologiques US (universe_size 10 par défaut), chaque semaine : achats seulement des titres à prévision +1, équipondérés à 1/N avec liquidation du reste, malgré le compte sur marge ; une prévision -1 n'est pas vendue. SPY n'est qu'une horloge hebdomadaire (Symbol.create, jamais abonné).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:79 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:92-102 actions du secteur technologie, les plus grandes capitalisations, universe_size 10 par défaut (l. 56-58)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:61-64 SPY créé seulement comme horloge hebdomadaire, jamais abonné ni négocié"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:319-321 seules les prévisions de signe +1 sont achetées, une prévision -1 n'est pas vendue",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:325-330 liquidation quand aucune prévision n'est positive",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:333-340 poids équipondéré 1/N, positif"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:333-340 poids 1/N sur N titres, somme 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/main.py@02fb2e1a154:44 compte sur marge du modèle de courtage, sans poids qui l'utilisent"
+      ]
+    },
+    {
+      "id": "ml-temporal-cnn",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py",
+      "source_revision": "02fb2e1a154",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Les 3 constituants de QQQ les plus pondérés (universe_size 3 par défaut), chaque semaine : achat ou position vendeuse selon la prévision de direction (DOWN donne un facteur -1), poids en valeur absolue égale à la confiance et somme bornée à 1 — vente à découvert sans emprunt. QQQ lui-même n'est jamais négocié (Symbol.create pour l'univers et l'horloge).",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:54-58 univers = constituants de l'ETF QQQ",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:75-84 les plus fortes pondérations de l'ETF, universe_size 3 par défaut (l. 45)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:47-48 QQQ créé pour l'univers et l'horloge, jamais négocié",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:90-91 ordres sur les constituants sélectionnés"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:97-98 facteur -1 si la prévision est DOWN, poids = factor x confidence",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:105-109 cibles à set_holdings, poids négatifs compris",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/temporalcnn.py@02fb2e1a154:29-30 classes DOWN et STATIONARY du modèle à 3 classes (l. 95)"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/main.py@02fb2e1a154:103-104 somme des valeurs absolues bornée à 1 par renormalisation"
+      ]
+    },
+    {
+      "id": "openingrangebreakout",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py",
+      "source_revision": "3a91487ff7f",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Day-trading intraday sur les 1000 actions US les plus liquides du coarse universe : entrée longue ou vendeuse (direction -1) sur cassure du range d'ouverture, liquidation à 15h50, soit une vente à découvert dans la configuration par défaut ; SPY n'est que benchmark. Exposition visée bornée à 1 (au plus 1/20 de la valeur par position, 20 places, levier 1,0) ; réserve : les places sont comptées sur les positions investies seulement (l. 159-163) et la source n'annule jamais explicitement les ordres d'entrée en attente (liquidation seule en l. 219), l'exposition réalisée en cas d'empilement d'un jour sur l'autre n'est pas établie à la source.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:103 univers coarse d'actions US, sans filtre de pays",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:124-129 les plus liquides par dollar_volume au-dessus de 5 $, universe_size 1000 par défaut (l. 81)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:90 SPY en benchmark seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:182-184 barre d'ouverture baissière, direction -1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:202 ordre stop-market de quantité direction x quantite, vente à découvert quand direction vaut -1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:11-12 en-tête, long sur cassure du haut et short symétrique"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:197-199 quantité plafonnée à 1/max_positions de la valeur du portefeuille",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:163-164 pas d'entrée une fois max_positions positions investies (20 par défaut, l. 82)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:172-174 entrées limitées aux places libres",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:100 levier 1,0 fixé pour l'univers",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:88 taille à risque_per_trade (1 %) de la valeur du portefeuille",
+        "MyIA.AI.Notebooks/QuantConnect/projects/OpeningRangeBreakout/main.py@3a91487ff7f:159-160 places comptées sur les positions investies seulement (réserve)"
+      ]
+    },
+    {
+      "id": "pca-statarbitrage",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py",
+      "source_revision": "02fb2e1a154",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Cent actions américaines choisies par volume ; achat, en poids positifs de somme 1, de celles dont le résidu est sous -1,5 écart type, sur compte sur marge. SPY ne sert que de symbole d'horloge du calendrier (ligne 46), jamais abonné ni négocié.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:52 univers d'actions par données fondamentales",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:44 universe_size vaut 100 par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:69-74 cent actions les plus échangées au-dessus de 5 dollars, sans filtre de pays",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:46 SPY n'est qu'un symbole d'horloge du calendrier, jamais abonné"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:43 z_score_threshold vaut 1.5 par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:164 sélection des z-scores sous -1,5 : valeurs négatives",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:170 poids proportionnels à ces z-scores négatifs",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:109 cible = -weight, soit un poids positif : achat seulement"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:170 poids normalisés par leur somme absolue : brut 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:107-113 une seule liste de cibles de somme 1, les autres positions liquidées",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/main.py@02fb2e1a154:38 compte sur marge, sans poids qui l'utilise"
+      ]
+    },
+    {
+      "id": "positive-negative-splits-ml",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py",
+      "source_revision": "4305d6be0e2",
+      "instruments": "US_STOCKS",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Actions du secteur technologique : une position par annonce de split, au signe du rendement prédit par la régression (25 % par trade, au plus 4 trades ouverts). XLK n'est qu'une variable explicative (ROC 22 séances, lignes 53-57), jamais négocié ; la position est vendeuse quand la prédiction est négative.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:36-43 univers d'actions du secteur technologique (filtre fondamental)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:53-57 XLK abonné pour le ROC 22 séances du prédicteur",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:142-143 XLK écarté du traitement des splits, jamais ordonné"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:161-164 quantité au signe du rendement prédit : vendeuse si la prédiction est négative",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:195 ordre d'ouverture de cette quantité"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:45 max_open_trades vaut 4 par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:69 exposition par trade 1/max_open_trades",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/main.py@4305d6be0e2:145-149 ouverture seulement sous max_open_trades trades ouverts : brut au plus 1"
+      ]
+    },
+    {
+      "id": "puppiesofthedow-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py",
+      "source_revision": "de67a5d5c13",
+      "instruments": "US_STOCKS",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Mode base : cinq actions du Dow 30 à poids égaux (1/5), achat seulement, rééquilibrage annuel ; SPY n'y est qu'une horloge de calendrier (ligne 82). Les modes de référence spy et dia détiennent l'ETF à 100 %, le mode dogs détient dix actions à 10 % chacune.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:55 mode base par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:84 univers des constituants de l'ETF DIA (Dow 30)",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:102-109 cinq actions les moins chères parmi les dix meilleurs rendements",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:82 SPY n'est qu'une horloge de calendrier en mode base",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:79-80 seuls les modes de référence spy et dia négocient un ETF"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:123 cibles 1/size, positives",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:119 modes de référence : l'ETF est détenu à 1.0"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:71 n vaut 5 par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:122-123 cinq cibles à 1/5 (dix à 1/10 en mode dogs), somme 1",
+        "MyIA.AI.Notebooks/QuantConnect/projects/PuppiesOfTheDow-QC/main.py@de67a5d5c13:119 mode de référence : une seule ligne à 100 %"
+      ]
+    },
+    {
+      "id": "sectormomentum",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py",
+      "source_revision": "d32479f42f3",
+      "instruments": "US_ETF",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Un seul ETF parmi SPY, TLT et GLD, détenu à 98 % du portefeuille, achat seulement ; SPY est négocié en plus d'être le benchmark (lignes 47 et 132). Fichier marqué archivé en tête (ligne 1), aucun paramètre de projet.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:34-36 trois ETF américains abonnés : SPY, TLT, GLD",
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:132 SPY est négocié, pas seulement benchmark",
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/config.json@d32479f42f3:5 aucun paramètre de projet"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:76 quantité calculée pour le poids 0.98, positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:77-81 liquidation des deux autres ETF puis ordre d'achat"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:76 un seul ETF détenu à 98 % du portefeuille",
+        "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/main.py@d32479f42f3:32 compte sur marge, sans poids qui l'utilise"
+      ]
+    },
+    {
+      "id": "shortunprofitableintl-qc",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py",
+      "source_revision": "fc56eec4cc0",
+      "instruments": "UCITS_OR_NON_US",
+      "short": true,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Mode strategy par défaut : SPY (ETF américain) à 50 % et vente à découvert, à poids égaux, de sociétés non américaines cotées aux États-Unis, exposition brute 1,0 ; les paramètres start et end sont obligatoires et l'algorithme lève une erreur sans eux (lignes 44-47). Classe retenue pour la jambe d'actions, que le code filtre explicitement sur le pays : l'énumération n'a pas de classe combinant ETF américain et actions non américaines.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:62 SPY (ETF américain) abonné",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:138 SPY détenu à 50 %",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:81 univers fondamental de la jambe courte",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:115-118 sociétés non américaines (country_id différent de USA), hors constituants du SPY"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:35 mode strategy par défaut",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:144 cible négative -0.5/n pour chaque titre sélectionné",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:145 cibles envoyées à set_holdings"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:138 jambe longue : SPY à 0,5",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ShortUnprofitableIntl-QC/main.py@fc56eec4cc0:144 jambe courte : 0,5 au total, brut 1,0"
+      ]
+    },
+    {
+      "id": "threezone781correlation",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py",
+      "source_revision": "6e2bf562322",
+      "instruments": "MIXED_STOCKS_ETF",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "Portefeuille effectif : SPY (ETF américain) à 100 %, 50 % ou 0 selon la zone de baisse du SPY, complété par jusqu'à vingt actions à dividendes, poids positifs de somme au plus 1. Les ETF des paniers VT2, AW et TW (QQQ, IEF, GLD, XLP ; lignes 65-73) ne servent qu'aux rendements des portefeuilles d'ombre, jamais négociés.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:62 SPY abonné, négocié aux lignes 180 et 183",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:87 univers coarse/fine d'actions à dividendes",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:65-69 paniers d'ETF suivis en portefeuille d'ombre",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:70-73 ETF des paniers abonnés pour leurs cours seulement"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:178-186 poids de SPY : 1.0 ou 0.5 selon la zone",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:193-195 poids des actions : enveloppe divisée par le nombre de titres, positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:201-206 cibles construites de ces poids seulement"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:178-186 enveloppe 0, 0.5 ou 1.0 selon la zone",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZone781Correlation/main.py@6e2bf562322:190-195 enveloppe répartie sur les titres sélectionnés : brut au plus 1"
+      ]
+    },
+    {
+      "id": "threezonespydrawdownrotation",
+      "source": "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py",
+      "source_revision": "6e2bf562322",
+      "instruments": "MIXED_STOCKS_ETF",
+      "short": false,
+      "borrowing": false,
+      "daily_leveraged_product": false,
+      "trace_match": "NOT_IN_LEAGUE",
+      "notes": "SPY (ETF américain) à 100 %, 50 % ou 0 selon la zone de baisse du SPY, complété par jusqu'à vingt actions à dividendes (univers coarse/fine), poids positifs de somme au plus 1.",
+      "instruments_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:70 SPY abonné",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:182-185 SPY détenu à 1.0 ou 0.5 selon la zone",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:81 univers coarse/fine d'actions à dividendes",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:99-104 présélection des 200 actions les plus échangées au-dessus de 5 dollars"
+      ],
+      "short_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:180-188 poids de SPY : 1.0 ou 0.5 selon la zone",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:195-197 poids des actions : enveloppe divisée par le nombre de titres, positif",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:205-210 cibles construites de ces poids seulement"
+      ],
+      "borrowing_evidence": [
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:180-188 enveloppe 0, 0.5 ou 1.0 selon la zone",
+        "MyIA.AI.Notebooks/QuantConnect/projects/ThreeZoneSPYDrawdownRotation/main.py@6e2bf562322:190-197 enveloppe répartie sur les titres sélectionnés : brut au plus 1"
+      ]
+    }
+  ]
+}

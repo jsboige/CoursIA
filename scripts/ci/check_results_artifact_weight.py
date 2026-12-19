@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -60,10 +61,9 @@ def _repo() -> Path:
     return _REPO_OVERRIDE or REPO_ROOT
 
 
-def _git(args: list[str]) -> subprocess.CompletedProcess:
+def _git(args: list[str]) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        ["git", *args], cwd=_repo(), capture_output=True, text=True,
-        encoding="utf-8", errors="replace",
+        ["git", *args], cwd=_repo(), capture_output=True,
     )
 
 
@@ -71,27 +71,20 @@ def _merge_base(base: str) -> str | None:
     got = _git(["merge-base", base, "HEAD"])
     if got.returncode != 0 or not got.stdout.strip():
         return None
-    return got.stdout.strip()
+    return got.stdout.strip().decode("ascii")
 
 
 def _diffed_files(base_sha: str, results_dir: str) -> dict[str, str]:
     """{path: status} for every change under results_dir since base_sha."""
     got = _git([
-        "diff", "--name-status", "--no-renames",
+        "diff", "--name-status", "-z", "--no-renames",
         base_sha, "--", results_dir,
     ])
     if got.returncode != 0:
         return {}
-    statuses: dict[str, str] = {}
-    for line in got.stdout.splitlines():
-        parts = line.split("\t")
-        if len(parts) != 2:
-            continue
-        status, path = parts
-        # Truncation du prefix de renommage eventuel (status "R100\told\tnew"
-        # est exclu par --no-renames, mais la defensive reste gratuite).
-        statuses[path] = status[:1].upper()
-    return statuses
+    # --no-renames gives exactly two NUL-terminated fields per entry.
+    fields = iter(got.stdout.split(b"\0"))
+    return {os.fsdecode(path): status.decode("ascii") for status, path in zip(fields, fields)}
 
 
 def assess(base: str, results_dir: str, bar_bytes: int) -> dict:
@@ -170,7 +163,9 @@ def main() -> int:
     for adv in verdict.get("advisories", []):
         print(f"::warning::{adv['reason']}")
 
-    print(json.dumps(verdict, ensure_ascii=False, indent=2))
+    document = json.dumps(verdict, ensure_ascii=False, indent=2)
+    # POSIX paths can include undecodable bytes. Escape only their surrogates.
+    print(document.encode("utf-8", errors="backslashreplace").decode("utf-8"))
 
     if verdict["verdict"] == "over_bar":
         for bad in verdict["blocked"]:

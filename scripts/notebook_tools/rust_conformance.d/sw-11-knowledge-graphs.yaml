@@ -1,0 +1,418 @@
+# SW-11 Knowledge Graphs : construction d'un graphe de connaissances cinema,
+# interrogation SPARQL, parcours, exemples guides, qualite et centralite.
+#
+#   Python : rdflib (12 films lus d'un CSV, vocabulaire schema.org)  |
+#   C# : dotNetRDF  |  Rust : famille oxigraph (`oxrdf`, `oxttl`, `oxigraph`).
+#
+# Entree ajoutee le 11/12/2026 (#31448) : le carnet Rust (livre par #31245)
+# etait suivi par git et declare par AUCUNE entree -- mesure du garde de
+# couverture sur l'arbre fusionne avec `main` (133 carnets Rust suivis pour
+# 132 declares).
+#
+# Ce que cette entree compare : le jumeau C# et le carnet Rust portent le MEME
+# graphe cinema (8 films, 4 realisateurs, 7 genres) et publient les memes
+# grandeurs dans le meme vocabulaire, aux memes rangs de cellule jusqu'a
+# l'exemple guide 2 (cellules 7, 13, 15, 18, 23, 25). Les annexes D et E sont
+# une cellule plus tot cote Rust (40 et 43 contre 41 et 44 cote C#).
+#
+# Ce qu'elle ne compare pas, et pourquoi (ecarts de FORME mesures sur les
+# sorties commitees) :
+#
+# - le jumeau Python : autre corpus (12 films, 164 triplets, 28 personnes),
+#   autre vocabulaire (`schema1:`, `movies:`, `persons:`), autres requetes.
+#   Aucune grandeur du graphe cinema n'y existe : le cote n'est pas declare,
+#   rien n'y est mesure ni suppose ;
+# - l'ordre des lignes a egalite : les deux paires a 2 genres communs, les
+#   deux realisateurs a 2 films et les genres agreges d'un film changent
+#   d'ordre d'un moteur a l'autre (le classement des realisateurs etant, lui,
+#   numerote) ; les grandeurs sont lues ligne par ligne, jamais en bloc ;
+# - la serialisation Turtle et le sous-graphe ASCII : ordre des triplets et
+#   noms des predicats (`a` contre `--type-->`) dependent du moteur ;
+# - les lignes `()` du noyau evcxr : valeur de retour d'un bloc, pas une
+#   grandeur ;
+# - les exercices : leurs cellules n'impriment que la consigne.
+- name: "SW-11 Knowledge Graphs"
+  family: SemanticWeb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb
+  measures:
+    # --- le graphe construit (cellule 7) -----------------------------------
+    - id: triplets_assertes
+      description: "Nombre de triplets asserts du graphe cinema"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 7
+          pattern: "KG cinema : (\\d+) triplets"
+          transform: int
+        rust:
+          cell: 7
+          pattern: "KG cinema : (\\d+) triplets"
+          transform: int
+
+    # --- interrogation SPARQL (cellules 13 et 15) --------------------------
+    - id: films_nolan
+      description: "Filmographie de Nolan : nombre de films rendus par la requete"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 13
+          pattern: "Films de Nolan \\(ordre annee desc\\) : (\\d+)"
+          transform: int
+        rust:
+          cell: 13
+          pattern: "Films de Nolan \\(ordre annee desc\\) : (\\d+)"
+          transform: int
+    # Les sorties du jumeau C# sont commitees en CRLF (execution sous Windows),
+    # celles du carnet Rust en LF : le motif accepte les deux fins de ligne,
+    # et c'est la seule difference de forme qu'il neutralise.
+    - id: filmographie_nolan
+      description: "Filmographie de Nolan : ensemble des titres et annees"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 13
+          pattern: "Films de Nolan \\(ordre annee desc\\) : \\d+\\r?\\n((?:  [^\\n]+\\n)+)"
+          transform: labels
+        rust:
+          cell: 13
+          pattern: "Films de Nolan \\(ordre annee desc\\) : \\d+\\r?\\n((?:  [^\\n]+\\n)+)"
+          transform: labels
+    - id: films_drama
+      description: "Nombre de films du genre Drama"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "Drama : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "Drama : (\\d+)"
+          transform: int
+    - id: films_scifi
+      description: "Nombre de films du genre SciFi"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "SciFi : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "SciFi : (\\d+)"
+          transform: int
+    - id: films_crime
+      description: "Nombre de films du genre Crime"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "Crime : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "Crime : (\\d+)"
+          transform: int
+    - id: films_action
+      description: "Nombre de films du genre Action"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "Action : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "Action : (\\d+)"
+          transform: int
+    - id: films_war
+      description: "Nombre de films du genre War"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "War : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "War : (\\d+)"
+          transform: int
+    - id: films_western
+      description: "Nombre de films du genre Western"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "Western : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "Western : (\\d+)"
+          transform: int
+    - id: films_thriller
+      description: "Nombre de films du genre Thriller"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "Thriller : (\\d+)"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "Thriller : (\\d+)"
+          transform: int
+
+    # --- adjacency et parcours (cellule 18) --------------------------------
+    - id: adjacence_noeuds
+      description: "Liste d'adjacence : nombre de noeuds avec au moins une arete sortante"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "Adjacence : (\\d+) noeuds"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "Adjacence : (\\d+) noeuds"
+          transform: int
+    - id: bfs_inception
+      description: "Parcours en largeur depuis Inception : nombre de noeuds atteints a profondeur 2"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "profondeur<=2\\) : (\\d+) noeuds atteints"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "profondeur<=2\\) : (\\d+) noeuds atteints"
+          transform: int
+
+    # --- exemple guide 1 : paires de realisateurs (cellule 23) -------------
+    - id: genres_communs_bong_tarantino
+      description: "Genres communs a Bong et Tarantino"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "Bong & Tarantino : (\\d+) genre"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Bong & Tarantino : (\\d+) genre"
+          transform: int
+    - id: genres_communs_cameron_nolan
+      description: "Genres communs a Cameron et Nolan"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "Cameron & Nolan : (\\d+) genre"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Cameron & Nolan : (\\d+) genre"
+          transform: int
+    - id: genres_communs_nolan_tarantino
+      description: "Genres communs a Nolan et Tarantino"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "Nolan & Tarantino : (\\d+) genre"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Nolan & Tarantino : (\\d+) genre"
+          transform: int
+    - id: genres_communs_bong_nolan
+      description: "Genres communs a Bong et Nolan"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "Bong & Nolan : (\\d+) genre"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "Bong & Nolan : (\\d+) genre"
+          transform: int
+
+    # --- exemple guide 2 : filmographie de Bong (cellule 25) ---------------
+    - id: genres_memories_of_murder
+      description: "Ensemble des genres de MemoriesOfMurder (l'ordre d'agregation depend du moteur)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 25
+          pattern: "MemoriesOfMurder : ([^\\n]+)"
+          transform: labels
+        rust:
+          cell: 25
+          pattern: "MemoriesOfMurder : ([^\\n]+)"
+          transform: labels
+    - id: genres_parasite
+      description: "Ensemble des genres de Parasite (l'ordre d'agregation depend du moteur)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 25
+          pattern: "Parasite : ([^\\n]+)"
+          transform: labels
+        rust:
+          cell: 25
+          pattern: "Parasite : ([^\\n]+)"
+          transform: labels
+
+    # --- annexe D : qualite (cellules 41 cote C#, 40 cote Rust) ------------
+    - id: classes_declarees
+      description: "Nombre de classes declarees"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "Classes declarees : (\\d+)"
+          transform: int
+        rust:
+          cell: 40
+          pattern: "Classes declarees : (\\d+)"
+          transform: int
+    - id: classes_orphelines
+      description: "Nombre de classes declarees mais jamais instanciees"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "orphelines : (\\d+)"
+          transform: int
+        rust:
+          cell: 40
+          pattern: "orphelines : (\\d+)"
+          transform: int
+    - id: films_complets
+      description: "Films portant directeur, annee et genre (compte sur total)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "Films complets \\(directeur\\+annee\\+genre\\) : (\\d+/\\d+)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "Films complets \\(directeur\\+annee\\+genre\\) : (\\d+/\\d+)"
+          transform: text
+    - id: annee_min
+      description: "Annee de sortie la plus ancienne du corpus"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "Annees : min=(\\d+)"
+          transform: int
+        rust:
+          cell: 40
+          pattern: "Annees : min=(\\d+)"
+          transform: int
+    - id: annee_max
+      description: "Annee de sortie la plus recente du corpus"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "max=(\\d+)"
+          transform: int
+        rust:
+          cell: 40
+          pattern: "max=(\\d+)"
+          transform: int
+    - id: annee_mediane
+      description: "Annee mediane du corpus"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 41
+          pattern: "mediane=(\\d+)"
+          transform: int
+        rust:
+          cell: 40
+          pattern: "mediane=(\\d+)"
+          transform: int
+
+    # --- annexe E : centralite de degre (cellules 44 cote C#, 43 cote Rust) -
+    - id: productivite_nolan
+      description: "Nombre de films realises par Nolan"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 44
+          pattern: "Nolan : (\\d+) films"
+          transform: int
+        rust:
+          cell: 43
+          pattern: "Nolan : (\\d+) films"
+          transform: int
+    - id: productivite_bong
+      description: "Nombre de films realises par Bong"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 44
+          pattern: "Bong : (\\d+) films"
+          transform: int
+        rust:
+          cell: 43
+          pattern: "Bong : (\\d+) films"
+          transform: int
+    - id: productivite_tarantino
+      description: "Nombre de films realises par Tarantino"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 44
+          pattern: "Tarantino : (\\d+) films"
+          transform: int
+        rust:
+          cell: 43
+          pattern: "Tarantino : (\\d+) films"
+          transform: int
+    - id: productivite_cameron
+      description: "Nombre de films realises par Cameron"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 44
+          pattern: "Cameron : (\\d+) films"
+          transform: int
+        rust:
+          cell: 43
+          pattern: "Cameron : (\\d+) films"
+          transform: int

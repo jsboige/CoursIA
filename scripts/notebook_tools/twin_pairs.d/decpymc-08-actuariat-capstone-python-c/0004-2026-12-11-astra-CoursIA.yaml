@@ -1,0 +1,20 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 38d64f14a8c78b3590c56ef89418e36bfb0468a3
+csharp_sha: b08b034f508542d232bf638052e6a95092fc5d88
+content_python_sha: 2f03cd666b6d12beb563e8286df688e42d0b46a120f89411b1d522492d6173b5
+content_csharp_sha: 7960ed7e8ed96a22a050bc5fffbd5c41bd000c264d88e7ffd10f130a2c73ee28
+reason: 'Relecture des 19 cellules de chaque jumeau de #31606 après #31430. Les deux
+  mesures portent sur les cinq carnets Python 01 à 05 et écartent les jumeaux C# 01
+  et 02. Le rejeu Python donne 129 cellules Markdown et 68 cellules de code. Les deux
+  exemples fixent lambda = 0,3 et les mêmes cinq sévérités ; prime pure 208,50, chargement
+  à l’écart-type 66,01 et prime commerciale 305,79. Les exercices conservent leurs
+  emplacements à compléter : stop-loss, puis ruine pour trois capitaux avec contrôle
+  exact de 14,81 % à capital nul, puis comparaison du lien, du numéro et du titre
+  de la table. Le Python lit les lignes dans son Markdown ; le C# fournit leur transcription.
+  La mesure Python utilise ast pour les imports, le C# inspecte les lignes ; les deux
+  affichent PyMC et ArviZ pour chaque palier. Python utilise NumPy et conserve les
+  cinq notices bibliographiques, le C# utilise System.Random et renvoie à son jumeau
+  pour ces références. Les cinq cellules Python terminent sans erreur sous Python
+  3.13.16. C# relu sur le blob de #31430, inchangé.'
+audit_kind: manual

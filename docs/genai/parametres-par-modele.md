@@ -1,5 +1,7 @@
 # Paramètres par modèle — table de référence mesurée
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Issue d'origine : [#20682](https://github.com/jsboige/CoursIA/issues/20682). Les carnets GenAI
 passent des paramètres d'échantillonnage ou de rendu (`temperature`, `top_p`, `top_k`, `style`…)
 à des modèles qui les **refusent** (HTTP 400) ou les **ignorent en silence**. Cette table dit,

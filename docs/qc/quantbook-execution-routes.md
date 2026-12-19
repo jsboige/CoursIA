@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-08
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Exécuter un carnet QuantBook et rapporter ses sorties
 
@@ -37,7 +37,7 @@ python scripts/notebook_tools/qc_quantbook_execute.py <dossier_projet_lean> \
 
 ## Route B — exécution directe dans l'IDE QC Cloud
 
-Mesurée le 2026-10-24 sur `research_m12_har_rv_j.ipynb` (PR #22412).
+Mesurée le 2026-10-24 sur `QCResearch-15-M12-HAR-RV-J-Python.ipynb` (PR #22412).
 
 1. **Fermer l'onglet du carnet dans l'IDE QC**, puis envoyer le carnet en texte clair dans le projet QC (MCP `update_file_contents`). Un onglet resté ouvert réécrit sa copie par-dessus l'envoi : recharger et relire le fichier avant d'exécuter.
 2. Ouvrir le carnet. **Select Kernel** → « QuantConnect Research Server Collection » → `Foundation-Py-Default`.
@@ -60,7 +60,7 @@ Utile quand le fichier enregistré revient sans sorties. Une cellule unique, en 
 - exécute les cellules de code une par une dans un espace de noms partagé, en capturant stdout et stderr (et l'affichage riche si l'on passe par `IPython.utils.capture.capture_output`) ;
 - rend le résultat comme valeur de la cellule, que l'IDE persiste.
 
-Les sorties capturées se remettent au format nbformat dans un carnet exécuté, que `merge_executed_outputs.py` fusionne ensuite comme en route B, contrôle d'empreinte compris. Mesurée le 2026-10-24 sur `research_m11ef_ensemble.ipynb` (PR #22412, sorties texte seulement). Variante de #18623 : un exécuteur par websocket (protocole Jupyter v1) qui écrit un `*_executed.ipynb`, lu ensuite par `GET /files/`.
+Les sorties capturées se remettent au format nbformat dans un carnet exécuté, que `merge_executed_outputs.py` fusionne ensuite comme en route B, contrôle d'empreinte compris. Mesurée le 2026-10-24 sur `QCResearch-20-M11ef-Ensemble-Python.ipynb` (PR #22412, sorties texte seulement). Variante de #18623 : un exécuteur par websocket (protocole Jupyter v1) qui écrit un `*_executed.ipynb`, lu ensuite par `GET /files/`.
 
 Une capture limitée à stdout et stderr perd les figures : pour un carnet qui en trace, préférer la route B, ou capturer l'affichage riche.
 

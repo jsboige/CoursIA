@@ -1,7 +1,7 @@
 - name: "Compression-07 Triage par le LLM operations reelles"
   family: Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes branchent les memes moteurs reels : codecs de compression effectifs (zlib/bz2/lzma/store), endpoint OpenAI-compatible du LLM local en function calling, recette compacte certifiee par HMAC-SHA256 et rejouee a l'envers. Aucun moteur n'est contourne ; le carnet C# echoue explicitement sans endpoint, sans sortie de repli."

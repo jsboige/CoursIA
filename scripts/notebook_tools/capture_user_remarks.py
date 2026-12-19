@@ -119,7 +119,7 @@ def resolve_notebooks(remark: str, index: list[str]) -> tuple[str, list[str]]:
     Retourne (statut, chemins) : UNIQUE / AMBIGUOUS / NONE. Le stem du notebook
     (basename sans extension, normalisé) doit être cité dans la remarque : soit
     en entier, soit par un préfixe d'au moins 2 tokens (« QC-Py-02 » rattache
-    « QC-Py-02-Platform-Fundamentals.ipynb »). Seuls les rattachements les plus
+    « QC-Py-02-Platform-Fundamentals-Python.ipynb »). Seuls les rattachements les plus
     longs sont retenus — un préfixe plus court qui matche d'autres notebooks
     est dominé, pas accumulé. Jamais deviné : plusieurs candidats ex-aequo =
     AMBIGUOUS, l'agent tranche.

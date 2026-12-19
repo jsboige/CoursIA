@@ -70,11 +70,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 import belt_cap as bc  # noqa: E402
 import belt_equite as be  # noqa: E402
 import belt_occupation as bo  # noqa: E402
+import belt_queues_render as bqr  # noqa: E402
 import check_lane_claim as clc  # noqa: E402
+import gh_issue_bulk as gbulk  # noqa: E402
 import gh_identity  # noqa: E402
 import grain_tag as gt  # noqa: E402
 import recette_due as rd  # noqa: E402
 import tirage_journal as tj  # noqa: E402
+
+#: Le rendu du tableau des files est un module a part entier
+#: (`belt_queues_render`) ; l'organe garde ce nom pour son API publique.
+render_board = bqr.render_board
 
 _SERIES_RE = re.compile(r"MyIA\.AI\.Notebooks/([A-Za-z][\w.-]*)(?:/([A-Za-z][\w.-]*))?")
 _TAG_RE = re.compile(r"^\s*\[([^\]]{1,30})\]")
@@ -230,6 +236,29 @@ def lane_served_since(payload: dict, lane: str, since: str,
     return held is None or bool(held.get("locked"))
 
 
+def _read_payloads(numbers: list[int], fetch_issue) -> tuple[dict[int, dict], dict[int, str]]:
+    """Les issues demandees, lues **en lot** quand le lecteur par defaut est utilise.
+
+    Le lecteur par defaut (``gh_issue_state``) est **sequentiel** : sur une
+    affectation de 15 lanes et ~370 issues, le tableau de decision ne
+    s'affichait pas en 30 minutes (#32177). Le lecteur en lot
+    (``gh_issue_bulk``) rend la meme charge utile en une vingtaine d'appels.
+
+    Un lecteur **injecte** (les tests) reste appele issue par issue : c'est
+    lui qui porte le contrat de mesure.
+    """
+    if fetch_issue is _DEFAULT_ISSUE_READER:
+        return gbulk.fetch_issues(numbers)
+    payloads: dict[int, dict] = {}
+    errors: dict[int, str] = {}
+    for n in numbers:
+        try:
+            payloads[n] = fetch_issue(n)
+        except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            errors[n] = error_label(exc)
+    return payloads, errors
+
+
 def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None = None) -> dict[str, dict]:
     """Ce qui reste dans l'assiette de chaque lane depuis la repartition precedente.
 
@@ -238,17 +267,26 @@ def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None
     qu'on n'a pas pu lire ne peut pas etre declaree servie), et les autres
     items sont mesures normalement. Seul le binaire ``gh`` absent remonte
     (c'est un incident global, pas un incident de lecture).
+
+    Les issues sont lues **en lot** (#32177) quand le lecteur par defaut est
+    utilise ; un lecteur injecte reste appele issue par issue.
     """
     since = previous["assigned_at"]
     plates = {}
+    numbers = [it["number"] for info in previous["lanes"].values() for it in info["queue"]]
+    payloads, errors = _read_payloads(numbers, fetch_issue)
     for lane, info in previous["lanes"].items():
         remaining = []
         unreadable = []
         for it in info["queue"]:
-            try:
-                payload = fetch_issue(it["number"])
-            except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
-                unreadable.append({"number": it["number"], "error": error_label(exc)})
+            number = it["number"]
+            if number in errors:
+                unreadable.append({"number": number, "error": errors[number]})
+                remaining.append(it)
+                continue
+            payload = payloads.get(number)
+            if payload is None:
+                unreadable.append({"number": number, "error": "issue absente de la lecture"})
                 remaining.append(it)
                 continue
             if payload.get("state", "OPEN").upper() != "OPEN" or lane_served_since(payload, lane, since, pr_states):
@@ -491,6 +529,13 @@ def gh_issue_state(number: int) -> dict:
     return json.loads(out.stdout)
 
 
+#: Le lecteur par defaut **au chargement du module**. La lecture en lot ne
+#: s'applique qu'a ce lecteur-la : un lecteur **injecte** (les tests, qui
+#: remplacent `gh_issue_state`) reste appele issue par issue -- c'est lui qui
+#: porte le contrat de mesure.
+_DEFAULT_ISSUE_READER = gh_issue_state
+
+
 def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
           fetch_issue=None, recette=None, open_prs=None, belt_draws=None,
           adherence_measured: bool = True, avec_cap: bool = False) -> dict:
@@ -508,6 +553,10 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
     adherence = measure_adherence(previous, all_lanes, open_prs=open_prs,
                                    belt_draws=belt_draws,
                                    measured=adherence_measured)
+    # Le fetteur du cap est **memoise sur la fenetre** : le creer une fois
+    # pour le tableau entier evite de relire les livraisons fusionnees une
+    # fois PAR LANE (mesure : ~16 s par lane, 15 lanes -- #32177).
+    fetteur_cap = bc.fetteur_memoise()
     for lane in all_lanes:
         plate = plates.get(lane)
         for inc in (plate["unreadable"] if plate else []):
@@ -533,7 +582,7 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
             # #21067 (revue du 07/12) : la charge par lane est une LIGNE
             # D'AVERTISSEMENT, pas un filtre -- le tableau la montre pour que
             # le coordinateur decide, il ne refuse rien.
-            charge, etat = bc.charge_de_lane(lane, now, open_prs)
+            charge, etat = bc.charge_de_lane(lane, now, open_prs, run=fetteur_cap)
             out_lanes[lane]["cap"] = {
                 "etat": etat,
                 "charge": sum(charge.values()) if charge else None,
@@ -564,91 +613,6 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
                                 "count": len(parked)},
             "unreadable": incidents}
 
-
-def render_board(b: dict) -> str:
-    lines = [f"{b['drawn']} issues tirees ; repartition precedente : {b['previous_at'] or 'aucune'}", "",
-             "# Familles (ordre du tapis ; jours depuis la derniere visite)"]
-    for g in b["families"]:
-        lines.append(f"\n## {g['family']} ({len(g['items'])})")
-        for it in g["items"]:
-            needs = f" [{', '.join(it['needs'])}]" if it["needs"] else ""
-            age = "" if it.get("since_visit") is None else f"{it['since_visit']} j"
-            lines.append(f"  #{it['number']} {age}{needs} {it.get('title') or ''}")
-    lines += ["", "# Lanes"]
-    for lane, info in b["lanes"].items():
-        rest = [it["number"] for it in info["remaining"]]
-        served = info["assigned"] - len(rest)
-        rec = info["recette"] or {}
-        rec_txt = f" | recette {rec.get('verdict')}" + (f" #{rec['issue']}" if rec.get("verdict") == "DUE" else "")
-        lines.append(f"  {lane} : {served}/{info['assigned']} rendues, assiette {rest}{rec_txt if rec else ''}")
-        # #25082 point D -- l'adherence au tapis, dans la meme ligne : le
-        # coordinateur voit la file ET ce que la lane a reellement travaille.
-        adh = info.get("adherence") or {}
-        if adh and adh.get("total"):
-            pct = adh.get("adherence")
-            pct_txt = "n/a" if pct is None else f"{round(pct * 100)} %"
-            if adh.get("self_drawn") is None:
-                # Journal de tirage local : pour une lane d'une autre
-                # machine, la part tapis de ses PRs hors file n'est pas
-                # mesurable ici. Rendu n/m avec la reserve nommee -- jamais
-                # un zero nu qui se lirait « la lane n'a rien fait du
-                # tapis » (#25082, revue du 07/11).
-                tapis_txt = (f"tapis 0/{adh.get('non_mesure', 0)} "
-                             f"(journal local)")
-            else:
-                tapis_txt = f"tapis {adh.get('self_drawn', 0)}"
-            lines.append(
-                f"      adherence : file {adh.get('assigned', 0)} / "
-                f"{tapis_txt} / "
-                f"hors {adh.get('off_belt', 0)} "
-                f"(= {pct_txt} sur {adh.get('total')} PR(s))")
-        elif adh and not adh.get("measured"):
-            lines.append("      adherence : NON MESUREE")
-        # #21067 (revue du 07/12) -- le cap est une LIGNE D'AVERTISSEMENT : le
-        # coordinateur voit la charge de la lane et decide d'une decision datee
-        # s'il y a desequilibre. Rien n'est filtre, rien n'est refuse.
-        cap_info = info.get("cap") or {}
-        if cap_info:
-            n = cap_info.get("charge")
-            if cap_info.get("etat") == "mesuree" and n is not None:
-                cap_txt = f"{n} ({bc.PORTEE_MESUREE})"
-            elif cap_info.get("etat") == "partielle":
-                cap_txt = f"{n} ({bc.PORTEE_PARTIELLE})"
-            else:
-                cap_txt = "NON MESUREE"
-            lines.append(f"      cap : {cap_txt} -- avertissement, jamais un refus")
-    # L'equite du pool : les issues jamais servies d'abord (19/11).
-    equite = b.get("equite_pool") or {}
-    if equite.get("mesure") == "visites":
-        jamais, servies = equite.get("jamais") or [], equite.get("servies") or []
-        lines += ["", "# Equite du pool -- les jamais servies d'abord"]
-        lines.append(f"  {len(jamais)} issue(s) jamais servie(s) sur {equite.get('total', 0)}")
-        if servies:
-            tete = ", ".join(f"#{i['number']} ({i['visites']}x)"
-                              for i in servies[:8])
-            lines.append(f"  deja servies : {tete}"
-                         + (" ..." if len(servies) > 8 else ""))
-    elif equite:
-        lines += ["", "# Equite du pool -- NON MESUREE"]
-    # #24373 : ce qui attend le geste du coordinateur (depliage d'un pli).
-    parked = b.get("origami_parked") or []
-    origami = b.get("origami_parking") or {}
-    lines += ["", "# Origami en attente de depliage"]
-    if not origami.get("measured"):
-        lines.append(f"  (non mesure : {origami.get('reason') or 'inconnu'})")
-    elif not parked:
-        lines.append("  (aucun)")
-    else:
-        for item in parked:
-            next_pli = f" -- pli {item['next_pli']}" if item.get("next_pli") else ""
-            lines.append(f"  #{item['number']}{next_pli} {item.get('title') or ''}")
-    unreadable = b.get("unreadable") or []
-    if unreadable:
-        lines += ["", "# Lectures impossibles (la mesure a echoue pour ces la)"]
-        for inc in unreadable:
-            what = f"#{inc['number']}" if inc.get("number") else "tour de recette"
-            lines.append(f"  {inc['lane']} : {what} — {inc['error']}")
-    return "\n".join(lines)
 
 
 def etat_de_visite(p: dict) -> str:
@@ -732,14 +696,12 @@ def record(assignment: dict, belt: dict | None, now: datetime,
         for n in info["queue"]:
             n = int(n)
             if n in seen:
-                raise ValueError(f"#{n} attribuee deux fois ({seen[n]} et {lane})")
+                raise ValueError(bqr.refus_attribuee_deux_fois(n, seen[n], lane))
             seen[n] = lane
             p = titles.get(n, {})
             if p.get("klass") == "delivered" and lane not in LANES_URNE_DELIVERED:
                 raise ValueError(
-                    f"#{n} est un grain `delivered` (label `candidate-delivered`) : "
-                    f"l'urne de cloture n'appartient pas a la lane worker {lane} "
-                    f"({', '.join(sorted(LANES_URNE_DELIVERED))})")
+                    bqr.refus_grain_delivered(n, lane, LANES_URNE_DELIVERED))
             if index is not None:
                 motif = bo.refus(n, lane, p, index)
                 if motif:
@@ -804,36 +766,42 @@ def main(argv: list[str] | None = None) -> int:
             open_prs = gh_open_prs()
         except (subprocess.CalledProcessError, FileNotFoundError,
                 json.JSONDecodeError) as exc:
-            print(f"(PRs ouvertes NON MESUREES : lecture impossible -- "
-                  f"{error_label(exc)})", file=sys.stderr)
+            print(bqr.msg_prs_non_mesurees(error_label(exc)), file=sys.stderr)
         try:
             result = record(_read_json(args.assignment), _read_json(args.belt_json),
                             now, _load_previous(args.previous), open_prs=open_prs,
                             avec_cap=True)
         except (ValueError, KeyError) as exc:
-            print(f"REFUS: {exc}")
+            print(bqr.msg_refus(exc))
             return 1
         store_dir().mkdir(parents=True, exist_ok=True)
         out = store_dir() / f"draw-{result['assigned_at'].replace(':', '')}.json"
         out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"repartition enregistree : {out} ({sum(len(v['queue']) for v in result['lanes'].values())} issues)")
+        print(bqr.msg_repartition_enregistree(
+            out, sum(len(v['queue']) for v in result['lanes'].values())))
         # Jamais un refus : le cap AVERTIT, et l'avertissement le dit a l'ecran
         # et dans le fichier de tirage (#21067, revue du 07/12).
         for av in result.get("avertissements_cap") or []:
-            print(f"AVERTISSEMENT cap : {av['lane']} #{av['number']} -- {av['motif']}")
+            print(bqr.msg_avertissement_cap(av['lane'], av['number'], av['motif']))
         return 0
 
     lanes = [x.strip() for x in args.lanes.split(",") if x.strip()]
     recette = None
     try:
         if not args.no_recette and lanes:
-            cache: dict[int, dict] = {}
+            listed = rd.gh_list()
+            # Le tour de recette lisait chaque issue une fois par lane (#32177) :
+            # la lecture est faite EN LOT, une fois pour toutes.
+            recettes, recette_errors = gbulk.fetch_issues(
+                [it["number"] for it in listed], with_body=True)
 
             def fetch(n: int) -> dict:
-                if n not in cache:
-                    cache[n] = rd.gh_issue(n)
-                return cache[n]
-            listed = rd.gh_list()
+                payload = recettes.get(n)
+                if payload is None:
+                    raise subprocess.CalledProcessError(
+                        1, "gh", output="",
+                        stderr=recette_errors.get(n, "issue illisible"))
+                return payload
 
             def recette(lane: str) -> dict:
                 return rd.run(lane, rd.DEFAULT_WINDOW_DAYS, now, list_issues=lambda: listed, fetch_issue=fetch)
@@ -849,14 +817,13 @@ def main(argv: list[str] | None = None) -> int:
         except (subprocess.CalledProcessError, FileNotFoundError,
                 json.JSONDecodeError) as exc:
             adherence_measured = False
-            print(f"(adherence NON MESUREE : lecture des PRs ouvertes "
-                  f"impossible -- {error_label(exc)})", file=sys.stderr)
+            print(bqr.msg_adherence_non_mesuree(error_label(exc)), file=sys.stderr)
         belt_draws = {lane: belt_draw_numbers(lane) for lane in lanes}
         result = board(_read_json(args.belt_json), lanes, _load_previous(args.previous), now, recette=recette,
                        open_prs=open_prs, belt_draws=belt_draws,
                        adherence_measured=adherence_measured, avec_cap=True)
     except (subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError) as exc:
-        print(f"UNKNOWN: belt_queues injoignable ({type(exc).__name__}) — {error_label(exc)}")
+        print(bqr.msg_injoignable(type(exc).__name__, error_label(exc)))
         return 2
     unreadable_issues = [i for i in result.get("unreadable") or [] if i["kind"] == "issue"]
     assigned = sum(info.get("assigned", 0) for info in result["lanes"].values())
@@ -865,10 +832,10 @@ def main(argv: list[str] | None = None) -> int:
         # UNKNOWN honnete, nomme — plutot qu'un tableau vide qui se lit comme
         # « aucune issue servie » (#23115).
         first = unreadable_issues[0]
-        print(f"UNKNOWN: belt_queues illisible ({len(unreadable_issues)}/{assigned} issues de "
-              f"l'assiette non lisibles) — premiere : #{first['number']} ({first['error']})")
+        print(bqr.msg_illisible(len(unreadable_issues), assigned,
+                                first['number'], first['error']))
         return 2
-    print(json.dumps(result, ensure_ascii=False, indent=1) if args.json else render_board(result))
+    print(bqr.render_board_json(result) if args.json else bqr.render_board(result))
     return 0
 
 

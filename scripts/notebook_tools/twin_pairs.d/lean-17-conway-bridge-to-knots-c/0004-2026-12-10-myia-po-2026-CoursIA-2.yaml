@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2026:CoursIA-2
+python_sha: 916178ba0b06b6b1d56b92f549d3e6b6725f8848
+csharp_sha: b8bb8700b6ce6604337381f1d36a9242b0ffec22
+content_python_sha: 5dcbd22cbb046511345b8f8c95f097bdde32350c0f86cc396ee04d22787021f7
+content_csharp_sha: 8849842bb503bd974177b1adc6819fdfbdbb41a0707d3ca376b903634a92b997
+reason: 'Audit firsthand apres execution des deux cotes et comparaison de leurs cellules
+  : 13 cellules C# (6 code) contre 14 Python (6 code). Le 5 -> 8 des cellules Life
+  est une population de cellules vivantes. K11n34 et K11n42 sont compares via les
+  valeurs topologiques citees ; aucune mesure locale ni acces reseau n est revendique.
+  Exercice C# precise cette comparaison avant/apres mutation. Parite semantic : meme
+  portail et concepts, representations et sorties specifiques au langage.'
+audit_kind: manual

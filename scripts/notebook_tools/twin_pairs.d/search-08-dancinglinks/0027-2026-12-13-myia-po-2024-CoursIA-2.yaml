@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: 9499541cbf1f8e51d10da5622903383546993a59
+csharp_sha: 1e655caefdad71a042fc7a39f1c8bf166d019bc1
+content_python_sha: b7688498212053d8135c2c38b953c3334774877a4ad442cc14926d4939e93a1c
+content_csharp_sha: 802ac2e176be615614774538937fddf5c7693b752647984693163c30beee3540
+reason: 'Relu les deux jumeaux : le jumeau Python Search-08-DancingLinks.ipynb ne
+  mentionne pas DlxLib (grep : 0 occurrence) et son contenu est inchange ; le jumeau
+  C# a ete corrige sur 4 cellules markdown (0, 26, 28, 29) pour retirer le claim faux
+  sur l''execution de DlxLib, sans toucher au code ni aux sorties ; la parite semantique
+  (couverture exacte, algorithme X de Knuth, structure DLX ecrite a la main des deux
+  cotes) est inchangee et l''asymetrie de couverture C#-only (section 8) reste documentee
+  en known_differences'
+audit_kind: manual

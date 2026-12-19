@@ -17,14 +17,12 @@ Le critere est ecrit ici, en un seul endroit : c'est le fichier qui fait foi,
 pas une liste maintenue a la main. Les rendus (Markdown, TSV, lot) vivent dans
 ``pyodide_eligibility_report.py`` : ce module calcule, l'autre met en forme.
 
-Sources utilisees, toutes locales sauf demande explicite :
+Sources du recensement, consultées hors ligne par défaut :
 
 - ``git ls-files`` : liste des carnets suivis (aucun acces reseau) ;
-- le fichier ``pyodide-lock.json`` de la distribution Pyodide : liste
-  autoritaire des paquets disponibles dans le navigateur, avec leur version ;
-- une sonde PyPI, **uniquement** avec ``--probe-pypi`` : presence d'une roue
-  pure pour un paquet absent du lock. Sans ce drapeau, aucun acces reseau
-  n'est fait et le paquet absent est refuse.
+- ``pyodide-lock.json`` fixe les versions des paquets et la version Python de la stdlib ;
+- le cache des roues pures renseigne les paquets absents du lock. Seule
+  l'option ``--probe-pypi`` autorise une sonde PyPI pour compléter ce cache.
 
 Usage :
 
@@ -53,6 +51,7 @@ from pyodide_eligibility_report import (
     select_lot,
 )
 from pyodide_suffisance import CLASSES, Probleme, roue_pure, suffisance_carnet
+from pyodide_target_stdlib import target_stdlib_names
 
 # ---------------------------------------------------------------------------
 # Regles du critere (source de verite unique)
@@ -474,7 +473,7 @@ def load_pyodide_lock(path: Optional[Path]) -> Tuple[Dict[str, str], Dict[str, o
         "lock": str(path),
         "pyodide_version": lock_meta.get("version") or data.get("version") or "",
         "abi_version": lock_meta.get("abi_version") or "",
-        "python": lock_meta.get("python") or "",
+        "python": lock_meta["python"] if lock_meta.get("python") is not None else "",
         "arch": lock_meta.get("arch") or "",
         "platform": lock_meta.get("platform") or "",
         "package_count": len(out),
@@ -688,12 +687,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     root = Path(args.repo).resolve() if args.repo else repo_root()
     lock_path = Path(args.pyodide_lock).resolve() if args.pyodide_lock else None
-    cache_path = Path(args.wheel_cache).resolve() if args.wheel_cache else None
-
     pyodide_packages, lock_info = load_pyodide_lock(lock_path)
+    try:
+        stdlib_names = target_stdlib_names(lock_info.get("python"))
+    except ValueError as exc:
+        parser.error(str(exc))
+    cache_path = Path(args.wheel_cache).resolve() if args.wheel_cache else None
     wheel_cache = load_wheel_cache(cache_path)
-
-    stdlib_names = set(sys.stdlib_module_names)
 
     notebooks = [p for p in git_ls_files(root, ["*.ipynb"]) if is_active_notebook(p)]
     notebooks = [p for p in notebooks if ".ipynb" in p]

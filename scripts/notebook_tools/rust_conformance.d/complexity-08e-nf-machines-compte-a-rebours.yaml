@@ -25,9 +25,9 @@
 # La correspondance porte toujours sur le meme contenu (stub executable de
 # l'exercice), l'index cote Rust restant 16/18/20.
 - name: "Complexity-08e-NF-MachinesCompteARebours"
-  family: "InformationCalcul/Complexity"
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb
-  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08e-NF-MachinesCompteARebours-Rust.ipynb
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4 (fermeture K1/K2/K3), texte identique au jumeau Python"

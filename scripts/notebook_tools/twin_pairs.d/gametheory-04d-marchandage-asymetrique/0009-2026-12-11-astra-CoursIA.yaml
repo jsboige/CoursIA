@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: e07106ca2a150b5d1ad4adf476f5f7138110a872
+csharp_sha: 028f1ae4943747e740397df3650a42b84e30eb14
+content_python_sha: d11773e4f896378ab2fa3543f6e14f5a30be33066ebd40bc8ed478d116d7799f
+content_csharp_sha: e3d9ae7cf1e53ccf642480ba59234cd854d93d1cbda61ad4d6552a053cacd347
+reason: Depuis l’audit 0008, les cellules 0, 30 et 31 du C# réorientent cinq liens
+  vers les cours C#. La cellule 30 identifie aussi deux lectures Python. Le §8 du
+  cours 04 renvoie au carnet de marchandage pour le point de désaccord. Les cellules
+  12 et 13 du 04c confrontent un profil fixe à un profil mobile. Sur l’instance initiale,
+  les deux éditions du 04d donnent à A une part endogène de 0,746. Python ajoute le
+  calcul en fractions des dépendances 4/25 et 17/50. Sur 200 perturbations, le renversement
+  endogène se produit dans 199 des 199 cas admissibles en Python et dans 199 des 200
+  en C#.
+audit_kind: manual
