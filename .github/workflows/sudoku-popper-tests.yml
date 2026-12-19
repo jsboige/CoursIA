@@ -1,0 +1,131 @@
+name: Sudoku-Popper-ILP-Tests
+
+# Cablage CI de la suite `MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py`
+# (grain DEEP/research-code #30417, residuel ILP de l'etape 4).
+#
+# Defaut mesure : l'adaptateur Popper natif (`scripts/recipe_ilp.py`) etait
+# livre avec un `@pytest.mark.skipif(sys.platform == "win32")`. Sur le runner
+# Linux de GitHub Actions, ce skip ne protege rien -- il n'est jamais
+# declenche -- mais la suite n'etait jouee par AUCUNE jambe CI : le garde
+# « testpaths vs CI coverage » (`scripts/check_testpaths_coverage.py`,
+# sens fichier de #26759) refuse un fichier de test present sur l'arbre et
+# collecte par aucune jambe. La suite etait donc invisible a la CI, et le
+# test natif -- le seul qui prouve que Popper apprend vraiment une regle du
+# DSL de recettes et que l'oracle exact l'accepte -- n'avait jamais tourne.
+#
+# Ce workflow ferme ce trou avec une jambe Linux dediee, qui installe la
+# pile native mesuree (SWI-Prolog, clingo, Popper v4.4.0) et joue la suite.
+#
+# Perimetre strict : cible-FICHIER explicite, jamais le dossier. La jambe
+# n'installe que pytest + la pile ILP ; `recipe_kernel.py`,
+# `recipe_search.py` et `dlx_certificates.py` n'importent que la stdlib.
+#
+# Recette d'installation : celle du depot, documentee dans
+# `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb`
+# (cellule 24). Deux ecarts par rapport a la version archivee, motives :
+#
+# 1. SWI-Prolog vient du PPA `ppa:swi-prolog/stable`, pas de l'archive
+#    Ubuntu : `janus_swi` 1.5.3 exige SWI-Prolog >= 9.1.12, et l'archive
+#    Ubuntu 24.04 ne propose que 9.0.4. Mesure : PPA `stable` sur noble
+#    donne 11.0.3, qui passe.
+# 2. Popper vient de son depot GitHub epingle sur le tag `v4.4.0`, pas de
+#    PyPI : `pip install popper-ilp` renvoie 404 (aucun paquet de ce nom sur
+#    PyPI). Le tag epingle evite de suivre `main`.
+#
+# `setuptools<81` : Popper v4.4.0 importe `pkg_resources`, retire de
+# setuptools 81. C'est la meme contrainte que la cellule du depot.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_ilp.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py'
+      - '.github/workflows/sudoku-popper-tests.yml'
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      - 'MyIA.AI.Notebooks/Sudoku/scripts/recipe_ilp.py'
+      - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py'
+      - '.github/workflows/sudoku-popper-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sudoku-popper-tests-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sudoku-popper-ilp:
+    name: Sudoku Popper ILP tests (native engine)
+    # `edited` sans changement de base est une edition de metadonnees : la
+    # jambe ne se rejoue pas (meme convention que sudoku-tests.yml).
+    if: (github.event.action != 'edited' || github.event.changes.base != null)
+    # La version est fixee : PPA et validation mesures sur Ubuntu 24.04 (noble).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Plancher mesure firsthand : 8 tests collectes sur la suite cible
+      # (7 jouables partout + 1 test natif, qui exige la pile ILP). Le test
+      # natif est le seul qui differe de Windows : il y est saute par le
+      # `skipif(sys.platform == "win32")`, ici il joue.
+      #
+      # Mesure de reference (WSL Ubuntu 24.04.3, Python 3.12.3, pytest
+      # 9.2.0, SWI-Prolog 11.0.3, clingo 5.8.3, Popper v4.4.0) : 8 tests
+      # collectes, 8 passes, 0 skipped, 0.66 s.
+      SUDOKU_POPPER_TEST_FLOOR: 8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.11'
+
+      # SWI-Prolog >= 9.1.12 (janus_swi 1.5.3). L'archive Ubuntu 24.04
+      # propose 9.0.4 : le PPA `stable` est donc requis. `swi-prolog-nox`
+      # suffit -- l'interface X n'est pas necessaire a un runner CI.
+      - name: Install SWI-Prolog (PPA swi-prolog/stable)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends software-properties-common
+          sudo add-apt-repository -y ppa:swi-prolog/stable
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends swi-prolog-nox
+          swipl --version
+
+      # Deps : pytest + la pile ILP native. Les deux modules de la suite
+      # n'importent que la stdlib en dehors de cette pile ; `dlx_certificates`
+      # est de la stdlib pure (json, dataclasses, typing).
+      - name: Install deps (pytest, clingo, Popper v4.4.0)
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest "setuptools<81" clingo \
+            "git+https://github.com/logic-and-learning-lab/Popper@v4.4.0"
+          python -c "import clingo, popper; print('clingo', clingo.__version__)"
+
+      - name: Run Popper ILP tests
+        run: |
+          pytest MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py --tb=short -v
+
+      # Collection floor-guard (meme semantique que sudoku-tests.yml et
+      # ict-tests.yml) : un pytest vert qui ne collecte plus rien ne doit
+      # pas passer inaperçu. Aucun `|| true` : on veut EXIT 1 si le grep
+      # echoue (infra a distinguer d'une baisse).
+      - name: Collection floor-guard (8)
+        if: always()
+        run: |
+          COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
+          if [ -z "$COLLECTED" ]; then
+            echo "::error::Le collect-only n'a renvoye aucune ligne 'N tests collected' -- la collecte a plante (infra, cf #9387)."
+            exit 1
+          fi
+          if [ "$COLLECTED" -lt "$SUDOKU_POPPER_TEST_FLOOR" ]; then
+            echo "::error::Regression de couverture : $COLLECTED tests collectes, plancher=$SUDOKU_POPPER_TEST_FLOOR."
+            echo "::error::Si la baisse est intentionnelle, ajuster SUDOKU_POPPER_TEST_FLOOR dans cette PR."
+            exit 1
+          fi
+          echo "OK : $COLLECTED tests collectes (plancher=$SUDOKU_POPPER_TEST_FLOOR)."
