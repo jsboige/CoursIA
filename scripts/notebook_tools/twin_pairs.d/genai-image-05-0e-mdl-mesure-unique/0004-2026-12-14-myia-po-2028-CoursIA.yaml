@@ -1,0 +1,17 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: 2d9033d88a248c708202a205f4c8c209180b6eca
+csharp_sha: 44f6948b15d6b6d56caac7cec4a6d39ee706b17e
+content_python_sha: 784e25be4970592e113e3338eb2b14b21ced967288c9f27d19d04631ecbb9ab1
+content_csharp_sha: d2beea39c16c255d9d10545cad401dc4b5b4ca0045a1c71d95306d6adff34374
+reason: 'Renommage #31805: les trois cellules Python (0 markdown, 9 et 12 code) et
+  les deux C# (0 markdown, 9 code) qui citaient Image-05-0b / Image-05-0c reviennent
+  aux noms conserves, ces deux renommages etant retires de la tranche (slot-collision-on-merge).
+  Lecture cellule par cellule : 20 cellules de part et d''autre, aucune autre source
+  touchee. Re-execution complete des deux carnets : 6 cellules code chacun, 6 reussies,
+  0 erreur, execution_count 1 a 6; stdout concatene identique au commit precedent;
+  seuls varient le decoupage des flux (Python cellule 9) et le port de session du
+  bootstrap .NET (C# cellule 3, banner probeAddresses retire par l''organe). Les 7
+  lignes mesurees du Python egalent nombre pour nombre la table attendus du C#, qui
+  les asserte a l''execution; listes de programmes identiques. Parite semantique conservee.'
+audit_kind: manual

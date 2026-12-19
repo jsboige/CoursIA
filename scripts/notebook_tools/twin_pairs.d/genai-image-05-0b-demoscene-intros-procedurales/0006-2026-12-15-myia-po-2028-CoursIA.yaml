@@ -1,0 +1,14 @@
+date: '2026-12-15'
+by: myia-po-2028:CoursIA
+python_sha: 3e7eefaf2c786c1b7753489adcde6252b28e317e
+csharp_sha: fe04f7f92b89ff6b004e498754a6067c2a38ed16
+content_python_sha: cad800e26e3e18ad8d25c32a29773cd77b7166f8a7cf80512d5d05a020523060
+content_csharp_sha: d954f689e06cec615b80d7c3a1cf0611b4e5449ddd4c32a8e74d2ad176690061
+reason: 'Renommage #31805: seuls les liens markdown de navigation/citation vers les
+  voisins renommes (Image-05-0-Generateurs-Symboliques-Python, Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python)
+  sont reecrits, a l''identique des deux cotes jumeaux. 05-0b et 05-0c gardent leurs
+  noms ; leurs attestations 0006/0009 avait ete retirees avec le retour arriere du
+  renommage (a30b7711f1) alors que ces liens etaient conserves. Lecture cellule par
+  cellule : memes nombres de cellules, cellules code et sorties identiques, aucune
+  source executable touchee. Parite semantique conservee.'
+audit_kind: manual

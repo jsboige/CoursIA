@@ -136,7 +136,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### L'image
 
-6. **[Image 01-1 — DALL-E 3](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb)**
+6. **[Image 01-1 — DALL-E 3](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb)**
    (30 min)
    - **Apporte** : la génération d'images par API et ses premiers réglages
      (taille, qualité, style).
@@ -144,7 +144,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
      **directe** — OpenRouter ne sert pas `/v1/images/generations`
      (déclaré) ; des bases de prompting (étape 3).
 
-7. **[Image 01-3 — Opérations de base (PIL)](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb)**
+7. **[Image 01-3 — Opérations de base (PIL)](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb)**
    (45 min)
    - **Apporte** : la boîte à outils déterministe PIL qui entoure tout
      pipeline d'images — charger, recadrer, redimensionner, encoder.

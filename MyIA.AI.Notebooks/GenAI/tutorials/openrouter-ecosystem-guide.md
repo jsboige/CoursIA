@@ -1363,8 +1363,8 @@ Historique conversation inclus ci-dessus."""
 
 ### Notebooks CoursIA
 - `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb` : Configuration APIs
-- `04-2-Creative-Workflows.ipynb` : Workflows multi-modèles
-- `04-3-Production-Integration.ipynb` : Intégration production
+- `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows multi-modèles
+- `Image-04-3-Production-Integration-Python.ipynb` : Intégration production
 
 ### Configuration Files
 - `.env` : Variables environnement

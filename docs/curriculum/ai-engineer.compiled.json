@@ -141,7 +141,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
           "title": "OpenAI DALL-E 3 - Generation d'Images",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -154,7 +154,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
           "title": "Génération et analyse d'images par API multimodale",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -167,7 +167,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
           "title": "Stable Diffusion Forge - SD XL Turbo",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -180,7 +180,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb",
           "title": "Qwen-Image 2.1 : workflows de reference et execution hebergee",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -280,7 +280,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb",
+          "path": "GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles : SDXL Lightning-4step, Qwen Image Edit fp8",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -293,7 +293,7 @@
           }
         },
         {
-          "path": "GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+          "path": "GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
           "title": "Workflow Orchestration - Chaînage Multi-Modèles",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -894,7 +894,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+          "path": "GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
           "title": "FLUX.1 - Génération d'Images Avancée",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -907,7 +907,7 @@
           }
         },
         {
-          "path": "GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
+          "path": "GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb",
           "title": "Z-Image (Lumina-2) : Generation Avancee avec ComfyUI",
           "duration_minutes": 30,
           "kernel": "Python 3",
