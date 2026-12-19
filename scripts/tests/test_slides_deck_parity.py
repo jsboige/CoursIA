@@ -1,14 +1,18 @@
 """Tests of `scripts/slides/deck_parity_core.py` (issue #29716): verdict rule and the two guards.
 
-Fixtures are built by hand: no browser, no deck. The thresholds under test
+Core fixtures are built by hand; the SVG regression uses Chromium and a deck figure.
+The thresholds under test
 are the ones frozen on 2026-11-27 (issue #25773): 85 % under the reference,
 100 % on one axis for MIEUX, 1.4 px noise floor on both guards. The width
 axis is corrected on 2026-12-03: the 4:3 reference width share is converted
 into the 16:9 deck frame before the comparison.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+from measure_deck_parity import figure_gray
 
 from deck_parity_core import (
     NOISE_PX,
@@ -28,6 +32,26 @@ from deck_parity_core import (
     verdict,
     worst_verdict,
 )
+
+def test_real_svg_raster_and_png_regression(tmp_path):
+    from PIL import Image
+    from deck_parity_core import gray
+
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    svg = (Path(__file__).resolve().parents[2] / "slides" / "02-resolution-problemes"
+           / "images" / "fig_ga_pipeline.svg")
+    png = tmp_path / "alpha.png"
+    Image.new("RGBA", (4, 3), (0, 0, 0, 0)).save(png)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        raster = figure_gray(page, svg)
+        assert raster.shape == (300, 960)
+        assert raster.min() < 100 and raster.max() == 255
+        assert np.array_equal(figure_gray(page, png), gray(png))
+        assert np.all(figure_gray(page, png) == 255)
+        browser.close()
+
 
 REF_W, REF_H = 50.0, 40.0   # reference figure: 50 % of the frame width, 40 % of its height
 
