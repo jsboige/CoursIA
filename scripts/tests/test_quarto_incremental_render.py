@@ -22,6 +22,38 @@ def test_non_render_ci_script_forces_full() -> None:
     assert qir.force_full_for_rows([("M", "scripts/ci/generate_page.py")])
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_agreement.py",
+        ".github/workflows/curriculum-ttl-freshness.yml",
+        "scripts/ci/cited_paths_diff.py",
+        "scripts/ci/ci_overflow_controller.py",
+    ],
+)
+def test_known_non_render_changes_do_not_force_full(path: str) -> None:
+    assert qir.force_full_for_rows([("M", path)]) is None
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_agreement.py",
+        ".github/workflows/curriculum-ttl-freshness.yml",
+        "scripts/ci/cited_paths_diff.py",
+        "scripts/ci/ci_overflow_controller.py",
+    ],
+)
+def test_deleted_known_non_render_change_still_forces_full(path: str) -> None:
+    assert qir.force_full_for_rows([("D", path)]) == (
+        f"{path} deleted (cached-site integrity)"
+    )
+
+
+def test_unclassified_workflow_forces_full() -> None:
+    assert qir.force_full_for_rows([("M", ".github/workflows/new.yml")])
+
+
 def test_deleted_page_forces_full_even_when_old_output_might_remain() -> None:
     assert qir.force_full_for_rows([("D", "docs/old-guide.md")])
 

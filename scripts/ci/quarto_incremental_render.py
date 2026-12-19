@@ -23,6 +23,10 @@ import quarto_render_scope as qrs
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CACHE_BASE = REPO_ROOT / ".quarto-cache" / "base.sha"
 SAFE_NON_RENDER_CHANGES = {
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_agreement.py",
+    ".github/workflows/curriculum-ttl-freshness.yml",
+    "scripts/ci/cited_paths_diff.py",
+    "scripts/ci/ci_overflow_controller.py",
     "scripts/ci/quarto_site_link_targets.py",
     "scripts/ci/tests/test_quarto_site_link_targets.py",
 }
@@ -86,16 +90,15 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             return f"{path} changed (deployment-wide rendering effect)"
         if status.startswith("R"):
             return f"{path} renamed (cached-site integrity)"
+        if status == "D":
+            # Deletions can leave stale cached outputs, even for known paths.
+            return f"{path} deleted (cached-site integrity)"
         if path in SAFE_NON_RENDER_CHANGES:
             continue
         if path.startswith(SAFE_NON_RENDER_PREFIXES):
             continue
         if path.startswith(("scripts/", ".github/")):
             return f"{path} is unclassified CI machinery"
-        if status == "D":
-            # Even a path currently outside the render list may be linked from
-            # a rendered page; do not retain a stale cached output on deletion.
-            return f"{path} deleted (cached-site integrity)"
         if not is_render_document(path):
             return f"{path} is not a classified render document"
     return None
