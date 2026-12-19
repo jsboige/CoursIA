@@ -108,9 +108,17 @@ def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[st
     La pagination suit les pages de l'API search jusqu'a son plafond
     (``MAX_GRAPHQL_CALLS`` appels, ``GITHUB_SEARCH_RESULT_CEILING`` resultats).
     Au-dela, la troncature est vraie : l'appel leve, le flux n'est pas publie.
+
+    La fenetre lue est un **instantane** : elle est figee sur `now`
+    (`updated:cutoff..borne`) et le tri est explicite (`sort:updated-desc`,
+    les plus recentes d'abord). Une PR mise a jour pendant la pagination sort
+    donc de l'instantane au lieu de remonter entre deux pages et d'echapper a
+    la lecture ; le flux du cycle suivant la prendra. La deduplication par
+    numero reste en filet.
     """
     cutoff = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    search = f"repo:{REPO} is:pr updated:>={cutoff}"
+    borne = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    search = f"repo:{REPO} is:pr updated:{cutoff}..{borne} sort:updated-desc"
     after: str | None = None
     calls = 0
     prs: list[dict[str, Any]] = []

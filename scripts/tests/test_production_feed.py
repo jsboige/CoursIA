@@ -287,6 +287,33 @@ def test_graphql_ceiling_is_the_real_api_limit():
     assert feed.GITHUB_SEARCH_RESULT_CEILING == 1000
 
 
+def test_graphql_window_is_frozen_on_the_run_instant_and_sorted():
+    # La fenetre lue est un instantane : elle porte les deux bornes (coupe
+    # basse a 24 h, borne haute a l'instant du flux) et le tri est explicite.
+    # Une PR mise a jour PENDANT la pagination sort de l'instantane au lieu
+    # de remonter entre deux pages et d'echapper a la lecture.
+    page = {"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}}
+
+    class Result:
+        returncode = 0
+        stderr = ""
+        stdout = json.dumps(page)
+
+    commands = []
+
+    def runner(command, **kwargs):
+        commands.append(command)
+        return Result()
+
+    feed.fetch_recent_prs(NOW, runner=runner)
+    requete = commands[0][-1]
+    assert "updated:2026-12-12T18:30:00Z..2026-12-13T18:30:00Z" in requete
+    assert "sort:updated-desc" in requete
+    # Une borne seule (`updated:>=X` suivi de `updated:<=Y`) n'est pas un ET :
+    # mesure du 19/12, l'API rendait 25 574 resultats au lieu de 348.
+    assert requete.count("updated:") == 1
+
+
 def test_graphql_overflow_fails_closed_at_the_api_ceiling():
     page = {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": "next"}, "nodes": []}}}
 
