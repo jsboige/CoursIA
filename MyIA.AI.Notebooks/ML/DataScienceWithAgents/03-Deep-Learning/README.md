@@ -186,7 +186,7 @@ La série se referme sur le diagnostic : reconnaître lequel des mécanismes pr�
 
 - [02-ML-Cours](../02-ML-Cours/README.md) en entier — en particulier [2.2 (descente de
   gradient)](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
-  ce notebook confronte)](../02-ML-Cours/2.8-Theorie-PAC.ipynb) et
+  ce notebook confronte)](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
   [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)
 - NumPy niveau [1.2](../01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)

@@ -18,7 +18,7 @@ Ce que le modèle fait à des groupes de personnes, mesuré sur ses propres sort
 
 | # | Étape | Durée | Ce qu'on y voit |
 |---|---|---|---|
-| 1 | [2.5c-Equite-Sous-Groupes](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb) | — | L'incompatibilité des trois métriques d'équité sous prévalences différentes (Chouldechova) : **96,4 % d'accuracy globale coexiste avec deux groupes à [0,977–0,995] et [0,922–0,957]** ; le post-traitement par seuils par groupe (Hardt) comme compromis documenté |
+| 1 | [MLC-05c-Equite-Sous-Groupes-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | — | L'incompatibilité des trois métriques d'équité sous prévalences différentes (Chouldechova) : **96,4 % d'accuracy globale coexiste avec deux groupes à [0,977–0,995] et [0,922–0,957]** ; le post-traitement par seuils par groupe (Hardt) comme compromis documenté |
 | 2 | [2.12-Donnees-Desequilibrees](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) | — | **La métrique qui ment** : sur une classe à ~3 % (fraude, défaut), la ROC flatte et seule la courbe Precision-Recall rend l'arbitrage visible ; le seuil honnête minimise le **coût attendu**, pas l'accuracy |
 | 3 | [2.13-Analyse-Erreurs](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb) | — | **La poche invisible** : 67,6 % d'erreur sur ~5 % de la population, cachée dans un score global correct (82,2 %) — le geste du praticien face aux tranches délaissées |
 | 4 | [2.14-Explicabilite-SHAP-LIME-Contrefactuels](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) | — | Répondre de ses décisions : SHAP, LIME et le contrefactuel (« si ce champ avait différé, la décision aurait changé ») comme matériaux d'audit |
@@ -73,7 +73,7 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 ## Prolongements (hors parcours)
 
-- [2.5d-Derive-Distribution-Deploiement](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb) — la responsabilité continue en production : trois dérives construites, trois détecteurs, deux corrections.
+- [MLC-05d-Derive-Distribution-Deploiement-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) — la responsabilité continue en production : trois dérives construites, trois détecteurs, deux corrections.
 - [SC-01b : Choix social formel en Lean](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb) (80 min) — Arrow, Sen, électeur médian certifiés.
 - [Argumentation-03b : AF à valeurs](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Python.ipynb) et [03c : ranking](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03c-Ranking-Semantics-Python.ipynb) (35 min chacun) — l'audience et la force changent le verdict.
 - [FallacyDetection 02-05](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/) — paysage des datasets, écart de couverture taxonomique, matrice N×M, construction de dataset équilibré.
