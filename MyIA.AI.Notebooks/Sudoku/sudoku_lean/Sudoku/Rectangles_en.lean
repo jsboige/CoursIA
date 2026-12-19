@@ -7,16 +7,21 @@ import Sudoku.Singles_en
 /-!
 # Sudoku.Rectangles — the unique rectangle
 
-Tranche T5h de #31021, issue fille #31896 — first step: canonical type 1 of
-`unique_rectangle`; types 2–6, `hidden_rectangle` and `avoidable_rectangle`
-(which requires uniqueness of the **initial** state, not the current state)
-will follow in this module.
+Tranche T5h de #31021, issue fille #31896 — canonical type 1 of `unique_rectangle`,
+then the hidden unique rectangle (`hidden_rectangle`). Types 2–6 and
+`avoidable_rectangle` (which requires uniqueness of the **initial** state, not of
+the current state) will follow in this module.
 
 Three vacant corners have only two shared candidates. If the fourth took one
 of them, swapping the values at all four corners would give a second compatible
 solution. The pattern spans exactly two blocks: each affected house contains an
 edge, not an isolated corner. The two-solution example shows why
 `State.HasUniqueSolution` is necessary.
+
+The hidden unique rectangle has different premises: the diagonal corner is
+**tight**, the target `D` may only carry `a` or `b`, and `a` has no place in the
+row or the column of `D` outside the corners. The witness grid shows the rule
+firing; the counterexample grid shows the uniqueness hypothesis to be necessary.
 -/
 
 namespace Sudoku_en
@@ -123,55 +128,70 @@ private theorem rectangleSwap_involutive [DecidableEq V] {a b : V} (hab : a ≠ 
   · by_cases hb : v = b <;> simp [rectangleSwap, ha, hb, hab.symm]
 
 /-- The completed pattern is deadly: swapping the two values on the four corners
-    yields a distinct compatible solution. Nothing changes outside the corners. -/
-theorem UniqueRectangle.exists_swapped [DecidableEq ι] [DecidableEq V]
-    {scopes : Scopes ι} {st : State ι V} (R : UniqueRectangle scopes st)
+    yields a distinct compatible solution. Nothing changes outside the corners.
+
+    The lemma is stated at the level of the **geometry**: it depends only on the
+    shape of the rectangle and on the two swapped values. Every uniqueness rule
+    uses it — type 1, but also the hidden unique rectangle, whose premises differ
+    while the swapping argument does not. -/
+theorem RectangleGeometry.exists_swapped [DecidableEq ι] [DecidableEq V]
+    {scopes : Scopes ι} {st : State ι V} (G : RectangleGeometry scopes) (a b : V) (hab : a ≠ b)
     (σ : Solution ι V) (hσ : State.Compatible scopes st σ)
-    (hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b) :
+    (hfree : ∀ x ∈ rectangleCorners G.corner, st x = none)
+    (hvals : ∀ x ∈ rectangleCorners G.corner, σ x = a ∨ σ x = b) :
     ∃ τ, State.Compatible scopes st τ ∧ τ ≠ σ := by
-  let corners := rectangleCorners R.geometry.corner
+  let corners := rectangleCorners G.corner
   let τ : Solution ι V := fun x =>
-    if x ∈ corners then rectangleSwap R.a R.b (σ x) else σ x
+    if x ∈ corners then rectangleSwap a b (σ x) else σ x
   refine ⟨τ, ⟨?_, ?_⟩, ?_⟩
   · intro s hs x y hx hy heq
     have had := hσ.1 s hs
     -- A swapped value was already carried by the partner in the same house.
     have mixed (p q : ι) (hp : p ∈ s) (hq : q ∈ s)
         (hpc : p ∈ corners) (hqc : q ∉ corners) (h : τ p = τ q) : False := by
-      obtain ⟨z, hzs, hzc, hpz⟩ := R.geometry.partner hs hp hpc
+      obtain ⟨z, hzs, hzc, hpz⟩ := G.partner hs hp hpc
       have hd : σ p ≠ σ z := fun e => hpz (had hp hzs e)
-      have hswap : rectangleSwap R.a R.b (σ p) = σ z := by
+      have hswap : rectangleSwap a b (σ p) = σ z := by
         rcases hvals p hpc with hpa | hpb <;> rcases hvals z hzc with hza | hzb
         · exact (hd (hpa.trans hza.symm)).elim
         · simp [rectangleSwap, hpa, hzb]
-        · simp [rectangleSwap, hpb, hza, R.values_ne.symm]
+        · simp [rectangleSwap, hpb, hza, hab.symm]
         · exact (hd (hpb.trans hzb.symm)).elim
       have hzq : σ z = σ q := by
         simpa only [τ, if_pos hpc, if_neg hqc, hswap] using h
       exact hqc ((had hzs hq hzq) ▸ hzc)
     by_cases hxc : x ∈ corners <;> by_cases hyc : y ∈ corners
     · apply had hx hy
-      have h : rectangleSwap R.a R.b (σ x) = rectangleSwap R.a R.b (σ y) := by
+      have h : rectangleSwap a b (σ x) = rectangleSwap a b (σ y) := by
         simpa only [τ, if_pos hxc, if_pos hyc] using heq
-      simpa only [rectangleSwap_involutive R.values_ne] using
-        congrArg (rectangleSwap R.a R.b) h
+      simpa only [rectangleSwap_involutive hab] using
+        congrArg (rectangleSwap a b) h
     · exact (mixed x y hx hy hxc hyc heq).elim
     · exact (mixed y x hy hx hyc hxc heq.symm).elim
     · exact had hx hy (by simpa only [τ, if_neg hxc, if_neg hyc] using heq)
   · intro x v hv
     by_cases hx : x ∈ corners
-    · rw [R.free x hx] at hv
+    · rw [hfree x hx] at hv
       cases hv
     · simpa only [τ, if_neg hx] using hσ.2 x v hv
   · intro heq
-    have hmem : R.geometry.corner 3 ∈ corners := by simp [corners, rectangleCorners]
-    have h := congrArg (fun f : Solution ι V => f (R.geometry.corner 3)) heq
-    change τ (R.geometry.corner 3) = σ (R.geometry.corner 3) at h
+    have hmem : G.corner 3 ∈ corners := by simp [corners, rectangleCorners]
+    have h := congrArg (fun f : Solution ι V => f (G.corner 3)) heq
+    change τ (G.corner 3) = σ (G.corner 3) at h
     rcases hvals _ hmem with hv | hv
-    · apply R.values_ne.symm
+    · apply hab.symm
       simpa [τ, hmem, hv, rectangleSwap] using h
-    · apply R.values_ne
-      simpa [τ, hmem, hv, rectangleSwap, R.values_ne.symm] using h
+    · apply hab
+      simpa [τ, hmem, hv, rectangleSwap, hab.symm] using h
+
+/-- The completed pattern is deadly, for the unique rectangle: swapping the two
+    values on the four corners yields a distinct compatible solution. -/
+theorem UniqueRectangle.exists_swapped [DecidableEq ι] [DecidableEq V]
+    {scopes : Scopes ι} {st : State ι V} (R : UniqueRectangle scopes st)
+    (σ : Solution ι V) (hσ : State.Compatible scopes st σ)
+    (hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b) :
+    ∃ τ, State.Compatible scopes st τ ∧ τ ≠ σ :=
+  RectangleGeometry.exists_swapped R.geometry R.a R.b R.values_ne σ hσ R.free hvals
 
 /-- **Type 1.** With uniqueness, the fourth corner takes neither shared value.
     Apply the theorem once per value. -/
@@ -398,7 +418,7 @@ def rectangleSolutionZero : Solution (Fin 8) (Fin 3) := rectangleExampleSolution
 /-- Second counterexample solution: the target has value `1`. -/
 def rectangleSolutionOne : Solution (Fin 8) (Fin 3) := rectangleExampleSolution 0 1 0 1 2
 
-/-- The counterexample has these two distinct compatible solutions and no others. -/
+/-- The counterexample admits these two solutions, distinct, and no other. -/
 theorem rectangle_exactly_two_solutions :
     rectangleSolutionZero ≠ rectangleSolutionOne ∧
     ∀ σ, State.Compatible rectangleExampleScopes (rectangleExampleState 0) σ ↔
@@ -430,7 +450,7 @@ theorem rectangle_exactly_two_solutions :
         fin_cases i <;> simp [rectangleSolutionOne, rectangleExampleSolution, *]
     · rintro (rfl | rfl) <;> decide
 
-/-- Without uniqueness, the solution carrying the target value refutes elimination. -/
+/-- Without uniqueness, the solution carrying the targeted value refutes the elimination. -/
 theorem counterexample_unique_rectangle_without_uniqueness (v : Fin 3) (hv : v = 0 ∨ v = 1) :
     ¬ Justified rectangleExampleScopes (candidateBoard rectangleExampleScopes (rectangleExampleState 0))
       (Effect.elim 3 v) := by
@@ -442,5 +462,576 @@ theorem counterexample_unique_rectangle_without_uniqueness (v : Fin 3) (hv : v =
       exact hf rectangleSolutionZero ((compatible_candidateBoard_iff _ _ _).mpr hσ) rfl
     · have hσ := (rectangle_exactly_two_solutions.2 rectangleSolutionOne).mpr (Or.inr rfl)
       exact hf rectangleSolutionOne ((compatible_candidateBoard_iff _ _ _).mpr hσ) rfl
+
+/-! ## The hidden unique rectangle (`hidden_rectangle`)
+
+Corner `3` is the target `D`; corner `0`, its diagonal, is **tight** (its
+candidates are exactly `a` and `b`); corners `1` and `2` are the two corners
+adjacent to `D`, one in its row, the other in its column.
+
+The value `a` has no place, in the row of `D` as in its column, outside the
+corners. If `D` held `b`, then `a` would have to be carried both by corner `1`
+and by corner `2` — the two adjacent corners. The tight corner, which sees both,
+could then only carry `b`: the four corners would carry `{a, b}`, the deadly
+pattern, and uniqueness would be contradicted.
+
+The argument assumes that the row and the column of `D` are **full houses**:
+`full_house_present` (cf `Sudoku.Basic`) places every value in them.
+-/
+
+/-- The horizontal edge of the first row is the one of corners `0` and `2`. -/
+theorem rectangleRowEdge_zero [DecidableEq ι] (corner : Fin 4 → ι) :
+    rectangleRowEdge corner 0 = {corner 0, corner 2} := by
+  simp [rectangleRowEdge]
+
+/-- The horizontal edge of the second row is the one of corners `1` and `3`. -/
+theorem rectangleRowEdge_one [DecidableEq ι] (corner : Fin 4 → ι) :
+    rectangleRowEdge corner 1 = {corner 1, corner 3} := by
+  simp [rectangleRowEdge]
+
+/-- The vertical edge of the first column is the one of corners `0` and `1`. -/
+theorem rectangleColEdge_zero [DecidableEq ι] (corner : Fin 4 → ι) :
+    rectangleColEdge corner 0 = {corner 0, corner 1} := by
+  simp [rectangleColEdge]
+
+/-- The vertical edge of the second column is the one of corners `2` and `3`. -/
+theorem rectangleColEdge_one [DecidableEq ι] (corner : Fin 4 → ι) :
+    rectangleColEdge corner 1 = {corner 2, corner 3} := by
+  simp [rectangleColEdge]
+
+/-- Corners `0` and `1` share the scope `cols 0`. -/
+theorem RectangleGeometry.corner01_scope [DecidableEq ι] {scopes : Scopes ι}
+    (G : RectangleGeometry scopes) :
+    G.corner 0 ∈ G.cols 0 ∧ G.corner 1 ∈ G.cols 0 := by
+  have h0 : G.corner 0 ∈ G.cols 0 ∩ rectangleCorners G.corner := by
+    rw [G.col_cut 0]
+    simp [rectangleColEdge_zero]
+  have h1 : G.corner 1 ∈ G.cols 0 ∩ rectangleCorners G.corner := by
+    rw [G.col_cut 0]
+    simp [rectangleColEdge_zero]
+  exact ⟨(Finset.mem_inter.mp h0).1, (Finset.mem_inter.mp h1).1⟩
+
+/-- Corners `1` and `3` share the scope `rows 1`. -/
+theorem RectangleGeometry.corner13_scope [DecidableEq ι] {scopes : Scopes ι}
+    (G : RectangleGeometry scopes) :
+    G.corner 1 ∈ G.rows 1 ∧ G.corner 3 ∈ G.rows 1 := by
+  have h1 : G.corner 1 ∈ G.rows 1 ∩ rectangleCorners G.corner := by
+    rw [G.row_cut 1]
+    simp [rectangleRowEdge_one]
+  have h3 : G.corner 3 ∈ G.rows 1 ∩ rectangleCorners G.corner := by
+    rw [G.row_cut 1]
+    simp [rectangleRowEdge_one]
+  exact ⟨(Finset.mem_inter.mp h1).1, (Finset.mem_inter.mp h3).1⟩
+
+/-- Corners `2` and `3` share the scope `cols 1`. -/
+theorem RectangleGeometry.corner23_scope [DecidableEq ι] {scopes : Scopes ι}
+    (G : RectangleGeometry scopes) :
+    G.corner 2 ∈ G.cols 1 ∧ G.corner 3 ∈ G.cols 1 := by
+  have h2 : G.corner 2 ∈ G.cols 1 ∩ rectangleCorners G.corner := by
+    rw [G.col_cut 1]
+    simp [rectangleColEdge_one]
+  have h3 : G.corner 3 ∈ G.cols 1 ∩ rectangleCorners G.corner := by
+    rw [G.col_cut 1]
+    simp [rectangleColEdge_one]
+  exact ⟨(Finset.mem_inter.mp h2).1, (Finset.mem_inter.mp h3).1⟩
+
+/-- The value `v` is carried, in the scope `s`, only by the cells of `T`:
+    no cell of `s \ T` is fixed to `v`, and `v` is not a candidate there. -/
+def OnlyIn [DecidableEq ι] (scopes : Scopes ι) (st : State ι V) (v : V)
+    (s T : Finset ι) : Prop :=
+  (∀ x ∈ s, x ∉ T → ∀ w, st x = some w → w ≠ v) ∧
+  (∀ x ∈ s, x ∉ T → ¬ State.Candidate scopes st x v)
+
+/-- The premises of the hidden unique rectangle.
+
+    Corner `0` is the **tight** corner, the diagonal of the target `D` = corner
+    `3`; corners `1` and `2` are the two corners adjacent to `D`. The value `a`
+    has no place, in the row of `D` as in its column, outside the corners: `D`
+    can therefore not carry `b`. -/
+structure HiddenRectangle [DecidableEq ι] [Fintype V] (scopes : Scopes ι) (st : State ι V)
+    where
+  /-- The two-block rectangle. -/
+  geometry : RectangleGeometry scopes
+  /-- The captive value. -/
+  a : V
+  /-- The value to eliminate. -/
+  b : V
+  /-- The two values are distinct. -/
+  values_ne : a ≠ b
+  /-- The tight corner has exactly the two candidates `a` and `b`. -/
+  tight : ∀ v, State.Candidate scopes st (geometry.corner 0) v ↔ v = a ∨ v = b
+  /-- The target `D` carries the two candidates. -/
+  target_cands : State.Candidate scopes st (geometry.corner 3) a ∧
+    State.Candidate scopes st (geometry.corner 3) b
+  /-- No corner is fixed. -/
+  free : ∀ x ∈ rectangleCorners geometry.corner, st x = none
+  /-- The row of `D` is a full house. -/
+  row_full : (geometry.rows 1).card = Fintype.card V
+  /-- The column of `D` is a full house. -/
+  col_full : (geometry.cols 1).card = Fintype.card V
+  /-- `a` has no place, in the row of `D`, outside the corners. -/
+  a_row : OnlyIn scopes st a (geometry.rows 1) (rectangleCorners geometry.corner)
+  /-- `a` has no place, in the column of `D`, outside the corners. -/
+  a_col : OnlyIn scopes st a (geometry.cols 1) (rectangleCorners geometry.corner)
+
+/-- **Hidden unique rectangle.** Under the uniqueness hypothesis, the target `D`
+    cannot carry the value `b`: the elimination of `b` at `D` is justified.
+
+    The argument: if `D` held `b`, the value `a` would have to be carried by the
+    corner of the row of `D` and by the corner of its column; the tight corner,
+    which sees both, could then only carry `b`. The four corners would carry
+    `{a, b}` — the deadly pattern — and the swap would give a second compatible
+    solution. -/
+theorem hidden_rectangle_elim_justified [DecidableEq ι] [DecidableEq V] [Fintype ι]
+    [Fintype V] {scopes : Scopes ι} {st : State ι V} (R : HiddenRectangle scopes st)
+    (hUniq : State.HasUniqueSolution scopes st) (c' : ι) (v : V)
+    (hv : v = R.b) (htarget : c' = R.geometry.corner 3) :
+    Justified scopes (candidateBoard scopes st) (Effect.elim c' v) := by
+  subst c'
+  apply Justified.elim
+  intro σ hσ hval
+  have hstate : State.Compatible scopes st σ := hσ.1
+  have hval' : σ (R.geometry.corner 3) = R.b := hval.trans hv
+  -- The row of `D` is a full house: `a` is carried in it.
+  have hrow : ∃ x ∈ R.geometry.rows 1, σ x = R.a := by
+    obtain ⟨x, hx, hxv⟩ :=
+      full_house_present σ (R.geometry.rows 1) R.a R.row_full
+        (hstate.1 (R.geometry.rows 1) (R.geometry.houses_mem 1).1)
+    exact ⟨x, hx, hxv⟩
+  obtain ⟨x, hx, hxv⟩ := hrow
+  -- The carrier of `a` in the row of `D` is a corner.
+  have hx_corner : x ∈ rectangleCorners R.geometry.corner := by
+    by_contra hnc
+    have hmem : x ∈ R.geometry.rows 1 ∧ x ∉ rectangleCorners R.geometry.corner :=
+      ⟨hx, hnc⟩
+    have hfree : st x = none := by
+      cases hfx : st x with
+      | none => rfl
+      | some w =>
+          exfalso
+          have hw : w = R.a := ((hstate.2 x w hfx).symm).trans hxv
+          exact R.a_row.1 x hmem.1 hmem.2 w hfx hw
+    have hcand : State.Candidate scopes st x (σ x) :=
+      State.candidate_of_compatible hstate hfree
+    exact (R.a_row.2 x hmem.1 hmem.2 (hxv ▸ hcand)).elim
+  -- This corner is one of the two corners of the row of `D`.
+  have hx_row : x = R.geometry.corner 1 ∨ x = R.geometry.corner 3 := by
+    have hmem : x ∈ R.geometry.rows 1 ∩ rectangleCorners R.geometry.corner :=
+      Finset.mem_inter.mpr ⟨hx, hx_corner⟩
+    rw [R.geometry.row_cut 1] at hmem
+    simp only [rectangleRowEdge_one, Finset.mem_insert, Finset.mem_singleton] at hmem
+    rcases hmem with h | h
+    · exact Or.inl h
+    · exact Or.inr h
+  have hx1 : x = R.geometry.corner 1 := by
+    rcases hx_row with h | h
+    · exact h
+    · exfalso
+      have hab : R.a = R.b := (h ▸ hxv).symm.trans hval'
+      exact R.values_ne hab
+  have hσ1 : σ (R.geometry.corner 1) = R.a := by rw [← hx1]; exact hxv
+  -- The column of `D` is, too, a full house: `a` is carried in it.
+  have hcol : ∃ y ∈ R.geometry.cols 1, σ y = R.a := by
+    obtain ⟨y, hy, hyv⟩ :=
+      full_house_present σ (R.geometry.cols 1) R.a R.col_full
+        (hstate.1 (R.geometry.cols 1) (R.geometry.houses_mem 1).2.1)
+    exact ⟨y, hy, hyv⟩
+  obtain ⟨y, hy, hyv⟩ := hcol
+  have hy_corner : y ∈ rectangleCorners R.geometry.corner := by
+    by_contra hnc
+    have hmem : y ∈ R.geometry.cols 1 ∧ y ∉ rectangleCorners R.geometry.corner :=
+      ⟨hy, hnc⟩
+    have hfree : st y = none := by
+      cases hfy : st y with
+      | none => rfl
+      | some w =>
+          exfalso
+          have hw : w = R.a := ((hstate.2 y w hfy).symm).trans hyv
+          exact R.a_col.1 y hmem.1 hmem.2 w hfy hw
+    have hcand : State.Candidate scopes st y (σ y) :=
+      State.candidate_of_compatible hstate hfree
+    exact (R.a_col.2 y hmem.1 hmem.2 (hyv ▸ hcand)).elim
+  have hy_col : y = R.geometry.corner 2 ∨ y = R.geometry.corner 3 := by
+    have hmem : y ∈ R.geometry.cols 1 ∩ rectangleCorners R.geometry.corner :=
+      Finset.mem_inter.mpr ⟨hy, hy_corner⟩
+    rw [R.geometry.col_cut 1] at hmem
+    simp only [rectangleColEdge_one, Finset.mem_insert, Finset.mem_singleton] at hmem
+    rcases hmem with h | h
+    · exact Or.inl h
+    · exact Or.inr h
+  have hy2 : y = R.geometry.corner 2 := by
+    rcases hy_col with h | h
+    · exact h
+    · exfalso
+      have hab : R.a = R.b := (h ▸ hyv).symm.trans hval'
+      exact R.values_ne hab
+  have hσ2 : σ (R.geometry.corner 2) = R.a := by rw [← hy2]; exact hyv
+  -- The tight corner cannot carry `a`: it sees corner `1`, which carries `a`.
+  have hne01 : σ (R.geometry.corner 0) ≠ σ (R.geometry.corner 1) := by
+    intro he
+    have hAD := hstate.1 (R.geometry.cols 0) (R.geometry.houses_mem 0).2.1
+    have hsc := R.geometry.corner01_scope
+    exact absurd (R.geometry.corner_inj (hAD hsc.1 hsc.2 he)) (by decide)
+  have hcorner0 : σ (R.geometry.corner 0) = R.a ∨ σ (R.geometry.corner 0) = R.b := by
+    have hcand := State.candidate_of_compatible hstate
+      (R.free (R.geometry.corner 0) (by simp [rectangleCorners]))
+    exact (R.tight (σ (R.geometry.corner 0))).mp hcand
+  have hσ0 : σ (R.geometry.corner 0) = R.b := by
+    rcases hcorner0 with h | h
+    · exact absurd h (by rw [← hσ1]; exact hne01)
+    · exact h
+  -- The four corners carry only `a` and `b`: the pattern is deadly.
+  have hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b := by
+    intro x hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    · exact Or.inr hσ0
+    · exact Or.inl hσ1
+    · exact Or.inl hσ2
+    · exact Or.inr hval'
+  obtain ⟨τ, hτ, hne⟩ :=
+    R.geometry.exists_swapped R.a R.b R.values_ne σ hstate R.free hvals
+  obtain ⟨σ₀, _, hunique⟩ := State.hasUniqueSolution_iff.mp hUniq
+  exact hne ((hunique τ hτ).trans (hunique σ hstate).symm)
+
+/-- A justified elimination of the hidden unique rectangle preserves exactly the
+    compatible solutions. -/
+theorem hidden_rectangle_preserves [DecidableEq ι] [DecidableEq V] [Fintype ι] [Fintype V]
+    {scopes : Scopes ι} {st : State ι V} (R : HiddenRectangle scopes st)
+    (hUniq : State.HasUniqueSolution scopes st) (c' : ι) (v : V)
+    (hv : v = R.b) (htarget : c' = R.geometry.corner 3) :
+    Board.CompatibleSolutions scopes (Effect.apply (candidateBoard scopes st) (Effect.elim c' v))
+      = Board.CompatibleSolutions scopes (candidateBoard scopes st) :=
+  justified_preserves (hidden_rectangle_elim_justified R hUniq c' v hv htarget)
+
+/-! ## Witness: the hidden unique rectangle bites on a grid
+
+The model holds ten cells and three values. The four corners are the cells
+`0`, `1`, `2` and `3`; the target `D` is corner `3`, its tight diagonal is
+corner `0`.
+
+- row `0` is `{0, 2, 6}`, row `1` is `{1, 3, 4}` — the row of `D`;
+- column `0` is `{0, 1, 7}`, column `1` is `{2, 3, 5}` — the column of `D`;
+- the blocks of the model follow the rows.
+
+The four fixed cells are `6 = 2`, `7 = 2`, `8 = 0` and `9 = 2`. Cell `8`, fixed
+to `0`, deprives `4` and `5` of the value `0`; cell `9`, fixed to `2`, deprives
+`4` and `5` of the value `2`. The pair `{5, 9}` then locks `5` to `1`, and
+`{4, 9}` locks `4` to `1`.
+
+The value `a = 0` has no place, in the row `{1, 3, 4}` as in the column
+`{2, 3, 5}`, outside the corners: cell `4` is ruled out by `8`, cell `5` by `8`.
+-/
+
+/-- The scopes of the witness: two rows, two columns, two blocks and four
+    auxiliary scopes. -/
+def hiddenRectangleScopes : Scopes (Fin 10) :=
+  {({0, 2, 6} : Finset (Fin 10)), {1, 3, 4}, {0, 1, 7}, {2, 3, 5},
+   {4, 8}, {4, 9}, {5, 8}, {5, 9}}
+
+/-- The state of the witness: `6` and `7` carry `2`, `8` carries `0`, `9` carries `2`. -/
+def hiddenRectangleState : State (Fin 10) (Fin 3) :=
+  fun x => if x = 6 then some 2 else if x = 7 then some 2
+    else if x = 8 then some 0 else if x = 9 then some 2 else none
+
+/-- The four corners of the model are the cells `0`, `1`, `2` and `3`. -/
+private def hiddenRectangleCorner (i : Fin 4) : Fin 10 := ⟨i.val, by omega⟩
+
+/-- The geometry of the witness: row `1` is `{1, 3, 4}`, column `1` is `{2, 3, 5}`. -/
+def hiddenRectangleGeometry : RectangleGeometry hiddenRectangleScopes where
+  corner := hiddenRectangleCorner
+  corner_inj := by
+    intro i j h
+    exact Fin.ext (congrArg (fun c : Fin 10 => c.val) h)
+  rows := fun i => if i = 0 then {0, 2, 6} else {1, 3, 4}
+  cols := fun i => if i = 0 then {0, 1, 7} else {2, 3, 5}
+  blocks := fun i => if i = 0 then {0, 2, 6} else {1, 3, 4}
+  houses_mem := by intro i; fin_cases i <;> decide
+  row_cut := by intro i; fin_cases i <;> decide
+  col_cut := by intro i; fin_cases i <;> decide
+  block_cut := Or.inl (by intro i; fin_cases i <;> decide)
+  scope_cut := by
+    intro s hs
+    simp only [hiddenRectangleScopes, Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inr (Or.inl ⟨0, by decide⟩)
+    · exact Or.inr (Or.inl ⟨1, by decide⟩)
+    · exact Or.inr (Or.inr ⟨0, by decide⟩)
+    · exact Or.inr (Or.inr ⟨1, by decide⟩)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+
+/-- Deciding pairs by searching the finite type of the model's scopes. -/
+local instance hiddenRectanglePeerDecidable (x y : Fin 10) :
+    Decidable (IsPeer hiddenRectangleScopes x y) :=
+  decidable_of_iff (x ≠ y ∧ ∃ s : ↥hiddenRectangleScopes, x ∈ s.val ∧ y ∈ s.val) (by
+    constructor
+    · rintro ⟨hne, s, hx, hy⟩
+      exact ⟨hne, s.val, s.property, hx, hy⟩
+    · rintro ⟨hne, s, hs, hx, hy⟩
+      exact ⟨hne, ⟨s, hs⟩, hx, hy⟩)
+
+/-- Deciding candidates by walking the ten cells of the model. -/
+local instance hiddenRectangleCandidateDecidable (st : State (Fin 10) (Fin 3))
+    (x : Fin 10) (v : Fin 3) :
+    Decidable (State.Candidate hiddenRectangleScopes st x v) := by
+  unfold State.Candidate
+  infer_instance
+
+/-- Deciding the compatibility of a given assignment, without enumerating the solutions. -/
+local instance hiddenRectangleCompatibleDecidable (st : State (Fin 10) (Fin 3))
+    (σ : Solution (Fin 10) (Fin 3)) :
+    Decidable (State.Compatible hiddenRectangleScopes st σ) :=
+  decidable_of_iff
+    ((∀ s : ↥hiddenRectangleScopes, ∀ x y : Fin 10,
+        x ∈ s.val → y ∈ s.val → σ x = σ y → x = y) ∧
+      (∀ x v, st x = some v → σ x = v)) (by
+    constructor
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s hs _ _ hx hy he => h ⟨s, hs⟩ _ _ hx hy he, hagree⟩
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s _ _ hx hy he => h s.val s.property hx hy he, hagree⟩)
+
+/-- Deciding that a value has no place outside the corners of a house. -/
+local instance hiddenRectangleOnlyInDecidable (st : State (Fin 10) (Fin 3))
+    (v : Fin 3) (s T : Finset (Fin 10)) :
+    Decidable (OnlyIn hiddenRectangleScopes st v s T) := by
+  unfold OnlyIn
+  infer_instance
+
+/-- The premises of the hidden unique rectangle on the witness: corner `0` is tight
+    on `{0, 1}`, the target `3` carries the two candidates, and `0` has no place in
+    the row `{1, 3, 4}` nor in the column `{2, 3, 5}` outside the corners. -/
+def hiddenRectanglePremises : HiddenRectangle hiddenRectangleScopes hiddenRectangleState where
+  geometry := hiddenRectangleGeometry
+  a := 0
+  b := 1
+  values_ne := by decide
+  tight := by
+    intro v
+    fin_cases v <;> decide
+  target_cands := by decide
+  free := by
+    intro x hx
+    change x ∈ rectangleCorners hiddenRectangleCorner at hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  row_full := by decide
+  col_full := by decide
+  a_row := by decide
+  a_col := by decide
+
+/-- Two pairs of the model carry different values in a solution. -/
+private theorem hiddenRectangle_ne {st : State (Fin 10) (Fin 3)}
+    {σ : Solution (Fin 10) (Fin 3)} (hσ : State.Compatible hiddenRectangleScopes st σ)
+    {x y : Fin 10} (hpeer : IsPeer hiddenRectangleScopes x y) : σ x ≠ σ y := by
+  obtain ⟨hne, s, hs, hx, hy⟩ := hpeer
+  exact fun h => hne (hσ.1 s hs hx hy h)
+
+/-- The local equalities and exclusions used to count the solutions of the witness. -/
+private theorem hiddenRectangle_constraints {σ : Solution (Fin 10) (Fin 3)}
+    (hσ : State.Compatible hiddenRectangleScopes hiddenRectangleState σ) :
+    σ 6 = 2 ∧ σ 7 = 2 ∧ σ 8 = 0 ∧ σ 9 = 2 ∧ σ 4 = 1 ∧ σ 5 = 1 ∧
+    σ 0 ≠ 2 ∧ σ 1 ≠ 2 ∧ σ 2 ≠ 2 ∧ σ 3 ≠ 1 ∧
+    σ 0 ≠ σ 1 ∧ σ 0 ≠ σ 2 ∧ σ 1 ≠ σ 3 ∧ σ 2 ≠ σ 3 ∧
+    σ 1 ≠ σ 4 ∧ σ 3 ≠ σ 4 ∧ σ 2 ≠ σ 5 ∧ σ 3 ≠ σ 5 := by
+  have h6 : σ 6 = 2 := hσ.2 6 2 rfl
+  have h7 : σ 7 = 2 := hσ.2 7 2 rfl
+  have h8 : σ 8 = 0 := hσ.2 8 0 rfl
+  have h9 : σ 9 = 2 := hσ.2 9 2 rfl
+  have h4n0 : σ 4 ≠ 0 := by rw [← h8]; exact hiddenRectangle_ne hσ (by decide)
+  have h4n2 : σ 4 ≠ 2 := by rw [← h9]; exact hiddenRectangle_ne hσ (by decide)
+  have h4 : σ 4 = 1 := (by decide : ∀ v : Fin 3, v ≠ 0 → v ≠ 2 → v = 1) _ h4n0 h4n2
+  have h5n0 : σ 5 ≠ 0 := by rw [← h8]; exact hiddenRectangle_ne hσ (by decide)
+  have h5n2 : σ 5 ≠ 2 := by rw [← h9]; exact hiddenRectangle_ne hσ (by decide)
+  have h5 : σ 5 = 1 := (by decide : ∀ v : Fin 3, v ≠ 0 → v ≠ 2 → v = 1) _ h5n0 h5n2
+  refine ⟨h6, h7, h8, h9, h4, h5, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← h6]; exact hiddenRectangle_ne hσ (by decide)
+  · rw [← h7]; exact hiddenRectangle_ne hσ (by decide)
+  · rw [← h6]; exact hiddenRectangle_ne hσ (by decide)
+  · rw [← h4]; exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+  · exact hiddenRectangle_ne hσ (by decide)
+
+/-- The unique assignment of the witness: the corners carry `1, 0, 0, 2`. -/
+def hiddenRectangleWitnessSolution : Solution (Fin 10) (Fin 3) :=
+  fun x => if x = 0 then 1 else if x = 1 then 0 else if x = 2 then 0 else if x = 3 then 2
+    else if x = 4 then 1 else if x = 5 then 1 else if x = 6 then 2 else if x = 7 then 2
+    else if x = 8 then 0 else 2
+
+/-- The witness admits exactly one compatible solution. -/
+theorem hiddenRectangleWitness_unique :
+    State.HasUniqueSolution hiddenRectangleScopes hiddenRectangleState := by
+  apply State.hasUniqueSolution_iff.mpr
+  refine ⟨hiddenRectangleWitnessSolution, by decide, ?_⟩
+  intro σ hσ
+  obtain ⟨h6, h7, h8, h9, h4, h5, h0n2, h1n2, h2n2, h3n1, h01, h02, h13, h23, h14, h34, h25, h35⟩ :=
+    hiddenRectangle_constraints hσ
+  have h1 : σ 1 = 0 :=
+    (by decide : ∀ v : Fin 3, v ≠ 2 → v ≠ 1 → v = 0) _ h1n2 (h4 ▸ h14)
+  have h0 : σ 0 = 1 :=
+    (by decide : ∀ v : Fin 3, v ≠ 2 → v ≠ 0 → v = 1) _ h0n2 (h1 ▸ h01)
+  have h2 : σ 2 = 0 :=
+    (by decide : ∀ v : Fin 3, v ≠ 2 → (1 : Fin 3) ≠ v → v = 0) _ h2n2 (h0 ▸ h02)
+  have h3 : σ 3 = 2 :=
+    (by decide : ∀ v : Fin 3, v ≠ 1 → (0 : Fin 3) ≠ v → v = 2) _ h3n1 (h1 ▸ h13)
+  funext i
+  fin_cases i <;> simp [hiddenRectangleWitnessSolution, *]
+
+/-- The target `D` carries the three values before the step. -/
+theorem hiddenRectangleWitness_target (v : Fin 3) :
+    State.Candidate hiddenRectangleScopes hiddenRectangleState 3 v ↔
+      v = 0 ∨ v = 1 ∨ v = 2 := by
+  fin_cases v <;> decide
+
+/-- The hidden unique rectangle justifies the elimination of `1` at `3` on the witness. -/
+theorem witness_hidden_rectangle_fires :
+    Justified hiddenRectangleScopes (candidateBoard hiddenRectangleScopes hiddenRectangleState)
+      (Effect.elim 3 1) :=
+  hidden_rectangle_elim_justified hiddenRectanglePremises hiddenRectangleWitness_unique 3 1 rfl rfl
+
+/-- The targeted value is a candidate before the step and no longer is after it. -/
+theorem witness_hidden_rectangle_mords :
+    (candidateBoard hiddenRectangleScopes hiddenRectangleState).cands 3 1 ∧
+    ¬ (Effect.apply (candidateBoard hiddenRectangleScopes hiddenRectangleState)
+      (Effect.elim 3 1)).cands 3 1 := by
+  refine ⟨?_, ?_⟩
+  · have hfree : hiddenRectangleState 3 = none := by decide
+    rw [candidateBoard_cands_free _ _ _ _ hfree]
+    exact hiddenRectanglePremises.target_cands.2
+  · simp [Effect.apply_elim]
+
+/-! ## Counterexample: the uniqueness hypothesis is necessary
+
+The same grid, but clue `9` holds `1` instead of `2`. The premises of the hidden
+unique rectangle still hold — corner `0` is tight on `{0, 1}`, the target `3`
+carries `1`, and `0` has no place in the row or the column of the target outside
+the corners. The grid now has **two solutions**, one of which carries `1` at
+`3`: the elimination of `1` at `3` is no longer justified. -/
+
+/-- The state of the counterexample: `9` carries `1` instead of `2`. -/
+def hiddenRectangleCounterState : State (Fin 10) (Fin 3) :=
+  fun x => if x = 6 then some 2 else if x = 7 then some 2
+    else if x = 8 then some 0 else if x = 9 then some 1 else none
+
+/-- The premises of the hidden unique rectangle still hold on the counterexample. -/
+def hiddenRectangleCounterPremises :
+    HiddenRectangle hiddenRectangleScopes hiddenRectangleCounterState where
+  geometry := hiddenRectangleGeometry
+  a := 0
+  b := 1
+  values_ne := by decide
+  tight := by
+    intro v
+    fin_cases v <;> decide
+  target_cands := by decide
+  free := by
+    intro x hx
+    change x ∈ rectangleCorners hiddenRectangleCorner at hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  row_full := by decide
+  col_full := by decide
+  a_row := by decide
+  a_col := by decide
+
+/-- The local equalities and exclusions of the counterexample. -/
+private theorem hiddenRectangleCounter_constraints {σ : Solution (Fin 10) (Fin 3)}
+    (hσ : State.Compatible hiddenRectangleScopes hiddenRectangleCounterState σ) :
+    σ 6 = 2 ∧ σ 7 = 2 ∧ σ 8 = 0 ∧ σ 9 = 1 ∧ σ 4 = 2 ∧ σ 5 = 2 ∧
+    σ 0 ≠ 2 ∧ σ 1 ≠ 2 ∧ σ 2 ≠ 2 ∧ σ 3 ≠ 2 ∧
+    σ 0 ≠ σ 1 ∧ σ 0 ≠ σ 2 ∧ σ 1 ≠ σ 3 ∧ σ 2 ≠ σ 3 ∧
+    σ 2 ≠ σ 5 ∧ σ 3 ≠ σ 5 := by
+  have h6 : σ 6 = 2 := hσ.2 6 2 rfl
+  have h7 : σ 7 = 2 := hσ.2 7 2 rfl
+  have h8 : σ 8 = 0 := hσ.2 8 0 rfl
+  have h9 : σ 9 = 1 := hσ.2 9 1 rfl
+  have h4n0 : σ 4 ≠ 0 := by rw [← h8]; exact hiddenRectangle_ne hσ (by decide)
+  have h4n1 : σ 4 ≠ 1 := by rw [← h9]; exact hiddenRectangle_ne hσ (by decide)
+  have h4 : σ 4 = 2 := (by decide : ∀ v : Fin 3, v ≠ 0 → v ≠ 1 → v = 2) _ h4n0 h4n1
+  have h0n2 : σ 0 ≠ 2 := by rw [← h6]; exact hiddenRectangle_ne hσ (by decide)
+  have h1n2 : σ 1 ≠ 2 := by rw [← h7]; exact hiddenRectangle_ne hσ (by decide)
+  have h2n2 : σ 2 ≠ 2 := by rw [← h6]; exact hiddenRectangle_ne hσ (by decide)
+  have h3n2 : σ 3 ≠ 2 := by rw [← h4]; exact hiddenRectangle_ne hσ (by decide)
+  have h01 : σ 0 ≠ σ 1 := hiddenRectangle_ne hσ (by decide)
+  have h02 : σ 0 ≠ σ 2 := hiddenRectangle_ne hσ (by decide)
+  have h13 : σ 1 ≠ σ 3 := hiddenRectangle_ne hσ (by decide)
+  have h23 : σ 2 ≠ σ 3 := hiddenRectangle_ne hσ (by decide)
+  have hpattern : (σ 0 = 0 ∧ σ 1 = 1 ∧ σ 2 = 1 ∧ σ 3 = 0) ∨
+      (σ 0 = 1 ∧ σ 1 = 0 ∧ σ 2 = 0 ∧ σ 3 = 1) :=
+    (by decide : ∀ a b c d : Fin 3,
+      a ≠ 2 → b ≠ 2 → c ≠ 2 → d ≠ 2 → a ≠ b → a ≠ c → b ≠ d →
+      (a = 0 ∧ b = 1 ∧ c = 1 ∧ d = 0) ∨ (a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1))
+      _ _ _ _ h0n2 h1n2 h2n2 h3n2 h01 h02 h13
+  have h5n0 : σ 5 ≠ 0 := by rw [← h8]; exact hiddenRectangle_ne hσ (by decide)
+  have h25 : σ 2 ≠ σ 5 := hiddenRectangle_ne hσ (by decide)
+  have h35 : σ 3 ≠ σ 5 := hiddenRectangle_ne hσ (by decide)
+  have h5 : σ 5 = 2 := by
+    rcases hpattern with ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩
+    · exact (by decide : ∀ v : Fin 3, v ≠ 0 → (1 : Fin 3) ≠ v → v = 2) _ h5n0 (hc ▸ h25)
+    · exact (by decide : ∀ v : Fin 3, v ≠ 0 → (1 : Fin 3) ≠ v → v = 2) _ h5n0 (hd ▸ h35)
+  refine ⟨h6, h7, h8, h9, h4, h5, h0n2, h1n2, h2n2, h3n2, h01, h02, h13, h23, h25, h35⟩
+
+/-- First solution of the counterexample: the target carries `0`. -/
+def hiddenRectangleCounterSolutionZero : Solution (Fin 10) (Fin 3) :=
+  fun x => if x = 0 then 0 else if x = 1 then 1 else if x = 2 then 1 else if x = 3 then 0
+    else if x = 4 then 2 else if x = 5 then 2 else if x = 6 then 2 else if x = 7 then 2
+    else if x = 8 then 0 else 1
+
+/-- Second solution of the counterexample: the target carries `1`, the targeted value. -/
+def hiddenRectangleCounterSolutionOne : Solution (Fin 10) (Fin 3) :=
+  fun x => if x = 0 then 1 else if x = 1 then 0 else if x = 2 then 0 else if x = 3 then 1
+    else if x = 4 then 2 else if x = 5 then 2 else if x = 6 then 2 else if x = 7 then 2
+    else if x = 8 then 0 else 1
+
+/-- The counterexample admits these two solutions, distinct, and no other. -/
+theorem hiddenRectangleCounter_exactly_two_solutions :
+    hiddenRectangleCounterSolutionZero ≠ hiddenRectangleCounterSolutionOne ∧
+    ∀ σ, State.Compatible hiddenRectangleScopes hiddenRectangleCounterState σ ↔
+      σ = hiddenRectangleCounterSolutionZero ∨ σ = hiddenRectangleCounterSolutionOne := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    have he : (0 : Fin 3) = 1 := congrArg (fun σ : Solution (Fin 10) (Fin 3) => σ 3) h
+    exact absurd he (by decide)
+  · intro σ
+    constructor
+    · intro hσ
+      obtain ⟨h6, h7, h8, h9, h4, h5, h0n2, h1n2, h2n2, h3n2, h01, h02, h13, h23, h25, h35⟩ :=
+        hiddenRectangleCounter_constraints hσ
+      have hpattern : (σ 0 = 0 ∧ σ 1 = 1 ∧ σ 2 = 1 ∧ σ 3 = 0) ∨
+          (σ 0 = 1 ∧ σ 1 = 0 ∧ σ 2 = 0 ∧ σ 3 = 1) :=
+        (by decide : ∀ a b c d : Fin 3,
+          a ≠ 2 → b ≠ 2 → c ≠ 2 → d ≠ 2 → a ≠ b → a ≠ c → b ≠ d →
+          (a = 0 ∧ b = 1 ∧ c = 1 ∧ d = 0) ∨ (a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1))
+          _ _ _ _ h0n2 h1n2 h2n2 h3n2 h01 h02 h13
+      rcases hpattern with ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩
+      · left
+        funext i
+        fin_cases i <;> simp [hiddenRectangleCounterSolutionZero, *]
+      · right
+        funext i
+        fin_cases i <;> simp [hiddenRectangleCounterSolutionOne, *]
+    · rintro (rfl | rfl) <;> decide
+
+/-- Without uniqueness, the solution carrying the targeted value refutes the elimination. -/
+theorem counterexample_hidden_rectangle_without_uniqueness :
+    ¬ Justified hiddenRectangleScopes
+        (candidateBoard hiddenRectangleScopes hiddenRectangleCounterState)
+        (Effect.elim 3 1) := by
+  intro h
+  cases h with
+  | elim hf =>
+    have hσ := (hiddenRectangleCounter_exactly_two_solutions.2
+      hiddenRectangleCounterSolutionOne).mpr (Or.inr rfl)
+    exact hf hiddenRectangleCounterSolutionOne
+      ((compatible_candidateBoard_iff _ _ _).mpr hσ) rfl
 
 end Sudoku_en

@@ -221,7 +221,7 @@ def check_claude_cli() -> List[Dict[str, Any]]:
 def check_semantic_kernel() -> List[Dict[str, Any]]:
     """Verifie l'installation et le cablage du kernel Semantic Kernel.
 
-    Le carnet ``SemanticKernel/01-SemanticKernel-Intro.ipynb`` suppose un
+    Le carnet ``SemanticKernel/SemanticKernel-01-Intro-Python.ipynb`` suppose un
     environnement deja installe (sa cellule 1 ne fait qu'importer
     ``semantic_kernel``) : sous Colab, ou rien n'est preinstalle, l'import
     echoue. Ce controle nomme l'etat et le remede.
