@@ -12202,7 +12202,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,13fa
 La cellule fait exactement deux tirages en `argsort` : un sur `retrieve_scores` (20 candidats → 8 gardés), un sur `rerank_scores` (les 8 gardés → ré-ordonnés). Les listes affichées ne portent aucune information : les scores sont aléatoires et indépendants des pistes. Seule compte la structure — **une première sélection large, un second classement sur le sous-ensemble**, avec le faisceau qui passe de 20 à 8 éléments.
 
 Limite : ici les deux scores n'ont aucun lien entre eux. Chez Sona, le reranker réutilise les états de l'encodeur, donc les deux étages partagent une information sur l'utilisateur. La section 6 montre ce que ce partage coûte : pour l'utilisateur D, la même moyenne choisit le genre au retrieval puis note les candidats au rerank, si bien que des pistes d'un genre qu'il n'a jamais écouté reçoivent des scores proches de 1. Le rerank ne peut pas corriger une erreur qu'il partage avec le retrieval.",,,,,,,,b331b636788788fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cc9b2db4,markdown,fr,597f89a6ef41728c,"## 4. Les résonances cross-séries — ce que Sona unifie
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cc9b2db4,markdown,fr,04f4ee44ecb48c85,"## 4. Les résonances cross-séries — ce que Sona unifie
 
 Le mandant de ce carnet (user, 05/10) : *« on a du filtrage collaboratif à différents endroits, on parle de reranking, de transformers, et Qwen omni a été testé plusieurs fois — il me semble qu'il y a des résonances. »* Sona les matérialise : c'est **un seul système** qui touche les quatre fils que le dépôt traite **séparément**.
 
@@ -12213,7 +12213,7 @@ Le mandant de ce carnet (user, 05/10) : *« on a du filtrage collaboratif à dif
 | **RAG-02** | retrieval avancé : HyDE, **reranking**, évaluation | le **squelette retrieve→rerank** du pipeline de service (faisceau → index → ranking) |
 | **stack Qwen-Omni locale** | le dépôt fait tourner **Qwen** en local (GenAI) | le **tokeniseur** de Sona est un **Qwen2.5-Omni figé** : la même famille de modèles que celle qu'on pilote localement, utilisée ici comme *extracteur de features* multimodal figé plutôt que comme générateur |
 
-**La synthèse** : Sona montre qu'un **seul backbone** peut porter à la fois la génération de candidats (fils ML), le reranking (fils RAG) et s'appuyer sur un modèle de la famille Qwen comme tokeniseur (fils GenAI) — là où le dépôt explore ces trois capacités dans **trois séries distinctes**. [Infer-14](../../Probas/Infer/Infer-14-Recommenders.ipynb) reste le point d'appui pour la question que Sona ne pose pas : comment **quantifier l'incertitude** d'une recommandation, là où un modèle génératif ne produit qu'un faisceau ordonné.",,,,,,,,597f89a6ef41728c,,,,,,,,,,,,,,,
+**La synthèse** : Sona montre qu'un **seul backbone** peut porter à la fois la génération de candidats (fils ML), le reranking (fils RAG) et s'appuyer sur un modèle de la famille Qwen comme tokeniseur (fils GenAI) — là où le dépôt explore ces trois capacités dans **trois séries distinctes**. [Infer-14](../../Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb) reste le point d'appui pour la question que Sona ne pose pas : comment **quantifier l'incertitude** d'une recommandation, là où un modèle génératif ne produit qu'un faisceau ordonné.",,,,,,,,04f4ee44ecb48c85,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,bf0a9e69,code,fr,a1848830331c4434,"# Le contraste ML (generatif) vs Infer (probabiliste) sur le MEME probleme.
 # Cote ""generatif"" (Sona/ML) : on decode un faisceau ordonne, pas de proba marginale.
 # Cote ""probabiliste"" (Infer-14) : on tient une distribution sur les notes.
@@ -12376,16 +12376,16 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,7f4c
 print(""Exercice 3 a completer"")
 # recommande_repli([0, 1, 2, 11])   # attendu : [9, 10]
 # recommande_repli([3, 4])          # attendu : [5]",,,,,,,,108f44ba8ffca071,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,0d27883a355d356d,"## Références
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,83f8940ad766ba05,"## Références
 
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015). Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
 - [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb) — recommandation par factorisation matricielle.
 - [ML-07b-SemanticIDs-Recommandation-Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb) — identifiants sémantiques par quantification résiduelle (cœur de Sona).
-- [Infer-14-Recommenders](../../Probas/Infer/Infer-14-Recommenders.ipynb) — recommandation probabiliste (Infer.NET).
+- [Infer-14-Recommenders](../../Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb) — recommandation probabiliste (Infer.NET).
 - [02-Retrieval-Avance](../../GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb) — retrieval avancé : HyDE, reranking, évaluation.
 - [ML-08-Clustering](ML-08-Clustering-Python.ipynb) — suite de la série.
 
-Part of #19341 · See #19341",,,,,,,,0d27883a355d356d,,,,,,,,,,,,,,,
+Part of #19341 · See #19341",,,,,,,,83f8940ad766ba05,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,a58b3652,markdown,fr,b528bfb001f4d2f7,"## Vérifiez votre compréhension
 
 1. La table de la méthode du coude donne l'AverageDistance (inertie) pour K=2 à 6 : 0,0961 ; 0,0209 ; 0,0190 ; 0,0133 ; 0,0115. Où se situe le « coude » et pourquoi ce point guide-t-il le choix de K ?
