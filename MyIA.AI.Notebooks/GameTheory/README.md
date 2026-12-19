@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 256
-breakdown: root=150, SocialChoice=39, Dynamics=29, Metajeux=17, Coalitions=11, GameTheory-17-MultiAgent-RL=9, gateway=1
-maturity: BETA=246, ALPHA=7, DRAFT=3
+pedagogical_count: 273
+breakdown: root=157, SocialChoice=43, Dynamics=32, Metajeux=18, Coalitions=13, GameTheory-17-MultiAgent-RL=9, gateway=1
+maturity: BETA=262, ALPHA=8, DRAFT=3
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.

@@ -624,7 +624,7 @@ Voir la licence du repository principal.
 
 <!-- CATALOG-STATUS
 series: IIT
-pedagogical_count: 170
-breakdown: ICT-Series=155, root=15
-maturity: BETA=166, ALPHA=2, DRAFT=2
+pedagogical_count: 171
+breakdown: ICT-Series=156, root=15
+maturity: BETA=167, ALPHA=2, DRAFT=2
 -->

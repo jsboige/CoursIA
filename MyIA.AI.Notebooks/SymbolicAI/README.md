@@ -6,9 +6,9 @@ pagetitle: "SymbolicAI - Intelligence Artificielle Symbolique"
 
 <!-- CATALOG-STATUS
 series: SymbolicAI
-pedagogical_count: 533
-breakdown: Lean=226, SMT=76, ArgumentAnalysis=61, SemanticWeb=47, SmartContracts=41, Tweety=39, Planners=31, SymPy=9, CLIPS=2, root=1
-maturity: BETA=506, ALPHA=16, DRAFT=11
+pedagogical_count: 536
+breakdown: Lean=228, SMT=76, ArgumentAnalysis=62, SemanticWeb=47, SmartContracts=41, Tweety=39, Planners=31, SymPy=9, CLIPS=2, root=1
+maturity: BETA=508, ALPHA=17, DRAFT=11
 -->
 
 L'intelligence artificielle n'est pas qu'apprentissage automatique et réseaux de neurones. Une grande partie de l'IA classique repose sur le **raisonnement symbolique** : représenter la connaissance sous forme de propositions, de règles et de structures logiques, puis dériver mécaniquement de nouvelles conclusions. C'est cette tradition — des systèmes experts des années 80 aux assistants de preuve modernes comme Lean 4 — que cette famille de séries explore.

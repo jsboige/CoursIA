@@ -20,9 +20,9 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 293 |
+| Notebooks | 295 |
 | PRODUCTION | 0 |
-| BETA | 293 |
+| BETA | 295 |
 | ALPHA | 0 |
 
 ## Search/Part1-Foundations (73 notebooks)
@@ -136,7 +136,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 27 | [CSP-10-Optimisation-Z3-Python : Couverture Minimale…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) | BETA | Oui |
 | 28 | [CSP-10-Optimisation-Z3-Rust : Couverture Minimale avec…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb) | BETA | Oui |
 
-## Search/Part3-Cas-pratiques (61 notebooks)
+## Search/Part3-Cas-pratiques (62 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -192,15 +192,16 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 50 | [Voice Leading Minimal par Affectation — l'algorithme de…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) | BETA | Oui |
 | 51 | [App-22 (C#) — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb) | BETA | Oui |
 | 52 | [App-22 — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb) | BETA | Oui |
-| 53 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) | BETA | Oui |
-| 54 | [App-24-CSharp — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-CSharp.ipynb) | BETA | Oui |
-| 55 | [App-24 — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb) | BETA | Oui |
-| 56 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
-| 57 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Python.ipynb) | BETA | Oui |
-| 58 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Rust.ipynb) | BETA | Oui |
-| 59 | [App-26-CSharp : le 15-puzzle, A* et heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
-| 60 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb) | BETA | Oui |
-| 61 | [App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | BETA | Oui |
+| 53 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb) | BETA | Oui |
+| 54 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) | BETA | Oui |
+| 55 | [App-24-CSharp — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-CSharp.ipynb) | BETA | Oui |
+| 56 | [App-24 — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb) | BETA | Oui |
+| 57 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
+| 58 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Python.ipynb) | BETA | Oui |
+| 59 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Rust.ipynb) | BETA | Oui |
+| 60 | [App-26-CSharp : le 15-puzzle, A* et heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
+| 61 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb) | BETA | Oui |
+| 62 | [App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | BETA | Oui |
 
 ## Search/Part4-Metaheuristics (43 notebooks)
 
@@ -283,7 +284,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 27 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb) | BETA | Oui |
 | 28 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | BETA | Oui |
 
-## Sudoku (60 notebooks)
+## Sudoku (61 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -338,12 +339,13 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 49 | [Sudoku-Rust-Comparison : Comparaison des Solveurs de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) | BETA | Oui |
 | 50 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb) | BETA | Oui |
 | 51 | [Sudoku-18b - Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | BETA | Oui |
-| 52 | [Sudoku-19 — Soundness de la propagation de contraintes…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | BETA | Oui |
-| 53 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-CSharp.ipynb) | BETA | Oui |
-| 54 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Python.ipynb) | BETA | Oui |
-| 55 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb) | BETA | Oui |
-| 56 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb) | BETA | Oui |
-| 57 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb) | BETA | Oui |
-| 58 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb) | BETA | Oui |
-| 59 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
-| 60 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |
+| 52 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb) | BETA | Oui |
+| 53 | [Sudoku-19 — Soundness de la propagation de contraintes…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | BETA | Non |
+| 54 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-CSharp.ipynb) | BETA | Oui |
+| 55 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Python.ipynb) | BETA | Oui |
+| 56 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb) | BETA | Oui |
+| 57 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb) | BETA | Oui |
+| 58 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb) | BETA | Oui |
+| 59 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb) | BETA | Oui |
+| 60 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
+| 61 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |

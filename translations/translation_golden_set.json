@@ -615,10 +615,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python_en.ipynb",
-   "sha1_fr": "e23937ff27dc3f45a4098a1bf68227cd7884d5b6",
-   "sha1_en": "36c35cb0928b704b0404e4cd653fbe63507fe608",
-   "sources_sha1_fr": "f74b424bb7fa08ec04117736c31156695514b24c",
-   "sources_sha1_en": "5bc00f63ae03c3c9e9cabda2509fd264b7a2113d"
+   "sha1_fr": "f514f99de972ffb30978952110c19e75acb7d0da",
+   "sha1_en": "35a197b325c43af13fac5701db111969caa53926",
+   "sources_sha1_fr": "52e79bb89cbcd2186ed8d1b6ba352031564860ae",
+   "sources_sha1_en": "f07cd10c6ef332b3371fe6c05a25d5c58214283b"
   },
   {
    "kind": "notebook",
@@ -633,9 +633,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python_en.ipynb",
-   "sha1_fr": "d1ac923296e0594411e802461ce3a30105f0b8fd",
+   "sha1_fr": "cfb7b240371f260d3c8920efbcc9c541edbe3f5d",
    "sha1_en": "88672e3fd7d93da75c531db1be9364b8117e7c26",
-   "sources_sha1_fr": "172570c419df36575e88c0617c53b60f0bb8ef42",
+   "sources_sha1_fr": "8712da1199eea21edfa878b6f2b7c5f407ef33ff",
    "sources_sha1_en": "ccd5097fc1fbc9bac3759906128ca309a5255efd"
   },
   {
@@ -1661,10 +1661,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
-   "sha1_fr": "82b01e543591af36045a6e8deee3c2cd85359812",
-   "sha1_en": "7c381a85a2ec67d455ba6dc8ac85e5a77342bc4b",
-   "sources_sha1_fr": "b22f18f6e14482f90307774160a544a319a18518",
-   "sources_sha1_en": "c69cc6fd2e551fbb2e4adb8bb64a552a7830b11e"
+   "sha1_fr": "d121dbae76bd0828045b2efe23f0be6209e1bde8",
+   "sha1_en": "aaabc01ad95cb0136a2f62998e6115e1ddb52bc7",
+   "sources_sha1_fr": "65995028b840aec17ef713c19a4046b08a547f66",
+   "sources_sha1_en": "7a446c66398d584652712d56204e9195a65dc79b"
   },
   {
    "kind": "notebook",
@@ -1980,8 +1980,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Chains.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Chains_en.lean",
-   "sha1_fr": "516d9af57642ea7a6c00715e8a34a685515b4fed",
-   "sha1_en": "773d8edcdb106020bc8af48c884443d5ecc3f2b9"
+   "sha1_fr": "63656afadcedede2fae9cc7c779af3ad4aefa2e9",
+   "sha1_en": "3221a8c37aecea8508268ba9483467a94222c611"
   },
   {
    "kind": "lean",
@@ -2089,9 +2089,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb",
-   "sha1_fr": "311bdefc699217961b77f858461a51e78583ca81",
+   "sha1_fr": "0f3ff74ae1625d5cea629e5c38b7884f81e86b18",
    "sha1_en": "750c3da001060e714ad7019b011c1a27f68ad4e0",
-   "sources_sha1_fr": "e15d350f69cbf333a0e9e929e0121c03955aed64",
+   "sources_sha1_fr": "a6f18ca0a47e9779078a9098ab782904b77cbdb3",
    "sources_sha1_en": "66662a0f15a7db9b675dda58bd0c378b8f0bcb9b"
   },
   {
