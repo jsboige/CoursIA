@@ -33,83 +33,50 @@ try:
 except ImportError:  # pragma: no cover - repli quand le module est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
 
+try:
+    import pr_gate_red_jobs as _jobs
+except ImportError:  # pragma: no cover - repli quand le module est importe en paquet
+    from scripts.ci import pr_gate_red_jobs as _jobs  # type: ignore[no-redef]
+
 RED = _pur.RED
 REMEDES = _pur.REMEDES
-parse_dwell = _pur.parse_dwell
-parse_failing_tests = _pur.parse_failing_tests
-parse_gate_checks = _pur.parse_gate_checks
-parse_job_id = _pur.parse_job_id
-parse_run_id = _pur.parse_run_id
 
 
 def collect_red_legs(
     legs: dict[str, dict],
     read_log: Callable[[int], str],
-) -> tuple[list[str], dict[str, list[dict]], list[dict]]:
-    """Les jambes rouges de la PR, lues et decrites.
+    read_job_payload: Callable[[int], dict],
+) -> tuple[list[str], dict[str, list[dict]], list[dict], list[dict]]:
+    """Decider quelles jambes de la PR decrire et collecter leurs preuves.
 
-    :param legs: les derniers check-run par nom (de `fold_latest`).
-    :param read_log: lecture du journal d'un job -- **injectee**, elle peut
-        lever `RuntimeError` quand la lecture echoue.
-    :returns: `(tests en echec, checks nommes par le gate, description des
-        jambes rouges)`.
+    La selection entre jambes rouges et annulees est une decision ; le module
+    `pr_gate_red_jobs` lit les preuves (journaux, payloads) a partir des
+    lectures injectees.
+
+    :param legs: derniers check-runs par nom (de `fold_latest`).
+    :param read_log: lecture injectee du journal d'un job.
+    :param read_job_payload: lecture injectee de la charge utile d'un job.
+    :returns: `(tests, checks, jambes rouges, annulations)`. Les annulations
+        ne sont detaillees que si aucune jambe rouge n'existe, comme avant la
+        fusion de la detection des payloads de jobs (#32802).
     """
     reds = {
         name: leg
         for name, leg in legs.items()
         if (leg.get("conclusion") or "").lower() in RED
     }
-
-    pr_tests: list[str] = []
-    pr_jobs: list[dict] = []
-    pr_checks: dict[str, list[dict]] = {
-        "failing": [],
-        "timed_out": [],
-        "unconcluded": [],
+    cancelled = {
+        name: leg
+        for name, leg in legs.items()
+        if (leg.get("conclusion") or "").lower() == "cancelled"
     }
-    for name, leg in sorted(reds.items()):
-        job_id = parse_job_id(leg.get("details_url") or "")
-        run_id = parse_run_id(leg.get("details_url") or "")
-        failing: list[str] = []
-        log = ""
-        log_error = ""
-        checks: dict[str, list[dict]] = {
-            "failing": [],
-            "timed_out": [],
-            "unconcluded": [],
-        }
-        if job_id:
-            try:
-                log = read_log(job_id)
-            except RuntimeError as exc:
-                # Une lecture qui echoue ne se lit PAS comme « rien » : la
-                # jambe est muette, pas verte (revue Hermes de #32384,
-                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
-                # releve » sur une PR qui portait deux jambes rouges).
-                log = ""
-                log_error = str(exc)
-        else:
-            log_error = "aucun identifiant de job dans l'URL du check-run"
-        failing = parse_failing_tests(log)
-        checks = parse_gate_checks(log)
-        pr_tests.extend(failing)
-        for key in pr_checks:
-            pr_checks[key].extend(checks[key])
-        dwell = parse_dwell(log)
-        pr_jobs.append(
-            {
-                "name": name,
-                "job_id": job_id,
-                "run_id": run_id,
-                "failing_tests": failing,
-                "gate_checks": checks,
-                "dwell": dwell,
-                "journal_illisible": bool(log_error),
-                "raison_illisible": log_error,
-                "url": leg.get("details_url") or "",
-            }
-        )
-    return pr_tests, pr_checks, pr_jobs
+    tests, jobs, checks = _jobs.collect_red_legs(
+        reds, read_log, read_job_payload
+    )
+    cancelled_logs = (
+        _jobs.collect_cancelled_logs(cancelled, read_log) if not jobs else []
+    )
+    return tests, checks, jobs, cancelled_logs
 
 
 def apply_replay(classification: list[dict], replay: dict[str, list[str]]) -> None:

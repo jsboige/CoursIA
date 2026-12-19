@@ -44,11 +44,14 @@ def test_une_jambe_rouge_porte_ses_tests_et_ses_checks():
         return log
 
     legs = {"PR gate": _leg("PR gate", job_id=7)}
-    tests, checks, jobs = decide.collect_red_legs(legs, read_log)
+    tests, checks, jobs, cancelled = decide.collect_red_legs(
+        legs, read_log, lambda job_id: {"steps": []}
+    )
 
     assert tests == ["scripts/ci/tests/test_x.py::test_y"]
     assert [c["name"] for c in checks["failing"]] == ["testpaths vs CI coverage"]
     assert len(jobs) == 1
+    assert cancelled == []
     job = jobs[0]
     assert job["name"] == "PR gate"
     assert job["job_id"] == 7
@@ -64,17 +67,23 @@ def test_un_journal_illisible_ne_se_lit_pas_comme_une_absence():
         raise RuntimeError("journal introuvable")
 
     legs = {"PR gate": _leg("PR gate", job_id=7)}
-    tests, checks, jobs = decide.collect_red_legs(legs, read_log)
+    tests, checks, jobs, cancelled = decide.collect_red_legs(
+        legs, read_log, lambda job_id: {"steps": []}
+    )
 
     assert tests == []
     assert checks["failing"] == []
+    assert cancelled == []
     assert jobs[0]["journal_illisible"] is True
     assert "journal introuvable" in jobs[0]["raison_illisible"]
 
 
 def test_une_jambe_sans_identifiant_de_job_le_dit():
     legs = {"testpaths vs CI coverage": _leg("testpaths vs CI coverage", job_id=None)}
-    _tests, _checks, jobs = decide.collect_red_legs(legs, lambda job_id: "")
+    _tests, _checks, jobs, cancelled = decide.collect_red_legs(
+        legs, lambda job_id: "", lambda job_id: {"steps": []}
+    )
+    assert cancelled == []
     assert jobs[0]["journal_illisible"] is True
     assert jobs[0]["raison_illisible"] == (
         "aucun identifiant de job dans l'URL du check-run"
@@ -86,10 +95,13 @@ def test_une_legende_verte_ne_produit_pas_de_jambe_rouge():
         "PR gate": _leg("PR gate", conclusion="success"),
         "CI": _leg("CI", conclusion="neutral"),
     }
-    tests, checks, jobs = decide.collect_red_legs(legs, lambda job_id: "")
+    tests, checks, jobs, cancelled = decide.collect_red_legs(
+        legs, lambda job_id: "", lambda job_id: {"steps": []}
+    )
     assert tests == []
     assert checks == {"failing": [], "timed_out": [], "unconcluded": []}
     assert jobs == []
+    assert cancelled == []
 
 
 def test_le_minuteur_de_dwell_est_relu_dans_la_jambe():
@@ -99,8 +111,49 @@ def test_le_minuteur_de_dwell_est_relu_dans_la_jambe():
     )
 
     legs = {"PR gate": _leg("PR gate")}
-    _tests, _checks, jobs = decide.collect_red_legs(legs, lambda job_id: log)
+    _tests, _checks, jobs, _cancelled = decide.collect_red_legs(
+        legs, lambda job_id: log, lambda job_id: {"steps": []}
+    )
     assert jobs[0]["dwell"]
+
+
+def test_une_annulation_sans_rouge_est_nommee_avec_son_journal():
+    log = "STARVED -- constituents still pending, nothing red"
+    legs = {"PR gate": _leg("PR gate", conclusion="cancelled", job_id=7)}
+
+    def read_job_payload(job_id: int) -> dict:
+        raise AssertionError("une annulation seule ne lit pas la charge utile")
+
+    tests, checks, jobs, cancelled = decide.collect_red_legs(
+        legs, lambda job_id: log, read_job_payload
+    )
+
+    assert tests == []
+    assert checks == {"failing": [], "timed_out": [], "unconcluded": []}
+    assert jobs == []
+    assert cancelled == [
+        {
+            "name": "PR gate",
+            "job_id": 7,
+            "log": log,
+            "journal_illisible": False,
+        }
+    ]
+
+
+def test_une_annulation_est_silenciee_si_un_rouge_est_deja_decrit():
+    legs = {
+        "PR gate": _leg("PR gate", conclusion="failure", job_id=7),
+        "CI": _leg("CI", conclusion="cancelled", job_id=8),
+    }
+
+    _tests, _checks, jobs, cancelled = decide.collect_red_legs(
+        legs, lambda job_id: "", lambda job_id: {"steps": []}
+    )
+
+    assert len(jobs) == 1
+    assert jobs[0]["name"] == "PR gate"
+    assert cancelled == []
 
 
 # --------------------------------------------------------------------------

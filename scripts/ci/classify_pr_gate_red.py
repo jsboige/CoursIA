@@ -341,6 +341,19 @@ def read_job_log(job_id: int) -> str:
     return ANSI_ANY.sub("", _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"]))
 
 
+def read_job_payload(job_id: int) -> dict:
+    """Charge utile d'un job : elle porte les `steps[]` de la jambe.
+
+    C'est la que se lit le **pas** qui a echoue. Le journal, lui, ne dit pas
+    dans quel pas l'echec a eu lieu -- il ne donne que la commande (mesure du
+    2026-12-18 sur #32802 : le rouge des trois jambes « Scripts Tests (CPU) »
+    etait porte par le pas « Recensement des lectures hors filtre (#31204) »,
+    invisible dans le journal).
+    """
+    payload = _gh_json([f"repos/{REPO}/actions/jobs/{job_id}"])
+    return payload if isinstance(payload, dict) else {}
+
+
 def read_run(run_id: int) -> dict:
     """Metadonnees d'un run (dont le chemin de workflow)."""
     payload = _gh_json([f"repos/{REPO}/actions/runs/{run_id}"])
@@ -497,11 +510,13 @@ def analyse(
         check_runs = list(exc.runs)
         population = str(exc)
     legs = fold_latest(check_runs)
-    # Les **decisions** sur les jambes rouges (quelles jambes, ce que leur
-    # journal dit, si le journal a pu etre lu) vivent dans le module pur
-    # `pr_gate_red_decide.py` ; l'organe garde les **effets** (lecture des
-    # check-runs, journal, rejeu, rapport, code de sortie) (#26364, T7).
-    pr_tests, pr_checks, pr_jobs = _decide.collect_red_legs(legs, read_job_log)
+    # Les decisions sur les jambes rouges ou annulees vivent dans le module
+    # pur `pr_gate_red_decide.py`. Celui-ci delegue la lecture des journaux et
+    # des charges utiles a `pr_gate_red_jobs.py` ; l'organe garde les effets
+    # (lectures GitHub, rejeu, rapport, code de sortie) (#26364, T7).
+    pr_tests, pr_checks, pr_jobs, annulees = _decide.collect_red_legs(
+        legs, read_job_log, read_job_payload
+    )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
     # run le plus recent sur la branche de base. Les jeux d'echecs de la base
@@ -583,6 +598,19 @@ def analyse(
     classification += classify_checks(
         pr_checks, base_checks, base_verdict, base_read_errors
     )
+    # Un rouge porte par un **PAS** du workflow (un script qui sort en 1) ne
+    # porte ni identifiant de test ni clause de gate : sans cette ligne, il
+    # disparaissait du verdict, et la lane le rediagnostiquait a la main
+    # (mesure du 2026-12-18 sur #32802).
+    base_green = bool(
+        base_verdict and not base_tests and not any(base_checks.values())
+    )
+    classification += _pur.classify_steps(pr_jobs, base_green)
+    # Une jambe ANNULEE n'est pas un rouge : elle est nommee quand la PR
+    # n'a aucun rouge de contenu, pour que le silence de l'organe ne se
+    # lise pas comme « rien a corriger » la ou `gh pr checks` rend `fail`.
+    for row in annulees:
+        classification.append(_pur.classify_cancelled(row["name"], row["log"]))
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
@@ -618,6 +646,15 @@ def analyse(
         "pr": pr,
         "head": sha,
         "red_jobs": pr_jobs,
+        "annules": [
+            {
+                "name": row["name"],
+                "job_id": row["job_id"],
+                "starved": _pur.parse_starved(row["log"]),
+                "journal_illisible": row["journal_illisible"],
+            }
+            for row in annulees
+        ],
         "base_branch": base_branch,
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),
