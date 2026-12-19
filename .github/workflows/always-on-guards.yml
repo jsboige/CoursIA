@@ -157,7 +157,20 @@ jobs:
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
 
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 25
+    # #32933 : le plafond du JOB doit couvrir l'enveloppe MESUREE, pas
+    # seulement le plafond du step -- le `cited_paths` ne demarre qu'APRES
+    # la fast lane. Mesures sur le run 50477254195 (PR #32023, tete
+    # cd60a0db, 19/12/2026, 3 tentatives du meme run) : setup 10:38:47Z ->
+    # 10:40:50Z (2 min 03 s), fast lane 10:40:50Z -> 11:02:54Z (22 min
+    # 04 s), plafond interne du `cited_paths` 540 s (9 min), etapes
+    # suivantes + cloture ~1 min -- soit 34 min 17 s. Sous 25 min, le mur
+    # du job tranchait AVANT le plafond interne : le step rendait
+    # `cancelled` -- outcome que l'agregat ne lisait pas -- et la
+    # tentative 2 finissait VERTE et MUETTE (agregat "Tous les organes
+    # always-on sont verts" alors que `cited_paths` n'avait pas ete
+    # mesure). 40 min laisse le plafond interne -- et lui seul -- nommer
+    # le depassement (rc 124).
+    timeout-minutes: 40
 
     # Env partage par les organes metadata (portes depuis leurs jobs
     # d'origine ; perimeter utilisait github.token, meme valeur que
@@ -1299,19 +1312,26 @@ jobs:
       #      rend un rc LISIBLE (124) -- l'agregat le voit en `failure` ;
       #   2. le `timeout-minutes` du step est le filet de sécurité.
       # Pourquoi le plafond interne est nécessaire : un step tué par
-      # `timeout-minutes` rend `outcome=cancelled`, et l'agregat ne lit que
-      # `failure` (ligne `check cited_paths`) -- le job resterait VERT et
-      # MUET, ce qui est pire qu'un rouge. Avec le plafond interne, le
-      # dépassement est un rc 124 nommé, donc un rouge qui dit pourquoi.
+      # `timeout-minutes` rend `outcome=cancelled`. L'agregat lit cet
+      # outcome comme bloquant (#32933), mais le rouge qu'il rend dit
+      # « annulé », pas « mesure incomplète » : seul le plafond interne
+      # produit le rc 124 nommé qui dit POURQUOI la mesure n'a pas eu lieu.
       # La branche coûteuse est le `git grep` de `_referents` sur les six
       # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
       # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
       # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
       # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
       # (100 noms : 52,7 s ; 300 noms : 105,6 s).
-      # 540 s (9 min) reste sous le plafond du step (20 min) et sous celui du
-      # job (25 min) : le filet de sécurité ne déclenche jamais avant le
-      # plafond interne, donc le rouge nommé est toujours celui du step.
+      # 540 s (9 min) reste sous le plafond du step (20 min) : le filet de
+      # sécurité ne déclenche jamais avant le plafond interne, donc le rouge
+      # nommé est toujours celui du step.
+      # Il reste aussi sous le MUR DU JOB -- mais pas parce que 540 s < 40 :
+      # le `cited_paths` démarre APRÈS la fast lane, donc c'est le RESTE du
+      # budget du job qui doit contenir 540 s. Le plafond du job (40 min)
+      # couvre l'enveloppe mesurée (setup + fast lane + plafond interne +
+      # queue = 34 min 17 s sur le run 50477254195) ; sous 25 min, le mur
+      # tranchait avant le plafond interne et le dépassement devenait un
+      # `cancelled` muet.
       # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
       # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
       # incomplète », jamais en vert muet.
@@ -1682,9 +1702,16 @@ jobs:
             # l'expression actions (steps.<id>.outcome) au templating du
             # workflow, PAS au runtime shell : pas de reference dynamique de
             # step possible, chaque organe est enumere explicitement.
-            if [ "$2" = "failure" ]; then
-              FAILED="$FAILED $1"
-            fi
+            # #32933 : `cancelled` COMPTE comme bloquant. Un step tue par un
+            # plafond -- celui du step OU celui du job -- rend
+            # `outcome=cancelled` : l'organe n'a PAS ete mesure, et un vert
+            # muet est pire qu'un rouge (mesure du 19/12 : la tentative 2 du
+            # run 50477254195 a conclu "verts" avec un `cited_paths` coupe
+            # par le mur du job). `skipped` reste ignore : c'est le skip
+            # d'evenement (hors PR), pas un organe tombe.
+            case "$2" in
+              failure|cancelled) FAILED="$FAILED $1" ;;
+            esac
           }
           check fastlane     "${{ steps.fastlane.outcome }}"
           check identity     "${{ steps.identity.outcome }}"
