@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Signaler en advisory les carnets modifies sans introduction pedagogique."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PURPOSE_PATTERNS = (
+    re.compile(
+        r"\b(?:ce|cet|cette)\s+(?:notebook|carnet|document|séance)\s+"
+        r"(?:présente|explore|introduit|étudie|analyse|compare|montre|"
+        r"permet|vise|explique|illustre|construit|applique)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:vous allez|vous apprendrez|vous saurez|vous pourrez|"
+        r"nous allons|nous étudierons|on va)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:learning objectives?|this notebook|this tutorial)\s+"
+        r"(?:are|is|introduces|explores|presents|examines|compares|"
+        r"demonstrates|teaches|you will)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:the goal|the purpose)\s+(?:is|of this notebook is)\b", re.IGNORECASE
+    ),
+)
+OBJECTIVES_HEADING = re.compile(
+    r"^\s*(?:#{1,6}\s*)?(?:\*\*)?objectifs?(?: d['’]apprentissage)?(?:\*\*)?\s*:?[ \t]*$",
+    re.IGNORECASE,
+)
+
+
+def cell_source(cell: dict) -> str:
+    source = cell.get("source", "")
+    return "".join(source) if isinstance(source, list) else str(source)
+
+
+def has_purpose_statement(markdown: str) -> bool:
+    """Retourne vrai si la prose exprime un objectif, pas seulement un titre."""
+    if any(pattern.search(markdown) for pattern in PURPOSE_PATTERNS):
+        return True
+    lines = markdown.splitlines()
+    for index, line in enumerate(lines):
+        if not OBJECTIVES_HEADING.match(line):
+            continue
+        for following in lines[index + 1 :]:
+            candidate = following.strip()
+            if not candidate:
+                continue
+            if candidate.startswith(("-", "*", "+")):
+                candidate = candidate[1:].strip()
+            if len(re.findall(r"\w+", candidate, flags=re.UNICODE)) >= 3:
+                return True
+            break
+    return False
+
+
+def _findings(cells: list[dict]) -> list[dict]:
+    """Retourne les défauts de but dans la zone précédant le premier code."""
+    first_code = next(
+        (index for index, cell in enumerate(cells) if cell.get("cell_type") == "code"),
+        None,
+    )
+    if first_code is None:
+        return []
+
+    opening_markdown = [
+        cell_source(cell)
+        for cell in cells[:first_code]
+        if cell.get("cell_type") == "markdown" and cell_source(cell).strip()
+    ]
+    if not opening_markdown:
+        return [{"kind": "MISSING_OPENING_MARKDOWN", "cell": first_code}]
+    if not any(has_purpose_statement(source) for source in opening_markdown):
+        return [{"kind": "MISSING_PURPOSE_STATEMENT", "cell": first_code}]
+    return []
+
+
+def analyze(head_cells: list[dict], base_cells: list[dict] | None = None) -> list[dict]:
+    """Ne signale que les défauts nouveaux par rapport à la base de la PR."""
+    head_findings = _findings(head_cells)
+    if not head_findings:
+        return []
+    if base_cells is not None and _findings(base_cells):
+        return []
+    return head_findings
+
+
+def changed_notebooks(base: str, head: str) -> list[str]:
+    result = subprocess.run(
+        [
+            "git",
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "--name-only",
+            "--diff-filter=ACMR",
+            "--no-renames",
+            f"{base}...{head}",
+            "--",
+            "*.ipynb",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "git diff a échoué")
+    return sorted(path for path in result.stdout.splitlines() if path.strip())
+
+
+def load_cells(
+    ref: str, path: str, *, allow_missing: bool = False
+) -> list[dict] | None:
+    if allow_missing:
+        tree = subprocess.run(
+            ["git", "ls-tree", "-r", "--name-only", ref, "--", path],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=REPO_ROOT,
+            check=False,
+        )
+        if tree.returncode:
+            raise RuntimeError(
+                f"référence de base illisible {ref}: {tree.stderr.strip()}"
+            )
+        if not tree.stdout.splitlines():
+            return None
+
+    result = subprocess.run(
+        ["git", "show", f"{ref}:{path}"],
+        capture_output=True,
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(f"carnet illisible à {ref}: {path}")
+    try:
+        notebook = json.loads(result.stdout)
+        cells = notebook["cells"]
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise RuntimeError(f"format de carnet illisible: {path}") from exc
+    if not isinstance(cells, list):
+        raise RuntimeError(f"liste de cellules invalide: {path}")
+    return cells
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", required=True, help="SHA/ref de la base de la PR")
+    parser.add_argument(
+        "--head", default="HEAD", help="SHA/ref de la tête (défaut: HEAD)"
+    )
+    parser.add_argument("--json", action="store_true", help="sortie JSON")
+    args = parser.parse_args(argv)
+
+    try:
+        paths = changed_notebooks(args.base, args.head)
+        findings = {}
+        for path in paths:
+            base_cells = load_cells(args.base, path, allow_missing=True)
+            head_cells = load_cells(args.head, path)
+            if head_cells is None:
+                raise RuntimeError(f"carnet absent de la tête {args.head}: {path}")
+            findings[path] = analyze(head_cells, base_cells)
+    except RuntimeError as exc:
+        print(f"Erreur de mesure : {exc}", file=sys.stderr)
+        return 2
+    findings = {path: items for path, items in findings.items() if items}
+    report = {
+        "base": args.base,
+        "head": args.head,
+        "scanned": len(paths),
+        "findings": findings,
+    }
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        for path, items in findings.items():
+            for finding in items:
+                print(f"[{finding['kind']}] {path} (cellule de code {finding['cell']})")
+        print(
+            f"\nADVISORY : {len(paths)} carnet(s) vérifié(s), {len(findings)} constat(s)."
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
