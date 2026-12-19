@@ -81,7 +81,7 @@ def test_all_event_probes_on_nonuniform_law() -> None:
         atoms = {i for i in range(8) if mask & (1 << i)}
         p = sum((law[i] for i in atoms), F(0))
         result = r.with_probe(atoms, p)
-        if sum(i.bit_count() % 2 for i in atoms) * 2 == len(atoms):
+        if sum(bin(i).count("1") % 2 for i in atoms) * 2 == len(atoms):
             assert result == r
             redundant += 1
         else:

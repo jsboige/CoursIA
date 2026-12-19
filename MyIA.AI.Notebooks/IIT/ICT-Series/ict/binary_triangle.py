@@ -7,6 +7,8 @@ n'est discriminant que si les contextes peuvent varier. Ce n'est ni un test
 de contextualité des seuls supports, ni le calcul d'une classe de Čech.
 """
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -19,6 +21,9 @@ class Extension:
 
     Les bornes portent sur P(111). Si les marginales simples divergent,
     le certificat donne la variable et ses deux probabilités de valoir 1.
+    Si elles s'accordent sans loi jointe, joint vaut None et bounds garde
+    les deux contraintes contradictoires, avec une borne basse au-dessus
+    de la borne haute : c'est le certificat d'impossibilité.
     """
 
     joint: tuple[Fraction, ...] | None = None
@@ -33,6 +38,7 @@ class Extension:
         """
         if self.joint is None or self.bounds is None:
             raise ValueError("Aucune extension compatible")
+        atoms = set(atoms)
         if not atoms <= set(range(8)) or any(type(i) is not int for i in atoms):
             raise ValueError("Indices entiers de 0 à 7 requis")
         left = sum((self.joint[i] for i in atoms), Fraction(0))
@@ -50,6 +56,7 @@ class Extension:
         """
         if not isinstance(probability, Fraction):
             raise TypeError("Probabilité rationnelle (Fraction) requise")
+        atoms = set(atoms)
         low, high = self.event_bounds(atoms)
         if not low <= probability <= high:
             raise ValueError("Probabilité incompatible avec les lois locales")
