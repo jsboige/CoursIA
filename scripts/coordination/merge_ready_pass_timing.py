@@ -64,6 +64,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:  # le module voisin est dans le meme dossier (#32481)
+    from merge_ready_journal import iter_journal_lines
+except ImportError:  # pragma: no cover -- chemin de secours, meme dossier
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from merge_ready_journal import iter_journal_lines
+
 #: Ecart au-dela duquel deux lignes consecutives appartiennent a deux passages.
 #: Le cout par PR d'un passage se compte en minutes (attente de mergeabilite
 #: bornee a 120 s, tests d'arbre ~1 min) ; la cadence entre deux passages est de
@@ -282,40 +288,45 @@ def read_journal(path: Path) -> tuple[list[Row], int]:
     rapport la nomme. Un journal tronque en cours d'ecriture est un cas reel
     (le processus ecrit une ligne a la fois) ; s'arreter dessus rendrait
     l'instrument inutilisable precisement quand on en a besoin.
+
+    Le journal se lit **par pieces** (#32481) : les archives comprimees
+    (``journal-*.jsonl.gz``) puis le fichier courant, dans l'ordre
+    chronologique. L'archive est donc **transparente** : un journal tourne
+    rend exactement les memes lignes qu'avant la rotation. Une ligne a cheval
+    sur deux pieces est recollee par le lecteur, jamais coupee en deux.
     """
     rows: list[Row] = []
     unreadable = 0
-    with path.open("r", encoding="utf-8") as handle:
-        for index, line in enumerate(handle, start=1):
-            text = line.strip()
-            if not text:
-                continue
-            try:
-                payload = json.loads(text)
-            except json.JSONDecodeError:
-                unreadable += 1
-                continue
-            if not isinstance(payload, dict):
-                unreadable += 1
-                continue
-            ts = parse_ts(payload.get("ts"))
-            if ts is None:
-                unreadable += 1
-                continue
-            pr_raw = payload.get("pr")
-            pr = pr_raw if isinstance(pr_raw, int) else None
-            verdict = str(payload.get("verdict") or "")
-            reason = str(payload.get("reason") or "")
-            rows.append(
-                Row(
-                    index=index,
-                    pr=pr,
-                    ts=ts,
-                    verdict=verdict,
-                    reason=reason,
-                    cls=reason_class(verdict, reason),
-                )
+    for index, line in enumerate(iter_journal_lines(path), start=1):
+        text = line.strip()
+        if not text:
+            continue
+        try:
+            payload = json.loads(text)
+        except json.JSONDecodeError:
+            unreadable += 1
+            continue
+        if not isinstance(payload, dict):
+            unreadable += 1
+            continue
+        ts = parse_ts(payload.get("ts"))
+        if ts is None:
+            unreadable += 1
+            continue
+        pr_raw = payload.get("pr")
+        pr = pr_raw if isinstance(pr_raw, int) else None
+        verdict = str(payload.get("verdict") or "")
+        reason = str(payload.get("reason") or "")
+        rows.append(
+            Row(
+                index=index,
+                pr=pr,
+                ts=ts,
+                verdict=verdict,
+                reason=reason,
+                cls=reason_class(verdict, reason),
             )
+        )
     # Pas de tri : le journal est append-only, l'ordre du fichier EST l'ordre
     # chronologique. Trier ici « reparerait » un horodatage qui recule -- or
     # c'est precisement l'anomalie qu'un operateur doit voir, et `split_passes`

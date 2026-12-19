@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA-2
+python_sha: 8c772a15edbae2495a822b54f044629f9611533c
+csharp_sha: 025d0ba1bc9ec24a7bd0a14fccc5e215242a469b
+content_python_sha: 5b8ddaceffc91e02d80cc4a3ab67889730b109c3825ce097f8b00e5e3f5a30be
+content_csharp_sha: 48cb858e3c650aefa978bb34ee4f41e66ad11fd028911acadb9e77c627295385
+rust_sha: d6305867456885089736e93a74b942c0410b350c
+content_rust_sha: 7bd845fd15f30deafb1e185985ef730c12bfeab3f2025b44828675a8f634302a
+reason: declaration du troisieme cote Rust GameTheory-10 (#32514) ; conformite rust_conformance.d
+  25/25 tolerance 0 mesuree firsthand ; Python et Rust coincident sur chaque grandeur,
+  C# declare absent ; execution locale regle F 14/14 cellules 0 erreur
+audit_kind: manual
