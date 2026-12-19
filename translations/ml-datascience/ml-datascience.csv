@@ -35396,7 +35396,7 @@ Le point commun aux six : l'implémentation from-scratch tranche ce que l'intuit
 
 Les termes employés dans ce carnet sont définis, avec leurs sources, dans le [glossaire de la série](GLOSSAIRE.md).
 ",,,,,,,,0ffcfcbc8e9211ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb,sec9-pont,markdown,fr,68e4705420668fe6,"## 9. Le pont : de 1,25 million à 7 milliards de paramètres
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb,sec9-pont,markdown,fr,ed5a6125fac1c749,"## 9. Le pont : de 1,25 million à 7 milliards de paramètres
 
 Le mini-GPT et un Llama 7B auto-hébergé diffèrent par **quatre axes**, aucun par nature :
 
@@ -35408,11 +35408,11 @@ Le mini-GPT et un Llama 7B auto-hébergé diffèrent par **quatre axes**, aucun 
 | Entraînement | 800 étapes CPU, ici | des mois de GPU — d'où le *fine-tuning* plutôt que le *from scratch* |
 
 La suite du chemin vit dans la série GenAI/Texte : exécution locale
-([10_LocalLlama.ipynb](../../../GenAI/Texte/10_LocalLlama.ipynb)), quantification INT4/FP8 pour
-faire tenir 7B sur un GPU consumer ([11_Quantization.ipynb](../../../GenAI/Texte/11_Quantization.ipynb)),
+([Texte-10-LocalLlama-Python.ipynb](../../../GenAI/Texte/Texte-10-LocalLlama-Python.ipynb)), quantification INT4/FP8 pour
+faire tenir 7B sur un GPU consumer ([Texte-11-Quantization-Python.ipynb](../../../GenAI/Texte/Texte-11-Quantization-Python.ipynb)),
 et LoRA — réentraîner une petite tranche de poids au lieu de tout le modèle
-([21_LoRA_FineTuning.ipynb](../../../GenAI/Texte/21_LoRA_FineTuning.ipynb)). Le bloc, lui, n'aura
-pas changé d'une ligne : c'est celui de la section 6.",,,,,,,,68e4705420668fe6,,,,,,,,,,,,,,,
+([Texte-21-LoRA_FineTuning-Python.ipynb](../../../GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb)). Le bloc, lui, n'aura
+pas changé d'une ligne : c'est celui de la section 6.",,,,,,,,ed5a6125fac1c749,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb,conclusion,markdown,fr,878338b8e17ea143,"## Conclusion et transition
 
 L'échelle est montée d'un seul tenant, et chaque barreau a été exécuté : le pooling qui perd

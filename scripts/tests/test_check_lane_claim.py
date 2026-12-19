@@ -6128,7 +6128,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     # SCENARIO EXACT de l'incident fondateur (2026-08-22T14:41Z) :
     # 4 marqueurs epic-wide historiques (4 lanes distinctes) + 4 claims
     # actifs scopés disjoints. Le caller declare --paths sur
-    # 10_LocalLlama*.ipynb. Le verdict FINAL est CLEAR (tous les claims
+    # Texte-10-LocalLlama-Python*.ipynb. Le verdict FINAL est CLEAR (tous les claims
     # scopés disjoints) -- AUCUN marqueur epic-wide historique ne doit
     # etre rapporte comme `il bloque`, et le verdict reste CLEAR.
     # Le mock tracked aligne les globs sur des fichiers qui matchent dans
@@ -6174,7 +6174,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     ]
     events = _events_for(*bodies_and_dates)
     p = payload(*[comment(b, d) for b, d in bodies_and_dates], number=11112)
-    # Caller is po-2024:CoursIA, declares --paths on 10_LocalLlama (none of
+    # Caller is po-2024:CoursIA, declares --paths on Texte-10-LocalLlama-Python (none of
     # the 4 scoped claims intersect). Sortie attendue : CLEAR (exit 0) et
     # AUCUN marqueur epic-wide historique ne dit `il bloque` -- tous sont
     # soit SUPERSEDED (meme lane a re-poste un scoped) soit SANS effet
@@ -6186,11 +6186,11 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
         p,
         "myia-po-2024:CoursIA",
         my_paths=[
-            "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama*.ipynb",
+            "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python*.ipynb",
         ],
     )
     assert rc == 0, (
-        f"verdict CLEAR attendu (4 claims scopés disjoints du path 10_LocalLlama), "
+        f"verdict CLEAR attendu (4 claims scopés disjoints du path Texte-10-LocalLlama-Python), "
         f"got rc={rc}"
     )
     err = capsys.readouterr().err

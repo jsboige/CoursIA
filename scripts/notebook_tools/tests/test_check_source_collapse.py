@@ -306,7 +306,7 @@ def test_per_character_serialization_is_not_a_collapse():
     """Criterion 1 of #16110 refuted: the unterminated count is a
     serialization GRANULARITY, not a defect.
 
-    `GenAI/Texte/21_LoRA_FineTuning.ipynb` cell `69b296cb` on `main` is
+    `GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb` cell `69b296cb` on `main` is
     serialized character by character -- 802 unterminated items, 10
     statements, a real output. Nothing about it is broken.
     """
@@ -357,7 +357,7 @@ def test_unterminated_delta_is_zero_on_healthy_per_char_serializer():
     the count. A per-character serializer sees base == head -- same items
     on both sides -- so the delta is 0 and the criterion stays silent.
 
-    The fixture IS the `21_LoRA_FineTuning` cell on `main`: a list of 9379
+    The fixture IS the `Texte-21-LoRA_FineTuning-Python` cell on `main`: a list of 9379
     single-character items, none terminated. On base AND head.
     """
     perchar = list(BIG)

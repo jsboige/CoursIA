@@ -284,7 +284,7 @@ def test_20956_numbered_list_not_misread_for_etapes(tmp_path):
     une liste numerotee sous un titre `Etapes:` ne doit PAS etre lu
     comme `etapes = N` ou N = 1 (le premier digit de la liste).
 
-    Cas fondateur : `GenAI/Texte/03_Structured_Outputs.ipynb` cellule
+    Cas fondateur : `GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb` cellule
     md 19, stream `Etapes:\\n  1. Preparer les ingredients\\n  2. ...`,
     prose `Les 10 etapes numerotees ...`. Avant fix, l'organe rendait
     `etapes = 1` (faux positif, classe nouvelle dans UNITS_EXTENDED).

@@ -73,8 +73,8 @@ MODELE_INCONNU = "modele-inexistant-temoin-claudish"
 CLE_INVALIDE = "temoin-negatif-cle-invalide-reouverture"
 ENV_GENAI_DEFAUT = "MyIA.AI.Notebooks/GenAI/.env"
 CARNETS_DEFAUT = (
-    "MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb",
 )
 
 #: Prompt d'echantillonnage : il doit autoriser plusieurs reponses, sinon le

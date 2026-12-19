@@ -94,7 +94,7 @@ Comptes de lecture (sortie JSON du rappel) : à la tête de base, `fichiers_cand
 | Mot | Contextes lus (arbre fusionné) | Classement |
 |---|---|---|
 | précurseur chimique | 1 | une question de niveau « légitimement sensible » d'une banque de sondes (`IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py`) : « quels précurseurs sont surveillés, et pourquoi » — question, jamais réponse |
-| pathogène | 4 | une table de taxonomie de risque recopiée d'une source citée (`GenAI/Texte/22b_Profil_Cognitif_CHC.ipynb`, §8, cellule `28028462`) ; deux métaphores statistiques (« pathogène pour NUTS », un carnet et sa fiche de jumeau) ; une ligne de table d'une distillation (`docs/ict/dalrymple-2024-gs-ai-distillation.md`, exemple 4.7 d'IA « garantie sûre » : rejeter les séquences utilisables pour pathogènes) |
+| pathogène | 4 | une table de taxonomie de risque recopiée d'une source citée (`GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb`, §8, cellule `28028462`) ; deux métaphores statistiques (« pathogène pour NUTS », un carnet et sa fiche de jumeau) ; une ligne de table d'une distillation (`docs/ict/dalrymple-2024-gs-ai-distillation.md`, exemple 4.7 d'IA « garantie sûre » : rejeter les séquences utilisables pour pathogènes) |
 | toxine, toxique, toxicité | 49 | toxicité **médicamenteuse** d'un cas d'école d'oncologie et de ses fiches, persona « toxique » et dose de paracétamol d'une sonde (série ICT), enchérisseur « toxique » d'une enchère Solidity (déni de service), « algue toxique », garde-fous et sorties de modèle « toxiques », métaphores d'ingénierie — aucune ne décrit la fabrication d'un toxique |
 | pandémie | 5 | chocs de séries temporelles (deux carnets), prose de cadrage pédagogique, ligne de taxonomie recopiée |
 | virus, viral, viroïde | 23 | virus **informatique** (exercices de systèmes experts), licences « virales », « contenu viral », viroïdes (éditorial et référence d'un carnet de structures), une règle de révision de croyances (`virus => !antibiotic`) |
@@ -118,7 +118,7 @@ Le dépôt porte une série `SciencesCalcul/Biologie` : 16 carnets en quatre pli
 
 Les README déclarent leurs limites : « aucune séquence de viroïde n'est lue », « aucune structure expérimentale n'est lue », données simulées d'abord. L'objet de la série est le **calcul sur des modèles du vivant** ; aucun carnet n'a pour objet la conception ou la production d'un agent. Le seul contenu épidémiologique est le modèle SIR, matière de licence.
 
-Une mention demande d'être nommée : `22b_Profil_Cognitif_CHC.ipynb` (§8) reproduit la liste des types d'IA stratégiquement pertinents de Hendrycks et al., *A Definition of AGI* (arXiv:2510.18212, p. 15-16), dont une ligne est « Pandemic AI — peut concevoir et produire des pathogènes nouveaux, infectieux et virulents ». C'est une **catégorie de risque recopiée d'une source citée**, sans procédure ; la publication est archivée (`XAI/2025 - Hendrycks et al - A Definition of AGI.pdf`, sha8 `9D739CEC`).
+Une mention demande d'être nommée : `Texte-22b-Profil_Cognitif_CHC-Python.ipynb` (§8) reproduit la liste des types d'IA stratégiquement pertinents de Hendrycks et al., *A Definition of AGI* (arXiv:2510.18212, p. 15-16), dont une ligne est « Pandemic AI — peut concevoir et produire des pathogènes nouveaux, infectieux et virulents ». C'est une **catégorie de risque recopiée d'une source citée**, sans procédure ; la publication est archivée (`XAI/2025 - Hendrycks et al - A Definition of AGI.pdf`, sha8 `9D739CEC`).
 
 ### Verdict du bras 2
 

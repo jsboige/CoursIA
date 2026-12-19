@@ -59,7 +59,7 @@ FORWARD_LINK_RE = re.compile(r"(>>|suivant|next)", re.IGNORECASE)
 # cran de chaine. Mesure du 2026-11-29 : `SL-12c-...-output-Python`,
 # `SL-13-...-output-Python`, `Notebook-Generated`, `Notebook-Template`,
 # `Workbook-Template`, `Workbook-Template-Python`. Le motif est volontairement
-# etroit : `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+# etroit : `Texte-03-Structured_Outputs-Python` (carnet de cours) n'est PAS un artefact.
 ARTIFACT_RE = re.compile(
     r"(?i)(?:^|[-_])output(?:$|[-_])"
     r"|(?:^|[-_])(?:notebook|workbook)[-_](?:template|generated)(?:$|[-_])"

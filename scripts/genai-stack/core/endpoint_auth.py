@@ -31,7 +31,7 @@ from typing import Callable, Dict, List, Optional
 
 # Un nom de cible qui désigne une base vLLM : `VLLM_BASE_URL`, `vllm_base`, `base_url`, ...
 # Le critère est **sensible au rôle du nom** : `VLLM_MORT` (un port volontairement fermé,
-# dans `09c_Production_Routage_Repli.ipynb`) ne désigne pas une base à sonder.
+# dans `Texte-09c-Production_Routage_Repli-Python.ipynb`) ne désigne pas une base à sonder.
 _IDENTIFIANTS_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 # Les littéraux d'URL.

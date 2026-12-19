@@ -32,7 +32,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10b_Inference_Mechanics.ipynb",
+          "path": "GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
           "title": "10b. Mécanique d'inférence LLM : construire et mesurer un KV-cache",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -45,7 +45,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
+          "path": "GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb",
           "title": "22 — Évaluer les sorties générées : BLEU, ROUGE, perplexité et juge LLM",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -307,7 +307,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/Texte/10g_Speculative_Decoding.ipynb",
+          "path": "GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb",
           "title": "10g — Décodage spéculatif : le draft qui vérifie",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -320,7 +320,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb",
+          "path": "GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb",
           "title": "10h — Toit mémoire et bande passante : pourquoi le décodage est limité par la bande passante",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",
@@ -333,7 +333,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11_Quantization.ipynb",
+          "path": "GenAI/Texte/Texte-11-Quantization-Python.ipynb",
           "title": "11. Quantization",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -346,7 +346,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
+          "path": "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
           "title": "11b. Matériel, coût, débit : ce que paie réellement un token",
           "duration_minutes": 45,
           "kernel": "Python 3",

@@ -38,7 +38,7 @@ from pathlib import Path
 # Les 8 jumeaux C# declarant une classe Mt19937 (inventaire #31486 Etape 1/3).
 NOTEBOOKS = [
     "MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-CSharp.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb",

@@ -3788,12 +3788,12 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdow
 
 </details>
 ",,,,,,,,ba113d083fa1838e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,efcbecaa4033592d,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,c3733a96895bc52c,"## Pour aller plus loin
 
 **Carnet suivant** : [06-Recherche-Information-TFIDF-BM25.ipynb](06-Recherche-Information-TFIDF-BM25.ipynb) — la même arithmétique de probabilités et de fréquences, tournée vers l'utilisateur : classer des documents.
 
 - **Lectures** : Lafferty, McCallum & Pereira 2001 (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* — la référence des équations des sections 3 et 4.
-- **Dans le dépôt** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `03_Structured_Outputs`), descendantes directes de la contrainte de sortie.",,,,,,,,efcbecaa4033592d,,,,,,,,,,,,,,,
+- **Dans le dépôt** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `Texte-03-Structured_Outputs-Python`), descendantes directes de la contrainte de sortie.",,,,,,,,c3733a96895bc52c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,9e0524138f6c82c9,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. HMM et Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)

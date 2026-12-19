@@ -939,7 +939,7 @@ def test_scan_diff_skips_output_payloads_but_flags_source_prose(tmp_path, monkey
 
 
 def test_scan_diff_skips_code_cell_comments_but_flags_markdown_counts(tmp_path, monkeypatch):
-    """#22564 D3 : les deux temoins mesures sur 11b_Materiel_Debit_Cout -- une
+    """#22564 D3 : les deux temoins mesures sur Texte-11b-Materiel_Debit_Cout-Python -- une
     docstring et un commentaire de ligne, chacun portant « 1 ligne ». En
     cellule *code* ce n'est pas de la prose ; le MEME compteur en markdown
     reste la prose que l'organe refuse. Sans le second volet, on ne saurait

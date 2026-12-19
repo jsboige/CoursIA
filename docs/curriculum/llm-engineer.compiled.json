@@ -41,7 +41,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/01_OpenAI_Intro.ipynb",
+          "path": "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
           "title": "1. Introduction a l'IA generative avec l'API OpenAI",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -54,7 +54,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/02_PromptEngineering.ipynb",
+          "path": "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
           "title": "2. Prompt Engineering : Techniques Avancées",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -67,7 +67,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/03_Structured_Outputs.ipynb",
+          "path": "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
           "title": "3. Structured Outputs : Sorties JSON Garanties",
           "duration_minutes": 45,
           "kernel": "base",
@@ -80,7 +80,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/03b_Typed_Decisions_System1.ipynb",
+          "path": "GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb",
           "title": "3b. Décisions typées « système 1 » : décider sans générer",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -93,7 +93,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/03c_Constrained_Decoding_Python.ipynb",
+          "path": "GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb",
           "title": "3c. Décodage contraint au niveau du token",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -106,7 +106,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/04_Function_Calling.ipynb",
+          "path": "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb",
           "title": "Function Calling : Connecter les LLMs au Monde Réel",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -202,7 +202,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/10_LocalLlama.ipynb",
+          "path": "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
           "title": "10. Hébergement Local de Modèles Génératifs",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -215,7 +215,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10b_Inference_Mechanics.ipynb",
+          "path": "GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
           "title": "10b. Mécanique d'inférence LLM : construire et mesurer un KV-cache",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -228,7 +228,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10c_Long_Context_Strategies.ipynb",
+          "path": "GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb",
           "title": "10c. Stratégies pour contextes longs — budget de tokens, biais de position, map-reduce, prefix caching",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -241,7 +241,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11_Quantization.ipynb",
+          "path": "GenAI/Texte/Texte-11-Quantization-Python.ipynb",
           "title": "11. Quantization",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -264,7 +264,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/13_Agentic_Orchestration.ipynb",
+          "path": "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
           "title": "13. Orchestration agentique du test-time scaling",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -277,7 +277,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/14_Persistent_Memory.ipynb",
+          "path": "GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb",
           "title": "14. Memoire persistante pour le test-time scaling",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -290,7 +290,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/14b_Paginated_Memory-Python.ipynb",
+          "path": "GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb",
           "title": "14b. Memoire paginee d'agent -- fenetre glissante, resume progressif, eviction",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -503,7 +503,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
+          "path": "GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb",
           "title": "22 — Évaluer les sorties générées : BLEU, ROUGE, perplexité et juge LLM",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -516,7 +516,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/13b_Agent_Evaluation.ipynb",
+          "path": "GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb",
           "title": "13b — Évaluation d'agents : succès, coût, ablation et sûreté",
           "duration_minutes": 30,
           "kernel": "Python 3 (coursia2)",
@@ -586,7 +586,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/10d_TensorSharp_DotNet_Inference.ipynb",
+          "path": "GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb",
           "title": "10d. Bake-off bindings .NET : pilote TensorSharp et jambe ORT GenAI",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -599,7 +599,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb",
+          "path": "GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",
           "title": "10e. LLamaSharp : bake-off binding .NET de llama.cpp",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -621,7 +621,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/09d_Production_Caches.ipynb",
+          "path": "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
           "title": "9d. Production Caches : payer une fois, servir mille fois",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -634,7 +634,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
+          "path": "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
           "title": "9c. Routage et Repli : choisir le bon modèle, au bon moment",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -647,7 +647,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09e_Production_Exploitation.ipynb",
+          "path": "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb",
           "title": "9e — Production : l'exploitation (coût, budget, déploiement, SLO)",
           "duration_minutes": 30,
           "kernel": "Python 3",

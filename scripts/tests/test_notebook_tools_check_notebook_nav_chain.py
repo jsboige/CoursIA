@@ -609,7 +609,7 @@ class TestArtifactExclusion:
         d = tmp_path / "Serie"
         d.mkdir(exist_ok=True)
         out = _write_nb(d, "SL-13-Discover-TPR-output-Python.ipynb", "contenu")
-        course = _write_nb(d, "03_Structured_Outputs.ipynb", "contenu")
+        course = _write_nb(d, "Texte-03-Structured_Outputs-Python.ipynb", "contenu")
         judged, artifacts = nav_chain.split_artifacts([out, course])
         assert [p.name for p in artifacts] == ["SL-13-Discover-TPR-output-Python.ipynb"]
-        assert [p.name for p in judged] == ["03_Structured_Outputs.ipynb"]
+        assert [p.name for p in judged] == ["Texte-03-Structured_Outputs-Python.ipynb"]

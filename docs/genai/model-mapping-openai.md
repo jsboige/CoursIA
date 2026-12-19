@@ -22,7 +22,7 @@ Le dossier ne décide pas de la classe : `Audio/04-Applications/Audio-04-05-Live
 ### Route, alias et repli
 
 - Sur **le siège ai-01**, le service local expose `http://127.0.0.1:5002/v1`. Sur une autre machine, cette adresse désignerait la machine appelante : utiliser la route distante documentée, pas un `localhost` copié.
-- La façade OpenAI-compatible documentée est `https://models.myia.io/v1` ; le microbenchmark [10b — mécanique d'inférence](../../MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb) montre également la route LAN du siège sur le port 5002. Vérifier la disponibilité avant l'exécution ; cette documentation n'est pas une sonde live.
+- La façade OpenAI-compatible documentée est `https://models.myia.io/v1` ; le microbenchmark [10b — mécanique d'inférence](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb) montre également la route LAN du siège sur le port 5002. Vérifier la disponibilité avant l'exécution ; cette documentation n'est pas une sonde live.
 - L'identifiant servi documenté est `qwen3.6-35b-a3b`. Il s'agit d'un **alias**, pas d'une preuve du poids physique. La [référence du cluster](../reference/cluster-agents.md) documente Swift derrière cet alias et la vérification par la configuration du serveur. Ne pas inventer un identifiant API à partir du nom commercial Swift et ne pas prétendre qu'un `/models` révèle les poids chargés.
 - Si la cible locale est injoignable, choisir le modèle de chat courant du mapping pour le rôle demandé, **vérifier son identifiant et son accès**, et annoncer explicitement la raison du repli ainsi que l'endpoint et le modèle effectivement utilisés, sans afficher de clé. La table datée ci-dessous n'est pas une preuve de disponibilité actuelle.
 - Si ni la cible locale ni le repli vérifié ne sont utilisables, réparer la cause ou signaler le blocage ; ne pas substituer des réponses fabriquées ou un ancien modèle en silence.
@@ -163,7 +163,7 @@ L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre
 | Classe | Attestations | Carnets |
 |---|---|---|
 | `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
-| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb` (12), `GenAI/Texte/10_LocalLlama.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb` (1) |
+| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb` (12), `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb` (1) |
 | `DOC` déclarées | 0 | 1 carnet porte le marqueur sans attestation (`GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb`) |
 
 Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclarées côté source (D recherche comparative, F documentation, et une configuration imprimée) : le garde des sorties les voit comme advisory, ce qui est le comportement attendu.

@@ -108,25 +108,25 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Le texte : du prompt à l'agent
 
-2. **[Texte 1 — Introduction à l'IA générative (API OpenAI)](../../MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)**
+2. **[Texte 1 — Introduction à l'IA générative (API OpenAI)](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)**
    (30 min)
    - **Apporte** : le premier appel chat completions, la structure
      messages/rôles, le `.env` en pratique.
    - **Suppose** : l'étape 1 ; des bases de Python (déclaré).
 
-3. **[Texte 2 — Prompt Engineering](../../MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb)**
+3. **[Texte 2 — Prompt Engineering](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb)**
    (45 min)
    - **Apporte** : les techniques de prompting (few-shot, décomposition…)
      qui rendent les étapes suivantes économes.
    - **Suppose** : le notebook 1 de la série (déclaré) ; la clé API.
 
-4. **[Texte 3 — Structured Outputs : sorties JSON garanties](../../MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb)**
+4. **[Texte 3 — Structured Outputs : sorties JSON garanties](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb)**
    (30 min)
    - **Apporte** : des sorties JSON contraintes par schéma — la fondation
      pour brancher un LLM sur du code.
    - **Suppose** : le notebook 1 de la série (déclaré).
 
-5. **[Texte 4 — Function Calling : connecter les LLM au monde réel](../../MyIA.AI.Notebooks/GenAI/Texte/04_Function_Calling.ipynb)**
+5. **[Texte 4 — Function Calling : connecter les LLM au monde réel](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-04-Function_Calling-Python.ipynb)**
    (45 min)
    - **Apporte** : les tools et la boucle agentique complète
      (`tool_calls` → exécution → ré-injection → réponse finale).
@@ -225,7 +225,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 - **RAG-et-Memoire-Semantique 02+** : Qdrant en conteneur, retrieval
   avancé, Kernel Memory (cf [README RAG](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md) §
   parcours par niveau).
-- **Texte 05_RAG_Modern et 09_Production** : le RAG moderne côté LLM, puis
+- **Texte Texte-05-RAG_Modern-Python et 09_Production** : le RAG moderne côté LLM, puis
   la mise en production (cf [README Texte](../../MyIA.AI.Notebooks/GenAI/Texte/README.md)).
 - Selon l'objectif : [FineTuning](../../MyIA.AI.Notebooks/GenAI/FineTuning/README.md)
   (parcours Découverte ~1 h), Video, Vibe-Coding.

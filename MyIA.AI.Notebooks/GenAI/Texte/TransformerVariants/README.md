@@ -52,8 +52,8 @@ et mesure le mécanisme de la récurrence sur le même organe. Aucun des deux ne
 
 En amont, le [3.4-Attention-Transformer-From-Scratch](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)
 pose l'architecture canonique dont cette série part. En aval, les carnets de production
-de la série parente — [10b_Inference_Mechanics](../10b_Inference_Mechanics.ipynb) pour le
-prefill/décodage et [11_Quantization](../11_Quantization.ipynb) pour NF4 — approfondissent les
+de la série parente — [Texte-10b-Inference_Mechanics-Python](../Texte-10b-Inference_Mechanics-Python.ipynb) pour le
+prefill/décodage et [Texte-11-Quantization-Python](../Texte-11-Quantization-Python.ipynb) pour NF4 — approfondissent les
 deux régimes que `TV-01` mesure. L'acceptation complète est dans l'epic
 [#16058](https://github.com/jsboige/CoursIA/issues/16058).
 

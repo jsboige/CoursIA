@@ -1,7 +1,7 @@
 - name: GenAI-Texte 13c Agent Gouvernance
   family: GenAI/Texte
-  python: MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: 'Le jumeau C# re-implémente le MT19937 de CPython (init_genrand + vrillage, bit-a-bit identique) : les traces simulées des 17 cellules de code sont identiques aux sorties Python. Seule la Monte-Carlo (cellule 38) diverge, par conception.'

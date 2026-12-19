@@ -1066,7 +1066,7 @@ SK1_HEAD_COST = {
     "api_usd_est": 0.1, "api_provider": "openai", "cpu_min": 1,
     "gpu_required": False, "network": True, "external_account": "openai",
     "reproducibility": "HIGH", "validator": "openai_key",
-    "free_alternative": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+    "free_alternative": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
     "metadata_written": "2026-07-28",
     "notes": "Raisonnement sur le cout migre (c.945).",
 }

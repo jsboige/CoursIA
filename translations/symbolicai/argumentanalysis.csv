@@ -4086,7 +4086,7 @@ AnalysisRunner(kernel, service_id, state) → run()
 ```
 
 > **Note technique** : le kernel est **injecté** par ce notebook ; la shim ne lit ni secret ni nom de modèle (elle ne connaît pas `.env`).",,,,,,,,b24747755e099413,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb,7674a98e,code,fr,42146ee86186cc50,"# Charger les définitions depuis la shim argumentation_lib.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb,7674a98e,code,fr,9b27b7c1cf9a74ed,"# Charger les définitions depuis la shim argumentation_lib.
 # Remplace la chaîne legacy %run des carnets *_agent (archivés) : la shim vendore
 # l'état partagé, le pont SK et l'orchestration ; le kernel LLM est construit ici
 # depuis .env (mêmes variables que la chaîne archivée : OPENAI_API_KEY,
@@ -4127,7 +4127,7 @@ if 'texte_pour_analyse' in locals() and texte_pour_analyse:
         _logging.lastResort.addFilter(_sk_sans_pile)
 
         # --- Resolution de la cible locale vLLM (Swift), meme contrat que
-        # GenAI/Texte/10b_Inference_Mechanics : les variables VLLM_* de
+        # GenAI/Texte/Texte-10b-Inference_Mechanics-Python : les variables VLLM_* de
         # l'environnement priment, sinon la cle de la flotte vient de
         # MyIA.AI.Notebooks/GenAI/.env (fichier gitignore, jamais commite).
         from dotenv import load_dotenv as _load_dotenv_genai
@@ -4258,7 +4258,7 @@ if 'texte_pour_analyse' in locals() and texte_pour_analyse:
         texte_pour_analyse = None
         analysis_runner = None
 else:
-    print(""Skipping agent definition loading because no text was prepared."")",,,,,,,,42146ee86186cc50,,,,,,,,,,,,,,,
+    print(""Skipping agent definition loading because no text was prepared."")",,,,,,,,9b27b7c1cf9a74ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb,rh30f4ohrsa,markdown,fr,9ee25f7cba4ebf29,"### Architecture chargée
 
 **Composants et responsabilités** :

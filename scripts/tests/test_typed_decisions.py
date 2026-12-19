@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """L'organe typé `typed_decisions.py` (Pli 2 de #18204) sert le même banc à tous les carnets.
 
-Extraction byte-fidèle des cellules 4 et 7 de `03b_Typed_Decisions_System1.ipynb`.
+Extraction byte-fidèle des cellules 4 et 7 de `Texte-03b-Typed_Decisions_System1-Python.ipynb`.
 Ces tests gardent l'intégrité du banc (4 classes, 12 tickets chacune, découpage
 déterministe 6/3/3) et du contrat (`Question.decide` → distribution sur l'espace
 fermé). Aucun accès réseau, aucun modèle.

@@ -429,7 +429,7 @@ def is_artifact(nb_path: Path) -> bool:
 
     La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
     mesure du 2026-11-29) : motif de NOM etroit, jamais une liste de noms.
-    `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+    `Texte-03-Structured_Outputs-Python` (carnet de cours) n'est PAS un artefact.
     """
     return ARTIFACT_RE.search(nb_path.stem) is not None
 

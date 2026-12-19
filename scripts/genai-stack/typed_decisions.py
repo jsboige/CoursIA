@@ -8,7 +8,7 @@ classe) et leur découpage déterministe en train / calibration / test.
 
 Pourquoi il est extrait
 -----------------------
-Le banc vivait en cellules inline dans `03b_Typed_Decisions_System1.ipynb`
+Le banc vivait en cellules inline dans `Texte-03b-Typed_Decisions_System1-Python.ipynb`
 (§1 contrat, §2 banc). Le carnet `03e-DecisionAutoregressive` (Pli 2 de #18204)
 doit mesurer des modèles autoregressifs 4-9B **sur le même banc**, sans le
 ré-déclarer : l'extraire ici rend le banc et le contrat **importables** par tous
@@ -25,7 +25,7 @@ Ce que ce module fournit
 
 Provenance
 ----------
-Extraction byte-fidèle des cellules 4 et 7 de `03b_Typed_Decisions_System1.ipynb`
+Extraction byte-fidèle des cellules 4 et 7 de `Texte-03b-Typed_Decisions_System1-Python.ipynb`
 (contrat `Question` + banc `TICKETS`/split). Aucune donnée n'est modifiée ; le
 découpage est identique. Le scoring (Brier / ECE) n'est **pas** ici : il est
 porté par `decision_local_check.py` (organe du Pli 1), que les carnets importent.

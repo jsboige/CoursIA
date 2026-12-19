@@ -197,7 +197,7 @@ class TestLiteratureSkip:
     def test_pedagogical_cell_with_sources_tail_NOT_skipped(self):
         """#17830: prose ending with ## Sources still gets scanned.
 
-        This was the founder false-negative on 22b_Profil_Cognitif_CHC.ipynb
+        This was the founder false-negative on Texte-22b-Profil_Cognitif_CHC-Python.ipynb
         cell 46 -- a 4015-char pedagogical cell whose `## Sources` tail at
         byte 2787 was suppressing the whole-cell scan.
         """
