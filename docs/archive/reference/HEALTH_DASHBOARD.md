@@ -1,59 +1,59 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-17**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-19**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**2494** notebooks référencés au catalogue.
+**2527** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2250 | 90.2% |
-| DEMO | 242 | 9.7% |
+| READY | 2281 | 90.3% |
+| DEMO | 244 | 9.7% |
 | BROKEN | 2 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 1671 |
-| WSL requis | 275 |
-| GPU requis | 246 |
+| **local** (exécutable sans GPU/cloud/WSL) | 1696 |
+| WSL requis | 278 |
+| GPU requis | 248 |
 | Cloud requis (QC / GenAI Docker) | 142 |
-| API key requise | 270 |
+| API key requise | 273 |
 
 ## Distribution par série
 
 | Série | READY | DEMO | BROKEN | Total | % READY |
 |-------|-------|------|--------|-------|---------|
 | CaseStudies | 9 | 1 | 0 | 10 | 90% |
-| GameTheory | 234 | 22 | 0 | 256 | 91% |
-| GenAI | 306 | 58 | 2 | 366 | 84% |
-| IIT | 157 | 13 | 0 | 170 | 92% |
+| GameTheory | 250 | 23 | 0 | 273 | 92% |
+| GenAI | 309 | 58 | 2 | 369 | 84% |
+| IIT | 158 | 13 | 0 | 171 | 92% |
 | ML | 192 | 13 | 0 | 205 | 94% |
 | NLP | 22 | 0 | 0 | 22 | 100% |
 | Probas | 116 | 3 | 0 | 119 | 97% |
 | QuantConnect | 124 | 14 | 0 | 138 | 90% |
 | RL | 60 | 5 | 0 | 65 | 92% |
-| SciencesCalcul | 263 | 38 | 0 | 301 | 87% |
-| Search | 215 | 23 | 0 | 238 | 90% |
-| Sudoku | 47 | 13 | 0 | 60 | 78% |
-| SymbolicAI | 500 | 33 | 0 | 533 | 94% |
-| cross-series | 5 | 6 | 0 | 11 | 45% |
+| SciencesCalcul | 268 | 39 | 0 | 307 | 87% |
+| Search | 216 | 23 | 0 | 239 | 90% |
+| Sudoku | 48 | 13 | 0 | 61 | 79% |
+| SymbolicAI | 503 | 33 | 0 | 536 | 94% |
+| cross-series | 6 | 6 | 0 | 12 | 50% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1177 |
-| .NET (C#) | 671 |
-| Rust | 152 |
-| Python3 | 95 |
+| Python 3 | 1181 |
+| .NET (C#) | 672 |
+| Rust | 171 |
+| Python3 | 101 |
 | Python 3 (ipykernel) | 82 |
 | Lean 4 (WSL) | 69 |
-| .Net-Csharp | 44 |
+| .Net-Csharp | 46 |
 | Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 38 |
 | Python (coursia-ml-training) | 21 |
 | Python 3 (coursia-ml-training) | 15 |
@@ -117,6 +117,7 @@
 | C# | 1 |
 | .venv (3.14.3) | 1 |
 | .NET(C#) | 1 |
+| Coursia-Argumentanalysis | 1 |
 | Lean 4 (WSL, grothendieck-16200) | 1 |
 | Python 3 (leandojo-v2) | 1 |
 | Lean 4 (WSL, conway-build) | 1 |
@@ -129,8 +130,8 @@
 
 | Série | Notebook | Maturité | Dernière validation |
 |-------|----------|----------|---------------------|
-| GenAI | Notebook de travail | TEMPLATE | 2026-12-15 |
-| GenAI | Notebook de travail | TEMPLATE | 2026-12-15 |
+| GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
+| GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
 
 ## Voir aussi
 
