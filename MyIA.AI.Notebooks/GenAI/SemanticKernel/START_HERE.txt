@@ -59,7 +59,6 @@ Detailed Reports:
 
 Data:
   📄 semantic_kernel_test_report.json (machine-readable metrics)
-  📄 MANIFEST.md (file index with details)
 
 Results:
   📄 01-SemanticKernel-Intro_output.ipynb (100% complete)
@@ -166,9 +165,6 @@ For technical analysis:
 
 For quick reference:
   → See: FINAL_TEST_SUMMARY.txt (one page)
-
-For file navigation:
-  → See: MANIFEST.md (index of all files)
 
 ================================================================================
 Generated: February 2, 2026
