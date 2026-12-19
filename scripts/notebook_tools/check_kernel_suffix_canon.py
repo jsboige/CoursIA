@@ -140,8 +140,13 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # MIROIR pour que le carnet soit REELLEMENT controle : avant l'entree, ce
 # noyau etait `unknown_kernel` (verdict `info`) et echappait a la garde ;
 # apres, son suffixe `-Python` est verifie contre la famille python.
+# `gsplat310` : environnement python des carnets `3D-04` et `3D-05` de la serie
+# `GenAI/3D` (kernelspec `{"display_name": "Python 3.10 (gsplat)",
+# "language": "python", "name": "gsplat310"}`), meme entree que `dia-tts`,
+# pour #31805 : sans elle les deux carnets echappent a la garde apres leur
+# renommage canonique (`-Python`).
 PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                    "dia-tts"}
+                    "dia-tts", "gsplat310"}
 
 # Environnements PYTHON dont le NOM commence par `lean`. Un nom de noyau n'est
 # pas une preuve du moteur qui execute : `leandojo-v2` est un Python 3.12 ou

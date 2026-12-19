@@ -9,7 +9,7 @@ réexécuté — il est préservé comme provenance historique.
 
 | Notebook | Verdict | Superseded by | Verdict recorded in |
 |---|---|---|---|
-| `04-14-VoiceLeading-RenduGenAI.ipynb` | OBSOLETE (consolidation **#13741**) — sibling pédagogique minimal (51 520 octets), archivé pour éliminer le doublon de slot 04-14 ; le contenu reste préservé | [`../04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb`](../04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) (notebook canonique, version complète ; renommé `04-14-VoiceLeading-Rendu-GenAI.ipynb` jusqu'à #16231 T1a) | Note de consolidation #13741 en tête du [README de `04-Applications/`](../04-Applications/README.md) ; ce registre |
+| `Audio-04-14-VoiceLeading-RenduGenAI-Python.ipynb` | OBSOLETE (consolidation **#13741**) — sibling pédagogique minimal (51 520 octets), archivé pour éliminer le doublon de slot 04-14 ; le contenu reste préservé | [`../04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb`](../04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) (notebook canonique, version complète ; renommé `04-14-VoiceLeading-Rendu-GenAI.ipynb` jusqu'à #16231 T1a) | Note de consolidation #13741 en tête du [README de `04-Applications/`](../04-Applications/README.md) ; ce registre |
 
 ## Disposition par section
 

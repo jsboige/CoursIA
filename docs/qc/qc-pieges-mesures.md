@@ -1,5 +1,7 @@
 # Pièges mesurés QuantConnect et Lean
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Cette page sert aux agents qui backtestent, corrigent ou mesurent des stratégies QuantConnect et Lean du dépôt : chaque piège ci-dessous a d'abord coûté une mesure ou un cycle de diagnostic avant d'être compris. Chaque entrée a été mesurée sur ce dépôt ; l'issue ou la PR de la mesure est citée quand la source en donne une, sinon l'entrée porte la mention « mesure directe, sans issue dédiée ».
 
 ## Avant de conclure sur un backtest

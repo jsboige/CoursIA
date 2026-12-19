@@ -5,7 +5,7 @@ Exemple depuis la racine du dépôt :
 
     python scripts/translation/check_pivot_coverage.py --series MyIA.AI.Notebooks/Search \\
         --pivot translations/search-part1/search-part1.csv \\
-        --pivot translations/search-part3/search-part3.csv
+        --pivot translations/search-part5/search-part5.csv
 
 Répéter --series et --pivot pour déclarer tout le périmètre à examiner.
 L'inventaire des carnets provient de HEAD (y compris en checkout sparse).

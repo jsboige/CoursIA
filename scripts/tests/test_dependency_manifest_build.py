@@ -350,6 +350,26 @@ def test_la_resolution_publie_l_operateur_de_chaque_borne():
     assert resolution["version"] == ">2.0"
 
 
+def test_la_resolution_superieure_seule_ne_porte_pas_de_virgule_de_tete():
+    """Une borne superieure seule ne doit pas produire de virgule de tete :
+
+    `<1.46`, pas `,<1.46` (regression #31940 : opentelemetry-api).
+    """
+    uppers = {"a": dmb._specifier_bounds("<1.46")}
+    resolution = dmb._propose_resolution("pkg", "specifier_divergent", uppers, ["a"])
+    assert resolution["version"] == "<1.46"
+
+
+def test_la_resolution_mixee_garde_la_virgule_de_separation():
+    """Bornes inf. ET sup. : la virgule reste le separateur entre les deux."""
+    mixed = {
+        "a": dmb._specifier_bounds(">=1.0"),
+        "b": dmb._specifier_bounds("<2.0"),
+    }
+    resolution = dmb._propose_resolution("pkg", "specifier_divergent", mixed, ["a", "b"])
+    assert resolution["version"] == ">=1.0,<2.0"
+
+
 # --- 5. le module decide, sans disque ni git ---------------------------------
 
 

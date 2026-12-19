@@ -150,7 +150,7 @@ pip install python-dotenv requests pillow openai
 
 Si vous souhaitez déployer les services sur votre propre machine (GPU requis) :
 
-1. Consultez le notebook `00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb`
+1. Consultez le notebook `00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb`
 2. Configurez `LOCAL_MODE=true` dans `.env`
 3. Les URLs basculent automatiquement vers localhost
 
@@ -165,7 +165,7 @@ Si vous souhaitez déployer les services sur votre propre machine (GPU requis) :
 ## Pour aller plus loin
 
 - **Documentation complète** : [README.md](README.md)
-- **Déploiement local** : `00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb`
+- **Déploiement local** : `00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb`
 - **Validation stack locale** : `python scripts/genai-stack/validate_stack.py`
 
 ---

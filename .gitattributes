@@ -21,6 +21,13 @@ docs/qc/qc-research-seeded.json text eol=lf
 # Meme motif (#16457/#26471) : l'organe argumentation_capacity_dedup `dedup` ecrit
 # le rapport JSON en LF (write_text, runner Linux) ; le blob committé etait en CRLF.
 docs/reference/argumentation-capacites-dedup.json text eol=lf
+# Meme motif (#31976, revue NanoClaw item 3) : le manifeste de qualification
+# est reecrit par des organes et des agents Windows ; la branche de renumerotation
+# NLP l'avait commite en LF (558 lignes) alors que le blob main est en CRLF,
+# d'oil un flip EOL whole-file. Sans regle explicite, un ecrivain suivant peut
+# basculer le fichier dans l'autre sens au premier merge. `text eol=lf` rend
+# l'invariant structurel -- meme remede que le catalogue et qc-research-seeded.
+docs/curriculum/qualification/manifest.json text eol=lf
 # Notebooks Markdown : la regle precedente `MyIA.AI.Notebooks/*/README.md` ne
 # matchait qu'1 niveau de profondeur et ratait 296 READMEs profonds (cf #14570).
 # `**` matche profondeur arbitraire et remplace les 2 lignes en une seule, plus

@@ -112,6 +112,28 @@ READ_MARGIN = 50
 # existe pour empecher.
 FILE_LIST_CAP = 100
 
+# Taille de page de la lecture GraphQL des PRs ouvertes (#31781). 100 PRs par
+# appel : le quota GraphQL du login `jsboige` est partage par toute la flotte,
+# donc le nombre d'appels doit rester celui des PAGES de 100 PRs, pas celui
+# des PRs.
+GRAPHQL_PR_PAGE = 100
+
+# Changements GraphQL -> statuts REST. Le champ est `changeType` (le type
+# `PullRequestChangedFile` n'a pas de champ `status` -- verifie le
+# 2026-12-13 sur le schema live) ; ses valeurs sont un ENUM en majuscules
+# cote GraphQL, une chaine en minuscules cote REST. Sans cette table, un
+# fichier `renamed` (qui revendique un ordinal) serait invisible, et les deux
+# voies ne verraient pas le meme jeu de fichiers.
+GRAPHQL_CHANGE_TYPE_TO_REST = {
+    "ADDED": "added",
+    "COPIED": "copied",
+    "DELETED": "removed",
+    "MODIFIED": "modified",
+    "RENAMED": "renamed",
+    "TYPE_CHANGED": "changed",
+    "UNKNOWN": "unknown",
+}
+
 # `scripts/notebook_tools/twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml`
 _CLAIM_RE = re.compile(
     r"^scripts/notebook_tools/twin_pairs\.d/(?P<pair>[^/]+)/"
@@ -126,6 +148,13 @@ NEW_STATUSES = ("added", "renamed")
 
 class GhError(RuntimeError):
     """La lecture de l'API a echoue : ce n'est pas « aucune revendication »."""
+
+
+# Statistiques de la DERNIERE lecture (`pages`, `total`, `prs_read`). Le
+# compteur d'appels GraphQL y est lu pour le rapport ; la sortie JSON, elle,
+# reste INCHANGEE (memes champs qu'avant, cf #31781) : le compte va sur
+# stderr, jamais dans le JSON que `merge_ready` analyse.
+LAST_READ_STATS: dict = {}
 
 
 def parse_claim(path: str) -> dict | None:
@@ -371,14 +400,19 @@ def pr_new_claims(slug: str, number: int, *, cwd: Path | None = None
     return claims_from_files(files)
 
 
-def collect_open_claims(slug: str, *, cwd: Path | None = None,
-                         limit: int | None = None) -> dict:
+def collect_open_claims_rest(slug: str, *, cwd: Path | None = None,
+                             limit: int | None = None) -> dict:
     """Les ordinals revendiques par chaque PR ouverte qui touche le registre.
 
     Rend `{"prs": {num: [claims]}}`. Une PR dont la lecture echoue est
     **absente** du rendu, et l'appelant doit pouvoir dire « incomplet » :
-    c'est pourquoi `collect_open_claims` leve `GhError` des que la liste des
-    PRs candidates n'a pas pu etre lue.
+    c'est pourquoi la fonction leve `GhError` des que la liste des PRs
+    candidates n'a pas pu etre lue.
+
+    **Voie historique REST** : une requete par PR candidate. Elle reste le
+    chemin de REFERENCE : `collect_open_claims` (voie GraphQL) doit rendre le
+    meme JSON qu'elle pour le meme etat du depot, et le test de l'equivalence
+    (#31781) compare les deux.
     """
     numbers = open_prs_touching_registry(slug, limit=limit, cwd=cwd)
     prs: dict = {}
@@ -387,6 +421,178 @@ def collect_open_claims(slug: str, *, cwd: Path | None = None,
             claims = pr_new_claims(slug, number, cwd=cwd)
         except GhError:
             continue  # PR illisible : elle ne peut pas etre accusee a tort
+        if claims:
+            prs[str(number)] = claims
+    return {"prs": prs}
+
+
+# --- la voie GraphQL : UNE lecture paginee des PRs ouvertes (#31781) ---------
+#
+# Mesure fondatrice (#31781, 2026-12-02) : la voie REST rendait 165 s sur le
+# parc reel, avec un appel REST par PR candidate -- le cout est proportionnel
+# au parc, pas a la reponse. La voie GraphQL lit les fichiers de TOUTES les
+# PRs ouvertes dans la MEME pagination que la liste des PRs : le nombre
+# d'appels devient celui des pages de 100 PRs.
+#
+# Le contrat fail-closed est preserve : une lecture impossible leve
+# `GhError`, donc `merge_ready` classe la passe `twin-collision-unreadable`
+# comme avant. Aucune voie de repli automatique n'est ajoutee : un repli
+# silencieusement ramanerait le cout, et le verdict « incomplet » doit rester
+# visible.
+
+
+def _graphql_open_prs_query(*, with_cursor: bool) -> str:
+    """Requete GraphQL d'UNE page de PRs ouvertes, avec leurs fichiers.
+
+    Le champ `files` est une CONNECTION paginable : `pageInfo.hasNextPage`
+    dit si la PR a plus de `FILE_LIST_CAP` fichiers. Une PR dont le lot est
+    plein est relue par `pr_new_claims` (REST pagine) -- c'est le meme
+    contrat que la voie historique (#26701).
+    """
+    if with_cursor:
+        head = ("query($o:String!,$n:String!,$a:String!){repository(owner:$o,name:$n)"
+                "{pullRequests(states:OPEN,first:%d,after:$a)" % GRAPHQL_PR_PAGE)
+    else:
+        head = ("query($o:String!,$n:String!){repository(owner:$o,name:$n)"
+                "{pullRequests(states:OPEN,first:%d)" % GRAPHQL_PR_PAGE)
+    # Les accolades finales ferment, dans l'ordre : `files`, `nodes{number}`,
+    # `pullRequests`, puis `repository` et `query`. Elles sont comptees ligne
+    # a ligne -- une accolade manquante fait echouer la requete au PARSING,
+    # pas la lecture (constate le 2026-12-13 : "Expected NAME, actual:
+    # (none)").
+    return head + (
+        "{totalCount pageInfo{hasNextPage endCursor}"
+        " nodes{number files(first:%d){pageInfo{hasNextPage}"
+        " nodes{path changeType}"    # noeud `nodes{path changeType}`
+        "}}}"                       # files, nodes{number}, pullRequests
+        "}}"                        # repository, query
+    ) % FILE_LIST_CAP
+
+
+def _graphql_open_prs_page(slug: str, *, after: str | None = None,
+                            cwd: Path | None = None) -> dict:
+    """UNE page GraphQL de PRs ouvertes (100 PRs), avec leurs fichiers."""
+    owner, _, name = slug.partition("/")
+    query = _graphql_open_prs_query(with_cursor=bool(after))
+    args = ["api", "graphql", "-f", "query=%s" % query,
+            "-F", "o=%s" % owner, "-F", "n=%s" % name]
+    if after:
+        # `-f` (chaine brute) : le curseur est une chaine opaque, jamais un
+        # nombre ni une reference a un fichier.
+        args += ["-f", "a=%s" % after]
+    raw = _gh(args, cwd=cwd)
+    try:
+        payload = json.loads(raw)
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise GhError("GraphQL n'a pas rendu du JSON : %s" % exc) from exc
+    if payload.get("errors"):
+        raise GhError("GraphQL a rendu des erreurs : %s"
+                      % json.dumps(payload["errors"], ensure_ascii=False)[:300])
+    try:
+        return payload["data"]["repository"]["pullRequests"]
+    except (KeyError, TypeError) as exc:
+        raise GhError("GraphQL n'a pas rendu de pullRequests : %s" % exc) from exc
+
+
+def open_prs_files_graphql(slug: str, *,
+                            cwd: Path | None = None) -> dict:
+    """Fichiers de TOUTES les PRs ouvertes, lus en pages de 100 PRs.
+
+    Rend `{"files": {num: [{"path", "status"}]}, "truncated": {num},
+    "pages": int, "total": int}`.
+
+    La pagination est complete PAR CONSTRUCTION : la boucle suit
+    `pageInfo.hasNextPage` jusqu'a la derniere page, ou la connection rend
+    toutes les PRs ouvertes. C'est ce qui remplace le test du « lot plein »
+    de la voie REST, qui ne pouvait que comparer une longueur a un compte
+    approche.
+
+    Le compte `totalCount` est une garde de coherence, pas une source de
+    verite : sur un parc vivant, une PR qui se ferme entre deux pages fait
+    bouger le compte. L'echec n'est donc leve que si le compte n'a pas bouge
+    entre la premiere et la derniere page ET que moins de PRs ont ete lues
+    que comptees -- la, la lecture est reellement incomplete.
+    """
+    files_by_pr: dict = {}
+    truncated: set = set()
+    after: str | None = None
+    total_first: int | None = None
+    total_last: int | None = None
+    pages = 0
+    while True:
+        page = _graphql_open_prs_page(slug, after=after, cwd=cwd)
+        pages += 1
+        raw_total = page.get("totalCount")
+        if isinstance(raw_total, int):
+            if total_first is None:
+                total_first = raw_total
+            total_last = raw_total
+        for node in page.get("nodes") or []:
+            number = int(node.get("number"))
+            conn = node.get("files") or {}
+            rows = []
+            for f in conn.get("nodes") or []:
+                change = str(f.get("changeType") or "")
+                rows.append({
+                    "path": f.get("path"),
+                    "status": GRAPHQL_CHANGE_TYPE_TO_REST.get(
+                        change.upper(), change.lower()),
+                })
+            if ((conn.get("pageInfo") or {}).get("hasNextPage")
+                    or len(rows) >= FILE_LIST_CAP):
+                # Lot de fichiers PLEIN : la connection `files` est plafonnee,
+                # il faut la page REST paginee pour voir le reste (#26701).
+                truncated.add(number)
+            files_by_pr[number] = rows
+        info = page.get("pageInfo") or {}
+        if not info.get("hasNextPage"):
+            break
+        after = info.get("endCursor")
+        if not after:
+            raise GhError("GraphQL a rendu hasNextPage sans endCursor")
+    if (isinstance(total_first, int) and isinstance(total_last, int)
+            and total_first == total_last
+            and len(files_by_pr) < total_last):
+        raise GhError(
+            "lecture GraphQL incomplete : %d PR(s) lue(s) pour %d ouverte(s)"
+            % (len(files_by_pr), total_last))
+    return {"files": files_by_pr, "truncated": truncated, "pages": pages,
+            "total": total_last if total_last is not None else len(files_by_pr)}
+
+
+def collect_open_claims(slug: str, *, cwd: Path | None = None,
+                         limit: int | None = None) -> dict:
+    """Les ordinals revendiques par chaque PR ouverte qui touche le registre.
+
+    Rend `{"prs": {num: [claims]}}` -- **exactement** le meme JSON que la
+    voie REST (`collect_open_claims_rest`), pour le meme etat du depot.
+
+    **Voie GraphQL (#31781)** : les fichiers de TOUTES les PRs ouvertes sont
+    lus dans la meme pagination que la liste des PRs, en pages de 100 PRs.
+    Le cout est donc celui des PAGES, pas celui des PRs candidates.
+
+    `limit` : plancher de lecture de la voie historique ; la voie GraphQL lit
+    toujours l'integralite des PRs ouvertes, donc le plancher est tenu par
+    construction.
+
+    Une PR dont la lecture echoue est **absente** du rendu, et l'appelant doit
+    pouvoir dire « incomplet » : c'est pourquoi la fonction leve `GhError`
+    des que la lecture n'a pas pu etre faite.
+    """
+    read = open_prs_files_graphql(slug, cwd=cwd)
+    LAST_READ_STATS.update({"pages": read["pages"], "total": read["total"],
+                             "prs_read": len(read["files"])})
+    prs: dict = {}
+    for number, files in read["files"].items():
+        if number in read["truncated"]:
+            # Lot de fichiers PLEIN : la connection `files` est plafonnee, il
+            # faut la page REST paginee pour voir le reste.
+            try:
+                claims = pr_new_claims(slug, number, cwd=cwd)
+            except GhError:
+                continue  # PR illisible : elle ne peut pas etre accusee a tort
+        else:
+            claims = claims_from_files(files)
         if claims:
             prs[str(number)] = claims
     return {"prs": prs}
@@ -433,6 +639,12 @@ def main(argv: list | None = None) -> int:
         return 2
 
     flat = claims_to_flat_list(payload)
+    if LAST_READ_STATS:
+        # Le compte d'appels GraphQL va sur stderr : la sortie JSON doit
+        # rester identique a celle de la voie REST (memes champs).
+        print("LECTURE: %d appel(s) GraphQL, %d PR(s) ouverte(s) lue(s)"
+              % (LAST_READ_STATS.get("pages", 0),
+                 LAST_READ_STATS.get("prs_read", 0)), file=sys.stderr)
     if args.json:
         print(json.dumps({"claims": flat}, indent=2, sort_keys=True))
     else:

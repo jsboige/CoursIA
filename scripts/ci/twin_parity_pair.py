@@ -42,8 +42,8 @@ import re
 def _twin_base_number(rel_path: str) -> str | None:
     """Numero de base d'un jumeau depuis son chemin DECLARE (EPIC #12933).
 
-    Premier groupe de chiffres du basename. Convention du depot : deux jumeaux
-    d'une meme paire partagent ce numero (App-N / SW-N / <Prefixe>-N) ; le
+    Contrat stable utilise par check_twin_parity : premier groupe de chiffres
+    du basename, rendu comme chaine (zeros initiaux inclus) ; le
     suffixe lettre minuscule qui peut suivre (ex. App-10b) designe un compagnon
     legitime (3e notebook de la serie) et n'EST PAS extrait -- seule la partie
     numerique compte, un compagnon 10b cote C# face a un 10 cote Python n'est
@@ -65,13 +65,13 @@ def _twin_base_number(rel_path: str) -> str | None:
 def _cmp_pair_shas(d: dict) -> tuple:
     """SHAs de comparaison (no-op / drift) extraits d'un enregistrement d'audit.
 
-    Prefer les `content_*_sha` (metadata-immunes, #9399 volet c) quand l'audit
-    les porte ; sinon retombe sur les `python_sha`/`csharp_sha` (git blob SHA,
-    legacy pre-content_sha). Centralise la regle de preference afin que
-    `_shas_match` (no-op au --update) et `verify_pair` (DRIFT au --check)
-    appliquent la MEME definition de « rien n'a change ». Paire Python+Rust
-    (#27098) : sans empreinte C# dans l'enregistrement, le second element est
-    `None` -- c'est au rust de jouer ce role la.
+    Contrat stable pour check_twin_parity : retourne (Python, C#), avec None
+    pour une valeur absente ; jamais l'empreinte Rust. Utilise les contenus
+    si content_python_sha est non-None et si content_csharp_sha est non-None
+    ou csharp_sha est None ; sinon utilise les deux blob SHA legacy. Une
+    empreinte C# residuelle peut donc fermer la porte de contenu, meme pour
+    une paire Python+Rust. `_shas_match` et `verdict_paire` partagent cette
+    regle pour le no-op et le DRIFT.
     """
     cp = d.get("content_python_sha")
     cc = d.get("content_csharp_sha")

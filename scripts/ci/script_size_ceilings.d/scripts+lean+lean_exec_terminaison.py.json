@@ -1,0 +1,5 @@
+{
+  "path": "scripts/lean/lean_exec_terminaison.py",
+  "lines": 389,
+  "note": "La terminaison et la supervision d'un run, en module PUR (tranche T7 #26364) : quand un run se termine (delai de run, budget de concurrence, interruption), comment il se termine (les signaux, les delais de grace, l'ordre de tuee des descendants), quel verdict il rend (code de sortie, statut, raison) et la forme du message rendu sur stderr. Aucun etat lu, aucun processus tue, aucune horloge : les decisions sont pures et testables sans Lean, sans Lake et sans reseau (`scripts/lean/tests/test_lean_exec_terminaison.py`)."
+}

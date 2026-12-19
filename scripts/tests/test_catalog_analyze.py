@@ -86,6 +86,10 @@ def _facts(notebook=None, **kw):
         "notebook": notebook,
         "code_cells": code_cells,
         "effective_cells": code_cells,
+        # Les exigences et le statut sont des FAITS mesures par l'organe de
+        # generation (#29415) : le module ne les decide plus.
+        "requirements": _reqs(),
+        "status": "READY",
         "rel_path": "Serie/Sous/nb.ipynb",
         "rel_parts": ("Serie", "Sous", "nb.ipynb"),
         "stem": "nb",
@@ -229,10 +233,12 @@ def test_l_organe_appelle_le_module_de_decision():
     assert "import catalog_analyze as catalog_analysis" in source
     for appel in (
         "catalog_analysis.build_entry(",
-        "catalog_analysis.decide_status(",
         "catalog_analysis.classify_execution_cost(",
         "catalog_analysis.classify_creation_cost(",
         "catalog_analysis.NotebookFacts(",
+        # Le statut vient de l'ORGANE de la demonstrabilite (#29415) : l'organe
+        # de generation l'appelle, il ne decide pas seul.
+        "catalog_health.demonstrability(",
     ):
         assert appel in source, appel
 
@@ -251,13 +257,16 @@ def test_l_organe_ne_decide_plus_sur_place():
     # editorial (`_apply_editorial_review_promotion`) le RELIT dans le module
     # pour recomputer le label d'une entree promue. C'est une consommation, pas
     # une copie : la definition est celle du module.
+    # ``series_requirements`` n'y est plus non plus (#29415) : l'organe MESURE
+    # les exigences (detection puis reaffirmation par le repertoire) pour les
+    # donner a l'organe de la demonstrabilite -- une CONSOMMATION de la
+    # fonction du module, une seule definition, pas une copie.
     for nom in (
         "classify_editorial",
         "classify_reproducibility",
         "classify_scientific_review",
         "estimate_duration",
         "notebook_paths",
-        "series_requirements",
     ):
         assert nom not in appeles, f"l'organe decide encore : {nom}"
     for trace in (
@@ -427,42 +436,29 @@ def _reqs(**kw):
     return base
 
 
-def test_un_carnet_de_recherche_est_research():
-    """Le repertoire de recherche tranche, et il est decide par l'organe."""
-    assert ca.decide_status(True, [_code("x = 1", [_stream()])], _reqs()) == "RESEARCH"
+def test_le_module_ne_decide_plus_le_statut():
+    """Le statut n'est plus decide ici (#29415) : c'est l'ORGANE qui tranche,
+    et son verdict arrive en FAIT. Sans cela, deux regles cohabitent -- le
+    module decide seul, l'organe a cote -- et la subdivision peut diverger
+    de l'une a l'autre."""
+    assert not hasattr(ca, "decide_status")
 
 
-def test_un_carnet_sans_code_est_no_code():
-    """Un carnet markdown-seil n'a rien a execute : NO_CODE, pas READY
-    (`all([])` est vrai par vacuite -- #15080 D01)."""
-    assert ca.decide_status(False, [], _reqs()) == "NO_CODE"
+def test_le_statut_descend_et_remonte_avec_le_verdict():
+    """Le statut publie est celui que l'organe a rendu, et le ledger n'est pas
+    a sens unique : le carnet descend quand l'organe le demote, il remonte
+    quand l'organe le declare sain."""
+    sain = ca.build_entry(_facts(status="READY"))
+    demote = ca.build_entry(_facts(status="DEMO"))
+    assert sain["status"] == "READY"
+    assert demote["status"] == "DEMO"
 
 
-def test_une_sortie_en_erreur_est_broken():
-    """Une erreur d'execution est un carnet casse."""
-    assert ca.decide_status(False, [_code("x = 1", [_error()])], _reqs()) == "BROKEN"
-
-
-def test_sans_sortie_et_sans_api_le_carnet_est_broken():
-    """Pas de sortie et pas de service externe : rien ne prouve que le carnet
-    s'execute."""
-    assert ca.decide_status(False, [_code("x = 1")], _reqs()) == "BROKEN"
-
-
-def test_sans_sortie_mais_avec_api_le_carnet_est_demo():
-    """Un carnet qui depend d'une API ne tourne pas en local : DEMO."""
-    assert ca.decide_status(False, [_code("x = 1")], _reqs(requires_api=True)) == "DEMO"
-
-
-def test_toutes_les_sortires_sont_presentes_le_carnet_est_ready():
-    """Les sorties sont la preuve de l'execution : READY, meme avec un GPU."""
-    assert ca.decide_status(False, [_code("x = 1", [_stream()])], _reqs(requires_gpu=True)) == "READY"
-
-
-def test_des_sorties_partielles_avec_gpu_donnent_demo():
-    """Une cellule sans sortie et un service externe : DEMO."""
-    cellules = [_code("a = 1", [_stream()]), _code("b = 2")]
-    assert ca.decide_status(False, cellules, _reqs(requires_gpu=True)) == "DEMO"
+def test_les_exigences_viennent_du_site_d_appel():
+    """Les exigences sont mesurees par l'organe (detection + reaffirmation par
+    repertoire) et transmises en fait : le module ne les redetecte pas."""
+    entree = ca.build_entry(_facts(requirements=_reqs(requires_gpu=True)))
+    assert entree["requires_gpu"] is True
 
 
 # --- 6. LES TROIS AXES -----------------------------------------------------
@@ -745,9 +741,14 @@ def test_l_entree_rend_le_cout_et_l_executabilite():
 
 
 def test_une_exigence_externe_rend_le_carnet_non_executable_localement():
-    """Un carnet qui depend d'une API n'est pas executable en local."""
+    """Un carnet qui depend d'une API n'est pas executable en local.
+
+    Les exigences sont un FAIT mesure par l'organe de generation (#29415) : le
+    module les recoit, il ne les redetecte pas -- la detection par mots-cles
+    et la reaffirmation par repertoire restent dans `catalog_analyze`.
+    """
     carnet = _nb([_code("import openai", [_stream()])])
-    entree = ca.build_entry(_facts(notebook=carnet))
+    entree = ca.build_entry(_facts(notebook=carnet, requirements=_reqs(requires_api=True)))
     assert entree["requires_api"] is True
     assert entree["executable_locally"] is False
 

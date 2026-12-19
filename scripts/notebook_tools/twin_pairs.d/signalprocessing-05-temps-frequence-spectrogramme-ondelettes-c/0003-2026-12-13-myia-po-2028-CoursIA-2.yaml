@@ -1,0 +1,9 @@
+date: '2026-12-13'
+by: myia-po-2028:CoursIA-2
+python_sha: d20ccbb0c9788636c4888274055e92778a183ea3
+csharp_sha: 2975043552b3b833991b5b1260fc5b9892e40920
+content_python_sha: 8fe9965b834c98ee6f46dc7395d23caf6861c65a30f1a784ecb3af9b5ad4800a
+content_csharp_sha: a8d773cb0559878e98c3c7a13338623d7ef1916b4ab360468f48697a3a488338
+reason: 'non-structurel : mint des identifiants stables (metadata seule, contenu calcule
+  inchange) sur les deux cotes'
+audit_kind: manual

@@ -64,7 +64,7 @@ Ce guide explique comment configurer l'authentification Bearer Token pour accéd
 Exécutez le notebook de test :
 
 ```
-MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb
+MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb
 ```
 
 ✅ **Si tout fonctionne**, vous verrez :

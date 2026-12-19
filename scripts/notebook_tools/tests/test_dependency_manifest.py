@@ -105,7 +105,7 @@ def test_the_published_intersection_keeps_the_exclusivity_of_its_bounds():
     resolution = dm._propose_resolution(
         "pkg", "specifier_divergent", permises, ["a", "b"]
     )
-    assert resolution["version"] == ",<=3.0"
+    assert resolution["version"] == "<=3.0"
 
 
 def test_the_published_intersection_of_inclusive_bounds_is_unchanged():

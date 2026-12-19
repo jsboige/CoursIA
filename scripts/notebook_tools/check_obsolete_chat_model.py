@@ -69,7 +69,7 @@ passe par ``MusicSession(llm_model, ...)`` puis
 Un marqueur ``# obsolescence: DOC`` N'EXONERE JAMAIS un appel chat reel :
 il n'est consulte que pour le tier advisory des mentions non consommees.
 Les temoins negatifs calibres sur le triage : la ``test_model`` du carnet
-``00-3-API-Endpoints-Configuration`` (configuration seulement imprimee et
+``GenAIEnv-00-3-API-Endpoints-Configuration-Python`` (configuration seulement imprimee et
 sondee via ``/models``) reste silencieuse, le ``dspy.LM`` propose en
 markdown du ``22c_DSPy_Prompt_Compile`` n'est pas vu (markdown), et les
 modeles TTS ``gpt-4o-mini-tts`` ne sont jamais accuses.
@@ -230,6 +230,11 @@ class ClassInfo:
     init_params: list = field(default_factory=list)   # [(nom, Binding|None)]
     self_from_params: dict = field(default_factory=dict)  # attr -> param
     self_literals: dict = field(default_factory=dict)     # attr -> Binding
+    #: (#32364) attr -> Binding : LITERAL defini dans le CORPS de la
+    #: classe (``model = "gpt-4o-mini"``). En Python, un attribut de
+    #: classe est lu par ``self.model`` ET par ``Classe.model`` : sans
+    #: cette table, l'appel chat passait la porte en ``unresolved``.
+    class_literals: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -254,6 +259,10 @@ class Ctx:
     #: par branche : une URL ecrite dans un ``if/else`` a DEUX valeurs
     #: candidates, et le site existe des que l'une cible la route chat.
     local_url_nodes: dict = field(default_factory=dict)
+    #: (#32364) nom -> nom de CLASSE : l'instance est TYPEE par une
+    #: instantiation visible (``bot = Bot()``), donc ses attributs de
+    #: classe sont lisibles. Aucune instance non typee n'est devinee.
+    local_instances: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -586,6 +595,9 @@ class NotebookScanner:
         self.multi_dict_values: dict[str, list[dict[str, Binding]]] = {}
         self.class_infos: dict[str, ClassInfo] = {}
         self.class_attr_values: dict[str, dict[str, list[Binding]]] = {}
+        #: (#32364) nom -> nom de classe, a l'echelle MODULE : une
+        #: instance typee par ``nom = Classe(...)``.
+        self.module_instances: dict[str, str] = {}
         self.findings: list[dict] = []
         #: (#28955) Sites de CONSTRUCTION d'un service de chat : le modele
         #: configure est lu et RAPPORTE, jamais accuse comme une execution.
@@ -785,6 +797,20 @@ class NotebookScanner:
                         binding = self.bind_value(value, ctx)
                         if binding.kind != "unresolved":
                             info.self_literals[attr] = binding
+        # (#32364) Les litteraux du CORPS de classe sont des attributs de
+        # classe : ils se lisent par ``self.x`` et par ``Classe.x``. Ils
+        # sont releves ICI, dans le scope de la classe (le scope de la
+        # classe n'est pas visible des methodes, comme en Python).
+        for node in stmt.body:
+            if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)):
+                binding = self.bind_value(node.value, ctx)
+                if binding.kind != "unresolved":
+                    info.class_literals[node.targets[0].id] = Binding(
+                        binding.value, binding.kind,
+                        f"{binding.origin} (classe {stmt.name}, "
+                        f"cellule {ctx.cell_index})",
+                        binding.node_id)
         self.class_infos[stmt.name] = info
         # Le corps de classe est son propre scope (non visible des methodes
         # en semantique Python) : les affectations de classe restent locales.
@@ -798,7 +824,14 @@ class NotebookScanner:
         list_binding = self.list_dict_literal(stmt.value, ctx)
         binding = self.bind_value(stmt.value, ctx)
         for target in stmt.targets:
-            self.bind_target(target, binding, dict_binding, ctx, list_binding)
+            if self._is_paired_tuple(target, stmt.value):
+                # (#32364) ``A, B = "x", "y"`` : chaque nom est lie a SA
+                # valeur, PAR POSITION -- le site qui lit ``A`` ne voit
+                # jamais la valeur de ``B``.
+                self._bind_tuple_pairs(target, stmt.value, ctx)
+            else:
+                self.bind_target(target, binding, dict_binding, ctx, list_binding)
+        self._record_instance(stmt.targets, stmt.value, ctx)
         # HTTP brut (#25072) : retenir l'entree "model" d'un littéral dict
         # lié à un nom (à la scope de l'affectation) pour les appels json=<nom>.
         if (len(stmt.targets) == 1
@@ -815,6 +848,98 @@ class NotebookScanner:
             self._retain_dict_body(stmt.value, stmt.targets[0].id, ctx)
             self._retain_request(stmt.value, stmt.targets[0].id, ctx)
             self._retain_url_node(stmt.value, stmt.targets[0].id, ctx)
+
+    def _is_paired_tuple(self, target: ast.AST, value: ast.AST) -> bool:
+        """Vrai si la cible tuple et la valeur tuple se correspondent.
+
+        Seule la forme POSITIONNELLE est liee : un tuple de tailles
+        differentes (ou une valeur qui n'est pas un tuple) ne dit rien
+        de l'affectation -- le nom reste alors « pas encore lie ».
+        """
+        return (isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple)
+                and len(target.elts) == len(value.elts))
+
+    def _bind_tuple_pairs(self, target: ast.Tuple, value: ast.Tuple,
+                          ctx: Ctx) -> None:
+        """Lie chaque nom de la cible tuple a la valeur de SA position.
+
+        ``MODEL, OTHER = "gpt-4o-mini", "x"`` : ``MODEL`` vaut
+        ``"gpt-4o-mini"`` et ``OTHER`` vaut ``"x"``. Le cliquet de
+        resolution borne reste tenu : seule la cible reellement lue au
+        site recoit sa valeur, jamais celle d'une autre cible.
+        """
+        for elt_target, elt_value in zip(target.elts, value.elts):
+            if isinstance(elt_target, ast.Tuple) and \
+                    self._is_paired_tuple(elt_target, elt_value):
+                self._bind_tuple_pairs(elt_target, elt_value, ctx)
+                continue
+            binding = self.bind_value(elt_value, ctx)
+            if isinstance(elt_target, ast.Name):
+                self._bind_name(elt_target.id, binding, ctx)
+
+    def _bind_name(self, name: str, binding: Binding, ctx: Ctx) -> None:
+        """Lie un nom dans le scope courant (module ou local)."""
+        if ctx.func_name is not None or ctx.class_name is not None:
+            ctx.locals[name] = binding
+            ctx.local_dicts.pop(name, None)
+            ctx.multi_dicts.pop(name, None)
+        else:
+            self.module_values[name] = binding
+            self.dict_values.pop(name, None)
+            self.multi_dict_values.pop(name, None)
+
+    def _record_instance(self, targets: list[ast.expr], value: ast.AST,
+                         ctx: Ctx) -> None:
+        """Memorise ``nom = Classe(...)`` : l'instance est TYPEE.
+
+        Une instance dont la classe n'est pas connue (parametre sans
+        defaut, retour de fonction) n'est JAMAIS typee par devinette :
+        l'attribut reste non lie (cliquet de resolution borne).
+        """
+        if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+            return
+        if not (isinstance(value, ast.Call)
+                and isinstance(value.func, ast.Name)
+                and value.func.id in self.class_infos):
+            return
+        name = targets[0].id
+        class_name = value.func.id
+        if ctx.func_name is not None or ctx.class_name is not None:
+            ctx.local_instances[name] = class_name
+        else:
+            self.module_instances[name] = class_name
+
+    def _class_of(self, name: str, ctx: Ctx) -> str | None:
+        """Classe d'un NOM : instance typee, ou classe designee par son nom.
+
+        Un nom local qui masque une instance de module n'est PAS reporte
+        en module : la locale prime (semantique Python).
+        """
+        if name in ctx.local_instances:
+            return ctx.local_instances[name]
+        if name in self.module_instances:
+            if name not in ctx.locals:
+                return self.module_instances[name]
+            return None
+        if name in self.class_infos:
+            return name
+        return None
+
+    def _class_attr_bindings(self, class_name: str, attr: str) -> list[Binding]:
+        """Bindings d'un attribut lu sur une instance ou sur la classe.
+
+        L'ordre suit Python : attribut D'INSTANCE d'abord (``self.x =``
+        dans ``__init__`` ou dans une methode), puis attribut de CLASSE
+        (litteral du corps de la classe).
+        """
+        out: list[Binding] = []
+        info = self.class_infos.get(class_name)
+        if info is not None and attr in info.self_literals:
+            out.append(info.self_literals[attr])
+        out.extend(self.class_attr_values.get(class_name, {}).get(attr, []))
+        if info is not None and attr in info.class_literals:
+            out.append(info.class_literals[attr])
+        return out
 
     def _retain_url_node(self, value: ast.AST, name: str, ctx: Ctx) -> None:
         """Retient les VALEURS LITTERALES affectees a un nom (#28955).
@@ -1273,8 +1398,7 @@ class NotebookScanner:
                     ctx.cell_index, cell_id, call.func.lineno, label,
                     ctx.class_name, node.attr, self.path, ctx, call))
             elif ctx.class_name:
-                bindings = (self.class_attr_values.get(ctx.class_name, {})
-                            .get(node.attr))
+                bindings = self._class_attr_bindings(ctx.class_name, node.attr)
                 if bindings:
                     self._evaluate(bindings[-1], label, ctx, call)
                 else:
@@ -1284,6 +1408,25 @@ class NotebookScanner:
             else:
                 self.unresolved.append(self._site(
                     ctx, cell_id, call, label, "self hors classe"))
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            # (#32364) ``bot.model`` / ``Classe.model`` : l'attribut se
+            # resout si la CLASSE est connue -- instance typee ou classe
+            # designee par son nom. Une instance non typee reste non
+            # liee : pas de devinette.
+            base = node.value.id
+            class_name = self._class_of(base, ctx)
+            if class_name is None:
+                self.unresolved.append(self._site(
+                    ctx, cell_id, call, label,
+                    f"expression dynamique ({type(node).__name__})"))
+                return
+            bindings = self._class_attr_bindings(class_name, node.attr)
+            if bindings:
+                self._evaluate(bindings[-1], label, ctx, call)
+            else:
+                self.unresolved.append(self._site(
+                    ctx, cell_id, call, label,
+                    f"{base}.{node.attr} non lie"))
         elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
             dict_name = node.value.id
             if dict_name in ctx.local_dicts:
@@ -1602,12 +1745,8 @@ class NotebookScanner:
 
     def _finalize(self) -> None:
         for site in self.pending_self:
-            bindings = (self.class_attr_values.get(site.class_name, {})
-                        .get(site.attr))
-            info = self.class_infos.get(site.class_name)
-            if not bindings and info is not None \
-                    and site.attr in info.self_literals:
-                bindings = [info.self_literals[site.attr]]
+            # (#32364) attribut d'instance, puis attribut de CLASSE.
+            bindings = self._class_attr_bindings(site.class_name, site.attr)
             if bindings:
                 for binding in bindings:
                     if binding.value is not None \

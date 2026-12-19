@@ -68,7 +68,7 @@ cp .env.example .env
 # Éditer .env avec vos clés API
 
 # 4. Validation installation
-jupyter notebook 00-GenAI-Environment/00-4-Environment-Validation.ipynb
+jupyter notebook 00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb
 ```
 
 ### Premier Notebook (10 minutes)
@@ -92,7 +92,7 @@ print(f"✅ Image générée: {response.data[0].url}")
 
 ### Notebooks Recommandés pour Démarrer
 
-1. **00-1-Environment-Setup** : Configuration complète
+1. **GenAIEnv-00-1-Environment-Setup-Python** : Configuration complète
 2. **01-1-Generation-Image-Texte-API** : Premier modèle génération
 3. **01-2-Generation-Image-API** : Analyse multimodale
 4. **04-1-Educational-Content-Generation** : Application pratique
@@ -107,10 +107,10 @@ print(f"✅ Image générée: {response.data[0].url}")
 MyIA.AI.Notebooks/GenAI/
 │
 ├── 00-GenAI-Environment/             # 🟢 Setup & Configuration (prérequis, hors Image/)
-│   ├── 00-1-Environment-Setup.ipynb
-│   ├── 00-2-Docker-Services-Management.ipynb
-│   ├── 00-3-API-Endpoints-Configuration.ipynb
-│   └── 00-4-Environment-Validation.ipynb
+│   ├── GenAIEnv-00-1-Environment-Setup-Python.ipynb
+│   ├── GenAIEnv-00-2-Docker-Services-Management-Python.ipynb
+│   ├── GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb
+│   └── GenAIEnv-00-4-Environment-Validation-Python.ipynb
 │
 ├── tutorials/                        # 📚 Guides transversaux (FR canonique, source autoritaire)
 │
@@ -176,10 +176,10 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 | Notebook | Temps | Prérequis | Objectifs |
 |----------|-------|-----------|-----------|
-| **00-1-Environment-Setup** | 30min | Python 3.10+ | Installation complète environnement |
-| **00-2-Docker-Services-Management** | 20min | Docker Desktop | Gestion services conteneurisés |
-| **00-3-API-Endpoints-Configuration** | 15min | Clés API | Configuration OpenAI, OpenRouter |
-| **00-4-Environment-Validation** | 10min | Notebooks 00-1 à 00-3 | Tests validation setup |
+| **GenAIEnv-00-1-Environment-Setup-Python** | 30min | Python 3.10+ | Installation complète environnement |
+| **GenAIEnv-00-2-Docker-Services-Management-Python** | 20min | Docker Desktop | Gestion services conteneurisés |
+| **GenAIEnv-00-3-API-Endpoints-Configuration-Python** | 15min | Clés API | Configuration OpenAI, OpenRouter |
+| **GenAIEnv-00-4-Environment-Validation-Python** | 10min | Notebooks 00-1 à 00-3 | Tests validation setup |
 
 **Status APIs Externes** : ✅ Opérationnel  
 **Status Docker** : 🚧 En cours (autre agent)
@@ -320,7 +320,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 - Patterns d'intégration CoursIA
 
 **Notebooks Associés** :
-- `00-3-API-Endpoints-Configuration.ipynb`
+- `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb`
 - `04-3-Production-Integration.ipynb`
 
 ---
@@ -443,9 +443,9 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 #### 👨‍🎓 **Débutant Complet** (20h total)
 
 **Semaine 1-2 : Fondamentaux**
-1. `00-1-Environment-Setup` (30min)
-2. `00-3-API-Endpoints-Configuration` (15min)
-3. `00-4-Environment-Validation` (10min)
+1. `GenAIEnv-00-1-Environment-Setup-Python` (30min)
+2. `GenAIEnv-00-3-API-Endpoints-Configuration-Python` (15min)
+3. `GenAIEnv-00-4-Environment-Validation-Python` (10min)
 4. `01-1-Generation-Image-Texte-API` (2h)
 5. Tutorial : `dalle3-complete-guide.md` (30min)
 
@@ -502,7 +502,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 **Prérequis** : Niveau 01-04 complétés
 
 **Phase 1 : Docker & Advanced Models (15h)**
-1. `00-2-Docker-Services-Management` (20min)
+1. `GenAIEnv-00-2-Docker-Services-Management-Python` (20min)
 2. `01-5b-Edition-Image-Prompt-Iterations` (3h)
 3. `02-2-Generation-Image-Haute-Qualite` (3h)
 4. `02-3-Generation-Image-MMDiT` (3h)

@@ -37,12 +37,17 @@ on:
       - 'dotnet/MyIA.AI.Shared/**'
       - 'dotnet/MyIA.AI.Shared.Tests/**'
       - '.github/workflows/dotnet-Shared.Tests.yml'
+      # #32168 : le gitlink du sous-module Z3.Linq porte les binaires .deploy
+      # consomes par le HintPath de Shared -- un bump de gitlink doit declencher
+      # ce workflow (sinon un .deploy nouveau n'est jamais teste).
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
       - 'dotnet/MyIA.AI.Shared/**'
       - 'dotnet/MyIA.AI.Shared.Tests/**'
       - '.github/workflows/dotnet-Shared.Tests.yml'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
   workflow_dispatch:
 
 permissions:

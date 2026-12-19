@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 64da9c0a4861c3d337eaa6dc5dd4469a9aa1da08
+csharp_sha: 59d41ee05281e5361c0746ff6748f633cb45d1d6
+content_python_sha: 9548964cca82e69e2203deb7570a68425e8e06db5ba6b3fea2e47c094d889d68
+content_csharp_sha: fe6dc5b05167c372efb9f2d10a59a51f6573df1ab8fc41b1c1348f311f2c6d7e
+reason: 'Réattestation manuelle après lecture du notebook Python et du jumeau C# :
+  le port pédagogique conserve les trois exercices stubbés, les contrôles exacts,
+  la dynamique simulée et la distinction des générateurs NumPy et System.Random.'
+audit_kind: manual

@@ -383,7 +383,7 @@ REGISTRE: tuple[Entree, ...] = (
         # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
         # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
         # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
-        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # l'instrument corrige 1 : DecPyMC-07-Sequential-Python, au nom canonique
         # sans index, y etait `ambigu` pour un noyau mesure et publie mais
         # absent de la table ; le dernier qui reste nomme sa raison
         # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans
@@ -416,11 +416,74 @@ REGISTRE: tuple[Entree, ...] = (
                             "kernels-runtime.md, entre dans la table ; les 21 "
                             "carnets de SymbolicAI/ArgumentAnalysis, au nom "
                             "canonique, repassent en conforme",
+                            # Rebasage du 2026-12-12 (tranche T7 de #26364, lane
+                            # mcode-cloud-74) : la couche de CLASSIFICATION sort de
+                            # l'instrument dans un module pur voisin. Le code de
+                            # l'instrument change, donc son identite et son empreinte
+                            # changent ; la GRANDEUR ne change pas -- le harnais
+                            # d'equivalence rejoue l'instrument d'avant et d'apres
+                            # sur le corpus reel (2 582 carnets) et rend les memes
+                            # octets. La valeur de reference est donc conservee.
+                            #
+                            # Rebasage du 2026-12-13 (PR #31851, lane
+                            # myia-po-2027:CoursIA-2) : le MODE STRICT du canon se
+                            # branche sur l'instrument (option `--strict`, lecture
+                            # du registre d'exemptions declarees, rendu des ecarts
+                            # par serie). Le code de l'instrument change encore
+                            # (identite et empreinte), meme raison que le rebasage
+                            # du 12/12 : sans ce rebasage, la comparaison tombe
+                            # sur « reference transverse refusee » et le verdict
+                            # DISPARAIT.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- mesure sur
+                            # l'arbre aligne d'aujourd'hui (origin/main a
+                            # 9e752eac3bf), l'instrument d'AVANT (#31851 touche
+                            # le mode strict, pas la classification) et celui
+                            # d'apres rendent le MEME inventaire : 2 596 entrees,
+                            # `ambigu` = 3, et les 2 596 entrees sont
+                            # identiques octet pour octet. La valeur de reference
+                            # est donc conservee (0.0, point du 2026-12-08) :
+                            # l'ecart 0 -> 3 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas documente
+                            # au huitieme rebasage.
+                            #
+                            # Treizieme rebasage (2026-12-15, PR #32263, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SIXIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et
+                            # le verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : une couche
+                            # de RAPATRIEMENT (le prefetch groupe des blobs
+                            # d'un clone PARTIEL, `git fetch --stdin`), qui
+                            # porte sur l'ACCES aux contenus, pas sur leur
+                            # lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a eb26ebad1158, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 624 entrees, `ambigu` = 4, `conforme` = 2 498,
+                            # `exception` = 122 -- et les 2 624 entrees sont
+                            # identiques octet pour octet ; le SEUL bloc qui
+                            # differe est `instrument` (commit, identite,
+                            # blob), qui nomme precisement l'instrument
+                            # employe. La valeur de reference est donc
+                            # conservee (0.0, point du 2026-12-08) : l'ecart
+                            # 0 -> 4 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@a0870aff474d2e2ad883b3dd822560b52d08b61e"),
-                            empreinte=("f0258a1a1c4c5c852ff02a4b07eeeef1cfcdf24ba"
-                                       "68164b3240974327f20a60a")),
+                                        "@d5360380c617dfc6c8ebc9b1292974e4952c94b5"),
+                            empreinte=("29839b781cbc6537b50b2d2e1701826c28dc18"
+                                       "65c82ecf024400490c26f50cd9")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le

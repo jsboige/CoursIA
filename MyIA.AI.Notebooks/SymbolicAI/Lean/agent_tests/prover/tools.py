@@ -15,7 +15,12 @@ from collections import deque
 from pathlib import Path
 from typing import Optional, Dict, List
 
-from .state import ProofState, TacticAttempt, SorryContext
+from .state import (
+    ProofState,
+    TacticAttempt,
+    SorryContext,
+    SEARCH_CAP_PER_COMPILE,
+)
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import (
@@ -31,7 +36,8 @@ from .lean_utils import (
 )
 # D9 (#1453): admission of a discovered-lemma name (confirming sources,
 # ``[unconfirmed name]`` label) -- the module is stdlib-only.
-from .lemma_admission import (admit_discovered_lemma, refusal_payload,
+from .lemma_admission import (absent_names_sentence, absent_search_entries,
+                              admit_discovered_lemma, refusal_payload,
                               unconfirmed_notes)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
@@ -81,6 +87,11 @@ from . import replace_sorry_policy
 # fichier comme par le paquet, donc ses tests tournent sur un runner nu
 # (sans agent_framework, sans Lean 4, sans réseau).
 from . import compile_policy
+
+# Décisions pures de l'organe de vérification de build après édition
+# (#26364, tranche T7). Même contrat : stdlib-only, sans import relatif,
+# donc chargeable par chemin de fichier sur un runner nu.
+from . import build_check_policy
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
@@ -326,6 +337,49 @@ def _get_leanexplore_client(trace: TraceLogger = None,
         return None, False
 
 
+def _search_budget_gate(state: ProofState, trace: TraceLogger, agent: str,
+                        tool_name: str, arg_preview: dict,
+                        consume: bool = True) -> Optional[str]:
+    """#1453 (passe 34) : garde partagée des recherches Mathlib.
+
+    Contrôle le budget ``state.searches_since_compile`` (plafonné à
+    ``SEARCH_CAP_PER_COMPILE``, remis à zéro par toute tentative de
+    compilation) et, si ``consume`` est vrai, consomme un crédit. Retourne le
+    message de refus (``SEARCH_BUDGET_EXHAUSTED``, trace
+    ``search_cap_refused``, aucun crédit consommé) quand le plafond est atteint,
+    ``None`` sinon.
+
+    Les trois entrées de recherche Mathlib l'appellent : les deux méthodes de
+    ``SearchTools`` et ``CoordinatorTools.search_mathlib_lemmas``. Avec
+    ``consume=False`` elle ne fait que contrôler (l'appelant consomme le crédit
+    après ses propres refus locaux, p.ex. la détection de boucle F11).
+    """
+    if state is None:
+        return None
+    spent = getattr(state, "searches_since_compile", 0)
+    if spent >= SEARCH_CAP_PER_COMPILE:
+        if trace:
+            trace.log(
+                agent=agent, role="search_cap_refused",
+                content=(f"recherche refusee : {spent} recherches "
+                         f"depuis la derniere compilation (plafond "
+                         f"{SEARCH_CAP_PER_COMPILE})"),
+                duration_s=0.0, tool_name=tool_name,
+                tool_args=arg_preview,
+                tool_result="SEARCH_BUDGET_EXHAUSTED",
+            )
+        return (
+            f"SEARCH_BUDGET_EXHAUSTED: {spent} searches already "
+            f"performed since the last compile (cap "
+            f"{SEARCH_CAP_PER_COMPILE}). STOP searching: use the "
+            f"candidates already gathered, submit a tactic with "
+            f"submit_tactic, or call compile."
+        )
+    if consume:
+        state.searches_since_compile = spent + 1
+    return None
+
+
 def _resolve_file_content(state: ProofState, filepath: str,
                           path: str = "") -> tuple[str, str]:
     """Resolve which file to read: path="" → target file, path="Name.lean" → loaded file.
@@ -458,7 +512,23 @@ class SearchTools:
         Requires LEANEXPLORE_API_KEY environment variable. Returns JSON list of
         results with {name, statement, namespace, relevance, source, module, docstring}.
         Falls back gracefully if unavailable.
+
+        #1453 (passe 34) : expose au SearchAgent, cette entree consomme le
+        budget de recherches Mathlib comme ``search_mathlib_lemmas`` (garde
+        partagee ``_search_budget_gate``) ; au plafond elle refuse.
         """
+        refusal = _search_budget_gate(
+            self._state, self._trace, "SearchAgent", "search_leanexplore",
+            {"query": query[:80], "packages": packages or ["Mathlib"]})
+        if refusal:
+            return refusal
+        return self._search_leanexplore_impl(query, max_results=max_results,
+                                             packages=packages)
+
+    def _search_leanexplore_impl(self, query: str, max_results: int = 10,
+                                 packages: Optional[list] = None) -> str:
+        """Corps de ``search_leanexplore`` sans garde de budget (appel interne
+        depuis ``search_mathlib_lemmas`` apres sa propre consommation)."""
         client, available = _get_leanexplore_client(self._trace, "SearchAgent")
         if not available:
             return "[]"
@@ -505,6 +575,22 @@ class SearchTools:
                 )
             return "[]"
 
+    def _absent_name_entries(self, goal: str) -> list:
+        """``ABSENT:`` entries for the names of ``goal`` that Lean's
+        environment does not hold (#31855), logged. Empty without the exact
+        oracle for this lake: a static source cannot refute."""
+        entries = absent_search_entries(goal, self._filepath)
+        if entries and self._trace:
+            names = [entry["name"][len("ABSENT:"):] for entry in entries]
+            self._trace.log(
+                agent="SearchAgent", role="absent_names",
+                content=("search goal names what Lean's environment does "
+                         "not hold: " + ", ".join(names)),
+                duration_s=0.0, tool_name="search_mathlib_lemmas",
+                tool_args={"goal": goal[:80]},
+                tool_result=", ".join(names))
+        return entries
+
     def search_mathlib_lemmas(self, goal: str, max_results: int = 10,
                               use_lsp: bool = True) -> str:
         """Search for Mathlib lemmas relevant to a proof goal.
@@ -513,7 +599,21 @@ class SearchTools:
           0. ProofKnowledgeBase (past successful tactics on similar goals)
           1. Lean LSP search via exact?/apply? (B.2)
           2. Hardcoded lemma dictionary for common patterns
+
+        A name of the goal that Lean's own environment does not hold is
+        reported first, as an ``ABSENT:<name>`` entry (#31855).
         """
+        # #1453 (passe 34) : plafond de recherches par compilation. Le budget
+        # (state.searches_since_compile, remis à zéro par toute tentative de
+        # compilation) borne le volume du SearchAgent : sur la trace de la
+        # passe 34, 18 appels search_mathlib_lemmas pour un seul compile().
+        # Au-delà du plafond l'outil refuse sans rien chercher. Garde partagée
+        # avec search_leanexplore et CoordinatorTools.search_mathlib_lemmas.
+        refusal = _search_budget_gate(
+            self._state, self._trace, "SearchAgent", "search_mathlib_lemmas",
+            {"goal": goal[:80]}, consume=False)
+        if refusal:
+            return refusal
         # F11 loop detection — escalate after 3 same-query-0-results
         same_query_zeros = sum(1 for q, n in self._search_history if q == goal and n == 0)
         if same_query_zeros >= 2:
@@ -526,13 +626,24 @@ class SearchTools:
                     tool_args={"goal": goal[:80]},
                     tool_result="LOOP_DETECTED",
                 )
+            # #31855: a loop on a name nobody holds is not a search problem.
+            # The answer says "the lemma likely does not exist"; with the
+            # oracle it says which name of the query is at fault.
             return (
                 f"LOOP_DETECTED: query '{goal}' returned 0 results {same_query_zeros + 1}x. "
                 f"STOP searching this term. Either:\n"
                 f"1. Reformulate with different keywords (synonyms, broader/narrower terms)\n"
                 f"2. Call `request_director_guidance` via CoordinatorAgent — the lemma likely does not exist\n"
                 f"3. Add the missing lemma as a sub-goal via `submit_decomposition`"
+                + absent_names_sentence(self._absent_name_entries(goal))
             )
+        # La recherche passe le plafond : elle consomme un crédit du budget
+        # #1453 (passe 34). Compté avant le travail (LSP/LeanExplore), même si
+        # la requête ne rend aucun résultat.
+        _search_budget_gate(
+            self._state, None, "SearchAgent", "search_mathlib_lemmas",
+            {"goal": goal[:80]}, consume=True)
+        absent_entries = self._absent_name_entries(goal)
         kb_results = []
         try:
             kb_hit = self._kb.lookup(goal)
@@ -561,7 +672,7 @@ class SearchTools:
         # #1401: LeanExplore semantic search (between KB and LSP)
         leanexplore_results = []
         try:
-            le_json = self.search_leanexplore(goal, max_results=max_results)
+            le_json = self._search_leanexplore_impl(goal, max_results=max_results)
             if le_json and le_json != "[]":
                 leanexplore_results = json.loads(le_json)
         except Exception:
@@ -583,7 +694,8 @@ class SearchTools:
                                      f"le={len(leanexplore_results)} lsp={len(lsp_results)})"),
                     )
                 self._search_history.append((goal, len(merged)))
-                return json.dumps(merged[:max_results], indent=2, ensure_ascii=False)
+                return json.dumps(absent_entries + merged[:max_results],
+                                  indent=2, ensure_ascii=False)
 
         # Fallback: keyword-based search on known lemmas
         goal_lower = goal.lower()
@@ -640,7 +752,7 @@ class SearchTools:
             )
 
         self._search_history.append((goal, len(found)))
-        return json.dumps(found, indent=2, ensure_ascii=False)
+        return json.dumps(absent_entries + found, indent=2, ensure_ascii=False)
 
     def _search_via_lsp(self, goal: str) -> list:
         """Search Mathlib using Lean LSP via exact?/apply? tactics.
@@ -773,6 +885,11 @@ class SearchTools:
         """
         decision = admit_discovered_lemma(name, self._filepath)
         if not decision["admitted"]:
+            # #32526: the exact oracle's refusal holds for the whole session;
+            # the verifier refuses a tactic that uses the name before any build.
+            if decision["reason"] == "not_in_environment":
+                self._state.note_absent_lemma(
+                    decision["name"], decision.get("neighbors"))
             if self._trace:
                 self._trace.log(
                     agent="SearchAgent", role="tool",
@@ -1469,6 +1586,12 @@ class TacticTools:
                     )
         return None
 
+    def _reset_search_budget(self) -> None:
+        """#1453 (passe 34) : une tentative de compilation ouvre un nouveau
+        budget de recherches Mathlib (SEARCH_CAP_PER_COMPILE)."""
+        if self._state is not None:
+            self._state.searches_since_compile = 0
+
     def reset_stagnation(self):
         """Reset the delta0 stagnation and regression counters (VerifyExecutor on proof_found).
 
@@ -1482,6 +1605,7 @@ class TacticTools:
         self._consecutive_delta0 = 0
         self._consecutive_regressions = 0  # P3: proof found resets regression
         self._consecutive_compile_fail = 0  # P4 (c.317b): BUILD-FAIL also resets on proof_found
+        self._reset_search_budget()
         if self._state is not None:
             self._state.consecutive_delta0_compiles = 0
 
@@ -1493,6 +1617,7 @@ class TacticTools:
         P3 oscillation: consecutive compiles where sorry regressed above the
         session minimum.
         """
+        self._reset_search_budget()
         if self._min_compile_sorry_count is None:
             self._min_compile_sorry_count = sorry_count
         elif sorry_count < self._min_compile_sorry_count:
@@ -1526,6 +1651,7 @@ class TacticTools:
         file_replace_* path finally feeds the same streak the autonomous loop
         already tracked.
         """
+        self._reset_search_budget()
         self._consecutive_compile_fail += 1
         if self._state is not None:
             self._state.consecutive_compile_fail = self._consecutive_compile_fail
@@ -1537,12 +1663,11 @@ class TacticTools:
         Capped at the first 4 errors and the first 60 chars of each message so
         cosmetic noise (hint positions, timings) cannot mask a repeat. Returns
         None for an empty list — no errors, no signature.
+
+        La décision pure vit dans ``build_check_policy`` (#26364, tranche T7) ;
+        l'organe garde le compteur de série, qui est un état de session.
         """
-        if not errors:
-            return None
-        return tuple(
-            (e.get("line"), str(e.get("message", ""))[:60]) for e in errors[:4]
-        )
+        return build_check_policy.error_signature(errors)
 
     def _bump_error_signature_streak(self, errors: list) -> int:
         """Track consecutive build fails carrying the same normalized signature.
@@ -1555,11 +1680,11 @@ class TacticTools:
         sig = self._error_signature(errors)
         if sig is None:
             return self._same_error_signature_streak
-        if sig == self._last_error_signature:
-            self._same_error_signature_streak += 1
-        else:
-            self._last_error_signature = sig
-            self._same_error_signature_streak = 1
+        (self._last_error_signature,
+         self._same_error_signature_streak) = (
+            build_check_policy.next_signature_streak(
+                self._last_error_signature, self._same_error_signature_streak,
+                sig))
         return self._same_error_signature_streak
 
     def _error_signature_loop_error(self, errors: list) -> Optional[Dict]:
@@ -1568,23 +1693,13 @@ class TacticTools:
         Mirrors the BUILD_FAIL_STORM wording: a hard error directing the agent
         to stop editing this target and change strategy, since distinct edits
         keep hitting the same compile error.
+
+        La FORME du verdict est décidée par ``build_check_policy``
+        (#26364, tranche T7) ; l'organe garde le compteur de série.
         """
-        if not errors or self._same_error_signature_streak < self._error_signature_threshold:
-            return None
-        first = errors[0]
-        return {
-            "error": (
-                f"LOOP_DETECTED: {self._same_error_signature_streak} consecutive "
-                f"build failures with the SAME compile error signature "
-                f"(line {first.get('line')}: {str(first.get('message', ''))[:60]}). "
-                f"Different edits keep hitting this same error — editing further "
-                f"is the same pathology. CHANGE STRATEGY: decompose elsewhere, "
-                f"use an alternative lemma, or submit your best tactic and yield."
-            ),
-            "reverted": True,
-            "errors": errors[:8],
-            "loop_detected": True,
-        }
+        return build_check_policy.loop_detected_payload(
+            self._same_error_signature_streak, self._error_signature_threshold,
+            errors)
 
     def _build_fail_storm_guard(self, tool_name: str) -> Optional[str]:
         """Intra-turn entry-guard: stop editing once the fail streak hits the cap.
@@ -1647,6 +1762,11 @@ class TacticTools:
         the LOST_PROGRESS veto, which restores the last build-verified
         content instead and snapshots both the rejected edit and, when it
         differs, the entry state (``entry_state_path``).
+
+        La décision (quels diagnostics sont fatals, quel contenu restaurer,
+        quels instantanés prendre, quelle FORME du verdict rendre) vit dans
+        ``build_check_policy`` ; cette méthode MESURE l'état du monde puis
+        APPLIQUE la décision (#26364, tranche T7).
         """
         try:
             from .verifier import get_verifier
@@ -1674,11 +1794,7 @@ class TacticTools:
             # for stagnation purposes — count it so the workflow / intra-turn
             # guards see the streak (otherwise 14 invisible fails burned 1352s).
             self._bump_compile_fail()
-            return {
-                "error": f"Verifier crashed during {operation} build-check: {e}. Reverted.",
-                "reverted": True,
-                "errors": [],
-            }
+            return build_check_policy.verifier_crash_payload(operation, e)
 
         if result.get("success"):
             # P1 fix + #1500: track delta0 even on clean build success from
@@ -1706,26 +1822,12 @@ class TacticTools:
         # Check if the ONLY errors are sorry-related (not syntax errors)
         # When sorry exists in a file, lake build always fails — but the
         # replacement might still be valid if no new syntax errors were introduced.
-        raw_output = result.get("raw_output", "") or result.get("errors", "")
-        non_sorry_errors = []
-        skip_patterns = [
-            "declaration uses `sorry`",
-            "uses `sorry`",
-            "Some required targets logged failures",
-            "Lean exited with code 1",
-            "error: build failed",
-            "compiled configuration is invalid",
-        ]
-        for err in _parse_lean_errors(raw_output):  # #6790: authoritative parser
-            msg = err["message"]
-            if any(skip in msg for skip in skip_patterns):
-                continue
-            if "unsolved goals" in msg:
-                continue
-            non_sorry_errors.append({"line": err["line"], "message": msg})
+        raw_output = build_check_policy.raw_output_of(result)
+        fatal_errors = build_check_policy.non_sorry_errors(
+            _parse_lean_errors(raw_output))  # #6790: authoritative parser
 
         # If only sorry-related errors, accept the replacement (don't revert)
-        if not non_sorry_errors:
+        if not fatal_errors:
             # P1 fix + #1500: track delta0 on sorry-only build success from
             # file_replace, build-aware (see the success-path note above).
             _content = Path(self._filepath).read_text(encoding="utf-8")
@@ -1750,65 +1852,41 @@ class TacticTools:
         current_content = Path(self._filepath).read_text(encoding="utf-8")
         current_sorry_count = count_real_sorries(current_content)
         original_sorry_count = count_real_sorries(original_content)
-        if current_sorry_count < original_sorry_count and non_sorry_errors:
+        if build_check_policy.is_lost_progress_veto(
+                current_sorry_count, original_sorry_count, fatal_errors):
             preserved_path = self._preserve_lost_progress(current_content)
-            if self._last_build_ok_content is not None:
-                restore_content = self._last_build_ok_content
-                restored_from = "last_build_ok"
-            else:
-                restore_content = original_content
-                restored_from = "entry_state"
-            Path(self._filepath).write_text(restore_content, encoding="utf-8")
+            plan = build_check_policy.restore_plan(
+                original_content, self._last_build_ok_content)
+            Path(self._filepath).write_text(plan.restore_content, encoding="utf-8")
             # The entry state is not always the verified content: an edit
             # accepted with build_check=False since the last verified build
             # leaves unverified lines on disk. Restoring the verified content
             # drops them, so keep them retrievable too (review 6213767495).
             entry_state_path: Optional[Path] = None
-            if original_content != restore_content:
+            if plan.snapshot_entry_state:
                 entry_state_path = self._preserve_lost_progress(
                     original_content, suffix=".entry_state")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
-                    content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
-                             f"{current_sorry_count} but {len(non_sorry_errors)} "
-                             f"non-sorry errors. Progress preserved at "
-                             f"{preserved_path}; file restored to {restored_from}."
-                             + (f" Unverified entry state preserved at "
-                                f"{entry_state_path}."
-                                if entry_state_path is not None else "")),
+                    content=build_check_policy.veto_trace_content(
+                        original_sorry_count, current_sorry_count,
+                        len(fatal_errors), preserved_path, plan.restored_from,
+                        entry_state_path),
                     duration_s=0.01,
-                    tool_result=str(non_sorry_errors[:3]),
+                    tool_result=str(fatal_errors[:3]),
                 )
             # #1453 forensic (cycle-98): the veto preserves progress but the
             # edit's build STILL failed -- count it for streak parity with
             # compile() (which increments on every fail regardless of sorry
             # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            veto_result = {
-                "error": (
-                    f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
-                    f"count decreased {original_sorry_count}->{current_sorry_count}. "
-                    f"The file is back to its last compiling state "
-                    f"({restored_from}); your progress is saved at {preserved_path}."
-                    + (f" The unverified content this edit started from is "
-                       f"saved at {entry_state_path}."
-                       if entry_state_path is not None else "")
-                    + " Re-apply it in smaller steps that keep the build green."
-                ),
-                "reverted": True,
-                "restored_from": restored_from,
-                "sorry_progress": True,
-                "preserved_path": str(preserved_path),
-                "errors": non_sorry_errors[:8],
-            }
-            if entry_state_path is not None:
-                veto_result["entry_state_path"] = str(entry_state_path)
-            return veto_result
+            return build_check_policy.veto_payload(
+                original_sorry_count, current_sorry_count, fatal_errors,
+                plan.restored_from, preserved_path, entry_state_path)
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
-        raw_output = result.get("raw_output", "") or result.get("errors", "")
         errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
         # #1453 forensic (cycle-98): the dominant-path gap — this is the branch
         # that fired 14x invisibly on Voting L338. Bump the streak so the
@@ -1826,8 +1904,8 @@ class TacticTools:
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="error_signature_loop",
-                    content=(f"LOOP_DETECTED: same compile error signature "
-                             f"{self._same_error_signature_streak}x after {operation}."),
+                    content=build_check_policy.loop_trace_content(
+                        self._same_error_signature_streak, operation),
                     duration_s=0.01,
                     tool_result=raw_output[:300],
                 )
@@ -1836,21 +1914,14 @@ class TacticTools:
         if self._trace:
             self._trace.log(
                 agent="TacticTools", role="build_check",
-                content=f"BUILD-FAIL after {operation}: {len(errors)} errors. Reverted.",
+                content=build_check_policy.build_fail_trace_content(
+                    operation, len(errors)),
                 duration_s=0.01,
                 tool_result=raw_output[:300],
             )
 
-        return {
-            "error": (
-                f"BUILD FAILED after {operation}: {len(errors)} compile errors. "
-                f"File reverted to previous state. Fix the tactic and try again."
-            ),
-            "reverted": True,
-            "errors": errors[:8],
-            "raw_output_preview": raw_output[:400],
-        }
-
+        return build_check_policy.build_failed_payload(
+            operation, errors, raw_output)
     def file_replace_lines(self, start: int, end: int, new_content: str,
                            build_check: bool = True,
                            allow_structural: bool = False) -> str:
@@ -2477,6 +2548,9 @@ class TacticTools:
         if not self._filepath:
             return compile_policy.no_file_configured()
 
+        # #1453 (passe 34) : toute tentative de compilation rouvre le budget
+        # de recherches Mathlib (SEARCH_CAP_PER_COMPILE).
+        self._reset_search_budget()
         project_dir, _module = resolve_lake_module(self._filepath)
         start = time.time()
 
@@ -3247,6 +3321,13 @@ class CoordinatorTools:
 
     def search_mathlib_lemmas(self, goal: str, max_results: int = 10) -> str:
         """Search for Mathlib lemmas relevant to a proof goal."""
+        # #1453 (passe 34) : garde partagee avec les recherches du SearchAgent
+        # (state.searches_since_compile) ; au plafond, l'outil refuse.
+        refusal = _search_budget_gate(
+            self._state, self._trace, "CoordinatorAgent",
+            "search_mathlib_lemmas", {"goal": goal[:80]})
+        if refusal:
+            return refusal
         # #1401: Try LeanExplore semantic search first (shared client)
         leanexplore_results = []
         try:

@@ -154,56 +154,15 @@ def series_requirements(
 
 # ---------------------------------------------------------------------------
 # 3. LE STATUT -- ce que le carnet fait de lui-meme
-
-
-def decide_status(
-    is_research: bool,
-    code_cells: list,
-    requirements: Mapping[str, Any],
-) -> str:
-    """Le statut du carnet : RESEARCH, NO_CODE, BROKEN, DEMO ou READY.
-
-    ``is_research`` est decide par l'organe : il depend du REPERTOIRE du carnet.
-    """
-    # Research/archive path → RESEARCH (regardless of pedagogical flag)
-    if is_research:
-        return "RESEARCH"
-
-    # No code cells at all → NO_CODE, not READY : ``all([])`` est vrai par
-    # vacuite, et un carnet markdown-seil n'a rien a executer (#15080 D01).
-    if not code_cells:
-        return "NO_CODE"
-
-    # Check for errors in outputs
-    all_errors = []
-    for cell in code_cells:
-        all_errors.extend(check_errors(cell.get("outputs", [])))
-
-    has_outputs = any(cell.get("outputs") for cell in code_cells)
-
-    # Errors present in outputs → BROKEN
-    if all_errors:
-        return "BROKEN"
-
-    # No outputs but requires cloud/api → DEMO (not locally executable)
-    if not has_outputs and code_cells:
-        if (requirements["requires_api"] or requirements["requires_gpu"]
-                or requirements["requires_cloud"]):
-            return "DEMO"
-        return "BROKEN"
-
-    # Has outputs — if ALL code cells have outputs, READY regardless of requires_*
-    # Rationale: outputs present = proof of successful execution in compatible env
-    all_have_outputs = all(cell.get("outputs") for cell in code_cells)
-    if all_have_outputs:
-        return "READY"
-
-    # Some cells missing outputs + requires external services → DEMO
-    if (requirements["requires_api"] or requirements["requires_gpu"]
-            or requirements["requires_cloud"]):
-        return "DEMO"
-
-    return "READY"
+#
+# DECONNE du 12/12 (#29415) : la regle qui partitionne la population n'est
+# plus decidEE ici, elle est dans l'organe
+# `scripts/notebook_tools/catalog_health.py` (`demonstrability`), qui la
+# resserre sur trois points -- cellule effective sans sortie, banniere de
+# repli, chemin machine. L'organe de generation l'appelle et rend le verdict
+# en FAIT (`NotebookFacts.status`) : ce module ne peut ni relire un carnet sur
+# disque, ni appeler un autre organe, ni decider seul. RESEARCH reste decide
+# par l'organe de generation, sur le chemin du carnet.
 
 
 # ---------------------------------------------------------------------------
@@ -652,11 +611,19 @@ class NotebookFacts:
 
     Tout ce qui parle au monde est ici : le carnet, son chemin, les registres,
     l'historique git. Le module ne fait qu'en DECIDER l'entree.
+
+    ``requirements`` et ``status`` sont des FAITS mesures par l'organe de
+    generation : les exigences sont detectees puis reaffirmees par le
+    repertoire qui porte le carnet (`series_requirements`), et le statut est le
+    VERDICT de l'organe `catalog_health.demonstrability` (#29415) -- ce module
+    ne decide plus le statut seul.
     """
 
     notebook: dict
     code_cells: list
     effective_cells: list
+    requirements: Mapping[str, Any]
+    status: str
     rel_path: str
     rel_parts: tuple[str, ...]
     stem: str
@@ -689,11 +656,9 @@ def build_entry(facts: NotebookFacts) -> dict:
 
     title = extract_title(notebook)
     kernel = detect_kernel(notebook)
-    requirements = series_requirements(
-        detect_requirements(notebook), serie, facts.rel_parts
-    )
+    requirements = facts.requirements
 
-    status = decide_status(facts.is_research, code_cells, requirements)
+    status = facts.status
     is_template = "template" in facts.stem.lower()
 
     code_with_outputs = sum(1 for c in effective if c.get("outputs"))

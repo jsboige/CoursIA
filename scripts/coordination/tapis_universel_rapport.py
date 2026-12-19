@@ -52,6 +52,12 @@ _ACTIONS = {
 #: #29786 servi « a claimer puis servir » alors que #30412 le livre).
 _MIENNE_RE = re.compile(r"votre PR #(\d+) la cite")
 
+#: La note de preuve pendante (`tapis_rapide._note_preuve_pendante`) dit que
+#: le marqueur de livraison **designe** une PR : la preuve est son diff, pas le
+#: fil. L'action publique ne peut alors pas dire « deja qualifie ... a
+#: claimer puis servir » -- elle nomme la preuve qui manque.
+_LIVRAISON_RE = re.compile(r"livraison designee a la PR #(\d+)")
+
 _BANDEAUX = {
     QUALIFIE: "\nGrains -- deja qualifies sur leur fil complet, "
               "a claimer puis servir :",
@@ -104,6 +110,12 @@ def action_de(e: Etat, lane: str, provenance: str | bool) -> str:
         return (f"votre PR #{mienne.group(1)} la cite : la porter au merge, "
                 f"ne pas re-servir le grain (l'issue repart en queue quand la PR "
                 f"est mergee)")
+    livraison = _LIVRAISON_RE.search(" ; ".join(e.notes or ()))
+    if livraison:
+        return (f"livraison designee a la PR #{livraison.group(1)} : la preuve "
+                "de la livraison est le diff de la PR, pas le fil -- la verifier "
+                "(scripts/coordination/tapis_prise_en_charge.py) avant de servir ; "
+                "la tranche livree ne se re-sert pas")
     return base
 
 

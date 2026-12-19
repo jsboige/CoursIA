@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/split_reading_detect.py",
+  "lines": 1278,
+  "note": "Detection des cellules de lecture : module NEUF, cree le 12/12 par la tranche T7 de #26364. Module PUR : il decide quelles cellules sont des lectures ajoutees, dans quel ordre et avec quel texte de constat ; il ne lit aucun fichier, n'ouvre aucune connexion, ne consulte aucune horloge et n'ecrit aucun journal -- la purete est prouvee sur l'arbre syntaxique du module par scripts/tests/test_split_reading_detect.py. L'organe scripts/notebook_tools/check_split_reading_cells.py garde la marche de l'arbre, la lecture des carnets et l'ecriture du rapport ; il passe ici des MESURES. 1278 lignes mesurees le 12/12 (wc -l) : au-dessus du plafond des scripts neufs (800), il est donc epingle ici avec son motif, pour que le cliquet le fasse BAISSER. L'organe passe de 1890 a 737 lignes et sort de known_large."
+}

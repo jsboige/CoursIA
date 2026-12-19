@@ -7356,7 +7356,7 @@ Les reseaux bayesiens structurent les dependances conditionnelles entre variable
 **Navigation** : [<< PyMC-3 (Factor Graphs)](PyMC-03-Factor-Graphs.ipynb) | [PyMC-5 (Causal Inference) >>](PyMC-05-Causal-Inference.ipynb)
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,b2683d6a41998023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,64c9f9f76ecaa8e2,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,4691727b15d9d829,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
 
 **Serie** : Programmation Probabiliste avec PyMC (5 / parite Infer.NET)
 **Duree estimee** : 65 minutes
@@ -7378,9 +7378,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,f
 |-----------|---------|
 | [PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) |
 
-> **Note de numerotation** : ce notebook porte le numéro **5** par **parite** avec son jumeau C# [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [DecPyMC-07b](../DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb) (sections 3 et 4, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
+> **Note de numerotation** : ce notebook porte le numéro **5** par **parite** avec son jumeau C# [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [DecPyMC-07b](../DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) (sections 3 et 4, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
 
-> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,64c9f9f76ecaa8e2,,,,,,,,,,,,,,,
+> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,4691727b15d9d829,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,715907fb,markdown,fr,c52afbc0f3f20af6,"## 1. Pourquoi la causalite ? — L'echelle de Pearl
 
 La probabilite seule repond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :

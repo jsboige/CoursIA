@@ -189,6 +189,7 @@ import twin_parity_base  # noqa: E402
 import twin_parity_census  # noqa: E402
 import twin_parity_cli  # noqa: E402
 import twin_parity_fingerprint  # noqa: E402
+import twin_parity_probe  # noqa: E402
 
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
@@ -215,6 +216,16 @@ try:
 except ImportError:  # meme shim que twin_parity_pair
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import twin_parity_verify_sha
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la derive d'une paire
+# (le MOUVEMENT de chaque cote, la classe de variation de la paire, la forme
+# du verdict) sort dans `scripts/ci/twin_parity_drift.py` : l'organe ne
+# mesure plus que les empreintes (git) et passe les mesures au module pur.
+try:
+    import twin_parity_drift
+except ImportError:  # meme shim que twin_parity_pair
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_drift
 
 # --- pression de fork (#16111) ----------------------------------------------
 # Un `BlockingIOError` (EAGAIN, errno 11) au fork/clone n'est pas une erreur de
@@ -253,6 +264,12 @@ _GIT_TIMEOUT_S = 300
 # 1800 s couvre ces mesures avec une marge d'un facteur 5 et reste tres en deca
 # du delai de job GitHub (6 h) : un vrai blocage sort toujours en rc 3.
 _GIT_HISTORY_TIMEOUT_S = 1800
+# La sonde RESTREINTE AU CHEMIN du carnet (`twin_parity_probe`) a sa propre
+# borne : elle parcourt l'historique d'UN SEUL chemin, mesure a 5 s sur le
+# clone partiel du 2026-12-17 (contre 144 s pour tout l'historique). 300 s
+# laisse passer le cas le plus defavorable mesure et reste bien sous la borne
+# de l'historique : un blocage sort en rc 3, jamais en faux verdict.
+_GIT_PATH_TIMEOUT_S = 300
 
 
 class GitTimeoutError(RuntimeError):
@@ -556,57 +573,29 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
 
 
 _REACHABLE_OBJECTS: dict[tuple[str, str], set[str]] = {}
+# Memo des objets joignables par CHEMIN : (depot, commit, chemin).
+_REACHABLE_PATH_OBJECTS: dict[tuple[str, str, str], set[str]] = {}
 
 
-def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD") -> bool:
-    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre le reference).
+def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD",
+                       rel_path: str | None = None) -> bool:
+    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre).
 
-    Discrimination cle du fix #11919 : un squash-merge peut re-hasher le git
-    blob SHA d'un notebook sans toucher le contenu didactique. Le recorded
-    `python_sha`/`csharp_sha` pointe alors sur un blob qui n'est PLUS ancre
-    d'aucun commit accessible (orphelin par squash). Mais un cas
-    distinct -- metadata-only drift (Sudoku-08/14 BDD, design-gate #9399
-    critere 2) -- produit lui aussi un recorded blob SHA divergent de HEAD
-    (le `_git_blob_sha` actuel change quand `nb["metadata"]` change, meme si
-    `content_*_sha` est preserve). Les deux cas ont la MEME signature sur
-    `rec_X != cur_X`, mais le deuxieme n'est PAS un orphelin : son blob
-    reste accessible (il est reference par un commit ancetre de HEAD, juste
-    pas le commit HEAD lui-meme).
+    La SONDE elle-meme (les `git rev-list --objects`) vit dans le module frere
+    `twin_parity_probe`, comme la decision de no-op d'`--update` vit dans
+    `twin_parity_base` : cet organe est epingle (plafond de lignes), et la
+    sonde merite d'etre reglee ailleurs (#32699). Sa discrimination
+    ancetre / orphelin par squash y est documentee en entier.
 
-    La discrimination : `git rev-list --objects <ref>` enumere tous les blobs
-    reference par les commits accessibles depuis `<ref>`. Si `blob_sha` y
-    figure, c'est un metadata-only drift (pas un orphelin). Sinon, c'est un
-    orphelin par squash : le rebaseline doit le corriger.
-
-    Cout : `rev-list --objects HEAD` parcourt tout l'historique (~4 s sur
-    CoursIA). Le parcours ne depend que du commit resolu, et la fonction est
-    appelee jusqu'a trois fois par paire : il est donc memorise par
-    (depot, commit).
-
-    Clone partiel : les workflows font leur checkout avec `filter: blob:none`.
-    Sans option, `rev-list --objects` y rapatrie un par un chaque blob absent
-    de l'historique (mesure du 2026-10-14 : 8 slots sur 10 bloques de 45 min a
-    4 h dans ce seul appel). `--missing=print` liste ces blobs sous la forme
-    `?<sha>` sans les telecharger ; l'appartenance se lit de la meme facon.
+    `rel_path` restreint la premiere sonde au chemin du carnet : la question
+    posee porte sur UN chemin, et le parcours de tout l'historique coutait
+    144 s la ou le chemin coutait 5 s. Le resultat ne change pas : quand la
+    sonde restreinte ne voit pas le blob, celle de tout l'historique -- seule
+    a voir un blob porte par un autre chemin (renommage suivi d'une
+    modification) -- fait foi.
     """
-    if not blob_sha or len(blob_sha) != 40:
-        return False
-    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                    cwd=str(repo_root))
-    if head.returncode != 0:
-        return False
-    key = (str(repo_root), head.stdout.strip())
-    reachable = _REACHABLE_OBJECTS.get(key)
-    if reachable is None:
-        r = _run_git(["git", "rev-list", "--objects", "--missing=print", key[1]],
-                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
-        if r.returncode != 0:
-            return False
-        # Chaque ligne est "<sha>", "<sha> <chemin>" ou, pour un objet absent
-        # du clone partiel, "?<sha>".
-        reachable = {line.lstrip("?").split(" ", 1)[0] for line in r.stdout.splitlines()}
-        _REACHABLE_OBJECTS[key] = reachable
-    return blob_sha in reachable
+    return twin_parity_probe.blob_joignable(
+        _self(), repo_root, blob_sha, ref=ref, rel_path=rel_path)
 
 
 def _content_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
@@ -695,55 +684,34 @@ def _fingerprint_of_ref(repo_root: Path, git_ref: str, rel_path: str) -> dict | 
 
 
 def classify_pair_drift(repo_root: Path, pair: dict) -> dict:
-    """Classifie ce qui a bouge sur une paire depuis son dernier audit (#22267).
+    """Mesure et classe ce qui a bouge sur une paire depuis son dernier audit
+    (#22267).
 
     Le registre atteste « lu a parite le <date> » mais ne dit pas si les cotes
-    ont bouge ensemble. Cette fonction mesure l'etat de chaque cote DECLARE
+    ont bouge ensemble. Cette fonction MESURE l'etat de chaque cote DECLARE
     depuis le dernier audit (empreinte de contenu enregistree contre empreinte
-    de contenu a HEAD) et, quand les deux different, le DELTA structurel du
-    cote (empreinte d'avant, prise au blob enregistre ; empreinte d'apres, au
-    HEAD). Elle rend une classification :
+    de contenu a HEAD ; quand les deux different, le DELTA structurel du cote,
+    empreinte d'avant prise au blob enregistre contre empreinte d'apres prise a
+    HEAD), puis rend la CLASSIFICATION de la variation.
 
-    - `ok` : aucun cote n'a bouge ;
-    - `non-structurel` : tous les cotes ont bouge, aucun structurellement
-      (deux re-executions, deux reecritures de prose) ;
-    - `indetermine` : le MOUVEMENT d'au moins un cote est impossible a
-      mesurer -- carnet illisible a HEAD, ou aucune reference enregistree
-      pour ce cote au dernier audit ; la classification ne pretend pas
-      comparer, et `--update` refuse d'ecrire ;
-    - `non-comparable` : le mouvement de chaque cote EST mesure, mais la
-      comparaison structurelle est impossible (blob d'avant absent de
-      l'historique, ou clone partiel) -- l'asymetrie est ecartee par le
-      mouvement lui-meme, l'ecriture porte la raison qui le dit ;
-    - `symetrique` : TOUS les cotes ont bouge, de facon equivalente -- la
-      parite structurelle est plausible ;
-    - `divergent` : tous les cotes ont bouge, mais differemment -- deux
-      editions distinctes ; la parite ne se presume pas ;
-    - `asymetrique` : au moins un cote a bouge et un autre n'a pas suivi --
-      c'est la forme d'une RUPTURE de parite, QUEL QUE SOIT le delta du cote
-      qui a bouge : l'empreinte ne voit ni la valeur d'une sortie ni le texte
-      d'une cellule. Elle exige la lecture de TOUS les carnets et bloque le
-      re-stamp automatique (`--reason … --audit-kind manual` reste
-      l'echappement).
+    Tranche T7 (#26364) : la COUCHE DE DECISION sort dans
+    `scripts/ci/twin_parity_drift.py` -- le MOUVEMENT de chaque cote, la
+    CLASSE de variation de la paire et la FORME du verdict. Cette fonction ne
+    fait plus que MESURER (les git blob SHA, les empreintes de contenu et les
+    empreintes structurelles d'avant et d'apres) puis appliquer le verdict.
+
+    Les CLASSES possibles sont `ok`, `non-structurel`, `indetermine`,
+    `non-comparable`, `symetrique`, `divergent` et `asymetrique` ; leur sens,
+    et le motif qui interdit d'ecrire une attestation pour certaines d'entre
+    elles, sont documentes dans le module pur.
 
     Les 19 triplets du registre (python + csharp + rust) sont mesures sur
     LEURS trois cotes : un triplet dont le cote rust n'a pas suivi est
     asymetrique, au meme titre qu'une paire.
-
-    La classification se lit EN DEUX TEMPS : le MOUVEMENT de chaque cote
-    (empreinte de contenu enregistree contre empreinte a HEAD -- toujours
-    disponible), puis la COMPARAISON structurelle (delta d'avant / d'apres --
-    qui exige l'empreinte d'avant). Une asymetrie se lit sur le mouvement
-    seul : elle reste donc detectable meme quand le blob enregistre a
-    disparu du depot (objet prune, clone partiel) -- c'est precisement le
-    cas que #22267 veut voir passer en premier.
     """
     py, cs, ru = twin_parity_base.cotes_declarees(pair)
     latest = _latest_audit(pair) or {}
-    # Une paire jamais auditee n'a rien a comparer : sa premiere attestation
-    # n'est pas un re-stamp, et l'organe l'ecrit sans raison mesuree.
-    premiere = not latest
-    sides: list[dict] = []
+    mesures: list[twin_parity_drift.MesureCote] = []
     for label, rel, rec_c, rec_b in (
         ("python", py, "content_python_sha", "python_sha"),
         ("csharp", cs, "content_csharp_sha", "csharp_sha"),
@@ -751,58 +719,18 @@ def classify_pair_drift(repo_root: Path, pair: dict) -> dict:
     ):
         if not rel:
             continue
-        cur_content = _content_sha(repo_root, rel)
-        cur_blob = _git_blob_sha(repo_root, rel)
-        rec_content = latest.get(rec_c)
-        rec_blob = latest.get(rec_b)
-        # `changed` vaut None quand la mesure est impossible : on ne la
-        # confond jamais avec « inchange », qui est un fait etabli.
-        illisible: str | None = None
-        if not (rec_content or rec_blob):
-            changed = None
-            illisible = ("aucun audit enregistre pour cette paire" if premiere
-                         else "aucune empreinte enregistree pour ce cote au dernier audit")
-        elif cur_content is None:
-            changed = None
-            illisible = "carnet illisible a HEAD (absent, non commis, ou lance depuis le mauvais arbre)"
-        elif rec_content:
-            changed = cur_content != rec_content
-        else:
-            changed = bool(cur_blob and cur_blob != rec_blob)
-        before_fp = _fingerprint_of_blob(repo_root, rec_blob)
-        after_fp = _fingerprint_of_ref(repo_root, "HEAD", rel)
-        d = (twin_parity_fingerprint.delta(before_fp, after_fp)
-             if before_fp is not None and after_fp is not None else None)
-        if changed and d is None and illisible is None:
-            illisible = (f"blob d'avant {(rec_blob or '?')[:12]} illisible "
-                         "(objet absent de l'historique, ou clone partiel)")
-        sides.append({
-            "side": label,
-            "path": rel,
-            "changed": changed,
-            "status": twin_parity_fingerprint.side_status(changed, d),
-            "unreadable": illisible,
-            "rec_content_sha": (rec_content or "")[:12],
-            "cur_content_sha": (cur_content or "")[:12],
-            "rec_blob_sha": (rec_blob or "")[:12],
-            "cur_blob_sha": (cur_blob or "")[:12],
-            "before_fingerprint_available": before_fp is not None,
-            "delta": d,
-        })
-    classification = twin_parity_fingerprint.classify(
-        *[(s["changed"], s["delta"]) for s in sides])
-    return {
-        "name": pair.get("name", "?"),
-        "family": pair.get("family", ""),
-        "parity_level": pair.get("parity_level", ""),
-        "bridge_verdict": pair.get("bridge_verdict", ""),
-        "last_audit_date": (latest.get("date") or ""),
-        "last_audit_by": (latest.get("by") or ""),
-        "last_audit_has_reason": bool(str(latest.get("reason") or "").strip()),
-        "first_audit": premiere,
-        "classification": classification,
-        "sides": sides,
-    }
+        # Les MESURES restent ici (git) ; la DECISION part au module pur.
+        mesures.append(twin_parity_drift.MesureCote(
+            side=label,
+            path=rel,
+            rec_content_sha=latest.get(rec_c),
+            rec_blob_sha=latest.get(rec_b),
+            cur_content_sha=_content_sha(repo_root, rel),
+            cur_blob_sha=_git_blob_sha(repo_root, rel),
+            empreinte_avant=_fingerprint_of_blob(repo_root, latest.get(rec_b)),
+            empreinte_apres=_fingerprint_of_ref(repo_root, "HEAD", rel),
+        ))
+    return twin_parity_drift.verdict_drift(pair, latest, mesures)
 
 
 def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
@@ -1152,14 +1080,17 @@ def update_pair(
         rec_py = latest.get("python_sha")
         rec_cs = latest.get("csharp_sha")
         rec_ru = latest.get("rust_sha")
-        py_orphan = rec_py is not None and not _blob_ancestor_in(repo_root, rec_py)
-        cs_orphan = rec_cs is not None and not _blob_ancestor_in(repo_root, rec_cs)
+        py_orphan = rec_py is not None and not _blob_ancestor_in(
+            repo_root, rec_py, rel_path=py)
+        cs_orphan = rec_cs is not None and not _blob_ancestor_in(
+            repo_root, rec_cs, rel_path=cs)
         # Orphelin par squash du cote rust : meme discrimination (#27098).
         ru_orphan = (ru and rec_ru is not None
-                     and not _blob_ancestor_in(repo_root, rec_ru))
+                     and not _blob_ancestor_in(repo_root, rec_ru, rel_path=ru))
         if (py_orphan or cs_orphan or ru_orphan
                 or twin_parity_base.orphan_a_venir(
-                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru)):
+                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru,
+                    chemins={"python": py, "csharp": cs, "rust": ru})):
             is_noop = False
     return audit, cur_py, is_noop
 
@@ -1231,15 +1162,15 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
         audit, mesures)
     ancetres = twin_parity_verify_sha.Ancetres(
         python=(
-            _blob_ancestor_in(repo_root, audit.get("python_sha"))
+            _blob_ancestor_in(repo_root, audit.get("python_sha"), rel_path=py)
             if sonde_py else None
         ),
         csharp=(
-            _blob_ancestor_in(repo_root, audit.get("csharp_sha"))
+            _blob_ancestor_in(repo_root, audit.get("csharp_sha"), rel_path=cs)
             if sonde_cs else None
         ),
         rust=(
-            _blob_ancestor_in(repo_root, audit.get("rust_sha"))
+            _blob_ancestor_in(repo_root, audit.get("rust_sha"), rel_path=ru)
             if sonde_ru else None
         ),
     )
@@ -2314,12 +2245,13 @@ def resolve_base_ref(repo_root: Path, base: str) -> str:
 
 
 def main(argv=None) -> int:
-    """Point d'entree CLI. Un appel git qui depasse sa borne de delai interrompt la
-    mesure : message explicite sur stderr et rc 3 (distinct de 1 = drift et de
-    2 = erreur de registre ou d'usage), jamais une trace brute ni un verdict vide."""
+    """Point d'entree CLI. Un appel git qui depasse sa borne de delai -- ou une
+    mesure de joignabilite impossible -- interrompt la mesure : message
+    explicite sur stderr et rc 3 (distinct de 1 = drift et de 2 = erreur de
+    registre ou d'usage), jamais une trace brute ni un verdict vide."""
     try:
         return _main(argv)
-    except GitTimeoutError as exc:
+    except (GitTimeoutError, twin_parity_probe.MesureIndisponible) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 3
 

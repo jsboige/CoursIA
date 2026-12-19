@@ -469,6 +469,11 @@ class TestAcceptance:
             ["git", "merge-base", "origin/main", "pr-21383"],
             capture_output=True, text=True, encoding="utf-8", cwd=self.repo,
         ).stdout.strip()
+        if not base_sha:
+            # merge-base hors portee (clone shallow de la CI : le merge-base des
+            # PR historiques epinglees est au-dela de la profondeur) : le diff ne
+            # peut pas se former, on saute -- meme contrat de skip que le fetch.
+            return
         r = check_pair_count_declared(base_sha, head_sha, repo_root=self.repo,
                                        do_disk_count=False)
         # The PR also bumps the Z3.Linq submodule. No notebook diff.
@@ -500,7 +505,7 @@ class TestAcceptance:
 def _commit_test(repo, label):
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-q", "-m", label], cwd=repo, check=True)
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True, encoding="utf-8").strip()
 
 
 def test_source_seule_supprimee_et_both_supprimes():
@@ -571,7 +576,7 @@ def test_cli_json_suppression_source(tmp_path):
     script = Path(__file__).resolve().parents[1] / "check_pair_count_declared.py"
     result = subprocess.run([sys.executable, str(script), "--base", base, "--head", head,
                              "--repo-root", str(repo), "--no-disk-count", "--json"],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == 1
     report = json.loads(result.stdout)
     assert report["pair_changes"][0]["status"] == "orphaned"

@@ -33,6 +33,20 @@ tete chaque nouveau chemin atteste par son ancien, et si le resultat redevient
 EXACTEMENT la version de base, l'ecris n'est qu'un deplacement. Tout le reste
 (ajout d'une entree, valeur modifiee) reste rouge.
 
+Un meme deplacement se lit sous trois FORMES dans les agregats geles : le
+chemin complet depuis la racine du depot (cles de
+``pedagogy_density_baseline.json``), le chemin relatif a la racine des
+carnets (entrees de ``baseline_nb_nav_coverage.json``, convention de
+``check_notebook_nav_coverage.py``) et la carte ``dossier -> carnets`` de
+cette meme baseline, dont un deplacement de dossier reecrit la cle en meme
+temps que les entrees. L'inversion remappe les deux formes de chemin ; une
+carte de dossiers bien formee se prouve en plus par ses ENTREES, sa cle
+n'etant que leur dossier. Ne reconnaitre que la forme complete rougissait la
+baseline de navigation d'un renommage que cette docstring excuse (mesure sur
+#31902 : entree ; sur 6dc3b89d6b5, #31289 : cle de dossier). Deux cles
+distinctes qui retombent sur le meme ancien chemin invalident la preuve --
+l'une masquerait l'autre -- et l'ecris reste rouge.
+
 Controle positif -- ``--self-test`` : le temoin prouve qu'il tire (un diff
 factice qui ecrit un fichier gele rend 1 ; un diff de fragments seuls,
 vide ou etranger, rend 0). Un detecteur qui ne prouve pas qu'il tire est
@@ -83,6 +97,10 @@ FROZEN_AGGREGATES: dict[str, str] = {
 #: Seul un fichier ``.tsv`` sous ce dossier atteste un deplacement de cle ;
 #: les autres ``.tsv`` d'un diff ne sont pas un registre de renommage.
 LEDGER_DIR = "rename-ledger.d/"
+
+#: Racine des carnets : un renommage ATTESTE sous cette racine se lit aussi
+#: sous sa forme relative (entree de ``baseline_nb_nav_coverage.json``).
+NOTEBOOKS_ROOT = "MyIA.AI.Notebooks/"
 
 #: Point de couture des tests : runner(cmd, timeout) -> (code, stdout, stderr).
 Runner = Callable[..., tuple[int, str, str]]
@@ -200,21 +218,112 @@ def renamed_pairs(base: str, head: str, repo: Path, changed: Sequence[str],
     return pairs
 
 
+def attested_new_to_old(attested: set[tuple[str, str]]) -> dict[str, str]:
+    """Table ``nouveau -> ancien`` des renommages attestés, sous les deux
+    FORMES de chemin dont un agregat gele designe un carnet.
+
+    - COMPLETE : chemin depuis la racine du depot (cles de
+      ``pedagogy_density_baseline.json``) ;
+    - RELATIVE : chemin depuis la racine des carnets (entrees de
+      ``baseline_nb_nav_coverage.json``), derivee d'une paire attestee dont
+      les deux cotes sont sous cette racine.
+
+    Une chaine dont le nouveau nom ne correspond a aucun renommage atteste
+    n'est jamais remappee.
+    """
+    new_to_old = {new: old for old, new in attested}
+    for old, new in attested:
+        if old.startswith(NOTEBOOKS_ROOT) and new.startswith(NOTEBOOKS_ROOT):
+            new_to_old.setdefault(new[len(NOTEBOOKS_ROOT):],
+                                  old[len(NOTEBOOKS_ROOT):])
+    return new_to_old
+
+
+class _InversionAmbigue(Exception):
+    """Deux cles distinctes de la tete retombent sur la meme cle ancienne :
+    la preuve par inversion est impossible -- en garder une seule masquerait
+    l'autre, et une cle AJOUTEE passerait pour un deplacement."""
+
+
 def _reverse_renames(node, new_to_old: dict[str, str]):
     """Reecurse la structure JSON et reecrit chaque chemin qui est le COTE
     NOUVEAU d'un renommage atteste par son COTE ANCIEN -- dans les cles des
-    dictionnaires, les elements des listes et les valeurs scalaires."""
+    dictionnaires, les elements des listes et les valeurs scalaires.
+
+    Leve :class:`_InversionAmbigue` si deux cles distinctes retombent sur la
+    meme cle ancienne.
+    """
     if isinstance(node, dict):
-        return {
-            (new_to_old.get(k, k) if isinstance(k, str) else k):
-                _reverse_renames(v, new_to_old)
-            for k, v in node.items()
-        }
+        out: dict = {}
+        for k, v in node.items():
+            old_k = new_to_old.get(k, k) if isinstance(k, str) else k
+            if old_k in out:
+                raise _InversionAmbigue(old_k)
+            out[old_k] = _reverse_renames(v, new_to_old)
+        return out
     if isinstance(node, list):
         return [_reverse_renames(v, new_to_old) for v in node]
     if isinstance(node, str):
         return new_to_old.get(node, node)
     return node
+
+
+def _est_carte_de_dossiers(carte) -> bool:
+    """True si ``carte`` est une carte ``dossier -> [carnets]`` bien formee :
+    chaque entree est une chaine directement sous sa cle -- la forme qu'ecrit
+    ``check_notebook_nav_coverage.py`` (entrees relatives a la racine des
+    carnets)."""
+    return isinstance(carte, dict) and all(
+        isinstance(carnets, list)
+        and all(isinstance(c, str) and c.rpartition("/")[0] == dossier
+                for c in carnets)
+        for dossier, carnets in carte.items()
+    )
+
+
+def _regroupe_par_dossier(carte: dict) -> dict[str, list[str]]:
+    """Forme canonique d'une carte de dossiers : chaque entree rangee sous son
+    propre dossier, listes triees -- la cle n'y apporte rien que les entrees
+    ne disent deja."""
+    groupes: dict[str, list[str]] = {}
+    for carnets in carte.values():
+        for c in carnets:
+            groupes.setdefault(c.rpartition("/")[0], []).append(c)
+    return {dossier: sorted(c) for dossier, c in groupes.items()}
+
+
+def _retablit_la_base(head_obj, base_obj, new_to_old: dict[str, str]) -> bool:
+    """True si la version de tete, chaque nouveau chemin atteste remplace par
+    son ancien, redonne EXACTEMENT la version de base.
+
+    La preuve par inversion suffit partout, sauf pour une carte de dossiers
+    dont la CLE a bouge (deplacement de dossier, fusion de deux dossiers) :
+    la cle n'est pas un chemin de carnet atteste, mais la carte bien formee
+    se lit par ses entrees -- on compare alors les entrees rangees sous leur
+    dossier. Une carte mal formee d'un cote comme de l'autre n'a pas droit a
+    cette preuve : l'inversion stricte seule tranche.
+    """
+    try:
+        if _reverse_renames(head_obj, new_to_old) == base_obj:
+            return True
+    except _InversionAmbigue:
+        return False
+    if not (isinstance(base_obj, dict) and isinstance(head_obj, dict)):
+        return False
+    # Une carte de dossiers bien formee des deux cotes se lit par ses entrees ;
+    # tout le reste de l'objet (y compris ses cles) reste soumis a l'inversion
+    # stricte.
+    for cle, carte_base in base_obj.items():
+        carte_head = head_obj.get(cle)
+        if _est_carte_de_dossiers(carte_base) and _est_carte_de_dossiers(carte_head):
+            cles_ok = ({new_to_old.get(k, k) for k in head_obj} == set(base_obj))
+            reste_ok = all(_reverse_renames(head_obj.get(k), new_to_old) == v
+                           for k, v in base_obj.items() if k != cle)
+            inversee = _reverse_renames(carte_head, new_to_old)
+            return (cles_ok and reste_ok
+                    and _regroupe_par_dossier(inversee)
+                    == _regroupe_par_dossier(carte_base))
+    return False
 
 
 def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
@@ -226,8 +335,11 @@ def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
     Preuve par inversion : on reecrit dans la version ``head`` chaque nouveau
     chemin atteste par son ancien ; si le resultat est EXACTEMENT la version
     ``base`` (egalite des structures JSON), l'ecris n'a ni ajoute d'entree ni
-    modifie de valeur -- c'est un deplacement pur. L'absence d'attestation, un
-    fichier illisible ou un JSON invalide n'excuse jamais.
+    modifie de valeur -- c'est un deplacement pur. Une carte ``dossier ->
+    carnets`` bien formee des deux cotes se prouve par ses entrees quand sa
+    cle a bouge (:func:`_retablit_la_base`). L'absence d'attestation, un
+    fichier illisible, un JSON invalide ou une inversion ambigue (deux cles
+    distinctes qui retombent sur la meme ancienne) n'excuse jamais.
     """
     if not attested:
         return False
@@ -240,8 +352,7 @@ def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
         head_obj = json.loads(head_text)
     except json.JSONDecodeError:
         return False
-    new_to_old = {new: old for old, new in attested}
-    return _reverse_renames(head_obj, new_to_old) == base_obj
+    return _retablit_la_base(head_obj, base_obj, attested_new_to_old(attested))
 
 
 def verdict(base: str, head: str, repo: Path,
@@ -302,13 +413,48 @@ def self_test() -> int:
         failures.append(f"rapport : rc {rc} (attendu {EXIT_FROZEN_WRITE})")
     elif "baseline_nb_nav_coverage.d/" not in text:
         failures.append("rapport : le dossier de fragments n'est pas nomme")
+    # Exception du deplacement atteste (partie PURE) : la table nouveau ->
+    # ancien porte les deux formes de chemin d'un deplacement sous la racine
+    # des carnets -- chemin depot-relatif et chemin relatif a cette racine --
+    # et rien d'autre. Sans la forme relative, l'entree de la baseline de
+    # navigation n'est jamais remappee (faux positif mesure sur #31902).
+    ancien = f"{NOTEBOOKS_ROOT}Foo/Foo-01-Python.ipynb"
+    nouveau = f"{NOTEBOOKS_ROOT}Foo/Foo-01.ipynb"
+    table = attested_new_to_old({(ancien, nouveau)})
+    for forme, attendu in ((nouveau, ancien),
+                           (nouveau[len(NOTEBOOKS_ROOT):],
+                            ancien[len(NOTEBOOKS_ROOT):])):
+        if table.get(forme) != attendu:
+            failures.append(f"deplacement atteste : {forme} -> "
+                            f"{table.get(forme)} (attendu {attendu})")
+    hors_attestation = nouveau.replace("Foo/", "Hors/Foo/", 1)
+    if table.get(hors_attestation) or table.get(hors_attestation[len(NOTEBOOKS_ROOT):]):
+        failures.append("deplacement atteste : un chemin non atteste est remappe")
+    deplace = attested_new_to_old(
+        {(f"{NOTEBOOKS_ROOT}Foo/Foo-01.ipynb", f"{NOTEBOOKS_ROOT}Bar/Foo-01.ipynb")})
+    carte_base = {"deficit": {"Foo": ["Foo/Foo-01.ipynb"]}}
+    if not _retablit_la_base({"deficit": {"Bar": ["Bar/Foo-01.ipynb"]}},
+                             carte_base, deplace):
+        failures.append("carte de dossiers : un dossier deplace n'est pas excuse")
+    if _retablit_la_base({"deficit": {"Foo": ["Foo/Foo-01.ipynb"],
+                                      "Bar": ["Bar/Foo-01.ipynb"]}},
+                         carte_base, deplace):
+        failures.append("carte de dossiers : une entree ajoutee est excusée")
+    # Deux cles distinctes qui retombent sur le meme ancien : la preuve echoue.
+    try:
+        _reverse_renames({"Bar": [], "Foo": []}, {"Bar": "Foo"})
+    except _InversionAmbigue:
+        pass
+    else:
+        failures.append("inversion : une collision de cles ne fait pas echouer la preuve")
     if failures:
         print("self-test: ECHEC")
         for line in failures:
             print(f"  {line}")
         return EXIT_FROZEN_WRITE
-    print("self-test: OK -- controle positif (3 geles -> rouge) et negatifs "
-          "(fragments/vide/etranger -> vert) verifies.")
+    print("self-test: OK -- controle positif (3 geles -> rouge), negatifs "
+          "(fragments/vide/etranger -> vert) et deplacement atteste "
+          "(chemin complet, chemin relatif, carte de dossiers ; collision -> echec) verifies.")
     return EXIT_CLEAN
 
 

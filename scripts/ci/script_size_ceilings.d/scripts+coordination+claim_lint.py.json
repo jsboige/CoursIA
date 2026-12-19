@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/claim_lint.py",
+  "lines": 369,
+  "note": "Decision du lint des marqueurs de claim : module NEUF, cree le 11/12 par la tranche T7 de #26364. Module PUR : il decide quels avertissements le lint emet, dans quel ORDRE et avec quel TEXTE EXACT ; il ne lit aucun fichier, n'ouvre aucune connexion, ne consulte aucune horloge et n'ecrit aucun journal -- la purete est prouvee sur l'arbre syntaxique du module par `scripts/tests/test_claim_lint.py` (aucun import hors re/typing, aucun appel d'I/O, aucun import de l'organe). Du monde, il ne recoit que des MESURES injectees par l'organe (le glob est-il mort ? une correction existe-t-il ? le glob ressemble-t-il a plusieurs chemins ?) : l'organe garde la marche de l'arbre suivi et l'ecriture sur stderr. 369 lignes mesurees le 11/12 (wc -l). Plafond propre pour que la decision puisse grossir sans faire grossir l'organe (modele nit_markers #27882)."
+}

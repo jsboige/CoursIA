@@ -17,7 +17,7 @@ Elle ne touche à aucune autre opération (l'opération 5 est tombée — Tombé
 
 ## Attestation 1 — Hashlife, *la marge prouvée avant la correction de la section* (Lean-formel, non-jouet)
 
-`MyIA.AI.Notebooks/SymbolicAI/Lean/conway_lean/Conway/Life/HashlifeCorrectness/Foundation.lean`
+`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/HashlifeCorrectness/Foundation.lean`
 Companion : `HashlifeMarginFragment.lean` (même lake) ; notebook `Lean-16j-Conway-Hashlife-Correctness-Native.ipynb` (**43 cellules, 15 code, `execution_count` 1..15, 0 erreur**).
 
 C'est l'attestation la plus littérale de l'énoncé, et c'est le **témoin non-jouet** que l'EPIC demandait : la preuve de correction de l'algorithme Hashlife réel, où la décomposition en macro-cellules **ne commence qu'après** que les bords (les marges) sont prouvés assez larges. La chaîne, dans l'ordre où le lake la construit :
@@ -52,7 +52,7 @@ Le notebook détecte l'obstruction de cochaînes de Čech sur des **trajectoires
 L'audit froid listait une troisième attestation : l'« orchestration EPITA ». Une première passe de cette tranche l'avait déclarée introuvable — **identification fausse, rétractée le 2026-09-03** : le grep était borné aux docs du harnais (`docs/reference/teaching-context.md`, `cluster-agents.md`) et ne couvrait ni les notebooks des séries ni les manifestes de vendoring. Témoins vérifiés firsthand, tous committés dans le dépôt :
 
 - `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb` — un notebook **entièrement dédié** à l'orchestration (deux paradigmes de composition), référencé depuis le rung 0-init ;
-- `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Agentic-0-init_agent.ipynb` — ses outputs committés portent **11 occurrences** des logs `[Orchestration.Setup]` (dépendances `jpype` + `semantic_kernel`, configuration LLM). Les trois autres notebooks `_agent` de la série n'en portent aucune : le témoin est ce notebook-là, pas la série ;
+- `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-0-init_agent.ipynb` — ses outputs committés portent **11 occurrences** des logs `[Orchestration.Setup]` (dépendances `jpype` + `semantic_kernel`, configuration LLM). Les trois autres notebooks `_agent` de la série n'en portent aucune : le témoin est ce notebook-là, pas la série ;
 - `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/NOTICE-EPITA` — le manifeste qui épingle fichier par fichier le code vendré du projet `argumentation_analysis` **Epita 2025** (l'objet de #14026).
 
 Identification : le **moteur d'orchestration agentique d'analyse argumentative du projet Epita 2025** (cf #14026).

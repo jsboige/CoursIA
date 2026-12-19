@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # ICT — trois régimes de lecture d'une trajectoire : invariants, dissociations, obstructions
 
@@ -51,7 +51,7 @@ L'obstruction n'est pas un échec de méthode : c'est une **structure**. Quand d
 **Cas concrets instrumentés.**
 
 - **Scalaire universel falsifié** (strate 5) : la non-existence d'une section globale recollant tous les proxys = un *candidat* de classe d'obstruction non nulle (la falsification est un fait ; sa lecture comme classe de cohomologie `H¹` est proposée, grade C). *C'est le résultat, pas un manque.*
-- [**social_choice_lean**](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/) : l'impossibilité d'Arrow, 0 `sorry` — le local (préférences individuelles) ne se globalise pas en une fonction de choix, et c'est un théorème.
+- [**social_choice_core_lean**](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/) : l'impossibilité d'Arrow, 0 `sorry` — le local (préférences individuelles) ne se globalise pas en une fonction de choix, et c'est un théorème.
 - [**#7290 Kochen-Specker**](https://github.com/jsboige/CoursIA/issues/7290) : aucune assignation globale non contextuelle n'existe — `H¹ ≠ 0` érigé en impossibilité (lecture cohomologique d'Abramsky-Brandenburger). Le dépôt le pose en problème de contraintes où la section se recolle (SAT) ou se refuse (UNSAT). **Instruit et mesuré** ([section dédiée](#kochen-specker-sur-le-zoo-de-proxys--lanalogie-et-où-elle-meurt)) : le transfert échoue un cran *avant* le SAT/UNSAT, faute de proxys non conjointement mesurables — le zoo n'est pas « non contextuel », la question n'y est pas encore posable.
 - **Jeu de la Vie** ([GOL-01](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) / [-16c](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb) / [-16d](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb)) : la règle locale `B3/S23` et la complétude de Turing ne se recollent pas « gratuitement » — l'écart est mesuré, et la preuve du bond HashLife (`hashlife_correct`) vit dans cet écart.
 
@@ -152,6 +152,6 @@ Cette synthèse ne lance aucun nouveau dispatch. Elle éclaire deux chantiers d�
 - Doc companion obstruction/recollement : [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) ([#7299](https://github.com/jsboige/CoursIA/issues/7299)).
 - Langage cohomologique formalisé : [`grothendieck_lean/Grothendieck/SheafCohomology/`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean) (0 `sorry` de production).
 - Dissociations instrumentées : [ICT-15b](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb) ([#7288](https://github.com/jsboige/CoursIA/issues/7288)), [ICT-18b](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-Python.ipynb) ([#7287](https://github.com/jsboige/CoursIA/issues/7287)).
-- Obstructions érigées en impossibilité : [`social_choice_lean`](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/) (Arrow), [#7290](https://github.com/jsboige/CoursIA/issues/7290) (Kochen-Specker).
+- Obstructions érigées en impossibilité : [`social_choice_core_lean`](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/) (Arrow), [#7290](https://github.com/jsboige/CoursIA/issues/7290) (Kochen-Specker).
 - Test de contextualité (possibiliste, CSP) + garde anti-analogie-décorative : [`ict/proxy_contextuality.py`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ict/proxy_contextuality.py), 47 tests dont l'insatisfiabilité prouvée à la main de la boîte PR ([#7290](https://github.com/jsboige/CoursIA/issues/7290)).
 - Quatrième fil (diachronique) — généalogie de `p̂` : [`docs/ict/genealogy-representation-interne.md`](genealogy-representation-interne.md) ([#7735](https://github.com/jsboige/CoursIA/issues/7735)).

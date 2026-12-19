@@ -1,0 +1,18 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: e9c46f8bebb8d397aede7ce6af76cb2a068891c9
+csharp_sha: b1ad6334971393716f76ec30616389266414ce1d
+content_python_sha: 0ffd8f234c8a0116aab1c81e63dde0262f4385f2e65e80dfeded0d7221e3142e
+content_csharp_sha: 9b3f66009b290418380176563e65230014e299f01276ddcd2fe9996e6312599e
+reason: 'Relu les deux cotes de la paire le 14/12/2026 (lane myia-po-2023:CoursIA-2)
+  : cote C# lu integralement et re-execute (11/11 cellules code, 0 erreur, organe
+  execute_dotnet_notebook.py) apres correctif du finding F2 Hermes en cellule 56dd88f4
+  -- delta NON structurel (retrait d''un bloc mort ecrase par la recomposition + commentaire
+  d''attente inacheve remplace par le calcul reel {D, A}), sorties identiques a la
+  base hors hash d''identite Java de GroundedGameSystem (non deterministe entre executions
+  reelles) ; cote Python lu integralement (25 cellules, 8 code, toutes executees,
+  sorties presentes), inchanging depuis la base (git status clean sur le chemin).
+  La parite semantique (IKVM vs JPype sur le meme moteur Java TweetyProject, ExecutableExtension)
+  est preservee : aucune cellule de code semantique touchee cote Python, cote C# seul
+  edite.'
+audit_kind: manual

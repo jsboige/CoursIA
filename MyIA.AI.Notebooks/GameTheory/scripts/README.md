@@ -119,7 +119,7 @@ Les notebooks Lean natifs sont suffixés `-b` (kernel Lean 4) ; les notebooks Py
 | `GameTheory-13-ImperfectInfo-CFR-Python` | Python (WSL) | OpenSpiel CFR (WSL requis : pas de wheel Windows) |
 | `GameTheory-15-CooperativeGames-Python` | Python (Windows) | Solutions coopératives (Shapley, core, nucleolus) |
 | `GameTheory-15b-Lean-CooperativeGames-Lean` | **Lean 4 (WSL)** | Formalisation Shapley (Lean 4) |
-| `GameTheory-15c-CooperativeGames-Python` | Python (Windows) | Miroir Python du calcul Shapley |
+| `Coalitions-07-Core-LP-Nucleole-Python` | Python (Windows) | Miroir Python du calcul Shapley |
 | `GameTheory-17-MultiAgent-RL-Python` | Python (WSL) | OpenSpiel multi-agent RL (idem GT-13, WSL requis) |
 | `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean` | **Lean 4 (WSL)** | Arrow, Sen, électeur médian |
 

@@ -52,6 +52,13 @@
     "MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb",
@@ -421,8 +428,64 @@
     },
     {
       "level": "notebook",
-      "path": "GameTheory/SocialChoice/03",
+      "path": "GameTheory/SocialChoice/01b",
       "decimal_path": "1.42.3",
+      "depth": 2,
+      "label_fr": "Choix social formel en Lean 4",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/01c",
+      "decimal_path": "1.42.4",
+      "depth": 2,
+      "label_fr": "Paradoxe de la non-participation (no-show)",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/01c-CSharp",
+      "decimal_path": "1.42.5",
+      "depth": 2,
+      "label_fr": "Paradoxe de la non-participation (no-show) (C#)",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/01c-Rust",
+      "decimal_path": "1.42.6",
+      "depth": 2,
+      "label_fr": "Paradoxe de la non-participation (no-show) (Rust)",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/02",
+      "decimal_path": "1.42.7",
+      "depth": 2,
+      "label_fr": "Mariage stable : algorithme de Gale-Shapley",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/02-CSharp",
+      "decimal_path": "1.42.8",
+      "depth": 2,
+      "label_fr": "Mariage stable : algorithme de Gale-Shapley (C#)",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/02-Rust",
+      "decimal_path": "1.42.9",
+      "depth": 2,
+      "label_fr": "Mariage stable : algorithme de Gale-Shapley (Rust)",
+      "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "GameTheory/SocialChoice/03",
+      "decimal_path": "1.42.10",
       "depth": 2,
       "label_fr": "Méthodes de vote et paradoxes",
       "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb"
@@ -430,7 +493,7 @@
     {
       "level": "notebook",
       "path": "GameTheory/SocialChoice/03-CSharp",
-      "decimal_path": "1.42.4",
+      "decimal_path": "1.42.11",
       "depth": 2,
       "label_fr": "Méthodes de vote et paradoxes (C#)",
       "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb"
@@ -438,7 +501,7 @@
     {
       "level": "notebook",
       "path": "GameTheory/SocialChoice/04",
-      "decimal_path": "1.42.5",
+      "decimal_path": "1.42.12",
       "depth": 2,
       "label_fr": "Agrégation par le calcul : SAT et SMT",
       "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb"
@@ -446,7 +509,7 @@
     {
       "level": "notebook",
       "path": "GameTheory/SocialChoice/04-CSharp",
-      "decimal_path": "1.42.6",
+      "decimal_path": "1.42.13",
       "depth": 2,
       "label_fr": "Agrégation par le calcul : SAT et SMT (C#)",
       "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb"
@@ -454,7 +517,7 @@
     {
       "level": "notebook",
       "path": "GameTheory/SocialChoice/05",
-      "decimal_path": "1.42.7",
+      "decimal_path": "1.42.14",
       "depth": 2,
       "label_fr": "La manipulation comme témoin",
       "repository_path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb"
@@ -4076,8 +4139,8 @@
       "depth": 1,
       "label_fr": "Appariement stable et acceptation différée",
       "label_en": "Stable matching and deferred acceptance",
-      "definition_fr": "Un appariement entre deux populations est stable si aucune paire non appariée ne se préfère mutuellement à ses partenaires ; l'algorithme d'acceptation différée de Gale-Shapley en construit toujours un.",
-      "definition_en": "A matching between two populations is stable if no unmatched pair prefers each other to their partners; the Gale-Shapley deferred-acceptance algorithm always builds one.",
+      "definition_fr": "Un appariement entre deux populations est stable si aucune paire non appariée ne se préfère mutuellement à ses partenaires.",
+      "definition_en": "A matching between two populations is stable if no unmatched pair prefers each other to their partners.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
@@ -4086,10 +4149,144 @@
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
           "cell_id": "3e728c28-2c83-48a5-ac39-0791ef18ef86"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "10a72e2a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "c11dbc96"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-013"
         }
       ],
       "prerequisites": [
         "3b2f0edb-d32d-4302-b7c8-a78b2c3dcdc3"
+      ]
+    },
+    {
+      "id": "8f4ec424-6358-42a8-a124-c8974193e641",
+      "path": "gametheory/mecanismes/appariement-stable/profil-preferences",
+      "decimal_path": "19.5.1",
+      "depth": 2,
+      "label_fr": "Profil de préférences strictes pour un appariement",
+      "label_en": "Strict preference profile for a matching",
+      "definition_fr": "Pour un problème d'appariement équilibré, chaque personne classe strictement les membres de la population opposée ; le rang zéro désigne la partenaire la plus préférée.",
+      "definition_en": "In a balanced matching problem, each person strictly ranks members of the opposite population; rank zero denotes the most-preferred partner.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "67153ac2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "a474fea9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "d3b8c83b-bbe9-4329-bb7b-dfc01e1e4696"
+      ]
+    },
+    {
+      "id": "d204cb6f-11a2-408c-83c9-08e60777b0e4",
+      "path": "gametheory/mecanismes/appariement-stable/algorithme-gale-shapley",
+      "decimal_path": "19.5.2",
+      "depth": 2,
+      "label_fr": "Acceptation différée de Gale-Shapley",
+      "label_en": "Gale-Shapley deferred acceptance",
+      "definition_fr": "Les propositions se poursuivent jusqu'à ce qu'aucun proposant libre ne puisse avancer ; les personnes sollicitées gardent leur meilleure proposition courante et rejettent les autres. Chaque proposant formule au plus n propositions, soit au plus n² pour deux populations de taille n.",
+      "definition_en": "Proposals continue until no free proposer can advance; each recipient keeps their best current proposal and rejects the others. Each proposer makes at most n proposals, hence at most n² for two populations of size n.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "f6b28bc3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "1211d6d3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "2afacd57"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "7516a0a5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "8f4ec424-6358-42a8-a124-c8974193e641"
+      ]
+    },
+    {
+      "id": "2a3b3079-cc7b-42ed-bfec-023bb952f088",
+      "path": "gametheory/mecanismes/appariement-stable/optimalite-proposants",
+      "decimal_path": "19.5.3",
+      "depth": 2,
+      "label_fr": "Optimalité du couplage côté proposants",
+      "label_en": "Proposer-side optimality of the matching",
+      "definition_fr": "Dans le couplage stable produit par l'acceptation différée, chaque proposant reçoit la meilleure partenaire qu'il pourrait obtenir dans un quelconque couplage stable ; cette propriété est vérifiée par énumération des couplages stables du profil étudié.",
+      "definition_en": "In the stable matching produced by deferred acceptance, every proposer receives the best partner they could obtain in any stable matching; the property is checked by enumerating the stable matchings of the studied profile.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "1e182ddb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "826cd20e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "d204cb6f-11a2-408c-83c9-08e60777b0e4",
+        "8f4ec424-6358-42a8-a124-c8974193e641"
+      ]
+    },
+    {
+      "id": "d69527fe-fc32-461f-ade4-a85bf05aec1e",
+      "path": "gametheory/mecanismes/appariement-stable/treillis-couplages-stables",
+      "decimal_path": "19.5.4",
+      "depth": 2,
+      "label_fr": "Treillis des couplages stables",
+      "label_en": "Lattice of stable matchings",
+      "definition_fr": "Les couplages stables forment un treillis distributif ; l'acceptation différée choisit son maximum du côté proposant et son minimum du côté receveur.",
+      "definition_en": "Stable matchings form a distributive lattice; deferred acceptance selects its maximum on the proposing side and minimum on the receiving side.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+          "cell_id": "92235600"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+          "cell_id": "6526e716"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+          "cell_id": "cell-017"
+        }
+      ],
+      "prerequisites": [
+        "d3b8c83b-bbe9-4329-bb7b-dfc01e1e4696",
+        "d204cb6f-11a2-408c-83c9-08e60777b0e4"
       ]
     },
     {
@@ -4679,6 +4876,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb",
           "cell_id": "a20d2717"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "c934b4d4"
         }
       ],
       "prerequisites": [
@@ -4761,6 +4962,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb",
           "cell_id": "c0d1e2f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "cd359e3e"
         },
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb",
@@ -4932,6 +5137,18 @@
           "cell_id": "interp-985a0aaa"
         },
         {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "ecd14a22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-s2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
           "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb",
           "cell_id": "fb37a186"
         },
@@ -5016,6 +5233,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb",
           "cell_id": "interp-b2bd2172"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "94198d44"
         }
       ],
       "prerequisites": [
@@ -5131,6 +5352,222 @@
         "af96a9f0-fe0c-4a8a-a164-5453fcd4c44c",
         "5759d507-40b1-4871-a7d9-b90a493f48d5",
         "d9252dbf-6cb0-4b8b-8ff0-aab8d288b203"
+      ]
+    },
+    {
+      "id": "f7af4fa5-358a-4a7d-959f-2e4fbdcfdad0",
+      "path": "gametheory/choix-social/regle-de-vote-resolue",
+      "decimal_path": "23.16",
+      "depth": 1,
+      "label_fr": "Règle de vote résolue",
+      "label_en": "Resolute voting rule",
+      "definition_fr": "Une règle de vote associe à chaque profil de préférences un ensemble de gagnants ; elle est résolue lorsque cet ensemble contient toujours exactement une alternative.",
+      "definition_en": "A voting rule maps each preference profile to a set of winners; it is resolute when that set always contains exactly one alternative.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "4421dcd3"
+        }
+      ],
+      "prerequisites": [
+        "a5484b3c-a1f3-4ff0-aaf3-d7c8f9adc5ef"
+      ]
+    },
+    {
+      "id": "24217f9a-aa82-4a4e-a454-73b46834650b",
+      "path": "gametheory/choix-social/consistance-condorcet",
+      "decimal_path": "23.17",
+      "depth": 1,
+      "label_fr": "Consistance de Condorcet",
+      "label_en": "Condorcet consistency",
+      "definition_fr": "Une règle est consistante avec le critère de Condorcet si elle élit tout vainqueur de Condorcet lorsqu'il existe ; cette propriété est ici formalisée pour une règle de vote à partir des marges majoritaires.",
+      "definition_en": "A rule is Condorcet-consistent if it elects any Condorcet winner whenever one exists; here this property is formalized for a voting rule using majority margins.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "cd359e3e"
+        }
+      ],
+      "prerequisites": [
+        "9da475bf-35df-4206-8586-2c1059a8482a",
+        "f7af4fa5-358a-4a7d-959f-2e4fbdcfdad0"
+      ]
+    },
+    {
+      "id": "f4fd14b5-86e9-482d-8999-f8e9f0df330d",
+      "path": "gametheory/choix-social/split-cycle",
+      "decimal_path": "23.18",
+      "depth": 1,
+      "label_fr": "Défaite Split Cycle",
+      "label_en": "Split Cycle defeat",
+      "definition_fr": "Dans la formalisation simplifiée aux cycles de longueur trois, une alternative défait une autre selon Split Cycle lorsque sa marge majoritaire résiste aux cycles qui les relient ; la règle détermine ensuite les gagnants sans défaite entrante.",
+      "definition_en": "In the formalization simplified to three-cycles, one alternative defeats another under Split Cycle when its majority margin withstands the cycles connecting them; the rule then selects winners with no incoming defeat.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+          "cell_id": "214ce2f4"
+        }
+      ],
+      "prerequisites": [
+        "9da475bf-35df-4206-8586-2c1059a8482a"
+      ]
+    },
+    {
+      "id": "e47070b5-cbfb-456a-94f0-02c0a79bd47f",
+      "path": "gametheory/choix-social/non-participation",
+      "decimal_path": "23.19",
+      "depth": 1,
+      "label_fr": "Critère de participation et paradoxe de non-participation",
+      "label_en": "Participation criterion and no-show paradox",
+      "definition_fr": "Le critère de participation exige qu'un électeur qui rejoint un profil en plaçant le vainqueur en tête ne puisse pas faire élire une alternative qu'il préfère moins ; le paradoxe survient lorsque sa participation produit précisément cette dégradation.",
+      "definition_en": "The participation criterion requires that a voter joining a profile with the winner ranked first cannot cause the election of a less-preferred alternative; the paradox occurs when participation produces exactly that deterioration.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "fa5a8cb7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-rules"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-002"
+        }
+      ],
+      "prerequisites": [
+        "a5484b3c-a1f3-4ff0-aaf3-d7c8f9adc5ef"
+      ]
+    },
+    {
+      "id": "606fac02-4031-429f-a5ed-3618eafb8127",
+      "path": "gametheory/choix-social/vote-instantane",
+      "decimal_path": "23.20",
+      "depth": 1,
+      "label_fr": "Vote à élimination instantanée (IRV)",
+      "label_en": "Instant-runoff voting (IRV)",
+      "definition_fr": "Règle à tours successifs qui élimine le candidat le moins bien placé en tête des bulletins, transfère ses bulletins au choix restant suivant et s'arrête dès qu'un candidat obtient la majorité requise.",
+      "definition_en": "A multi-round rule that eliminates the candidate ranked first on the fewest ballots, transfers those ballots to the next remaining choice, and stops when a candidate reaches the required majority.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "8ff485a1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-rules"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-002"
+        }
+      ],
+      "prerequisites": [
+        "a28e6209-53e1-4f37-9b7d-1e8e5895fd9e"
+      ]
+    },
+    {
+      "id": "49378631-123b-4e0f-9768-3a1551f5b4a2",
+      "path": "gametheory/choix-social/immunite-borda-non-participation",
+      "decimal_path": "23.21",
+      "depth": 1,
+      "label_fr": "Immunité de Borda au paradoxe de non-participation",
+      "label_en": "Borda immunity to the no-show paradox",
+      "definition_fr": "À Borda, l'électeur qui classe un candidat en tête lui apporte le maximum de points ; l'argument de monotonie, complété par une recherche exhaustive sur l'espace borné étudié, ne trouve aucun profil où sa participation le lèse.",
+      "definition_en": "Under Borda, a voter ranking a candidate first gives that candidate the maximum points; a monotonicity argument, supplemented by exhaustive search over the bounded space studied, finds no profile where participation harms the voter.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "ecd14a22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "b51f3449"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-s2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-search"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "e47070b5-cbfb-456a-94f0-02c0a79bd47f",
+        "a28e6209-53e1-4f37-9b7d-1e8e5895fd9e"
+      ]
+    },
+    {
+      "id": "2949ecd5-27a2-4b8c-a06e-252f5b607292",
+      "path": "gametheory/choix-social/center-squeeze",
+      "decimal_path": "23.22",
+      "depth": 1,
+      "label_fr": "Effet de centre écrasé",
+      "label_en": "Center-squeeze effect",
+      "definition_fr": "Dans une règle à élimination, l'arrivée d'un électeur central peut modifier les éliminations successives et faire perdre le candidat central, illustrant le paradoxe de non-participation.",
+      "definition_en": "Under an elimination rule, adding a centrist voter can change the successive eliminations and cause the centrist candidate to lose, illustrating the no-show paradox.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "e873a377"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "06b128bc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-mech"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "e47070b5-cbfb-456a-94f0-02c0a79bd47f",
+        "606fac02-4031-429f-a5ed-3618eafb8127"
+      ]
+    },
+    {
+      "id": "285055f4-8153-49f3-9db4-96ca5a5772e5",
+      "path": "gametheory/choix-social/theoreme-moulin-participation",
+      "decimal_path": "23.23",
+      "depth": 1,
+      "label_fr": "Résultat de Moulin sur Condorcet et participation",
+      "label_en": "Moulin result on Condorcet and participation",
+      "definition_fr": "Le résultat de Moulin (1988) énonce qu'une règle complète qui élit toujours un vainqueur de Condorcet lorsqu'il existe viole nécessairement le critère de participation ; l'énoncé est présenté dans le carnet, sans preuve exécutée dans cette cellule.",
+      "definition_en": "Moulin's result (1988) states that a complete rule that always elects a Condorcet winner when one exists necessarily violates the participation criterion; the notebook presents the statement without an executed proof in this cell.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+          "cell_id": "243744cf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+          "cell_id": "cs01c-moulin"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+          "cell_id": "cell-010"
+        }
+      ],
+      "prerequisites": [
+        "24217f9a-aa82-4a4e-a454-73b46834650b",
+        "e47070b5-cbfb-456a-94f0-02c0a79bd47f"
       ]
     },
     {

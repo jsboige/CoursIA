@@ -20,7 +20,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| — | [Control-Refusal-Direction](Control-Refusal-Direction.ipynb) | Sur un transformeur témoin de 2 blocs (70 809 paramètres) entraîné dans le carnet : direction du refus par différence de moyennes (d-prime intra-classe 27.45), ablation directionnelle brute vs centrée avec son contrôle à direction aléatoire, dose-réponse de steering signé sur 9 valeurs (soustraire = jailbreak, ajouter = refus des requêtes bénignes), finetuning shallow à 10 exemples contradictoires qui effondre le refus tandis que la représentation survit (cosiné 0.837), tableau forget/retain des 5 interventions et simulation du biais d'évaluation awareness. Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
+| — | [Control-Refusal-Direction-Python](Control-Refusal-Direction-Python.ipynb) | Sur un transformeur témoin de 2 blocs (70 809 paramètres) entraîné dans le carnet : direction du refus par différence de moyennes (d-prime intra-classe 27.45), ablation directionnelle brute vs centrée avec son contrôle à direction aléatoire, dose-réponse de steering signé sur 9 valeurs (soustraire = jailbreak, ajouter = refus des requêtes bénignes), finetuning shallow à 10 exemples contradictoires qui effondre le refus tandis que la représentation survit (cosiné 0.837), tableau forget/retain des 5 interventions et simulation du biais d'évaluation awareness. Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
 
 ## Approfondissements (Découverte)
 

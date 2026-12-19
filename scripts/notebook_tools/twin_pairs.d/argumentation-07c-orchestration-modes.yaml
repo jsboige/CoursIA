@@ -4,4 +4,5 @@
   csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb
   parity_level: semantic
   known_differences:
+    - "Reancrage #20844 tranche 3 : face Python, cellule d'en-tete reecrite (retrait de « , EPIC #4960 ») ; l'issue EPITA #1735 (amont) et le mandat Triple Distillation restent en provenance ; la face C# est inchangee."
     - "Port C# BCL des calculs sur les 14 observations historiques ; aucun nouveau run fournisseur. conversation_real reste non mesuré."

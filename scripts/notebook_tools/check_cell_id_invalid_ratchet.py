@@ -35,20 +35,48 @@ def invalid_count(text: str) -> int | None:
     return count
 
 
-def changed_notebooks(base: str) -> list[str]:
+def changed_notebook_pairs(base: str) -> list[tuple[str, str]]:
+    """Rend (chemin dans la base, chemin dans HEAD) pour chaque carnet modifié.
+
+    Un carnet renommé (statut `R`) se compare au blob de son ANCIEN chemin.
+    Lire la base sous le nouveau chemin ne trouvait rien : la base valait 0,
+    et un carnet antérieur à nbformat 4.5, renommé sans retouche, rendait `0 -> None`,
+    lu comme un retour au format ancien (#31970 : six carnets QC Python
+    renommés au canon, aucun id touché). Une copie (`C`) reste un carnet
+    neuf : la source existe toujours, ses défauts s'ajoutent au dépôt.
+    """
     # `-c core.quotePath=false` : sans ce drapeau, git cite les chemins non
     # ASCII et le chemin cite n'existe pas sur le disque -- la lecture du
     # carnet levait `Invalid argument` et l'organe rendait exit 2 « mesure
     # impossible » au lieu de mesurer (#28632). Precedent dans le depot :
-    # `check_notebook_navlinks.py`, `check_notebook_nav_chain.py`.
+    # `check_notebook_navlinks.py`, `check_notebook_nav_chain.py`. `-z`
+    # rend les chemins bruts séparés par NUL ; le drapeau reste par symétrie.
     result = subprocess.run(
         ["git", "-c", "core.quotePath=false",
-         "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD", "--", "*.ipynb"],
+         "diff", "--name-status", "-z", "-M", "--diff-filter=ACMR",
+         f"{base}...HEAD", "--", "*.ipynb"],
         capture_output=True, text=True, encoding="utf-8",
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip())
-    return result.stdout.splitlines()
+    fields = result.stdout.split("\0")
+    pairs: list[tuple[str, str]] = []
+    i = 0
+    while i < len(fields) and fields[i]:
+        status = fields[i]
+        if status[:1] in ("R", "C"):
+            old, new = fields[i + 1], fields[i + 2]
+            pairs.append((old if status[:1] == "R" else new, new))
+            i += 3
+        else:
+            pairs.append((fields[i + 1], fields[i + 1]))
+            i += 2
+    return pairs
+
+
+def changed_notebooks(base: str) -> list[str]:
+    """Chemins dans HEAD des carnets modifiés depuis `base`."""
+    return [head for _, head in changed_notebook_pairs(base)]
 
 
 def compare(base_count: int | None, head_count: int | None) -> bool:
@@ -65,18 +93,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("base", help="ref de base de la PR, par exemple origin/main")
     args = parser.parse_args(argv)
     try:
-        paths = changed_notebooks(args.base)
+        pairs = changed_notebook_pairs(args.base)
+        paths = [head for _, head in pairs]
         failures = []
         print("Ratchet des ids de cellules (comptes par carnet)")
-        for path in paths:
+        for base_path, path in pairs:
             base_blob = subprocess.run(
-                ["git", "show", f"{args.base}:{path}"], capture_output=True,
+                ["git", "show", f"{args.base}:{base_path}"], capture_output=True,
                 text=True, encoding="utf-8",
             )
             base_count = invalid_count(base_blob.stdout) if base_blob.returncode == 0 else 0
             head_count = invalid_count(Path(path).read_text(encoding="utf-8"))
             state = "OK" if compare(base_count, head_count) else "ÉCHEC"
-            print(f"{state} {path}: {base_count} -> {head_count}")
+            origin = f" (renommé depuis {base_path})" if base_path != path else ""
+            print(f"{state} {path}{origin}: {base_count} -> {head_count}")
             if not compare(base_count, head_count):
                 failures.append(path)
         if failures:

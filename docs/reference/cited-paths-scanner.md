@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-15
 
 # Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
 
@@ -103,7 +103,41 @@ l'organe, elle n'est pas annoncée à l'avance.
 | `slides/` | 8 |
 
 Le reliquat n'est pas homogène ; un échantillon lu à la main montre au moins
-trois classes que T4 devra trier :
+trois classes. T4-b (tranche de #26793) les a triées, classe par classe :
+
+- **exemple illustratif** — `.claude/agents/notebook-validator.md:48` cite un
+  gabarit, pas un carnet :
+
+  ```text
+  MyIA.AI.Notebooks/ML/notebook.ipynb
+  ```
+
+  → famille nommée **`gabarit-illustratif`** : la tige du nom de base
+  (`notebook`, `foo`, `new_topic`, …) appartient à un ensemble de gabarits ;
+  « corriger » fabriquerait une citation.
+- **fichier local non versionné** — un chemin propre à une machine, donc pas
+  vérifiable en CI :
+
+  ```text
+  .claude/local/arbitrations-user.md
+  ```
+
+  → famille nommée **`local-non-versionne`** : liste nommée, pas regexp —
+  chaque entrée est une règle gitignore mesurée (`.claude/local/`,
+  `.claude/settings.local.json`).
+- **chemin relatif au répertoire d'exécution d'un dépôt tiers** — les
+  documents de `docs/transients/` issus de la campagne `inventaire externe
+  #18220` citent des chemins relatifs au répertoire d'exécution du dépôt
+  externe ; ils ne peuvent pas résoudre contre notre arbre, et les « corriger »
+  fabriquerait une citation vers chez nous :
+
+  → famille nommée **`inventaire-externe`** : le document porte en en-tête
+  (12 premières lignes) le marqueur `inventaire externe #<campagne>` +
+  `Source :` ; c'est la déclaration, pas une mention dans le corps, qui ouvre
+  la famille.
+
+La troisième classe du reliquat — **déplacement de fichier** — reste à traiter
+par correction, pas par exclusion ; elle reste dans la baseline :
 
 - **déplacement de fichier** — `.claude/rules/anti-regression.md:23` cite un
   document qui a changé d'emplacement :
@@ -113,29 +147,18 @@ trois classes que T4 devra trier :
   ```
 
   c'est une citation **morte**, invisible pour l'organe des liens puisqu'elle
-  n'est pas un lien ;
-- **exemple illustratif** — `.claude/agents/notebook-validator.md:48` cite un
-  gabarit, pas un carnet :
-
-  ```text
-  MyIA.AI.Notebooks/ML/notebook.ipynb
-  ```
-
-- **fichier local non versionné** — un chemin propre à une machine, donc pas
-  vérifiable en CI :
-
-  ```text
-  .claude/local/arbitrations-user.md
-  ```
-
-T4 décidera, classe par classe, de la correction ou de l'exclusion nommée.
+  n'est pas un lien.
 
 ## La baseline et le contrôle positif qui mord
 
-- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les 451 jetons
-  connus. L'organe sort en **1** sur un jeton **nouveau** hors baseline, en **0**
-  sinon. La baseline est donc le « contrat de non-régression » de l'organe, et
-  elle se rétrécit à mesure que T4 traite le reliquat.
+- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les 416 jetons
+  connus (465 avant T4-b : les trois familles d'exclusion nommées en absorbent
+  49 ; les 5 carnets de recherche renommés cités par
+  `docs/reference/pyodide-eligibilite.md` restent dans la baseline, leur
+  correction étant hors du périmètre de T4-b). L'organe sort en **1** sur un
+  jeton **nouveau** hors baseline, en **0** sinon. La baseline est donc le
+  « contrat de non-régression » de l'organe, et elle se rétrécit à mesure que
+  T4 traite le reliquat.
 - **Contrôle positif** : `--expect-broken N` sort en **0 si et seulement si** le
   nombre de jetons non résolus vaut exactement `N` **et** qu'aucun jeton
   **nouveau** n'est apparu hors baseline. Le cardinal seul n'est pas une preuve :
@@ -166,9 +189,9 @@ détection a été désactivée à tour de rôle, et le témoin doit tomber.
 # verdict complet (rc 1 si un jeton nouveau hors baseline)
 python scripts/ci/check_cited_paths.py
 
-# contrôle positif : rc 0 si et seulement si 451 jetons non résolus
+# contrôle positif : rc 0 si et seulement si 416 jetons non résolus
 # ET aucun jeton nouveau hors baseline
-python scripts/ci/check_cited_paths.py --expect-broken 451
+python scripts/ci/check_cited_paths.py --expect-broken 416
 
 # rc 2 : l'instrument n'a rien mesuré (racine illisible, dépôt sans fichier)
 python scripts/ci/check_cited_paths.py --repo-root <racine sans depot>
@@ -185,9 +208,11 @@ Durée mesurée : **~57 s** (scan complet de l'arbre suivi par git, hors baselin
 ## Limites déclarées
 
 - **L'organe n'est pas câblé en CI.** Un garde bloquant est une obligation
-  nouvelle, soumise à la gouvernance de CLAUDE.md §A ; le câblage vient avec T4,
-  quand le reliquat traité permet un garde vert. En attendant, l'organe se lance
-  à la main et son verdict est celui qu'on announce.
+  nouvelle, soumise à la gouvernance de CLAUDE.md §A. La **condition** d'un
+  garde vert est tenue depuis T4-b (`--expect-broken 416` vert, famille
+  d'exclusion nommée par classe), mais le câblage lui-même — le workflow et sa
+  PR — reste une tranche distincte. En attendant, l'organe se lance à la main
+  et son verdict est celui qu'on annonce.
 - **Les extensions sont fermées** : une citation vers un fichier sans
   extension connue n'est pas un jeton.
 - **Les docstrings Python sont lues**, comme les commentaires `#` : le lexique

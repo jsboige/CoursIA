@@ -1,5 +1,7 @@
 # Recette de migration Lean — de 4.32/4.33 vers **4.35.0**
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Date de rédaction :** 2026-11-20 · **Lane :** `myia-ai-01:CoursIA-2` · **EPIC :** [#27478](https://github.com/jsboige/CoursIA/issues/27478), Jalon 0
 **Statut :** recette **vivante** — chaque jalon ajoute les pièges réellement rencontrés, pas des généralités.
 

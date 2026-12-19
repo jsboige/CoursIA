@@ -14,7 +14,7 @@ Le protocole d'annotation multi-annotateurs produit un corpus dont **l'accord in
 
 | # | Notebook | Rôle | Statut |
 |---|---|---|---|
-| 01 | [01_humor_intro.ipynb](01_humor_intro.ipynb) | Terrain : détection binaire contre typologie mécanique ; le problème ColBERT posé sur exemples étiquetés ; exercices (binaire vs forme, compter les formes, choisir le pilote) | livré |
+| 01 | [Humor-01-humor-intro-Python.ipynb](Humor-01-humor-intro-Python.ipynb) | Terrain : détection binaire contre typologie mécanique ; le problème ColBERT posé sur exemples étiquetés ; exercices (binaire vs forme, compter les formes, choisir le pilote) | livré |
 | 02 | `02_humor_datasets_landscape.ipynb` | Paysage en accès réel : ColBERT Humor retenu, HAHA 2021 en évaluation externe, Jester en source d'intensité ; re-vérification des licences au geste ; écart EN/FR chiffré | à venir |
 | 03 | `03_typology_articulation.ipynb` | Les deux couches typologiques : table de correspondance feuille Argumentum → forme dominante, axe polarité croisé | à venir |
 | 04 | `04_controlled_corpus_pairs.ipynb` | Corpus contrôlé et paires minimales du banc 18c — lecture de l'API `humor_pairs` actuelle, bascule vers `humour_banc.organ` à la livraison T7' ([#20316](https://github.com/jsboige/CoursIA/issues/20316)) | à venir |

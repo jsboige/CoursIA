@@ -62,7 +62,7 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/GameTheory"
     },
     {
@@ -102,32 +102,32 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Template.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-90-Notebook-Template-Python.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-kernel-AutoInteractive.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-12-AutoInteractive-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
     },
     {
@@ -137,12 +137,12 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb",
+      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb",
       "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb",
+      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb",
       "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat"
     },
     {
@@ -162,22 +162,22 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Dataset-Workflow.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb",
       "series": "MyIA.AI.Notebooks/QuantConnect/Python"
     },
     {
@@ -272,18 +272,18 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-output-Python.ipynb",
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13-Discover-TPR-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     }
   ],
   "wrapped": [

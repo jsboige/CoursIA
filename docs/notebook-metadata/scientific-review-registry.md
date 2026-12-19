@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
@@ -626,7 +626,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb
+- notebook_path: GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb
   confidence: research
   reviewed_code_sha: 84dbbee96c234cd6872de20c3632bf546b9b4acfa8c19ecbe3e0c4646402e8c2
   review_date: "2026-09-21"

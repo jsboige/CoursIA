@@ -1,0 +1,18 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA
+python_sha: 46d060b5a4d904a5eeedc28f6080230752348b2a
+csharp_sha: 65523fb273a9f340e899d5b0d8ef17db370a9cc3
+content_python_sha: e9e302f485db4f1af1ee411ac141aabff2c9281f6724f763d9941f6ecea7e88a
+content_csharp_sha: e47e183d8b7474cfe69c3d3ba1cd8a6c137d77cd3d78e4699e3ead87c088b7a9
+reason: 'Scellement final du capstone Python (PR #31822, etape 3 de #29163), pris
+  sur l''arbre de fusion apres integration de main (#31852, frappe des identifiants
+  stables des carnets Search). Le carnet passe de 95 a 58 cellules : les sections
+  12 (AG contre solveurs exacts), 13 (pont finance) et 14 (bras LLM) sont ventilees
+  vers les carnets freres 05d et 05e deja livres ; le carnet reduit a ete re-execute
+  en entier (21 cellules de code, 0 erreur, blob execute 1f450135d73b6647784f33ac812affd19b835f66).
+  Depuis cette execution, seules des cellules markdown ont change (squelette Enonce
+  des trois exercices, Indices en gras) : les 21 cellules de code et leurs sorties
+  sont byte-a-byte identiques au blob execute, aucune re-execution due (regle C.2).
+  Cote C# : la frappe de l''identifiant stable de #31852 est la seule difference depuis
+  l''attestation 0068 ; le fond du jumeau n''a pas change.'
+audit_kind: manual

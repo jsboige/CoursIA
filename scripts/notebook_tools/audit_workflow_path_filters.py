@@ -114,6 +114,14 @@ EXEMPT_DOCUMENTED: dict[str, str] = {
     # celle ou le gel doit etre vu. Le job est declenche par
     # `pull_request` SANS filtre, et l'exemption est la decision ecrite.
     "mirror-state-pr-advisory.yml": "#26459/#26465",
+    # advisory de l'IDENTITE D'OUVERTURE des PR (#31403) : le verdict porte
+    # sur l'AUTEUR de la PR et sur le tag `Grain:` de son CORPS -- ni l'un ni
+    # l'autre n'est un chemin. Un filtre `paths:` rendrait la garde aveugle
+    # sur exactement les PRs ou l'ecart se produit : une PR qui ne touche
+    # aucun fichier de workflow (un carnet, un document) et dont le tag
+    # designe une autre lane que l'auteur. L'exemption est la decision
+    # ecrite.
+    "lane-pr-identity-advisory.yml": "#31403",
 }
 
 

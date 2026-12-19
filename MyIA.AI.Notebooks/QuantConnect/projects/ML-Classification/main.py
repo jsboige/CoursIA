@@ -13,7 +13,7 @@ class MLClassificationAlgorithm(QCAlgorithm):
     (RandomForest) charge depuis ObjectStore.
 
     Workflow:
-    1. Entrainer le modele dans research_classification.ipynb
+    1. Entrainer le modele dans QC-Py-Research-01-Classification-Python.ipynb
     2. Sauvegarder dans ObjectStore via qb.object_store.save_bytes()
     3. Charger dans cet algorithme et utiliser pour les predictions
 
@@ -244,4 +244,4 @@ class MLClassificationAlgorithm(QCAlgorithm):
         if self.model is not None:
             self.Log("Algorithme termine avec succes")
         else:
-            self.Log("ERREUR: Modele non charge - executer research_classification.ipynb")
+            self.Log("ERREUR: Modele non charge - executer QC-Py-Research-01-Classification-Python.ipynb")

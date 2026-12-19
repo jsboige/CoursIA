@@ -3,9 +3,12 @@
 
 **Pourquoi.** La suite partagee du job CPU tient 28 986 items et 31 min de
 mediane (`Run tests`) pour 44 min de plafond : 35 % des jobs du mur sont
-annules. Le decoupage en deux jambes est le levier de la **croissance** de la
+annules. Le decoupage en jambes est le levier de la **croissance** de la
 suite (26 min le 29/11, 30 min 43 s le 03/12) ; le levier du mur de setup
-(cache pip) est traite par la PR #30027.
+(cache pip) est traite par la PR #30027. Le nombre de jambes est une
+**decision de configuration**, pas une constante du module : la CI en
+declare trois depuis le 13/12/2026 (arbitrage du coordinateur, #29389), et le
+module separe n'importe quel nombre.
 
 **Deux roles dans un seul module.**
 
@@ -30,12 +33,12 @@ La liste des suites collectees doit rester LITERALEMENT dans le workflow :
 c'est la source unique de `scripts/ci/guard_test_root.py` (#18888) et de
 `scripts/ci/changed_scripts_tests.py` (organe de portee #22468). Un plugin
 laisse cette liste intacte -- le gate anti-recidive et l'organe de portee
-continuent de lire la meme declaration, et les deux jambes se completent
-exactement (union des deux = la liste entiere).
+continuent de lire la meme declaration, et les jambes se completent
+exactement (union des jambes = la liste entiere).
 
 Usage CLI :
-    python scripts/ci/shard_pytest_paths.py --total 2
-    python scripts/ci/shard_pytest_paths.py --total 2 --out-dir .tmp/shards
+    python scripts/ci/shard_pytest_paths.py --total 3
+    python scripts/ci/shard_pytest_paths.py --total 3 --out-dir .tmp/shards
 """
 
 from __future__ import annotations
@@ -52,6 +55,11 @@ from pathlib import Path
 #: Variables d'environnement lues par le plugin. Absentes -> plugin inerte.
 ENV_INDEX = "SHARD_INDEX"
 ENV_TOTAL = "SHARD_TOTAL"
+
+#: Nombre de jambes par defaut du rapport CLI. Doit refléter la declaration
+#: de la CI (matrice `shard:` et `SHARD_TOTAL` du workflow) : le test
+#: `scripts/ci/tests/test_shard_pytest_paths.py` verrouille cette coherence.
+DEFAULT_TOTAL = 3
 
 #: Motifs de fichier de test de pytest (valeurs par defaut de `python_files`).
 TEST_PATTERNS = ("test_*.py", "*_test.py")
@@ -291,7 +299,9 @@ def _default_roots(repo_root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--total", type=int, default=2, help="Nombre de jambes")
+    parser.add_argument(
+        "--total", type=int, default=DEFAULT_TOTAL, help="Nombre de jambes"
+    )
     parser.add_argument(
         "--roots",
         default="",

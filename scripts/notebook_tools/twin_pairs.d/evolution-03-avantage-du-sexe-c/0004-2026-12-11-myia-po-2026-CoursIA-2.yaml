@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: fc87d8851f73cf1777b28c1e7ed9810dc46a3f7d
+csharp_sha: acf0debff4f8af34b5ce55309fcae82416bc2c7a
+content_python_sha: 9548964cca82e69e2203deb7570a68425e8e06db5ba6b3fea2e47c094d889d68
+content_csharp_sha: fe6dc5b05167c372efb9f2d10a59a51f6573df1ab8fc41b1c1348f311f2c6d7e
+reason: Réattestation manuelle après lecture du notebook Python et du jumeau C#, exécution
+  intégrale .net-csharp (10/10, zéro échec) sur copie temporaire, et contrôle de parité
+  OK. Les blobs d attestation précédents étaient antérieurs au lien de variante et
+  à l ID stable Python ajoutés sur cette branche ; les empreintes de contenu sont
+  restées identiques.
+audit_kind: manual

@@ -689,6 +689,440 @@ def test_l_organe_nome_les_trous_par_numero():
 
 
 # ---------------------------------------------------------------------------
+# La PORTE PILE : la DECISION de la pile, sans la mesure.
+# ---------------------------------------------------------------------------
+
+
+def _entree_pile(
+    number: int,
+    commits: list[str],
+    subjects: dict[str, str] | None = None,
+    *,
+    author_ref: str = "",
+    head_name: str = "",
+    base_name: str = "",
+    mergeable: str = "",
+) -> apq.StackEntry:
+    """Une entree d'index pile, construite hors enumeration."""
+    return apq.StackEntry(
+        number=number,
+        ref=f"refs/remotes/prh/{number}",
+        commits=list(commits),
+        subjects=dict(
+            subjects
+            if subjects is not None
+            else {sha: f"sujet {sha}" for sha in commits}
+        ),
+        author_ref=author_ref or f"sha-{number}",
+        head_name=head_name,
+        base_name=base_name,
+        mergeable=mergeable,
+    )
+
+
+def _mesures_pile(
+    patch_ids: dict[str, str] | None = None,
+    ancetres: set[tuple[str, str]] | None = None,
+) -> apq.StackMeasures:
+    """Des MESURES factices : le module ne lit ni git ni le reseau."""
+    patch_ids = patch_ids or {}
+    ancetres = ancetres or set()
+
+    def patch_id(sha: str) -> str | None:
+        return patch_ids.get(sha)
+
+    def is_ancestor(ancestor: str, descendant: str) -> bool:
+        return (ancestor, descendant) in ancetres
+
+    return apq.StackMeasures(patch_id=patch_id, is_ancestor=is_ancestor)
+
+
+def test_l_enumeration_lit_les_quatre_champs():
+    """L'enumeration rend le numero, la tete, la base et le noeud."""
+    enumeration = apq.parse_open_pr_enumeration(['[7, "tete-7", "main", "NOEUD-7"]'])
+    assert enumeration.numbers == [7]
+    assert enumeration.names == {7: ("tete-7", "main")}
+    assert enumeration.node_ids == {7: "NOEUD-7"}
+    assert enumeration.incidents == []
+
+
+def test_l_enumeration_degrade_une_ligne_courte():
+    """Une ligne courte degrade en noms vides : l'exemption reste inerte."""
+    enumeration = apq.parse_open_pr_enumeration(["[8]"])
+    assert enumeration.numbers == [8]
+    assert enumeration.names == {8: ("", "")}
+    assert enumeration.node_ids == {8: ""}
+    assert enumeration.incidents == []
+
+
+def test_l_enumeration_ignore_une_ligne_malformee():
+    """Une ligne bruitee sort de la passe, l'incident se DIT."""
+    enumeration = apq.parse_open_pr_enumeration(["pas du json", '[9, "t", "b"]'])
+    assert enumeration.numbers == [9]
+    assert len(enumeration.incidents) == 1
+    assert "ligne d'enumeration ignoree" in enumeration.incidents[0]
+
+
+def test_l_enumeration_ignore_une_ligne_non_numerique():
+    """Un numero illisible ne fabrique pas de PR."""
+    enumeration = apq.parse_open_pr_enumeration(['["abc"]'])
+    assert enumeration.numbers == []
+    assert len(enumeration.incidents) == 1
+
+
+def test_une_enumeration_vide_ne_donne_rien():
+    """Une enumeration vide ne donne ni PR ni incident."""
+    enumeration = apq.parse_open_pr_enumeration([])
+    assert enumeration.numbers == []
+    assert enumeration.names == {}
+    assert enumeration.node_ids == {}
+    assert enumeration.incidents == []
+
+
+def test_les_collisions_de_tete_sont_nommees():
+    """Deux entrees de meme tete rendent un incident nomme."""
+    index = {
+        1: _entree_pile(1, ["a"], head_name="tete"),
+        2: _entree_pile(2, ["b"], head_name="tete"),
+    }
+    collisions = apq.detect_head_collisions(index)
+    assert collisions == [
+        "head_name 'tete' porte par #1 et #2 : collision dans les remontees "
+        "de pile, le gagnant depend de l'ordre de l'index"
+    ]
+
+
+def test_pas_de_collision_sans_tete_repetee():
+    """Des tetes distinctes ne rendent aucun incident."""
+    index = {
+        1: _entree_pile(1, ["a"], head_name="tete-1"),
+        2: _entree_pile(2, ["b"], head_name="tete-2"),
+    }
+    assert apq.detect_head_collisions(index) == []
+
+
+def test_une_tete_vide_ne_compte_pas():
+    """Une entree sans nom de tete n'entre pas dans le compte."""
+    index = {1: _entree_pile(1, ["a"]), 2: _entree_pile(2, ["b"])}
+    assert apq.detect_head_collisions(index) == []
+
+
+def test_un_sujet_de_fusion_est_du_bruit():
+    """Un sujet de fusion ne prouve rien."""
+    assert apq.is_stack_noise("Merge branch 'x'") is True
+
+
+def test_un_sujet_de_redeclenchement_est_du_bruit():
+    """Les sujets de re-declenchement sont du bruit, eux aussi."""
+    assert apq.is_stack_noise("empty commit") is True
+    assert apq.is_stack_noise("regenerer le plan") is True
+    assert apq.is_stack_noise("render-list") is True
+
+
+def test_un_sujet_normal_n_est_pas_du_bruit():
+    """Un sujet de travail compte."""
+    assert apq.is_stack_noise("Fix: validation du dossier") is False
+
+
+def test_les_sujets_d_une_entree_sont_dedoublonnes():
+    """Deux commits de meme sujet rendent UN sujet."""
+    entry = apq.StackEntry(1, "ref", ["a", "b"], {"a": "sujet", "b": "sujet"})
+    assert apq.subjects_of(entry) == {"sujet"}
+
+
+def test_la_corroboration_exige_le_meme_patch_id():
+    """Le contenu corrobore le sujet partage."""
+    mine = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b"], {"b": "sujet"})
+    mesures = _mesures_pile({"a": "pid-1", "b": "pid-1"})
+    assert apq.subjects_corroborated(
+        mine, other, {"sujet"}, measures=mesures
+    ) is True
+
+
+def test_la_corroboration_echoue_sur_un_patch_id_different():
+    """Meme sujet, contenu different : la parente n'est pas prouvee."""
+    mine = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b"], {"b": "sujet"})
+    mesures = _mesures_pile({"a": "pid-1", "b": "pid-2"})
+    assert apq.subjects_corroborated(
+        mine, other, {"sujet"}, measures=mesures
+    ) is False
+
+
+def test_la_corroboration_echoue_sur_une_mesure_impossible():
+    """Une mesure impossible ne corrobore jamais."""
+    mine = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b"], {"b": "sujet"})
+    mesures = _mesures_pile({"b": "pid-1"})
+    assert apq.subjects_corroborated(
+        mine, other, {"sujet"}, measures=mesures
+    ) is False
+
+
+def test_la_corroboration_ignore_un_sujet_non_partage():
+    """Un sujet non partage ne corrobore rien."""
+    mine = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b"], {"b": "sujet"})
+    mesures = _mesures_pile({"a": "pid-1", "b": "pid-1"})
+    assert apq.subjects_corroborated(
+        mine, other, {"autre"}, measures=mesures
+    ) is False
+
+
+def test_le_descendant_direct_est_recognu():
+    """Le partenaire basee sur la tete de la cible est un descendant."""
+    entry = _entree_pile(1, ["a"], head_name="tete-1")
+    other = _entree_pile(2, ["b"], head_name="tete-2", base_name="tete-1")
+    index = {1: entry, 2: other}
+    assert apq.is_stack_descendant(other, entry, index) is True
+
+
+def test_le_descendant_par_la_chaine_est_recognu():
+    """La chaine base -> head est suivie jusqu'a la cible."""
+    entry = _entree_pile(1, ["a"], head_name="tete-1")
+    milieu = _entree_pile(2, ["b"], head_name="tete-2", base_name="tete-1")
+    bout = _entree_pile(3, ["c"], head_name="tete-3", base_name="tete-2")
+    index = {1: entry, 2: milieu, 3: bout}
+    assert apq.is_stack_descendant(bout, entry, index) is True
+
+
+def test_un_cycle_de_noms_s_eteint():
+    """Un cycle de noms incoherent ne boucle pas."""
+    a = _entree_pile(1, ["a"], head_name="tete-1")
+    b = _entree_pile(2, ["b"], head_name="tete-2", base_name="tete-3")
+    c = _entree_pile(3, ["c"], head_name="tete-3", base_name="tete-2")
+    index = {1: a, 2: b, 3: c}
+    assert apq.is_stack_descendant(c, a, index) is False
+
+
+def test_un_nom_absent_ne_reconnait_pas_de_descendant():
+    """Sans nom de base, aucun lien n'est suppose."""
+    entry = _entree_pile(1, ["a"], head_name="tete-1")
+    other = _entree_pile(2, ["b"], head_name="tete-2")
+    index = {1: entry, 2: other}
+    assert apq.is_stack_descendant(other, entry, index) is False
+
+
+def test_une_entree_sans_commits_ne_bloque_pas():
+    """Une entree sans commit ne fait pas de sommet de pile."""
+    entry = _entree_pile(1, [])
+    other = _entree_pile(2, ["b"])
+    index = {1: entry, 2: other}
+    assert apq.pair_blocks(entry, other, index, measures=_mesures_pile()) is False
+
+
+def test_une_partenaire_en_conflit_ne_bloque_pas():
+    """Une soeur qui ne peut pas atterrir ne bloque pas la cible."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    other = _entree_pile(2, ["a", "b"], {"a": "s1", "b": "s2"}, mergeable="CONFLICTING")
+    index = {1: entry, 2: other}
+    assert apq.pair_blocks(entry, other, index, measures=_mesures_pile()) is False
+
+
+def test_des_communs_partages_bloquent():
+    """Des commits partages plus un apport propre : la cible est perimee."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    other = _entree_pile(2, ["a", "b"], {"a": "s1", "b": "s2"})
+    index = {1: entry, 2: other}
+    assert apq.pair_blocks(entry, other, index, measures=_mesures_pile()) is True
+
+
+def test_un_sujet_partage_sans_corroboration_ne_bloque_pas():
+    """Un sujet partage sans contenu commun ne prouve aucune parente."""
+    entry = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b", "c"], {"b": "sujet", "c": "s2"})
+    index = {1: entry, 2: other}
+    mesures = _mesures_pile({"a": "pid-1", "b": "pid-2"})
+    assert apq.pair_blocks(entry, other, index, measures=mesures) is False
+
+
+def test_un_sujet_partage_corrobore_bloque():
+    """Un sujet partage et corrobore prouve la parente."""
+    entry = _entree_pile(1, ["a"], {"a": "sujet"})
+    other = _entree_pile(2, ["b", "c"], {"b": "sujet", "c": "s2"})
+    index = {1: entry, 2: other}
+    mesures = _mesures_pile({"a": "pid-1", "b": "pid-1"})
+    assert apq.pair_blocks(entry, other, index, measures=mesures) is True
+
+
+def test_un_ancetre_lineaire_ne_bloque_pas():
+    """Le bas de pile lineaire n'est pas un sommet de pile perime."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    other = _entree_pile(2, ["a", "b"], {"a": "s1", "b": "s2"})
+    index = {1: entry, 2: other}
+    mesures = _mesures_pile(ancetres={("sha-1", "sha-2")})
+    assert apq.pair_blocks(entry, other, index, measures=mesures) is False
+
+
+def test_un_enfant_retarde_ne_bloque_pas():
+    """L'enfant retarde de la cible ne la bloque pas."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"}, head_name="tete-1")
+    other = _entree_pile(
+        2, ["a", "b"], {"a": "s1", "b": "s2"}, head_name="tete-2", base_name="tete-1"
+    )
+    index = {1: entry, 2: other}
+    assert apq.pair_blocks(entry, other, index, measures=_mesures_pile()) is False
+
+
+def test_un_apport_rien_ne_bloque_pas():
+    """Sans apport propre, aucune pile n'est fabriquee."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    other = _entree_pile(2, ["a"], {"a": "s1"})
+    index = {1: entry, 2: other}
+    assert apq.pair_blocks(entry, other, index, measures=_mesures_pile()) is False
+
+
+def test_les_partenaires_sont_nommes_par_numero():
+    """Les partenaires sont nommes dans l'ordre des numeros."""
+    cible = _entree_pile(3, ["a"], {"a": "s3"})
+    sept = _entree_pile(7, ["a", "b"], {"a": "s3", "b": "s7"})
+    neuf = _entree_pile(9, ["a", "c"], {"a": "s3", "c": "s9"})
+    index = {3: cible, 7: sept, 9: neuf}
+    partenaires = apq.stack_partners(3, index, measures=_mesures_pile())
+    assert partenaires == [7, 9]
+
+
+def test_une_cible_absente_n_a_partenaire():
+    """Une cible absente de l'index n'a aucun partenaire."""
+    index = {7: _entree_pile(7, ["a"], {"a": "s7"})}
+    assert apq.stack_partners(3, index, measures=_mesures_pile()) == []
+
+
+def test_une_cible_sans_commits_n_a_partenaire():
+    """Une cible sans commit n'a aucun partenaire."""
+    index = {3: _entree_pile(3, []), 7: _entree_pile(7, ["a"], {"a": "s7"})}
+    assert apq.stack_partners(3, index, measures=_mesures_pile()) == []
+
+
+def test_la_fourche_soeur_est_unidirectionnelle():
+    """La fourche reciproque ne bloque que la plus recente.
+
+    Les deux PRs portent un travail propre absent l'une de l'autre : le
+    critere tire dans les deux sens, mais la plus ancienne passe et la plus
+    recente reste bloquee par elle.
+    """
+    ancien = _entree_pile(10, ["a"], {"a": "s10"})
+    recent = _entree_pile(20, ["a"], {"a": "s20"})
+    index = {10: ancien, 20: recent}
+    mesures = _mesures_pile()
+    assert apq.stack_partners(10, index, measures=mesures) == []
+    assert apq.stack_partners(20, index, measures=mesures) == [10]
+
+
+def test_les_raisons_ont_la_forme_publiee():
+    """La forme d'une raison nommee est FIXE."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    other = _entree_pile(7, ["a", "b"], {"a": "s1", "b": "s2"})
+    index = {1: entry, 7: other}
+    raisons = apq.stack_reason_lines(1, index, [7])
+    assert raisons == [
+        "stack top: shares 1 commit(s) with OPEN #7, which carries 1 commit(s) "
+        "absent here -- merging this one first would land the earlier version "
+        "on main (e.g. 's2')"
+    ]
+
+
+def test_une_cible_absente_ne_donne_aucune_raison():
+    """Une cible absente ne rend aucune raison."""
+    index = {7: _entree_pile(7, ["a"], {"a": "s7"})}
+    assert apq.stack_reason_lines(3, index, [7]) == []
+
+
+def test_les_raisons_suivent_les_partenaires():
+    """Une raison par partenaire, dans l'ordre des partenaires."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    sept = _entree_pile(7, ["a", "b"], {"a": "s1", "b": "s7"})
+    neuf = _entree_pile(9, ["a", "c"], {"a": "s1", "c": "s9"})
+    index = {1: entry, 7: sept, 9: neuf}
+    raisons = apq.stack_reason_lines(1, index, [7, 9])
+    assert len(raisons) == 2
+    assert "OPEN #7" in raisons[0]
+    assert "OPEN #9" in raisons[1]
+
+
+# ---------------------------------------------------------------------------
+# La couture : l'organe ne garde que les MESURES.
+# ---------------------------------------------------------------------------
+
+
+def test_l_organe_relit_la_forme_de_l_entree_de_pile():
+    """La forme de l'entree a UNE definition : l'organe la relit."""
+    assert mod.StackEntry is apq.StackEntry
+
+
+def test_l_organe_injecte_ses_mesures_au_module():
+    """L'organe injecte ses deux MESURES, resolues a l'appel."""
+    mesures = mod._stack_measures()
+    assert mesures.patch_id is mod._patch_id
+    assert mesures.is_ancestor is mod._is_ancestor_ref
+
+
+def test_l_organe_delegue_les_partenaires_au_module(monkeypatch):
+    """L'organe ne decide plus : il fait rendre."""
+    monkeypatch.setattr(apq, "stack_partners", lambda *a, **k: [42])
+    assert mod._stack_partners(7, {}) == [42]
+
+
+def test_l_organe_delegue_les_raisons_au_module(monkeypatch):
+    """La FORME des raisons est celle du module."""
+    monkeypatch.setattr(
+        apq, "stack_reason_lines", lambda target, index, partners: ["raison"]
+    )
+    assert mod.stack_reasons(7, {}) == ["raison"]
+
+
+def test_l_organe_nome_les_partenaires_avant_les_raisons(monkeypatch):
+    """Les raisons suivent les partenaires choisis par l'organe."""
+    entry = _entree_pile(1, ["a"], {"a": "s1"})
+    sept = _entree_pile(7, ["a", "b"], {"a": "s1", "b": "s2"})
+    monkeypatch.setattr(mod, "_stack_partners", lambda target, index: [7])
+    raisons = mod.stack_reasons(1, {1: entry, 7: sept})
+    assert len(raisons) == 1
+    assert "OPEN #7" in raisons[0]
+
+
+def test_l_organe_delegue_la_lecture_de_l_enumeration(monkeypatch):
+    """La degradation ligne a ligne est celle du module."""
+    monkeypatch.setattr(mod, "_base_history_truncated", lambda: False)
+    monkeypatch.setattr(
+        mod, "gh_lines", lambda args: ["pas du json", '[7, "tete-7", "main"]']
+    )
+    monkeypatch.setattr(mod, "_fetch_pr_heads", lambda numbers: (list(numbers), []))
+    monkeypatch.setattr(mod, "_fetch_pr_merge_states", lambda ids: {})
+    monkeypatch.setattr(
+        mod, "_own_ref_content", lambda ref: (["sha-7"], {"sha-7": "sujet"})
+    )
+    monkeypatch.setattr(mod, "_author_ref", lambda ref, base=None: "sha-7")
+    monkeypatch.setattr(mod, "_prune_stack_refs", lambda keep: None)
+    index, incidents = mod.build_stack_index()
+    assert list(index) == [7]
+    assert index[7].head_name == "tete-7"
+    assert len(incidents) == 1
+    assert "ligne d'enumeration ignoree" in incidents[0]
+
+
+def test_l_organe_delegue_la_detection_des_collisions(monkeypatch):
+    """La collision de tete est nommee par le module."""
+    monkeypatch.setattr(mod, "_base_history_truncated", lambda: False)
+    monkeypatch.setattr(
+        mod, "gh_lines", lambda args: ['[7, "tete-7", "main"]']
+    )
+    monkeypatch.setattr(mod, "_fetch_pr_heads", lambda numbers: (list(numbers), []))
+    monkeypatch.setattr(mod, "_fetch_pr_merge_states", lambda ids: {})
+    monkeypatch.setattr(
+        mod, "_own_ref_content", lambda ref: (["sha-7"], {"sha-7": "sujet"})
+    )
+    monkeypatch.setattr(mod, "_author_ref", lambda ref, base=None: "sha-7")
+    monkeypatch.setattr(mod, "_prune_stack_refs", lambda keep: None)
+    monkeypatch.setattr(
+        apq, "detect_head_collisions", lambda index: ["collision de tete"]
+    )
+    index, incidents = mod.build_stack_index()
+    assert incidents == ["collision de tete"]
+
+
+# ---------------------------------------------------------------------------
 # La purete du module.
 # ---------------------------------------------------------------------------
 

@@ -49,7 +49,7 @@ Livre de reference : *Hands-On AI Trading* (Pik, Chan, Broad, Sun, Singh -- Wile
   - Professionnelles : Interactive Brokers, Bloomberg, Refinitiv, Quandl
   - QuantConnect fournit gratuitement des données ajustees (splits, dividendes)
   - Attention : les données gratuites ont souvent des biais de survie
-  - Notebooks : `QC-Py-03-Data-Management.ipynb`, `QC-Py-12-Backtesting-Analysis.ipynb`
+  - Notebooks : `QC-Py-03-Data-Management-Python.ipynb`, `QC-Py-12-Backtesting-Analysis-Python.ipynb`
 
 </div>
 
@@ -169,7 +169,7 @@ Livre de reference : *Hands-On AI Trading* (Pik, Chan, Broad, Sun, Singh -- Wile
   - **PortfolioConstructionModel** : traduit signaux en poids de portefeuille
   - **RiskManagementModel** : limites (MaxDD, trailing stop, position max)
   - **ExecutionModel** : exécution des ordres (VWAP, immediat, market on close)
-  - Debut : `QC-Py-01-Setup.ipynb` puis `QC-Py-02-Platform-Fundamentals.ipynb`
+  - Debut : `QC-Py-01-Setup-Python.ipynb` puis `QC-Py-02-Platform-Fundamentals-Python.ipynb`
 
 </div>
 
@@ -694,7 +694,7 @@ imageClass: mid-right visible
 <div v-click="2">
 
 - **Lecon** : la mean-reversion pure est plus adaptee au forex/crypto qu'aux actions US
-  - Notebook : `QC-Py-11-Technical-Indicators.ipynb` | Alternative prometteuse : PCA Stat-Arb (livre Ex13)
+  - Notebook : `QC-Py-11-Technical-Indicators-Python.ipynb` | Alternative prometteuse : PCA Stat-Arb (livre Ex13)
 
 </div>
 
@@ -750,7 +750,7 @@ imageClass: top-right visible
 <div v-click="2">
 
 - **Lecon** : le momentum est la stratégie la plus robuste historiquement, malgre les "crash risks"
-  - Notebook : `QC-Py-13-Alpha-Models.ipynb`
+  - Notebook : `QC-Py-13-Alpha-Models-Python.ipynb`
 
 </div>
 
@@ -771,7 +771,7 @@ imageClass: top-right visible
   - Modèle "autoregressif conditionnellement heteroscedastique generalise"
   - Utile pour mesurer la volatilite, moins pour le prix d'actions
   - Projets : `RegimeSwitching` (Sharpe 0.55), `Markov-Regime-Detection` (Sharpe 0.41)
-  - Notebook : `QC-Py-28-Market-Regime-Detection.ipynb`
+  - Notebook : `QC-Py-28-Market-Regime-Detection-Python.ipynb`
 
 </div>
 
@@ -883,7 +883,7 @@ imageClass: top-right visible
   - Les facteurs servent a decomposer votre alpha : votre stratégie capte-t-elle du vrai alpha ou juste du beta deguise ?
   - Un Sharpe de 1.0 avec un beta de 1.5 est moins impressionnant qu'un Sharpe de 0.5 avec un beta de 0.3
   - Combiner facteurs + momentum est l'approche la plus robuste dans nos backtests
-  - Notebook : `QC-Py-10-Risk-Portfolio-Management.ipynb`
+  - Notebook : `QC-Py-10-Risk-Portfolio-Management-Python.ipynb`
 
 </div>
 
@@ -934,7 +934,7 @@ imageClass: top-right visible
 <div v-click="2">
 
 - **Notebooks et references**
-  - `QC-Py-17-Sentiment-Analysis.ipynb`, `QC-Py-18-ML-Features-Engineering.ipynb`
+  - `QC-Py-17-Sentiment-Analysis-Python.ipynb`, `QC-Py-18-ML-Features-Engineering-Python.ipynb`
   - *Hands-On AI Trading* Ch6 Ex16 (LLM pipeline) + Ex19 (FinBERT)
 
 </div>
@@ -1101,7 +1101,7 @@ layout: compact
   - `AllWeather` (Sharpe 0.67, MaxDD -15%) -- "Toutes saisons" inspire de Ray Dalio, très stable
   - `Portfolio-Optimization-ML` (Sharpe 0.90, MaxDD -13%) -- Optimisation ML, notre meilleur
   - `RiskParity` (Sharpe 0.40, MaxDD -12%) -- Allocation par parite de contribution au risque
-  - Notebook : `QC-Py-21-Portfolio-Optimization-ML.ipynb`
+  - Notebook : `QC-Py-21-Portfolio-Optimization-ML-Python.ipynb`
 
 </div>
 
@@ -1240,7 +1240,7 @@ layout: compact
 <div v-click="7">
 
 - **2025** : LLMs pour sentiment, agents IA autonomes
-  - Notre `QC-Py-26-LLM-Trading-Signals` -- la frontiere actuelle
+  - Notre `QC-Py-26-LLM-Trading-Signals-Python` -- la frontiere actuelle
   - Agents autonomes : observation -> raisonnement -> exécution en boucle
 
 </div>
@@ -1319,7 +1319,7 @@ layout: two-cols
 
 </div>
 
-> Ref: *Hands-On AI Trading* Ch4 "Feature Engineering" p.61-65 | Notebook: QC-Py-18-ML-Features-Engineering
+> Ref: *Hands-On AI Trading* Ch4 "Feature Engineering" p.61-65 | Notebook: QC-Py-18-ML-Features-Engineering-Python
 > Voir aussi: Ch4 "PCA and Dimensionality Reduction" p.68-72 pour reduire les features correlees
 
 ---
@@ -1355,7 +1355,7 @@ layout: compact
 
 </div>
 
-> Ref: *Hands-On AI Trading* Ch7 "Better Hedging with RL" p.281-303 | Notebook: QC-Py-25-Reinforcement-Learning
+> Ref: *Hands-On AI Trading* Ch7 "Better Hedging with RL" p.281-303 | Notebook: QC-Py-25-Reinforcement-Learning-Python
 
 ---
 
@@ -1391,7 +1391,7 @@ layout: compact
 
 </div>
 
-> Ref: *Hands-On AI Trading* Ch9 p.341-360, Ch6 Ex16+Ex19 | Notebook: QC-Py-26-LLM-Trading-Signals
+> Ref: *Hands-On AI Trading* Ch9 p.341-360, Ch6 Ex16+Ex19 | Notebook: QC-Py-26-LLM-Trading-Signals-Python
 
 ---
 

@@ -32,6 +32,20 @@ posts (or updates/retracts) ONE advisory comment naming the other PR(s) and the
 shared paths. The comment is marker-framed and idempotent: a re-run never
 creates a duplicate; a PR whose collisions are resolved loses its comment.
 
+Où vit la décision (#26364, tranche T7)
+-----------------------------------------
+La COUCHE DE DÉCISION de cet organe -- le regroupement des PRs par chemin
+partagé, le tiering (fort / faible / terminal), les exclusions, le rendu du
+commentaire d'avertissement, le plan post/update/retract et le résumé humain
+-- vit dans ``scripts/pr_path_collisions_detect.py``, un module PUR : aucune
+lecture de fichier, aucun appel réseau, aucune écriture, aucun code de sortie,
+aucune lecture de l'horloge. Cet organe garde les EFFETS (la lecture du pool de
+PRs, l'écriture des commentaires et des libellés, la fenêtre des PRs
+fusionnées) et RELIT chaque symbole depuis le module -- une seule définition,
+deux consommateurs. ``label_strong_pairs`` reste ici : elle écrit sur
+GitHub. Seul son cœur pur -- les numéros à libeller -- est calculé par le
+module.
+
 Tiering and false positives (#13615)
 ------------------------------------
 Each pair carries a tier, computed from the issues each PR cites (title ``#N``
@@ -149,33 +163,55 @@ import argparse
 import json
 from datetime import datetime, timedelta, timezone
 import os
-import re
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
 from typing import Iterable
 
-# Marker framing the advisory comment, so re-runs find/update/retract it.
-COMMENT_MARKER_START = "<!-- PR-PATH-COLLISION:START -->"
-COMMENT_MARKER_END = "<!-- PR-PATH-COLLISION:END -->"
+# La COUCHE DE DÉTECTION des collisions de chemins sort dans
+# `scripts/pr_path_collisions_detect.py` : le module ne parle à personne --
+# ni réseau, ni horloge, ni disque, ni journal : il DÉCIDE, l'organe LIT. La
+# LECTURE du pool de PRs, les ÉCRITURES (commentaires, libellés) et
+# l'horloge de la fenêtre des PRs fusionnées restent ici.
+try:
+    import pr_path_collisions_detect
+except ImportError:  # charge via importlib dans les tests (hors scripts/)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import pr_path_collisions_detect  # type: ignore[no-redef]  # noqa: E402
 
-# Signature of the dated resolution note left in place of a live advisory
-# (retraction is a body swap, not a delete: less destructive, readable in the
-# PR history, and still marker-framed so re-runs keep finding it).
-RESOLVED_SIGNATURE = "<!-- PR-PATH-COLLISION:RESOLVED -->"
+# La surface de l'organe ne change pas : chaque symbole ci-dessous est RELU
+# depuis le module -- une seule définition, deux consommateurs (l'organe et ses
+# consommateurs : la suite de tests, le harnais d'équivalence). Jamais une
+# recopie : une copie divergerait en silence au premier changement de lane.
+COMMENT_MARKER_START = pr_path_collisions_detect.COMMENT_MARKER_START
+COMMENT_MARKER_END = pr_path_collisions_detect.COMMENT_MARKER_END
+RESOLVED_SIGNATURE = pr_path_collisions_detect.RESOLVED_SIGNATURE
+OVERLAP_LABEL = pr_path_collisions_detect.OVERLAP_LABEL
+TIER_STRONG = pr_path_collisions_detect.TIER_STRONG
+TIER_WEAK = pr_path_collisions_detect.TIER_WEAK
+TIER_TERMINAL = pr_path_collisions_detect.TIER_TERMINAL
+MERGED_STATE = pr_path_collisions_detect.MERGED_STATE
+TERMINAL_MIN_OVERLAP_RATIO = pr_path_collisions_detect.TERMINAL_MIN_OVERLAP_RATIO
+EXCLUDED_EXACT_PATHS = pr_path_collisions_detect.EXCLUDED_EXACT_PATHS
+EXCLUDED_PATH_RES = pr_path_collisions_detect.EXCLUDED_PATH_RES
+_CITES_RE = pr_path_collisions_detect._CITES_RE
+_is_signal_path = pr_path_collisions_detect._is_signal_path
+PathCollision = pr_path_collisions_detect.PathCollision
+PrRow = pr_path_collisions_detect.PrRow
+ScanResult = pr_path_collisions_detect.ScanResult
+PlannedAction = pr_path_collisions_detect.PlannedAction
+terminal_overlap_ratio = pr_path_collisions_detect.terminal_overlap_ratio
+is_stacked = pr_path_collisions_detect.is_stacked
+detect_path_collisions = pr_path_collisions_detect.detect_path_collisions
+collisions_for_pr = pr_path_collisions_detect.collisions_for_pr
+render_comment = pr_path_collisions_detect.render_comment
+render_resolution_comment = pr_path_collisions_detect.render_resolution_comment
+is_resolution_note = pr_path_collisions_detect.is_resolution_note
+plan_actions = pr_path_collisions_detect.plan_actions
+label_target_numbers = pr_path_collisions_detect.label_target_numbers
+_fmt_pairs = pr_path_collisions_detect._fmt_pairs
+_format_human_summary = pr_path_collisions_detect._format_human_summary
 
-# Label applied to both sides of a STRONG pair (#13615). The comment renders
-# the detail; the label gives the coordinator a filterable queue.
-OVERLAP_LABEL = "pr-overlap"
-
-TIER_STRONG = "strong"
-TIER_WEAK = "weak"
-# A pair with a merged side is not a tier, it is a terminal state (#15578).
-TIER_TERMINAL = "terminal"
-
-# ``gh`` reports PR state as OPEN / MERGED / CLOSED; only "merged" is terminal.
-MERGED_STATE = "merged"
 
 # Default depth of the merged window. The useful window is the one in which a
 # still-open branch could have been opened before the merge and can still be
@@ -183,32 +219,6 @@ MERGED_STATE = "merged"
 # ``--merged-window-days`` (the bound is an argument, not a buried constant).
 DEFAULT_MERGED_WINDOW_DAYS = 3
 
-# A merged side is TERMINAL only when the two PRs share a substantial portion
-# of their PATHS -- never for a coincidental shared ``.gitignore``. The measure
-# is the share of EACH side's signal paths that is covered by the shared ones.
-#
-# This gate cuts NOISE. It does NOT establish that the two deliveries overlap in
-# substance, and the comment must never say that it does: #15454/#15502 shared
-# 1 of 1 path on both sides -- a perfect 1.00, this gate's maximum -- while
-# delivering entirely disjoint content (one coloured a mermaid block, the other
-# split a wall paragraph). Path overlap is not content overlap, so no threshold
-# on this quantity could have separated them.
-#
-# Calibrated on ONE live snapshot (2026-09-11, 64 open + 282 merged, 3-day
-# window; the pool drifts, so these are that snapshot's numbers): ungated, 96
-# merged-side pairs reached 37 of the 64 open PRs -- every other open PR, i.e.
-# the "reports everything" collapse this module's docstring warns about. At 0.5
-# the same snapshot yields 23 pairs / 16 open PRs, and the founding
-# #15513/#15455 duplicate scores 0.83 (5 shared, out of 5 and of 6).
-# Rejected alternative, measured: ``shared / min(sizes)`` keeps the same ~37 --
-# a 1-file merged PR sharing its only file scores 1.00 for trivial reasons.
-#
-# Note that the RETAINED measure admits that same trivial case: when BOTH sides
-# are single-file on the same path, min coverage is 1.00 and the pair passes.
-# #15454/#15502 is exactly that shape. The gate is right to let it through --
-# dropping it would re-open the muteness #15578 fixed -- which is why the fix
-# for that pair is the comment's WORDING, not the threshold.
-TERMINAL_MIN_OVERLAP_RATIO = 0.5
 
 # The synthetic positive control. NOT a live repo pair (those are volatile:
 # they merge and vanish). It is seeded straight into the pure detector, so the
@@ -269,307 +279,6 @@ FOUNDING_OVERCLAIM_PAIR: tuple[int, int, str, int, int] = (
     15454, 15502, "MyIA.AI.Notebooks/Probas/README.md", 14871, 15022,
 )
 
-# Generated artifacts with permanent structural overlap and zero signal
-# (#13615: a guard that reports everything reports nothing). The twin
-# registry's PAIR-level yaml (one path segment under twin_pairs.d/) is such
-# an artifact: every --update attestation of a pair touches it. The per-entry
-# journal files one level deeper are signal, not noise -- two open PRs
-# sharing a single NNNN-<lane>.yaml is exactly the duplicate remediation
-# this organ exists to flag (measured: #23515/#23520, 2026-10-30, blind
-# spot of the previous blanket exclusion).
-EXCLUDED_EXACT_PATHS = frozenset({
-    "COURSE_CATALOG.generated.json",
-    "COURSE_CATALOG.generated.md",
-})
-EXCLUDED_PATH_RES = (
-    re.compile(r"^scripts/notebook_tools/twin_pairs\.d/[^/]+\.yaml$"),
-)
-
-# Body keywords that cite an issue (title already carries bare ``#N`` by
-# convention ``fix(scope,#N): ...``; bodies need the keyword to avoid counting
-# incidental mentions).
-_CITES_RE = re.compile(
-    r"\b(?:closes?|fixes?|resolves?|see|refs?|part\s+of)\s*#(\d+)",
-    re.IGNORECASE,
-)
-
-
-def _is_signal_path(path: str) -> bool:
-    """False for generated artifacts whose sharing carries no information."""
-    if path in EXCLUDED_EXACT_PATHS:
-        return False
-    return not any(rx.match(path) for rx in EXCLUDED_PATH_RES)
-
-
-@dataclass(frozen=True)
-class PathCollision:
-    """An unordered pair of PRs sharing at least one signal file path.
-
-    ``merged_side`` is set only for a terminal pair (#15578): it names the side
-    already on ``main``, so the comment names that number instead of guessing
-    it from the tier. ``overlap_ratio`` carries the measured
-    ``min`` coverage that put the pair over ``TERMINAL_MIN_OVERLAP_RATIO``, so
-    a reader can audit the gate's decision instead of trusting it.
-    """
-    a_number: int
-    b_number: int
-    shared_paths: tuple[str, ...]
-    tier: str = TIER_WEAK
-    common_issues: tuple[int, ...] = ()
-    merged_side: int | None = None
-    overlap_ratio: float | None = None
-
-    def other(self, number: int) -> int:
-        if number == self.a_number:
-            return self.b_number
-        if number == self.b_number:
-            return self.a_number
-        raise ValueError(f"{number} not in collision {self.a_number}/{self.b_number}")
-
-    def as_dict(self) -> dict:
-        return {
-            "a_number": self.a_number,
-            "b_number": self.b_number,
-            "shared_paths": list(self.shared_paths),
-            "tier": self.tier,
-            "common_issues": list(self.common_issues),
-            "merged_side": self.merged_side,
-            "overlap_ratio": self.overlap_ratio,
-        }
-
-
-@dataclass(frozen=True)
-class PrRow:
-    """Minimal PR record the detector needs.
-
-    ``state`` defaults to ``"open"``: every pre-#15578 construction -- and
-    every fixture in the unit suite -- is an open PR, so widening the pool
-    cannot silently move an existing pair into the terminal verdict.
-    """
-    number: int
-    title: str
-    paths: tuple[str, ...]
-    body: str = ""
-    base_ref: str = ""
-    head_ref: str = ""
-    state: str = "open"
-    merged_at: str = ""
-    is_fork: bool = False
-
-    @property
-    def is_merged(self) -> bool:
-        return self.state.strip().lower() == MERGED_STATE
-
-    @classmethod
-    def from_gh_dict(cls, d: dict) -> "PrRow":
-        paths = []
-        for f in d.get("files") or []:
-            p = (f.get("path") or "").strip().replace("\\", "/")
-            if p:
-                paths.append(p)
-        return cls(
-            number=int(d["number"]),
-            title=(d.get("title") or "").strip(),
-            paths=tuple(paths),
-            body=(d.get("body") or ""),
-            base_ref=(d.get("baseRefName") or "").strip(),
-            head_ref=(d.get("headRefName") or "").strip(),
-            state=(d.get("state") or "open").strip().lower(),
-            merged_at=(d.get("mergedAt") or "").strip(),
-            is_fork=d.get("isCrossRepository", False),
-        )
-
-    def cited_issues(self) -> set[int]:
-        """Issues this PR cites: bare ``#N`` from the title + keyword-scoped
-        ``Closes|Fixes|Resolves|See|refs|Part of #N`` from the body."""
-        from_title = {int(n) for n in re.findall(r"#(\d+)", self.title or "")}
-        return from_title | {int(n) for n in _CITES_RE.findall(self.body or "")}
-
-
-def terminal_overlap_ratio(
-    shared_paths: Iterable[str], a: PrRow, b: PrRow,
-) -> float:
-    """Share of EACH side's signal paths covered by the shared ones (min).
-
-    ``min`` over the two sides: a large PR overlapping a small one on a single
-    file scores low, because that is not a duplicate delivery. Returns 0.0 when
-    either side carries no signal path -- an empty denominator must never read
-    as a perfect overlap.
-    """
-    shared = set(shared_paths)
-    a_sig = {p for p in a.paths if _is_signal_path(p)}
-    b_sig = {p for p in b.paths if _is_signal_path(p)}
-    if not a_sig or not b_sig:
-        return 0.0
-    return min(len(shared & a_sig) / len(a_sig),
-               len(shared & b_sig) / len(b_sig))
-
-
-def is_stacked(a: PrRow, b: PrRow) -> bool:
-    """True when one PR is stacked directly on the other's head.
-
-    The overlap is then the stack itself (expected, coordinated), not a
-    conflict -- the case #13615 asks to exclude explicitly. Refs must be
-    non-empty on both sides: an unknown head/base never stacks anything.
-    """
-    if not (a.base_ref and a.head_ref and b.base_ref and b.head_ref):
-        return False
-    return a.base_ref == b.head_ref or b.base_ref == a.head_ref
-
-
-@dataclass
-class ScanResult:
-    """Aggregate of one detection run."""
-    total_prs_scanned: int = 0
-    merged_prs_scanned: int = 0
-    distinct_paths: int = 0
-    collisions: list[PathCollision] = field(default_factory=list)
-    colliding_prs: list[int] = field(default_factory=list)
-    stacked_pairs_excluded: list[tuple[int, int]] = field(default_factory=list)
-    merged_pairs_excluded: list[tuple[int, int]] = field(default_factory=list)
-    merged_low_overlap_excluded: list[tuple[int, int]] = field(default_factory=list)
-
-    @property
-    def n_collisions(self) -> int:
-        return len(self.collisions)
-
-    @property
-    def strong_collisions(self) -> list[PathCollision]:
-        return [c for c in self.collisions if c.tier == TIER_STRONG]
-
-    @property
-    def terminal_collisions(self) -> list[PathCollision]:
-        """Pairs with ONE side already merged (#15578).
-
-        The verdict is the merged state plus a high PATH overlap -- not a
-        substance comparison, which this organ cannot make (#15454).
-        """
-        return [c for c in self.collisions if c.tier == TIER_TERMINAL]
-
-    def actionable_collisions(self) -> list[PathCollision]:
-        """Pairs worth posting when the caller wants the noise cut.
-
-        STRONG and TERMINAL, never the open tiers' weak family-README noise.
-        A terminal pair is not that noise either: one side is already on
-        ``main``, which is the strongest FACT this organ can observe -- a fact
-        about paths and PR state, never a proof that the two deliveries
-        overlap (#15454).
-        """
-        return [c for c in self.collisions if c.tier in (TIER_STRONG, TIER_TERMINAL)]
-
-    def as_dict(self) -> dict:
-        return {
-            "total_prs_scanned": self.total_prs_scanned,
-            "merged_prs_scanned": self.merged_prs_scanned,
-            "distinct_paths": self.distinct_paths,
-            "n_collisions": self.n_collisions,
-            "n_strong": len(self.strong_collisions),
-            "n_weak": sum(1 for c in self.collisions if c.tier == TIER_WEAK),
-            "n_terminal": len(self.terminal_collisions),
-            "collisions": [c.as_dict() for c in self.collisions],
-            "colliding_prs": self.colliding_prs,
-            "stacked_pairs_excluded": [list(p) for p in self.stacked_pairs_excluded],
-            "merged_pairs_excluded": [list(p) for p in self.merged_pairs_excluded],
-            "merged_low_overlap_excluded": [
-                list(p) for p in self.merged_low_overlap_excluded
-            ],
-        }
-
-
-def detect_path_collisions(prs: Iterable[PrRow]) -> ScanResult:
-    """Group the pool by signal file path; report every pair sharing >=1 path.
-
-    ``prs`` is consumed once. The result is deterministic: collisions sorted by
-    (lowest number, highest number), shared paths sorted by path string.
-
-    Excluded before pairing:
-    - generated-artifact paths (#13615): dropped from every row -- they never
-      carry signal;
-    - stacked PR pairs (#13615): dropped from the pair set -- their overlap is
-      the stack itself;
-    - all-merged pairs (#15578): dropped from the pair set -- both sides are
-      already on ``main``, which is history, not a collision;
-    - merged-side pairs below ``TERMINAL_MIN_OVERLAP_RATIO`` (#15578): dropped,
-      and recorded in ``merged_low_overlap_excluded`` -- an incidental shared
-      ``.gitignore`` is not a double delivery.
-
-    A pair with EXACTLY ONE merged side and a substantial overlap is reported
-    with the terminal verdict and carries ``merged_side`` + ``overlap_ratio``;
-    the open/open tiering is untouched.
-    """
-    result = ScanResult()
-    rows = list(prs)
-    result.total_prs_scanned = len(rows)
-    result.merged_prs_scanned = sum(1 for r in rows if r.is_merged)
-    row_by_number = {r.number: r for r in rows}
-
-    path_to_numbers: dict[str, set[int]] = {}
-    for r in rows:
-        for p in r.paths:
-            if not _is_signal_path(p):
-                continue
-            path_to_numbers.setdefault(p, set()).add(r.number)
-    result.distinct_paths = len(path_to_numbers)
-
-    pair_paths: dict[tuple[int, int], list[str]] = {}
-    for path, numbers in path_to_numbers.items():
-        if len(numbers) < 2:
-            continue
-        nums = sorted(numbers)
-        for i in range(len(nums)):
-            for j in range(i + 1, len(nums)):
-                a, b = nums[i], nums[j]
-                pair_paths.setdefault((a, b), []).append(path)
-
-    collisions: list[PathCollision] = []
-    for (a, b), paths in sorted(
-        pair_paths.items(),
-        key=lambda kv: (kv[0][0], kv[0][1]),
-    ):
-        ra, rb = row_by_number.get(a), row_by_number.get(b)
-        if ra is not None and rb is not None and is_stacked(ra, rb):
-            result.stacked_pairs_excluded.append((a, b))
-            continue
-        merged_sides = [
-            r.number for r in (ra, rb) if r is not None and r.is_merged
-        ]
-        if len(merged_sides) == 2:
-            result.merged_pairs_excluded.append((a, b))
-            continue
-        common: tuple[int, ...] = ()
-        if ra is not None and rb is not None:
-            common = tuple(sorted(ra.cited_issues() & rb.cited_issues()))
-        if merged_sides:
-            ratio = (
-                terminal_overlap_ratio(paths, ra, rb)
-                if ra is not None and rb is not None else 0.0
-            )
-            if ratio < TERMINAL_MIN_OVERLAP_RATIO:
-                result.merged_low_overlap_excluded.append((a, b))
-                continue
-            tier, merged_side = TIER_TERMINAL, merged_sides[0]
-        else:
-            tier, merged_side, ratio = (TIER_STRONG if common else TIER_WEAK), None, None
-        collisions.append(PathCollision(
-            a_number=a,
-            b_number=b,
-            shared_paths=tuple(sorted(paths)),
-            tier=tier,
-            common_issues=common,
-            merged_side=merged_side,
-            overlap_ratio=ratio,
-        ))
-    result.collisions = collisions
-    result.colliding_prs = sorted(
-        {n for c in collisions for n in (c.a_number, c.b_number)}
-    )
-    return result
-
-
-def collisions_for_pr(number: int, collisions: Iterable[PathCollision]) -> list[PathCollision]:
-    """Collisions where ``number`` is one side, others normalized to `other`."""
-    return [c for c in collisions if number in (c.a_number, c.b_number)]
-
 
 def strong_collisions(collisions: Iterable[PathCollision]) -> list[PathCollision]:
     """Keep only STRONG-tier collisions (shared file AND common cited issue).
@@ -579,75 +288,6 @@ def strong_collisions(collisions: Iterable[PathCollision]) -> list[PathCollision
     the CLI mode no longer needs a separate title map.
     """
     return [c for c in collisions if c.tier == TIER_STRONG]
-
-
-def render_comment(number: int, title: str, own_collisions: list[PathCollision]) -> str:
-    """Build the advisory comment body for PR ``number``.
-
-    Names each colliding PR by number, its tier, the shared paths, and the
-    common cited issues whenever there are any -- on the terminal tier too,
-    where they are the one honest hint that the two deliveries might overlap.
-    Marker-framed so a re-run can find, refresh, or retract it in place.
-
-    The open-pair rendering is byte-identical to the pre-#15578 one, so the
-    widened pool does not churn a single existing comment: only a pair that
-    actually went terminal changes its body (and the closing note is appended
-    only when such a pair is present).
-    """
-    lines = [
-        "<!-- PR-PATH-COLLISION:START -->",
-        "## Path-collision (organ #13359/#13615) ",
-        "",
-        f"Cette PR **#{number}** (`{title or '?'}`) touche au moins un chemin "
-        "de fichier aussi modifie par d'autres PRs ouvertes. Risque de "
-        "double-livraison (meme fichier livre deux fois, 2x le travail et 2x "
-        "les runs CI). _Advisory_ : parfois legitime (tranches coordonnees, "
-        "partition `paths:` explicite, PRs empilees exclues) -- l'organe rend "
-        "visible, il ne bloque pas.",
-        "",
-    ]
-    for c in sorted(own_collisions, key=lambda c: c.other(number)):
-        other = c.other(number)
-        if c.tier == TIER_TERMINAL:
-            merged = c.merged_side if c.merged_side is not None else other
-            ratio = (
-                f", recouvrement de chemins {c.overlap_ratio:.0%}"
-                if c.overlap_ratio is not None else ""
-            )
-            line = (
-                f"- **terminal** -- **#{other}** partage : "
-                f"{', '.join(c.shared_paths)}{ratio} -- **#{merged}** est "
-                "deja sur `main`."
-            )
-            # The one honest hint that the two might overlap. Dropping it was
-            # the same mistake one level down: measured and stated, it is a
-            # reason to look; absent, the reader has only the tier.
-            if c.common_issues:
-                issues = ", ".join(f"#{i}" for i in c.common_issues)
-                line += f" (issues communes : {issues})"
-        else:
-            tier_fr = "fort" if c.tier == TIER_STRONG else "faible"
-            line = (
-                f"- **{tier_fr}** -- **#{other}** partage : "
-                f"{', '.join(c.shared_paths)}"
-            )
-        if c.common_issues:
-            issues = ", ".join(f"#{i}" for i in c.common_issues)
-            line += f" (issues communes : {issues})"
-        lines.append(line)
-    if any(c.tier == TIER_TERMINAL for c in own_collisions):
-        lines.append("")
-        lines.append(
-            "Le verdict **terminal** (#15578) signale qu'**un cote de la paire "
-            "est deja sur `main`**. L'organe mesure un recouvrement de "
-            "**chemins** ; il ne compare pas le contenu des deux livraisons, "
-            "donc il ne conclut PAS a une redondance (#15768) : deux PRs "
-            "peuvent toucher le meme fichier pour des raisons disjointes. "
-            "L'arbitrage reste a la lane ou au coordinateur."
-        )
-    lines.append("")
-    lines.append("<!-- PR-PATH-COLLISION:END -->")
-    return "\n".join(lines)
 
 
 def find_marker_comment(comments: Iterable[dict]) -> str | None:
@@ -670,87 +310,6 @@ def find_marker_entry(comments: Iterable[dict]) -> tuple[str, str] | None:
                 return None
             return str(c["id"]), body
     return None
-
-
-def render_resolution_comment(number: int, resolved_on: str) -> str:
-    """Dated resolution note replacing a live advisory whose collision ended.
-
-    Marker-framed + RESOLVED-signed so a re-run recognises it as already
-    retracted (idempotent) and can swap it back to a live advisory if the
-    collision reappears (e.g. a new neighbour PR touches the path again).
-    """
-    lines = [
-        COMMENT_MARKER_START,
-        RESOLVED_SIGNATURE,
-        "## Path-collision (organ #13359) — résolue",
-        "",
-        f"La collision de chemins signalée sur **#{number}** n'existe plus "
-        f"au passage du {resolved_on} : aucune autre PR ouverte ne partage "
-        "désormais de chemin de fichier avec elle. Note laissée en place de "
-        "l'avertissement (retraction non destructive).",
-        "",
-        COMMENT_MARKER_END,
-    ]
-    return "\n".join(lines)
-
-
-def is_resolution_note(body: str | None) -> bool:
-    """True if ``body`` is already the dated resolution note (pure)."""
-    return bool(body) and COMMENT_MARKER_START in body and RESOLVED_SIGNATURE in body
-
-
-@dataclass(frozen=True)
-class PlannedAction:
-    """One planned write for a PR, decided BEFORE any network mutation."""
-    number: int
-    verb: str  # "post" | "update" | "retract" | "none"
-    comment_id: str | None  # gh comment id for update/retract
-    body: str  # desired body ("none" carries the unchanged existing body)
-
-
-def plan_actions(
-    colliding_prs: Iterable[int],
-    collisions: Iterable[PathCollision],
-    title_by_number: dict[int, str],
-    marker_by_number: dict[int, tuple[str, str] | None],
-    resolved_on: str,
-) -> list[PlannedAction]:
-    """Plan post/update/retract over the UNION colliding ∪ marker-carriers.
-
-    This union is the structural fix of #13489: iterating colliding PRs only
-    made retraction unattainable (a resolved PR left the iteration set, so its
-    stale comment could never be removed) and made updates blind (a still-
-    colliding PR whose neighbour changed kept a comment naming the wrong PR).
-    """
-    colliding_set = set(colliding_prs)
-    candidates = sorted(colliding_set | set(marker_by_number))
-    plans: list[PlannedAction] = []
-    for number in candidates:
-        existing = marker_by_number.get(number)
-        if number in colliding_set:
-            desired = render_comment(
-                number,
-                title_by_number.get(number, ""),
-                collisions_for_pr(number, collisions),
-            )
-            if existing is None:
-                plans.append(PlannedAction(number, "post", None, desired))
-            elif existing[1] == desired:
-                plans.append(PlannedAction(number, "none", existing[0], existing[1]))
-            else:
-                # includes resolution-note -> live-advisory on re-collision
-                plans.append(PlannedAction(number, "update", existing[0], desired))
-        else:
-            if existing is None:
-                continue  # not colliding, no marker: nothing to say
-            if is_resolution_note(existing[1]):
-                plans.append(PlannedAction(number, "none", existing[0], existing[1]))
-            else:
-                plans.append(PlannedAction(
-                    number, "retract", existing[0],
-                    render_resolution_comment(number, resolved_on),
-                ))
-    return plans
 
 
 # ---------------------------------------------------------------------------
@@ -979,6 +538,11 @@ def label_strong_pairs(
     no NEW unchecked write is added here). Adding an already-present label is
     a no-op success, so this is idempotent per re-run. Never removes: once a
     pair resolves, the resolution note speaks for it.
+
+    Cette fonction n'a pas été déplacée dans le module de détection : elle
+    ÉCRIT sur GitHub. Seule sa DÉCISION -- les numéros à libeller -- est pure,
+    et le module la calcule (``label_target_numbers``) : l'organe mesure,
+    le module décide.
     """
     if dry_run:
         return
@@ -992,7 +556,7 @@ def label_strong_pairs(
     if create.returncode != 0 and "already exists" not in (create.stderr or ""):
         print(f"WARN: label create {OVERLAP_LABEL} failed: "
               f"{(create.stderr or create.stdout).strip()}", file=sys.stderr)
-    numbers = sorted({n for c in strong for n in (c.a_number, c.b_number)})
+    numbers = label_target_numbers(strong)
     for number in numbers:
         proc = subprocess.run(
             ["gh", "pr", "edit", str(number), "--repo", repo,
@@ -1004,53 +568,6 @@ def label_strong_pairs(
                   f"{(proc.stderr or proc.stdout).strip()}", file=sys.stderr)
         else:
             print(f"  label {OVERLAP_LABEL} -> #{number}", file=sys.stderr)
-
-
-def _fmt_pairs(pairs: list[tuple[int, int]], limit: int = 8) -> str:
-    """Render exclusion pairs, capped -- a 176-pair line drowns the summary."""
-    shown = ", ".join(f"#{a}/#{b}" for a, b in pairs[:limit])
-    if len(pairs) > limit:
-        return f"({len(pairs)}) {shown}, ..."
-    return shown
-
-
-def _format_human_summary(result: ScanResult) -> str:
-    lines = []
-    n_weak = sum(1 for c in result.collisions if c.tier == TIER_WEAK)
-    lines.append(
-        f"scanned={result.total_prs_scanned} "
-        f"(merged={result.merged_prs_scanned}) "
-        f"distinct_paths={result.distinct_paths} "
-        f"collisions={result.n_collisions} "
-        f"(strong={len(result.strong_collisions)} "
-        f"weak={n_weak} "
-        f"terminal={len(result.terminal_collisions)})"
-    )
-    for c in result.collisions[:20]:
-        lines.append(
-            f"  [{c.tier}] #{c.a_number}/#{c.b_number} "
-            f"paths={', '.join(c.shared_paths)}"
-            + (f" issues={', '.join(f'#{i}' for i in c.common_issues)}"
-               if c.common_issues else "")
-        )
-    if result.n_collisions > 20:
-        lines.append(f"  ... and {result.n_collisions - 20} more (see JSON)")
-    if result.stacked_pairs_excluded:
-        lines.append(
-            f"  stacked excluded: {_fmt_pairs(result.stacked_pairs_excluded)}"
-        )
-    if result.merged_pairs_excluded:
-        lines.append(
-            f"  both-merged excluded: "
-            f"{_fmt_pairs(result.merged_pairs_excluded)}"
-        )
-    if result.merged_low_overlap_excluded:
-        lines.append(
-            f"  merged-side low-overlap excluded "
-            f"(< {TERMINAL_MIN_OVERLAP_RATIO:.0%}): "
-            f"{_fmt_pairs(result.merged_low_overlap_excluded)}"
-        )
-    return "\n".join(lines)
 
 
 def _self_test() -> int:

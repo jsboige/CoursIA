@@ -410,7 +410,7 @@ Lean 4
 | **S1-argumentation** | Argumentation formelle (Tweety ↔ Lean) |
 | **S6-tweety** | Préférences → Arrow's impossibility prouvee en Lean |
 | **03-logique** | Cours magistral logique propositionnelle + FOL |
-| **GameTheory** | `social_choice_lean/` : Arrow/Sen/Voting formels |
+| **GameTheory** | `social_choice_core_lean/` : Arrow/Sen/Voting formels |
 
 ---
 
@@ -433,7 +433,7 @@ Lean 4
 ## Extensions dans CoursIA
 
 ```
-GameTheory/social_choice_lean/   # Arrow, Sen, Voting formels
+GameTheory/SocialChoice/social_choice_core_lean/  # Arrow, Sen, Voting formels
 SymbolicAI/Lean/                 # Cette serie
 docs/lean/                       # Historique iterations prouver
 ```

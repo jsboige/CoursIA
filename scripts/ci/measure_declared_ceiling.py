@@ -104,6 +104,12 @@ from measure_ci_two_tier import api, parse_ts  # noqa: E402
 # mur ne serait pas comptee comme une coupe (le plafond serait inconnu).
 from matrix_legs import resolve_declared_limit  # noqa: E402
 
+# La duree d'une etape de job : l'organe natif de la mesure du checkout
+# (`scripts/ci/checkout_mesure.py`, couche pure) possede la conversion
+# temporelle. On ne la reecrit pas ici -- un seul organe possede chaque
+# definition.
+from checkout_mesure import minutes as step_minutes  # noqa: E402
+
 try:  # pragma: no cover - PyYAML est present dans l'env CI
     import yaml
 except ImportError:  # pragma: no cover
@@ -257,6 +263,65 @@ def is_cut(execution_min: float, conclusion: str | None, limit_min: int) -> bool
     return low <= execution_min <= high
 
 
+def step_breakdown(jobs: list[dict], prefix: str, top: int) -> list[dict]:
+    """Decoupe par etape des jobs les plus longs d'une famille de jobs.
+
+    Ce que la mesure ajoute : `measure()` repond SI un job a touche son
+    mur ; elle ne repond pas OU passe son temps. #29389 demande la
+    separation setup / tests : sans elle, on ne sait pas si le levier est
+    le setup (cache, disque, checkout) ou la suite de tests elle-meme.
+
+    Les etapes viennent de la meme collecte que les jobs -- l'API Actions
+    rend `steps` dans la liste des jobs d'un run -- donc la decoupe ne
+    coute **aucun appel supplementaire**.
+
+    Le partage retenu est « etape longue » / « setup » : l'etape la plus
+    longue du job, et tout le reste. C'est ce partage qui nomme le levier ;
+    la somme brute des etapes ne le nommerait pas (elle noie les etapes de
+    plancher, nombreuses et courtes, avec les etapes qui ponderent).
+    """
+    group = [j for j in jobs if (j.get("name") or "").startswith(prefix)]
+    group.sort(key=lambda j: -float(j.get("execution_min") or 0.0))
+    out: list[dict] = []
+    for job in group[:top]:
+        # Les durees sont gardees BRUTES jusqu'au partage : arrondir chaque
+        # etape avant de sommer ferait porter au setup l'arrondi de chaque
+        # etape (0,13 + 0,08 = 0,21 au lieu de 0,22).
+        raw: list[tuple[str, str | None, float]] = []
+        for step in job.get("steps") or []:
+            minutes = step_minutes(step.get("started_at"), step.get("completed_at"))
+            if minutes is None:
+                continue
+            raw.append((step.get("name") or "", step.get("conclusion"), minutes))
+        raw.sort(key=lambda item: -item[2])
+        rows = [
+            {"etape": name, "conclusion": conclusion, "minutes": round(minutes, 2)}
+            for name, conclusion, minutes in raw
+        ]
+        longest = rows[0] if rows else None
+        execution = float(job.get("execution_min") or 0.0)
+        setup = round(
+            sum(minutes for _, _, minutes in raw)
+            - (raw[0][2] if raw else 0.0),
+            2,
+        )
+        out.append({
+            "job_id": job.get("job_id"),
+            "run_id": job.get("run_id"),
+            "job": job.get("name"),
+            "conclusion": job.get("conclusion"),
+            "execution_min": round(execution, 2),
+            "etapes": rows,
+            "etape_longue": longest,
+            "setup_min": setup,
+            "part_etape_longue": (
+                round(longest["minutes"] / execution, 3)
+                if longest and execution else None
+            ),
+        })
+    return out
+
+
 def list_runs(workflow: str, since: datetime, max_pages: int) -> list[dict]:
     """Runs termines d'un workflow, du plus recent au plus ancien."""
     runs: list[dict] = []
@@ -283,6 +348,8 @@ def measure(
     max_pages: int,
     jobs_cache: str = "",
     annotate_cuts: bool = False,
+    steps_top: int = 0,
+    steps_prefix: str = "",
 ) -> dict:
     rel_path = f".github/workflows/{workflow_file}"
     since = datetime.now(timezone.utc) - timedelta(hours=hours)
@@ -432,7 +499,7 @@ def measure(
             rows[-1]["classes_annulation"] = classes
 
     created = sorted(r["created_at"] for r in runs if r.get("created_at"))
-    return {
+    report = {
         "workflow": rel_path,
         "fenetre_demandee_h": hours,
         "window_covered": {
@@ -451,6 +518,11 @@ def measure(
         ],
         "segments": rows,
     }
+    # La decoupe par etape est un mode.optionnel : par defaut la mesure ne
+    # change pas (le rapport reste identique a celui d'avant le mode).
+    if steps_top:
+        report["decoupe_par_etape"] = step_breakdown(jobs, steps_prefix, steps_top)
+    return report
 
 
 def cross_check(workflow: str, sample: int, job_name: str,
@@ -612,6 +684,11 @@ def main() -> int:
                     help="classer chaque job annule avec l'organe natif "
                          "(classify_job_deaths.py) et compter les coupes "
                          "CONFIRMEES par annotation")
+    ap.add_argument("--steps", type=int, default=0,
+                    help="decouper par etape les N jobs les plus longs de la "
+                         "famille --steps-job-prefix (0 = pas de decoupe)")
+    ap.add_argument("--steps-job-prefix", default="Scripts Tests (CPU)",
+                    help="prefixe des noms de jobs retenus par --steps")
     args = ap.parse_args()
 
     if args.cross_check:
@@ -619,7 +696,8 @@ def main() -> int:
                            args.cross_check_from)
 
     report = measure(args.workflow, args.hours, args.max_pages,
-                     args.jobs_cache, args.annotate)
+                     args.jobs_cache, args.annotate, args.steps,
+                     args.steps_job_prefix)
     text = json.dumps(report, ensure_ascii=False, indent=1)
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
@@ -643,6 +721,17 @@ def main() -> int:
                 f"{row['classes_annulation']}"
             )
         print(line)
+    for row in report.get("decoupe_par_etape", []):
+        longue = row.get("etape_longue") or {}
+        print(
+            f"job {row['job_id']} ({row['job']}, {row['conclusion']}, "
+            f"{row['execution_min']} min) -- etape longue : "
+            f"'{longue.get('etape')}' {longue.get('minutes')} min "
+            f"(part {row.get('part_etape_longue')}) ; setup : "
+            f"{row['setup_min']} min"
+        )
+        for step in row["etapes"]:
+            print(f"   {step['minutes']:>7} min  {step['etape']}")
     return 0
 
 

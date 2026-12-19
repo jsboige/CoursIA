@@ -8,6 +8,8 @@ appellent (le multi-agent et l'autonome) :
 * la baseline de garde FX-6 (_guard_baseline_sorry_count) ;
 * le faux negatif de verification finale (_final_verify_is_false_negative) ;
 * l'echeance qui garde une preuve verrouillee (_deadline_keeps_latched_proof) ;
+* le verdict de preuve re-derive de l'organe, jamais du message d'agent
+  (_proof_verdict_from_organ) ;
 * le triage a trois etats de la re-verification (_ReverifyUnknown,
   decide_reverify_leg, reverify_leg_verdict) ;
 * les refus de tete : sorry honnete, sorry en enonce, corps de definition,
@@ -318,6 +320,39 @@ def _deadline_keeps_latched_proof(tactic_tools) -> bool:
         return False
 
     return True
+
+
+# ---------------------------------------------------------------------------
+# T3 (#29828) : le verdict de preuve appartient a l'organe
+# ---------------------------------------------------------------------------
+
+PROOF_REFUSAL_CLAIM_WITHOUT_DISK_EVIDENCE = "claim_without_disk_evidence"
+
+
+def _proof_verdict_from_organ(agent_flow_claim: bool,
+                              tactic_tools) -> tuple[bool, str]:
+    """T3 (#29828) : re-deriver le verdict de preuve depuis l'organe.
+
+    Le message qui circule entre agents porte un booleen ``proof_found`` ;
+    l'ancien appelant le lisait tel quel (``getattr(final_msg, ...)``). Un
+    champ du flot d'agents n'est pas une preuve : seule la verification de
+    l'organe -- le verrou, lie a la ligne qu'il a prouvee, reconfronte au
+    fichier livre -- decide.
+
+    Retourne ``(proof_found, refusal)``. ``refusal`` est vide quand le flot
+    et l'organe s'accordent, ou quand le flot ne revendique rien. Il vaut
+    ``claim_without_disk_evidence`` quand le flot revendique une preuve que
+    l'organe ne confirme pas : la revendication ne devient alors jamais un
+    succes, la session reste ``no_progress``.
+
+    Un verrou valide est honore meme quand le message ne le revendique pas :
+    le flot d'agents peut perdre le booleen en changeant d'emetteur, le
+    fichier non.
+    """
+    organ_proof = _deadline_keeps_latched_proof(tactic_tools)
+    if agent_flow_claim and not organ_proof:
+        return False, PROOF_REFUSAL_CLAIM_WITHOUT_DISK_EVIDENCE
+    return organ_proof, ""
 
 
 # ---------------------------------------------------------------------------

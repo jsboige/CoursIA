@@ -21,6 +21,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -170,3 +171,40 @@ def test_cli_reports_the_partition(tmp_path):
     assert report["total"] == 2
     assert report["files"] == 4
     assert sum(leg["files"] for leg in report["legs"]) == 4
+
+
+# --------------------------------------------------------------------------
+# Coherence entre la declaration de la CI et le module (#29389)
+# --------------------------------------------------------------------------
+
+
+def _ci_shard_declaration() -> tuple[list[int], int]:
+    """(jambes de la matrice, `SHARD_TOTAL`) lus du workflow de la CI.
+
+    Le nombre de jambes est declare TROIS fois : la matrice `shard: [...]`,
+    la variable `SHARD_TOTAL` du job, et le defaut du rapport CLI. Une
+    divergence des trois produirait soit une jambe muette (matrice >
+    `SHARD_TOTAL`), soit une jambe qui collecte hors partition
+    (`SHARD_TOTAL` > matrice). Ces deux tests la verrouillent.
+    """
+    text = (REPO_ROOT / ".github" / "workflows" / "scripts-tests.yml").read_text(
+        encoding="utf-8"
+    )
+    matrix = re.search(r"^\s*shard:\s*\[([0-9,\s]+)\]\s*$", text, re.MULTILINE)
+    assert matrix, "matrice `shard: [...]` introuvable dans le workflow"
+    legs = [int(value) for value in matrix.group(1).split(",") if value.strip()]
+    total = re.search(r"^\s*SHARD_TOTAL:\s*'([0-9]+)'\s*$", text, re.MULTILINE)
+    assert total, "variable `SHARD_TOTAL` introuvable dans le workflow"
+    return legs, int(total.group(1))
+
+
+def test_la_matrice_et_le_total_de_jambes_sont_coherents():
+    legs, total = _ci_shard_declaration()
+    assert legs == list(range(1, len(legs) + 1)), legs
+    assert total == len(legs), (legs, total)
+
+
+def test_le_total_par_defaut_du_cli_suit_la_declaration_de_la_ci():
+    legs, total = _ci_shard_declaration()
+    assert mod.DEFAULT_TOTAL == total
+    assert mod.DEFAULT_TOTAL == len(legs)
