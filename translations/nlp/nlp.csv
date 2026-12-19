@@ -730,7 +730,7 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m001,markdown,fr,5ee977
 **Approche** : tout est construit from scratch sur CPU — scores d'émission et de transition, algorithme avant/arrière pour la log-partition, descente de gradient sur la NLL, décodage de Viterbi. Chaque valeur est ensuite confrontée à un **témoin bibliothèque** (`sklearn-crfsuite`, le wrapper Python de CRFsuite) entraîné sur les **mêmes splits, mêmes features, mêmes métriques**. Le pattern d'étalonnage de la série (22 contre `sacrebleu`) se poursuit ici.
 
 **Corpus fil rouge** : un petit corpus NER français embarqué, dérivé explicitement du registre RGPD du 01 — annoté à la main au format BIO, splitté train/test une fois pour toutes.",,,,,,,,5ee977a729f39150,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,d11a9330f2aa602b,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,bbbe0c58cf838611,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
 
@@ -743,9 +743,9 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,d11a93
 ### Prérequis
 
 - Python 3.10+, NumPy, scikit-learn (déjà utilisés dans la série)
-- Avoir parcouru `23_TAL` (corpus et notion d'entité nommée)
+- Avoir parcouru `01_TAL` (corpus et notion d'entité nommée)
 
-### Durée estimée : 75 minutes",,,,,,,,d11a9330f2aa602b,,,,,,,,,,,,,,,
+### Durée estimée : 75 minutes",,,,,,,,bbbe0c58cf838611,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m003,markdown,fr,090cbd8b83c5c39d,"## 1. Le corpus NER fil rouge — annoté BIO, splitté une fois
 
 Le 23 mesurait le NER de spaCy sur le registre RGPD. Ici nous **construisons le corpus d'entraînement nous-mêmes** : assez grand pour que le CRF ait quelque chose à apprendre, assez petit pour être **relu à la main** ligne à ligne.
@@ -755,11 +755,11 @@ Trois choix pédagogiques :
 1. **Trois types d'entités** — `PER` (personnes), `ORG` (organisations), `LOC` (lieux). Le référentiel `RGPD` / la « loi Informatique et Libertés » sont annotés `ORG`, conformément à la convention CoNLL-2003 qui range normes et référentiels dans cette catégorie.
 2. **Schéma BIO** : `B-X` ouvre une entité de type X, `I-X` la continue, `O` est hors entité. Ce schéma est ce qui rend la contrainte « un `I-X` ne suit qu'un `B-X` ou un `I-X` » **exprimable** — donc apprenable par les transitions du CRF, et vérifiable dans sa matrice de transition (section 4).
 3. **Split déterministe par phrase entière** : aucune phrase n'appartient aux deux ensembles. C'est la règle absolue de l'évaluation séquentielle — une fuite entre train et test rendrait les scores de la section 6 illisibles.",,,,,,,,090cbd8b83c5c39d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c004,code,fr,c493f84dcbba6d7a,"from collections import Counter
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c004,code,fr,8730acd28278ca78,"from collections import Counter
 
 # Corpus NER francais annote a la main.
 # Chaque phrase : liste de (token, etiquette BIO).
-# Derive du registre RGPD de 23_TAL + variations couvrant les meme phenomenes :
+# Derive du registre RGPD de 01_TAL + variations couvrant les meme phenomenes :
 # entites multi-tokens, ambiguites ORG/PER (Acme), noms communs capitalises (Total).
 SENTENCES = [
     [(""La"", ""O""), (""CNIL"", ""B-ORG""), (""a"", ""O""), (""vérifié"", ""O""), (""que"", ""O""),
@@ -836,7 +836,7 @@ print(f""Entites test  : {ents['test']}"")
 print(f""Schema BIO    : {LABELS}"")
 print()
 print(""Phrase de train :"", "" "".join(t for t, _ in TRAIN[0]))
-print(""Phrase de test  :"", "" "".join(t for t, _ in TEST[0]))",,,,,,,,c493f84dcbba6d7a,,,,,,,,,,,,,,,
+print(""Phrase de test  :"", "" "".join(t for t, _ in TEST[0]))",,,,,,,,8730acd28278ca78,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m005,markdown,fr,a97017bf0dd6d99e,"### Lecture — le corpus fil rouge : 20 phrases, 178 tokens, 45 entités
 
 **20 phrases, 178 tokens et 45 entités** : c'est minuscule — et c'est le choix pédagogique. Sur un corpus industriel comportant des milliers de phrases, la dynamique d'apprentissage serait plus coûteuse à inspecter ; ici, chaque poids bouge de façon mesurable d'une époque à l'autre, et chaque erreur est lisible à la main.
@@ -1737,7 +1737,7 @@ extract_with_gazetteer(TEST[0])
 # P, R, F1, *_ = entity_prf1(TEST, preds)
 # print(f""avec gazetteer : P={P:.3f} R={R:.3f} F1={F1:.3f}"")
 # print(f""sans gazetteer : P={resultats['complet'][0]:.3f} R={resultats['complet'][1]:.3f} F1={resultats['complet'][2]:.3f}"")",,,,,,,,48acefb41b25c1cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b36a5af0ca83,"## À retenir
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,970b506578009a52,"## À retenir
 **La structure comme hypothèse, la mesure comme preuve.**
 
 
@@ -1757,9 +1757,9 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b3
 
 **Références** : Lafferty, McCallum & Pereira 2001, « Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data » (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* (Foundations and Trends in Machine Learning) — source des équations des sections 3 et 4 ; Okazaki 2007, **CRFsuite** (l'implémentation témoin) ; Tjong Kim Sang & De Meulder 2003, évaluation CoNLL-2003 — la convention des métriques strictes de la section 6.
 
-**Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `23_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `03_Structured_Outputs`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (23) vers l'étiquetage structuré construit from scratch (25).
+**Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `01_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `03_Structured_Outputs`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (01) vers l'étiquetage structuré construit from scratch (05).
 
-**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,8c86b36a5af0ca83,,,,,,,,,,,,,,,
+**Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,970b506578009a52,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,13393e23,markdown,fr,d5e36dec3d84f859,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. HMM et Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)
