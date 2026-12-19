@@ -61,7 +61,7 @@
 ## Vue d'ensemble — l'arc commun et ses extensions
 
 ```
-DecInfer/  (10 notebooks : 8 C#/.NET + 2 Lean 4)
+DecInfer/  (8 C#/.NET + 2 Lean 4)
   └── DecInfer-01  Utility-Foundations        (aligne)
         DecInfer-02  Lean-ExpectedUtility     (companion Lean, suffixe)
         DecInfer-03  Utility-Money            (decalé)  ─┐
@@ -128,7 +128,7 @@ Trois voies possibles (à arbitrer en EPIC, pas dans cette tranche) :
 |---|---|---|---|
 | **(a) Suffixe compagnon** (recommandée par le principle directeur) | Renommer `DecInfer-02-Lean-ExpectedUtility` → `DecInfer-01b-ExpectedUtility-Lean` (companion de #1, suffixe `b`). Idem `DecInfer-09-Lean-Gittins` → `DecInfer-08b-Lean-Gittins` (G4c). Les DecInfer-03..08 restent alignés avec DecPyMC-2..7. | 2 `git mv` + réparations de liens entrants (REVIEW, datasets, manifestes) ; pas de renommage côté PyMC. | Faible (companions explicites, déjà conventionnés `App-Nb` / `SW-Nb`). |
 | **(b) Re-numérotation totale PyMC** | Renommer `DecPyMC-2..7` → `DecPyMC-3..8` pour s'aligner à DecInfer. Coûteux en références entrantes. | 6 renommages + réparations systématiques des liens Python (catalogue, baselines, tests). | Élevé (les notebooks PyMC sont les plus référencés par les notebooks Causalité et autres arcs). |
-| **(c) Slot compagnon vide PyMC** | Ajouter `DecPyMC-1b` et `DecPyMC-8b` vides (companion slot non rempli) pour préserver la parité des nombres, sans toucher au contenu PyMC. | 2 fichiers stubs vides, déclaration d'absence. | Faible techniquement, fort symboliquement (pourquoi des fichiers vides ?). |
+| **(c) Slot compagnon vide PyMC** | Ajouter `DecPyMC-1b` et `DecPyMC-8b` vides (companion slot non rempli) pour préserver la parité des nombres, sans toucher au contenu PyMC. | fichiers stubs vides, déclaration d'absence. | Faible techniquement, fort symboliquement (pourquoi des fichiers vides ?). |
 
 **Voie (a) est la moins invasive** et **respecte la convention pré-existante** (`App-Nb`,
 `SW-Nb` suffixes compagnons) déjà documentée dans le registre `_schema.yaml` (cf lecture
@@ -189,7 +189,7 @@ détecter le décalage DecisionTheory tant que les paires ne sont pas ajoutées 
 
 **Recommandation (proposition, **non livrée**)** : ouvrir une tranche **#12933-P0bis-ajout-registre**
 pour créer `scripts/notebook_tools/twin_pairs.d/dt-1-utility-foundations.yaml` à
-`dt-7-sequential.yaml` (7 paires communes) + 2 fichiers `dt-ext-{8,9}-*.yaml` pour marquer
+`dt-7-sequential.yaml` (7 paires communes) + fichiers `dt-ext-{8,9}-*.yaml` pour marquer
 explicitement les extensions unilatérales. Chaque fichier suit le format `_schema.yaml`.
 
 ## 6. Traçabilité du snapshot (SHA-256 partiels, 12 chars, HEAD `87dffc2bd9c`)
