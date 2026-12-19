@@ -141,6 +141,11 @@ from variation_adjacency_decision import (  # noqa: E402
 
 # Nom public historique de la liste des lanes exemptees (#26988) : la liste
 # est declaree une seule fois, dans le module de decision, et reexposee ici.
+#
+# LIAISON FIGEE : `G_VAR3_EXEMPT_LANES` est une COPIE de la valeur, pas une
+# propriete dynamique -- `check` lit `EXEMPT_LANES` dans le module de
+# decision. Reaffecter cet alias ici n'aurait donc aucun effet (aucun cas
+# dans le depot : aucune reaffectation de `G_VAR3_EXEMPT_LANES`).
 G_VAR3_EXEMPT_LANES = EXEMPT_LANES
 
 
