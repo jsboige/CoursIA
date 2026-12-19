@@ -35,7 +35,8 @@ Ports de sortie
 ---------------
 - `0` : rien de neuf au premier niveau ;
 - `1` : un ou plusieurs dossiers nouveaux sont nommes, avec le renvoi vers
-  #27092 ;
+  #27092, OU des lignes mortes de la liste d'autorisation sont nommees
+  (#31335 : une serie descendue dans un hub sans que sa ligne soit retiree) ;
 - `2` : l'instrument lui-meme est en panne (diff illisible, liste introuvable
   ou illisible). **Jamais compte comme vert.**
 
@@ -136,25 +137,59 @@ def find_new_series(paths: list[str], allowed: list[str],
     return sorted(top_level_series(paths, root) - allowed_set)
 
 
+def dead_allowlist_lines(text: str, series_dir: Path) -> list[str]:
+    """Lignes mortes de la liste d'autorisation (#31335).
+
+    Une ligne MORTE : son dossier n'existe plus au premier niveau ET la ligne
+    ne porte aucune citation. La serie a quitte la racine (descente dans un
+    hub, #28764) et son autorisation aurait dut etre retiree dans la meme PR
+    -- sans cela, la ligne autorise en silence une racine contre la decision
+    du mainteneur (#27092).
+
+    Une ligne portant un commentaire (`# ...`) est la voie du GO ecrit : le
+    dossier est autorise meme absent de `main`, elle n'est jamais morte.
+
+    Si la racine des series est absente de l'arbre, rien n'est juge (le
+    controle porte sur les DOSSIERS, pas sur l'arbre entier).
+    """
+    if not series_dir.is_dir():
+        return []
+    dead: list[str] = []
+    for raw in text.splitlines():
+        entry, _sep, comment = raw.partition("#")
+        entry = entry.strip()
+        if not entry or comment.strip():
+            continue
+        if not (series_dir / entry).is_dir():
+            dead.append(entry)
+    return dead
+
+
 def check(diff_range: str, allowlist_path: Path,
           root: str = SERIES_ROOT, cwd: Path | None = None) -> tuple[int, dict]:
     """Controle complet. Retourne (rc, rapport)."""
     try:
-        allowed = load_allowlist(allowlist_path)
+        text = allowlist_path.read_text(encoding="utf-8")
     except OSError as exc:
-        return 2, {"error": str(exc), "new_series": [], "allowed": []}
+        return 2, {"error": str(exc), "new_series": [], "allowed": [],
+                   "dead_lines": []}
+    allowed = parse_allowlist(text)
 
     try:
         paths = changed_paths(diff_range, root, cwd)
     except RuntimeError as exc:
-        return 2, {"error": str(exc), "new_series": [], "allowed": allowed}
+        return 2, {"error": str(exc), "new_series": [], "allowed": allowed,
+                   "dead_lines": []}
 
     new_series = find_new_series(paths, allowed, root)
-    return (1 if new_series else 0), {
+    base = Path(cwd) if cwd else Path(".")
+    dead = dead_allowlist_lines(text, base / root)
+    return (1 if (new_series or dead) else 0), {
         "diff_range": diff_range,
         "allowed": allowed,
         "changed": paths,
         "new_series": new_series,
+        "dead_lines": dead,
         "go_issue": GO_ISSUE,
     }
 
@@ -188,15 +223,24 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if rc == 1:
-        print("[toplevel-series] dossier(s) de premier niveau AJOUTE(S) sans "
-              "autorisation :")
-        for name in report["new_series"]:
-            print(f"   - MyIA.AI.Notebooks/{name}/")
-        print(f"   Un dossier de premier niveau n'ouvre pas sans GO ecrit du "
-              f"mainteneur ({GO_ISSUE}).")
-        print("   Deux voies : ranger la serie dans un rayon/hub existant, ou "
-              "ajouter le dossier a la liste d'autorisation")
-        print("   (scripts/ci/toplevel_series_allowlist.txt) en citant le GO.")
+        if report["new_series"]:
+            print("[toplevel-series] dossier(s) de premier niveau AJOUTE(S) sans "
+                  "autorisation :")
+            for name in report["new_series"]:
+                print(f"   - MyIA.AI.Notebooks/{name}/")
+            print(f"   Un dossier de premier niveau n'ouvre pas sans GO ecrit du "
+                  f"mainteneur ({GO_ISSUE}).")
+            print("   Deux voies : ranger la serie dans un rayon/hub existant, ou "
+                  "ajouter le dossier a la liste d'autorisation")
+            print("   (scripts/ci/toplevel_series_allowlist.txt) en citant le GO.")
+        if report["dead_lines"]:
+            print("[toplevel-series] ligne(s) MORTE(S) dans la liste "
+                  "d'autorisation (dossier absent du premier niveau, sans GO cite) :")
+            for name in report["dead_lines"]:
+                print(f"   - {name}")
+            print("   Une serie qui quitte le premier niveau (descente dans un hub)")
+            print("   doit retirer sa ligne dans la meme PR. Si le dossier doit")
+            print("   revenir, citer son GO en commentaire sur la ligne.")
         return 1
 
     print(f"[toplevel-series] aucun dossier de premier niveau ajoute "
