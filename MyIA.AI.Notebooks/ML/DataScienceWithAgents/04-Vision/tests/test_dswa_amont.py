@@ -8,6 +8,8 @@ grain exige :
   ailleurs dans le carnet amont (le mutant decrit par le grain) ;
 * une lecture absente est signalee "introuvables", une lecture repetee
   "en double" -- jamais l'une pour l'autre ;
+* une cellule ancree tronquee (journal d'entrainement interrompu) est
+  signalee, au lieu d'etre lue comme une mesure complete ;
 * la lecture ne depend pas du repertoire courant.
 """
 
@@ -56,6 +58,73 @@ def _mutant_voc07(contenu: dict) -> None:
             })
             return
     raise AssertionError("aucune cellule code trouvee dans le 4.4")
+
+
+def _sorties_stream(cellule: dict) -> str:
+    """Texte des sorties stream d'une cellule de carnet."""
+    return "".join("".join(sortie.get("text", []))
+                   for sortie in cellule.get("outputs", [])
+                   if sortie.get("output_type") == "stream")
+
+
+def _mutant_journal(contenu: dict, transformation) -> None:
+    """Applique `transformation` aux lignes d'epoque du journal ancre du 4.4."""
+    for cellule in contenu["cells"]:
+        if cellule.get("id") == A.C44_EPOQUES:
+            lignes = [ligne for ligne in _sorties_stream(cellule).splitlines()
+                      if ligne.startswith("epoque")]
+            cellule["outputs"] = [{
+                "output_type": "stream",
+                "name": "stdout",
+                "text": ["\n".join(transformation(lignes)) + "\n"],
+            }]
+            return
+    raise AssertionError("cellule ancree introuvable dans le 4.4")
+
+
+def test_un_journal_tronque_est_signale(tmp_path):
+    """Journal interrompu : la lecture est refusee, pas lue comme complete.
+
+    Sans cette garde, la derniere occurrence d'un journal tronque donnerait un
+    budget faux ("9 ep" au lieu de "12 ep") sans aucune erreur.
+    """
+    copie = _copie(SERIE / NB_44, tmp_path,
+                   lambda contenu: _mutant_journal(contenu, lambda lignes: lignes[:9]))
+    with pytest.raises(A.ErreurLectureAmont) as echec:
+        A.sorties_committees(copie, cellule=A.C44_EPOQUES)
+    message = str(echec.value)
+    assert "tronque" in message
+    assert "9" in message and "12" in message
+    assert NB_44 in message
+    assert "re-executer" in message
+
+
+def test_une_ligne_d_epoque_incomplete_est_signalee(tmp_path):
+    """Ligne d'epoque sans duree (execution interrompue en cours de ligne)."""
+    def transformer(lignes):
+        derniere = lignes[-1]
+        return lignes[:-1] + [derniere[:derniere.index("(")].rstrip()]
+
+    copie = _copie(SERIE / NB_44, tmp_path,
+                   lambda contenu: _mutant_journal(contenu, transformer))
+    with pytest.raises(A.ErreurLectureAmont) as echec:
+        A.sorties_committees(copie, cellule=A.C44_EPOQUES)
+    message = str(echec.value)
+    assert "incomplet" in message
+    assert NB_44 in message
+
+
+def test_le_budget_attendu_suit_la_source_du_44():
+    """Le nombre d'epoques attendu est lu dans la source du 4.4, pas invente.
+
+    Le module ne lit pas la source du carnet amont : il porte une attente, et
+    ce temoin la relie a son critere (`EPOCHS` dans la source du 4.4). Un
+    changement du budget du 4.4 fait donc echouer ce test.
+    """
+    source = (SERIE / NB_44).read_text(encoding="utf-8")
+    trouve = re.search(r"EPOCHS = (\d+)", source)
+    assert trouve is not None, "EPOCHS introuvable dans la source du 4.4"
+    assert int(trouve.group(1)) == A.C44_EPOQUES_ATTENDUES
 
 
 def test_le_mutant_voc07_ne_deplace_pas_la_mesure(tmp_path):

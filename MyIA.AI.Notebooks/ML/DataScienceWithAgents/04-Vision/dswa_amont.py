@@ -27,6 +27,12 @@ pas deplacer la mesure mesuree. Inversement, deux occurrences de la meme mesure
 dans la cellule ancree sont signalees "en double", distinctement de
 "introuvables".
 
+Une ancre peut declarer la forme attendue de sa cellule : le journal
+d'entrainement du 4.4 doit porter une ligne par epoque du budget canonique.
+Une cellule tronquee (execution interrompue) est alors signalee au lieu d'etre
+lue comme une mesure complete -- retenant la derniere occurrence d'un journal
+tronque donnerait un budget faux, sans aucune erreur.
+
 Chemins
 -------
 Les carnets amont sont resolus depuis ce module, jamais depuis le repertoire
@@ -56,6 +62,12 @@ C44_SPLIT = "dfe2fb0c"     # "train: (2000, 1, 96, 96) | val: (400, 1, 96, 96) .
 C45_TABLEAU = "3984d42c"   # tableau comparatif du 4.5 (une ligne par modele)
 C45B_TABLEAU = "c21a4af1"  # tableau comparatif du 4.5b (une ligne par modele)
 
+# Budget canonique du 4.4 : `EPOCHS = 12` dans sa source (temoin de test
+# `test_le_budget_attendu_suit_la_source_du_44`), donc douze lignes de journal.
+# Le module ne lit pas la source du carnet amont : il attend cette forme, et
+# signale toute cellule qui ne la porte pas.
+C44_EPOQUES_ATTENDUES = 12
+
 # Motifs de lecture des rangees des tableaux amont : definis UNE SEULE FOIS pour
 # la serie, et utilises tels quels par 4.5b et 4.5d.
 MOTIF_LIGNE_45 = re.compile(
@@ -68,6 +80,51 @@ MOTIF_LIGNE_45B = re.compile(
 
 class ErreurLectureAmont(RuntimeError):
     """Une lecture d'amont a echoue : le message nomme le carnet et le geste."""
+
+
+# Forme attendue d'une ligne de journal d'entrainement : "epoque N : loss L (T s)".
+_MOTIF_EPOQUE = re.compile(r"^epoque\s+(\d+) : loss\s+([\d.]+)\s+\(\s*(\d+) s\)",
+                            re.M)
+# Toute mention d'epoque, meme incomplete (execution interrompue en cours de ligne).
+_MOTIF_EPOQUE_LIGNE = re.compile(r"^epoque\s+(\d+)", re.M)
+
+
+def _valider_journal_4_4(texte: str, chemin: Path) -> None:
+    """Verifie que le journal ancre du 4.4 porte le budget canonique complet.
+
+    Le journal est lu par `mesure_amont(..., dernier=True)`, qui retient la
+    derniere occurrence : sans cette garde, un journal tronque (execution
+    interrompue) se lirait comme un budget complet, sans erreur. Les trois
+    verifications portent sur la forme, pas sur la valeur :
+
+    * chaque ligne d'epoque est complete (duree presente) ;
+    * le journal porte une ligne par epoque du budget canonique ;
+    * les epoques sont contigues, de 0 a N-1.
+    """
+    occurrences = list(_MOTIF_EPOQUE.finditer(texte))
+    lignes = list(_MOTIF_EPOQUE_LIGNE.finditer(texte))
+    if len(lignes) != len(occurrences):
+        raise ErreurLectureAmont(
+            f"journal d'entrainement AnchorNet incomplet dans les sorties de "
+            f"{chemin.name} : {len(lignes) - len(occurrences)} ligne(s) d'epoque "
+            f"sans duree -- re-executer {chemin.name} (le journal doit porter "
+            f"une ligne complete par epoque)")
+    if len(occurrences) != C44_EPOQUES_ATTENDUES:
+        raise ErreurLectureAmont(
+            f"journal d'entrainement AnchorNet tronque dans les sorties de "
+            f"{chemin.name} : {len(occurrences)} epoque(s) au lieu de "
+            f"{C44_EPOQUES_ATTENDUES} -- re-executer {chemin.name} (budget "
+            f"canonique du 4.4 : 2000 img x {C44_EPOQUES_ATTENDUES} ep)")
+    indices = [int(occurrence.group(1)) for occurrence in occurrences]
+    if indices != list(range(C44_EPOQUES_ATTENDUES)):
+        raise ErreurLectureAmont(
+            f"journal d'entrainement AnchorNet discontinu dans les sorties de "
+            f"{chemin.name} : epoques {indices} au lieu de "
+            f"{list(range(C44_EPOQUES_ATTENDUES))} -- re-executer {chemin.name}")
+
+
+# Ancre -> verificateur de forme de la cellule ancree (voir `sorties_committees`).
+VALIDATEURS_ANCRES = {C44_EPOQUES: _valider_journal_4_4}
 
 
 def chemin_carnet(carnet: str | Path) -> Path:
@@ -107,6 +164,9 @@ def sorties_committees(carnet: str | Path, cellule: str | None = None) -> str:
     Avec `cellule` (identifiant de cellule), seules les sorties de cette
     cellule sont renvoyees : la lecture est alors ancree sur la cellule qui
     produit la valeur. Sans `cellule`, toutes les cellules code sont relues.
+
+    Une ancre dont la forme attendue est declaree (`VALIDATEURS_ANCRES`) est
+    verifiee avant d'etre renvoyee : une cellule tronquee est signalee, pas lue.
     """
     chemin = chemin_carnet(carnet)
     notebook = _notebook(chemin)
@@ -124,7 +184,11 @@ def sorties_committees(carnet: str | Path, cellule: str | None = None) -> str:
             f"sorties de la cellule {cellule} introuvables dans {chemin.name} "
             f"-- executer {chemin.name} d'abord, ou mettre a jour l'ancre de "
             f"lecture dans dswa_amont.py")
-    return "\n".join(morceaux)
+    texte = "\n".join(morceaux)
+    validateur = VALIDATEURS_ANCRES.get(cellule) if cellule is not None else None
+    if validateur is not None:
+        validateur(texte, chemin)
+    return texte
 
 
 def lignes_effectives(carnet: str | Path) -> int:
