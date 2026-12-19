@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 <!--
   FICHIER MANUEL — parcours narratif écrit à la main, PAS un artefact du
   catalogue. scripts/notebook_tools/generate_parcours.py n'écrit que les
@@ -282,7 +284,7 @@ comme suite naturelle, sans être comptée dans les ~20 h.
   `sensitivity_lean`). Prendre le parcours **parent**, pas les six
   sous-parcours 0X-* qui le répètent (avertissement #111 de l'inventaire).
 - **Apprentissage symbolique** (~9 h 30) — le
-  [README SymbolicLearning](../../MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md)
+  [README SymbolicLearning](../../MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md)
   (inventaire #11) : induction, EBL, FOIL, L*, jusqu'au capstone LLM + graphe
   de connaissances. Le pont vers le neuronal.
 - **Pont LLM / argumentation** (~4 h) — la série Argument Analysis

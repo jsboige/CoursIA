@@ -1,0 +1,15 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: 8bf4e279b2d5b1b28adaba41154b9e5c69174779
+csharp_sha: 326eac2d87cd7bccfec5160eaacf0e738932864b
+content_python_sha: a936f85f9dccfcd9b690a749b57bd65e179f0eeddda1ecedeeed5fb15001a30e
+content_csharp_sha: 787f0a6c8a360b1cd1ea8d39f5344c2d2ba01cd7d7ce2bc29d4082bc57cda3a0
+rust_sha: 2e76a4ed8c4afbc7be19cb703b447b86b9ebfc22
+content_rust_sha: 4d86e1efddd3131bfa860e609fd631f2edb1ae38b71069ebf44e2316deae5a41
+reason: 'Troisieme cote Rust ajoute (#32258) : carnet execute sous evcxr (26 cellules
+  dont 9 de code, compteurs 2 a 10 contigus, 0 erreur), sortie byte-identique au cote
+  Python ; identifiant stable nb-b59e379bb9 ajoute en metadata (aucune cellule de
+  code, sortie ou execution_count touchee). Ecart declare unique : regime sched 0,03899
+  cote Python et Rust contre 0,03895 cote C#, absorbe par la tolerance 1e-4 du registre
+  de conformite. Les cotes Python et C# sont inchanges.'
+audit_kind: manual
