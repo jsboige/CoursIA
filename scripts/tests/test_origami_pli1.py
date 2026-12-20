@@ -454,6 +454,24 @@ def test_un_renommage_ne_cree_pas_d_ecart_de_famille():
     assert ecart["ecart"] is False
 
 
+def test_le_mot_drop_de_rust_n_est_pas_un_abandon():
+    """« le Drop de FFIGCHandle » n'est pas un abandon.
+
+    Mesure : le corps de #14004 (portage C# -> Rust) parle du destructeur
+    `Drop` de Rust ; lu sans distinction de casse, le mot valait un
+    marqueur d'abandon et le dossier passe de `fusion` a `abandon` sur ce
+    seul mot.
+    """
+    corps = ("FFIGCHandle cote Rust comme echo du Drop : le lifetime est "
+             "geree par le destructeur.")
+
+    marqueurs = pli._marqueurs_du_corps(corps)
+
+    assert "abandon" not in marqueurs
+    assert "abandon" in pli._marqueurs_du_corps("dossier drop par la lane")
+    assert "abandon" in pli._marqueurs_du_corps("grain dropped by the lane")
+
+
 def test_les_ecarts_de_famille_sont_comptes_sous_leur_vrai_nom():
     """Le nom du champ ne doit pas faire croire qu'il compte autre chose."""
     resultats = [

@@ -83,7 +83,13 @@ CLASSES = (
 #: Les marqueurs de fil qui attestent d'une decision explicite.
 _MARQUEUR_DOUBLON = re.compile(r"\b(?:doublon|duplicat(?:e|ion)?)\b", re.IGNORECASE)
 _MARQUEUR_ABANDON = re.compile(r"\b(?:abandon(?:ne|e|nee)?|laisse\s+tomber|"
-                                r"drop(?:ped)?|sans\s+suite)\b", re.IGNORECASE)
+                                r"sans\s+suite)\b", re.IGNORECASE)
+#: `dropped` est un abandon, en toute casse ; `drop` seul ne l'est qu'en
+#: minuscule -- `Drop` est le destructeur de Rust (mesure : le corps de
+#: #14004 parlait du « Drop » de `FFIGCHandle`, et le dossier passe de
+#: `fusion` a `abandon` sur ce seul mot).
+_MARQUEUR_DROP = re.compile(r"\bdropped\b", re.IGNORECASE)
+_MARQUEUR_DROP_MINUSCULE = re.compile(r"\bdrop\b")
 _MARQUEUR_DECISION = re.compile(r"\b(?:decision|verdict|dossier|note\s+de\s+lecture|"
                                  r"publication|redress)\b", re.IGNORECASE)
 
@@ -121,6 +127,8 @@ def _marqueurs_du_corps(corps: str) -> list[str]:
     """
     trouves: list[str] = []
     for nom, motif in (("doublon", _MARQUEUR_DOUBLON), ("abandon", _MARQUEUR_ABANDON),
+                        ("abandon", _MARQUEUR_DROP),
+                        ("abandon", _MARQUEUR_DROP_MINUSCULE),
                         ("decision", _MARQUEUR_DECISION)):
         for correspondance in motif.finditer(corps):
             avant = corps[max(0, correspondance.start() - 40):correspondance.start()]
