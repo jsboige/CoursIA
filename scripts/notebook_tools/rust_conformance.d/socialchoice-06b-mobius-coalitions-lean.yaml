@@ -1,0 +1,574 @@
+- name: "SocialChoice-6b Mobius-Coalitions-Lean"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb
+  measures:
+    - id: cell_5
+      description: "Cellule 5 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 5
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_8
+      description: "Cellule 8 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 8
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_17
+      description: "Cellule 17 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_19
+      description: "Cellule 19 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 19
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 19
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_21
+      description: "Cellule 21 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_23
+      description: "Cellule 23 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_2_mt
+      description: "Cellule 2 : bandeau et tableau des m(T) du jeu additif, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Alice\\}\\s+1\\s+1\\.00\\r?\\n\\{Bob\\}\\s+1\\s+2\\.00\\r?\\n\\{Carol\\}\\s+1\\s+3\\.00\\r?\\n\\{Alice, Bob\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Bob, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Bob, Carol\\}\\s+3\\s+0\\.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "--- decomposition de Mobius du jeu additif v\\(\\{i\\}\\) = 1/2/3 ---\\r?\\n(\\{Alice\\}\\s+1\\s+1\\.00\\r?\\n\\{Bob\\}\\s+1\\s+2\\.00\\r?\\n\\{Carol\\}\\s+1\\s+3\\.00\\r?\\n\\{Alice, Bob\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Bob, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Bob, Carol\\}\\s+3\\s+0\\.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "--- decomposition de Mobius du jeu additif v\\(\\{i\\}\\) = 1/2/3 ---\\r?\\n(\\{Alice\\}\\s+1\\s+1\\.00\\r?\\n\\{Bob\\}\\s+1\\s+2\\.00\\r?\\n\\{Carol\\}\\s+1\\s+3\\.00\\r?\\n\\{Alice, Bob\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Bob, Carol\\}\\s+2\\s+0\\.00\\r?\\n\\{Alice, Bob, Carol\\}\\s+3\\s+0\\.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_vide
+      description: "Cellule 2 : ligne de coherence de la coalition vide (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{\\}\\s+0.00\\s+0.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{\\}\\s+0.00\\s+0.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{\\}\\s+0.00\\s+0.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_alice
+      description: "Cellule 2 : ligne de coherence de le singleton Alice (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Alice\\}\\s+1.00\\s+1.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Alice\\}\\s+1.00\\s+1.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Alice\\}\\s+1.00\\s+1.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_bob
+      description: "Cellule 2 : ligne de coherence de le singleton Bob (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Bob\\}\\s+2.00\\s+2.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Bob\\}\\s+2.00\\s+2.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Bob\\}\\s+2.00\\s+2.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_carol
+      description: "Cellule 2 : ligne de coherence de le singleton Carol (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Carol\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Carol\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Carol\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_alice_bob
+      description: "Cellule 2 : ligne de coherence de la paire Alice-Bob (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob\\}\\s+3.00\\s+3.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_alice_carol
+      description: "Cellule 2 : ligne de coherence de la paire Alice-Carol (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Alice,\\ Carol\\}\\s+4.00\\s+4.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Alice,\\ Carol\\}\\s+4.00\\s+4.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Alice,\\ Carol\\}\\s+4.00\\s+4.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_bob_carol
+      description: "Cellule 2 : ligne de coherence de la paire Bob-Carol (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Bob,\\ Carol\\}\\s+5.00\\s+5.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Bob,\\ Carol\\}\\s+5.00\\s+5.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Bob,\\ Carol\\}\\s+5.00\\s+5.00)"
+          transform: "text_lf"
+    - id: cell_2_coh_alice_bob_carol
+      description: "Cellule 2 : ligne de coherence de la grande coalition (v et v reconstruite), identique au jumeau C# et au Python"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob,\\ Carol\\}\\s+6.00\\s+6.00)"
+          transform: "text_lf"
+        csharp:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob,\\ Carol\\}\\s+6.00\\s+6.00)"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(\\{Alice,\\ Bob,\\ Carol\\}\\s+6.00\\s+6.00)"
+          transform: "text_lf"
+    - id: cell_9_declarations
+      description: "Cellule 9 : bandeau du namespace et les 7 declarations avec leur verdict, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "--- Namespace Mobius : lignes 626 a 825 \\(200 lignes\\) ---\\r?\\n(  noncomputable def mobiusCoeff : ligne 631 : OK \\(aucune anti-regression\\)\\r?\\n  noncomputable def weightedUnanimity : ligne 636 : OK \\(aucune anti-regression\\)\\r?\\n  noncomputable def mobiusReconstruction : ligne 642 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_inner_sum_zero : ligne 658 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_inner_sum_self : ligne 715 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_decomposition_axiom : ligne 732 : OK \\(aucune anti-regression\\)\\r?\\n  theorem mobius_decomposition : ligne 820 : OK \\(aucune anti-regression\\))"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "--- Namespace Mobius : lignes 626 a 825 \\(200 lignes\\) ---\\r?\\n(  noncomputable def mobiusCoeff : ligne 631 : OK \\(aucune anti-regression\\)\\r?\\n  noncomputable def weightedUnanimity : ligne 636 : OK \\(aucune anti-regression\\)\\r?\\n  noncomputable def mobiusReconstruction : ligne 642 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_inner_sum_zero : ligne 658 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_inner_sum_self : ligne 715 : OK \\(aucune anti-regression\\)\\r?\\n  private theorem mobius_decomposition_axiom : ligne 732 : OK \\(aucune anti-regression\\)\\r?\\n  theorem mobius_decomposition : ligne 820 : OK \\(aucune anti-regression\\))"
+          transform: "text_lf"
+    - id: cell_9_comptage_banner
+      description: "Cellule 9 : bandeau du comptage canonique, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(--- Comptage canonique \\(scripts/lean/count_code_sorry\\.py --json\\) ---)"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(--- Comptage canonique \\(scripts/lean/count_code_sorry\\.py --json\\) ---)"
+          transform: "text_lf"
+    - id: cell_9_setup
+      description: "Cellule 9 : libelle [setup] python, hors nom d'environnement (variable selon l'hote)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(\\[setup\\] python : environnement)"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(\\[setup\\] python : environnement)"
+          transform: "text_lf"
+    - id: cell_9_lake
+      description: "Cellule 9 : libelle de la ligne du lake, hors nombre de fichiers (dynamique)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(  lake game_theory_lean : )\\d+ fichiers"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(  lake game_theory_lean : )\\d+ fichiers"
+          transform: "text_lf"
+    - id: cell_9_naive
+      description: "Cellule 9 : libelle naive_sorry, hors valeur (dynamique)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(    naive_sorry         = )\\d+"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(    naive_sorry         = )\\d+"
+          transform: "text_lf"
+    - id: cell_9_code
+      description: "Cellule 9 : libelle code_sorry, hors valeur (dynamique)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(    code_sorry          = )\\d+"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(    code_sorry          = )\\d+"
+          transform: "text_lf"
+    - id: cell_9_distinct
+      description: "Cellule 9 : libelle distinct_code_sorry, hors valeur (dynamique)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(    distinct_code_sorry = )\\d+"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(    distinct_code_sorry = )\\d+"
+          transform: "text_lf"
+    - id: cell_9_sorry_banner
+      description: "Cellule 9 : bandeau des sorry reels, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(--- Sorry reels du lake \\(commentaires exclus, \\.lake exclu\\) ---)"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(--- Sorry reels du lake \\(commentaires exclus, \\.lake exclu\\) ---)"
+          transform: "text_lf"
+    - id: cell_9_positions
+      description: "Cellule 9 : libelle des positions, hors nombre (dynamique)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(  positions : )\\d+"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(  positions : )\\d+"
+          transform: "text_lf"
+    - id: cell_12_corps
+      description: "Cellule 12 : bandeau, table des Shapley et lignes d'efficacite jusqu'a v(N), identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(?s)(--- Shapley values calculees via la decomposition de Mobius ---.*?v\\(N\\)         = 12\\.0000)\\r?\\necart absolu"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(?s)(--- Shapley values calculees via la decomposition de Mobius ---.*?v\\(N\\)         = 12\\.0000)\\r?\\necart absolu"
+          transform: "text_lf"
+    - id: cell_12_ecart
+      description: "Cellule 12 : valeur de l'ecart absolu, hors suffixe d'exposant"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "ecart absolu = (0\\.00)[eE]"
+          transform: "text_lf"
+        csharp:
+          cell: 12
+          pattern: "ecart absolu = (0\\.00)[eE]"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "ecart absolu = (0\\.00)[eE]"
+          transform: "text_lf"
+    - id: cell_12_fin
+      description: "Cellule 12 : conclusion d'efficacite et ligne [assertions], identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(EFFICACITE OK : la somme des Shapley values redonne v\\(N\\) = 12\\.0\\r?\\n\\r?\\n\\[assertions\\] OK : phi = 10/3, 16/3, 10/3 ; somme = v\\(N\\) = 12 ; ecart = 0)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(EFFICACITE OK : la somme des Shapley values redonne v\\(N\\) = 12\\.0\\r?\\n\\r?\\n\\[assertions\\] OK : phi = 10/3, 16/3, 10/3 ; somme = v\\(N\\) = 12 ; ecart = 0)"
+          transform: "text_lf"
+    - id: py12_phi_alice
+      description: "Python 12 contre Rust 12 : phi(Alice) = 3.333, hors alignement des colonnes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Alice\\s+(3.333)\\s+m\\(\\{A,B\\}\\)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "Alice\\s+(3.333)\\s+m\\(\\{A,B\\}\\)"
+          transform: "text_lf"
+    - id: py12_phi_bob
+      description: "Python 12 contre Rust 12 : phi(Bob) = 5.333, hors alignement des colonnes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Bob\\s+(5.333)\\s+m\\(\\{A,B\\}\\)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "Bob\\s+(5.333)\\s+m\\(\\{A,B\\}\\)"
+          transform: "text_lf"
+    - id: py12_phi_carol
+      description: "Python 12 contre Rust 12 : phi(Carol) = 3.333, hors alignement des colonnes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Carol\\s+(3.333)\\s+m\\(\\{A,C\\}\\)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "Carol\\s+(3.333)\\s+m\\(\\{A,C\\}\\)"
+          transform: "text_lf"
+    - id: py12_somme
+      description: "Python 12 contre Rust 12 : somme des Shapley values"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "sum_i phi\\(i\\) = (12\\.0000)"
+          transform: "text_lf"
+        csharp:
+          cell: 12
+          pattern: "sum_i phi\\(i\\) = (12\\.0000)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "sum_i phi\\(i\\) = (12\\.0000)"
+          transform: "text_lf"
+    - id: py12_vn
+      description: "Python 12 contre Rust 12 : v(N)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "v\\(N\\)\\s+=\\s+(12\\.0000)"
+          transform: "text_lf"
+        csharp:
+          cell: 12
+          pattern: "v\\(N\\)\\s+=\\s+(12\\.0000)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "v\\(N\\)\\s+=\\s+(12\\.0000)"
+          transform: "text_lf"
+    - id: py12_efficacite
+      description: "Python 12 contre Rust 12 : verdict d'efficacite, hors decimales de v(N)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "EFFICACITE OK : la somme des Shapley values redonne v\\(N\\) = (12)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "EFFICACITE OK : la somme des Shapley values redonne v\\(N\\) = (12)"
+          transform: "text_lf"
+    - id: py5_alice_bob
+      description: "Python 5 contre Rust 5 : ligne de la paire efficace Alice-Bob (n, v(T), m(T)), hors colonne nature"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(\\{Alice,\\ Bob\\}\\s+2\\s+4.0\\s+4.00)"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(\\{Alice,\\ Bob\\}\\s+2\\s+4.0\\s+4.00)"
+          transform: "text_lf"
+    - id: py5_alice_carol
+      description: "Python 5 contre Rust 5 : ligne de la paire inerte Alice-Carol (n, v(T), m(T)), hors colonne nature"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(\\{Alice,\\ Carol\\}\\s+2\\s+0.0\\s+0.00)"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(\\{Alice,\\ Carol\\}\\s+2\\s+0.0\\s+0.00)"
+          transform: "text_lf"
+    - id: py5_bob_carol
+      description: "Python 5 contre Rust 5 : ligne de la paire efficace Bob-Carol (n, v(T), m(T)), hors colonne nature"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(\\{Bob,\\ Carol\\}\\s+2\\s+4.0\\s+4.00)"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(\\{Bob,\\ Carol\\}\\s+2\\s+4.0\\s+4.00)"
+          transform: "text_lf"
+    - id: py5_alice_bob_carol
+      description: "Python 5 contre Rust 5 : ligne de la triple coalition (n, v(T), m(T)), hors colonne nature"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(\\{Alice,\\ Bob,\\ Carol\\}\\s+3\\s+12.0\\s+4.00)"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(\\{Alice,\\ Bob,\\ Carol\\}\\s+3\\s+12.0\\s+4.00)"
+          transform: "text_lf"
+    - id: py8_setup
+      description: "Python 8 contre Rust 8 : ligne [setup] (chemin relatif au depot, 2034 lignes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(\\[setup\\] Shapley\\.lean : MyIA\\.AI\\.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley\\.lean \\(2034 lignes\\))"
+          transform: "text_lf"
+        rust:
+          cell: 8
+          pattern: "(\\[setup\\] Shapley\\.lean : MyIA\\.AI\\.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley\\.lean \\(2034 lignes\\))"
+          transform: "text_lf"
+    - id: py8_mobius_decomposition
+      description: "Python 8 contre Rust 8 : debut de la signature de mobius_decomposition"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Mobius\\.mobius_decomposition : (theorem mobius_decomposition \\(G : TUGame N\\) \\(S : Finset N\\) : G\\.v S)"
+          transform: "text_lf"
+        rust:
+          cell: 8
+          pattern: "Mobius\\.mobius_decomposition : (theorem mobius_decomposition \\(G : TUGame N\\) \\(S : Finset N\\) : G\\.v S)"
+          transform: "text_lf"
+    - id: py8_controle
+      description: "Python 8 contre Rust 8 : controle positif du lecteur (6/6, plus longue 240)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(extraction reussie : 6/6 signatures, plus longue = 240 caracteres)"
+          transform: "text_lf"
+        rust:
+          cell: 8
+          pattern: "(extraction reussie : 6/6 signatures, plus longue = 240 caracteres)"
+          transform: "text_lf"
