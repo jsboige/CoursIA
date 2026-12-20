@@ -1,0 +1,17 @@
+date: '2026-12-20'
+by: myia-ai-01:vllm
+python_sha: 7fb880aef4ef65d7aef30dd2cc6a8c51e3a9f7ae
+csharp_sha: a913d57a9f28345953063dcc36eebd3306bb884f
+content_python_sha: 044f03f1ae1e37af84044c7c505308cccc09dd39a4f730068ba2e496001ecb7e
+content_csharp_sha: 70c475276a8d950c56a9e0b9d7d8005e1b87a8320120c2706e9c30bd92fbfaa7
+rust_sha: 6173b9e4f65516097c704c085b08e3f9ebc509d4
+content_rust_sha: 289f968d685cd72814def71b31bb2d270f72dc94a0e5279d9a6922656d3b1ded
+reason: 'Premiere attestation du cote Rust (cle rust: ajoutee a la paire par PR #33055,
+  lane myia-ai-01:vllm). Releve a HEAD 5fc0093076be : Python 7fb880ae et C# a913d57a
+  aux blobs de l''attestation 0034, inchanges ; carnet Rust 6173b9e4 relu mecaniquement
+  (68 cellules, 23 cellules de code, 23 executees, 0 sortie d''erreur, noyau rust,
+  crate oxigraph =0.5.14) ; check_rust_conformance --entry sw-04-sparql.yaml : 22
+  mesures OK, 1 conforme, 0 divergence ; check_twin_alignment --diff origin/main...HEAD
+  : 0 ecart non declare, 191 declares ; ce commit ne touche que les registres, aucun
+  carnet modifie.'
+audit_kind: manual

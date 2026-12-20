@@ -259,6 +259,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
+        # 04-Vision/tests (#32352) : dossier de tests de la serie 04-Vision --
+        # temoins des lectures ancrees des sorties d'amont (module partage
+        # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
+        # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
+        # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par
@@ -422,11 +428,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
     # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
-    # #32086 : `test_recipe_trace_bridge.py` (10 tests) rejoint la jambe sudoku
+    # #32086 : `test_recipe_trace_bridge.py` (13 tests) rejoint la jambe sudoku
     # dans la PR qui l'ajoute. Sa déclaration avait été différée parce que CE
     # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
     # le 2026-12-16, l'écart se referme ici. Plancher mesuré sur les onze
-    # cibles : 397.
+    # cibles : 400.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",

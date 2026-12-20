@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -51,6 +52,13 @@ if str(_COORDINATION_DIR) not in sys.path:
     sys.path.insert(0, str(_COORDINATION_DIR))
 
 import session_hygiene_checks as lib_checks  # noqa: E402
+
+# #33023 : la reconnaissance d'une PASSATION RENDUE (une session qui a rendu
+# la main laisse un processus vivant derriere elle) est elle aussi une
+# decision de FORME, prise dans un module PUR : l'organe mesure les fiches de
+# passation, les transcripts et l'horloge, le module decide si la passation
+# est etablie.
+import session_hygiene_passation as lib_passation  # noqa: E402
 
 # Les noms extraits restent ACCESSIBLES depuis l'organe : son espace de noms
 # ne change pas, seul le lieu de la DECISION change. Ils sont importes, pas
@@ -781,6 +789,78 @@ def _session_muette(session_id: str, root: Path, maintenant: float) -> tuple[boo
     return (silence > SESSION_MUET_HEURES * 3600.0, silence)
 
 
+def _fiche_passation(root: Path, lane: str) -> list[tuple[str, str, float | None]]:
+    """Les fiches de passation CANDIDATES pour cette lane : (nom, texte, mtime).
+
+    Convention de nom MESUREE sur les fiches ecrites par `/handover` :
+    `memory/handover-<lane>.md`, le `:` de la lane remplace par un `-` (un
+    `:` n'est pas un caractere de nom de fichier sous Windows) --
+    `handover-myia-ai-01-CoursIA-2.md` pour la lane `myia-ai-01:CoursIA-2`.
+
+    Le prefixe est AMBIGU : `myia-po-2026:CoursIA` et `myia-po-2026:CoursIA-3`
+    partagent `handover-myia-po-2026-CoursIA`. La desambiguation se fait donc
+    sur le CONTENU (la fiche nomme la lane ET l'ID de session du verrou) et
+    elle appartient au module pur : l'organe ne filtre rien, il mesure.
+    """
+    slug = lane.replace(":", "-")
+    candidats: list[tuple[str, str, float | None]] = []
+    base = PROJETS_HARNESS
+    if not base.is_dir():
+        return candidats
+    for dossier in sorted(base.iterdir()):
+        if not dossier.is_dir():
+            continue
+        memoire = dossier / "memory"
+        if not memoire.is_dir():
+            continue
+        for fiche in sorted(memoire.glob(f"handover-{slug}*.md")):
+            try:
+                texte = fiche.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                texte = ""
+            candidats.append((fiche.name, texte, _dernierecriture(fiche)))
+    return candidats
+
+
+def _transcript_dernier(session_id: str, root: Path) -> float | None:
+    """Epoch de la DERNIERE ECRITURE du transcript d'une session (None si absent)."""
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    return _dernierecriture(transcript)
+
+
+def _transcript_debut(session_id: str, root: Path) -> float | None:
+    """Epoch du DEBUT d'une session : la creation de son transcript.
+
+    Le harnais ecrit le transcript en APPEND : son `mtime` est la derniere
+    ecriture, pas le debut. `st_ctime` vaut la creation sur Windows (le
+    poste des lanes) et le dernier changement de metadonnees ailleurs -- dans
+    les deux cas une borne inferieure de l'activite de la session, ce qui
+    suffit pour la question posee ici : « le porteur a-t-il ecrit depuis que
+    la session qui reprend a demarre ? ».
+    """
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    try:
+        return transcript.stat().st_ctime
+    except OSError:
+        return None
+
+
+def _prise_verrou(entree: dict) -> float | None:
+    """Epoch de la PRISE du verrou : le champ `debut`, en UTC explicite."""
+    debut = str(entree.get("debut") or "").strip()
+    if not debut:
+        return None
+    try:
+        moment = datetime.strptime(debut, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=timezone.utc).timestamp()
+
+
 def _lire_verrou(path: Path) -> dict:
     """Le verrou lu : dict lane -> entree ; illisible = absent (remplace plus tard)."""
     try:
@@ -906,20 +986,38 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             muette, silence = _session_muette(sess_autre, root, maintenant or time.time())
             mesure.muette = muette
             mesure.silence_s = silence
+            # #33023 : la PASSATION RENDUE. L'organe MESURE (fiches de
+            # passation, transcripts, prise du verrou), le module pur DECIDE.
+            etablie, raison, fiche = lib_passation.passation_etablie(
+                lib_passation.PassationMesure(
+                    lane=lane,
+                    session_verrou=sess_autre,
+                    fiches=_fiche_passation(root, lane),
+                    prise=_prise_verrou(entree),
+                    transcript_dernier=_transcript_dernier(sess_autre, root),
+                    reprise_debut=_transcript_debut(ma_session, root),
+                ))
+            mesure.passation = etablie
+            mesure.passation_raison = raison
+            mesure.passation_fiche = fiche
     elif isinstance(entree, dict) and autre == mon_pid:
         _, creation = etat_pid(mon_pid)
         mesure.mon_creation = creation
 
     checks, action = lib_checks.lane_lock_findings(mesure)
-    if action == lib_checks.REPRENDRE_RESIDUELLE:
-        # Geste provisoire de la decision c0276 : le verrou est RECUPERE,
-        # pas supprime -- une copie de sauvegarde est ecrite AVANT.
+    if action in (lib_checks.REPRENDRE_RESIDUELLE, lib_checks.REPRENDRE_PASSATION):
+        # Geste provisoire de la decision c0276 (#33023 pour la passation) :
+        # le verrou est RECUPERE, pas supprime -- une copie de sauvegarde est
+        # ecrite AVANT.
+        nom_constat = ("session-residuelle" if action == lib_checks.REPRENDRE_RESIDUELLE
+                       else "session-passation")
         backup = _reprendre_verrou_residuel(path, verrous, lane, mon_pid,
                                              ma_session, maintenant, etat_pid, mon_nom)
         if backup is None:
             sess_autre = str(entree.get("session") or "").strip()
             heures = (mesure.silence_s or 0.0) / 3600.0
-            return lib_checks.lane_lock_reprise_refusee(lane, autre, sess_autre, heures)
+            return lib_checks.lane_lock_reprise_refusee(lane, autre, sess_autre, heures,
+                                                       nom=nom_constat)
         return checks
     if action == lib_checks.ECRIRE_ENTREE:
         verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
@@ -938,9 +1036,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="ID de session du harnais (defaut : $CLAUDE_SESSION_ID)")
     ap.add_argument("--reprendre-verrou", action="store_true",
                     help="reprise explicite du verrou d'une session RESIDUELLE "
-                         "(porteur vivant mais muet) : le geste provisoire de la "
-                         "decision c0276, qui ne s'applique qu'a ce verdict-la "
-                         "et jamais a un vrai doublon de session")
+                         "(porteur vivant mais muet) ou d'une session qui a RENDU "
+                         "LA MAIN (passation etablie, #33023) : le geste provisoire "
+                         "de la decision c0276, qui ne s'applique qu'a ces "
+                         "verdicts-la et jamais a un vrai doublon de session")
     args = ap.parse_args(argv)
 
     root = repo_root()

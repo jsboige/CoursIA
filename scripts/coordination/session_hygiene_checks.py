@@ -497,6 +497,9 @@ def scheduled_organ_findings(mesure: ScheduledOrganMesure) -> list[Check]:
 RIEN = "RIEN"
 ECRIRE_ENTREE = "ECRIRE_ENTREE"
 REPRENDRE_RESIDUELLE = "REPRENDRE_RESIDUELLE"
+#: Reprise d'un verrou dont le porteur a RENDU LA MAIN (passation etablie,
+#: #33023) : meme geste que la session residuelle, meme ecriture, meme copie.
+REPRENDRE_PASSATION = "REPRENDRE_PASSATION"
 
 
 @dataclass
@@ -517,6 +520,13 @@ class LaneLockMesure:
     #: Le transcript du porteur est-il muet ?
     muette: bool = False
     silence_s: float | None = None
+    #: La PASSATION du porteur est-elle etablie ? (#33023) — mesure par
+    #: l'organe (module pur `session_hygiene_passation`), decidee ici.
+    passation: bool = False
+    #: Pourquoi la passation est (ou n'est pas) etablie.
+    passation_raison: str = ""
+    #: Le nom de la fiche de passation retenue ("" si aucune).
+    passation_fiche: str = ""
     reprendre: bool = False
     #: Le verrou existe mais n'a pas pu etre lu.
     verrous_illisible: bool = False
@@ -586,11 +596,12 @@ def lane_lock_non_mesurable(lane: str) -> list[Check]:
 
 
 def lane_lock_reprise_refusee(lane: str, autre_pid: int, sess_autre: str,
-                              heures: float) -> list[Check]:
+                              heures: float,
+                              nom: str = "session-residuelle") -> list[Check]:
     """La copie de sauvegarde du verrou n'a pas pu etre ecrite : rien n'est touche."""
     return [
         Check(
-            "session-residuelle",
+            nom,
             AMBER,
             f"reprise refusee : copie de sauvegarde impossible ; "
             f"le verrou de la lane {lane} reste intact",
@@ -631,6 +642,48 @@ def lane_lock_findings(mesure: LaneLockMesure) -> tuple[list[Check], str]:
             marque = (
                 f" -- la session enregistree '{sess_autre}' differe de la mienne "
                 f"'{mesure.ma_session}'" if double_session else "")
+            # #33023 : une session qui a RENDU LA MAIN laisse un `claude.exe`
+            # vivant derriere elle (l'extension VS Code cree un processus par
+            # conversation et ne tue pas les anciens). Le ROUGE « une SECONDE
+            # session tourne » confondait alors un second pilote et une
+            # conversation fermee. Quand la passation est PROUVEE (fiche
+            # posterieure a la prise, portant l'ID de session du verrou,
+            # aucune ecriture du porteur depuis), le verdict devient AMBER et
+            # nomme : ce n'est plus un doublon, c'est une passation.
+            # Sans option ecrite, le verrou du porteur reste intact.
+            if mesure.passation:
+                fiche = mesure.passation_fiche or "(fiche inconnue)"
+                if mesure.reprendre:
+                    return [
+                        Check(
+                            "session-passation",
+                            AMBER,
+                            f"verrou repris sur option explicite : la session "
+                            f"'{sess_autre}' du processus {autre} a RENDU LA MAIN "
+                            f"(fiche '{fiche}') -- le porteur residuel ne pilote pas "
+                            f"la lane ; l'entree precedente est sauvegardee et "
+                            f"remplacee par celle de cette session",
+                            "publier la preuve de ce geste sur le dashboard de la lane "
+                            "(fiche de passation + [HANDOVER] + cron supprime)",
+                            {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                             "passation": True, "fiche": fiche, "reprise": True},
+                        )
+                    ], REPRENDRE_PASSATION
+                return [
+                    Check(
+                        "session-passation",
+                        AMBER,
+                        f"le processus {autre}{nom_autre} (lane {lane}) est VIVANT mais "
+                        f"sa session '{sess_autre}' a RENDU LA MAIN : {fiche} -- "
+                        f"une session de reprise n'est pas un doublon",
+                        "reprendre le verrou sur option explicite "
+                        "(--reprendre-verrou) et publier la preuve de la passation sur "
+                        "le dashboard de la lane ; ce verdict ne touche a aucun verrou "
+                        "et n'arrete aucun processus",
+                        {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                         "passation": True, "fiche": fiche},
+                    )
+                ], RIEN
             # #30898 : un processus VIVANT ne prouve pas qu'une session pilote
             # encore la lane. Si le transcript du porteur est muet depuis
             # plus de deux periodes du cron, le verrou designe une session
