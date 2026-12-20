@@ -6,7 +6,7 @@ Cette sous-série aborde plusieurs tâches complémentaires autour du signal mus
 
 ## Comment lire ce README — Découverte
 
-La table suit l'ordre des identifiants `04-NN`, pas un classement par famille de modèles. Pour une première exploration, commencez par [MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb), puis choisissez une tâche : partition globale avec [SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb), analyse musicale classique avec [MIR](Audio-04-17-MIR-Classique-Python.ipynb), détection des notes avec [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb), ou séparation mesurée avec [Demucs](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb).
+La table suit l'ordre des identifiants `04-NN`, pas un classement par famille de modèles. Pour une première exploration, commencez par [MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb), puis choisissez une tâche : partition globale avec [SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb), analyse musicale classique avec [MIR](Audio-04-17-MIR-Classique-Python.ipynb), détection des notes avec [basic-pitch](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb), ou séparation mesurée avec [Demucs, BS-RoFormer et MDX23C](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb).
 
 ## Parcours principal — Découverte
 
