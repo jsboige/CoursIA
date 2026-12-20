@@ -385,3 +385,21 @@ def test_rev_list_objects_parsing_pairs_names_with_their_object() -> None:
         ("cccc", "racine.txt"),
     ]
 
+
+def test_le_parseur_lit_la_forme_ancienne_des_runners_ci() -> None:
+    """git 2.43.0 (runner CI) ecrit `<oid> SP <chemin>` dans un seul
+    enregistrement ; git recent ecrit `<oid>` puis `path=<chemin>`.
+
+    Mesure 2026-12-20 : le parseur ne lisait que la forme recente. Sur le
+    runner, il rendait 0 blob et 0 chemin -- les trois tests de croissance
+    de #33078 y echouaient alors qu'ils passaient en local. L'instrument
+    doit etre independant de la version de git du runner.
+    """
+    ancien = "aaaa SP sub/fichier accentue.ipynb\0bbbb\0"
+    moderne = "aaaa\0path=sub/fichier accentue.ipynb\0bbbb\0"
+
+    attendu = [("aaaa", "sub/fichier accentue.ipynb"), ("bbbb", "")]
+
+    assert parse_rev_list_objects(ancien) == attendu
+    assert parse_rev_list_objects(moderne) == attendu
+

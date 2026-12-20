@@ -224,12 +224,24 @@ def _blob_sizes(oids: list[str], repository: str = ".") -> dict[str, int]:
 def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
     """Decoupe la sortie NUL de `git rev-list --objects -z`.
 
-    En mode `-z`, git n'ecrit pas `<oid> SP <chemin>` : chaque champ est
-    separe par NUL, et le nom d'un objet porte le prefixe `path=`. Un commit
-    (ou une racine) n'a pas de nom : l'enregistrement suivant est un autre
-    oid. Le format NUL est ce qui rend la lecture fiable pour un chemin
-    contenant un espace, un accent ou un caractere de controle -- la forme
-    `SP` les echappe ou les melange.
+    DEUX formats coexistent selon la version de git du runner :
+
+    * forme moderne (git recents) : un enregistrement par champ, le chemin
+      porte le prefixe `path=` -> `<oid>\\0path=<chemin>\\0` ;
+    * forme ancienne (git 2.43.0 des runners CI) : un enregistrement par
+      objet, `<oid> SP <chemin>` -> `<oid> SP <chemin>\\0`.
+
+    Mesure 2026-12-20 : sur le runner CI (git 2.43.0) seule la forme `SP`
+    est presente ; sur le poste de dev (git 2.50.1) c'est la forme `path=`.
+    Un parseur qui ne lit que la forme moderne rend **0 blob et 0 chemin**
+    sur le runner : les trois tests de croissance de #33078 y echouaient
+    (`assert 0 == (30 + 20)`) alors qu'ils passaient en local.
+
+    Lire les DEUX formes rend l'instrument independant de la version de git
+    du runner, au lieu de fixer cette version dans le code. Le format NUL
+    reste ce qui rend la lecture fiable pour un chemin contenant un espace,
+    un accent ou un caractere de controle -- la forme `SP` les echappe ou
+    les melange.
     """
     records = raw.split("\0")
     entries: list[tuple[str, str]] = []
@@ -242,6 +254,13 @@ def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
         if record.startswith("path="):
             # Un chemin sans objet associe ne doit pas exister ; on l'ignore
             # plutot que de l'accrocher a l'objet precedent.
+            continue
+        if " SP " in record:
+            # Forme ancienne : l'oid et le chemin sont dans le meme
+            # enregistrement. L'oid est hex, il ne contient jamais d'espace :
+            # le premier " SP " est donc le separateur.
+            oid, _, path = record.partition(" SP ")
+            entries.append((oid, path))
             continue
         path = ""
         if index < len(records) and records[index].startswith("path="):
