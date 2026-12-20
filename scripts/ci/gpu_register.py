@@ -157,6 +157,13 @@ def render(measure: Measure, contexte: str = "") -> str:
     gpu_pct = measure.gpu_used_pct
     processus = ("aucun" if measure.gpu_compute_processes == 0
                  else str(measure.gpu_compute_processes))
+    # Le plafond de sante est un PLAFOND : la phrase dit lequel des deux cotes
+    # la paire occupe, depuis la propriete de la paire. Le meme texte pour les
+    # deux cotes publiait "n'est pas approche" pour une charge qui le
+    # depassait.
+    etat_plafond = ("n'est pas approche" if pair.sous_le_plafond else
+                    "est atteint ou depasse : la garde de charge n'est pas "
+                    "satisfaite, aucun lancement n'est admis")
     lignes = [
         f"Registre GPU — lane `{measure.lane}` — {measure.timestamp_utc}",
         "",
@@ -173,7 +180,7 @@ def render(measure: Measure, contexte: str = "") -> str:
         f"{_fr(pair.limit_gib)} Go = {_fr(pair.pct)} %**, soit une **marge de "
         f"{_fr(pair.margin_gib)} Go**. La meme paire est publiee ici et la marge "
         f"est calculee dessus ; le plafond de sante ({_fr(CEILING_PCT, 0)} %) "
-        f"n'est pas approche.",
+        f"{etat_plafond}.",
         f"- commande : `{GPU_ENV}` porte sur la commande elle-meme.",
         "",
         f"Disque de travail : **{_fr(measure.disk_free_gib)} Go libres**.",
@@ -287,22 +294,40 @@ def lire_paire() -> Pair:
 
 
 def lire_gpu(index: int) -> tuple[int, int, str, int]:
-    """(memoire utilisee Mio, total Mio, bus id, processus de calcul)."""
-    def _nvidia(args: list[str]) -> str:
+    """(memoire utilisee Mio, total Mio, bus id, processus de calcul).
+
+    Chaque lecture nvidia-smi porte sur son **code de sortie** : un echec
+    leve. La seule sortie standard ne distingue pas une liste de processus
+    VIDE (zero processus de calcul : le GPU est "reserve mais inactif") d'une
+    lecture qui a echoue sans rien ecrire -- la seconde publiait "0 processus"
+    pour un GPU que personne n'avait mesure.
+    """
+    def _nvidia(args: list[str], lecture: str) -> str:
         proc = subprocess.run(["nvidia-smi", *args], capture_output=True,
                               text=True, encoding="utf-8", errors="replace")
+        if proc.returncode != 0:
+            message = (f"{lecture} : nvidia-smi a echoue "
+                       f"(code {proc.returncode})")
+            detail = (proc.stderr or proc.stdout or "").strip()
+            if detail:
+                message += f" : {detail}"
+            raise RuntimeError(message)
         return proc.stdout or ""
 
     champs = _nvidia([
         f"--id={index}",
         "--query-gpu=memory.used,memory.total,pci.bus_id",
-        "--format=csv,noheader,nounits"]).strip().splitlines()
+        "--format=csv,noheader,nounits"],
+        f"GPU {index} illisible").strip().splitlines()
     if not champs:
         raise RuntimeError(f"GPU {index} illisible : nvidia-smi ne rend rien")
     used, total, bus = [part.strip() for part in champs[0].split(",")]
     processus = 0
+    # Code de sortie nul et sortie vide = liste vide : zero processus de calcul.
+    # Une lecture echouee a leve dans `_nvidia` et n'arrive jamais ici.
     lignes = _nvidia([
-        "--query-compute-apps=pid,gpu_bus_id", "--format=csv,noheader"]).strip()
+        "--query-compute-apps=pid,gpu_bus_id", "--format=csv,noheader"],
+        f"processus de calcul du GPU {index} illisibles").strip()
     for ligne in lignes.splitlines():
         if not ligne.strip():
             continue

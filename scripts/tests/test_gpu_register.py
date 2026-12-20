@@ -7,12 +7,15 @@ traite est mesure : deux posts du 2026-12-20 ont quote la RAM **physique**
 minute), et un autre a publie 71,1 Go de marge pour une paire qui en donnait
 109,4 Go.
 
-Le temoin verifie deux choses :
+Le temoin verifie trois choses :
 
 - la **coherence structurelle** : le pourcentage et la marge sont DERIVES de
   la meme paire, il n'existe aucun chemin pour fournir une marge etrangere ;
 - le **controle** : un registre qui cite une autre grandeur, ou une marge
-  venue d'une autre paire, est refuse.
+  venue d'une autre paire, est refuse ;
+- la **lecture** : la phrase sur le plafond de sante suit la paire, et un
+  echec de nvidia-smi leve -- il n'est jamais publie comme une liste de
+  processus vide ("reserve mais inactif").
 
 Le temoin recalcule **lui-meme** les pourcentages et les marges a partir des
 nombres publies : il ne fait pas confiance au controleur de l'organe (le
@@ -25,8 +28,12 @@ from __future__ import annotations
 import dataclasses
 import importlib.util
 import re
+import subprocess
 import sys
+import types
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS_DIR = HERE.parent
@@ -209,6 +216,38 @@ def test_le_registre_ne_publie_pas_de_pourcentage_de_ram_physique():
     assert "RAM physique" not in texte
 
 
+def test_le_registre_dit_le_plafond_depasse_pour_une_charge_qui_le_depasse():
+    """Defaut releve sur la PR #33180 : le rendu disait TOUJOURS que le plafond
+    de sante n'etait pas approche -- meme pour une paire engagee a 91 % d'un
+    plafond a 90 %.
+
+    Le temoin est independant de la propriete de l'organe : il recalcule la
+    part engagee depuis les octets et la compare au seuil du mandat (90 %).
+    """
+    engagement, plafond = 91 * GIB, 100 * GIB
+    part_engagee = round(100.0 * engagement / plafond, 1)
+    assert mod.CEILING_PCT == 90.0
+    assert part_engagee >= 90.0
+    texte = mod.render(mesure_fictive(pair=mod.Pair(engagement, plafond)))
+    assert "n'est pas approche" not in texte
+    assert "est atteint ou depasse" in texte
+    # Une seule paire, une seule marge : le controle accepte ce registre.
+    assert len(PAIR_RE.findall(texte)) == 1
+    assert len(MARGIN_RE.findall(texte)) == 1
+    assert mod.divergences(texte) == []
+
+
+def test_la_fronte_du_plafond_appartient_au_cote_atteint():
+    """Sous le plafond, la phrase du regime sain ; a 90,0 % exactement, le
+    plafond est dit atteint -- "sous 90 %" est strict, et la phrase aussi."""
+    sous = mod.render(mesure_fictive(pair=mod.Pair(89 * GIB, 100 * GIB)))
+    assert "n'est pas approche" in sous
+    assert "est atteint ou depasse" not in sous
+    frontiere = mod.render(mesure_fictive(pair=mod.Pair(90 * GIB, 100 * GIB)))
+    assert "est atteint ou depasse" in frontiere
+    assert "n'est pas approche" not in frontiere
+
+
 # --------------------------------------------------------------------------
 # Le controle d'un registre redige -- les recidives mesurees du 20/12
 # --------------------------------------------------------------------------
@@ -272,3 +311,122 @@ def test_le_registre_reel_du_20_12_aurait_ete_refuse():
     )
     ecarts = mod.divergences(reel)
     assert ecarts and "pourcentage" in ecarts[0]
+
+
+# --------------------------------------------------------------------------
+# La lecture du GPU : un echec de la liste des processus n'est pas une liste vide
+# --------------------------------------------------------------------------
+#: Reponse saine de la premiere lecture nvidia-smi (code, stdout, stderr).
+GPU_OK = (0, "5151, 24564, 00000000:72:00.0\n", "")
+PANNE = "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver\n"
+
+
+def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str],
+                   processus: tuple[int, str, str]) -> list[list[str]]:
+    """Remplace `subprocess` de l'organe par une maquette a deux reponses.
+
+    `gpu` et `processus` sont les (code de sortie, stdout, stderr) des deux
+    lectures nvidia-smi de `lire_gpu`. Rend la liste des commandes emises ; une
+    commande non simulee echoue le test au lieu de sortir.
+    """
+    appels: list[list[str]] = []
+
+    def run(argv: list[str], **_kwargs) -> subprocess.CompletedProcess:
+        appels.append(list(argv))
+        assert argv[0] == "nvidia-smi"
+        if "--query-compute-apps=pid,gpu_bus_id" in argv:
+            code, sortie, erreurs = processus
+        elif any(arg.startswith("--query-gpu=") for arg in argv):
+            code, sortie, erreurs = gpu
+        else:
+            raise AssertionError(f"lecture nvidia-smi non simulee : {argv}")
+        return subprocess.CompletedProcess(argv, code, sortie, erreurs)
+
+    monkeypatch.setattr(mod, "subprocess", types.SimpleNamespace(run=run))
+    return appels
+
+
+def _mesure_simulee(monkeypatch, processus: tuple[int, str, str]) -> None:
+    """Toutes les lectures simulees ; `processus` est la seconde lecture."""
+    monkeypatch.setattr(mod, "lire_paire",
+                        lambda: mod.Pair(280 * GIB, 383 * GIB))
+    monkeypatch.setattr(mod, "lire_disque", lambda chemin="D:/": 101.2)
+    simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=processus)
+
+
+def test_une_liste_de_processus_vide_reussie_donne_zero_processus(monkeypatch):
+    """Code de sortie nul et rien sur la sortie standard (ou une ligne vide,
+    la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif."""
+    for sortie in ("", "\r\n"):
+        appels = simuler_nvidia(monkeypatch, gpu=GPU_OK,
+                                processus=(0, sortie, ""))
+        assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 0)
+        # Le zero vient d'une lecture EMISE, pas d'un chemin qui la saute.
+        assert "--query-compute-apps=pid,gpu_bus_id" in appels[-1]
+
+
+def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch):
+    simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=(0, (
+        "1234, 00000000:01:00.0\n"
+        "5678, 00000000:72:00.0\n"
+        "\n"
+        "9101, 00000000:72:00.0\n"), ""))
+    assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 2)
+
+
+def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatch):
+    """Defaut releve sur la PR #33180 : la seconde lecture ignorait le code de
+    sortie. Un echec a sortie standard vide publiait "0 processus" -- un GPU
+    "reserve mais inactif" que personne n'avait mesure.
+
+    nvidia-smi annonce sa panne sur stderr ou sur stdout selon la plate-forme :
+    les deux formes doivent lever, et nommer le code de sortie.
+    """
+    for sortie, erreurs in (("", PANNE), (PANNE, "")):
+        simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=(9, sortie, erreurs))
+        with pytest.raises(RuntimeError) as echec:
+            mod.lire_gpu(2)
+        message = str(echec.value)
+        assert "processus" in message and "code 9" in message
+        assert "NVIDIA-SMI has failed" in message
+
+
+def test_un_echec_de_la_lecture_du_gpu_leve_son_code(monkeypatch):
+    """La premiere lecture porte aussi sur son code de sortie."""
+    simuler_nvidia(monkeypatch, gpu=(9, "", "panne du pilote\n"),
+                   processus=(0, "", ""))
+    with pytest.raises(RuntimeError) as echec:
+        mod.lire_gpu(2)
+    message = str(echec.value)
+    assert "GPU 2 illisible" in message and "code 9" in message
+
+
+def test_une_lecture_du_gpu_vide_reussie_est_refusee(monkeypatch):
+    """Un code de sortie nul sans aucune ligne reste illisible."""
+    simuler_nvidia(monkeypatch, gpu=(0, "", ""), processus=(0, "", ""))
+    with pytest.raises(RuntimeError) as echec:
+        mod.lire_gpu(2)
+    assert "ne rend rien" in str(echec.value)
+
+
+def test_la_cli_refuse_un_registre_dont_la_liste_des_processus_echoue(
+        monkeypatch, capsys):
+    """Le symptome publie : un registre "reserve mais inactif" alors que la
+    liste des processus n'a pas ete lue. La CLI refuse et n'imprime rien."""
+    _mesure_simulee(monkeypatch, processus=(9, "", "panne du pilote\n"))
+    code = mod.main([])
+    capture = capsys.readouterr()
+    assert code == 2
+    assert capture.err.startswith("REFUS")
+    assert capture.out == ""
+
+
+def test_la_cli_rend_reserve_mais_inactif_pour_une_liste_vide_reussie(
+        monkeypatch, capsys):
+    """La liste vide LUE est le seul chemin vers "reserve mais inactif"."""
+    _mesure_simulee(monkeypatch, processus=(0, "", ""))
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert capture.err == ""
+    assert "reserve mais inactif" in capture.out
+    assert "processus de calcul sur ce device : aucun" in capture.out
