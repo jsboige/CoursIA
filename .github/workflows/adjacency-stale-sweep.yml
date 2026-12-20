@@ -136,7 +136,8 @@ jobs:
       - name: Checkout sparse (guard modules only)
         # Fermeture d'imports COMPLÈTE de refresh_stale_adjacency.py :
         # grain_tag + variation_light_cap (scripts/), variation_adjacency_guard
-        # (scripts/ci/), fetch_merged_prs_since (sous-processus). Modules
+        # et variation_adjacency_decision (scripts/ci/), fetch_merged_prs_since
+        # (sous-processus). Modules
         # stdlib-only + internes -- rien d'autre n'est lu sur disque.
         # Cone-mode false (le mode par défaut n'accepte que des REPERTOIRES :
         # une entrée de fichier ferait échouer le checkout -- mesure
@@ -149,7 +150,9 @@ jobs:
             scripts/ci/fetch_merged_prs_since.py
             scripts/ci/fetch_pr_checkruns.py
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
             scripts/variation_light_cap.py
 
       - name: Refresh stale G-VAR-3 adjacency verdicts
