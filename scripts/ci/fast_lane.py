@@ -451,7 +451,7 @@ def emit_check_run(repo: str, head_sha: str, name: str, conclusion: str,
     # installation`, 29 refus sur un meme run) ne se retablit PAS en 8 s :
     # relancer dessus paie 29 x 8 s ~= 4 min sur le run mesure, et
     # ~74 x 8 s ~= 10 min si tous les gardes sont refuses (timeout du job
-    # : 25 min). Apres le premier refus non relancable, ou apres une
+    # : 40 min, mesure #32933). Apres le premier refus non relancable, ou apres une
     # relance elle-meme refusee, on ne RELANCE plus : le POST continue
     # (il peut reussir si la limite est par minute), la pause non.
     for attempt in (1, 2):
@@ -504,7 +504,7 @@ QUOTA_MARKERS: tuple[str, ...] = (
 # (2026-11-12) : `HTTP 403: API rate limit exceeded for installation`,
 # 29 refus sur un meme run. Relancer dessus paie 29 x 8 s ~= 4 min sur
 # ce run, et ~74 x 8 s ~= 10 min si tous les gardes sont refuses
-# (timeout du job : 25 min).
+# (timeout du job : 40 min, mesure #32933).
 #
 # (`remarque du coordinateur sur #26270`, 2026-11-13)
 SECONDARY_RATE_MARKERS: tuple[str, ...] = (
