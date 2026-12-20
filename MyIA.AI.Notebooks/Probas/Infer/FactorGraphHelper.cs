@@ -7,6 +7,9 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
+using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.DotNet.Interactive.Formatting;
 
 // Contexte nullable explicite : sans lui, chaque annotation "string?" du
@@ -486,6 +489,7 @@ public static class FactorGraphHelper
     /// </summary>
     public static string GetSvgContentHtml(string svgContent, string title = "Factor Graph", int maxWidth = 800)
     {
+        svgContent = AddGraphLegend(svgContent, title);
         return $@"
 <div style=""margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa;"">
     <div style=""font-weight: bold; margin-bottom: 8px; color: #333;"">{WebUtility.HtmlEncode(title)}</div>
@@ -493,6 +497,64 @@ public static class FactorGraphHelper
         {svgContent}
     </div>
 </div>";
+    }
+
+    // Le graphe original reste un SVG imbrique : son viewBox et ses transformations
+    // ne sont pas modifies. La legende et le titre partagent le SVG racine afin
+    // d'etre presents aussi dans le MIME image/svg+xml.
+    private static string AddGraphLegend(string svgContent, string title)
+    {
+        try
+        {
+            var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
+            using var input = new StringReader(svgContent);
+            using var reader = XmlReader.Create(input, settings);
+            var document = XDocument.Load(reader);
+            var graph = document.Root;
+            XNamespace ns = "http://www.w3.org/2000/svg";
+            if (graph == null || graph.Name != ns + "svg") return svgContent;
+            var parts = ((string?)graph.Attribute("viewBox") ?? "")
+                .Split(new[] { ' ', ',', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 4 || !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var graphWidth)
+                || !double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out var graphHeight)
+                || !double.IsFinite(graphWidth) || !double.IsFinite(graphHeight) || graphWidth <= 0 || graphHeight <= 0)
+                return svgContent;
+
+            var width = Math.Max(graphWidth, 650);
+            var height = graphHeight + 220;
+            string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+            graph.SetAttributeValue("x", "0");
+            graph.SetAttributeValue("y", "30");
+            graph.SetAttributeValue("width", F(graphWidth));
+            graph.SetAttributeValue("height", F(graphHeight));
+            var legend = new XElement(ns + "g", new XAttribute("id", "fg-legend"),
+                new XAttribute("font-family", "sans-serif"), new XAttribute("font-size", "12"));
+            var lines = new[]
+            {
+                "Légende du graphe de facteurs",
+                "Rectangle noir : facteur (méthode ou opérateur).",
+                "Ellipse, texte bleu : variable du modèle ; texte noir : lecture seule.",
+                "Sans contour : variable observée, parfois affichée par sa valeur.",
+                "Étiquette grise sur une arête : nom de l'argument du facteur.",
+                "[i] : indice d'une boucle ; vbool… : nom par défaut sans Named.",
+                "Flèche : lien variable–facteur, pas flux de messages ; lien sans pointe : même variable."
+            };
+            for (int i = 0; i < lines.Length; i++)
+                legend.Add(new XElement(ns + "text", new XAttribute("x", "10"),
+                    new XAttribute("y", F(graphHeight + 53 + i * 22)), lines[i]));
+            var root = new XElement(ns + "svg", new XAttribute("width", F(width) + "pt"),
+                new XAttribute("height", F(height) + "pt"),
+                new XAttribute("viewBox", $"0 0 {F(width)} {F(height)}"),
+                new XElement(ns + "text", new XAttribute("x", "10"), new XAttribute("y", "20"),
+                    new XAttribute("font-family", "sans-serif"), new XAttribute("font-size", "16"), title),
+                graph, legend);
+            return root.ToString(SaveOptions.DisableFormatting);
+        }
+        catch (XmlException)
+        {
+            // Ne pas masquer un SVG existant si son format n'est pas reconnu.
+            return svgContent;
+        }
     }
 
     /// <summary>
