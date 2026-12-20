@@ -1,60 +1,52 @@
-# Formulaires — un contenu qu'on administre, une machine à états qu'on audite
+# Formulaires — du brouillon au dépôt d'un manuscrit
 
 [← Les fonctionnalités par l'API](../README.md) | [↑ AI Engine (WordPress)](../../README.md) | [Instance jetable →](../../instance-jetable/README.md)
 
-Un formulaire piloté par un modèle de langage paraît simple : des champs, une réponse générée. Cette sous-série en montre deux réalités moins visibles. Côté administration, le formulaire n'est pas une ligne dans une table mais un contenu WordPress, avec son brouillon, sa publication et son rendu public. Côté conception, un formulaire dont les champs dépendent des réponses précédentes se comporte comme une machine à états, dont les chemins ne se lisent pas sur le schéma : ils s'énumèrent.
+Une maison d'édition ouvre les soumissions. Le formulaire est publié, la page s'affiche et le visiteur peut lire les consignes. Où doit-il saisir son adresse ? Dans le fragment de page produit par la version gratuite testée, on lit trois paragraphes et on ne trouve aucun champ `<input>`. Pour comprendre ce que voit l'auteur, il a fallu quitter l'écran d'administration.
 
-Elle s'adresse à qui administre des formulaires sur un site équipé d'AI Engine, et à qui en conçoit ou en audite. Le premier carnet de la chaîne, [Présenter AI Engine par son API](../03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb), est le prérequis du parcours principal ; l'approfondissement se lit seul, avec des bases de Python.
+Supposons maintenant que la maison demande un résumé long pour les manuscrits de plus de deux cents pages. Un poète à qui l'on ne demande jamais la longueur de son ouvrage verra-t-il cette consigne ? La question se traite sur papier, ou presque. Un dictionnaire Python suffit à décrire qui voit quoi et à compter les parcours qui solliciteraient un modèle.
 
-## Comment lire ce README
+Ce parcours s'adresse aux personnes qui administrent un site ou conçoivent son formulaire de dépôt. Pour suivre l'administration, commencez par [l'introduction à l'API](../03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb). Pour travailler sur les conditions, savoir parcourir un dictionnaire et lire un test logique suffit.
 
-Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+## Comment lire ce README — Découverte
 
-- Vous **découvrez** : lisez le parcours principal, qui suit un formulaire de sa création à sa suppression.
-- Vous **creusez un palier** : la section « Approfondissements » passe de l'administration à l'audit de la logique conditionnelle.
-- Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » dit ce que la version gratuite ne permet pas de mesurer sur l'instance.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Le numéro reprend le rang du carnet dans le [parcours commun](../README.md). L'approfondissement se lit aussi séparément.
 
-## Parcours principal
+- **Découvrir** — comparez le brouillon et le formulaire publié.
+- **Approfondir** — dessinez les embranchements que peut suivre un auteur de prose.
+- **Chercher** — passez du nombre de parcours possibles au coût d'une campagne de soumission.
 
-*Niveau Découverte.* Le numéro est le rang du carnet dans la chaîne « AI Engine par son API », dont l'ordre complet figure dans le [README parent](../README.md).
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 3 | [Administrer les formulaires par l'API](administrer-les-formulaires-par-l-api.ipynb) | Le cycle de vie d'un formulaire par les routes `forms` : la création rend une coquille en brouillon, le contenu s'écrit ensuite, la publication se vérifie par relecture. Le rendu public passe par un shortcode posé sur une page, contrôlé en visiteur anonyme. La mesure situe la frontière de la version gratuite : elle rend du contenu, pas des champs de saisie. Le carnet supprime ce qu'il a créé. | Administrateur ou intégrateur | [Auditer un formulaire conditionnel](auditer-un-formulaire-conditionnel.ipynb) |
+| 3 | [Administrer les formulaires](administrer-les-formulaires-par-l-api.ipynb) | Distinguer le contenu enregistré, son état de publication et le fragment HTML livré au visiteur. | Administration de site | [Auditer un formulaire conditionnel](auditer-un-formulaire-conditionnel.ipynb) |
 
-Le carnet distingue deux choses qu'un code de retour confond : une écriture acceptée et un état obtenu. Chaque écriture est suivie d'une relecture, et le rendu public se mesure dans le fragment de page que le shortcode a produit, pas dans la page entière. Aucun modèle de langage n'est appelé.
+Pour refaire l'expérience, gardez en vue l'identité des deux objets. L'un est le brouillon vide que le carnet crée pour observer l'état initial. L'autre, déjà publié dans la trace, est retrouvé et mis à jour. Le carnet relit son contenu et son statut, puis visite sans compte la page existante où un code court (*shortcode*) insère le formulaire. Examiner ce seul fragment évite de prendre une boîte de recherche du site pour un champ de dépôt.
 
-## Approfondissements
+À la fin, le brouillon d'essai disparaît et le formulaire principal reste publié. Vérifiez ce dernier point avant de relancer le carnet. L'état trouvé au départ dépend de ce qui a déjà été joué sur l'instance.
 
-*Niveau Approfondissement.*
+## Approfondissements — Licence avancée
 
-### Autour de 3 — la logique conditionnelle comme machine à états
+### Autour de 3 — quelles réponses ouvrent la question suivante ?
 
-[Auditer un formulaire conditionnel](auditer-un-formulaire-conditionnel.ipynb) prend un formulaire synthétique de dépôt de manuscrit dont la visibilité des champs dépend des réponses, et le traite comme un graphe d'états. Il énumère les chemins réellement atteignables, repère ceux qui déclenchent un appel au modèle — le coût caché du formulaire — et détecte les champs qu'aucun chemin n'atteint. Les trois grandeurs s'obtiennent par énumération, pas par simulation, et aucune ne se lit sur la liste des champs.
+Dans [l'audit hors ligne](auditer-un-formulaire-conditionnel.ipynb), les conditions sont celles d'un formulaire synthétique. Le carnet modélise une fonctionnalité de l'offre payante. Il devient ainsi possible d'étudier la logique d'un dépôt sans disposer du module qui afficherait ces questions.
 
-Le carnet ne dépend d'aucun service : ni réseau, ni modèle, ni clé. Il le dit d'emblée, parce que les champs conditionnels relèvent de l'offre payante du plugin : le formulaire étudié est une transcription déclarée, et ce qui est enseigné est la structure du comportement, pas une mesure prise sur l'instance. Il prolonge le parcours 4 du [cas d'usage éditorial](../../04-Cas-Usage-livresagites/livresagites-parcours.md).
+En poésie, le chemin s'arrête après le courriel et le genre. En prose, un manuscrit de 250 pages déjà édité conduit au résumé long et au nom de l'éditeur. À chacun de ces champs correspond un traitement simulé, la synthèse pour l'un, la vérification pour l'autre. Le champ `note_lecture`, lui, exige un nombre de pages négatif. Aucune des longueurs proposées ne satisfait cette condition.
 
-Prérequis en plus : aucun service ; savoir lire un dictionnaire Python et suivre une énumération de cas.
+Multipliez les tailles des listes de réponses et vous obtiendrez 108 combinaisons. Parcourez les champs dans l'ordre en sautant ceux dont la condition échoue et il reste **13 chemins terminaux**. Cinq ne solliciteraient aucun traitement, six en déclencheraient un, deux en déclencheraient deux. On peut contrôler le dernier résultat à la main. Sur le trajet du livre déjà édité de 250 pages, le choix entre les deux résumés donne précisément ces deux chemins.
 
-## Installation et prérequis
+## Installation — tous niveaux
 
-*Niveau Découverte.*
+Pour administrer les formulaires, préparez [l'instance jetable Maison Valmont](../../instance-jetable/README.md), sa configuration locale `.env` et Python 3.10 ou plus récent avec `requests` et `python-dotenv`. Les écritures modifient un contenu publié. Réservez-les à cette instance de test. L'audit des conditions utilise la seule bibliothèque standard de Python, hors ligne. Aucun des deux parcours ne requiert de moteur de langage.
 
-- **Pour le rang 3** : l'instance jetable « Maison Valmont » démarrée et son fichier `instance-jetable/.env` renseigné ([README de l'instance](../../instance-jetable/README.md)) ; Python 3.10 ou plus récent avec `requests` et `python-dotenv`. Aucun moteur de langage n'est sollicité.
-- **Pour l'approfondissement** : Python seul, sans instance ni réseau.
+## Pour aller plus loin — Recherche
 
-Le rang 3 crée un formulaire et une page, puis les supprime : l'instance se retrouve dans l'état où elle était. Exécutez-le sur l'instance jetable, jamais sur un site en service.
+Huit chemins sur treize déclencheraient un appel au moins. Quel budget faut-il prévoir pour cent dépôts ? Imaginons que presque tous les auteurs envoient de la poésie. Une seule branche concentrerait l'essentiel du trafic. Il manque donc au graphe une mesure de la fréquence des choix. Pour prolonger l'exercice sur le coût, affectez une probabilité à chaque réponse visible, puis des prix distincts à la synthèse et à la vérification. Vérifiez comment l'estimation change avec la proportion de manuscrits déjà édités.
 
-## Pour aller plus loin
+Une fois la synthèse demandée, comment en contrôler la forme avant de l'insérer dans une fiche ? [Obtenir des données structurées](../03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb) reprend la question du côté de la réponse du modèle.
 
-*Niveau Recherche.*
+## Ressources — tous niveaux
 
-- **Les champs générés par un modèle** (saisie dynamique, validation, conditions) ne sont pas rendus par la version gratuite. La série mesure cette absence par le rendu public et ne décrit pas ce qu'elle n'a pas pu observer.
-- **Transposer l'audit à un formulaire réel** suppose d'en extraire le schéma des conditions : le carnet d'approfondissement liste les limites à garder en tête avant cette transposition.
-- **Un formulaire qui appelle un modèle pose la question du format de sortie** : voir [Obtenir des données structurées](../03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb).
-
-## Ressources
-
-- [Les fonctionnalités par l'API](../README.md) — l'ordre complet de la chaîne et les autres sous-séries.
-- [Architecture en modules](../../01-Architecture/architecture-en-modules.md) — la place des formulaires dans le plugin.
-- [Cas d'usage éditorial](../../04-Cas-Usage-livresagites/livresagites-parcours.md) — le formulaire comme machine à états, observé sur une installation réelle.
+- [Parcours éditorial](../../04-Cas-Usage-livresagites/livresagites-parcours.md) — replacer la soumission dans le travail de la maison d'édition.
+- [Architecture en modules](../../01-Architecture/architecture-en-modules.md) — retrouver la place des formulaires dans AI Engine.
