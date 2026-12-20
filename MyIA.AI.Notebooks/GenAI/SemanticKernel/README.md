@@ -29,6 +29,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 | # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|-------------------|-------|-------------------|
+| 00 | [Préparer son environnement](SemanticKernel-00-Environnement-Python.ipynb) | Variables, services et protection des secrets ; exemples fictifs sans connexion distante | 20 min | — |
 | 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
 | 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
 | 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
