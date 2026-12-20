@@ -32,7 +32,7 @@ Ce que chaque temoin protege :
 - **flowchart_direction** : l'orientation choisie selon la largeur du rang le
   plus large (LR au-dela de 3, TB sinon -- frontiere incluse) ;
 - **chapter_of** : la plage d'un carnet se lit dans son rang, sous la forme
-  ancienne (`01_Linq2Z3_Intro.ipynb`) comme sous la forme du canon #16231
+  ancienne (`01_Titre_Ancien.ipynb`) comme sous la forme du canon #16231
   (`Linq2Z3-01-Intro-CSharp.ipynb`) ;
 - **real_inventory** : un carnet range hors du dossier de sa sous-serie compte
   pour LUI-MEME -- son dossier hote n'entre pas dans l'inventaire ; une serie
@@ -270,15 +270,19 @@ class TestChapterOf:
     """La plage d'un carnet se lit dans son rang, quelle que soit la forme du nom.
 
     Deux formes coexistent : l'ancienne, ou le rang prefixe le nom
-    (`01_Linq2Z3_Intro.ipynb`), et celle du canon #16231, ou le prefixe de
+    (`01_Titre_Ancien.ipynb`), et celle du canon #16231, ou le prefixe de
     serie precede le rang (`Linq2Z3-01-Intro-CSharp.ipynb`). Lire le debut du
     nom neonnait plus qu'un jeton entier : les carnets renommes n'etaient
     dans aucune plage, donc absents de la carte (#31812).
+
+    Les temoins de la forme ancienne citent un chemin ILLUSTRATIF : la lecture
+    ne depend que du nom de fichier, et un chemin retire par la PR en cours
+    laisserait un consommateur orphelin (#13902).
     """
 
     def test_nom_ancien_le_rang_prefixe(self):
         assert gpm.chapter_of(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb"
+            "MyIA.AI.Notebooks/Exemple/01_Titre_Ancien.ipynb"
         ) == "A"
 
     def test_nom_canonique_le_prefixe_de_serie_precede_le_rang(self):
