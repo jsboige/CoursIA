@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: myia-ai-01:CoursIA-2
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: ffa60120e2886a7fe44ba9a6f52df9eba4ce2efc
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 66a67a8e5cfcedf75020e85fabf3ea82b1f1495d9b4a860b495ea9fe546d6519
+reason: 'Portage du §3g cote C# (#32318) : les deux carnets ont ete relus apres re-execution
+  complete du jumeau C# (noyau .net-csharp, 23 cellules de code, 0 erreur, 1943 s).
+  Les deux cotes portent les trois cellules de la §3g ; les copies de la borne (612/628/748)
+  et du Lemme 3.8 (799/2218/4348) coincident a l''identique, les copies du temoin
+  different (78/76/75 cote Python, 87/87/81 cote C#) -- divergence declaree pour le
+  §3f, chaque solveur rendant un sommet different de la face optimale.'
+audit_kind: manual
