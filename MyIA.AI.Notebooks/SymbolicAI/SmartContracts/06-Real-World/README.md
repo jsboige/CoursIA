@@ -1,95 +1,106 @@
-# 06-Real-World — SmartContracts en Production
+# Déploiement et gouvernance — que peut-on encore annuler ?
 
-[← 05 — Alternative Chains](../05-Alternative-Chains/README.md) | [↑ SmartContracts](../README.md)
+[← Autres modèles de chaîne](../05-Alternative-Chains/README.md) · [↑ SmartContracts](../README.md)
 
-## Ouverture — ce que cette partie enseigne (Licence)
+Une assemblée vote le passage d’un tarif de 5 à 50. Un second vote le ramène à 5. À la fin de l’expérience, la lecture du contrat rend exactement la valeur de départ. Pourtant, trois usagers ont payé trop cher et aucun n’a été remboursé. Que faudrait-il observer pour raconter toute l’histoire ?
 
-La dernière sous-série fait le passage de la théorie au déploiement réel. On quitte le bac à sable `anvil` local pour affronter des réseaux publics : testnets Ethereum/XRP, mainnets L2 (Base, Polygon), ponts cross-chain Chainlink CCIP, et un projet capstone qui combine vote, chiffrement homomorphique, preuve ZKP et tests Foundry. L'épilogue SC-27 referme la boucle en **revenant au bac à sable** : la boucle de gouvernance y est déroulée et **mesurée** (gas par étape, quorum, timelock, coût du retour arrière, verrous sans rollback).
+La fin du parcours SmartContracts apprend à distinguer ce qu’on a programmé, ce qu’on a effectivement envoyé à un réseau et ce qui reste inscrit après l’opération. On suit d’abord un actif entre deux registres simulés. On lit ensuite un paiement sur un réseau de test, on établit un budget de déploiement et on prépare un projet de vote. Pour comprendre ce qu’une décision collective engage, on revient enfin sur une chaîne locale où chaque reçu est disponible.
 
-Le capstone SC-26 ne présente pas un concept nouveau : il **assemble les briques acquises** dans les parties précédentes en une DApp de vote complète :
+Ce parcours suppose de savoir lire un contrat Solidity et une transaction. Pour le dernier carnet, reprenez le [mécanisme de gouvernance de 09](../02-Solidity-Advanced/SC-09-DAO-Governance-Python.ipynb).
 
-```mermaid
-flowchart LR
-    SC09["Contrat de gouvernance<br/>(SC-9 · DAO)"]
-    SC16["Chiffrement des bulletins<br/>(SC-16 · Paillier)"]
-    SC17["Vote vérifiable E2E<br/>(SC-17)"]
-    SC15["Preuve ZK de validité<br/>(SC-15 · ZKP)"]
-    SC12["Tests Foundry<br/>(SC-12/14)"]
-    SC24["Déploiement testnet<br/>(SC-24)"]
-    SC26((("<b>SC-26<br/>Capstone</b><br/>DApp de vote")))
-    SC09 --> SC26
-    SC16 --> SC26
-    SC17 --> SC26
-    SC15 --> SC26
-    SC12 --> SC26
-    SC24 --> SC26
-```
+> **Avant toute exécution.** Les carnets 24 et 25 lisent tous deux `DEPLOYER_PRIVATE_KEY`. Avec une clé approvisionnée et une connexion, la cellule de déploiement de 25 peut envoyer une transaction sur un réseau principal et engager des fonds réels. Pour étudier les sorties et les estimations, laissez cette variable absente du noyau et de ses fichiers `.env`. Le carnet 27 utilise uniquement les comptes locaux d’Anvil.
 
-**Exécution et secrets.** Ces notebooks supposent que les clés API et private keys sont lues depuis l'environnement (`.env`, `os.getenv`) — ils ne s'exécutent pas end-to-end sans configuration externe (faucet testnet, clé Infura/Alchemy, ETH sur L2). Les outputs committés documentent honnêtement ce qui se passe quand la configuration est absente (messages `DEPLOYER_PRIVATE_KEY non configure`, simulations conceptuelles disclose), et ce qui a réellement tourné quand elle est présente. **Exception : SC-27** s'exécute entièrement sur `anvil` local (comptes pré-financés) — aucune clé, aucun faucet, exécution end-to-end réelle.
+## Comment lire ce README — Découverte
 
-**À qui elle s'adresse.** Un lecteur ayant parcouru la série jusqu'ici (le capstone suppose tout ce qui précède). Les prérequis exacts et les variables d'environnement sont en [Installation](#installation).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Vous pouvez lire les résultats enregistrés sans connecter de portefeuille.
 
-Le décompte des carnets de cette sous-série est tenu par le [catalogue des cours](../../../../COURSE_CATALOG.generated.md), régénéré automatiquement.
+- **Vous découvrez** le parcours en suivant [les carnets 23 à 27](#parcours-principal--licence).
+- **Vous creusez un palier** en revenant sur [les reçus, les hypothèses de coût et les exercices](#approfondissements--licence-avancée).
+- **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour du quorum et de la réversibilité.
 
-## Comment lire ce README (Licence)
-
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
-
-- **Vous passez en production** : suivez la table du parcours principal, de haut en bas — testnet systématiquement avant mainnet.
-- **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-licence)) ; les paliers lettrés vivent en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md).
-- **Vous cherchez la recherche en cours** : l'épilogue mesuré SC-27 (méthodologie de mesure de dette) et le capstone sont décrits dans [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
-
-## Parcours principal (Licence)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 23 | [SC-23-Cross-Chain-Python](SC-23-Cross-Chain-Python.ipynb) · [jumeau Rust](SC-23-Cross-Chain-Rust.ipynb) · [jumeau C#](SC-23-Cross-Chain-CSharp.ipynb) | Pourquoi déplacer un actif ou un message d'une chaîne à l'autre, comment Chainlink CCIP fait transiter des données on-chain de manière vérifiable, et où se cachent les attaques cross-chain (reentrancy de bridge, message spoofing) — contrats CCIP lus comme texte pédagogique | Licence | — |
-| 24 | [SC-24-Testnet-Deploy-Python](SC-24-Testnet-Deploy-Python.ipynb) | Le déploiement public sur Sepolia via Alchemy/Infura (faucet, broadcast, interaction) et les transactions sur le XRP Testnet via `xrpl-py` — le cycle complet : connexion RPC, wallet, gas, vérification | Licence | — |
-| 25 | [SC-25-Mainnet-Deploy-Python](SC-25-Mainnet-Deploy-Python.ipynb) | Le choix d'un mainnet L2 (Base/Polygon/Arbitrum), l'estimation de coût, le déploiement réel, la checklist sécurité et la vérification du source sur l'explorateur (Basescan/Polygonscan) | Licence | — |
-| 26 | [SC-26-Final-Project-Python](SC-26-Final-Project-Python.ipynb) | Le capstone : DApp de vote complète assemblant gouvernance (SC-9), chiffrement Paillier des bulletins (SC-16/17), preuve ZKP de validité (SC-15), déploiement anvil puis testnet (SC-24) et tests Foundry (SC-12/14) | Licence | — |
-| 27 | [SC-27-Dette-Irreversibilite-Python](SC-27-Dette-Irreversibilite-Python.ipynb) | L'épilogue mesuré : boucle de gouvernance déroulée sur `anvil` transaction par transaction (gas mesuré depuis de vrais receipts), coût du retour arrière et liste de l'irréversible, table de dette (paramètre/logique/migration), verrou du brûlage démontré par une proposition unanime refusée | Recherche | — |
+| 23 | Pont entre chaînes · [Python](SC-23-Cross-Chain-Python.ipynb) · [Rust](SC-23-Cross-Chain-Rust.ipynb) · [C#](SC-23-Cross-Chain-CSharp.ipynb) | Suivre les deux écritures qui représentent un même actif dans un modèle de pont. | Licence | [L’aller-retour simulé](#autour-de-23--compter-un-actif-une-seule-fois) |
+| 24 | [Réseaux de test](SC-24-Testnet-Deploy-Python.ipynb) | Distinguer une compilation locale, un envoi et un paiement confirmé. | Licence | [La preuve du paiement](#autour-de-24--lire-les-deux-sorties) |
+| 25 | [Coût sur les réseaux principaux](SC-25-Mainnet-Deploy-Python.ipynb) | Reconstituer une estimation et retrouver les hypothèses dont elle dépend. | Licence avancée | [Les unités du budget](#autour-de-25--dater-une-estimation) |
+| 26 | [Projet de vote vérifiable](SC-26-Final-Project-Python.ipynb) | Articuler la gouvernance, la confidentialité du scrutin et les tests dans un cahier de projet. | Master | [Les étapes à réaliser](#autour-de-26--préparer-un-scrutin) |
+| 27 | [Dette et irréversibilité](SC-27-Dette-Irreversibilite-Python.ipynb) | Refaire un vote en sens inverse et mesurer ce que le retour au tarif initial laisse à la charge des usagers. | Master | [Le registre des coûts](#autour-de-27--refaire-le-vote) |
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+## Approfondissements — Licence avancée
 
-1. **Déployer** sur un réseau public, du testnet gratuit au mainnet L2, avec vérification du source ;
-2. **Assembler** une DApp complète (contrat + crypto + preuve + tests) dans le capstone ;
-3. **Mesurer** ce que le monde réel rend irréversible : coûts gas réels, retour arrière, formes de dette d'un mécanisme on-chain.
+### Autour de 23 — Compter un actif une seule fois
 
-## Approfondissements (Licence)
+Alice immobilise 100 unités sur la chaîne de départ et reçoit 100 unités représentatives sur la chaîne d’arrivée. Si l’on additionne les deux inscriptions comme deux avoirs disponibles, on double sa richesse sur le papier. Pour revenir, elle rend les unités représentatives, qui sont détruites. Le pont libère alors le dépôt. Le montant immobilisé et la quantité représentée retombent ensemble à zéro.
 
-Cette partie **ne porte aucun approfondissement lettré** : c'est la partie de convergence (déploiement, capstone, épilogue), sans variante qui se détacherait d'un numéro porteur. Rien n'est perdu ici — il n'y a rien à replier.
+Ce scénario provient d’un travail pratique étudiant repris dans les trois versions du carnet. La simulation s’exécute en mémoire. Les extraits Solidity qui présentent la messagerie CCIP sont fournis à la lecture. Le résultat du simulateur concerne sa comptabilité interne. Le passage effectif d’un message entre deux réseaux reste à expérimenter.
 
-## Sous-séries (Licence)
+### Autour de 24 — Lire les deux sorties
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [SmartContracts](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+Du côté de Sepolia, `SimpleStorage` compile. Le carnet affiche l’interface du contrat et la longueur du code produit. Faute de configuration, le déploiement et l’interaction sont omis. Il manque donc une adresse issue d’un déploiement confirmé pour interroger cette instance.
 
-## Installation
+Du côté du XRP Ledger, la sortie du réseau de test rapporte un paiement de 25 XRP. Le destinataire reçoit 25 000 000 de *drops* et l’expéditeur en dépense 25 000 010. Les dix unités d’écart sont les frais. Le [carnet consacré au registre XRP](../05-Alternative-Chains/SC-19-Ripple-XRP-Python.ipynb) permet de retrouver la même opération à partir des soldes.
 
-- **Prérequis d'entrée** : SC-3 à SC-10 (Solidity et account abstraction) pour SC-23 ; SC-24 pour SC-25 ; toute la série pour le capstone SC-26 ; SC-9 (mécanique DAO) pour SC-27.
-- **Variables d'environnement** (via `.env`, jamais inline dans le code) :
-  - `ALCHEMY_API_KEY` ou `INFURA_API_KEY` — endpoint RPC Sepolia/Base ;
-  - `DEPLOYER_PRIVATE_KEY` — wallet de déploiement (testnet ou L2 mainnet) ;
-  - XRP Testnet : wallet + seed générés via faucet XRP.
-- **Paquets** : `pip install web3 py-solc-x xrpl-py python-dotenv` ; Foundry (`forge`, `anvil`) pour SC-26 ; `pycryptodome` pour le capstone.
-- **Coût réel du mainnet** : sur Base/Polygon, un déploiement coûte ~$0.01-0.50, contre des dizaines de dollars sur Ethereum L1 — le motif pédagogique des L2 : même sécurité (settlement L1), coût divisé d'un à trois ordres de grandeur.
-- **SC-27 ne demande rien d'externe** : `web3 py-solc-x` + `anvil` local (comptes pré-financés), aucune clé, aucun faucet.
-- Sans ces variables, les notebooks tournent en mode dégradé et les outputs committés le documentent (messages `non configure`, `Interaction non disponible`).
+### Autour de 25 — Dater une estimation
 
-**Discipline de sécurité** : jamais de clé privée dans le code — `os.getenv("DEPLOYER_PRIVATE_KEY")` sans valeur par défaut ; testnet systématiquement avant mainnet ; gas = coût réel, la checklist de SC-25 (audit, vérification explorateur, proxy pattern) existe pour ça.
+Supposons un déploiement consommant 300 000 unités de gaz. Au prix relevé sur Base dans la sortie, environ 0,006 gwei par unité, le produit vaut environ 0,0000018 ETH. Avec l’hypothèse de 2 500 dollars par ETH retenue dans le carnet, cela représente 0,0045 dollar.
 
-## Pour aller plus loin — niveau Recherche
+Ce calcul combine une quantité supposée, un prix observé à un bloc donné et un taux de conversion choisi. Pour refaire la comparaison avec Polygon et Ethereum, relevez aussi la devise de chaque réseau. Pour actualiser le budget, il faudra relever à nouveau les prix et les taux de conversion. Le carnet compile le contrat et indique que le déploiement est indisponible. Le prix réellement acquitté demanderait un reçu et la prise en compte des frais propres au réseau.
 
-**Formalisations Lean.** Cette partie ne consomme pas le lake `erc20_lean` (qui vit en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md)), mais le capstone mobilise les mêmes briques que la preuve : le vote vérifiable de SC-26 renvoie aux fondations théoriques de [GameTheory/SocialChoice](../../../GameTheory/SocialChoice/README.md) — le théorème d'Arrow prouvé formellement éclaire les limites de tout système de vote on-chain — et l'idéal de vérification de SC-14 se prolonge en [SymbolicAI/Lean](../../Lean/README.md). L'inventaire des modules vit dans le README parent, il n'est pas recopié ici.
+### Autour de 26 — Préparer un scrutin
 
-**Le fil de recherche.** Ne plus opposer **théorie** et **pratique** : un protocole n'est vraiment éprouvé qu'**exposé au monde réel** (gas coûteux, adversaires, immutabilité). Le passage testnet → mainnet L2, la discipline du secret et le capstone ne sont pas des exercices accessoires : ils sont la *validation* de tout ce que les parties précédentes ont construit. La leçon transversale : un smart contract n'est jamais « fini » tant qu'il n'a pas survécu au contact d'un réseau public — et l'épilogue SC-27 ajoute le regard du praticien : mesurer la **dette d'irréversibilité** que chaque geste on-chain contracte.
+Le projet demande de construire une application de vote. Pour le découper, partez des questions qu’un électeur ou un observateur pourrait poser.
 
-## Ressources
+| Question | Travail à relier au projet |
+|---|---|
+| Qui peut voter et quand la décision prend-elle effet ? | Reprendre les règles de [gouvernance](../02-Solidity-Advanced/SC-09-DAO-Governance-Python.ipynb) pour spécifier le contrat. |
+| Comment protéger le bulletin au cours du dépouillement ? | Décrire ce qui doit rester confidentiel à partir du [chiffrement homomorphe](../04-Privacy-Cryptography/SC-16-Homomorphic-Encryption-Python.ipynb). |
+| Que peut contrôler une personne extérieure ? | Articuler [preuve de validité](../04-Privacy-Cryptography/SC-15-Zero-Knowledge-Proofs-Python.ipynb) et [vérifiabilité du vote](../04-Privacy-Cryptography/SC-17-E2E-Verifiable-Voting-Python.ipynb). |
+| Comment savoir si les pièces fonctionnent ensemble ? | Définir les résultats attendus et les traduire en [tests Foundry](../03-Foundry-Testing/README.md). |
 
-- [SmartContracts — README de la série](../README.md) : le parcours global, l'inventaire Lean, les ressources externes transversales.
-- [Chainlink CCIP Docs](https://docs.chain.link/ccip) — cross-chain messaging (SC-23).
-- [Sepolia Faucet](https://sepoliafaucet.com/) — testnet ETH gratuit (SC-24).
-- [XRP Ledger Testnet](https://xrpl.org/xrp-test-net-faucets.html) — faucet XRP (SC-24).
-- [Base / Polygon docs](https://docs.base.org/) — L2 mainnet deployment (SC-25).
-- [Basescan](https://basescan.org/) / [Polygonscan](https://polygonscan.com/) — vérification de contrat (SC-25).
-- [GameTheory/SocialChoice](../../../GameTheory/SocialChoice/README.md) — fondations théoriques du vote (SC-9, SC-17, capstone).
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Le carnet fournit des squelettes de contrat, de preuve et de tests. Le volet de chiffrement signale une dépendance absente dans la sortie enregistrée. L’intégration et la vérification de bout en bout restent à réaliser.
+
+### Autour de 27 — Refaire le vote
+
+La chaîne locale permet de suivre le tarif du début. La proposition est mise au vote pendant cinq blocs. Une fois approuvée, elle attend encore cinq blocs avant de pouvoir être exécutée. Le retour à l’ancien tarif exige une seconde décision, avec ses propres transactions et son propre délai.
+
+| Opération | Valeur du tarif après exécution | Gaz consommé par le cycle de gouvernance |
+|---|---|---|
+| Hausse | 50 wei | 849 801 unités |
+| Rétablissement | 5 wei | 781 545 unités |
+
+Pendant la première période au tarif majoré, trois usagers paient chacun 50 wei au lieu de 5. Les 135 wei de supplément restent dans la trésorerie. D’autres paiements ont encore lieu pendant le délai qui précède le retour au tarif initial.
+
+Les reçus permettent de tenir une comptabilité distincte du coût des deux décisions. Les unités de gaz mesurent le travail effectué, les wei une somme d’argent. Il faut le prix du gaz pour passer de l’un à l’autre.
+
+Le carnet étudie ensuite un changement de logique et une migration de fonds. Rétablir un pointeur peut remettre en service l’ancienne logique. Rappeler des fonds déjà transmis peut exiger la coopération de leur destinataire. C’est en examinant **qui a encore le pouvoir d’agir** que l’on peut préciser le sens de « réversible ».
+
+## Installation — tous niveaux
+
+Depuis ce répertoire, préparez un environnement Python dédié et ouvrez le carnet de gouvernance pour commencer en local.
+
+```bash
+python -m pip install jupyterlab ipykernel web3 py-solc-x
+jupyter lab SC-27-Dette-Irreversibilite-Python.ipynb
+```
+
+Pour exécuter 27, lancez au préalable une instance neuve d’`anvil` avec ses comptes de test, sur la chaîne `31337`. Le carnet utilise `solc` 0.8.28 et le [module partagé de suivi des reçus](../web3_tx.py). Le premier téléchargement du compilateur peut nécessiter un accès réseau. Les versions de 23 se lisent avec le noyau Python, Rust ou .NET Interactive correspondant.
+
+Les expériences de 24 et 25 emploient `python-dotenv`, ainsi que `xrpl-py` pour le réseau de test XRP. Les points d’accès sont lus dans `SEPOLIA_RPC`, `BASE_RPC`, `POLYGON_RPC` et `ETH_RPC`. Les requêtes de prix peuvent contacter des services publics. Isolez les environnements de test, gardez les secrets hors du dépôt et examinez chaque cellule d’envoi avant de l’exécuter. Pour 26, le volet de chiffrement importe `phe` et les tests proposés demandent Foundry.
+
+## Pour aller plus loin — Recherche
+
+**Une décision unanime peut-elle être rejetée ?** Dans la dernière expérience, dix jetons donnent initialement dix voix et le quorum exige quatre voix favorables. Après la destruction de sept jetons, les trois voix qui restent approuvent la proposition. Elle est rejetée. Le contrat étudié ne prévoit aucun moyen de recréer les jetons manquants.
+
+Reprenez l’expérience sur le papier avec un quorum qui dépend du nombre de jetons en circulation. Dans quels cas la décision redevient-elle possible ? Que devient le pouvoir de chacun quand cette quantité diminue ? Le [parcours de choix social](../../../GameTheory/SocialChoice/README.md) permet de préciser les propriétés que l’on attend d’une règle collective. [Lean](../../Lean/README.md) fournit un cadre pour les énoncer et en étudier les hypothèses.
+
+## Ressources — tous niveaux
+
+- [Documentation de CCIP](https://docs.chain.link/ccip) pour la messagerie entre chaînes.
+- [Réseaux de test Ethereum](https://ethereum.org/fr/developers/docs/networks/) et [réseaux de test du XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets).
+- [Documentation de Base](https://docs.base.org/) et [de Polygon](https://docs.polygon.technology/) pour interpréter les coûts et les reçus.
+- [Foundry et Anvil](https://getfoundry.sh/anvil/) pour les expériences de gouvernance locale.
+
+
+[↑ SmartContracts](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
