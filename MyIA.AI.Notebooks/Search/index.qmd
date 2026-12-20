@@ -178,6 +178,6 @@ jupyter notebook MyIA.AI.Notebooks/Search/
 
 Une fois la série Search maîtrisée, les parcours conseillés sont :
 
-1. **Vers l'apprentissage** : [RL](../RL/README.md) — Reinforcement Learning (PPO, DQN, Decision Transformer)
+1. **Vers l'apprentissage** : [RL](../ML/ApprentissageParRenforcement/README.md) — Reinforcement Learning (PPO, DQN, Decision Transformer)
 2. **Vers la planification** : [SymbolicAI/Planners](../SymbolicAI/Planners/README.md) — OR-tools, planificateurs
 3. **Vers les jeux** : [GameTheory](../GameTheory/index.qmd) — équilibre de Nash, théorème de Folk

@@ -159,17 +159,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = Path(__file__).resolve().parent / "lib_versions_manifest.json"
 
 # Racine des series de carnets. Une canonique **par serie** s'ecrit
-# relative a ce prefixe (`RL`, `ML/DataScienceWithAgents/04-Vision`) : le
-# lecteur ne repetera pas le long prefixe a chaque entree.
+# relative a ce prefixe (`ML/ApprentissageParRenforcement`,
+# `ML/DataScienceWithAgents/04-Vision`) : le lecteur ne repetera pas le long
+# prefixe a chaque entree.
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
 
 def series_path(notebook_relative: str) -> str:
     """Chemin d'un carnet (ou d'un prefixe de serie) relatif aux series.
 
-    Un prefixe ecrit avec la racine des series (`MyIA.AI.Notebooks/RL`) et
-    un prefixe ecrit sans (`RL`) designent la meme serie : la normalisation
-    les ramene au meme etat.
+    Un prefixe ecrit avec la racine des series
+    (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement`) et un prefixe ecrit
+    sans (`ML/ApprentissageParRenforcement`) designent la meme serie : la normalisation les
+    ramene au meme etat.
     """
     prefix = NOTEBOOKS_ROOT + "/"
     if notebook_relative.startswith(prefix):
@@ -180,9 +182,10 @@ def series_path(notebook_relative: str) -> str:
 def _series_covers(series_key: str, notebook_relative: str) -> bool:
     """Vrai si le prefixe de serie couvre le carnet, a la frontiere d'un segment.
 
-    `RL` couvre `RL/RL-06-DQN-Policy-Gradient-Python.ipynb` et
-    `RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb` ; il ne couvre pas
-    `RLance/...` -- la frontiere est un segment, pas un prefixe de chaines.
+    `ML` couvre `ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb` et
+    `ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb` ;
+    il ne couvre pas `ML.Net/...` -- la frontiere est un segment, pas un
+    prefixe de chaines.
     """
     key = series_path(notebook_relative)
     entry = series_key.strip("/")
