@@ -1,6 +1,6 @@
 # Paramètres par modèle — table de référence mesurée
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 Issue d'origine : [#20682](https://github.com/jsboige/CoursIA/issues/20682). Les carnets GenAI
 passent des paramètres d'échantillonnage ou de rendu (`temperature`, `top_p`, `top_k`, `style`…)
