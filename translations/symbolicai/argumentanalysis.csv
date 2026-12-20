@@ -9188,7 +9188,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08c-UI-Configuration
 Le notebook `Argumentation-08c-UI-Configuration-Python.ipynb` est maintenant prêt. Il contient toute la logique nécessaire pour l'interface utilisateur, la gestion des sources, le cache et le chiffrement.
 
 Le notebook exécuteur principal peut maintenant utiliser la fonction `configure_analysis_task()` définie ici pour obtenir le texte préparé avant de lancer l'analyse par les agents.",,,,,,,,40242225279d5487,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-03-Vertus-SKOS-Python.ipynb,e33a32b5,markdown,fr,43a48c7d68720903,"# Ontologie des vertus argumentatives — le pôle miroir des sophismes (SKOS + AIF)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-03-Vertus-SKOS-Python.ipynb,e33a32b5,markdown,fr,0b27f80fa5cbc1c9,"# Ontologie des vertus argumentatives — le pôle miroir des sophismes (SKOS + AIF)
 
 Le projet [Argumentum](https://www.argumentum.games/) modelise l'argumentation sur **deux poles** :
 
@@ -9214,7 +9214,7 @@ classent leurs dérives par `inScheme` (voir §6).
 2. Interroger un thesaurus SKOS avec **SPARQL** (hiérarchie, langues, schemes).
 3. Comprendre le contraste **ABox (individus) vs thesaurus SKOS (concepts)** entre deux ontologies soeurs.
 
-**Série Argumentation** | | Précédent : [Onto-02-CrossLinks-CSV-Python](./Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | Suivant : [AA Gouvernance_Multi_Agents](./Argument_Analysis_Gouvernance_Multi_Agents.ipynb) | [↑ Série Argumentation](README.md)",,,,,,,,43a48c7d68720903,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [Onto-02-CrossLinks-CSV-Python](./Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | Suivant : [AA Gouvernance_Multi_Agents](./Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | [↑ Série Argumentation](README.md)",,,,,,,,0b27f80fa5cbc1c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-03-Vertus-SKOS-Python.ipynb,822970f5,markdown,fr,85aa10884c510db6,"## 1. SKOS, AIF et le format OWL/XML
 
 **SKOS** ([Simple Knowledge Organization System](https://www.w3.org/TR/skos-reference/), W3C 2009)
@@ -14752,7 +14752,7 @@ La sortie de la cellule de la section 5 est `AF abstrait : 7 arguments, 9 attaqu
 - **Cas complexes** : ASPIC+ préserve l'info nécessaire pour des analyses fines (par exemple, 'pourquoi cet argument est-il OUT ?').
 
 **Conclusion honnête** : les deux représentations sont **complémentaires**, pas opposées. Le framework abstrait est un cas particulier d'ASPIC+ (avec une seule règle par argument). Le choix dépend du contexte d'application.",,,,,,,,148401e7548e8b51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb,refond-md-0,markdown,fr,9cedb5491c724b70,"# Détection symbolique de sophismes — l'étage symbolique du cœur EPITA
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb,refond-md-0,markdown,fr,fec52b86b9edeeb7,"# Détection symbolique de sophismes — l'étage symbolique du cœur EPITA
 
 Ce notebook porte l'**étage symbolique** de la détection de sophismes tel qu'il vit dans le
 **cœur du dépôt EPITA** (`argumentation_analysis/adapters/french_fallacy_adapter.py`,
@@ -14774,7 +14774,7 @@ sans spaCy installé, il s'importe et ses données sont vérifiables (tests de s
 (3) minage claim/prémisse ; (4) **démonstration des deux réparations du cœur** ; (5) limites
 mesurées ; (6) exercices.
 
-**Série Argumentation** | | Précédent : [AA Gouvernance_Multi_Agents](./Argument_Analysis_Gouvernance_Multi_Agents.ipynb) | Suivant : — | [↑ Série Argumentation](README.md)",,,,,,,,9cedb5491c724b70,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [AA Gouvernance_Multi_Agents](./Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | Suivant : — | [↑ Série Argumentation](README.md)",,,,,,,,fec52b86b9edeeb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb,da9b4146,code,fr,4f15127e49cf40ea,"import sys
 from pathlib import Path
 
@@ -15059,7 +15059,7 @@ ces deux réparations sont adossées à l'incident (#1186) qui les a motivées.
 La suite naturelle — banc précision/rappel sur un corpus labellisé, justification complète des cinq
 familles — reste ouverte, inscrite au recensement de l'EPIC #4960.
 ",,,,,,,,94c99fbb7e31caa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,g17353-01,markdown,fr,0dd5ab3a9a46ba78,"# Gouvernance multi-agents : scrutins, protocoles, choix social
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,g17353-01,markdown,fr,77f58a7489974448,"# Gouvernance multi-agents : scrutins, protocoles, choix social
 
 > **[DISTILLATION / PÉDAGOGIE]** Comment un collectif d'agents décide-t-il ? Ce notebook traite la gouvernance multi-agents à partir du tronc EPITA `argumentation_analysis/agents/core/governance/` (avec le carnet `docs/coursia_contrib/governance_voting_methods.ipynb`) — *pas* le prototype étudiant de juin 2025, dont la doctrine diffère.
 
@@ -15075,8 +15075,8 @@ Le tronc l'interdit nommément : la surface consolidée n'est **pas** « 7 méth
 
 Un byzantin ou un Raft **ne se comparent pas à Borda** : ce sont des protocoles de tolérance aux pannes, pas des règles d'agrégation. Les confondre est l'erreur #1981, que le prototype étudiant commettait et qui a été corrigée depuis.
 
-**Série Argumentation** | | Précédent : [Onto-03-Vertus-SKOS-Python](./Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | Suivant : [AA Fallacy_Rules_Symboliques](./Argument_Analysis_Fallacy_Rules_Symboliques.ipynb) | [↑ Série Argumentation](README.md)
-",,,,,,,,0dd5ab3a9a46ba78,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [Onto-03-Vertus-SKOS-Python](./Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | Suivant : [AA Fallacy_Rules_Symboliques](./Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) | [↑ Série Argumentation](README.md)
+",,,,,,,,77f58a7489974448,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,g17353-02,markdown,fr,a0b9cffa47e7a48c,"## §1 — L'organe et le scénario du club
 
 L'organe `governance_methods.py` (stdlib pure, déterministe) porte les 15 algorithmes + la classe `Agent` (personnalités, confiance, Q-learning) du tronc. Chargeons-le et vérifions la catégorisation.
@@ -22297,16 +22297,16 @@ Les repères de fabrication de ce carnet sont réunis ici, une seule fois.
 - **Incidents adossés** : [#1186](https://github.com/jsboige/CoursIA/issues/1186) — la mesure qui a motivé les deux réparations des motifs hérités.
 - **Épingle du tronc** : `argumentation_analysis/` — refonte des clés de règles (identifiants non accentués) ; commit de référence `c411fcff87`.
 ",,,,,,,,2a077fcc1252eac7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,998b891dbd6b13e9,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,85054aa5e3dc0b03,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](README.md) — la place de ce carnet dans le parcours.
 - [Index de la série SymbolicAI](../README.md) — le fil complet.
 
-- Le carnet [Gouvernance-Multi-Agents](./Argument_Analysis_Gouvernance_Multi_Agents.ipynb) — l'autre distillation du tronc EPITA : scrutins, protocoles et choix social mesurés sur un même profil.
+- Le carnet [Gouvernance-Multi-Agents](./Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) — l'autre distillation du tronc EPITA : scrutins, protocoles et choix social mesurés sur un même profil.
 - L'incident [#1186](https://github.com/jsboige/CoursIA/issues/1186) — la mesure qui a motivé les deux réparations des motifs hérités.
 - L'EPIC [#4960](https://github.com/jsboige/CoursIA/issues/4960) — le recensement des suites ouvertes, dont le banc précision/rappel.
 - Le tronc `argumentation_analysis/` — là où ces règles vivent en production.
-",,,,,,,,998b891dbd6b13e9,,,,,,,,,,,,,,,
+",,,,,,,,85054aa5e3dc0b03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,bloc-fin-a-retenir,markdown,fr,cc1723e2dc7fcc99,"## À retenir
 
 - **15 algorithmes, trois familles** — comptés dans le carnet, pas devinés : 5 scrutins, 2 protocoles de défaillance, et le reste en méthodes formelles du choix social.
@@ -22330,16 +22330,16 @@ Les repères de fabrication de ce carnet sont réunis ici, une seule fois.
 - **Leçon d'origine** : [#1981](https://github.com/jsboige/CoursIA/issues/1981) — un compteur, une question.
 - **Sources mesurées** : tronc EPITA `argumentation_analysis/agents/core/governance/` + carnet `docs/coursia_contrib/governance_voting_methods.ipynb`.
 ",,,,,,,,6097a61823daa53c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,882074d6ca449b12,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,82143e5e71f98fa0,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](README.md) — la place de ce carnet dans le parcours.
 - [Index de la série SymbolicAI](../README.md) — le fil complet.
 
-- Le carnet [Fallacy_Rules_Symboliques](./Argument_Analysis_Fallacy_Rules_Symboliques.ipynb) — l'autre distillation du tronc EPITA : l'étage symbolique de détection des sophismes.
+- Le carnet [Fallacy_Rules_Symboliques](./Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) — l'autre distillation du tronc EPITA : l'étage symbolique de détection des sophismes.
 - L'issue [#1981](https://github.com/jsboige/CoursIA/issues/1981) — la leçon d'origine : un compteur, une question.
 - L'EPIC [#4960](https://github.com/jsboige/CoursIA/issues/4960) — le chantier dont ce carnet est le volet gouvernance.
 - Le prototype étudiant (`2.1.6_multiagent_governance_prototype`, juin 2025) — la généalogie que la distillation a mesurée plutôt que copiée.
-",,,,,,,,882074d6ca449b12,,,,,,,,,,,,,,,
+",,,,,,,,82143e5e71f98fa0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-a-retenir,markdown,fr,95658ab51a6f9eca,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
@@ -32959,15 +32959,15 @@ est l'un des derniers lieux ou ce code mort-vivant est maintenu ; tant qu'il
 existe comme organe d'enseignement, les divergences documentees (periode 3,
 `_term_double_retract` inatteignable, asymetrie 25/30) restent visibles aux
 eleves qui etudient la theorie des protocoles.",,,,,,,,c70c8940a2cbfd9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-CSharp.ipynb,dceff2fb,markdown,fr,62deade0f08e527e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-CSharp.ipynb,dceff2fb,markdown,fr,32b74200efd70021,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](README.md) — la place des protocoles de dialogue dans le parcours.
 - [Index de la série SymbolicAI](../README.md) — le fil complet, du raisonnement formel aux systèmes multi-agents.
 
-Le carnet [03d (ADF)](Argumentation-03d-ADF-Semantiques-Python.ipynb) généralise l'acceptabilité au-delà de l'attaque binaire ; le carnet [04b (base de connaissances)](Argumentation-04b-Knowledge-Base-Python.ipynb) montre la mémoire où les actes de ces protocoles déposent leurs arguments ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) confie les verdicts à un vrai solveur ; la [gouvernance multi-agents](Argument_Analysis_Gouvernance_Multi_Agents.ipynb) replace la prise de parole dans un collectif.
+Le carnet [03d (ADF)](Argumentation-03d-ADF-Semantiques-Python.ipynb) généralise l'acceptabilité au-delà de l'attaque binaire ; le carnet [04b (base de connaissances)](Argumentation-04b-Knowledge-Base-Python.ipynb) montre la mémoire où les actes de ces protocoles déposent leurs arguments ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) confie les verdicts à un vrai solveur ; la [gouvernance multi-agents](Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) replace la prise de parole dans un collectif.
 
 **Référence** — D. N. Walton, E. C. Krabbe (1995). *Commitment in Dialogue: Basic Concepts of Interpersonal Reasoning*, SUNY Press — la typologie des six types de dialogue et l'engagement (commitment) qui fonde les protocoles reconstructeurs.
-",,,,,,,,62deade0f08e527e,,,,,,,,,,,,,,,
+",,,,,,,,32b74200efd70021,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-Python.ipynb,e231495b,markdown,fr,6dfe83103f7b29f4,"## Vérifiez votre compréhension
 
 Trois exercices, un par acquisition. Les stubs s'exécutent sans erreur (règle C.1) et la méthode de chaque exercice est déjà démontrée sur un exemple dans le carnet :
@@ -32976,15 +32976,15 @@ Trois exercices, un par acquisition. Les stubs s'exécutent sans erreur (règle 
 - **Exercice 2** (persuasion de 31 coups) → les cellules de terminaison ont montré les deux morts à éviter : `reason : _term_concede` (sur `CLAIM -> CHALLENGE -> ARGUE -> CONCEDE`) et `_term_double_retract` (sur `CHALLENGE -> RETRACT -> RETRACT`) ; la boucle de quatre actes se vérifie arête par arête avec `is_valid_move`, comme la fixture l'a fait sur ses 9 transitions.
 - **Exercice 3** (qui meurt, et comment) → la fixture a énuméré les causes possibles (`_term_converged`, `_term_loop`, `_term_concede`, `_term_length`) ; la simulation seedée mesure leur distribution, inquiry contre persuasion — on la lance pour savoir, pas pour confirmer.
 ",,,,,,,,6dfe83103f7b29f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-Python.ipynb,dceff2fb,markdown,fr,62deade0f08e527e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-Python.ipynb,dceff2fb,markdown,fr,32b74200efd70021,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](README.md) — la place des protocoles de dialogue dans le parcours.
 - [Index de la série SymbolicAI](../README.md) — le fil complet, du raisonnement formel aux systèmes multi-agents.
 
-Le carnet [03d (ADF)](Argumentation-03d-ADF-Semantiques-Python.ipynb) généralise l'acceptabilité au-delà de l'attaque binaire ; le carnet [04b (base de connaissances)](Argumentation-04b-Knowledge-Base-Python.ipynb) montre la mémoire où les actes de ces protocoles déposent leurs arguments ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) confie les verdicts à un vrai solveur ; la [gouvernance multi-agents](Argument_Analysis_Gouvernance_Multi_Agents.ipynb) replace la prise de parole dans un collectif.
+Le carnet [03d (ADF)](Argumentation-03d-ADF-Semantiques-Python.ipynb) généralise l'acceptabilité au-delà de l'attaque binaire ; le carnet [04b (base de connaissances)](Argumentation-04b-Knowledge-Base-Python.ipynb) montre la mémoire où les actes de ces protocoles déposent leurs arguments ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) confie les verdicts à un vrai solveur ; la [gouvernance multi-agents](Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) replace la prise de parole dans un collectif.
 
 **Référence** — D. N. Walton, E. C. Krabbe (1995). *Commitment in Dialogue: Basic Concepts of Interpersonal Reasoning*, SUNY Press — la typologie des six types de dialogue et l'engagement (commitment) qui fonde les protocoles reconstructeurs.
-",,,,,,,,62deade0f08e527e,,,,,,,,,,,,,,,
+",,,,,,,,32b74200efd70021,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-CSharp.ipynb,9e2f33e4,markdown,fr,94d0e064477f02d0,"# La base de connaissances d'un débat — propositions, arguments, conflits
 
 > **Série ArgumentAnalysis.** Ce carnet distille le module `knowledge_base` du moteur de débat : la structure de données qui enregistre *ce qui a été dit* dans un débat formel — les propositions posées, les arguments avancés, et le conflit ouvert entre eux. Il complète la série en descendant d'un cran : `Toulmin_Model` déplie la structure d'UN argument, `Schemes_Walton` identifie sa forme stéréotypée, `Dialogues_Protocolises` organise qui parle quand — la base de connaissances est la **mémoire commune** où tous ces actes laissent une trace.
