@@ -1,0 +1,20 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 1dce7168fd4f832d1636f533bebff5d1b9ad9f7c
+csharp_sha: a0b180ae3e16f529ee29a2785c3d559caca53195
+content_python_sha: 89f90aca9a5f7b3d5d3acf439677b14e157e5e80a566d236aa8e2f4db30f75ff
+content_csharp_sha: 6fd81e6e06456a73231daf48af45087696e777fcca83827243915848c3e2225a
+rust_sha: 47c1cedc5bc7bc2f26e06d2670dd5c0de6e1b50d
+content_rust_sha: f8c53378f27cc639fbb028c489c0bfd212d3b1140c08624a7b08c1cedc7981a8
+reason: La section 4.2 et l’exercice 3 distinguent un mur simple du double mur de
+  Stag Hunt. Pour les neuf choix de rangs adjacents, résoudre une égalité du double
+  mur laisse une égalité chez l’autre joueur. Les deux résolutions successives conduisent
+  aux mêmes quatre chambres strictes dans les deux ordres. Une énumération indépendante
+  des prolongements stricts confirme ce compte. Les exemples du §4.2 donnent deux,
+  quatre et deux chambres. Les trois gabarits acceptent une collection de sorties
+  pour chaque mur. Le texte imprimé des cellules 28 et 61 concorde dans les trois
+  éditions après normalisation des fins de ligne. Le registre de conformité valide
+  24 mesures, dont 14 sur les trois langages, et documente dix différences de rendu
+  du C#. La navigation C# du reçu 0005 est conservée. Les éditions Python et
+  Rust ne portent plus les métadonnées Papermill du rejeu antérieur.
+audit_kind: manual
