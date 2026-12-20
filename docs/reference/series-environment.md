@@ -1,6 +1,6 @@
 # Environnement des séries Search et SymbolicAI — installation et contrôle
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 > Issue : [#31231](https://github.com/jsboige/CoursIA/issues/31231).
 > Périmètre : les deux séries que les sujets de projet EPITA-IS renvoient —
