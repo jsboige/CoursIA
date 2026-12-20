@@ -520,7 +520,7 @@ def _specs_depuis_flux(ref: str, lignes: Iterable[str]) -> dict[str, str | None]
     kernelspec du carnet courant. Mesure du 2026-12-20 sur `origin/main` :
     la sortie brute fait 262 Mio (1 451 235 lignes) ; la conserver d'un
     bloc (octets + texte décodé + liste des lignes) portait le pic du
-    processus à 2 264,89 Mio -- au-delà du cgroup de 4 Gio du runner,
+    processus à 2 373,40 Mio -- au-delà du cgroup de 4 Gio du runner,
     qui tuait le job en SIGKILL (#33210).
 
     La RÈGLE est celle de `_objet_kernelspec` : l'occurrence de
@@ -586,9 +586,9 @@ def _specs_depuis_flux(ref: str, lignes: Iterable[str]) -> dict[str, str | None]
             numero, sep, texte = reste_c.partition("-")
             if not sep or not numero.isdigit():
                 continue
-        # Le separateur de fin de ligne ne fait pas partie du texte lu :
-        # `splitlines()` le retirait, le flux le rend -- on l'enleve, pour
-        # que le bloc d'un carnet soit le MEME qu'avant.
+        # Le séparateur de fin de ligne ne fait pas partie du texte lu :
+        # `splitlines()` le retirait, le flux le rend -- on l'enlève, pour
+        # que le bloc d'un carnet soit le MÊME qu'avant.
         if texte.endswith("\n"):
             texte = texte[:-1]
         pos_ks = texte.rfind(KS_PATTERN)
