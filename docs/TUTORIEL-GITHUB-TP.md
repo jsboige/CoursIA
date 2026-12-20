@@ -205,6 +205,32 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 
 À la première synchronisation, VS Code demande de vous identifier : suivez l'invite *Sign in with GitHub* (un clic).
 
+### Clone léger — ne garder que la série de votre cours
+
+Le dépôt est volumineux : l'arbre complet de `main` pèse **1,85 Go** (mesure du 19/12, `git ls-tree -r -l origin/main`) et l'historique hébergé **5,41 Go**. Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
+
+1. **Clone superficiel, sans les blobs** — on récupère l'état courant de `main` sans l'historique, et le contenu des fichiers est téléchargé au moment où on en a besoin :
+
+   ```bash
+   git clone --depth 1 --filter=blob:none https://github.com/votre-compte/CoursIA.git coursia
+   ```
+
+   Mesure du 20/12 sur ce dépôt : **1,0 Mo** téléchargés. En contrepartie, `git log` ne remonte qu'un commit et l'historique n'est pas là.
+
+2. **Une seule série sur le disque** (`sparse-checkout`) — on ne garde que le répertoire de votre cours :
+
+   ```bash
+   cd coursia
+   git sparse-checkout set MyIA.AI.Notebooks/GameTheory
+   git checkout
+   ```
+
+   Mesure du 20/12 avec la série `GameTheory` : **69 Mo** sur le disque au total (dossier `.git` 21 Mo, série 40 Mo), contre 1,85 Go pour l'arbre complet — soit environ **27 fois moins**.
+
+L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série (la colonne de gauche de la page d'accueil du dépôt affiche les séries disponibles).
+
+Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique, il faut recloner sans `--depth` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
+
 ## Pièges classiques
 
 | Symptôme | Cause probable | Que faire |

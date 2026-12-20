@@ -174,6 +174,167 @@ def is_small_by_cells(row: dict[str, Any], small_cells: int) -> bool:
     return small_cells >= 0 and row["cells"] <= small_cells
 
 
+# ---------------------------------------------------------------------------
+# La CROISSANCE : ce que la semaine ajoute a l'historique (#33009)
+# ---------------------------------------------------------------------------
+#
+# Le census decrit la TAILLE DES SOURCES a une ref. Il ne dit pas ce que
+# l'historique GROSSIT : c'est la mesure demandee par #33009, parce que
+# l'historique heberge (5,41 Go au 19/12) est le seul ecart entre le depot
+# tel qu'il est distribue et le depot tel qu'il est archive.
+#
+# Ce que la mesure compte : les octets de BLOBS AJOUTES entre deux refs.
+# `git rev-list --objects since..head` liste exactement les objets que la
+# fenetre apporte (ceux qui ne sont pas atteignables depuis `since`), et
+# `git cat-file --batch-check` en donne la taille. Un meme chemin peut
+# apparaitre plusieurs fois : chaque version ajoute ses octets a
+# l'historique, et c'est precisement ce qu'on veut nommer -- la
+# re-execution d'un carnet a sorties lourdes se voit ici.
+#
+# La TAILLE HEBERSEE (le champ `size` de l'API GitHub) n'est PAS lue ici :
+# elle se mesure chez GitHub, pas dans le depot. L'organe reste hors reseau.
+
+
+def _blob_sizes(oids: list[str], repository: str = ".") -> dict[str, int]:
+    """Taille de chaque objet demande, dans l'ordre des demandes.
+
+    `git cat-file --batch-check` repond une ligne par objet demande :
+    `<oid> SP <type> <size>`. Un objet absent repond `<oid> missing` et
+    n'est pas compte.
+    """
+    if not oids:
+        return {}
+    payload = b"".join(oid.encode("ascii") + b"\n" for oid in oids)
+    listing = git_bytes(["cat-file", "--batch-check"], input_bytes=payload,
+                         cwd=repository).decode("utf-8", "replace").splitlines()
+    sizes: dict[str, int] = {}
+    for index, line in enumerate(listing):
+        parts = line.split()
+        if len(parts) < 3 or index >= len(oids):
+            continue
+        if parts[1] != "blob":
+            continue
+        try:
+            sizes[oids[index]] = int(parts[2])
+        except ValueError:
+            continue
+    return sizes
+
+
+def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
+    """Decoupe la sortie NUL de `git rev-list --objects -z`.
+
+    En mode `-z`, git n'ecrit pas `<oid> SP <chemin>` : chaque champ est
+    separe par NUL, et le nom d'un objet porte le prefixe `path=`. Un commit
+    (ou une racine) n'a pas de nom : l'enregistrement suivant est un autre
+    oid. Le format NUL est ce qui rend la lecture fiable pour un chemin
+    contenant un espace, un accent ou un caractere de controle -- la forme
+    `SP` les echappe ou les melange.
+    """
+    records = raw.split("\0")
+    entries: list[tuple[str, str]] = []
+    index = 0
+    while index < len(records):
+        record = records[index]
+        index += 1
+        if not record:
+            continue
+        if record.startswith("path="):
+            # Un chemin sans objet associe ne doit pas exister ; on l'ignore
+            # plutot que de l'accrocher a l'objet precedent.
+            continue
+        path = ""
+        if index < len(records) and records[index].startswith("path="):
+            path = records[index][len("path="):]
+            index += 1
+        entries.append((record, path))
+    return entries
+
+
+def growth(since: str, head: str, repository: str = ".", top: int = 20,
+           depth: int = 2) -> dict[str, Any]:
+    """Les octets de blobs AJOUTES a l'historique entre `since` et `head`.
+
+    Mesure, pas estimation : chaque objet de la fenetre est lu dans le
+    magasin d'objets, et chaque chemin recoit la somme des octets de ses
+    versions successives.
+
+    `depth` regle le regroupement par racine : 2 donne
+    `MyIA.AI.Notebooks/GenAI`, 1 donne `MyIA.AI.Notebooks`.
+    """
+    raw = git_bytes(["rev-list", "--objects", "-z", f"{since}..{head}"],
+                    cwd=repository).decode("utf-8", "replace")
+    entries = _parse_rev_list_objects(raw)
+    sizes = _blob_sizes([oid for oid, _ in entries], repository)
+
+    per_path: dict[str, dict[str, int]] = {}
+    total = 0
+    blobs = 0
+    for oid, path in entries:
+        size = sizes.get(oid)
+        if size is None:
+            continue
+        total += size
+        blobs += 1
+        key = path or "(racine)"
+        entry = per_path.setdefault(key, {"bytes": 0, "objects": 0})
+        entry["bytes"] += size
+        entry["objects"] += 1
+
+    def racine(path: str) -> str:
+        """Regroupement par repertoires : le nom de fichier n'en fait pas partie.
+
+        `depth=2` donne `MyIA.AI.Notebooks/GenAI` pour un carnet de
+        `MyIA.AI.Notebooks/GenAI/00-.../x.ipynb`, et `scripts` pour
+        `scripts/check_lane_claim.py`.
+        """
+        directories = path.split("/")[:-1]
+        return "/".join(directories[:depth]) if directories else "(racine)"
+
+    per_root: dict[str, int] = {}
+    notebooks = 0
+    for path, entry in per_path.items():
+        per_root[racine(path)] = per_root.get(racine(path), 0) + entry["bytes"]
+        if path.endswith(".ipynb"):
+            notebooks += entry["bytes"]
+
+    top_paths = [
+        {"path": path, "bytes": entry["bytes"], "objects": entry["objects"]}
+        for path, entry in sorted(per_path.items(), key=lambda kv: (-kv[1]["bytes"], kv[0]))[:top]
+    ]
+    return {
+        "since": since,
+        "head": head,
+        "total_bytes": total,
+        "blob_count": blobs,
+        "path_count": len(per_path),
+        "notebook_bytes": notebooks,
+        "notebook_share": round(notebooks / total, 4) if total else 0.0,
+        "top_paths": top_paths,
+        "by_root": [
+            {"path": path, "bytes": size}
+            for path, size in sorted(per_root.items(), key=lambda kv: (-kv[1], kv[0]))
+        ],
+        "measure": (
+            "Octets de blobs AJOUTES entre les deux refs : `git rev-list --objects "
+            "since..head` puis `git cat-file --batch-check`. La taille HEBERgee "
+            "(`size` de l'API GitHub) ne se mesure pas dans le depot."
+        ),
+    }
+
+
+def growth_line(report: dict[str, Any]) -> str:
+    """La ligne courte du releve de croissance, pour un dashboard."""
+    roots = report["by_root"][:3]
+    detail = " · ".join(f"{r['path']} {r['bytes'] / (1024 * 1024):.1f} Mio" for r in roots)
+    return (
+        f"croissance {report['since']}..{report['head']} : "
+        f"{report['total_bytes'] / (1024 * 1024):.1f} Mio de blobs "
+        f"({report['blob_count']} objets, {report['path_count']} chemins) · "
+        f"carnets {report['notebook_share'] * 100:.0f} % · {detail}"
+    )
+
+
 def census(ref: str, root: str, verdict_path: str | None,
            giant_ratio: float, giant_cells: int, large_percentile: float,
            large_cells: int, small_ratio: float, small_cells: int,
@@ -338,7 +499,29 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--large-cells", type=int, default=75)
     parser.add_argument("--small-ratio", type=float, default=3.0)
     parser.add_argument("--small-cells", type=int, default=12)
+    parser.add_argument("--growth-since", default=None,
+                        help="Mesure de la CROISSANCE : octets de blobs ajoutes entre "
+                             "cette ref et --ref. Active le mode croissance.")
+    parser.add_argument("--growth-depth", type=int, default=2,
+                        help="Profondeur de regroupement par racine dans le mode croissance")
     args = parser.parse_args(argv)
+
+    if args.growth_since is not None:
+        try:
+            report = growth(args.growth_since, args.ref, args.repository,
+                            depth=args.growth_depth)
+        except (RuntimeError, OSError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        if args.dashboard_line:
+            print(growth_line(report))
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        if not args.dashboard_line and not args.json:
+            print(growth_line(report))
+            print(f"Chemins distincts : {report['path_count']}")
+        return 0
+
     if not 0 < args.large_percentile <= 1 or args.behemoth_ratio <= 0 or args.small_ratio <= 0:
         parser.error("ratio parameters and percentile must be positive; percentile must be <= 1")
     extra_paths = tuple(args.include_path) if args.include_path is not None else DEFAULT_EXTRA_PATHS

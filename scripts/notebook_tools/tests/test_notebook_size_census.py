@@ -16,6 +16,9 @@ SPEC.loader.exec_module(MODULE)
 census = MODULE.census
 dashboard_line = MODULE.dashboard_line
 read_notebooks = MODULE.read_notebooks
+growth = MODULE.growth
+growth_line = MODULE.growth_line
+parse_rev_list_objects = MODULE._parse_rev_list_objects
 
 
 def _write_notebook(path: Path, cells: list[dict[str, object]]) -> None:
@@ -274,3 +277,111 @@ def test_invalid_notebook_json_fails_closed(tmp_path: Path, monkeypatch) -> None
         assert "Invalid notebook JSON" in str(exc)
     else:
         raise AssertionError("Malformed notebook must fail the census")
+
+
+# ---------------------------------------------------------------------------
+# CROISSANCE (#33009) : les octets de blobs AJOUTES a l'historique
+# ---------------------------------------------------------------------------
+
+
+def _blob_size(repo: Path, rev: str) -> int:
+    return int(subprocess.check_output(["git", "-C", str(repo), "cat-file", "-s", rev],
+                                       text=True, encoding="utf-8").strip())
+
+
+def test_growth_counts_only_the_blobs_added_by_the_window(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    first = _commit(repo)
+    (repo / "a.txt").write_text("a" * 30, encoding="utf-8")
+    (repo / "sub").mkdir()
+    (repo / "sub" / "b.txt").write_text("b" * 20, encoding="utf-8")
+    second = _commit(repo)
+
+    report = growth(first, second, str(repo))
+
+    assert report["total_bytes"] == 30 + 20
+    assert report["blob_count"] == 2
+    assert report["path_count"] == 2
+    top = {entry["path"]: entry["bytes"] for entry in report["top_paths"]}
+    assert top["a.txt"] == 30
+    assert top["sub/b.txt"] == 20
+
+
+def test_growth_over_an_empty_window_is_zero(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    only = _commit(repo)
+
+    report = growth(only, only, str(repo))
+
+    assert report["total_bytes"] == 0
+    assert report["blob_count"] == 0
+    assert report["path_count"] == 0
+    assert report["notebook_share"] == 0.0
+
+
+def test_growth_separates_notebooks_and_groups_by_directory(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    first = _commit(repo)
+    notebook = repo / "MyIA.AI.Notebooks" / "ML" / "Serie" / "N.ipynb"
+    notebook.parent.mkdir(parents=True)
+    notebook.write_text("x" * 100, encoding="utf-8")
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "o.py").write_text("y" * 40, encoding="utf-8")
+    second = _commit(repo)
+
+    report = growth(first, second, str(repo), depth=2)
+
+    assert report["notebook_bytes"] == 100
+    assert report["notebook_share"] == round(100 / 140, 4)
+    roots = {entry["path"]: entry["bytes"] for entry in report["by_root"]}
+    assert roots["MyIA.AI.Notebooks/ML"] == 100
+    assert roots["scripts"] == 40
+
+
+def test_growth_reports_a_path_with_a_space_and_an_accent_verbatim(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    first = _commit(repo)
+    awkward = repo / "notebooks" / "modele accentue.ipynb"
+    awkward.parent.mkdir()
+    awkward.write_text("z" * 12, encoding="utf-8")
+    second = _commit(repo)
+
+    report = growth(first, second, str(repo))
+
+    paths = [entry["path"] for entry in report["top_paths"]]
+    assert "notebooks/modele accentue.ipynb" in paths
+
+
+def test_growth_line_names_both_refs_and_the_total() -> None:
+    report = {
+        "since": "base", "head": "tip", "total_bytes": 2 * 1024 * 1024,
+        "blob_count": 3, "path_count": 4, "notebook_share": 0.5,
+        "by_root": [{"path": "MyIA.AI.Notebooks/ML", "bytes": 1024 * 1024}],
+    }
+
+    line = growth_line(report)
+
+    assert "base" in line and "tip" in line
+    assert "2.0 Mio" in line
+    assert "MyIA.AI.Notebooks/ML" in line
+
+
+def test_rev_list_objects_parsing_pairs_names_with_their_object() -> None:
+    raw = "aaaa\0path=sub/fichier accentue.ipynb\0bbbb\0cccc\0path=racine.txt\0"
+
+    entries = parse_rev_list_objects(raw)
+
+    assert entries == [
+        ("aaaa", "sub/fichier accentue.ipynb"),
+        ("bbbb", ""),
+        ("cccc", "racine.txt"),
+    ]
+

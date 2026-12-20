@@ -1,0 +1,85 @@
+# Releve hebdomadaire de la CROISSANCE de l'historique (#33009)
+#
+# Ce que mesure cet organe : les octets de BLOBS AJOUTES a l'historique
+# pendant la semaine (fenetre `since..head`), regroupes par chemin et par
+# repertoire. C'est la mesure qui nomme ce qui fait grossir le depot --
+# l'historique heberge fait 5,41 Go au 19/12 (champ `size` de l'API
+# GitHub) alors que l'arbre courant de `main` fait 1,85 Go.
+#
+# Pourquoi un clone `blob:none` : la mesure porte sur la TAILLE des blobs,
+# pas sur leur contenu. `git cat-file --batch-check` sur un clone promisor
+# recupere a la demande le blob dont il veut la taille ; la fenetre
+# hebdomadaire borne ce traffic.
+#
+# Cadence : hebdomadaire, le lundi. Le releve est un ETAT, pas une garde :
+# la decision sur une garde eventuelle est prise sur la serie des releves
+# (point 3 de #33009), pas sur un run isole.
+name: Repo Growth Weekly
+
+on:
+  schedule:
+    # Lundi 05:23 UTC -- hors des fenetres de CIObservee a 02:00-04:00 UTC.
+    - cron: '23 05 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-growth-weekly
+  cancel-in-progress: true
+
+jobs:
+  growth:
+    name: Croissance hebdomadaire de l'historique
+    # Meme runner que repo-size-advisory.yml : le clone complet de l'historique
+    # (fetch-depth 0) est trop lourd pour un runner public.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (historique complet, blobs a la demande)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Mesurer la croissance de la semaine
+        id: growth
+        run: |
+          set -uo pipefail
+          SINCE=$(git rev-list -1 --before="7 days ago" HEAD)
+          if [ -z "$SINCE" ]; then
+            echo "Historique trop court pour une fenetre de 7 jours."
+            exit 0
+          fi
+          echo "Fenetre : ${SINCE:0:12}..HEAD"
+          python scripts/notebook_tools/notebook_size_census.py \
+            --growth-since "$SINCE" --ref HEAD --json > growth.json
+          python scripts/notebook_tools/notebook_size_census.py \
+            --growth-since "$SINCE" --ref HEAD | tee growth.txt
+          {
+            echo '## Croissance hebdomadaire de l\'historique'
+            echo
+            echo '```'
+            cat growth.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo 'since='
+            echo "$SINCE"
+            echo 'window=7d'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publier le releve
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-growth-weekly
+          path: |
+            growth.json
+            growth.txt
+          retention-days: 90
