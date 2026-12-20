@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: 34a7d6e933e8926e3c9d5ed8fe5fd3485feec838
+csharp_sha: 700815edd2ce91bb50b13aeae052b15d05297426
+content_python_sha: a19954e8432d1d5eb4c508e8a559d63d86f5b81219b009789290cd2266101006
+content_csharp_sha: ac9ff6ebfa5b5ff088dbcbbaae65499b5ecd69d886f27e9f85cc3ff1047d6cae
+reason: 'Cote C# modifie seul (commentaires pedagogiques cellules 9/14, elargissement
+  markdown cellule 10, re-execution papermill graine 42 pour lever les gardes CI #26690/md-loss/bandeau)
+  ; cote Python inchange, mesures identiques (determinisme graine 42)'
+audit_kind: manual
