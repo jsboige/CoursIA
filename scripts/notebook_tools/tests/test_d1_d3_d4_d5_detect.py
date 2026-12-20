@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import ast
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -437,3 +439,50 @@ class TestOrganeReexporteSansRedefinir:
         for nom in _ENVELOPPES_ORGANE:
             objet = getattr(organ, nom)
             assert getattr(objet, "__module__", None) == "scan_d1_d3_d4_d5", nom
+
+
+# --------------------------------------------------------------------------- #
+#  Lancement isole : le dossier du script retire de `sys.path`
+# --------------------------------------------------------------------------- #
+
+
+class TestLancementIsole:
+    """L'organe demarre quand son dossier n'est plus dans `sys.path`.
+
+    `python -I` (implies `-P` depuis 3.11) et `PYTHONSAFEPATH=1` retirent
+    le dossier du script de `sys.path` : l'import du module voisin doit
+    alors etre rendu explicite, sinon l'organe meurt sur un
+    `ModuleNotFoundError` avant meme d'analyser quoi que ce soit.
+    """
+
+    @staticmethod
+    def _lancer(
+        *options: str, env: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess:
+        commande = [
+            sys.executable,
+            *options,
+            str(_TOOLS / "scan_d1_d3_d4_d5.py"),
+            "--help",
+        ]
+        return subprocess.run(
+            commande,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            check=False,
+        )
+
+    def test_l_organe_demarre_sous_python_I(self):
+        resultat = self._lancer("-I")
+        assert resultat.returncode == 0, resultat.stderr
+        assert "ModuleNotFoundError" not in resultat.stderr
+
+    def test_l_organe_demarre_sans_safe_path(self):
+        env = dict(os.environ)
+        env["PYTHONSAFEPATH"] = "1"
+        resultat = self._lancer(env=env)
+        assert resultat.returncode == 0, resultat.stderr
+        assert "ModuleNotFoundError" not in resultat.stderr

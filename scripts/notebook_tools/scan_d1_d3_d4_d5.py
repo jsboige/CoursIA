@@ -143,6 +143,12 @@ if __package__:
         render_text,
     )
 else:
+    # `python -I` (implies `-P` depuis 3.11) et `PYTHONSAFEPATH=1`
+    # retirent le dossier du script de `sys.path` : le module voisin
+    # serait introuvable. Meme geste que `catalog_technologies.py`.
+    _HERE = Path(__file__).resolve().parent
+    if str(_HERE) not in sys.path:
+        sys.path.insert(0, str(_HERE))
     from d1_d3_d4_d5_detect import (
         D1_ORPHAN_RATIO_THRESHOLD,
         D1_PROSE_MAX,
