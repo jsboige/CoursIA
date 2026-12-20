@@ -984,6 +984,14 @@ LIFT_MARKERS = (
     # l'aval (« corrige X et je leve » → la levee est conditionnelle, pas
     # acquise), comme deja pour « et je merge ».
     "je lève", "je leve",
+    # Passe compose a la 1re personne : « Je confirme que j'ai levé ma
+    # réserve » (auteur de la reserve, PR #32649, 2026-12-20) restait
+    # AUCUNE-LEVEE — seul le present « je lève » etait connu. Les deux
+    # apostrophes (droite et typographique) et la majuscule de tete de phrase
+    # sont enumerees : `_unaccent` normalise les accents, pas la casse ni
+    # l'apostrophe. La negation « je n'ai pas levé » ne contient pas la
+    # sous-chaine « j'ai levé » et reste donc hors du marqueur.
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
     # #11542 : forme francaise SANS pronom en tete de phrase, avec un
     # verdict NON backquote — « Leve la CHANGES_REQUESTED de <auteur> ».
     # Le strip des verdicts cites (ci-dessus) couvre deja la variante
@@ -1126,6 +1134,7 @@ EXPLICIT_LIFT_MARKERS = (
     "Je lève", "Je leve", "je lève", "je leve",
     "Levée de", "Levee de", "levée de", "levee de",
     "Lève la", "Leve la", "lève la", "leve la",
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
 )
 
 # #11246 — use vs mention : CONDITIONAL_LIFT lisait les exemples CITES du motif

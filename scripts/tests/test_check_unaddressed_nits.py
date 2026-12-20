@@ -4463,6 +4463,29 @@ def test_13635_negation_apres_masculin_exclue():
     assert not mod.has_live_lift("Le concern est levé non acquis.")
 
 
+# --- Passe compose a la 1re personne (PR #32649, 2026-12-20) : l'auteur de la
+# reserve ecrit « Je confirme que j'ai levé ma réserve. » et l'organe rendait
+# AUCUNE-LEVEE, seul le present « je lève » etant connu.
+
+def test_passe_compose_premiere_personne_reconnu():
+    assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
+    assert mod.has_live_lift("J'ai levé ma réserve.")
+    # apostrophe typographique et forme sans accent
+    assert mod.has_live_lift("Je confirme que j’ai levé ma réserve.")
+    assert mod.has_live_lift("j'ai leve mon concern")
+
+
+def test_passe_compose_negation_reste_exclue():
+    assert not mod.has_live_lift("Je n'ai pas levé ma réserve.")
+    assert not mod.has_live_lift("je n’ai pas encore levé ce point")
+
+
+def test_passe_compose_rescape_la_consequence_annoncee():
+    """Comme « Je lève ma réserve et je merge » (#12074) : une levee accomplie
+    qui precede « et je merge » n'est pas une condition."""
+    assert mod.has_live_lift("J'ai levé ma réserve et je merge.")
+
+
 def test_13635_conditionnel_feminin_nest_pas_annule_par_le_correctif():
     """Control 2 (#13635) : le correctif n'ouvre PAS de porte conditionnelle
     du cote masculin qui serait fermee du cote feminin.
