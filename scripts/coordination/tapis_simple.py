@@ -61,6 +61,7 @@ modifiees depuis le filigrane.
 Usage ::
 
     python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 15] [--json]
+    python scripts/coordination/tapis_simple.py tirer --dashboard-line  # couverture D.7
     python scripts/coordination/tapis_simple.py historique      # remontee seule
     python scripts/coordination/tapis_simple.py planifier <N>... --dans 14            # Project
     python scripts/coordination/tapis_simple.py planifier <N> --tampon --lane <siege> \
@@ -122,8 +123,10 @@ try:
     # lui passent l'horloge, le siege de fusion, la mesure d'alarme et les
     # types d'erreur de lecture des pages. La fleche est a sens unique.
     import tapis_simple_decision
+    import tapis_couverture
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_simple_decision
+    from coordination import tapis_couverture
 
 # Les labels propres au tirage (urne de cloture, pause) restent dans l'organe :
 # ils filtrent les issues lues, ils ne decident pas de l'ordre.
@@ -496,6 +499,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--pages-max", type=int, default=1000,
                    help="pages de 50 PR lues au plus pour tenir l'historique")
     t.add_argument("--json", action="store_true")
+    t.add_argument("--dashboard-line", action="store_true",
+                   help="n'imprimer que la ligne de couverture D.7 (#29540, T5)")
     t.add_argument("--sans-parents", action="store_true",
                    help="ne pas lire la table fille -> parent (mesure du delta, diagnostic)")
     hi = sous.add_parser("historique", help="tenir l'historique des PR fusionnees, sans tirer")
@@ -585,6 +590,9 @@ def main(argv: list[str] | None = None) -> int:
               etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max,
               parents=parents, etat_parents=etat_parents)
     r["tampons"] = {"lus": len(tampons), "journal": journal}
+    if args.dashboard_line:
+        print(tapis_couverture.ligne(r["couverture"]["d7"]))
+        return 0
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0
 

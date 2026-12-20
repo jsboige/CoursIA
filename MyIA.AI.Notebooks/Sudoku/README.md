@@ -83,7 +83,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 19 | Lean Propagation — [Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) | Lire des preuves Lean de correction de la propagation : une élimination justifiée conserve les solutions possibles. | Recherche | — |
 | 20 | Corpus Audit — [Python](Sudoku-20-CorpusAudit-Python.ipynb) | Auditer un corpus de puzzles : validité, unicité, propagation seule, effort de recherche et indices redondants. | Recherche | — |
 | 21 | Difficulty Measures — [Python](Sudoku-21-DifficultyMeasures-Python.ipynb) | Mesurer la difficulté par quatre axes distincts (propagation, recherche, indices, répartition) sur les six corpus et comparer les échelles héritées et générées. | Recherche | — |
-| 22 | Distribution symétrique — [C#](Sudoku-22-SymmetryDistribution-CSharp.ipynb) · [Python](Sudoku-22-SymmetryDistribution-Python.ipynb) | Mesurer la distribution du corpus : classes d'équivalence sous les huit symétries du carré, doublons exacts et part de grilles invariantes. | Recherche | — |
+| 22 | Distribution symétrique — [C#](Sudoku-22-SymmetryDistribution-CSharp.ipynb) · [Python](Sudoku-22-SymmetryDistribution-Python.ipynb) · [Rust](Sudoku-22-SymmetryDistribution-Rust.ipynb) | Mesurer la distribution du corpus : classes d'équivalence sous les huit symétries du carré, doublons exacts et part de grilles invariantes. | Recherche | — |
 | 23 | AlexNot — [Python](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Exécuter le solveur symbolique AlexNot sur un exemple ARC borné, puis cartographier son langage de programmes face à celui des recettes Sudoku. | Recherche | — |
 | 24 | AlexNot, budget égal — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer à budget égal (motif ≤ 3) l'énumération exhaustive de la série et une proposition guidée inspirée d'AlexNot : coût, candidats, diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
 
@@ -179,6 +179,10 @@ Ces choix se retrouvent dans l'ordonnancement et l'allocation sous contraintes, 
 
 [Sudoku-18b — Comparaison statistique en C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb). Les solveurs et le bootstrap sont natifs C# ; Python.NET donne accès aux tests de référence SciPy et à l'oracle Holm de statsmodels. L'environnement Python doit fournir NumPy, SciPy et statsmodels ; `PYTHONNET_PYDLL` désigne sa bibliothèque partagée, avec `PYTHONHOME` et `PYTHONPATH` si nécessaire.
 
+### Comparaison statistique en Rust
+
+[Sudoku-18b — Comparaison statistique en Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb) et la [version C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb). Les solveurs, le bootstrap et le test apparié de Wilcoxon sont réimplémentés à la main ; le noyau `rust` fournit le langage, `rand_chacha` les tirages aléatoires et `plotters` les figures. Le protocole est le même des trois côtés — huit puzzles, quinze répétitions agrégées, intervalle bootstrap, Wilcoxon apparié, taille d'effet, correction de Bonferroni — mais les moteurs aléatoires diffèrent (NumPy, RNG .NET, ChaCha8) : les grilles réellement mesurées ne sont pas les mêmes, donc les temps réalisés ne sont pas supposés identiques. Ce qui coïncide est le protocole et le verdict statistique, et l'organe [`scripts/notebook_tools/check_rust_conformance.py`](../../scripts/notebook_tools/check_rust_conformance.py) le vérifie mesure par mesure sur les sorties committées.
+
 ## Installation — pratique, tous niveaux
 
 Commencer par le carnet de la méthode choisie dans un clone du dépôt, qui fournit les puzzles, les bibliothèques locales et les ressources voisines.
@@ -189,7 +193,7 @@ Commencer par le carnet de la méthode choisie dans un clone du dépôt, qui fou
 | C# | SDK .NET 9 et noyau .NET Interactive. Le carnet [00](Sudoku-00-Environment-CSharp.ipynb) définit le socle importé par les suivants ; les directives NuGet installent leurs bibliothèques. |
 | Choco en Python | JVM accessible et `jpype1` ; le carnet 11 télécharge le JAR Choco. |
 | Choco en C# | Runtime IKVM et DLL Choco partagée sous [Search/Part2-CSP](../Search/Part2-CSP/). Suivre la cellule de préparation de 11. |
-| Inférence probabiliste | Infer.NET pour 15 C# ; JAX et NumPyro pour 15 Python. Le carnet 15 C# demande environ 12 Go de mémoire : dans un conteneur, le GC .NET plafonne son tas à 75 % de la mémoire disponible, et la compilation du modèle échoue alors sur `OutOfMemoryException`. Pour lever ce plafond, poser `DOTNET_GCHeapHardLimitPercent` (par exemple `0x5F`) avant de lancer le noyau .NET ; le carnet détaille la manipulation. |
+| Inférence probabiliste | Infer.NET pour 15 C# ; JAX et NumPyro pour 15 Python. Le carnet 15 C# demande environ 12 Go de mémoire : dans un conteneur, le GC .NET plafonne son tas à 75 % de la mémoire disponible, et la compilation du modèle échoue alors sur `OutOfMemoryException`. Pour lever ce plafond, poser `DOTNET_GCHeapHardLimitPercent` (par exemple `0x5F`) avant de lancer le noyau .NET ; le carnet détaille la manipulation. Un lanceur [`scripts/notebook_tools/execute_sudoku_infer_csharp.py`](../../scripts/notebook_tools/execute_sudoku_infer_csharp.py) automatise cette pose et l'exécution reproductible du carnet. |
 | Réseaux | PyTorch pour 16 ; le GPU accélère les entraînements, tandis que les démonstrations CPU et la lecture des résultats restent accessibles. |
 | Modèle de langage | Pour rejouer 17, service compatible avec l'API utilisée, endpoint et identifiants configurés dans l'environnement. |
 | Lean | Pour 19, noyau Lean et projet [sudoku_lean](sudoku_lean/) construit avec sa toolchain. |
