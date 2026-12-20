@@ -9861,7 +9861,7 @@ print(f""✓ Matplotlib {plt.matplotlib.__version__} chargé"")
 print(f""✓ NumPy {np.__version__} chargé"")
 print(f""\nCe notebook est prêt. Bon travail sur les exercices !"")
 ",,,,,,,,59d2947c3a284c79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443fe805,markdown,fr,6b284e412fd0a78c,"# Search-02c-QuikGraph-CSharp : bibliotheque de graphes pour .NET
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443fe805,markdown,fr,15fa4e51c077af18,"# Search-02c-QuikGraph-CSharp : bibliothèque de graphes pour .NET
 
 **Série** : Search / Part1-Foundations (13/11 etendu aux bibliothèques)
 **Durée estimee** : ~1h
@@ -9874,8 +9874,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443
 
 - Maitriser l'API **QuikGraph 2.5.0** (successeur maintenu de QuickGraph, fork KeRNeLith, distribue en NuGet) en contexte .NET Interactive.
 - Construire, parcourir et analyser des graphes orientes / non orientes / ponderes directement depuis un notebook C#.
-- Implementer DFS, BFS, Dijkstra et Bellman-Ford sur des problemes non triviaux (cf. Prong B #3801) en utilisant les algorithmes fourbis par QuikGraph.
-- Evaluer le **flot maximum** sur un mini-reseau routier, etablir une **table de parite** structurelle avec le notebook Python `Search-02b-NetworkX-Python`.
+- Implementer DFS, BFS, Dijkstra et Bellman-Ford sur des problèmes non triviaux (cf. Prong B #3801) en utilisant les algorithmes fourbis par QuikGraph.
+- Evaluer le **flot maximum** sur un mini-réseau routier, etablir une **table de parité** structurelle avec le notebook Python `Search-02b-NetworkX-Python`.
 
 ***
 
@@ -9883,15 +9883,15 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443
 
 | Précédent | Suivant |
 |-----------|---------|
-| [Search-02b-NetworkX-Python](Search-02b-NetworkX-Python.ipynb) (parite Python) | [Search-02d — Recherche continue (RRT/RRT*)](Search-02d-RRT-Recherche-Continue-Python.ipynb) · [Search-03d-WeightedAstar-Python](../Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb) |
+| [Search-02b-NetworkX-Python](Search-02b-NetworkX-Python.ipynb) (parité Python) | [Search-02d — Recherche continue (RRT/RRT*)](Search-02d-RRT-Recherche-Continue-Python.ipynb) · [Search-03d-WeightedAstar-Python](../Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb) |
 
 ***
 
 ## Pourquoi QuikGraph et pas une autre bibliothèque .NET ?
 
-`QuickGraph`, le projet historique de Jonathan ""Peli"" de Halleux (2003), n'est plus maintenu. Trois successeurs se partagent le terrain : **QuikGraph** (fork KeRNeLith, ce notebook), **FastGraph** (moderne, actif) et **Microsoft.Graph** (rare). QuikGraph reste la bibliotheque la plus documentee et la plus aboutie pour les algorithmes classiques : Dijkstra, Bellman-Ford, A*, Edmonds-Karp, k-shortest path. C'est l'equivalent .NET de NetworkX du cote Python, et c'est elle qui permet de fermer la parite entre les deux ecosystemes dans le cadre du Sprint #5082.
-",,,,,,,,6b284e412fd0a78c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,27a1da1e,markdown,fr,755d165ae2b71af0,"## 1. La bibliotheque QuikGraph
+`QuickGraph`, le projet historique de Jonathan ""Peli"" de Halleux (2003), n'est plus maintenu. Trois successeurs se partagent le terrain : **QuikGraph** (fork KeRNeLith, ce notebook), **FastGraph** (moderne, actif) et **Microsoft.Graph** (rare). QuikGraph reste la bibliothèque la plus documentee et la plus aboutie pour les algorithmes classiques : Dijkstra, Bellman-Ford, A*, Edmonds-Karp, k-shortest path. C'est l'équivalent .NET de NetworkX du cote Python, et c'est elle qui permet de fermer la parité entre les deux ecosystemes dans le cadre du Sprint #5082.
+",,,,,,,,15fa4e51c077af18,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,27a1da1e,markdown,fr,4647cbf6053ae06d,"## 1. La bibliothèque QuikGraph
 
 ### Origine et maintenance
 
@@ -9906,8 +9906,8 @@ QuickGraph est ne en 2003 sur CodePlex, repris par la communaute sous le nom `YC
 | **Algorithmes** | DFS, BFS, Dijkstra, Bellman-Ford, A*, k-shortest path, Edmonds-Karp (flot max), Tarjan (SCC), Kruskal/Prim (MST), etc. |
 | **Distribution** | NuGet : `QuikGraph, 2.5.0` |
 
-> **Note** : QuikGraph n'embarque pas d'algorithmes de centralite (betweenness, closeness, PageRank). Pour ces metriques, il faut soit les calculer a la main (degré : `graph.AdjacentDegree(v)`), soit brancher une autre bibliotheque. C'est l'un des **verdicts honnetes** a porter dans le body de la PR (cf. parite ci-dessous).
-",,,,,,,,755d165ae2b71af0,,,,,,,,,,,,,,,
+> **Note** : QuikGraph n'embarque pas d'algorithmes de centralité (betweenness, closeness, PageRank). Pour ces metriques, il faut soit les calculer a la main (degré : `graph.AdjacentDegree(v)`), soit brancher une autre bibliothèque. C'est l'un des **verdicts honnetes** a porter dans le body de la PR (cf. parité ci-dessous).
+",,,,,,,,4647cbf6053ae06d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,1e00ea37,code,fr,d22061bb5b052b2e,"// Installation du package NuGet QuikGraph 2.5.0 via la directive #r de .NET Interactive.
 #r ""nuget: QuikGraph, 2.5.0""
 
@@ -9938,7 +9938,7 @@ Console.WriteLine(""  - QuikGraph.Algorithms.ShortestPath : Dijkstra, BellmanFor
 
 Console.WriteLine(""  - QuikGraph.Algorithms.MaximumFlow : MaximumFlowAlgorithm (Edmonds-Karp, Push-Relabel)"");
 ",,,,,,,,5e2cd8647c9943b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,b95ad098,markdown,fr,92c49ed2ae04e192,"## 2. Types de graphes et construction
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,b95ad098,markdown,fr,76a74ffdc466a6e7,"## 2. Types de graphes et construction
 
 QuikGraph distingue trois familles. Le choix depend de la sémantique (oriente vs non) et du type d'arêtes (simple, avec poids, avec données metier).
 
@@ -9950,8 +9950,8 @@ QuikGraph distingue trois familles. Le choix depend de la sémantique (oriente v
 
 ### Premier exemple : graphe de Petersen (non oriente, 10 sommets, 15 arêtes)
 
-Le **graphe de Petersen** est le plus petit exemple non trivial qui combine cycles, aretes transversales et n'est ni planaire ni complet. C'est le theatre classique pour tester DFS, BFS, composantes connexes et flot max.
-",,,,,,,,92c49ed2ae04e192,,,,,,,,,,,,,,,
+Le **graphe de Petersen** est le plus petit exemple non trivial qui combine cycles, arêtes transversales et n'est ni planaire ni complet. C'est le theatre classique pour tester DFS, BFS, composantes connexes et flot max.
+",,,,,,,,76a74ffdc466a6e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,ab88336c,code,fr,cb4dea80e438298f,"// Construction d'un graphe non oriente ""graphe de Petersen"" via AdjacencyGraph<int, Edge<int>>
 // Sommets 0..9 ; aretes : cycle exterieur 0-1-2-3-4-0, cycle interieur 5-6-7-8-9-5, et 5 aretes de liaison 0-5, 1-6, 2-7, 3-8, 4-9.
 
@@ -10006,14 +10006,14 @@ AjouterRue(routier, ""E"", ""F"", 2.5);
 Console.WriteLine($""Reseau routier : {routier.VertexCount} carrefours, {routier.EdgeCount} segments (aller-retour)."");
 Console.WriteLine($""Aretes sortantes de A : {routier.OutDegree(""A"")} (vers {string.Join("", "", routier.OutEdges(""A"").Select(e => e.Target))})"");
 ",,,,,,,,d87e5005985e1a58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,03cae750,markdown,fr,8904639a2b612475,"## 3. Parcours : DFS et BFS
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,03cae750,markdown,fr,9e37397100a4c159,"## 3. Parcours : DFS et BFS
 
 QuikGraph fournit deux algorithmes de parcours dans le namespace `QuikGraph.Algorithms.Search`. Ils sont configures via les callbacks `OnVertex`/`OnEdge` et retournes en `IEnumerable<TEdge>` / `IEnumerable<TVertex>`.
 
 **DFS** explore aussi loin que possible sur chaque branche avant de revenir en arriere. **BFS** explore par etages (largeur d'abord). Sur un graphe non pondere, le BFS donne la **distance minimale en nombre d'arêtes**, mais pas en poids.
 
-**Application** : sur le graphe routier `A..F`, on cherche le **plus court chemin en km** entre A et F via Dijkstra (eternel debat : pourquoi pas BFS ? parce que BFS compte des **sauts** et non des **distances** -- avec des poids heterogenes, seul Dijkstra repond correctement).
-",,,,,,,,8904639a2b612475,,,,,,,,,,,,,,,
+**Application** : sur le graphe routier `A..F`, on cherche le **plus court chemin en km** entre A et F via Dijkstra (eternel debat : pourquoi pas BFS ? parce que BFS compte des **sauts** et non des **distances** -- avec des poids heterogenes, seul Dijkstra répond correctement).
+",,,,,,,,9e37397100a4c159,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,fa08c327,code,fr,a2e44e246d5dbfbc,"// DFS iteratif sur le graphe de Petersen depuis 0
 // (implementation a la main car QuikGraph.Algorithms.Search exige IVertexListGraph,
 // qu'UndirectedGraph n'implemente pas directement ; on aurait pu convertir
@@ -10064,12 +10064,12 @@ while (fileBFS.Count > 0)
 Console.WriteLine($""BFS depuis 0 : [{string.Join("" -> "", ordreBFS)}]"");
 Console.WriteLine($""Distances en sauts : "" + string.Join("", "", distanceBFS.OrderBy(kv => kv.Key).Select(kv => $""{kv.Key}:{kv.Value}"")));
 ",,,,,,,,894be2a2252c8443,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,0fda2fd0,markdown,fr,2589203bb9cdacfa,"## 4. Plus courts chemins ponderes : Dijkstra et Bellman-Ford
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,0fda2fd0,markdown,fr,5f31b950099630ea,"## 4. Plus courts chemins ponderes : Dijkstra et Bellman-Ford
 
 Sur le réseau routier `A..F` avec distances en km, BFS donnerait `A -> B -> D -> F` (3 sauts, 2+4+6=12 km) ou `A -> B -> D -> E -> F` (4 sauts, 2+4+1+2.5=9.5 km), mais le **vrai plus court chemin en km** est différent.
 
-QuikGraph fournit `DijkstraShortestPathAlgorithm` (poids positifs uniquement) et `BellmanFordShortestPathAlgorithm` (cas general, detecte les cycles de poids negatifs). L'API de base expose `GetDistance(vertex) -> double` (ou `TryGetDistance`) ; la reconstruction des chemins s'appuie sur l'observateur canonique `VertexPredecessorRecorderObserver` — la cellule 11 la demontre d'abord par remontee manuelle (condition d'optimalite), la cellule 17 l'utilise ensuite en version canonique.
-",,,,,,,,2589203bb9cdacfa,,,,,,,,,,,,,,,
+QuikGraph fournit `DijkstraShortestPathAlgorithm` (poids positifs uniquement) et `BellmanFordShortestPathAlgorithm` (cas general, detecte les cycles de poids négatifs). L'API de base expose `GetDistance(vertex) -> double` (ou `TryGetDistance`) ; la reconstruction des chemins s'appuie sur l'observateur canonique `VertexPredecessorRecorderObserver` — la cellule 11 la demontre d'abord par remontee manuelle (condition d'optimalité), la cellule 17 l'utilise ensuite en version canonique.
+",,,,,,,,5f31b950099630ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,e6aa4b02,code,fr,c178328e1997e455,"// Dijkstra entre A et F sur le reseau routier (ctor 2-args + reconstruction manuelle du chemin).
 // DEMONSTRATION CONSERVEE (decision #11113) : cette remontee manuelle est gardee pour
 // illustrer la CONDITION D'OPTIMALITE de Dijkstra — pour chaque sommet v, son predecesseur
@@ -10109,7 +10109,7 @@ foreach (var v in routier.Vertices)
     Console.WriteLine($""  {v} : {dist:F2} km  ({chemin})"");
 }
 ",,,,,,,,c178328e1997e455,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,ec1a8528,markdown,fr,03ffe9a5b5f17eb6,"## 5. Centralites (verdict honnete)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,ec1a8528,markdown,fr,3f10db580fb6c8a8,"## 5. Centralités (verdict honnête)
 
 QuikGraph **ne fournit pas** d'algorithmes de centralité tout faits (betweenness, closeness, PageRank). C'est un **verdict honnête** a porter dans le body de la PR : la bibliothèque couvre les **chemins, flots, composantes** mais pas les metriques d'**influence par centralité** -- c'est un choix de scope du mainteneur (KeRNeLith), pas un oubli. Pour ces dernières, on les calcule a la main ou on branche une autre bibliothèque (`FastGraph` par exemple, plus recente mais moins documentee).
 
@@ -10119,8 +10119,8 @@ Ce notebook montre ce qui est **calculable en pur QuikGraph** :
 - **Composantes connexes** (WeaklyConnectedComponents) sur graphes orientes, ou `ConnectedComponents` sur non orientes.
 - **Centralité de degré normalisee** : `degree(v) / (n - 1)` -- identique en .NET et Python (NetworkX la nomme `degree_centrality`).
 
-Pour les centralites plus elaborees (betweenness/closeness), le code est laisse en exercice (cf. Exo 3 plus bas).
-",,,,,,,,03ffe9a5b5f17eb6,,,,,,,,,,,,,,,
+Pour les centralités plus elaborees (betweenness/closeness), le code est laisse en exercice (cf. Exo 3 plus bas).
+",,,,,,,,3f10db580fb6c8a8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,f5fae748,code,fr,d658ce3e7165d53e,"// Centralite de degre et composantes connexes sur un graphe ""reseau social 8 personnes / 2 communautes"".
 
 var social = new UndirectedGraph<string, Edge<string>>();
@@ -10166,12 +10166,12 @@ foreach (var groupe in composantes)
 
 // Sans le pont, on aurait 2 composantes : exercice de l'Exo 3 ci-dessous.
 ",,,,,,,,d658ce3e7165d53e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,d8dbaf0a,markdown,fr,e7c4ddbfb65c57c4,"## 6. Flot maximum (Edmonds-Karp / Push-Relabel)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,d8dbaf0a,markdown,fr,a5e3c86378830051,"## 6. Flot maximum (Edmonds-Karp / Push-Relabel)
 
 Le **flot maximum** dans un réseau capacitie est l'un des problèmes fondamentaux de la recherche operationnelle. QuikGraph implemente `MaximumFlowAlgorithm<TV,TE>` qui par défaut applique **Edmonds-Karp** (BFS augmentant) ou **Push-Relabel** selon la config.
 
-**Application** : sur le reseau routier `A..F`, on prend A comme **source** (entrepot) et F comme **puits** (client). Chaque arete a une **capacite** egale au poids en km -- c'est un abus de modelisation pour le notebook (la vraie capacite d'une arete routiere serait un debit), mais le résultat reste **correct** et pedagogique : on cherche le debit max que peut transporter le reseau entre A et F.
-",,,,,,,,e7c4ddbfb65c57c4,,,,,,,,,,,,,,,
+**Application** : sur le réseau routier `A..F`, on prend A comme **source** (entrepot) et F comme **puits** (client). Chaque arête a une **capacité** egale au poids en km -- c'est un abus de modélisation pour le notebook (la vraie capacité d'une arête routiere serait un debit), mais le résultat reste **correct** et pédagogique : on cherche le debit max que peut transporter le réseau entre A et F.
+",,,,,,,,a5e3c86378830051,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,43bbfd4d,code,fr,e603dd26501fdc12,"// Reseau de flot canonique (Cormen et al., chapitre 26) : 4 sommets S, A, B, T.
 //   S -> A (10)   A -> T (8)
 //   S -> B (5)    B -> T (10)
@@ -10311,9 +10311,9 @@ else
 }
 Console.WriteLine(""Fin cellule grille 5x5."");
 ",,,,,,,,dabb992ee918d295,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,cff33a18,markdown,fr,4be46108fa000ad8,"## 8. Conclusion : table de parite Python NetworkX / .NET QuikGraph
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,cff33a18,markdown,fr,2c5f464e5caccb9a,"## 8. Conclusion : table de parité Python NetworkX / .NET QuikGraph
 
-Cette table reflete la parite structurelle entre le notebook Python `Search-02b-NetworkX-Python` et ce notebook C#. Les ombres grises marquent les **asymetries** ou l'un des deux ecosystemes est plus riche que l'autre -- c'est le verdict honnete delivre dans le body de la PR.
+Cette table reflete la parité structurelle entre le notebook Python `Search-02b-NetworkX-Python` et ce notebook C#. Les ombres grises marquent les **asymetries** ou l'un des deux ecosystemes est plus riche que l'autre -- c'est le verdict honnête delivre dans le body de la PR.
 
 | Capacité | Python `networkx` | .NET `QuikGraph 2.5.0` | Verdict |
 |----------|-------------------|------------------------|---------|
@@ -10336,8 +10336,8 @@ Cette table reflete la parite structurelle entre le notebook Python `Search-02b-
 | **Visualisation integree** | `nx.draw(G)` via matplotlib | absente (necessite MSAGL + binding, hors scope QuikGraph) | verdict honnête : bibliothèque de calcul, pas de viz |
 | **Detection de communautés (Louvain)** | `networkx.community.louvain_communities(G)` | absente | verdict honnête : pas dans QuikGraph -- les communautés se font a la main ou via une autre bibliothèque |
 
-**Resume** : QuikGraph est l'equivalent .NET de NetworkX pour les **chemins, flots et composantes**. Pour les **centralites** et **communautes**, il faut soit implementer a la main (degré, BFS a etages), soit brancher une autre bibliotheque (`FastGraph`, `Microsoft.Graph`, ou calculer la betweenness a partir de Floyd-Warshall).
-",,,,,,,,4be46108fa000ad8,,,,,,,,,,,,,,,
+**Resume** : QuikGraph est l'équivalent .NET de NetworkX pour les **chemins, flots et composantes**. Pour les **centralités** et **communautés**, il faut soit implementer a la main (degré, BFS a etages), soit brancher une autre bibliothèque (`FastGraph`, `Microsoft.Graph`, ou calculer la betweenness a partir de Floyd-Warshall).
+",,,,,,,,2c5f464e5caccb9a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,069db712,markdown,fr,96410164f30102f4,"## Exercices
 
 ### Exemple guidé : BFS et Dijkstra sur un mini-graphe pondéré
@@ -10402,7 +10402,7 @@ cheminBfs.Reverse();
 Console.WriteLine($""BFS depuis 1 : [{string.Join("" -> "", ordreVisiteBfs)}]"");
 Console.WriteLine($""BFS 1 -> 3 : {cheminBfs.Count - 1} saut(s), chemin = {string.Join("" -> "", cheminBfs)}."");
 Console.WriteLine(""BFS minimise les sauts (1-3 direct) ; Dijkstra minimise le poids (1-2-3)."");",,,,,,,,97afbe6a475aceaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,555705b6,markdown,fr,334c51f5d8f06d1c,"### Exercice 2 : Flot maximum sur un mini-reseau electrique
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,555705b6,markdown,fr,28024c2c57d2adf4,"### Exercice 2 : Flot maximum sur un mini-réseau electrique
 
 **Ennonce** : Modelisez un réseau electrique simplifie du **CaseStudy SmartGrid CC3** (cf. `MyIA.AI.Notebooks/CaseStudies/`) avec 5 noeuds :
 
@@ -10416,12 +10416,13 @@ Arêtes (avec capacité en MW) : `P1 -> J1 : 10`, `P1 -> J2 : 5`, `P2 -> J1 : 8`
 
 Lancez `EdmondsKarpMaximumFlowAlgorithm<string, STaggedEdge<string, double>>` entre `P1+P2` (super source) et `C1`. **Indice** : QuikGraph ne supporte pas directement une super-source ; ajoutez un sommet `S` relie a `P1` et `P2` avec capacites infinies (ou très grandes), puis appelez `algo.Compute(""S"", ""C1"")`.
 
-> **Attention API** : comme en section 6, `EdmondsKarpMaximumFlowAlgorithm` exige que le graphe soit augmente de ses aretes residuelles **avant** `Compute`. Instanciez un `ReversedEdgeAugmentorAlgorithm`, appelez `AddReversedEdges()`, puis `Compute` (cf. section 6 pour le patron complet).",,,,,,,,334c51f5d8f06d1c,,,,,,,,,,,,,,,
+> **Attention API** : comme en section 6, `EdmondsKarpMaximumFlowAlgorithm` exige que le graphe soit augmente de ses arêtes residuelles **avant** `Compute`. Instanciez un `ReversedEdgeAugmentorAlgorithm`, appelez `AddReversedEdges()`, puis `Compute` (cf. section 6 pour le patron complet).
+",,,,,,,,28024c2c57d2adf4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,50ac6f05,code,fr,6875aae08d246716,"// Exercice 2 : Flot max sur mini-reseau SmartGrid (5 noeuds, 2 producteurs, 1 client)
 
 Console.WriteLine(""Exercice a completer : flot max SmartGrid via QuikGraph MaximumFlowAlgorithm."");
 ",,,,,,,,6875aae08d246716,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,f3568a0c,markdown,fr,1ba386c52d04bd5d,"### Exercice 3 : Detection de communautes par composantes connexes
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,f3568a0c,markdown,fr,93e63514b1cc09a0,"### Exercice 3 : Detection de communautés par composantes connexes
 
 **Ennonce** : Construisez un graphe `UndirectedGraph` de **30 noeuds** repartis en **3 communautés de 10 noeuds** (noeuds `c0_0..c0_9`, `c1_0..c1_9`, `c2_0..c2_9`), avec une densité intra-communaute elevee (chaque noeud connecte a 5 de sa communaute) et une densité inter-communaute faible (2-3 arêtes entre communautés).
 
@@ -10429,8 +10430,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,f35
 2. Calculez la **centralité de degré normalisee** de chaque noeud et trouvez les **3 noeuds les plus centraux**.
 3. **Defi bonus** : implementez une variante de la detection de communautés ""remove the 3 aretes inter-communautes les plus faibles"" puis recomparez les composantes avant/après.
 
-**Indice** : utilisez le patron de la section 5 avec 1 boucle de construction. Pour le defi bonus, en QuikGraph pur : `graph.RemoveEdge(edge)` retire une arete, mais il faut avoir garde les handles quelque part (`var aretes = new List<Edge<T>>(...)`).
-",,,,,,,,1ba386c52d04bd5d,,,,,,,,,,,,,,,
+**Indice** : utilisez le patron de la section 5 avec 1 boucle de construction. Pour le defi bonus, en QuikGraph pur : `graph.RemoveEdge(edge)` retire une arête, mais il faut avoir garde les handles quelque part (`var aretes = new List<Edge<T>>(...)`).
+",,,,,,,,93e63514b1cc09a0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,c73812fe,code,fr,55b6fc5c9ade9357,"// Exercice 3 : Detection de communautes sur 30 noeuds / 3 communautes
 
 Console.WriteLine(""Exercice a completer : graphe 30 noeuds, composantes connexes, top-3 de centralite de degre."");
@@ -11348,7 +11349,7 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore')
 print(""Imports OK : sys, time, deque, heapq, math"")",,,,,,,,264aea3760a6ee91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,e29ffacd,markdown,fr,bc0497b8ef3c811c,"## 1. Introduction
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,e29ffacd,markdown,fr,17e2cd5494a7caeb,"## 1. Introduction
 
 Un algorithme de recherche **non informee** (uninformed search) explore l'espace d'états sans aucune indication sur la ""direction"" du but. Il ne dispose que de :
 - L'état initial
@@ -11370,9 +11371,7 @@ Nous evaluerons chaque algorithme selon quatre critères :
 | **Complexité spatiale** | Combien de noeuds sont stockes en mémoire ? |
 
 **Notations** : $b$ = facteur de branchement, $d$ = profondeur de la solution la moins profonde, $m$ = profondeur maximale de l'arbre, $C^*$ = coût de la solution optimale, $\epsilon$ = coût minimal d'une action.
-
-
-> *Ancres savantes -- Moore, E.F. (1959), The shortest path through a maze, Proc. Int. Symp. Switching Theory (BFS, parcours en largeur optimal en nombre d'aretes sur graphe non pondere) ; Tarjan, R. (1972), Depth-first search and linear graph algorithms, SIAM Journal on Computing 1(2):146-160 (DFS, parcours en profondeur, structure lineaire en temps) ; Dijkstra, E.W. (1959), A note on two problems in connexion with graphs, Numerische Mathematik 1:269-271 (UCS / cout uniforme, plus court chemin sur graphe pondere a poids positifs) ; Korf, R.E. (1985), Depth-first iterative-deepening: an optimal admissible tree search, Artificial Intelligence 27(1):97-109 (IDDFS, combine la complexite memoire de DFS avec l'optimalite de BFS) ; Russell, S. & Norvig, P. (2020), Artificial Intelligence: A Modern Approach (4th ed.), Pearson (cadre des quatre algorithmes de recherche non informee).*",,,,,,,,bc0497b8ef3c811c,,,,,,,,,,,,,,,
+",,,,,,,,17e2cd5494a7caeb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,0963973f,markdown,fr,31f9014a19337795,"## 2. Cadre generique de recherche
 
 Avant d'implementer chaque algorithme, definissons les structures de base communes a tous : le **noeud de recherche**, la **definition du problème** et la **boucle de recherche generique**.
@@ -12157,7 +12156,7 @@ draw_france_graph(france_graph, france_coords,
                   path=result_ucs.path,
                   explored=set(result_ucs.explored_order),
                   title=f""UCS : {' -> '.join(result_ucs.path)} (cout={result_ucs.cost} km)"")",,,,,,,,1979e374adc8fd94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,beab01ab,markdown,fr,a4e08ccfb8653130,"### Exemple guidé — Analyser l'écart de coût entre BFS et UCS
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,beab01ab,markdown,fr,069b070f91d6d877,"### Exemple guidé — Analyser l'écart de coût entre BFS et UCS
 
 *Repris d'un exercice résolu dans la PR #22647, présenté ici comme exemple guidé.*
 
@@ -12170,9 +12169,9 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,bea
 - un **cas limite** (Bordeaux → Strasbourg) montre un trajet sans écart ;
 - l'explication finale identifie les tronçons qui diffèrent et les arêtes courtes que UCS exploite.
 
-L'exercice 5, en fin de carnet, prolonge cette analyse : il change la **fonction de coût** elle-même.",,,,,,,,a4e08ccfb8653130,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,43b39e87,code,fr,e8fcf25d47b0de07,"# --- Exemple guide : analyser l'ecart de cout entre BFS et UCS ---
-# (exercice 2 resolu dans la PR #22647)
+L'exercice 4, en fin de carnet, prolonge cette analyse : il change la **fonction de coût** elle-même.",,,,,,,,069b070f91d6d877,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,43b39e87,code,fr,d202c4cee0a604e3,"# --- Exemple guide : analyser l'ecart de cout entre BFS et UCS ---
+# (exercice resolu dans la PR #22647)
 
 def cout_chemin(graph, chemin):
     """"""Cout d'un chemin = somme des distances de ses aretes (calcule, pas code en dur).""""""
@@ -12242,7 +12241,7 @@ Explication :
   a Nantes-Paris 385 et Paris-Lyon 465 : un detour par le sud-ouest, mais moins cher au total.
 - Conclusion : quand les couts ne sont pas uniformes, le nombre d'etapes ne mesure pas le cout.
   Seul UCS garantit le chemin de cout minimal.
-"""""")",,,,,,,,e8fcf25d47b0de07,,,,,,,,,,,,,,,
+"""""")",,,,,,,,d202c4cee0a604e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,d70d0737,markdown,fr,9900c731bd77cf87,"## 6. Recherche en Profondeur Iteree (IDDFS - Iterative Deepening DFS)
 
 IDDFS combine les avantages de BFS (completude, optimalité avec coûts uniformes) et de DFS (faible consommation mémoire).
@@ -12545,7 +12544,7 @@ Les trois graphiques montrent les compromis entre les algorithmes :
 - Si les coûts sont **variables** : utiliser **UCS**
 - Si on a **assez de mémoire** et les coûts sont uniformes : **BFS** est le plus simple
 - **DFS** est rarement le meilleur choix seul, mais il est utile comme sous-routine (dans IDDFS)",,,,,,,,d3f89bf9a2c7bc74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,d6fc8e21,markdown,fr,b568520c1feb8280,"### Exercice 3 : Comparaison experimentale personnalisee
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,d6fc8e21,markdown,fr,3465da5bd61a08e8,"### Exercice 2 : Comparaison experimentale personnalisee
 
 **Objectif** : Comparez les 4 algorithmes sur un trajet de votre choix et analysez les résultats.
 
@@ -12560,8 +12559,8 @@ Choisissez un trajet dans le graphe `france_graph` qui met en evidence une diff�
 **Indices** :
 - Un trajet long (4+ étapes) montrera mieux les différences
 - Comparez le coût BFS vs UCS pour voir l'impact des coûts non uniformes
-- Utilisez `SearchResult.display()` pour afficher chaque résultat",,,,,,,,b568520c1feb8280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,87f7a692,code,fr,586da9b399e6b5f3,"# --- Exercice 3 : Comparaison experimentale personnalisee ---
+- Utilisez `SearchResult.display()` pour afficher chaque résultat",,,,,,,,3465da5bd61a08e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,87f7a692,code,fr,46ae41e6a04804d6,"# --- Exercice 2 : Comparaison experimentale personnalisee ---
 
 # TODO étudiant : choisissez un depart et une arrivee
 depart = None    # TODO etudiant : remplacer par une ville (ex: 'Grenoble')
@@ -12579,7 +12578,7 @@ arrivee = None   # TODO etudiant : remplacer par une ville (ex: 'Lille')
 # TODO étudiant : affichez un tableau comparatif
 # Indice : utilisez result.display() pour chaque résultat
 
-print(""Exercice a completer"")",,,,,,,,586da9b399e6b5f3,,,,,,,,,,,,,,,
+print(""Exercice a completer"")",,,,,,,,46ae41e6a04804d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,976cd451,markdown,fr,bba246d1f8ec9827,"## 8. Exemple guide
 
 ### Exemple guide 1 : Trace manuelle de BFS
@@ -12722,12 +12721,13 @@ print(f""DFS : {result_dfs_deep.nodes_expanded} noeuds explorés, ""
 
 print(""Exemple guide 2 : construction et comparaison terminees."")
 ",,,,,,,,eef3d7013d381ff8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,fc1fcb07,markdown,fr,9d72d76f350d3fd3,"### Exemple guide 3 : Recherche bidirectionnelle (BFS)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,fc1fcb07,markdown,fr,6e7c16056d8ad4ff,"### Exemple guide 3 : Recherche bidirectionnelle (BFS)
 
 **Principe** : lancez simultanément un BFS depuis l'état initial et un BFS depuis l'état but. Les deux recherches s'arrêtent quand leurs frontières se rencontrent.
 
-**Avantage théorique** : complexité en $O(b^{d/2})$ au lieu de $O(b^d)$.
-",,,,,,,,9d72d76f350d3fd3,,,,,,,,,,,,,,,
+**Avantage théorique** : si `b` est le facteur de branchement et `d` la profondeur de la solution, une BFS classique développe de l'ordre de `O(b^d)` nœuds, alors que la version bidirectionnelle n'en développe que `O(2 * b^(d/2))` — un gain **quadratique** qui devient décisif sur les graphes profonds. En pratique, la recherche s'arrête dès que les deux frontières se touchent : la profondeur explorée est divisée par deux.
+
+**Limite — la non-optimalité** : l'implémentation ci-dessous s'arrête au **premier** point de rencontre des deux frontières. Ce point donne bien un chemin, mais pas nécessairement le plus court : un autre point de rencontre, découvert un peu plus tard, pourrait donner un trajet de coût total inférieur. Pour garantir l'optimalité, il faudrait poursuivre la recherche au-delà de la première rencontre et comparer les chemins reconnectés via chaque point de rencontre candidat. La recherche est donc **complète** mais pas **optimale** en l'état — c'est l'objet de l'Exercice 3.",,,,,,,,6e7c16056d8ad4ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,e4ebee1b,code,fr,972fe16dbda6f7fe,"# --- Exemple guide 3 : BFS bidirectionnel ---
 
 def bidirectional_bfs(problem, graph, verbose=False):
@@ -12926,9 +12926,12 @@ def ids_with_memory(problem, max_depth=50, verbose=False):
 
 print(""Exemple guide 4 a completer"")
 ",,,,,,,,c6541a8b5e796906,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,0614293c,markdown,fr,f90d248538c7325a,"### Algorithme supplementaire
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,0614293c,markdown,fr,4713c972173fed10,"### Algorithme supplementaire : IDS avec suivi de memoire
 
-Implementation complémentaire des méthodes de recherche non informee.",,,,,,,,f90d248538c7325a,,,,,,,,,,,,,,,
+Jusqu'ici nous avons compare BFS, DFS, UCS et IDDFS sur le **nombre de noeuds explores** et le **cout**. Il manque une dimension : la **memoire**. Cette section presente une variante de l'IDDFS — la fonction `ids_with_memory` construite a l'exemple guide 4 — qui, a chaque iteration de profondeur, mesure le nombre de noeuds generes, explores et la taille maximale de la frontiere.
+
+L'objectif est de **verifier experimentalement** l'affirmation theorique : IDDFS a une empreinte memoire lineaire $O(bd)$ (la profondeur courante), contre $O(b^d)$ pour BFS qui retient tout un niveau en frontiere. Le graphe ci-dessous trace donc la memoire de IDS en fonction de la profondeur, avec BFS en reference, sur le trajet le plus profond du carnet (Rennes -> Nice).
+",,,,,,,,4713c972173fed10,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,071cf32a,code,fr,3cbcfc2681abf945,"problem_rn = GraphProblem('Rennes', 'Nice', france_graph)
 
 result_ids, mem_log = ids_with_memory(problem_rn, verbose=True)
@@ -13007,11 +13010,11 @@ Ces méthodes aveugles posent les bases necessaires pour aborder la recherche **
 - Russell, S. & Norvig, P. (2020). Artificial Intelligence: A Modern Approach (4th ed.). Pearson.
 
 ",,,,,,,,a974f3e8b4b09e52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,af0037be,markdown,fr,b3db53a92077c6cc,"# Search-03-Informed-Python (C#) : Recherche Informée
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,af0037be,markdown,fr,05873eb83110b87a,"# Search-03-Informed (C#) : Recherche Informée
 
 **Navigation** : [<< Recherche non informée (Search-2 C#)](Search-02-Uninformed-CSharp.ipynb) | [Index série Search](../README.md) | [Recherche locale (Search-4 C#) >>](Search-04-LocalSearch-CSharp.ipynb)
 
-**Jumeau .NET** du notebook Python [Search-03-Informed-Python](Search-03-Informed-Python.ipynb). Ce notebook est le port C# / .NET 9.0 des trois algorithmes informés fondamentaux : **Greedy Best-First**, **A\*** et **IDA\***, illustrés sur le graphe des villes françaises (cf Search-02-CSharp) puis sur le **8-puzzle** pour les notions d'admissibilité et de consistance des heuristiques.
+**Jumeau .NET** du notebook Python [Search-03-Informed](Search-03-Informed-Python.ipynb). Ce notebook est le port C# / .NET 9.0 des trois algorithmes informés fondamentaux : **Greedy Best-First**, **A\*** et **IDA\***, illustrés sur le graphe des villes françaises (cf Search-02-CSharp) puis sur le **8-puzzle** pour les notions d'admissibilité et de consistance des heuristiques.
 
 ## Pourquoi un jumeau C# ?
 
@@ -13030,12 +13033,12 @@ La recherche informée exploite une connaissance du problème — une **heuristi
 
 ### Prérequis
 
-- Notebook [Search-02-Uninformed-Python (C#)](Search-02-Uninformed-CSharp.ipynb) (BFS, DFS, UCS, notion de frontière).
+- Notebook [Search-02-Uninformed (C#)](Search-02-Uninformed-CSharp.ipynb) (BFS, DFS, UCS, notion de frontière).
 - Bases de C# : `Dictionary`, `PriorityQueue`, délégués `Func<,>`.
 
 **Durée estimée : 45 minutes**
 
-> **Fidélité .NET ⇄ Python (G.9).** Les heuristiques à vol d'oiseau (Haversine sur lat/lon) sont déterministes et identiques entre les deux jumeaux. En revanche les **structures de données** (`PriorityQueue` BCL vs `heapq`) et l'ordre de parcours des voisins d'un `Dictionary` peuvent altérer l'ordre d'expansion exact et le décompte des nœuds — mais les **propriétés pédagogiques** (Greedy sous-optimal, A* optimal, IDA* mémoire linéaire) sont intégralement préservées. C'est l'enseignement visé.",,,,,,,,b3db53a92077c6cc,,,,,,,,,,,,,,,
+> **Fidélité .NET ⇄ Python (G.9).** Les heuristiques à vol d'oiseau (Haversine sur lat/lon) sont déterministes et identiques entre les deux jumeaux. En revanche les **structures de données** (`PriorityQueue` BCL vs `heapq`) et l'ordre de parcours des voisins d'un `Dictionary` peuvent altérer l'ordre d'expansion exact et le décompte des nœuds — mais les **propriétés pédagogiques** (Greedy sous-optimal, A* optimal, IDA* mémoire linéaire) sont intégralement préservées. C'est l'enseignement visé.",,,,,,,,05873eb83110b87a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,c5339f63,markdown,fr,1504f2910bb66396,"***
 ## 1. Cadre : problème de recherche et heuristique
 
@@ -13765,7 +13768,7 @@ void GrillePondereeAStar() {
 }
 
 GrillePondereeAStar();",,,,,,,,0ba9c5500afc73c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,1f226681,markdown,fr,06527b9a407219a6,"***
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,1f226681,markdown,fr,a343da2f64d0d0aa,"***
 ## Conclusion
 
 ### Concepts clés
@@ -13822,7 +13825,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,1f226
 
 **Navigation** : [<< Recherche non informée (Search-2 C#)](Search-02-Uninformed-CSharp.ipynb) | [Index série Search](../README.md) | [Recherche locale (Search-4 C#) >>](Search-04-LocalSearch-CSharp.ipynb)
 
-*Port C# / .NET 9.0 du notebook Python Search-03-Informed-Python — Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956) (parité .NET ⇄ Python des séries).*",,,,,,,,06527b9a407219a6,,,,,,,,,,,,,,,
+*Port C# / .NET 9.0 du notebook Python Search-03-Informed — Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956) (parité .NET ⇄ Python des séries).*",,,,,,,,a343da2f64d0d0aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb,nav-header,markdown,fr,536cd6e0cccd63ed,"# Search-03-Informed-Python : Algorithmes de Recherche Informée
 
 **Navigation** : [<< Recherche non informée](Search-02-Uninformed-Python.ipynb) | [Index](../README.md) | [Recherche locale >>](Search-04-LocalSearch-Python.ipynb) | [Search-03b-PatternDatabases-CSharp](Search-03b-PatternDatabases-CSharp.ipynb) | [Search-03c-LimitedDiscrepancySearch-CSharp](Search-03c-LimitedDiscrepancySearch-CSharp.ipynb)
@@ -18214,27 +18217,27 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-CSharp.ip
 // Surchagez Run pour appeler MutateGauss avec AdaptiveRate(g, generations), comparez la trajectoire.
 ""Exercice 3 à compléter : brancher AdaptiveRate dans Run, comparer la convergence au taux fixe."".Display();
 ",,,,,,,,c071c3f11b0c16f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,nav-header,markdown,fr,948349259adf9d55,"# Search-05 : Algorithmes génétiques
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,nav-header,markdown,fr,8210fe87f30d94bf,"# Search-05 : Algorithmes génétiques
 
 **Navigation** : [<< Search-4 LocalSearch](Search-04-LocalSearch-Python.ipynb) | [Index](../README.md) | [Search-05b Natural Evolution Stratégies >>](Search-05b-NaturalEvolutionStrategies-Python.ipynb) | [Jumeau C#](Search-05-GeneticAlgorithms-CSharp.ipynb)
 
-Ce carnet écrit la boucle d'un algorithme génétique **à la main**, sur des chromosomes binaires, sans bibliothèque d'évolution. Trois carnets voisins en reprennent le moteur : [Search-05c](Search-05c-Bibliotheques-Evolutives.ipynb) la confie à DEAP et à PyGAD, [Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) passe aux permutations sur le voyageur de commerce, [Search-05e](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) fait évoluer des expressions sur un panier d'actions.
+Ce carnet écrit la boucle d'un algorithme génétique **à la main**, sur des chromosomes binaires, sans bibliothèque d'évolution. Trois carnets voisins en reprennent le moteur : [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) la confie à DEAP et à PyGAD, [Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) passe aux permutations sur le voyageur de commerce, [Search-05e](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) fait évoluer des expressions sur un panier d'actions.
 
 ## Objectifs d'apprentissage
 
-A la fin de ce notebook, vous saurez :
-1. **Decrire** le cycle d'un algorithme génétique (sélection, crossover, mutation, évaluation)
-2. **Implementer** un GA complet from scratch pour un problème d'optimisation combinatoire
-3. **Situer** ce que les frameworks DEAP et PyGAD prennent en charge et ce qu'ils laissent à votre charge — ils sont configures et mesures dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb)
+À la fin de ce carnet, vous saurez :
+1. **Décrire** le cycle d'un algorithme génétique (sélection, crossover, mutation, évaluation)
+2. **Implémenter** ce cycle de zéro, sur des chromosomes binaires : le moteur `SimpleGA`, puis sa variante à budget d'évaluations borné
+3. **Comparer**, à budget d'évaluations égal, un algorithme génétique à un hill-climber, et dire sur quel paysage la comparaison a un sens
 4. **Analyser** l'impact des paramètres (taille de population, taux de mutation, méthode de sélection) sur la convergence
-5. **Situer** ce que les frameworks prennent en charge et ce qu'ils laissent à votre charge — ils sont configurés et mesurés dans [Search-05c](Search-05c-Bibliotheques-Evolutives.ipynb)
+5. **Situer** ce que les frameworks prennent en charge et ce qu'ils laissent à votre charge — ils sont configurés et mesurés dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb)
 
 ### Prérequis
-- Notebook Search-04-LocalSearch-Python complete (recherche locale, Hill Climbing, recuit simule)
+- Notebook Search-04-LocalSearch complété (recherche locale, Hill Climbing, recuit simulé)
 - Python 3.10+ (classes, numpy, matplotlib)
 - Notions de base en optimisation (paysage de fitness, optima locaux)
 
-### Durée estimee : 34 minutes",,,,,,,,948349259adf9d55,,,,,,,,,,,,,,,
+### Durée estimée : 45 minutes en lecture guidée ; les trois exercices demandent environ 1 h de plus",,,,,,,,8210fe87f30d94bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,section-1-intro,markdown,fr,5d0078779d8c78fa,"***
 
 ## 1. Introduction (~5 min)
@@ -19227,7 +19230,7 @@ ax.axhline(y=0.02, color='red', linestyle='--', alpha=0.7, label='Taux fixe (0.0
 ax.legend(fontsize=10)
 plt.tight_layout()
 plt.show()",,,,,,,,c66614f45c407cad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,advanced-topics-overview,markdown,fr,3f2efd3ca9f17507,"### 5.3 Apercu des extensions
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,advanced-topics-overview,markdown,fr,2a025ca9bc6275d6,"### 5.3 Aperçu des extensions
 
 Les algorithmes génétiques se déclinent en de nombreuses variantes avancées :
 
@@ -19239,7 +19242,9 @@ Les algorithmes génétiques se déclinent en de nombreuses variantes avancées 
 | **CMA-ES** | Adaptation de la matrice de covariance | Optimisation continue |
 | **Genetic Programming** | Les chromosomes sont des programmes/arbres | Régression symbolique |
 
-Deux de ces extensions sont deja outillees : NSGA-II et SPEA2 sont fournis par DEAP, et PyGAD obtient NSGA-II ou NSGA-III en nommant la selection (`parent_selection_type='nsga2'` ou `'nsga3'`). Le carnet [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) detaille ce point dans sa section 4.
+Deux de ces extensions sont déjà outillées : NSGA-II et SPEA2 sont fournis par DEAP, et PyGAD obtient NSGA-II ou NSGA-III en nommant la sélection (`parent_selection_type='nsga2'` ou `'nsga3'`). Le carnet [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) détaille ce point dans sa section 4.
+
+Trois autres sont mises en œuvre dans les carnets voisins : le modèle en îles est l'exercice 2 de [Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb), la programmation génétique est le moteur de [Search-05e](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb), qui fait évoluer des expressions sur un panier d'actions, et [Search-05b](Search-05b-NaturalEvolutionStrategies-Python.ipynb) fait évoluer une distribution au lieu d'une population et se mesure à CMA-ES.
 
 ### Lien avec les Applications
 
@@ -19247,9 +19252,8 @@ Les algorithmes génétiques sont appliqués dans la suite de cette série :
 - **App-9 (Edge Detection)** : GA pour optimiser un filtre de convolution de détection de bords (voir [App-09-EdgeDetection-Python](../Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb))
 - **App-10 (Portfolio)** : GA pour l'optimisation de portefeuille financier (voir [App-10-Portfolio-Python](../Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb))
 
-Ces applications montrent la puissance des AG sur des problèmes reels ou la fonction objectif est complexe et l'espace de recherche est vaste.
-",,,,,,,,3f2efd3ca9f17507,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,section-7-summary,markdown,fr,1dee1a6b86358b87,"***
+Ces applications montrent la puissance des AG sur des problèmes réels où la fonction objectif est complexe et l'espace de recherche est vaste.",,,,,,,,2a025ca9bc6275d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,section-7-summary,markdown,fr,ce89cc028b9d6518,"***
 
 ## 6. Résumé et exercices
 
@@ -19278,9 +19282,18 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ip
 | Nombre de solutions | 1 | Population entière |
 | Évasion des optima locaux | Température (SA), mémoire (Tabou) | Crossover + diversité |
 | Parallélisme | Difficile | Naturel |
-| paramètres | Peu (température, voisinage) | Nombreux (pop, mutation, crossover, sélection) |
-| Coût par itération | Faible | élevé ($\times$ taille population) |
-",,,,,,,,1dee1a6b86358b87,,,,,,,,,,,,,,,
+| Paramètres | Peu (température, voisinage) | Nombreux (pop, mutation, crossover, sélection) |
+| Coût par itération | Faible | Élevé ($\times$ taille population) |
+
+### La suite dans les carnets voisins
+
+Ce carnet reste sur des chromosomes binaires et sur sa propre boucle. Trois carnets voisins reprennent le même vocabulaire, chacun sur un problème qui demande autre chose :
+
+| Carnet | Ce qu'il reprend d'ici | Ce qu'on y fait |
+|---|---|---|
+| [Search-05c — bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) | la boucle de la section 3 | la confier à DEAP et à PyGAD, et mesurer ce que chacune décide à la place de l'auteur |
+| [Search-05d — TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | le crossover PMX et la mutation par échange (sections 2.3 et 2.4) | faire évoluer des tournées sur le voyageur de commerce, puis les confronter à un solveur exact |
+| [Search-05e — Pont finance et bras LLM](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) | la sélection, la mutation et le budget d'évaluations de la section 3b | faire évoluer des expressions sur un panier d'actions, puis y ajouter un bras LLM à budget égal |",,,,,,,,ce89cc028b9d6518,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-1-intro,markdown,fr,59a420cf2b67ba48,"### Exemple resolu 1 : TSP avec encodage en permutation
 
 Cet exemple montre comment résoudre un petit problème du voyageur de commerce (TSP) avec 8 villes en utilisant un AG avec encodage en permutation.
@@ -19493,13 +19506,12 @@ def ga_tsp_tournament(cities, dist_matrix, pop_size=50, generations=200, k=3):
     # TODO: Retourner la meilleure solution
     pass
 ",,,,,,,,fbd7d2f6fc35c521,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-2-intro,markdown,fr,0ab4bfa1e089f6e6,"### Exemple resolu 2 : Comparaison des opérateurs de crossover
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-2-intro,markdown,fr,c385c5d0cd473f61,"### Exemple résolu 1 : comparaison des opérateurs de crossover
 
 Cet exemple compare les trois opérateurs de crossover (single-point, two-point, uniform) sur le problème OneMax (`n=100`), en termes de vitesse de convergence.
 
-Pour chaque opérateur, executez l'AG 5 fois et tracez la courbe de convergence moyenne.
-",,,,,,,,0ab4bfa1e089f6e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-2,code,fr,cd69b0c81b6926c3,"# Exemple resolu 2 : Comparaison des crossovers
+Pour chaque opérateur, l'algorithme génétique est exécuté cinq fois ; la courbe affichée est la moyenne des cinq meilleurs fitness, génération par génération.",,,,,,,,c385c5d0cd473f61,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-2,code,fr,641f715fb3bdd5d2,"# Exemple resolu 1 : Comparaison des crossovers
 import numpy as np
 import random
 import matplotlib.pyplot as plt
@@ -19653,7 +19665,7 @@ ax.legend()
 ax.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.show()
-",,,,,,,,cd69b0c81b6926c3,,,,,,,,,,,,,,,
+",,,,,,,,641f715fb3bdd5d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-2-interpretation,markdown,fr,a816d7b69277e4ea,"### Interprétation : comparaison des crossovers
 
 **Sortie obtenue** : les trois opérateurs convergent mais a des vitesses différentes.
@@ -19694,10 +19706,10 @@ def island_ga(n_islands=3, pop_per_island=20, generations=200,
     # TODO: Retourner la meilleure solution globale
     pass
 ",,,,,,,,a4cc175e0dc4c45a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-3-intro,markdown,fr,e00906348f5ee119,"### Exemple 3 : mutation adaptative
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-3-intro,markdown,fr,4d6fa68c0ff2f551,"### Exemple résolu 2 : mutation adaptative
 
-**Exemple** : implementation d'un AG avec un taux de mutation adaptatif (decroissant au fil des générations). Comparaison avec un taux fixe sur le problème OneMax (n=100).",,,,,,,,e00906348f5ee119,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-3,code,fr,fe5e90ad6c904247,"# Exemple 3 : mutation adaptative
+**Exemple** : implémentation d'un algorithme génétique avec un taux de mutation adaptatif (décroissant au fil des générations). Comparaison avec un taux fixe sur le problème OneMax (`n=100`).",,,,,,,,4d6fa68c0ff2f551,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-3,code,fr,198f50a4c416e8c7,"# Exemple resolu 2 : mutation adaptative
 
 def adaptive_mutation_rate(gen, n_generations, rate_max, rate_min):
     """"""Decroissance lineaire du taux de mutation.""""""
@@ -19799,7 +19811,8 @@ plt.tight_layout()
 plt.show()
 
 print(f""Fixe      : meilleur = {max(ga_fixed.history_best)}/{n_genes}"")
-print(f""Adaptatif : meilleur = {max(ga_adaptive.history_best)}/{n_genes}"")",,,,,,,,fe5e90ad6c904247,,,,,,,,,,,,,,,
+print(f""Adaptatif : meilleur = {max(ga_adaptive.history_best)}/{n_genes}"")
+",,,,,,,,198f50a4c416e8c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,exercise-3-interpretation,markdown,fr,3e285b7156198398,"### Interprétation : mutation adaptative
 
 **Sortie obtenue** : comparaison des courbes de convergence et des schedules de mutation.
@@ -19813,7 +19826,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ip
 1. Le taux adaptatif explore plus largement au debut (taux élevé) puis affine la solution (taux faible)
 2. La stratégie adaptative est souvent supérieure sur les problèmes complexes avec de nombreux optima locaux
 3. D'autres stratégies existent : taux adaptatif base sur la diversite de la population, ou sur le taux d'amelioration",,,,,,,,3e285b7156198398,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,c507bb29,markdown,fr,144f5838faacadb2,"### Exercice 3 : AG steady-state avec sélection par rang
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,c507bb29,markdown,fr,4174adac0a2ee102,"### Exercice 3 : AG steady-state avec sélection par rang
 
 #### Contexte
 
@@ -19832,8 +19845,8 @@ Implémentez un algorithme génétique **steady-state** (remplacement individuel
 **Indices** :
 
 - `rank_selection(population, fitnesses, n_select)` est déjà défini en section 2.2
-- Un ""cycle"" steady-state correspond a 1 remplacement ; pour comparer equitablement, faites `pop_size` remplacements par ""generation""
-- La diversite est maintenue plus longtemps car on ne remplace que les pires",,,,,,,,144f5838faacadb2,,,,,,,,,,,,,,,
+- Un « cycle » steady-state correspond à 1 remplacement ; pour comparer équitablement, faites `pop_size` remplacements par « génération »
+- La diversité est maintenue plus longtemps car on ne remplace que les pires",,,,,,,,4174adac0a2ee102,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,e5deabd8,code,fr,a5be53614924a38d,"# Exercice 3 : AG steady-state avec selection par rang
 import numpy as np
 import random
@@ -19909,35 +19922,57 @@ def run_comparison():
 # TODO : decommenter quand l'implementation est terminee
 # run_comparison()
 print(""TODO : implementer SteadyStateGA et run_comparison()"")",,,,,,,,a5be53614924a38d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,conclusion,markdown,fr,370ee74f0e783c88,"***
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,conclusion,markdown,fr,1981f3bc3649e849,"***
 
 ## Conclusion
 
 Ce carnet a écrit la boucle d'un algorithme génétique sans bibliothèque : encodage du chromosome, sélection (roulette, tournoi, rang), crossover (1-point, 2-points, uniforme, PMX), mutation et évaluation de la fitness, puis le moteur `SimpleGA` sur OneMax. La question « pourquoi un algorithme génétique ? » a ensuite reçu une réponse mesurée plutôt qu'affirmée, à budget d'évaluations égal et sur 20 graines :
 
-1. Les **algorithmes génétiques** sont des métaheuristiques a base de population, inspirees de l'evolution
-2. Le cycle AG comprend : évaluation, sélection, crossover, mutation
-3. Le **choix de l'encodage** est la decision la plus importante (binaire, réel, permutation)
-4. La **pression de sélection** contrôle le compromis exploration/exploitation
-5. L'**elitisme** garantit la monotonie du meilleur fitness
-6. Les frameworks **DEAP** et **PyGAD** simplifient l'implementation — traites dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb), dont les opérateurs servent ici a l'exemple resolu TSP (PyGAD) et a la grammaire de la section 13 (DEAP)
+- **Sur OneMax (`L=20`), il n'apporte rien** : le hill-climber fait aussi bien (20/20 contre 20/20).
+- **Sur le piège déceptif, le croisement fait la différence** : l'algorithme génétique atteint l'optimum sur 13 graines sur 20 (moyenne 19,60), le hill-climber jamais (moyenne 15,45).
+- **Sur OneMax à `L=100`, le hill-climber reste devant** (20/20 contre 0/20) : agrandir le problème ne fait pas gagner l'algorithme génétique.
 
 Les paramètres règlent ensuite la même balance entre exploration et exploitation : l'élitisme rend le meilleur fitness monotone, un taux de mutation décroissant explore large avant d'affiner, et le choix du crossover change la vitesse de convergence sur des gènes indépendants.
 
-- **Notebook suivant** : [Search-05b Natural Evolution Strategies](Search-05b-NaturalEvolutionStrategies-Python.ipynb), puis [Search-05c Bibliotheques evolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb)
-- **Suite de la serie** : [CSP-1-Fondamentaux](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) - Problèmes de satisfaction de contraintes
-- **Applications** : [App-9 Edge Detection](../Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb), [App-10 Portfolio](../Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb)
-- **références** :
-  - Goldberg, D. *Genetic Algorithms in Search, Optimization, and Machine Learning*, 1989
-  - DEAP documentation : https://deap.readthedocs.io/
-  - PyGAD documentation : https://pygad.readthedocs.io/
-",,,,,,,,370ee74f0e783c88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,d147220a,markdown,fr,bfb376ed6356afa9,"## Conclusion et perspectives
+Trois carnets voisins prolongent ce moteur, chacun sur un problème qui lui demande autre chose : [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) confie la boucle aux bibliothèques DEAP et PyGAD, [Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) passe aux permutations sur le voyageur de commerce et confronte l'algorithme génétique à un solveur exact, [Search-05e](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) fait évoluer des expressions sur un panier d'actions, puis y ajoute un bras LLM à budget d'évaluations égal.",,,,,,,,1981f3bc3649e849,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,d147220a,markdown,fr,9cfd4dce3dde25ff,"## À retenir
 
-Ce notebook a couvert le cycle complet d'un algorithme génétique -- encodage du chromosome, sélection (roulette, tournoi, rang), crossover (1-point, 2-points, uniforme, PMX), mutation et évaluation du fitness -- en partant d'une implementation from scratch sur OneMax, puis en montant en gamme sur le TSP en permutation et sur le piège déceptif. L'étude parametrique a montre que la taille de population, le taux de mutation et l'elitisme sont des leviers determinants pour equilibrer exploration et exploitation. Les deux frameworks qui prennent le relais -- DEAP et PyGAD -- sont traites dans [Search-05c : bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb), qui mesure ce que chacun decide a la place de l'auteur.
+- **L'encodage décide des opérateurs.** Un chromosome binaire, un vecteur d'entiers, un vecteur de réels et une permutation ne se croisent pas de la même façon : `pmx_crossover` et `swap_mutation` n'existent que pour les permutations, parce qu'une ville dupliquée ou perdue n'est plus une tournée.
+- **Le même moteur se règle.** `SimpleGA` atteint 50/50 sur OneMax (`n=50`) en 22 générations ; l'étude paramétrique, l'exemple résolu 1 (trois crossovers) et l'exemple résolu 2 (taux fixe contre taux adaptatif) font chacun varier un réglage, les autres tenus constants.
+- **OneMax ne discrimine pas.** À budget égal de 3 000 évaluations, le hill-climber et l'algorithme génétique atteignent tous deux l'optimum sur 20 graines sur 20 (`L=20`).
+- **Le piège déceptif, si.** Sur le piège (`L=20`, `k=4`), à même budget, le hill-climber n'atteint jamais l'optimum (0/20, moyenne 15,45) ; l'algorithme génétique l'atteint sur 13 graines sur 20 (moyenne 19,60).
+- **La dimension n'est pas un cadran.** Sur OneMax à `L=100`, à même budget, le hill-climber reste devant : 20/20 contre 0/20.
 
-Les AG ouvrent sur deux directions : les **métaheuristiques avancees** (memetic algorithms, NSGA-II multi-objectif, CMA-ES) et les **applications concretes** dans la série Search (filtrage de convolution en vision, optimisation de portefeuille en finance). Les concepts de population, de pression de sélection et de diversite génétique se retrouveront dans les notebooks suivants sur les algorithmes de colonies de fourmis et les méthodes d'essaim particulaire.
-",,,,,,,,bfb376ed6356afa9,,,,,,,,,,,,,,,
+## Vérifiez votre compréhension
+
+**1. À budget d'évaluations égal, sur quel problème le hill-climber et l'algorithme génétique font-ils jeu égal — et pourquoi n'est-ce pas une preuve de l'utilité du croisement ?**
+
+<details><summary>Réponse</summary>
+
+Sur OneMax (`L=20`) : 20/20 pour les deux à 3 000 évaluations. OneMax est unimodal et séparable : chaque bit apporte sa fitness sans dépendre des autres, et une ascension gloutonne suffit. Le croisement n'y apporte rien ; le troisième régime du cadran montre même qu'à `L=100` le hill-climber reste devant (20/20 contre 0/20).
+</details>
+
+**2. Pourquoi le hill-climber reste-t-il sous l'optimum sur le piège déceptif, et comment l'algorithme génétique en sort-il ?**
+
+<details><summary>Réponse</summary>
+
+Dans chaque bloc de 4 bits, la fitness vaut `k` si le bloc est tout-1, et `k - 1 - u` sinon, où `u` est le nombre de 1 : le gradient pousse donc vers tout-0. Le hill-climber suit ce gradient et s'arrête à un optimum local — 15/20 sur l'exécution unique de la section 3b, et jamais 20 sur les 20 graines du cadran (moyenne 15,45). L'algorithme génétique recombine par croisement les blocs tout-1 déjà présents dans la population : à budget égal, il atteint l'optimum sur 13 graines sur 20 — pas à chaque fois.
+</details>
+
+**3. Pourquoi le troisième régime du cadran (OneMax à `L=100`) a-t-il été ajouté, et que montre-t-il ?**
+
+<details><summary>Réponse</summary>
+
+Comme contrôle négatif : « agrandir le problème » est un cadran intuitif, et il a été ajouté après la mesure pour être testé. Il ne départage pas en faveur de l'algorithme génétique — le hill-climber y reste devant (20/20, moyenne 100,00, contre 0/20, moyenne 96,10) à 3 000 évaluations. Ce qui donne sa valeur au croisement, c'est la structure déceptive du paysage, pas sa taille.
+</details>
+
+## Pour aller plus loin
+
+- **Carnet suivant** : [Search-05b — Natural Evolution Stratégies](Search-05b-NaturalEvolutionStrategies-Python.ipynb), qui fait évoluer une distribution au lieu d'une population.
+- **La famille Search-05** : [Search-05c — bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) (DEAP et PyGAD) ; [Search-05d — TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) ; [Search-05e — Pont finance et bras LLM](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb).
+- **Le même rapport, d'autres solveurs** : le rapport entre une heuristique et un solveur exact se mesure aussi dans [Search-09 — Programmation linéaire et Simplexe](Search-09-LinearProgramming-Python.ipynb), [Search-11 — Métaheuristiques](Search-11-Metaheuristics-Python.ipynb) et [CSP-1 — Fondamentaux des CSP](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) ; sur le Sudoku, dans la section 7 de [Sudoku-03 — Algorithme génétique](../../Sudoku/Sudoku-03-Genetic-Python.ipynb) et la section 11 de [Sudoku-04 — Recuit simulé](../../Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb).
+- **Applications** : [App-9 — Détection de bords par algorithmes génétiques](../Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb), [App-10 — Optimisation de portefeuille par algorithme génétique](../Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb).
+- **Lecture** : Goldberg, D. *Genetic Algorithms in Search, Optimization, and Machine Learning*, 1989.",,,,,,,,9cfd4dce3dde25ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,nav-footer,markdown,fr,af1031eddfc09784,"***
 
 **Navigation** : [<< Search-4 LocalSearch](Search-04-LocalSearch-Python.ipynb) | [Index](../README.md) | [Search-05b Natural Evolution Strategies >>](Search-05b-NaturalEvolutionStrategies-Python.ipynb)",,,,,,,,af1031eddfc09784,,,,,,,,,,,,,,,
@@ -28420,15 +28455,15 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipyn
 - Silver, D., Schrittwieser, J., Simonyan, K. et al. (2017). Mastering the game of Go without human knowledge. Nature 550:354-359.
 - Browne, C.B., Powley, E., Whitehouse, D. et al. (2012). A Survey of Monte Carlo Tree Search Methods. IEEE TCIAIG 4(1):1-43.
 ",,,,,,,,4af9a4fef8d7a362,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,cell-06f1f2df,markdown,fr,23b197a9ab4e76bd,"# Search-08-DancingLinks-CSharp : L'algorithme X et Dancing Links de Knuth en C#
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,cell-06f1f2df,markdown,fr,3f1c214eb888f1e0,"# Search-08-DancingLinks-CSharp : L'algorithme X et Dancing Links de Knuth en C#
 
 **Navigation** : [<< Search-7 (MCTS)](Search-07-MCTS-And-Beyond-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [Search-9 (Linear Programming) >>](Search-09-LinearProgramming-Python.ipynb)
 
-**Jumeau .NET** du notebook Python [Search-08-DancingLinks-Python](Search-08-DancingLinks-Python.ipynb). Port C# from-scratch : l'implémentation from-scratch de l'Algorithme X et de Dancing Links **est** le cœur pédagogique du carnet. Précision importante : .NET **dispose** d'une bibliothèque de couverture exacte — [DlxLib](https://www.nuget.org/packages/DlxLib/) (MIT, NuGet). La section 8 la confronte honnêtement : DlxLib existe, mais **toutes ses versions ciblent .NET Framework 4.0** et ne s'exécutent donc pas dans ce carnet (kernel .NET 10) ; notre implémentation from-scratch est à la fois un **choix pédagogique** (comprendre la structure toroïdale et cover/uncover) **et** le seul solveur de couverture exacte exécutable dans cet environnement .NET moderne.
+**Jumeau .NET** du notebook Python [Search-08-DancingLinks-Python](Search-08-DancingLinks-Python.ipynb). Port C# from-scratch : l'implémentation from-scratch de l'Algorithme X et de Dancing Links **est** le cœur pédagogique du carnet. Précision importante : .NET **dispose** d'une bibliothèque de couverture exacte — [DlxLib](https://www.nuget.org/packages/DlxLib/) (MIT, NuGet). La section 8 la confronte honnêtement : DlxLib existe et elle **s'exécute réellement**, y compris sous un runtime .NET moderne (application `net10.0` ou kernel .NET 10) ; notre implémentation from-scratch reste un **choix pédagogique** (comprendre la structure toroïdale et cover/uncover), et la comparaison chiffrée DlxLib ↔ moteur DLX du dépôt est produite par un banc dédié et reproductible, [DlxBenchmark](DlxBenchmark/README.md).
 
 Donald Knuth a inventé l'**Algorithme X** (résolution de la couverture exacte par backtracking) et la structure de données **Dancing Links (DLX)** qui le rend redoutablement efficace. Cette structure exploite une idée géniale : supprimer et restaurer un nœud d'une liste doublement chaînée circulaire sont des opérations **symétriques** en O(1), ce qui accélère dramatiquement le backtracking.
 
-Nous allons : (1) définir la couverture exacte, (2) implanter l'Algorithme X naïf, (3) présenter la structure Dancing Links, (4) implanter DLX en C#, (5) l'appliquer au pavage, (6) comparer ses performances au backtracking classique, (7) un exercice guidé, et (8) confronter notre implémentation from-scratch à la bibliothèque DlxLib.",,,,,,,,23b197a9ab4e76bd,,,,,,,,,,,,,,,
+Nous allons : (1) définir la couverture exacte, (2) implanter l'Algorithme X naïf, (3) présenter la structure Dancing Links, (4) implanter DLX en C#, (5) l'appliquer au pavage, (6) comparer ses performances au backtracking classique, (7) un exercice guidé, et (8) confronter notre implémentation from-scratch à la bibliothèque DlxLib.",,,,,,,,3f1c214eb888f1e0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,cell-1b86e886,markdown,fr,c6812a3c842df24c,"## 1. Le problème de couverture exacte (~15 min)
 
 ### Définition formelle
@@ -28918,7 +28953,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,c
 // TODO etudiant : adapter BuildTilingMatrix(5, 3, ...) avec les bonnes formes
 // puis compter le nombre de pavages distincts (utiliser CountAllSolutions de l'exercice 3).
 ""Exercice a completer : pavage d'une grille 3×5 avec des triominos"".Display();",,,,,,,,a51a8a9aea9918a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,cell-209c0192,markdown,fr,56a25a68ca908e94,"***
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,cell-209c0192,markdown,fr,90953f1817dae8cb,"***
 
 ## Conclusion
 
@@ -28926,7 +28961,7 @@ Vous avez implémenté **from-scratch** l'Algorithme X de Knuth avec la structur
 
 **Verdict #3801 (SOTA — corrigé, section 8)** : la formulation initiale « .NET n'a pas de bibliothèque DLX dominante » est **inexacte** et corrigée. .NET dispose de [DlxLib](https://www.nuget.org/packages/DlxLib/) (MIT, NuGet), qui implémente précisément l'Algorithme X + Dancing Links de Knuth. Nous l'avons vérifiée **à la source** : toutes ses versions (1.0.0 à 1.3.0) ciblent **.NET Framework 4.0** (`lib/net40`) — un paquet d'époque, mais **exécutable** : mesuré dans une application `net48` (build sans avertissement) et dans une application `net10.0` (avertissements `NU1701` dus au repli de compatibilité du runtime .NET 10 sur les assemblys .NET Framework), et chargé dans un kernel .NET 10 par `#r ""nuget: DlxLib""` (section 6.3 du carnet [Sudoku-02-DancingLinks-CSharp](../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb)). La section 8 **valide donc** notre implémentation from-scratch contre le comportement documenté de DlxLib sur la matrice de référence de DlxLib (l'exemple du papier Dancing Links de Knuth, 3 solutions) — nos 3 solutions y concordent, confirmées par une énumération brute indépendante ; la confrontation **exécutée** (DlxLib contre le moteur DLX Python du dépôt, avec témoins indépendants) est produite par le banc [DlxBenchmark](DlxBenchmark/README.md). L'implémentation from-scratch est ainsi justifiée à **double titre** : choix pédagogique (comprendre la structure toroïdale et cover/uncover) **et** démonstration commentée de l'algorithme, la comparaison chiffrée vivant dans l'instrument dédié. Les sorties texte passent par `StringBuilder.Display()` plutôt qu'une lib de plotting — en exécution papermill headless, `Console.WriteLine` est avalé, `.Display()` capture `text/plain` (verdict intrinsèque #3436, cohérent avec le twin GA).
 
-**Navigation** : [<< Search-7 MCTS](Search-07-MCTS-And-Beyond-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [Search-9 Linear Programming >>](Search-09-LinearProgramming-Python.ipynb)",,,,,,,,56a25a68ca908e94,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-7 MCTS](Search-07-MCTS-And-Beyond-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [Search-9 Linear Programming >>](Search-09-LinearProgramming-Python.ipynb)",,,,,,,,90953f1817dae8cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-CSharp.ipynb,c543trap-md,markdown,fr,b0a45c2ae56dc403,"## 3b. Pourquoi un algorithme génétique ? Le piège deceptif (trap function)
 
 OneMax est **GA-easy** : unimodal, separable, a optimum unique. Un simple *hill-climber* (mutation + ascent glouton) resout OneMax **aussi bien et plus vite** qu'un AG — l'AG n'y ajoute aucune valeur distinctive. Demontrer un AG sur OneMax seul ne montre donc pas *pourquoi* l'AG existe.
@@ -30224,14 +30259,14 @@ l'implementation from-scratch cellule 11. Discrimination = `from-scratch resulta
 | 16 | code | Reproduction du graphe via `BidirectionalGraph` + `STaggedEdge`, `AStarShortestPathAlgorithm` sur Lille->Toulouse avec heuristique Haversine (meme fonction `Haversine(a,b)` que cell 4) |
 | 17 | code | Table de parite numerique from-scratch vs QuikGraph : Lille→Toulouse = **1055 km**, chemin identique, g final identique |
 ",,,,,,,,d5971d07eda608a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,48162d96,code,fr,4e394294e23ac744,"// Installation QuikGraph 2.5.0 (fork KeRNeLith de QuickGraph, voir Search-02c-QuikGraph-CSharp cell 2 pour reference).
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,48162d96,code,fr,04e862f92c39741e,"// Installation QuikGraph 2.5.0 (fork KeRNeLith de QuickGraph, voir Search-02c-QuikGraph cell 2 pour reference).
 // Charge la DLL + importe les namespaces necessaires : graphe bidirectionnel + AStar.
 #r ""nuget: QuikGraph, 2.5.0""
 
 using QuikGraph;
 using QuikGraph.Algorithms.ShortestPath;
 
-Console.WriteLine($""QuikGraph charge : AStarShortestPathAlgorithm<string, STaggedEdge<string, double>> dispo."");",,,,,,,,4e394294e23ac744,,,,,,,,,,,,,,,
+Console.WriteLine($""QuikGraph charge : AStarShortestPathAlgorithm<string, STaggedEdge<string, double>> dispo."");",,,,,,,,04e862f92c39741e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,3b2a91b4,code,fr,85c4659bc5557624,"// Reproduction verbatim du graphe de la cell 4 via QuikGraph : 13 villes avec distances routieres en km,
 // simulees par 2x STaggedEdge aller-retour (graphe non-oriente natif). Aretes copiees depuis le dict
 // `franceGraph` de cell 4 -- une seule moitie par paire (la 2x STaggedEdge aller-retour la gere).
@@ -30548,18 +30583,8 @@ Ce que le classement établit, et rien de plus :
 3. Le **contrôle de dimension** va contre l'intuition : agrandir OneMax à L=100 ne fait pas gagner l'AG — le hill-climber y reste **devant** (20/20 contre 0/20). La taille du problème n'est donc pas le cadran ; c'est la **structure** du paysage, sa déceptivité, qui donne au croisement sa valeur.
 4. Le mécanisme reste celui de la section 3b : au sein d'un bloc, le gradient local pousse vers tout-0 alors que l'optimum est tout-1 ; le hill-climber suit ce gradient trompeur et ne voit jamais le saut tout-0 → tout-1, tandis que l'AG recombine les blocs tout-1 déjà dispersés dans la population.
 5. La courbe de convergence (section suivante) mesure autre chose — la **vitesse**, à budget non borné (200 générations) : l'AG y atteint l'optimum 20 sur **100 %** des 20 runs (graines 0..19). Ce n'est pas une mesure de discrimination, seulement la confirmation qu'il converge quand on ne lui compte pas les évaluations.",,,,,,,,6f8210860081b735,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,ex-pop-size,code,fr,91e3c03da3c61c29,"# Exercice 1 : effet de la taille de population
-# Enonce : faites varier la taille de population de l'AG (pop_size in {20, 50, 100, 200})
-# sur le Trap deceptif (L=20, k=4), meme nombre de generations (200), meme seed (42).
-# Affichez le meilleur fitness final (+ generation de convergence) de chaque run et
-# comparez. Observez le compromis exploration/exploitation : une population trop petite
-# risque la convergence prematuree (bloquee sous l'optimum 20), trop grande est couteuse.
-
-# Indices :
-# - Reutilisez ga_binary(trap, L, pop_size=..., n_gen=200) definie plus haut (cellule 3b).
-# - Reinitialisez random.seed(42) / np.random.seed(42) avant CHAQUE run pour comparer les configurations.
-# - Le fitness final est best_fit ; la generation de convergence = len(history_best) quand best_fit == L.
-# - Tracez best_fit final en fonction de pop_size (barres via plt.bar) ou un simple print tabule.
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,ex-pop-size,code,fr,279d640849972637,"# Exercice 1 : effet de la taille de population
+# Enonce dans la cellule markdown precedente.
 
 def sweep_pop_size(pop_sizes=(20, 50, 100, 200), L=20, n_gen=200, seed=42):
     """"""TODO etudiant : retourne (liste_best_fit, liste_generations, liste_evals).""""""
@@ -30607,10 +30632,10 @@ La sortie transpose la couverture exacte en géométrie : `Matrice : 12 placemen
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,6013e541,markdown,fr,9f2da3a236897910,"### Lire la comparaison : DLX et backtracking sur 28 placements
 
 La sortie monte en taille : `Taille de la matrice : 28 placements × 9 contraintes` (pavage 3×3), puis une ligne de temps par solveur — DLX d'abord, backtracking ensuite — et le commentaire imprimé : `DLX évite la recopie de matrice (cover/uncover O(1) par nœud), tandis que le backtracking classique re-vérifie la compatibilité à chaque pas`. Le rapport est **très favorable au DLX** — à comparer à la petite instance de la section 4, où les deux approches sont du même ordre : le gain du DLX **croît avec la matrice**, c'est la signature d'un avantage structurel (complexité par nœud) et non d'un effet constant. Les temps affichés par la cellule restent machine-dépendants (convention du registre) ; la leçon est la progression des rapports : du même ordre sur la petite instance, un rapport net sur la grande — et la conclusion du notebook en dessous la generalise : c'est cette structure qui tient les Sudoku 9×9 du jumeau de la famille.",,,,,,,,9f2da3a236897910,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,bellmanford-intro,markdown,fr,a1299c9b15f0b879,"### Bellman-Ford : quand les couts deviennent negatifs
-Dijkstra finalise chaque sommet une fois pour toutes, dans l'ordre croissant des distances — une garantie qui n'est valide que si **tous les poids sont positifs ou nuls** : si une arete peut faire baisser un cout deja valide, l'ordre se brise. QuikGraph fait respecter cette precondition : sur un poids negatif, son Dijkstra leve `NegativeWeightException` plutot que de retourner une distance fausse.
-C'est la que **Bellman-Ford** prend le relais : il relaxe chaque arete |V|−1 fois, ce qui supporte les poids negatifs et detecte au passage les **cycles negatifs** — un circuit dont le cout total est negatif : le « plus court chemin » n'existe plus, chaque tour ameliore le cout indefiniment. Deux experiences : un trajet avec un segment **subventionne** (−3 EUR), puis un cycle remunerateur.
-",,,,,,,,a1299c9b15f0b879,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,bellmanford-intro,markdown,fr,716797cd92d3ff10,"### Bellman-Ford : quand les coûts deviennent négatifs
+Dijkstra finalise chaque sommet une fois pour toutes, dans l'ordre croissant des distances — une garantie qui n'est valide que si **tous les poids sont positifs ou nuls** : si une arête peut faire baisser un coût déjà valide, l'ordre se brise. QuikGraph fait respecter cette précondition : sur un poids négatif, son Dijkstra leve `NegativeWeightException` plutot que de retourner une distance fausse.
+C'est la que **Bellman-Ford** prend le relais : il relaxe chaque arête |V|−1 fois, ce qui supporte les poids négatifs et detecte au passage les **cycles négatifs** — un circuit dont le coût total est négatif : le « plus court chemin » n'existe plus, chaque tour ameliore le coût indefiniment. Deux expériences : un trajet avec un segment **subventionne** (−3 EUR), puis un cycle remunerateur.
+",,,,,,,,716797cd92d3ff10,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,bellmanford-couts-negatifs,code,fr,aa64d466d577ec59,"// Cas A : reseau de couts avec un segment subventionne (-3 EUR). L'optimum reel S->A->T = -1 EUR.
 // Dijkstra refuse (sa precondition est poids >= 0) ; Bellman-Ford le calcule.
 var prixA = new AdjacencyGraph<string, STaggedEdge<string, double>>();
@@ -30663,14 +30688,14 @@ else
     Console.WriteLine(""[B] distances non interrogees : chaque tour du cycle ameliore le cout, le plus court chemin n'existe pas."");
 }
 ",,,,,,,,aa64d466d577ec59,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,lecture-bellmanford,markdown,fr,3984c9ae1d9e8445,"### Lecture du resultat — pourquoi Bellman-Ford existe
-**Dijkstra a refuse** : `NegativeWeightException — The graph contains at least one negative weight.` La bibliotheque ne retourne pas une distance fausse en silence — elle fait respecter sa precondition. Un Dijkstra « qui repondrait quand meme » serait le pire des cas : une reponse fausse impossible a distinguer d'une juste.
-**Bellman-Ford a calcule** : cout S→T = **−1,00 EUR** (detour S→A a 2,00 EUR puis le segment subventionne a −3,00 EUR), cycle negatif = `False`. Le detour couteux a l'entree (2 EUR contre 1 EUR en direct) devient **gagnant apres la subvention** : aucun ordre de finalisation glouton ne peut garantir ca, seule la relaxation exhaustive |V|−1 fois le peut.
-**Cas B — le cycle remunerateur** : A→B→A rapporte 1 EUR par tour, indefiniment. Bellman-Ford le **detecte** (`FoundNegativeCycle = True`) et on garde la garde avant usage : apres un cycle negatif, les predecesseurs sont corrompus — interroger les distances n'a plus de sens. Le verdict « pas d'optimum » est une **reponse**, pas un echec : c'est la detection d'arbitrage impossible, exactement ce qu'un moteur de plus courts chemins doit savoir dire.
-En pratique : poids tous ≥ 0 → Dijkstra (plus rapide, O((V+A) log V)) ; un poids negatif → Bellman-Ford (O(V·A)) ; cycle negatif detecte → le probleme tel que pose n'a pas de solution.
-",,,,,,,,3984c9ae1d9e8445,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,93a8daa3,markdown,fr,e9f62765c3a15d47,"**Lecture chiffree — le bruit annonce et le bruit observe.** La pleine grille 5x5 porte 80 aretes dirigees — 20 horizontales + 20 verticales, doublees par le graphe bidirectionnel — et la sortie rend `48/80 aretes (apres bruit 30 %)` : le parametre dit 30 %, le tirage seed 42 en supprime 32 (40 %), huit de plus que l'esperance 80 x 0,30 = 24 ; un tirage fixe a une realisation, pas sa moyenne. La ligne de Dijkstra se relit en cout moyen : `distance ponderee = 17,11 km` sur 8 sauts, soit 17,11 / 8 = 2,14 km par saut — dans la fourchette du terrain [1,0 ; 3,0], juste au-dessus de son milieu 2,0 : le chemin prefere des aretes plutot rapides sans pouvoir les avoir toutes.
-",,,,,,,,e9f62765c3a15d47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,lecture-bellmanford,markdown,fr,00818f5638a20cbb,"### Lecture du résultat — pourquoi Bellman-Ford existe
+**Dijkstra a refuse** : `NegativeWeightException — The graph contains at least one negative weight.` La bibliothèque ne retourne pas une distance fausse en silence — elle fait respecter sa précondition. Un Dijkstra « qui repondrait quand même » serait le pire des cas : une réponse fausse impossible a distinguer d'une juste.
+**Bellman-Ford a calcule** : coût S→T = **−1,00 EUR** (detour S→A a 2,00 EUR puis le segment subventionne a −3,00 EUR), cycle négatif = `False`. Le detour couteux a l'entree (2 EUR contre 1 EUR en direct) devient **gagnant après la subvention** : aucun ordre de finalisation glouton ne peut garantir ca, seule la relaxation exhaustive |V|−1 fois le peut.
+**Cas B — le cycle remunerateur** : A→B→A rapporte 1 EUR par tour, indefiniment. Bellman-Ford le **detecte** (`FoundNegativeCycle = True`) et on garde la garde avant usage : après un cycle négatif, les predecesseurs sont corrompus — interroger les distances n'a plus de sens. Le verdict « pas d'optimum » est une **réponse**, pas un échec : c'est la detection d'arbitrage impossible, exactement ce qu'un moteur de plus courts chemins doit savoir dire.
+En pratique : poids tous ≥ 0 → Dijkstra (plus rapide, O((V+A) log V)) ; un poids négatif → Bellman-Ford (O(V·A)) ; cycle négatif detecte → le problème tel que pose n'a pas de solution.
+",,,,,,,,00818f5638a20cbb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,93a8daa3,markdown,fr,5d063b2a2e039cf1,"**Lecture chiffree — le bruit annonce et le bruit observe.** La pleine grille 5x5 porte 80 arêtes dirigees — 20 horizontales + 20 verticales, doublees par le graphe bidirectionnel — et la sortie rend `48/80 aretes (apres bruit 30 %)` : le paramètre dit 30 %, le tirage seed 42 en supprime 32 (40 %), huit de plus que l'esperance 80 x 0,30 = 24 ; un tirage fixe a une realisation, pas sa moyenne. La ligne de Dijkstra se relit en coût moyen : `distance ponderee = 17,11 km` sur 8 sauts, soit 17,11 / 8 = 2,14 km par saut — dans la fourchette du terrain [1,0 ; 3,0], juste au-dessus de son milieu 2,0 : le chemin prefere des arêtes plutot rapides sans pouvoir les avoir toutes.
+",,,,,,,,5d063b2a2e039cf1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb,bddb5bf5,markdown,fr,3ff3ea4268a2a392,"## À retenir
 
 1. La formalisation C# du 5-tuple passe par une classe abstraite `SearchProblem` : contrairement à Python, le **compilateur** impose l'implémentation des quatre méthodes abstraites (erreur `CS0534` sinon) — le contrat est vérifié à la compilation, pas à l'exécution.
@@ -38369,9 +38394,9 @@ print(""Grille easy (50 cases vides sur 81) :"")
 print(g)
 print(f""\nNombre de cases vides : {g.count_empty()}"")
 ",,,,,,,,37b1ba15d80a4239,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-grid,markdown,fr,8deeb02758f70d5a,"### Lecture — la representation choisit deja une famille d'algorithmes
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-grid,markdown,fr,08e7b73be5c193e8,"### Lecture — la représentation choisit déjà une famille d'algorithmes
 
-`SudokuGrid` stocke 81 entiers (`0` = vide), `from_string` normalise `.` et espaces vers `0`, et le constructeur par copie (`row[:]`) isole chaque instance des mutations du solveur — trois petits choix qui conditionnent tout le reste : les solveurs exacts (backtracking, DLX, CP-SAT, Z3) liront la grille comme des CONTRAINTES, les metaheuristiques (GA, recuit) comme un GENOME a optimiser via `_fitness`. Le compte reel rendu par la classe — **51 cases vides** sur la grille easy de demo — fixe l'ordre de grandeur : ~10^51 affectations brutes pour une enumeration nave, ce qui explique d'avance pourquoi le budget de 2 000 000 noeuds ne suffira pas toujours.",,,,,,,,8deeb02758f70d5a,,,,,,,,,,,,,,,
+`SudokuGrid` stocke 81 entiers (`0` = vide), `from_string` normalise `.` et espaces vers `0`, et le constructeur par copie (`row[:]`) isole chaque instance des mutations du solveur — trois petits choix qui conditionnent tout le reste : les solveurs exacts (backtracking, DLX, CP-SAT, Z3) liront la grille comme des CONTRAINTES, les métaheuristiques (GA, recuit) comme un GENOME a optimiser via `_fitness`. Le compte réel rendu par la classe — **51 cases vides** sur la grille easy de demo — fixe l'ordre de grandeur : ~10^51 affectations brutes pour une enumeration nave, ce qui explique d'avance pourquoi le budget de 2 000 000 noeuds ne suffira pas toujours.",,,,,,,,08e7b73be5c193e8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,81dffb46,markdown,fr,2b9f4441d2e1bbdb,### 3.2 Chargement des instances de benchmark,,,,,,,,2b9f4441d2e1bbdb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,ae5954c1,markdown,fr,7529c01e0d330ffe,"On charge les 3 fichiers standard du domaine :
 
@@ -38419,12 +38444,12 @@ for diff in DIFFICULTY_FILES:
 empties = [g.count_empty() for _, _, g in instances]
 print(f""\nCases vides : min={min(empties)}, max={max(empties)}, moyenne={np.mean(empties):.1f}"")
 ",,,,,,,,d2d23ba88ba7a51b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-bench-data,markdown,fr,47e423b78ca39024,"### Lecture — 30 instances figees : la reproductibilite avant la performance
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-bench-data,markdown,fr,b97e719ea007c5c6,"### Lecture — 30 instances figees : la reproductibilite avant la performance
 
 La sortie confirme **30 instances : 10 easy, 10 medium_hard, 10 diabolical**, avec 45 a 64 cases vides (moyenne 56,2). Deux points de méthode :
 
-- **Le corpus est fixe et versionne dans le depot** (serie `Sudoku/Puzzles`). Le commentaire source documente la correction du chemin : l'original pointait vers un clone local machine-dependant, non re-executable ailleurs — le fallback racine-depot rend le benchmark rejouable sur n'importe quelle machine, condition premiere d'une comparaison honnete.
-- **La difficulte n'est pas le nombre de cases vides** (la moyenne couvre l'ensemble) : une grille diabolical a 45 trous peut etre plus dure qu'une easy a 60, selon la structure des contraintes. C'est exactement pourquoi le verdict final se coupe PAR difficulte (section 6.6) et non en moyenne globale — une moyenne aurait noye le No Free Lunch que la section 7 met en evidence.",,,,,,,,47e423b78ca39024,,,,,,,,,,,,,,,
+- **Le corpus est fixe et versionne dans le dépôt** (série `Sudoku/Puzzles`). Le commentaire source documente la correction du chemin : l'original pointait vers un clone local machine-dependant, non re-executable ailleurs — le fallback racine-dépôt rend le benchmark rejouable sur n'importe quelle machine, condition première d'une comparaison honnête.
+- **La difficulté n'est pas le nombre de cases vides** (la moyenne couvre l'ensemble) : une grille diabolical a 45 trous peut être plus dure qu'une easy a 60, selon la structure des contraintes. C'est exactement pourquoi le verdict final se coupe PAR difficulté (section 6.6) et non en moyenne globale — une moyenne aurait noye le No Free Lunch que la section 7 met en evidence.",,,,,,,,b97e719ea007c5c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,667cf378,markdown,fr,d60bfdec677ffd7e,## 4. Les 6 paradigmes de résolution,,,,,,,,d60bfdec677ffd7e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,7d8f3676,markdown,fr,2c23ad276af811f9,"Chaque solveur est présenté avec :
 
@@ -38646,13 +38671,13 @@ out = solve_dancing_links(g.clone(), counter)
 dt = time.perf_counter() - t0
 print(f""Dancing Links : success={out['success']}, noeuds={counter['n']}, temps={dt*1000:.2f}ms"")
 ",,,,,,,,a1827cd630f1b0df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-dlx-contrast,markdown,fr,8aabe27212167ba7,"### Lecture — 37 652 noeuds contre 81 : l'ordre de grandeur du choix d'algorithme
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-dlx-contrast,markdown,fr,8adfc1793af48adc,"### Lecture — 37 652 noeuds contre 81 : l'ordre de grandeur du choix d'algorithme
 
 Sur la même grille easy de demo, le backtracking nave explore **37 652 noeuds** (cellule précédente) et Dancing Links **81 noeuds**. Le rapport n'est pas une micro-optimisation, c'est un facteur ~450 :
 
-- **81 = exactement le nombre de cases a remplir** : chaque coup de DLX selectionne une colonne et la propagation couvre le reste — sur une grille facile, la solution est quasi determinee par les couvrements successifs, l'arbre de recherche reste lineaire.
-- **`__slots__` sur les noeuds** n'est pas decoratif : DLX vit ou meurt par la localite memoire de ses listes doublement chainees — reduire chaque noeud a six pointeurs compacts est ce qui rend le parcours cache-friendly.
-- La lecon de selection : entre ecrire un solveur plus rapide et choisir un meilleur modele de probleme (exact cover vs affectation case par case), le second gagne de deux ordres de grandeur.",,,,,,,,8aabe27212167ba7,,,,,,,,,,,,,,,
+- **81 = exactement le nombre de cases a remplir** : chaque coup de DLX selectionne une colonne et la propagation couvre le reste — sur une grille facile, la solution est quasi determinee par les couvrements successifs, l'arbre de recherche reste linéaire.
+- **`__slots__` sur les noeuds** n'est pas decoratif : DLX vit ou meurt par la localite mémoire de ses listes doublement chainees — reduire chaque noeud a six pointeurs compacts est ce qui rend le parcours cache-friendly.
+- La leçon de sélection : entre écrire un solveur plus rapide et choisir un meilleur modèle de problème (exact cover vs affectation case par case), le second gagne de deux ordres de grandeur.",,,,,,,,8adfc1793af48adc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,aec4866e,markdown,fr,012ce572e267af6c,"### 4.3 Programmation par contraintes (CP-SAT, OR-Tools)
 
 **Principe** : on déclare 81 variables `c[r][c] ∈ {1..9}` et 27 contraintes `AllDifferent` (9 lignes + 9 colonnes + 9 blocs). OR-Tools/CP-SAT est un solveur de contraintes modernes qui combine propagation, recherche arborescente et'apprentissage de clauses (Lazy Clause Generation). C'est l'état de l'art pour les problèmes combinatoires structurés.
@@ -38744,13 +38769,13 @@ out = solve_smt(g.clone(), counter)
 dt = time.perf_counter() - t0
 print(f""SMT (Z3) : success={out['success']}, decisions={counter['n']}, temps={dt*1000:.2f}ms"")
 ",,,,,,,,36f8667591a0447d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-cpsat-z3-counters,markdown,fr,5d152c7143b725f5,"### Lecture — branches=0 contre decisions=192 : comparer des compteurs qui ne mesurent pas la meme chose
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-cpsat-z3-counters,markdown,fr,0150a7c32fe6c44b,"### Lecture — branches=0 contre decisions=192 : comparer des compteurs qui ne mesurent pas la même chose
 
 CP-SAT rend `branches=0` ; Z3 rend `decisions=192` — et ce contraste NE DIT PAS que CP-SAT « explore 192 fois moins ». C'est précisément le rôle du tableau de la section 2 (definition de « noeud explore » par paradigme) :
 
-- **CP-SAT compte les branches apres propagation/simplification** : sur cette grille, la phase de pre-processing resout la grille sans qu'aucune branche comptee ne soit ouverte. Le temps (non nul) montre que le travail a bien eu lieu — hors compteur.
-- **Z3 compte ses decisions de recherche apres propagation theorique** : 192 decoupages d'arbre pour converger.
-- Les temps restent du meme ordre alors que les compteurs different d'un facteur infini : **comparer des noeuds entre paradigmes est une erreur de categorie** — seul le protocole commun (timeout, budget, meme corpus, colonnes de `Metrics`) rend la table finale honnete.",,,,,,,,5d152c7143b725f5,,,,,,,,,,,,,,,
+- **CP-SAT compte les branches après propagation/simplification** : sur cette grille, la phase de pre-processing resout la grille sans qu'aucune branche comptee ne soit ouverte. Le temps (non nul) montre que le travail a bien eu lieu — hors compteur.
+- **Z3 compte ses decisions de recherche après propagation théorique** : 192 decoupages d'arbre pour converger.
+- Les temps restent du même ordre alors que les compteurs different d'un facteur infini : **comparer des noeuds entre paradigmes est une erreur de catégorie** — seul le protocole commun (timeout, budget, même corpus, colonnes de `Metrics`) rend la table finale honnête.",,,,,,,,0150a7c32fe6c44b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,969a45ac,markdown,fr,507208fb46d8c358,"### 4.5 Algorithme génétique
 
 **Principe** : chaque **individu** est une grille 9x9 complète où les cases pré-remplies sont figées et les cases vides sont remplies **bloc par bloc** (les 9 cases d'un bloc 3x3 sont une permutation des chiffres manquants). La **fitness** compte les conflits sur les lignes et colonnes (les blocs sont satisfaits par construction).
@@ -38955,13 +38980,13 @@ out = solve_simulated_annealing(g.clone(), counter)
 dt = time.perf_counter() - t0
 print(f""Recuit simule : success={out['success']}, fitness={out['quality']}, swaps={counter['n']}, temps={dt*1000:.2f}ms"")
 ",,,,,,,,cbfa5d71cda4a2f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-ga-sa,markdown,fr,85cf22a699c1cc03,"### Lecture — GA echoue, le recuit reussit : le voisinage decide, pas le hasard
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-ga-sa,markdown,fr,17d52188b2263ad6,"### Lecture — GA echoue, le recuit reussit : le voisinage decide, pas le hasard
 
 Les deux métaheuristiques partagent `_fitness` (nombre de conflits) et un tirage aléatoire initiale, pourtant la demo rend **GA : success=False, fitness=9.0, 400 200 evaluations** contre **recuit : success=True, fitness=0.0, 51 754 swaps** :
 
 - **GA** croise et mute des individus ou chaque bloc 3x3 est une permutation : le croisement de deux solutions partielles casse la structure de blocs et la population stagne sur des plateaux (9 conflits residuels) jusqu'a epuisement du budget.
-- **Le recuit** applique un voisinage LOCAL (swap de deux cases dans un bloc) avec un schema de temperature qui ACCEPTE des degradations transitoires (`T=2.0 -> 0.99997^k`) : il traverse les plateaux que le GA ne traverse pas, pour un cout bien moindre.
-- Morale de selection : entre deux algorithmes stochastiques, le choix du VOISINAGE domine le reglage des hyperparametres — et tous deux restent, sur ce probleme a contraintes dures, en dessous des solveurs exacts.",,,,,,,,85cf22a699c1cc03,,,,,,,,,,,,,,,
+- **Le recuit** applique un voisinage LOCAL (swap de deux cases dans un bloc) avec un schema de température qui ACCEPTE des degradations transitoires (`T=2.0 -> 0.99997^k`) : il traverse les plateaux que le GA ne traverse pas, pour un coût bien moindre.
+- Morale de sélection : entre deux algorithmes stochastiques, le choix du VOISINAGE domine le reglage des hyperparamètres — et tous deux restent, sur ce problème a contraintes dures, en dessous des solveurs exacts.",,,,,,,,17d52188b2263ad6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,b94127db,markdown,fr,48db61af58817b4a,## 5. Exécution du benchmark,,,,,,,,48db61af58817b4a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,18a7fe3d,markdown,fr,7803c974d3a9617d,"### 5.1 Harnais de mesure
 
@@ -39049,14 +39074,14 @@ for paradigm, solver_fn in SOLVERS:
 # identique ligne pour ligne, lisible comme avant).
 print(""\n"".join(log_lines))
 print(f""\nBenchmark termine en {time.perf_counter() - t_global:.1f}s, {len(results)} mesures."")",,,,,,,,6603a07b0e670777,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-bench-run,markdown,fr,30cee7980a8cd3e1,"### Lecture — 210 mesures : ce que le log brut revele avant toute agregation
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-bench-run,markdown,fr,a1839d42fb3daa14,"### Lecture — 210 mesures : ce que le log brut revele avant toute agregation
 
 210 = **7 solveurs x 30 instances** (les 6 paradigmes de la section 4 comptent le backtracking deux fois : naive et MRV). Trois signaux sautent du log AVANT même la section 6 :
 
-- **Les echecs du naif sont des coupes budget** : sur medium_hard, six lignes rendent `nodes=2000001` — le plafond de la section 2, pas un temps arbitraire. L'echec est donc defini par le protocole, pas par un crash.
-- **GA echoue 30/30** en brulant exactement `400200` evaluations chaque fois (200 individus x 2001 generations) — l'echec est systematique, pas un coup de malchance.
-- **Le recuit ne reussit que 6/10 en easy et 0/20 au-dela** (300001 = MAX_ITERATIONS atteint) : la demo de la section 4.6 (une seule grille) enjambait la variance inter-instances — c'est le benchmark complet, pas la demo, qui fonde le verdict.
-- Noter enfin la dispersion du naif : 330 a 703 681 noeuds SUR easy seul — la difficulte observable varie plus ENTRE instances d'une classe qu'entre classes.",,,,,,,,30cee7980a8cd3e1,,,,,,,,,,,,,,,
+- **Les échecs du naïf sont des coupes budget** : sur medium_hard, six lignes rendent `nodes=2000001` — le plafond de la section 2, pas un temps arbitraire. L'échec est donc défini par le protocole, pas par un crash.
+- **GA echoue 30/30** en brulant exactement `400200` évaluations chaque fois (200 individus x 2001 générations) — l'échec est systématique, pas un coup de malchance.
+- **Le recuit ne reussit que 6/10 en easy et 0/20 au-delà** (300001 = MAX_ITERATIONS atteint) : la demo de la section 4.6 (une seule grille) enjambait la variance inter-instances — c'est le benchmark complet, pas la demo, qui fonde le verdict.
+- Noter enfin la dispersion du naïf : 330 a 703 681 noeuds SUR easy seul — la difficulté observable varie plus ENTRE instances d'une classe qu'entre classes.",,,,,,,,a1839d42fb3daa14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,bfcc5c8a,markdown,fr,db3e4fc5550f2baf,## 6. Analyse des résultats,,,,,,,,db3e4fc5550f2baf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,d2ad2bfc,markdown,fr,227b9460cbc32c88,### 6.1 Taux de succès par paradigme et difficulté,,,,,,,,227b9460cbc32c88,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,704f5154,code,fr,6dcbc750d770e1b6,"df = pd.DataFrame([m.to_row() for m in results])
@@ -39189,13 +39214,13 @@ for diff in difficulties:
         n_succ = sub[sub[""paradigm""] == p].shape[0]
         n_total = df[df[""difficulty""] == diff].shape[0] // len(paradigms)
         print(f""  {p:22s} : {t*1000:8.2f} ms ({n_succ}/{n_total} reussites)"")",,,,,,,,12c8859187a223c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-verdict,markdown,fr,4fd2a57010429cf5,"### Lecture — easy : Dancing Links gagne, et le naif bat MRV
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,interp-verdict,markdown,fr,8e2d00c6396fd787,"### Lecture — easy : Dancing Links gagne, et le naïf bat MRV
 
 Le verdict easy (temps median parmi les reussites) : **dancing_links large vainqueur, et backtracking_naive devant backtracking_mrv** (10/10 reussites pour dancing_links, backtracking_naive, backtracking_mrv et cp_sat).
 
-- **DLX confirme a l'echelle** l'ecart vu en demo (quelques millisecondes par grille) — le median etend la lecon au-dela d'une grille chanceuse.
-- **Le naif DEVANT MRV** est le resultat le plus instructif : choisir la case la plus contrainte reduit les noeuds (visible dans le log : 254 contre 2 576 sur easy_0) mais paie un cout par noeud (re-scan des contraintes) qui n'est pas amorti sur des grilles faciles. Sur medium_hard, le log montre l'inverse — MRV resout 7/10 quand le naif n'en resout que 4/10 (six coupes budget). Le classement S'INVERSE avec la difficulte : c'est le No Free Lunch en acte, pas en theorie.
-- **cp_sat malgre branches=0** : le cout fixe de modelisation (construire les 81 variables et les 27 AllDifferent) plafonne son plancher temporel — imbattable en robustesse, jamais le plus rapide sur easy.",,,,,,,,4fd2a57010429cf5,,,,,,,,,,,,,,,
+- **DLX confirme a l'échelle** l'écart vu en demo (quelques millisecondes par grille) — le median etend la leçon au-delà d'une grille chanceuse.
+- **Le naïf DEVANT MRV** est le résultat le plus instructif : choisir la case la plus contrainte réduit les noeuds (visible dans le log : 254 contre 2 576 sur easy_0) mais paie un coût par noeud (re-scan des contraintes) qui n'est pas amorti sur des grilles faciles. Sur medium_hard, le log montre l'inverse — MRV resout 7/10 quand le naïf n'en resout que 4/10 (six coupes budget). Le classement S'INVERSE avec la difficulté : c'est le No Free Lunch en acte, pas en théorie.
+- **cp_sat malgre branches=0** : le coût fixe de modélisation (construire les 81 variables et les 27 AllDifferent) plafonne son plancher temporel — imbattable en robustesse, jamais le plus rapide sur easy.",,,,,,,,8e2d00c6396fd787,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,c89a4fc2,markdown,fr,f5b13afa6783e664,## 7. Discussion : No Free Lunch en pratique,,,,,,,,f5b13afa6783e664,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,f6f13a90,markdown,fr,8247eebcad69dc54,"### 7.1 Aucun algorithme ne domine tous les autres
 
@@ -39567,8 +39592,8 @@ print(f""{len(roundrobin_rows) // 2} parties (round-robin double, {len(roundrobi
 print(f""Temps de coup le plus eleve observe : {worst_move:.2f}s (budget {TIMEOUT_MOVE}s)"")
 df_c4
 ",,,,,,,,2bcb7fc6fcbdca7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,db1da91b,markdown,fr,8488e4dddce0c6a1,"**Lecture** : chaque partie produit deux lignes (une par joueur, chacune avec son resultat et son cout ; `outcome` = 1 victoire, 0.5 nulle, 0 défaite), avec son coût cumulé en nœuds, temps et coups joués. Le temps de coup maximal observé valide le protocole de budget : aucune configuration ne s'approche du timeout.
-",,,,,,,,8488e4dddce0c6a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,db1da91b,markdown,fr,6f21e93d798d8b60,"**Lecture** : chaque partie produit deux lignes (une par joueur, chacune avec son résultat et son coût ; `outcome` = 1 victoire, 0.5 nulle, 0 défaite), avec son coût cumulé en nœuds, temps et coups joués. Le temps de coup maximal observé valide le protocole de budget : aucune configuration ne s'approche du timeout.
+",,,,,,,,6f21e93d798d8b60,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,f02e9e24,code,fr,7696faba57c23250,"agg_c4 = df_c4.groupby(""solver"").agg(
     win_rate=(""outcome"", ""mean""),
     total_nodes=(""nodes"", ""sum""),
@@ -41998,7 +42023,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,fin
 - **Carnet suivant** : [Search-02d-RRT-Recherche-Continue-Python](Search-02d-RRT-Recherche-Continue-Python.ipynb) — quand l'espace d'états devient continu, l'échantillonnage remplace l'énumération des successeurs.
 - **Dans la même série** : [Search-02b-NetworkX-Python](Search-02b-NetworkX-Python.ipynb) — le jumeau Python dont ce carnet est le contrepoint .NET ; la table de parité de la section 8 fait le pont arête par arête.
 - **Carnet voisin d'une autre série** : [Sudoku-01-Backtracking-Python](../../Sudoku/Sudoku-01-Backtracking-Python.ipynb) — le retour arrière comme parcours en profondeur d'un espace d'états de grille.
-- **Lectures** : Cormen, Leiserson, Rivest et Stein, *Introduction to Algorithms*, chapitre 26 (flots — le réseau S, A, B, T de la section 6 en est tiré) ; la documentation de QuikGraph 2.5.0 (KeRneLith) pour la taxonomie des types de graphes.",,,,,,,,016f9c19c42a51ab,,,,,,,,,,,,,,,
+- **Lectures** : Cormen, Leiserson, Rivest et Stein, *Introduction to Algorithms*, chapitre 26 (flots — le réseau S, A, B, T de la section 6 en est tiré) ; la documentation de QuikGraph 2.5.0 (KeRneLith) pour la taxonomie des types de graphes.
+",,,,,,,,016f9c19c42a51ab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb,b74967f2,markdown,fr,3b3be5856a7cceab,"### Exemple guidé — DLS sans mémoire (contribution de `StarkMac22`, PR #28184)
 
 La détection de cycle ne regarde que les ancêtres du nœud courant, sans dictionnaire des meilleures profondeurs. Le test compare les nœuds générés par les deux versions de Bordeaux vers Strasbourg, profondeurs 1 à 3.",,,,,,,,3b3be5856a7cceab,,,,,,,,,,,,,,,
@@ -42210,7 +42236,7 @@ static Dictionary<string, Dictionary<string, double>> GraphePenalise(
 // }
 
 Console.WriteLine(""Exercice a completer"");",,,,,,,,ade34ea19560f3a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,203d84fe,markdown,fr,922fc15377055a4d,"### Exercice 4 (capstone) : implementer la recherche bidirectionnelle
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,203d84fe,markdown,fr,14b41793ba5eff24,"### Exercice 3 : rendre la recherche bidirectionnelle optimale
 
 L'Exemple guide 3 lance une recherche bidirectionnelle qui s'arrete au **premier** point de rencontre. Comme explique dans le tronc commun, ce chemin n'est pas necessairement le plus court : un autre point de rencontre, decouvert juste apres, pourrait donner un trajet de cout inferieur.
 
@@ -42221,24 +42247,19 @@ L'Exemple guide 3 lance une recherche bidirectionnelle qui s'arrete au **premier
 2. **Verifier chaque point de rencontre** : pour chaque noeud present a la fois dans les deux frontieres, reconstruire le chemin complet et en calculer le cout ; garder le minimal.
 3. **Borne inferieure** : utiliser la profondeur courante des deux frontieres pour minorer le coût optimal, et s'arreter des que le chemin reconnecte atteint cette borne.
 
-- *Indice 1* : écrire une fonction `bfs_depuis(problem, depart, max_expansions)` qui renvoie un dict `explores : noeud -> parent` après `max_expansions` développements.
-- *Indice 2* : inverser le graphe pour la BFS partant du but (construire un dict `predecesseurs : noeud -> liste de predecesseurs` a partir de `problem.graph`).
-- *Indice 3* : a chaque étape, vérifier l'intersection entre les deux ensembles explores ; quand un noeud appartient aux deux, reconstruire le chemin en remontant les parents des deux cotes. Comparer le compte total d'expansions (somme des deux moities) au compte d'une BFS classique sur le même couple.",,,,,,,,922fc15377055a4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,20001f0c,code,fr,3c692e3492ef99cb,"# Exercice 4 (capstone) : implementer la recherche bidirectionnelle (BFS)
-# L'Exemple guide 3 ci-dessus MONTRE une recherche bidirectionnelle ; a votre tour
-# de l'implementer from scratch sur un nouveau couple (source, but).
-# Etape 1 : ecrire bfs_depuis(problem, depart) qui renvoie la frontiere
-#           exploree (un dict noeud -> parent) apres K expansions.
-# Etape 2 : lancer deux BFS simultanees, l'une depuis la source, l'autre
-#           depuis le but (en inversant les aretes), jusqu'a intersection.
-# Etape 3 : comparer le nombre de noeuds expands par la BFS bidirectionnelle
-#           vs la BFS classique sur le meme couple ; commenter le gain.
-# Indice : si b est le facteur de branchement et d la profondeur de la
-#          solution, la BFS classique developpe ~O(b^d) noeuds ; la
-#          bidirectionnelle ~O(2*b^(d/2)), soit un gain quadratique.
+**Consignes.**
+1. Modifiez `bidirectional_bfs` pour qu'il retrouve l'optimalite.
+2. Testez sur un couple (source, but) ou le premier point de rencontre n'est pas le chemin le plus court, et verifiez que votre version corrige l'ecart.",,,,,,,,14b41793ba5eff24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,20001f0c,code,fr,dded462c8f8660a5,"# Exercice 3 : rendre la recherche bidirectionnelle optimale
+# L'Exemple guide 3 s'arrete au premier point de rencontre, qui n'est pas
+# necessairement le chemin le plus court. A votre tour : modifiez
+# bidirectional_bfs pour qu'il retrouve l'optimalite. Piste : poursuivre la
+# recherche apres la premiere rencontre, comparer les points de rencontre
+# candidats, ou utiliser une borne inferieure sur le cout. C'est de la
+# chirurgie, pas une refonte.
 resultat = None  # TODO etudiant
-print(""Exercice a completer : implementer la BFS bidirectionnelle."")",,,,,,,,3c692e3492ef99cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,32364bf4,markdown,fr,045866f1f1e119d1,"### Exercice 5 : Le chemin optimal dépend de la fonction de coût
+print(""Exercice a completer : rendre la recherche bidirectionnelle optimale."")",,,,,,,,dded462c8f8660a5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,32364bf4,markdown,fr,a3e97fee3f6a8b47,"### Exercice 4 : Le chemin optimal dépend de la fonction de coût
 
 UCS est optimal **pour la fonction de coût qu'on lui donne**, et pour aucune autre. Pour le voir, changeons la fonction de coût sans toucher à la carte : chaque route qui entre dans Paris ou en sort reçoit une pénalité d'embouteillage de 200 km équivalents.
 
@@ -42253,8 +42274,8 @@ UCS est optimal **pour la fonction de coût qu'on lui donne**, et pour aucune au
 - Le chemin rendu par BFS change-t-il ? Pourquoi ?
 - Sur le graphe pénalisé, le chemin via Paris coûterait 1 475 km. À partir de quelle pénalité UCS cesse-t-il de passer par Paris ?
 
-**Indice** : `{a: dict(voisins) for a, voisins in graph.items()}` copie les deux niveaux du dictionnaire.",,,,,,,,045866f1f1e119d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,28ab7fcf,code,fr,1e8738680c8e4830,"# --- Exercice 5 : le chemin optimal depend de la fonction de cout ---
+**Indice** : `{a: dict(voisins) for a, voisins in graph.items()}` copie les deux niveaux du dictionnaire.",,,,,,,,a3e97fee3f6a8b47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,28ab7fcf,code,fr,de233df9d908b7d7,"# --- Exercice 4 : le chemin optimal depend de la fonction de cout ---
 
 PENALITE_PARIS = 200   # km ""equivalents"" ajoutes a chaque route qui touche Paris
 
@@ -42273,7 +42294,7 @@ def graphe_penalise(graph, ville, penalite):
 #     print(f""{nom:9s} | BFS : {' -> '.join(rb.path)} ({rb.cost} km)"")
 #     print(f""{'':9s} | UCS : {' -> '.join(ru.path)} ({ru.cost} km)"")
 
-print(""Exercice a completer"")",,,,,,,,1e8738680c8e4830,,,,,,,,,,,,,,,
+print(""Exercice a completer"")",,,,,,,,de233df9d908b7d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,4d0a04ee,markdown,fr,75090fdc555caa69,"## 9. Resume
 
 ### Concepts clés
@@ -43126,7 +43147,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-CSharp.ip
 
 // TODO etudiant
 Console.WriteLine(""Exercice a completer : grammaire etendue, evolution, comparaison OOS au champion de la demo"");",,,,,,,,83fa625261727ce4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,b8d1a001,markdown,fr,7a7e1ad7e14bed72,"### Lecture du résultat — Quatre encodages, quatre contraintes
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,b8d1a001,markdown,fr,95ebc62c23ba315b,"### Lecture du résultat — Quatre encodages, quatre contraintes
 
 Les quatre exemples illustrent la règle posée au paragraphe 2.1 : l'encodage **est** la
 décision de design. Chacun relie un type de solution à une forme de génome :
@@ -43142,11 +43163,11 @@ décision de design. Chacun relie un type de solution à une forme de génome :
 
 La permutation est le cas qui change les opérateurs : chaque ville y apparaît exactement
 une fois, donc la contrainte « une fois et une seule » est **incorporée à l'encodage**, pas
-vérifiée après coup. C'est ce qui imposera plus bas des opérateurs de croisement et de
-mutation *spécifiques* — on ne peut pas croiser deux permutations bit à bit sans dupliquer
-ou perdre une ville. Le choix d'encodage ne décrit pas seulement la solution : il prescrit
-les opérateurs qui agiront sur elle.
-",,,,,,,,7a7e1ad7e14bed72,,,,,,,,,,,,,,,
+vérifiée après coup. C'est ce qui impose des opérateurs de croisement et de mutation
+*spécifiques* (sections 2.3 et 2.4) — on ne peut pas croiser deux permutations bit à bit sans
+dupliquer ou perdre une ville. Le choix d'encodage ne décrit pas seulement la solution : il
+prescrit les opérateurs qui agiront sur elle. Cet encodage est mis en œuvre dans
+[Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb), sur le voyageur de commerce.",,,,,,,,95ebc62c23ba315b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,c28bfd23,markdown,fr,e5445d08ce13edc3,"### Cadran de régime : à budget d'évaluations égal
 
 Le tableau ci-dessus compare un hill-climber arrêté à **3 001 évaluations** à un AG qui en consomme **20 000** (pop=100 sur 200 générations). L'égalité observée sur OneMax ne mesure donc pas une capacité : elle mesure un budget plus grand. La question qui discrimine est celle-ci — **à budget d'évaluations égal, qui atteint l'optimum, et sur quel paysage ?**
@@ -57749,7 +57770,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-CSharp.ip
 - Port C# : EPIC [#4956](https://github.com/jsboige/CoursIA/issues/4956), prong A [#3801](https://github.com/jsboige/CoursIA/issues/3801).
 - Tables texte : verdict #3436 INTRINSIC.
 ",,,,,,,,f4d946f55ea179a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,48822d14,markdown,fr,29701eb681da0fb7,"***
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,48822d14,markdown,fr,68723fc2bd4874b9,"***
 
 ## 4. Les frameworks : DEAP et PyGAD
 
@@ -57760,10 +57781,9 @@ Un algorithme génétique tient en une centaine de lignes — c'est ce que const
 | **DEAP** | un registre (`Toolbox`) où chaque opérateur est enregistré sous un nom, et des boucles (`eaSimple`, `eaMuPlusLambda`) qui lisent ce registre sans rien coder en dur | la représentation, la fitness, les opérateurs, les statistiques |
 | **PyGAD** | un constructeur dont les paramètres nommés **sont** l'algorithme, et un rappel exécuté à chaque génération | tout ce que les paramètres n'expriment pas |
 
-Les deux sont installées, configurées et mesurées dans [Search-05c : bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb), sur les deux problèmes de ce carnet — OneMax en représentation binaire, Rastrigin en continu — avec ce que chacune garantit et ce qu'elle ne garantit pas : journal de statistiques et panthéon chez DEAP, rappel par génération et `best_solution()` chez PyGAD. Le mécanisme de registre que la section 13 emploie pour sa grammaire (son propre `toolbox_alpha`) est exposé au §2 de ce carnet-là.
+Les deux sont installées, configurées et mesurées dans [Search-05c : bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb), sur OneMax en représentation binaire et sur Rastrigin en continu, avec ce que chacune garantit et ce qu'elle ne garantit pas : journal de statistiques et panthéon chez DEAP, rappel par génération et `best_solution()` chez PyGAD.
 
-Ce que ce carnet garde ici même, c'est le moteur `SimpleGA` : on ne comprend pas ce qu'une bibliothèque décide avant d'avoir écrit la boucle soi-même.
-",,,,,,,,29701eb681da0fb7,,,,,,,,,,,,,,,
+Ce que ce carnet garde ici même, c'est le moteur `SimpleGA` : on ne comprend pas ce qu'une bibliothèque décide avant d'avoir écrit la boucle soi-même.",,,,,,,,68723fc2bd4874b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,f6c25748,markdown,fr,41654d8541c62215,"### Exercice 4 — Grammaire étendue
 
 La grammaire actuelle est volontairement pauvre : six primitives arithmétiques, six features. La question ouverte : **la richesse de la grammaire achète-t-elle un edge hors échantillon, ou seulement du surapprentissage ?** À vous de le mesurer — l'énoncé détaillé est dans la cellule suivante.",,,,,,,,41654d8541c62215,,,,,,,,,,,,,,,
@@ -59527,7 +59547,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipyn
 - **MuZero** : apprend les règles du jeu (model-based) ; **AlphaFold** : applications hors jeux (biologie) ; **Expert Itération** : combinaison expert/apprenti.
 - Index de la série : [Search](../README.md).
 ",,,,,,,,38eb7fd0cb951f55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,d918fc0a,markdown,fr,dfadbda20d8b0b26,"## 8. DlxLib : la bibliothèque C# de couverture exacte (~5 min)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb,d918fc0a,markdown,fr,a72fd143b07aeb7f,"## 8. DlxLib : la bibliothèque C# de couverture exacte (~5 min)
 
 La section 4 a implanté **from-scratch** l'Algorithme X avec Dancing Links. Mais le carnet affirmait d'abord que « .NET n'a pas de bibliothèque DLX dominante » — et c'est **inexact**. .NET dispose de [**DlxLib**](https://github.com/taylorjg/DlxLib) (licence **MIT**, publiée sur [NuGet](https://www.nuget.org/packages/DlxLib/)) : une bibliothèque C# qui résout les problèmes de couverture exacte en implémentant **précisément** l'Algorithme X de Knuth avec la technique Dancing Links, comme décrit dans le papier [Dancing Links](https://arxiv.org/pdf/cs/0011047v1.pdf) de Knuth.
 
@@ -68949,7 +68969,7 @@ La coupe retire des sommets ; le percement les transforme en sol. L'épaisseur m
 ## Pour aller plus loin
 
 Lire [Search-12a — Composer des regards](Search-12a-Composer-Regards-Python.ipynb) et les sources de la contribution étudiante [#25535](https://github.com/jsboige/CoursIA/pull/25535). Les exercices 1b, 2b et 3b prolongent les exemples guidés.",,,,,,,,ddd5e698da3135f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,b8bf6e4e,markdown,fr,3dd665a49c49f6e9,"### Trois ensembles de noeuds, pas deux
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,b8bf6e4e,markdown,fr,21ba6d9daee7f3e4,"### Trois ensembles de noeuds, pas deux
 
 La distinction Tree-Search / Graph-Search se precise quand on regarde ce que l'algorithme garde en memoire. Trois ensembles jouent des roles differents, et les confondre est la source d'erreur la plus frequente quand on compare deux algorithmes.
 
@@ -68960,15 +68980,7 @@ La distinction Tree-Search / Graph-Search se precise quand on regarde ce que l'a
 | **Atteints** (reached) | meilleur coût connu pour chaque etat | evite d'empiler un chemin plus cher que celui deja trouve ; indispensable a UCS |
 
 Un noeud de l'arbre de recherche n'est pas un etat : plusieurs noeuds peuvent porter le meme etat par des chemins differents, avec des coûts differents. C'est pourquoi la classe `Node` definie ci-dessous redefinit `__eq__` et `__hash__` **sur `state`** et non sur l'identite de l'objet. Un `set` de noeuds et un `set` d'etats ne disent donc pas la meme chose, et les quatre algorithmes de ce carnet testent l'appartenance sur `node.state` plutot que sur le noeud lui-meme.
-
-### Test de but : precoce ou tardif
-
-| Variante | Quand le but est teste | Correct pour |
-|---|---|---|
-| **Test precoce** | a la generation d'un noeud fils | BFS a coûts uniformes |
-| **Test tardif** | au retrait du noeud de la frontiere | DFS, UCS, IDDFS |
-
-Le test precoce n'est correct que si l'ordre d'exploration garantit deja l'optimalite au moment ou le noeud est **genere**. C'est vrai pour BFS a coûts uniformes — un but genere a la profondeur $d$ ne peut pas etre battu par un noeud de profondeur $d+1$. C'est faux pour UCS : le premier but genere n'est pas necessairement celui de coût minimal, un but concurrent peut dormir dans la frontiere avec un coût plus faible et sortir avant lui. La section 5 revient sur cet argument, et il vaut la peine de le garder en tete : passer un algorithme de test tardif a test precoce est un moyen classique de le rendre silencieusement sous-optimal, sans qu'aucun test ne rougisse.",,,,,,,,3dd665a49c49f6e9,,,,,,,,,,,,,,,
+",,,,,,,,21ba6d9daee7f3e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,446e1643,markdown,fr,0e8b257a8d6c8845,"### Pourquoi BFS n'est optimal qu'a coûts uniformes
 
 « Optimal » cache deux notions differentes : optimal **en nombre d'actions** et optimal **en coût**. BFS garantit la premiere, jamais la seconde. Choisir le chemin qui a le moins d'aretes revient a postuler que chaque arete coûte la meme chose.
@@ -68998,7 +69010,7 @@ La complexite spatiale $O(b^d)$ est le vrai plafond de BFS, et il tombe vite. To
 
 C'est la raison d'etre d'IDDFS en section 6 : obtenir l'optimalite en nombre d'actions de BFS avec la memoire lineaire de DFS. Temps et espace ne se paient pas avec la meme monnaie, et un algorithme optimal qui ne tient pas en memoire n'est pas utilisable.
 ",,,,,,,,0e8b257a8d6c8845,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,18367ba5,markdown,fr,49ef16c6fda67a67,"### Complete de DFS ? La reponse depend de trois regimes
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,18367ba5,markdown,fr,561fbbb4309aa09b,"### Complétude de DFS ? La réponse dépend de cinq régimes
 
 La ligne « completude : non » du tableau ci-dessus est vraie, mais elle recouvre cinq situations distinctes qu'il faut savoir separer, parce qu'elles n'ont pas la meme cause.
 
@@ -69012,8 +69024,8 @@ La ligne « completude : non » du tableau ci-dessus est vraie, mais elle recouv
 
 La ligne « Graph-Search, espace infini » est celle qui surprend : **l'ensemble des explores ne rend pas DFS complet**. Il elimine les cycles, il n'elimine pas les chemins infinis. C'est pourquoi un DFS sans limite de profondeur se reserve aux espaces dont on sait qu'ils sont finis — ou se remplace par une recherche a profondeur limitee, ce que fait la section 6.
 
-Une nuance de memoire, visible dans le code de ce carnet : la borne $O(bm)$ compte les entrees empilees le long d'un chemin de profondeur $m$. Le DFS implemente ici est un Graph-Search, mais il ne tient pas de `frontier_states` — contrairement a BFS — donc il peut empiler un noeud dont l'etat est deja dans la pile : la pile compte des occurrences, pas des etats distincts. C'est la variable locale `max_frontier` de BFS, de DFS et d'UCS, que `display()` affiche sous le libelle « Frontiere max », qui mesure cette taille reelle.
-",,,,,,,,49ef16c6fda67a67,,,,,,,,,,,,,,,
+Une nuance de memoire, visible dans le code de ce carnet : la borne $O(bm)$ compte les entrees empilees le long d'un chemin de profondeur $m$. Le DFS implemente ici est un Graph-Search, mais il ne tient pas de `frontier_states` — contrairement a BFS — donc il peut empiler un noeud dont l'etat est deja dans la pile : la pile compte des occurrences, pas des etats distincts. C'est la variable locale `max_frontier` de chaque algorithme (BFS, DFS, UCS), recopiee dans le champ `max_frontier_size` de `SearchResult` que `display()` affiche sous le libelle « Frontiere max », qui mesure cette taille reelle.
+",,,,,,,,561fbbb4309aa09b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,86d8cf58,markdown,fr,340941f0e33f7c67,"### Pourquoi UCS est optimal : l'invariant de la frontiere
 
 L'optimalite d'UCS ne vient pas de la structure de donnees mais d'un invariant, et c'est lui qu'il faut savoir enoncer.
@@ -69090,8 +69102,8 @@ Deux mesures l'accompagnent :
 
 **Jumeau Python.** Même démarche, autre instance : `Search-03-Informed-Python.ipynb` mesure 132 paires (12 villes, pas de Brest) avec une heuristique approchée (`lon_scale = 80.0`). Les deux graphes diffèrent par quatre arêtes, deux arêtes manquantes et quatre poids : une mesure ne vaut pas pour l'autre.
 ",,,,,,,,e865e8a402f1406f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,adm-mesure,code,fr,5553fbd9e0ad0468,"// --- Mesure : admissibilite et consistance de Haversine sur CE graphe (13 villes, 156 paires) ---
-// En lockstep avec le jumeau Python (Search-03-Informed-Python, cellules 10 et 13), sur l'instance C#.
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,adm-mesure,code,fr,d25da321bff3c2ea,"// --- Mesure : admissibilite et consistance de Haversine sur CE graphe (13 villes, 156 paires) ---
+// En lockstep avec le jumeau Python (Search-03-Informed, cellules 10 et 13), sur l'instance C#.
 //
 // Organes du carnet reutilises tels quels :
 //   franceGraph, franceCoords, Haversine (cellule 4) ; villesQG (cellule 16) ; AStar (cellule 10).
@@ -69270,7 +69282,7 @@ Console.WriteLine(""5. A* from-scratch (cellule 10) contre Dijkstra QuikGraph : 
         }
     Console.WriteLine($""   paires comparees : {admComparees} ; couts differents : {admDifferents} ; plus grand ecart {AdmF2(admPlusGrandEcart)} km"");
 }
-",,,,,,,,5553fbd9e0ad0468,,,,,,,,,,,,,,,
+",,,,,,,,d25da321bff3c2ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,adm-lecture,markdown,fr,c89cc95cae400816,"***
 ### Lecture de la mesure
 
@@ -69902,9 +69914,9 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-CSharp.ip
 Une precision qui compte pour lire la sortie de la cellule suivante : la relation $d_{start} + d_{goal} = C^*$ ne vaut que sur un sommet appartenant a un chemin optimal. Ailleurs, la somme des deux cartes majore le cout optimal. Elle exprime le prix du meilleur detour possible depuis ce sommet, pas le prix du chemin qu'on a effectivement suivi.
 
 C'est pourquoi une colonne « glouton » des sections 4 et 5 peut afficher un cout superieur a l'optimum sans que les cartes soient fausses : le guide propose un detour, il ne l'impose pas. La section 5 chiffre cet ecart sur le tableau de synthese, dont la colonne « pas » compte des aretes et non des kilometres — une distinction qui explique pourquoi les deux guides ne se classent pas de la meme facon selon la metrique retenue.",,,,,,,,8d4524b90f52981b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,05b7867b,markdown,fr,e141e56dd0d26df5,"# Search-03g · Amortir une abstraction de navigation : HPA* et champs de flux
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,05b7867b,markdown,fr,617fe1014ab4d919,"# Search-03g · Amortir une abstraction de navigation : HPA* et champs de flux
 
-Ce carnet prend la suite de [Search-03f · réparer localement sous garantie](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) et, plus haut, de [Search-03 · recherche informée et A*](Search-03-Informed.ipynb). 03f répondait à « le monde a bougé : que faut-il recalculer ? » ; ce carnet pose la question jumelle, en amont de tout changement : **une structure précalculée vaut-elle son prix, et à partir de combien de requêtes ?**
+Ce carnet prend la suite de [Search-03f · réparer localement sous garantie](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) et, plus haut, de [Search-03 · recherche informée et A*](Search-03-Informed-Python.ipynb). 03f répondait à « le monde a bougé : que faut-il recalculer ? » ; ce carnet pose la question jumelle, en amont de tout changement : **une structure précalculée vaut-elle son prix, et à partir de combien de requêtes ?**
 
 > **Amortir une abstraction de navigation** — payer une préparation une fois, puis répondre à de nombreuses requêtes pour moins cher qu'une recherche complète ; savoir **à partir de quel nombre de requêtes** la préparation est remboursée ; et ne pas confondre les régimes où elle l'est avec ceux où elle ne l'est jamais.
 
@@ -69924,13 +69936,13 @@ Les chiffres du tableau sont ceux que ce carnet mesure, et leurs bornes couvrent
 
 **Objectifs.** À la fin du carnet, vous saurez construire un graphe abstrait HPA\* (clusters, entrées, transitions) et un champ de flux ; décomposer le coût d'une structure en préparation, requête et suivi ; calculer un seuil d'amortissement et le confronter à un franchissement observé ; exhiber un régime où l'abstraction **ne** s'amortit pas ; et vérifier qu'une réparation incrémentale retrouve exactement le résultat d'un recalcul complet.
 
-**Prérequis.** [Search-03](Search-03-Informed.ipynb) (A\*, heuristique de Manhattan, optimalité) et [Search-03f](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) (réparation incrémentale). Python standard ; `numpy` et `matplotlib` uniquement pour les figures.
+**Prérequis.** [Search-03](Search-03-Informed-Python.ipynb) (A\*, heuristique de Manhattan, optimalité) et [Search-03f](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) (réparation incrémentale). Python standard ; `numpy` et `matplotlib` uniquement pour les figures.
 
 **Durée estimée** : 70 à 90 minutes.
 
 **Palier** : DEEP — la seconde moitié (seuil, non-amortissement, réparation) demande de lire les tableaux, pas seulement de les exécuter.
 
-**Navigation** : [<< Search-03f — réparer localement sous garantie](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [Index](README.md) | [retour au parent Search-03 (A\*) ↑](Search-03-Informed.ipynb)",,,,,,,,e141e56dd0d26df5,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-03f — réparer localement sous garantie](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [Index](README.md) | [retour au parent Search-03 (A\*) ↑](Search-03-Informed-Python.ipynb)",,,,,,,,617fe1014ab4d919,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,8525071b,markdown,fr,bd78bf37e093f22a,"## 1. Le terrain : trois cartes, une seule liste de requêtes
 
 Toutes les mesures se font sur des cartes 100×100, **4-connexe** (quatre voisins) et à **coût unitaire** : un pas vaut 1. C'est le cadre le plus simple où l'optimalité se démontre, et celui où HPA\* a été défini.
@@ -71399,7 +71411,7 @@ print(""  seuil infini -- la requete HPA* (2012 expansions) est devenue PLUS CHE
 print(""  A* (1133). Sur les salles alignees, taille 20 : pre 40208, q 861, seuil 111,"")
 print(""  contre 13.5 a la taille 10. Un parametre d'abstraction peut detruire"")
 print(""  l'amortissement : moins de frontieres ne rime pas avec moins de travail."")",,,,,,,,36fb721b8db54bae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,95cb272e,markdown,fr,0404897eeea94d52,"## Conclusion
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,95cb272e,markdown,fr,f555b1f6b446bcd4,"## Conclusion
 
 ### Ce qu'il faut retenir — trois coûts, deux régimes
 
@@ -71420,25 +71432,25 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-P
 - P. E. Hart, N. J. Nilsson, B. Raphael, *A Formal Basis for the Heuristic Determination of Minimum Cost Paths*, IEEE Transactions on Systems Science and Cybernetics 4(2), 1968 — A\*.
 - E. W. Dijkstra, *A Note on Two Problems in Connexion with Graphs*, Numerische Mathematik 1, 1959 — la référence de coût exact du carnet.
 
-**Position dans la série** : ce carnet est le compagnon de [Search-03f (réparer localement sous garantie)](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) — même protocole « aller → retour », appliqué aux structures précalculées. Il suppose acquis [Search-03 (recherche informée et A\*)](Search-03-Informed.ipynb) : file de priorité, heuristique admissible, garantie d'optimalité.",,,,,,,,0404897eeea94d52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,25ab33ea,markdown,fr,7af23ac6645b076e,"***
+**Position dans la série** : ce carnet est le compagnon de [Search-03f (réparer localement sous garantie)](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) — même protocole « aller → retour », appliqué aux structures précalculées. Il suppose acquis [Search-03 (recherche informée et A\*)](Search-03-Informed-Python.ipynb) : file de priorité, heuristique admissible, garantie d'optimalité.",,,,,,,,f555b1f6b446bcd4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb,25ab33ea,markdown,fr,0b367a98208ae1ce,"***
 
 ## Références et provenance
 
 Exemple issu d'un projet étudiant EPF (cours Recherche & Symbole, promotion Min1), dossier `groupe-pathfinding`, PR #10, licence MIT.
 
 - [Search-03f — réparer localement sous garantie](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) : le carnet compagnon, dont le §7 reprend le protocole « aller → retour ».
-- [Search-03 — recherche informée et A\*](Search-03-Informed.ipynb) : le carnet parent.
-- [Index de la série](README.md).",,,,,,,,7af23ac6645b076e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,034b5a94,markdown,fr,33e1919255c10a3a,"# Search-05d : TSP et solveurs exacts — l'algorithme génétique face à l'énumération (C#)
+- [Search-03 — recherche informée et A\*](Search-03-Informed-Python.ipynb) : le carnet parent.
+- [Index de la série](README.md).",,,,,,,,0b367a98208ae1ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,034b5a94,markdown,fr,3608c57df8921c62,"# Search-05d : TSP et solveurs exacts — l'algorithme génétique face à l'énumération (C#)
 
-**Navigation** : [<< Search-05c Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives.ipynb) | [↑ Série Search (C#)](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb)
+**Navigation** : [<< Search-05c Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb)
 
 **Jumeau .NET** du carnet Python [Search-05d-TSP-Solveurs-Exacts-Python](Search-05d-TSP-Solveurs-Exacts-Python.ipynb). Port from-scratch : la boucle génétique, le solveur exact et les figures sont écrits à la main en BCL .NET — là où le carnet Python confie la boucle à PyGAD, celui-ci l'écrit à la main, ce qui est déjà le propos du jumeau [Search-05](Search-05-GeneticAlgorithms-CSharp.ipynb). Une seule section charge une bibliothèque : la comparaison finale avec `GeneticSharp` (paquet NuGet), et elle le déclare dans sa cellule. Les figures sont des SVG inline (`image/svg+xml`), le noyau .NET Interactive n'ayant pas de bibliothèque de tracé.
 
-[Search-05](Search-05-GeneticAlgorithms.ipynb) construit un algorithme génétique à la main sur des individus binaires. Ce carnet change deux choses à la fois : le **problème** — le voyageur de commerce, où une solution est un ordre de visite, non un vecteur de bits — et la **question posée à l'algorithme**. Il ne s'agit plus de savoir s'il converge, mais **à quel prix, et contre quoi**. Un solveur exact énumère tous les circuits et garantit le meilleur ; l'algorithme génétique n'énumère rien et ne garantit rien. Le carnet mesure les deux sur les mêmes instances.
+[Search-05](Search-05-GeneticAlgorithms-Python.ipynb) construit un algorithme génétique à la main sur des individus binaires. Ce carnet change deux choses à la fois : le **problème** — le voyageur de commerce, où une solution est un ordre de visite, non un vecteur de bits — et la **question posée à l'algorithme**. Il ne s'agit plus de savoir s'il converge, mais **à quel prix, et contre quoi**. Un solveur exact énumère tous les circuits et garantit le meilleur ; l'algorithme génétique n'énumère rien et ne garantit rien. Le carnet mesure les deux sur les mêmes instances.
 
-**Prérequis** : lire [Search-05](Search-05-GeneticAlgorithms.ipynb) d'abord (sélection, croisement, mutation). Le carnet Python de cette paire s'appuie sur PyGAD, présenté dans [Search-05c](Search-05c-Bibliotheques-Evolutives.ipynb) ; la version C# n'en dépend pas. **Durée** : une demi-heure.
+**Prérequis** : lire [Search-05](Search-05-GeneticAlgorithms-Python.ipynb) d'abord (sélection, croisement, mutation). Le carnet Python de cette paire s'appuie sur PyGAD, présenté dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) ; la version C# n'en dépend pas. **Durée** : une demi-heure.
 
 ## Objectifs d'apprentissage
 
@@ -71446,7 +71458,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp
 
 1. **Encoder** une solution soumise à une contrainte d'unicité (une permutation) et choisir des opérateurs qui la respectent : croisement PMX, mutation par échange.
 2. **Lire** la courbe de convergence d'un algorithme génétique sur un problème combinatoire : ce que dit le plateau, et ce qu'il ne dit pas.
-3. **Comparer**, sur les mêmes instances, une heuristique à budget borné et un solveur exact à coût factoriel — et dire laquelle choisir et pourquoi.",,,,,,,,33e1919255c10a3a,,,,,,,,,,,,,,,
+3. **Comparer**, sur les mêmes instances, une heuristique à budget borné et un solveur exact à coût factoriel — et dire laquelle choisir et pourquoi.",,,,,,,,3608c57df8921c62,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,a4a682ad,markdown,fr,406086f187493d54,"## 1. Mise en place
 
 L'algorithme génétique, le solveur exact et les figures de ce carnet n'utilisent que la bibliothèque standard .NET (`System.*`) et l'API de formatage du noyau pour les SVG. Une seule section — la comparaison finale avec `GeneticSharp` — charge un paquet NuGet, et elle le dit à sa première ligne. L'environnement est vérifié ici, avant le premier calcul.",,,,,,,,406086f187493d54,,,,,,,,,,,,,,,
@@ -72661,9 +72673,9 @@ Trois phrases à savoir reformuler :
 1. La validité d'une solution peut venir de sa représentation plutôt que d'une vérification : c'est ce que change l'encodage par permutation.
 2. Une courbe de convergence qui se fige dit que la population n'a plus rien trouvé de meilleur, pas que l'optimum est atteint.
 3. Une métaheuristique échange une garantie contre un coût qui ne dépend pas de la taille de l'espace de recherche.",,,,,,,,4453e0b9a3778692,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,178f1082,markdown,fr,0e55c9bf50c627b9,"***
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,178f1082,markdown,fr,923f6b4c6522470b,"***
 
-**Navigation** : [<< Search-05c Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives.ipynb) | [↑ Série Search (C#)](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) · [Jumeau Python](Search-05d-TSP-Solveurs-Exacts-Python.ipynb)",,,,,,,,0e55c9bf50c627b9,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-05c Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) · [Jumeau Python](Search-05d-TSP-Solveurs-Exacts-Python.ipynb)",,,,,,,,923f6b4c6522470b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-nav-header,markdown,fr,ebedd5f30ea1f7e3,"# Search-05e : Pont finance et bras LLM en C#
 
 **Navigation** : [<< Search-05 (Algorithmes génétiques C#)](Search-05-GeneticAlgorithms-CSharp.ipynb) · [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md)
@@ -74036,11 +74048,11 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 
 **Navigation** : [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md)
 ",,,,,,,,7e8c091d206dc02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,02858f58b2d7339d,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,6ae5df5563cfd740,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
 
 **Navigation** : [<< Search-05d TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | [Index](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb)
 
-[Search-05](Search-05-GeneticAlgorithms.ipynb) a fait évoluer des populations sur des problèmes abstraits : compter les uns d'une chaîne, raccourcir un tour, sortir d'une fonction de Rastrigin. Ici, le même algorithme génétique reçoit un problème qui a un client : une **expression alpha** — une formule sur six facteurs de marché — commande un portefeuille dollar-neutre, et sa fitness est le Sharpe net de frais qu'elle rapporte. Le verdict ne se lit pas sur le score d'entraînement : il se mesure hors échantillon, contre le momentum, avec la doctrine du dépôt — walk-forward en plis, plusieurs graines, et edge à 2σ **et** test de Diebold-Mariano.
+[Search-05](Search-05-GeneticAlgorithms-Python.ipynb) a fait évoluer des populations sur des problèmes abstraits : compter les uns d'une chaîne, raccourcir un tour, sortir d'une fonction de Rastrigin. Ici, le même algorithme génétique reçoit un problème qui a un client : une **expression alpha** — une formule sur six facteurs de marché — commande un portefeuille dollar-neutre, et sa fitness est le Sharpe net de frais qu'elle rapporte. Le verdict ne se lit pas sur le score d'entraînement : il se mesure hors échantillon, contre le momentum, avec la doctrine du dépôt — walk-forward en plis, plusieurs graines, et edge à 2σ **et** test de Diebold-Mariano.
 
 Une fois ce pont construit, un second bras entre dans la boucle : au lieu de muter un arbre, un grand modèle de langage **propose** une expression. Le bras LLM et l'algorithme génétique sont alors comparés à budget d'évaluations égal — et le budget, lui, se compte au compteur, pas sur le papier.
 
@@ -74055,7 +74067,7 @@ Une fois ce pont construit, un second bras entre dans la boucle : au lieu de mut
 
 ### Prérequis
 
-- [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms.ipynb) (sélection, crossover, mutation, le vocabulaire `deap`).
+- [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) (sélection, crossover, mutation, le vocabulaire `deap`).
 - Python 3.10+, numpy, pandas, matplotlib ; `deap` est installé par la cellule de mise en place si besoin. Aucun GPU.
 - Les notions de Sharpe, de poids long/short et de frais de transaction sont introduites au fil du carnet.
 
@@ -74063,7 +74075,7 @@ Une fois ce pont construit, un second bras entre dans la boucle : au lieu de mut
 
 **Version C#** : [Pont finance et bras LLM en C#](Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) — même pont, même comparaison, grille complète pour le bras LLM.
 
-*Provenance* : pont finance issues [#23998](https://github.com/jsboige/CoursIA/issues/23998) et [#24004](https://github.com/jsboige/CoursIA/issues/24004) ; bras LLM [#25365](https://github.com/jsboige/CoursIA/issues/25365) et [#25696](https://github.com/jsboige/CoursIA/issues/25696) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).",,,,,,,,02858f58b2d7339d,,,,,,,,,,,,,,,
+*Provenance* : pont finance issues [#23998](https://github.com/jsboige/CoursIA/issues/23998) et [#24004](https://github.com/jsboige/CoursIA/issues/24004) ; bras LLM [#25365](https://github.com/jsboige/CoursIA/issues/25365) et [#25696](https://github.com/jsboige/CoursIA/issues/25696) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).",,,,,,,,6ae5df5563cfd740,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-mise-en-place,markdown,fr,3de0ae0511a9ef4e,"## 1. Mise en place
 
 Tout tourne sur CPU. Les données sont gelées dans le dépôt (`data/equity_panel_daily.csv`, lu relativement au répertoire de ce carnet) : l'évolution ne touche jamais le réseau, et chaque graine rejoue le même résultat sur un même environnement. Seule la dernière partie appelle un service d'inférence — et relit d'abord un cache hors dépôt.
@@ -74096,9 +74108,9 @@ np.random.seed(SEED)
 
 print(""numpy %s, pandas %s, deap %s, graine %d""
       % (np.__version__, pd.__version__, importlib.metadata.version(""deap""), SEED))",,,,,,,,2dc39019dec5e1c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,f2402830,markdown,fr,b7a35febf88d3ad0,"## 2. Pont finance : évolution d'expressions alpha
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,f2402830,markdown,fr,3b07a6cd3574ed6d,"## 2. Pont finance : évolution d'expressions alpha
 
-Dans [Search-05](Search-05-GeneticAlgorithms.ipynb), les algorithmes génétiques ont optimisé des problèmes **abstraits** — OneMax, le TSP, Rastrigin, le piège déceptif. L'EPIC [#19306](https://github.com/jsboige/CoursIA/issues/19306) a mesuré un angle mort du dépôt : ses projets de trading minent leurs alphas **à la main**, et les organes d'évolution du dépôt — `deap` ([Search-05](Search-05-GeneticAlgorithms.ipynb), section 4) et MetaGeneticSharp (.NET) — n'ont **jamais été appliqués à la finance** (« alpha mining » : 0 occurrence en prose sur `main`). Cette section est ce pont : **l'évolution d'expressions alpha**, faite ici avec la programmation génétique de `deap`.
+Dans [Search-05](Search-05-GeneticAlgorithms-Python.ipynb), les algorithmes génétiques ont optimisé des problèmes **abstraits** — OneMax, le TSP, Rastrigin, le piège déceptif. L'EPIC [#19306](https://github.com/jsboige/CoursIA/issues/19306) a mesuré un angle mort du dépôt : ses projets de trading minent leurs alphas **à la main**, et les organes d'évolution du dépôt — `deap` ([Search-05](Search-05-GeneticAlgorithms-Python.ipynb), section 4) et MetaGeneticSharp (.NET) — n'ont **jamais été appliqués à la finance** (« alpha mining » : 0 occurrence en prose sur `main`). Cette section est ce pont : **l'évolution d'expressions alpha**, faite ici avec la programmation génétique de `deap`.
 
 Le principe d'un **alpha évolutionnaire** :
 
@@ -74109,7 +74121,7 @@ Le principe d'un **alpha évolutionnaire** :
 
 La partie délicate n'est pas l'évolution, c'est le **verdict**. Une expression « qui marche » sur ses propres données d'entraînement ne prouve rien : 60 individus × 25 générations explorent des milliers de formules, et la meilleure d'entre elles est mécaniquement chanceuse. Le verdict suit donc la doctrine du dépôt (règle §C des reviews) : **walk-forward 5 plis** (évoluer sur le passé, trader le pli suivant), **≥ 4 graines** (0, 1, 7, 42, 99), edge **≥ 2σ inter-graines** ET test de **Diebold-Mariano** $p < 0{,}05$, **frais de transaction** 5 bps par côté, comparé à des **facteurs fixes** (momentum 12-1, vol-inverse) passés dans le même moteur. Trois verdicts possibles, jamais « promising » : `BEATS`, `NO BEATS`, `INCONCLUSIVE`.
 
-**Données** : le panier est **gelé dans le dépôt** (`data/equity_panel_daily.csv` — 8 titres liquides hors FAANG/Mag7, règle §C.5 : pas de Mag7 en entraînement, cours quotidiens ajustés 2016→2026). L'évolution relit le CSV sans toucher au réseau : à environnement identique (mêmes versions des bibliothèques, même graine), chaque run de cette section rend le même résultat — le téléchargement d'origine (yfinance) n'a servi qu'une fois, à figer la photographie.",,,,,,,,b7a35febf88d3ad0,,,,,,,,,,,,,,,
+**Données** : le panier est **gelé dans le dépôt** (`data/equity_panel_daily.csv` — 8 titres liquides hors FAANG/Mag7, règle §C.5 : pas de Mag7 en entraînement, cours quotidiens ajustés 2016→2026). L'évolution relit le CSV sans toucher au réseau : à environnement identique (mêmes versions des bibliothèques, même graine), chaque run de cette section rend le même résultat — le téléchargement d'origine (yfinance) n'a servi qu'une fois, à figer la photographie.",,,,,,,,3b07a6cd3574ed6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,be631212,code,fr,6f1257afc85bc7c9,"# --- Section 2 : panier gele, features et moteur de portefeuille ---
 import os
 import numpy as np
@@ -75058,10 +75070,10 @@ for name, series in baseline_pnl.items():
           % (name, sharpe_annualized(pnl_fixed), edge_llm, edge_ga))
 
 print(""\nVERDICT (LLM contre AG, budget d'evaluations egal) : %s"" % verdict)",,,,,,,,fc04bc2257370291,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4f14c41f,markdown,fr,464f37e78c2733a1,"### Lecture du verdict
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4f14c41f,markdown,fr,0d2efd35a67ae11a,"### Lecture du verdict
 
 
-**Sortie obtenue, et son statut.** Toutes les sorties de ce carnet viennent d'une seule exécution complète, le 16/12/2026, sur le noyau `search05-py313` (numpy 2.4.6, pandas 3.0.5, deap 1.4.4). Le bras LLM y est rejoué depuis le jeu figé de [#29577](https://github.com/jsboige/CoursIA/pull/29577) (empreinte sha256 `203126e9…ff012`) : 265 réponses relues du jeu, 5 du cache du siège, aucune au service — ces cinq réponses ont été demandées une fois au service le même jour, pour le seul bras que l'égalité d'arrondi décrite en section 3 sépare du jeu. Le capstone [Search-05](Search-05-GeneticAlgorithms.ipynb) jouait la même grille depuis ce jeu avant d'être recentré sur l'AG seul ([#31822](https://github.com/jsboige/CoursIA/pull/31822)), et ses sorties d'alors servent de témoin : les six champions AG et leurs Sharpe sont identiques, et les champions LLM aussi, sauf celui du premier bras (Sharpe LLM −0,670 ici, −0,930 au capstone). Tout l'écart entre les deux verdicts vient de ce bras : la graine 42 rend les mêmes chiffres, la graine 0 passe d'un edge de −0,54 à −0,07 bps/jour, et l'edge moyen de −2,16 bps/jour (erreur standard 1,62) à −1,93 bps/jour (erreur standard 1,85). La section 3 porte la garde sur coupes constantes que la section 2 pose (`zscore_cross_section` : coupe constante ⇒ score nul) : sur cette grille, les champions AG sont de vraies expressions, et le côté AG de la comparaison n'est pas le panier équipondéré.
+**Sortie obtenue, et son statut.** Toutes les sorties de ce carnet viennent d'une seule exécution complète, le 16/12/2026, sur le noyau `search05-py313` (numpy 2.4.6, pandas 3.0.5, deap 1.4.4). Le bras LLM y est rejoué depuis le jeu figé de [#29577](https://github.com/jsboige/CoursIA/pull/29577) (empreinte sha256 `203126e9…ff012`) : 265 réponses relues du jeu, 5 du cache du siège, aucune au service — ces cinq réponses ont été demandées une fois au service le même jour, pour le seul bras que l'égalité d'arrondi décrite en section 3 sépare du jeu. Le capstone [Search-05](Search-05-GeneticAlgorithms-Python.ipynb) jouait la même grille depuis ce jeu avant d'être recentré sur l'AG seul ([#31822](https://github.com/jsboige/CoursIA/pull/31822)), et ses sorties d'alors servent de témoin : les six champions AG et leurs Sharpe sont identiques, et les champions LLM aussi, sauf celui du premier bras (Sharpe LLM −0,670 ici, −0,930 au capstone). Tout l'écart entre les deux verdicts vient de ce bras : la graine 42 rend les mêmes chiffres, la graine 0 passe d'un edge de −0,54 à −0,07 bps/jour, et l'edge moyen de −2,16 bps/jour (erreur standard 1,62) à −1,93 bps/jour (erreur standard 1,85). La section 3 porte la garde sur coupes constantes que la section 2 pose (`zscore_cross_section` : coupe constante ⇒ score nul) : sur cette grille, les champions AG sont de vraies expressions, et le côté AG de la comparaison n'est pas le panier équipondéré.
 
 **Deux prédicats, une même règle.** La garde sur coupes constantes ne se déclenche pas du même côté dans les deux carnets : ici, une coupe n'est mise à zéro que si son maximum et son minimum sont **exactement égaux**, alors que le jumeau C# aplatit toute coupe dont l'écart-type est inférieur à `1e-9`, dans la perte de précision comme dans le moteur de poids. Une coupe presque plate mais pas exactement conserve donc ses valeurs côté Python et se fait aplatir côté C# : les deux prédicats sont déclarés dans les `known_differences` de la paire. Les valeurs chiffrées qui suivent sont celles de l'exécution affichée : sur un même poste, tant que les réponses viennent du jeu figé et du cache du siège, une ré-exécution les rend à l'identique ; la lecture des chiffres se fait dans la sortie des cellules.
 
@@ -75069,7 +75081,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Pyth
 
 **Ce que ce verdict ne dit pas.** `INCONCLUSIVE` n'est pas « égalité ». L'écart moyen reste négatif, et le Sharpe hors échantillon moyen du bras LLM est nettement inférieur à celui de l'AG : la lecture honnête est « aucun écart n'est établi », pas « les deux bras se valent ». La grille est par ailleurs courte — trois plis × deux graines — : l'estimateur inter-graines repose donc sur deux graines, en deçà des quatre que la doctrine exige pour la jambe 2σ. Une grille plus large pourrait déplacer ce verdict, dans un sens comme dans l'autre.
 
-**Rapporté aux références fixes.** Sur la même fenêtre hors échantillon, le **panier équipondéré reste devant les deux bras** : ne rien sélectionner demeure une référence que ni l'AG ni le LLM ne battent. Les écarts des trois facteurs fixes et des deux bras sont dans la sortie de la cellule de verdict, et le biais signé reste nul des deux côtés : l'écart éventuel ne vient donc pas d'une position directionnelle.",,,,,,,,464f37e78c2733a1,,,,,,,,,,,,,,,
+**Rapporté aux références fixes.** Sur la même fenêtre hors échantillon, le **panier équipondéré reste devant les deux bras** : ne rien sélectionner demeure une référence que ni l'AG ni le LLM ne battent. Les écarts des trois facteurs fixes et des deux bras sont dans la sortie de la cellule de verdict, et le biais signé reste nul des deux côtés : l'écart éventuel ne vient donc pas d'une position directionnelle.",,,,,,,,0d2efd35a67ae11a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-conclusion,markdown,fr,6ebb4d3b3fdd3236,"## 4. Conclusion
 
 Les affirmations de ce carnet confrontées à ses mesures :
@@ -75087,7 +75099,7 @@ Trois idées à retenir :
 1. **Un score d'entraînement n'est pas une preuve.** La meilleure expression en échantillon est mécaniquement chanceuse : seuls le walk-forward et la conjonction edge ≥ 2σ et Diebold-Mariano séparent un facteur d'un artefact de sélection.
 2. **Les deux jambes du verdict disent des choses différentes.** Contre le momentum, l'edge est négatif (−0,92 bps/jour) et le Diebold-Mariano médian vaut 0,736 : aucun écart n'est établi, ni dans un sens ni dans l'autre. Contre l'AG, l'écart moyen reste lui aussi négatif, mais il ne franchit ni le seuil de 2σ ni la p-valeur de 0,05 : là encore aucun écart n'est établi — et, sur deux graines, rien n'est non plus infirmé. Les valeurs sont dans la sortie de la cellule de verdict. Aucun des deux nombres ne suffit seul.
 3. **Le budget se mesure.** Ce n'est pas `population × générations` : c'est le nombre d'appels à la fitness réellement consommés, relevé par un compteur que les deux bras traversent sur la grille exécutée, le compte exact dans la sortie de la cellule de verdict.",,,,,,,,6ebb4d3b3fdd3236,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-final,markdown,fr,bc42dad22c1245ba,"## À retenir
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-final,markdown,fr,18e7d6e2041c1c17,"## À retenir
 
 - **Un score d'entraînement n'est pas une preuve.** Le champion de la démo atteint une fitness de 0,906 sur la fenêtre d'entraînement, et ne garde que 0,347 de Sharpe sur les deux ans réservés — un nombre d'entraînement qui ne dit rien du hors-échantillon, où la sélection rejoue tout.
 - **L'edge 2σ ne suffit pas.** Contre le momentum 12-1, l'edge hors échantillon vaut −0,92 bps/jour : en valeur absolue, la jambe 2σ est franchie (seuil ±0,86), mais dans le sens défavorable, et une seule graine sur cinq est positive ; le Diebold-Mariano médian de 0,736 tranche : `INCONCLUSIVE`.
@@ -75127,12 +75139,12 @@ Parce qu'il est long-only : il détient les huit titres et perçoit la prime de 
 
 ## Pour aller plus loin
 
-- **D'où viennent les pièces** : [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms.ipynb) (l'AG `deap` sur OneMax, le TSP, Rastrigin) ; [Search-05b — Natural Evolution Strategies](Search-05b-NaturalEvolutionStrategies.ipynb) (faire évoluer une distribution au lieu d'une population).
+- **D'où viennent les pièces** : [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) (l'AG `deap` sur OneMax, le TSP, Rastrigin) ; [Search-05b — Natural Evolution Strategies](Search-05b-NaturalEvolutionStrategies-Python.ipynb) (faire évoluer une distribution au lieu d'une population).
 - **La doctrine de verdict** : `.claude/rules/pr-review-discipline.md` §C — walk-forward, graines, conjonction edge 2σ et Diebold-Mariano, rapport de biais.
 - **Version C#** : [Pont finance et bras LLM en C#](Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) — même pont, exécuté sur une grille complète de cinq plis × cinq graines, verdict `INCONCLUSIVE`.
 
-**Navigation** : [<< Search-05d TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | [Index](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb)",,,,,,,,bc42dad22c1245ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,368685ae,markdown,fr,479e7ec23dd9b297,"### Visualisation : Tree-Search construit un arbre, Graph-Search parcourt un graphe
+**Navigation** : [<< Search-05d TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | [Index](../README.md) | [CSP-1 Fundamentals >>](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb)",,,,,,,,18e7d6e2041c1c17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,368685ae,markdown,fr,479e7ec23dd9b297,"### Visualisation : Tree-Search construit un arbre, Graph-Search parcourt un graphe
 
 Le plus court moyen de **voir** la différence entre les deux variantes est de les arrêter au même endroit et de regarder ce qu'elles gardent en mémoire. Prenons un problème minuscule : cinq états, `S` au départ et `D` au but, avec un cycle `A → S` et deux chemins menant tous deux à `C`, par `A` et par `B`.
 
@@ -75145,7 +75157,7 @@ Les couleurs sont celles de la carte des villes, que le carnet reprend chaque fo
 - **gris** : états **non atteints**, pas encore générés ;
 - **contour vert** : états **atteints** au moins une fois, c'est-à-dire explorés **ou** en frontière.
 ",,,,,,,,479e7ec23dd9b297,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,afa949d9,code,fr,02b359e6f5ad3b3c,"# --- Visualisation d'entrée : Tree-Search construit un arbre, Graph-Search parcourt un graphe ---
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,afa949d9,code,fr,02b359e6f5ad3b3c,"# --- Visualisation d'entrée : Tree-Search construit un arbre, Graph-Search parcourt un graphe ---
 
 # Petit graphe d'états, même forme que france_graph plus bas : {etat: {successeur: cout}}.
 # S est l'état initial, D le but. Le graphe comporte un cycle (A -> S) et deux chemins vers C.
@@ -75395,7 +75407,7 @@ for nom, fr, gen in (('Tree-Search ', fr_a, gen_a), ('Graph-Search', fr_g, gen_g
     print(f""{nom} | {len(gen)} noeuds générés pour ""
           f""{len({etat for etat, _ in gen})} états distincts | ""
           f""frontière : {len(fr)} noeud(s)"")",,,,,,,,02b359e6f5ad3b3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,0aef733f,markdown,fr,916fbe9e42746453,"### Interprétation - Un arbre d'occurrences ou un graphe d'états
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,0aef733f,markdown,fr,916fbe9e42746453,"### Interprétation - Un arbre d'occurrences ou un graphe d'états
 
 Les deux panneaux partent du même problème et du même ordre de développement (`S`, `A`, `B`). Une seule chose change : le test « cet état est-il déjà atteint ? », que Tree-Search ne fait pas.
 
@@ -75412,7 +75424,7 @@ Les deux panneaux partent du même problème et du même ordre de développement
 
 Le contour vert n'est pas un quatrième état : il entoure tous les noeuds bleus et jaunes, donc **atteints = explorés ∪ frontière**. C'est précisément l'ensemble que Tree-Search ne consulte jamais — et la raison pour laquelle il régénère `S` et `C`.
 ",,,,,,,,916fbe9e42746453,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,test-de-but-32488,markdown,fr,4941180d4d25bdc0,"### Test de but : precoce ou tardif
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,test-de-but-32488,markdown,fr,4941180d4d25bdc0,"### Test de but : precoce ou tardif
 
 | Variante | Quand le but est teste | Correct pour |
 |---|---|---|
@@ -75420,7 +75432,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,test-de-bu
 | **Test tardif** | au retrait du noeud de la frontiere | DFS, UCS, IDDFS |
 
 Le test precoce n'est correct que si l'ordre d'exploration garantit deja l'optimalite au moment ou le noeud est **genere**. C'est vrai pour BFS a coûts uniformes — un but genere a la profondeur $d$ ne peut pas etre battu par un noeud de profondeur $d+1$. C'est faux pour UCS : le premier but genere n'est pas necessairement celui de coût minimal, un but concurrent peut dormir dans la frontiere avec un coût plus faible et sortir avant lui. La section 5 (UCS) en donne l'illustration, et ce point vaut la peine d'être gardé en tete : passer un algorithme de test tardif a test precoce est un moyen classique de le rendre silencieusement sous-optimal, sans qu'aucun test ne rougisse.",,,,,,,,4941180d4d25bdc0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,refs-section-32488,markdown,fr,ed2cf42ad25418a7,"## Références
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb,refs-section-32488,markdown,fr,ed2cf42ad25418a7,"## Références
 
 - Moore, E. F. (1959). *The shortest path through a maze.* Proc. Int. Symp. Switching Theory. — BFS : parcours en largeur optimal en nombre d'arêtes sur graphe non pondéré.
 - Tarjan, R. (1972). *Depth-first search and linear graph algorithms.* SIAM Journal on Computing 1(2):146-160. — DFS : parcours en profondeur, structure linéaire en temps.
@@ -75428,7 +75440,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb,refs-secti
 - Korf, R. E. (1985). *Depth-first iterative-deepening: an optimal admissible tree search.* Artificial Intelligence 27(1):97-109. — IDDFS : combine la complexité mémoire de DFS avec l'optimalité de BFS.
 - Russell, S. & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* (4th ed.). Pearson. — cadre des quatre algorithmes de recherche non informée.
 ",,,,,,,,ed2cf42ad25418a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb,ex1-intro-pop-size,markdown,fr,27d9952df520b622,"### Exercice 1 : effet de la taille de population
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,ex1-intro-pop-size,markdown,fr,27d9952df520b622,"### Exercice 1 : effet de la taille de population
 
 Sur le piège déceptif, l'algorithme génétique ne s'échappe que si sa population contient assez de blocs tout-1 pour que le croisement les réunisse. La taille de population règle ce stock.
 
@@ -75445,7 +75457,7 @@ Mesurer ce que chaque taille de population achète, sur le piège déceptif (`L=
 - `ga_binary(trap, L, pop_size=..., n_gen=200)` est définie dans la section 3b ; elle rend `(best_ind, best_fit, evals, history_best)` et s'arrête dès que l'optimum est atteint.
 - Réinitialisez `random.seed(...)` et `np.random.seed(...)` avant **chaque** run, pour que deux tailles se comparent sur les mêmes tirages.
 - Le nombre de générations exécutées se lit dans `history_best`.",,,,,,,,27d9952df520b622,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb,ex2-intro-selection,markdown,fr,6e294f496f170d33,"### Exercice 2 : tournoi contre roulette, à budget d'évaluations égal
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,ex2-intro-selection,markdown,fr,6e294f496f170d33,"### Exercice 2 : tournoi contre roulette, à budget d'évaluations égal
 
 Le cadran de régime a fait tourner l'algorithme génétique avec une **sélection par tournoi** (`k=3`). La section 2.2 en a défini deux autres, la **roulette** et le **rang**, sans les départager. Sur le piège déceptif, la sélection décide quels blocs tout-1 ont le droit de se croiser : c'est donc un levier plausible, et il se mesure au même endroit que le cadran — à budget d'évaluations égal.
 
@@ -75463,7 +75475,7 @@ Le cadran de régime a fait tourner l'algorithme génétique avec une **sélecti
 - Les signatures diffèrent : `tournament_selection(population, fitnesses, n_select, tournament_size)`, contre `roulette_wheel_selection(population, fitnesses, n_select)` et `rank_selection(population, fitnesses, n_select)`.
 - Le tournoi tire avec `random`, la roulette et le rang avec `numpy` : une graine ne reprend sa valeur que si **les deux** générateurs sont réinitialisés avant chaque run.
 - `classement` est le modèle à suivre pour que la mesure ne déplace pas les tirages des sections suivantes.",,,,,,,,6e294f496f170d33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb,86071c0e,code,fr,5682a2045fa93124,"# Exercice 2 : tournoi contre roulette, a budget d'evaluations egal
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb,86071c0e,code,fr,5682a2045fa93124,"# Exercice 2 : tournoi contre roulette, a budget d'evaluations egal
 # Enonce dans la cellule markdown precedente.
 
 def ga_binary_budget_sel(fitness_func, L, eval_budget, selection_method=""tournament"",
