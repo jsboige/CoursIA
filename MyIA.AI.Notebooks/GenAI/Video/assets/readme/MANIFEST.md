@@ -125,10 +125,10 @@ Investigation historique `nbformat` : les indices et empreintes ci-dessous corre
 | `video-creative-style.png` | MISMATCH (faux sens) | REFONTE alt-text (comparatif multi-styles, pas image de référence unique) |
 | `video-sora-cost.png` | MISMATCH sous-spécifique | ENRICHI alt-text (2 panneaux coût + qualité) |
 
-**Bilan** : 0/6 ACCURATE mature + 6/6 corrections réelles (3 refontes + 3 enrichissements). **0 figure DROP** — les 6 fichiers restent sur disque.
+**Bilan** : 0/6 ACCURATE mature + 6/6 corrections réelles (3 refontes + 3 enrichissements). **0 figure DROP** — tous les fichiers restent sur disque.
 
 **Conformité règles** :
-- §A single-subject : 1 dossier, 2 fichiers (`README.md` + `MANIFEST.md`), 1 sujet.
+- §A single-subject : 1 dossier, les fichiers (`README.md` + `MANIFEST.md`), 1 sujet.
 - R1 catalog-pr-hygiene : catalogue byte-identique à main (aucun `CATALOG-STATUS` ni `COURSE_CATALOG.*` touché).
 - L268 LF-only : 0 retour chariot (`\r`) dans le diff.
 - L143 secrets-hygiene : 0 secret inline dans le diff.
