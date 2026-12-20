@@ -1,112 +1,58 @@
-# Module 05 - Multi-tenant, API Testing & CI/CD
+# Playwright 05 — Que partagent réellement deux instances ?
 
-> **Format** : deux artefacts. Le fichier TypeScript `05-api-multi-tenant.spec.ts` (tests commentés) est le **moteur de test** ; le notebook `05-Multi-Tenant-CI-QA-OWUI.ipynb` (section ci-dessous) en est la **couche pédagogique**. Ouvrez le `.spec.ts` dans VS Code. Ce module utilise l'API REST (pas le navigateur) pour la plupart des tests. Configurez `OWUI_TENANT2_*` dans `.env` pour activer les tests multi-tenant.
+[← 04 — Documents et outils](../04-rag-tools-avances/README.md) · [↑ Playwright et Open WebUI](../README.md) · [06 — Mémoire et dossiers →](../06-nouveautes-v0.10/README.md)
 
-## Objectifs pédagogiques
+Une classe dispose des modèles A et B. Une autre voit B et C. Les deux listes ont la même longueur, elles contiennent chacune un modèle en commun et pourtant un élève de la première classe ne peut pas reproduire tous les exercices de la seconde.
 
-À la fin de ce module, vous serez capable de :
+Ce dernier module du [parcours principal](../00-Parcours-QA-OWUI.ipynb) apprend à rendre cette différence mesurable. Vous passez de l'écran à l'API pour comparer les ressources de deux espaces de travail, appelés ici *tenants*. La première décision consiste à dire quelles ressources devraient être communes et lesquelles devraient rester propres à chaque espace.
 
-- Tester des APIs REST directement avec Playwright (sans navigateur)
-- Comprendre l'architecture multi-tenant d'Open WebUI
-- Vérifier l'isolation des données entre tenants
-- Valider le partage de ressources (KBs, modèles) entre instances
-- Intégrer les tests Playwright dans un pipeline CI/CD
+## Comment lire ce README — Découverte
 
-## Durée estimée
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Résolvez d'abord le cas A, B, C sur papier. Pour comprendre un rapport, suivez [les conditions de réussite](#une-liste-non-vide). Pour préparer une campagne régulière, décidez quelles absences de résultat doivent être signalées.
 
-**3 à 4 heures**
+## Parcours principal — Licence
 
-## Contenu du module
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 05 | [Comparer des instances par API et préparer l'intégration continue](05-Multi-Tenant-CI-QA-OWUI.ipynb) | Choisir entre l'API et le navigateur, comparer des ensembles et préciser la portée d'un bilan de tests. | Après les premiers scénarios Playwright | [Lire une assertion](#une-liste-non-vide) |
 
-### Partie théorique
+Le navigateur répond à la question « le bloc de code est-il lisible dans le chat ? ». L'API convient mieux pour obtenir les identifiants des modèles disponibles. Playwright fournit les deux moyens d'observation dans le même projet.
 
-**Tests API vs Tests UI :**
-Playwright n'est pas limité aux interactions navigateur.
-Sa classe `APIRequestContext` permet de faire des requêtes HTTP directes.
+## Approfondissements — Licence avancée
 
-```typescript
-// Test UI (lent, mais teste l'expérience utilisateur)
-await page.goto('/admin');
-await expect(page.getByText('Users')).toBeVisible();
+### Une liste non vide
 
-// Test API (rapide, teste les données et la logique métier)
-const response = await request.get('/api/v1/users');
-const users = await response.json();
-expect(users.length).toBeGreaterThan(0);
+La première partie du [fichier TypeScript](05-api-multi-tenant.spec.ts) ouvre une session par API pour le groupe de tests. Le contrôle initial examine la forme du jeton reçu. Le suivant demande au moins un modèle et vérifie les identifiants. Les inventaires de bases de connaissances et de fonctions peuvent être marqués `skipped` si leur lecture échoue.
+
+La deuxième partie compare deux instances. Les assertions sur les listes vérifient que chacune contient des éléments. Les deux classes de l'ouverture satisferaient cette condition. Pour répondre à la question de l'élève, cherchez plutôt les éléments de la première liste absents de la seconde.
+
+```python
+classe_1 = {"A", "B"}
+classe_2 = {"B", "C"}
+print(sorted(classe_1 - classe_2))
+print(sorted(classe_2 - classe_1))
 ```
 
-**Quand utiliser l'API vs le navigateur :**
+Le premier calcul donne `['A']` et le second `['C']`. Reprenez cet exemple dans l'exercice Python sur les modèles. Pour les données privées, la question est différente. Dans le dernier scénario, le résultat du contrôle d'accès entre instances est consigné dans le journal. Ce résultat ne commande pas le verdict du test. Un rapport vert ne suffit donc pas à établir l'isolation.
 
-| Scénario | Approche |
-|----------|----------|
-| Vérifier un rendu visuel | Navigateur (page) |
-| Comparer des données entre instances | API (request) |
-| Tester l'authentification | Les deux |
-| Vérifier la performance | API + metrics |
+## Installation et intégration continue — tous niveaux
 
-**Architecture multi-tenant :**
-Chaque "tenant" est une instance indépendante d'Open WebUI :
-- Base de données PostgreSQL séparée
-- Configuration indépendante (modèles, fonctions, users)
-- Certaines ressources partagées (KBs via Qdrant, modèles LLM)
+Prévoyez trois à quatre heures. La sortie du carnet recense les huit scénarios et la préparation commune. Le bilan à quatre réussites et quatre sauts est une simulation sur une seule instance. Il laisse ouverte toute la comparaison entre instances.
 
-### Partie pratique
-
-| Test | Description | Concepts |
-|------|-------------|----------|
-| Auth API | Login via API, obtenir un token JWT | `request.post()`, JWT |
-| Modèles API | Lister les modèles via API | `request.get()`, headers |
-| KBs API | Lister les knowledge bases via API | Pagination API |
-| Multi-tenant auth | Authentification sur deux instances | Isolation |
-| KB partagées | Vérifier le partage de KBs | Comparison cross-tenant |
-| Modèles identiques | Vérifier la parité des modèles | Assertions en boucle |
-| Isolation données | Vérifier l'isolation des users | Sécurité multi-tenant |
-
-## Couche pédagogique (notebook)
-
-Le notebook [`05-Multi-Tenant-CI-QA-OWUI.ipynb`](05-Multi-Tenant-CI-QA-OWUI.ipynb) est la cinquième et dernière étape de la mission (voir le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb)). Il quitte le navigateur pour l'API REST, explique l'architecture multi-tenant (isolation et partage des données entre tenants) et ouvre sur l'industrialisation CI/CD. Il lit `05-api-multi-tenant.spec.ts`, en dresse l'inventaire (`npx playwright test --list`, sans exécution) et propose des exercices en Python : décodage du payload d'un JWT, modèles présents sur un tenant et absents de l'autre, choix entre API et navigateur. Il explique aussi comment lire un rapport où la seconde partie du module (05b) est sautée sur une instance mono-tenant. Quand les dépendances Node sont absentes de la machine, la cellule d'inventaire bascule sur un inventaire statique du spec ; les sorties committées, elles, viennent d'une collecte réelle de Playwright (après `npm install`), exécutées sur le noyau Python 3.13. Sa note de reproductibilité rappelle que l'exécution live sur une flotte à deux tenants est le capstone final, et que la suite a été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
-
-## Commandes
+Depuis le dossier de la série, une première étape d'intégration continue peut vérifier les types et la découverte des scénarios sans compte de cours.
 
 ```bash
-npm run test:module5
-npx playwright test --grep "05" --headed
+npm ci
+npm run typecheck
+npx playwright test 05-multi-tenant-ci --list
 ```
 
-## Pour aller plus loin : CI/CD
+Pour une campagne réelle, le [projet](../playwright.config.ts) conserve une préparation de session par navigateur, même pour ce module centré sur les requêtes. Après [installation de Chromium](../01-decouverte/README.md), configurez l'instance principale et le compte de test. La comparaison exige aussi les trois [paramètres du second espace](../.env.example). Réservez `npm run test:module5` à ces environnements de cours. En intégration continue, injectez les paramètres depuis le gestionnaire de secrets et limitez l'accès au rapport et aux traces.
 
-### GitHub Actions
+## Pour aller plus loin — Recherche
 
-```yaml
-# .github/workflows/e2e-tests.yml
-name: E2E Tests
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
-        env:
-          OWUI_URL: ${{ secrets.OWUI_URL }}
-          OWUI_EMAIL: ${{ secrets.OWUI_EMAIL }}
-          OWUI_PASSWORD: ${{ secrets.OWUI_PASSWORD }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: playwright-report/
-```
+Préparez deux jeux de listes fictives. Dans le premier, une ressource commune manque par erreur. Dans le second, les différences de catalogue sont voulues. Quelle information sur les règles de partage faut-il joindre au rapport pour que le même écart conduise à deux décisions différentes ?
 
-### Bonnes pratiques CI/CD
+## Ressources — tous niveaux
 
-1. **Secrets** : Ne jamais hardcoder les credentials — utiliser les secrets CI
-2. **Retries** : Activer 1-2 retries en CI (réseaux instables)
-3. **Rapports** : Toujours uploader le rapport HTML comme artefact
-4. **Timeouts** : Augmenter les timeouts en CI (machines plus lentes)
-5. **Screenshots** : `only-on-failure` pour le débogage post-mortem
+[Accès aux données](../helpers/api.ts) · [Commandes de la série](../package.json) · [Diagnostic d'une exécution](../TRIAGE-INFRA-VS-TEST.md) · [Notes de version 0.11](../WHATS-NEW-v0.11.md)
