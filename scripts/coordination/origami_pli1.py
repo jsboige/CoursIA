@@ -95,6 +95,23 @@ _NEGATION_RE = re.compile(
     r"(?:aucun(?:e)?|pas\s+(?:de|d')|sans|zero|ni\s+\w+\s+ni)\W{0,12}$",
     re.IGNORECASE)
 
+#: Le dossier est **remplace** par un autre : le travail y continue.
+_REMPLACE_PAR_RE = re.compile(
+    r"\b(?:remplac[ée]\s+par|repris\s+(?:par|dans)|repris\s+dans|"
+    r"poursuivi\s+(?:dans|par)|continu[ée]\s+dans)\s+#(\d+)\b",
+    re.IGNORECASE)
+
+#: Le dossier **remplace** un autre : c'est lui qui porte la suite.
+_REMPLACE_RE = re.compile(
+    r"\b(?:remplace|succ[èe]de\s+à|reprend)\s+(?:le\s+dossier\s+)?#(\d+)\b"
+    r"|\bsuite\s+de\s+#(\d+)\b",
+    re.IGNORECASE)
+
+#: L'echeance annoncee : une date, pas une formule.
+_ECHEANCE_RE = re.compile(
+    r"(?:[ée]ch[ée]ance(?:s)?|deadline|date\s+limite)[^\n]{0,80}?"
+    r"(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4})", re.IGNORECASE)
+
 
 def _marqueurs_du_corps(corps: str) -> list[str]:
     """Les marqueurs **non nieges** d'un corps de commentaire.
@@ -115,6 +132,31 @@ def _marqueurs_du_corps(corps: str) -> list[str]:
     return trouves
 
 
+def _numeros(motif: re.Pattern, texte: str) -> list[int]:
+    """Les numeros d'issues cites par un motif, sans doublon, dans l'ordre."""
+    trouves: list[int] = []
+    for correspondance in motif.finditer(texte):
+        for groupe in correspondance.groups():
+            if not groupe:
+                continue
+            numero = int(groupe)
+            if numero not in trouves:
+                trouves.append(numero)
+    return trouves
+
+
+def _echeance_de(texte: str) -> str:
+    """La date d'echeance annoncee, en ISO ; '' si le texte n'en porte pas."""
+    correspondance = _ECHEANCE_RE.search(texte)
+    if not correspondance:
+        return ""
+    brut = correspondance.group(1)
+    if "/" in brut:
+        jour, mois, annee = brut.split("/")
+        return f"{annee}-{mois}-{jour}"
+    return brut
+
+
 @dataclass
 class Faits:
     """Ce qui est **etabli** sur un dossier, sans interpretation.
@@ -133,6 +175,18 @@ class Faits:
     prs: list[dict] = field(default_factory=list)
     marqueurs: list[str] = field(default_factory=list)
     defaut_appariement: str = ""
+    #: Les titres anterieurs du dossier : un renommage ne cree pas un ecart.
+    titres: list[str] = field(default_factory=list)
+    #: Les dossiers qui remplacent celui-ci (le travail y continue).
+    remplace_par: list[int] = field(default_factory=list)
+    #: Les dossiers que celui-ci remplace.
+    remplace: list[int] = field(default_factory=list)
+    #: Les faits minimaux des remplacants (livraison etablie ou non).
+    remplacements: list[dict] = field(default_factory=list)
+    #: L'echeance annoncee, en ISO ; '' si aucune.
+    echeance: str = ""
+    #: Les lectures qui ont echoue : une source incomplete ne prouve rien.
+    sources_incompletes: list[str] = field(default_factory=list)
 
     @property
     def nombre_lignes(self) -> int:
@@ -150,6 +204,12 @@ class Faits:
             "prs": self.prs,
             "marqueurs": self.marqueurs,
             "defaut_appariement": self.defaut_appariement,
+            "titres": self.titres,
+            "remplace_par": self.remplace_par,
+            "remplace": self.remplace,
+            "remplacements": self.remplacements,
+            "echeance": self.echeance,
+            "sources_incompletes": self.sources_incompletes,
         }
 
     @classmethod
@@ -165,6 +225,12 @@ class Faits:
             prs=list(brut.get("prs", [])),
             marqueurs=list(brut.get("marqueurs", [])),
             defaut_appariement=brut.get("defaut_appariement", ""),
+            titres=list(brut.get("titres", [])),
+            remplace_par=list(brut.get("remplace_par", [])),
+            remplace=list(brut.get("remplace", [])),
+            remplacements=list(brut.get("remplacements", [])),
+            echeance=brut.get("echeance", ""),
+            sources_incompletes=list(brut.get("sources_incompletes", [])),
         )
 
 
@@ -189,17 +255,36 @@ def _sans_accents(texte: str) -> str:
     return "".join(c for c in decompose if not unicodedata.combining(c))
 
 
-def classer(faits: Faits) -> dict:
-    """La classe d'un dossier, avec sa preuve et son incertitude.
+def _classer(faits: Faits) -> dict:
+    """Le classement pur d'un dossier, sans les incertitudes communes.
 
-    L'ordre de decision est fixe : une **decision explicite** du fil
-    (abandon, doublon) l'emporte ; vient ensuite la **fusion** d'une PR
-    liee ; puis la simple **PR liee** ; puis une **decision sans code** ;
-    puis une **occurrence** (le dossier existe et vit) ; enfin `inconnu`,
-    qui porte la raison de l'ignorance.
+    L'ordre de decision est fixe : un **remplacement livre** l'emporte (le
+    travail a continue ailleurs) ; puis une **decision explicite** du fil
+    (abandon, doublon) ; vient ensuite la **fusion** d'une PR liee ; puis
+    la simple **PR liee** ; puis une **decision sans code** ; puis une
+    **occurrence** (le dossier existe et vit) ; enfin `inconnu`, qui porte
+    la raison de l'ignorance.
     """
     preuves: list[str] = []
     incertitude: list[str] = []
+
+    livres = [r for r in faits.remplacements if r.get("prs")]
+    if livres and not any(pr.get("fusionnee") for pr in faits.prs):
+        for remplacement in livres:
+            numeros = ", ".join(f"PR #{pr['numero']}" for pr in remplacement["prs"])
+            preuves.append(
+                f"remplace par #{remplacement['numero']}, ou la livraison est "
+                f"etablie ({numeros})")
+        if "abandon" in faits.marqueurs:
+            incertitude.append(
+                "le fil porte un marqueur d'abandon alors que le remplacant "
+                "livre : les deux lectures ne concordent pas")
+        return {"classe": "decision sans code", "preuves": preuves,
+                "incertitude": incertitude}
+    if faits.remplace_par and not livres:
+        incertitude.append(
+            "remplace par #" + ", #".join(str(n) for n in faits.remplace_par)
+            + " sans livraison etablie")
 
     if "abandon" in faits.marqueurs:
         preuves.append("marqueur d'abandon dans le fil")
@@ -242,17 +327,49 @@ def classer(faits: Faits) -> dict:
     return {"classe": "inconnu", "preuves": preuves, "incertitude": incertitude}
 
 
+def classer(faits: Faits, maintenant: str | None = None) -> dict:
+    """La classe d'un dossier, avec sa preuve et son incertitude.
+
+    Deux incertitudes sont **communes** a tous les dossiers et s'ajoutent au
+    classement : une **source incomplete** (une lecture a echoue : l'absence
+    de livraison n'est pas etablie) et une **echeance depassee** (le dossier
+    est encore ouvert et sa date limite est passer).
+    """
+    verdict = _classer(faits)
+    incertitude = list(verdict["incertitude"])
+    if faits.sources_incompletes:
+        incertitude.append(
+            "source incomplete (" + ", ".join(faits.sources_incompletes)
+            + ") : l'absence de livraison n'est pas etablie")
+    if (maintenant and faits.echeance and faits.etat == "open"
+            and faits.echeance < maintenant):
+        incertitude.append(
+            f"echeance annoncee ({faits.echeance}) depassee, dossier encore ouvert")
+    verdict["incertitude"] = incertitude
+    return verdict
+
+
 def ecart_famille(faits: Faits) -> dict:
     """L'ecart entre la strate lexicale figee et la famille du titre.
 
     La colonne lexicale de l'echantillon est **provisoire** : l'ecart est
-    publie, jamais corrige en silence.
+    publie, jamais corrige en silence. Un dossier **renomme** est compare
+    par son titre **d'origine** : un renommage n'est pas un ecart de
+    famille, c'est un changement de titre.
     """
-    deduite = famille_du_titre(faits.titre) if faits.titre else None
+    titres = list(faits.titres)
+    if faits.titre:
+        titres.append(faits.titre)
+    deduites = [famille_du_titre(titre) if titre else None for titre in titres]
+    deduite = deduites[-1] if deduites else None
+    reference = deduites[0] if faits.titres else deduite
     return {
         "strate": faits.famille,
         "deduite": deduite,
-        "ecart": deduite is not None and deduite != faits.famille,
+        "reference": reference,
+        "ecart": reference is not None and reference != faits.famille,
+        "renomme": bool(faits.titres),
+        "familles_historique": deduites,
     }
 
 
@@ -281,25 +398,49 @@ def _gh(*args: str) -> list[dict]:
     return donnees if isinstance(donnees, list) else [donnees]
 
 
-def collecter(numero: int, famille: str, repo: str = REPO) -> Faits:
+def collecter(numero: int, famille: str, repo: str = REPO,
+              _profondeur: int = 0) -> Faits:
     """Les faits d'un dossier, lus sur GitHub.
 
     La lecture est **bornee** : l'issue, son **fil** (les commentaires) et
     son **chronologie** (les evenements, dont les PR liees). Aucune
     notification, aucun commentaire n'est ecrit.
-    """
-    issue = _gh(f"repos/{repo}/issues/{numero}")[0]
-    commentaires = _gh(f"repos/{repo}/issues/{numero}/comments?per_page=100")
-    evenements = _gh(f"repos/{repo}/issues/{numero}/timeline?per_page=100")
 
+    Une lecture qui echoue ne fait pas tomber la collecte : elle est notee
+    dans `sources_incompletes` -- une source incomplete ne vaut jamais
+    absence de livraison.
+    """
+    issue: list[dict] = []
+    commentaires: list[dict] = []
+    evenements: list[dict] = []
+    sources_incompletes: list[str] = []
+    for cle, cible in (("issue", f"repos/{repo}/issues/{numero}"),
+                       ("fil", f"repos/{repo}/issues/{numero}/comments?per_page=100"),
+                       ("chronologie",
+                        f"repos/{repo}/issues/{numero}/timeline?per_page=100")):
+        try:
+            lus = _gh(cible)
+        except Exception:  # noqa: BLE001 - une source incomplete ne prouve rien
+            sources_incompletes.append(cle)
+            continue
+        if cle == "issue":
+            issue = lus
+        elif cle == "fil":
+            commentaires = lus
+        else:
+            evenements = lus
+
+    entete = issue[0] if issue else {}
     faits = Faits(
         numero=numero,
         famille=famille,
-        titre=issue.get("title", ""),
-        etat=issue.get("state", "inconnu"),
+        titre=entete.get("title", ""),
+        etat=entete.get("state", "inconnu"),
+        sources_incompletes=sources_incompletes,
     )
 
-    # 1. la cloture : par une PR, par un commit, ou a la main.
+    # 1. la cloture : par une PR, par un commit, ou a la main. Et les
+    #    renommages : le titre d'origine fait foi pour la famille.
     for evenement in evenements:
         kind = evenement.get("event")
         if kind == "closed":
@@ -313,6 +454,14 @@ def collecter(numero: int, famille: str, repo: str = REPO) -> Faits:
                 faits.cloture = "manuel"
         elif kind == "reopened":
             faits.cloture = "inconnu"
+        elif kind == "renamed":
+            rename = evenement.get("rename") or {}
+            precedent = rename.get("from") or ""
+            nouveau = rename.get("to") or ""
+            if precedent and precedent not in faits.titres:
+                faits.titres.append(precedent)
+            if nouveau and nouveau != faits.titre:
+                faits.titres.append(nouveau)
 
     # 2. les PR liees : les evenements `cross-referenced` dont la source est
     #    une PR. Le numero est celui de la source ; le champ `pull_request`
@@ -340,16 +489,58 @@ def collecter(numero: int, famille: str, repo: str = REPO) -> Faits:
             faits.defaut_appariement = (
                 f"PR #{numero_pr} lue sans reponse : appariement incertain"
             )
+        # La PR qui a **cloture** le dossier l'a cloture, meme si son corps ne
+        # porte plus de lien canonique : une PR sans commentaire qui ferme
+        # l'issue est une PR **cloturante**, pas une cloture administrative.
+        if numero_pr == faits.cloture_par_pr:
+            ferme = True
         faits.prs.append({"numero": numero_pr, "fusionnee": fusionnee,
                            "fusion_le": fusion_le, "liee_par": "cross-referenced",
                            "ferme": ferme})
 
-    for commentaire in commentaires:
-        corps = commentaire.get("body") or ""
-        for marqueur in _marqueurs_du_corps(corps):
+    # 3. le fil : les marqueurs, les remplacements, l'echeance.
+    corps_issue = entete.get("body") or ""
+    textes = [corps_issue] + [(commentaire.get("body") or "")
+                              for commentaire in commentaires]
+    for texte in textes:
+        for marqueur in _marqueurs_du_corps(texte):
             if marqueur not in faits.marqueurs:
                 faits.marqueurs.append(marqueur)
+        for numero_remplace in _numeros(_REMPLACE_PAR_RE, texte):
+            if numero_remplace not in faits.remplace_par:
+                faits.remplace_par.append(numero_remplace)
+        for numero_remplace in _numeros(_REMPLACE_RE, texte):
+            if numero_remplace not in faits.remplace:
+                faits.remplace.append(numero_remplace)
+        if not faits.echeance:
+            faits.echeance = _echeance_de(texte)
+
+    # 4. les remplacants : le dossier est suivi jusqu'a la livraison de
+    #    celui qui le reprend. La profondeur est bornee a un cran.
+    if _profondeur == 0:
+        for numero_successeur in faits.remplace_par:
+            faits.remplacements.append(_fait_successeur(numero_successeur, repo))
     return faits
+
+
+def _fait_successeur(numero: int, repo: str) -> dict:
+    """Les faits minimaux du dossier qui remplace un autre.
+
+    Seul ce qui dit si la livraison existe y est garde : le classement du
+    remplacant ne vaut pas pour le remplace.
+    """
+    try:
+        faits = collecter(numero, "", repo, _profondeur=1)
+    except Exception:  # noqa: BLE001 - un remplacant illisible ne livre rien
+        return {"numero": numero, "prs": [], "lecture": "incomplete"}
+    return {
+        "numero": numero,
+        "titre": faits.titre,
+        "etat": faits.etat,
+        "cloture": faits.cloture,
+        "prs": faits.prs,
+        "lecture": "incomplete" if faits.sources_incompletes else "complete",
+    }
 
 
 def dossiers(pilotes: bool = False) -> list[tuple[int, str]]:
@@ -414,6 +605,22 @@ def limites(resultats: list[dict]) -> list[str]:
             "Les dossiers en `inconnu` portent leur raison : l'appariement n'a pas "
             "pu etre etabli, ce qui n'est pas une absence de livraison."
         )
+    if any(r.get("titres") for r in resultats):
+        listed.append(
+            "Un dossier renomme est compare a la strate figee par son titre "
+            "**d'origine** : le renommage n'est pas un ecart de famille."
+        )
+    if any(r.get("remplace_par") for r in resultats):
+        listed.append(
+            "Un dossier remplace par un autre est suivi jusqu'a la livraison du "
+            "remplacant ; le classement du remplacant ne vaut pas pour le "
+            "remplace, et l'absence de livraison y reste une incertitude."
+        )
+    if any(r.get("sources_incompletes") for r in resultats):
+        listed.append(
+            "Une lecture incomplete est signalee comme telle : elle ne vaut jamais "
+            "absence de livraison."
+        )
     listed.append(
         "Les effectifs sont des comptes de dossiers, pas des taux de reussite : "
         "aucun taux n'est extrapole a CoursIA."
@@ -422,7 +629,8 @@ def limites(resultats: list[dict]) -> list[str]:
 
 
 def auditer(cibles: list[tuple[int, str]], collecter=collecter,
-            cache: Path | None = None, depuis_cache: bool = False) -> dict:
+            cache: Path | None = None, depuis_cache: bool = False,
+            maintenant: str | None = None) -> dict:
     """L'audit des dossiers : classe, preuve, ecart de famille, effectifs.
 
     Les effectifs et les denominateurs sont rendus **par etape** : un
@@ -448,7 +656,7 @@ def auditer(cibles: list[tuple[int, str]], collecter=collecter,
             faits = collecter(numero, famille)
             collectes[numero] = faits
         collectes.setdefault(numero, faits)
-        verdict = classer(faits)
+        verdict = classer(faits, maintenant=maintenant)
         ecart = ecart_famille(faits)
         resultats.append({
             "numero": numero,
@@ -459,6 +667,9 @@ def auditer(cibles: list[tuple[int, str]], collecter=collecter,
             "preuves": verdict["preuves"],
             "incertitude": verdict["incertitude"],
             "ecart_famille": ecart,
+            "titres": faits.titres,
+            "remplace_par": faits.remplace_par,
+            "sources_incompletes": faits.sources_incompletes,
         })
     if cache and collectes:
         ecrire_cache(cache, collectes)
@@ -488,6 +699,10 @@ def effectifs(resultats: list[dict]) -> dict:
         "total": len(resultats),
         "par_classe": par_classe,
         "par_famille": par_famille,
+        # Le compte des **ecarts de famille** (strate lexicale figee contre le
+        # motif du parent) : le nom historique du champ ne doit pas faire
+        # croire qu'il compte d'autres erreurs.
+        "ecarts_famille": ecarts,
         "erreurs_de_classement": ecarts,
     }
 
@@ -508,14 +723,19 @@ def _cli(argv: list[str] | None = None) -> int:
                          help="fichier de chaine de preuves (ecrit et relu)")
     parseur.add_argument("--depuis-cache", action="store_true",
                          help="rejouer sans reseau : le cache doit tout porter")
+    parseur.add_argument("--maintenant", default=None,
+                         help="date de reference (ISO) pour les echeances")
     args = parseur.parse_args(argv)
 
     cibles = dossiers(pilotes=args.pilotes)
     if args.famille:
         cibles = [c for c in cibles if c[1] in args.famille]
+    import datetime
     rapport = auditer(cibles,
                       cache=Path(args.cache) if args.cache else None,
-                      depuis_cache=args.depuis_cache)
+                      depuis_cache=args.depuis_cache,
+                      maintenant=args.maintenant
+                      or datetime.date.today().isoformat())
     texte = json.dumps(rapport, ensure_ascii=False, indent=2, sort_keys=True)
     if args.sortie:
         Path(args.sortie).write_text(texte + "\n", encoding="utf-8")
