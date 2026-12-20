@@ -38,7 +38,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Joueur Ligne: '([A-Za-z]+)' est faiblement dominante"
           transform: text
         csharp:
@@ -57,7 +57,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \(([0-9]+),'
           transform: int
         csharp:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: 'Issue predite \(IESDS\) : \(R2, C2\) avec gains \([0-9]+, ([0-9]+)\)'
           transform: int
         csharp:
@@ -91,7 +91,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Dilemme du Prisonnier:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
           transform: int
         csharp:
@@ -108,7 +108,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Bataille des Sexes:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
           transform: int
         csharp:
@@ -125,7 +125,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Matching Pennies:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
           transform: int
         csharp:
@@ -142,7 +142,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Pierre-Feuille-Ciseaux:\s+[0-9]+ pur\(s\) \+ [0-9]+ mixte\(s\) \(total enumeration : ([0-9]+)\)'
           transform: int
         csharp:
@@ -159,7 +159,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: 'Joueur Ligne:\s+\[([0-9.]+)'
           transform: float
         csharp:
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: 'Gain espere: (-?[0-9.]+)'
           transform: float
         csharp:
@@ -195,7 +195,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Bataille des Sexes:.*?mixte : Ligne \[([0-9.]+)'
           transform: float
         csharp:
@@ -213,7 +213,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: 'Chasse au Cerf \(Stag Hunt\):.*?mixte : Ligne \[([0-9.]+)'
           transform: float
         csharp:

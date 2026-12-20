@@ -29,7 +29,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(Profil : V1=\\['A', 'B', 'C'\\], V2=\\['B', 'A', 'C'\\], V3=\\['C', 'B', 'A'\\])"
           transform: text
         rust:
@@ -42,7 +42,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "Vainqueur Pluralite sincere *: *(\\w)"
           transform: text
         csharp:
@@ -59,7 +59,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "Vainqueur Borda sincere *: *(\\w)"
           transform: text
         csharp:
@@ -76,7 +76,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "-> Pluralite \\w+, Borda \\w+ : (\\w+)\\."
           transform: text
         csharp:
@@ -93,7 +93,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "Rang de A pour V3 : (\\d+)"
           transform: int
         csharp:
@@ -110,7 +110,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Tiebreak A>B>C : vainqueur = (\\w)"
           transform: text
         csharp:
@@ -127,7 +127,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Tiebreak B>A>C : vainqueur = (\\w)"
           transform: text
         csharp:
@@ -144,7 +144,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Tiebreak C>B>A : vainqueur = (\\w)"
           transform: text
         csharp:
@@ -161,7 +161,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Borda sincere : vainqueur = (\\w)"
           transform: text
         csharp:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "V1 \\(pref [^)]*\\) : rang de A = (\\d+)"
           transform: int
         csharp:
@@ -195,7 +195,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "V2 \\(pref [^)]*\\) : rang de A = (\\d+)"
           transform: int
         csharp:
@@ -212,7 +212,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "V3 \\(pref [^)]*\\) : rang de A = (\\d+)"
           transform: int
         csharp:
@@ -229,7 +229,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "((?:  \\['[A-C]', '[A-C]', '[A-C]'\\] +[A-C] +[0-9]+ +-?[0-9]+[^\\n]*\\n){6})"
           transform: text
         rust:
@@ -242,7 +242,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "V3 manipule +: +(\\['B', 'A', 'C'\\])"
           transform: text
         rust:
@@ -255,7 +255,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Vainqueur manipule +: +(\\w) \\(rang"
           transform: text
         csharp:
@@ -272,7 +272,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "GAIN : rang (\\d+) -> rang"
           transform: int
         csharp:
@@ -289,7 +289,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "GAIN : rang \\d+ -> rang (\\d+)"
           transform: int
         csharp:
@@ -306,7 +306,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Vainqueur Borda sincere : (\\w) \\(rang"
           transform: text
         csharp:
@@ -323,7 +323,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "((?:  \\['[A-C]', '[A-C]', '[A-C]'\\] +[A-C] +[0-9]+ +-?[0-9]+[^\\n]*\\n){6})"
           transform: text
         rust:
@@ -336,7 +336,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "(Borda : AUCUN temoin de manipulation pour V3 sur ce profil\\.)"
           transform: text
         csharp:
@@ -353,7 +353,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: " +B = (\\d+) points"
           transform: int
         csharp:
@@ -370,7 +370,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: " +A = (\\d+) points"
           transform: int
         csharp:
@@ -387,7 +387,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: " +C = (\\d+) points"
           transform: int
         csharp:
@@ -404,7 +404,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "-> B devance A de (\\d+) point"
           transform: int
         csharp:
@@ -421,7 +421,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Pluralite : (MANIPULABLE|NON MANIPULABLE)"
           transform: text
         csharp:
@@ -438,7 +438,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Borda +: +(MANIPULABLE|NON MANIPULABLE)"
           transform: text
         csharp:

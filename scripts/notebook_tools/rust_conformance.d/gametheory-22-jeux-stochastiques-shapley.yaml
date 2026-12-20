@@ -47,7 +47,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Valeur statique etat 0 = ([-0-9.]+)"
           transform: float
         rust:
@@ -64,7 +64,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Valeur statique etat 1 = ([-0-9.]+)"
           transform: float
         rust:
@@ -81,7 +81,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "->\\s+v = ([-0-9.]+)"
           transform: float
         rust:
@@ -98,7 +98,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "p_rang = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -115,7 +115,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "q_colonne = \\[[-0-9.]+ +([-0-9.]+)\\]"
           transform: float
         rust:
@@ -133,7 +133,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Valeur dynamique V = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "V = \\[[-0-9.]+ +([-0-9.]+)\\s*\\]"
           transform: float
         rust:
@@ -167,7 +167,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "converge en (\\d+)"
           transform: int
         rust:
@@ -184,7 +184,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "2\\*gamma = ([-0-9.]+)"
           transform: float
         rust:
@@ -207,7 +207,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "etat 0 : ecart = ([-+0-9.]+)"
           transform: float
         rust:
@@ -224,7 +224,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "etat 1 : ecart = ([-+0-9.]+)"
           transform: float
         rust:
@@ -242,7 +242,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "myope qui reste\\s*\\|\\s*([-0-9.]+)"
           transform: float
         rust:
@@ -259,7 +259,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "myope qui saute\\s*\\|\\s*([-0-9.]+)"
           transform: float
         rust:
@@ -276,7 +276,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "gamma\\*4 = ([-0-9.]+)"
           transform: float
         rust:
@@ -294,7 +294,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "contestee : V = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -311,7 +311,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "contestee : V = \\[[-0-9.]+ +([-0-9.]+)\\]"
           transform: float
         rust:

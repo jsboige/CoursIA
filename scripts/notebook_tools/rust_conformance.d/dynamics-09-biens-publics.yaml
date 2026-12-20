@@ -20,7 +20,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Formes normales distinctes : (\\d+) jeux"
           transform: int
         rust:
@@ -33,7 +33,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "PD : +(\\d+) \\("
           transform: int
         rust:
@@ -46,7 +46,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "SH : +(\\d+) \\("
           transform: int
         rust:
@@ -59,7 +59,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "SD : +(\\d+) \\("
           transform: int
         rust:
@@ -72,7 +72,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "H : +(\\d+) \\("
           transform: int
         rust:
@@ -85,7 +85,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Other : +(\\d+) \\("
           transform: int
         rust:
@@ -98,7 +98,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *3 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -111,7 +111,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *10 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -124,7 +124,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *100 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -137,7 +137,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "coexistence : +(\\d+) \\("
           transform: int
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "bistable +: +(\\d+) \\("
           transform: int
         rust:
@@ -163,7 +163,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "defection +: +(\\d+) \\("
           transform: int
         rust:
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "coexistence : +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -189,7 +189,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "bistable +: +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -202,7 +202,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "defection +: +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -215,7 +215,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "c/b in \\[([0-9.]+),"
           transform: float
         rust:
@@ -228,7 +228,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "c/b in \\[[0-9.]+, ([0-9.]+)\\]"
           transform: float
         rust:
@@ -241,7 +241,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "Ecart max : \\+([0-9.]+) a c/b"
           transform: float
         rust:
@@ -254,7 +254,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "0.100  ([0-9.]+)"
           transform: float
         rust:
@@ -267,7 +267,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "eq\\.9\\) : ([0-9.]+)"
           transform: float
         rust:
@@ -280,7 +280,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "eq\\.9\\) : [0-9.]+  -> erreur = [0-9.]+  \\[(\\w+)\\]"
           transform: text
         rust:

@@ -32,7 +32,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "(Règles définies : .*)"
           transform: text_lf
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(Profils testés\\s*: 2,779,920)"
           transform: text_lf
         rust:
@@ -65,7 +65,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(No-show de Borda trouvés: 0)"
           transform: text_lf
         rust:
@@ -82,7 +82,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(\\A== SANS v \\(4 votants\\) ==.*?élimine A \\(2 voix\\).*?GAGNANT sans v : C)"
           transform: text_lf
         rust:
@@ -98,7 +98,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(== AVEC v \\(5 votants\\).*?élimine C \\(1 voix\\).*?GAGNANT avec v : A)"
           transform: text_lf
         rust:
@@ -114,7 +114,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(NO-SHOW PARADOX : CONFIRMÉ)"
           transform: text_lf
         rust:
@@ -131,7 +131,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "(<Figure size 900x340 with 2 Axes>)"
           transform: text
         rust:
@@ -146,7 +146,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(\\ANone\\s*\\Z)"
           transform: text_lf
         rust:
@@ -162,7 +162,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(no-show trouvé : à compléter)"
           transform: text_lf
         rust:
@@ -179,7 +179,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(à compléter)"
           transform: text_lf
         rust:
