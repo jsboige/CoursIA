@@ -123,3 +123,91 @@ def test_un_perimetre_ordinaire_reste_bloquant():
     )
     assert problemes, "une declaration fausse doit rouge"
     assert "2 fichier(s)" in problemes[0], problemes
+
+
+# ---------------------------------------------------------------------------
+# La reprise du 20/12 (revue Hermes) : le compte de mesure doit etre muet
+# SUR LE CHEMIN QUI BLOQUE, pas seulement sur le candidat.
+# ---------------------------------------------------------------------------
+#
+# Le premier jet de cette PR posait l'exemption du compte de mesure dans
+# `_count_is_exempt` -- un predicat que `evaluate_assertion` ne consulte
+# JAMAIS : la selection du compte revendique ne lisait que les masques
+# (citation, plage, annotation hors scope, negation, autre PR, variante de
+# langue). Le test 4 ci-dessus mesurait donc le CONSOMMATEUR `Candidate`,
+# pas le chemin qui bloque. Un body qui porte la MESURE avant la DECLARATION
+# rougissait sur un compte qui ne designe rien.
+#
+# Les trois cas ci-dessous sont PRIS SUR LE CHEMIN QUI BLOQUE
+# (`check_assertion`, la confrontation), et le dernier est le MUTANT : si la
+# regle disparait, le cas 3 doit redevenir rouge. Un test qui ne distingue
+# pas la regle de son absence ne prouve rien.
+
+
+def test_la_mesure_ne_rouge_pas_le_chemin_qui_bloque():
+    """« Mesure : 8 195 fichiers analyses. Perimetre : 3 fichiers » ne rouge pas.
+
+    La forme qui BLOQUE (`evaluate_assertion`) etait muette sur ce body sain :
+    le compte de mesure etait selectionne comme compte revendique, puis
+    confronte a la liste effective (3 fichiers).
+    """
+    problemes = check_assertion(
+        FILES_33030,
+        "Mesure : 8 195 fichiers analysés. Périmètre : 3 fichiers (a, b, c).",
+    )
+    assert problemes == [], (
+        f"un compte de mesure ne doit pas rougir le chemin qui bloque : {problemes}"
+    )
+
+
+def test_la_mesure_avant_la_declaration_ne_rouge_pas_non_plus():
+    """L'ordre des deux phrases ne change rien : la mesure reste muette."""
+    problemes = check_assertion(
+        FILES_33030,
+        "Périmètre : 3 fichiers (a, b, c). Mesure : 8 195 fichiers analysés.",
+    )
+    assert problemes == [], problemes
+
+
+def test_le_mutant_de_la_regle_redevient_rouge():
+    """Le mutant : sans la regle, le cas precedent redevient rouge.
+
+    Ce test est le TEMOIN de la regle : il echoue des que le filtre du
+    compte de mesure disparait du chemin qui bloque. Sans lui, les deux
+    tests precedents passeraient aussi avec une regle absente -- ils
+    prouvaient la forme, pas la cause.
+    """
+    sans_regle = check_assertion(
+        FILES_33030, "Mesure : 8 195 fichiers analysés."
+    )
+    # Le mutant est simule en supprimant le filtre : on rejoue la
+    # confrontation en neutralisant `_count_is_separated_measurement`.
+    import pr_perimeter_assertion as assertion_module
+
+    original = assertion_module._count_is_separated_measurement
+    try:
+        assertion_module._count_is_separated_measurement = lambda *args, **kwargs: False
+        mutant = check_assertion(
+            FILES_33030,
+            "Mesure : 8 195 fichiers analysés. Périmètre : 3 fichiers (a, b, c).",
+        )
+    finally:
+        assertion_module._count_is_separated_measurement = original
+    assert mutant, "le mutant doit redevenir rouge : la regle porte le cas"
+    assert "8195" in mutant[0], mutant
+    assert sans_regle, "sans la regle, la mesure seule rougit aussi"
+
+
+def test_une_declaration_fausse_reste_rouge_meme_avec_une_mesure():
+    """La regle ne fait pas taire une declaration FAUSSE.
+
+    « Mesure : 8 195 fichiers analyses. Perimetre : 8 195 fichiers » declare
+    un perimetre de 8195 fichiers sur une PR de 3 : c'est une declaration,
+    et une declaration fausse doit toujours rougir.
+    """
+    problemes = check_assertion(
+        FILES_33030,
+        "Mesure : 8 195 fichiers analysés. Périmètre : 8 195 fichiers (a, b, c).",
+    )
+    assert problemes, "une declaration fausse doit rouge meme avec une mesure"
+    assert "pretend 8195 fichier(s)" in problemes[0], problemes

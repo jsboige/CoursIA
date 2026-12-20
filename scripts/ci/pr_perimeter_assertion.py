@@ -66,6 +66,7 @@ from pr_perimeter_assertion_lexique import (  # noqa: F401
     _count_is_out_of_scope_annotation,
     _count_is_provenance_sha,
     _count_is_range_enum,
+    _count_is_separated_measurement,
     _EDIT_VERB,
     _has_strong_scope,
     _INDEF_ARTICLE,
@@ -597,6 +598,18 @@ def evaluate_assertion(
                 and not _count_is_negated(scan_target, mm)
                 and not _count_is_other_pr(scan_target, mm)
                 and not _count_is_language_variant_reference(scan_target, mm, files)
+                # #11268 (reprise, 20/12, revue Hermes) : le COMPTE DE
+                # MESURE a separateur de milliers n'est pas une
+                # revendication de perimetre. Ce filtre etait pose dans
+                # `_count_is_exempt`, que ce chemin ne consulte JAMAIS : la
+                # selection du compte revendique ne lisait que les masques
+                # (citation, plage, annotation, negation, autre PR,
+                # variante). Un body qui portait la mesure AVANT la
+                # declaration rougissait alors sur un compte qui ne
+                # designe rien. Le filtre est pose ICI, sur le chemin qui
+                # bloque, et il reste pose dans `_count_is_exempt`
+                # (consommateur `Candidate`).
+                and not _count_is_separated_measurement(scan_target, mm)
             ),
             None,
         )

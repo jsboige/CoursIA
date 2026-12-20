@@ -643,8 +643,17 @@ def _count_designates_pr_files(line: str, m: re.Match) -> bool:
     """#11268 (grain 5, 19/12) : True when the count `m` designates the files
     THIS PR changes -- scope word in the line, declaration label before it,
     or scope verb/adjective right after it (« N fichiers touches »).
+
+    #11268 (reprise, 20/12, revue Hermes) : le mot de scope est cherche dans
+    la PHRASE du compte, plus sur la ligne entiere. Une ligne qui porte a la
+    fois une MESURE et une DECLARATION (« Mesure : 8 195 fichiers analyses.
+    Perimetre : 3 fichiers ») designait les DEUX comptes : la mesure par le
+    mot « Perimetre » de la declaration. Le compte de mesure redevenait une
+    revendication, et le garde rougissait un body sain (rouge reel mesure).
+    Le libelle de declaration (« Perimetre : 3 ») et le verbe de scope qui
+    suit (« 3 fichiers touches ») sont deja locaux : ils ne changent pas.
     """
-    if _has_strong_scope(line.lower()):
+    if _has_strong_scope(_count_phrase(line, m).lower()):
         return True
     if _DECLARATION_LABEL.search(line[: m.start()]):
         return True
@@ -653,6 +662,33 @@ def _count_designates_pr_files(line: str, m: re.Match) -> bool:
     if mw and _strip_accents(mw.group(1)).lower() in _SCOPE_DESIGNATION_TAILS_NFD:
         return True
     return False
+
+
+# Une PHRASE : le compte et son contexte le plus proche, delimites par la
+# ponctuation qui CLOT une phrase et par le retour a la ligne. Le
+# DEUX-POINTS n'en fait PAS partie : il INTRODUIT le libelle de declaration
+# (« Perimetre : 3 fichiers ») et le couper eloignerait le libelle de son
+# propre compte.
+_PHRASE_BREAK = re.compile(r"[.;!?\n]")
+
+
+def _count_phrase(line: str, m: re.Match) -> str:
+    """La phrase qui porte le compte `m` -- le texte autour de lui, arrete
+    par la ponctuation qui clot une phrase.
+
+    « 8 195 fichiers analyses. Perimetre : 3 fichiers » est deux phrases, et
+    le mot de scope de la seconde ne parle pas de la premiere. Un separateur
+    plus fin (virgule, tiret) ne coupe pas : il relie deux elements d'une
+    meme enumeration.
+    """
+    start = 0
+    for match in _PHRASE_BREAK.finditer(line, 0, m.start()):
+        start = match.end()
+    end = len(line)
+    match = _PHRASE_BREAK.search(line, m.end())
+    if match is not None:
+        end = match.start()
+    return line[start:end]
 
 
 def _count_is_separated_measurement(line: str, m: re.Match) -> bool:
