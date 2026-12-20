@@ -343,6 +343,166 @@ def test_base_illisible_est_un_incident_nomme_pas_un_carnet_neuf(tmp_path):
     assert clv.notebook_at(repo, "HEAD", "sain.ipynb") is not None
 
 
+# --------------------------------------------------------------------------
+# Renommage : la base d'un carnet renomme se lit a son ANCIEN chemin
+# --------------------------------------------------------------------------
+PIN_HERITE = '#r "nuget:pythonnet,3.0.5"'  # derive historique : sous la canonique
+PIN_ALIGNE = '#r "nuget:pythonnet,3.1.0"'
+BANNIERE_TORCH = "device: cuda | torch 2.13.0+cu126 | ultralytics 8.4.173\n"
+
+
+def _rename_repo(path: Path):
+    """Depot git neuf dans `path/r` ; retourne `(racine, fonction git)`."""
+    repo = path / "r"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "core.autocrlf=false", *args],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    return repo, git
+
+
+def _write_cells(path: Path, cells: list[str], outputs: dict[int, str] | None = None) -> None:
+    """Ecrit un carnet ; `outputs` pose un flux stdout sur une cellule."""
+    payload = _notebook(cells)
+    for index, text in (outputs or {}).items():
+        payload["cells"][index]["outputs"] = [
+            {"output_type": "stream", "name": "stdout", "text": [text]}
+        ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _rename_manifest(path: Path) -> Path:
+    """Manifeste sans organe de serie : lisible depuis un depot quelconque."""
+    manifest = path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "libraries": [
+                    {
+                        "id": "pythonnet",
+                        "ecosystem": "nuget",
+                        "canonical": "3.1.0",
+                        "canonical_source": "manifest",
+                    },
+                    {
+                        "id": "torch",
+                        "ecosystem": "pip",
+                        "canonical": "2.14.0",
+                        "canonical_source": "manifest",
+                        "observe_outputs": True,
+                    },
+                ],
+                "allowlist": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _guard(repo: Path, manifest: Path, capsys) -> tuple[int, dict]:
+    rc = clv.main(
+        ["--changed", "HEAD~1...HEAD", "--json", "--manifest", str(manifest),
+         "--repo-root", str(repo)]
+    )
+    return rc, json.loads(capsys.readouterr().out)
+
+
+def test_un_carnet_renomme_est_compare_a_sa_base_et_non_a_un_carnet_neuf(
+    tmp_path, capsys
+):
+    """Un renommage pur n'introduit rien : l'epinglage herite reste historique.
+
+    Avant correctif, la base etait lue au chemin de la tete -- donc absente
+    pour un carnet renomme : il passait pour neuf et son epinglage herite
+    rougissait sur la PR de renommage.
+    """
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", [PIN_HERITE])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    git("commit", "-q", "-m", "renommage pur")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 0 and report["findings"] == []
+    assert report["checked"] == 1
+
+
+def test_la_version_chargee_heritee_d_un_carnet_renomme_n_est_pas_imputee_au_renommage(
+    tmp_path, capsys
+):
+    """Cas mesure (PR #33130) : un carnet renomme sans re-execution garde en
+    sortie la version chargee de la base, sous la canonique de sa serie. La
+    derive est historique ; le renommage ne l'a pas introduite."""
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", ["print('device')"], {0: BANNIERE_TORCH})
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    git("commit", "-q", "-m", "renommage pur")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 0 and report["findings"] == []
+
+
+def test_un_renommage_ne_masque_pas_un_recul_introduit_par_la_pr(tmp_path, capsys):
+    """Suivre le renommage n'eteint que la derive heritee : un epinglage que la
+    PR abaisse sur un carnet renomme, et un carnet reellement ajoute, rougissent.
+
+    Les trois carnets portent des contenus distincts : la detection de
+    renommage de git n'a alors qu'un appariement possible."""
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", [PIN_ALIGNE])
+    _write_cells(repo / "serie" / "tenu.ipynb", [PIN_HERITE, "print('tenu')"])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    _write_cells(repo / "serie" / "neuf.ipynb", [PIN_HERITE])
+    git("mv", "serie/tenu.ipynb", "serie/deplace.ipynb")
+    _write_cells(repo / "serie" / "ajoute.ipynb", [PIN_HERITE, "print('ajoute')"])
+    git("add", ".")
+    git("commit", "-q", "-m", "renommages, un recul et un ajout")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 1
+    assert sorted(
+        (item["kind"], item["notebook"], item["version"]) for item in report["findings"]
+    ) == [
+        ("downgrade", "serie/ajoute.ipynb", "3.0.5"),
+        ("downgrade", "serie/neuf.ipynb", "3.0.5"),
+    ]
+
+
+def test_la_table_des_renommages_nomme_les_chemins_bruts_et_se_tait_si_l_intervalle_est_illisible(
+    tmp_path,
+):
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "série" / "é-ancien.ipynb", [PIN_ALIGNE])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "série/é-ancien.ipynb", "série/é-neuf.ipynb")
+    git("commit", "-q", "-m", "renommage")
+
+    # Chemins bruts (jamais la forme quotee de git), separes par `/`.
+    assert clv.renamed_notebooks(repo, "HEAD~1...HEAD") == {
+        "série/é-neuf.ipynb": "série/é-ancien.ipynb",
+    }
+    # Intervalle que git ne sait pas lire : table vide, jamais une exception.
+    assert clv.renamed_notebooks(repo, "inconnu...HEAD") == {}
+
+
 def test_delta_compare_les_multiplicites_pas_les_ensembles():
     """Point 5 -- un carnet a DEUX versions ne fait pas rougir une PR muette.
 
