@@ -1,0 +1,14 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: 42ef7c9dde51287c8b32f5cd02c61bd63c6c4b0f
+csharp_sha: e7a6c78cb24aed44304aac2d4277d70f4131d262
+content_python_sha: 4f8d27f71c319e5a4444e540c066e1e89b764d25152c7c099b6a34e8c8440f39
+content_csharp_sha: 87b975ffbec9482b0ce4fcb72f8e10725cf7898e22e23a2261c38d2e600ef223
+reason: '2026-12-20 (myia-po-2024:CoursIA-2, #31812) : renommage canonique des 19
+  carnets SMT (Z3-Linq2Z3 -> Linq2Z3-NN-...-CSharp, Z3-01b-Style-Declaratif-Linq ->
+  ...-Python). Cote(s) de contenu deplace(s) : python, csharp -- le deplacement porte
+  uniquement sur la cible de lien vers un carnet renomme. Les deux cotes de la paire
+  ont ete relus cellule a cellule contre origin/main : meme nombre de cellules, memes
+  types, sources de code, execution_count et sorties identiques ; aucune re-execution
+  due (C.2).'
+audit_kind: manual
