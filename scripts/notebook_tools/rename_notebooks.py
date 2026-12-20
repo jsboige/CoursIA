@@ -89,7 +89,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 _here = str(Path(__file__).resolve().parent)
@@ -933,7 +933,13 @@ def append_ledger(pairs: list[tuple[str, str]], lane: str,
     path = rename_ledger_io.append_rows(
         repo, slug or _default_ledger_slug(repo),
         [(old, new, stamp, lane) for old, new in pairs], date=stamp)
-    return path.relative_to(repo) if path.is_absolute() else path
+    rel = path.relative_to(repo) if path.is_absolute() else path
+    # Un chemin Windows (`docs\reference\rename-ledger.d\...`) est un pathspec
+    # invalide pour `git add` : git y lit le `\` comme un echappement et
+    # refuse l'entree. Le chemin rendu est donc toujours POSIX, forme que
+    # `git add` et `git commit` comprennent partout (cf. le deplacement des
+    # cles de baseline, qui rend deja des chemins POSIX).
+    return PurePosixPath(rel.as_posix())
 
 
 def _default_ledger_slug(repo: Path) -> str:
