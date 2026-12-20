@@ -1403,7 +1403,9 @@
    "paths": [
     "**.ipynb",
     "scripts/notebook_tools/check_source_collapse.py",
+    "scripts/notebook_tools/source_collapse_analyse.py",
     "scripts/notebook_tools/tests/test_check_source_collapse.py",
+    "scripts/notebook_tools/tests/test_source_collapse_analyse.py",
     ".claude/rules/pr-review-discipline.md",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
