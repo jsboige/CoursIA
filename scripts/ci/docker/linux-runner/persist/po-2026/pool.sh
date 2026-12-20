@@ -166,7 +166,13 @@ seed_work() {
   [ -d "$MIRROR/objects" ] || return 0
   mkdir -p "$(dirname "$repo")"
   if git clone --quiet --shared --no-checkout "$MIRROR" "$repo" 2>/dev/null; then
-    git -C "$repo" remote set-url origin "$MIRROR_REMOTE"
+    # #26468 : l'origin du semis doit etre EXACTEMENT l'URL que
+    # actions/checkout@v4 compare (src/url-helper.ts l.20 : sans `.git`).
+    # Un ecart d'ecriture suffit : l'action repond alors `remove`, efface le
+    # semis -- et avec lui le fichier `alternates` vers le miroir -- puis
+    # re-materialise l'arbre par un fetch promisor `blob:none` muet
+    # (185,9 a 721,6 s mesures sur 17 jobs de l'hote myia-po-2026-wsl).
+    git -C "$repo" remote set-url origin "${MIRROR_REMOTE%.git}"
     echo "$(date -Is) slot$1: _work seme depuis le miroir (checkout@v4 -> fetch quasi nul)"
   else
     echo "$(date -Is) slot$1: semis _work echoue -> slot froid integral (nominal)"
