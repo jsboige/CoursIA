@@ -824,8 +824,10 @@ jobs:
   # organ (`variation_light_cap.canonicalize_genre`) -- variation-protocol
   # §1 warns that two invented labels suffice to never trip the adjacency.
   #
-  # The decision logic lives in `scripts/ci/variation_adjacency_guard.py`
-  # (unit-tested, same pattern as `variation_prev_guard.py`); the YAML is
+  # The decision logic lives in `scripts/ci/variation_adjacency_decision.py`
+  # (pure module, unit-tested); the organ
+  # `scripts/ci/variation_adjacency_guard.py` calls it and keeps the GitHub
+  # I/O. The YAML is
   # plomberie. The job name carries the `-required` suffix so PR #10036's
   # `is_advisory()` classifier in `scripts/pr_gate.py` does NOT silence it.
   check-variation-adjacency-required:
@@ -838,9 +840,10 @@ jobs:
         with:
           # The helper imports grain_tag.py (shared extractor) AND
           # variation_light_cap.py (the G-VAR-2 alias table + LIGHT set) --
-          # the three modules are checked out together.
+          # the four modules are checked out together.
           sparse-checkout: |
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
             scripts/grain_tag_parse.py
@@ -1011,7 +1014,8 @@ jobs:
     # commentaire (doublon du job pull_request, acceptance 3 de #11782).
     #
     # Garde d'auteur : seul le coordinateur entre. Le garde Python ne credite
-    # que COORDINATOR_LOGINS (variation_adjacency_guard.py) ; tout autre auteur
+    # que COORDINATOR_LOGINS (variation_adjacency_decision.py, reexporte par
+    # variation_adjacency_guard.py) ; tout autre auteur
     # qui CITE le marqueur (une lane qui rend compte d'un override, un dossier
     # qui le mentionne) faisait tourner ce job pour rien, et le check-run qu'il
     # posait restait rouge perime sur la tete de la PR jusqu'a un rerun manuel.
@@ -1043,6 +1047,7 @@ jobs:
           # jamais la version gelee dans refs/pull/N/merge (diagnostic #11718).
           sparse-checkout: |
             scripts/ci/variation_adjacency_guard.py
+            scripts/ci/variation_adjacency_decision.py
             scripts/variation_light_cap.py
             scripts/grain_tag.py
             scripts/grain_tag_parse.py
