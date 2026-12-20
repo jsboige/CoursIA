@@ -64,11 +64,17 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from maintainer_doc_core import (  # noqa: E402
     OrganError,
+    check_insert_preserves_document,
     check_sheet_publishable,
     diff_harvests,
     docx_document,
+    document_body_html,
+    document_outline,
     harvest_answers,
+    insert_section_html,
     render_sheet_html,
+    render_section_html,
+    section_presence,
 )
 
 EXIT_OK = 0
@@ -682,6 +688,131 @@ def run_publish(
     return EXIT_OK
 
 
+def run_insert_section(
+    config: Config,
+    section: Path,
+    *,
+    doc_id: str | None,
+    dry_run: bool,
+    html_out: Path | None,
+    title: str | None,
+    call_tool: CallTool,
+    now: str,
+) -> int:
+    """Insère une section dans un Doc tiers, sans écraser le reste du document.
+
+    La voie est celle que le jeton permet : le scope Drive ne couvre pas
+    l'API Docs, donc l'organe n'insère pas dans le document en place -- il
+    exporte le Doc, fusionne la section dans le corps exporté, puis
+    republie le tout en mode remplacement (le contenu du Doc est donc
+    préservé et réécrit à l'identique, plus la section).
+
+    Trois gardes, dans cet ordre :
+    1. l'export avant écriture est vérifié (le DOCX est un zip valide) ;
+    2. le corps exporté est comparé au corps réécrit : le document d'origine
+       doit être retrouvé intact, bloc inséré retiré (comparaison de sections
+       avant/après) ;
+    3. un nouvel export après écriture doit contenir la section ET le même
+       squelette de titres.
+
+    `--dry-run` n'écrit **rien** dans le Doc : il exporte le Doc (lecture),
+    écrit le HTML fusionné et l'affiche. L'export est nécessaire à la fusion,
+    il ne modifie pas le Doc.
+    """
+    check_tool_allowed(TOOL_EXPORT)
+    check_tool_allowed(TOOL_PUBLISH)
+    try:
+        section_markdown = section.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise OrganError(f"section illisible : {section}") from exc
+    section_html = render_section_html(section_markdown, title or "")
+
+    target_doc_id = (doc_id or config.doc_id).strip()
+    if not target_doc_id:
+        raise OrganError("aucun Doc cible : `--doc-id` ou la configuration")
+    if any(ch.isspace() for ch in target_doc_id):
+        raise OrganError("l'id du Doc cible contient un espace")
+
+    arguments = {
+        "file_id": target_doc_id,
+        "export_format": "docx",
+        "user_google_email": config.account,
+    }
+    result = call_tool(TOOL_EXPORT, arguments)
+    if result.is_error:
+        raise _drive_failure(result)
+    source = saved_attachment_path(result.text)
+    document_xml = docx_document(source.read_bytes())
+
+    body_before = document_body_html(document_xml)
+    outline_before = document_outline(body_before)
+    merged = insert_section_html(body_before, section_html)
+    outline_after = document_outline(merged)
+    check_insert_preserves_document(outline_before, outline_after, section_html)
+
+    preview = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
+    _write_text_atomic(preview, merged)
+    summary: dict[str, Any] = {
+        "mode": "dry-run" if dry_run else "insert-section",
+        "section": str(section),
+        "doc_id_configured": True,
+        "html_out": str(preview),
+        "bytes": len(merged.encode("utf-8")),
+        "sections_before": len(outline_before),
+        "sections_after": len(outline_after),
+        "inserted": True,
+    }
+    if dry_run:
+        summary["called"] = False
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return EXIT_OK
+
+    publish_arguments = {
+        "file_id": target_doc_id,
+        "content": merged,
+        "source_format": "html",
+        "mode": "replace",
+        "user_google_email": config.account,
+    }
+    ok, error = False, ""
+    try:
+        published = call_tool(TOOL_PUBLISH, publish_arguments)
+        ok = not published.is_error and "successfully updated" in published.text.lower()
+    except BaseException as exc:  # KeyboardInterrupt comprise : inscrite, puis relayée
+        error = type(exc).__name__
+        raise
+    finally:
+        record_event(
+            config, "insert_section", clock(), html=str(preview),
+            sections_before=len(outline_before), sections_after=len(outline_after),
+            ok=ok, error=error,
+        )
+    if not ok:
+        raise _drive_failure(published)
+
+    # Vérification après écriture : un nouvel export doit porter la section et
+    # le même squelette de titres.
+    after = call_tool(TOOL_EXPORT, arguments)
+    if after.is_error:
+        raise _drive_failure(after)
+    after_source = saved_attachment_path(after.text)
+    after_xml = docx_document(after_source.read_bytes())
+    body_after = document_body_html(after_xml)
+    if not section_presence(body_after, section_html):
+        raise OrganError(
+            "insertion non vérifiée : la section n'apparaît pas dans le nouvel export"
+        )
+    outline_final = document_outline(body_after)
+    check_insert_preserves_document(outline_before, outline_final, section_html)
+    # L'événement d'écriture ne dit pas que linsertion a été vérifiée : un
+    # second événement porte la vérification, pour que l'état ne mente pas.
+    record_event(config, "insert_section_verified", clock(), verified=True)
+    summary["called"] = True
+    summary["verified"] = True
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
 def run_status(config: Config) -> int:
     """Dernier export, dernière récolte, dernière publication -- et le verdict de la garde.
 
@@ -743,6 +874,21 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument("--html-out", help="chemin du HTML écrit")
     publish.add_argument("--stamp", help="mention de mise à jour, en tête du Doc")
 
+    insert = sub.add_parser(
+        "insert-section", parents=[shared],
+        help="insérer une section dans un Doc tiers, sans écraser le reste",
+    )
+    insert.add_argument("--section", required=True, help="section Markdown à insérer")
+    insert.add_argument(
+        "--doc-id",
+        help="id du Doc cible (par défaut : celui de la configuration)",
+    )
+    insert.add_argument("--title", help="titre de la section (défaut : son `## `)")
+    insert.add_argument(
+        "--dry-run", action="store_true", help="écrire le HTML fusionné, n'appeler rien"
+    )
+    insert.add_argument("--html-out", help="chemin du HTML écrit")
+
     sub.add_parser("status", parents=[shared], help="dernier export, récolte, publication")
     return parser
 
@@ -775,6 +921,15 @@ def main(
                 dry_run=args.dry_run, force=args.force,
                 html_out=Path(args.html_out) if args.html_out else None,
                 stamp=args.stamp, call_tool=caller, now=now,
+            )
+        if args.command == "insert-section":
+            return run_insert_section(
+                config, Path(args.section),
+                doc_id=getattr(args, "doc_id", None),
+                dry_run=args.dry_run,
+                html_out=Path(args.html_out) if args.html_out else None,
+                title=getattr(args, "title", None),
+                call_tool=caller, now=now,
             )
         return run_status(config)
     except OrganError as exc:
