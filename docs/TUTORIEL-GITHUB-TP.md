@@ -1,6 +1,6 @@
 # Tutoriel GitHub — soumettre une correction d'exercice pas à pas
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 Ce tutoriel s'adresse à ceux qui n'ont **jamais utilisé GitHub** et doivent rendre une correction d'exercice d'un notebook de ce dépôt ([CoursIA](https://github.com/jsboige/CoursIA)). Il couvre tout le parcours : créer un compte, récupérer le notebook, le travailler, et ouvrir la Pull Request. Suivez les étapes dans l'ordre ; chacune prend quelques minutes. Le parcours de base est **100 % navigateur** : aucune ligne de commande, aucune installation de Git — seulement l'outil que vous utilisez déjà pour les notebooks (Jupyter ou Google Colab). Ceux qui préfèrent travailler dans **VS Code** (extensions Jupyter ou Polyglot Notebooks) trouveront en fin de page la [variante locale](#variante-vs-code--travailler-localement-avec-les-extensions-jupyter-ou-polyglot), elle aussi sans ligne de commande.
 

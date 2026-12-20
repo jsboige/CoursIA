@@ -285,7 +285,7 @@ def growth(since: str, head: str, repository: str = ".", top: int = 20,
         """Regroupement par repertoires : le nom de fichier n'en fait pas partie.
 
         `depth=2` donne `MyIA.AI.Notebooks/GenAI` pour un carnet de
-        `MyIA.AI.Notebooks/GenAI/00-.../x.ipynb`, et `scripts` pour
+        `MyIA.AI.Notebooks/GenAI/00-.../notebook.ipynb`, et `scripts` pour
         `scripts/check_lane_claim.py`.
         """
         directories = path.split("/")[:-1]
