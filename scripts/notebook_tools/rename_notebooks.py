@@ -926,20 +926,15 @@ def append_ledger(pairs: list[tuple[str, str]], lane: str,
     (qui n'honore pas `merge=union`) n'a plus rien a arbitrer. Le nom vient du
     `--ledger-slug` (defaut : la branche courante assainie).
 
-    Rend le chemin ecrit, relatif a la racine du depot.
+    Rend le chemin ecrit, relatif a la racine du depot, en forme POSIX.
     """
     repo = repo or repo_root()
     stamp = date or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     path = rename_ledger_io.append_rows(
         repo, slug or _default_ledger_slug(repo),
         [(old, new, stamp, lane) for old, new in pairs], date=stamp)
-    rel = path.relative_to(repo) if path.is_absolute() else path
-    # Un chemin Windows (`docs\reference\rename-ledger.d\...`) est un pathspec
-    # invalide pour `git add` : git y lit le `\` comme un echappement et
-    # refuse l'entree. Le chemin rendu est donc toujours POSIX, forme que
-    # `git add` et `git commit` comprennent partout (cf. le deplacement des
-    # cles de baseline, qui rend deja des chemins POSIX).
-    return PurePosixPath(rel.as_posix())
+    # Un chemin Windows est un pathspec invalide pour `git add` : forme POSIX.
+    return PurePosixPath((path.relative_to(repo) if path.is_absolute() else path).as_posix())
 
 
 def _default_ledger_slug(repo: Path) -> str:
