@@ -209,7 +209,40 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook> --cell-by-cel
 | `check_external_consumer_links.py` | Contrôle les **liens absolus qu'un dépôt consommateur externe pose vers ce dépôt** (#19451) — la surface « référents hors dépôt » restée sans organe (#15289 : le catalogue étudiant `jsboigeEPF/2026-MSMIN5IN52-GenAI` référence les notebooks par `github.com/jsboige/CoursIA/blob/main/...`, invisible à tout balayage du dépôt). Extrait les URL (`blob`/`tree`/`raw`/colab/nbviewer) d'un dossier local, les vérifie contre `git ls-tree -r -z` d'une ref (hors réseau), propose la relocalisation via le registre `rename-ledger.tsv` (chaînes suivies) puis basename unique ; `--apply` réécrit les liens `moved` (dry-run par défaut, `pinned`/`missing` jamais touchés), `--json`/`--markdown`. Tests : `test_check_external_consumer_links.py` |
 | `check_plotly_static_risk.py` | Détecte les cellules Plotly-CDN dans les `.ipynb` = **blanc en static rendering** (cf #6927). Le pattern canonique `record PlotlyHtml + Formatter.Register` émet un `<script src="https://cdn.plot.ly/...">` externe qui rend en kernel live mais pas sur GitHub/nbviewer |
 | `list_data_consumers.py` | **Donnée vendorée modifiée → carnets consommateurs** (#20628). Sur un changement qui touche `ArgumentAnalysis/ontologies/*.owl` ou `data/*taxonomy*.csv`, liste les carnets dont la source cite le fichier (index git, `_archive/` et traductions `-EN` exclus) et marque ceux qui **ne sont pas dans le même changement**. Mode indexé par défaut, `--base <ref>` pour un changement de PR, `--advisory` (rc 0 forcé, mode hook), `--json`, `--self-test`. Câblé en pre-commit **advisory** (aucun emplacement de file CI consommé, #13097) : la version bloquante est l'appel sans `--advisory`, pour l'auteur ou le reviewer |
-| `check_prose_walls.py` | Census rejouable des « carnets compliqués » de l'Epic #18703 (issue #29036) : un **mur de prose** = cellule markdown > 4000 caractères, hors énoncé d'exercice `## Exercice N` (dérogation #17777), hors points de contrôle, hors `_archive`/`_output`/jumeaux `_en`. Trois critères d'un carnet compliqué : ≥1 mur ET première image ≥ 40 % du carnet ET ≥ 60 000 caractères. Lecture seule, fichiers suivis (`--all`), `--root` pour un sous-arbre (sans git), `--json`, `--self-test` (contrôles positif/négatifs de l'acceptance, aucun dépôt requis). Enregistré en CI **advisory non bloquant** (`tranche59.yaml` TRANCHE59) : le census est un inventaire de l'état du dépôt, pas une faute de la PR — il publie les six comptes, il ne rougit jamais une PR. 6 tests : `test_check_prose_walls.py` |
+| `check_prose_walls.py` | [Recenser les murs de prose](#recenser-les-murs-de-prose) et repérer les inversions de strates dans les carnets modifiés (#18703, #29036). |
+
+#### Recenser les murs de prose
+
+Pour préparer une relecture, lancez cette commande à la racine du dépôt. Elle trie les chemins des carnets de la révision courante qui atteignent les trois seuils de la liste de travail (longueur minimale `--min-cells`, au moins deux murs de prose et au moins 60 000 caractères de source). Un carnet sans image peut figurer dans cette liste.
+
+```bash
+python scripts/notebook_tools/check_prose_walls.py --all --ref HEAD --json |
+  python -c 'import json, sys; print("\n".join(json.load(sys.stdin)["two_walls_and_size_notebooks"]))'
+```
+
+Remplacez `HEAD` par un SHA pour comparer deux révisions avec la même version du script. Avec `--ref`, Git lit directement les objets de la révision. Sans `--ref`, `--all` lit les fichiers suivis dans la copie de travail. Pour inclure les fichiers non suivis d’un dossier, utilisez `--root <dossier>` seul à la place de `--all --ref HEAD`.
+
+**Périmètre.** Le décompte exclut les répertoires `_archive` et `_output` et les jumeaux `*_en.ipynb`. Avant de comparer les résultats JSON, vérifiez `tracked` (carnets retenus) et `read` (carnets lus). Un objet Git manquant peut rendre le décompte incomplet. Le champ `criteria.min_cells` indique le nombre minimal de cellules (15 par défaut). Le champ `min_cells` donne le nombre de carnets lus qui atteignent ce seuil. C’est la population du tableau suivant.
+
+**Mur de prose.** Une cellule Markdown de plus de 4 000 caractères compte pour un mur. Un titre d’exercice numéroté (#17777) ou de point de contrôle exclut la cellule entière. Le niveau du titre importe peu. Ainsi, `### Exercice 1` placé après une introduction produit la même exclusion que `## Exercice 1`.
+
+| Champ JSON | Carnets comptés avec les seuils par défaut |
+|---|---|
+| `one_wall`, `two_walls` | Au moins un mur pour le premier champ, au moins deux pour le second. |
+| `two_walls_and_size` | Au moins deux murs et au moins 60 000 caractères, toutes sources de cellules confondues, sans les sorties. |
+| `first_image_at_threshold` | Première image à 40 % du carnet ou plus loin. |
+| `first_image_at_threshold_and_size` | Même condition sur l’image et au moins 60 000 caractères. |
+| `no_image` | Aucune image détectée. |
+| `three_criteria` | Carnets de `two_walls_and_size` dont la première image atteint le seuil de 40 %. |
+
+Le script reconnaît la syntaxe d’image Markdown `![légende](chemin)` et les sorties de type `image/*`. Avec `--image-position cells`, le mode par défaut, la première cellule porte l’indice zéro. Pour un carnet de longueur 15, une première image à l’indice 6 atteint donc exactement 40 % (6/15). Avec `--image-position chars`, le numérateur est la longueur des sources précédant la cellule illustrée et le dénominateur celle de toutes les sources. Les autres seuils se règlent avec `--min-wall-chars`, `--min-cells`, `--image-threshold` et `--size-threshold`.
+
+**Contrôles.** Le registre `scripts/ci/fast_lane_registry.d/tranche59.yaml` déclare deux contrôles non bloquants pour ce script. Le recensement global (`--all --json`) décrit le dépôt. Le contrôle `--delta --json` compare les carnets modifiés à leur base commune et signale les nouvelles inversions de strates, par exemple le retour à une section principale après une annexe.
+
+```bash
+python scripts/notebook_tools/check_prose_walls.py --self-test
+python -m pytest -q scripts/notebook_tools/tests/test_check_prose_walls.py
+```
 
 ### Render-suite SVG inline (rollout #6927)
 La migration Plotly-CDN → SVG inline `text/html` (canon ai-01 `svg-6927-canon.md`) est gardée par 5 détecteurs couvrant tous les cas de figure cassé. `detect_svg_decimal_commas.py` (dans la section Tests ci-dessous) traite le cas virgule-décimale fr-FR.
