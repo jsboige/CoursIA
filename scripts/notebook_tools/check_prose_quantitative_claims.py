@@ -914,7 +914,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"\(81 cellules\)"),
         raison=(
@@ -925,7 +925,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"les 9 cellules de chaque (ligne|colonne|sous-grille)"),
         raison=(
@@ -936,7 +936,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"81 lignes de proprietes"),
         raison=(
@@ -948,7 +948,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"parcourt les 81 cellules"),
         raison=(
@@ -959,7 +959,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"9 lambdas enumerant 9 cellules chacune"),
         raison=(
@@ -971,7 +971,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"une \*\*rangee\*\* de 4 cellules"),
         raison=(
@@ -983,7 +983,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"(les|des) 4 cellules du bloc"),
         raison=(
@@ -994,7 +994,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"`Z3Methods\.Distinct` sur les 9 cellules"),
         raison=(

@@ -21,7 +21,7 @@
 # net9.0 family (MyIA.AI.Shared csproj HintPath and its dependents).
 #
 # Decision: ai-01 [DECISION COORD] 2026-06-13, option (b) refined.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (cell 1)
 
 param(
     # Path to the Z3.Linq submodule (auto-detected relative to this script).

@@ -146,7 +146,7 @@ class TestScanBrokenNav:
         z3_nb = [nb for nb in notebooks
                  if "SMT/Z3-API" in nb.parts and "Z3-08" in nb.name]
         findings = nav_chain.scan_broken_nav(z3_nb)
-        # Le fondateur (Z3-08 -> Z3-01b-Style-Declaratif-Linq) N'EST PAS un 404 :
+        # Le fondateur (Z3-08 -> Z3-01b-Style-Declaratif-Linq-Python) N'EST PAS un 404 :
         # le fichier existe (kernelspec Python, juste un nom a suffixe -Linq).
         # Si le scan rapporte un link_404 ici, c'est que le test fondateur est
         # faux et qu'il faut corriger la doc de la PR d'origine.

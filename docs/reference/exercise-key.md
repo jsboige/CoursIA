@@ -34,7 +34,7 @@ ancre-exercice  = titre normalisé de l'exercice, préfixe ordinal retiré
 sujets          = "S:<code>"                 code de l'enseignant (hors catalogue reconstruit)
 ```
 
-Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:S01`.
+Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:S01`.
 
 Trois propriétés, chacune vérifiée :
 

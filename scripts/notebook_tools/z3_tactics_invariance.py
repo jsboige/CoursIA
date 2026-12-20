@@ -2,7 +2,7 @@
 
 Objet
 -----
-Le carnet `Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb` (et
+Le carnet `Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb` (et
 `Z3-API/Z3-03-Tactics-Python.ipynb`) declarent des chaines de tactiques
 (`Then(simplify, solve-eqs)`, `Then(simplify, propagate-values, ctx-solver-simplify)`)
 et les opposent au solveur par defaut. Ces carnets mesurent le **cout** et le

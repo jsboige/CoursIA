@@ -56607,7 +56607,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,11fea2ec,markdown,fr
 [<< Sudoku-12 Z3 C#](Sudoku-12-Z3-CSharp.ipynb) | [Index](README.md) | [Sudoku-13 Automates symboliques >>](Sudoku-13-SymbolicAutomata-CSharp.ipynb) | [port Rust du carnet 12](Sudoku-12-Z3-Rust.ipynb)
 
 **Série :** Sudoku (accrétion du notebook 12) · **Kernel :** .NET (C#) · **Prérequis :** [Sudoku-12-Z3-CSharp](Sudoku-12-Z3-CSharp.ipynb) (Z3 brut)",,,,,,,,8a166c25e3c8aeb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,b6c8eb6f,markdown,fr,21dfe152c1c12785,"## Vue d'ensemble : le même moteur, une couche d'expression fluente
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,b6c8eb6f,markdown,fr,7823b3ab14f7586d,"## Vue d'ensemble : le même moteur, une couche d'expression fluente
 
 [Sudoku-12](Sudoku-12-Z3-CSharp.ipynb) résout le Sudoku avec l'API **Z3 brute** : on fabrique soi-même les `IntExpr`, les `BoolExpr`, on appelle `solver.Check()` puis on relit le modèle cellule par cellule. C'est la voie directe — et la plus verbeuse.
 
@@ -56623,7 +56623,7 @@ Ce binding a une **histoire** : né en 2009 dans une série de trois articles de
 
 **Pourquoi une accrétion de Sudoku-12 et pas un nouveau numéro ?** Le Linq2Z3 approfondit le palier Z3 (même solveur, couche d'expression plus riche) au lieu de l'étendre en un survol de plus — c'est la convention d'accrétion de la série (la base compte comme `a`, la première accrétion est `b`).
 
-**Positionnement vis-à-vis de la série SMT.** La série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb) enseigne le binding en profondeur (modélisation, modes, cas d'usage). Ce notebook est le pont côté série Sudoku : il raconte **l'évolution du binding** telle qu'elle se lit dans son code, ancrée à chaque marche. Pour la pratique de modélisation, voir [02 — Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb) et [05 — Tableaux imbriqués](../SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb).",,,,,,,,21dfe152c1c12785,,,,,,,,,,,,,,,
+**Positionnement vis-à-vis de la série SMT.** La série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) enseigne le binding en profondeur (modélisation, modes, cas d'usage). Ce notebook est le pont côté série Sudoku : il raconte **l'évolution du binding** telle qu'elle se lit dans son code, ancrée à chaque marche. Pour la pratique de modélisation, voir [02 — Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) et [05 — Tableaux imbriqués](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb).",,,,,,,,7823b3ab14f7586d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,d7d3b185,markdown,fr,975569fa301a8f58,"## L'échelle des quatre barreaux
 
 | Barreau | Forme du modèle | Ancrage dans le code | Ce qu'il apporte |
@@ -57135,7 +57135,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,248073bf,code,fr,112
 // Etape 3 : si Solve() renvoie null, expliquer pourquoi dans un Console.WriteLine
 
 Console.WriteLine(""Exercice a completer : etendre le theoreme aux diagonales et tester la satisfiabilite."");",,,,,,,,1125dd73696b3905,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,e726bb29,markdown,fr,1855e47d59367a07,"## Conclusion — ce que raconte l'échelle
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,e726bb29,markdown,fr,b8e9a81f9b89c325,"## Conclusion — ce que raconte l'échelle
 
 Les quatre barreaux ne changent **ni le solveur, ni le problème** : c'est le Z3 de Sudoku-12 à chaque marche, sur le même puzzle témoin, avec trois solutions identiques vérifiées en sortie. Ce qui change de rung en rung, c'est le **coût d'expression du modèle** :
 
@@ -57148,7 +57148,7 @@ Les quatre barreaux ne changent **ni le solveur, ni le problème** : c'est le Z3
 
 La leçon transférable dépasse le binding : **une API déclarative gagne ses marches une forme d'expression à la fois**. Chaque rung de `Z3.Linq` est un type de nœud que le *visitor* a appris à compiler vers SMT — et le rung manquant se diagnostique exactement ainsi : exhiber le nœud, montrer qu'aucun routage ne le prend.
 
-**Pour aller plus loin :** la série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb) — en particulier [02 : Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb) (les deux stratégies de modélisation), [03 : comparaison des modes](../SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb) et [05 : tableaux imbriqués et grilles 2D](../SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb) (l'encodage `Store`/`Select` imbriqué côté Z3 brut).",,,,,,,,1855e47d59367a07,,,,,,,,,,,,,,,
+**Pour aller plus loin :** la série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) — en particulier [02 : Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) (les deux stratégies de modélisation), [03 : comparaison des modes](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) et [05 : tableaux imbriqués et grilles 2D](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb) (l'encodage `Store`/`Select` imbriqué côté Z3 brut).",,,,,,,,b8e9a81f9b89c325,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,064a1f5e,markdown,fr,f2b105b23470ed50,"### Provenance et ancrages
 
 - **Articles fondateurs** (Bart De Smet, 2009, conservés sur archive.org, re-déposés dans le fork sous `docs/blogs/`) : *Exploring the Z3 Theorem Prover* (15 avril 2009) · *LINQ to the Unexpected* (19 avril 2009) · *Theorem Solving on Steroids* (27 septembre 2009).

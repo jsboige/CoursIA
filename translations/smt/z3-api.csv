@@ -214,9 +214,9 @@ Ce twin C# couvre les mêmes concepts que la version Python : **Satisfiabilite**
 
 Le binding `Microsoft.Z3` expose exactement le même moteur Z3 que `z3-solver` (Python) : les résultats sont identiques, seuls l'API et le langage changent. C'est l'illustration qu'un solveur SMT SOTA est utilisable de facon native en .NET.
 ",,,,,,,,78a087a9680c2b99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-title,markdown,fr,23fa0056be39f669,"# Z3-Python 01 — Introduction a la resolution de contraintes SMT
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-title,markdown,fr,b81efd73dd190a9f,"# Z3-Python 01 — Introduction a la resolution de contraintes SMT
 
-**Navigation** : [Index](README.md) | [Z3-Python-02 (Sudoku) >>](Z3-02-Sudoku-Python.ipynb) | [Z3-Python-01b (style declaratif, compagnon)](Z3-01b-Style-Declaratif-Linq.ipynb) | [Twin C# 01](Z3-01-Introduction-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [Z3-Python-02 (Sudoku) >>](Z3-02-Sudoku-Python.ipynb) | [Z3-Python-01b (style declaratif, compagnon)](Z3-01b-Style-Declaratif-Linq-Python.ipynb) | [Twin C# 01](Z3-01-Introduction-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -237,7 +237,7 @@ A la fin de ce notebook, vous saurez :
 **Z3** est un solveur SMT (*Satisfiability Modulo Théories*) developpe par Microsoft Research. Un solveur SMT determine si un ensemble de contraintes logiques et arithmetiques peut etre satisfait, et si oui, fournit un **modèle** (une assignation concrete des variables). Cette serie utilise **z3-py**, le binding Python officiel (package pip `z3-solver`), qui expose l'integralite de l'API Z3 sans la limitation d'un binding declaratif.
 
 Pour les fondements théoriques de la résolution SMT (DPLL(T)), la présentation du solveur Z3 et l'ouvrage de référence de la série, voir la section **References** en fin de carnet.
-",,,,,,,,23fa0056be39f669,,,,,,,,,,,,,,,
+",,,,,,,,b81efd73dd190a9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-imports,code,fr,966a438fae16a913,"# Imports et verification de l'environnement
 # Le package pip s'appelle 'z3-solver' (et non 'z3').
 # Dans cet environnement il est deja installe. Pour l'installer ailleurs :
@@ -312,7 +312,7 @@ plt.ylim(-1, 1.8)
 plt.yticks([])
 plt.legend(loc=""upper left"", frameon=False)
 plt.show()",,,,,,,,8053f7202b4be0fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-unsat-interp,markdown,fr,8dfb430a9183dfa6,"### Interpretation : la contradiction
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-unsat-interp,markdown,fr,63507621bab3d185,"### Interpretation : la contradiction
 
 **Sortie obtenue** : `s2.check()` renvoie `unsat` : aucune valeur de `x` ne verifie a la fois `x > 5` et `x < 3`. La figure confirme le conflit : les deux intervalles ne se chevauchent pas.
 
@@ -320,7 +320,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-uns
 |---------|-------------|
 | `unsat` | Aucun entier `x` ne peut etre simultanement `> 5` et `< 3` — le systeme est contradictoire |
 
-> **Pour aller plus loin** : identifier *quelles* contraintes sont en conflit — le **noyau d'insatisfiabilite**, via `assert_and_track` et `unsat_core()` — est traite en detail dans le carnet compagnon [Z3-01b](Z3-01b-Style-Declaratif-Linq.ipynb), qui reapplique l'exemple `x > 5 / x < 3` une fois les variables `Bool` introduites. Sur un gros modele, le noyau est un outil de diagnostic precieux : il pointe les contraintes a assouplir pour rendre un probleme realisable (planification, configuration, debogage de contrats).",,,,,,,,8dfb430a9183dfa6,,,,,,,,,,,,,,,
+> **Pour aller plus loin** : identifier *quelles* contraintes sont en conflit — le **noyau d'insatisfiabilite**, via `assert_and_track` et `unsat_core()` — est traite en detail dans le carnet compagnon [Z3-01b](Z3-01b-Style-Declaratif-Linq-Python.ipynb), qui reapplique l'exemple `x > 5 / x < 3` une fois les variables `Bool` introduites. Sur un gros modele, le noyau est un outil de diagnostic precieux : il pointe les contraintes a assouplir pour rendre un probleme realisable (planification, configuration, debogage de contrats).",,,,,,,,63507621bab3d185,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-bool-intro,markdown,fr,b68a6d5384dbee24,"## 2. Logique booleenne : `Bool`, `And`, `Or`, `Not`, `Implies`
 
 Z3 manipule des variables booleennes et des connecteurs logiques. Illustrons-le avec un classique : le **paradoxe du menteur**.
@@ -5496,7 +5496,7 @@ Ce notebook a explore les techniques d'optimisation avancee de Z3 au-dela du sim
 5. **Pattern d'allocation** : le cas pratique (section 6) combine tous ces outils : contraintes dures (budget), contraintes souples (priorites), objectif principal (valeur). C'est le squelette de la plupart des problemes d'allocation de ressources reels.
 
 Ces techniques font de Z3 un outil puissant non seulement pour la **satisfaction** de contraintes, mais aussi pour l'**optimisation multi-critères** — un domaine ou la modelisation declarative brille face aux approches ad-hoc.",,,,,,,,d2bd2e8ae323d929,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c01,markdown,fr,e9edb38381ec79ee,"# Z3-Python 01b — Du style declaratif LINQ au solveur Z3 en Python
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c01,markdown,fr,e9edb38381ec79ee,"# Z3-Python 01b — Du style declaratif LINQ au solveur Z3 en Python
 
 **Navigation** : [<< Z3-Python-01 Introduction](Z3-01-Introduction-Python.ipynb) | [Index](README.md) | [Z3-Python-02 Sudoku >>](Z3-02-Sudoku-Python.ipynb) | [Z3 C# (Z3.Linq) ->](../Z3-Linq2Z3/README.md)
 
@@ -5518,14 +5518,14 @@ Ce notebook fait le pont : il montre que les **deux styles expriment la même in
 ## Source
 
 Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, Ch. 2 Basics (p. 14) + §3.13.2 Unsat core (p. 90) + §9.1 Map coloring (p. 317) — API du solveur Z3Py (`Solver`, `add`, `check`, `model`), extraction d'un noyau d'insatisfiabilité (`assert_and_track`), et coloration de carte. La carte d'Australie du carnet est la variante classique de la carte d'Europe du livre ; le pont LINQ → pyz3 est propre à la série. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Pages citées d'après la pagination imprimée du fichier déposé. Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré de la série.",,,,,,,,e9edb38381ec79ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c02,code,fr,7c7c2528b90a0cc5,"# Imports et verification de l'environnement
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c02,code,fr,7c7c2528b90a0cc5,"# Imports et verification de l'environnement
 from z3 import *
 
 print(""Imports OK : z3-solver v"" + get_version_string())
 print(""API disponible : Solver, Optimize, Int, Bool, unsat_core, ..."")",,,,,,,,7c7c2528b90a0cc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c03,markdown,fr,d5e5a569e01bd4cd,"## 1. L'idiome declaratif LINQ (C# Z3.Linq) — reference
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c03,markdown,fr,787105f4b7880770,"## 1. L'idiome declaratif LINQ (C# Z3.Linq) — reference
 
-La serie C# Z3.Linq permet d'ecrire un theoreme comme une requête LINQ. Voici un exemple representatif (cellule de reference, executee dans le notebook C# `01_Linq2Z3_Intro.ipynb`) :
+La serie C# Z3.Linq permet d'ecrire un theoreme comme une requête LINQ. Voici un exemple representatif (cellule de reference, executee dans le notebook C# `Linq2Z3-01-Intro-CSharp.ipynb`) :
 
 ```csharp
 using (var ctx = new Z3Context())
@@ -5542,8 +5542,8 @@ using (var ctx = new Z3Context())
 
 **Ce qui compte pedagogiquement** : chaque clause `where` est une **contrainte**. L'ordre n'importe pas, la facon dont le solveur resout n'apparait pas. C'est l'essence du **declaratif** : on decrit les relations que doivent satisfaire les inconnues, pas l'algorithme de recherche.
 
-En Python, z3-py n'a pas de sucre syntaxique équivalent au compilateur d'arbres d'expressions LINQ. On exprime donc les mêmes contraintes par des appels explicites a `s.add(...)`. C'est legerement plus verbeux mais tout aussi declaratif sur le fond — et on garde l'acces a l'API complete (tactiques, `Optimize`, théories avancees).",,,,,,,,d5e5a569e01bd4cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c04,markdown,fr,007055022dce5b0a,"## 2. Traduction en pyz3 : un système SAT
+En Python, z3-py n'a pas de sucre syntaxique équivalent au compilateur d'arbres d'expressions LINQ. On exprime donc les mêmes contraintes par des appels explicites a `s.add(...)`. C'est legerement plus verbeux mais tout aussi declaratif sur le fond — et on garde l'acces a l'API complete (tactiques, `Optimize`, théories avancees).",,,,,,,,787105f4b7880770,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c04,markdown,fr,007055022dce5b0a,"## 2. Traduction en pyz3 : un système SAT
 
 Reproduisons en Python le theoreme ci-dessus (5 entiers `X1..X5`, 4 contraintes). Le patron d'usage z3-py :
 
@@ -5551,7 +5551,7 @@ Reproduisons en Python le theoreme ci-dessus (5 entiers `X1..X5`, 4 contraintes)
 2. **Declarer** les variables typees (`Int`)
 3. **Ajouter** chaque contrainte avec `s.add(...)`
 4. **Verifier** avec `s.check()`, puis `s.model()` pour extraire un modèle",,,,,,,,007055022dce5b0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c05,code,fr,7949e0d60e5b7622,"# Exemple 1 : theoreme a 5 entiers, 4 contraintes (port direct du theoreme LINQ ci-dessus)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c05,code,fr,7949e0d60e5b7622,"# Exemple 1 : theoreme a 5 entiers, 4 contraintes (port direct du theoreme LINQ ci-dessus)
 s = Solver()
 X1, X2, X3, X4, X5 = Ints('X1 X2 X3 X4 X5')
 
@@ -5571,7 +5571,7 @@ if resultat == sat:
         print(""  %s = %s"" % (v, val if val is not None else ""(libre, non assignee par le solveur)""))
     # X4 est libre (aucune contrainte) : le solveur ne l'assigne pas dans le modele
     print(""\nNote : X4 n'apparait dans aucune contrainte -> le modele le laisse non assigne (None)."")",,,,,,,,7949e0d60e5b7622,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c06,markdown,fr,ff8eb941d3735551,"### Interpretation : correspondance LINQ <-> pyz3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c06,markdown,fr,ff8eb941d3735551,"### Interpretation : correspondance LINQ <-> pyz3
 
 | C# Z3.Linq (declaratif) | Python z3-py (imperatif-symbolique) |
 |-------------------------|--------------------------------------|
@@ -5581,12 +5581,12 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c06,m
 | `solution.X1` | `m[X1]` |
 
 Le **contenu logique est identique** : les deux formulations declarent les mêmes 4 contraintes. La différence est purement syntaxique — le compilateur C# traduit l'arbre d'expression LINQ, tandis qu'en Python on ecrit les appels `s.add` explicitement. En contrepartie, z3-py nous donne acces aux tactiques, a `Optimize`, et aux théories de bas niveau que la couche LINQ n'expose pas.",,,,,,,,ff8eb941d3735551,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c07,markdown,fr,4ee2882105b509ed,"## 3. Diagnostiquer l'insatisfiabilite : unsat et noyau
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c07,markdown,fr,4ee2882105b509ed,"## 3. Diagnostiquer l'insatisfiabilite : unsat et noyau
 
 Cas d'école : une variable doit etre a la fois `> 5` et `< 3` — c'est impossible. Le solveur repond `unsat`. Le **noyau d'insatisfiabilite** (`unsat_core`) identifie quelles contraintes, parmi un ensemble etiquete, sont responsables du conflit : c'est un outil de diagnostic indispensable sur de gros modèles.
 
 Pour obtenir un noyau, on etiquete chaque contrainte avec un `Bool` et on utilise `assert_and_track` au lieu de `add`.",,,,,,,,4ee2882105b509ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c08,code,fr,1908554cbd5cc58a,"# Exemple 2 : systeme UNSAT + extraction du noyau d'insatisfiabilite
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c08,code,fr,1908554cbd5cc58a,"# Exemple 2 : systeme UNSAT + extraction du noyau d'insatisfiabilite
 s2 = Solver()
 x = Int('x')
 p1, p2 = Bools('p1 p2')   # etiquettes logiques des deux contraintes
@@ -5603,7 +5603,7 @@ if resultat == unsat:
     print(""Noyau d'insatisfiabilite :"", noyau)
     print(""-> Les contraintes etiquetees"", [str(b) for b in noyau],
           ""sont conjointement incompatibles."")",,,,,,,,1908554cbd5cc58a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c09,markdown,fr,92ba0d744b7406f6,"### Interpretation : sat vs unsat vs unknown
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c09,markdown,fr,92ba0d744b7406f6,"### Interpretation : sat vs unsat vs unknown
 
 | Reponse | Sens | Utilite du noyau |
 |---------|------|------------------|
@@ -5612,7 +5612,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c09,m
 | `unknown` | Le solveur n'a pas tranche (trop dur / timeout) | Pas de noyau ; affiner le modèle ou augmenter le budget |
 
 Le noyau d'insatisfiabilite est l'équivalent logique d'un **message d'erreur précis** : au lieu de dire « votre modèle est impossible », il pointe les contraintes (parfois 2 ou 3 parmi des centaines) qui se contredisent. Sur un problème industriel (planning, verification), c'est ce qui rend le debuggage envisageable.",,,,,,,,92ba0d744b7406f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c10,markdown,fr,d0fbb3a37aae8f1f,"## 4. Un problème combinatoire non-trivial : coloration de graphe
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c10,markdown,fr,d0fbb3a37aae8f1f,"## 4. Un problème combinatoire non-trivial : coloration de graphe
 
 Pour montrer ou le paradigme declaratif prend tout son sens, modelisons un **vrai** problème combinatoire : la **coloration de carte** (combien de couleurs suffisent pour que deux regions frontieres aient des couleurs différentes ?). C'est le coeur du theoreme des 4 couleurs.
 
@@ -5627,7 +5627,7 @@ Nous colorions la carte de l'Australie (6 etats continentaux contigus) avec **3 
 - Victoria (V) : SA, NSW
 
 (Tasmanie est insulaire, hors du graphe continental.)",,,,,,,,d0fbb3a37aae8f1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c11,code,fr,44a58213a10756ac,"# Exemple 3 : coloration de la carte d'Australie avec 3 couleurs
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c11,code,fr,44a58213a10756ac,"# Exemple 3 : coloration de la carte d'Australie avec 3 couleurs
 couleurs = ['rouge', 'vert', 'bleu']                # 3 couleurs
 etats = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V']
 
@@ -5655,17 +5655,17 @@ if resultat == sat:
     # Verification automatique : aucune paire adjacente n'a la meme couleur
     conflits = [(a, b) for a, b in adjacences if m[c[a]].as_long() == m[c[b]].as_long()]
     print(""\nVerification : %d conflit(s) adjacent(s) -> %s"" % (len(conflits), 'OK' if not conflits else 'BUG'))",,,,,,,,44a58213a10756ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c12,markdown,fr,e9b7984f7745ec23,"### Interpretation : pourquoi le declaratif gagne ici
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c12,markdown,fr,e9b7984f7745ec23,"### Interpretation : pourquoi le declaratif gagne ici
 
 Essayez d'imaginer le code **imperatif** équivalent : il faudrait choisir un ordre d'affectation des 6 etats, implementer un backtracking avec detection de conflit, gerer l'expiration des branches mortes, et esperer que l'heuristique d'ordre soit bonne. Pour 6 etats c'est faisable ; pour 60 (carte d'un grand pays avec toutes ses subdivisions), c'est un enfer de maintenance.
 
 Avec z3-py, le **même patron** (declarer le domaine + declarer l'adjacence + `check`) resout n'importe quelle taille d'instance. Ajouter un etat = ajouter une variable et quelques contraintes d'adjacence ; l'algorithme de resolution, lui, ne change jamais. C'est le gain fondamental du paradigme declaratif : la **complexite algorithmique est deleguee au solveur**, le modèle exprime seulement la structure du problème.
 
 > **Lecon** : le seuil ou le declaratif surpasse l'imperatif n'est pas le nombre de variables, mais la **richesse des contraintes**. Des qu'apparait une combinaison de contraintes (adjacence + cardinalite + optimisation), ecrire un backtracking correct devient plus difficile que de declarer les contraintes.",,,,,,,,e9b7984f7745ec23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c13,markdown,fr,bc9d5cd2deca37e7,"## 5. Exemples guidés — trois résolutions complètes
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c13,markdown,fr,bc9d5cd2deca37e7,"## 5. Exemples guidés — trois résolutions complètes
 
 Les trois énoncés de cette section sont résolus de bout en bout : déclarer les inconnues, poser chaque contrainte, interroger le solveur, lire le verdict. Le code de chaque résolution est conservé dans son état d'origine ; le bloc « Lecture du résultat » qui suit chaque cellule explique ce que la sortie prouve. Les exercices à faire vous-même attendent en section 6.",,,,,,,,bc9d5cd2deca37e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c14,code,fr,3e126fd4ced422f7,"s_ex1 = Solver()
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c14,code,fr,3e126fd4ced422f7,"s_ex1 = Solver()
 X1, X2, X3, X4 = Ints('X1 X2 X3 X4')
 s_ex1.add(X1 + X2 == X3)
 s_ex1.add(X3 == X4 * 2)
@@ -5677,7 +5677,7 @@ if resultat == sat:
     m = s_ex1.model()
     for v in [X1, X2, X3, X4]:
         print(v, ""="", m[v])",,,,,,,,3e126fd4ced422f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c15,markdown,fr,fedfe4449cf6c84c,"### Exemple guidé 2 — Détecter un UNSAT et extraire le noyau (crédité #25495 — Emmajvx)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c15,markdown,fr,fedfe4449cf6c84c,"### Exemple guidé 2 — Détecter un UNSAT et extraire le noyau (crédité #25495 — Emmajvx)
 
 > Résolution originale : **Emmajvx** (groupe 2), rendu de TP
 > [#25495](https://github.com/jsboige/CoursIA/pull/25495). Reprise telle quelle ;
@@ -5690,7 +5690,7 @@ Trois contraintes sur un entier `n` :
 3. `n < 8`
 
 Chacune est posée avec `assert_and_track` sous une étiquette `Bool` (`e1`, `e2`, `e3`), puis le `unsat_core` nomme celles qui se contredisent. La parité s'écrit directement `n % 2 == 0` — l'arithmétique entière de Z3 accepte le modulo.",,,,,,,,fedfe4449cf6c84c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c16,code,fr,e53d9c1d403656ca,"s_ex2 = Solver()
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c16,code,fr,e53d9c1d403656ca,"s_ex2 = Solver()
 n = Int('n')
 e1, e2, e3 = Bools('e1 e2 e3')
 
@@ -5702,7 +5702,7 @@ resultat = s_ex2.check()
 print(""Résultat :"", resultat)
 if resultat == unsat:
     print(""Noyau :"", s_ex2.unsat_core())",,,,,,,,e53d9c1d403656ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c17,markdown,fr,4d12b7f352e4bd86,"### Exemple guidé 3 — La carte d'Australie est-elle 2-coloriable ? (crédité #25495 — Emmajvx, #25618 — MathisGramaglia)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c17,markdown,fr,4d12b7f352e4bd86,"### Exemple guidé 3 — La carte d'Australie est-elle 2-coloriable ? (crédité #25495 — Emmajvx, #25618 — MathisGramaglia)
 
 > Deux résolutions indépendantes et équivalentes, rendus de TP : **Emmajvx** (groupe 2,
 > [#25495](https://github.com/jsboige/CoursIA/pull/25495)) et **MathisGramaglia** (groupe 4,
@@ -5710,7 +5710,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c17,m
 > telle quelle ; seule la mise en forme de l'énoncé est harmonisée avec les sections voisines.
 
 La question de décision reprend le modèle de coloration de la section 4, avec le domaine réduit à `{0, 1}` : existe-t-il une coloration valide avec seulement 2 couleurs ? Le verdict du `check` — `sat` ou `unsat` — est la réponse, et un `unsat` prouve que 2 couleurs ne suffisent pas.",,,,,,,,4d12b7f352e4bd86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c18,code,fr,52cd8065238d884a,"from z3 import *
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c18,code,fr,52cd8065238d884a,"from z3 import *
 
 s_ex3 = Solver()
 etats = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V']
@@ -5730,7 +5730,7 @@ if resultat == sat:
     print(s_ex3.model())
 else:
     print(""Non : 2 couleurs ne suffisent pas, il en faut au moins 3."")",,,,,,,,52cd8065238d884a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c19,markdown,fr,33045d4332aa9d8d,"## 7. Synthese
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,c19,markdown,fr,33045d4332aa9d8d,"## 7. Synthese
 
 | Concept | Cote C# (Z3.Linq) | Cote Python (z3-py) |
 |---------|-------------------|---------------------|
@@ -5748,7 +5748,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,c19,m
 - [Z3-Python-06 — Optimisation avancee](Z3-06-Advanced-Optimization-Python.ipynb) : `Optimize`, `maximize`/`minimize`, quand la satisfaction devient optimisation sous objectifs.
 - [Z3 C# (Z3.Linq)](../Z3-Linq2Z3/README.md) : la serie soeur declarative, pour comparer les idiomes dans leur contexte natif.
 - La documentation [z3-solver (pyz3)](https://z3prover.github.io/api/html/namespacez3py.html) pour l'API complete.",,,,,,,,33045d4332aa9d8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb,c0,markdown,fr,63d577929fb1b095,"# Z3-Python-08 : Ordonnancement de tâches (Job-Shop Scheduling)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb,c0,markdown,fr,cf3489830225f2d6,"# Z3-Python-08 : Ordonnancement de tâches (Job-Shop Scheduling)
 
 [← Z3-Python-06 Optimisation](Z3-06-Advanced-Optimization-Python.ipynb) | [Serie Z3-Python](README.md) | [Z3-Python-09 (énigme d'Einstein) →](Z3-09-Enigme-Einstein-Python.ipynb) | [jumeau C#](Z3-08-Ordonnancement-CSharp.ipynb) | [jumeau Rust](Z3-08-Ordonnancement-Rust.ipynb)
 
@@ -5762,10 +5762,10 @@ Le **job-shop scheduling** est un problème canonique d'optimisation combinatoir
 
 Ce problème est **NP-difficile** : il n'existe pas d'algorithme polynomial connu, et une approche gloutonne (heuristique) rate souvent l'optimum. C'est typiquement la ou un solveur SMT comme Z3 **brille** : on decrit les contraintes (precedence + exclusion) et l'objectif (minimiser $C_{\max}$), et `Optimize` trouve l'ordonnancement optimal.
 
-**Ce notebook montre** : (a) une heuristique gloutonne FIFO sous-optimale, (b) la modelisation Z3 avec la contrainte disjonctive `Or(... , ...)`, (c) l'optimum trouve par `Optimize.minimize`, et (d) un diagramme de Gantt comparant les deux. Il porte en Python l'exemple C# [11_Job_Shop_Scheduling](../Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb) de la serie sœur Z3.Linq.
+**Ce notebook montre** : (a) une heuristique gloutonne FIFO sous-optimale, (b) la modelisation Z3 avec la contrainte disjonctive `Or(... , ...)`, (c) l'optimum trouve par `Optimize.minimize`, et (d) un diagramme de Gantt comparant les deux. Il porte en Python l'exemple C# [Linq2Z3-11-Job-Shop-Scheduling-CSharp](../Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) de la serie sœur Z3.Linq.
 ## Source
 
-Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §22.8 Job Shop Scheduling (p. 633), §22.8.1 My first version (p. 633) et §22.8.2 MaxSMT version by Chad Brewbaker (p. 635) — le problème est posé à l'identique (jobs, machines, opérations, `makespan` minimisé, diagramme de Gantt), avec les instances 3×3 puis 10 machines. Le carnet reprend l'instance 3 jobs × 2 machines et la comparaison glouton vs optimum. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Pages citées d'après la pagination imprimée du fichier déposé. Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré de la série.",,,,,,,,63d577929fb1b095,,,,,,,,,,,,,,,
+Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §22.8 Job Shop Scheduling (p. 633), §22.8.1 My first version (p. 633) et §22.8.2 MaxSMT version by Chad Brewbaker (p. 635) — le problème est posé à l'identique (jobs, machines, opérations, `makespan` minimisé, diagramme de Gantt), avec les instances 3×3 puis 10 machines. Le carnet reprend l'instance 3 jobs × 2 machines et la comparaison glouton vs optimum. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Pages citées d'après la pagination imprimée du fichier déposé. Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré de la série.",,,,,,,,cf3489830225f2d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb,c1,code,fr,17cb27f1d02d2a03,"# Imports : z3 (solveur SMT) + matplotlib (diagramme de Gantt).
 import os
 import z3
@@ -5987,7 +5987,7 @@ Le job-shop scheduling illustre le gain du **declaratif** sur une classe de prob
 **Limites** : sur de très grandes instances (dizaines de jobs x dizaines de machines), le solveur peut devenir lent — c'est le prix de l'optimalite garantie. Dans ce cas, on combine souvent Z3 avec des heuristiques (fournir un ordonnancement glouton comme borne superieure aide le solveur a pruner).
 
 Suite logique : retour a la [serie Z3-Python](README.md), ou explorez la version C# [Z3.Linq](../Z3-Linq2Z3/README.md) qui aborde le même problème via une couche declarative LINQ.",,,,,,,,8198513a9a5b68bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb,c0,markdown,fr,e0469f0834f2072a,"# Z3-Python-09 : L'enigme d'Einstein (Zebra puzzle)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb,c0,markdown,fr,ad3fbed0d0a8d150,"# Z3-Python-09 : L'enigme d'Einstein (Zebra puzzle)
 
 [← Z3-Python-08 (ordonnancement)](Z3-08-Ordonnancement-Python.ipynb) | [Serie Z3-Python](README.md) | [Version C#](Z3-09-Enigme-Einstein-CSharp.ipynb) | [Z3-Python-10 (cryptarithmes) →](Z3-10-Cryptarithmetic-Python.ipynb) | [Jumeau Rust](Z3-09-Enigme-Einstein-Rust.ipynb)
 
@@ -5997,7 +5997,7 @@ L'**enigme d'Einstein** (ou *Zebra puzzle*) est un classique de logique : 5 mais
 
 A la main, la resolution procede par deductions progressives sur un tableau - c'est long et trompeur. L'espace de recherche brut est enorme : chaque attribut est une permutation des 5 maisons, soit $(5!)^5 = 24\,883\,200\,000$ combinaisons. Une **enumeration exhaustive** (brute force) testant les 15 indices pour chaque combinaison prend plusieurs minutes.
 
-C'est typiquement la ou un solveur SMT comme Z3 **fait la différence** : on decrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Python l'exemple C# [18_Einsteins_Riddle](../Z3-Linq2Z3/18_Einsteins_Riddle.ipynb) de la serie sœur Z3.Linq.
+C'est typiquement la ou un solveur SMT comme Z3 **fait la différence** : on decrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Python l'exemple C# [Linq2Z3-18-Einsteins-Riddle-CSharp](../Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) de la serie sœur Z3.Linq.
 
 ## Source
 
@@ -6008,7 +6008,7 @@ La page de l'ouvrage donne l'instance canonique en **quinze indices numérotés*
 Le carnet garde le **cadre** — cinq maisons, cinq groupes d'attributs, une variable entière par couple attribut/valeur, `Distinct` par groupe, voisinage encodé en différence de 1 — mais résout une **autre instance** : les attributs sont renommés (le Britannique vit dans la rouge, le Danois boit le thé), la maison verte est **immédiatement à gauche** de la blanche (l'ouvrage la place à droite de l'ivoire), et la question posée est « qui possède le **poisson** ? » — le zèbre de l'ouvrage. Le carnet ajoute enfin la mesure de l'écart entre énumération exhaustive ((5!)^5 = 24 883 200 000 combinaisons) et solveur.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,e0469f0834f2072a,,,,,,,,,,,,,,,
+",,,,,,,,ad3fbed0d0a8d150,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb,c1,code,fr,18971e384ade916a,"# Imports : z3 (solveur SMT) + time (benchmark).
 import time
 import z3
@@ -6318,11 +6318,11 @@ L'enigme d'Einstein illustre le gain du **declaratif** sur une classe de problem
 **Contraste avec le job-shop (notebook 08)** : ici `Solver` suffit (on cherche une solution realisable, pas un optimum) - c'est la **satisfiabilite** pure, la ou l'ordonnancement relevait de l'**optimisation** (`Optimize.minimize` du makespan). Les deux postures du solveur, posees au notebook 01, trouvent ici leur illustration complementaire.
 
 Suite logique : retour a la [serie Z3-Python](README.md), ou explorez la version C# [Z3.Linq](../Z3-Linq2Z3/README.md) qui aborde la même enigme via la couche declarative LINQ.",,,,,,,,d62092dae0f41dd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb,90651222,markdown,fr,3b94e14ab91cf86b,"[Version C#](Z3-10-Cryptarithmetic-CSharp.ipynb) | ← [09 - Enigme d'Einstein](Z3-09-Enigme-Einstein-Python.ipynb) | [README Z3-Python](README.md) | [11 - Coloration de graphe >>](Z3-11-Graph-Coloring-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb,90651222,markdown,fr,719daac088d444f6,"[Version C#](Z3-10-Cryptarithmetic-CSharp.ipynb) | ← [09 - Enigme d'Einstein](Z3-09-Enigme-Einstein-Python.ipynb) | [README Z3-Python](README.md) | [11 - Coloration de graphe >>](Z3-11-Graph-Coloring-Python.ipynb)
 # 10. Cryptarithmes (SEND + MORE = MONEY)
 Un **cryptarithme** est une equation arithmetique ou chaque lettre represente un **chiffre distinct** (0-9), et ou les mots formant l'equation correspondent a des nombres en ecriture positionnelle. Le classique `SEND + MORE = MONEY` admet une unique solution : laquelle ?
 Ce type de puzzle est un cas canonique de **satisfaction de contraintes sur les entiers** : 8 lettres, chacune dans `{0..9}`, deux a deux distinctes, avec des tetes non nulles (S et M) et une equation lineaire positionnelle. La **propagation de contraintes** du solveur SMT resout instantanement ce que la brute force met plusieurs centaines de millisecondes a enumerer.
-> Port pyz3 du notebook C# [`13_Cryptarithmetic_SMT.ipynb`](../Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb) (Microsoft.Z3 brut).
+> Port pyz3 du notebook C# [`Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb) (Microsoft.Z3 brut).
 
 ## Source
 
@@ -6333,7 +6333,7 @@ La page de l'ouvrage pose l'équation `SEND + MORE = MONEY` et rappelle que le t
 Le carnet reprend **exactement** cette instance canonique, puis ajoute ce qui n'est pas dans l'ouvrage : la variante `CROSS + ROADS = DANGER` (9 lettres distinctes), l'anatomie des retenues, et sept exemples guidés (énumération des solutions, changement de base, multiplication sans solution, contradiction expliquée, multiplication par constante).
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,3b94e14ab91cf86b,,,,,,,,,,,,,,,
+",,,,,,,,719daac088d444f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb,097082cb,code,fr,2beecb57800803ac,"from z3 import *
 import time
 print(""Imports OK : z3-solver (pyz3)"")
@@ -6659,7 +6659,7 @@ Le pont avec la série sœur Z3.Linq (C#) se fait via les exemples portés entre
 
 > Carnet issu de l'EPIC #1206.
 ",,,,,,,,e892988faaeac9c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb,e0776896,markdown,fr,c47b042a2fe661df,"[<- Z3-Python-10](Z3-10-Cryptarithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Z3-Python-12 ->](Z3-12-Real-Arithmetic-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb,e0776896,markdown,fr,2e293d5ec1c220f7,"[<- Z3-Python-10](Z3-10-Cryptarithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Z3-Python-12 ->](Z3-12-Real-Arithmetic-Python.ipynb)
 
 # 11 - Coloration de Graphe avec Z3
 
@@ -6669,7 +6669,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb,e07768
 - Notebook précédent : [Z3-Python-10 Cryptarithmes](Z3-10-Cryptarithmetic-Python.ipynb)
 - Notebook suivant : [Z3-Python-12 Real Arithmetic](Z3-12-Real-Arithmetic-Python.ipynb)
 - Famille : [SymbolicAI/SMT/Z3-API](../../README.md)
-- Jumeau .NET : [12_Graph_Coloring_Petersen (jumeau .NET)](../Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb)
+- Jumeau .NET : [Linq2Z3-12-Graph-Coloring-Petersen-CSharp (jumeau .NET)](../Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb)
 - [Version C#](Z3-11-Graph-Coloring-CSharp.ipynb)
 - Jumeau Rust : [Z3-11-Graph-Coloring-Rust](Z3-11-Graph-Coloring-Rust.ipynb)
 
@@ -6720,7 +6720,7 @@ Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability
 ## Verbatim code[0] : setup
 
 Sortie verbatim : `Imports OK : z3-solver, matplotlib`
-",,,,,,,,c47b042a2fe661df,,,,,,,,,,,,,,,
+",,,,,,,,2e293d5ec1c220f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb,f92c4d14,code,fr,ea01c0d4e0c636c2,"from z3 import *
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -7342,11 +7342,11 @@ La coloration de graphe cristallise la différence entre **heuristique** et **pr
 - Welsh, Powell 1967 *An upper bound for the chromatic number of a graph and its application to timetabling problems*. The Computer Journal 10(1): 85-86.
 - de Moura, Bjorner 2008 *Z3: An Efficient SMT Solver*. TACAS 2008.
 ",,,,,,,,50bd9cdd0e7cfe95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb,e3ec7b6a,markdown,fr,19e1f8eea889020b,"← [11 - Coloration de graphe](Z3-11-Graph-Coloring-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-12-Real-Arithmetic-CSharp.ipynb) | [13 - UNSAT cores >>](Z3-13-UnsatCores-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb,e3ec7b6a,markdown,fr,1def1145b5e69424,"← [11 - Coloration de graphe](Z3-11-Graph-Coloring-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-12-Real-Arithmetic-CSharp.ipynb) | [13 - UNSAT cores >>](Z3-13-UnsatCores-Python.ipynb)
 # 12. Arithmetique reelle : raisonner sur les irrationnels exacts
 Jusqu'ici nous avons raisonne sur des **entiers** (coloration de graphe, cryptarithmes, ordonnancement). Z3 sait aussi raisonner sur les **reels** via la théorie `Real` (SMT-LIB `Reals`). C'est une capacite profondement différente : les solutions peuvent etre **rationnelles exactes** (pas d'arrondi flottant), des **irrationnels algebriques** (racine carree de 2 representee comme racine d'un polynome, pas comme 1.4142...), et l'absence de solution peut etre **prouvee** (`unsat`) sur le corps des reels tout entier.
 Ce notebook explore les trois postures : arithmetique lineaire (solution rationnelle exacte), non-lineaire (irrationnel algebrique), et preuve d'impossibilite sur R. Aucun `float`, aucun `sqrt()` approche : tout est symbolique.
-> Port pyz3 du notebook C# [`16_RealArithmetic.ipynb`](../Z3-Linq2Z3/16_RealArithmetic.ipynb). (La section B7 Rational du C#, spécifique au DSL Z3.Linq, n'est pas portee.)
+> Port pyz3 du notebook C# [`Linq2Z3-16-Real-Arithmetic-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb). (La section B7 Rational du C#, spécifique au DSL Z3.Linq, n'est pas portee.)
 
 ## Source
 
@@ -7356,7 +7356,7 @@ Le §2.2.1 résout un système scolaire à trois équations sur la sorte `Real` 
 
 Le carnet raisonne sur la sorte `Real` : une solution rationnelle exacte, une racine algébrique, une absence de solution prouvée. Aucune instance n'est reprise à l'identique : les exemples résolus du livre ne sont pas rejoués ; le carnet résout `x + y = 1` / `x - y = 3`, `xs^2 = 2`, `xn^2 + 1 = 0` et `c^3 = 2`. L'ouvrage ne montre nulle part l'objet-racine : la recherche plein texte des 666 pages ne trouve aucune occurrence de `root-obj`, `RealVal`, « irrational », « sqrt », `nlsat` ou « Tarski » ; son traitement de l'arithmétique non linéaire reste une énumération de codes de logique (p. 18-22), sans exemple résolu. Le carnet ajoute donc ce que le livre ne fournit pas — la forme interne `(root-obj ...)`, la preuve d'égalité exacte par `unsat`, l'inégalité triangulaire — et il écrit en Python avec l'API Z3 directe (`Reals`, `Real`, `RealVal`, `as_decimal(20)`, `sexpr()`, `poly()`), là où l'ouvrage écrit en Python avec la même API mais sur d'autres instances.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,19e1f8eea889020b,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,1def1145b5e69424,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb,f066c472,code,fr,287da594bc74f1be,"from z3 import *
 print(""Imports OK : z3-solver (theorie Real)"")
 ",,,,,,,,287da594bc74f1be,,,,,,,,,,,,,,,
@@ -7519,14 +7519,14 @@ Cette serie Z3-Python (notebooks 01 a 12) couvre maintenant l'eventail complet :
 
 > Carnet issu de l'EPIC #1206.
 ",,,,,,,,9e5b71aca851ea69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb,de430bb4,markdown,fr,5b2457b121d3fcee,"← [12 - Arithmetique reelle](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-13-UnsatCores-CSharp.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb,de430bb4,markdown,fr,796392c5fb21e29f,"← [12 - Arithmetique reelle](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-13-UnsatCores-CSharp.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-Python.ipynb)
 # 13. UNSAT cores : expliquer l'insatisfiabilite (le ' pourquoi ')
 Jusqu'ici, le solveur repondait a une question binaire : *ce système a-t-il une solution ?* -> **SAT** (oui, voici un temoin) ou **UNSAT** (non, prouve impossible). C'est un **verdict**, pas une **explication**.
 Pour un ingenieur qui **ecrit** la specification, UNSAT est souvent un bug de modelisation : une contrainte trop forte, ou deux contraintes incompatibles. La reponse ' impossible ' ne suffit pas - il faut savoir **lesquelles** des contraintes se contredisent. C'est le rôle du **noyau d'insatisfiabilite** (UNSAT core) : un sous-ensemble de contraintes suffisant pour produire le conflit ; sa minimalité doit être vérifiée. Z3 passe du diagnostic binaire au diagnostic chirurgical.
-> Port pyz3 du notebook C# [`17_UnsatCores.ipynb`](../Z3-Linq2Z3/17_UnsatCores.ipynb). (Le bloc DSL `Explain()` du C#, spécifique a Z3.Linq, n'est pas porte ; l'API brute `assert_and_track` + `unsat_core` de pyz3 fait le même travail.)
+> Port pyz3 du notebook C# [`Linq2Z3-17-Unsat-Cores-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb). (Le bloc DSL `Explain()` du C#, spécifique a Z3.Linq, n'est pas porte ; l'API brute `assert_and_track` + `unsat_core` de pyz3 fait le même travail.)
 ## Source
 
-Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §3.13.2 Unsat core (p. 90), Ch. 3 Equations — UNSAT cores, assert_and_track, diagnostic (folio du corps de l'édition archivée). Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,5b2457b121d3fcee,,,,,,,,,,,,,,,
+Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §3.13.2 Unsat core (p. 90), Ch. 3 Equations — UNSAT cores, assert_and_track, diagnostic (folio du corps de l'édition archivée). Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,796392c5fb21e29f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb,71e1306a,code,fr,2d36fb6ac814810b,"from z3 import *
 print(""Imports OK : z3-solver (UNSAT cores via assert_and_track)"")
 ",,,,,,,,2d36fb6ac814810b,,,,,,,,,,,,,,,
@@ -7692,15 +7692,15 @@ Le compagnon [Z3-13b - le MUS](Z3-13b-UnsatCores-MUS-Python.ipynb) approfondit c
 
 > Carnet issu de l'EPIC #1206.
 ",,,,,,,,4694a9642bb3097f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb,af607fd1,markdown,fr,4e51101721ecca13,"← [13b - UNSAT cores : le MUS](Z3-13b-UnsatCores-MUS-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-14-BitVectors-Overflow-CSharp.ipynb) | [15 - Tableaux imbriqués >>](Z3-15-Nested-Arrays-2D-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb,af607fd1,markdown,fr,12f601b48943097b,"← [13b - UNSAT cores : le MUS](Z3-13b-UnsatCores-MUS-Python.ipynb) | [README Z3-Python](README.md) | [Version C#](Z3-14-BitVectors-Overflow-CSharp.ipynb) | [15 - Tableaux imbriqués >>](Z3-15-Nested-Arrays-2D-Python.ipynb)
 
 # 14. Bit-vectors : verifier le debordement arithmetique
 Jusqu'ici nous avons raisonne sur des **entiers non bornes** (`Int`) ou des **reels exacts** (`Real`). Mais un ordinateur calcule sur des **entiers bornes** : un `uint32` ne peut pas depasser `2^32 - 1`, et l'addition **enveloppe** (wraps) modulo `2^32` quand la somme depasse. Ce debordement (overflow) est la source de bugs legendaires (Ariane 5, OpenSSL, Pac-Man) et la cible centrale de la **verification formelle** de code.
 Z3 traite les entiers machines via la théorie des **bit-vectors** (`BitVec`, SMT-LIB `BV`) : un vecteur de *n* bits interprete comme un entier modulo 2^n, avec addition/multiplication/comparaisons/bit-a-bit **tous decidables**. Ce notebook demontre la capacite distinctive de cette théorie : **prouver** qu'un debordement est inevitable (ou impossible) sur le domaine machine tout entier - pas seulement le constater sur des valeurs fixes.
-> Port pyz3 du notebook C# [`15_BitVectors_Overflow.ipynb`](../Z3-Linq2Z3/15_BitVectors_Overflow.ipynb). (Le bloc DSL `[BitVecWidth(n)]` du C#, spécifique a Z3.Linq, n'est pas porte ; l'API brute pyz3 `BitVec` fait le même travail.)
+> Port pyz3 du notebook C# [`Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb). (Le bloc DSL `[BitVecWidth(n)]` du C#, spécifique a Z3.Linq, n'est pas porte ; l'API brute pyz3 `BitVec` fait le même travail.)
 ## Source
 
-Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §5.1 Integer overflow (p. 132), Ch. 5 Verification — Bit-vectors, overflow, ULT/UGE (folio du corps de l'édition archivée). Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,4e51101721ecca13,,,,,,,,,,,,,,,
+Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §5.1 Integer overflow (p. 132), Ch. 5 Verification — Bit-vectors, overflow, ULT/UGE (folio du corps de l'édition archivée). Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,12f601b48943097b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb,82cdf549,code,fr,c33dd8a0d2fa0ac6,"from z3 import *
 print(""Imports OK : z3-solver (theorie BitVec)"")
 ",,,,,,,,c33dd8a0d2fa0ac6,,,,,,,,,,,,,,,
@@ -8174,7 +8174,7 @@ complète de `z3-py`, sans la couche déclarative du binding C# Z3.Linq.
 toutes différentes) ou un Sudoku avec objectif de minimiser le nombre de givens.
 
 ← [14 - Bit-vectors](Z3-14-BitVectors-Overflow-Python.ipynb) | [README Z3-Python](README.md) | [16 - Meal-Planner >>](Z3-16-Meal-Planner-Python.ipynb)",,,,,,,,35ae73757eca0c49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb,00a1074c,markdown,fr,d73a9bb5dd860ec9,"[Version C#](Z3-16-Meal-Planner-CSharp.ipynb) | ← [15 - Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) | [README Z3-Python](README.md) | [16b - couche de données >>](Z3-16b-Meal-Planner-Data-External-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb,00a1074c,markdown,fr,513e7a580de5d816,"[Version C#](Z3-16-Meal-Planner-CSharp.ipynb) | ← [15 - Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) | [README Z3-Python](README.md) | [16b - couche de données >>](Z3-16b-Meal-Planner-Data-External-Python.ipynb)
 
 # 16. Meal-Planner déclaratif : du modèle Z3 au plan hebdomadaire visualisé
 
@@ -8184,7 +8184,7 @@ partir d'une base d'aliments, puis un **plan hebdomadaire** complet. C'est le sa
 satisfiabilité (« existe-t-il une solution ? ») à l'**optimisation sous contraintes**
 (« quelle est la solution la *moins chère* / la *plus variée* ? »).
 
-Ce notebook porte le C# `06_Meal_Planner_Modelisation` (Z3.Linq) vers z3-py et compare
+Ce notebook porte le C# `Linq2Z3-06-Meal-Planner-Modelisation-CSharp` (Z3.Linq) vers z3-py et compare
 **trois approches de modélisation** d'un même problème — index-based, énumération, booléenne —
 puis montre comment `Optimize` trouve le menu minimal en coût, et comment un modèle à matrice
 booléenne `jours × plats` produit un **plan hebdomadaire** que ne sait pas énumérer une
@@ -8206,7 +8206,7 @@ Le chapitre 10 « Knapsack problems » (p. 332) fournit le cadre : le §10.1 « 
 
 Le carnet construit des menus sous contraintes nutritionnelles à partir de sa base de dix aliments, puis un plan sur trois jours, et confronte le glouton au solveur. Aucune instance n'est reprise à l'identique : ni les PopSicles, ni les sauvegardes, ni les machines virtuelles ne sont rejoués ici ; l'ouvrage ignore par ailleurs le vocabulaire du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que les bornes de 600 à 900 kcal, de 25 g de protéines ou de 1500 à 1700 kcal par jour n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en Python avec la même API directe (paquet `z3`).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,d73a9bb5dd860ec9,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,513e7a580de5d816,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb,0761223d,code,fr,dded0ba7c391484c,"# Imports : z3 (solveur SMT + Optimize + pseudo-Booleen) + time (mesure de resolution).
 from z3 import (Solver, Optimize, Int, Bool, And, Or, Not, Implies, If,
                 Sum, PbEq, sat, unsat, set_param)
@@ -8761,7 +8761,7 @@ passage-à-l'échelle.
 > [16c](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) (capstone patient),
 > [16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) (convergence : l'encodage décide),
 > [16e](Z3-16e-Meal-Planner-Optimize-Python.ipynb) (optimisation + MaxSAT + Pareto).",,,,,,,,eac75be85e5800d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb,377a772e,markdown,fr,e4e5e693e0ce167c,"# Z3-Python 17 — Théorie des tableaux : Select, Store et axiomes de McCarthy
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb,377a772e,markdown,fr,e7043fe2ea46a4c3,"# Z3-Python 17 — Théorie des tableaux : Select, Store et axiomes de McCarthy
 
 **Navigation** : [Index Z3-Python](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [Série Z3 C#](../Z3-Linq2Z3/README.md) | [→ 18 - Sudoku modes](Z3-18-Sudoku-Modes-Python.ipynb) | [<< 16e - Optimize](Z3-16e-Meal-Planner-Optimize-Python.ipynb) | [Jumeau C#](Z3-17-Array-Theory-CSharp.ipynb) | [Jumeau Rust](Z3-17-Array-Theory-Rust.ipynb) | [Version C#](Z3-17-Array-Theory-CSharp.ipynb)
 ## Objectifs d'apprentissage
@@ -8771,7 +8771,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb,377a772e
 2. Énoncer et **vérifier les axiomes de McCarthy** (_read-over-write_) qui fondent la sémantique du `Store`.
 3. Résoudre des contraintes sur les **contenus** d'un tableau (tableau trié, tableau égal à un autre, permutation) sans énumérer les valeurs.
 
-Ce notebook est le port Python (`pyz3`) du notebook C# [`04_Array_Theory`](../Z3-Linq2Z3/04_Array_Theory.ipynb) — il introduit une **théorie SMT distincte** des notebooks précédents (Booléens, arithmétique, chaînes) : la théorie des tableaux, où un tableau est vu comme une **fonction** Index → Élément.
+Ce notebook est le port Python (`pyz3`) du notebook C# [`Linq2Z3-04-Array-Theory-CSharp`](../Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb) — il introduit une **théorie SMT distincte** des notebooks précédents (Booléens, arithmétique, chaînes) : la théorie des tableaux, où un tableau est vu comme une **fonction** Index → Élément.
 
 ## Source
 
@@ -8782,7 +8782,7 @@ Le §5.2 montre le couple `store`/`select` sur un tableau constant et donne la l
 Le carnet reprend ce cadre et y ajoute ce que l'ouvrage ne fournit pas : l'énoncé et la **vérification** des axiomes de McCarthy (`read-over-write`), dont la négation est `unsat`. L'extraction texte des 666 pages ne contient aucune occurrence de « McCarthy » : les trois terrains du carnet (tableau symbolique contraints, axiomes, contraintes globales sur les contenus) sont **propres** au carnet, pas liftés du livre.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,e4e5e693e0ce167c,,,,,,,,,,,,,,,
+",,,,,,,,e7043fe2ea46a4c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb,875011f3,code,fr,135a7e5f40c42aac,"# Imports et vérification de l'environnement.
 # Le package pip s'appelle 'z3-solver' (et non 'z3').
 # !pip install z3-solver
@@ -8960,7 +8960,7 @@ Ce notebook introduit la **théorie des tableaux** de Z3 — une théorie SMT di
 
 **Quand la théorie devient discriminante** : sur des petites instances, `Select`/`Store` équivalent à de l'énumération. La théorie des tableaux prend tout son sens pour raisonner sur des **contenus sous contraintes globales** (invariants de tampon, égalités partielles, preuves d'impossibilité `unsat`) — exactement le terrain où le solveur SMT distingue un moteur de reconnaissance d'un moteur de **raisonnement déductif**.
 ",,,,,,,,90f0d63e3ae05ae9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb,fdff9029,markdown,fr,341c1c29d20b6e5b,"# Z3-Python 18 — Sudoku 4x4 : comparaison des modes `Array` et `Constants`
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb,fdff9029,markdown,fr,910f1a63ea95d7b7,"# Z3-Python 18 — Sudoku 4x4 : comparaison des modes `Array` et `Constants`
 
 **Navigation** : [Index Z3-Python](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [Série Z3 C#](../Z3-Linq2Z3/README.md) | [<< 17 - Array Theory](Z3-17-Array-Theory-Python.ipynb) | [→ 19 - Optimisation multi-objectif](Z3-19-Optimization-Lexicographic-Python.ipynb) | [Jumeau C#](Z3-18-Sudoku-Modes-CSharp.ipynb) | [Jumeau Rust](Z3-18-Sudoku-Modes-Rust.ipynb)
 
@@ -8971,7 +8971,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb,fdff9029
 2. Énoncer les **contraintes canoniques** du Sudoku 4x4 (domaine `1..4`, rangées/colonnes/blocs 2x2 à valeurs distinctes) dans chaque mode.
 3. **Vérifier que les deux encodages convergent** vers une solution valide (carré latin), et comprendre pourquoi le choix d'encodage n'affecte pas la sémantique mais peut affecter la performance.
 
-Ce notebook est le port Python (`pyz3`) du notebook C# [`03_Sudoku_Modes_Comparison`](../Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb). Il complète le notebook [Z3-Python-02 Sudoku](Z3-02-Sudoku-Python.ipynb) (qui résout le Sudoku dans un seul mode) en montrant que **deux modélisations équivalentes** du même problème mènent au même résultat — une leçon clé sur la séparation entre **problème** (les contraintes) et **encodage** (comment on les exprime).
+Ce notebook est le port Python (`pyz3`) du notebook C# [`Linq2Z3-03-Sudoku-Modes-Comparison-CSharp`](../Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb). Il complète le notebook [Z3-Python-02 Sudoku](Z3-02-Sudoku-Python.ipynb) (qui résout le Sudoku dans un seul mode) en montrant que **deux modélisations équivalentes** du même problème mènent au même résultat — une leçon clé sur la séparation entre **problème** (les contraintes) et **encodage** (comment on les exprime).
 
 ## Source
 
@@ -8982,7 +8982,7 @@ Le chapitre 12 définit le carré latin — « *Magic/Latin square is a square f
 Le carnet résout un même Sudoku 4×4 à quatre indices et des blocs 2×2, une fois par constante entière et une fois par tableau symbolique. Aucune instance n'est reprise à l'identique : l'ouvrage résout une grille 9×9 à 23 indices et des blocs 3×3, et le chapitre 12 engendre des carrés latins d'ordre treize. Le tableau du carnet est un `Array(Int, Int)` indexé par `r*4+c` et non le tableau d'octets sur `BitVec` du §8.1.2 (p. 212) ; ses contraintes de distinction s'écrivent avec `Distinct` sur des scalaires, là où le livre écrit `distinct` sur des `select` (p. 213-214). Le carnet compare enfin les deux modes par une vérification de la solution et non par un temps de résolution, alors que l'ouvrage compare ses encodages par le temps affiché (p. 207, p. 209, p. 211) et laisse le dénombrement des solutions en travail à faire (p. 211) ; le carnet écrit en Python avec l'API Z3 directe (`Array`, `Select`, `Distinct`).
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,341c1c29d20b6e5b,,,,,,,,,,,,,,,
+",,,,,,,,910f1a63ea95d7b7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb,afd9b204,code,fr,9cd36422e44c454c,"# Imports et verification de l'environnement.
 # Le package pip s'appelle 'z3-solver' (et non 'z3').
 # !pip install z3-solver
@@ -10223,13 +10223,13 @@ print(""Échantillon 100% apparié (énergie kJ, prot g, gluc g, lip g, sel g �
 for r in [x for x in built if x[3] >= 1.0 and any(v > 0 for v in x[2])][:4]:
     vec = "", "".join(f""{v:.1f}"" for v in r[2])
     print(f""   {r[0][:46]:46} [{vec}]"")",,,,,,,,0caccd532c8c1577,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb,e63307b9,markdown,fr,cbd765b4c4213d8b,"## 6. Sous-ensembles gâtés par qualité + cache JSON (contract assertif)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb,e63307b9,markdown,fr,61078c6866e4ad97,"## 6. Sous-ensembles gâtés par qualité + cache JSON (contract assertif)
 
 Le sous-ensemble **solveur-usable** (≥ 80 % des ingrédients appariés) est sérialisé en cache
 `mealplan_cache.json` — la matière première propre que les notebooks de capstone consommeront.
 Le **cache contract** (`constituants`, `n_total`, `n_usable`, `recipes[].{title,cats,cover,vec}`)
 est **asserté** : c'est un test différentiel qui garantit que le port Python respecte le même
-schéma que le cache C# consommé par [08](../Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb).
+schéma que le cache C# consommé par [08](../Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb).
 
 > Le cache dérivé `mealplan_cache.json` est **épinglé** dans git (exception `.gitignore`,
 > mirror Python du pin C# [#8901](Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) :
@@ -10238,7 +10238,7 @@ schéma que le cache C# consommé par [08](../Z3-Linq2Z3/08_Meal_Planner_Patient
 > millésime à committer avec les outputs des consommateurs) ; le corpus brut (~68 Mo)
 > reste gitignoré.
 
-Le millésime compte : les notebooks 16c/16d/16e consomment le cache tel quel — une ré-exécution de 16b qui ferait bouger le compte de recettes doit se propager avec les outputs des consommateurs, sinon les deux couches divergent silencieusement.",,,,,,,,cbd765b4c4213d8b,,,,,,,,,,,,,,,
+Le millésime compte : les notebooks 16c/16d/16e consomment le cache tel quel — une ré-exécution de 16b qui ferait bouger le compte de recettes doit se propager avec les outputs des consommateurs, sinon les deux couches divergent silencieusement.",,,,,,,,61078c6866e4ad97,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb,254ac27c,code,fr,eeeed2f556f31f17,"# Cache JSON du sous-ensemble solveur-usable (>=80% apparié) + contract assertif.
 usable = [{""title"": r[0], ""cats"": r[1], ""cover"": round(r[3], 3),
            ""vec"": [round(v, 2) for v in r[2]]}
@@ -10305,7 +10305,7 @@ for title, cats, vec, cover, _, _ in built:
     if cover >= 0.8:
         for c in cats: prof[c].append(vec)
 print(""Profil par catégorie : à compléter (moyenne de vec par catégorie)."")",,,,,,,,a97deff2387ada52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb,f088ace5,markdown,fr,5407ece57e71723b,"# Z3-Python-16c — Meal-Planner : capstone patient (restrictions nutritionnelles)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb,f088ace5,markdown,fr,4cb2267907c6ddb5,"# Z3-Python-16c — Meal-Planner : capstone patient (restrictions nutritionnelles)
 
 **Navigation** : [<< 16b - couche de données](Z3-16b-Meal-Planner-Data-External-Python.ipynb) | [README Z3-Python](README.md) | [16d - Convergence >>](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) | [Jumeau C# 16c >>](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb)
 
@@ -10313,7 +10313,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Pyt
 
 Le capstone : un **patient** impose des **restrictions nutritionnelles** (énergie bornée, protéines
 minimum, lipides maximum) et le solveur doit composer un menu multi-jours qui les satisfait.
-**Port fidèle du C# `08_Meal_Planner_Patient_Capstone`** ([Z3-Linq2Z3](../Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb)).
+**Port fidèle du C# `Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp`** ([Z3-Linq2Z3](../Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb)).
 
 ```
 Patient ──> Menu (1 jour) ──> Plat (1 créneau) ──> Denrées (nutrition Ciqual)
@@ -10331,7 +10331,7 @@ Le chapitre 2 « Basics » et le §2.1 « One-hot encoding » posent l'encodage 
 
 Le carnet est le capstone patient de la série : il reste en satisfiabilité pure (pas d'objectif) et lie 90 disjonctions d'index aux compositions du cache, geste que l'ouvrage n'écrit pas sous cette forme. Aucune instance n'est reprise à l'identique : ni l'affectation à trois choix du livre, ni ses machines virtuelles, ni ses golfeurs ne sont rejoués ici ; son vocabulaire ignore par ailleurs celui du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que le patient et ses bornes n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en Python avec la même API directe (paquet `z3`).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,5407ece57e71723b,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,4cb2267907c6ddb5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb,8af082a2,markdown,fr,c3d3317fec388894,"## 0. Dépendances : le cache produit par 16b
 
 Ce notebook **consomme** le cache solveur-usable régénéré par
@@ -10651,7 +10651,7 @@ qui distingue ce capstone d'une simple démonstration.
 
 **Prochain grain (G3)** : la convergence à l'échelle — comparer les encodages (index naïf vs
 one-hot pseudo-Boolean `PbEq`/`PbLe`) quand `R` et `C` augmentent, là où le naïf explose.",,,,,,,,e78e8408beac8a1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb,9f3a950b,markdown,fr,8c6c4a19aa750fa4,"# Z3-Python-16d — Convergence à l'échelle : l'encodage décide de la tractabilité
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb,9f3a950b,markdown,fr,7d924d7afb41902c,"# Z3-Python-16d — Convergence à l'échelle : l'encodage décide de la tractabilité
 
 *Un planificateur de menus tient sur un corpus jouet — tiendra-t-il sur sept cents recettes
 réelles ? À cette échelle, la question n'est plus « le solveur est-il assez puissant ? »
@@ -10665,7 +10665,7 @@ contraintes, idiom index + linking). Ce notebook **16d** branche enfin le solveu
 (théorie des tableaux) reste **non résolu dans le budget de 15 s**, et seul l'encodage
 **one-hot pseudo-booléen** se construit et se résout.
 
-> **Port fidèle du C# `09_Meal_Planner_Convergence_Scale`** ([Z3-Linq2Z3](../Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb)).
+> **Port fidèle du C# `Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp`** ([Z3-Linq2Z3](../Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb)).
 > Le C# utilise l'API `Microsoft.Z3` brute (Stack B, car le DSL Z3.Linq n'expose pas les
 > contraintes pseudo-booléennes). Le port Python utilise `z3-solver` : l'idiome équivalent
 > est `PbEq` / `PbLe` / `PbGe` (liste de paires `(booléen, coefficient)` + seuil `k`).
@@ -10701,7 +10701,7 @@ Le §2.1 « One-hot encoding » pose l'encodage d'un choix en vecteur de boolée
 Le carnet compare trois encodages d'un même théorème — expansion naïve en disjonction, théorie des tableaux, one-hot pseudo-booléen — sur les 712 recettes du corpus effectif, là où l'ouvrage échange l'explosion d'encodage contre des clauses souples et Open-WBO ; les contraintes pseudo-booléennes natives `PbEq`/`PbGe`/`PbLe` ne figurent pas dans l'ouvrage, qui n'évoque les contraintes « pseudo-boolean » qu'incidemment (p. 68). Aucune instance n'est reprise à l'identique : ni les machines virtuelles, ni les étudiants d'un dortoir, ni le carton du kangourou ne sont rejoués ici ; le vocabulaire de l'ouvrage ignore celui du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que les bornes nutritionnelles n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en Python avec la même API directe (paquet `z3`).
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,8c6c4a19aa750fa4,,,,,,,,,,,,,,,
+",,,,,,,,7d924d7afb41902c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb,3e01b930,markdown,fr,14222058cd4cb9f6,"## Objectifs
 
 1. Constater que l'encodage naïf (index + disjonction, celui de [16c](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb)) **explose dès la construction** à l'échelle réelle.
@@ -11081,7 +11081,7 @@ tractabilité à l'échelle (ce notebook).
 > C# `09` (A explose, B `unknown`, C `sat`) sur le sous-ensemble de corpus produit par 16b.
 > Les **temps absolus** diffèrent (Python plus lent, surtout à la construction).
 > Le pseudo-booléen (`PbEq` / `PbLe` / `PbGe`) fait ici son entrée dans la jambe Python-large.",,,,,,,,9cb22b173c79c0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,dc6364b8,markdown,fr,129708a637e6c8cf,"# Z3-Python-16e — Meal-Planner : l'optimisation (du SAT à l'OPT sur corpus réel)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,dc6364b8,markdown,fr,a967016e16d4a486,"# Z3-Python-16e — Meal-Planner : l'optimisation (du SAT à l'OPT sur corpus réel)
 
 *Grain « non-miroir » de la jambe Python-large du planificateur #1206.*
 [16c](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) (capstone patient) et
@@ -11103,7 +11103,7 @@ Ce notebook **16e** répond à la question d'**optimisation** : *quel est le mei
 > - **`priority='pareto' | 'box'`** — les modes **multi-objectif natifs** de Z3,
 >   inutilisés jusqu'ici (le notebook 06 émule le front de Pareto par une boucle).
 >
-> **Ce n'est pas un port du C# `14_Optimize_MaxSAT`** (qui est DSL + toy corpus :
+> **Ce n'est pas un port du C# `Linq2Z3-14-Optimize-MaxSAT-CSharp`** (qui est DSL + toy corpus :
 > knapsack 5 objets, nurse-roster 3×3). Ici l'optimisation est construite **à frais
 > nouveaux** sur le corpus réel du meal-planner, en encodage PB brut.
 
@@ -11118,7 +11118,7 @@ Le §2.3.4 « MaxSAT » pose le vocabulaire du carnet : « *as many clauses shou
 Aucune instance n'est reprise à l'identique : ni la suite de tests minimisée, ni l'affectation à trois choix, ni les étudiants d'un dortoir ne sont rejoués ici ; le carnet optimise sur ses propres recettes et son propre patient, et il emploie des gestes que l'ouvrage n'écrit pas — le mode `priority='box'` d'`Optimize` n'a pas d'équivalent dans les pages citées, les mots « pareto », « lexicographique » et « multi-objectif » n'y reviennent pas, pas plus que les appels `push`/`pop` ou la lecture de la valeur et de la borne d'un handle d'objectif ; la clause souple pondérée de Z3 (`add_soft`) n'y figure pas non plus, l'ouvrage passe par le format WCNF et Open-WBO, et son vocabulaire ignore par ailleurs celui du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que les bornes nutritionnelles n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en Python avec la même API directe (paquet `z3`).
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,129708a637e6c8cf,,,,,,,,,,,,,,,
+",,,,,,,,a967016e16d4a486,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,a9f205da,markdown,fr,c2d017007570b861,"## Objectifs
 
 1. Passer du `Solver` (existe-t-il une solution ?) à l'`Optimize` (quelle est la **meilleure** ?).
@@ -11406,7 +11406,7 @@ for m in range(3):
     names = [next(plats[pool[p][j]][0] for j in range(len(pool[p])) if is_true(mw.eval(selW[m][p][j]))) for p in range(NPLATS)]
     print(f""  Menu {m+1} : "" + "" | "".join(f""{COURSES[p]}: {n[:16]}"" for p, n in enumerate(names)))
 print(f""  (... 4 menus supplementaires ; {NMENUS*NPLATS} cours sur la semaine au sel total minimal.)"")",,,,,,,,f466f618d51c3bc9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,ac069b63,markdown,fr,0f3b45ba2dca5aa6,"## Synthèse — du SAT à l'OPT sur corpus réel
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,ac069b63,markdown,fr,11c5771065a41319,"## Synthèse — du SAT à l'OPT sur corpus réel
 
 | Question | Notebook | API | Réponse |
 |---|---|---|---|
@@ -11422,14 +11422,14 @@ la track Python :
 2. **`add_soft`** — MaxSAT pondéré **natif** (zéro occurrence Python repo-wide auparavant ; `Z3-Python-06` l'émulait à la main).
 3. **`priority='box'`** (bornes indépendantes en un check, **net-new** — inutilisé repo-wide) + **scalarisation** pour le front de Pareto pratique (06 l'émulait par boucle sur toy corpus ; ici sur R=712).
 
-> **Honnêteté de port.** Ce n'est pas un port du C# `14_Optimize_MaxSAT` (DSL + toy
+> **Honnêteté de port.** Ce n'est pas un port du C# `Linq2Z3-14-Optimize-MaxSAT-CSharp` (DSL + toy
 > knapsack/nurse-roster) : l'optimisation est construite à frais nouveaux sur le corpus
 > réel du meal-planner. Le toy [16](Z3-16-Meal-Planner-Python.ipynb) faisait déjà
 > `minimize(cost)` sur 24 plats — matière consolidée ici (§6b) ; ce notebook l'étend à R=712 et ajoute `add_soft` + Pareto
 > natif, absents du toy. Les timing absolus dépendent de l'encodage (les pools rendent
 > l'optimum tractable en secondes) ; l'enseignement porté est le **passage SAT→OPT à l'échelle**.
 
-**Deep-queue #1206** : G1 (data-layer) → G2 (capstone) → G3 (convergence-scale) → **G4 (ce notebook)** → G5 (hygiène retrofit, LIGHT/dernier).",,,,,,,,0f3b45ba2dca5aa6,,,,,,,,,,,,,,,
+**Deep-queue #1206** : G1 (data-layer) → G2 (capstone) → G3 (convergence-scale) → **G4 (ce notebook)** → G5 (hygiène retrofit, LIGHT/dernier).",,,,,,,,11c5771065a41319,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb,35992ba8,markdown,fr,2b3c2623d05596e8,"## 7. Exercices
 
 Les variables `sel0`, `selW`, `opt_*`, `pool`, `vint`, `restr`, `cats_of_course`,
@@ -12073,7 +12073,7 @@ apparaîtrait ici entre la somme recomptée et la somme du solveur.
 
 C'est la différence entre croire et prouver : le témoin de SAT vient du solveur ; la preuve que
 le témoin est ce qu'il prétend être vient du recalcul.",,,,,,,,e11d42a72dcbf4ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,4012fe46,markdown,fr,2becadc596cd80b2,"### Exemple guidé 1 — Traduire un théorème LINQ en pyz3 (crédité #25495 — Emmajvx)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,4012fe46,markdown,fr,2becadc596cd80b2,"### Exemple guidé 1 — Traduire un théorème LINQ en pyz3 (crédité #25495 — Emmajvx)
 
 > Résolution originale : **Emmajvx** (groupe 2), rendu de TP
 > [#25495](https://github.com/jsboige/CoursIA/pull/25495). Reprise telle quelle ;
@@ -12087,19 +12087,19 @@ where t.X1 >= 1
 ```
 
 Les inconnues se déclarent par `Ints(...)`, chaque clause `where` devient un `s.add(...)`, puis `check()` et `model()` livrent un témoin.",,,,,,,,2becadc596cd80b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,3722bb38,markdown,fr,2e66a955587a0728,"### Lecture du résultat : un modèle, pas *le* modèle
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,3722bb38,markdown,fr,2e66a955587a0728,"### Lecture du résultat : un modèle, pas *le* modèle
 
 Le solveur répond `sat` et propose `X1 = 1, X2 = 1, X3 = 2, X4 = 1`. Le système n'a pas de solution unique : la contrainte `X3 == X4 * 2` fixe `X4` dès que `X3` est choisi, mais le couple `(X1, X2)` peut encore varier. Comparez avec l'Exemple 1 de la section 2, où une variable entièrement libre restait non assignée : chaque modèle est un **témoin** parmi d'autres, jamais « la » réponse. C'est le sens du déclaratif — l'énoncé décrit l'espace des solutions, le solveur en exhibe un point.",,,,,,,,2e66a955587a0728,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,4317e2ef,markdown,fr,fa174c4a9e791c54,"### Lecture du résultat : le noyau acquitte une contrainte
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,4317e2ef,markdown,fr,fa174c4a9e791c54,"### Lecture du résultat : le noyau acquitte une contrainte
 
 Le verdict est `unsat` et le noyau rendu contient exactement `e2` et `e3` (l'ordre d'affichage varie d'une exécution à l'autre) : les contraintes `n > 10` et `n < 8` se contredisent à elles deux — aucun entier n'est à la fois plus grand que 10 et plus petit que 8. La contrainte de parité `e1` est **acquittée** : le solveur n'en a pas besoin pour prouver le conflit. Retirez mentalement `e2` : `n = 6` satisfait le reste ; retirez `e3` : `n = 12` suffit. C'est tout l'intérêt du noyau sur un vrai modèle : il accuse des contraintes précises au lieu de dire « impossible » en bloc.",,,,,,,,fa174c4a9e791c54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,4a3d7ffa,markdown,fr,9303c5a38555024d,"### Lecture du résultat : `unsat` comme preuve d'impossibilité
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,4a3d7ffa,markdown,fr,9303c5a38555024d,"### Lecture du résultat : `unsat` comme preuve d'impossibilité
 
 Avec deux couleurs, le verdict `unsat` n'est pas un échec du solveur : c'est une **preuve** qu'aucune coloration n'existe. La raison tient en trois États : `WA`, `NT` et `SA` sont deux à deux frontaliers — un triangle — or un graphe 2-coloriable (biparti) ne contient jamais de triangle. Combiné à l'Exemple 3 de la section 4 (`sat` avec 3 couleurs), le verdict fixe le nombre exact de couleurs nécessaires pour l'Australie : trois. C'est le premier pas vers la question « combien de couleurs suffisent pour un graphe donné ? » — l'Exercice 4 la pose pour un autre graphe.",,,,,,,,9303c5a38555024d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,f7ca6704,markdown,fr,6f79e626ad169470,"## 6. Exercices
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,f7ca6704,markdown,fr,6f79e626ad169470,"## 6. Exercices
 
 Trois exercices, cette fois non résolus. Chaque stub est incomplet (marqué `# TODO etudiant`) : à vous d'écrire les contraintes. Les cellules s'exécutent sans erreur même non complétées (elles affichent un message d'attente).",,,,,,,,6f79e626ad169470,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,eeba9fc7,code,fr,b51881f2b6dd1552,"# Exercice 4 : le nombre chromatique de la roue a cinq rayons (etudiant)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,eeba9fc7,code,fr,b51881f2b6dd1552,"# Exercice 4 : le nombre chromatique de la roue a cinq rayons (etudiant)
 s_ex4 = Solver()
 # sommets = ...   # TODO etudiant : le centre et v0..v4
 # aretes  = ...   # TODO etudiant : 5 aretes du cycle + 5 rayons vers le centre
@@ -12107,7 +12107,7 @@ s_ex4 = Solver()
 # TODO etudiant : le premier k satisfiable est le nombre chromatique -- affichez-le
 
 print(""Exercice 4 a completer : retirez les commentaires TODO, bouclez sur k croissant et affichez le nombre chromatique."")",,,,,,,,b51881f2b6dd1552,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,32fdcab8,markdown,fr,57c38fe2e649715b,"### Exercice 5 — Compter toutes les colorations valides par blocage de modèle
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,32fdcab8,markdown,fr,57c38fe2e649715b,"### Exercice 5 — Compter toutes les colorations valides par blocage de modèle
 
 Un `check()` satisfait ne rend qu'**un** modèle : un témoin parmi d'autres. Pour les énumérer tous, on **bloque** chaque modèle trouvé — on ajoute la contrainte qui l'exclut, `Or` des différences sur toutes les variables — et on recommence jusqu'à `unsat`.
 
@@ -12116,7 +12116,7 @@ Reprenez le modèle de coloration 3-couleurs de l'Australie (section 4) et compt
 **Indice** : dans la boucle, `m[c[e]].as_long()` rend la couleur du modèle pour chaque État, et la contrainte de blocage s'écrit `Or([c[e] != valeur pour e in etats])`. Comparez le total au nombre de permutations des trois couleurs : que dit l'écart sur la structure du graphe ?
 
 **Étape 1** : affichez chaque coloration trouvée avant de la bloquer — vous verrez le solveur épuiser les possibilités une à une.",,,,,,,,57c38fe2e649715b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,2bde7edc,code,fr,8b3f0cbfaf77a562,"# Exercice 5 : compter les 3-colorations de l'Australie par blocage de modeles (etudiant)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,2bde7edc,code,fr,8b3f0cbfaf77a562,"# Exercice 5 : compter les 3-colorations de l'Australie par blocage de modeles (etudiant)
 s_ex5 = Solver()
 # c = {e: Int(e) for e in ['WA','NT','SA','Q','NSW','V']}   # TODO etudiant : reprendre le modele de la section 4
 # TODO etudiant : domaine {0,1,2} + les 9 contraintes d'adjacence
@@ -12125,7 +12125,7 @@ s_ex5 = Solver()
 #                 puis bloquer le modele trouve (Or des differences sur les 6 etats)
 
 print(""Exercice 5 a completer : retirez les commentaires TODO et enumerez les colorations en bloquant chaque modele trouve."")",,,,,,,,8b3f0cbfaf77a562,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,bb576cb5,markdown,fr,eb591fa34fa8d411,"### Exercice 6 — Diagnostiquer un emploi du temps impossible
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,bb576cb5,markdown,fr,eb591fa34fa8d411,"### Exercice 6 — Diagnostiquer un emploi du temps impossible
 
 Trois cours `C1`, `C2`, `C3` occupent chacun un créneau parmi `1`, `2`, `3`. Cinq contraintes :
 
@@ -12140,7 +12140,7 @@ L'ensemble est insatisfiable. Posez les cinq contraintes avec `assert_and_track`
 **Indice** : la contrainte 5 est une implication — `Implies(t['C3'] == 2, t['C1'] == 3)` se pose telle quelle dans Z3. Le noyau rendu est un **sous-ensemble** des étiquettes qui suffit, à lui seul, à rendre le problème insatisfiable : les contraintes absentes du noyau ne sont pas nécessaires au conflit. Pour savoir si ce noyau est minimal, retirez-en les contraintes une à une : si chaque retrait rend le problème satisfiable, aucune n'est superflue.
 
 **Étape 1** : déclarez les créneaux `t = {x: Int(x) for x in ['C1','C2','C3']}` bornés à `{1, 2, 3}`, puis étiquetez les cinq contraintes.",,,,,,,,eb591fa34fa8d411,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,7f507ca6,code,fr,45488e151088c5f7,"# Exercice 6 : noyau d'insatisfiabilite d'un emploi du temps (etudiant)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,7f507ca6,code,fr,45488e151088c5f7,"# Exercice 6 : noyau d'insatisfiabilite d'un emploi du temps (etudiant)
 s_ex6 = Solver()
 # t = {x: Int(x) for x in ['C1','C2','C3']}      # TODO etudiant : creneau de chaque cours, domaine {1,2,3}
 # e1, e2, e3, e4, e5 = Bools('e1 e2 e3 e4 e5')   # TODO etudiant : etiquettes
@@ -12148,7 +12148,7 @@ s_ex6 = Solver()
 # TODO etudiant : s_ex6.check() puis s_ex6.unsat_core() -- quelles etiquettes le solveur acquitte-t-il ?
 
 print(""Exercice 6 a completer : retirez les commentaires TODO, etiquetez les 5 contraintes et lisez le noyau."")",,,,,,,,45488e151088c5f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb,1a8b87cd,markdown,fr,3044ff0d13363b67,"### Exercice 4 — Le nombre chromatique d'une roue, par interrogation répétée du solveur
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb,1a8b87cd,markdown,fr,3044ff0d13363b67,"### Exercice 4 — Le nombre chromatique d'une roue, par interrogation répétée du solveur
 
 L'Exemple guidé 3 a répondu à « l'Australie est-elle 2-coloriable ? » par un unique `check`. La question qui généralise : **combien de couleurs suffisent, au minimum, pour un graphe donné ?** — son **nombre chromatique**.
 
@@ -13215,7 +13215,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb,937a892
 resultat = None  # TODO etudiant
 print(""Code client :"", resultat)
 ",,,,,,,,d9e3ddc9f3e48720,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb,f383df74,markdown,fr,e178a385b3a0f419,"# Z3 (C# / .NET) — Ordonnancement de taches (Job-Shop Scheduling)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb,f383df74,markdown,fr,44dcf39b698786f1,"# Z3 (C# / .NET) — Ordonnancement de taches (Job-Shop Scheduling)
 
 **Twin C# de `Z3-08-Ordonnancement-Python.ipynb`** (parite .NET : meme instance, memes verdicts, documentation en francais, API `Microsoft.Z3`).
 
@@ -13231,11 +13231,11 @@ Le **job-shop scheduling** est un probleme canonique d'optimisation combinatoire
 
 Ce probleme est **NP-difficile** : il n'existe pas d'algorithme polynomial connu, et une approche gloutonne (heuristique) rate souvent l'optimum. C'est typiquement la ou un solveur SMT comme Z3 **brille** : on decrit les contraintes (precedence + exclusion) et l'objectif (minimiser $C_{\max}$), et `Optimize` trouve l'ordonnancement optimal.
 
-**Ce carnet montre** : (a) une heuristique gloutonne FIFO sous-optimale, (b) la modelisation Z3 avec la contrainte disjonctive `MkOr(...)`, (c) l'optimum trouve par `MkMinimize`, et (d) un diagramme de Gantt comparant les deux. C'est le portage .NET du carnet Python [Z3-08-Ordonnancement-Python.ipynb](Z3-08-Ordonnancement-Python.ipynb), lui-meme porte de l'exemple C# [11_Job_Shop_Scheduling](../Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb) de la serie soeur Z3.Linq.
+**Ce carnet montre** : (a) une heuristique gloutonne FIFO sous-optimale, (b) la modelisation Z3 avec la contrainte disjonctive `MkOr(...)`, (c) l'optimum trouve par `MkMinimize`, et (d) un diagramme de Gantt comparant les deux. C'est le portage .NET du carnet Python [Z3-08-Ordonnancement-Python.ipynb](Z3-08-Ordonnancement-Python.ipynb), lui-meme porte de l'exemple C# [Linq2Z3-11-Job-Shop-Scheduling-CSharp](../Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) de la serie soeur Z3.Linq.
 
 ## Source
 
-Ce carnet s'inscrit dans la serie ancree par **Yurichev, Dennis — *SAT/SMT by Example* (edition publique du 12 fevrier 2023, 666 pages)**, §22.8 Job Shop Scheduling (p. 633), §22.8.1 My first version (p. 633) et §22.8.2 MaxSMT version by Chad Brewbaker (p. 635) — le probleme est pose a l'identique (jobs, machines, operations, `makespan` minimise, diagramme de Gantt), avec les instances 3x3 puis 10 machines. Le carnet reprend l'instance 3 jobs x 2 machines et la comparaison glouton vs optimum. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Pages citees d'apres la pagination imprimee du fichier depose. Voir [Z3-API/README.md — Ouvrage de reference](README.md#ouvrage-de-reference) pour l'index chapitre de la serie.",,,,,,,,e178a385b3a0f419,,,,,,,,,,,,,,,
+Ce carnet s'inscrit dans la serie ancree par **Yurichev, Dennis — *SAT/SMT by Example* (edition publique du 12 fevrier 2023, 666 pages)**, §22.8 Job Shop Scheduling (p. 633), §22.8.1 My first version (p. 633) et §22.8.2 MaxSMT version by Chad Brewbaker (p. 635) — le probleme est pose a l'identique (jobs, machines, operations, `makespan` minimise, diagramme de Gantt), avec les instances 3x3 puis 10 machines. Le carnet reprend l'instance 3 jobs x 2 machines et la comparaison glouton vs optimum. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Pages citees d'apres la pagination imprimee du fichier depose. Voir [Z3-API/README.md — Ouvrage de reference](README.md#ouvrage-de-reference) pour l'index chapitre de la serie.",,,,,,,,44dcf39b698786f1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb,dff28b51,code,fr,45254c8381f95d5d,"// References : Microsoft.Z3 (solveur SMT, binding officiel du moteur C++) + SVG inline pour le Gantt.
 #r ""nuget: Microsoft.Z3""
 #load ""Z3NativeLoader.cs""
@@ -14330,7 +14330,7 @@ Le job-shop scheduling illustre le gain du **declaratif** sur une classe de prob
 **Portage Rust** : l'API du crate `z3` est plus explicite que celle du module Python — chaque operateur est une fonction (`Int::add`, `Bool::or`), le modele s'obtient par `get_model()` puis `eval()`. Le prix a payer est la redaction des types, mais le modele lui-meme est rigoureusement le meme : les memes grandeurs (Cmax glouton 14 h, Cmax optimal 8 h) sortent des deux cotes.
 
 Suite logique : retour a la [serie Z3-API](README.md), ou comparez avec le jumeau Python [Z3-08-Ordonnancement-Python](Z3-08-Ordonnancement-Python.ipynb).",,,,,,,,f98c1362ba5ff2ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb,0de787af,markdown,fr,6e6666d9a9cdbb81,"# Z3-CSharp-09 : L'enigme d'Einstein (Zebra puzzle)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb,0de787af,markdown,fr,8ef3864a81453fc9,"# Z3-CSharp-09 : L'enigme d'Einstein (Zebra puzzle)
 
 [← Z3-06 (optimisation avancee)](Z3-06-Advanced-Optimization-CSharp.ipynb) | [Jumeau Python](Z3-09-Enigme-Einstein-Python.ipynb) | [Serie Z3-API](README.md) | [Z3-10 (cryptarithmes) →](Z3-10-Cryptarithmetic-CSharp.ipynb)
 
@@ -14342,7 +14342,7 @@ A la main, la resolution procede par deductions progressives sur un tableau - c'
 
 C'est typiquement la ou un solveur SMT comme Z3 **fait la différence** : on decrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`MkDistinct`) et les 15 indices, et le `Solver` trouve l'unique solution en **quelques millisecondes**. Le meme enonce se resout ici avec **Microsoft.Z3 natif**, sans couche declarative intermediaire.
 
-> Jumeau C# du carnet Python [`Z3-09-Enigme-Einstein-Python.ipynb`](Z3-09-Enigme-Einstein-Python.ipynb), qui porte lui-meme l'exemple [`18_Einsteins_Riddle`](../Z3-Linq2Z3/18_Einsteins_Riddle.ipynb) de la serie sœur Z3.Linq. Politique de jumelage : #26070.
+> Jumeau C# du carnet Python [`Z3-09-Enigme-Einstein-Python.ipynb`](Z3-09-Enigme-Einstein-Python.ipynb), qui porte lui-meme l'exemple [`Linq2Z3-18-Einsteins-Riddle-CSharp`](../Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) de la serie sœur Z3.Linq. Politique de jumelage : #26070.
 
 ## Source
 
@@ -14353,7 +14353,7 @@ La page de l'ouvrage donne l'instance canonique en **quinze indices numérotés*
 Le carnet garde le **cadre** — cinq maisons, cinq groupes d'attributs, une variable entière par couple attribut/valeur, `MkDistinct` par groupe, voisinage encodé en différence de 1 — mais résout une **autre instance** : les attributs sont renommés (le Britannique vit dans la rouge, le Danois boit le thé), la maison verte est **immédiatement à gauche** de la blanche (l'ouvrage la place à droite de l'ivoire), et la question posée est « qui possède le **poisson** ? » — le zèbre de l'ouvrage. Le carnet ajoute enfin la mesure de l'écart entre énumération exhaustive ((5!)^5 = 24 883 200 000 combinaisons) et solveur. Le jumeau C# encode les mêmes contraintes via `MkDistinct`, `MkEq`, `MkGe`/`MkLe` — la sémantique est celle du carnet Python, la couche déclarative diffère.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,6e6666d9a9cdbb81,,,,,,,,,,,,,,,
+",,,,,,,,8ef3864a81453fc9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb,e210c553,code,fr,b793a4d5a01ef458,"#r ""nuget: Microsoft.Z3""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -14796,7 +14796,7 @@ L'enigme d'Einstein illustre le gain du **declaratif** sur une classe de problem
 
 Suite logique : le jumeau Python [`Z3-09-Enigme-Einstein-Python.ipynb`](Z3-09-Enigme-Einstein-Python.ipynb) pour la version la plus courte du meme modele, ou la [serie Z3.Linq](../Z3-Linq2Z3/README.md) qui aborde la meme enigme via la couche declarative LINQ.
 ",,,,,,,,9dd5952477abcd2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,7fd906f7,markdown,fr,e15459cfe394af11,"# Z3-Rust-09 : L'enigme d'Einstein (Zebra puzzle)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,7fd906f7,markdown,fr,84b0e306b93974e6,"# Z3-Rust-09 : L'enigme d'Einstein (Zebra puzzle)
 
 [← Z3-Python-08 (ordonnancement)](Z3-08-Ordonnancement-Python.ipynb) | [Serie Z3-API](README.md) | [Version Python](Z3-09-Enigme-Einstein-Python.ipynb) | [Z3-Python-10 (cryptarithmes) →](Z3-10-Cryptarithmetic-Python.ipynb)
 
@@ -14810,14 +14810,14 @@ L'**enigme d'Einstein** (ou *Zebra puzzle*) est un classique de logique : 5 mais
 
 A la main, la resolution procede par deductions progressives sur un tableau - c'est long et trompeur. L'espace de recherche brut est enorme : chaque attribut est une permutation des 5 maisons, soit $(5!)^5 = 24\,883\,200\,000$ combinaisons. Une **enumeration exhaustive** (brute force) testant les 15 indices pour chaque combinaison prend plusieurs minutes.
 
-C'est typiquement la ou un solveur SMT comme Z3 **fait la difference** : on decrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Ast::distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Rust l'exemple C# [18_Einsteins_Riddle](../Z3-Linq2Z3/18_Einsteins_Riddle.ipynb) de la serie soeur Z3.Linq.
+C'est typiquement la ou un solveur SMT comme Z3 **fait la difference** : on decrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Ast::distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Rust l'exemple C# [Linq2Z3-18-Einsteins-Riddle-CSharp](../Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) de la serie soeur Z3.Linq.
 
 ## Ce que le portage change (et ce qu'il ne change pas)
 
 - **Le solveur** : le crate `z3` (API Rust, liaison native a la bibliotheque Z3) remplace le module Python `z3`. L'API des contraintes est la meme (`assert`, `check`, `get_model`), mais le typage est statique : une variable est un `Int`, une contrainte un `Bool`, et il n'y a plus de `lambda` mais des closures.
 - **Les cellules sont autonomes** : sous evcxr, une fonction definie dans une cellule n'est pas garantie dans la suivante. Chaque cellule qui consomme le solveur le **reconstruit** — c'est une contrainte du moteur, pas une propriete du modele.
 - **Le modele, lui, ne change pas** : memes variables, memes 15 indices, meme solution, meme tableau affiche.
-",,,,,,,,e15459cfe394af11,,,,,,,,,,,,,,,
+",,,,,,,,84b0e306b93974e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,d1c7827d,code,fr,975ef478cbe9fdd1,":dep z3 = ""0.23.0""
 
 use z3::full_version;
@@ -15785,11 +15785,11 @@ L'enigme d'Einstein illustre le gain du **declaratif** sur une classe de problem
 **Contraste avec le job-shop (notebook 08)** : ici `Solver` suffit (on cherche une solution realisable, pas un optimum) - c'est la **satisfiabilite** pure, la ou l'ordonnancement relevait de l'**optimisation** (`Optimize.minimize` du makespan). Les deux postures du solveur, posees au notebook 01, trouvent ici leur illustration complementaire.
 
 Suite logique : retour a la [serie Z3-Python](README.md), ou explorez la version C# [Z3.Linq](../Z3-Linq2Z3/README.md) qui aborde la même enigme via la couche declarative LINQ.",,,,,,,,3b227257c2b0bbe8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb,cell-00,markdown,fr,2f6092752d8978e5,"← [06 - Optimisation avancee (C#)](Z3-06-Advanced-Optimization-CSharp.ipynb) | [README Z3-API](README.md) | [13b - UnsatCores MUS (C#) >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb,cell-00,markdown,fr,9ad5b74147290a86,"← [06 - Optimisation avancee (C#)](Z3-06-Advanced-Optimization-CSharp.ipynb) | [README Z3-API](README.md) | [13b - UnsatCores MUS (C#) >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
 # 10. Cryptarithmes (SEND + MORE = MONEY) — jumeau C#
 Un **cryptarithme** est une equation arithmetique ou chaque lettre represente un **chiffre distinct** (0-9), et ou les mots formant l'equation correspondent a des nombres en ecriture positionnelle. Le classique `SEND + MORE = MONEY` admet une unique solution : laquelle ?
 Ce type de puzzle est un cas canonique de **satisfaction de contraintes sur les entiers** : 8 lettres, chacune dans `{0..9}`, deux a deux distinctes, avec des tetes non nulles (S et M) et une equation lineaire positionnelle. La **propagation de contraintes** du solveur SMT resout instantanement ce que la brute force met des centaines de millisecondes a enumerer.
-> Jumeau Microsoft.Z3 du carnet Python [`Z3-10-Cryptarithmetic-Python.ipynb`](Z3-10-Cryptarithmetic-Python.ipynb), lui-meme port de [`13_Cryptarithmetic_SMT.ipynb`](../Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb) (serie Z3.Linq2Z3).
+> Jumeau Microsoft.Z3 du carnet Python [`Z3-10-Cryptarithmetic-Python.ipynb`](Z3-10-Cryptarithmetic-Python.ipynb), lui-meme port de [`Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb) (serie Z3.Linq2Z3).
 ## Source
 
 Le livre-ancrage de la série est **Yurichev, Dennis — *SAT/SMT by Example*** (édition publique du 12 février 2023, 666 pages) : §8.10 « Alphametics » (p. 276).
@@ -15798,7 +15798,7 @@ La page de l'ouvrage pose l'équation `SEND + MORE = MONEY` et rappelle que le t
 
 Le carnet reprend **exactement** cette instance canonique, puis ajoute ce qui n'est pas dans l'ouvrage : la variante `CROSS + ROADS = DANGER` (9 lettres distinctes), l'anatomie des retenues, et sept exemples guidés (énumération des solutions, changement de base, multiplication sans solution, contradiction expliquée, multiplication par constante). Le jumeau C# écrit les mêmes contraintes avec `MkDistinct`, `MkAdd`, `MkMul`, `MkEq` sur `Microsoft.Z3` — instance identique, API différente.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,2f6092752d8978e5,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,9ad5b74147290a86,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb,cell-01,code,fr,b793a4d5a01ef458,"#r ""nuget: Microsoft.Z3""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -16534,7 +16534,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb,44830
 result = None  # TODO etudiant
 print(""Exercice 4 a completer : enumeration avec multiplicateur variable"")
 ",,,,,,,,270e928ea3aeba3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb,89a613f1,markdown,fr,30a125d2ea34d6ed,"# Z3-CSharp-11 : Coloration de graphe avec Z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb,89a613f1,markdown,fr,671aae6b2aea03d6,"# Z3-CSharp-11 : Coloration de graphe avec Z3
 
 [← Z3-10 (cryptarithmes)](Z3-10-Cryptarithmetic-CSharp.ipynb) | [Serie Z3-API](README.md) | [Z3-12 (arithmetique reelle) →](Z3-12-Real-Arithmetic-CSharp.ipynb)
 
@@ -16560,7 +16560,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb,89a613
 | 6. Comparaison | glouton vs solveur, trois leçons | — |
 | 7. Exercices | clique K4 forcée, planification, comptage | code[7..9] |
 
-> Jumeau C# du carnet Python [`Z3-11-Graph-Coloring-Python.ipynb`](Z3-11-Graph-Coloring-Python.ipynb). Le même graphe, le même modèle et les mêmes verdicts, écrits directement dans le binding `Microsoft.Z3` (NuGet). La série sœur [Z3.Linq](../Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb) porte le même problème sous forme déclarative LINQ.
+> Jumeau C# du carnet Python [`Z3-11-Graph-Coloring-Python.ipynb`](Z3-11-Graph-Coloring-Python.ipynb). Le même graphe, le même modèle et les mêmes verdicts, écrits directement dans le binding `Microsoft.Z3` (NuGet). La série sœur [Z3.Linq](../Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) porte le même problème sous forme déclarative LINQ.
 
 ## Source
 
@@ -16571,7 +16571,7 @@ Le §9.1 colorie une carte de l'Europe à partir d'un dictionnaire `borders` de 
 Le carnet calcule le nombre chromatique du graphe de Petersen avec Z3, puis le confronte à une heuristique gloutonne. Aucune instance n'est reprise à l'identique : le mot « Petersen » ne figure nulle part dans l'ouvrage, dont le chapitre 9 colorie une carte, des stations radio, des comités et des registres, jamais un graphe de dix sommets. Le carnet ajoute trois gestes absents des sections lues : l'heuristique gloutonne first-fit et ses deux ordres de parcours, la brisure de symétrie `MkEq(Color[0], MkInt(0))`, et le décompte des colorations par exclusion successive. Le livre écrit en Python avec l'API Z3 directe ; le carnet écrit dans le binding `Microsoft.Z3` .NET (`ctx.MkIntConst`, `ctx.MkSolver`, `MkNot(MkEq(...))`, `Status.SATISFIABLE`, `IntNum`), sur son propre graphe, et rend la figure en SVG statique là où le livre produit un flux de couleurs pour Wolfram Mathematica.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,30a125d2ea34d6ed,,,,,,,,,,,,,,,
+",,,,,,,,671aae6b2aea03d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb,6aa0f20b,code,fr,a067f3017cc83b26,"#r ""nuget: Microsoft.Z3""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -17250,7 +17250,7 @@ Plus concis, mais moins de contrôle sur les positions.
 
 La visualisation permet de voir immediatement la structure du Petersen : un cycle externe et un cycle interne (pentagramme) relies par 5 rayons. La 3-coloration est evidente visuellement.
 ",,,,,,,,f86e12dabb1b2eeb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb,cell-000,markdown,fr,4397f2929116e036,"[<- Z3-Python-10](Z3-10-Cryptarithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Z3-Python-12 ->](Z3-12-Real-Arithmetic-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb,cell-000,markdown,fr,d8ba1babb04de0ee,"[<- Z3-Python-10](Z3-10-Cryptarithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Z3-Python-12 ->](Z3-12-Real-Arithmetic-Python.ipynb)
 
 # 11 - Coloration de Graphe avec Z3 (Rust)
 
@@ -17260,7 +17260,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb,cell-000
 - Notebook précédent : [Z3-Python-10 Cryptarithmes](Z3-10-Cryptarithmetic-Python.ipynb)
 - Notebook suivant : [Z3-Python-12 Real Arithmetic](Z3-12-Real-Arithmetic-Python.ipynb)
 - Famille : [SymbolicAI/SMT/Z3-API](../../README.md)
-- Jumeau .NET : [12_Graph_Coloring_Petersen (jumeau .NET)](../Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb)
+- Jumeau .NET : [Linq2Z3-12-Graph-Coloring-Petersen-CSharp (jumeau .NET)](../Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb)
 
 ***
 
@@ -17309,7 +17309,7 @@ Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability
 
 ## Verbatim code[0] : setup
 
-Sortie verbatim : `Imports OK : z3` -- la ligne est adaptée (matplotlib n'est pas portee dans ce lot), elle n'est donc pas comparable a celle du jumeau Python.",,,,,,,,4397f2929116e036,,,,,,,,,,,,,,,
+Sortie verbatim : `Imports OK : z3` -- la ligne est adaptée (matplotlib n'est pas portee dans ce lot), elle n'est donc pas comparable a celle du jumeau Python.",,,,,,,,d8ba1babb04de0ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb,cell-001,code,fr,664fe69fb71b48df,":dep z3 = { version = ""0.24.0"", features = [""gh-release""] }
 
 use z3::{ast::{Ast, Bool, Int}, SatResult, Solver};
@@ -18468,11 +18468,11 @@ La coloration de graphe cristallise la différence entre **heuristique** et **pr
 - Brélaz 1979 *New methods to color the vertices of a graph*. Communications of the ACM 22(4): 251-256 (DSATUR).
 - Welsh, Powell 1967 *An upper bound for the chromatic number of a graph and its application to timetabling problems*. The Computer Journal 10(1): 85-86.
 - de Moura, Bjorner 2008 *Z3: An Efficient SMT Solver*. TACAS 2008.",,,,,,,,2ae121a86e45c57f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb,cell-000,markdown,fr,1ad1e3a66057c792,"← [10 - Cryptarithmes](Z3-10-Cryptarithmetic-CSharp.ipynb) | [README Z3-API](README.md) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb,cell-000,markdown,fr,b7a59cb5026bc53f,"← [10 - Cryptarithmes](Z3-10-Cryptarithmetic-CSharp.ipynb) | [README Z3-API](README.md) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
 # 12. Arithmetique reelle : raisonner sur les irrationnels exacts
 Jusqu'ici nous avons raisonne sur des **entiers** (coloration de graphe, cryptarithmes, ordonnancement). Z3 sait aussi raisonner sur les **reels** via la théorie `Real` (SMT-LIB `Reals`). C'est une capacite profondement différente : les solutions peuvent etre **rationnelles exactes** (pas d'arrondi flottant), des **irrationnels algebriques** (racine carree de 2 representee comme racine d'un polynome, pas comme 1.4142...), et l'absence de solution peut etre **prouvee** (`unsat`) sur le corps des reels tout entier.
 Ce notebook explore les trois postures : arithmetique lineaire (solution rationnelle exacte), non-lineaire (irrationnel algebrique), et preuve d'impossibilite sur R. Aucun `float`, aucun `sqrt()` approche : tout est symbolique.
-> Jumeau C# du notebook Python [`Z3-12-Real-Arithmetic-Python.ipynb`](Z3-12-Real-Arithmetic-Python.ipynb). Il utilise le binding natif Microsoft.Z3 ; la section B7 Rational du notebook C# [`16_RealArithmetic.ipynb`](../Z3-Linq2Z3/16_RealArithmetic.ipynb), specifique au DSL Z3.Linq, n'est pas portee.
+> Jumeau C# du notebook Python [`Z3-12-Real-Arithmetic-Python.ipynb`](Z3-12-Real-Arithmetic-Python.ipynb). Il utilise le binding natif Microsoft.Z3 ; la section B7 Rational du notebook C# [`Linq2Z3-16-Real-Arithmetic-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb), specifique au DSL Z3.Linq, n'est pas portee.
 
 ## Source
 
@@ -18482,7 +18482,7 @@ Le §2.2.1 résout un système scolaire à trois équations sur la sorte `Real` 
 
 Le carnet raisonne sur la sorte `Real` : une solution rationnelle exacte, une racine algébrique, une absence de solution prouvée. Aucune instance n'est reprise à l'identique : les exemples résolus du livre ne sont pas rejoués ; le carnet résout `x + y = 1` / `x - y = 3`, `xs^2 = 2`, `xn^2 + 1 = 0` ; la racine cubique, elle, reste un exercice. L'ouvrage ne montre nulle part l'objet-racine : la recherche plein texte des 666 pages ne trouve aucune occurrence de `root-obj`, `RealVal`, « irrational », « sqrt », `nlsat` ou « Tarski » ; son traitement de l'arithmétique non linéaire reste une énumération de codes de logique (p. 18-22), sans exemple résolu. Le carnet ajoute donc ce que le livre ne fournit pas — la forme `(root-obj ...)`, la preuve d'absence par `UNSATISFIABLE`, l'inégalité triangulaire — et il écrit dans le binding `Microsoft.Z3` .NET (`MkRealConst`, `MkMul`, `MkGt`, `Status.UNSATISFIABLE`, `AlgebraicNum`), là où l'ouvrage écrit en Python avec l'API Z3 directe, en signalant seulement que « *Z3 APIs for Java, ML and .NET are also exist* » (p. 15).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,1ad1e3a66057c792,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,b7a59cb5026bc53f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb,cell-001,code,fr,1b0ebfdc3789e3c0,"#r ""nuget: Microsoft.Z3, 4.12.2""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -18726,17 +18726,17 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb,80c98
 result = None  # TODO etudiant
 print(""Exercice 1 a completer : trouvez le nombre plastique exact"")
 ",,,,,,,,999217630e09d9a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb,cell-000,markdown,fr,aad9b89d04a472c2,"← [12 - Arithmetique reelle (Python)](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-API](README.md) | [Version Rust](Z3-13-UnsatCores-Rust.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb,cell-000,markdown,fr,44c8d66156c007eb,"← [12 - Arithmetique reelle (Python)](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-API](README.md) | [Version Rust](Z3-13-UnsatCores-Rust.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-CSharp.ipynb)
 # 13. UNSAT cores : expliquer l'insatisfiabilite (le ' pourquoi ')
 Jusqu'ici, le solveur repondait a une question binaire : *ce système a-t-il une solution ?* -> **SAT** (oui, voici un temoin) ou **UNSAT** (non, prouve impossible). C'est un **verdict**, pas une **explication**.
 Pour un ingenieur qui **ecrit** la specification, UNSAT est souvent un bug de modelisation : une contrainte trop forte, ou deux contraintes incompatibles. La reponse ' impossible ' ne suffit pas - il faut savoir **lesquelles** des contraintes se contredisent. C'est le rôle du **noyau d'insatisfiabilite** (UNSAT core) : un sous-ensemble de contraintes suffisant pour produire le conflit ; sa minimalité doit être vérifiée. Z3 passe du diagnostic binaire au diagnostic chirurgical.
 > Jumeau C# du notebook Python [`Z3-13-UnsatCores-Python.ipynb`](Z3-13-UnsatCores-Python.ipynb). (Le bloc DSL `Explain()` du C#, spécifique a Z3.Linq, n'est pas porte ; l'API brute `AssertAndTrack` + `UnsatCore` de Microsoft.Z3 fait le même travail.)
 
-**Voir aussi** : le carnet cousin [`17_UnsatCores.ipynb`](../Z3-Linq2Z3/17_UnsatCores.ipynb) présente la même notion avec l'API déclarative Z3.Linq.
+**Voir aussi** : le carnet cousin [`Linq2Z3-17-Unsat-Cores-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) présente la même notion avec l'API déclarative Z3.Linq.
 ## Source
 
 Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §3.13.2 Unsat core (p. 90), Ch. 3 Equations — UNSAT cores, AssertAndTrack, diagnostic (folio du corps de l'édition archivée). Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,aad9b89d04a472c2,,,,,,,,,,,,,,,
+",,,,,,,,44c8d66156c007eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb,cell-001,code,fr,d9101504da229b5f,"#r ""nuget: Microsoft.Z3, 4.12.2""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -18951,7 +18951,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb,g166b002,m
 
 La mention affichée `x>=0 exclu du core` désigne la borne étiquetée `w_ge_0` : le code utilise en fait la variable `w`, donc la contrainte est `w >= 0`. Dans cet exemple, les deux sous-ensembles qui associent cette borne à une seule égalité sont satisfaisables, respectivement avec `w = 1` et `w = 2`. Le seul sous-ensemble insatisfaisable minimal est donc la paire d'égalités : la borne ne participe à aucun MUS ici. En général, l'absence d'une contrainte dans un core ne prouve pas son absence de tous les MUS : un autre conflit minimal peut exister.
 ",,,,,,,,717a2413a4068714,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb,z313rust00,markdown,fr,b222acd103f960a8,"← [12 - Arithmétique réelle](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Version Python](Z3-13-UnsatCores-Python.ipynb) | [Version C#](Z3-13-UnsatCores-CSharp.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb,z313rust00,markdown,fr,6ee503d731b9605b,"← [12 - Arithmétique réelle](Z3-12-Real-Arithmetic-Python.ipynb) | [README Z3-Python](README.md) | [Version Python](Z3-13-UnsatCores-Python.ipynb) | [Version C#](Z3-13-UnsatCores-CSharp.ipynb) | [13b - UNSAT cores : le MUS >>](Z3-13b-UnsatCores-MUS-Python.ipynb)
 # 13. UNSAT cores : expliquer l'insatisfiabilité (le « pourquoi »)
 
 Jusqu'ici, le solveur répondait à une question binaire : *ce système a-t-il une solution ?* -> **SAT** (oui, voici un témoin) ou **UNSAT** (non, prouvé impossible). C'est un **verdict**, pas une **explication**.
@@ -18960,7 +18960,7 @@ Pour un ingénieur qui **écrit** la spécification, UNSAT est souvent un bug de
 
 Ce carnet est le **jumeau Rust** du [carnet Python](Z3-13-UnsatCores-Python.ipynb) : la même démonstration, conduite par l'API du [crate `z3`](https://crates.io/crates/z3) plutôt que par `pyz3`. Les trois verbes de l'API sont les mêmes — `Solver::assert_and_track` (étiqueter une hypothèse), `Solver::get_unsat_core` (le noyau d'insatisfiabilité), `Solver::check` (le verdict) — mais l'écriture change : en Rust, l'égalité du langage est une comparaison structurelle (`PartialEq`, un `bool`), pas une égalité SMT. La contrainte s'écrit `Ast::eq(&x, &Int::from_i64(10))`. Cette distinction est le fil du portage : c'est elle qui sépare une démonstration qui marche d'une démonstration qui *compile* sans dire ce qu'elle prouve.
 
-> Port Rust du notebook C# [`17_UnsatCores.ipynb`](../Z3-Linq2Z3/17_UnsatCores.ipynb), lui-même porté de pyz3. Le bloc DSL `Explain()` du C#, spécifique à Z3.Linq, n'est pas porté ; l'API brute `assert_and_track` + core fait le même travail.
+> Port Rust du notebook C# [`Linq2Z3-17-Unsat-Cores-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb), lui-même porté de pyz3. Le bloc DSL `Explain()` du C#, spécifique à Z3.Linq, n'est pas porté ; l'API brute `assert_and_track` + core fait le même travail.
 
 ## Ce que ce carnet démontre — et comment
 
@@ -18971,7 +18971,7 @@ Ce carnet est le **jumeau Rust** du [carnet Python](Z3-13-UnsatCores-Python.ipyn
 
 ## Source
 
-Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §3.13.2 « Unsat core » et chapitre 3 « Equations » — UNSAT cores, `assert_and_track`, diagnostic. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,b222acd103f960a8,,,,,,,,,,,,,,,
+Ce notebook s'inscrit dans la série ancrée par **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)**, §3.13.2 « Unsat core » et chapitre 3 « Equations » — UNSAT cores, `assert_and_track`, diagnostic. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,6ee503d731b9605b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb,z313rust01,code,fr,565c0dfcf4f7c5bc,"// Imports : le crate z3 (solveur SMT) et son API de modélisation.
 // Le crate est lié dynamiquement à la bibliothèque Z3 installée sur le poste.
 :dep z3 = { version = ""0.23.0"" }
@@ -22000,7 +22000,7 @@ La leçon transverse est celle du **data-engineering** : les données réelles a
 - **Modélisation déclarative** ([16 - Meal-Planner](Z3-16-Meal-Planner-CSharp.ipynb)) — index/booléens, `MkITE`, exclusion d'allergène, théorème hiérarchique ;
 - **Capstone patient** ([16c](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb)) — théorème 4 niveaux + restrictions `Min`/`Max` ;
 - **Convergence à l'échelle** ([16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb)) — garder Z3 tractable quand le sous-ensemble grandit.",,,,,,,,2829df32a207361b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb,fa75eed4,markdown,fr,46d77f36b85cbc9f,"# Z3-C#-16c — Meal-Planner : capstone patient (restrictions nutritionnelles)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb,fa75eed4,markdown,fr,8e83071d82848805,"# Z3-C#-16c — Meal-Planner : capstone patient (restrictions nutritionnelles)
 
 **Navigation** : [Index](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [<< 16b - couche de données](Z3-16b-Meal-Planner-Data-External-Python.ipynb)
 
@@ -22010,8 +22010,8 @@ Port C# natif (Microsoft.Z3) du grain [16c Python](Z3-16c-Meal-Planner-Patient-C
 
 Le capstone : un **patient** impose des **restrictions nutritionnelles** (énergie bornée, protéines
 minimum, lipides maximum) et le solveur doit composer un menu multi-jours qui les satisfait.
-Le carnet Python est un **port fidèle du C# `08_Meal_Planner_Patient_Capstone`**
-([Z3-Linq2Z3](../Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb)) ; ce carnet-ci **referme la
+Le carnet Python est un **port fidèle du C# `Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp`**
+([Z3-Linq2Z3](../Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb)) ; ce carnet-ci **referme la
 boucle** : il rejoue le même capstone avec le binding natif `Microsoft.Z3`, sans la couche `Z3.Linq`.
 
 > **Ce que ce port C# apporte.** Le C# `08` d'origine (Z3.Linq2Z3) posait
@@ -22037,7 +22037,7 @@ Le chapitre 2 « Basics » et le §2.1 « One-hot encoding » posent l'encodage 
 
 Le carnet est le capstone patient de la série : il reste en satisfiabilité pure (pas d'objectif) et lie 90 disjonctions d'index aux compositions du cache, geste que l'ouvrage n'écrit pas sous cette forme. Aucune instance n'est reprise à l'identique : ni l'affectation à trois choix du livre, ni ses machines virtuelles, ni ses golfeurs ne sont rejoués ici ; son vocabulaire ignore par ailleurs celui du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que le patient et ses bornes n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en C# avec la liaison native `Microsoft.Z3` (`ctx.MkIntConst`, `ctx.MkDistinct`, `ctx.MkOr`).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,46d77f36b85cbc9f,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,8e83071d82848805,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb,a6c93067,markdown,fr,04c09cdb41472bf4,"## 0. Dépendances : le cache produit par 16b
 
 Ce notebook **consomme** le cache solveur-usable régénéré par
@@ -22535,15 +22535,15 @@ contrepartie exacte du carnet Python, dans le langage de la série sœur.
 one-hot pseudo-Boolean `MkPBEq`/`MkPBLe`) quand `R` et `C` augmentent, là où le naïf explose
 (c'est l'objet de [16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) côté Python, et de son
 jumeau C# à venir).",,,,,,,,3c5d624e0b04a951,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb,c21557bf,markdown,fr,56946d3026acb3ef,"# Z3-C#-16d — Convergence à l'échelle : l'encodage décide de la tractabilité
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb,c21557bf,markdown,fr,b280c522e27f613c,"# Z3-C#-16d — Convergence à l'échelle : l'encodage décide de la tractabilité
 
 *Un planificateur de menus tient sur un corpus jouet — tiendra-t-il sur le corpus réel ?
 À cette échelle, la question n'est plus « le solveur est-il assez puissant ? » mais
 « le problème est-il écrit dans une forme que le solveur peut traverser ? »*
 
 Jumeau C# natif du grain [16d Python](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb),
-lui-même port fidèle du carnet `09_Meal_Planner_Convergence_Scale` de la série
-[Z3-Linq2Z3](../Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb). Ce carnet rejoue le
+lui-même port fidèle du carnet `Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp` de la série
+[Z3-Linq2Z3](../Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb). Ce carnet rejoue le
 portage **dans son langage d'origine** : API `Microsoft.Z3` brute (Stack B) — la même que le
 `09` — et non le DSL Z3.Linq, car le cœur de la leçon est une famille de contraintes
 pseudo-booléennes que le DSL n'expose pas.
@@ -22564,7 +22564,7 @@ Le §2.1 « One-hot encoding » pose l'encodage d'un choix en vecteur de boolée
 
 Le carnet compare trois encodages d'un même théorème — expansion naïve en disjonction, théorie des tableaux, one-hot pseudo-booléen — sur les 712 recettes du corpus effectif, là où l'ouvrage échange l'explosion d'encodage contre des clauses souples et Open-WBO ; les contraintes pseudo-booléennes natives `MkPBEq`/`MkPBGe`/`MkPBLe` ne figurent pas dans l'ouvrage, qui n'évoque les contraintes « pseudo-boolean » qu'incidemment (p. 68). Aucune instance n'est reprise à l'identique : ni les machines virtuelles, ni les étudiants d'un dortoir, ni le carton du kangourou ne sont rejoués ici ; le vocabulaire de l'ouvrage ignore celui du carnet — les mots « calorie », « kcal », « menu », « repas », « nutrition » et « protéine » ne reviennent pas dans son extraction texte — de sorte que les bornes nutritionnelles n'ont aucun équivalent dans les pages citées. Le livre écrit en Python avec l'API Z3 directe ; ce carnet écrit en C# avec la liaison native `Microsoft.Z3` (`ctx.MkPBEq`, `ctx.MkPBGe`, `ctx.MkPBLe`).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,56946d3026acb3ef,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.",,,,,,,,b280c522e27f613c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb,3c2542a8,markdown,fr,cb78e63832dd6caf,"## Objectifs
 
 1. Constater que l'encodage naïf (index + disjonction, celui de [16c](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb)) **explose dès la construction** à l'échelle réelle.
@@ -23519,7 +23519,7 @@ Un glouton ""jour par jour"" choisirait, pour chaque jour, les 3 plats les moins
 **Capabilite exercee (Prong-B).** La matrice booleenne `Sel[7][24]` (168 variables) est resolue en un peu plus d'une seconde : l'optimisation SMT reste tractable a cette echelle. La frontiere de convergence est plus loin — un corpus RecipeML a ~11 000 recettes (variables `Sel[7][11000]` = 77 000 Booléens par jour) sortirait du regime d'un simple `Optimize()` et demanderait une decomposition (column-generation, Lagrangian relaxation) : c'est la limite honnete de la ""couverture bornee"" d'un solveur SMT monocall, signalee dans l'Epic #1206.
 
 **Lecture chiffree — pres de trois ordres de grandeur sur le corpus de jouet.** Le plan a cout minimal ci-dessus (D=7, 24 plats) se resout en un peu plus d'une seconde dans ce notebook (1245 ms, temps exact imprime par la cellule de code ci-dessus) ; le [16](Z3-16-Meal-Planner-Python.ipynb) mesure, sur le même corpus de jouet, l'enumeration des 36 combinaisons **0,14 ms**, le plan SMT booléen D=3 **1,8 ms** et l'`Optimize().minimize` a cout minimal **18,7 ms** (sorties committées du jumeau Python ; le jumeau C# du [16](Z3-16-Meal-Planner-CSharp.ipynb) mesure respectivement 1,15 ms, 20,3 ms et 13,8 ms). L'enumeration gagne partout ou elle reste tractable — mais sa pente est exponentielle en le nombre de variables quand celle du solveur suit la combinatoire contrainte. Passer de 3 a 7 jours avec corpus elargi et contrainte de variete coute un facteur d'environ 690, soit pres de trois ordres de grandeur (1,8 ms -> 1245 ms) : observation sur cette paire de runs, pas une loi — jours, corpus et liaison changent en même temps (la mesure de 1,8 ms vient du jumeau Python du 16, celle de 1245 ms de ce carnet C#). A liaison constante, cote C# : 20,3 ms -> 1245 ms, un facteur d'environ 61. La lecture pratique : le temps du solveur achete l'exactitude a l'echelle ou l'enumeration explose, et la fenêtre [1400, 1900] kcal avec 40 g de proteines reste resolue en un peu plus d'une seconde a D=7.",,,,,,,,3fcdd725fdc9c620,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb,f2464249,markdown,fr,61b6f20688611efc,"## Synthèse — du SAT à l'OPT sur corpus réel
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb,f2464249,markdown,fr,0bbaf0459419714e,"## Synthèse — du SAT à l'OPT sur corpus réel
 
 | Question | Notebook | API | Réponse |
 |---|---|---|---|
@@ -23535,14 +23535,14 @@ la track Python :
 2. **`AssertSoft`** — MaxSAT pondéré **natif** (zéro occurrence Python repo-wide auparavant ; `Z3-Python-06` l'émulait à la main).
 3. **`Set(""priority"", ""box"")`** (bornes indépendantes en un check, **net-new** — inutilisé repo-wide) + **scalarisation** pour le front de Pareto pratique (06 l'émulait par boucle sur toy corpus ; ici sur R=712).
 
-> **Honnêteté de port.** Ce n'est pas un port du C# `14_Optimize_MaxSAT` (DSL + toy
+> **Honnêteté de port.** Ce n'est pas un port du C# `Linq2Z3-14-Optimize-MaxSAT-CSharp` (DSL + toy
 > knapsack/nurse-roster) : l'optimisation est construite à frais nouveaux sur le corpus
 > réel du meal-planner. Le toy [16](Z3-16-Meal-Planner-Python.ipynb) faisait déjà
 > `minimize(cost)` sur 24 plats — matière consolidée ici (§6b) ; ce notebook l'étend à R=712 et ajoute `AssertSoft` + Pareto
 > natif, absents du toy. Les timing absolus dépendent de l'encodage (les pools rendent
 > l'optimum tractable en secondes) ; l'enseignement porté est le **passage SAT→OPT à l'échelle**.
 
-**Deep-queue #1206** : G1 (data-layer) → G2 (capstone) → G3 (convergence-scale) → **G4 (ce notebook)** → G5 (hygiène retrofit, LIGHT/dernier).",,,,,,,,61b6f20688611efc,,,,,,,,,,,,,,,
+**Deep-queue #1206** : G1 (data-layer) → G2 (capstone) → G3 (convergence-scale) → **G4 (ce notebook)** → G5 (hygiène retrofit, LIGHT/dernier).",,,,,,,,0bbaf0459419714e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb,d7875184,markdown,fr,0fbb779f42ec3810,"## 7. Exercices
 
 Les variables `sel0`, `selW`, `opt_*`, `pool`, `vint`, `restr`, `CatsOfCourse`,
@@ -23842,7 +23842,7 @@ string Exercice3(Context ctx)
 
 var ex3 = Exercice3(ctx);
 Console.WriteLine($""Exercice 3 : {(ex3 ?? ""(a completer)"")}"");",,,,,,,,ea19a488eaa94abd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb,cell-019,markdown,fr,752e52ff51499d0b,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb,cell-019,markdown,fr,d17cdc353e1af780,"## Conclusion
 
 Ce notebook introduit la **théorie des tableaux** de Z3 — une théorie SMT distincte des arithmétiques et des chaînes, où un tableau est une fonction `Index → Élément` manipulée via `Select` et `Store`.
 
@@ -23859,13 +23859,13 @@ Ce notebook introduit la **théorie des tableaux** de Z3 — une théorie SMT di
 ### Voir aussi
 
 - Jumeau Python de ce carnet : [`Z3-17-Array-Theory-Python.ipynb`](Z3-17-Array-Theory-Python.ipynb) — même fil pédagogique, API `pyz3`.
-- Série [`Z3-Linq2Z3`](../Z3-Linq2Z3/README.md) : la variante **déclarative** (LINQ) de la théorie des tableaux — [`04_Array_Theory.ipynb`](../Z3-Linq2Z3/04_Array_Theory.ipynb) ; ce carnet reste le miroir direct de l'**API impérative** `Microsoft.Z3`, conformément à la convention de la série Z3-API.
+- Série [`Z3-Linq2Z3`](../Z3-Linq2Z3/README.md) : la variante **déclarative** (LINQ) de la théorie des tableaux — [`Linq2Z3-04-Array-Theory-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb) ; ce carnet reste le miroir direct de l'**API impérative** `Microsoft.Z3`, conformément à la convention de la série Z3-API.
 - Notebooks voisins de la même série : [`Z3-03-Tactics-CSharp.ipynb`](Z3-03-Tactics-CSharp.ipynb) (théories BitVec et Array), [`Z3-15-Nested-Arrays-2D-Python.ipynb`](Z3-15-Nested-Arrays-2D-Python.ipynb) (tableaux imbriqués et grilles 2D).
 
 ***
 
 *Jumeau C# créé pour l'issue jsboige/CoursIA#27102 (parent #26070, voir #26534). Source Python : `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb`. Noyau d'exécution : `.net-csharp`, moteur `Microsoft.Z3` 4.12.2.0 (NuGet) via `#r ""nuget: Microsoft.Z3""` et `#load ""Z3NativeLoader.cs""`. Les verdicts (sat / unsat) et les propriétés vérifiables des modèles sont identiques au jumeau Python ; les **témoins arbitraires** (valeur libre de `a[2]`, base du tableau croissant) peuvent différer, la version du moteur Python étant 4.16.0 contre 4.12.2.0 pour le NuGet.*
-",,,,,,,,752e52ff51499d0b,,,,,,,,,,,,,,,
+",,,,,,,,d17cdc353e1af780,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb,z317rust00,markdown,fr,8679fb1e047c37f8,"# Z3-Rust 17 — Théorie des tableaux : `Select`, `Store` et axiomes de McCarthy
 
 **Navigation** : [Index Z3-Python](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [Série Z3 C#](../Z3-Linq2Z3/README.md) | [<< 16e - Optimize](Z3-16e-Meal-Planner-Optimize-Python.ipynb) | [→ 18 - Sudoku modes](Z3-18-Sudoku-Modes-Python.ipynb) | [Jumeau C#](Z3-17-Array-Theory-CSharp.ipynb) | [Version Python](Z3-17-Array-Theory-Python.ipynb)
@@ -25353,7 +25353,7 @@ ExerciceWeighted4Poids();
 Console.WriteLine(""Exercice 3 : voir cellule ci-dessus. Verdict attendu = \""alpha=0 -> D+E+G (impact 22) ; "" +
     ""alpha=1 -> D+E+G, ex aequo avec D+E+F et D+F+G (score 8) ; alpha=2 et alpha=5 -> solution vide "" +
     ""(aucun projet, score 0)\"" ou similaire."");",,,,,,,,9cded87972c6d741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb,cell-11,markdown,fr,876b23adea80d3a1,"## Conclusion : arbre de décision pour choisir sa stratégie
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb,cell-11,markdown,fr,ce9ef3418818499f,"## Conclusion : arbre de décision pour choisir sa stratégie
 
 Le tableau ci-dessous résume quand utiliser lex, Pareto ou weighted, en fonction du contexte du décideur.
 
@@ -25377,8 +25377,8 @@ Le tableau ci-dessous résume quand utiliser lex, Pareto ou weighted, en fonctio
 
 - Ce carnet est le **jumeau C#** de [`Z3-19-Optimization-Lexicographic-Python.ipynb`](Z3-19-Optimization-Lexicographic-Python.ipynb) : même fil pédagogique, mêmes trois stratégies, API `Microsoft.Z3` (`MkOptimize` + `MkMaximize`/`MkMinimize`) au lieu de `pyz3`.
 - La série voisine [`Z3-Linq2Z3`](../Z3-Linq2Z3/README.md) rejoue le même moteur Z3 en **C# déclaratif** (Z3.Linq) ; ce carnet reste le miroir direct de l'**API impérative** `Microsoft.Z3`, conformément à la convention de la série Z3-API.
-- Le cousin le plus proche : [`14_Optimize_MaxSAT.ipynb`](../Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb) — *De SAT à OPT : optimisation et contraintes molles (MaxSAT)*. On y passe de `.Solve()` à `.Optimize()` : un sac à dos 0/1 résolu par `Optimize(Optimization.Maximize, …)`, puis un roulement d'infirmières où les préférences deviennent des contraintes molles — côté DSL `SoftWhere`, côté raw `MkOptimize` + `AssertSoft`. Là où ce carnet-ci expose l'API impérative, le cousin en montre l'équivalent déclaratif.
-",,,,,,,,876b23adea80d3a1,,,,,,,,,,,,,,,
+- Le cousin le plus proche : [`Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb`](../Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) — *De SAT à OPT : optimisation et contraintes molles (MaxSAT)*. On y passe de `.Solve()` à `.Optimize()` : un sac à dos 0/1 résolu par `Optimize(Optimization.Maximize, …)`, puis un roulement d'infirmières où les préférences deviennent des contraintes molles — côté DSL `SoftWhere`, côté raw `MkOptimize` + `AssertSoft`. Là où ce carnet-ci expose l'API impérative, le cousin en montre l'équivalent déclaratif.
+",,,,,,,,ce9ef3418818499f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb,md0000,markdown,fr,a0ab4bdf0f7db4ef,"# Z3-19 -- Optimisation multi-objectif (lexicographique, Pareto, somme pondérée)
 
 **Navigation** : [Index Z3-Python](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [Série Z3 C#](../Z3-Linq2Z3/README.md) | [<< 18 - Sudoku Modes](Z3-18-Sudoku-Modes-Python.ipynb) | [20 - Machine de Gödel >>](Z3-20-Machine-de-Goedel-Python.ipynb) | [Jumeau C#](Z3-19-Optimization-Lexicographic-CSharp.ipynb) | [Jumeau Rust](Z3-19-Optimization-Lexicographic-Rust.ipynb)
@@ -27187,7 +27187,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-ref
 - **Yurichev, Dennis**, *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages) — Ch. 1 Introduction (p. 11) + Ch. 2 Basics (p. 14) : Solver API, théories de base, modèles. Ouvrage de référence de la série ; index chapitré complet dans [Z3-API/README.md](README.md#ouvrage-de-référence).
 
 Les tactiques (notebook 3) et MaxSAT (notebook 6) sont ancrées dans la section References du README.",,,,,,,,a01122da14ef6958,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,z309rust00,markdown,fr,c53de7bf14cfc3ba,"# Z3-Rust 09 — L'enigme d'Einstein (Zebra puzzle)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,z309rust00,markdown,fr,597f6939e7662f8a,"# Z3-Rust 09 — L'enigme d'Einstein (Zebra puzzle)
 
 **Navigation** : [Index Z3-API](README.md) | [Index SMT](../README.md) | [Index SymbolicAI](../../README.md) | [Serie Z3 C#](../Z3-Linq2Z3/README.md) | [<< 08 - Ordonnancement](Z3-08-Ordonnancement-Python.ipynb) | [→ 10 - Cryptarithmes](Z3-10-Cryptarithmetic-Python.ipynb) | [Jumeau Python](Z3-09-Enigme-Einstein-Python.ipynb) | [Jumeau C#](Z3-09-Enigme-Einstein-CSharp.ipynb)
 
@@ -27201,7 +27201,7 @@ L'**enigme d'Einstein** (ou *Zebra puzzle*) est un classique de logique : 5 mais
 
 À la main, la résolution procède par déductions progressives sur un tableau — c'est long et trompeur. L'espace de recherche brut est énorme : chaque attribut est une permutation des 5 maisons, soit $(5!)^5 = 24\,883\,200\,000$ combinaisons. Une **énumération exhaustive** (brute force) testant les 15 indices pour chaque combinaison prend plusieurs minutes.
 
-C'est typiquement là qu'un solveur SMT comme Z3 **fait la différence** : on décrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Rust l'exemple C# [18_Einsteins_Riddle](../Z3-Linq2Z3/18_Einsteins_Riddle.ipynb) de la série sœur Z3.Linq.
+C'est typiquement là qu'un solveur SMT comme Z3 **fait la différence** : on décrit les 25 variables (position de chaque valeur), le domaine, les 5 contraintes de permutation (`Distinct`) et les 15 indices, et `Solver` trouve l'unique solution en **quelques millisecondes**. Ce notebook porte en Rust l'exemple C# [Linq2Z3-18-Einsteins-Riddle-CSharp](../Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) de la série sœur Z3.Linq.
 
 ## Ce que le portage change (et ce qu'il ne change pas)
 
@@ -27218,7 +27218,7 @@ La page de l'ouvrage donne l'instance canonique en **quinze indices numérotés*
 Le carnet garde le **cadre** — cinq maisons, cinq groupes d'attributs, une variable entière par couple attribut/valeur, `Ast::distinct` par groupe, voisinage encodé en différence de 1 — mais résout une **autre instance** : les attributs sont renommés (le Britannique vit dans la rouge, le Danois boit le thé), la maison verte est **immédiatement à gauche** de la blanche (l'ouvrage la place à droite de l'ivoire), et la question posée est « qui possède le **poisson** ? » — le zèbre de l'ouvrage. Le carnet ajoute enfin la mesure de l'écart entre énumération exhaustive ((5!)^5 = 24 883 200 000 combinaisons) et solveur. Le jumeau Rust encode ces quinze indices par la crate `z3` 0.24.0 (`Int::new_const`, `Ast::distinct`, `Ast::eq`, `Int::sub`, `Bool::or`) : la cellule 3 déclare 25 variables de position et 5 groupes `Distinct`, la cellule 5 affiche les cinq maisons et conclut que l'Allemand possède le Poisson (maison 4), la cellule 9 compare `Z3 solve temps : 13.3 ms` à `Brute force estime (~1e8/s) : 248.8 s` et prouve l'unicité par négation du témoin (`Solution unique (UNSAT si nie) : True`) ; les trois exercices initiaux deviennent trois exemples guidés (cellules 13, 18 et 24) et trois nouveaux exercices non résolus (cellules 16, 22 et 27) — la sémantique est celle du carnet Python, la couche déclarative diffère.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16 456 233 octets). Voir [Z3-API/README.md — Ouvrage de référence](README.md#ouvrage-de-référence) pour l'index chapitré complet de la série.
-",,,,,,,,c53de7bf14cfc3ba,,,,,,,,,,,,,,,
+",,,,,,,,597f6939e7662f8a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb,z309rust01,code,fr,3b64656cb3e80c9e,":dep z3 = ""0.24.0""
 
 // Imports et vérification de l'environnement.

@@ -454,7 +454,7 @@ class TestRealNotebooks(unittest.TestCase):
     def test_z3_meal_planner_interp_anchored_to_code_is_not_a_finding(self):
         """cell#18 suit un code a 5 outputs -- placement canonique."""
         found = self._misplaced(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb"
+            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb"
         )
         if found is None:
             self.skipTest("Z3-09 absent")
