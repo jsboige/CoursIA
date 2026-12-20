@@ -567,9 +567,9 @@ REGISTRE: tuple[Entree, ...] = (
                             # 43,49 Mio sur la meme commande.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@f7eda461ffef523bbc6cb159d7bd0b2e25e43779"),
-                            empreinte=("7e1ca8adc16dd7dbe6236dfdc10b8481"
-                                       "b0c026325a39facd97be0584e02ebb08")),
+                                        "@7a8cb72a1c1617667e6850c0fe6069367af661e6"),
+                            empreinte=("4ab7ee62d73f9796331c60a6035e4896"
+                                       "85ecb1151b37fe7387b3a1899d7197ab")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
