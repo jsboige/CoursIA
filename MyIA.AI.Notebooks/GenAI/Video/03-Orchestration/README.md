@@ -1,100 +1,86 @@
-# 03-Orchestration — Multi-modèles & Workflows Vidéo
+# Orchestration vidéo · Du premier essai au fichier livré
 
-[← Video Advanced](../02-Advanced/) | [↑ Video](../README.md) | [→ Video Applications](../04-Applications/)
+[← Modèles avancés](../02-Advanced/README.md) · [↑ Vidéo](../README.md) · [Applications →](../04-Applications/README.md)
 
-Cette sous-série orchestre plusieurs modèles vidéo : on les compare sur un même prompt, on assemble des pipelines text → image → vidéo et text → vidéo → post-traitement, puis on pilote ComfyUI par son API pour des workflows natifs. Elle s'adresse à un public à l'aise avec Python et un GPU serveur ; les briques de base viennent de la [série Video](../README.md). Dans le fil rouge pipeline vidéo pédagogique, c'est ici que les briques existantes sont assemblées : [03-1](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) compare les modèles pour choisir, [03-2](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) construit le cœur du générateur, [03-3](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) passe par ComfyUI.
+Sur la planche de la fleur, les pétales semblent aussi nets après interpolation qu’avant. Cherchez donc une image interpolée dans la rangée du bas. Vous n’en trouverez aucune. Les quatre instants retenus pour la comparaison tombent exactement sur les images que le générateur avait déjà produites.
+
+Orchestrer une génération vidéo, c’est choisir un modèle, relier ses sorties à d’autres traitements et décider **où regarder pour savoir si chaque étape a fait son travail**. Vous suivrez un même plan depuis la consigne jusqu’au fichier encodé. Vous apprendrez aussi à lire les réponses du serveur quand une exécution annoncée comme réussie livre moins d’images que prévu.
+
+Pour aborder les carnets, il faut savoir manipuler des listes et des dictionnaires en Python, lire une réponse JSON et relier cadence et durée dans les [bases de la vidéo](../01-Foundation/README.md). Les planches et les traces de calcul suffisent pour mener la première enquête.
 
 ## Comment lire ce README — Découverte
 
-Le dépôt propose plusieurs vitesses de lecture : [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). La table ci-dessous résume chaque carnet et ce qu'on y apprend ; les approfondissements détaillent les pipelines et leurs sorties réelles ; passez à [Video Applications](../04-Applications/) pour les cas d'usage de production.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Parcours principal — Découverte
+- **Découverte** — Allez à la [planche de la fleur](#la-fleur) et retrouvez les instants communs aux deux rangées.
+- **Licence** — Suivez le parcours principal pour passer de la comparaison des modèles à l’exécution d’un graphe.
+- **Recherche** — Reprenez le protocole de comparaison en imposant une durée et un budget de calcul communs.
+
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
-|---|----------|-------------------|--------|------------------|
-| 1 | [Video-03-1-Multi-Model-Video-Comparison-Python](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | Benchmarker HunyuanVideo et Wan 2.1 sur un même prompt via l'API ComfyUI : temps, qualité, grille comparative et compromis coût/qualité. | Avancé | [Modèles](#comparaison-multi-modeles) |
-| 2 | [Video-03-2-Video-Workflow-Orchestration-Python](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | Construire les pipelines text → image → vidéo (gpt-image-1/SDXL → SVD) et text → vidéo → upscale → interpolation, en batch, avec gestion du VRAM. | Avancé | [Pipelines](#orchestration-de-pipelines) |
-| 3 | [Video-03-3-ComfyUI-Video-Workflows-Python](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | Piloter ComfyUI par son API : soumettre un workflow AnimateDiff, utiliser les nodes VideoHelperSuite, suivre la progression et afficher la vidéo. | Avancé | [ComfyUI](#integration-comfyui) |
+|---|---|---|---|---|
+| 01 | [Comparer des générateurs](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | Interpréter ensemble le temps de calcul, la longueur du clip et les indices de qualité. | Licence | [Comparaison](#comparaison-multi-modèles) |
+| 02 | [Enchaîner génération et traitement](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | Contrôler une image source, suivre les dimensions et réutiliser un modèle chargé. | Licence avancée | [Phare](#le-phare) · [Fleur](#la-fleur) · [Lot](#le-lot) |
+| 03 | [Piloter ComfyUI](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | Soumettre un graphe, suivre le calcul et récupérer le résultat. | Licence avancée | [Graphe](#intégration-comfyui) |
 
-## Approfondissements — Pratique
+## Approfondissements — Licence avancée
 
 ### Comparaison multi-modèles
 
-[03-1](Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) met en place un framework de benchmark et orchestre la génération de plusieurs modèles via l'API ComfyUI. Le même prompt est soumis à chaque moteur (HunyuanVideo, LTX, Wan, SVD), et les métriques — temps de génération, cohérence temporelle, FPS, résolution, artefacts — sont lues dans une grille de frames côte à côte. Les critères comparés sont la qualité, le temps, les ressources et le contrôle ; la grille donne le compromis coût/qualité entre modèles.
+En 01, les deux générateurs reçoivent la même consigne, avec une graine fixée à 42, une résolution demandée de 512 × 320 pixels et 25 étapes de diffusion. HunyuanVideo livre 17 images en 200,2 secondes. Pour Wan 2.1, le client en demande 16 et en récupère 13 en 91,1 secondes. Les deux appels figurent parmi les réussites. Avant de choisir le plus rapide, vérifiez ce que vous pourrez monter avec le résultat.
 
-### Orchestration de pipelines
+Le carnet estime la netteté par la variance de la valeur absolue du laplacien discret, sensible aux contours, et la cohérence par les écarts entre images. Imaginez un plan parfaitement immobile et très détaillé. Il pourrait satisfaire les deux critères et manquer entièrement la consigne si elle demandait une course. Le score d’efficacité du rapport JSON se lit donc avec la planche comparative et la description de la scène.
 
-[03-2](Video-03-2-Video-Workflow-Orchestration-Python.ipynb) construit réellement trois workflows ; les figures ci-dessous sont ses sorties, réduites en WebP pour l'affichage (provenance et poids natifs dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md)). L'orchestration repose sur Python asyncio et le multiprocessing, avec caching et parallélisation pour exploiter un VRAM limité en charge séquentielle des modèles.
+### Le phare
 
-Le **pipeline 1 (text → image → vidéo)** découple la composition de l'animation : **gpt-image-1** génère d'abord une image source fidèle au prompt, puis Stable Video Diffusion (SVD) l'anime. L'image ci-dessous est cette source — un phare dressé sur une falaise rocheuse au coucher de soleil, sous un ciel nuageux, la mer calme au premier plan (prompt `pipeline1_prompt` du notebook : « a majestic lighthouse on a rocky cliff at sunset, dramatic clouds, golden light »).
+En 02, le premier enchaînement permet d’arrêter le travail avant l’animation. Examinez l’image que `gpt-image-1` a produite. La lanterne se détache-t-elle du ciel ? Reste-t-il assez de mer pour rendre le mouvement perceptible ?
 
-<p align="center">
-<img src="assets/readme/vid3-workflow1.webp" alt="Image source générée par gpt-image-1 : un phare sur une falaise rocheuse au coucher de soleil, ciel nuageux, mer calme" width="420"/><br/>
-<sub><b>Image source gpt-image-1</b> — phare sur falaise, ciel nuageux, mer calme ; le point de départ du pipeline text → image → vidéo, que SVD anime ensuite</sub>
-</p>
+<img src="assets/readme/vid3-workflow1.webp" width="510" alt="Un phare et sa maison se détachent sur une falaise à gauche du soleil couchant.">
 
-La planche-contact suivante montre le pipeline complet : la source gpt-image-1, puis les frames 1, 9, 17 et 25 de la vidéo générée — on y voit le sujet évoluer (et dériver) au fil de l'animation.
+Stable Video Diffusion anime cette composition. Sur la planche, prenez la lanterne et l’horizon comme repères fixes, puis suivez le bord des nuages. On peut ainsi discuter séparément du cadrage initial et des changements introduits par l’animation.
 
-<p align="center">
-<img src="assets/readme/vid3-workflow2.webp" alt="Planche-contact du pipeline text-image-vidéo : image source gpt-image-1 puis frames 1, 9, 17 et 25 de la vidéo générée" width="640"/><br/>
-<sub><b>Pipeline text → image → vidéo</b> — planche-contact : source gpt-image-1 puis frames 1/9/17/25 de l'animation SVD</sub>
-</p>
+![Image source du phare suivie des images 1, 9, 17 et 25 de son animation.](assets/readme/vid3-workflow2.webp)
 
-La **pipeline 2 (text → vidéo → upscale → interpolation)** part de LTX-Video (rapide, basse résolution) puis post-traite : upscale (Real-ESRGAN, repli bicubique) et interpolation de frames. La grille comparative oppose quatre frames brutes (1 à 25, en haut) aux frames finales (1 à 49, en bas) sur un plan de marguerite : l'interpolation double la cadence à contenu constant.
+### La fleur
 
-<p align="center">
-<img src="assets/readme/vid3-frame1.webp" alt="Grille 2x4 comparant les frames brutes (1-25) et finales après upscale et interpolation (1-49) d'une vidéo de marguerite" width="640"/><br/>
-<sub><b>Brut vs upscale + interpolation</b> — frames brutes LTX-Video (haut, 1-25) contre frames finales (bas, 1-49) : la cadence double, le contenu reste stable</sub>
-</p>
+Dans le second enchaînement, LTX-Video produit directement 25 images. Après agrandissement, le programme insère un mélange à parts égales entre chaque paire consécutive. Aux 25 originaux correspondent 24 intervalles, d’où les 49 images finales.
 
-Enfin, la **génération batch** charge le pipeline LTX-Video une seule fois pour produire plusieurs clips en série. Les trois prompts du batch — vagues océanes au crépuscule, flamme de torche, paysage de montagne nuageux — donnent chacun quatre frames.
+![En haut, images 1, 9, 17 et 25 de la fleur. En bas, images 1, 17, 33 et 49 après traitement.](assets/readme/vid3-frame1.webp)
 
-<p align="center">
-<img src="assets/readme/vid3-frame2.webp" alt="Grille 3x4 des frames de trois clips LTX-Video générés en batch : océan au crépuscule, flamme de torche, montagnes nuageuses" width="640"/><br/>
-<sub><b>Batch LTX-Video</b> — trois clips générés en série sur un seul chargement de pipeline : océan au crépuscule, flamme de torche, montagnes (4 frames chacun)</sub>
-</p>
+Numérotez les images à partir de 1. L’original de rang $k$ se retrouve au rang $2k-1$ après insertion. Toutes les vignettes du bas sont de rang impair. Pour juger la fluidité du mouvement, extrayez les images 16, 17 et 18 de la sortie et suivez le bord d’un pétale. Les deux images paires sont précisément celles que la planche saute.
+
+Le même soin s’impose pour la taille. L’agrandissement demandé à Real-ESRGAN vaut deux. À partir de 512 × 320, on attendrait 1 024 × 640. La trace annonce pourtant 2 068 × 1 300, puis l’encodeur signale un ajustement à 2 080 × 1 312 pour aligner les blocs. Relevez les dimensions à chaque étape avant d’attribuer cet écart à un composant. Le chemin de secours utilise le filtre de Lanczos. À l’export, le programme demande une cadence doublée. Pour connaître la cadence inscrite dans le fichier, relisez ses métadonnées.
+
+### Le lot
+
+Le même carnet garde ensuite LTX-Video en mémoire et traite les consignes l’une après l’autre. Chronométrer cette boucle renseigne sur le coût d’un clip supplémentaire une fois les poids chargés. Pour estimer le délai d’une première commande, incluez le chargement.
+
+![Quatre vues de chaque clip du lot. Les vagues et les montagnes restent reconnaissables, la flamme change fortement de forme.](assets/readme/vid3-frame2.webp)
+
+Ce lot suggère une difficulté pour la comparaison de 01. Le changement de forme qui rend la flamme vivante inquiéterait sur une ligne de crête. Choisissez d’abord, pour chaque scène, ce qui doit bouger et ce qui devrait rester stable.
 
 ### Intégration ComfyUI
 
-[03-3](Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) pilote ComfyUI par son API (soumission sur `/prompt`, puis polling de `/history`) pour exécuter un workflow AnimateDiff de bout en bout, en s'appuyant sur les nodes VideoHelperSuite pour l'entrée/sortie de frames. Ci-dessous, les huit premières frames (sur 16) générées pour le prompt « a serene lake at sunset, soft ripples on water » : les reflets dorés du couchant ondulent sur l'eau d'une frame à l'autre.
+En 03, le graphe JSON relie notamment le chargement du modèle, l’encodage du texte, le module de mouvement AnimateDiff, le décodage et l’assemblage vidéo. Un premier inventaire annonce zéro nœud VideoHelperSuite. Son filtre cherche à la fois `video` et `helper` dans le nom. Le nœud `VHS_VideoCombine`, présent dans le graphe exécuté, échappe à ce test. Vérifiez les noms de classes dont le graphe a besoin avant de conclure qu’une extension manque.
 
-<p align="center">
-<img src="assets/readme/vid3-comfyui.webp" alt="Grille 2x4 des frames 1 à 8 sur 16 d'une animation AnimateDiff : reflets dorés d'un coucher de soleil ondulant sur un lac bleu" width="640"/><br/>
-<sub><b>ComfyUI AnimateDiff</b> — frames 1-8/16 du prompt « a serene lake at sunset, soft ripples on water » : les reflets du couchant ondulent sur le lac</sub>
-</p>
+La requête à `/prompt` renvoie un identifiant. Le client s’en sert pour consulter `/history/{prompt_id}` puis télécharger le résultat via `/view`. Il récupère ici seize images. Sur les huit premières, jugez séparément la continuité des reflets et la possibilité de reconnaître le lac demandé.
 
-L'approche ComfyUI s'oppose à diffusers : des nodes réutilisables, un workflow déclaratif en JSON, et une montée en charge (gestion de la mémoire) confiée au serveur plutôt qu'au script.
+![Huit images successives où des bandes dorées ondulent sur un fond bleu, sans horizon visible.](assets/readme/vid3-comfyui.webp)
 
-## Installation et limites — Pratique
+## Installation — tous niveaux
 
-### Docker Services
-```bash
-cd docker-configurations/services/comfyui-qwen
-docker-compose up -d
-```
-Accès : http://localhost:8188
+Depuis le dossier `GenAI`, préparez un noyau Python selon le [guide d’environnement](../../00-GenAI-Environment/README.md) avec les [dépendances communes](../../requirements.txt) et les [outils vidéo](../../requirements-video.txt). Prévoyez FFmpeg pour les exports.
 
-### Dépendances
-```bash
-# depuis MyIA.AI.Notebooks/GenAI/
-pip install -r requirements.txt
-pip install -r requirements-video.txt
-```
-
-Le carnet 03-1 délègue la génération au conteneur ComfyUI ; 03-2 et 03-3 demandent un GPU serveur (18-20 GB de VRAM) avec les custom nodes AnimateDiff-Evolved et VideoHelperSuite.
+- **01 et 03** — Le calcul est confié à un serveur ComfyUI. Vérifiez son adresse `COMFYUI_VIDEO_URL`, son accès `COMFYUI_VIDEO_TOKEN` et les poids présents. Le graphe de 03 utilise les extensions AnimateDiff-Evolved et VideoHelperSuite. La mémoire graphique disponible sur le serveur conditionne l’exécution.
+- **02** — Le noyau charge les modèles vidéo sur sa propre machine. Vérifiez le GPU et les poids avant de lancer les calculs. La création de l’image du phare utilise un service distant et requiert `OPENAI_API_KEY`. Cet appel peut être facturé.
 
 ## Pour aller plus loin — Recherche
 
-L'architecture d'ensemble — analyse, sélection de modèle, pipeline, validation — s'articule autour d'un routeur de modèles :
+Constituez un jeu de consignes qui oppose une architecture immobile, une flamme et un mouvement de caméra. Fixez la durée à livrer, la cadence et la résolution de projection. Pour chaque graine, relevez les images manquantes, le temps jusqu’au premier fichier lisible et le coût des reprises. Faites ensuite classer les clips à l’aveugle selon la fidélité au mouvement demandé. Dans quelles scènes le classement des spectateurs s’écarte-t-il le plus du score de 01 ?
 
-```
-Input → Model Router → Processing → Output
-    ↓         ↓          ↓         ↓
-  Analysis  Selection   Pipeline  Validation
-```
+## Ressources — tous niveaux
 
-## Ressources — Référence
-
-- [Documentation Video principale](../README.md)
-- [Guide ComfyUI](../../00-GenAI-Environment/README.md)
-- [GenAI Services](../../../../docs/genai/genai-services.md)
+- [Provenance des planches](assets/readme/MANIFEST.md) et [services GenAI](../../../../docs/genai/genai-services.md).
+- [Documentation de ffprobe](https://ffmpeg.org/ffprobe.html) pour inspecter les flux après encodage.
+- [Applications vidéo](../04-Applications/README.md) pour intégrer ces contrôles à la réalisation d’un projet.
