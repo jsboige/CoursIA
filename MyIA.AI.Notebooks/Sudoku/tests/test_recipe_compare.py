@@ -409,12 +409,27 @@ def test_load_corpus_limit_gives_certified_solutions() -> None:
 def test_cli_runs_on_a_bounded_corpus(tmp_path: Path) -> None:
     target = tmp_path / "compare.json"
     code = rc.main([
+        "--corpus-dir", str(PUZZLES_DIR.resolve()),
         "--limit", "2", "--budgets", "2,4", "--reference-budget", "4",
         "--max-length", "3", "--grids-per-recipe", "1",
         "--population", "4", "--generations", "1", "--json", str(target),
     ])
     assert code == 0
     data = json.loads(target.read_text(encoding="utf-8"))
+    assert data["corpus_dir"] == "Puzzles"
     assert data["grids"] == 2
     assert data["protocol"]["budgets"] == [2, 4]
     assert data["ilp_confrontation"]["status"] == "not_run"
+
+
+def test_run_does_not_report_external_corpus_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def load(path: Path, limit: int | None = None):
+        assert path == tmp_path
+        assert limit == 2
+        return [], {}
+
+    monkeypatch.setattr(rc, "load_corpus", load)
+    monkeypatch.setattr(rc, "compare_searches", lambda puzzles, solutions: {})
+    assert rc.run(tmp_path, limit=2)["corpus_dir"] is None
