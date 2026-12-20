@@ -1,0 +1,263 @@
+- name: "Coalitions-04 Munkres affectation optimale et dualite"
+  family: "GameTheory/Coalitions"
+  python: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb
+  measures:
+    - id: matrice_et_espace
+      description: "Cellule 2 : matrice de couts et taille de l'espace de recherche (4! = 24), sortie entiere verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: optimum_force_brute
+      description: "Cellule 4 : optimum par force brute 13, permutation [1, 0, 2, 3], 24 permutations testees, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: km_from_scratch
+      description: "Cellule 6 : Kuhn-Munkres from scratch, valeur 13 et affectation [1, 0, 2, 3], verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: reference_valeur
+      description: "Cellule 7 : valeur de la reference sur le fil rouge (13) ; le Python appelle scipy.optimize.linear_sum_assignment, le Rust enumere les permutations"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "scipy \\(SOTA\\)\\s*: valeur = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "Force brute \\(reference\\)\\s*: valeur = (\\d+)"
+          transform: "int"
+    - id: reference_affectation_r0
+      description: "Cellule 7 : affectation de la reference, rang 0 (13 -> [1, 0, 2, 3]) ; le Python affiche np.int64, le Rust des usize"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "affectation = \\[np\\.int64\\((\\d+)\\)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "affectation = \\[(?:\\d+, ){0}(\\d+)"
+          transform: "int"
+    - id: reference_affectation_r1
+      description: "Cellule 7 : affectation de la reference, rang 1 (13 -> [1, 0, 2, 3]) ; le Python affiche np.int64, le Rust des usize"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "affectation = \\[np\\.int64\\((?:\\d+\\), np\\.int64\\()(\\d+)\\)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "affectation = \\[(?:\\d+, ){1}(\\d+)"
+          transform: "int"
+    - id: reference_affectation_r2
+      description: "Cellule 7 : affectation de la reference, rang 2 (13 -> [1, 0, 2, 3]) ; le Python affiche np.int64, le Rust des usize"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "affectation = \\[np\\.int64\\((?:\\d+\\), np\\.int64\\()(?:\\d+\\), np\\.int64\\()(\\d+)\\)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "affectation = \\[(?:\\d+, ){2}(\\d+)"
+          transform: "int"
+    - id: reference_affectation_r3
+      description: "Cellule 7 : affectation de la reference, rang 3 (13 -> [1, 0, 2, 3]) ; le Python affiche np.int64, le Rust des usize"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "affectation = \\[np\\.int64\\((?:\\d+\\), np\\.int64\\()(?:\\d+\\), np\\.int64\\()(?:\\d+\\), np\\.int64\\()(\\d+)\\)"
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "affectation = \\[(?:\\d+, ){3}(\\d+)"
+          transform: "int"
+    - id: reference_coincidence
+      description: "Cellule 7 : coincidence from scratch == reference (True ; le libelle de la reference differe : SOTA contre reference)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Coincidence from scratch == SOTA : (\\w+)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Coincidence from scratch == reference : (\\w+)"
+          transform: "text"
+    - id: scan_50_ecart_max
+      description: "Cellule 7 : ecart max sur 50 instances 6x6 (graine 42) ; generateurs differents (PCG64 contre StdRng), la grandeur comparee est la propriete : ecart nul"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "max \\|KM - scipy\\| = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 7
+          pattern: "max \\|KM - brute\\| = ([\\d.]+)"
+          transform: "float"
+    - id: dualite
+      description: "Cellule 11 : realisabilite duale 0, primal = dual = 13, gap 0, aretes d'egalite True, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: shapley_shubik
+      description: "Cellule 14 : surplus 23, U dans [6, 9], 254 coalitions, 0 violation du coeur, efficacite 23, verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: gs_km_fil_rouge
+      description: "Cellule 18 : Gale-Shapley et Kuhn-Munkres sur le fil rouge (13, [1, 0, 2, 3], ecart 0), verbatim, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(Gale-Shapley \\(stable\\)[^\\n]*\\nKuhn-Munkres \\(optimal\\)[^\\n]*\\nEcart sur l'exemple fil rouge : \\d+)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(Gale-Shapley \\(stable\\)[^\\n]*\\nKuhn-Munkres \\(optimal\\)[^\\n]*\\nEcart sur l'exemple fil rouge : \\d+)"
+          transform: "text"
+    - id: instance_citee_valeurs
+      description: "Cellule 18 : instance divergente du jumeau Python (graine 7, essai 1), DONNEE en dur et rejouee cote Rust : GS = 12, KM = 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Instance divergente \\(essai 1\\) : (GS stable = \\d+, KM optimal = \\d+)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "Instance divergente citee \\(essai 1, Python\\) : (GS stable = \\d+, KM optimal = \\d+)"
+          transform: "text"
+    - id: instance_citee_matrice
+      description: "Cellule 18 : matrice de l'instance divergente citee, verbatim sur les deux cotes, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(\\[\\[1 7 1 4\\]\\n \\[7 2 3 2\\]\\n \\[6 2 8 4\\]\\n \\[4 4 5 4\\]\\])"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(\\[\\[1 7 1 4\\]\\n \\[7 2 3 2\\]\\n \\[6 2 8 4\\]\\n \\[4 4 5 4\\]\\])"
+          transform: "text"
+    - id: instance_citee_ecart
+      description: "Cellule 18 : la stabilite se paie +3 sur l'instance citee (premiere occurrence), tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "La stabilite se paie : \\+(\\d+) par rapport a l'optimum"
+          transform: "int"
+        rust:
+          cell: 18
+          pattern: "La stabilite se paie : \\+(\\d+) par rapport a l'optimum"
+          transform: "int"
+    - id: scan_rust_propre
+      description: "Cellule 18 : instance divergente du scan propre au carnet Rust (StdRng, graine 7, essai 0) : GS = 4, KM = 3 ; cote Python explicitement absent"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le jumeau Python ne lance pas le scan StdRng (graine 7) propre au carnet Rust : generateur different, instance non partagee"
+        rust:
+          cell: 18
+          pattern: "Instance divergente \\(essai 0\\) : (GS stable = \\d+, KM optimal = \\d+)"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 22 : stub de l'exercice 1, message neutre des deux cotes, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(Exercice a completer)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(Exercice a completer)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 24 : stub de l'exercice 2, message neutre des deux cotes, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(Exercice a completer)"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(Exercice a completer)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 26 : stub de l'exercice 3, message neutre des deux cotes, tolérance 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(Exercice a completer)"
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: "(Exercice a completer)"
+          transform: "text"
