@@ -266,7 +266,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 08b | [Jeux combinatoires en Lean](GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb) | Jeux combinatoires formels, Nim et Sprague-Grundy en Lean | Lean | Licence |
-| 08c | Variantes — [Python](GameTheory-08c-CombinatorialGames-Python.ipynb) · [C#](GameTheory-08c-CombinatorialGames-CSharp.ipynb) | Périodicité des valeurs de Grundy, Wythoff, jeux composites, Chomp | Python · C# | Licence |
+| 08c | Variantes — [Python](GameTheory-08c-CombinatorialGames-Python.ipynb) · [C#](GameTheory-08c-CombinatorialGames-CSharp.ipynb) · [Rust](GameTheory-08c-CombinatorialGames-Rust.ipynb) | Périodicité des valeurs de Grundy, Wythoff, jeux composites, Chomp | Python · C# | Licence |
 | 08d | [Bibliothèque canonique en Lean](GameTheory-08d-Lean-CGT-Lean.ipynb) | La même théorie exécutée depuis `vihdzp/combinatorial-games` (lake `conway_cgt_lean`) : jeux, surréels, nimbers | Lean | Recherche |
 
 ### Autour de 09 — engagement et Stackelberg
@@ -274,7 +274,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 09b | [Engagement et Stackelberg](GameTheory-09b-Commitment-Stackelberg-Python.ipynb) · [C#](GameTheory-09b-Commitment-Stackelberg-CSharp.ipynb) · [Rust](GameTheory-09b-Commitment-Stackelberg-Rust.ipynb) | L'engagement contraignant qui transforme la meilleure réponse d'autrui, l'annonce révocable dissoute par induction arrière, le seuil de crédibilité | Python · C# · Rust | Licence |
-| 09c | Security game — [Python](GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) · [C#](GameTheory-09c-Stackelberg-SecurityGame-CSharp.ipynb) | Patrouille engagée observable, capteur imparfait et départage SSE ; énumération exacte des allocations | Python · C# | Licence |
+| 09c | Security game — [Python](GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) · [C#](GameTheory-09c-Stackelberg-SecurityGame-CSharp.ipynb) · [Rust](GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb) | Patrouille engagée observable, capteur imparfait et départage SSE ; énumération exacte des allocations | Python · C# · Rust | Licence |
 | 09d | [Stackelberg PPO et co-design](GameTheory-09d-Stackelberg-PPO-Co-Design-Python.ipynb) | Le concepteur anticipe l'adaptation du contrôleur : gradient implicite de Stackelberg, théorème 1 de Dai et al. (ICLR 2026) vérifié, PPO ordinaire piégé dans un équilibre de Nash | Python | Recherche |
 
 ### Autour de 11 — jeux bayésiens

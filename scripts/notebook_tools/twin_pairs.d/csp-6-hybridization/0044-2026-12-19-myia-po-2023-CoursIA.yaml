@@ -1,0 +1,11 @@
+date: '2026-12-19'
+by: myia-po-2023:CoursIA
+python_sha: f76f3e4093301eaab1db9a2e0deba92fc42284b1
+csharp_sha: 422c14fea1b617f0189e20101c6cab8c3f7d355c
+content_python_sha: 3c616417cf066a1e8288770470402bc31b7f07d1f033413d1657af2041c4f452
+content_csharp_sha: 6072a34d63fba28b88d4d7b322e22c15136e5e7b467657e10308c113e0dbe239
+reason: 'Relecture du diff C# et de la paire apres reexecution : titres Composants
+  et Parametres strategiques restaures ; Python inchange. Les divergences de modeles,
+  exemples et exercices restent documentees dans known_differences ; egalite des optima
+  ne prouve pas equivalence.'
+audit_kind: manual

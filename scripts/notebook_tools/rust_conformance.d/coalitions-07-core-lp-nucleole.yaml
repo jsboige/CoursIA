@@ -1,0 +1,393 @@
+- name: "Coalitions-07 Core-LP-Nucleole"
+  family: "GameTheory/Coalitions"
+  python: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb
+  measures:
+    - id: cellule_3
+      description: "Cellule 3 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_6
+      description: "Cellule 6 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_8
+      description: "Cellule 8 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_11
+      description: "Cellule 11 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_15
+      description: "Cellule 15 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_17
+      description: "Cellule 17 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 17
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_19
+      description: "Cellule 19 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_22
+      description: "Cellule 22 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_27
+      description: "Cellule 27 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 27
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_29
+      description: "Cellule 29 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_32
+      description: "Cellule 32 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 32
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_43
+      description: "Cellule 43 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 43
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_46
+      description: "Cellule 46 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_52
+      description: "Cellule 52 : sortie textuelle complète identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: banniere
+      description: "Cellule 1 : banniere, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "Notebook Python (compagnon pour les jeux cooperatifs \\(Lean\\))"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "Notebook Rust (compagnon pour les jeux cooperatifs \\(Lean\\))"
+          transform: "text"
+    - id: note_figure_vote
+      description: "Cellule 24 : note_figure_vote, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(Note : Le pouvoir reel[^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(Note : Le pouvoir reel[^\\n]+)"
+          transform: "text"
+    - id: lecture_figure_nucleole
+      description: "Cellule 48 : lecture_figure_nucleole, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(Lecture : a gauche,[\\s\\S]*?les deux coincident par symetrie\\.)"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(Lecture : a gauche,[\\s\\S]*?les deux coincident par symetrie\\.)"
+          transform: "text"
+    - id: least_core_0
+      description: "Cellule 35 : least_core_0, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Jeu de gants \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "Jeu de gants \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+    - id: dual_0
+      description: "Cellule 38 : dual_0, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "Jeu de gants\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Jeu de gants\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+    - id: marge_0
+      description: "Cellule 40 : marge_0, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu de gants : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu de gants : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+    - id: diagnostic_0
+      description: "Cellule 40 : diagnostic_0, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu de gants : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu de gants : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+    - id: least_core_1
+      description: "Cellule 35 : least_core_1, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Jeu de majorite \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "Jeu de majorite \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+    - id: dual_1
+      description: "Cellule 38 : dual_1, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "Jeu de majorite\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Jeu de majorite\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+    - id: marge_1
+      description: "Cellule 40 : marge_1, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu de majorite : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu de majorite : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+    - id: diagnostic_1
+      description: "Cellule 40 : diagnostic_1, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu de majorite : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu de majorite : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+    - id: least_core_2
+      description: "Cellule 35 : least_core_2, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Jeu convexe \\|S\\|\\^2/9 \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "Jeu convexe \\|S\\|\\^2/9 \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
+          transform: "text"
+    - id: dual_2
+      description: "Cellule 38 : dual_2, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "Jeu convexe \\|S\\|\\^2/9\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Jeu convexe \\|S\\|\\^2/9\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
+          transform: "text"
+    - id: marge_2
+      description: "Cellule 40 : marge_2, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = ([^\\n]+)"
+          transform: "text"
+    - id: diagnostic_2
+      description: "Cellule 40 : diagnostic_2, région textuelle commune"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
+          transform: "text"
+    - id: figure_gants_rust
+      description: "Cellule 13 : description textuelle du graphique SVG propre à Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le Python présente une figure PNG sans description textuelle équivalente."
+        rust:
+          cell: 13
+          pattern: "(Barres \\(bleu acier[^\\n]+)"
+          transform: "text"

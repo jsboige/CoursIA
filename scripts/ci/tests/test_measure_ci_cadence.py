@@ -87,6 +87,19 @@ def test_sentinel_p90_au_rang_le_plus_proche_pas_interpole():
     assert out["p90"] == 10.0
 
 
+def test_sentinel_p90_quinze_valeurs_tronque_sans_arrondir():
+    runs = [
+        _run(i, created="2026-12-19T10:00:00Z",
+             updated=f"2026-12-19T10:{i:02d}:00Z")
+        for i in range(1, 16)
+    ]
+    out = mod.sentinel_latency(runs, latest=None)
+    # int(15 * 0.9) = 13 : index 13, donc quatorzième valeur.
+    # round(15 * 0.9) = 14 donnerait au contraire la quinzième.
+    assert out["n_verdict"] == 15
+    assert out["p90"] == 14.0
+
+
 def test_sentinel_filtre_push_main_et_prend_les_plus_recents():
     runs = [
         _run(1, created="2026-12-19T10:00:00Z", event="pull_request"),
@@ -122,6 +135,7 @@ def test_une_annulation_ne_change_pas_la_mediane_de_la_sentinelle():
     (["self-hosted", "coursia-ephemeral", "coursia-linux"],
      "myia-po-2023-linux-docker-1", mod.RESERVE_LINUX),
     (["self-hosted", "coursia-waiter"], "myia-ai-01-linux-waiter-6", mod.RESERVE_WAITER),
+    (["self-hosted", "coursia-linux", "coursia-waiter"], None, mod.RESERVE_WAITER),
     (["self-hosted", "coursia-fast-guards"], "hote-slot-1", mod.RESERVE_SELF_OTHER),
     ([], "", mod.RESERVE_UNKNOWN),
     ([], "GitHub Actions 7", mod.RESERVE_HOSTED),

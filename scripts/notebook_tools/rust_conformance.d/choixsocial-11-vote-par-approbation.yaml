@@ -1,0 +1,206 @@
+# Conformite differentielle de ChoixSocial-11 Vote-Par-Approbation (portage Rust du jumeau C#).
+#
+# Cette page n'a PAS de jumeau Python : ni fichier `ChoixSocial-11-Vote-Par-Approbation-Python*`
+# dans le depot, ni entree `socialchoice-11*` dans `twin_pairs.d/`. L'entree declare donc deux
+# cotes seulement -- `csharp:` et `rust:`. Treize mesures ont `reference: csharp` ; la
+# quatorzieme (`cell_23_titre`) declare le cote C# absent et a pour reference le cote Rust.
+#
+# Les deux cotes ont la MEME structure de cellules (32 cellules, 14 cellules de code aux memes
+# indices 1, 3, 5, 7, 9, 12, 14, 16, 18, 20, 23, 26, 28, 30) : la correspondance est directe, par index.
+#
+# Douze cellules ont une sortie texte identique (egalite stricte des chaines, fins de ligne ramenees
+# a LF : le carnet C# a ete execute sous Windows et ses sorties sont stockees en CRLF) et une
+# tolerance de 0. Les grandeurs comparees sont des entiers (scores, comptes de violations, tailles
+# de profils) et des verdicts : aucun flottant n'y est compare.
+#
+# Cellule 1 : seule la ligne de titre est comparee -- la ligne de cible imprime la version de .NET
+# cote C# et `Rust/evcxr -- cible x86_64-linux` cote Rust.
+#
+# Cellule 23 (figure) : le rendu est hors registre. Le Rust imprime en texte le titre que le jumeau
+# C# porte dans son image ScottPlot (`plotters` est charge sans police) ; cette ligne est mesuree
+# cote Rust et declaree absente des sorties texte du cote C#.
+- name: "ChoixSocial-11 Vote-Par-Approbation"
+  family: "GameTheory/SocialChoice"
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb
+  measures:
+    - id: cell_1_titre
+      description: "Cellule 1 : titre du carnet, identique au jumeau C# (la ligne de cible differe)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 1
+          pattern: "(ChoixSocial-11 — Vote par approbation)"
+          transform: "text_lf"
+        rust:
+          cell: 1
+          pattern: "(ChoixSocial-11 — Vote par approbation)"
+          transform: "text_lf"
+    - id: cell_3
+      description: "Cellule 3 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 3
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 3
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_5
+      description: "Cellule 5 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 5
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_7
+      description: "Cellule 7 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_9
+      description: "Cellule 9 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_12
+      description: "Cellule 12 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_14
+      description: "Cellule 14 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_16
+      description: "Cellule 16 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 16
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_18
+      description: "Cellule 18 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_20
+      description: "Cellule 20 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_26
+      description: "Cellule 26 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 26
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 26
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_28
+      description: "Cellule 28 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_30
+      description: "Cellule 30 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 30
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 30
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_23_titre
+      description: "Cellule 23 : titre de la figure, imprime en texte cote Rust (absent des sorties texte du jumeau C#)"
+      tolerance: 0
+      reference: rust
+      sides:
+        csharp:
+          absent: "titre porte par l'image ScottPlot du jumeau C#, absent de ses sorties texte"
+        rust:
+          cell: 23
+          pattern: "(Approvals \\(x : A, B, C\\) — A=4, B=6, C=2 — B gagne)"
+          transform: "text_lf"
