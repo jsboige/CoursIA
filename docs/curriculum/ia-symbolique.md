@@ -265,24 +265,24 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 155 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | BETA | Non |
 | 156 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | BETA | Non |
 | 157 | [KNOTS-10 — Le monoïde de somme connexe des sphères…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | BETA | Non |
-| 158 | [Le mémoire de 1859 : zêta et l'hypothèse — quatre pages…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/01-zeta-1859.ipynb) | BETA | Non |
-| 159 | [La formule explicite : les zéros font la musique des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/02-formule-explicite.ipynb) | BETA | Non |
-| 160 | [Séries de Riemann et réarrangement — faire dire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/03-series-rearrangement.ipynb) | BETA | Non |
-| 161 | [L'intégrale de Riemann — les sommes de Darboux, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/04-integrale-riemann.ipynb) | BETA | Non |
-| 162 | [La sphère de Riemann et les transformations de Möbius —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/05-sphere-mobius.ipynb) | BETA | Non |
-| 163 | [Surfaces de Riemann : sqrt et log enfin univaluées — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/06-surface-riemann.ipynb) | BETA | Non |
-| 164 | [Géométrie riemannienne — l'habilitation de 1854 :…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/07-geometrie-riemannienne.ipynb) | BETA | Non |
-| 165 | [Cartes conformes et théorème de représentation de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/08-riemann-mapping.ipynb) | BETA | Non |
-| 166 | [Riemann–Lebesgue et Fourier — le phénomène de Gibbs…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/09-riemann-lebesgue-fourier.ipynb) | BETA | Non |
-| 167 | [Le mémoire de 1860 — invariants de Riemann et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/10-ondes-riemann.ipynb) | BETA | Non |
-| 168 | [Le théorème de Riemann–Roch — compter les fonctions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/11-riemann-roch.ipynb) | BETA | Non |
-| 169 | [Deux tiers des zéros de zêta simples et sur la ligne…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/12-zeros-simples-ligne-critique.ipynb) | BETA | Non |
-| 170 | [GRH : ce qu'on peut calculer — les briques vérifiables…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/12b-grh-ce-quon-peut-calculer.ipynb) | BETA | Non |
-| 171 | [Bernoulli, valeurs de zêta aux négatifs et Todd genus…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb) | BETA | Non |
-| 172 | [Deux annonces de GRH le même jour — lire une annonce,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb) | BETA | Non |
-| 173 | [L'espace tangent par les courbes — les vecteurs que le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/15-espace-tangent-par-les-courbes.ipynb) | BETA | Non |
-| 174 | [Ce que Lean énonce vraiment — l'entretien Buzzard et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb) | BETA | Non |
-| 175 | [L'autre hypothèse de Riemann — celle qui est un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/17-l-autre-hypothese-de-riemann.ipynb) | BETA | Non |
+| 158 | [Le mémoire de 1859 : zêta et l'hypothèse — quatre pages…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb) | BETA | Non |
+| 159 | [La formule explicite : les zéros font la musique des…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/02-formule-explicite.ipynb) | BETA | Non |
+| 160 | [Séries de Riemann et réarrangement — faire dire…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/03-series-rearrangement.ipynb) | BETA | Non |
+| 161 | [L'intégrale de Riemann — les sommes de Darboux, et ce…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb) | BETA | Non |
+| 162 | [La sphère de Riemann et les transformations de Möbius —…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb) | BETA | Non |
+| 163 | [Surfaces de Riemann : sqrt et log enfin univaluées — la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/06-surface-riemann.ipynb) | BETA | Non |
+| 164 | [Géométrie riemannienne — l'habilitation de 1854 :…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/07-geometrie-riemannienne.ipynb) | BETA | Non |
+| 165 | [Cartes conformes et théorème de représentation de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/08-riemann-mapping.ipynb) | BETA | Non |
+| 166 | [Riemann–Lebesgue et Fourier — le phénomène de Gibbs…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/09-riemann-lebesgue-fourier.ipynb) | BETA | Non |
+| 167 | [Le mémoire de 1860 — invariants de Riemann et la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/10-ondes-riemann.ipynb) | BETA | Non |
+| 168 | [Le théorème de Riemann–Roch — compter les fonctions…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/11-riemann-roch.ipynb) | BETA | Non |
+| 169 | [Deux tiers des zéros de zêta simples et sur la ligne…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne-critique.ipynb) | BETA | Non |
+| 170 | [GRH : ce qu'on peut calculer — les briques vérifiables…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12b-grh-ce-quon-peut-calculer.ipynb) | BETA | Non |
+| 171 | [Bernoulli, valeurs de zêta aux négatifs et Todd genus…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb) | BETA | Non |
+| 172 | [Deux annonces de GRH le même jour — lire une annonce,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb) | BETA | Non |
+| 173 | [L'espace tangent par les courbes — les vecteurs que le…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb) | BETA | Non |
+| 174 | [Ce que Lean énonce vraiment — l'entretien Buzzard et le…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb) | BETA | Non |
+| 175 | [L'autre hypothèse de Riemann — celle qui est un…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb) | BETA | Non |
 | 176 | [Corps finis et la borne de Hasse — distiller un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb) | BETA | Non |
 | 177 | [01b - Chevalley-Warning : quand le nombre de solutions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) | BETA | Non |
 | 178 | [2. Valeurs zêta multiples finies — l'anneau des adèles…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/02-valeurs-zeta-multiples-finies.ipynb) | BETA | Non |

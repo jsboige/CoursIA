@@ -12,7 +12,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 |---|---|---|---|---|---|---|---|
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean` | 100 | 98 | declare | couverte | 1 hors site (5 carnets) | - | 2026-05-31 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean` | 58 | 42 | declare | couverte | 1 hors site (9 carnets) | 2 / 2 | 2026-05-28 |
-| `MyIA.AI.Notebooks/GameTheory/game_theory_lean` | 36 | 20 | declare | couverte | ok (4) | 2 / 2 | 2026-07-10 |
+| `MyIA.AI.Notebooks/GameTheory/game_theory_lean` | 36 | 20 | declare | couverte | ok (5) | 2 / 2 | 2026-07-10 |
 | `MyIA.AI.Notebooks/Search/discrepancy_lean` | 36 | 28 | declare | couverte | ok (1) | - | 2026-08-25 |
 | `MyIA.AI.Notebooks/ML/learning_theory_lean` | 32 | 30 | declare | couverte | ok (5) | - | 2026-06-25 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | 25 | 24 | declare | couverte | non consomme | - | 2026-10-08 |
@@ -43,9 +43,9 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean` | 5 | 2 | declare | couverte | ok (2) | - | 2026-10-31 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean` | 5 | 0 | declare | couverte | non consomme | - | 2026-11-13 |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean` | 5 | 4 | declare | couverte | 1 hors site (2 carnets) | - | 2026-06-24 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-18 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-08 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-11-26 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-18 |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/IIT/iit_lean` | 3 | 1 | declare | couverte | ok (4) | - | 2026-10-24 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-12-08 |

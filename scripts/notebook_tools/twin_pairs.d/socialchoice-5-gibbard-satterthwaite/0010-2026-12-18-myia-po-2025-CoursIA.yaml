@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2025:CoursIA
+python_sha: d79764e2788d4cc877baa62fcce67010c3b191d7
+csharp_sha: 586d33460f5fbd2e1ee2ee10666ede3b7473a9bb
+content_python_sha: dc6a9432cc5d8cf5df5dab6f3f214dabcbbafc42b3e42b20eee51ae1cd2e7e23
+content_csharp_sha: 6c8c2f1711576151b39c66f50564075ea24185c6d759a6ddd4dc8c964e019ef0
+rust_sha: 5e46b82ecc732000a8f17006370a7522632778b8
+content_rust_sha: 96d7c2e99a61004171bd7fcd48d691ca8ca0036c88c8e818754b02a358b2f585
+reason: 'Les trois versions sont relues : seul le Python implemente les deux temoins
+  supplementaires ; leur compteur mesure maintenant les deviations effectives, carnet
+  reexecute 9 cellules sans erreur, resultats verifies.'
+audit_kind: manual
