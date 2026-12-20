@@ -1,10 +1,13 @@
 # Triplet ChoixSocial-05 : jumeau Python + C# + portage Rust (issue #27131, spec de portage).
-# Les trois carnets ont exactement la meme structure 26 cellules (meme indices) :
-# les cotes se correspondent par index. Cellules code : 3, 6, 9, 12, 15, 18, 21.
+# Les cotes Rust et C# ont la meme structure (26 cellules, cellules code 3, 6, 9, 12, 15, 18,
+# 21) : ils se correspondent par index. Le jumeau Python a son propre decoupage (34 cellules,
+# 9 cellules de code) ; depuis la vignette (#27750) ses index bruts sont decales d'une unite
+# (cellules code 4, 7, 10, 13, 16, 19, 22, 25, 28) : la correspondance Python <-> Rust est
+# ecrite cellule par cellule dans chaque grandeur.
 # Cote Rust = evcxr + ndarray 0.17.2 + plotters 0.3.7 (feature evcxr seule).
 # Le carnet ne calcule aucun flottant : toutes les grandeurs sont entieres, des
 # candidats ou des verdicts. Toutes les tolerances sont donc 0 (egalite stricte).
-# Les deux figures (cellules 6 et 18) sont des RENDUS : hors registre, comparees
+# Les deux figures (cellules 6 et 18 en numerotation narrative) sont des RENDUS : hors registre, comparees
 # a l'oeil dans le body de la PR (memes cases, memes hauteurs de barres).
 # Les cellules 9, 15 et 21 sont des stubs C.1 (« Exercice a completer ») : non comparees.
 #

@@ -1,10 +1,13 @@
 # Conformite differentielle du triplet GameTheory-02 (NormalForm).
 #
 # Le carnet Rust (kernel `evcxr`, crates `ndarray` et `plotters`) porte le
-# jumeau Python cellule pour cellule : memes index, memes sorties texte. La
+# jumeau Python cellule pour cellule : memes sorties texte, mais index decales
+# d'une unite depuis la vignette (#27750) en tete du jumeau Python (Rust 49
+# cellules dont 17 de code, Python 50 dont 17). La
 # bibliotheque `nashpy` du Python n'a pas d'equivalent Rust : l'enumeration
 # des supports y est ecrite en clair (cellule 32), puis verifiee par une
-# mesure d'exploitabilite (cellule 34). Le jumeau C# a son propre decoupage
+# mesure d'exploitabilite (cellule 34) -- ces numeros sont en numerotation
+# narrative, l'index brut etant dans `cell:`. Le jumeau C# a son propre decoupage
 # (12 cellules de code) et appelle nashpy en oracle par un pont CLI
 # (cellule 22).
 #

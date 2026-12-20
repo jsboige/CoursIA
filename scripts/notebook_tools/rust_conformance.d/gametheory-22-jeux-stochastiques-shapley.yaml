@@ -9,8 +9,10 @@
 #
 # - la correspondance des cellules n'est PAS l'index : le jumeau C# a 31
 #   cellules avec 11 cellules de code (2, 5, 7, 10, 12, 15, 17, 19, 22, 25, 27)
-#   la ou Python et Rust ont 25 cellules avec 9 cellules de code (2, 4, 6, 8,
-#   11, 14, 18, 20, 22). Le C# redistribue ses exercices (10, 15, 17, 25) ; le
+#   la ou Rust a 25 cellules avec 9 cellules de code (2, 4, 6, 8,
+#   11, 14, 18, 20, 22) et Python 26 avec 9 cellules de code (3, 5, 7, 9, 12,
+#   15, 19, 21, 23) -- l'index du Python est decale d'une unite depuis la
+#   vignette (#27750). Le C# redistribue ses exercices (10, 15, 17, 25) ; le
 #   registre ECRIT donc la correspondance, il ne la deduit pas.
 # - l'affichage des vecteurs : NumPy imprime `[3.8 4. ]` (espaces, point
 #   final), Rust `[3.8000, 4.0000]`, le C# une liste separee par des virgules.

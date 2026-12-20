@@ -1,8 +1,12 @@
 # Triplet Dynamics-09 : jumeau Python + portage Rust (issue #27659, spec Rust portage).
-# Les trois carnets ont exactement la meme structure 24 cellules (meme indices) :
-# les cotes se correspondent par index. Cote Rust = evcxr + ndarray 0.17.2 + plotters 0.3.
+# Cote Rust = evcxr + ndarray 0.17.2 + plotters 0.3.
+# Les deux cotes compares ici n'ont PAS la meme structure : le Rust a 24 cellules dont 9 de
+# code (1, 4, 7, 9, 11, 14, 16, 19, 21), le Python 28 dont 10 de code (2, 5, 8, 10, 12, 15, 17,
+# 20, 22, 24) -- ses index bruts sont decales d'une unite depuis la vignette (#27750). La
+# correspondance est donc ecrite cellule par cellule dans chaque grandeur.
 # Le cote C# EXISTE (Dynamics-09-Biens-Publics-N-Personnes-CSharp.ipynb, 24 cellules,
-# 9 de code aux memes rangs) : il est declare dans `twin_pairs.d/dynamics-09-biens-publics.yaml`.
+# 9 de code aux memes rangs que le Rust) : il est declare dans
+# `twin_pairs.d/dynamics-09-biens-publics.yaml`.
 # Ce registre differentiel-ci ne compare que Python et Rust ; les valeurs C# ne sont pas
 # mesurees ici (defaut de la redaction d'origine, corrige le 2026-11-27, PR #28661).
 # Les figures (E2b scatter, E3 bifurcation) sont QUALITATIVES : hors registre,

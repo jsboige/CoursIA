@@ -2,7 +2,9 @@
 #
 # Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties COMMITÉES
 # des trois carnets. Le portage Rust garde la structure de cellules du jumeau Python
-# (29 cellules dont 10 de code, mêmes index) ; le jumeau C# a la sienne (27 cellules
+# (29 cellules dont 10 de code) ; depuis la vignette (#27750) en tete du jumeau Python,
+# celui-ci en compte 30 dont 10 de code, ses index bruts decales d'une unite ;
+# le jumeau C# a la sienne (27 cellules
 # dont 9 de code), d'où les rangs propres de ses mesures. Tolérance 0 sur les 47
 # mesures, toutes de référence Python.
 #
