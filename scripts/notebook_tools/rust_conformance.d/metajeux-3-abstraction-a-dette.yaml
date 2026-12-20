@@ -1,0 +1,122 @@
+- name: "Metajeux-3 Abstraction-a-Dette"
+  family: "GameTheory/Metajeux"
+  python: MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Rust.ipynb
+  measures:
+    - id: cellule_1
+      description: "Cellule 1 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_3
+      description: "Cellule 3 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_5
+      description: "Cellule 5 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_7
+      description: "Cellule 7 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_10
+      description: "Cellule 10 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_12
+      description: "Cellule 12 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_14
+      description: "Cellule 14 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_16
+      description: "Cellule 16 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_19
+      description: "Cellule 19 : sortie complète concaténée, tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
