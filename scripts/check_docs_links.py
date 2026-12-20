@@ -91,19 +91,31 @@ from urllib.parse import unquote
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Le module frere ``docs_links_analyse`` porte la decision de la passe des
-# citations en commentaires de code et la mise en forme du rapport (#26364,
-# tranche T7). L'organe MESURE (racine du depot, lecture des fichiers), le
-# module DECIDE : ses noms sont importes ici pour que l'espace de noms de
-# l'organe reste le meme (memes constantes, memes fonctions, memes sorties).
+# citations en commentaires de code (#26364, tranche T7). L'organe MESURE
+# (racine du depot, lecture des fichiers), le module DECIDE : ses noms sont
+# importes ici pour que l'espace de noms de l'organe reste le meme (memes
+# constantes, memes fonctions, memes sorties).
+#
+# La MISE EN FORME du rapport reste dans l'organe (format_report,
+# format_generated_excuses, plus bas) : elle rend l'ecran de l'organe, et la
+# garder ici permet a l'organe COPIE SEUL -- le cas tolere ci-dessous -- de
+# rendre son rapport. Elle vivait dans le module sur cette branche : le
+# module absent laissait alors ``format_report`` hors des globals, et le
+# scan par defaut ou ``--baseline`` non silencieux echouait sur un NameError.
 #
 # L'import tolere UN seul cas : l'organe copie SEUL dans un depot temporaire
 # (TestRepoScope::test_ignored_cache_cannot_supply_a_linked_directory copie
 # scripts/check_docs_links.py sans son module frere pour verifier le verdict
-# de la passe markdown). La passe markdown reste alors intacte ; la passe des
-# citations leve une erreur explicite si elle est appelee sans le module. Tout
-# autre ModuleNotFoundError est propage.
-try:
-    from docs_links_analyse import (  # noqa: E402
+# de la passe markdown). La passe markdown reste alors intacte, RENDU INCLUS ;
+# la passe des citations leve une erreur explicite si elle est appelee sans
+# le module. Tout autre ModuleNotFoundError est propage.
+#
+# Le mode PAQUET (``import scripts.check_docs_links``) impose un import
+# RELATIF : un import absolu ne trouve pas le module frere quand ``scripts/``
+# n'est pas dans sys.path -- les noms du module restaient alors absents des
+# globals de l'organe.
+if __package__:
+    from .docs_links_analyse import (  # noqa: E402
         COMMENT_SYNTAX,
         DOC_CITATION_PATTERN,
         _OUTPUT_MARKER_RE,
@@ -113,13 +125,25 @@ try:
         _is_scoped_doc_citation,
         _python_comment_spans,
         code_citations,
-        format_generated_excuses,
-        format_report,
         is_test_tree,
     )
-except ModuleNotFoundError as exc:
-    if exc.name != "docs_links_analyse":
-        raise
+else:
+    try:
+        from docs_links_analyse import (  # noqa: E402
+            COMMENT_SYNTAX,
+            DOC_CITATION_PATTERN,
+            _OUTPUT_MARKER_RE,
+            _comment_spans,
+            _generic_comment_spans,
+            _is_output_position,
+            _is_scoped_doc_citation,
+            _python_comment_spans,
+            code_citations,
+            is_test_tree,
+        )
+    except ModuleNotFoundError as exc:
+        if exc.name != "docs_links_analyse":
+            raise
 
 # Directories and files to scan for links
 SCAN_SCOPES = [
@@ -710,7 +734,10 @@ def _is_test_tree(path: Path) -> bool:
         rel = path.relative_to(REPO_ROOT)
     except ValueError:
         return True
-    from docs_links_analyse import is_test_tree
+    if __package__:
+        from .docs_links_analyse import is_test_tree
+    else:
+        from docs_links_analyse import is_test_tree
     return is_test_tree(rel.as_posix(), TEST_TREE_PARTS)
 
 
@@ -820,7 +847,10 @@ def scan_code_content(content: str, rel_source: str) -> list[LinkRef]:
     # hold a doc citation, and tokenize+ast over 3 000 files costs ~70 s.
     if ".md" not in content:
         return []
-    from docs_links_analyse import code_citations
+    if __package__:
+        from .docs_links_analyse import code_citations
+    else:
+        from docs_links_analyse import code_citations
     return [
         LinkRef(source=citation.source, target=citation.target,
                 line=citation.line, text=citation.text)
@@ -1187,6 +1217,48 @@ def check_regression(result: ScanResult, baseline: dict,
     excused.update((ref.source, ref.target)
                    for ref in generated_source_excuses(result))
     return [ref for ref in result.broken if (ref.source, ref.target) not in excused]
+
+
+# ---------------------------------------------------------------------------
+# Mise en forme du rapport (#26364, tranche T7 -- reste dans l'organe)
+# ---------------------------------------------------------------------------
+#
+# La mise en forme rend l'ECRAN de l'organe : elle reste ici, et non dans le
+# module pur, pour deux raisons mesurees :
+#   * l'organe COPIE SEUL dans un depot temporaire (le cas tolere en tete de
+#     fichier) doit pouvoir rendre son rapport sans son module frere -- sinon
+#     ``format_report`` reste hors des globals et le scan par defaut echoue
+#     sur un NameError ;
+#   * le module est PUR (ni lecture, ni ecriture) : le rendu d'un resultat
+#     lu par l'organe n'y a pas sa place.
+def format_generated_excuses(refs: list[LinkRef]) -> str:
+    """Report generated-source excuses separately, never silently."""
+    lines = [f"Excused: {len(refs)} generated source"]
+    lines.extend(f"  {ref.source}:{ref.line} -> {ref.target}"
+                 for ref in sorted(refs, key=lambda r: (r.source, r.line)))
+    return "\n".join(lines)
+
+
+def format_report(result: ScanResult, show_orphans: bool = False,
+                  code: bool = False) -> str:
+    """Format scan results as a human-readable report."""
+    lines = []
+    noun = "doc citations in code comments" if code else "links"
+    lines.append(f"Scanned {result.scanned_files} files, {result.total_links} {noun}")
+
+    if result.broken:
+        lines.append(f"\nBroken {noun} ({len(result.broken)}):")
+        for ref in sorted(result.broken, key=lambda r: (r.source, r.line)):
+            lines.append(f"  {ref.source}:{ref.line} -> {ref.target}")
+    else:
+        lines.append(f"\nNo broken {noun} found.")
+
+    if show_orphans and result.orphans:
+        lines.append(f"\nOrphan docs ({len(result.orphans)}) [WARN, non-blocking]:")
+        for orphan in result.orphans:
+            lines.append(f"  {orphan}")
+
+    return "\n".join(lines)
 
 
 

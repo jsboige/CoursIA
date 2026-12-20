@@ -4,9 +4,8 @@
 
 « check_docs_links.py » verifie les liens relatifs des pages markdown et les
 citations de pages de documentation dans les commentaires du code. Ce module
-porte la PART QUI DECIDE de la passe des citations en commentaires de code et
-de la mise en forme du rapport : il recoit du TEXTE ou des STRUCTURES deja lus
-et rend des STRUCTURES.
+porte la PART QUI DECIDE de la passe des citations en commentaires de code :
+il recoit du TEXTE ou des STRUCTURES deja lus et rend des STRUCTURES.
 
 Le module est PUR : ni lecture de fichier, ni appel reseau, ni ecriture, ni
 code de sortie, ni lecture de l'horloge, ni journalisation, ni « print ». Il
@@ -23,7 +22,13 @@ Ce qui reste dans l'organe, et pourquoi :
     l'organe SEUL dans un depot temporaire et lance « --scope repo --check
     --base HEAD » ; deplacer une fonction de ce chemin ferait echouer ce test
     sans modifier le test, ce qui est interdit. L'organe importe donc le module
-    frere de facon toleree a l'absence (voir son en-tete).
+    frere de facon toleree a l'absence (voir son en-tete) ;
+  * la MISE EN FORME du rapport (format_report, format_generated_excuses)
+    reste dans l'organe : elle rend l'ecran de l'organe, et l'organe copie
+    SEUL doit pouvoir rendre son rapport sans son module frere. Elle en
+    venait sur la premiere version de cette tranche : le module absent
+    laissait alors « format_report » hors des globals de l'organe, et le scan
+    par defaut (comme « --baseline » non silencieux) echouait sur un NameError.
 
 Aucune decision n'est dupliquee : l'organe importe les noms de ce module et
 les expose dans son propre espace de noms.
@@ -37,7 +42,6 @@ import re
 import tokenize
 import warnings
 from dataclasses import dataclass
-from typing import Any
 
 # ---------------------------------------------------------------------------
 # Citations de pages de documentation dans les commentaires de code (#24410)
@@ -253,33 +257,3 @@ def code_citations(
                 text="doc citation",
             ))
     return citations
-
-
-def format_generated_excuses(refs: list[Any]) -> str:
-    """Report generated-source excuses separately, never silently."""
-    lines = [f"Excused: {len(refs)} generated source"]
-    lines.extend(f"  {ref.source}:{ref.line} -> {ref.target}"
-                 for ref in sorted(refs, key=lambda r: (r.source, r.line)))
-    return "\n".join(lines)
-
-
-def format_report(result: Any, show_orphans: bool = False,
-                  code: bool = False) -> str:
-    """Format scan results as a human-readable report."""
-    lines = []
-    noun = "doc citations in code comments" if code else "links"
-    lines.append(f"Scanned {result.scanned_files} files, {result.total_links} {noun}")
-
-    if result.broken:
-        lines.append(f"\nBroken {noun} ({len(result.broken)}):")
-        for ref in sorted(result.broken, key=lambda r: (r.source, r.line)):
-            lines.append(f"  {ref.source}:{ref.line} -> {ref.target}")
-    else:
-        lines.append(f"\nNo broken {noun} found.")
-
-    if show_orphans and result.orphans:
-        lines.append(f"\nOrphan docs ({len(result.orphans)}) [WARN, non-blocking]:")
-        for orphan in result.orphans:
-            lines.append(f"  {orphan}")
-
-    return "\n".join(lines)

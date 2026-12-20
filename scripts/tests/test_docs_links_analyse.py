@@ -2,12 +2,13 @@
 """La COUCHE D'ANALYSE des liens de documentation (#26364, tranche T7).
 
 scripts/docs_links_analyse.py porte la part qui DECIDE de la passe des
-citations de pages de documentation dans les commentaires de code et de la
-mise en forme du rapport de l'organe scripts/check_docs_links.py. Le module
+citations de pages de documentation dans les commentaires de code. Le module
 est PUR : ni disque, ni reseau, ni horloge, ni journal ; il n'importe jamais
-l'organe.
+l'organe. La MISE EN FORME du rapport reste dans l'organe
+scripts/check_docs_links.py : l'organe copie SEUL doit pouvoir rendre son
+rapport sans son module frere.
 
-Ce fichier verifie quatre choses :
+Ce fichier verifie cinq choses :
 
 - le CONTRAT DE PURETE, sur l'ARBRE SYNTAXTIQUE du module, avec son temoin
   negatif (le detecteur doit mordre sur un source fautif) ;
@@ -16,13 +17,17 @@ Ce fichier verifie quatre choses :
   redefinit aucune (un test echoue si l'organe redefinit une fonction
   deplacee) ;
 - les ADAPTATEURS impurs (scan_code_content, _is_test_tree) restent dans
-  l'organe, qui mesure, tandis que le coeur pur vit dans le module.
+  l'organe, qui mesure, tandis que le coeur pur vit dans le module ;
+- le RENDU et l'IMPORT : l'organe rend son rapport sans son module frere
+  (temoin en sous-processus, l'organe copie SEUL) et l'import en mode
+  PAQUET expose les noms du module (l'import relatif remplace l'absolu).
 
 Run: python -m pytest scripts/tests/test_docs_links_analyse.py -q
 """
 from __future__ import annotations
 
 import ast
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -47,8 +52,6 @@ FONCTIONS_DEPLACEES = (
     "_is_scoped_doc_citation",
     "_python_comment_spans",
     "code_citations",
-    "format_generated_excuses",
-    "format_report",
     "is_test_tree",
 )
 
@@ -405,18 +408,18 @@ def test_format_report_rend_les_liens_casses_dans_l_ordre():
         "  a.md:10 -> docs/y.md\n"
         "  b.md:5 -> docs/z.md"
     )
-    assert analyse.format_report(resultat) == attendu
+    assert check_docs_links.format_report(resultat) == attendu
 
 
 def test_format_report_sans_casse_et_modes():
     resultat = SimpleNamespace(scanned_files=3, total_links=5, broken=[],
                                orphans=["docs/orphelin.md"])
-    assert analyse.format_report(resultat) == (
+    assert check_docs_links.format_report(resultat) == (
         "Scanned 3 files, 5 links\n\nNo broken links found.")
-    assert analyse.format_report(resultat, show_orphans=True) == (
+    assert check_docs_links.format_report(resultat, show_orphans=True) == (
         "Scanned 3 files, 5 links\n\nNo broken links found.\n\n"
         "Orphan docs (1) [WARN, non-blocking]:\n  docs/orphelin.md")
-    assert analyse.format_report(resultat, code=True) == (
+    assert check_docs_links.format_report(resultat, code=True) == (
         "Scanned 3 files, 5 doc citations in code comments\n\n"
         "No broken doc citations in code comments found.")
 
@@ -425,7 +428,7 @@ def test_format_report_code_avec_citations():
     resultat = SimpleNamespace(
         scanned_files=1, total_links=2,
         broken=[_ref("pkg/m.py", "docs/a.md", 4)], orphans=[])
-    assert analyse.format_report(resultat, code=True) == (
+    assert check_docs_links.format_report(resultat, code=True) == (
         "Scanned 1 files, 2 doc citations in code comments\n\n"
         "Broken doc citations in code comments (1):\n"
         "  pkg/m.py:4 -> docs/a.md")
@@ -433,11 +436,11 @@ def test_format_report_code_avec_citations():
 
 def test_format_generated_excuses_trie_et_compte():
     refs = [_ref("b.md", "y", 3), _ref("a.md", "x", 1)]
-    assert analyse.format_generated_excuses(refs) == (
+    assert check_docs_links.format_generated_excuses(refs) == (
         "Excused: 2 generated source\n"
         "  a.md:1 -> x\n"
         "  b.md:3 -> y")
-    assert analyse.format_generated_excuses([]) == (
+    assert check_docs_links.format_generated_excuses([]) == (
         "Excused: 0 generated source")
 
 
@@ -461,3 +464,68 @@ def test_le_module_est_deterministe_et_ne_mute_pas_ses_entrees():
     second = analyse.code_citations(contenu, "pkg/m.py", top_level)
     assert premier == second
     assert top_level == TOP_LEVEL
+
+
+# ---------------------------------------------------------------------------
+# Le rendu et l'import : ce que la reserve du 17/12 a reproche
+# ---------------------------------------------------------------------------
+def test_le_rendu_autonome_survit_a_l_organe_copie_seul(tmp_path):
+    """L'organe COPIE SEUL doit rendre son rapport.
+
+    Reserve du coordinateur (17/12) : la mise en forme du rapport vivait dans
+    le module ; l'organe copie sans son module frere laissait alors
+    « format_report » hors des globals, et le scan par defaut echouait sur un
+    NameError (« Error: name 'format_report' is not defined », code 2). Ce
+    temoin lance l'organe en SCRIPT, sans son module, et exige le RENDU.
+    """
+    def git(*args):
+        return subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.org",
+             *args],
+            cwd=tmp_path, check=True, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        ).stdout
+
+    script = tmp_path / "scripts" / "check_docs_links.py"
+    script.parent.mkdir()
+    script.write_bytes(Path(check_docs_links.__file__).read_bytes())
+    # AUCUNE copie du module frere : c'est le cas tolere par l'organe.
+
+    git("init", "-q")
+    guide = tmp_path / "docs" / "guide.md"
+    guide.parent.mkdir()
+    guide.write_text("# Guide\n", encoding="utf-8")
+    git("add", "docs/guide.md")
+    git("commit", "-qm", "base")
+    guide.write_text("[Archive](../ancien/)\n", encoding="utf-8")
+
+    rendu = subprocess.run(
+        [sys.executable, str(script), "--scope", "repo"],
+        cwd=tmp_path, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    assert "NameError" not in rendu.stderr, rendu.stderr
+    assert "Scanned" in rendu.stdout, (rendu.stdout, rendu.stderr)
+    assert "docs/guide.md:1 -> ../ancien/" in rendu.stdout, rendu.stdout
+
+
+def test_le_mode_paquet_expose_les_noms_du_module():
+    """L'import en mode PAQUET doit exposer les noms du module.
+
+    Reserve du coordinateur (17/12) : l'import etait ABSOLU, donc
+    « import scripts.check_docs_links » ne trouvait pas le module frere et
+    laissait ses noms hors des globals de l'organe. L'import relatif les
+    expose ; ce temoin le verifie dans un sous-processus.
+    """
+    racine = TESTS.parent.parent
+    controle = subprocess.run(
+        [sys.executable, "-c",
+         "import scripts.check_docs_links as m;"
+         "import scripts.docs_links_analyse as a;"
+         "assert m.code_citations is a.code_citations;"
+         "assert m.is_test_tree is a.is_test_tree;"
+         "assert callable(m.format_report)"],
+        cwd=str(racine), capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    assert controle.returncode == 0, (controle.stdout, controle.stderr)
