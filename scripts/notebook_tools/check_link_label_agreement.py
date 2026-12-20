@@ -77,7 +77,9 @@ un paquet `.lake` sous Windows rendait l'organe muet, `rc=1` sans verdict).
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -250,12 +252,72 @@ def check_text(source: str, path: str, families=None):
     return out
 
 
-def corpus_families(root: Path) -> set:
-    """Prefixes de famille presents dans le corpus de notebooks (#23684)."""
+def _record_walk_error(root: Path, unreadable: list, exc: OSError) -> None:
+    """Rappel ``onerror`` de ``os.walk`` : un dossier illisible est consigné, pas fatal."""
+    where = getattr(exc, "filename", None)
+    try:
+        shown = Path(os.path.relpath(where, root)).as_posix()
+    except (TypeError, ValueError):
+        shown = str(where)
+    unreadable.append({"path": shown, "error": str(exc)})
+
+
+def _glob_surviving(root: Path, pattern: str, unreadable: list):
+    """Rend les fichiers de ``root`` que ``pattern`` désigne, comme ``Path.glob``.
+
+    Pourquoi ne pas appeler ``Path.glob`` (mesure du 2026-12-19, Windows,
+    Python 3.11, #32974). Avant de rendre un chemin, l'itérateur de ``Path.glob``
+    le sonde par ``os.stat`` ; sur un chemin que le système refuse
+    (`WinError 1920`, un fichier sous `.lake/packages/batteries/docs/`), il lève
+    `OSError` de lui-même, depuis l'intérieur du ``for`` de l'appelant. La
+    protection de `is_file()` n'est jamais atteinte et le balayage entier meurt :
+    `rc=1` sans verdict, le symptôme fondateur, par une autre porte.
+
+    `os.walk` ne lit que des noms et remet chaque erreur de parcours à
+    ``onerror`` : le balayage reprend après le dossier refusé, et ce dossier est
+    consigné dans ``unreadable``.
+
+    Portée : celle de ``Path.glob`` pour les motifs de cet organe. Le préfixe
+    littéral du motif est la racine du balayage ; `**/` désigne zéro répertoire
+    ou plus. Fichiers seulement. Les dossiers de `EXCLUDE_PARTS` ne sont pas
+    descendus : leur contenu était de toute façon écarté par le filtre. Une
+    racine absente est une portée vide, sans erreur, comme sous `Path.glob`.
+    """
+    parts = pattern.split("/")
+    literal = 0
+    while literal < len(parts) and not any(ch in parts[literal] for ch in "*?["):
+        literal += 1
+    if literal == len(parts):
+        yield root.joinpath(*parts)
+        return
+    start = root.joinpath(*parts[:literal])
+    try:
+        if not start.is_dir():
+            return
+    except OSError as exc:
+        _record_walk_error(root, unreadable, exc)
+        return
+    candidates = [pattern]
+    if parts[literal] == "**":
+        candidates.append("/".join(parts[:literal] + parts[literal + 1:]))
+
+    def on_error(exc: OSError) -> None:
+        _record_walk_error(root, unreadable, exc)
+
+    for dirpath, dirnames, filenames in os.walk(start, onerror=on_error):
+        dirnames[:] = [name for name in dirnames if name not in EXCLUDE_PARTS]
+        for name in filenames:
+            path = Path(dirpath, name)
+            shown = Path(os.path.relpath(path, root)).as_posix()
+            if any(fnmatch.fnmatch(shown, candidate) for candidate in candidates):
+                yield path
+
+
+def corpus_families(root: Path, unreadable: list | None = None) -> set:
+    """Préfixes de famille présents dans le corpus de notebooks (#23684)."""
     fams = set()
-    for p in root.glob("MyIA.AI.Notebooks/**/*.ipynb"):
-        if EXCLUDE_PARTS & set(p.parts):
-            continue
+    for p in _glob_surviving(root, "MyIA.AI.Notebooks/**/*.ipynb",
+                             unreadable if unreadable is not None else []):
         tid = target_id(p.name)
         if tid:
             fams.add(tid[0])
@@ -289,10 +351,16 @@ def iter_scan_files(root: Path, globs, unreadable: list):
     n'a pas a lire), puis `is_file()` est protege. Un chemin illisible est
     **rendu a l'appelant** (`unreadable`), qui l'affiche : le silence sur une
     portee non lue serait un faux vert de plus (#15867).
+
+    Mesure du 2026-12-19 (#32974) : ces deux corrections ne couvraient pas
+    l'erreur levée **par l'itérateur de ``Path.glob`` lui-même**, avant qu'un
+    chemin ne parvienne jusqu'au filtre. Le parcours passe donc par
+    `_glob_surviving` ; les deux corrections restent, pour un fichier que seul
+    `is_file()` refuse.
     """
     seen = set()
     for glob in globs:
-        for p in root.glob(glob):
+        for p in _glob_surviving(root, glob, unreadable):
             if p in seen or EXCLUDE_PARTS & set(p.parts):
                 continue
             try:
@@ -368,9 +436,10 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    families = corpus_families(REPO_ROOT)
+    unreadable: list = []
+    families = corpus_families(REPO_ROOT, unreadable)
 
-    findings, scanned, unreadable = [], 0, []
+    findings, scanned = [], 0
     for p in iter_scan_files(REPO_ROOT, SCAN_GLOBS + (DECK_GLOB,), unreadable):
         scanned += 1
         rel = p.relative_to(REPO_ROOT).as_posix()
