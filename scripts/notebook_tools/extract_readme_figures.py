@@ -164,7 +164,7 @@ def resolve_repo_path(arg, repo_root, notebooks_subdir="MyIA.AI.Notebooks") -> P
     ``arg`` peut etre :
 
       - un **path absolu** (``/d/dev/.../RL/x.ipynb``) -> retourne tel quel ;
-      - un **path repo-relatif complet** (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/x.ipynb``) ->
+      - un **path repo-relatif complet** (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/notebook.ipynb``) ->
         retourne ``repo_root / arg`` (existe sur disque, on ne double PAS le
         prefixe) ;
       - un **path serie-relatif** (``RL/x.ipynb``) -> retourne

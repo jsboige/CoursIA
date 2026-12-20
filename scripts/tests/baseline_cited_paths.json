@@ -1821,19 +1821,9 @@
       "target": "scripts/notebook_tools/json_source_render.py"
     },
     {
-      "source": "scripts/notebook_tools/extract_readme_figures.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/x.ipynb"
-    },
-    {
       "source": "scripts/notebook_tools/inventory_names_classify.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/x.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/notebook_tools.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/x.ipynb"
     },
     {
       "source": "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",

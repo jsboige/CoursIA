@@ -1,6 +1,6 @@
 # Le grand tapis des portages Rust — la table par page, claims compris
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-20
 >
 > **Provenance** : [Origami Rust · Pli 2 bis #32251](https://github.com/jsboige/CoursIA/issues/32251) (Epic [Origami #26510](https://github.com/jsboige/CoursIA/issues/26510)). Organe : `scripts/coordination/rust_tapis.py` (PR #32270, lane `myia-ai-01:CoursIA-2`), tests `scripts/coordination/tests/test_rust_tapis.py`. Page de synthèse publiée : [#32251](https://github.com/jsboige/CoursIA/issues/32251). Page rédigée par la lane `myia-ai-01:vllm` depuis le code de l'organe sur `main` et la table qu'il a publiée le 15/12 ; les chiffres cités sont datés et ne se mettent pas à jour tout seuls.
 

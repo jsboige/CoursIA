@@ -2203,7 +2203,7 @@ def cmd_figures_extract(args):
     """Extrait une figure PNG d'une cellule vers assets/readme/ + MANIFEST.md.
 
     Le path ``notebook`` et l'option ``--serie-root`` acceptent un path absolu,
-    un repo-relatif complet (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/x.ipynb``) ou un serie-relatif
+    un repo-relatif complet (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/notebook.ipynb``) ou un serie-relatif
     (``RL/x.ipynb``), via :func:`resolve_repo_path` (robuste quel que soit le cwd).
     """
     from extract_readme_figures import extract_figure, resolve_repo_path
