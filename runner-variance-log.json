@@ -1,35 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-19T01:52:33.816905Z",
-   "runners": {
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Exec Sequence Ratchet :: Exec-sequence ratchet (base vs PR)",
-       "duration_minutes": 1.68,
-       "pool_median_minutes": 0.51,
-       "ratio": 3.31,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-8": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 15.28,
-       "pool_median_minutes": 3.64,
-       "ratio": 4.2,
-       "conclusion": "cancelled"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-19T06:56:41.010152Z",
    "runners": {}
   },
@@ -153,6 +124,10 @@
   },
   {
    "ts": "2026-12-19T22:32:58.826006Z",
+   "runners": {}
+  },
+  {
+   "ts": "2026-12-20T03:18:37.307815Z",
    "runners": {}
   }
  ],
