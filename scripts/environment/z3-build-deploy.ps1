@@ -64,11 +64,80 @@ if (-not $dotnet) {
     exit 1
 }
 
+# --- pins + deployed-version check -----------------------------------------------------
+# The presence of the DLLs does NOT prove that the delivered tree is current: a
+# workstation still carrying the degraded dependencies from before this fix
+# passes an existence-only check and is never repaired, so the announced
+# invariant ("the wrapper and its dependencies cannot diverge") does not hold
+# for an existing tree. The delivered versions are therefore compared to the
+# pins (CoursIA #31971, P3 of the 2026-12-14 structural review).
+function Get-PinnedDependencyVersions {
+    param([string]$SubmodulePath)
+    $pins = @{}
+    $props = Join-Path $SubmodulePath "solutions\Directory.Packages.props"
+    if (-not (Test-Path $props)) { return $pins }
+    foreach ($line in Get-Content $props) {
+        if ($line -match 'PackageVersion\s+Include\s*=\s*"([^"]+)"\s+Version\s*=\s*"([^"]+)"') {
+            $pins[$Matches[1].ToLowerInvariant()] = $Matches[2]
+        }
+    }
+    return $pins
+}
+
+function Test-DependencyVersionMatches {
+    param([string]$Pinned, [string]$Deployed)
+    # The pin is a NuGet version ("5.3.2"), the delivered version an assembly
+    # version ("5.3.2.0"): the pin is a prefix of the delivered one. Comparison
+    # is done on the numeric parts (Major.Minor.Build), the assembly revision
+    # being irrelevant. A pin or a delivered version that cannot be parsed
+    # numerically (prerelease tag, ...) never matches: the tree is then rebuilt
+    # rather than trusted.
+    $pinVersion = $null
+    $deployedVersion = $null
+    if (-not [System.Version]::TryParse($Pinned, [ref]$pinVersion)) { return $false }
+    if (-not [System.Version]::TryParse($Deployed, [ref]$deployedVersion)) { return $false }
+    if ($pinVersion.Major -ne $deployedVersion.Major) { return $false }
+    if ($pinVersion.Minor -ne $deployedVersion.Minor) { return $false }
+    $pinBuild = $pinVersion.Build
+    $deployedBuild = $deployedVersion.Build
+    if ($pinBuild -lt 0) { return $false }
+    if ($deployedBuild -lt 0) { return $false }
+    return ($pinBuild -eq $deployedBuild)
+}
+
+function Get-DeployedDependencyDrift {
+    param([string]$DeployPath, [hashtable]$Pins)
+    $drift = @()
+    $map = @(
+        @{ Name = "Microsoft.Z3.dll"; Pin = "microsoft.z3" },
+        @{ Name = "ExpressionUtils.dll"; Pin = "miaplaza.expressionutils" }
+    )
+    foreach ($entry in $map) {
+        $pin = $Pins[$entry.Pin]
+        if (-not $pin) {
+            $drift += "$($entry.Name): pin '$($entry.Pin)' not found"
+            continue
+        }
+        $path = Join-Path $DeployPath $entry.Name
+        $version = $null
+        try { $version = [System.Reflection.AssemblyName]::GetAssemblyName($path).Version.ToString() } catch { $version = $null }
+        if (-not $version) {
+            $drift += "$($entry.Name): assembly version unreadable"
+            continue
+        }
+        if (-not (Test-DependencyVersionMatches -Pinned $pin -Deployed $version)) {
+            $drift += "$($entry.Name): delivered $version, pinned $pin"
+        }
+    }
+    return $drift
+}
+
 # --- idempotency check -----------------------------------------------------------------
 # .deploy/ is complete when all 4 required root DLLs AND the nested net8.0
 # wrapper variant are present (dual-TFM, CoursIA #32168: root = net10.0 for the
 # .NET 10 notebooks, net8.0/ = net8.0 variant for the net9.0 MyIA.AI.Shared
-# family -- a root net10.0 DLL raises CS1705 on a net9.0 consumer).
+# family -- a root net10.0 DLL raises CS1705 on a net9.0 consumer) AND the
+# delivered dependency versions match the pins.
 $requiredDlls = @("Z3.Linq.dll", "Microsoft.Z3.dll", "libz3.dll", "ExpressionUtils.dll")
 $requiredNested = @("net8.0\Z3.Linq.dll")
 $complete = $false
@@ -76,7 +145,14 @@ if ((Test-Path $deployDir) -and -not $Force) {
     $missing = $requiredDlls | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
     $missingNested = $requiredNested | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
     if (-not $missing -and -not $missingNested) {
-        $complete = $true
+        $pins = Get-PinnedDependencyVersions -SubmodulePath $submodule
+        $drift = @(Get-DeployedDependencyDrift -DeployPath $deployDir -Pins $pins)
+        if ($drift.Count -eq 0) {
+            $complete = $true
+        } else {
+            Write-Host ".deploy/ is present but stale: $($drift -join '; ')" -ForegroundColor Yellow
+            Write-Host "  -> rebuilding so the delivered dependencies match the pins." -ForegroundColor Yellow
+        }
     }
 }
 if ($complete) {
@@ -157,12 +233,7 @@ if (-not (Test-Path $propsFile)) {
     exit 1
 }
 
-$pins = @{}
-foreach ($line in Get-Content $propsFile) {
-    if ($line -match 'PackageVersion\s+Include\s*=\s*"([^"]+)"\s+Version\s*=\s*"([^"]+)"') {
-        $pins[$Matches[1].ToLowerInvariant()] = $Matches[2]
-    }
-}
+$pins = Get-PinnedDependencyVersions -SubmodulePath $submodule
 foreach ($required in @("microsoft.z3", "miaplaza.expressionutils")) {
     if (-not $pins.ContainsKey($required)) {
         Write-Host "ERROR: no PackageVersion pin for '$required' in $propsFile" -ForegroundColor Red
