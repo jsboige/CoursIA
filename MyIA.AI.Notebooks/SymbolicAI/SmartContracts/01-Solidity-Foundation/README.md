@@ -1,70 +1,84 @@
-# 01-Solidity-Foundation — Fondements du langage Solidity
+# Solidity — que reste-t-il après un appel ?
 
-[← 00-Foundations](../00-Foundations/README.md) | [↑ SmartContracts](../README.md) | [02 — Solidity Avancé →](../02-Solidity-Advanced/README.md)
+[← Fondations](../00-Foundations/README.md) · [↑ SmartContracts](../README.md) · [Solidity avancé →](../02-Solidity-Advanced/README.md)
 
-## Ouverture — ce que cette partie enseigne (Licence)
+Le solde d’Alice vaut 1 000. Une fonction le porte à 2 000, une autre lui attribue 9 999. Les deux appels aboutissent. Quand on interroge le contrat, le solde vaut toujours 2 000. Où est passée la dernière écriture ?
 
-Cette première sous-série de code Solidity pose les fondamentaux du langage : structure d'un contrat, types et variables, fonctions et état (data locations, visibilité, modifiers), héritage et interfaces, puis erreurs et events. Aucune ligne de Solidity sérieuse ne s'écrit sans ces piliers. Chaque concept est illustré par un contrat compilé et déployé **réellement** sur `anvil` (le nœud local de test fourni par Foundry) — pas de simulation : les adresses et les receipts dans les outputs sont authentiques, et le pattern `compile -> deploy -> call` hérité de [SC-2](../00-Foundations/SC-02-Setup-Web3py-Python.ipynb) est celui repris dans toute la suite.
+Pour répondre, il faut suivre une valeur depuis son entrée dans une fonction jusqu’à la lecture suivante. On apprend d’abord à distinguer ce que le contrat conserve, ce qu’il reçoit et ce qu’il calcule en cours de route. Puis on se demande qui peut modifier cette valeur, quelles règles le contrat hérite de ses parents et quelle trace une opération laisse aux applications qui la suivent.
 
-**À qui elle s'adresse.** Un lecteur ayant terminé [00-Foundations](../00-Foundations/README.md) (environnement Foundry + web3.py opérationnel) et qui écrit ses premiers contrats. Aucune expérience Solidity préalable n'est supposée ; les prérequis exacts sont en [Installation](#installation).
+Le parcours s’adresse à qui sait déjà [compiler un contrat, le déployer et l’interroger](../00-Foundations/SC-02-Setup-Web3py-Python.ipynb). Vous pouvez y écrire vos premières lignes de Solidity. Les expériences utilisent les comptes de test d’Anvil, sur une chaîne locale.
 
-Le décompte des carnets de cette sous-série est tenu par le [catalogue des cours](../../../../COURSE_CATALOG.generated.md), régénéré automatiquement.
+## Comment lire ce README — Découverte
 
-## Comment lire ce README (Licence)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Le parcours suit la vie d’une donnée. Les approfondissements permettent de revenir sur une expérience précise.
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+- **Vous découvrez** Solidity en suivant les [carnets 03 à 06](#parcours-principal--licence). Choisissez Python ou C# pour les deux premiers.
+- **Vous creusez un palier** en comparant [les écritures, les appels et leurs traces](#approfondissements--licence-avancée).
+- **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), où un exemple de transfert devient une propriété à vérifier.
 
-- **Vous apprenez Solidity** : suivez la table du parcours principal, de haut en bas — chaque notebook suppose les précédents.
-- **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-licence)) ; les paliers lettrés commencent à la partie suivante, avec les compagnons ERC-20.
-- **Vous cherchez la recherche en cours** : allez à [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche) — les formalisations Lean de la série vivent dans la partie avancée.
-
-## Parcours principal (Licence)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 3 | [SC-03-Solidity-Basics-Python](SC-03-Solidity-Basics-Python.ipynb) · [C#](SC-03-Solidity-Basics-CSharp.ipynb) | Structure minimale d'un contrat, types valeur (`uint`, `address`, `bool`, `bytes`), variables d'état vs locales, conversions explicites — premier déploiement réel sur `anvil` | Découverte | — |
-| 4 | [SC-04-Functions-State-Python](SC-04-Functions-State-Python.ipynb) · [C#](SC-04-Functions-State-CSharp.ipynb) | Le cœur du langage : les trois data locations (`storage`, `memory`, `calldata`) et leur coût en gas, la visibilité (`public`/`external`/`internal`/`private`), les modifiers d'accès (`view`, `pure`, `payable`) | Licence | — |
-| 5 | [SC-05-Inheritance-Python](SC-05-Inheritance-Python.ipynb) | Héritage simple et multiple via `is`, interfaces pour l'abstraction, contrats `abstract` et `override` — la préparation directe aux standards ERC de la partie suivante | Licence | — |
-| 6 | [SC-06-Errors-Events-Python](SC-06-Errors-Events-Python.ipynb) | `require` (conditions d'entrée, gas rembourseé), `revert` (erreurs complexes), `assert` (invariants internes), custom errors économes en gas depuis 0.8.4, et les events pour le logging hors-chaîne | Licence | — |
+| 03 | Types et variables · [Python](SC-03-Solidity-Basics-Python.ipynb) · [C#](SC-03-Solidity-Basics-CSharp.ipynb) | Choisir le type d’une valeur et reconnaître ce qui subsiste entre deux appels. | Découverte | [Le moment de la lecture](#autour-de-03--attendre-le-reçu) |
+| 04 | Fonctions et état · [Python](SC-04-Functions-State-Python.ipynb) · [C#](SC-04-Functions-State-CSharp.ipynb) | Suivre une modification dans une structure et mesurer ce que coûte la copie des arguments. | Licence | [Le solde d’Alice](#autour-de-04--modifier-une-copie) |
+| 05 | [Héritage et interfaces](SC-05-Inheritance-Python.ipynb) | Composer plusieurs comportements et suivre le chemin d’un appel à `super`. | Licence | [La pause des transferts](#autour-de-05--composer-les-règles) |
+| 06 | [Erreurs et événements](SC-06-Errors-Events-Python.ipynb) | Expliquer un refus et retrouver une opération dans les journaux du contrat. | Licence | [La trace d’une commande](#autour-de-06--retrouver-une-commande) |
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+## Approfondissements — Licence avancée
 
-1. **Écrire** la structure d'un contrat Solidity avec les bons types et les bonnes conversions ;
-2. **Choisir** la data location et la visibilité adaptées — et mesurer leur coût en gas ;
-3. **Composer** par héritage et interfaces, en préparant les standards ERC ;
-4. **Signaler** erreurs et événements proprement (`require`/`revert`/`assert`, custom errors, events).
+### Autour de 03 — Attendre le reçu
 
-## Approfondissements (Licence)
+Le contrat `StateVariables` contient d’abord la valeur 42. Après `setData(100)`, une seconde lecture rend 100. Pour interpréter ce résultat, distinguez l’instant où le nœud accepte la transaction de celui où elle figure dans un bloc. Entre les deux, une lecture peut encore rendre 42.
 
-Cette partie **ne porte aucun approfondissement lettré** : c'est le socle continu du langage, chaque notebook suppose les précédents et aucun ne se détache comme variante d'un numéro porteur. Les paliers lettrés de la série commencent à la partie suivante — les compagnons ERC-20 de SC-7 — et rien n'est perdu ici : il n'y a rien à replier.
+Les carnets Python s’appuient sur [`transact_and_wait`](../web3_tx.py). Cette fonction attend le reçu et signale l’échec lorsque le reçu porte un statut nul. Le reçu permet aussi de retrouver la consommation de gaz, l’unité qui mesure le travail demandé à la machine virtuelle.
 
-## Sous-séries (Licence)
+Reprenez les exemples sur les entiers, les booléens, les adresses et les chaînes de caractères. Pour chaque valeur, essayez de prédire si un nouvel appel pourra la relire. Une variable locale disparaît à la fin de l’appel. Une variable d’état reste accessible au contrat dans les blocs suivants.
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [SmartContracts](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+### Autour de 04 — Modifier une copie
 
-## Installation
+`updateBalanceGood` conserve une référence `storage` vers la fiche d’Alice. L’écriture de 2 000 atteint donc la fiche du contrat. Dans `updateBalanceBad`, la fonction travaille sur une copie en `memory`. À la fin de l’appel, la copie portant 9 999 disparaît avec la mémoire de travail.
 
-- **Prérequis d'entrée** : [00-Foundations](../00-Foundations/README.md) complété — Foundry installé, `web3`/`py-solc-x` disponibles, pattern compile-deploy-call en main.
-- **Compagnons C# SC-03 et SC-04** : .NET 9 avec kernel .NET Interactive, Nethereum.Web3 7.1.0 restauré via NuGet et `solc` 0.8.28 sur le PATH ; Anvil écoute sur `127.0.0.1:8545`, chaîne 31337.
-- **Python 3.10+** avec `pip install web3 py-solc-x`.
-- **`anvil` sur le PATH et lancé** avant l'exécution : chaque notebook se connecte à un nœud local. Sans `anvil` actif, les cellules de déploiement échouent en `ConnectionRefusedError`.
-- **`py-solc-x` télécharge le compilateur** au premier appel (`solcx.install_solc`) ; le versioning se fait via `foundry-lib/` au niveau de la série.
-- Aucune clé API, aucun faucet, aucun ETH réel : tout tourne sur le nœud local `anvil`.
+Ce choix a aussi un coût en lecture. Les deux versions du carnet additionnent les entiers de 1 à 5 et trouvent 15. Le jumeau C# affiche les estimations de gaz pour les mêmes entrées. La fonction `public` qui reçoit un tableau en `memory` demande 25 761 unités, la fonction `external` qui lit les arguments en `calldata` en demande 24 286. Les deux signatures diffèrent à la fois par leur visibilité et par le traitement des données. Pour isoler le coût de la copie, comparez `memory` et `calldata` à visibilité et calcul identiques, puis faites varier la taille du tableau.
 
-Les outputs committés proviennent d'exécutions réelles sur `anvil` : adresses de contrat, gas utilisés et receipts sont authentiques — sans erreur volontaire.
+La visibilité détermine comment une fonction peut être appelée. `view` et `pure` précisent ses rapports avec l’état, `payable` permet de recevoir de l’éther. Les exemples guidés de banque et de mise en pause préparent les exercices du coffre, de la calculatrice et du registre.
 
-## Pour aller plus loin — niveau Recherche
+### Autour de 05 — Composer les règles
 
-**Formalisations Lean.** Cette partie ne consomme aucune formalisation Lean. Le lake de la série, `erc20_lean`, formalise l'ERC-20 et n'est convoqué qu'en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md) ; l'inventaire des modules vit dans le README parent, il n'est pas recopié ici.
+Un jeton hérite d’une règle de propriété et d’un mécanisme de pause. Le transfert de 500 unités aboutit, puis un transfert tenté pendant la pause échoue. Pour savoir où s’applique chaque condition, remontez des fonctions du jeton vers les contrats dont il hérite.
 
-**Le fil de recherche.** Le changement de regard proposé par les fondations du langage : ne plus écrire du code qui « tourne », mais du code qui **coûte** (chaque instruction a un prix en gas) et qui est **observable** (chaque état est public sur la chaîne). Si la théorie du gas et des data locations reste abstraite, reprenez [SC-00](../00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) — comprendre *pourquoi* une blockchain fait payer chaque opération éclaire le modèle économique de la EVM.
+Une interface indique les opérations qu’un autre contrat peut appeler. L’héritage apporte aussi une mise en œuvre. Quand plusieurs parents redéfinissent la même fonction, la linéarisation C3 détermine la suite des appels à `super`. Dans l’exemple en losange, `D.foo()` construit la chaîne `A B C D`. Comparez l’ordre d’entrée dans les fonctions à celui dans lequel les lettres sont ajoutées au retour.
 
-## Ressources
+### Autour de 06 — Retrouver une commande
 
-- [SmartContracts — README de la série](../README.md) : le parcours global, les parties suivantes, l'inventaire Lean.
-- [00-Foundations](../00-Foundations/README.md) : l'environnement que cette partie suppose.
-- [02 — Solidity Avancé](../02-Solidity-Advanced/README.md) : la suite immédiate — ERC-20/721/1155, DeFi, DAO, account abstraction, assistance LLM.
-- **Foundry Book** (Foundry contributors) — `anvil`, `forge`, `cast` : book.getfoundry.sh.
-- **Solidity Documentation officielle** (Ethereum Foundation) — types, data locations, héritage, errors/events : docs.soliditylang.org.
-- Wood, G. (2014) — *Ethereum: A Secure Decentralised Generalised Transaction Ledger* (Yellow Paper) : EVM, gas, modèle d'exécution.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Pour une commande réussie, un programme extérieur peut filtrer les événements par identifiant de commande, acheteur ou vendeur. Ces champs portent le mot-clé `indexed`. Le montant de 500 et la référence `PROD-001` se lisent ensuite dans les données de l’événement. Ce partage dépend des questions que l’application voudra poser au journal.
+
+Que voit-elle en cas d’échec ? `require` vérifie une condition, `revert` interrompt l’exécution avec une raison éventuellement structurée et `assert` exprime une propriété interne censée tenir. Une annulation efface les écritures et les événements de la partie annulée. Le gaz déjà consommé reste à la charge de l’émetteur. Le dernier exemple montre comment le contrat appelant peut traiter l’échec d’un appel externe avec `try/catch`.
+
+## Installation — tous niveaux
+
+Suivez les [fondations](../00-Foundations/README.md) pour installer Foundry, puis lancez `anvil` dans un terminal dédié. Vérifiez que le nœud écoute sur `127.0.0.1:8545` et annonce la chaîne locale `31337`. Les comptes y sont préfinancés en éther fictif.
+
+Depuis le répertoire de cette série, dans un environnement Python 3.10 ou plus récent, lancez le premier carnet. Conservez l’arborescence du dépôt pour que Python retrouve le module partagé dans le dossier parent.
+
+```bash
+python -m pip install jupyterlab ipykernel web3 py-solc-x
+jupyter lab SC-03-Solidity-Basics-Python.ipynb
+```
+
+Le premier lancement peut télécharger `solc` 0.8.28. Les jumeaux C# de 03 et 04 utilisent le même nœud, .NET 9 avec .NET Interactive, `Nethereum.Web3` 7.1.0 restauré par NuGet et `solc` 0.8.28 accessible dans le `PATH`.
+
+## Pour aller plus loin — Recherche
+
+Si le destinataire reçoit 500 unités, que peut-on affirmer de la quantité totale de jetons ? Il faut encore regarder le solde de l’émetteur et distinguer un transfert d’une création ou d’une destruction. [Le carnet sur les standards de jetons](../02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) et ses [prolongements en Lean](../02-Solidity-Advanced/README.md) donnent un cadre à cette question de conservation.
+
+L’autre piste est expérimentale. Relevez séparément les estimations de gaz et les consommations inscrites dans les reçus en gardant la version du compilateur et ses options constantes. [Les origines des chaînes de blocs](../00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb) éclairent la raison économique de cette comptabilité.
+
+## Ressources — tous niveaux
+
+- [Documentation de Solidity](https://docs.soliditylang.org/), pour les types de référence, l’héritage et les événements.
+- [Foundry Book](https://getfoundry.sh/), pour manipuler une chaîne locale et lire ses reçus.
+- [Ethereum Yellow Paper](https://ethereum.github.io/yellowpaper/paper.pdf), pour le modèle d’exécution de la machine virtuelle.
+
+
+[↑ SmartContracts](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
