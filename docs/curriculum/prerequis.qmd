@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1809. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2006. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -205,6 +205,7 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 26 | 11 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
+| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 13 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
 | SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 95 | 25 % |
 | Search | 121 / 121 | 26 / 241 | 10 % |
@@ -235,34 +236,41 @@ flowchart LR
     s0["BioMedecine"]
     s1["SciencesCalcul (`sciencescalcul-mathematiques`)"]
     s2["SciencesCalcul (`sciencescalcul-mathematiques-galois`)"]
-    s3["GameTheory"]
-    s4["Probas"]
-    s5["Search"]
-    s6["Z3-Linq2Z3"]
-    s7["IIT"]
-    s8["SciencesCalcul (`sciencescalcul-mathematiques-nombres`)"]
-    s9["Planners"]
-    s10["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
+    s3["Compression"]
+    s4["SciencesCalcul (`sciencescalcul-mathematiques-geometry`)"]
+    s5["GameTheory"]
+    s6["Probas"]
+    s7["Search"]
+    s8["Z3-Linq2Z3"]
+    s9["IIT"]
+    s10["SciencesCalcul (`sciencescalcul-mathematiques-nombres`)"]
+    s11["Planners"]
+    s12["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
-    s3 ---|"3 notions"| s4
-    s3 ---|"Action de M₂₃ sur les heptades"| s2
-    s3 ---|"Jeu a somme nulle"| s5
-    s3 ---|"Insatisfiabilité comme preuve…"| s6
-    s7 ---|"Inverse modulaire"| s8
-    s9 ---|"Empreinte des axiomes d'une preuve"| s10
-    s9 ---|"Audit d'intégrité d'une preuve…"| s2
-    s9 ---|"Contrôle par témoins indépendants…"| s8
-    s9 ---|"20 notions"| s5
-    s9 ---|"Ordonnancement d'atelier…"| s6
-    s8 ---|"Contrôle par témoins indépendants…"| s5
-    s8 ---|"Largeur des entiers fixes et…"| s6
-    s5 ---|"Ordonnancement d'atelier…"| s6
+    s3 ---|"Proposeur neuronal à échelle de…"| s4
+    s5 ---|"3 notions"| s6
+    s5 ---|"Action de M₂₃ sur les heptades"| s2
+    s5 ---|"2 notions"| s4
+    s5 ---|"Jeu a somme nulle"| s7
+    s5 ---|"Insatisfiabilité comme preuve…"| s8
+    s9 ---|"Inverse modulaire"| s10
+    s11 ---|"Empreinte des axiomes d'une preuve"| s12
+    s11 ---|"Audit d'intégrité d'une preuve…"| s2
+    s11 ---|"Marche 5 : la preuve, garantie…"| s4
+    s11 ---|"Contrôle par témoins indépendants…"| s10
+    s11 ---|"20 notions"| s7
+    s11 ---|"Ordonnancement d'atelier…"| s8
+    s4 ---|"Pseudo-reste et pseudo-division"| s7
+    s4 ---|"10 notions"| s8
+    s10 ---|"Contrôle par témoins indépendants…"| s7
+    s10 ---|"Largeur des entiers fixes et…"| s8
+    s7 ---|"Ordonnancement d'atelier…"| s8
 ```
 
 ### Arêtes de prérequis inter-séries
 
-Aucune : sur 1809 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+Aucune : sur 2006 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
 les prérequis référencés restent tous dans leur série d'origine.
 
 ### Notions qui relient les séries
@@ -274,7 +282,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-42 alignement(s) déclaré(s) entre séries :
+57 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -305,6 +313,21 @@ citée dans un carnet d'une autre série.
 | Témoin croisé avec le corpus AxiomMath/CFSG | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Contrôle indépendant | BioMedecine | close |
 | Action de M₂₃ sur les heptades | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Action de groupe et orbites de jeux | GameTheory | close |
 | Audit d'intégrité d'une preuve Lean : #print axioms | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Audit des axiomes d'une preuve | Planners | exact |
+| Proposeur neuronal à échelle de jouet : proposer puis vérifier | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Proposer sans être cru | Compression | close |
+| Limite du test numérique : le tirage biaisé | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve formelle contre simulation | GameTheory | close |
+| Quatre méthodes, quatre garanties | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve formelle contre simulation | GameTheory | close |
+| Marche 5 : la preuve, garantie par le noyau | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Audit des axiomes d'une preuve | Planners | close |
+| Pseudo-reste et pseudo-division | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
+| Certificat : cofacteurs et remultiplication | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Vérification indépendante hors solveur | Z3-Linq2Z3 | close |
+| Contrat radiciel | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Arithmétique réelle exacte | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Vérification indépendante hors solveur | Z3-Linq2Z3 | close |
+| La méthode de Wu | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Décidabilité des réels (Tarski) | Z3-Linq2Z3 | close |
+| Réels contre complexes : discriminant d'une conique | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Absence de racine réelle prouvée | Z3-Linq2Z3 | close |
+| Témoin non dégénéré après saturation | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Arithmétique réelle exacte | Z3-Linq2Z3 | close |
+| Témoin négatif : le test sait dire non | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Vérification indépendante par Gröbner saturé | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
 | Inverse modulaire | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Inverse modulaire et rang sur F_p | IIT | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
