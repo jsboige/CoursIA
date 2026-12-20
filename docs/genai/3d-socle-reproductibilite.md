@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 # Reproductibilité des socles 3D — mesure sur deux postes
 
@@ -83,7 +83,7 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 
 **Les sorties committées du carnet sont remplacées par les présentes.** La re-exécution a produit des sorties **identiques en valeur** (tableau ci-dessus) mais des **images re-encodées** et des horodatages d'exécution neufs : le carnet est committé avec ses sorties fraîches, conformément à C.2, et le tableau de mesures ci-dessus est la preuve de l'équivalence.
 
-**Un défaut de portabilité trouvé au passage.** `Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb` pose `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masque le device et rend le carnet inexécutable tel quel. C'est un défaut **du carnet**, pas de la machine, et il serait corrigé par une ligne. Il est signalé ici pour la lane qui porte ce carnet, plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle.
+**Un défaut de portabilité trouvé au passage, corrigé depuis.** Au moment de cette mesure, `Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb` posait `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masquait le device et rendait le carnet inexécutable tel quel. C'était un défaut **du carnet**, pas de la machine ; il a été signalé ici plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle. La correction est venue avec #21699 : la première cellule **lit** désormais la sélection au lieu de la fixer — une valeur de `CUDA_VISIBLE_DEVICES` déjà imposée par l'environnement est respectée, sinon le carnet retient le GPU le plus libre (`torch.cuda.mem_get_info`). Le carnet tourne ainsi sur un poste à un seul GPU comme sur un poste à plusieurs.
 
 ---
 
@@ -92,11 +92,11 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 | Carnet | Exigence | État sur `po-2028` |
 |---|---|---|
 | `Gen3D-04-3DGS-From-Scratch-with-gsplat-Python` | moteur `gsplat` (extension CUDA compilée) | **Non exécutable ici** : `nvcc` absent, pas de chaîne CUDA installée ; l'installation du moteur est un chantier à part |
-| `Gen3D-05-3DGS-Optimization-Tradeoffs-Python` | idem + `CUDA_VISIBLE_DEVICES` **codé en dur à `"1"`** | **Non exécutable ici** : même moteur, et l'index de GPU codé en dur rend le carnet **invalide sur toute machine à un seul GPU** (dont celle-ci) |
+| `Gen3D-05-3DGS-Optimization-Tradeoffs-Python` | idem | **Non exécutable ici** : même moteur. L'index de GPU codé en dur relevé lors de la mesure (§3) a été retiré par #21699 et ne bloque plus |
 
 Deux observations qui valent pour la flotte, au-delà de ce poste :
 
-1. **Le carnet `3D-05` n'est pas portable** : `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` est posé dans sa première cellule. Sur une machine à un seul GPU (dont `po-2028`), cette ligne masque le device et fait échouer l'exécution. C'est un défaut de portabilité du carnet, pas de la machine.
+1. **Le carnet `3D-05` est redevenu portable** : l'index de GPU figé (`os.environ["CUDA_VISIBLE_DEVICES"] = "1"`), qui faisait échouer l'exécution sur toute machine à un seul GPU, a été remplacé par #21699 par une sélection lue dans l'environnement (§3). Sur ce poste, seul le moteur `gsplat` manque encore.
 2. Les mesures de `3D-04` / `3D-05` **existent** et sont validées dans le dépôt (PR #20398) ; ce document ne les re-mesure pas, il en **rappelle la provenance** : exécution validée, `gsplat 1.5.3+pt24cu124`, `torch 2.4.1+cu124`, RTX 3080 Ti.
 3. Le moteur est **épinglé** : `gsplat 1.5.3+pt24cu124` est la roue officielle précompilée, publiée comme fichier joint de la version `v1.5.3` de `nerfstudio-project/gsplat` ; le code source correspondant est le SHA `937e29912570c372bed6747a5c9bf85fed877bae`, et l'empreinte de la roue `gsplat-1.5.3+pt24cu124-cp310-cp310-win_amd64.whl` est `sha256:62fae62e2cf233233527ba890fd322825476118edd4bd27a4e6cb36b1723003e` (lisible sur l'API GitHub des fichiers joints de la version). Les noyaux CUDA, eux, ne sont pas dans la roue : le moteur les compile au premier rendu.
 
