@@ -1,100 +1,47 @@
-# Module 01 - Découverte de Playwright & Open WebUI
+# Playwright 01 — Que prouve une page qui s'ouvre ?
 
-> **Format** : Ce module combine deux artefacts. Le fichier `01-decouverte.spec.ts` est le **moteur de test** (TypeScript, exécuté par Playwright) : il contient les tests commentés qui servent d'exercices pratiques. Le notebook `01-Decouverte-QA-OWUI.ipynb` en est la **couche pédagogique** (voir la section ci-dessous). Ouvrez le `.spec.ts` dans VS Code, lisez les commentaires, puis lancez les tests pour les voir s'exécuter.
+[↑ Playwright et Open WebUI](../README.md) · [Le parcours de contrôle qualité](../00-Parcours-QA-OWUI.ipynb) · [02 — Navigation et session →](../02-navigation-authentification/README.md)
 
-## Objectifs pédagogiques
+Vous ouvrez Open WebUI. Le sélecteur de modèles est visible. Vous cliquez et la liste est vide. Le premier test peut réussir et le deuxième échouer sur cette même page. Où placeriez-vous la frontière entre les deux ?
 
-À la fin de ce module, vous serez capable de :
+Pour débuter en test de bout en bout, choisissez une action familière et cherchez **ce qui doit devenir observable** après cette action. Un peu de Python suffit pour explorer le carnet. Le passage au navigateur introduit les assertions de Playwright en TypeScript.
 
-- Installer Playwright et comprendre son architecture
-- Écrire un premier test E2E sur une application web réelle
-- Comprendre la structure d'un projet de tests Playwright
-- Naviguer dans Open WebUI avec des sélecteurs robustes
-- Lancer les tests en mode headed (avec navigateur visible) pour déboguer
+## Comment lire ce README — Découverte
 
-## Prérequis
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par lire les scénarios dans le carnet. Pour écrire votre premier contrôle, suivez [l'ouverture du sélecteur](#du-bouton-à-la-première-option). Pour interpréter un rapport, revenez à la capture en fin de parcours.
 
-- Node.js 18+ installé
-- Une instance Open WebUI accessible (fournie par l'enseignant ou locale)
-- VS Code avec l'extension Playwright recommandée
-- Fichier `.env` configuré (voir `.env.example` à la racine)
+## Parcours principal — Licence
 
-## Durée estimée
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Découvrir les tests d'interface](01-Decouverte-QA-OWUI.ipynb) | Relier une action à une attente, puis retrouver dans le rapport ce que le navigateur a vu. | Première lecture de Python | [Du bouton à la première option](#du-bouton-à-la-première-option) |
 
-**2 à 3 heures**
+Le carnet lit le [fichier de tests](01-decouverte.spec.ts). Sa sortie d'inventaire ajoute aux quatre scénarios une ligne `authenticate`. Elle vient de la [préparation de session](../fixtures/auth.setup.ts), commune à la série. La commande `--list` énumère ces cas sans ouvrir de navigateur. Les deux réussites, l'échec et le saut affichés plus loin proviennent d'un exemple construit en Python.
 
-## Contenu du module
+## Approfondissements — Licence avancée
 
-### Partie théorique
+### Du bouton à la première option
 
-**Pourquoi Playwright ?**
-- Framework de test E2E par Microsoft, multi-navigateurs (Chromium, Firefox, WebKit)
-- Auto-wait intelligent : attend automatiquement que les éléments soient visibles/cliquables
-- Mode trace et video pour le débogage
-- API simple et TypeScript-native
+Le premier scénario attend que le bouton apparaisse. Le second ouvre le menu, attend la liste puis sa première option avant de compter les modèles. Compter dès le clic pourrait donner zéro le temps que l'interface se mette à jour. C'est l'intérêt d'une assertion comme `toBeVisible()`, que Playwright réessaie jusqu'à satisfaction ou expiration du délai.
 
-**Architecture d'un projet Playwright :**
-```
-projet/
-├── playwright.config.ts    # Configuration globale
-├── fixtures/               # Setup (auth, donnees)
-├── helpers/                # Fonctions reutilisables
-├── scenarios/              # Fichiers de tests (.spec.ts)
-└── .auth/                  # Etat authentifie sauvegarde
-```
+Le troisième scénario cherche une entrée de réglages dans le menu utilisateur. Le quatrième joint une capture de la page entière au rapport. Une capture aide à comprendre ce qui s'est passé. Pour faire échouer le test si un élément manque, il faut encore écrire l'assertion correspondante.
 
-**Sélecteurs — par ordre de préférence :**
-1. **IDs** : `#chat-input` — Les plus stables
-2. **Roles ARIA** : `button[aria-label="..."]` — Accessibles et résilients
-3. **getByRole/getByText** : Sémantiques, recommandés par Playwright
-4. **Classes CSS** : `.chat-user` — Fragiles, dernier recours
+## Installation — tous niveaux
 
-### Partie pratique
-
-Le fichier `01-decouverte.spec.ts` contient 4 exercices progressifs :
-
-| Test | Description | Concepts |
-|------|-------------|----------|
-| Connexion réussie | Vérifier qu'on arrive sur la page principale | `goto()`, `toBeVisible()`, storageState |
-| Sélecteur de modèles | Ouvrir le dropdown et compter les modèles | `click()`, `locator()`, `count()` |
-| Menu utilisateur | Ouvrir le menu et vérifier les options | `getByRole()`, regex multilingue |
-| Premier screenshot | Capturer la page pour documentation | `screenshot()`, artefacts |
-
-### Exercices supplémentaires
-
-1. **Modifier un sélecteur** : Remplacez un sélecteur CSS par un `getByRole()` équivalent
-2. **Ajouter un test** : Vérifiez que le bouton "Nouveau Chat" est visible
-3. **Mode debug** : Lancez `npm run test:debug` et utilisez le Playwright Inspector
-
-## Couche pédagogique (notebook)
-
-Le notebook [`01-Decouverte-QA-OWUI.ipynb`](01-Decouverte-QA-OWUI.ipynb) est la première étape de la mission « QA Engineer d'une flotte GenAI multi-tenant ». Le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb) en donne le fil rouge. Il présente l'architecture d'un projet Playwright, explique comment Playwright observe la page (auto-wait, sélecteurs), lit le fichier `01-decouverte.spec.ts` et en dresse l'inventaire. Il appelle `npx playwright test --list` seulement si les dépendances Node sont installées, et ne lance aucun test. Il propose ensuite des exercices en Python : classer un sélecteur, relier un test à son concept, écrire une assertion de titre. Ses cellules tournent sans navigateur ni instance Open WebUI ; leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 de la série. Sa note de reproductibilité finale rappelle que l'exécution live des tests est différée au capstone et que la suite a depuis été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
-
-## Commandes
+Prévoyez deux à trois heures. Pour les exercices Python, ouvrez le carnet dans Jupyter depuis ce dossier. Pour recenser les scénarios avec Node.js 18 ou plus récent et npm, placez-vous dans [Playwright-OWUI](../README.md).
 
 ```bash
-# Installer les dépendances
-npm install
-
-# Installer les navigateurs Playwright
-npx playwright install chromium
-
-# Lancer ce module uniquement
-npm run test:module1
-
-# Lancer en mode visible (headed)
-npx playwright test --grep "01" --headed
-
-# Lancer avec le debugger Playwright
-PWDEBUG=1 npx playwright test --grep "01" --headed
-
-# Voir le rapport HTML
-npm run report
+npm ci
+npm run typecheck
+npx playwright test 01-decouverte --list
 ```
 
-## Points clés à retenir
+Pour une exécution réelle, préparez un compte de cours sur une instance de test et renseignez un fichier local `.env` à partir du [modèle](../.env.example). Gardez les paramètres, la session et les captures hors du dépôt. Installez Chromium avec `npx playwright install chromium`. Lancez `npm run test:module1` puis `npm run report`. Ajoutez `--headed` à la commande Playwright à la place de `--list` pour voir les actions.
 
-- Playwright attend automatiquement les éléments (auto-wait) — pas besoin de `sleep()`
-- `storageState` permet de réutiliser une session authentifiée sans se reconnecter à chaque test
-- Préférez les sélecteurs sémantiques (roles, labels) aux sélecteurs CSS fragiles
-- Le mode `--headed` est indispensable pour comprendre ce que fait le test visuellement
+## Pour aller plus loin — Recherche
+
+Le carnet propose de classer des sélecteurs, d'associer chaque test à son objectif et d'écrire une assertion de titre. Comparez ensuite un rôle accessible et une classe CSS pour repérer le même bouton. Prédisez lequel survivra à un changement de langue, puis à une refonte graphique. Quelle information une capture limitée au bouton ferait-elle perdre ?
+
+## Ressources — tous niveaux
+
+[Sélecteurs de la série](../helpers/selectors.ts) · [Configuration et rapports](../playwright.config.ts) · [Évolutions de l'interface en v0.11](../WHATS-NEW-v0.11.md)
