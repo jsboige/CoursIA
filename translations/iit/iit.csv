@@ -77950,26 +77950,25 @@ object panneaux_EX2 = null;
 // TODO etudiant : biais observe sur le panel avec confoundant
 object biais_naif = null;
 Console.WriteLine(""Exercice 2 : a completer"");",,,,,,,,bebb33eceb8799f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-022,markdown,fr,31e0783e9564b62e,"### Exercice 3 : utiliser `ict.bridges` pour valider cross-engine
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-022,markdown,fr,23693aabd05e438d,"### Exercice 3 : utiliser `ict.bridges` pour valider cross-engine
 
-Côté Python, `ict.bridges.quasi_experimental` propose deux adaptateurs vers les organes causaux natifs du dépôt : `adapt_panel_did_to_backdoor` pour DiD et `adapt_iv_replay_to_iv_estimate` pour IV 2SLS. `ict.bridges.pymc_enumerate` porte séparément l'adaptateur d'énumération SCM.
+Le module `ict.bridges` (livré dans la greffe 2) fournit les estimateurs `adapt_panel_did_to_backdoor` et `adapt_iv_replay_to_iv_estimate` qui comparent `ict.causal_attribution` aux organes natifs `Quasi-Experimental` et `PyMC-05`. Refaire ce notebook en branchant les **adaptateurs cross-engine** et montrer que les deux estimateurs donnent la meme valeur a tolerance pres (verdict AGREEMENT sur `AGREEMENT`).
 
-Chaque adaptateur Python génère ses propres données, indépendamment du panel de l'animat. En C#, portez ces deux simulations et adaptateurs sur les estimateurs de la cellule 4 (`BackdoorAdjustment`, `IvEstimate`, `CompareEstimators`). Pour DiD, faites varier `differentialPretrend` : une valeur non nulle rompt l'hypothèse de tendances parallèles. Pour IV, faites varier `coefZ`, qui contrôle la force de l'instrument ; `nRep=60` concerne uniquement IV. Comparez à chaque fois le verdict à l'écart entre l'estimation et la valeur vraie : un accord entre deux moteurs garantit-il une estimation juste ?
-
-**Indice** : la référence Python à porter est `ict/bridges/quasi_experimental.py` ; les deux adaptateurs construisent leurs données au lieu de prendre le panel $(X, Z, Y)$ du carnet en argument.
+**Indice** : `from ict.bridges import adapt_panel_did_to_backdoor, adapt_iv_replay_to_iv_estimate`. Appliquer les deux sur le panel $(X, Z, Y)$ avec specification DiD et IV 2SLS (60 repetitions).
 
 ```csharp
-// Exercice 3 à compléter : porter les simulations et adaptateurs.
-object? result_did = AdaptPanelDidToBackdoor(differentialPretrend: 0.0);
-object? result_iv = AdaptIvReplayToIvEstimate(coefZ: 2.0, nRep: 60);
-```",,,,,,,,31e0783e9564b62e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-023,code,fr,2681abbef6dba2e9,"// Exercice 3 a completer : portage des adaptateurs de ict.bridges.quasi_experimental
+// Exercice 3 a completer : brancher les adaptateurs cross-engine.
+// TODO etudiant :
+object? result_did = AdaptPanelDidToBackdoor(differentialPretrend: 0.0); // SUTA satisfaite
+object? result_iv = AdaptIvReplayToIvEstimate(coefZ: 2.0, nRep: 60); // instrument fort
+```",,,,,,,,23693aabd05e438d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-023,code,fr,4eb9d5654468d921,"// Exercice 3 a completer : adaptateurs cross-engine (post-merge tranche 2)
 // Stubs conformes C.1 : pas de raise NotImplementedException.
-// TODO etudiant : AdaptPanelDidToBackdoor(differentialPretrend: ...) sur BackdoorAdjustment + CompareEstimators
+// TODO etudiant : adapt_panel_did_to_backdoor (post-merge)
 object result_did = null;
-// TODO etudiant : AdaptIvReplayToIvEstimate(coefZ: ..., nRep: 60) sur IvEstimate + CompareEstimators
+// TODO etudiant : adapt_iv_replay_to_iv_estimate (post-merge)
 object result_iv = null;
-Console.WriteLine(""Exercice 3 : a completer"");",,,,,,,,2681abbef6dba2e9,,,,,,,,,,,,,,,
+Console.WriteLine(""Exercice 3 : a completer (necessite la merge de la tranche 2/3, PR #13921)"");",,,,,,,,4eb9d5654468d921,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-024,markdown,fr,c12802908e4b626b,"## À retenir
 
 *Les trois estimateurs couvrent les trois états du verdict — naïf et backdoor s'accordent sous la tolérance déclarée, et l'IV refuse de conclure quand son instrument est orthogonal. Ce que la greffe établit, c'est un garde-fou : un instrument non pertinent rend l'effet NON_IDENTIFIABLE plutôt que de fabriquer un nombre.*
@@ -78418,30 +78417,23 @@ VOCABS_EX2 = None  # TODO etudiant : VOCABS + variantes avec/sans noise
 panneaux_EX2 = None  # TODO etudiant
 biais_naif = None  # TODO etudiant : biais observe sur le panel avec confoundant
 print(""Exercice 2 : a completer"")",,,,,,,,3c74355a7a62205d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,64c4fab2,markdown,fr,1a21988e78d34be7,"### Exercice 3 : utiliser `ict.bridges` pour valider cross-engine
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,64c4fab2,markdown,fr,680fab41a0a3348f,"### Exercice 3 : utiliser `ict.bridges` pour valider cross-engine
 
-Le paquet `ict.bridges` branche `ict.causal_attribution` sur les organes causaux natifs du dépôt. Chaque adaptateur vit dans le sous-module de son organe : `ict.bridges.quasi_experimental` pour DiD et IV 2SLS, et `ict.bridges.pymc_enumerate` pour l'énumération SCM.
+Le module `ict.bridges` (livré dans la greffe 2) fournit les estimateurs `adapt_panel_did_to_backdoor` et `adapt_iv_replay_to_iv_estimate` qui comparent `ict.causal_attribution` aux organes natifs `Quasi-Experimental` et `PyMC-05`. Refaire ce notebook en branchant les **adaptateurs cross-engine** et montrer que les deux estimateurs donnent la meme valeur a tolerance pres (verdict AGREEMENT sur `AGREEMENT`).
 
-Chaque adaptateur génère ses propres données, indépendamment du panel de l'animat, puis compare l'estimation de l'organe natif à celle de `ict.causal_attribution` avec `compare_estimators`. Pour DiD, faites varier `differential_pretrend` : une valeur non nulle rompt l'hypothèse de tendances parallèles. Pour IV, faites varier `coef_z`, qui contrôle la force de l'instrument ; `n_rep=60` concerne uniquement IV. Comparez à chaque fois le verdict à l'écart entre l'estimation et `tau_true` : un accord entre deux moteurs garantit-il une estimation juste ?
-
-**Indice** : `from ict.bridges.quasi_experimental import adapt_panel_did_to_backdoor, adapt_iv_replay_to_iv_estimate` (l'import figure déjà dans la cellule d'exercice). Lisez les clés `""verdict""` et `""tau_true""` des dictionnaires rendus.
+**Indice** : `from ict.bridges import adapt_panel_did_to_backdoor, adapt_iv_replay_to_iv_estimate`. Appliquer les deux sur le panel $(X, Z, Y)$ avec specification DiD et IV 2SLS (60 repetitions).
 
 ```python
-# Exercice 3 à compléter : appeler les adaptateurs sur leurs simulations respectives.
-result_did = adapt_panel_did_to_backdoor(differential_pretrend=0.0)
-result_iv = adapt_iv_replay_to_iv_estimate(coef_z=2.0, n_rep=60)
-```",,,,,,,,1a21988e78d34be7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,8cfe29b4,code,fr,217de7389374fea9,"# Exercice 3 a completer : adaptateurs cross-engine de ict.bridges.quasi_experimental
+# Exercice 3 a completer : brancher les adaptateurs ict.bridges.
+# TODO etudiant :
+result_did = adapt_panel_did_to_backdoor(differential_pretrend=0.0)  # SUTA satisfaite
+result_iv = adapt_iv_replay_to_iv_estimate(coef_z=2.0, n_rep=60)  # instrument fort
+```",,,,,,,,680fab41a0a3348f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,8cfe29b4,code,fr,167c6bda21fd01c6,"# Exercice 3 a completer : adaptateurs cross-engine (post-merge tranche 2)
 # Stubs conformes C.1 : pas de raise NotImplementedError.
-from ict.bridges.quasi_experimental import (
-    adapt_iv_replay_to_iv_estimate,
-    adapt_panel_did_to_backdoor,
-)
-
-result_did = None  # TODO etudiant : adapt_panel_did_to_backdoor(differential_pretrend=...)
-result_iv = None  # TODO etudiant : adapt_iv_replay_to_iv_estimate(coef_z=..., n_rep=60)
-print(""Adaptateurs importes :"", adapt_panel_did_to_backdoor.__name__, adapt_iv_replay_to_iv_estimate.__name__)
-print(""Exercice 3 : a completer"")",,,,,,,,217de7389374fea9,,,,,,,,,,,,,,,
+result_did = None  # TODO etudiant : adapt_panel_did_to_backdoor (post-merge)
+result_iv = None  # TODO etudiant : adapt_iv_replay_to_iv_estimate (post-merge)
+print(""Exercice 3 : a completer (necessite la merge de la tranche 2/3, PR #13921)"")",,,,,,,,167c6bda21fd01c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd37616b,markdown,fr,9bd1a7eb6c2d8be1,"## À retenir
 
 *Les trois estimateurs couvrent les trois états du verdict — naïf et backdoor s'accordent sous la tolérance déclarée, et l'IV refuse de conclure quand son instrument est orthogonal. Ce que la greffe établit, c'est un garde-fou : un instrument non pertinent rend l'effet NON_IDENTIFIABLE plutôt que de fabriquer un nombre.*
