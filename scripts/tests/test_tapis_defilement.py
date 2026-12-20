@@ -171,6 +171,40 @@ def test_le_defilement_nomme_les_exclusions_dures(tmp_path):
     assert r["attendues"] == 1
 
 
+def test_le_defilement_n_attribue_pas_au_repli_les_issues_occupees(tmp_path):
+    """Une issue tenue par une PR d'une autre lane n'est pas attendue.
+
+    Les exclusions dures I5 (occupation : urne, PR d'une autre lane qui tient
+    l'issue) sont **retirees** de la couverture -- et nommees. L'organe qui
+    les comptait comme MANQUANTES rougissait en permanence : sur le pool reel
+    du 18/12, 73 issues ecartees par l'occupation pour 73 manquantes, et
+    l'intersection des deux ensembles est de 73/73 (aucune manquante hors
+    occupation).
+
+    Ce temoin echoue sur le code d'avant : `manquantes` valait [201] et
+    `attendues` valait 2.
+    """
+    pool = [_issue(200, cree="2026-11-20T00:00:00Z"),
+            _issue(201, cree="2026-11-20T00:00:00Z"),
+            _issue(202, cree="2026-11-20T00:00:00Z", labels=("pause",))]
+    prs = [{"number": 9001, "title": "PR d'une autre lane",
+            "body": "Closes #201\n\nGrain: MED/test -- lane autre:ws -- prev: MED/guard",
+            "state": "OPEN"}]
+    lecture = gh_bulk.Lecture(issues=pool, prs=prs, citations={},
+                              lu_a="2026-11-26T10:00:00Z", secondes=0.1, appels=1)
+    r = tapis_defilement.defilement(lecture, LANE, NOW, grains=4, jours=45,
+                                    dossier=tmp_path)
+    assert 201 in r["exclues_occupation"], (
+        "l'issue tenue par la PR d'une autre lane doit etre nommee")
+    assert 201 not in r["manquantes"], (
+        "une exclusion dure n'est pas une issue manquante")
+    assert 202 in r["exclues"], "l'exclusion de label reste nommee"
+    assert r["attendues"] == 1, "seule l'issue servable est attendue"
+    assert r["servies"] == 1, "l'issue servable est servie"
+    assert r["manquantes"] == []
+    assert r["complet"] is True
+
+
 def test_le_defilement_signale_les_issues_que_le_repli_ne_sert_pas(tmp_path):
     """Le defaut mesure, sur un pool trop grand pour les blocs.
 
