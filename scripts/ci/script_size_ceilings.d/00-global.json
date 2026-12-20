@@ -36,7 +36,6 @@
     "scripts/fallacy_detection/tests/test_generate_teacher_corpus.py",
     "scripts/genai-stack/_archive/core/validate_genai_ecosystem.py",
     "scripts/genai-stack/_archive/utils/comfyui_client_helper.py",
-    "scripts/grain_tag.py",
     "scripts/lean/attest_local_build.py",
     "scripts/lean/knot_r3connected_validation.py",
     "scripts/lean/lean_material_map.py",
