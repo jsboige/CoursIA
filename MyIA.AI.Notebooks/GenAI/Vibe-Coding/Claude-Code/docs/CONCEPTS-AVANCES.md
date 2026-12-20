@@ -213,7 +213,7 @@ Claude charge les informations progressivement :
 2. **Si sélectionné** : Charge le contenu de `SKILL.md`
 3. **À l'exécution** : Charge les fichiers de référence si nécessaires
 
-**Recommandation** : Garder `SKILL.md` sous 500 lignes, utiliser des fichiers séparés pour les détails.
+**Recommandation** : Garder `SKILL.md` concis, utiliser des fichiers séparés pour les détails.
 
 ### Exemple : Skill de Génération de Tests
 
