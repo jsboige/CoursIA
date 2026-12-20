@@ -119,6 +119,7 @@ jobs:
             scripts/ci/lane_claim_required.py
             scripts/check_lane_claim.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
             scripts/tests/test_check_lane_claim.py
             pytest.ini
       - name: 'Resolve closing-ref vs other lanes active claims (block on collision)'
@@ -313,6 +314,7 @@ jobs:
             scripts/ci/emit_dead_scope_warnings.py
             scripts/check_lane_claim.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: 'Apply lane-claim advisory labels'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
