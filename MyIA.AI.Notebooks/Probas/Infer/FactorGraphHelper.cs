@@ -210,8 +210,9 @@ public static class FactorGraphHelper
         return list.ToArray();
     }
 
-    public static string GetLatestFactorGraphHtml(int maxWidth = 800, string? modelScope = null)
+    public static string GetLatestFactorGraphHtml(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
+        var title = caption ?? modelScope ?? "Factor Graph";
         var gvFiles = GetFactorGraphSearchDirectories(modelScope)
             .SelectMany(d => SafeEnumerateFiles(d, "Model*.gv"))
             .Distinct()
@@ -234,7 +235,7 @@ public static class FactorGraphHelper
             // perime (bug #3473 stale-pick).
             if (IsGraphvizAvailable())
             {
-                return ConvertAndGetGvHtml(chosenGv, maxWidth);
+                return ConvertAndGetGvHtml(chosenGv, maxWidth, title);
             }
 
             // Sans Graphviz : le .svg ne sert de cache QUE s'il partage le chemin
@@ -246,7 +247,7 @@ public static class FactorGraphHelper
                     StringComparison.OrdinalIgnoreCase));
             if (matchingSvgFile != null)
             {
-                return GetSvgFileHtml(matchingSvgFile, maxWidth);
+                return GetSvgFileHtml(matchingSvgFile, maxWidth, title);
             }
             if (svgFiles.Length > 0)
             {
@@ -254,7 +255,7 @@ public static class FactorGraphHelper
             }
             // .gv unique, ni Graphviz ni .svg : voie de secours (viz-js), pas
             // un "aucun fichier".
-            return ConvertAndGetGvHtml(chosenGv, maxWidth);
+            return ConvertAndGetGvHtml(chosenGv, maxWidth, title);
         }
 
         // Cas 2 : plusieurs .gv dans la portee → ambiguite nommee, jamais de
@@ -274,7 +275,7 @@ public static class FactorGraphHelper
             {
                 return GetAmbiguousArtifactsHtml(".svg", svgFiles);
             }
-            return GetSvgFileHtml(chosenSvg, maxWidth);
+            return GetSvgFileHtml(chosenSvg, maxWidth, title);
         }
 
         return FormatGraphUnavailable(0, modelScope, "gv");
@@ -313,9 +314,9 @@ public static class FactorGraphHelper
     /// <c>image/svg+xml</c>. Usage :
     /// <c>FactorGraphHelper.GetLatestFactorGraphDisplay().Display();</c>
     /// </summary>
-    public static FactorGraphDisplay GetLatestFactorGraphDisplay(int maxWidth = 800, string? modelScope = null)
+    public static FactorGraphDisplay GetLatestFactorGraphDisplay(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
-        var html = GetLatestFactorGraphHtml(maxWidth, modelScope);
+        var html = GetLatestFactorGraphHtml(maxWidth, modelScope, caption);
         return new FactorGraphDisplay(ExtractSvgFromHtml(html), html);
     }
 
@@ -468,7 +469,7 @@ public static class FactorGraphHelper
     /// <summary>
     /// Retourne le HTML pour afficher un fichier SVG inline dans le notebook
     /// </summary>
-    public static string GetSvgFileHtml(string svgPath, int maxWidth = 800)
+    public static string GetSvgFileHtml(string svgPath, int maxWidth = 800, string? caption = null)
     {
         if (!File.Exists(svgPath))
         {
@@ -477,7 +478,7 @@ public static class FactorGraphHelper
 
         var svgContent = File.ReadAllText(svgPath);
         var fileName = Path.GetFileName(svgPath);
-        return GetSvgContentHtml(svgContent, fileName, maxWidth);
+        return GetSvgContentHtml(svgContent, caption ?? fileName, maxWidth);
     }
 
     /// <summary>
@@ -487,7 +488,7 @@ public static class FactorGraphHelper
     {
         return $@"
 <div style=""margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa;"">
-    <div style=""font-weight: bold; margin-bottom: 8px; color: #333;"">{title}</div>
+    <div style=""font-weight: bold; margin-bottom: 8px; color: #333;"">{WebUtility.HtmlEncode(title)}</div>
     <div style=""max-width: {maxWidth}px; overflow: auto;"">
         {svgContent}
     </div>
@@ -497,7 +498,7 @@ public static class FactorGraphHelper
     /// <summary>
     /// Convertit un fichier .gv en SVG et retourne le HTML
     /// </summary>
-    public static string ConvertAndGetGvHtml(string gvPath, int maxWidth = 800)
+    public static string ConvertAndGetGvHtml(string gvPath, int maxWidth = 800, string? caption = null)
     {
         if (!File.Exists(gvPath))
         {
@@ -535,7 +536,7 @@ public static class FactorGraphHelper
 
             if (proc.ExitCode == 0 && File.Exists(svgPath))
             {
-                return GetSvgFileHtml(svgPath, maxWidth);
+                return GetSvgFileHtml(svgPath, maxWidth, caption);
             }
             else
             {
@@ -559,7 +560,7 @@ public static class FactorGraphHelper
     /// <c>LastWriteTime</c> global (defaut #25276 : les carnets de
     /// <c>Probas/Infer/</c> s'echangent mutuellement leur graphe).
     /// </summary>
-    public static string ConvertAndGetLatestGvHtml(int maxWidth = 800, string? modelScope = null)
+    public static string ConvertAndGetLatestGvHtml(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
         var gvFiles = GetFactorGraphSearchDirectories(modelScope)
             .SelectMany(d => SafeEnumerateFiles(d, "Model*.gv"))
@@ -577,7 +578,7 @@ public static class FactorGraphHelper
             return GetAmbiguousArtifactsHtml(".gv", gvFiles);
         }
 
-        return ConvertAndGetGvHtml(chosen, maxWidth);
+        return ConvertAndGetGvHtml(chosen, maxWidth, caption ?? modelScope ?? "Factor Graph");
     }
 
     /// <summary>

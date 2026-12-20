@@ -52,6 +52,9 @@ try
         Require(!selectedA.Contains("CarnetB", StringComparison.Ordinal), "Le graphe A ne doit pas contenir le modèle B.");
         Require(selectedB.Contains("CarnetB", StringComparison.Ordinal), "La sélection explicite doit rendre le graphe B.");
         Require(!selectedB.Contains("CarnetA", StringComparison.Ordinal), "Le graphe B ne doit pas contenir le modèle A.");
+        var captionedGv = FactorGraphHelper.ConvertAndGetGvHtml(modelA, caption: "Graphe <A>");
+        Require(captionedGv.Contains("Graphe &lt;A&gt;", StringComparison.Ordinal),
+            "La conversion Graphviz doit transmettre et echapper le titre explicite.");
     }
 
     File.Delete(modelA);
@@ -146,6 +149,14 @@ try
     var scopedOk = FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: "A");
     Require(scopedOk.Contains("SCOPED_OK", StringComparison.Ordinal),
         "Un SVG dans GeneratedSource/<portee>/ doit etre rendu pour cette portee.");
+    Require(scopedOk.Contains(">A</div>", StringComparison.Ordinal),
+        "La portee doit servir de titre lisible, pas le nom du fichier.");
+    var captioned = FactorGraphHelper.GetLatestFactorGraphDisplay(
+        modelScope: "A", caption: "Modele <A> & temoin");
+    Require(captioned.Html.Contains("Modele &lt;A&gt; &amp; temoin", StringComparison.Ordinal),
+        "Le titre explicite doit etre echappe dans le HTML.");
+    Require(captioned.Svg != null && captioned.Svg.Contains("SCOPED_OK", StringComparison.Ordinal),
+        "Le titre ne doit pas changer le SVG nu du modele selectionne.");
 
     // Plusieurs .gv dans la portee + un seul .svg, sans Graphviz : l'ambiguite des
     // .gv prime — le .svg unique est "etranger" a l'ensemble ambiguo et n'est PAS
