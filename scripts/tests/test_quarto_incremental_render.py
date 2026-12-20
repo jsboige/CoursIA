@@ -18,8 +18,31 @@ def test_global_render_inputs_force_full(path: str) -> None:
     assert qir.force_full_for_rows([("M", path)]) is not None
 
 
-def test_non_render_ci_script_forces_full() -> None:
-    assert qir.force_full_for_rows([("M", "scripts/ci/generate_page.py")])
+def test_render_pipeline_script_forces_full() -> None:
+    # A script the deploy job executes can transform every document (#31958).
+    assert qir.force_full_for_rows(
+        [("M", "scripts/ci/quarto_render_timing.py")]
+    ) is not None
+    assert qir.force_full_for_rows(
+        [("M", "scripts/curriculum/generate_prereq_map.py")]
+    ) is not None
+
+
+def test_non_pipeline_ci_script_does_not_force_full() -> None:
+    # CI tooling the deploy job never runs has no rendering effect (#31958).
+    assert qir.force_full_for_rows([("M", "scripts/ci/generate_page.py")]) is None
+    assert qir.force_full_for_rows([("M", "scripts/ci/cited_paths_diff.py")]) is None
+    assert qir.force_full_for_rows(
+        [("M", "scripts/notebook_tools/twin_pairs.d/example.yaml")]
+    ) is None
+
+
+def test_other_workflow_does_not_force_full() -> None:
+    # Only the deploy workflow affects rendering; other workflows never write
+    # _site nor preprocess documents (#31958).
+    assert qir.force_full_for_rows(
+        [("M", ".github/workflows/curriculum-ttl-freshness.yml")]
+    ) is None
 
 
 def test_deleted_page_forces_full_even_when_old_output_might_remain() -> None:
