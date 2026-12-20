@@ -374,7 +374,7 @@ def _git(args):
     pour attraper.
     """
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = run_with_fork_retry(["git"] + args, capture_output=True, text=True,
+    r = run_with_fork_retry(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
