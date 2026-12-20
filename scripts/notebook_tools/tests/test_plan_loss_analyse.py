@@ -11,6 +11,8 @@ Couvre trois volets :
 from __future__ import annotations
 
 import ast
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -317,3 +319,107 @@ class TestOrgane:
             assert hasattr(dpl, nom), f"nom absent de l'espace de noms de l'organe : {nom}"
             assert getattr(dpl, nom) is getattr(pla, nom), \
                 f"l'organe n'expose pas la fonction du module pour {nom}"
+
+
+# ---------------------------------------------------------------------------
+# Le point d'entree : l'organe lance en SCRIPT rend son code de sortie
+# ---------------------------------------------------------------------------
+class TestPointEntree:
+    """#32627 (reserve du coordinateur du 17/12) : le diff supprimait le bloc
+    `if __name__ == "__main__": sys.exit(main())` sans le retablir.
+
+    Le workflow `notebook-plan-loss-gate.yml` lance l'organe EN SCRIPT avec
+    `--check` : sans point d'entree, le script se termine sans rien analyser
+    et rend 0 -- une PR qui perd une section de PLAN passe le gate. Les
+    tests par import ne couvrent pas ce contrat : il faut un SOUS-PROCESSUS,
+    sur un cas reellement bloquant (rc=1) et sur un cas propre (rc=0).
+    """
+
+    # A la base : `### Duree estimee : 50 minutes` est present.
+    # Au head : il disparait, sans qu'aucun de ses tokens significatifs
+    # (`duree`, `estimee`) survive -- la section est donc PERDUE.
+    CELLULE_BASE = (
+        "# Plan\n\n",
+        "## Introduction\n\nCorps.\n\n### Duree estimee : 50 minutes\n\nSuite.\n",
+    )
+    CELLULE_HEAD = (
+        "# Plan\n\n",
+        "## Introduction\n\nCorps.\n\n### Conclusion rapide\n\n",
+    )
+
+    @staticmethod
+    def _init_repo(dossier: Path) -> None:
+        subprocess.run(["git", "-C", str(dossier), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(dossier), "config", "user.email", "t@t.t"], check=True)
+        subprocess.run(["git", "-C", str(dossier), "config", "user.name", "t"], check=True)
+
+    @staticmethod
+    def _ecrire_nb(chemin: Path, cellules) -> None:
+        chemin.write_text(
+            json.dumps(_nb(*cellules), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    @staticmethod
+    def _sha(dossier: Path) -> str:
+        out = subprocess.run(
+            ["git", "-C", str(dossier), "rev-parse", "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True)
+        return out.stdout.strip()
+
+    def _depot(self, dossier: Path, cellules_base, cellules_head) -> tuple[Path, str, str]:
+        """Depot git a deux commits : base (avec la section) et head (sans)."""
+        dossier.mkdir(parents=True, exist_ok=True)
+        self._init_repo(dossier)
+        nb = dossier / "plan.ipynb"
+        self._ecrire_nb(nb, [_md(c) for c in cellules_base])
+        subprocess.run(["git", "-C", str(dossier), "add", "plan.ipynb"], check=True)
+        subprocess.run(["git", "-C", str(dossier), "commit", "-m", "base", "-q"], check=True)
+        base = self._sha(dossier)
+        self._ecrire_nb(nb, [_md(c) for c in cellules_head])
+        subprocess.run(
+            ["git", "-C", str(dossier), "commit", "--allow-empty", "-am", "head", "-q"],
+            check=True)
+        return nb, base, self._sha(dossier)
+
+    @staticmethod
+    def _lancer(dossier: Path, nb: Path, base: str, head: str):
+        return subprocess.run(
+            [sys.executable, str(ORGANE), str(nb),
+             "--base", base, "--head", head, "--check"],
+            capture_output=True, text=True, encoding="utf-8", cwd=str(dossier))
+
+    def test_le_point_entree_rend_1_sur_une_perte_de_section(self, tmp_path: Path):
+        nb, base, head = self._depot(
+            tmp_path / "repo", self.CELLULE_BASE, self.CELLULE_HEAD)
+        res = self._lancer(tmp_path / "repo", nb, base, head)
+        assert res.returncode == 1, (
+            f"rc={res.returncode} -- stdout={res.stdout!r} stderr={res.stderr!r}")
+        assert "LOST_SECTION" in res.stdout, res.stdout
+
+    def test_le_point_entree_rend_0_sur_un_cas_propre(self, tmp_path: Path):
+        # Meme carnet des deux cotes : rien n'est perdu, le rc est 0.
+        nb, base, head = self._depot(
+            tmp_path / "repo", self.CELLULE_BASE, self.CELLULE_BASE)
+        res = self._lancer(tmp_path / "repo", nb, base, head)
+        assert res.returncode == 0, (
+            f"rc={res.returncode} -- stdout={res.stdout!r} stderr={res.stderr!r}")
+
+    def test_le_bloc_de_point_entree_est_dans_le_fichier(self):
+        # Témoin direct : le bloc `if __name__ == "__main__"` est dans l'organe.
+        # Sans lui, les deux tests ci-dessus rendent 0 (le script ne fait rien).
+        arbre = ast.parse(ORGANE.read_text(encoding="utf-8"))
+        entrees = []
+        for noeud in ast.walk(arbre):
+            if not isinstance(noeud, ast.If):
+                continue
+            test = noeud.test
+            if not isinstance(test, ast.Compare):
+                continue
+            gauche = test.left
+            if (isinstance(gauche, ast.Name) and gauche.id == "__name__"
+                    and isinstance(test.ops[0], ast.Eq)
+                    and isinstance(test.comparators[0], ast.Constant)
+                    and test.comparators[0].value == "__main__"):
+                entrees.append(noeud)
+        assert entrees, "le bloc `if __name__ == \"__main__\"` est absent de l'organe"
+

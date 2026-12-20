@@ -522,3 +522,7 @@ def main(argv: list[str] | None = None) -> int:
         if _blocking_findings(result["findings"]):
             return 1
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
