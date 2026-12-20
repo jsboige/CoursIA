@@ -359,7 +359,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 28 | [Lean-28-Complex-Structure-S6-Python](Lean-28-Complex-Structure-S6-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel python3, reproduction du dépôt piné) |
 | LANG-06 | [06-operateurs-de-hecke-natif](Langlands/06-operateurs-de-hecke-natif.ipynb) | 19 | 6 | **NOUVEAU** (kernel `lean4-wsl`) |
 | GROTH-06 | [Grothendieck/GROTH-06-FormalGroups-Lean](Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | 11 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
-| 31 | [ANALYSE-14-Euler-Navier-Stokes-Python](Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | 3 | 3 | **NOUVEAU** (kernel `python3`, reproduction pinée et double noyau) |
+| 31 | [ANALYSE-14-Euler-Navier-Stokes-Python](Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | 4 | 3 | **NOUVEAU** (kernel `python3`, reproduction pinée et double noyau) |
 | 33 | [Lean-33-Distribution-Spaces-Lean](Lean-33-Distribution-Spaces-Lean.ipynb) | 8 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
 | 34 | [VERIF-06-Calculabilite-et-Limites-Lean-Python](VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | 12 | 0 | **NOUVEAU** (kernel `python3` + lake `formal_logic_lean`) |
 | 34b | [VERIF-07-FairBot-Loeb-Lean-Python](VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | 14 | 3 | **NOUVEAU** (kernel `python3`) |
@@ -373,6 +373,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 44 | [Lean-44-Trace-Frobenius-1728-Lean](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | 8 | 2 | **NOUVEAU** (kernel `lean4-wsl`, premier consommateur du lake `mathlib_examples`) |
 | 45 | [Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python](Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
+| 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 
