@@ -1,120 +1,81 @@
-# 03-Orchestration - Multi-modèles & Temps réel
+# Orchestration audio · Combien de temps avant le premier mot ?
 
-[← Audio Advanced](../02-Advanced/) | [↑ Audio](../README.md) | [→ Audio Applications](../04-Applications/)
+[← Audio avancé](../02-Advanced/README.md) · [↑ Audio](../README.md) · [Applications →](../04-Applications/README.md)
 
-Cette sous-série apprend à assembler plusieurs modèles audio dans une même application : mesurer des moteurs de transcription et de synthèse sur les mêmes critères pour choisir selon un budget, enchaîner transcription, modèle de langage et synthèse dans un pipeline qui survit à une panne, dialoguer en audio avec un modèle en temps réel, et exposer ces moteurs à un agent comme des outils.
+Le moteur met 16,98 secondes à fabriquer 22,68 secondes de parole. Il va donc plus vite que la voix. Pourtant, dans l’essai en flux sur la même phrase, la personne qui attend la réponse reste plus de vingt secondes sans rien entendre. Comment ces deux observations peuvent-elles être vraies à la fois ?
 
-Dans le fil rouge podcast de la série Audio — section « Fil rouge » du [README de la série](../README.md) — c'est l'étape où les briques des niveaux précédents deviennent un système : les carnets comparent les moteurs, assemblent la chaîne voix, texte, voix, puis mesurent ce que chaque assemblage coûte en temps, en argent et en ressources.
+Pour monter un podcast, vous voulez savoir quand l’épisode sera prêt. Pour converser, vous guettez le moment où la réponse commence. Cette différence va guider le choix des moteurs, la façon de les assembler et jusqu’à l’endroit où vous déclencherez le chronomètre. Vous suivrez aussi le trajet d’une demande quand un agent doit d’abord décider quel outil appeler.
 
-Elle s'adresse à un lecteur qui a déjà fait tourner une transcription et une synthèse locales — les carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) (Whisper local) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (TTS local sous ONNX) — et qui veut apprendre à les combiner. Les carnets 1 et 2 demandent un GPU NVIDIA ; les carnets 3, 4 et 5 tournent sur un CPU, avec ou sans clé d'API.
+Une première pratique de Python, de la [transcription locale](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et de la [synthèse sur processeur](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) prépare aux manipulations. Les enregistrements et les mesures se consultent sans compte de service.
 
-## Comment lire ce README
+## Comment lire ce README — Découverte
 
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal des relectures détaillées.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez l'orchestration audio** : suivez le parcours principal dans l'ordre des numéros. Chaque carnet se suffit à lui-même et annonce ses prérequis.
-- **Vous creusez un carnet** : la section « Approfondissements » reprend chacun d'eux — ce qu'il mesure, ce qu'il ne mesure pas, et comment lire ses sorties.
-- **Vous cherchez la suite** : « Pour aller plus loin » indique les carnets voisins qui prolongent chaque mise en œuvre, et « Ressources » rassemble les documentations externes.
+- **Découverte** — Écoutez les [extraits de 04](#premier-son) et comparez la durée des voix au temps de calcul.
+- **Licence** — Suivez le parcours principal. Le choix économique de 01 prend un sens différent une fois les étapes de 02 chronométrées.
+- **Recherche** — Étudiez la décomposition des délais de 05, puis construisez une mesure qui tienne compte des interruptions.
 
-## Parcours principal
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
-|---|----------|--------------------|--------|------------------|
-| 1 | [Audio-03-1-Multi-Model-Audio-Comparison-Python](Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb) | Mesurer deux moteurs de transcription et trois moteurs de synthèse sur les mêmes critères (latence, qualité, coût, mémoire), puis choisir une combinaison selon le budget et l'usage | GPU NVIDIA, clé OpenAI | Comparer les moteurs |
-| 2 | [Audio-03-2-Audio-Pipeline-Orchestration-Python](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | Enchaîner transcription, modèle de langage et synthèse en étapes chronométrées et interchangeables, avec nouvelle tentative et repli local en cas d'échec | GPU NVIDIA, clé OpenAI | Orchestrer un pipeline |
-| 3 | [Audio-03-3-Realtime-Voice-API-Python](Audio-03-3-Realtime-Voice-API-Python.ipynb) | Dialoguer en audio avec un modèle par une session WebSocket temps réel, et lire honnêtement une exécution dont la session n'a pas pu démarrer | Clé OpenAI, CPU | Parler en temps réel |
-| 4 | [Audio-03-4-TTS-Streaming-Local-Pipecat-Python](Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) | Mesurer, sur un moteur de synthèse local piloté par pipecat, le facteur temps réel et le temps avant le premier son, en une passe puis en streaming | CPU seul | Synthétiser en streaming |
-| 5 | [Audio-03-05-MCP-Audio-Python](Audio-03-05-MCP-Audio-Python.ipynb) | Exposer transcription, synthèse et analyse audio comme outils du protocole MCP, puis mesurer quel outil un modèle de langage choisit sur une consigne en français | CPU seul, moteur de chat local | Exposer des outils d'agent |
+|---|---|---|---|---|
+| 01 | [Comparer les moteurs audio](Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb) | Distinguer une latence mesurée, une qualité estimée et un coût calculé. | Licence | [Choix du moteur](#choix-du-moteur) |
+| 02 | [Assembler une chaîne de traitement](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | Repérer l’étape qui ralentit une réponse, une traduction ou un podcast. | Licence | [Profilage](#profilage) |
+| 03 | [Établir une conversation en temps réel](Audio-03-3-Realtime-Voice-API-Python.ipynb) | Localiser un refus de session et déterminer ce qu’on peut encore tester. | Licence avancée | [Session](#session) |
+| 04 | [Synthétiser en flux avec Pipecat](Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) | Mesurer le délai avant le premier fragment et le débit de synthèse. | Licence avancée | [Premier son](#premier-son) |
+| 05 | [Confier les outils audio à un agent](Audio-03-05-MCP-Audio-Python.ipynb) | Contrôler le choix de l’outil, son résultat et le délai de la réponse complète. | Licence avancée | [Outils MCP](#outils-mcp) |
 
-Les carnets se lisent dans l'ordre : le carnet 2 annonce le carnet 1 comme prérequis, et le carnet 4 reprend Kokoro-82M, l'un des moteurs que le carnet 1 évalue. Les carnets 3 et 5 sont autonomes.
+## Approfondissements — Licence avancée
 
-## Approfondissements
+### Choix du moteur
 
-Aucun carnet de cette sous-série ne porte de niveau lettré : la progression se lit dans le numéro. Les montants cités sont calculés à partir de tarifs publiés et des hypothèses de chaque carnet : ils se recalculent à volonté. Les choix d'outil, eux, se lisent dans les sorties de chaque carnet ; ils dépendent de la machine, du réseau et des versions qui les ont produits, et se re-mesurent en relançant le carnet.
+En 01, les deux transcriptions du même extrait ont un taux d’erreur par mot nul. La moyenne de trois passages distingue leurs temps de réponse, mais il faudra un extrait plus difficile pour départager les transcriptions. Essayez une phrase avec un nom propre, une date et un bruit de fond. Gardez une référence écrite avant de lancer les moteurs.
 
-### Comparer les moteurs (carnet 1)
+Pour la synthèse, les notes de qualité du graphique sont données par le programme. Remplacez-les par une [écoute à l’aveugle](../04-Applications/04-Voix/README.md) avant de les utiliser pour décider. Le calcul du budget pose une autre question. À trois heures d’appels par jour pendant vingt-deux jours, avec 800 caractères par minute, le service traite 3 960 minutes et 3 168 000 caractères. Aux coûts unitaires choisis dans le carnet, associer `faster-whisper` à Kokoro ou à Chatterbox donne la même estimation mensuelle de 7,92 dollars. Le classement du tableau ne suffit donc pas à choisir entre ces deux voix.
 
-Le carnet mesure chaque moteur sur le même extrait audio et le même texte, avec trois exécutions par moteur pour moyenner. Deux moteurs de transcription sont comparés : `whisper-1`, appelé par l'API d'OpenAI, et `large-v3-turbo`, exécuté en local avec faster-whisper. Trois moteurs de synthèse : `openai-tts-1` par API, `chatterbox` et `kokoro-82m` en local.
+### Profilage
 
-Ce que les sorties mesurent, et ce qu'elles ne mesurent pas :
+En 02, sur les 61,77 secondes nécessaires pour produire une réponse complète, la transcription en occupe 56,55. Même en supprimant tout le temps de calcul du modèle de langage, on ne gagnerait que 2,85 secondes. Pour le podcast, la dépense de temps se déplace. Sur 16,16 secondes, la synthèse des différentes voix en prend 12,84. La traduction du français vers l’anglais fournit un troisième cas à décomposer.
 
-- la latence moyenne par moteur est mesurée, sur trois exécutions par moteur ;
-- la qualité de transcription est un taux d'erreur sur les mots, calculé contre une référence : nul pour les deux moteurs sur l'extrait de test, qui ne les départage donc pas ;
-- la qualité de synthèse n'est pas mesurée : les notes 4,5, 4,2 et 4,0 sont des estimations saisies dans le code, à remplacer par votre propre écoute.
+Les trois chaînes aboutissent dans les sorties enregistrées. Pour le travail sur les pannes, choisissez une étape, provoquez une indisponibilité contrôlée et consignez ce que chaque nouvelle tentative oblige à refaire. En cas d’échec sur la dernière voix du podcast, pourriez-vous conserver le texte et les voix déjà produites ? L’exercice sur le repli local prend alors une dimension très concrète.
 
-La seconde partie estime le coût mensuel d'un scénario donné — un service client téléphonique, avec trois heures d'appels par jour, vingt-deux jours par mois et huit cents caractères par minute — pour chaque combinaison de moteurs. Sur ces hypothèses, la combinaison la moins chère est faster-whisper + Kokoro à 7,92 $ par mois — à égalité avec faster-whisper + Chatterbox, les deux modèles locaux ayant le même prix unitaire à la minute — contre 71,28 $ pour Whisper API + OpenAI TTS. Le carnet fournit ensuite un arbre de décision (budget, qualité, temps réel, hors-ligne, émotions, clonage de voix, grande échelle) et quatre exercices : évaluer la précision de la transcription sur ses propres données, estimer le coût d'un cas d'usage réel, calculer un point mort, analyser le rapport coût-qualité.
+### Session
 
-Prérequis annoncés par le carnet : GPU NVIDIA avec au moins 12 Go de VRAM, `OPENAI_API_KEY` dans `GenAI/.env`, et `pip install faster-whisper chatterbox-tts kokoro soundfile matplotlib`.
+Le programme de 03 prépare la connexion WebSocket, les événements de conversation et les outils. Le serveur refuse l’initialisation avec `beta_api_shape_disabled`. Le message indique que la variante bêta a été retirée. Il reste à adapter la session et ses événements à l’[interface Realtime actuelle](https://platform.openai.com/docs/api-reference/realtime) avant de mesurer une réponse vocale.
 
-### Orchestrer un pipeline (carnet 2)
+La préparation locale de deux secondes de son en dix fragments PCM se vérifie indépendamment. Le calcul de coût par volume d’usage reste lui aussi accessible. Pour mesurer la latence, il manque encore le premier fragment reçu du serveur.
 
-Le carnet définit un cadre de pipeline dont chaque étape — transcription, modèle de langage, synthèse — est un service interchangeable, chronométré et remplaçable. Trois pipelines sont exécutés : voix, texte, réponse, voix ; traduction du français vers l'anglais ; génération d'un podcast à plusieurs voix.
+### Premier son
 
-Dans l'exécution enregistrée, les trois aboutissent. Le temps de chaque étape est affiché, et la durée d'un pipeline est la somme de ses étapes : dans le premier pipeline, la transcription occupe l'essentiel du temps ; dans le troisième, c'est la synthèse multi-voix. C'est l'enseignement central du carnet : une chaîne de services se pilote en mesurant ses étapes, pas seulement son total.
+Le facteur temps réel divise le temps de calcul par la durée du son produit. Pour le [texte court en une passe](audio/buffer_rtf.wav), on obtient $16{,}98/22{,}68 \simeq 0{,}75$. La synthèse en flux du même texte de 57 mots ne livre qu’un seul fragment, après 22,02 secondes. La lecture peut commencer au moment où le calcul se termine.
 
-Le carnet présente ensuite les patterns de fiabilité — nouvelle tentative avec délai exponentiel, repli sur un service local, disjoncteur, file des erreurs non récupérables — et laisse quatre exercices : un pipeline de traduction bidirectionnel, l'évaluation d'un podcast multi-voix, un pipeline robuste qui bascule sur un service de repli, le profilage de la fiabilité d'un enchaînement.
+Sur le [texte long](audio/streaming_ttfa.wav), les 181 mots donnent trois fragments. Le premier est disponible après 24,74 secondes, sur 61,52 secondes de calcul. La suite peut se préparer pendant l’écoute. Le fichier WAV conserve le son assemblé. Pour retrouver les temps d’attente, il faut revenir aux événements chronométrés dans le carnet.
 
-Prérequis annoncés par le carnet : carnet 1 recommandé, GPU NVIDIA avec au moins 14 Go de VRAM, `OPENAI_API_KEY`, et `pip install faster-whisper openai soundfile kokoro`.
+Le [rendu par le service Pipecat](audio/service_pipecat.wav) reprend le texte court. Le service fournit son unique fragment après 20,44 secondes, soit 1,58 seconde de moins que l’appel en flux au moteur seul. Il faudrait alterner les deux modes sur plusieurs passages pour estimer le coût propre du service.
 
-### Parler en temps réel (carnet 3)
+### Outils MCP
 
-Le carnet ouvre une session WebSocket avec l'API Realtime d'OpenAI : il configure la session (voix, détection d'activité vocale, outils appelables par le modèle), envoie un événement de conversation, puis lit les événements audio et texte en flux.
+Le [serveur audio](serveur_mcp_audio.py) expose `transcrire_audio`, `synthetiser_voix` et `analyser_audio` par le protocole MCP. Commencez par l’analyse, qui se prête à une vérification indépendante. En 05, l’outil mesure 8,725 secondes à 24 kHz sur le fichier de travail. Essayez ensuite avec le [fichier court de 04](audio/buffer_rtf.wav). Il contient 544 256 échantillons à 24 kHz. Divisez le premier nombre par le second pour retrouver les 22,68 secondes. Le champ `taux_parole` compte la proportion d’échantillons au-dessus d’un seuil d’amplitude. Un bruit assez fort y contribuerait lui aussi.
 
-État à connaître avant de l'ouvrir : dans l'exécution enregistrée, la session n'a pas démarré. Le serveur a refusé l'initialisation avec le code `beta_api_shape_disabled`, en indiquant que l'API Realtime bêta n'est plus prise en charge et qu'il faut utiliser `v1/realtime`. Le carnet documente ce refus au lieu de publier des chiffres : aucune latence de session n'y est mesurée. Ce que l'exécution établit malgré tout : la bibliothèque `websockets` fonctionne, la clé est acceptée et le message de session est bien formé, puisque le serveur le lit avant de répondre. La migration vers l'API générale est nommée comme la prochaine étape du carnet.
+Le carnet mesure ensuite le choix de l’outil. Les sept consignes présentées deux fois donnent quatorze choix corrects. Sur l’exemple de transcription, on ne retrouve pourtant que 13 des 19 mots de référence. Ce rappel lexical laisse de côté les mots ajoutés. Il répond à une autre question que le taux d’erreur par mot de 01.
 
-La partie coût ne dépend pas de la session : elle calcule, à partir de tarifs publiés, le coût mensuel de trois architectures pour trois volumes d'usage — par exemple, pour dix minutes par jour, 2,70 $ par mois pour un pipeline, 90,00 $ pour l'API Realtime et 0,30 $ pour un tout-local. C'est un calcul, pas une mesure. Trois exercices sont proposés : un convertisseur de format audio, une architecture hybride cloud-local, un assistant vocal avec appel d'outils.
+Enfin, pour l’analyse seule, le client mesure 7,2 millisecondes d’aller-retour médian et le moteur annonce 1 milliseconde. L’écart englobe aussi le traitement de la requête et de la réponse. Quand il faut interpréter la consigne et formuler une réponse, le délai médian de bout en bout atteint 11,38 secondes sur la batterie d’essais. C’est cette dernière durée que perçoit la personne qui interroge l’agent.
 
-Prérequis annoncés par le carnet : pas de GPU, `OPENAI_API_KEY`, et `pip install websockets openai`.
+## Installation — tous niveaux
 
-### Synthétiser en streaming (carnet 4)
+Préparez l’[environnement GenAI](../../00-GenAI-Environment/README.md) avec les [dépendances communes](../../requirements.txt) et les [outils audio](../../requirements-audio.txt). Le [gabarit de configuration](../../.env.example) indique où renseigner les accès dans le fichier local `GenAI/.env`.
 
-Un assistant vocal qui attend la fin d'une phrase pour parler donne l'impression de ne rien faire. Le carnet rend cette attente mesurable, localement, avec un moteur de synthèse compact : Kokoro-82M exécuté par ONNX Runtime et piloté par pipecat, le framework d'orchestration vocale. Trois démonstrations suivent le même fil : le texte court en une passe, le même texte en streaming, puis le service `KokoroTTSService` de pipecat sur le même texte.
+- **01 et 02** — Les configurations des carnets prévoient respectivement 12 et 14 Go de mémoire graphique. Vérifiez la disponibilité des poids et des paquets de synthèse avant les essais. Les appels distants de 01 à 03 utilisent `OPENAI_API_KEY` et peuvent être facturés.
+- **03 et 04** — Le client WebSocket de 03 fonctionne sur processeur. Pour 04, utilisez le noyau `pipecat-kokoro` avec ONNX Runtime, `espeak-ng` et les fichiers locaux du modèle et des voix.
+- **05** — Le serveur utilise `mcp`, `soundfile` et NumPy. Il charge `faster-whisper` et `kokoro-onnx` à la demande. Pour tester la sélection automatique, prévoyez un service de dialogue capable d’appeler des outils et vérifiez `VLLM_BASE_URL` et `VLLM_API_KEY`.
 
-Deux grandeurs sont mesurées : le facteur temps réel, c'est-à-dire les secondes de calcul pour une seconde d'audio produite, et le temps avant le premier son.
+## Pour aller plus loin — Recherche
 
-- En une passe, le facteur temps réel est inférieur à 1 : le moteur calcule plus vite que la lecture.
-- Sur le texte court, le streaming ne gagne rien : le texte tient dans un seul lot de phonèmes, le premier son arrive à la fin de la synthèse.
-- Sur un texte long, le premier son arrive bien avant la fin de la synthèse : c'est là que le streaming paie.
-- À travers pipecat, le temps avant le premier son reste du même ordre que celui du moteur brut : le service délègue au même moteur, et l'écart constaté tient au bruit de mesure du CPU.
+Reprenez les textes court et long. Pour chaque longueur, alternez synthèse en une passe et synthèse en flux, moteur froid puis déjà chargé. Notez le premier fragment disponible, le premier son effectivement joué et les interruptions jusqu’à la fin. Un moteur qui commence tôt mais impose une pause au milieu d’un mot sera-t-il préféré à celui qui attend un peu plus longtemps ? Comparez les mesures à une écoute où le mode de synthèse reste caché.
 
-Les rendus audio des trois démonstrations sont enregistrés avec le carnet, dans son dossier `audio/` : ils s'écoutent, ils ne se lisent pas. Le carnet discute enfin les compromis — voix plus naturelle en anglais, français porté par espeak-ng avec un accent plus marqué, tout en local sans clé d'API, et bénéfice du streaming réservé aux réponses longues.
+## Ressources — tous niveaux
 
-Prérequis annoncés par le carnet : CPU seul, pas de GPU, et le kernel `pipecat-kokoro`.
-
-### Exposer des outils d'agent (carnet 5)
-
-Le carnet écrit un serveur MCP avec FastMCP — le fichier [serveur_mcp_audio.py](serveur_mcp_audio.py), livré à côté des carnets — qui expose trois outils : `transcrire_audio` (faster-whisper), `synthetiser_voix` (Kokoro ONNX) et `analyser_audio` (soundfile et numpy). Il l'interroge depuis un client réel : initialisation, liste des outils, appel d'outil avec confrontation à une référence. Puis il laisse un modèle de langage choisir l'outil à partir d'une consigne en langue naturelle.
-
-Trois mesures, chacune avec sa limite :
-
-- le coût de l'aller-retour, mesuré sur l'outil le moins coûteux : le transport MCP pèse plus que le calcul de l'outil ;
-- le même moteur de transcription appelé directement puis par l'outil donne des temps du même ordre : l'écart observé est une variation du moteur, pas un coût du protocole ;
-- le choix d'outil par le modèle : il choisit le bon outil sur les quatorze consignes de l'essai. L'intervalle de confiance se déduit de ce nombre d'essais, qui reste un paramètre du carnet ; quatorze essais ne prouvent pas un taux parfait.
-
-Le temps de bout en bout est très supérieur au temps de l'outil : à cette échelle, c'est le modèle de langage qui domine le temps, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
-
-Prérequis annoncés par le carnet : les carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) — les moteurs sont réutilisés, pas réécrits — un moteur de chat compatible OpenAI avec appel d'outils (le carnet utilise le vLLM local du cluster, avec la variable `VLLM_API_KEY` dans `GenAI/.env`), aucun GPU, et `pip install mcp faster-whisper kokoro-onnx openai`.
-
-## Installation
-
-Les carnets utilisent l'environnement de la série Audio, et chacun rappelle dans son en-tête les paquets dont il a besoin.
-
-- **Clés** : `OPENAI_API_KEY` pour les carnets 1, 2 et 3 ; `VLLM_API_KEY` pour le carnet 5 quand le modèle de langage est servi par le vLLM local. Ces variables vivent dans `GenAI/.env`, qui n'est jamais committé ; [`.env.example`](../../.env.example) sert de modèle pour le constituer.
-- **Dépendances** : [`requirements.txt`](../../requirements.txt) pose la base, puis [`requirements-audio.txt`](../../requirements-audio.txt) ajoute le traitement audio, faster-whisper et `websockets`. Les moteurs de synthèse (`kokoro`, `chatterbox-tts`) et le framework pipecat s'installent séparément : les commandes exactes figurent dans l'en-tête de chaque carnet et sont rappelées dans « Approfondissements ».
-- **Matériel** : un GPU NVIDIA est annoncé pour les carnets 1 et 2 ; les carnets 3, 4 et 5 tournent sur un CPU.
-
-Pour préparer une machine complète — environnement Python, services Docker, endpoints — voir le module [00-GenAI-Environment](../../00-GenAI-Environment/README.md). Pour un inventaire à jour des carnets, consultez le [catalogue du dépôt](../../../../COURSE_CATALOG.generated.md).
-
-## Pour aller plus loin
-
-- [Audio-02-05-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface : la même logique que le carnet 5, appliquée au seul TTS.
-- [Audio-04-01-Educational-Audio-Content-Python](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) produit du contenu éducatif audio de façon automatisée.
-- La section « Recette : construire un podcast automatisé » du [README de la série](../README.md) assemble les briques de la série en un podcast complet.
-- Le carnet [03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) nomme sa propre suite : la session temps réel est à porter vers l'API générale `v1/realtime`, et la structure du code à adapter aux événements de cette API.
-
-## Ressources
-
-- [README de la série Audio](../README.md) — fil rouge, prérequis de la série, FAQ des pannes fréquentes.
-- [Guide de l'API OpenAI Realtime](https://platform.openai.com/docs/api-reference/realtime) — documentation de l'API vers laquelle le carnet 3 doit migrer.
-- [pipecat - framework d'agents vocaux temps réel](https://docs.pipecat.ai/)
-- [Kokoro ONNX - modèle et voix](https://github.com/thewh1teagle/kokoro-onnx)
+- [Pipecat](https://docs.pipecat.ai/) et [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) pour étudier la production des fragments.
+- [Audio avancé](../02-Advanced/README.md) pour explorer une interface commune à plusieurs voix.
+- [Applications audio](../04-Applications/README.md) et [parcours du podcast](../README.md) pour suivre une production complète.
