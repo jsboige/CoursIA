@@ -1,0 +1,369 @@
+- name: "Dynamics-07-Equilibres-par-Simulation C#"
+  family: "GameTheory/Dynamics"
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Rust.ipynb
+  measures:
+    - id: initialisation
+      description: "Cellule 2 : banniere d'initialisation identique (dilemme du prisonnier canonique charge)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(Environnement prêt : PD canonique)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(Environnement prêt : PD canonique)"
+          transform: "text"
+    - id: always_cooperate_proof
+      description: "Cellule 5 : action prouvee (inspection syntaxique) de la politique always cooperate"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "always_cooperate\\s+(C|D)\\s+[CD]"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "always_cooperate\\s*\\|\\s*(C|D)\\s*\\|\\s*[CD]"
+          transform: "text"
+    - id: always_cooperate_simulation
+      description: "Cellule 5 : action observee en simulation de la politique always cooperate"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "always_cooperate\\s+[CD]\\s+(C|D)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "always_cooperate\\s*\\|\\s*[CD]\\s*\\|\\s*(C|D)"
+          transform: "text"
+    - id: cooperative_alias_proof
+      description: "Cellule 5 : action prouvee (inspection syntaxique) de la politique cooperative alias"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "cooperative_alias\\s+(C|D)\\s+[CD]"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "cooperative_alias\\s*\\|\\s*(C|D)\\s*\\|\\s*[CD]"
+          transform: "text"
+    - id: cooperative_alias_simulation
+      description: "Cellule 5 : action observee en simulation de la politique cooperative alias"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "cooperative_alias\\s+[CD]\\s+(C|D)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "cooperative_alias\\s*\\|\\s*[CD]\\s*\\|\\s*(C|D)"
+          transform: "text"
+    - id: always_defect_proof
+      description: "Cellule 5 : action prouvee (inspection syntaxique) de la politique always defect"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "always_defect\\s+(C|D)\\s+[CD]"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "always_defect\\s*\\|\\s*(C|D)\\s*\\|\\s*[CD]"
+          transform: "text"
+    - id: always_defect_simulation
+      description: "Cellule 5 : action observee en simulation de la politique always defect"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "always_defect\\s+[CD]\\s+(C|D)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "always_defect\\s*\\|\\s*[CD]\\s*\\|\\s*(C|D)"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 8 : message du squelette de l'exercice 1 (verifier_equivalence_bornee), sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: profondeur_moyenne
+      description: "Cellule 10 : profondeur moyenne des rollouts de l'echantillon (Python 3.974, Rust 3.954) ; ecart tolere 0.1 (generateurs distincts : default_rng de NumPy cote Python, StdRng cote Rust, memes graines nominales)"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Profondeur moyenne observée : ([0-9.]+)"
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Profondeur moyenne observée : ([0-9.]+)"
+          transform: "float"
+    - id: grounding
+      description: "Cellule 10 : taux de rollouts termines par grounding avant la borne, en pourcentage (Python 100.000, Rust 99.900) ; ecart tolere 0.5 (generateurs distincts : default_rng de NumPy cote Python, StdRng cote Rust, memes graines nominales)"
+      tolerance: 0.5
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Terminaisons par grounding avant la borne : ([0-9.]+)%"
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Terminaisons par grounding avant la borne : ([0-9.]+)%"
+          transform: "float"
+    - id: cooperation
+      description: "Cellule 10 : taux de cooperation face au programme simule, en pourcentage (Python 78.700, Rust 79.100) ; ecart tolere 1 (generateurs distincts : default_rng de NumPy cote Python, StdRng cote Rust, memes graines nominales)"
+      tolerance: 1.0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Coopération face au programme simulé : ([0-9.]+)%"
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Coopération face au programme simulé : ([0-9.]+)%"
+          transform: "float"
+    - id: profondeur_max
+      description: "Cellule 10 : profondeur maximale atteinte sur l'echantillon, sous la borne 30 du moteur (Python 27, Rust 30) ; ecart tolere 10 (generateurs distincts : default_rng de NumPy cote Python, StdRng cote Rust, memes graines nominales)"
+      tolerance: 10
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Profondeur maximale observée : ([0-9]+)"
+          transform: "int"
+        rust:
+          cell: 10
+          pattern: "Profondeur maximale observée : ([0-9]+)"
+          transform: "int"
+    - id: profil_cooperation
+      description: "Cellule 13 : profil a deux joueurs de coopération inconditionnelle (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "coopération inconditionnelle\\s+(CC|DD)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "coopération inconditionnelle\\s*\\|\\s*(CC|DD)"
+          transform: "text"
+    - id: gain_cooperation
+      description: "Cellule 13 : gain du profil coopération inconditionnelle (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "coopération inconditionnelle\\s+(?:CC|DD)\\s+(-?\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "coopération inconditionnelle\\s*\\|\\s*(?:CC|DD)\\s*\\|\\s*(-?\\d+)"
+          transform: "int"
+    - id: profil_defection
+      description: "Cellule 13 : profil a deux joueurs de défection inconditionnelle (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "défection inconditionnelle\\s+(CC|DD)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "défection inconditionnelle\\s*\\|\\s*(CC|DD)"
+          transform: "text"
+    - id: gain_defection
+      description: "Cellule 13 : gain du profil défection inconditionnelle (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "défection inconditionnelle\\s+(?:CC|DD)\\s+(-?\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "défection inconditionnelle\\s*\\|\\s*(?:CC|DD)\\s*\\|\\s*(-?\\d+)"
+          transform: "int"
+    - id: profil_punition
+      description: "Cellule 13 : profil a deux joueurs de simulation \\+ punition (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "simulation \\+ punition\\s+(CC|DD)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "simulation \\+ punition\\s*\\|\\s*(CC|DD)"
+          transform: "text"
+    - id: gain_punition
+      description: "Cellule 13 : gain du profil simulation \\+ punition (deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "simulation \\+ punition\\s+(?:CC|DD)\\s+(-?\\d+)"
+          transform: "int"
+        rust:
+          cell: 13
+          pattern: "simulation \\+ punition\\s*\\|\\s*(?:CC|DD)\\s*\\|\\s*(-?\\d+)"
+          transform: "int"
+    - id: stabilite_0
+      description: "Cellule 13 : verdict d'equilibre (booleen) du profil coopération inconditionnelle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\s*0\\s+(False)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "coopération inconditionnelle[^\\n]*\\|\\s*(False)"
+          transform: "text"
+    - id: stabilite_1
+      description: "Cellule 13 : verdict d'equilibre (booleen) du profil défection inconditionnelle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\s*1\\s+(True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "défection inconditionnelle[^\\n]*\\|\\s*(True)"
+          transform: "text"
+    - id: stabilite_2
+      description: "Cellule 13 : verdict d'equilibre (booleen) du profil simulation \\+ punition"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\s*2\\s+(True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "simulation \\+ punition[^\\n]*\\|\\s*(True)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 16 : message du squelette de l'exercice 2 (gain_deviation_stochastique), sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: parametre_0
+      description: "Cellule 18 : parametre 1 du triplet de la distribution produit la plus proche de la cible (grille de 21 pas au cube, deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){0}np\\.float64\\(([\\d.]+)\\)"
+          transform: "float"
+        rust:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:[\\d.]+, ){0}([\\d.]+)"
+          transform: "float"
+    - id: parametre_1
+      description: "Cellule 18 : parametre 2 du triplet de la distribution produit la plus proche de la cible (grille de 21 pas au cube, deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){1}np\\.float64\\(([\\d.]+)\\)"
+          transform: "float"
+        rust:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:[\\d.]+, ){1}([\\d.]+)"
+          transform: "float"
+    - id: parametre_2
+      description: "Cellule 18 : parametre 3 du triplet de la distribution produit la plus proche de la cible (grille de 21 pas au cube, deterministe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){2}np\\.float64\\(([\\d.]+)\\)"
+          transform: "float"
+        rust:
+          cell: 18
+          pattern: "Meilleurs paramètres privés sur la grille : \\((?:[\\d.]+, ){2}([\\d.]+)"
+          transform: "float"
+    - id: distance_produit
+      description: "Cellule 18 : distance de variation totale entre la cible correlee et la meilleure distribution produit de la grille privee (deterministe, 0.49200 des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "meilleur produit sur la grille\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 18
+          pattern: "meilleur produit sur la grille\\s*\\|\\s*([\\d.]+)"
+          transform: "float"
+    - id: distance_partagee
+      description: "Cellule 18 : distance de variation totale entre la cible correlee et la distribution empirique de 20 000 tirages d'un alea partage (Python 0.00205, Rust 0.00245) ; ecart tolere 0.01 (generateurs distincts : default_rng de NumPy cote Python, StdRng cote Rust, memes graines nominales)"
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "aléa partagé \\(simulation\\)\\s*\\|?\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 18
+          pattern: "aléa partagé \\(simulation\\)\\s*\\|?\\s+([\\d.]+)"
+          transform: "float"
+    - id: exercice_3
+      description: "Cellule 22 : message du squelette de l'exercice 3 (dette_independance), sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
