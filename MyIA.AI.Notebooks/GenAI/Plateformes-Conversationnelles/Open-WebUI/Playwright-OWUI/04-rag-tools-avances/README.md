@@ -1,80 +1,45 @@
-# Module 04 - RAG, Outils MCP & Fonctionnalités avancées
+# Playwright 04 — Le modèle a-t-il lu le document joint ?
 
-> **Format** : deux artefacts. Le fichier TypeScript `04-rag-tools.spec.ts` (tests commentés) est le **moteur de test** ; le notebook `04-RAG-Tools-QA-OWUI.ipynb` (section ci-dessous) en est la **couche pédagogique**. Ouvrez le `.spec.ts` dans VS Code. Certains tests dépendent de la configuration de l'instance (KBs, outils MCP, canaux) — les tests non-applicables seront automatiquement skipped.
+[← 03 — Chat](../03-chat-streaming/README.md) · [↑ Playwright et Open WebUI](../README.md) · [05 — Comparer des instances →](../05-multi-tenant-ci/README.md)
 
-## Objectifs pédagogiques
+Joignez une base de connaissances et demandez quels sont les principaux algorithmes d'apprentissage supervisé. La réponse est longue et convaincante. Le modèle aurait-il pu la produire sans lire une seule page de la base ?
 
-À la fin de ce module, vous serez capable de :
+Après avoir appris à reconnaître une réponse dans le chat, vous allez suivre un parcours plus long. À chaque étape, une question différente se pose. Le menu est-il accessible ? La ressource a-t-elle été sélectionnée ? Quelle trace de son utilisation trouve-t-on dans le résultat ?
 
-- Tester l'intégration RAG (Retrieval-Augmented Génération) avec des knowledge bases
-- Interagir avec les outils MCP (Model Context Protocol) via Playwright
-- Tester la fonctionnalité Channels (canaux de discussion de groupe)
-- Écrire des tests plus complexes combinant navigation et interactions
-- Gérer les interactions conditionnelles (éléments optionnels)
+## Comment lire ce README — Découverte
 
-## Durée estimée
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par suivre le menu « + ». Pour interpréter un rapport incomplet, lisez [les cinq scénarios sautés](#cinq-scénarios-sautés). Pour éprouver la recherche documentaire, préparez une question dont la réponse dépend du texte.
 
-**3 heures**
+## Parcours principal — Licence
 
-## Contenu du module
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 04 | [Documents, outils et canaux](04-RAG-Tools-QA-OWUI.ipynb) | Lire un test conditionnel, reconnaître un sélecteur fragile et combiner une recherche par API avec une visite dans le navigateur. | Après le module 03 | [Mesurer la couverture](#cinq-scénarios-sautés) |
 
-### Partie théorique
+La génération augmentée par recherche, ou **RAG**, apporte au modèle des passages tirés de documents. Le [fichier de tests](04-rag-tools.spec.ts) ouvre le menu « + » et cherche l'option de rattachement d'une base. Un premier scénario vérifie la visibilité du sélecteur. Un autre clique sur une base dont le nom correspond au filtre, envoie la question et attend une réponse de plus de cinquante caractères.
 
-**RAG dans Open WebUI :**
-Le RAG (Retrieval-Augmented Génération) enrichit les réponses du LLM avec des documents.
-Dans OWUI (v0.8.8+), on "attache" une Knowledge Base (KB) au chat via le bouton `+`
-puis "Joindre une connaissance" :
+Ce seuil permet de rejeter une réponse très courte. Pour conclure que le système a retrouvé le bon passage, il faudrait encore rapprocher la réponse d'une source précise.
 
-```
-Clic sur le bouton "+" dans la barre de chat
-  → Menu avec "Joindre une connaissance"
-  → Clic → Liste des KBs disponibles
-  → Clic sur "Bibliographie IA"
-  → La KB est attachée au chat
-  → Les questions suivantes utilisent les documents de la KB
-```
+## Approfondissements — Licence avancée
 
-> **Note historique** : Avant v0.8.8, le raccourci `#` dans le chat input
-> déclenchait un popup de sélection de KB. Ce raccourci a été remplacé.
+### Cinq scénarios sautés
 
-**Outils MCP :**
-Le Model Context Protocol (MCP) permet d'étendre les capacités du LLM
-avec des outils externes (recherche web, exécution de code, etc.).
-Depuis v0.8.8+, les outils sont accessibles via un bouton icône (engrenages)
-dans la barre de chat, qui ouvre un menu avec : Outils, Recherche Web, Image, Code.
+Le carnet construit un exemple d'instance minimale. La cellule de bilan affiche **deux réussites et cinq sauts**. Un cas marqué `skipped` a laissé une partie du parcours sans vérification. Pour interpréter ce bilan, cherchez quelle condition a interrompu chaque scénario.
 
-**Channels :**
-Les canaux sont des espaces de discussion collaboratifs, similaires à Slack.
-Il n'y a pas de page `/channels` — les canaux sont accessibles via la sidebar
-ou par URL directe `/channels/{id}`.
+- **Outils.** Les tests du protocole MCP examinent le menu et le sélecteur. Le repère `nth(1)` dépend de l'ordre des boutons. Si un bouton apparaît devant lui, le test peut changer de cible.
+- **Recherche web.** Après activation de l'option, le contrôle porte sur une réponse de plus de vingt caractères. Une trace de l'appel au service donnerait une information supplémentaire.
+- **Canaux.** L'[API](../helpers/api.ts) fournit les canaux disponibles. Le navigateur ouvre ensuite un canal précis. Le dernier scénario y publie un message et vérifie qu'il devient visible.
 
-### Partie pratique
+## Installation — tous niveaux
 
-| Test | Description | Concepts |
-|------|-------------|----------|
-| RAG — menu "+" | Attacher une KB via "Joindre une connaissance" | Menus, sélecteurs |
-| RAG — chat avec KB | Poser une question avec KB attachée | Workflow multi-étapes |
-| MCP — menu outils | Vérifier la présence des outils (bouton engrenages) | Sélecteurs positionnels |
-| MCP — activer outils | Ouvrir le sélecteur d'outils | Dialogs, menus |
-| MCP — recherche web | Déclencher une recherche via outil | Toggles, tests fonctionnels |
-| Channels — naviguer | Accéder à un canal via API + URL directe | API + navigateur combinés |
-| Channels — poster | Envoyer un message dans un canal | TipTap dans un autre contexte |
+Prévoyez trois heures. Le carnet Python suffit pour travailler sur les sélecteurs et le comptage des outils. La sortie enregistrée utilise l'inventaire statique. Après [installation](../01-decouverte/README.md), lancez `npx playwright test 04-rag-tools-avances --list` depuis le dossier de la série pour obtenir la liste sans publier de message.
 
-## Couche pédagogique (notebook)
+**Réservez `npm run test:module4` à une instance de cours avec des canaux de test.** La suite peut y écrire et interroger des services externes. Relevez les fonctions effectivement configurées avant de comparer deux bilans.
 
-Le notebook [`04-RAG-Tools-QA-OWUI.ipynb`](04-RAG-Tools-QA-OWUI.ipynb) est la quatrième étape de la mission (voir le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb)). Il porte sur les fonctionnalités avancées d'Open WebUI : RAG avec des Knowledge Bases attachées au chat, outils MCP et Channels. Il explique les tests conditionnels (un test non applicable est sauté à l'exécution, sans échouer), l'évolution de l'interface entre versions, et le choix entre un sélecteur robuste et un sélecteur positionnel, avec l'astuce API + navigateur. Il lit `04-rag-tools.spec.ts`, en dresse l'inventaire (`npx playwright test --list`, sans exécution) et propose des exercices en Python : robustesse d'un sélecteur, relation test/concept, assertion de comptage d'outils. Sur une instance minimale, un rapport composé majoritairement de tests `skipped` y est présenté comme un résultat sain. Ses cellules tournent sans instance configurée — ni base de connaissances, ni outil MCP, ni canal requis — et leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 (appels de sous-processus à encodage explicite). Sa note de reproductibilité rappelle que la suite a été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
+## Pour aller plus loin — Recherche
 
-## Commandes
+Rédigez une fiche fictive qui attribue une date inhabituelle à un événement inventé. Posez la même question dans deux conversations neuves, avec et sans cette fiche. Comparez la date obtenue, le passage cité et la source annoncée. Quelle observation vous ferait réviser votre conclusion ?
 
-```bash
-npm run test:module4
-npx playwright test --grep "04" --headed
-```
+## Ressources — tous niveaux
 
-## Points clés à retenir
-
-- Les KBs s'attachent via le bouton `+` → "Joindre une connaissance" (v0.8.8+)
-- Les outils MCP sont optionnels — utilisez `test.skip()` si absents
-- Les canaux utilisent le même éditeur TipTap que le chat principal
-- Combiner API (pour obtenir les IDs) + navigateur (pour tester l'UI) = tests robustes en headless
-- Les sélecteurs positionnels (`nth(1)`) sont un dernier recours quand il n'y a pas d'aria-label stable
+[Parcours](../00-Parcours-QA-OWUI.ipynb) · [Sélecteurs partagés](../helpers/selectors.ts) · [Évolutions de l'interface](../WHATS-NEW-v0.11.md)
