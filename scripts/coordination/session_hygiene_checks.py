@@ -487,11 +487,8 @@ def scheduled_organ_findings(mesure: ScheduledOrganMesure) -> list[Check]:
 #
 # Mesure du 2026-11-14 : sur myia-po-2027:CoursIA, une seconde session de la
 # meme lane a pousse un commit sur la branche d'une PR pendant que la premiere
-# y travaillait. `check_lane_claim.py` traite deux sessions d'une meme lane
-# comme une reprise legitime (premisse « une lane = un agent actif », #14323)
-# : il ne peut pas voir ce cas. Ce verrou rend le second processus VISIBLE,
-# sur cette machine, au debut du cycle. Le mecanisme d'apparition des
-# doublons n'est pas etabli : l'organe ne suppose pas de cause, il mesure.
+# y travaillait (`check_lane_claim.py` ne peut pas voir ce cas, #14323). Ce
+# verrou rend le second processus VISIBLE, au debut du cycle.
 
 #: Ce que l'organe doit ecrire apres le verdict du module.
 RIEN = "RIEN"
@@ -500,6 +497,9 @@ REPRENDRE_RESIDUELLE = "REPRENDRE_RESIDUELLE"
 #: Reprise d'un verrou dont le porteur a RENDU LA MAIN (passation etablie,
 #: #33023) : meme geste que la session residuelle, meme ecriture, meme copie.
 REPRENDRE_PASSATION = "REPRENDRE_PASSATION"
+#: #33188 : le verrou d'une AUTRE session VIVANTE est une INFORMATION :
+#: AMBER, sauvegarde, remplacement, poursuite (jamais un refus d'ecrire).
+REPRENDRE_DOUBLE = "REPRENDRE_DOUBLE"
 
 
 @dataclass
@@ -595,21 +595,23 @@ def lane_lock_non_mesurable(lane: str) -> list[Check]:
     ]
 
 
-def lane_lock_reprise_refusee(lane: str, autre_pid: int, sess_autre: str,
-                              heures: float,
-                              nom: str = "session-residuelle") -> list[Check]:
-    """La copie de sauvegarde du verrou n'a pas pu etre ecrite : rien n'est touche."""
+def lane_lock_sauvegarde_impossible(lane: str, autre_pid: int, sess_autre: str,
+                                    heures: float,
+                                    nom: str = "session-residuelle") -> list[Check]:
+    """Sauvegarde impossible : rien n'est touche, ET la session CONTINUE.
+
+    #33188 : ce constat n'est pas un refus.
+    """
     return [
         Check(
-            nom,
-            AMBER,
-            f"reprise refusee : copie de sauvegarde impossible ; "
-            f"le verrou de la lane {lane} reste intact",
-            "retablir l'ecriture dans le dossier du verrou, puis "
-            "relancer la reprise explicite",
+            nom, AMBER,
+            f"sauvegarde impossible : le verrou de la lane {lane} reste intact ; "
+            f"la session continue (ce constat n'est pas un refus)",
+            "retablir l'ecriture dans le dossier du verrou ; ce constat ne "
+            "bloque aucune edition et ne supprime aucun cron",
             {"lane": lane, "autre_pid": autre_pid, "session": sess_autre,
              "silence_h": round(heures, 2), "reprise": False,
-             "sauvegarde": "echec", "verrou_intact": True},
+             "sauvegarde": "echec", "verrou_intact": True, "bloque": False},
         )
     ]
 
@@ -621,11 +623,11 @@ def lane_lock_findings(mesure: LaneLockMesure) -> tuple[list[Check], str]:
     propre entree, ou reprendre le verrou d'une session residuelle.
 
     Deux sessions d'une meme lane sont indiscernables pour le protocole de
-    claim (#14323), et c'est le doublon qui se supprime -- `CronList` puis
-    `CronDelete` DANS la session qui le porte (regle de flotte : une session
-    par lane). Robuste a un PID mort (reprise silencieuse du verrou) et, sous
-    Windows, a la reutilisation du numero (l'heure de creation ne suit pas le
-    numero). Les entrees des AUTRES lanes du depot sont preservees.
+    claim (#14323). Depuis #33188, un doublon VIVANT est un constat **AMBER** :
+    la session courante **sauvegarde** le verrou, le **remplace** et
+    **continue**. Un doute de role ne fait jamais supprimer un cron. Robuste
+    a un PID mort (reprise silencieuse) et, sous Windows, a la reutilisation
+    du numero. Les entrees des AUTRES lanes sont preservees.
     """
     lane = mesure.lane
     entree = mesure.entree
@@ -728,19 +730,25 @@ def lane_lock_findings(mesure: LaneLockMesure) -> tuple[list[Check], str]:
                          "silence_h": round(heures, 2)},
                     )
                 ], RIEN
+            # #33188 : le verrou d'une autre session est une INFORMATION :
+            # AMBER, sauvegarde, remplacement, poursuite. Un doute de role
+            # ne fait JAMAIS supprimer un cron.
             return [
                 Check(
-                    "session-double",
-                    RED,
+                    "session-double", AMBER,
                     f"le processus {autre}{nom_autre} (lane {lane}, demarre "
-                    f"{entree.get('debut') or '?'}) est VIVANT : une SECONDE session "
-                    f"tourne sous cette lane{marque}",
-                    "regle une session par lane : CronList puis CronDelete du cron du "
-                    "doublon DANS la session qui le porte ; cette session n'edite rien "
-                    "tant qu'il vit",
-                    {"lane": lane, "autre_pid": autre},
+                    f"{entree.get('debut') or '?'}) est VIVANT : une AUTRE session "
+                    f"est enregistree sous cette lane{marque} -- information, "
+                    f"pas un blocage",
+                    "la session courante sauvegarde le verrou (copie "
+                    ".bak-<stamp>), le remplace et continue ; le doublon se "
+                    "traite par coordination (CronList dans la session qui le "
+                    "porte) ; ce constat n'arrete aucune edition et ne "
+                    "supprime aucun cron",
+                    {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                     "prise": True, "bloque": False},
                 )
-            ], RIEN
+            ], REPRENDRE_DOUBLE
         # Le porteur est mort (PID reuse, ou nom d'image different) : le
         # verrou est repris silencieusement, comme avant.
         raison = ""

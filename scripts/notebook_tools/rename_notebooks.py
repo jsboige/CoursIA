@@ -443,7 +443,7 @@ class MoveError(RuntimeError):
 
 
 def _git_run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=repo, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 
 

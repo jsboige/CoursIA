@@ -50,7 +50,7 @@ import translate_csv as t3  # noqa: E402
 
 
 def _git(repo: Path, *args: str) -> str:
-    r = subprocess.run(["git"] + list(args), cwd=str(repo), capture_output=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + list(args), cwd=str(repo), capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise AssertionError("git %s -> %s" % (" ".join(args), r.stderr[:200]))
