@@ -127,7 +127,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # #26364 (tranche T7) : la COUCHE DE RÉSOLUTION des modèles de chat sort
-# dans un module PUR, son FRERRE `obsolete_chat_model_bind.py` (même
+# dans un module PUR, son FRÈRE `obsolete_chat_model_bind.py` (même
 # répertoire). Ce module ne parle à PERSONNE : ni réseau, ni disque, ni
 # horloge, ni journal -- il rend des DÉCISIONS sur des structures déjà
 # lues. L'organe garde la MESURE (la marche dans les cellules, les lectures
