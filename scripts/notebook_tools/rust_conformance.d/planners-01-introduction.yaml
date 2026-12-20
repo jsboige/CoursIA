@@ -23,6 +23,9 @@
   python: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-CSharp.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-Rust.ipynb
+  known_differences:
+    - "Portage Rust (nb_coder, spec #33156) : la section « Implementation unified planning » du jumeau Python n'a pas d'équivalent côté Rust sous ce titre ; le port n'utilise pas unified-planning, il implémente un BFS std (BTreeSet + VecDeque, sans crate)."
+    - "Portage Rust (nb_coder, spec #33156) : la section « 4.2 Implementation en Rust (std seul) » est propre au jumeau Rust ; elle remplace « Implementation unified planning » : le planificateur est un BFS std (BTreeSet + VecDeque, sans crate)."
   measures:
     - id: c10_text
       description: "Sortie de la cellule 10, texte identique au jumeau Python"
