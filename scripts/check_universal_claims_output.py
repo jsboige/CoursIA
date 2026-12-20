@@ -12,6 +12,11 @@ alors que la sortie commitee calcule « MiniSat le plus rapide » sur
 Pigeonhole (335.42ms contre 425.60ms a CaDiCaL) et « CaDiCaL le plus
 rapide » sur Latin Square (2.62ms contre 2.71ms a Glucose).
 
+Tranche 2 (calibrage #32488) : l'organe confronte aussi les quantificateurs
+de prose (« aucune erreur », « tous les tests passent », « le seul echec »)
+aux sorties voisines, et les contradictions markdown-contre-markdown (cas
+SL-01, cellules 59 et 60). Le controle reste ADVISORY.
+
 La PREUVE (extraction des affirmations, des preuves de sortie et de la
 confrontation) vit dans un module PUR et teste :
 `scripts/ci/universal_claims.py`. L'organe relit les memes noms depuis
@@ -34,7 +39,36 @@ from pathlib import Path
 _CI_DIR = str(Path(__file__).resolve().parent / "ci")
 if _CI_DIR not in sys.path:
     sys.path.insert(0, _CI_DIR)
-from universal_claims import WINDOW, check_notebook  # noqa: E402
+from universal_claims import (  # noqa: E402
+    KIND_MARKDOWN,
+    KIND_QUANTIFIER,
+    WINDOW,
+    check_notebook,
+)
+
+
+def _render_finding(finding: dict) -> str:
+    """Une ligne par constat, selon la classe definie par le module."""
+    kind = finding.get("kind", "winner")
+    if kind == KIND_QUANTIFIER:
+        return (
+            f"  CONTRADICTION quantificateur (cell {finding['cell_idx']}, "
+            f"sortie cell {finding['evidence_cell_idx']}) : "
+            f"{finding['quantifier']} ... {finding['outcome']} -- "
+            f"prose « {finding['declared']} », sortie « {finding['actual']} »"
+        )
+    if kind == KIND_MARKDOWN:
+        return (
+            f"  CONTRADICTION markdown (cell {finding['cell_idx']} vs cell "
+            f"{finding['other_cell_idx']}) : {finding['criterion']} -- "
+            f"table « {finding['entity']} : {finding['declared']} », "
+            f"prose « {finding['actual']} »"
+        )
+    return (
+        f"  CONTRADICTION (cell {finding['cell_idx']}) : {finding['instance']} -- "
+        f"table « {finding['declared']} », sortie « {finding['actual']} » "
+        f"({finding['source']})"
+    )
 
 
 def render(result: dict) -> str:
@@ -43,15 +77,17 @@ def render(result: dict) -> str:
         for err in result.get("errors", []):
             lines.append(f"  ERREUR: {err}")
         return "\n".join(lines)
+    lines.append(f"  affirmations parcourues : {result['claims_scanned']}")
     lines.append(
-        f"  affirmations de vainqueur parcourues : {result['claims_scanned']}"
+        "  quantificateurs de prose : "
+        f"{result.get('quantifier_claims_scanned', 0)}"
     )
-    for f in result.get("findings", []):
-        lines.append(
-            f"  CONTRADICTION (cell {f['cell_idx']}) : {f['instance']} -- "
-            f"table « {f['declared']} », sortie « {f['actual']} » "
-            f"({f['source']})"
-        )
+    lines.append(
+        "  lignes de comparaison markdown : "
+        f"{result.get('markdown_rows_scanned', 0)}"
+    )
+    for finding in result.get("findings", []):
+        lines.append(_render_finding(finding))
     return "\n".join(lines)
 
 
