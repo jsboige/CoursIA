@@ -1,135 +1,87 @@
-# 01-Foundation - Bases Vidéo & Compréhension
+# Vidéo · Que reste-t-il entre deux images ?
 
-[← Documentation Video](../README.md) | [↑ ..](../README.md) | [→ Video Advanced](../02-Advanced/)
+[↑ Vidéo](../README.md) · [Modèles avancés →](../02-Advanced/README.md)
 
-Ce module couvre les fondamentaux de la vidéo par IA : opérations vidéo, compréhension vidéo, et amélioration.
+À quel instant la formule $y=ax+b$ apparaît-elle dans un cours filmé ? Un modèle qui vient de regarder la vidéo la situe entre 2,5 et 3 secondes. Le programme qui a dessiné le cours donne une autre réponse. À la quatrième seconde seulement, il inscrit la formule à l’écran.
 
-**Dans le cadre du fil rouge pipeline vidéo pédagogique** : avant de générer des vidéos, il faut savoir les analyser et les manipuler. [01-1](Video-01-1-Video-Operations-Basics-Python.ipynb) donne les bases techniques (ffmpeg, moviepy). [01-2](Video-01-2-Comprehension-Video-API-Python.ipynb) et [01-3](Video-01-3-Comprehension-Video-Locale-Python.ipynb) couvrent la compréhension vidéo (décomposition en scènes, Q&A sur le contenu). [01-4](Video-01-4-Video-Enhancement-Python.ipynb) améliore la qualité visuelle. [01-5](Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) introduit la génération de mouvement à partir de texte.
+Ce petit désaccord fournit un excellent point de départ pour apprendre à travailler sur la vidéo. Vous allez fabriquer une scène dont vous connaissez chaque instant, choisir les images à montrer à un modèle et vérifier ce qu’il en dit. Puis vous changerez de rôle. Quand il faudra inventer une image manquante, quelles traces permettront encore de juger sa justesse ?
 
-## Comment lire ce README
+Une pratique des boucles et des tableaux en Python suffit pour commencer. Les sorties enregistrées permettent de suivre les expériences sans carte graphique ni compte de service.
 
-- Vous voulez **le socle technique** : [01-1](Video-01-1-Video-Operations-Basics-Python.ipynb) seul suffit pour découper, redimensionner, extraire l'audio et concaténer — les carnets suivants ingèrent tous ses sorties.
-- Vous voulez **extraire du sens d'une vidéo** : [01-2](Video-01-2-Comprehension-Video-API-Python.ipynb) (GPT-5, analyse libre structurée) puis [01-3](Video-01-3-Comprehension-Video-Locale-Python.ipynb) (Qwen-VL, extraction structurée : scènes, entités, transitions) — deux approches du même problème, à comparer.
-- Vous voulez **améliorer ou générer** : [01-4](Video-01-4-Video-Enhancement-Python.ipynb) (upscale spatial et interpolation temporelle) ou [01-5](Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) (texte → courte animation) ; le [bonus 01-1b](Video-01-1b-Video-Slideshow-Bonus-Python.ipynb) est un espace d'exercice facultatif, hors parcours.
+## Comment lire ce README — Découverte
 
-Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Vue d'overview
+- **Découverte** — Suivez le cercle blanc de 01, puis cherchez la formule dans le cours de 03.
+- **Licence** — Parcourez la table dans l’ordre. Le détour par 1b permet de fabriquer votre propre montage.
+- **Recherche** — Comparez les deux stratégies de sélection de 02, puis construisez une épreuve de localisation temporelle.
 
-| Statistique | Valeur |
-|-------------|--------|
-| Notebooks | 6 (dont 1 bonus optionnel) |
-| Kernel | Python 3 |
-| Durée estimée | ~4-6h (+ 15 min bonus optionnel) |
-| GPU requis | 0-12GB |
+## Parcours principal — Licence
 
-## Cinq opérations fondamentales
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Lire, couper et assembler](Video-01-1-Video-Operations-Basics-Python.ipynb) | Passer du numéro d’une image à son instant et repérer une coupe. | Initiation | [Cadence](#cadence) · [1b](#diaporama) |
+| 02 | [Interroger une vidéo par API](Video-01-2-Comprehension-Video-API-Python.ipynb) | Choisir les vues qui permettront de répondre à une question. | Licence | [Échantillonnage](#échantillonnage) |
+| 03 | [Analyser un cours en local](Video-01-3-Comprehension-Video-Locale-Python.ipynb) | Vérifier séparément la lecture d’un texte et sa localisation. | Licence | [Horodatage](#horodatage) |
+| 04 | [Restaurer une séquence](Video-01-4-Video-Enhancement-Python.ipynb) | Évaluer un agrandissement et reconnaître un défaut d’interpolation. | Licence avancée | [Reconstruction](#reconstruction) |
+| 05 | [Animer une description](Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) | Examiner ce qui persiste d’une image générée à la suivante. | Licence avancée | [Mouvement](#mouvement) |
 
-Ce module pose les fondamentaux du pipeline vidéo : opérations techniques (ffmpeg, moviepy), compréhension vidéo (GPT-5, Qwen-VL), amélioration de qualité (ESRGAN) et génération de mouvement (AnimateDiff). Plutôt qu'une mosaïque-bloc en tête de README, chaque opération est illustrée **dans le contexte narratif où elle sert** — une figure par concept, le paragraphe qui l'interprète adjacent. Doctrine **#5780** : pas de galerie générique, l'image **accompagne** la prose.
+## Approfondissements — Licence avancée
 
-### Manipulation technique (ffmpeg, moviepy)
+### Cadence
 
-Le notebook [Video-01-1-Video-Operations-Basics-Python](Video-01-1-Video-Operations-Basics-Python.ipynb) part d'une vidéo de test (5 secondes, 24 fps, 120 frames) et expose les primitives du traitement : découpage, changement de résolution, extraction audio, concatenation. C'est le socle sans lequel les notebooks de compréhension (01-2, 01-3) et d'amélioration (01-4) ne peuvent rien ingérer.
+Le cercle revient presque à son point de départ. Le film dure cinq secondes à 24 images par seconde. Pourquoi la dernière vignette indique-t-elle 4,96 s ? La première image commence à zéro. La dernière commence donc à $119/24$ secondes et occupe le dernier intervalle.
 
-<p align="center"><img src="assets/readme/vid1-ops.png" alt="Cinq frames extraites d'une vidéo de test colorée — Frame 1 (t=0.00s, vert, cercle blanc à droite), Frame 31 (t=1.25s, rouge, cercle en bas-centre), Frame 61 (t=2.50s, violet, cercle au centre-gauche), Frame 91 (t=3.75s, cyan, cercle en haut-centre), Frame 120 (t=4.96s, vert, cercle à droite)" width="600"/></p>
+![Le cercle blanc passe de la droite au bas de l’écran, puis à gauche et en haut avant de revenir à droite.](assets/readme/vid1-ops.png)
 
-*Figure extraite du notebook 01-1 (cellule 8, output 3). La grille présente 5 frames échantillonnées à intervalle régulier (t = 0.00s, 1.25s, 2.50s, 3.75s, 4.96s) sur une vidéo synthétique 5 secondes. Chaque frame change de couleur de fond (vert, rouge, violet, cyan, vert) et le cercle blanc se déplace à différentes positions — un terrain jouet volontairement contrasté pour valider visuellement que les opérations de découpage, sous-échantillonnage et concatenation préservent l'ordre temporel. La figure documente la capacité de moviepy à produire une mosaïque-frames à partir d'une source `.mp4`, pas le contenu sémantique de la vidéo.*
+Après découpage et assemblage de deux extraits, cherchez la frontière dans la différence moyenne entre images consécutives. Le pic se trouve entre les indices 47 et 48, à deux secondes. Avec huit vues réparties régulièrement, on saute de 40 à 54. En réservant deux places aux images qui encadrent le pic, on voit exactement ce qui change. Le carnet permet aussi de mesurer le coût de cette sélection en comparant lecture groupée et accès individuels sur un lecteur déjà ouvert.
 
-### Compréhension vidéo avec GPT-5
+### Diaporama
 
-Une fois la vidéo techniquement manipulable, on veut en extraire du sens. Le notebook [Video-01-2-Comprehension-Video-API-Python](Video-01-2-Comprehension-Video-API-Python.ipynb) soumet une vidéo pédagogique à GPT-5 et lui demande d'en produire une analyse structurée : identification des scènes, transcription des sous-titres, Q&A sur le contenu. C'est le pont entre manipulation bas-niveau et compréhension haut-niveau.
+Le [bonus 1b](Video-01-1b-Video-Slideshow-Bonus-Python.ipynb) demande de savoir dessiner du texte sur une image avec Pillow. L’exemple assemble cinq images en cinq secondes avec `imageio`. Pour vérifier votre montage, inscrivez un numéro sur chaque carte, relisez le fichier et relevez le premier instant où chaque numéro devient visible. Vous disposez alors d’un corrigé pour la suite.
 
-<p align="center"><img src="assets/readme/vid1-gpt5.png" alt="Cinq scènes vidéo analysées par GPT-5 — t=1.0s (orange, cercle orange + sous-titre 'Scene 1 — Intro'), t=3.0s (bleu, carré bleu + 'Scene 2 — Concept clé'), t=5.0s (vert, triangle vert + 'Scene 3 — Démonstration'), t=7.0s (rose, cercle rose + 'Scene 4 — Résultats'), t=9.0s (bleu nuit, 5 cercles jaunes + 'Scene 5 — Conclusion')" width="600"/></p>
+### Échantillonnage
 
-*Figure extraite du notebook 01-2 (cellule 8, output 2). La mosaïque présente les 5 scènes extraites d'une vidéo pédagogique — chaque scène a un fond de couleur distinct (orange, bleu, vert, rose, bleu nuit), un objet géométrique différent (cercle, carré, triangle, cercle, 5 cercles) et un sous-titre identifiant la phase pédagogique (Intro, Concept clé, Démonstration, Résultats, Conclusion). Cette structure répétitive scène-sous-titre est exactement ce que GPT-5 détecte pour produire une analyse temporelle segmentée. Limitation illustrative assumée : la figure documente la **structure** d'une vidéo analysable par GPT-5 (variation de couleur + sous-titres), pas le contenu textuel de l'analyse GPT-5 elle-même (voir cellules 9-18 du notebook pour la sortie JSON structurée du modèle).*
+![Du matin à la nuit, un disque, un carré, un triangle, un autre disque puis un groupe de points apparaissent sur des fonds distincts.](assets/readme/vid1-gpt5.png)
 
-### Analyse multimodale avec Qwen-VL
+Cette planche montre le milieu de chaque scène. La requête adressée à GPT-5 utilise, elle, huit vues uniformément espacées sur dix secondes. La réponse reconnaît un cycle jour-nuit. À quoi l’attribuer ? Les couleurs, les formes et les mots incrustés donnent tous des indices. Masquez les légendes puis répétez la question. Pour étudier l’effet du choix des images, gardez les légendes et remplacez seulement les vues uniformes par les images clés proposées en 02.
 
-GPT-5 est généraliste ; Qwen-VL est spécialisé multimodal. Le notebook [Video-01-3-Comprehension-Video-Locale-Python](Video-01-3-Comprehension-Video-Locale-Python.ipynb) pousse plus loin : annotation automatique des scènes, Q&A ciblé, détection des entités visuelles (texte, objets, transitions). Utile quand on a besoin d'une extraction structurée plutôt que d'une analyse libre.
+### Horodatage
 
-<p align="center"><img src="assets/readme/vid1-qwen-vl.png" alt="Cinq scènes vidéo d'un cours — Introduction (fond bleu nuit, point jaune), Chapitre 1 (fond brun, point jaune), Demo (fond vert forêt, point jaune), Résultats (fond olive, point jaune), Conclusion (fond violet, point jaune)" width="600"/></p>
+![Cinq écrans du cours local, de l’introduction à la conclusion. La formule est sur le troisième, le résultat chiffré sur le quatrième.](assets/readme/vid1-qwen-vl.png)
 
-*Figure extraite du notebook 01-3 (cellule 10, output 2). La vidéo source est un mini-cours découpé en 5 segments titrés (Introduction, Chapitre 1, Demo, Résultats, Conclusion), chacun sur un fond de couleur distinct et marqué par un point jaune central (la zone d'attention que Qwen-VL doit suivre). Les sous-titres incrustés en bas de chaque frame donnent le contexte sémantique que Qwen-VL doit corréler avec la perception visuelle. Limitation illustrative assumée : la figure montre la vidéo **à analyser**, pas la sortie Qwen-VL — le JSON produit par le modèle est dans les cellules 11-15 du notebook.*
+En 03, Qwen2.5-VL lit une autre vidéo. Le programme connaît le début de chaque écran et conserve ces instants pour la correction. Outre la formule annoncée trop tôt, le modèle place le résultat entre 8,5 et 9 secondes. Il est apparu à 6 secondes et la conclusion a déjà pris sa place à 8 secondes. Une réponse peut donc contenir la bonne information et conduire le spectateur au mauvais endroit. Pour comparer le service de 02 et le modèle local, il reste à leur présenter le même film avec les mêmes questions.
 
-### Amélioration qualité avec ESRGAN
+### Reconstruction
 
-Quand la vidéo source est basse résolution (LR), on peut l'upscaller (vers HR) avec Real-ESRGAN, un réseau convolutif entraîné sur des paires LR/HR. Le notebook [Video-01-4-Video-Enhancement-Python](Video-01-4-Video-Enhancement-Python.ipynb) couvre deux usages : l'**upscale spatial** (chaque frame gagne en résolution) et l'**interpolation temporelle** (de nouvelles frames sont insérées entre deux frames existantes pour fluidifier le mouvement).
+Le cercle rouge sert maintenant de référence. En bas, la réduction à 160 × 120 pixels a adouci les bords et les lignes du quadrillage. L’inscription dans l’image a été réduite avec le reste du dessin.
 
-<p align="center"><img src="assets/readme/vid1-esrgan.png" alt="Comparaison HR (Référence, ligne haute) vs LR (Input, ligne basse) sur 4 frames (Frame 0, 12, 24, 35) — HR320x240 plus détaillé que LR320x240, cercle rouge et points verts" width="600"/></p>
+![Référence de 320 × 240 pixels en haut et entrée dégradée en bas, aux mêmes instants.](assets/readme/vid1-esrgan.png)
 
-*Figure extraite du notebook 01-4 (cellule 8, output 3). La grille 2×4 juxtapose la version HR (Réference, ligne haute, HR320x240) et la version LR (Input, ligne basse, LR320x240) sur 4 frames échantillonnées (Frame 0, 12, 24, 35). Les frames HR portent un quadrillage blanc qui matérialise la grille de pixels upscale ; les frames LR sont plus pixelisées sur les bords du cercle rouge et des points verts. L'écart visuel entre les deux lignes illustre ce qu'ESRGAN apprend à reconstruire : textures fines, contours nets, séparation des objets superposés. Limitation illustrative assumée : la résolution HR reste 320×240 (l'upscale est de 1× ici à des fins pédagogiques — un upscale 4× est traité dans les cellules 12-18 du notebook avec un vrai modèle Real-ESRGAN chargé).*
+Real-ESRGAN agrandit ces images d’un facteur deux. En comparant chaque reconstruction à sa référence, le carnet obtient en moyenne 26,38 dB de rapport signal sur bruit de crête (PSNR) et 0,8593 de similarité structurelle (SSIM). Pour savoir ce que le réseau apporte, il faudrait mesurer aussi un redimensionnement classique sur les mêmes paires.
 
-<p align="center"><img src="assets/readme/vid1-esrgan2.png" alt="Interpolation linéaire entre Frame A et Frame B — Frame A (Frame 1/36, cercle rouge + points verts), Interp 1/2/3 (frames intermédiaires avec deux cercles superposés), Frame B (Frame 6/36, cercle rouge + points verts)" width="600"/></p>
+![Trois mélanges intermédiaires entre deux positions du disque rouge. Deux disques translucides coexistent au milieu.](assets/readme/vid1-esrgan2.png)
 
-*Figure extraite du notebook 01-4 (cellule 16, output 1). L'interpolation linéaire entre Frame A (Frame 1/36, début de la séquence) et Frame B (Frame 6/36, fin) produit 3 frames intermédiaires (Interp 1, 2, 3) où deux cercles rouges se superposent — l'un hérité de A, l'autre de B — montrant la transition continue des positions. C'est l'opération duale de l'upscale spatial : au lieu d'augmenter la résolution des pixels, on **augmente la fréquence temporelle** en synthétisant les frames manquantes. Limitation illustrative assumée : l'interpolation linéaire produit un fantôme visible (deux cercles semi-transparents superposés) ; un modèle d'interpolation par flux optique (RIFE, FILM) produit une fusion nette et est traité dans les cellules 17-22 du notebook.*
+Dans le temps, le mélange linéaire fait pâlir le premier disque pendant que le second apparaît. Où se trouverait le centre d’un disque unique à mi-chemin ? Cet écart entre mélange des couleurs et déplacement de l’objet motive les méthodes qui estiment le mouvement.
 
-### Génération de mouvement avec AnimateDiff
+### Mouvement
 
-Jusqu'ici on **analyse** ou **améliore** des vidéos existantes. AnimateDiff va plus loin : à partir d'un prompt textuel, il **génère** une vidéo courte (≈16 frames à 8 fps, soit 2 secondes) en injectant un module d'attention temporelle dans un UNet Stable Diffusion pré-entraîné. Le notebook [Video-01-5-Generation-Text-to-Video-Intro-Python](Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) montre comment combiner un prompt descriptif, un scheduler et un nombre de frames pour produire une animation cohérente.
+![Huit vues d’un lac de montagne animé par AnimateDiff. Les reflets et la luminosité varient autour d’une ligne de crête reconnaissable.](assets/readme/vid1-animatediff.png)
 
-<p align="center"><img src="assets/readme/vid1-animatediff.png" alt="Huit frames d'animation générée par AnimateDiff — 'A serene lake at sunset with mountains in the background' style painterly/pastel, Frames 1/3/5/7/9/11/13/16 sur 16 (échantillonnées via np.linspace), disposées sur 2 lignes × 4 colonnes" width="600"/></p>
+AnimateDiff ajoute un module temporel à un générateur d’images. La séquence obtenue compte seize images de 512 × 512 pixels. Suivez d’abord une crête, puis son reflet. Un changement convaincant dans l’eau serait gênant dans la montagne. Pour isoler l’effet d’un mot de la consigne, refaites la comparaison à graine aléatoire fixe. Les exemples enregistrés font varier les deux à la fois.
 
-*Figure extraite du notebook 01-5 (cellule 10, output 3). L'animation représente un lac au coucher de soleil avec des montagnes en arrière-plan, rendue dans un style painterly/pastel caractéristique des modèles Stable Diffusion + module AnimateDiff. Les 8 frames échantillonnées (Frame 1, 3, 5, 7, 9, 11, 13, 16 sur 16, via `np.linspace`) montrent une variation subtile de la lumière et de la position des reflets — le mouvement est continu mais lent, signature typique d'AnimateDiff sur 16 frames. Limitation illustrative assumée : la qualité visuelle varie entre frames (l'une des frames du milieu porte un artefact de flou) et la cohérence personnage-objets est limitée — AnimateDiff est adapté aux paysages et ambiances, pas aux scènes avec personnages articulés (limitation traitée dans les cellules 11-14 du notebook).*
+## Installation — tous niveaux
 
-## Notebooks
+Dans l’[environnement GenAI](../../00-GenAI-Environment/README.md), installez les [dépendances communes](../../requirements.txt) et les [outils vidéo](../../requirements-video.txt) dans le noyau Python choisi. Vérifiez que FFmpeg est accessible. Les manipulations de 01 et 1b se font sur processeur.
 
-Référence tabulaire (Durée, Service, VRAM) pour les carnets de ce niveau — le tableau complète le narratif sans le répéter, et ajoute le bonus optionnel 01-1b que les figures ne présentent pas :
+Pour 02, configurez `OPENAI_API_KEY` dans le fichier local `GenAI/.env` et vérifiez le service destinataire avant d’envoyer des images. Pour 03 à 05, consultez les cellules de configuration avant de télécharger les poids. La mémoire disponible, la quantification et les versions des bibliothèques conditionnent l’exécution sur GPU. Chaque expérience construit son propre exemple.
 
-| # | Notebook | Contenu | Service | VRAM | Ce qu'on y apprend |
-|---|----------|---------|---------|------ |--------------------|
-| 1 | [Video-01-1-Video-Operations-Basics-Python](Video-01-1-Video-Operations-Basics-Python.ipynb) | Opérations de base (FFmpeg, moviepy) | Local | 0 | Découper, redimensionner, extraire l'audio et concaténer une vidéo — les primitives que les autres carnets ingèrent |
-| 2 | [Video-01-2-Comprehension-Video-API-Python](Video-01-2-Comprehension-Video-API-Python.ipynb) | Compréhension vidéo | OpenAI API | 0 | Obtenir une analyse structurée d'une vidéo par GPT-5 : scènes, sous-titres, Q&A |
-| 3 | [Video-01-3-Comprehension-Video-Locale-Python](Video-01-3-Comprehension-Video-Locale-Python.ipynb) | Analyse vidéo multimodale | Qwen | Variable | Extraire des annotations structurées (entités, transitions) avec un VLM spécialisé, et comparer avec l'analyse libre |
-| 4 | [Video-01-4-Video-Enhancement-Python](Video-01-4-Video-Enhancement-Python.ipynb) | Amélioration qualité | Real-ESRGAN | ~4GB | Upscaler chaque frame et interpoler entre frames — deux opérations duales, avec leurs limites visibles |
-| 5 | [Video-01-5-Generation-Text-to-Video-Intro-Python](Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) | Introduction à l'animation | AnimateDiff | ~12GB | Générer une courte animation depuis un prompt textuel en injectant de l'attention temporelle |
+## Pour aller plus loin — Recherche
 
-> **Provenance des figures** : [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md) documente le notebook source, la cellule, l'output, le format, les dimensions et le poids de chaque PNG utilisé ci-dessus. Les 6 figures sont extraites des **outputs déjà committés** des notebooks (règle C.3 : aucune re-exécution) et respectent la borne EPIC #5654 (≤200 KB/fichier, ≤1200 px max-dim).
+Reprenez le diaporama. Faites apparaître une carte pendant une seconde, puis pendant une fraction de seconde. Décalez-la par rapport aux instants d’échantillonnage. Sur combien d’essais le modèle a-t-il seulement eu la possibilité de la voir ? Mesurez ensuite l’erreur d’horodatage sur les essais où elle était visible. Cette séparation entre couverture du film et précision des réponses donne un critère de choix pour l’[orchestration vidéo](../03-Orchestration/README.md).
 
-## Prérequis
+## Ressources — tous niveaux
 
-### API Keys
-```bash
-# Dans GenAI/.env
-OPENAI_API_KEY=sk-...
-```
-
-### Dépendances
-```bash
-pip install -r requirements.txt
-pip install -r requirements-video.txt
-```
-
-### Logiciels système
-- FFmpeg (pour le traitement vidéo)
-- FFmpeg-python (Python binding)
-
-## Progression recommandée
-
-1. **Video-01-1-Video-Operations-Basics-Python** - Bases du traitement vidéo
-2. **Video-01-2-Comprehension-Video-API-Python** - Intelligence vidéo
-3. **Video-01-3-Comprehension-Video-Locale-Python** - Analyse multimodale
-4. **Video-01-4-Video-Enhancement-Python** - Amélioration qualité
-5. **Video-01-5-Generation-Text-to-Video-Intro-Python** - Animation de base
-
-## Bonus optionnel — [01-1b, créer un slideshow vidéo](Video-01-1b-Video-Slideshow-Bonus-Python.ipynb)
-
-Ce carnet prolonge l'exercice de montage de 01-1 : il sert d'espace de travail pour assembler des frames dessinées avec PIL en vidéo avec `imageio`, puis présente des exemples guidés. Il est facultatif et ne constitue pas une étape du parcours principal : passez directement de 01-1 à 01-2 pour suivre le fil manipulation → compréhension → amélioration → génération.
-
-## Points clés
-
-- **Formats supportés** : MP4, AVI, MOV, MKV
-- **Résolutions** : 720p à 4K
-- **Qualité** : ESRGAN pour upscale, AnimateDiff pour animation
-- **Performance** : Traitement local CPU ou GPU selon les modèles
-
-## Approfondissements
-
-- **Manipulation → compréhension → amélioration → génération** : l'ordre recommandé ci-dessus est aussi l'ordre des dépendances — 01-2/01-3 consomment les vidéos produites par 01-1, et 01-4 s'applique aux sorties des précédents.
-- **Les successeurs de niveau** : les modèles génératifs de pointe (HunyuanVideo, LTX, Wan, SVD, CogVideoX) et l'étude de licence MiniMax H3 vivent dans [02-Advanced](../02-Advanced/README.md) ; ce niveau garde les fondamentaux et un seul générateur d'introduction (AnimateDiff).
-- **La provenance des figures** : [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md) documente, pour chaque PNG, le carnet, la cellule et l'output source — les figures sont extraites des outputs déjà committés (règle C.3, aucune ré-exécution).
-
-## Ressources
-
-- [Documentation Video principale](../README.md)
-- [Guide FFmpeg](Video-01-1-Video-Operations-Basics-Python.ipynb)
-- [ComfyUI pour Video](../03-Orchestration/)
+- [Provenance des illustrations](assets/readme/MANIFEST.md) et [parcours vidéo complet](../README.md).
+- [Filtres de FFmpeg](https://ffmpeg.org/ffmpeg-filters.html) pour reproduire une coupe et contrôler la cadence.
+- [Génération vidéo avancée](../02-Advanced/README.md) pour passer du paysage animé aux modèles conditionnés par une image ou un texte.
