@@ -1,78 +1,82 @@
-# 03-Foundry-Testing — Tests, Fuzzing et Vérification Formelle
+# Tester un contrat Solidity — de l’exemple à la propriété
 
-[← 02 — Solidity Avancé](../02-Solidity-Advanced/README.md) | [↑ SmartContracts](../README.md) | [04 — Privacy & Cryptography →](../04-Privacy-Cryptography/README.md)
+[← Solidity avancé](../02-Solidity-Advanced/README.md) · [↑ SmartContracts](../README.md) · [Confidentialité et cryptographie →](../04-Privacy-Cryptography/README.md)
 
-## Ouverture — ce que cette partie enseigne (Licence)
+La moyenne de 10 et 20 vaut 15. Le test passe. Une seconde expérience demande simplement que la moyenne reste comprise entre les deux nombres de départ. Sur le même code, cette question plus modeste suffit à faire échouer le calcul.
 
-Cette troisième sous-série introduit le **testing rigoureux** des smart contracts : la suite d'outils Foundry (`forge`, `cast`, `anvil`), le fuzz testing d'invariants, puis la vérification formelle avec Certora Prover et le langage CVL. C'est le passage du « code qui semble marcher » au « code dont on prouve les propriétés » — une **escalade de l'assurance** où chaque étape couvre une classe de bugs plus large que la précédente.
+Ce parcours apprend à lire un résultat de test en remontant à la question posée. Qui a choisi les entrées ? Quel état du contrat a-t-on préparé ? Quelles conditions un solveur a-t-il réellement vérifiées ? On passe d’un scénario écrit à la main à des essais générés par Foundry, puis à l’examen des obligations de preuve produites par le compilateur Solidity.
 
-```mermaid
-flowchart LR
-    U["<b>Tests unitaires</b><br/>SC-12 · Foundry<br/>cas isolés fixés"]
-    F["<b>Fuzz d'invariants</b><br/>SC-13 · forge --fuzz-runs<br/>familles d'entrées aléatoires"]
-    V["<b>Vérification formelle</b><br/>SC-14 · Certora / Halmos<br/>toutes les entrées (prouvé)"]
-    U -->|"couvre les bugs d'un cas"| F
-    F -->|"couvre une famille d'entrées"| V
-    V -->|"pont vers Lean"| LEAN["preuve formelle<br/>mathématique"]
-```
+Il faut savoir lire une fonction Solidity, un événement et un refus d’exécution. Les [fondements du langage](../01-Solidity-Foundation/README.md) et la pratique d’un terminal suffisent pour commencer. Les exemples de jetons et de coffres prolongent [Solidity avancé](../02-Solidity-Advanced/README.md).
 
-**Signature pédagogique.** Le code Solidity y est présenté comme chaînes de caractères. **SC-13 exécute `forge` pour de vrai** : il lance `forge test --fuzz-runs 512` sur un mini-projet et committe sa sortie (#3921), où la moyenne naïve `(a+b)/2` déborde (`panic: arithmetic underflow or overflow`) alors que la version safe passe. **SC-12 ne lance pas `forge test`** : sa cellule vérifie seulement la présence de `forge`, et ses lignes `[PASS]` sont une sortie d'exemple, honnêtement signalée comme illustration. Une installation locale de Foundry et Certora permet de reproduire les tests pour de vrai.
+## Comment lire ce README — Découverte
 
-**À qui elle s'adresse.** Un lecteur ayant terminé [02-Solidity-Advanced](../02-Solidity-Advanced/README.md) et qui veut savoir **comment garantir** les propriétés des contrats qu'il écrit. Les prérequis exacts sont en [Installation](#installation).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Gardez les sorties des carnets ouvertes pour confronter chaque conclusion à son expérience.
 
-Le décompte des carnets de cette sous-série est tenu par le [catalogue des cours](../../../../COURSE_CATALOG.generated.md), régénéré automatiquement.
+- **Vous découvrez** les méthodes de vérification en suivant les [carnets 12 à 14](#parcours-principal--licence).
+- **Vous creusez un palier** en revenant sur [le scénario, les essais et les diagnostics](#approfondissements--licence-avancée).
+- **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour de la conservation des soldes.
 
-## Comment lire ce README (Licence)
-
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
-
-- **Vous sécurisez vos contrats** : suivez la table du parcours principal, de haut en bas — l'escalade est cumulative.
-- **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-licence)) ; les compagnons lettrés vivent dans la partie précédente.
-- **Vous cherchez la recherche en cours** : SC-14 ouvre le pont vers la preuve formelle — voir [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
-
-## Parcours principal (Licence)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 12 | [SC-12-Foundry-Testing-Python](SC-12-Foundry-Testing-Python.ipynb) | Installation Foundry, structure de projet standard, tests en Solidity avec DSTest, **cheatcodes** (`vm.prank`, `vm.warp`, `vm.expectRevert`) pour simuler des scénarios, assertions avec logging | Licence | — |
-| 13 | [SC-13-Fuzz-Invariants-Python](SC-13-Fuzz-Invariants-Python.ipynb) | Fuzz testing : paramètres aléatoires, **invariants** (propriétés qui doivent tenir quelles que soient les entrées), filtrage par `vm.assume` — et la découverte réelle d'un contre-exemple d'overflow par le fuzzer | Licence | — |
-| 14 | [SC-14-Formal-Verification-Python](SC-14-Formal-Verification-Python.ipynb) | Vérification formelle : **Certora Prover** et le langage de spécification **CVL**, écriture de spécifications et de règles, vérification d'invariants mathématiques — le pont vers la preuve Lean | Recherche | — |
+| 12 | [Tests unitaires avec Foundry](SC-12-Foundry-Testing-Python.ipynb) | Préparer un état, choisir l’appelant et vérifier ce qui doit se produire au bloc suivant. | Licence | [L’horloge du test](#autour-de-12--faire-avancer-le-temps) |
+| 13 | [Entrées générées et invariants](SC-13-Fuzz-Invariants-Python.ipynb) | Formuler une propriété de la moyenne et interpréter un contre-exemple produit par Forge. | Licence | [La portée des essais](#autour-de-13--lire-un-échec) |
+| 14 | [Vérification formelle](SC-14-Formal-Verification-Python.ipynb) | Relier une assertion aux diagnostics de SMTChecker et lire une spécification en CVL. | Master | [Le contenu de la preuve](#autour-de-14--examiner-les-assertions) |
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+## Approfondissements — Licence avancée
 
-1. **Écrire** une suite de tests Foundry avec cheatcodes et assertions DSTest ;
-2. **Fuzzer** des invariants et lire un contre-exemple produit par le fuzzer ;
-3. **Spécifier** des règles CVL et distinguer test, fuzz et preuve — ce que chacun garantit et ne garantit pas.
+### Autour de 12 — Faire avancer le temps
 
-## Approfondissements (Licence)
+Un coffre doit rester fermé jusqu’à une date convenue. Comment tester cette règle sans attendre ? Dans un test Foundry, `vm.warp` déplace l’horloge, `vm.roll` change le numéro du bloc et `vm.prank` choisit l’identité de l’appelant pour l’appel suivant. On peut ainsi garder le même déposant et ne faire varier que le temps, puis garder la même date et changer de déposant.
 
-Cette partie **ne porte aucun approfondissement lettré** : l'escalade tests → fuzz → preuve est un parcours continu, sans variante qui se détacherait d'un numéro porteur. Rien n'est perdu ici — il n'y a rien à replier.
+Le détail important se trouve avant le déplacement de l’horloge. Le test conserve l’instant initial pour le comparer à l’instant obtenu. Si les deux valeurs sont lues après le déplacement, la comparaison perd son point de repère. Pour le coffre, essayez de préciser à quel instant exact un retrait doit cesser d’être refusé. `vm.expectRevert` permet d’exprimer le refus attendu.
 
-## Sous-séries (Licence)
+La sortie du carnet confirme la présence des outils, dont Forge 1.8.6. Les contrats et les lignes `[PASS]` illustrent la lecture d’une suite de tests. Le carnet ne lance pas cette suite. Les exercices sur les accès, les événements et les délais invitent à compléter les scénarios.
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [SmartContracts](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+### Autour de 13 — Lire un échec
 
-## Installation
+Pour deux entiers positifs ou nuls, la moyenne entière doit rester comprise entre le plus petit et le plus grand. Cette propriété fournit un critère de contrôle même quand personne n’a calculé à l’avance la réponse pour chaque paire. Le *fuzzing* consiste ici à laisser Forge choisir les valeurs de la paire et à appliquer ce critère à chaque essai.
 
-- **Prérequis d'entrée** : SC-1 à SC-4 (syntaxe Solidity) et SC-6 (erreurs et événements, pour `vm.expectRevert` et `emit`) ; un terminal/bash.
-- **Foundry installé** : `curl -L https://foundry.paradigm.xyz | bash && foundryup`. Les notebooks SC-12/13 invoquent `forge test` / `forge build` depuis des cellules Python d'orchestration (Python 3.10+).
-- **SC-14** : **Certora Prover** (compte Certora + accès cloud, commercial) ou l'alternative open-source **Halmos** (exécution symbolique) — sans ces outils, les règles CVL ne sont pas toutes vérifiables.
-- Aucun faucet, aucun ETH réel : les tests tournent en local via `anvil` ou en simulation.
+Le rapport du mini-projet contient deux réussites et un échec. Le cas fixé à 10 et 20 passe. Pour la formule `(a + b) / 2`, le rapport indique 19 essais et montre deux grands entiers dont la somme dépasse la capacité de `uint256`. La division arrive trop tard. La seconde formule calcule la moyenne en séparant les bits communs des bits différents. Elle satisfait le test sur les 512 essais enregistrés.
 
-## Pour aller plus loin — niveau Recherche
+Le contre-exemple suffit à réfuter la première version. Pour la seconde, la sortie délimite les cas examinés. Lisez aussi les hypothèses passées à `vm.assume` dans les exemples du carnet. Elles déterminent quelles entrées participent au test.
 
-**Formalisations Lean.** Cette partie ne consomme pas le lake `erc20_lean` (qui vit en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md)), mais SC-14 ouvre le même paradigme : **spécifier puis prouver**. [SymbolicAI/Lean](../../Lean/README.md) développe ce paradigme dans un cadre mathématique pur — CVL et Lean sont deux instances du même idéal de vérification. L'inventaire des modules de la série vit dans le README parent, il n'est pas recopié ici.
+Un invariant de transfert pose une question supplémentaire. La quantité totale de jetons reste-t-elle constante au fil d’une suite d’opérations ? L’exercice à compléter imprime zéro violation pour **zéro opération simulée**. Avant de commenter le verdict, vérifiez que le scénario a effectivement fait évoluer les soldes.
 
-**Le fil de recherche.** Ne plus demander « est-ce que ça marche sur mes exemples ? » mais **« quelles propriétés sont garanties quelles que soient les entrées ? »**. Sur une chaîne où le code est immuable et où une faille coûte des millions, prouver un invariant (qu'il résiste à toute entrée, même aléatoire, même adversariale) est précisément ce qui distingue un protocole déployable d'une démonstration de prototype — et cette exigence d'assurance est le pont vers les protocoles cryptographiques de la partie suivante.
+### Autour de 14 — Examiner les assertions
 
-## Ressources
+Le coffre `VaultSMT` tient à jour un total et un solde par déposant. Une annotation exprime l’idée que le total doit égaler la somme des soldes. Comparez cette phrase à l’assertion `totalDeposits >= 0`. Un total non signé peut rester positif alors même qu’un dépôt a été compté deux fois.
 
-- [SmartContracts — README de la série](../README.md) : le parcours global, les parties suivantes, l'inventaire Lean.
-- [02 — Solidity Avancé](../02-Solidity-Advanced/README.md) : ce que cette partie vient sécuriser.
-- [04 — Privacy & Cryptography](../04-Privacy-Cryptography/README.md) : la suite, où la rigueur formelle devient centrale.
-- [SymbolicAI/Lean](../../Lean/README.md) : le même paradigme de preuve, cadre mathématique pur.
-- **Foundry Book** (Foundry contributors) — `forge test`, `forge build`, fuzzing, cheatcodes : book.getfoundry.sh.
-- **Certora Documentation** (Certora Inc.) — Prover, langage CVL : docs.certora.com.
-- **Halmos** (a16z, 2023) — exécution symbolique open-source pour tests Foundry.
-- Wilkinson, M. (2022) — *Foundry: A Blazing Fast, Portable, and Modular Toolkit for Ethereum Application Development*.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Le carnet fait travailler SMTChecker avec Z3. Le compilateur annonce trois conditions prouvées pour ce coffre. Ce résultat porte sur les conditions générées. L’égalité entre le total et la somme de toutes les entrées du registre reste à établir. Pour le compteur en arithmétique `unchecked`, le diagnostic montre un cas où le compteur vaut zéro alors que l’assertion exige une valeur strictement positive.
+
+Les avertissements sur les références aux tables associatives précisent les limites du modèle. En lisant les sorties, distinguez une condition démontrée, une condition encore indécise et un contre-exemple explicite. Le carnet présente aussi des règles en CVL, le langage de spécification de Certora Prover. Il en donne le texte et les commandes, sans rapport de vérification associé.
+
+## Installation — tous niveaux
+
+Pour lire et modifier les exemples, ouvrez le premier carnet depuis ce répertoire avec Python 3.10 ou plus récent.
+
+```bash
+python -m pip install jupyterlab ipykernel
+jupyter lab SC-12-Foundry-Testing-Python.ipynb
+```
+
+Pour reproduire l’expérience de 13, installez [Foundry](https://getfoundry.sh/) et vérifiez que `forge` est accessible. La cellule cherche aussi `lib/forge-std/src/Test.sol` dans les projets locaux. Si cette dépendance manque, installez `forge-std` dans le [projet d’initiation](../mon-premier-projet/README.md). Le carnet prépare son exemple dans un répertoire temporaire et fixe la graine à `0x53432d3133`. Le premier lancement peut nécessiter le téléchargement du compilateur.
+
+Pour 14, il faut une version de `solc` capable de charger Z3. La sortie enregistrée utilise `solc` 0.8.28 et Z3 4.12 sous WSL. La cellule de préparation teste les outils disponibles et peut télécharger les dépendances manquantes sous WSL. L’essai des règles CVL sur le service distant demande un accès distinct. Les calculs locaux de Forge et de SMTChecker se font sans fonds ni compte sur un réseau public.
+
+## Pour aller plus loin — Recherche
+
+**Comment exprimer une somme sur un registre qui grandit ?** Un transfert ne modifie d’ordinaire que deux soldes. On peut chercher à prouver que leurs variations se compensent et que les autres soldes restent inchangés. Pour en déduire une conservation globale, il faut aussi préciser l’état initial, les créations et les destructions de jetons.
+
+Les [prolongements de l’ERC-20](../02-Solidity-Advanced/README.md) et le [parcours Lean](../../Lean/README.md) permettent d’étudier le rôle de ces hypothèses dans une preuve. Pour une autre approche, Halmos interprète symboliquement des tests Solidity. Un bon exercice consiste à énoncer la même propriété dans chaque cadre et à comparer les états accessibles dans les modèles retenus.
+
+## Ressources — tous niveaux
+
+- [Foundry Book](https://getfoundry.sh/forge/), pour les tests, les entrées générées et les invariants.
+- [SMTChecker](https://docs.soliditylang.org/en/latest/smtchecker.html), pour les moteurs de vérification et leurs diagnostics.
+- [Documentation de CVL](https://docs.certora.com/en/latest/docs/cvl/index.html), pour les règles et les invariants.
+- [Halmos](https://github.com/a16z/halmos), pour l’exécution symbolique des tests.
+
+
+[↑ SmartContracts](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
