@@ -263,6 +263,27 @@ défaut (`--cycles`, `--cycle-heures`), comparé strictement. Passer `claims_san
 récent est absent de la sortie et son grain retombe dans `worker` — sans fichier de claims, `claims_lus:
 false` et le compteur `sans_claims` disent cet angle mort.
 
+### Branchées dans le tirage (#29540, T4-b)
+
+Depuis T4-b, `tapis_simple.py tirer` rend le classement lui-même : le tirage porte un bloc
+`files_actions` (les cinq rôles, la table ci-dessus), imprimé dans le texte **avant** les grains — la tête
+bloquée a son action avant sa ligne de détail. Les claims sont lus **en groupe au moment du tirage** : une
+seule lecture des fils des numéros de la tête (grains, conteneurs, urne), en deux passes (issues seules,
+puis les PRs par la timeline des seules issues à claim), jamais issue par issue. Le seuil de lecture est 0 :
+tous les claims actifs, l'entrée exacte du classeur.
+
+Une lecture échouée **se dit** (`claims_lecture: "ILLISIBLE…"` dans le JSON, header du bloc dans le texte,
+avertissement stderr) : les fichiers `revue`, `adjoint` et `worker` restent rendus, `relance` et
+`en_service` sont absents — jamais un « sans claim » qui laisserait croire à une tête libre. `--sans-files`
+saute le bloc et la lecture (mesure du delta, diagnostic). Le CLI T4-a ci-dessus reste la voie manuelle :
+mêmes entrées, mêmes rôles.
+
+```bash
+python scripts/coordination/tapis_simple.py tirer            # texte, files d'actions incluses
+python scripts/coordination/tapis_simple.py tirer --json     # bloc "files_actions" dans le JSON
+python scripts/coordination/tapis_simple.py tirer --sans-files
+```
+
 ## Les items éteints — l'urne de clôture (#26973)
 
 Deux écarts ne sont pas des écarts : ce sont des **extinctions**. Un `GEL` se résorbe (l'item
