@@ -171,7 +171,7 @@ n'a pas eu le temps de répondre.
 
 L'acceptance **#14300** demande l'ajout d'un mode `--check-implicit` à
 `scripts/check_lane_claim.py` qui automatiserait les étapes 1-2. C'est un
-grain substantiel (~200-300 lignes, header docstring + nouvelle branche dans
+grain substantiel (header docstring + nouvelle branche dans
 le dispatch + tests fixtures) **non couvert** par cette PR partielle c.925.
 
 Une PR de suivi ouvrira le mode :
