@@ -1,80 +1,65 @@
-# Claudish — Proxy Multi-Provider pour Assistants de Code
+# Claudish — quel modèle répond à l'assistant de code ?
 
-[← Vibe-Coding](../README.md) | [↑ ..](../README.md)
+[← Vibe-Coding](../README.md) · [Claude Code en ligne de commande](../Claude-Code/notebooks/README.md) · [Guide du proxy](docs/Claudish-Proxy.md)
 
-**Claudish** est le proxy/routeur qui rend les assistants de vibe-coding — **Claude Code**, les bots autonomes (Hermes, NanoClaw), les clients **OpenAI** (notebooks, SDK) — **agnostiques du fournisseur de modèles**. Au lieu de parler en dur à `api.anthropic.com`, le client s'adresse à Claudish, qui traduit la requête vers le fournisseur choisi selon le coût, la capacité et le quota : **Anthropic natif**, **z.ai GLM**, **MiniMax**, **Qwen** (forfait et self-hosté), **DeepSeek** (paiement à l'usage), **Kimi**, **Mistral**, **OpenAI Codex**, et des modèles **self-hostés via vLLM**.
+Le client Python connaît six modèles. Le service interrogé dans le carnet en annonce cinq. Auquel a-t-on posé la question ? Dans cette exécution, aucun n'a produit de réponse. Le client a pu consulter le catalogue, puis il a interrompu la demande de génération faute de configuration d'accès.
 
-> **Sources** : [MadAppGang/claudish](https://github.com/MadAppGang/claudish) (upstream open-source) · [jsboige/claudish](https://github.com/jsboige/claudish) (fork opérationnel du cluster MyIA) · [claudish.com](https://claudish.com)
+Il y a là de quoi comprendre le rôle d'un proxy. Le programme qui prépare la question connaît un nom et un format de message. Claudish reçoit cette demande, résout le nom selon la configuration en vigueur, traduit le message pour le moteur retenu et présente le résultat sous la forme attendue par le client. Pour interpréter une réponse, il faut pouvoir retrouver les décisions prises en chemin.
 
-## Pourquoi une section Claudish ?
+Ce parcours s'adresse aux personnes qui relient un assistant de code à un service de modèles. Quelques notions de HTTP, la lecture d'un dictionnaire Python et la distinction entre une requête et sa réponse suffisent. Les exemples et les tests se consultent sans compte.
 
-Les assistants de code modernes parlent le **wire Anthropic** : ils adressent toujours `https://api.anthropic.com`. Quand on veut tirer parti d'autres fournisseurs — un modèle local illimité (GPU maison), un forfait de code économique (z.ai GLM), ou garder Anthropic pour le raisonnement lourd — on se heurte à un mur : le client ne sait parler qu'à Anthropic.
+## Comment lire ce README — Découverte
 
-| Sans Claudish | Avec Claudish |
-|---------------|---------------|
-| Client bridé à `api.anthropic.com` | Client pointe sur Claudish, qui route |
-| Pas d'accès aux modèles non-Anthropic | GLM, MiniMax, Qwen, DeepSeek accessibles sans toucher au code |
-| Coût = tarif Anthropic pour tout | Arbitrage coût/capacité **par rôle** (opus, sonnet, haiku, fable) |
-| Forfait épuisé = agent mort | Cascade de substituts, **toujours annoncée** |
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). On peut suivre la demande depuis le carnet, depuis le code du client ou depuis les règles de routage.
 
-Claudish est la **couche routage-provider** du vibe-coding MyIA. Elle complète les autres sections de `Vibe-Coding/` :
+- **Découvrir** — comparez le catalogue intégré au client et la liste renvoyée par le service.
+- **Approfondir** — retrouvez les blocs de texte qui composent une réponse, puis les fragments qui arrivent au fil de sa génération.
+- **Chercher** — concevez une comparaison où l'on sait quel moteur a réellement traité chaque question.
 
-| Section | Rôle |
-|---------|------|
-| [Claude-Code/](../Claude-Code/), [Roo-Code/](../Roo-Code/) | Les assistants (front-ends de codage) |
-| [Claw-Systems/](../Claw-Systems/) | Les bots autonomes (front-ends Telegram) |
-| Claudish/ (cette section) | **Le proxy qui route les assistants vers les fournisseurs** |
+## Parcours principal — Licence
 
-## Ce qu'il faut retenir en 5 points (état au 2026-10-21)
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Interroger Claudish depuis Python](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Distinguer une liste locale, une réponse de découverte et une génération autorisée. | Intégration de services | [Lire le client](#autour-de-01) · [Suivre le routage](#du-rôle-au-moteur) |
 
-1. **Un hub, des relais.** Le service central (le *hub*) tourne sur une machine du cluster ; plusieurs postes font tourner leur propre conteneur Claudish en **relais** (*sidecar*), les autres passent par la passerelle HTTPS. Si le hub tombe, le relais bascule en **mode autonome** et sert localement, puis revient au hub après des preuves de santé répétées. Le hub cesse ainsi d'être un point de panne unique.
-2. **Un rôle, une cascade.** Chaque rôle Claude Code (`opus`, `sonnet`, `haiku`, `fable`) a un modèle **nominal** et une **liste ordonnée de substituts**. Quand un forfait est épuisé, le rôle descend la liste ; chaque marche a son propre délai de remise à l'essai (`10 min → 30 min → 1 h → 4 h → 24 h`), et la dernière marche (paiement à l'usage) sert toujours.
-3. **Jamais de bascule silencieuse.** Chaque substitution est annoncée au client (bloc de texte sur `/v1/messages`, en-tête `x-claudish-failover-notice` sur `/v1/chat/completions`). Une notice décrit des **faits**, jamais des consignes.
-4. **Ne jamais bloquer l'agent.** Le proxy est dans une boucle agentique : un flux se termine *toujours* (`message_stop`), un flux muet est coupé après un délai, un refus de politique est réessayé puis étiqueté, une recherche web ratée devient du texte.
-5. **Mesurer avant de croire.** Le fork s'est doté d'instruments (captures, compteurs par machine et par session, outil MCP de lecture du trafic) parce que plusieurs « évidences » se sont révélées fausses à la mesure — voir les récits du [guide §7](docs/Claudish-Proxy.md#7-war-stories--leçons-du-fork-en-production).
+## Approfondissements — Licence avancée
 
-## Pipeline de production
+### Autour de 01
 
-```text
-Client (Claude Code / bot / client OpenAI)
-  → parle le wire Anthropic (/v1/messages) OU OpenAI (/v1/chat/completions)
-  → relais Claudish local (sidecar) → hub Claudish   [ou passerelle HTTPS models.myia.io → hub]
-    → authentifie (clé proxy, ou clé « scopée » limitée à une liste de modèles)
-    → résout le rôle → modèle nominal ou marche de cascade
-    → traduit vers le wire du fournisseur cible
-    → annonce toute substitution
-  → Fournisseur (Anthropic natif / GLM / MiniMax / Qwen / DeepSeek / vLLM / …)
-  → réponse retraduite vers le wire du client
+Ouvrez le [client Python](notebooks/helpers/claudish_client.py) à côté du carnet. Sa liste de noms connus est écrite dans le fichier. La fonction `list_models`, elle, demande au service son propre catalogue. Chacune peut évoluer indépendamment de l'autre. Avant de conclure qu'un modèle manque, comparez les noms et vérifiez à quel service et à quelle date correspond la réponse.
+
+Le carnet tente ensuite d'obtenir une explication en une phrase du format de messages utilisé par le client. La trace s'arrête avant la génération. Pour suivre la suite du traitement, les [tests du client](notebooks/helpers/test_claudish_client.py) fournissent les réponses d'un service simulé. La fonction `chat` parcourt les blocs de la réponse JSON et réunit les blocs textuels. Dans `stream_chat`, le client reçoit des événements successifs et livre le texte par fragments. Le moment où l'on peut commencer à lire et celui où l'on dispose de la réponse entière deviennent deux mesures distinctes.
+
+Les exercices prolongent la lecture. Conservez d'abord l'objet JSON complet pour repérer les informations perdues lors de l'extraction du texte. Posez ensuite la même question à plusieurs modèles, puis classez les erreurs HTTP. Les valeurs `None` affichées pour ce dernier exercice indiquent que la fonction reste à compléter.
+
+### Du rôle au moteur
+
+Supposons que l'on confie à un assistant une recherche de fichiers et à un autre la revue d'une modification délicate. On peut affecter un modèle à chaque rôle et garder le même format de requête dans les deux programmes. Dans le [guide de routage](docs/Claudish-Proxy.md), le profil actif associe un nom demandé à un modèle prévu et, selon les cas, à une liste ordonnée de remplaçants.
+
+Cette distinction compte quand un modèle devient indisponible. Le guide décrit une notification de substitution dans le texte pour l'interface `/v1/messages` et dans un en-tête pour `/v1/chat/completions`. Un programme qui n'enregistre que le texte final risque donc de perdre une partie de l'explication. Dans une comparaison de modèles, gardez la notification avec le résultat et classez à part les réponses dont l'origine reste incertaine.
+
+### Du poste de travail au service central
+
+Le guide décrit également des relais locaux qui transmettent les demandes à un service central. Selon la configuration, un relais peut prendre en charge le routage pendant une indisponibilité, puis revenir au service central après plusieurs contrôles de santé. Ce changement de trajet concerne l'acheminement de la demande. Le remplacement d'un modèle concerne son traitement. Une réponse arrivée à temps ne permet à elle seule de reconstituer ni l'un ni l'autre.
+
+## Installation — tous niveaux
+
+Ouvrez le carnet depuis [son répertoire](notebooks/) dans Jupyter avec Python 3 et `httpx`. Pour étudier le client hors ligne, installez aussi `pytest` et lancez depuis le répertoire de ce README les tests du client et du module de déclaration des besoins.
+
+```bash
+python -m pytest -q notebooks/helpers
 ```
 
-## Documentation
+Pour une génération réelle, utilisez une instance à laquelle vous avez accès. Le [gabarit de configuration](configs/claudish.env.secrets.example) recense les réglages et le [guide](docs/Claudish-Proxy.md) précise ceux que lit chaque client. Le client Python résout l'adresse du service au moment de l'appel. Vérifiez la configuration du processus qui exécute le carnet et gardez les valeurs d'accès hors du code, des journaux et des sorties partagées.
 
-| Document | Description |
-|----------|-------------|
-| [Claudish-Proxy.md](docs/Claudish-Proxy.md) | Le proxy en détail : wires, topologie hub/relais, cascade par rôle, connecter un agent ou un bot, avancées du fork, **récits de production et leçons transférables**, mesures de la flotte, variables d'environnement (**§8 : quel consommateur lit quelle variable**), dépannage |
-| [MCP-Capability-Negotiation.md](docs/MCP-Capability-Negotiation.md) | Proposition d'août 2026 : laisser l'agent négocier ses capacités à la condensation — et ce que le fork en a construit depuis (§0) |
-| [claudish.env.secrets.example](configs/claudish.env.secrets.example) | Gabarit de configuration (placeholders uniquement — remplir avec vos valeurs) |
-| [Vibe-01-claude-code-via-claudish-Python.ipynb](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
+## Pour aller plus loin — Recherche
 
-## Leçon fondatrice — le trick du nom Claude
+Pour comparer deux rôles sur une revue de code, conservez la même modification, les mêmes tests et les mêmes critères de réussite. Relevez séparément le temps avant le premier fragment, le temps total et le résultat des tests. Si une substitution survient, à quelle question répond la mesure ? Pour évaluer le service tel que le perçoit le développeur, elle compte. Pour comparer les moteurs eux-mêmes, elle change le groupe auquel rattacher la réponse.
 
-Le pattern réutilisable pour connecter n'importe quel bot au cluster : **lui faire envoyer un nom de modèle Claude** (ex. `claude-sonnet-4-6`). Claudish remappe ce nom vers le modèle budgété du rôle via le `modelMap` du profil actif. Une seule ligne de config côté bot, **aucun patch de wire**. Voir le détail et la leçon Hermes dans [docs/Claudish-Proxy.md §5](docs/Claudish-Proxy.md#5-connecter-un-bot--le-trick-du-nom-claude-leçon-hermes).
+La [note sur la négociation des capacités](docs/MCP-Capability-Negotiation.md) pose la question en sens inverse. Un assistant qui approche de sa limite de contexte peut-il indiquer ce dont il aura besoin pour continuer ? Le [module de déclaration](notebooks/helpers/claudish_needs.py) et [ses tests](notebooks/helpers/test_claudish_needs.py) permettent d'étudier le vocabulaire accepté et son activation. On peut valider une déclaration localement sans savoir si un service donné en tiendra compte.
 
-## Ce qui a changé depuis la refonte d'août 2026
+## Ressources — tous niveaux
 
-| Sujet | Août 2026 (#11555) | Octobre 2026 |
-|-------|--------------------|--------------|
-| Hub | po-2023, derrière la passerelle IIS | **po-2025** depuis la bascule du 2026-09-05 ; la passerelle pointe directement sur le hub |
-| Relais | un sidecar (ai-01) | un relais sur plusieurs postes, avec détection de boucle par identité de processus |
-| Rôles | 3 tiers (Opus / Sonnet / Haiku) | 4 rôles : **Fable** s'ajoute (servi par Astra, voie OpenAI Codex) ; **Haiku différencié par poste** — MiniMax M3.1-Flash en nominal, deux postes armés en permanence sur le modèle vLLM local par un armement limité à la machine (détail : [§3](docs/Claudish-Proxy.md#3-la-cascade-par-rôle--substitution-ordonnée-bascule-annoncée)) |
-| Cascade | marches ordonnées + délai par marche | + mur **par fournisseur** (pas par rôle), délégation d'une marche à un autre rôle, saut d'une marche qui ne peut pas prendre la requête, maintien d'une session sur sa marche (10 min) |
-| Version servie | le client choisissait la version Anthropic | le `modelMap` **épingle** la version sur la voie native |
-| Accès externes | une seule clé proxy | + **clés scopées** : liste blanche de modèles, plafond de requêtes simultanées, attribution par clé |
-| Garde-fous | — | refus étiqueté d'une clé non-Anthropic sur la voie native, plafond de tokens par session (alerte), refus de politique étiqueté |
-| Négociation de capacités | proposition (E0) | vocabulaire câblé côté fork, désactivé par défaut (voir [§0 du ledger](docs/MCP-Capability-Negotiation.md)) |
-
-Historique des refontes : juin 2026 (création de la section, #4453) · 2026-08-18 (état du fork opérationnel, #11555) · 2026-09-10 (réconciliation du guide avec le déploiement, #15418) · 2026-10-21 (cette mise à jour).
-
----
-
-*Section Claudish — mise à jour du 2026-10-21. Le proxy multi-provider du cluster MyIA : deux wires en entrée (Anthropic et OpenAI), un hub et des relais par poste, quatre rôles routés en cascade **annoncée**, et un principe directeur : ne jamais bloquer l'agent.*
+- [Claude Code](../Claude-Code/) et [Roo Code](../Roo-Code/) — retrouver les réglages du côté des assistants.
+- [Claw Systems](../Claw-Systems/) — examiner ce qui change quand le client poursuit une tâche de façon autonome.
+- [Projet Claudish](https://claudish.com), [code source](https://github.com/MadAppGang/claudish) et [version décrite dans le guide](https://github.com/jsboige/claudish) — vérifier quelles fonctions sont disponibles dans la version utilisée.
