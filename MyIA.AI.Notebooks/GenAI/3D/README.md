@@ -1,90 +1,134 @@
-# 3D - Neural Rendering : de NeRF aux gaussiennes splatting, puis à la génération de voxels
+# Rendu 3D — que sait-on d'une scène quand on sait en produire une image ?
 
-[← Documentation GenAI](../README.md) | [→ NeRF from scratch (3D-01)](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb)
+[← Parcours GenAI](../README.md) · [Première expérience](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) · [Installation](#installation--tous-niveaux)
 
-Le rendu 3D neuronal a ouvert une voie différente de la géométrie discrète classique (maillages, voxels, nuages de points) : **paramétrer la scène entière par un réseau de neurones continu**, entraîné uniquement depuis des images 2D calibrées. Cette série introduit le geste fondateur — NeRF (Mildenhall et al., ECCV 2020) — entièrement from scratch, puis mesure ses limitations structurelles, celles-là mêmes qui ont motivé le champ suivant (Mip-NeRF, Instant-NGP, 3D Gaussian Splatting).
+Une planète orangée, un anneau pâle qui passe devant elle et disparaît derrière le globe. Faites tourner la caméra de quelques degrés. Pour dessiner la nouvelle image, il faut décider quelle partie de l'anneau réapparaît. Pour retirer l'anneau, il faut encore savoir où il se trouve dans la représentation apprise. Et pour faire rebondir un projectile sur la planète, où placer la surface de contact ?
 
-Elle comble la lacune « 3D (nuages de points, NeRF, splatting) : confirmé absent » identifiée par l'audit [EPIC #18220](https://github.com/jsboige/CoursIA/issues/18220) pli 3, et porte le Pli 2 (NeRF, 3D-01 et 3D-02) puis le Pli 3 — R-gsplat (3D-03 à 3D-06) — de l'[Epic origami #18605](https://github.com/jsboige/CoursIA/issues/18605) (coord-based neural representations). Le Pli 4 (3D-07) retourne la question : après avoir appris à **rendre** une scène, comment en **générer** une — et pourquoi la factorisation hiérarchique des générateurs de voxels les prive, par construction, de l'information fine au moment où ils décident du grossier. Le Pli 5 (3D-08) referme la série sur le paradigme opposé : rendre la même scène **analytiquement** — spineurs et twisteurs de Penrose — et mesurer, à matériel constant, ce que le champ appris gagne en généralisation et ce qu'il perd partout où un masque dur coupe le gradient.
+La série reprend la même scène sous plusieurs formes. Un réseau apprend la lumière et la densité le long des rayons. Un nuage de gaussiennes donne prise sur les éléments de l'image. Une grille de voxels permet de demander quelles cellules de l'espace sont pleines. Le détour par les cartes de terrain donne à cette dernière question une portée concrète. Au-dessus d'une maison, l'altitude que l'on lit est-elle celle du toit ou celle du sol ?
 
-## Comment lire ce README
+Pour construire les modèles, il est utile de savoir multiplier des matrices, suivre une dérivée et lire un programme Python avec des tenseurs. Le parcours de terrain, accessible avec des tableaux NumPy, se lit indépendamment. Les sorties enregistrées permettent de comparer les expériences sans disposer de tous les moteurs de rendu.
 
-- Vous voulez **comprendre NeRF de l'intérieur** : [3D-01](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) (pipeline complet from scratch) puis [3D-02](Gen3D-02-NeRF-Critique-Python.ipynb) (les cinq limitations mesurées) — la paire est l'épine dorsale de la série, et les plis suivants en présupposent les acquis.
-- Vous voulez **voir la transition NeRF → splatting** : [3D-03](Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb) (concepts, jouable CPU) avant [3D-04](Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb) (moteur CUDA réel `gsplat`), puis [3D-05](Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb) pour les leviers d'entraînement — l'ordre 03 → 04 → 05 n'est pas interchangeable.
-- Vous voulez **générer plutôt que rendre** : [3D-07](Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb) (Pli 4, CPU seul) se lit après le Pli 2 ; [3D-08](Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) (Pli 5) reprend la scène jouet et se lit après le Pli 3. [3D-06](3D-06-Spark-Interactive-Demo.md) est une lecture guidée sans exécution, à tout moment.
-- Vous cherchez **les prérequis d'exécution** : le GPU n'est requis que pour le Pli 3 (3D-04/3D-05, kernel `gsplat310`) ; tout le reste est CPU, graines fixées — voir [Prérequis et exécution](#prérequis-et-exécution).
+## Comment lire ce README — Découverte
 
-Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les numéros repèrent les carnets. Le rang 06 est une lecture de code. Les renvois permettent de suivre une représentation d'une expérience à l'autre.
 
-## Fil rouge : construire, puis mettre à l'épreuve
+- **Découvrir** — suivez la planète de 01 à 03, puis cherchez dans 06 ce qui arrête réellement un projectile.
+- **Approfondir** — poursuivez le rendu par 04, 05 et 08, la génération de volumes par 07, 12 et 13, ou la cartographie par 09 à 11.
+- **Chercher** — comparez une image, une coupe et une mesure indépendante avant d'attribuer une géométrie au modèle.
 
-L'objectif fil rouge de la série est de **comprendre NeRF de l'intérieur** — chaque équation du papier (§3-§5) devient du code auditable ligne à ligne — puis de **mesurer pourquoi le champ l'a remplacé** : chaque limitation est démontrée par une expérience courte et déterministe, pas par une affirmation. Le Pli 3 referme la boucle en **construisant le remplaçant** — les gaussiennes splatting, entraînées sur le moteur CUDA réel — et en mesurant ses propres leviers d'entraînement.
+## Parcours principal — Licence
 
-## Acquis d'apprentissage
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Un champ de radiance à partir des images](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) | Former un pixel à partir des densités et des couleurs rencontrées sur un rayon. | Réseaux de neurones | [Coupes de densité](#autour-de-01) |
+| 02 | [Mettre NeRF à l'épreuve](Gen3D-02-NeRF-Critique-Python.ipynb) | Faire varier l'encodage, les poses, l'échelle et le nombre de points par rayon. | Expérimentation | [Le rôle de la scène](#autour-de-02) |
+| 03 | [Projeter des gaussiennes](Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb) | Passer d'un ellipsoïde à une ellipse et composer des couches dans l'ordre des profondeurs. | Géométrie | [Retirer l'anneau](#autour-de-03) |
+| 04 | [Entraîner un nuage avec gsplat](Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb) | Accorder les conventions des caméras et mesurer le rendu sous un angle inédit. | Calcul sur GPU | [Les nouvelles vues](#autour-de-04) |
+| 05 | [Régler l'entraînement](Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb) | Comparer un nuage fixe à un nuage qui se densifie. | Optimisation | [Le budget](#autour-de-05) |
+| 06 | [Lecture guidée d'une scène interactive](3D-06-Spark-Interactive-Demo.md) | Distinguer les primitives affichées de celles que consulte le moteur physique. | Développement 3D | [Les collisions](#autour-de-06) |
+| 07 | [Générer des voxels à plusieurs échelles](Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb) | Déterminer ce que les détails locaux peuvent apprendre aux niveaux grossiers. | Modèles génératifs | [Les décisions conjointes](#autour-de-07) |
+| 08 | [Rendu analytique et champ appris](Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | Calculer les intersections puis tenter de retrouver la pose de la caméra. | Calcul différentiable | [Les contours](#autour-de-08) |
+| 09 | [Du toit au terrain nu](Gen3D-09-Photogrammetrie-MNT-Python.ipynb) | Masquer des objets, interpoler les altitudes et contrôler l'erreur. | Cartographie | [Le terrain synthétique](#autour-de-09) |
+| 10 | [Relief et niveaux de détail](Gen3D-10-SIG-3D-Tiles-Python.ipynb) | Superposer les couches d'une carte et comparer des grilles d'affichage. | Géomatique | [Le profil](#autour-de-10) |
+| 11 | [Qualifier un modèle de terrain](Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb) | Examiner ce que les métadonnées permettent de dire de la précision. | Géomatique | [Les données requises](#autour-de-11) |
+| 12 | [Pertes et voxels rares](Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb) | Comprendre comment une petite perte peut accompagner une grille vide. | Apprentissage statistique | [La coque](#autour-de-12) |
+| 13 | [Une grille de 64³ cellules](Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb) | Séparer l'effet de la fonction de perte de celui du décodage. | Calcul sur GPU | [Le volume produit](#autour-de-13) |
 
-À l'issue de la série, l'apprenant sait :
+## Approfondissements — Licence avancée
 
-- **Écrire un pipeline NeRF complet** : encodage positionnel $\gamma$ (pont avec les Fourier features de [`3.4d`](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb)), MLP à sauts de connexion, échantillonnage stratifié le long des rayons, compositing alpha différentiable, quadrature de l'équation de rendu.
-- **Relier représentation continue et biais spectral** : pourquoi un MLP brut ne peut pas apprendre les hautes fréquences d'une scène, et ce que l'encodage positionnel change.
-- **Mesurer les limites d'une architecture** : temps d'entraînement par scène, effondrement sans Fourier features, sensibilité aux poses, échelle unique du rayon, coût de l'échantillonnage volumique.
-- **Situer les successeurs** : Mip-NeRF (frustum conique), Instant-NGP (tables de hachage), 3DGS (gaussiennes explicites) — et pourquoi chaque correctif change de représentation plutôt que de régler le MLP.
-- **Construire le splat** : covariance 3D projetée en ellipse 2D, tri par profondeur et alpha-blending correctement ordonné (3D-03), puis entraînement 3DGS complet sur le moteur CUDA réel `gsplat` — paramétrisation, conventions caméra, convergence mesurée (3D-04).
-- **Piloter l'entraînement par la mesure** : densification (clones/scissions), reset d'opacité, learning rates différenciés, plancher d'échelle — chaque levier comparé sur banc court, avec son échelle temporelle d'action (3D-05).
-- **Lire du code de production** : reconnaître tri côté GPU, conventions d'axes et pas de temps fixe dans une application navigateur réelle à base de splats (3D-06).
-- **Générer plutôt que rendre** : écrire un flow matching discret (source masquée, équations de chemin et de perte), le rendre **hiérarchique et joint** sur trois niveaux de voxels, et mesurer ce que la factorisation interdit — les niveaux grossiers y sont décidés sans information fine, et jamais révisés (3D-07).
-- **Rendre sans apprentissage** : écrire la scène comme forme analytique — chaîne projective de Penrose (point, matrice hermitienne, spineur de direction, relation d'incidence) vérifiée par résidus mesurés, pont SU(2)/SO(3) transporté sur les trois objets — puis confronter, à matériel constant, le rendu exact au champ de radiance appris : culling, plafond de généralisation, récupération de pose et ses masques durs sans gradient (3D-08).
-- **Lire un produit altimétrique** : distinguer MNS et MNT, masquer des objets sur une scène synthétique, interpoler avec ses hypothèses explicites, mesurer le biais et la RMSE sur des contrôles indépendants ; l'export GeoTIFF reste optionnel et exige un CRS réel (3D-09).
-- **Assembler une vue SIG** : superposer raster, image et emprises dans un repère commun, extraire un profil et comparer des grilles de niveaux de détail ; distinguer WMS/WMTS, terrain et 3D Tiles sans prétendre construire un service réseau (3D-10).
-- **Qualifier un produit altimétrique réel** : lire les métadonnées d'un MNT/MNS (CRS, verticale, résolution, NoData), distinguer MNS et MNT, et écrire un verdict qui sépare le géoréférencement horizontal démontré de la précision altimétrique non certifiée (3D-11).
+### Autour de 01
 
-## Notebooks
+Pour chaque pixel, le champ de radiance neuronal (*NeRF*) reçoit des positions échantillonnées sur le rayon issu de la caméra et une direction de vue. À chaque pas, la densité détermine combien de lumière du fond pourra encore nous parvenir. On additionne ainsi les contributions colorées du premier plan vers l'arrière-plan. Le réseau apprend à partir de vues dont les poses sont connues.
 
-| Notebook | Contenu | Outils | Ce qu'on y apprend |
-|----------|---------|--------|--------------------|
-| [Gen3D-01-NeRF-Depuis-Zero-Python](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) | Pipeline NeRF complet from scratch en PyTorch : scène jouet volumétrique analytique, entraînement, tranches de densité, évaluation MSE/PSNR sur la scène Blender Lego 100×100 du papier | PyTorch, matplotlib | Écrire un NeRF complet ligne à ligne : encodage positionnel, MLP à sauts, échantillonnage stratifié, compositing alpha différentiable |
-| [Gen3D-02-NeRF-Critique-Python](Gen3D-02-NeRF-Critique-Python.ipynb) | Les cinq limitations historiques de NeRF, chacune mesurée sur la scène jouet : paliers de qualité, ablation de l'encodage, bruit de pose, zoom multi-échelle, coût de l'échantillonnage | PyTorch, matplotlib | Mesurer les limites d'une architecture au lieu de les affirmer — dont l'effondrement sans Fourier features |
-| [Gen3D-03-Gaussian-Splats-Concepts-Python](Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb) | Gaussiennes splatting from scratch, implémentation maison en PyTorch CPU (sans gsplat ni CUDA) : projeter une covariance 3D en ellipse 2D, trier par profondeur, composer par alpha-blending — et pourquoi l'ordre de rendu n'est pas négociable | PyTorch (CPU), matplotlib | Projeter une covariance 3D en ellipse 2D et ordonner le rendu — comprendre le splat sans moteur, ni GPU |
-| [Gen3D-04-3DGS-From-Scratch-with-gsplat-Python](Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb) | Entraînement 3DGS complet sur le moteur CUDA réel `gsplat` : paramétrisation (positions, quaternions, échelles, opacités, couleurs SH), conversion caméra OpenGL vers OpenCV, parité et vitesse mesurées contre l'implémentation maison | gsplat, PyTorch CUDA | Entraîner le splat sur le moteur réel, et convertir proprement les conventions caméra entre les deux écosystèmes |
-| [Gen3D-05-3DGS-Optimization-Tradeoffs-Python](Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb) | Les leviers d'entraînement à la mesure sur banc comparatif : densification par clones et scissions, reset d'opacité, learning rates différenciés, plancher d'échelle — et ce que le banc court réfute des intuitions du papier | gsplat, PyTorch CUDA | Piloter un entraînement par la mesure : densification, reset d'opacité, learning rates, plancher d'échelle — avec l'échelle temporelle de chaque levier |
-| [3D-06-Spark-Interactive-Demo](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-06-Spark-Interactive-Demo.md) | Annexe : lecture annotée d'une application navigateur réelle à base de splats (`bmild/spark-physics`) — tri côté GPU, taxe permanente des conventions d'axes, image contre géométrie de collision, pas de temps fixe | lecture guidée (sans exécution) | Lire du code de production : reconnaître tri GPU, conventions d'axes et pas de temps fixe dans une vraie application |
-| [Gen3D-07-Flow-Matching-Voxel-Joint-Python](Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb) | Génération hiérarchique de voxels avec JoVox, from scratch sur CPU : flow matching discret, masquage hiérarchique (une cellule masquée emporte ses descendants), perte jointe par niveau, ordonnancement par la fraction cible kappa et remasquage. Mesure du cadre seul : **63,4 %** des décisions de niveau 0 disposent d'évidence fine voisine en joint, contre **0 %** en séquentiel — et aucun gain d'IoU à cette capacité (0,377 contre 0,413), dit tel quel | PyTorch (CPU), numpy, scipy, matplotlib | Écrire un flow matching discret hiérarchique, et mesurer ce que la factorisation interdit aux niveaux grossiers |
-| [Gen3D-12-Perte-Equilibree-Voxel-Python](Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb) | Pourquoi la cross-entropy standard produit une grille vide sur les cibles clairsemées (5–9 % de voxels occupés sur la grille 16³ ; 2,19 % pour le jouet JoVox 64³) : demonstration du piege, comparaison mesuree standard / ponderee / focale reelle — la ponderee sort du vide (IoU 0,148), la focale reelle reste vide au seuil 0,5 malgre sa perte minimale. Le mecanisme est celui qui fait s'effondrer le jouet JoVox 64³ mesure hors depot (IoU max 0,05) | PyTorch (CPU), numpy, matplotlib | Comprendre pourquoi un objectif desequilibre echoue, et corriger par la pondération de classe |
-| [Gen3D-13-Jouet-64-Voxels-GPU-Python](Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb) | Le jouet JoVox descendu à l'échelle 64³ (262 144 voxels, octree à quatre niveaux de tokens, 256 classes par octet) et exécuté sur GPU : la cross-entropy standard fait s'effondrer la grille (vide en grédon), la pondération de classe sort du vide, la focale rapproche le nombre de voxels de la référence en échantillonné. L'effondrement mesuré puis corrigé, à la capacité d'un perceptron — pas d'un transformer | PyTorch (CUDA), numpy | Reproduire le jouet 64³ sur GPU et mesurer, à capacité constante, l'effet de l'objectif (standard / pondéré / focal) sur l'effondrement de la grille |
-| [Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python](Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | Le paradigme opposé au champ appris : la chaîne projective de Penrose (point → matrice hermitienne → spineur de direction → relation d'incidence) vérifiée par résidus mesurés, le pont SU(2)/SO(3) transporté sur les trois objets, puis le duel à matériel constant rendu analytique contre champ de radiance — culling, plafond de généralisation, récupération de pose et ses masques durs qui n'ont pas de gradient | PyTorch (CPU), matplotlib | Rendre une scène sans apprentissage (spineurs et twisteurs de Penrose) et confronter le rendu exact au champ appris, à matériel constant |
-| [Gen3D-09-Photogrammetrie-MNT-Python](Gen3D-09-Photogrammetrie-MNT-Python.ipynb) | Scène synthétique pour différencier terrain nu et surface avec objets, tester masque/interpolation et mesurer l'erreur sur des contrôles indépendants ; export GeoTIFF optionnel avec avertissement CRS | NumPy, matplotlib, Rasterio optionnel | Lire les hypothèses d'un MNT, quantifier l'effet du traitement et séparer démonstration synthétique et précision réelle |
-| [3D-10-SIG-3D-Tiles-Python](Gen3D-10-SIG-3D-Tiles-Python.ipynb) | Couches raster, image et vecteur dans un repère local jouet, requête d'altitude, profil, niveaux de détail simulés et protocole de comparaison initial/stabilisé | NumPy, matplotlib, Pillow | Distinguer WMS/WMTS, terrain et 3D Tiles ; mesurer ce qu'un LOD réduit et ce qu'il ne peut pas créer |
-| [Gen3D-11-Qualifier-un-MNT-SIG-Python](Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb) | Qualification d'un MNT/MNS photogrammétrique réel (OpenDroneMap) : CRS, référence verticale, résolution, emprise, NoData et distribution des altitudes, avec un verdict honnête (précision non certifiée) avant l'export COG/LAS/GeoPackage | Rasterio, NumPy | Distinguer MNS et MNT sur un produit réel et séparer, dans le verdict, le géoréférencement horizontal démontré de la précision altimétrique non certifiée |
+Sur la planète synthétique, l'erreur quadratique moyenne de la vue de test passe de 0,07840 à 0,00764 en mille itérations. Le rapport signal sur bruit de crête (PSNR), qui augmente lorsque cette erreur diminue, passe de 11,06 à 21,17 dB. À quoi ressemble alors l'intérieur de la planète ?
 
-## Prérequis et exécution
+![La planète est compacte dans les coupes de référence et plus diffuse dans le champ appris. Les échelles de densité diffèrent.](assets/readme/densite.png)
 
-- **Prérequis conceptuel** : biais spectral et Fourier features ([`3.4d-Fourier-Features`](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb), Pli 1 de l'Epic #18605).
-- **Exécution** : PyTorch (CPU jouable pour la scène jouet ; GPU recommandé — ~2-3 min pour 3D-01, ~10-12 min pour 3D-02 sur RTX 3090). Les seeds sont fixés : les résultats sont reproductibles.
-- **Pli 3 (3D-04, 3D-05)** : GPU requis, kernel conda `gsplat310` (Python 3.10, torch 2.4.1+cu124, roue officielle gsplat +pt24cu124) ; moteur épinglé sur la version `v1.5.3` de `nerfstudio-project/gsplat` (SHA `937e29912570c372bed6747a5c9bf85fed877bae`, roue `gsplat-1.5.3+pt24cu124-cp310-cp310-win_amd64.whl`) ; 3D-03 est jouable CPU. À taille de nuage fixe, l'ordre flottant des atomiques CUDA varie légèrement les trajectoires entre exécutions — les conclusions citent les statistiques robustes (perte, moyennes), pas les extrema. 3D-06 est une lecture guidée, sans exécution.
-- **Pli 4 (3D-07)** : CPU seul, environ 70 s dont 51 s d'entraînement (mesuré sur le kernel `python3` de l'environnement `mcp-jupyter`, torch 2.14 CPU). Graines fixées : deux exécutions successives donnent exactement les mêmes chiffres.
-- **Pli 5 (3D-08)** : CPU seul, environ 276 s (mesuré sur le kernel `python3` de l'environnement `mcp-jupyter`). Graines fixées (`np.random.seed` et `torch.manual_seed`, re-posées avant chaque phase stochastique) : les chiffres sont reproductibles.
-- **Plis 6-7 (3D-09, 3D-10)** : CPU seul, données synthétiques déterministes ; NumPy et matplotlib. Rasterio est optionnel pour 3D-09. Ces carnets ne téléchargent ni données, ni tuiles, et ne requièrent aucune clé ou service distant. Les résultats ne valident pas une reconstruction photogrammétrique réelle ni un serveur 3D Tiles.
-- **Dataset** : `tiny_nerf_data.npz` (scène Blender « Lego » 100×100, © les auteurs de NeRF) téléchargé au premier lancement depuis la page projet UCSD des auteurs, mis en cache dans `data/` (hors dépôt).
+Lisez les barres de couleur avant de comparer les teintes. La scène de référence atteint une densité de 60. À droite, l'échelle s'arrête en dessous de 4. La silhouette se reconnaît déjà dans une distribution de matière très différente. Une deuxième expérience réserve une vue de la scène Lego pour vérifier ce que l'apprentissage restitue d'un assemblage plus détaillé.
 
-## Les plis de la série (Epic #18605)
+### Autour de 02
 
-- **Pli 1 — Fourier features** : [`3.4d-Fourier-Features-Biais-Spectral-Python`](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) (ML/DataScienceWithAgents) — le socle spectral commun.
-- **Pli 2 — NeRF from scratch** : 3D-01 (pipeline complet), 3D-02 (limitations mesurées).
-- **Pli 3 — R-gsplat** : la transition NeRF → 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023) avec `nerfstudio-project/gsplat` comme moteur CUDA — concepts et tri (3D-03), entraînement from scratch (3D-04), leviers d'optimisation (3D-05), annexe application réelle (3D-06).
-- **Pli 4 — génération voxel** : 3D-07, flow matching discret joint sur une hiérarchie 4³ → 8³ → 16³ (JoVox, Tang et al. 2026). Le carnet n'implémente que le cœur algorithmique et mesure une seule chose — l'information fine disponible au moment des décisions grossières — sans prétendre reproduire les gains de l'article. **Complément** : 3D-12 démontre pourquoi la cross-entropy standard échoue sur les cibles clairsemées (grille vide) et corrige par perte pondérée — le mécanisme qui fait s'effondrer le jouet 64³ mesuré hors dépôt. 3D-13 descend ce jouet à l'échelle 64³ sur GPU et mesure, à capacité constante (perceptron, non transformer), l'effet de l'objectif sur l'effondrement : la pondération de classe sort du vide en grédon, la focale rapproche la référence en échantillonné.
-- **Pli 5 — le paradigme opposé** : 3D-08 reprend la scène jouet pour la rendre **analytiquement** — spineurs et twisteurs de Penrose, intersection exacte à tout budget, culling mesuré — et confronte la forme écrite au champ de radiance appris des plis 2-3 sur le même banc (distillation `twistor-render-core`, issue [#26114](https://github.com/jsboige/CoursIA/issues/26114)) ; c'est la contre-épreuve exacte de 3D-04/3D-05 : entraîner la pose à travers un moteur de rendu, ici écrit plutôt qu'appris.
-- **Pli 6 — produits de terrain** : 3D-09 distingue surface (MNS) et terrain nu (MNT), avec masque et interpolation sur données synthétiques, contrôles indépendants et export GeoTIFF optionnel. Ce n'est pas une reconstruction depuis des photos.
-- **Pli 7 — diffusion SIG** : 3D-10 superpose des couches synthétiques, extrait un profil et mesure le compromis de grilles LOD. Il clarifie les rôles WMS/WMTS, terrain et 3D Tiles, sans déployer de service web.
+Les [caractéristiques de Fourier](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) fournissent au réseau plusieurs échelles de variation des coordonnées. Retirez-les et regardez le classement s'inverser d'une scène à l'autre. Sur la planète, au bout de mille itérations, le réseau sans cet encodage obtient 21,25 dB contre 19,30 avec dix bandes. Sur Lego, à trois mille itérations, les scores respectifs sont de 20,12 et 22,49 dB.
 
-## Approfondissements
+Le carnet fait aussi varier la pose estimée, le grossissement et le nombre de points par rayon. Sur le banc enregistré, passer de 8 à 256 échantillons fait passer le temps de rendu de 6 à 213,9 ms. Où placeriez-vous le dernier échantillon si vous disposiez d'un temps fixe par image ?
 
-- **Les plis sont des dépendances, pas un sommaire** : le Pli 2 (3D-01 → 3D-02) fonde le champ appris ; le Pli 3 (3D-03 → 3D-04 → 3D-05) le remplace par le splat ; les Plis 4 et 5 supposent l'un le Pli 2 (3D-07 reprend la scène jouet), l'autre le Pli 3 (3D-08 mesure la distillation `twistor-render-core`, issue [#26114](https://github.com/jsboige/CoursIA/issues/26114)) ; les Plis 6-7 sont des modules SIG autonomes sur scènes synthétiques, le second peut réutiliser les notions raster du premier.
-- **Chaque limitation est une expérience, pas une citation** : 3D-02, 3D-05 et 3D-07 réfutent au moins une intuition de leur papier respectif (paliers de qualité, leviers de densification, absence de gain d'IoU du cadre joint) — les chiffres sont dans les carnets, les conclusions sont robustes au bruit flottant des atomiques CUDA.
-- **Les sources** : chaque article cité dans [Références](#références) est archivé dans le gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA` (NeRF, 3DGS et JoVox inclus) ; les PDF se lisent avant d'attribuer un résultat à un papier ([bibliography-hygiene](../../../.claude/rules/bibliography-hygiene.md)).
+### Autour de 03
 
-## Références
+Partons maintenant des objets. Chaque gaussienne possède une position, une étendue et une orientation. Sa projection couvre une ellipse sur l'écran. Dans la zone où deux ellipses se recouvrent, celle qui est devant atténue la contribution de l'autre. Intervertir leur ordre modifie donc la couleur visible.
 
-- Mildenhall, Srinivasan, Tancik, Barron, Ramamoorthi, Ng — *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*, ECCV 2020 ([arXiv:2003.08934](https://arxiv.org/abs/2003.08934)) — PDF archivé dans le gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA`.
-- Tancik et al. — *Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains*, NeurIPS 2020 ([arXiv:2006.10739](https://arxiv.org/abs/2006.10739)).
-- Barron et al. — *Mip-NeRF*, ICCV 2021 ([arXiv:2103.13415](https://arxiv.org/abs/2103.13415)).
-- Müller et al. — *Instant-NGP*, SIGGRAPH 2022.
-- Kerbl, Kopanas, Leimkühler, Drettakis — *3D Gaussian Splatting for Real-Time Radiance Field Rendering*, SIGGRAPH 2023 ([arXiv:2308.04079](https://arxiv.org/abs/2308.04079)) — PDF archivé dans le gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA`.
-- Tang, Chen, Wonka — *JoVox: Joint Hierarchical Flow Matching for Lightweight Voxel Generation*, 2026 ([arXiv:2611.10690](https://arxiv.org/abs/2611.10690)) — PDF archivé dans le gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA\ComputerGraphics\`. Le carnet 3D-07 implémente les équations 1, 3, 5, 8 et 9 de cet article.
+![La planète garde son centre orangé après retrait de 238 gaussiennes. Quelques traces de l'anneau restent visibles.](assets/readme/anneau.png)
+
+Dans le nuage optimisé, une sélection spatiale suffit à retirer l'essentiel de l'anneau sans réentraîner le modèle. Examinez les traces laissées autour du globe. La frontière entre les éléments d'une scène reste à choisir, même quand les primitives sont accessibles individuellement.
+
+### Autour de 04
+
+Un premier rendu noir donne une bonne raison de vérifier le changement de repère entre les conventions de caméra OpenGL et OpenCV. Une fois les repères accordés, le carnet compare sur 600 gaussiennes le calcul écrit à la main et le moteur `gsplat`. Les temps relevés sur ce banc sont de 48,5 et 0,81 ms. Le prototype sur processeur du rang 03 avait son propre coût. Il faut préciser l'implémentation et le matériel pour interpréter le gain.
+
+Revenez ensuite à la caméra. Les vues d'entraînement obtiennent entre 28,38 et 29,82 dB. Les deux vues inédites tombent à 16,62 et 18,12 dB. Une rotation suffit à révéler ce que dissimulait une image familière.
+
+### Autour de 05
+
+Où faut-il ajouter des gaussiennes ? Dupliquer une primitive ou la scinder donne au modèle davantage de liberté dans les régions difficiles. Sur le court entraînement du carnet, le nuage qui finit à 1 145 primitives obtient une perte de 0,0111. Le nuage fixe de 1 200 atteint 0,0087. Avant d'en tirer une règle, alignez les effectifs finaux et prolongez l'entraînement. Le carnet réinitialise également les logits d'opacité à −1,5, ce qui ramène l'opacité autour de 0,18. Comparez le moment où ce réglage agit à celui où les vitesses d'apprentissage et la taille minimale des primitives influent sur le résultat.
+
+### Autour de 06
+
+Dans l'application étudiée par le [guide Spark](3D-06-Spark-Interactive-Demo.md), les gaussiennes dessinent le décor. Un maillage invisible fournit les triangles de collision. Suivez un projectile entre deux images. La simulation avance à pas fixe, tandis que le rendu trie les éléments selon la vue courante. On peut ainsi expliquer pourquoi une retouche du décor visible laisse parfois intact l'obstacle rencontré par le joueur.
+
+### Autour de 07
+
+Pour fabriquer une forme nouvelle, le carnet dispose des cellules sur des grilles de 4³, 8³ puis 16³ voxels. Dans une génération strictement séquentielle, le niveau grossier se décide avant que les détails existent. Le *flow matching* discret conjoint laisse certains détails se préciser alors que des décisions grossières restent ouvertes.
+
+Dans la trace, 63,4 % de ces décisions disposent alors d'indices fins dans leur voisinage, contre aucune dans le parcours séquentiel. Les formes sont-elles plus fidèles pour autant ? L'intersection divisée par l'union des volumes occupés (IoU) vaut 0,377 pour le meilleur appariement conjoint et 0,413 pour le séquentiel. Le petit générateur a accès à davantage d'information. Il reste à comprendre comment la lui faire exploiter. Les rangs 12 et 13 isolent une difficulté particulière, la rareté des cellules pleines.
+
+### Autour de 08
+
+Si la géométrie est connue, on peut écrire les intersections à calculer. Le carnet relie points, directions et rayons par une représentation projective à l'aide de spineurs et de twisteurs. Il vérifie les relations d'incidence numériquement, puis confronte le résultat à une référence discrétisée. Écarter à l'avance des intersections candidates semble économique. Dans cette implémentation, le calcul sur des tableaux denses reste en place, le rendu ralentit et 15 pixels sur 6 400 diffèrent au seuil retenu.
+
+Inversons le problème. Partant d'une image, peut-on retrouver la position de la caméra en descendant le gradient de l'erreur ? Avec une frontière qui tranche entre le dedans et le dehors, le déplacement d'un contour se transmet mal au gradient. La position estimée s'éloigne de la cible. Quand le carnet lisse la densité et régénère aussi l'image de référence avec cette densité, l'erreur de position passe de 0,5244 à 0,1136. Gardez à l'esprit que l'observation a changé avec le moteur.
+
+### Autour de 09
+
+Un modèle numérique de surface (MNS) porte les toits et la végétation. Un modèle numérique de terrain (MNT) cherche l'altitude du sol. Le carnet construit les deux sur une scène synthétique où l'on connaît les objets à masquer. Il comble les trous par interpolation, puis compare les hauteurs estimées à des hauteurs connues. L'erreur quadratique moyenne sous racine atteint 0,355 m sur 40 contrôles hors objets. Que sait-on alors de l'erreur sous un toit, là où le terrain est justement caché ?
+
+### Autour de 10
+
+Le système d'information géographique (SIG) superpose une grille d'altitudes, une image et des emprises vectorielles dans un repère commun. Extrayez un profil avant de réduire le niveau de détail. En prenant un sommet sur seize dans chaque direction, la grille passe de 14 400 à 64 sommets. Quel accident du relief pourrait rester entre deux sommets ?
+
+La distinction entre une image de carte à la demande (WMS), des tuiles d'images (WMTS) et des données spatiales organisées en 3D Tiles prend ici son sens. Les essais portent sur des grilles locales. Pour mesurer la latence d'un service, il faudrait encore interroger ce service.
+
+### Autour de 11
+
+Avant d'attribuer une altitude à une parcelle réelle, il faut retrouver l'emprise du raster, son système de coordonnées, sa référence verticale, sa résolution et ses valeurs manquantes. La sortie enregistrée signale l'absence des fichiers de terrain et de surface. On peut suivre la procédure de qualification, mais aucun verdict sur la précision d'un site réel ne découle de cet essai. Même un repère horizontal identifié laisserait à vérifier les altitudes sur des points de contrôle.
+
+### Autour de 12
+
+Sur une grille de 16³ cellules, une coque mince laisse presque tout l'espace vide. Le carnet ajoute du bruit au signal. Pour la première forme, 283 voxels de la coque valent 1 et 189 autres valent 0,3. La somme atteint 339,7, d'où le 339 affiché après conversion en entier. Une fois la cible définie par le seuil de 0,5, seules les 283 voxels de la coque restent occupées.
+
+![Coupe de la coque de référence et cartes de probabilité obtenues avec les pertes standard, pondérée et focale.](assets/readme/voxels.png)
+
+Les plages orangées montrent les probabilités avant seuillage. Les nombres dans les titres portent sur le volume entier. Au seuil de 0,5, la perte standard et la perte focale donnent une grille vide. Une pondération plus forte des cellules pleines en fait apparaître 914, avec une IoU de 0,148 sur cette forme d'entraînement. On peut donc sortir du vide tout en manquant une bonne partie de la géométrie.
+
+### Autour de 13
+
+À l'échelle 64³, un octet suffit pour décrire lesquelles des huit cellules filles sont occupées. Le carnet garde le même perceptron et fait varier la perte puis la manière de choisir ces octets. En prenant systématiquement la classe la plus probable, la perte standard donne encore un volume vide. Avec la pondération, on obtient en moyenne 9 249 voxels occupés et une IoU de 0,0124. Pour chaque volume produit, le carnet retient la meilleure correspondance parmi les 144 formes d'entraînement avant de faire la moyenne des scores. Ces formes comptent en moyenne 2 205 voxels occupés. Avec la perte focale et un tirage selon les probabilités, on en obtient 1 352. S'approcher du bon volume ne dit toujours pas où se trouve la matière.
+
+## Installation — tous niveaux
+
+- **Champs et volumes.** Prévoyez Jupyter, NumPy, Matplotlib et PyTorch. Les rangs 01 et 02 peuvent utiliser CUDA et récupèrent au premier usage le jeu `tiny_nerf_data.npz` pour la scène Lego. Le prototype 03, le générateur 07, le rendu 08 et l'étude 12 se lisent sur processeur. Prévoyez aussi SciPy pour 07 et 13.
+- **Rendu accéléré.** Les rangs 04 et 05 utilisent le noyau `gsplat310` avec CUDA. Les sorties de référence indiquent Python 3.10, PyTorch 2.4.1 avec CUDA 12.4 et `gsplat` 1.5.3. Les réductions parallèles peuvent modifier légèrement les trajectoires. Le rang 06 est un document à lire.
+- **Cartographie.** Les rangs 09 et 10 fabriquent leurs données localement. Prévoyez Pillow pour les images. Rasterio est facultatif pour l'export du rang 09. Le rang 11 demande Rasterio et les rasters locaux à inspecter. Vérifiez le système de coordonnées avant tout export géoréférencé.
+- **Volumes sur GPU.** La mesure du rang 13 a été faite sous CUDA. Le code sélectionne le processeur si CUDA manque. Les temps de la trace concernent la carte utilisée lors de cette exécution.
+
+## Pour aller plus loin — Recherche
+
+Reprenons l'anneau. Choisissez une vue où il passe devant le globe et une autre où il en est presque entièrement séparé. Réservez ces deux images avant l'entraînement. Pour chaque représentation, comparez l'erreur sur la planète, sur l'anneau et sur le fond, puis examinez une coupe de densité. Un fond noir étendu peut peser lourd dans une moyenne par pixel alors que la jonction entre la sphère et l'anneau occupe très peu de place.
+
+Que faudrait-il observer pour accepter le modèle comme géométrie de collision ? Une expérience possible consiste à lancer les mêmes rayons vers la scène analytique et vers une surface extraite de la reconstruction. Mesurez séparément les contacts manqués et l'erreur de profondeur sur les contacts retrouvés. Vous disposerez alors d'un critère lié au geste que l'image devait permettre.
+
+## Ressources — tous niveaux
+
+- [NeRF](https://arxiv.org/abs/2003.08934) et [Fourier Features](https://arxiv.org/abs/2006.10739) — relier la synthèse de vues au choix des coordonnées fournies au réseau.
+- [Mip-NeRF](https://arxiv.org/abs/2103.13415) et [Instant-NGP](https://arxiv.org/abs/2201.05989) — examiner l'effet de l'échelle d'observation et du coût d'encodage.
+- [3D Gaussian Splatting](https://arxiv.org/abs/2308.04079) et [gsplat](https://docs.gsplat.studio/) — passer des primitives projetées au moteur utilisé dans les expériences.
+- [JoVox](https://arxiv.org/abs/2611.10690) — situer l'expérience de génération conjointe dans une architecture de plus grande capacité.
+- [Provenance des figures](assets/readme/MANIFEST.md) — retrouver les sorties des rangs 01, 03 et 12.
