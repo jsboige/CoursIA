@@ -208,3 +208,71 @@ def test_auditer_accepte_une_collecte_injectee():
     assert rapport["effectifs"]["total"] == 2
     assert rapport["effectifs"]["par_classe"] == {"fusion": 2}
     assert rapport["echantillon"]["empreinte_capture"] == pli.EMPREINTE_CAPTURE
+
+
+def test_le_cache_ecrit_la_chaine_de_preuves(tmp_path):
+    """Le cache porte les faits observes : la chaine de preuves."""
+    cache = tmp_path / "preuves.json"
+
+    def collecte(numero: int, famille: str) -> pli.Faits:
+        return _faits(numero=numero, famille=famille, titre=f"dossier {numero}",
+                      prs=[{"numero": 7, "fusionnee": True, "fusion_le": "x"}])
+
+    pli.auditer([(1, "Portages")], collecter=collecte, cache=cache)
+
+    assert cache.exists()
+    brut = __import__("json").loads(cache.read_text(encoding="utf-8"))
+    assert brut["empreinte_capture"] == pli.EMPREINTE_CAPTURE
+    assert brut["faits"]["1"]["prs"][0]["numero"] == 7
+
+
+def test_le_rejou_sans_reseau_donne_le_meme_verdict(tmp_path):
+    """Le rejou ne touche pas le reseau : il rend le meme verdict.
+
+    C'est la « chaine de preuves rejouable » du parent : une fois les
+    faits collectes, l'audit se refait hors ligne. La collecte est ici
+    une bombe : si le rejou la touche, le test tombe.
+    """
+    cache = tmp_path / "preuves.json"
+
+    def collecte(numero: int, famille: str) -> pli.Faits:
+        return _faits(numero=numero, famille=famille, titre=f"dossier {numero}",
+                      prs=[{"numero": 7, "fusionnee": True, "fusion_le": "x"}])
+
+    premier = pli.auditer([(1, "Portages"), (2, "Recherche")],
+                          collecter=collecte, cache=cache)
+
+    def collecte_bombe(numero: int, famille: str) -> pli.Faits:
+        raise AssertionError("le rejou ne doit pas toucher le reseau")
+
+    second = pli.auditer([(1, "Portages"), (2, "Recherche")],
+                         collecter=collecte_bombe, cache=cache, depuis_cache=True)
+
+    assert second["dossiers"] == premier["dossiers"]
+    assert second["effectifs"] == premier["effectifs"]
+
+
+def test_un_dossier_absent_du_cache_est_une_erreur(tmp_path):
+    """Un dossier absent du cache n'est pas un dossier vide : c'est une erreur."""
+    cache = tmp_path / "preuves.json"
+    cache.write_text("{\"faits\": {}}", encoding="utf-8")
+
+    try:
+        pli.auditer([(1, "Portages")], cache=cache, depuis_cache=True)
+    except KeyError as exc:
+        assert "absent du cache" in str(exc)
+    else:
+        raise AssertionError("un dossier absent du cache doit lever")
+
+
+def test_les_limites_sont_rendues_avec_les_effectifs():
+    """Les limites sont ecrites : la classe `fusion` ne dit pas le fond."""
+    resultats = [
+        {"numero": 1, "famille": "Portages", "classe": "fusion",
+         "ecart_famille": {"ecart": False}, "incertitude": []},
+    ]
+
+    rendues = pli.limites(resultats)
+
+    assert any("bon objet de cette PR" in limite for limite in rendues)
+    assert any("taux de reussite" in limite for limite in rendues)
