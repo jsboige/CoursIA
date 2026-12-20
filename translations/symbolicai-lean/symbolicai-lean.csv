@@ -124317,7 +124317,7 @@ de grandeur est celui de l'erreur d'un crible : il n'énonce pas un théorème d
 densité — une limite de proportions — et non une probabilité sur des entiers tirés au hasard. La
 section suivante remplace la condition unique « $N$ sans facteur carré » par une condition qui
 lie $N$ à ses prolongements.",,,,,,,,13fb759849d8719d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb,12d40c0f,markdown,fr,6cf7877c235ee7a2,"### 7.2 Les facteurs locaux : une condition modulo $p^2$
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb,12d40c0f,markdown,fr,dadf0e097a41dc56,"### 7.2 Les facteurs locaux : une condition modulo $p^2$
 
 Pour un premier $p$, la condition « $p^2$ ne divise pas $n$ » ne dépend que de $n \bmod p^2$.
 C'est ce qui rend la densité calculable : chaque premier apporte un **facteur local**, et les
@@ -124330,8 +124330,10 @@ $$\mu_p(b,T) \;=\; \frac{1}{p^2}\,\#\bigl\{r \in [0,p^2) : p^2 \nmid r \ \wedge\
 
 Le rôle de $T$ mérite d'être dit : $T = \varnothing$ ne contraint que $N$ — le facteur vaut
 alors $1 - 1/p^2$, et le produit sur $p$ redonne $6/\pi^2$. $T = \{0,\ldots,b-1\}$ exige $N$
-**et tous** les prolongements à la fois. Les $T$ intermédiaires n'ont pas de sens arithmétique
-propre : ils servent l'inclusion-exclusion de la section 7.3.",,,,,,,,6cf7877c235ee7a2,,,,,,,,,,,,,,,
+**et tous** les prolongements à la fois. Entre les deux, chaque ensemble $T$ a un sens direct :
+le produit des facteurs locaux, noté $\alpha(b,T)$, est la densité **jointe** des $N$ sans facteur
+carré dont les prolongements $bN + d$, pour $d \in T$, le sont aussi. C'est elle que
+l'inclusion-exclusion de la section 7.3 combine en alternant les signes.",,,,,,,,dadf0e097a41dc56,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb,da63d288,code,fr,4615db9d0a9f465a,"# Facteurs locaux mu_p(b, T) : enumeration des p^2 classes, puis forme close pour p > b.
 def facteur_local_enumere(p, b, T):
     """"""Facteur local exact par enumeration vectorisee des p^2 classes residuelles.""""""
@@ -126081,3 +126083,116 @@ James Maynard, dans une vidéo de *Numberphile* du 27/11/2026 — ce n'est **pas
 
 Le lien avec le présent carnet est direct : la section 8 mesure **ce qui est certifié**, cette section mesure **ce que l'énoncé dit**, et l'encadré rappelle ce qu'aucun des deux ne mesure — ce qu'un lecteur y apprend. Maynard le dit en une phrase plus haut dans la même vidéo : « now the key bottleneck is in human understanding » ([13:57]).
 ",,,,,,,,470c88b1899288d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb,24ae6ff6,code,fr,b1295fe675a34a59,"# Densite jointe alpha(b, T) : produit tronque des facteurs locaux, contre un denombrement direct.
+def densite_jointe(b, T, troncature=10_000):
+    """"""alpha(b, T) : produit des facteurs locaux mu_p(b, T) sur les premiers <= troncature.""""""
+    crible = np.ones(troncature + 1, dtype=bool)
+    crible[:2] = False
+    for p in range(2, int(troncature ** 0.5) + 1):
+        if crible[p]:
+            crible[p * p::p] = False
+    alpha = 1.0
+    for p in np.flatnonzero(crible):
+        alpha *= facteur_local(int(p), b, T)
+    return alpha
+
+
+def compter_joint(b, T, n_max, libre):
+    """"""Nombre de N <= n_max sans facteur carre dont chaque prolongement bN + d, d dans T, l'est aussi.
+
+    `libre` est le crible des nombres sans facteur carre, de longueur au moins b * n_max + b + 1.
+    """"""
+    n = np.arange(1, n_max + 1)
+    ok = libre[n]
+    for d in T:
+        ok = ok & libre[b * n + d]
+    return int(ok.sum())
+
+
+b_etudie = 2
+parties = ((0,), (1,), (0, 1))
+seuils = (100_000, 1_000_000, 5_000_000)
+# Un seul crible, calcule une fois a la plus grande borne : il couvre tous les denombrements.
+libre = crible_sans_facteur_carre(b_etudie * max(seuils) + b_etudie)
+
+en_tete = f'{""b"":>2} | {""T"":>7} | {""alpha (P=10^2)"":>14} | {""alpha (P=10^4)"":>14} |'
+for X in seuils:
+    en_tete += f' {""X="" + format(X, "","").replace("","", "" ""):>10} |'
+print(en_tete)
+comptes = {}
+for T in parties:
+    ligne = f'{b_etudie:>2} | {set(T)!s:>7} | {densite_jointe(b_etudie, T, 10 ** 2):>14.6f} | {densite_jointe(b_etudie, T):>14.6f} |'
+    for X in seuils:
+        comptes[(T, X)] = compter_joint(b_etudie, T, X, libre)
+        ligne += f' {comptes[(T, X)] / X:>10.6f} |'
+    print(ligne)
+print(""Controle independant, T={0} en base 2 : N et 2N sans facteur carre si et seulement si N est"")
+print(f""impair et sans facteur carre, donc la densite vaut (1/2) * prod_(p > 2) (1 - 1/p^2) = 4/pi^2 = {4 / math.pi ** 2:.6f}"")
+
+# Les controles sont executes : la cellule s'arrete si l'un d'eux echoue.
+alpha_0 = densite_jointe(b_etudie, (0,))
+ecarts = {X: max(abs(comptes[(T, X)] / X - densite_jointe(b_etudie, T)) for T in parties) for X in seuils}
+X_petit, X_grand = min(seuils), max(seuils)
+assert ecarts[X_grand] < 2e-4, f""ecart du denombrement a alpha a X = {X_grand} : {ecarts[X_grand]:.2e}""
+assert ecarts[X_grand] < ecarts[X_petit], ""l'ecart ne diminue pas entre la plus petite et la plus grande borne""
+ecart_ferme = abs(alpha_0 - 4 / math.pi ** 2)
+assert ecart_ferme < 1e-5, f""alpha(2, {{0}}) contre 4/pi^2 : {ecart_ferme:.2e}""
+assert densite_jointe(b_etudie, (0, 1)) <= alpha_0, ""ajouter un chiffre a T doit abaisser la densite""
+print()
+print(f""Controles passes : ecart maximum |proportion - alpha| = {ecarts[X_petit]:.1e} a X = {X_petit}, {ecarts[X_grand]:.1e} a X = {X_grand} ;"")
+print(f""|alpha(2, {{0}}) - 4/pi^2| = {ecart_ferme:.1e} ; alpha(2, {{0, 1}}) <= alpha(2, {{0}})."")
+
+# Ancrage entier exact, qui ne depend d'aucun enonce asymptotique : en base 2, un N sans facteur
+# carre est un cul-de-sac quand aucun de ses deux prolongements ne l'est. L'inclusion-exclusion
+# sur les chiffres dit que le nombre de culs-de-sac est l'alternance des comptes du tableau,
+# partie vide comprise (les N sans facteur carre).
+n = np.arange(1, X_grand + 1)
+sans_facteur_carre = int(libre[1:X_grand + 1].sum())
+culs_de_sac = int((libre[n] & ~libre[b_etudie * n] & ~libre[b_etudie * n + 1]).sum())
+alternance = sans_facteur_carre - comptes[((0,), X_grand)] - comptes[((1,), X_grand)] + comptes[((0, 1), X_grand)]
+assert alternance == culs_de_sac, f""inclusion-exclusion {alternance} contre denombrement direct {culs_de_sac}""
+print()
+print(f""Ancrage exact a X = {X_grand} : {sans_facteur_carre} - {comptes[((0,), X_grand)]} - {comptes[((1,), X_grand)]} + {comptes[((0, 1), X_grand)]} = {alternance},"")
+print(f""soit le nombre de culs-de-sac denombres directement : {culs_de_sac} (section 7.4)."")
+",,,,,,,,b1295fe675a34a59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb,2d9fefca,markdown,fr,e86aaf377bc4a4da,"**Lecture.** Les colonnes $\alpha$ donnent la densité jointe annoncée plus haut : la proportion limite
+des $N$ sans facteur carré dont les prolongements $bN + d$, pour $d \in T$, le sont aussi. Le
+dénombrement direct, qui ne partage aucun calcul avec le produit, la retrouve : sur les trois
+lignes, les proportions comptées rejoignent la colonne $\alpha$ à $P = 10^4$ à moins de $10^{-4}$
+près dès $X = 100\,000$, et à environ $10^{-5}$ près à $X = 5 \times 10^6$, tandis que les trois
+densités diffèrent nettement entre elles. La section 7.6 relit ce fait dans le dépôt formel :
+`jointSquarefreeDensity b T` y est ce produit, et `jointSquarefreeDensity_is_asymptotic_density`
+énonce qu'il est la limite des proportions comptées.
+
+Le cas $T = \{0\}$ en base $2$ se vérifie à la main : $N$ et $2N$ sont sans facteur carré si et
+seulement si $N$ est impair et sans facteur carré, donc
+$\alpha(2, \{0\}) = \tfrac{1}{2}\prod_{p > 2}(1 - 1/p^2)$, et ce produit se ramène à
+$4/\pi^2 = 0{,}405285\ldots$, la valeur fermée imprimée sous le tableau. Les deux colonnes
+$\alpha$ montrent ce qui manque au produit tronqué : la queue du produit eulérien, les facteurs
+des premiers situés au-delà de la troncature. À $P = 10^2$ le produit dépasse le plus la valeur
+fermée ; à $P = 10^4$ il s'en approche sans l'atteindre. Sur cette ligne, l'écart de troncature à
+$P = 10^4$ est plus petit que l'écart du dénombrement à la borne la plus basse, du même ordre à
+la borne la plus haute.
+
+Les contrôles imprimés sous le tableau sont exécutés : la cellule s'arrête si l'un d'eux échoue.
+Les quatre premiers reprennent ce que le tableau montre — l'écart au dénombrement reste sous une
+borne fixée à la plus grande borne, et y est plus petit qu'à la plus petite ; la valeur fermée est
+atteinte à la précision de la troncature ; ajouter un chiffre à $T$ n'augmente pas la densité. Le
+dernier est d'une autre nature : c'est un ancrage entier exact, qui ne dépend d'aucun énoncé
+asymptotique. En base $2$, un entier sans facteur carré est un cul-de-sac quand aucun de ses deux
+prolongements ne l'est. Par inclusion-exclusion sur les chiffres, le nombre de culs-de-sac est
+l'alternance des comptes du tableau, partie vide comprise — les entiers sans facteur carré, que
+dénombre la section 7.1. Le calcul retrouve exactement le dénombrement direct, celui qu'affiche
+la section 7.4.
+
+L'ordre des trois lignes s'explique de même. Pour $T = \{1\}$, le prolongement $2N + 1$ est
+toujours impair : en $p = 2$, la condition ne retire que la classe de $0$, alors que $T = \{0\}$
+impose la parité impaire de $N$. Sur chaque premier impair, à l'inverse, $T = \{1\}$ retire deux
+classes contre une seule pour $T = \{0\}$. Le gain en $p = 2$ l'emporte, et $T = \{1\}$ a la plus
+grande des trois densités. $T = \{0, 1\}$ impose les deux conditions à la fois : sa densité est la
+plus petite — ajouter un chiffre à $T$ abaisse la densité, comme il abaissait le facteur local.
+
+Une précaution, enfin : aucun de ces nombres n'est $D_b$. Ce sont les termes de l'inclusion-exclusion,
+que la section suivante combine en alternant les signes. Et le dénombrement ne démontre pas que la
+limite existe : il la suggère, et le produit tronqué en approche la valeur.
+",,,,,,,,e86aaf377bc4a4da,,,,,,,,,,,,,,,
