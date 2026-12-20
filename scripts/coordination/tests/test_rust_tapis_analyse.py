@@ -287,6 +287,9 @@ def test_la_serie_prend_deux_segments_et_la_station_vient_du_trace():
     assert analyse._station_de("Sudoku/Sudoku-01-CSharp.ipynb") == 1
     assert analyse._station_de("Search/Part2-CSP/X-CSharp.ipynb") == 2
     assert analyse._station_de("SciencesCalcul/Droit/X-CSharp.ipynb") == 7
+    # La serie d'apprentissage symbolique a change de chemin sur `main`
+    # (#17417) : `ML/ApprentissageSymbolique`, plus `SymbolicAI/SymbolicLearning`.
+    assert analyse._station_de("ML/ApprentissageSymbolique/X-CSharp.ipynb") == 4
     assert analyse._station_de("IIT/ICT-Series/X-CSharp.ipynb") is None
 
 
