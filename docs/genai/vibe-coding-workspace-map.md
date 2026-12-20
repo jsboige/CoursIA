@@ -1,5 +1,7 @@
 # Vibe-Coding — Carte des workspaces GenAI
 
+> REFERENCE — vivante — dernière révision 2026-12-18
+
 Cartographie structurelle des workspaces logiques du périmètre GenAI, vérifiée first-hand depuis le disque le 2026-09-11 (commit `58f5940d57`). Cette carte accompagne l'audit issue #14526 : « Auditer et réorganiser les séries comme espaces de workspace ». Aucun déplacement n'a été effectué ; ce document est une **photographie** de l'existant et un **plan de migration proposé**, à valider avant toute exécution.
 
 ## Vue d'ensemble

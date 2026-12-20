@@ -191,6 +191,12 @@ pip install jupyter_kernel_gateway
 # trueskill: oracle independant des formes fermees du service Probas/Infer
 # (#27217). Le coeur reste en Python pur ; ce paquet sert uniquement aux tests.
 pip install "trueskill>=0.4.5,<1"
+# markdown: rendu feuille -> HTML de l'organe du document du mainteneur
+# (scripts/coordination/maintainer_doc_core.py, import tardif). Sans le
+# paquet, deux tests de test_maintainer_doc.py tombent en
+# ModuleNotFoundError sur un toolcache neuf. Plancher = la version
+# locale verifiee (3.10).
+pip install "markdown>=3.10"
 # opentelemetry-sdk + pydantic + openai : trois paquets que ce job
 # consomme a l'import mais n'installait pas -- il ne passait que sur
 # les slots au toolcache chaud (residu d'installations d'autres

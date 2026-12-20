@@ -2,6 +2,7 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Python emploie les primitives gaussiennes de son écosystème
@@ -12,3 +13,4 @@
   - Trois exercices ouverts distribués et gardés dans chaque langage ; les API et
     noms suivent leurs idiomes. Les différences de Markdown sont relevées par identifiant
     dans la preuve de revue.
+  - "2026-12-18 (myia-po-2027:CoursIA) #32531 (station 3b) : TROISIEME COTE ajoutee a la paire, carnet Rust evcxr (libm 0.2.16 pour erf et erfc, plotters 0.3.7), 29 cellules dont 10 de code aux indices 5..25, 0 erreur, duree Papermill 32,33 s, id nb-80fe3d933e. Parite texte : 44 lignes identiques / 2 differentes sur 46 (bornes |H_ferme - H_carnet| des lignes 5 et 7 de la cellule 17 : 2.2e-16 contre 4.4e-16 en Python, bruit d'arrondi) ; figures non comparees : PNG en Python, image/svg+xml en C#, SVG plotters dans une sortie text/html en Rust. Markdown : 17/19 cellules identiques au Python ; les 2 ecarts portent l'en-tete Rust (titre twin, navigation, ligne Kernel) et le compte de fonctions de la cellule 06. Conformite portee par rust_conformance.d/gametheory-11c-global-games.yaml : 47 mesures, temoins rejoues."
