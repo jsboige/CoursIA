@@ -32,6 +32,7 @@ Aucune séquence n'est imposée entre les branches. Les numéros des carnets dé
 | Peut-on formuler une loi comme une tâche impossible ? | [Constructeur](Constructeur/README.md) → [Les lois comme tâches](Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) | Tâches, constructeurs, conservation, non-clonage et témoin de non-classicité dans un modèle jouet. | Licence : Python de base ; notions de qubit pour la dernière partie. Jumeaux C# et Rust. | Discuter ce que l'exemple de médiateur permet d'inférer. |
 | Comment examiner un programme physique fondé sur un axiome informationnel ? | [Chaînes](Chaines/README.md) → [Intrication et constante de structure fine](Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) | Rejouer une énumération, examiner une valeur candidate et distinguer résultats mesurés, cités et ouverts. | Recherche : algèbre linéaire, notions d'intrication, lecture critique d'une prépublication. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust. | Suivre la source chapitre par chapitre : groupes des rotations et de Lorentz, spin, symétries discrètes, jusqu'au groupe de jauge du modèle standard dans [Chaînes-16](Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). |
 | Comment comparer des grandeurs physiques sur plusieurs ordres de grandeur ? | [Échelles](Echelles/README.md) → [Échelles-01 — longueurs, de Planck à l'univers observable](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer des échelles, distinguer mesures et positions symboliques, puis étudier unités, rapports sans dimension et lois d'échelle. | Licence : Python, logarithmes et calcul numérique ; les prérequis propres à chaque carnet sont indiqués dans le README d'Échelles. | L'arc de dix carnets, ses dépendances et les limites de chaque étape sont détaillés dans [Échelles](Echelles/README.md). |
+| Quels outils mathématiques une méthode apprise doit-elle contrôler ? | [PhysiqueML](PhysiqueML/README.md) → [PhysiqueML-00 — Révision mathématique](PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb) | Rejouer SVD, moindres carrés, EDO, différences finies, FFT, conditionnement et autodiff, en confrontant chaque résultat à un témoin. | Licence avancée : Python, NumPy, PyTorch, algèbre linéaire et dérivation. | La cartographie des méthodes, leurs socles et leurs limites sont détaillées dans [PhysiqueML](PhysiqueML/README.md). |
 
 ## Repères détaillés — sous-séries
 
@@ -70,6 +71,10 @@ Les énoncés principaux y sont le plus souvent des théorèmes conditionnels ; 
 [Échelles-01](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) recalcule des longueurs depuis des constantes sourcées, distingue les tailles mesurées des positions symboliques et confronte le niveau de preuve d'une source à une référence indépendante. Il sert de point d'entrée au parcours, sans prétendre couvrir les carnets suivants.
 
 L'arc, les dépendances, les références et les conditions d'exécution sont documentés dans le [README d'Échelles](Echelles/README.md).
+
+### PhysiqueML — Licence avancée et Master
+
+[PhysiqueML](PhysiqueML/README.md) est la sous-série d'apprentissage informé par la physique. Sa [cartographie](PhysiqueML/README.md) rattache les méthodes d'un dépôt amont sous licence MIT aux socles déjà présents dans CoursIA — signal et transformée de Fourier, volumes finis, systèmes dynamiques, filtrage bayésien, représentation spectrale — et distingue ce qui reste à construire : chaque lien est un témoin de comparaison, pas une duplication. [PhysiqueML-00 — Révision mathématique](PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb) ouvre la série par les outils que ces méthodes partagent : décomposition en valeurs singulières, moindres carrés, équations différentielles ordinaires, différences finies, transformée de Fourier, conditionnement gaussien et différentiation automatique. Les résultats y sont confrontés à un témoin analytique ou numérique, et le carnet énonce ce que l'expérience permet de conclure, y compris lorsque la méthode sous-performe.
 
 ## Approfondissements — Licence avancée et Master
 
@@ -231,5 +236,6 @@ La relation d'incidence de Jauge-04 décrit des rayons de lumière. La série [G
 - [Information quantique](InformationQuantique/README.md) : états mixtes, intrication, témoins et canaux, calculés sur des matrices.
 - [Constructeur](Constructeur/README.md) : textes sur les tâches possibles et impossibles en physique.
 - [Chaînes](Chaines/README.md) : source étudiée, reproduction et statut des propositions.
+- [PhysiqueML](PhysiqueML/README.md) : révision mathématique, cartographie des méthodes apprises et comparaison aux socles existants.
 
 [Retour aux notebooks](../../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)

@@ -1,6 +1,6 @@
 # Controleur de debordement CI (phase B) — `CI_OVERFLOW_LOCAL`
 
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-19
 
 Volet 1 de [#22937](https://github.com/jsboige/CoursIA/issues/22937) : la **phase B** de la repartition hebergee / local.
 
@@ -161,6 +161,20 @@ Une lecture **tronquee** (budget de lecture atteint) n'est pas une mesure illisi
 | offre hebergee | « l'offre hebergee **n'attend pas** » -> pas de bascule vers `false` · une **marge** tiree d'un compte en cours borne -> pas de bascule vers `false` | « l'offre hebergee est **saturee** » -> la bascule vers `true` reste possible |
 | parc local | « le parc local **n'est pas affame** » -> pas de bascule vers `true` | « le parc local **est affame** » -> la bascule vers `false` reste possible |
 | charge rendue de la cohorte | « la charge rendue **tient dans la marge** » -> pas de bascule vers `false` | aucune : cette mesure ne sert qu'a liberer |
+
+### La lecture **partielle par echec** (et non par budget) -- meme regle directionnelle
+
+Une lecture peut avoir **ECHEC** (listing ou appel en echec) sans avoir consomme son budget. Elle porte alors les memes **bornes inferieures** que la troncature : les jobs lus restent comptes, mais la lecture n'a pas vu tout.
+
+Avant le 2026-12-19, l'organe rendait `UNREADABLE` des que la lecture hebergee echouait, et le verdict `UNREADABLE` ne bascule **jamais**. Consequence mesuree : pendant l'inondation CI du 2026-12-18 (396 runs en file, 331 sur des tetes de PR courantes), le passage de 22:58Z a rendu `UNREADABLE` -- et la variable `CI_OVERFLOW_LOCAL` est restee a `false` de 21:29Z a 00:32Z, pendant que la file debordait et que l'API runners montrait des slots locaux libres.
+
+Le correctif aligne l'echec sur la troncature : l'echantillon hebergee porte `partial=True` quand des jobs ont ete lus malgre l'echec, et la decision applique la **meme** regle directionnelle :
+
+- l'**ABSORPTION** (bascule vers `true`) a des premises **toutes positives** -- « au moins N jobs affames de plus de X min », « K slots de cohorte en ligne et inoccupes, mesures par l'API runners » : elle se rend sur une lecture partielle ;
+- la **LIBERATION** (bascule vers `false`) exige une affirmation **negative** -- « l'offre hebergee n'attend pas » : elle reste bloquee sur une lecture partielle (fail-CLOSED) ;
+- une lecture **hebergee** echouee **sans aucun job lu** reste `UNREADABLE` : il n'y a pas de borne inferieure a invoquer.
+
+Le rapport nomme la cause : le motif de la lecture partielle dit explicitement que les compteurs lus sont des bornes inferieures.
 
 Mesure du 2026-10-27 sur la file reelle, avant correction : lecture hebergee complete (`budget_unread = 0`) mais lecture **locale tronquee a 15 runs**, ages de 15 a 20 min -- donc **au-dessus** du seuil de 15 min, donc desertes par une lecture complete. Le compte `starved = 0` etait alors une **borne inferieure** : « le parc local n'est pas affame » n'etait pas etabli, et la garde de securite s'ouvrait en faux. Le budget local a ete aligne sur le budget hebergee (40 -> 120) pour que la lecture locale soit complete dans le regime nominal : a 40, le parc local (44 a 55 runs eligibles mesures) etait a la limite exacte du plafond, donc la troncature etait une loterie.
 
