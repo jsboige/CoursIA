@@ -52,6 +52,7 @@ from pr_perimeter_assertion import (
     COMPARISON_PREFIX,
     COUNT_CLAIM,
     WORD_FORM_TRIGGERS,
+    _count_value,
     _count_has_incidental_qualifier,
     _count_is_exempt,
     _count_is_provenance_sha,
@@ -169,7 +170,7 @@ def _count_is_incidental(line: str, ante_context: str = "") -> bool:
         return False
     first = matches[0]
     first_before = line[: first.start()].rstrip()
-    if int(first.group(1)) == 0 or COMPARISON_PREFIX.search(first_before):
+    if _count_value(first.group(1)) == 0 or COMPARISON_PREFIX.search(first_before):
         return True
     # #11985 formes 5/6/1 -- the count describes another object than the head:
     # its diffstat and scope words belong to that object, so these rules sit
@@ -541,10 +542,10 @@ def _first_confrontable_count(text: str) -> Optional[int]:
     non-zero file-count claim outside fences (None when there is none)."""
     scan_target = _fence_mask(text)
     mm = next(
-        (m for m in COUNT_CLAIM.finditer(scan_target) if int(m.group(1)) != 0),
+        (m for m in COUNT_CLAIM.finditer(scan_target) if _count_value(m.group(1)) != 0),
         None,
     )
-    return int(mm.group(1)) if mm else None
+    return _count_value(mm.group(1)) if mm else None
 
 
 @dataclass

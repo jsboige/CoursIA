@@ -99,10 +99,10 @@
       "description": "Reimplementer PPO, SAC et GRPO depuis zero, puis les bandits manchots. Le detour de reproduction algorithmique : quand l'objectif n'est pas d'utiliser l'algorithme mais de verifier qu'on comprend chaque terme de sa mise a jour.",
       "branch": "valider-une-experience",
       "notebooks": [
-        "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
-        "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
-        "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
-        "RL/RL-04-Bandits-Manchots-Python.ipynb"
+        "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb"
       ]
     },
     {

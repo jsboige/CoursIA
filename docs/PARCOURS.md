@@ -173,7 +173,7 @@ Les liens sont relatifs à la racine du dépôt (depuis `docs/`, remonter d'un n
 | **GenAI — Semantic Kernel** | orchestration d'agents .NET, Microsoft.SemanticKernel | [`../MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md`](../MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md) |
 | **ML — ML.NET (C#)** | machine learning .NET (régression, classification, recommandation) | [`../MyIA.AI.Notebooks/ML/ML.Net/README.md`](../MyIA.AI.Notebooks/ML/ML.Net/README.md) |
 | **Probas — Infer.NET** | programmation probabiliste bayésienne en C# | [`../MyIA.AI.Notebooks/Probas/Infer/README.md`](../MyIA.AI.Notebooks/Probas/Infer/README.md) |
-| **RL — Reinforcement Learning** | apprentissage par renforcement, PPO, bandits | [`../MyIA.AI.Notebooks/RL/README.md`](../MyIA.AI.Notebooks/RL/README.md) |
+| **RL — Reinforcement Learning** | apprentissage par renforcement, PPO, bandits | [`../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md`](../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md) |
 | **Search — Applications / CSP** | satisfaction de contraintes (N-Queens, Sudoku, planning) | [`../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/README.md`](../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/README.md) |
 | **Search — Partie 1 — Fondations** | algorithmes de recherche (BFS, DFS, A*, métaheuristiques) | [`../MyIA.AI.Notebooks/Search/Part1-Foundations/README.md`](../MyIA.AI.Notebooks/Search/Part1-Foundations/README.md) |
 | **SymbolicAI — Lean** | vérification formelle Lean 4, prouveurs interactifs | [`../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`](../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) |
