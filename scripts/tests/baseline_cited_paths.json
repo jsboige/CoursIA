@@ -876,7 +876,7 @@
       "target": "scripts/tmp_backward_probe_v4.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
       "surface": "notebook",
       "target": "docs/averaged-colmez.md"
     },
