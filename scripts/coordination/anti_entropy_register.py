@@ -563,8 +563,9 @@ REGISTRE: tuple[Entree, ...] = (
                             # 2026-12-08).
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@COMMIT_MERGE_A_COMPLETER"),
-                            empreinte=("EMPREINTE_A_COMPLETER")),
+                                        "@c98c5c65af60f3c70f79d16446cc4815cc8c3237"),
+                            empreinte=("0f0db2b46a50988a62bf28758a774206"
+                                       "cab1572d5e2c814d7b18cdcdcea308d7")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
