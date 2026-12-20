@@ -6,24 +6,24 @@
 # 28, 30, 33, 35, 37) ; le jumeau C# a la sienne (38 cellules dont 16 de code : 1, 4,
 # 5, 7, 9, 11, 14, 17, 20, 22, 25, 27, 29, 32, 34, 36), d'où les rangs propres de ses
 # mesures (26 -> 25, 28 -> 27, 30 -> 29, 33 -> 32, 35 -> 34, 37 -> 36). Tolérance 0
-# sur les 82 mesures, toutes de référence Python, de type texte (motif propre à chaque
+# sur les 86 mesures, toutes de référence Python, de type texte (motif propre à chaque
 # côté, jetons séparés par `\s+`, un groupe capturant comparé littéralement).
 #
-# Classes des 82 mesures (chiffrées sur ce fichier par la lane) :
+# Classes des 86 mesures (chiffrées sur ce fichier par la lane) :
 #   - 26 mesures dont la ligne se retrouve des trois côtés (cellules Python 4 : 1,
 #     9 : 1, 11 : 1, 14 : 1, 17 : 3, 22 : 1, 26 : 7, 28 : 8, 30 : 3 ; côté C# cellules
 #     4, 9, 11, 14, 17, 22, 25, 27, 29) ;
-#   - 56 mesures dont la ligne est ABSENTE côté C# (cellules C# 4 : 9, 5 : 1, 7 : 1,
-#     9 : 5, 11 : 2, 14 : 14, 17 : 6, 20 : 1, 22 : 1, 25 : 3, 27 : 5, 29 : 5, 32 : 1,
+#   - 60 mesures dont la ligne est ABSENTE côté C# (cellules C# 4 : 9, 5 : 1, 7 : 1,
+#     9 : 5, 11 : 2, 14 : 18, 17 : 6, 20 : 1, 22 : 1, 25 : 3, 27 : 5, 29 : 5, 32 : 1,
 #     34 : 1, 36 : 1), chacune déclarée `absent` avec la cellule C# jumelle et un motif
 #     dérivé de la référence : l'organe la rend `confirmed` quand le motif est bien
-#     absent de la cellule nommée, `contradicted` s'il y figure. Ces 56 absences sont
+#     absent de la cellule nommée, `contradicted` s'il y figure. Ces 60 absences sont
 #     des mises en forme propres au jumeau C# (noms, colonnes, libellés de tableaux),
 #     pas des résultats manquants : le socle (états, croyances, census WSE, suites de
 #     Kreps-Wilson, vérificateurs) est mesuré par les 26 lignes présentes.
 #
 # Témoins négatifs rejoués contre l'organe (script rejoue_temoins_11d.py, scratch de
-# la lane, avant livraison) : témoin positif 82/82 `OK` et 56 absences `confirmed` ;
+# la lane, avant livraison) : témoin positif 86/86 `OK` et 60 absences `confirmed` ;
 # A. cellule 04 du Rust recopiée du C# 04 -> c04_l02 à c04_l10 en échec ;
 # B. cellule 07 du Rust, `payoff_espere,` renommé -> c07_l01 en échec ;
 # C. cellule 17 du Rust, `0.8       1.000e-02` -> `0.9       1.000e-02` -> c17_l02 ;
@@ -33,6 +33,18 @@
 # G. côté C#, cellule 04, `16 historiques, 9 terminaux` -> `8 terminaux` -> c04_l01 ;
 # H. côté C#, cellule 27, `eps=0.1 ecart max = 0.289875` -> `0.289876` -> c28_l09 ;
 # I. côté C#, cellule 05 recopiée du Rust 05 -> absence démentie, c05_l01 en échec.
+# J. cellule 14 du Rust, bloc `sigma = cdf`, frontière `mu(be) = 1/3` ->
+#    `rationnel : True` basculé en `False` -> c14_l16 en échec (seule) ;
+# K. cellule 14 du Rust, bloc `sigma = cdf`, `mu(be) = 97/300` ->
+#    `rationnel : False` basculé en `True` -> c14_l17 en échec (seule) ;
+# L. cellule 14 du Rust, bloc `sigma = cdg`, frontière `mu(be) = 1/3` ->
+#    `rationnel : True` basculé en `False` -> c14_l18 en échec (seule) ;
+# M. cellule 14 du Rust, bloc `sigma = cdg`, `mu(be) = 97/300` ->
+#    `rationnel : True` basculé en `False` -> c14_l19 en échec (seule).
+# J et K sont les deux mutants signalés par la revue Hermes du 2026-12-18 (PR #32835) :
+# ces verdicts sont CALCULÉS (`seq_rationnel`), ce sont les lignes qui prouvent le seuil
+# `mu(be) >= 1/3` ; leurs motifs sont ancrés sur l'en-tête de bloc, parce que la ligne
+# de la frontière est textuellement identique dans les deux blocs.
 #
 # Cellules non comparées ligne à ligne (motif relevé à la livraison) :
 #   - cellule 01 : configuration evcxr du portage Rust (`:timing on`, trois `:dep`,
@@ -46,7 +58,11 @@
 #     J1/J2/J3, I2, I3). La ligne stdout de la cellule (dictionnaire des ensembles
 #     d'information) est, elle, mesurée. Contrôle structurel seul à la livraison, pas
 #     de comparaison de pixels ;
-#   - cellule 14 : 15 lignes mesurées sur 48. Hors registre : les tableaux et les
+#   - cellule 14 : 19 lignes mesurées sur 48 (15 à la livraison, plus les quatre
+#     verdicts `rationnel : True/False` des lignes 27, 29, 33 et 35 de la sortie —
+#     seuil `mu(be) >= 1/3` et son miroir `mu(be) <= 1/3`, à la frontière et à
+#     1/100 sous le seuil — ajoutés le 2026-12-20 après la revue Hermes de la PR
+#     #32835). Hors registre : les tableaux et les
 #     lignes dont la mise en forme est propre à chaque langage (en-têtes à deux
 #     colonnes, séparateurs, arrondis d'affichage des répartitions). À la livraison,
 #     les 59 lignes stdout de la cellule Rust sont identiques au Python.
@@ -65,6 +81,8 @@
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-CSharp.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Rust.ipynb
+  known_differences:
+    - "2026-12-20 (myia-po-2027:CoursIA, revue Hermes #32835) : la section « Lecture du dénombrement » (cellule markdown 23, titre « ### Lecture du denombrement ») existe côté Python et côté Rust, pas côté C# ; le portage Rust garde la structure de cellules du jumeau Python. Écart hérité du 2026-12-03 (#18874, tranche 2), déjà déclaré dans twin_pairs.d/gametheory-11d-raffinements-sequentiels.yaml ; il est déclaré ici parce que check_twin_alignment.py lit la famille rust_conformance.d comme une famille à part. Aucune autre divergence de structure de sections entre Python et Rust."
   measures:
     - id: c04_l01
       description: "Cellule 04, ligne 1 de la sortie texte"
@@ -598,6 +616,66 @@
         rust:
           cell: 14
           pattern: '(violations\s+:\s+\[\(''I3'',\s+\{''f'':\s+0\.0,\s+''g'':\s+2\.0\},\s+2\.0\)\])'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l16
+      description: "Cellule 14, ligne 16 de la sortie texte : bloc sigma = cdf, frontiere mu(be) = 1/3, verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l17
+      description: "Cellule 14, ligne 17 de la sortie texte : bloc sigma = cdf, mu(be) = 97/300 (seuil - 1/100), verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l18
+      description: "Cellule 14, ligne 18 de la sortie texte : bloc sigma = cdg, frontiere mu(be) = 1/3, verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l19
+      description: "Cellule 14, ligne 19 de la sortie texte : bloc sigma = cdg, mu(be) = 97/300 (seuil - 1/100), verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
         csharp:
           cell: 14
           absent: >-
