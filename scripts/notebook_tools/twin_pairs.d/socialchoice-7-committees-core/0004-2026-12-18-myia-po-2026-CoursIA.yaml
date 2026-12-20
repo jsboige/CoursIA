@@ -1,0 +1,18 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 53a8af12808c02c270fe462ab69e0bb3af414b52
+csharp_sha: 0b979114af5573e536f10b8101dd5ac3d6d2add7
+content_python_sha: 4e5e21fef27fff3d2052789ecf805d0f25be62628d13874706793d74ba4aa729
+content_csharp_sha: 9bd6d5122e26e55b04af4664e1a5fe832e2e82f1e3166a2c9b522a16501931a0
+rust_sha: ba5cad19f9bdad950228f024a7e96a426f536680
+content_rust_sha: f06761ff1eebd39eae827048485720afcb3995ad519ea43d71a1fc93dffb787b
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : ChoixSocial-07-Committees-Core-Rust.ipynb,
+  kernel evcxr, 31 cellules, 11 de code, execute de bout en bout (0 erreur). Le jumeau
+  C# est la référence de sortie du jumeau Rust (mêmes indices de cellules, mêmes libellés)
+  : 8 cellules identiques, 3 écarts de libellé déclarés ; les valeurs communes avec
+  le carnet Python sont comparées ligne à ligne. Les deux carnets de référence sont
+  déterministes (aucun générateur aléatoire : les entrées stochastiques viennent du
+  fichier assets/choixsocial07_reference.json, digest vérifié à l''exécution). Cote
+  Python : seul le lien `jumeau Rust` de la navigation est ajoute (markdown seul,
+  0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured
