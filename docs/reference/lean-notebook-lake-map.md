@@ -39,6 +39,7 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
+| `ML/ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (14) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (6) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
@@ -55,7 +56,7 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (1) | `import` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | `lean4-wsl` | `SciencesCalcul/Mathematiques/Galois/galois_lean` (3) | `import` | `v4.33.0` |
 | `Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb` | `lean4-wsl` | `Search/discrepancy_lean` (26) | `import` | `v4.33.0` |
-| `Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb` | `lean4-wsl` | `Sudoku/sudoku_lean` (4) | `import` | `v4.33.0` |
+| `Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb` | `lean4-wsl` | `Sudoku/sudoku_lean` (5) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
@@ -84,7 +85,6 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/calibration_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Planners/planning_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/SmartContracts/erc20_lean` (3) | `import` | `v4.33.0` |
-| `SymbolicAI/SymbolicLearning/SL-01b-LogicalLearning-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (14) | `import` | `v4.33.0` |
 | `SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Tweety/argumentation_lean` (6) | `import` | `v4.33.0` |
 
 ## Notebooks à kernel Lean qu'aucun lake ne retient
@@ -115,7 +115,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 ## Notebooks compagnons qui citent un lake
 
-107 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
+109 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
 
 | Notebook | Kernel déclaré | Lake(s) cité(s) dans le code | Toolchain |
 |---|---|---|---|
@@ -129,6 +129,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/GameTheory-03e-Meta-Actions-Tarifees-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-06l-Capstone-Dynamics-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb` | `python3` | `GameTheory/game_theory_lean` | `v4.33.0` |
+| `GameTheory/GameTheory-06l-Capstone-Dynamics-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb` | `.net-csharp` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb` | `python3` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `GameTheory/GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb` | `.net-csharp` | `GameTheory/SocialChoice/social_choice_core_lean` | `v4.33.0` |
@@ -144,6 +145,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb` | `.net-csharp` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb` | `python3` | `GameTheory/game_theory_lean` | `v4.33.0` |
+| `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
@@ -245,7 +247,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `GameTheory/assignment_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 5 |
 | `GameTheory/asymmetric_information_lean` | `lakefile.toml` | `v4.33.0` | non | oui | 2 | 0 |
 | `GameTheory/conway_cgt_lean` | `lakefile.lean` | `v4.33.0-rc1` | oui | oui | 1 | 2 |
-| `GameTheory/game_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 17 |
+| `GameTheory/game_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 19 |
 | `GameTheory/lean_game_defs` | `lakefile.toml` | `v4.35.0` | non | oui | 0 | 0 |
 | `GameTheory/lean_game_defs_ext` | `lakefile.toml` | `v4.35.0` | non | oui | 0 | 0 |
 | `GameTheory/minimax_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
