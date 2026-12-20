@@ -1,35 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-19T13:35:31.766550Z",
-   "runners": {
-    "GitHub Actions 1001236542": {
-     "host": null,
-     "slow": [
-      {
-       "job": "CodeQL :: Analyze (python)",
-       "duration_minutes": 13.53,
-       "pool_median_minutes": 3.68,
-       "ratio": 3.67,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "GitHub Actions 1001236671": {
-     "host": null,
-     "slow": [
-      {
-       "job": "CodeQL :: Analyze (python)",
-       "duration_minutes": 13.73,
-       "pool_median_minutes": 3.68,
-       "ratio": 3.73,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-19T17:53:04.692770Z",
    "runners": {
     "myia-po-2028-linux-docker-1": {
@@ -235,10 +206,120 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-20T16:18:12.808798Z",
+   "runners": {
+    "myia-po-2026-wsl-2": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "quarto-render-list-freshness :: _quarto.yml render list freshness (advisory)",
+       "duration_minutes": 4.88,
+       "pool_median_minutes": 1.54,
+       "ratio": 3.17,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "GitHub Actions 1001246413": {
+     "host": null,
+     "slow": [
+      {
+       "job": "CodeQL :: Analyze (python)",
+       "duration_minutes": 14.43,
+       "pool_median_minutes": 4.07,
+       "ratio": 3.55,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "GitHub Actions 1001246461": {
+     "host": null,
+     "slow": [
+      {
+       "job": "CodeQL :: Analyze (python)",
+       "duration_minutes": 14.32,
+       "pool_median_minutes": 4.07,
+       "ratio": 3.52,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-4": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards :: Always-on guards -- 19 organes, 1 checkout",
+       "duration_minutes": 28.48,
+       "pool_median_minutes": 4.62,
+       "ratio": 6.17,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-3": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
+       "duration_minutes": 5.77,
+       "pool_median_minutes": 1.57,
+       "ratio": 3.68,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-1": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
+       "duration_minutes": 15.33,
+       "pool_median_minutes": 2.21,
+       "ratio": 6.94,
+       "conclusion": "cancelled"
+      },
+      {
+       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
+       "duration_minutes": 6.53,
+       "pool_median_minutes": 1.78,
+       "ratio": 3.66,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity audit (#8057)",
+       "duration_minutes": 6.68,
+       "pool_median_minutes": 2.22,
+       "ratio": 3.02,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-5": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity audit (#8057)",
+       "duration_minutes": 19.55,
+       "pool_median_minutes": 2.22,
+       "ratio": 8.82,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
+  "myia-po-2027-linux-docker-1": 3,
   "myia-po-2027-linux-docker-2": 3,
-  "myia-po-2027-linux-docker-5": 2
+  "myia-po-2027-linux-docker-5": 3,
+  "myia-po-2027-linux-docker-4": 2
  }
 }
