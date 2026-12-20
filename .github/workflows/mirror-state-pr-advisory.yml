@@ -169,8 +169,8 @@ jobs:
           dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
           organe=""
           # 3 x 15 s pour les telechargements (tete, base, main) + 2 x 30 s
-          # pour la sonde : il reste 45 s sur les 120 s du pas pour produire
-          # le diagnostic.
+          # pour la sonde : 120 - 45 - 60 = 15 s sur les 120 s du pas pour
+          # produire le diagnostic.
           for ref in "${{ github.event.pull_request.head.sha }}" "${{ github.event.pull_request.base.sha }}" main; do
             if curl -fsSL --max-time 15 "$base/$ref/$chemin" -o "$dest"; then
               organe="$ref"

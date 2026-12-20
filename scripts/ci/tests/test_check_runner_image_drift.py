@@ -175,27 +175,50 @@ def test_le_pas_du_slot_ne_rougit_jamais():
 
 
 def _jouer_le_pas(
-    tmp_path: Path, organe_sur: set[str], expiration: bool = False
+    tmp_path: Path,
+    organe_sur: set[str],
+    expiration: bool = False,
+    succes_tardif: bool = False,
 ) -> subprocess.CompletedProcess:
-    """Joue le pas reel avec curl simule, y compris les expirations."""
+    """Joue le pas reel avec curl simule, y compris les expirations.
+
+    `succes_tardif` : la tete et la base de la PR expirent, `main` repond --
+    le cas que la reserve du coordinateur du 17/12 nomrait ("deux expirations
+    puis succes tardif"), absent des six reponses simulees d'alors.
+    """
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     curl = bin_dir / "curl"
     refs = " ".join(sorted(organe_sur))
-    curl.write_text(
-        "#!/bin/sh\n"
-        + ("[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n" if expiration else "")
-        + (f"echo timeout >> '{tmp_path / 'timeouts'}'\nexit 28\n" if expiration else "")
-        + "url=''; dest=''\n"
-        "while [ $# -gt 0 ]; do\n"
-        "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
-        "done\n"
-        f"for ref in {refs}; do\n"
-        "  case \"$url\" in *\"/$ref/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;; esac\n"
-        "done\n"
-        "exit 22\n",
-        encoding="utf-8",
-    )
+    if succes_tardif:
+        corps = (
+            "#!/bin/sh\n"
+            "[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n"
+            "url=''; dest=''\n"
+            "while [ $# -gt 0 ]; do\n"
+            "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
+            "done\n"
+            "case \"$url\" in\n"
+            "  *\"/main/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;;\n"
+            "esac\n"
+            f"echo timeout >> '{tmp_path / 'timeouts'}'\n"
+            "exit 28\n"
+        )
+    else:
+        corps = (
+            "#!/bin/sh\n"
+            + ("[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n" if expiration else "")
+            + (f"echo timeout >> '{tmp_path / 'timeouts'}'\nexit 28\n" if expiration else "")
+            + "url=''; dest=''\n"
+            "while [ $# -gt 0 ]; do\n"
+            "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
+            "done\n"
+            f"for ref in {refs}; do\n"
+            "  case \"$url\" in *\"/$ref/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;; esac\n"
+            "done\n"
+            "exit 22\n"
+        )
+    curl.write_text(corps, encoding="utf-8")
     curl.chmod(0o755)
     python3 = bin_dir / "python3"
     python3.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
@@ -245,4 +268,30 @@ def test_expiration_de_toutes_les_refs_reserve_la_marge_et_avertit(tmp_path):
         "timeout", "timeout", "timeout"
     ]
     assert "::warning" in proc.stdout
+    assert "::error" not in proc.stdout
+
+
+@pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
+                    reason="le pas tourne sous bash sur un slot Linux")
+def test_deux_expirations_puis_succes_tardif_produit_le_diagnostic(tmp_path):
+    """Tete et base expirent, `main` repond : le diagnostic sort quand meme.
+
+    Reserve du coordinateur (17/12) : deux expirations suffisent a couper le
+    pas avant la NOTE, et une reussite tardive laisse peu de temps aux deux
+    lectures de la sonde. Les reponses simulees d'alors (toutes reussies ou
+    toutes expirees) ne couvraient pas ce cas-ci.
+
+    Le pas tente les trois refs dans l'ordre : deux tentatives de 15 s
+    echeouees, puis `main` repond -- l'organe est donc trouve, la sonde
+    s'execute, le diagnostic est produit. Le pas ne rougit jamais.
+    """
+    proc = _jouer_le_pas(tmp_path, set(), succes_tardif=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    # Deux tentatives d'echec, puis la reussite sur `main` : 2 et non 3.
+    assert (tmp_path / "timeouts").read_text(encoding="utf-8").splitlines() == [
+        "timeout", "timeout"
+    ]
+    assert "organe recupere depuis la ref main" in proc.stdout
+    # La sonde s'est executee : son rapport est dans la sortie du pas.
+    assert "scripts du slot : a jour" in proc.stdout
     assert "::error" not in proc.stdout
