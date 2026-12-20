@@ -259,6 +259,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
+        # 04-Vision/tests (#32352) : dossier de tests de la serie 04-Vision --
+        # temoins des lectures ancrees des sorties d'amont (module partage
+        # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
+        # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
+        # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par

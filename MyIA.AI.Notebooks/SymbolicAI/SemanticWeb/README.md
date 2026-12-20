@@ -44,7 +44,7 @@ flowchart BT
 | # | Notebook | Ce qu'on y apprend | Durée | Statut |
 |---|----------|--------------------|-------|--------|
 | SW-01 | [SW-01-Setup-CSharp](SW-01-Setup-CSharp.ipynb) | Installer dotNetRDF, créer un premier graphe RDF, comprendre l'architecture en couches du W3C | 20 min | FONDATION |
-| SW-02 | [SW-02-RDFBasics-CSharp](SW-02-RDFBasics-CSharp.ipynb) | Le triplet RDF (sujet-prédicat-objet), les types de nœuds, les littéraux typés, les sérialisations Turtle / N-Triples / RDF-XML | 45 min | FONDATION |
+| SW-02 | [SW-02-RDFBasics-CSharp](SW-02-RDFBasics-CSharp.ipynb) · [jumeau Rust](SW-02-RDFBasics-Rust.ipynb) | Le triplet RDF (sujet-prédicat-objet), les types de nœuds, les littéraux typés, les sérialisations Turtle / N-Triples / RDF-XML | 45 min | FONDATION |
 | SW-02 (Py) | [SW-02-RDFBasics-Python](SW-02-RDFBasics-Python.ipynb) | Le même socle RDF avec rdflib | 45 min | MIROIR |
 | SW-03 | [SW-03-GraphOperations-CSharp](SW-03-GraphOperations-CSharp.ipynb) | Lire/écrire des graphes, fusionner, sélectionner par pattern, requêter les triplets avec LINQ, manipuler les listes RDF | 50 min | FONDATION |
 | SW-03 (Py) | [SW-03-GraphOperations-Python](SW-03-GraphOperations-Python.ipynb) | Les mêmes opérations de graphes avec rdflib | 50 min | MIROIR |
@@ -52,7 +52,7 @@ flowchart BT
 | SW-03b | [SW-03b-Operations-Avancees-CSharp](SW-03b-Operations-Avancees-CSharp.ipynb) | Les opérations avancées de dotNetRDF : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF | 45 min | ACCRETION |
 | SW-03b (Py) | [SW-03b-Operations-Avancees-Python](SW-03b-Operations-Avancees-Python.ipynb) | Les mêmes opérations avancées avec rdflib : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
 | SW-03b (Rust) | [SW-03b-Operations-Avancees-Rust](SW-03b-Operations-Avancees-Rust.ipynb) | Les mêmes opérations avancées avec la famille oxigraph (crates `oxrdf`, `oxttl`, `ureq`) : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
-| SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
+| SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) · [jumeau Rust](SW-04-SPARQL-Rust.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
 | SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
 | SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
