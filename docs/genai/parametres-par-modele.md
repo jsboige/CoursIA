@@ -193,6 +193,14 @@ et [#22605](https://github.com/jsboige/CoursIA/pull/22605) (lane `myia-po-2027:C
 mergée le 2026-10-28) — toutes deux du 2026-10-26, clé lue dans le `.env` du dépôt et jamais
 affichée.
 
+**Re-mesure du 2026-12-11** ([#14755](https://github.com/jsboige/CoursIA/issues/14755), clé du
+dépôt `MyIA.AI.Notebooks/GenAI/.env`) : `gpt-5-mini` et `gpt-5-nano` renvoient désormais
+**404** `model_not_found` — « The model `…` has been deprecated » (retrait par le fournisseur,
+les deux lignes ci-dessus datent d'avant ce retrait). `gpt-5.6-luna` répond **200** ; son
+`reasoning_effort` accepte `none` et `low` et **refuse `minimal`** (400) — les carnets qui
+posent `minimal` doivent passer à `none` ou `low` dans le même geste que la substitution du
+modèle. `gpt-5.4-mini` répond **200** avec la même contrainte.
+
 **La règle : tester l'endpoint du modèle, pas la liste.** Avant d'écrire un identifiant dans
 un carnet, envoyer un appel minimal — `POST /v1/chat/completions`, une consigne minimale,
 sortie plafonnée — et lire le verdict. `GET /v1/models` est le catalogue de ce que le
