@@ -1,242 +1,133 @@
-# Kit de Transition — Stratégies ML & Framework
+# Rotation sectorielle · De la prévision au portefeuille
 
-Trois stratégies QuantConnect progressives pour la rotation sectorielle, validées sur backtests cloud (2015-2024).
+[↑ Cours de trading quantitatif](../README.md) · [QuantConnect](../../README.md) · [Version anglaise antérieure](README.en.md)
 
-## Objectif
+Le 31 décembre 2024, le carnet de régression affiche `BUY` pour XLI, le fonds qui suit le secteur industriel. Il prévoit une hausse de 0,39 % sur vingt séances. Le programme qui construit le portefeuille laisserait pourtant passer cette occasion si on lui présentait exactement cette prévision. Il exige plus de 1 %.
 
-Fournir 3 approches progressives de rotation sectorielle :
+Entre un prix observé et un ordre, quelqu’un a donc dû décider ce qu’on cherche à prévoir, quelle prévision mérite une position et quelle part du capital lui consacrer. Ce kit vous propose de refaire le chemin. Vous commencerez par estimer la probabilité d’une hausse, puis son ampleur. Vous verrez enfin ce qui se passe quand deux règles d’investissement réclament une part du même fonds.
 
-1. **ML RandomForest** (classification) — Introduction au ML appliqué
-2. **ML XGBoost** (régression) — Modèle avancé avec plus de features
-3. **Framework Composite** (alpha models) — Architecture QC Framework propre
+Pour entrer dans le parcours, sachez lire un tableau de prix en Python et calculer un rendement. Une première rencontre avec les arbres de décision aide à comprendre les modèles. Les sorties de recherche se lisent directement dans les carnets. Pour simuler des ordres et en mesurer les coûts, vous utiliserez les programmes associés.
 
-Chaque stratégie inclut un notebook de recherche (QuantBook) documentant les itérations et le calibrage.
+## Comment lire ce README — Découverte
 
-## Stratégies
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### 01 — ML RandomForest Sector Rotation
+- **Découverte** — Suivez XLI dans le [carnet de régression](02-ML-XGBoost/research.ipynb), puis XLU dans le [partage du capital](#un-fonds-deux-rôles).
+- **Licence** — Parcourez la table de haut en bas. Pour chaque ligne, confrontez la dernière cellule de calibration au programme qui applique la décision.
+- **Recherche** — Reprenez les [mesures historiques](#mesures-historiques) et concevez un test chronologique qui sépare l’effet d’une règle de celui d’un changement de paramètres.
 
-| Paramètre | Valeur |
-|-----------|-------|
-| Univers | 9 ETF sectoriels (XLK..XLRE) |
-| Features | 14 indicateurs techniques |
-| Modèle | RandomForestClassifier |
-| Arbres / Profondeur | 200 / 6 |
-| Entraînement | Rolling 4 ans, ré-entraînement mensuel |
-| Filtre baissier | SPY < SMA200 -> max 2 positions |
-| Positions max | 4 (2 en marché baissier) |
-| Allocation | 95 % |
+## Parcours principal — Licence
 
-**Backtest de référence** (étiquettes corrigées, graine 42) : Sharpe 0.387, CAGR 9.92 %, MaxDD 46.6 %. Sur les graines 0, 1, 7, 42 et 99 : Sharpe 0.334 à 0.453, CAGR 8.86 % à 11.52 %, MaxDD 46.5 % à 46.6 %.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Une forêt pour prévoir le sens du mouvement](01-ML-RandomForest/research.ipynb) | Former les étiquettes à vingt séances et comparer le classifieur à la réponse majoritaire. | Licence | [Étiquettes](#les-vingt-dernières-séances) · [Programme](01-ML-RandomForest/main.py) |
+| 02 | [Estimer le rendement futur](02-ML-XGBoost/research.ipynb) · [English](02-ML-XGBoost/research_en.ipynb) | Mesurer l’erreur d’une régression et traduire une prévision en règle de sélection. | Licence | [Seuil](#du-rendement-au-seuil) · [Programme](02-ML-XGBoost/main.py) |
+| 03 | [Assembler deux stratégies](03-Framework-Composite/research.ipynb) | Distinguer une corrélation entre paniers, un signal actif et une cible de portefeuille. | Licence avancée | [Partage](#un-fonds-deux-rôles) · [Programme](03-Framework-Composite/main.py) |
 
-`main.py` accepte deux paramètres optionnels :
+## Approfondissements — Licence avancée
 
-| Paramètre | Défaut | Rôle |
-|---|---|---|
-| `label_mode` | `forward` | `forward` retire de l'entraînement les séances dont le rendement à 20 séances est inconnu ; `legacy` rétablit les anciennes étiquettes |
-| `rf_seed` | `42` | graine de la forêt aléatoire |
+Les carnets partent de neuf fonds indiciels cotés (ETF), chacun associé à un secteur, et de SPY comme référence du marché. La période demandée couvre 2015 à 2024. Les premières cotations de XLRE n’arrivent que le 8 octobre 2015 dans l’historique chargé. En alignant les prix avant de calculer les rendements, on obtient 2 322 rendements journaliers communs. Cette date de départ compte dès que vous comparez deux chiffres annualisés.
 
-#### Étiquettes des 20 dernières séances : mesure QC Cloud (#22429), 2026-10-25
+### Les vingt dernières séances
 
-Le modèle apprend à prédire si le rendement à 20 séances sera positif. Pour les 20 dernières séances de chaque fenêtre d'entraînement, ce rendement n'existe pas encore. Comme `NaN > 0` vaut `False`, l'ancien code les étiquetait « baisse ». Sur l'ensemble des ré-entraînements, cela touche 2,0 % des exemples d'entraînement (21 300 sur 1 054 312). Le code corrigé retire ces exemples avant l'entraînement, et la part de cibles « hausse » passe de 61,35 % à 62,62 %.
+Pour chaque séance, le carnet 01 demande si le cours sera plus élevé vingt séances plus tard. Placez-vous au dernier jour d’apprentissage. Que répondre pour la veille ? Le prix qui tranchera la question est encore dans le futur. Si l’on compare directement le rendement manquant à zéro, Python renvoie `False` pour `NaN > 0`. On vient de créer artificiellement une observation de la classe « pas de hausse ».
 
-La règle de mesure a été inscrite dans #22429 avant le premier backtest. Dix runs, sur la même compilation et le même jour, couvrent la fenêtre du kit, du 2015-01-01 au 2024-12-31 : les deux modes d'étiquetage, chacun sous les graines 0, 1, 7, 42 et 99.
+Le mode `forward`, utilisé par défaut dans le [programme de classification](01-ML-RandomForest/main.py), écarte ces observations. Sur la dernière fenêtre du carnet, chaque fonds fournit 1 008 séances. En soustrayant les vingt dates sans réponse pour chacun, il reste $9 \times (1\,008-20)=8\,892$ exemples, dont 5 236 hausses. Répondre toujours « hausse » suffit pour obtenir 58,88 % de réponses justes.
 
-**Non-régression.** En mode `legacy`, graine 42, le run retrouve la pire baisse publiée, 17,2 %, mais pas le Sharpe ni le CAGR : 0,604 et 12,25 %, contre 0,556 et 11,43 % publiés. Le code de négociation de ce mode est celui d'avant le correctif. L'écart reste inexpliqué : QC réécrit ses prix ajustés d'une date de mesure à l'autre, ce qui pourrait suffire, mais rien ne le démontre ici.
+![Le rapport des moyennes à 20 et 50 séances arrive en tête, suivi du rendement à 50 séances et de la volatilité à 20 séances.](assets/readme/foret.png)
 
-| Graine | Sharpe `legacy` | Sharpe `forward` | CAGR `legacy` | CAGR `forward` | Pire baisse `legacy` | Pire baisse `forward` |
-|---|---|---|---|---|---|---|
+La forêt de 200 arbres de profondeur maximale six atteint 59,86 % en validation à cinq plis. Le gain est de 0,98 point. Serait-il préférable de ne garder que les variables les plus importantes sur le graphique ? En retenant onze variables sur quatorze et en réduisant aussi la profondeur à quatre, le carnet obtient 59,35 %. Les deux modifications simultanées laissent à faire l’essai qui isolerait l’effet de chacune.
+
+Le programme réentraîne la forêt chaque mois et retient les probabilités strictement supérieures à 0,55, dans la limite de quatre fonds. Quand SPY passe sous sa moyenne mobile à 200 séances, la limite tombe à deux. Le programme répartit toujours 95 % du capital entre les fonds retenus s’il y en a. À quatre positions, cela donne 23,75 % par fonds. À deux, 47,5 %. Le filtre peut donc **augmenter la concentration**. La cellule de calibration du carnet mentionne encore une enveloppe de 90 %.
+
+### Du rendement au seuil
+
+Dans le dossier historique `02-ML-XGBoost`, les deux versions du carnet et le [programme de régression](02-ML-XGBoost/main.py) utilisent `GradientBoostingRegressor` de scikit-learn. Les arbres se succèdent pour corriger les erreurs du modèle déjà construit. La cible conserve cette fois l’amplitude et le signe du rendement futur.
+
+Sur trois années de données par secteur, il reste 6 624 observations après retrait des dernières séances. Avec 100 arbres, une profondeur de quatre et un taux d’apprentissage de 0,05, la racine de l’erreur quadratique moyenne atteint 5,53 points de rendement. L’écart-type de la cible elle-même vaut 5,64 points. Cette proximité invite à regarder comment la prévision sera utilisée.
+
+![Dans le modèle de régression, le rapport des moyennes à 10 et 50 séances devance de peu atr_ratio et mom_50.](assets/readme/regression.png)
+
+La seconde variante garde huit variables sur vingt et modifie aussi le nombre d’arbres, le taux d’apprentissage et la fraction de données utilisée à chaque étape. Le $R^2$ moyen sur les plis passe de 0,0425 à −0,0230. C’est pourtant cette seconde variante que le carnet interroge pour son dernier jour. Il marque `BUY` dès qu’une estimation est positive. Voilà pourquoi XLI apparaît dans sa liste.
+
+Dans le programme, les lundis de traitement alternent apprentissage et rééquilibrage. Le seuil est de 0,01, soit 1 %, et les limites de positions et d’allocation rejoignent celles de 01. Le tableau de calibration conserve cinq positions et 90 %. Pour reconstituer un ordre, relevez le modèle, la date du rééquilibrage, le seuil et le rang du fonds parmi ses concurrents.
+
+### Un fonds, deux rôles
+
+La stratégie 03 sépare la production des signaux, la construction du portefeuille, la gestion du risque et l’exécution. Le premier modèle privilégie les secteurs au-dessus de leur moyenne à 200 séances avec un mouvement positif sur sa fenêtre de 126 séances. Le second active TLT, GLD et XLU quand SPY est sous sa moyenne. Le fonds des services aux collectivités, XLU, appartient aux deux univers.
+
+![Matrice des corrélations entre les rendements des fonds sectoriels, des actifs défensifs et de SPY. La ligne XLU figure une seule fois.](assets/readme/correlations.png)
+
+Dans le carnet, la corrélation entre les rendements des deux paniers équipondérés vaut 0,254 en régime haussier et 0,501 en régime baissier. Dans cet échantillon, la liaison linéaire se renforce donc au moment où l’on attend une protection.
+
+Chaque jour, le carnet applique aux rendements moyens des paniers des poids fixés par le régime de marché. En période baissière, il transfère la moitié de la part sectorielle à la défense. Une répartition de 70/30 devient ainsi 35/65. Le meilleur ratio de Sharpe du tableau revient au partage initial 80/20, avec 1,1732 contre 1,1630 pour 70/30. Ce calcul laisse de côté les frais et la sélection des signaux actifs. On ne peut donc pas comparer directement ces ratios à ceux des simulations d’ordres.
+
+Le [programme composite](03-Framework-Composite/main.py) suit une autre règle. Il réserve des enveloppes fixes de 70 % et 30 % et partage chacune à parts égales entre ses signaux actifs.
+
+Supposez que seuls XLK et XLU soient retenus côté secteurs et que les trois fonds défensifs soient actifs. Le constructeur reçoit une seule consigne par titre, celle de la défense pour XLU dans cet exemple.
+
+| Mode de construction | XLK | XLU | TLT | GLD |
+|---|---:|---:|---:|---:|
+| `base`, consigne défensive conservée pour XLU | 70 % | 10 % | 10 % | 10 % |
+| `intent`, contributions additionnées par titre | 35 % | 45 % | 10 % | 10 % |
+
+En mode `base`, XLK reçoit toute la tranche sectorielle. En mode `intent`, le constructeur retrouve la dernière consigne active de chaque source pour chaque titre. XLU reçoit alors 35 % du côté sectoriel et 10 % du côté défensif. Le nom de la source qui transmet la cible peut rester identique alors que le poids a changé.
+
+Enfin, le coupe-circuit demande la liquidation des positions quand la perte depuis le sommet suivi dépasse 15 %, puis réinitialise ce sommet. Des pertes successives peuvent donc porter la baisse cumulée au-delà de 15 %. Le graphique de baisse du carnet porte sur SPY. Il ne donne pas le nombre de déclenchements du programme.
+
+## Installation — tous niveaux
+
+Ouvrez le carnet choisi dans un environnement de recherche QuantConnect disposant de `QuantBook`, de `AlgorithmImports` et des historiques journaliers. Les analyses utilisent pandas, NumPy et Matplotlib, ainsi que scikit-learn pour 01 et 02. Exécutez les cellules dans l’ordre pour construire les tableaux réutilisés par les graphiques.
+
+Pour un test historique dans LEAN, créez un projet Python distinct par stratégie, chargez le `main.py` correspondant et vérifiez les dates du 1ᵉʳ janvier 2015 au 31 décembre 2024. Conservez les paramètres, la version des données, les ordres et les frais avec le rapport. Pour 01, réglez `label_mode` et `rf_seed`, par défaut `forward` et `42`. Pour 03, `pcm_mode` vaut `base` par défaut. L’option `trace=1` ajoute le suivi quotidien du portefeuille et de SPY au graphique `shadow`.
+
+## Pour aller plus loin — Recherche
+
+### Mesures historiques
+
+Les relevés ci-dessous proviennent des simulations sur QuantConnect Cloud. Les traces complètes des campagnes sont conservées hors dépôt. Les cellules des carnets permettent d’étudier les hypothèses, tandis que les résultats des simulations incluent les décisions et les ordres. Le CAGR désigne le taux de croissance annuel composé. La baisse maximale est donnée en valeur absolue.
+
+**01 · Sensibilité à la graine.** Le 25 octobre 2026, les deux règles d’étiquetage ont été comparées à graine identique. Sur l’ensemble des réentraînements, 21 300 exemples sur 1 054 312 n’avaient pas de rendement futur connu. Leur retrait a fait passer la proportion de hausses de 61,35 % à 62,62 %.
+
+| Graine | Sharpe QC `legacy` | Sharpe QC `forward` | CAGR `legacy` | CAGR `forward` | Baisse `legacy` | Baisse `forward` |
+|---|---:|---:|---:|---:|---:|---:|
 | 0 | 0,245 | 0,423 | 6,76 % | 10,73 % | 50,7 % | 46,5 % |
 | 1 | 0,634 | 0,334 | 12,51 % | 8,86 % | 17,9 % | 46,5 % |
 | 7 | 0,275 | 0,453 | 7,46 % | 11,52 % | 50,7 % | 46,5 % |
 | 42 | 0,604 | 0,387 | 12,25 % | 9,92 % | 17,2 % | 46,6 % |
 | 99 | 0,223 | 0,368 | 6,30 % | 9,50 % | 50,7 % | 46,5 % |
 
-Le Sharpe est celui affiché par QC.
+La différence médiane de Sharpe est de +0,145. Elle est positive pour trois graines sur cinq. Le critère fixé avant l’essai exigeait le même signe partout. Le gain de performance reste donc indéterminé, même si les étiquettes inconnues doivent être écartées. À la graine 42, la reprise de `legacy` retrouve la baisse de 17,2 % publiée précédemment, mais les anciens Sharpe de 0,556 et CAGR de 11,43 % restent inexpliqués.
 
-**Lecture.**
-- Le signe de l'effet n'est pas établi. La différence de Sharpe `forward` − `legacy` est positive pour 3 graines sur 5, avec une médiane de +0,145. La règle demandait le même signe sur les 5 graines : l'effet est donc non mesurable à cette résolution.
-- La graine pèse plus que le correctif. En mode `legacy`, l'écart-type du Sharpe entre graines vaut 0,204, au-dessus de cette médiane.
-- La pire baisse de 17,2 % publiée jusqu'ici dépendait de la graine. En mode `legacy`, les graines 1 et 42 ont leur pire baisse fin 2018, autour de 17 %. Les trois autres perdent 50,7 % pendant le krach de février-mars 2020. En mode `forward`, les cinq graines perdent 46,5 % à 46,6 % pendant ce même krach, plus que SPY détenu sur la fenêtre (−33,7 %, section 03).
-- Une observation hors de la règle, donnée à titre descriptif : en mode `forward`, l'écart-type du Sharpe entre graines tombe à 0,046. Avec les étiquettes corrigées, le résultat dépend beaucoup moins de la graine. Ce mode passe aussi plus d'ordres : 625 à 638, contre 556 à 569.
+**02 · Sensibilité aux constantes.** Lors de la [comparaison du 25 octobre 2026](https://github.com/jsboige/CoursIA/issues/22429#issuecomment-6403738439), la version courante avait été retenue avant d’examiner les résultats.
 
-Les traces des runs (plans, empreintes, graphiques, statistiques) sont conservées hors dépôt, sous `QC-traces/22429-kit-rf-labels/`.
+| Limite de positions, enveloppe et seuil hors régime baissier | Sharpe QC | CAGR | Baisse maximale | Ordres |
+|---|---:|---:|---:|---:|
+| 4 fonds, 95 %, 0,01 | 0,660 | 16,21 % | 24,7 % | 837 |
+| 5 fonds, 90 %, 0,005 | 0,532 | 12,81 % | 36,0 % | 1 109 |
 
-### 02 — ML XGBoost Sector Rotation
+En régime baissier, le seuil passe à 0,01 dans les deux cas. Pour la configuration à cinq fonds, le relevé antérieur indiquait un Sharpe de 0,521 et une baisse de 39,1 %. L’écart sur la baisse atteint donc 3,1 points. L’ancien relevé du code courant, avec un Sharpe de 0,442 et une baisse de 37,9 %, n’a pas davantage été reproduit. Une simulation par configuration, avec trois constantes modifiées ensemble, laisse ouverte la contribution de chacune.
 
-| Paramètre | Valeur |
-|-----------|-------|
-| Univers | 9 ETF sectoriels (XLK..XLRE) |
-| Features | 20 indicateurs techniques |
-| Modèle | GradientBoostingRegressor |
-| Arbres / Profondeur / LR | 100 / 4 / 0.05 |
-| Entraînement | Rolling 3 ans, entraînement bi-hebdomadaire |
-| Filtre baissier | SPY < SMA200 -> max 2 positions |
-| Positions max | 4 (2 en marché baissier) |
-| Allocation | 95 % |
-| Seuil de prédiction | 0.01 |
+**03 · Sensibilité au partage de XLU.** Le relevé initial indiquait un Sharpe de 0,376, un CAGR de 7,60 % et une baisse maximale de 20,6 %. Le 10 octobre 2026, le programme d’origine (`orig`) a donné 0,377, 7,59 % et 20,6 %. Le mode `base` a reproduit à l’identique les 2 149 ordres et les 27 statistiques de cet essai. Le passage à `intent` a porté ce nombre à 2 320 et les frais cumulés de 3,0 à 3,3 % du capital initial. Les Sharpe affichés par la plateforme valaient 0,377 et 0,366. Recalculés sur les rendements journaliers avec un taux sans risque nul et 252 séances par an, ils valaient 0,72 et 0,71. Pour cette seconde convention, un rééchantillonnage circulaire par blocs de 21 séances donne un intervalle descriptif à 95 % de −0,21 à +0,19 pour la différence. Son signe change selon la sous-période.
 
-**Backtest de référence** (graine 42, mesure du 2026-10-25) : Sharpe 0.66, CAGR 16.21 %, MaxDD 24.7 %, 837 ordres.
+La [mesure du 11 novembre 2026](https://github.com/jsboige/CoursIA/issues/20188#issuecomment-6809425031) permet de retrouver le changement de cible à décisions identiques. Sur 1 038 appels, les deux tranches retiennent XLU ensemble 114 fois, le secteur seul 588 fois et la défense seule 77 fois. Sur les 259 autres appels, aucune ne le retient.
 
-#### Paramètres du code et chiffres publiés : mesure sur QC Cloud (#22429), 2026-10-25
+| Mesure de novembre | `base` | `intent` |
+|---|---:|---:|
+| Cible moyenne de XLU | 1,84 % | 10,52 % |
+| Sharpe QC | 0,377 | 0,365 |
+| CAGR | 7,596 % | 7,434 % |
+| Baisse maximale | 20,7 % | 21,9 % |
+| Capital final pour 100 000 dollars au départ | 208 071,56 | 204 939,90 |
 
-Le tableau des paramètres annonçait 5 positions au plus, alors que `main.py` en tient 4, avec une allocation de 95 % et un seuil de prédiction de 0.01. L'en-tête du fichier attribuait le chiffre affiché ici jusqu'alors (Sharpe 0.521, MaxDD 39.1 %) à une version antérieure : 5 positions, 90 %, seuil 0.005.
+Le poids moyen est multiplié par 5,7. Le changement de répartition est net. La faible différence de Sharpe sur cette fenêtre ne permet pas de prédire laquelle des deux règles résistera le mieux sur une autre période.
 
-La règle de mesure a été écrite dans #22429 avant le premier backtest. Deux runs, le même jour, sur la fenêtre du kit (2015-01-01 au 2024-12-31) : A est le `main.py` actuel, inchangé ; B est le même fichier avec les trois constantes de la version antérieure. Le code actuel est retenu quel que soit le résultat : garder la version au meilleur backtest reviendrait à sélectionner sur la fenêtre d'évaluation.
+### Une épreuve chronologique
 
-| Version | Sharpe | CAGR | Drawdown max | Ordres |
-|---|---|---|---|---|
-| A : code actuel (4 positions, 95 %, seuil 0.01) | 0.66 | 16.21 % | 24.7 % | 837 |
-| B : constantes antérieures (5 positions, 90 %, seuil 0.005) | 0.532 | 12.81 % | 36.0 % | 1109 |
+Dans 01 et 02, les lignes sont assemblées par fonds et la normalisation précède la validation à cinq plis. La sélection des variables de la seconde variante utilise elle aussi l’échantillon complet. Pour simuler la connaissance disponible à une date donnée, gardez tous les fonds d’une séance dans le même groupe. Écartez de l’apprentissage les dates dont la cible à vingt séances empiète sur la période de test. Ajustez ensuite la normalisation et la sélection sur les seules données d’apprentissage. Que reste-t-il du gain de 0,98 point observé en 01 ? Quelle part survit aux frais et aux changements de portefeuille ?
 
-Le Sharpe est celui affiché par QC.
+## Ressources — tous niveaux
 
-**Lecture.**
-- Le chiffre publié n'est pas reproduit. La règle demandait à B un Sharpe à trois centièmes près et un drawdown max à 2 points près. Le Sharpe et le CAGR concordent, mais le drawdown max s'écarte de 3.1 points. L'écart reste inexpliqué.
-- L'en-tête notait aussi, pour le code actuel, Sharpe 0.442 et MaxDD 37.9 %. A ne le retrouve pas non plus.
-- Le pire repli de A court de mai 2015 à février 2016 ; celui de B tombe pendant le krach de février-mars 2020.
-- Un seul run par version, sous une seule graine : ces chiffres décrivent le code, ils ne comparent pas deux stratégies.
-
-Les cellules CALIBRATION des carnets (RandomForest et XGBoost) annoncent encore les anciennes constantes. Ce sont des cellules de code, à ré-exécuter sur QC Cloud après modification : elles suivront dans une session QC (#22429).
-
-### 03 — Framework Composite
-
-| Paramètre | Valeur |
-|-----------|-------|
-| Alpha 1 | SectorMomentum (SMA200 + momentum 126j) |
-| Alpha 2 | Defensive (TLT, GLD, XLU quand SPY < SMA200) |
-| PCM | MultiStrategyPCM (70 % momentum / 30 % defensive) |
-| Risque | MaxDrawdownCircuitBreaker (15 %) |
-| Exécution | ImmediateExecutionModel |
-
-**Meilleur backtest** : Sharpe 0.376, CAGR 7.60 %, MaxDD 20.6 %, Win Rate 80 %
-
-`main.py` accepte deux paramètres optionnels, sans effet par défaut :
-
-| Paramètre | Défaut | Rôle |
-|---|---|---|
-| `pcm_mode` | `base` | `base` garde le comportement d'origine ; `intent` additionne les deux tranches sur `XLU` (voir ci-dessous) |
-| `trace` | `0` | `1` trace chaque séance la valeur du portefeuille et la clôture de SPY dans un graphique `shadow` (séries entrelacées `e0`..`e4` et `b0`..`b4`, format de la ligue de stratégies #19821) ; aucun ordre ne change |
-
-#### `XLU` dans les deux tranches : mesure QC Cloud (#20188), 2026-10-10
-
-`XLU` appartient aux deux tranches : `SectorMomentum` (70 %) et `Defensive` (30 %). Le modèle de construction de base de Lean ne transmet à `determine_target_percent` qu'un insight actif par titre. Une tranche peut donc masquer l'autre sur `XLU`.
-
-La mesure montre que le masquage joue toujours dans le même sens. Les deux modèles émettent au même instant, et l'insight transmis pour `XLU` est, à chaque appel, celui de `Defensive`. En mode `base`, `XLU` ne reçoit donc que la part défensive : 10 % du portefeuille quand SPY est sous sa SMA200, rien sinon. Le vote de `SectorMomentum` sur `XLU` n'est jamais appliqué, alors qu'il est UP dans 68 % des appels. Sa part ne reste pas en liquidités pour autant : les 70 % de la tranche se répartissent sur les autres secteurs retenus.
-
-Le mode `intent` reprend le correctif additif de #19740 : il reconstruit le dernier insight actif par couple (titre, tranche), puis additionne les poids par titre. La cible moyenne de `XLU` passe de 1,8 % à 10,5 % du portefeuille.
-
-La règle de mesure a été inscrite dans #20188 avant le premier backtest. Trois runs couvrent la fenêtre du kit, du 2015-01-01 au 2024-12-31 :
-- `orig` : le `main.py` d'avant ces paramètres ;
-- `base` et `intent` : le nouveau `main.py`, avec `trace=1`.
-
-**Non-régression.** `base` reproduit `orig` à l'identique : les 27 statistiques QC, dont la rotation cumulée, et les 2149 ordres, comparés un à un. Le résultat du kit se retrouve : Sharpe QC 0.377, CAGR 7.59 %, MaxDD 20.6 %.
-
-| Run | Sharpe | CAGR | Pire baisse | Ordres | Frais cumulés, en % du capital de départ |
-|---|---|---|---|---|---|
-| `base` | 0,72 | 7,6 % | −20,6 % | 2149 | 3,0 % |
-| `intent` | 0,71 | 7,4 % | −21,9 % | 2320 | 3,3 % |
-| SPY détenu (référence, sans frais) | 0,78 | 13,0 % | −33,7 % | — | — |
-
-Le Sharpe de ce tableau est calculé sur les rendements journaliers, à taux sans risque nul, annualisé sur 252 séances. Le Sharpe affiché par QC (0.377 pour `base`, 0.366 pour `intent`) retranche un taux sans risque.
-
-| `intent` − `base`, différence de Sharpe | Écart | IC 95 % | p unilatérale | 2015-2018 | 2019-2021 | 2022-2024 |
-|---|---|---|---|---|---|---|
-| toute la fenêtre | −0,01 | [−0,21 ; 0,19] | 0,51 | +0,16 | −0,34 | +0,04 |
-
-Le test est un bootstrap circulaire par blocs de 21 séances (10 000 tirages, graine 18921), donné à titre descriptif.
-
-**Lecture.** Le défaut existe bien : en mode `base`, `XLU` est presque absent du portefeuille alors que la tranche momentum le retient. Son effet sur le résultat, en revanche, n'est pas mesurable sur cette fenêtre. L'écart de Sharpe est nul à l'échelle de son intervalle, et son signe change d'une sous-période à l'autre. Le correctif ajoute des ordres et des frais. Le défaut reste `pcm_mode=base` ; changer le défaut du kit relève d'une issue du kit.
-
-Les traces des runs (plans, empreintes, graphiques, ordres, statistiques, `results.json`) sont conservées hors dépôt, sous `QC-traces/20188-kit03-xlu-shared/`.
-
-## Structure
-
-```
-kit-transitoire/
-  README.md
-  01-ML-RandomForest/
-    main.py           # Stratégie QC Cloud
-    research.ipynb    # Notebook de recherche QuantBook
-  02-ML-XGBoost/
-    main.py
-    research.ipynb
-  03-Framework-Composite/
-    main.py
-    research.ipynb
-```
-
-## Exécution
-
-### Backtests QC Cloud
-
-Chaque `main.py` tourne directement sur QuantConnect Cloud :
-
-1. Créer un projet QC
-2. Uploader `main.py`
-3. Compiler et lancer le backtest (2015-01-01 à 2024-12-31)
-
-### Notebooks de Recherche
-
-Les notebooks `research.ipynb` utilisent `QuantBook` et nécessitent l'environnement QC Lab :
-
-1. Ouvrir le projet dans QC Lab
-2. Créer un notebook dans le projet
-3. Copier le contenu de research.ipynb
-4. Exécuter cellule par cellule
-
-## Comparaison
-
-| Aspect | RandomForest | XGBoost | Framework |
-|--------|-------------|---------|-----------|
-| Type | Classification | Régression | Alpha Models |
-| Features | 14 | 20 | Indicateurs simples |
-| Complexité | Moyenne | Moyenne | Haute (architecture) |
-| Ré-entraînement | Mensuel | Bi-hebdomadaire | N/A (pas de ML) |
-| Positions max | 4 (2 en baissier) | 4 (2 en baissier) | Dynamique |
-| Apprentissage | Entraînement modèle | Entraînement modèle | Règles expertes |
-| Sharpe | 0.387 | 0.66 | 0.376 |
-| CAGR | 9.92 % | 16.21 % | 7.60 % |
-| MaxDD | 46.6 % | 24.7 % | 20.6 % |
-
-Les colonnes RandomForest et XGBoost reprennent les backtests de référence (graine 42, mesure du 2026-10-25). La colonne Framework reprend le meilleur backtest publié pour cette stratégie.
-
-## Le partage de `XLU` entre les deux tranches — mesuré
-
-`XLU` est dans les deux univers du kit 03 : c'est un secteur dans `sector_tickers` **et** un actif défensif dans `defensive_tickers`. Les deux tranches émettent donc leur insight sur le même titre, et le modèle de construction de portefeuille doit décider ce qu'il en fait. Cette décision est mesurable — elle a été mesurée sur QC Cloud.
-
-**Le protocole.** Un projet cloud jetable (`nr20188-kit03-xlu`), deux backtests qui ne diffèrent que par le paramètre `pcm_mode` du carnet :
-
-| Mode | Sémantique du `MultiStrategyPCM` |
-|---|---|
-| `base` | le modèle de base de Lean ne transmet que le **dernier** insight actif par titre : la tranche qui parle en dernier gagne, et la tranche qui perd son poids le **perd entièrement** |
-| `intent` | les cibles sont **reconstruites** depuis l'insight actif le plus récent par `(symbole, source_model)`, puis **additionnées** par symbole : les deux tranches s'additionnent |
-
-Même code, même fenêtre (2015-01-01 → 2024-12-31), même capital (100 000), même courtage : la seule variable est le mode.
-
-**La mesure** (QC Cloud, 2026-11-11) :
-
-| Mesure | `base` | `intent` | Écart |
-|---|---|---|---|
-| Ratio de Sharpe | 0,377 | 0,365 | **−0,012** |
-| CAGR | 7,596 % | 7,434 % | −0,162 pt |
-| Pire baisse | 20,700 % | 21,900 % | **+1,200 pt** |
-| Valeur finale du portefeuille | 208 071,56 $ | 204 939,90 $ | −3 131,66 $ |
-| Cas `XLU` (`both_up`) | 114 | 114 | 0 |
-| Cible moyenne reçue par `XLU` | 0,0184 | **0,1052** | × 5,7 |
-
-Le run `base` **reproduit la ligne publiée du kit** (Sharpe 0,376 ; CAGR 7,60 % ; pire baisse 20,6 %) : l'environnement de mesure est donc **fidèle**, et l'écart entre les deux colonnes porte bien sur le seul mode du PCM.
-
-**Ce que les compteurs disent.** Les trois compteurs sont des *statistiques de runtime* du carnet : ils sont **lus sur le run**, pas déduits du code.
-
-- **Les cas sont identiques** des deux côtés (`both_up=114`, `sector_up_only=588`, `defensive_up_only=77`, `none_up=259`) : le mode ne change pas le flux d'insights, seulement la répartition du poids. C'est un contrôle — les deux runs ont vu exactement les mêmes décisions.
-- **La cible sur `XLU` change** : 0,0184 → 0,1052. En mode `base`, la tranche défensive porte `XLU` dans les 1 038 appels, et son poids sectoriel est donc **perdu entièrement** — y compris dans les 588 séances où la seule tranche sectorielle était active, où la cible reçue par `XLU` vaut zéro. En mode `intent`, le poids sectoriel sur `XLU` est conservé et **s'ajoute** à celui de la tranche défensive : `XLU` est targeted bien plus souvent et bien plus lourd.
-- **`XLU passed = Defensive` dans les deux modes** : ce compteur nomme la source de l'insight qui **porte** la cible, pas le nombre de contributeurs. En mode `intent` la cible est une somme, mais elle reste portée par le même insight : l'amplitude se lit donc dans la cible moyenne, pas dans ce compteur.
-
-**La lecture.** Le mode additif **n'est pas neutre** : sur ce consommateur, il change les chiffres. Il restaure le poids sectoriel sur `XLU` — c'est l'effet recherché de la sémantique `intent` — mais il **surcharge** `XLU` et coûte, sur cette fenêtre, **0,012 de Sharpe** et **1,2 point de pire baisse**. La ligne publiée du kit (Sharpe 0,376) correspond au mode `base`, c'est-à-dire au comportement « la dernière tranche gagne ».
-
-Ce résultat complète la mesure du canonique (`SharedPCM/pouches_pcm.py`, défaut `additive`) : sur les consommateurs dont les tranches sont **disjointes**, les deux modes sont **indiscernables** (27 statistiques, 0 écart) ; ici, où `XLU` est partagé par les deux tranches, ils **ne le sont pas**. Le mode additif est donc une **décision par projet**, pas un détail global : chaque projet dont les tranches se recouvrent doit la mesurer.
-
----
-
-**Version anglaise (snapshot pré-bascule)** : [README.en.md](README.en.md)
+- [Provenance des figures](assets/readme/MANIFEST.md) et [parcours QuantConnect](../../README.md).
+- [Recherche avec QuantBook](https://www.quantconnect.com/docs/v2/research-environment) et [construction d’un portefeuille avec LEAN](https://www.quantconnect.com/docs/v2/writing-algorithms/algorithm-framework/portfolio-construction/key-concepts).
+- [Validation chronologique dans scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) pour organiser les fenêtres après regroupement par séance.
