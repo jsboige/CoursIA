@@ -23,6 +23,7 @@ Run: python -m pytest scripts/tests/test_catalog_analyze.py
 from __future__ import annotations
 
 import ast
+import json
 import sys
 from pathlib import Path
 
@@ -107,6 +108,44 @@ def _facts(notebook=None, **kw):
     }
     base.update(kw)
     return ca.NotebookFacts(**base)
+
+
+# --- Identité du carnet ----------------------------------------------------
+
+
+def test_catalogue_conserve_id_apres_deplacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(gc, "NOTEBOOKS_DIR", tmp_path)
+    ident = "nb-0123456789"
+    notebook = _nb([_md("# Titre")], metadata={"coursia": {"id": ident}})
+    path = tmp_path / "Serie" / "original.ipynb"
+    path.parent.mkdir()
+    path.write_text(json.dumps(notebook), encoding="utf-8")
+    original = gc.analyze_notebook(path, pedagogical=True, git_meta={})
+
+    new_path = tmp_path / "Autre" / "renomme.ipynb"
+    new_path.parent.mkdir()
+    path.rename(new_path)
+    moved = gc.analyze_notebook(new_path, pedagogical=True, git_meta={})
+
+    assert original is not None and moved is not None
+    assert original["path"] == "Serie/original.ipynb"
+    assert moved["path"] == "Autre/renomme.ipynb"
+    assert original["id"] == moved["id"] == ident
+
+
+@pytest.mark.parametrize("metadata", [
+    {},
+    {"coursia": {"issue": 30906}},
+    {"coursia": "nb-0123456789"},
+    {"coursia": {"id": 123}},
+    {"coursia": {"id": "nb-0123456789\n"}},
+    {"coursia": {"id": "nb-012345678X"}},
+])
+def test_catalogue_ne_publie_pas_d_id_absent_ou_invalide(metadata: dict) -> None:
+    entry = ca.build_entry(_facts(_nb([_md("# Titre")], metadata=metadata)))
+    assert entry["id"] is None
 
 
 # --- 1. le module ne parle a personne -------------------------------------
@@ -679,7 +718,7 @@ def test_l_entree_garde_l_ordre_des_cles():
     caractere pres d'une generation a l'autre."""
     entree = ca.build_entry(_facts())
     assert list(entree) == [
-        "path", "title", "serie", "sous_serie", "sous_serie_path",
+        "path", "id", "title", "serie", "sous_serie", "sous_serie_path",
         "sous_serie_levels", "kernel", "technology", "status", "difficulte",
         "recherche", "qualification_justification", "pedagogical_role",
         "maturity", "editorial", "reproducibility", "scientific_review",
