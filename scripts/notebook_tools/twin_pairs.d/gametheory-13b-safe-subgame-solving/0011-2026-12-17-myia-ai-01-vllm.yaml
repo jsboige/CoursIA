@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-ai-01:vllm
+python_sha: 532f695b841a651a7c0124b1ad9ffaa7b55417e6
+csharp_sha: 3ed285ff4be61ebccd475e50b775317456ba673a
+content_python_sha: 1408c84f666e4aea00bad9575654889277c893d52cf7968bf641cacf06730452
+content_csharp_sha: 627cabda3b1e25f5bdc3c5322ed2bc29f23112367d9c1e0d90c4c6a906fb6b91
+reason: 'variation du jumeau Python entre origin/main et HEAD mesuree par la lane
+  : 2 cellule(s) markdown (indice(s) 0, 26), 2 insertion(s) pure(s) de ligne(s) de
+  navigation vers le jumeau Rust ; aucune cellule de code, aucune sortie, aucune metadata
+  modifiee ; le jumeau C# n''est pas touche par la branche (portage Rust) ; parite
+  semantique Python/C# inchangee par ces lignes'
+audit_kind: manual

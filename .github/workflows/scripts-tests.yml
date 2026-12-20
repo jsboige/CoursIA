@@ -119,6 +119,9 @@ on:
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
+      # #32352 : temoins des lectures ancrees des sorties d'amont de la serie
+      # 04-Vision (module partage dswa_amont.py).
+      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GameTheory/gateway/**'
@@ -175,6 +178,21 @@ on:
       # aucun motif paths: ne matchait le dossier, si bien qu'une PR qui ne
       # touche que lui n'executait jamais la suite (le motif #10416).
       - 'MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/**'
+      # #32554 : ces cibles du bloc pytest partagé n'avaient aucun motif
+      # `paths:` ; une PR qui ne touchait que leurs fichiers ne déclenchait
+      # jamais la jambe `Scripts Tests (CPU)`, et le défaut n'était vu
+      # qu'après la fusion. La cible 4 (#32525, PCA-StatArbitrage) est déjà
+      # couverte par sa PR et n'est pas reprise ici. Pour les suites par
+      # dossier, un motif `/**` sur le projet couvre le test et les sources
+      # qu'il relit ; pour les cibles par fichier, le dossier `gateway/`
+      # plutôt que le seul fichier de test.
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
+      - 'MyIA.AI.Notebooks/Probas/Causalite/**'
+      - 'MyIA.AI.Notebooks/RL/gateway/**'
+      - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
   workflow_dispatch:
 
 permissions:
@@ -1015,6 +1033,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
@@ -1036,6 +1055,7 @@ jobs:
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
             MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests \
+            MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
