@@ -36,7 +36,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 05 | [Sélection d'univers](QC-Py-05-Universe-Selection-Python.ipynb) | Construire un univers dynamique et le filtrer sur des critères fondamentaux. | Après 04. | Critère fondamental détaillé en 05b. |
 | 06 | [Trading d'options](QC-Py-06-Options-Trading-Python.ipynb) | Lire une chaîne d'options, ses grecques, et couvrir une position. | Après 05 ; notion de payoff. | Valorisation reconstruite en 06b et en 29. |
 | 07 | [Contrats à terme et devises](QC-Py-07-Futures-Forex-Python.ipynb) | Manipuler contrats à terme et paires de devises, puis couvrir une exposition. | Après 06. | Change et portage en 16. |
-| 08 | [Stratégies multi-actifs](QC-Py-08-Multi-Asset-Strategies-Python.ipynb) | Allouer sur plusieurs classes d'actifs et observer la corrélation glisser sous stress. | Après 07. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 08. |
+| 08 | [Stratégies multi-actifs](QC-Py-08-Multi-Asset-Strategies-Python.ipynb) | Allouer sur plusieurs classes d'actifs et observer la corrélation glisser sous stress. | Après 07. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 08. Couvertures et All-Weather en 08b. |
 | 09 | [Types d'ordres](QC-Py-09-Order-Types-Python.ipynb) | Choisir entre market, limit, stop, trailing et ordres combinés, et mesurer ce que chacun coûte. | Après 08. | Coûts d'exécution en 14b. |
 | 10 | [Gestion du risque : la position](QC-Py-10-Risk-Portfolio-Management-Python.ipynb) | Dimensionner une position (fraction fixe, Kelly et ses fractions), puis comparer stops fixe, ATR et suiveur. | Après 09 ; statistiques élémentaires. | Risque du portefeuille en 10b, risk models du framework en 10c ; [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 10. |
 | 11 | [Indicateurs techniques](QC-Py-11-Technical-Indicators-Python.ipynb) | Utiliser les indicateurs natifs et écrire les siens. | Après 10. | Fenêtres et paramètres en 15. |
@@ -49,7 +49,7 @@ Le fil du parcours : les fondations de la plateforme (01-04), les classes d'acti
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering-Python.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification-Python.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
 | 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction-Python.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 42. |
-| 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Contraintes de risque en 35. |
+| 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Intégration QuantConnect en 21b ; contraintes de risque en 35. |
 | 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models-Python.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
 | 24 | [Autoencodeurs et détection d'anomalies](QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | Détecter l'anomalie par défaut de reconstruction. | Après 23. | Régimes en 28. |
@@ -84,12 +84,14 @@ Des carnets approfondissent une étape du parcours sans la remplacer. Leur numé
 |---|---|---|
 | 05b | [F-Score de Piotroski](QC-Py-05b-FScore-Piotroski-Python.ipynb) | Le critère fondamental de 05, calculé sur données réelles : les neuf sous-scores, la convention de datation (article de 2000 contre données du jour), la critique de liquidité et une variance de petit univers mesurée. |
 | 06b | [Valorisation de dérivés, from scratch](QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) | Les trois moteurs de valorisation reconstruits à la main pour compléter 29 : put américain, option asiatique arithmétique, variables de contrôle. Jumeau C# : [QC-06b-Valorisation-Derives-CSharp](../CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb). |
+| 08b | [Couvertures et portefeuille All-Weather](QC-Py-08b-Hedging-All-Weather-Python.ipynb) | Ce que 08 laisse au niveau de la classe d'actifs : protective put, collar et hedge par futures, lus par leur payoff à l'échéance et par leur backtest, puis l'assemblage en portefeuille All-Weather. Les gabarits QuantConnect y sont en référence ; leur backtest se lance sur QC Cloud. |
 | 10b | [Contrôles du risque du portefeuille](QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb) | Ce que 10 laisse au niveau de la position : portfolio heat, limites d'exposition, drawdown par paliers, volatility scaling, puis la parité hiérarchique du risque, avec sa leçon mesurée sur un univers crypto dominé par un seul actif. |
 | 10c | [Risk models et stratégie en couches](QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb) | Les mêmes protections sous forme de risk models QuantConnect, l'ordre dans lequel on les compose, la stratégie qui les empile et la comparaison des backtests mesurés (Sharpe, drawdown, Pain Ratio). |
 | 12b | [Validité du backtest](QC-Py-12b-Backtest-Validity-Python.ipynb) | La question que 12 laisse ouverte : un Sharpe de 0,2 prouve-t-il quelque chose ? Erreur-type asymptotique (Lo, 2002), PSR et ses deux pièges de saisie, multiplication des tests et faux positifs. |
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
 | 20b | [De la prédiction au signal de trading](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Ce que 20 laisse en suspens : convertir une prédiction en position, juger le rendement net de coûts, mesurer avec un cadran de régime ce qu'un classement vaut sur un random walk, puis assembler la stratégie QuantConnect de référence. |
 | 20c | [L'ancrage canonique, mesuré](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | La hiérarchie linéaire, arbres et réseau de 20 soumise à un protocole falsifiable : walk-forward, multi-graines, Diebold-Mariano, contrôle négatif et signal dosé, net de coûts, confrontée à Gu, Kelly et Xiu (2020). |
+| 21b | [Intégration QuantConnect : le portefeuille ML en production](QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) | Ce que 21 laisse en local : le Portfolio Construction Model QuantConnect qui reçoit les insights de l'alpha et recalcule les poids cibles, la stratégie complète qui l'entoure (univers, alpha momentum, exécution), et le coût in-sample du plafond de 25 % par actif, mesuré avec l'optimiseur du modèle. Les gabarits QuantConnect y sont en référence ; leur backtest se lance sur QC Cloud. |
 | 22b | [TimeMixer, comparaison et déploiement](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Un challenger de la baseline DLinear de 22 : TimeMixer, MLP multi-échelle sans attention, entraîné sur les mêmes données et selon le même protocole, un contrôle CPU contre GPU, puis l'intégration des deux modèles dans QuantConnect (ObjectStore, alpha model). |
 | 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
@@ -166,7 +168,8 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-06-Options-Trading-Python | NON EXÉCUTÉ | |
 | QC-Py-06b-Derivatives-Valuation-From-Scratch-Python | EXÉCUTÉ | CPU local (numpy/scipy) |
 | QC-Py-07-Futures-Forex-Python | NON EXÉCUTÉ | |
-| QC-Py-08-Multi-Asset-Strategies-Python | NON EXÉCUTÉ | |
+| QC-Py-08-Multi-Asset-Strategies-Python | EXÉCUTÉ | CPU local (numpy, pandas, matplotlib) ; gabarits QuantConnect en référence, backtests sur QC Cloud |
+| QC-Py-08b-Hedging-All-Weather-Python | EXÉCUTÉ | CPU local (numpy, pandas, matplotlib) ; gabarits QuantConnect en référence, backtests sur QC Cloud |
 | QC-Py-09-Order-Types-Python | NON EXÉCUTÉ | |
 | QC-Py-10-Risk-Portfolio-Management-Python | NON EXÉCUTÉ | |
 | QC-Py-11-Technical-Indicators-Python | NON EXÉCUTÉ | |
@@ -183,7 +186,8 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-20-ML-Regression-Prediction-Python | EXÉCUTÉ | CPU local (scikit-learn) |
 | QC-Py-20b-Regression-Trading-Signals-Python | EXÉCUTÉ | CPU local ; classes QCAlgorithm en référence |
 | QC-Py-20c-Regression-Canonical-Anchoring-Python | EXÉCUTÉ | CPU local (scikit-learn, organe dm_test.py) |
-| QC-Py-21-Portfolio-Optimization-ML-Python | NON EXÉCUTÉ | |
+| QC-Py-21-Portfolio-Optimization-ML-Python | EXÉCUTÉ | CPU local (scikit-learn) |
+| QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python | EXÉCUTÉ | CPU local (scikit-learn) ; gabarits QuantConnect en référence, backtest sur QC Cloud |
 | QC-Py-22-Deep-Learning-LSTM-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
 | QC-Py-22b-TimeMixer-Benchmark-Deployment-Python | EXÉCUTÉ | GPU local (PyTorch) ; alpha model QCAlgorithm en référence |
 | QC-Py-22c-Regime-Substrates-Python | EXÉCUTÉ | GPU local (PyTorch), CPU possible |
