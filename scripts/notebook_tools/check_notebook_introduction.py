@@ -126,7 +126,17 @@ def load_cells(
 ) -> list[dict] | None:
     if allow_missing:
         tree = subprocess.run(
-            ["git", "ls-tree", "-r", "--name-only", ref, "--", path],
+            [
+                "git",
+                "-c",
+                "core.quotePath=false",
+                "ls-tree",
+                "-r",
+                "--name-only",
+                ref,
+                "--",
+                path,
+            ],
             capture_output=True,
             text=True,
             encoding="utf-8",
