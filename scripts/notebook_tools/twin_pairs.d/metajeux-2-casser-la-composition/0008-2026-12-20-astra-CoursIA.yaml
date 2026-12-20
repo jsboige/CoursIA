@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: c04a8154072f1347977dc2d625943c4eba9886a4
+content_python_sha: c99453cc811cf3c0778fb68dd428ee898204da5223454526ddf1322583819d41
+csharp_sha: 13f4a1b37fd5ebdff348303b5ff8f431cfecfcc9
+content_csharp_sha: 68f6ea4d0fc47f0b17787f5f24be370811af3fb9aec5a98a1e59989d2521e0a6
+reason: Navigation de Metajeux-02-Casser-la-Composition-CSharp vers Metajeux-02-Casser-la-Composition-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 8 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base. Les
+  autres éditions restent intactes.
+audit_kind: manual
