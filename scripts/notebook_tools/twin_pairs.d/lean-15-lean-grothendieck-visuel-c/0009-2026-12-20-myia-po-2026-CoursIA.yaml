@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2026:CoursIA
+python_sha: e78fbf78d0fe0d75a49a2aa2c65b1663744673bf
+csharp_sha: 93a2a771928695f3a997338745aaaa60f7281b86
+content_python_sha: 2d3cd2e19510086a9f6dd729e326dcc5a33db387ab390ff42b80b2abede4a665
+content_csharp_sha: 953bdc286624a6275a184dd6bf3a3da82964378987051168ef7f48f5a1772401
+reason: 'tranche Serre100 #29533 : liens markdown vers Serre100 reecrits des deux
+  cotes (cellules 36, 40, 42, 43 : liens Serre100/xx -> ../../SciencesCalcul/Mathematiques/Serre100/xx),
+  sorties, execution_count et metadonnees identiques a origin/main'
+audit_kind: manual
