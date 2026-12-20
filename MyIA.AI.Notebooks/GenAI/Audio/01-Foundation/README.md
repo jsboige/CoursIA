@@ -1,131 +1,95 @@
-# Bases de l'audio - Faire parler la machine, l'écouter, lire le signal
+# Audio · Du texte à la voix et de la voix au sous-titre
 
-[↑ Audio](../README.md) | [→ Audio avancé](../02-Advanced/README.md) | [Environnement GenAI](../../00-GenAI-Environment/README.md)
+[↑ Audio](../README.md) · [Audio avancé →](../02-Advanced/README.md)
 
-Ce module pose les deux briques de l'audio génératif : la synthèse vocale, qui produit une parole à partir d'un texte, et la reconnaissance vocale, qui retrouve le texte d'un enregistrement. Chacune est d'abord abordée par l'API d'OpenAI, rapide à mettre en œuvre, puis en local, avec un modèle chargé sur sa propre machine. Entre les deux, un carnet apprend à lire le signal lui-même. C'est le premier niveau du [fil rouge podcast](../README.md) de la série : avant de produire un épisode, il faut savoir faire parler la machine et comprendre la parole humaine.
+« Cette technologie utilise des réseaux de » disparaît de l’écran au moment où « neurones profonds pour analyser le signal » apparaît. Le logiciel de sous-titrage a respecté la longueur des lignes, la durée maximale et les pauses. Pourtant, il a coupé « réseaux de neurones » en deux et il faut lire les deux blocs à plus de vingt caractères par seconde.
+
+Pour préparer un cours narré ou un podcast accessible, il faut pouvoir remonter d’une gêne à sa cause. Vous allez faire parler une machine, lui redonner sa propre voix à transcrire, puis examiner le signal entre les deux. Quand vous saurez repérer une pause, vous pourrez choisir où couper, ce que vous voulez mesurer et quels traitements garder sur votre machine.
+
+Des bases de Python suffisent pour lire les expériences. Le carnet central introduit les tableaux d’échantillons et les représentations du son. Les extraits et les figures enregistrés permettent de commencer à l’oreille, sans installer de modèle.
 
 ## Comment lire ce README — Découverte
 
-Les carnets se lisent dans l'ordre de leurs identifiants `01-1` à `01-5`. Trois entrées selon votre but :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Commencer par l'API** : [01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) pour la synthèse vocale, [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) pour la reconnaissance. Deux clés suffisent, aucune carte graphique n'est nécessaire.
-- **Comprendre ce que manipulent les modèles** : [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) déroule les représentations du signal, de la forme d'onde aux coefficients MFCC. Il tourne sur CPU et ne demande une clé que pour générer l'échantillon de test.
-- **Passer en local** : [01-4](Audio-01-4-Whisper-Local-Python.ipynb) charge Whisper sur un GPU avec faster-whisper ; [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) fait tourner Kokoro sur CPU. Chacun compare ensuite local et API.
+- **Découverte** — Écoutez les voix de 01, puis essayez de lire les sous-titres de 02 à leur vitesse d’affichage.
+- **Licence** — Suivez le parcours principal. Ouvrez les figures de 03 côte à côte pour retrouver la même pause.
+- **Recherche** — Passez de la mesure de l’intelligibilité en 05 au protocole d’écoute proposé en fin de page.
 
-## Parcours principal — Découverte
+## Parcours principal — Licence
 
-| Notebook | Ce qu'on y apprend | Place dans le parcours |
-|---|---|---|
-| [01-1 — Synthèse vocale par API](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | Appeler l'API de synthèse vocale d'OpenAI : choisir une voix, un modèle (`tts-1` ou `tts-1-hd`), un format de sortie et une vitesse de lecture, comparer ces réglages et estimer le coût d'une narration. | Premier contact avec la synthèse vocale. |
-| [01-2 — Reconnaissance vocale par API](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) | Transcrire un enregistrement avec l'API Whisper, lire les horodatages au niveau du mot, écrire des sous-titres lisibles, traduire vers l'anglais et mesurer la fidélité d'une transcription par son taux d'erreur par mot. | Le pendant « écoute » de 01-1 ; il fabrique ses échantillons par synthèse vocale. |
-| [01-3 — Opérations de base sur l'audio](Audio-01-3-Basic-Audio-Operations-Python.ipynb) | Lire un signal audio avant tout modèle : forme d'onde, spectrogrammes, coefficients MFCC, découpe et conversion avec pydub, descripteurs tels que le tempo, l'énergie ou le centroïde spectral. | Les représentations que manipulent les modèles de parole. |
-| [01-4 — Whisper en local](Audio-01-4-Whisper-Local-Python.ipynb) | Charger un modèle Whisper sur sa propre machine avec faster-whisper, choisir sa taille et son type de calcul, transcrire par lot, filtrer les segments peu fiables et comparer local et API. | Premier passage en local ; demande un GPU NVIDIA. |
-| [01-5 — Kokoro en local](Audio-01-5-TTS-Local-ONNX-Python.ipynb) | Faire tourner un modèle de synthèse léger sur CPU : plusieurs voix en anglais et en français, effet de la vitesse sur la durée et l'intelligibilité, latence, coût du local contre celui de l'API. | Le pendant local de 01-1, sans GPU obligatoire. |
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Synthèse vocale par API](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | Choisir une voix, une vitesse et un format de diffusion. | Initiation | [Narration](#narration) |
+| 02 | [Transcription par API](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) | Du mot horodaté au sous-titre, repérer ce qui rend une ligne difficile à lire. | Licence | [Sous-titrage](#sous-titrage) |
+| 03 | [Opérations sur le signal](Audio-01-3-Basic-Audio-Operations-Python.ipynb) | Interpréter une onde et son spectre, détecter des silences et découper le son. | Licence | [Signal](#signal) |
+| 04 | [Whisper en local](Audio-01-4-Whisper-Local-Python.ipynb) | Transcrire un lot, examiner les segments et mesurer le temps de calcul. | Licence avancée | [Transcription locale](#transcription-locale) |
+| 05 | [Synthèse locale avec Kokoro et ONNX](Audio-01-5-TTS-Local-ONNX-Python.ipynb) | Relier débit, erreurs de transcription et synchronisation des répliques. | Licence avancée | [Dialogue](#dialogue) |
 
-## Quatre lectures du même signal — sorties de 01-3
+## Approfondissements — Licence avancée
 
-Le carnet [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) déroule la chaîne de transformations qui rend lisible un signal audio, du domaine temporel brut jusqu'aux caractéristiques qu'utilisent les modèles. Les figures ci-dessous sont ses sorties sur l'échantillon de test.
+### Narration
 
-**Forme d'onde.** Le point de départ : l'amplitude du signal échantillonnée dans le temps. On y lit directement la structure alternée de silence et de parole.
+Faites entendre la même phrase à deux personnes et demandez-leur de choisir une voix pour un cours entier. Invitez-les à indiquer le mot ou la respiration qui a emporté leur décision. Le carnet garde le texte constant pour comparer les voix, puis fait varier le modèle et le format du fichier. Sur le texte de comparaison, le temps de réponse passe de 1,68 seconde avec `tts-1` à 3,11 secondes avec `tts-1-hd`. La taille passe seulement de 316,5 à 325,9 Ko. Le producteur attend presque deux fois plus longtemps pour un fichier à peine plus lourd à transmettre.
 
-<p align="center">
-  <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/aud1-waveform.png" alt="Forme d'onde d'un échantillon audio — courbe matplotlib unique 'Forme d'onde - Echantillon de test' (axe Y amplitude ±0,4, axe X temps 0-12 s) ; sept alternances parole/silence révélant la structure du signal échantillonné." width="480"/></a><br>
-  <em>Sortie du carnet <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : forme d'onde — l'amplitude en fonction du temps.</em>
-</p>
+Pour préparer la narration à plusieurs voix proposée en exercice, gardez une version de travail sans perte. Comparez les encodages de diffusion sur une consonne brève et sur une voyelle tenue.
 
-**Spectrogrammes.** Une transformée temps-fréquence décompose ce signal en ses composantes spectrales : l'axe vertical devient la fréquence, l'intensité code l'énergie. Le carnet montre le compromis entre résolution temporelle et résolution fréquentielle, puis compare trois lectures du même extrait :
+### Sous-titrage
 
-<p align="center">
-  <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/aud1-spectrogram.webp" alt="Analyse spectrale de l'échantillon audio — 3 panneaux empilés : Spectrogramme STFT (échelle linéaire 0-10000 Hz, magnitude dB -80→0), Spectrogramme Mel (échelle perceptuelle log 0-8192 Hz, dB -80→0) et Chromagramme (pitch class B-A-G-F-E-D-C, activation 0-1)." width="420"/></a><br>
-  <em>Sortie du carnet <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : spectrogramme STFT, spectrogramme mel et chromagramme du même signal.</em>
-</p>
+En 02, les voix française et anglaise ont elles-mêmes été synthétisées. Le texte d’origine permet de vérifier les mots reconnus. Pour écrire le fichier SRT, on utilise les instants de début et de fin que Whisper estime pour chaque mot. On peut ensuite comparer la transcription à sa traduction anglaise.
 
-**Coefficients MFCC.** Les coefficients cepstraux dans l'échelle mel (MFCC) condensent le spectrogramme en un petit nombre de coefficients qui décrivent le timbre perceptuel. Le carnet détaille leur calcul et le rôle de la transformée en cosinus discrète :
+Le regroupement sur les pauses élimine les violations de durée et de longueur relevées par le premier découpage. Reprenons pourtant la première ligne de cette page. Ses 40 caractères restent visibles de 4,62 à 6,50 secondes. Cela donne $40/1{,}88$, soit 21,3 caractères par seconde. La ligne suivante atteint 20,3. Au seuil de 17 retenu par le carnet, la première aurait besoin d’environ 0,47 seconde de plus. Or la seconde commence aussitôt. Avant de prolonger l’affichage dans une pause, comme le propose l’exercice, cherchez quelle pause est disponible et quels mots gagneraient à rester ensemble.
 
-<p align="center">
-  <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/aud1-mfcc.png" alt="Heatmap MFCC — matplotlib 'MFCC - Echantillon de test' (axe Y Coefficient MFCC, axe X Time 0-12 s, colorbar -500 à 200) ; coefficients bas = énergie rouge/orange concentrée (formants), coefficients élevés = bleus négatifs — révèle l'enveloppe spectrale du signal." width="460"/></a><br>
-  <em>Sortie du carnet <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : coefficients MFCC — l'enveloppe spectrale du signal, coefficient par coefficient.</em>
-</p>
+### Signal
 
-<p align="center">
-  <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/aud1-mfcc2.png" alt="Dynamiques cepstrales — 3 panneaux empilés : MFCC statique (-500→+200) + Delta MFCC vitesse (-40→+40) + Delta-Delta MFCC accélération (-40→+40), illustrant l'évolution temporelle des coefficients cepstraux mel." width="460"/></a><br>
-  <em>Sortie du carnet <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : les mêmes coefficients, puis leurs dérivées première et seconde — la trajectoire temporelle.</em>
-</p>
+En 03, le fichier `sample_fr.wav` fournit 263 498 valeurs à 22 050 échantillons par seconde, soit près de douze secondes. Entre 3,5 et 4,3 secondes, la forme d’onde se resserre jusqu’à former un trait.
 
-**Descripteurs.** Les descripteurs extraits par librosa se lisent ensemble : sur l'échantillon, une chute d'énergie et un centroïde spectral qui descend marquent le même silence.
+![Amplitude de la parole au cours du temps, avec une longue interruption autour de la quatrième seconde.](assets/readme/aud1-waveform.png)
 
-<p align="center">
-  <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/aud1-features.png" alt="Caractéristiques audio extraites (librosa) — 4 panneaux empilés : Spectral Centroid (Hz 0-8000, bleu), Spectral Bandwidth (Hz 1000-3500, vert), RMS Energy (Amplitude 0-0,15, rouge) et Zero-Crossing Rate (Rate 0-0,6, violet), sur 12 secondes d'échantillon." width="480"/></a><br>
-  <em>Sortie du carnet <a href="Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : centroïde spectral, largeur de bande, énergie et taux de passage par zéro.</em>
-</p>
+Retrouvez cet intervalle dans les deux spectrogrammes. La transformée de Fourier à court terme décompose le son fenêtre par fenêtre. L’échelle mel regroupe ensuite les fréquences selon une échelle perceptive. Plus bas, le chromagramme rassemble les hauteurs par classes de notes. Des couleurs subsistent dans la pause. Pour décider où couper, il faut savoir aussi combien d’énergie portait le son.
 
-## Vue d'ensemble — repères d'exécution
+<img src="assets/readme/aud1-spectrogram.webp" width="610" alt="Spectrogrammes linéaire et mel, puis chromagramme. Une bande sombre verticale traverse les deux premiers panneaux autour de quatre secondes.">
 
-| Repère | Valeur |
-|---|---|
-| Kernel | Python 3 |
-| GPU | aucun, sauf pour [01-4](Audio-01-4-Whisper-Local-Python.ipynb) ; pour [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb), il est facultatif |
-| Durée estimée | de 30 à 45 minutes de lecture par carnet, hors exécution |
-| Services | API OpenAI (synthèse et transcription) dans 01-1 et 01-2 ; modèles chargés localement dans 01-4 et 01-5 |
+Les coefficients cepstraux sur l’échelle mel, ou MFCC, condensent la forme du spectre. Dans la carte suivante, une colonne décrit une courte fenêtre. Suivez la ligne du bas à l’entrée de la pause.
 
-Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décomptes — ce README présente les carnets, il ne les compte pas.
+![Carte des MFCC. Le coefficient inférieur prend une teinte bleu foncé dans la pause et en fin d’extrait.](assets/readme/aud1-mfcc.png)
 
-## Approfondissements — Pratique
+Que se passe-t-il quand la voix reprend ? Les différences premières et secondes font ressortir les variations rapides des coefficients, utiles pour repérer les transitions entre sons.
 
-### Local ou API : le même arbitrage, deux fois
+<img src="assets/readme/aud1-mfcc2.png" width="620" alt="Coefficients cepstraux, puis variations de premier et second ordre, alignés sur le même axe temporel.">
 
-Le module pose la question pour la transcription, dans [01-4](Audio-01-4-Whisper-Local-Python.ipynb), puis pour la synthèse, dans [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb). Dans les deux carnets, une section est consacrée à ce choix. Chacun porte son outil de décision : un estimateur de coût de transcription pour un volume mensuel donné dans 01-4, un arbre de décision local contre cloud dans 01-5. Les valeurs mesurées sont dans leurs sorties ; la grille tarifaire citée par un carnet est celle relevée à sa date d'exécution.
+Le carnet classe une fenêtre comme silencieuse lorsque son amplitude efficace (RMS) descend sous un cinquième de la moyenne des amplitudes efficaces. Il trouve quinze intervalles, soit 1,97 seconde sur cet extrait. Autour de quatre secondes, la courbe rouge touche presque zéro alors que le centre de gravité du spectre, en bleu, continue de varier. Pour éprouver ce seuil, écoutez les segments les plus faibles avant de les supprimer.
 
-### Du mot au sous-titre lisible
+<img src="assets/readme/aud1-features.png" width="620" alt="Centroïde spectral, largeur de bande, amplitude efficace et taux de passage par zéro. La courbe rouge reste presque nulle pendant la pause.">
 
-Une transcription horodatée mot à mot ne fait pas un sous-titre. [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) construit d'abord un fichier SRT à partir des horodatages, puis regroupe les mots sur les pauses et borne la durée de chaque bloc ; un exercice prolonge dans la pause suivante les sous-titres qui défilent trop vite. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) retrouve la contrainte pour une voix synthétique, avec une largeur de bloc bornée et une vitesse de lecture à contrôler.
+### Transcription locale
 
-### Mesurer une transcription
+Avec `faster-whisper`, le chargement du modèle prend ici 8,6 secondes. Une fois le modèle chargé, 11,3 secondes de parole sont transcrites en 2,40 secondes. Pour un seul extrait, le chargement compte presque autant que la durée du son. Pour un lot, on peut le répartir entre les fichiers. Le compteur de mémoire qui affiche zéro ne suffit pas à mesurer les allocations du moteur CTranslate2.
 
-Le taux d'erreur par mot ramène la distance d'édition entre une transcription et son texte de référence à la longueur de cette référence. [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) montre ce que change la normalisation du texte avant la mesure. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) s'en sert pour juger l'intelligibilité d'une synthèse selon la vitesse, avec Whisper pour reconnaisseur, puis demande si le verdict change avec un autre reconnaisseur : la mesure dépend elle aussi d'un modèle.
+Écoutez les fragments très courts de l’exemple de segmentation et rapprochez-les des mots reconnus. Une coupure apparemment nette peut priver le reconnaisseur du contexte nécessaire. Pour comparer le traitement local et le service distant, conservez exactement les mêmes extraits et annotez les erreurs en plus des temps de réponse.
 
-### Parties facultatives de 01-5
+### Dialogue
 
-Le parcours principal de [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) ne demande aucune clé. Les parties longues ou payantes ont chacun leur interrupteur, réglé en tête du carnet : `run_protocole_elargi` et `run_plan_factoriel` pour les protocoles élargis, `run_cloud_comparison` pour la comparaison avec l'API OpenAI, qui n'a lieu que s'il vaut `True` **et** qu'une clé est disponible, `run_inflect_nano` pour la section de comparaison avec un modèle plus léger encore. Une cellule de synthèse, en fin de carnet, résume quelles parties ont réellement été exécutées.
+En 05, Kokoro produit sur processeur 9,5 secondes de parole en 2,19 secondes. Le signal sort à 24 kHz. Whisper attend 16 kHz. Avec le chemin du fichier WAV, `faster-whisper` rééchantillonne automatiquement le son. Si vous lui donnez directement les 24 000 valeurs d’une seconde dans un tableau NumPy, il y entend une seconde et demie. Le carnet mesure l’effet de cette erreur puis rééchantillonne le signal avant la transcription.
 
-### Bonnes pratiques et défis
+Le taux d’erreur par mot (WER) rapporte le nombre minimal d’insertions, de suppressions et de substitutions au nombre de mots de référence. Sur la phrase simple à vitesse 1,5, le WER passe de 11,8 % à 17,6 % après correction. Le bon réglage rend la comparaison interprétable, même quand le score se dégrade. Le protocole élargi reprend la mesure sur d’autres phrases. Un plan factoriel sépare ensuite les effets de la voix, de la langue et des accents écrits.
 
-Trois carnets proposent un défi bonus : narration multi-voix dans [01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb), sous-titrage automatique dans [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb), analyse et transformation conditionnelle dans [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb). [01-4](Audio-01-4-Whisper-Local-Python.ipynb) propose en exemple guidé un pipeline de transcription avec segmentation. Chaque carnet apporte aussi ses bonnes pratiques : choix du modèle et du format, optimisation des performances, arbitrage coût et qualité.
+Revenez enfin au sous-titrage. Dans le dialogue, on connaît la longueur de chaque réplique en échantillons et celle du silence ajouté entre deux interventions. On peut retrouver chaque réplique à sa place dans le signal assemblé. Reste à vérifier, texte à l’écran, que les spectateurs auront le temps de la lire.
 
-## Installation — pratique, tous niveaux
+## Installation — tous niveaux
 
-### Clés d'API
+Préparez un noyau Python selon le [guide GenAI](../../00-GenAI-Environment/README.md), avec les [dépendances communes](../../requirements.txt), les [bibliothèques audio](../../requirements-audio.txt) et FFmpeg pour les conversions.
 
-```bash
-# Dans GenAI/.env
-OPENAI_DIRECT_API_KEY=sk-...   # 01-1 : l'API de synthèse vocale d'OpenAI ne passe pas par OpenRouter ; à défaut, le carnet lit OPENAI_API_KEY
-OPENAI_API_KEY=sk-...          # 01-2 ; en option pour 01-3 (générer l'échantillon), 01-4 (comparer avec l'API) et 01-5 (si run_cloud_comparison = True)
-```
-
-### Dépendances
-
-```bash
-pip install -r requirements.txt
-pip install -r requirements-audio.txt
-```
-
-[01-4](Audio-01-4-Whisper-Local-Python.ipynb) utilise `faster-whisper`, à installer dans l'environnement du carnet. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) installe lui-même ses dépendances, aux versions figées, par une cellule prévue à cet effet ; un environnement déjà pourvu ne déclenche aucune installation.
-
-### Matériel
-
-[01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb), [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) et [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) tournent sur CPU. [01-4](Audio-01-4-Whisper-Local-Python.ipynb) demande un GPU NVIDIA et le toolkit CUDA ; la mémoire nécessaire dépend de la taille du modèle choisi. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) est prévu pour CPU, avec un GPU facultatif.
+- **01 et 02** — Dans `GenAI/.env`, 01 consulte d’abord `OPENAI_DIRECT_API_KEY` puis `OPENAI_API_KEY`. Le second carnet utilise `OPENAI_API_KEY`. Ces appels peuvent être facturés.
+- **03 et 04** — Fournissez vos propres échantillons pour éviter une synthèse distante. En 04, vérifiez aussi `compare_with_api` avant exécution. La configuration enregistrée de `faster-whisper` utilise CUDA.
+- **05** — Prévoyez les poids, les voix et les dépendances indiquées dans le carnet, dont `espeak-ng`. Le parcours Kokoro fonctionne sur processeur. Vérifiez `run_protocole_elargi`, `run_plan_factoriel` et `run_inflect_nano` avant de lancer les calculs facultatifs. La comparaison distante demande une clé et `run_cloud_comparison` activé. Des résultats de cette comparaison restent visibles alors que le réglage fourni est désactivé.
 
 ## Pour aller plus loin — Recherche
 
-- [Audio avancé](../02-Advanced/README.md) — clonage vocal, musique, séparation.
-- [Orchestration audio](../03-Orchestration/README.md) — comparer et assembler les modèles.
-- [Applications audio](../04-Applications/README.md) — les cas d'usage de production, dont le cours narré et l'audiobook.
-- [Pipeline de transcription](../04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) et [évaluation subjective](../04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) — prolonger 01-2.
-- [Environnement GenAI](../../00-GenAI-Environment/README.md) — mise en place du dossier `GenAI` et de son fichier `.env`.
-- [Services GenAI](../../../../docs/genai/genai-services.md) — services auto-hébergés, quantification et allocation GPU.
+À partir du dialogue, préparez plusieurs débits de parole et faites transcrire les mêmes répliques par deux reconnaisseurs et par des auditeurs qui n’ont pas lu le texte. Les erreurs surviennent-elles aux mêmes endroits ? Distinguez la restitution des mots du confort d’écoute, puis ajoutez les sous-titres pour isoler leur contribution. Le [parcours d’évaluation subjective](../04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) aide à construire ce second jugement.
 
 ## Ressources — tous niveaux
 
-- [Documentation Audio principale](../README.md) — la série complète et sa progression.
-- [Guide d'installation des dépendances](../../00-GenAI-Environment/README.md).
-- Modèles et projets cités dans les carnets : Whisper et GPT-4o-Transcribe (OpenAI), faster-whisper et CTranslate2, Kokoro-82M (Apache-2.0) et kokoro-onnx (MIT), librosa, pydub.
+- [Provenance des figures du signal](assets/readme/MANIFEST.md) et [documentation de librosa](https://librosa.org/doc/latest/).
+- [Audio avancé](../02-Advanced/README.md) et [orchestration audio](../03-Orchestration/README.md) pour élargir le choix des modèles.
+- [Chaîne de transcription](../04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) et [applications audio](../04-Applications/README.md) pour passer de l’extrait à l’épisode complet.
