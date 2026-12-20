@@ -1,76 +1,101 @@
-# ICT-08 — Champs de valence et animats (dossier du palier 08)
+# ICT-08 — ce qui attire un animat, ce qu’il prévoit et ce qu’il peut faire
 
-[← Série ICT](../README.md) | [↑ Notebooks](../../../README.md) | [Strate 3 — la marche de la série](../README.md#strate-3--trajectoires-intégrées-régime-dépendance)
+[↑ Série ICT](../README.md) · [Trajectoires et régimes](../README.md#strate-3--trajectoires-intégrées-régime-dépendance) · [Tous les parcours](../../../README.md)
 
-> **Tête du palier 08** : le capstone [ICT-Dissociation-SaillancePregnance](../ICT-Dissociation-SaillancePregnance-Python.ipynb), posé à la racine de la série. Ce dossier regroupe la famille des carnets `ICT-08a` à `ICT-08e` que le capstone **consomme** — le dossier n'en est pas la tête ; la tête est le capstone, ci-dessus.
+Sur une grille, une cible se déplace. Un poursuivant fonce vers elle, un autre vise l’endroit où il pense la rejoindre. Le second dispose d’un modèle du mouvement. Quand la cible change brusquement de direction, il peut **mieux prévoir sa position et la rattraper moins souvent**. Comment juger alors de l’utilité de ce modèle ?
 
-## Ouverture — ce que cette sous-série enseigne
+Un *animat* est ici un agent simulé dont on peut observer les déplacements et modifier les règles de décision. La *valence* donne à une source son pouvoir d’attraction ou de répulsion pour cet agent. En séparant ce qui attire l’animat, ce qu’il sait prévoir et les effets qu’il peut produire, on découvre pourquoi une même trajectoire peut se prêter à plusieurs explications. Une connaissance élémentaire de Python et des moyennes suffit pour commencer. Les expériences ne supposent aucune formation préalable aux théories de la conscience.
 
-Dans la scène actantielle de Thom, les rôles — proie, prédateur, suivant, obstacle — sont des **correspondances nommées**. Cette sous-série les fait **devenir des grandeurs** : d'abord mesurées sur des trajectoires, puis apprises, puis incarnées dans un corps qui se déplace et choisit, puis bridées par l'inhibition, et enfin mises en prix par l'information.
+## Comment lire ce README — Découverte
 
-Cinq carnets, cinq paliers :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Le point de départ dépend de ce que vous voulez observer.
 
-1. le champ de valence **programmé** (ICT-08a) ;
-2. la valence **apprise** sur banc désincarné (ICT-08b) ;
-3. la valence **incarnée** (ICT-08c) ;
-4. le versant négatif, l'**action inhibée** (ICT-08d) ;
-5. la **mise en prix de l'observation** avant d'agir (ICT-08e).
+- **Découvrir** · Lisez la [question du palier 08](#parcours-principal--licence), puis regardez les deux poursuivants de [08a](#08a--viser-la-source-ou-la-devancer).
+- **Approfondir** · Suivez un signal qui devient attirant en 08b, modifie une trajectoire en 08c et rencontre les limites de l’action en 08d.
+- **Explorer** · Demandez-vous [ce qu’une observation vaut avant de l’acheter](#08e--le-prix-de-la-mesure) et comparez deux méthodes de calcul.
 
-Le fil est une question unique, posée par le carnet d'entrée du dossier (ICT-08a) : *un modèle interne vaut-il son coût ?* — et la réponse est **régime-dépendante** à chaque marche.
-
-**À qui elle s'adresse.** Un lecteur qui programme en Python et qui n'a pas de préalable en IIT ni en théorie des systèmes actantiels. Les prérequis exacts sont en [Installation](#installation) ; la place de la sous-série dans la marche de la série (strate 3) est donnée par le [README de la série ICT](../README.md).
-
-## Comment lire ce README
-
-- **Vous découvrez la valence** : suivez le parcours principal (ICT-08a), puis les paliers lettrés dans l'ordre — chaque marche ajoute une grandeur et son verdict.
-- **Vous creusez un palier** : la table des [Approfondissements](#approfondissements) dit ce que chaque lettre ajoute et ce qu'elle mesure.
-- **Vous cherchez le contexte scientifique** : la matrice des dissociations et la strate 3 du README de la série.
-
-## Parcours principal
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [ICT-08a-ValenceFieldsAndAnimats-Python](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | Le champ de valence comme **gradient mesuré** : premier *toy model actantiel spatial*, où source attractive et obstacles repulsifs font du rôle une grandeur lisible sur la trajectoire seule (capture, évasion, irréversibilité, switching). Deux animats sur le même champ — le réactif, qui suit le gradient instantané, et l'anticipateur `p̂`, qui vise le point d'interception. Le verdict est rendu **par régime, jamais agrégé** : l'anticipation gagne en balistique rapide (capture 0.072 contre 0.018 pour le réactif) et **perd** en erratique (0.332 contre 0.350) ; face aux baselines adverses du Cran A, l'anticipation 2D ne bat la persistance qu'en balistique (EQM 2.44 contre 14.95). Le contrôle d'ablation tranche : la marche aléatoire capture 0.000, elle ne porte aucune signature de rôle | Découverte | [08b](ICT-08b-LearnedValence-Python.ipynb) · [jumeau C#](ICT-08b-LearnedValence-CSharp.ipynb), [08c](ICT-08c-PregnanceAnimat-Python.ipynb), [08d](ICT-08d-InhibitedActionAnimat-Python.ipynb), [08e](ICT-08e-Value-of-Information-Animat-Python.ipynb) · [jumeau C#](ICT-08e-Value-of-Information-Animat-CSharp.ipynb) |
+| 08 | [Dissociation entre saillance et prégnance](../ICT-Dissociation-SaillancePregnance-Python.ipynb) | Distinguer ce qui rend un signal détectable de ce qui pousse l’agent à s’en approcher une fois qu’il l’a détecté. | Licence | [08a](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) · [08b](ICT-08b-LearnedValence-Python.ipynb) · [08c](ICT-08c-PregnanceAnimat-Python.ipynb) · [08d](ICT-08d-InhibitedActionAnimat-Python.ipynb) · [08e](ICT-08e-Value-of-Information-Animat-Python.ipynb) |
 
-**Ce que vous saurez faire à l'issue de cette sous-série :**
+Le carnet de synthèse se trouve dans la série ICT. Il propose de compter d’abord toutes les approches, puis de rapporter les approches aux seules occasions où le signal a été détecté. Un objet très visible, donc saillant, a davantage d’occasions de déclencher une approche. Une fois la détection acquise, qu’est-ce qui emporte la décision ? Dans le modèle de synthèse, la séparation attendue entre visibilité et attrait échoue quand on mesure l’engagement total. Elle se vérifie pour la décision conditionnelle à la détection. Les expériences de ce dossier permettent d’isoler, une à une, les grandeurs qui interviennent dans la réponse.
 
-1. **Lire un rôle** dans une trajectoire sans l'y avoir écrit (quatre grandeurs + contrôle d'ablation) ;
-2. **Distinguer** une valence apprise d'une prédiction, et montrer que cette distinction est réfutable dans les deux sens ;
-3. **Confronter** deux grandeurs qui *tiennent* — la prégnance $\pi$ et la représentation $\hat p$ — à une grandeur qui **s'effondre**, l'opérateur de workspace $W$ sous inhibition ;
-4. **Décider** d'observer avant d'agir, à partir d'une valeur de l'information calculée par les organes du dépôt et non recalculée ici.
+## Approfondissements — Licence avancée
 
-## Approfondissements
+### 08a — Viser la source ou la devancer
 
-| Palier | Notebook | Ce qu'il ajoute |
-|---|---|---|
-| 08b | [ICT-08b-LearnedValence-Python](ICT-08b-LearnedValence-Python.ipynb) | La valence **acquise** plutôt que programmée : une règle de Rescorla-Wagner, $\Delta \pi_i = \mathrm{lr}\,(v_\text{source} - \pi_i)$, qui fait l'acquisition **et** l'extinction par la même erreur de prédiction. Trois verdicts sur banc désincarné (#7740) — le **transfert** (un neutre co-occurrent devient attractif, gain 0.9948, le contrôle non conditionné restant à 0.000), la **distinctesse** d'une prédiction (valence 0.995 pour une erreur de prédiction inchangée 0.0000, et le contrôle négatif couplé fait basculer le verdict à 0 : le banc peut échouer), la **réversibilité** (acquis 0.995, éteint 0.000) |
-| 08c | [ICT-08c-PregnanceAnimat-Python](ICT-08c-PregnanceAnimat-Python.ipynb) | L'incarnation (**jambe C1**) : un animat qui se déplace, a faim, choisit. La porte scientifique est une **matrice de dissociation** — sur cinq graines, le ratio erreur $\hat p$ / persistance vaut 0.197 ± 0.042 en balistique contre 0.82 ± 0.12 en erratique (dégradation *relative*, pas effondrement), pendant que le conditionnement tient partout (transfert incarné 0.5125, engagement : chute d'entropie d'action 0.820, réversibilité : chute d'approche 0.692). $\hat q$ n'est pas un scalaire : le MSE explose là où l'énergie libre adaptative l'amortit (1.92 contre 2.71) et l'information prédictive chute |
-| 08d | [ICT-08d-InhibitedActionAnimat-Python](ICT-08d-InhibitedActionAnimat-Python.ipynb) | Le versant négatif, l'échelle de Laborit (**jambe C2**) : c'est l'**inhibition de l'action**, et non le choc, qui pathologise l'animat. Quatre verdicts falsifiables sur un anneau à 9 états — **détection** de la contrôlabilité (erreur maximale 0.028 pour un seuil de 0.1), **rigidification** (entropie d'action de 1.097 à 0.268), **perte d'efficacité** (fraction-cible de 1.000 à 0.294) et **pont $I(R)$** (sous inhibition, l'action ne module plus la dette d'irréversibilité subie : effet 0.000, quand il vaut 3.000 à contrôle partiel ; la dette subie, elle, vaut 3.000 sous inhibition et 4.500 à contrôle total). Verdicts robustes sur les cinq graines 0, 1, 7, 42, 99 |
-| 08e | [ICT-08e-Value-of-Information-Animat-Python](ICT-08e-Value-of-Information-Animat-Python.ipynb) | La mise en prix de l'observation (**greffe 3**) : ICT **pose** le problème, les organes natifs calculent. `ict.voi` et le comparateur cross-engine Infer.NET × PyMC rendent EVPI 390 000, EVSI 253 000 et EVSI net 193 000 pour un coût d'observation de 60 000 ; le contrôle break-even fait basculer la décision au coût 253 000, une observation non informative vaut 0, et le cas parapluie canonique restitue l'EVPI de référence 3.500 — l'animat sensoriel y vit à 10.7 % de l'information parfaite. Les deux moteurs s'accordent sur le même contrat JSON |
+Dans [Champs de valence et animats](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), une source attire et les obstacles repoussent. Le poursuivant réactif suit la pente locale de ce champ. L’autre estime la position de la source quatre pas à l’avance. Sur une cible lente et rectiligne, les deux réussissent si bien que le taux de capture ne permet guère de les distinguer. Accélérer la source rend la différence visible.
 
-## Sous-séries
+![Sur une trajectoire rectiligne de la source, la poursuite directe en bleu et l’interception en rouge se superposent en grande partie.](assets/readme/poursuite.png)
 
-Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de la [série ICT](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les strates.
+Le carnet mène deux expériences distinctes. Dans l’une, la capture mesure la fraction des pas où l’agent se trouve à portée de la source rapide. Dans l’autre, on compare l’erreur quadratique de prévision à celle de la *persistance*, qui prend la position actuelle pour prévision de la position future. Le tableau rapproche les résultats par type de mouvement. Les taux de capture sont des moyennes sur cinq essais après exclusion des cent premiers pas. Les erreurs sont calculées sur une autre trajectoire par régime, avec les paramètres par défaut du générateur.
 
-## Installation
+| Mouvement | Capture du réactif | Capture de l’anticipateur | Erreur de la persistance | Erreur du prédicteur |
+|---|---:|---:|---:|---:|
+| Rectiligne, dit balistique | 0,018 | 0,072 | 14,95 | 2,44 |
+| Erratique | 0,350 | 0,332 | 11,21 | 5,44 |
 
-- **Python 3.9+** et le cœur léger (`numpy`, `scipy`, `matplotlib`) : aucun des cinq carnets n'importe PyPhi, et aucun GPU n'est requis (numpy CPU pur).
-- **Le package `ict/`** porte les calculs : `ict.valence` (ICT-08a), `ict.learned_valence` (ICT-08b), `ict.pregnance_animat` (ICT-08c), `ict.inhibited_action` (ICT-08d), `ict.voi` (ICT-08e). Il s'installe en mode editable depuis la racine du clone : `pip install -e MyIA.AI.Notebooks/IIT/ICT-Series`. Sans installation, les carnets s'exécutent aussi depuis ce dossier, où les imports résolvent.
-- **Le comparateur cross-engine** d'ICT-08e (Infer.NET × PyMC sur le même contrat JSON) vit dans [`Probas/DecisionTheory/voi/`](../../../Probas/DecisionTheory/voi/) ; il n'est pas nécessaire pour la lecture du carnet, qui consomme l'interface close-form `ict.voi`.
+Sur la seconde ligne, le prédicteur fait mieux que la persistance, la moyenne mobile et le modèle autorégressif testé. Pourtant, sur la cible rapide, l’anticipateur passe un peu moins de temps à portée que le réactif. Avant d’attribuer cet écart à la qualité de la prévision, il faudrait mesurer les deux critères sur les mêmes trajectoires et faire varier l’avance prise par le poursuivant.
 
-## Pour aller plus loin
+### 08b — Apprendre ce qui attire
 
-- **La série ICT** — la strate 3 en entier, et la marche complète : [README de la série](../README.md).
-- **La matrice des dissociations** — la factorisation 4 objets $(s, q, \pi, W)$ qui nomme les grandeurs que cette sous-série manipule : [`docs/ict/dissociations-matrix.md`](../../../../docs/ict/dissociations-matrix.md).
-- **Les organes de la décision** (pour ICT-08e) — [DecInfer-05](../../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb), [DecPyMC-05](../../../Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) et [Actuariat-05](../../../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) : la mécanique de l'inférence bayésienne et de la valorisation.
-- **La dette d'irréversibilité** $I(R)$ (pour ICT-08d) — [ICT-18 — Flèche du temps et réversibilisation](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb).
-- **La suite de la marche** — [ICT-09 — Morphodynamique stratégique d'Axelrod](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) : la prégnance devient tournoi.
-- **Le cadrage de la série** — [ICT-0 — Cadrage](../ICT-0-Framing.md).
+[Valence apprise en Python](ICT-08b-LearnedValence-Python.ipynb) et son [jumeau C#](ICT-08b-LearnedValence-CSharp.ipynb) retirent la grille pour se concentrer sur l’association. Un signal initialement neutre accompagne une source attractive. À chaque présentation, la règle réduit d’une fraction fixe l’écart entre la valence du signal et celle de la source. Après cinquante présentations, le gain atteint 0,9948. Le signal témoin, jamais associé, reste à zéro.
 
-## Ressources
+Que se passe-t-il si le signal continue de paraître seul ? La même règle ramène progressivement la valeur acquise vers zéro. La figure suit une séquence plus longue, avec soixante présentations avant le retrait de la source.
 
-- [Série ICT — README](../README.md) : l'arc complet, les strates, les sous-séries.
-- [ICT-0 — Cadrage de la série](../ICT-0-Framing.md) : le point d'entrée de la série.
-- [Epic #4588 — ICT](https://github.com/jsboige/CoursIA/issues/4588) : la provenance de la sous-série.
-- Modules consommés : [`ict/valence.py`](../ict/valence.py), [`ict/learned_valence.py`](../ict/learned_valence.py), [`ict/pregnance_animat.py`](../ict/pregnance_animat.py), [`ict/inhibited_action.py`](../ict/inhibited_action.py), [`ict/voi.py`](../ict/voi.py) — la lecture du code est possible pour chaque mesure.
-- Le retour vers la [série ICT](../README.md) se fait depuis le dernier carnet (ICT-08e).
+![La valence du signal monte près de un en présence de la source, puis redescend vers zéro quand le signal est présenté seul.](assets/readme/extinction.png)
+
+L’agent pourrait-il avoir simplement appris à mieux prédire ? Le carnet maintient d’abord le prédicteur inchangé pendant que la valence évolue. Il construit ensuite un témoin où les deux varient ensemble. Le critère de séparation échoue dans ce second montage. Ce contrôle montre que la mesure sait distinguer les deux situations construites.
+
+### 08c — Passer de la valeur au mouvement
+
+Dans [Prégnance et comportement](ICT-08c-PregnanceAnimat-Python.ipynb), l’animat se déplace et choisit. Une valeur acquise se traduit-elle par une tendance à s’engager dans une action ? Avec la graine 0, la fréquence d’approche du signal conditionné atteint 0,625 contre 0,1125 pour le témoin. Après extinction, la fréquence d’approche baisse à son tour.
+
+Pour comparer les régimes sur cinq graines, divisez l’erreur du prédicteur par celle de la persistance. Le point de repère est désormais **1**. Le rapport moyen passe de 0,197 en mouvement balistique à 0,816 en mouvement erratique. L’avantage se réduit, mais subsiste. Il s’inverse en régime bruité, où le rapport atteint 2,702. Pendant ce temps, le transfert de valence, l’engagement et la réversibilité satisfont les critères du carnet sur les cinq graines. La capacité à prévoir le mouvement peut donc se dégrader sans entraîner la disparition du comportement appris dans cette simulation.
+
+### 08d — Vouloir agir et pouvoir agir
+
+[Action inhibée](ICT-08d-InhibitedActionAnimat-Python.ipynb) installe le même type de décision sur un anneau de neuf positions. La consigne est de rejoindre la position zéro. Le paramètre $α$ règle la prise de l’action choisie sur le déplacement effectif.
+
+![Avec contrôle, la trajectoire rejoint zéro et y reste. Sous inhibition, elle s’en éloigne à plusieurs reprises.](assets/readme/controle.png)
+
+À gauche, l’agent atteint la cible et y reste. Sa trajectoire couvre trois positions. À droite, sous inhibition, elle en visite huit. Les deux dessins utilisent des graines différentes. Ils illustrent le risque de confondre variété des états visités et maîtrise du déplacement. Un essai distinct, sur 800 pas, mesure le temps passé dans la zone cible, qui comprend zéro et ses deux voisins. La fraction observée tombe de 1 sous contrôle à 0,294 sous inhibition.
+
+Le carnet étudie aussi la diversité des **actions choisies**. Leur entropie passe de 1,097 à 0,268 dans l’essai présenté. Un agent peut ainsi répéter ses choix alors même que ses déplacements deviennent plus dispersés. Le calcul déterministe de [dette d’irréversibilité](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb) affine encore le diagnostic du modèle. Sous inhibition, inverser l’action laisse cette dette inchangée, tandis qu’à contrôle partiel l’écart atteint trois unités. L’expérience porte sur les transitions de l’anneau et ne permet aucune conclusion clinique.
+
+### 08e — Le prix de la mesure
+
+Le [carnet Python](ICT-08e-Value-of-Information-Animat-Python.ipynb) et sa [version C#](ICT-08e-Value-of-Information-Animat-CSharp.ipynb) isolent une décision antérieure au mouvement. Une observation mérite son coût si ce qu’elle apprend permet d’améliorer suffisamment le choix. Les exemples du forage et du parapluie fournissent des problèmes de décision autonomes où l’on peut faire les comptes.
+
+Pour le forage, connaître parfaitement l’état du terrain améliorerait l’utilité espérée de 390 000 unités. C’est la valeur de l’information parfaite, ou EVPI. Le relevé sismique imparfait apporte 253 000 unités en moyenne, sa valeur d’information échantillonnale ou EVSI. Après un coût de 60 000, il reste **193 000 unités de gain espéré**. Au coût de 253 000, le gain net est nul et la convention du carnet réserve l’observation aux gains strictement positifs.
+
+Le parapluie donne une autre échelle. Le signal étudié vaut 0,375 pour une information parfaite de 3,5, soit environ 10,7 % de sa valeur. Comparez les deux témoins. Un signal indépendant de l’état ne vaut rien, tandis qu’un observateur infaillible retrouve la valeur de l’information parfaite.
+
+[Provenance des figures](assets/readme/MANIFEST.md)
+
+## Installation — tous niveaux
+
+Depuis la racine du dépôt, dans un environnement Python 3.9 ou ultérieur compatible avec les dépendances choisies, installez le [paquet de la série](../pyproject.toml). Cette installation rend `ict` accessible même si le noyau démarre dans le sous-dossier.
+
+```bash
+python -m pip install -e MyIA.AI.Notebooks/IIT/ICT-Series
+python -m pip install jupyterlab ipykernel
+jupyter lab MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats
+```
+
+Le calcul local emploie NumPy, SciPy, Matplotlib et, en 08d, pandas. Il fonctionne sur processeur sans PyPhi. Pour les jumeaux, sélectionnez le noyau C# de .NET Interactive. Le 08b programme lui-même la règle d’apprentissage. Le 08e charge [VoiBcl.cs](../VoiBcl.cs) depuis le dossier parent.
+
+La comparaison des moteurs en 08e comporte deux étapes. La première lit le [rapport enregistré](../../../Probas/DecisionTheory/voi/comparison.json), accessible aussi au carnet C#. La seconde, dans le carnet Python, lance le [comparateur](../../../Probas/DecisionTheory/voi/run_comparison.py) et nécessite .NET ainsi que l’environnement PyMC. Pour étudier seulement les calculs directs et le rapport, sautez cette cellule de relance. Les résultats des deux moteurs sont jugés selon les tolérances du rapport.
+
+## Pour aller plus loin — Recherche
+
+Reprenez la [matrice des dissociations](../../../../docs/ict/dissociations-matrix.md) et choisissez deux mesures qui semblaient devoir évoluer ensemble. Pourriez-vous obtenir davantage de détections sans augmenter la probabilité d’approche une fois la source vue ? Pour prolonger 08e vers 08d, imaginez un capteur payant sur l’anneau. Quand l’action perd toute influence sur le prochain état, dans quelles conditions une observation plus précise changerait-elle encore le choix optimal ? Cette expérience reste à construire.
+
+[DecInfer-05](../../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb), [DecPyMC-05](../../../Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) et [Actuariat-05](../../../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) reprennent la valeur de l’information avec d’autres outils ou d’autres décisions. La [suite du parcours ICT](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) fait dépendre la trajectoire des décisions d’autres agents.
+
+## Ressources — tous niveaux
+
+- Le [cadrage ICT](../ICT-0-Framing.md) et la [série complète](../README.md) situent les expériences parmi les modèles de trajectoires.
+- Pour refaire les mesures, ouvrez le code du [champ de valence](../ict/valence.py), de [l’apprentissage](../ict/learned_valence.py), de [l’animat mobile](../ict/pregnance_animat.py), de [l’action inhibée](../ict/inhibited_action.py) et de [la décision sous incertitude](../ict/voi.py).
