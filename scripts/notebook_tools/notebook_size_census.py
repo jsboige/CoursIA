@@ -222,51 +222,64 @@ def _blob_sizes(oids: list[str], repository: str = ".") -> dict[str, int]:
 
 
 def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
-    """Decoupe la sortie NUL de `git rev-list --objects -z`.
+    """Decoupe la sortie de `git rev-list --objects -z` en couples (oid, chemin).
 
-    DEUX formats coexistent selon la version de git du runner :
+    DEUX formats coexistent, et ils ne se distinguent pas par le SEPARATEUR
+    d'enregistrement mais par la FORME de la ligne :
 
-    * forme moderne (git recents) : un enregistrement par champ, le chemin
-      porte le prefixe `path=` -> `<oid>\\0path=<chemin>\\0` ;
-    * forme ancienne (git 2.43.0 des runners CI) : un enregistrement par
-      objet, `<oid> SP <chemin>` -> `<oid> SP <chemin>\\0`.
+    * forme moderne (git 2.50.1 du poste de dev) : l'objet est suivi d'un
+      enregistrement `path=<chemin>` -> `<oid>\\0path=<chemin>\\0` ;
+    * forme des runners CI (git 2.43.0) : **l'option `-z` n'a aucun effet**
+      sur la liste des objets. La sortie reste `<oid>` puis un ESPACE puis
+      `<chemin>`, suivie d'un RETOUR LIGNE, un enregistrement par ligne.
 
-    Mesure 2026-12-20 : sur le runner CI (git 2.43.0) seule la forme `SP`
-    est presente ; sur le poste de dev (git 2.50.1) c'est la forme `path=`.
-    Un parseur qui ne lit que la forme moderne rend **0 blob et 0 chemin**
-    sur le runner : les trois tests de croissance de #33078 y echouaient
-    (`assert 0 == (30 + 20)`) alors qu'ils passaient en local.
+    Mesure 2026-12-20, decisive : jouee sur le WSL de ce siege, dont le git
+    est 2.43.0 -- la version exacte des runners CI. La sortie mesuree de
+    `git rev-list --objects -z` y est identique a celle de la forme sans
+    `-z` : `af1c3085...\\n71fc63c5...\\n0b0753c6... a.txt\\n...`. Un
+    parseur qui coupait sur `\\0` lisait donc UN SEUL enregistrement, y
+    prenait tout le texte avant le premier espace comme un oid -- un oid
+    qui n'existe pas. `git cat-file --batch-check` y repondait `missing`,
+    et la mesure rendait **0 blob et 0 chemin** : les trois tests de
+    croissance de #33078 echouaient sur le runner (`assert 0 == (30 + 20)`)
+    alors qu'ils passaient en local.
 
-    Lire les DEUX formes rend l'instrument independant de la version de git
-    du runner, au lieu de fixer cette version dans le code. Le format NUL
-    reste ce qui rend la lecture fiable pour un chemin contenant un espace,
-    un accent ou un caractere de controle -- la forme `SP` les echappe ou
-    les melange.
+    Le parseur lit donc les DEUX formes, sans jamais deduire l'une de
+    l'autre :
+
+    * une ligne qui porte un ESPACE donne l'oid et le chemin dans le meme
+      enregistrement (l'oid est hex, il ne contient jamais d'espace : le
+      premier espace est donc le separateur) ;
+    * une ligne `path=...` est le chemin de l'objet qui la precede -- dans
+      la forme moderne, l'enregistrement de l'oid vient juste avant ;
+    * une ligne qui n'est ni l'un ni l'autre est un oid sans chemin (un
+      commit, ou la racine de l'arbre).
+
+    Le chemin reste verbatim : `core.quotePath=false` est passe a git pour
+    qu'un accent ne soit pas echappe en octal, et le format NUL de la forme
+    moderne garantit qu'un espace ne separe jamais deux champs.
     """
-    records = raw.split("\0")
     entries: list[tuple[str, str]] = []
-    index = 0
-    while index < len(records):
-        record = records[index]
-        index += 1
-        if not record:
-            continue
-        if record.startswith("path="):
-            # Un chemin sans objet associe ne doit pas exister ; on l'ignore
-            # plutot que de l'accrocher a l'objet precedent.
-            continue
-        if " SP " in record:
-            # Forme ancienne : l'oid et le chemin sont dans le meme
-            # enregistrement. L'oid est hex, il ne contient jamais d'espace :
-            # le premier " SP " est donc le separateur.
-            oid, _, path = record.partition(" SP ")
-            entries.append((oid, path))
-            continue
-        path = ""
-        if index < len(records) and records[index].startswith("path="):
-            path = records[index][len("path="):]
-            index += 1
-        entries.append((record, path))
+    for chunk in raw.split("\0"):
+        for line in chunk.split("\n"):
+            line = line.rstrip("\r")
+            if not line:
+                continue
+            if line.startswith("path="):
+                # La forme moderne : le chemin suit l'oid dans l'enregistrement
+                # precedent. Un chemin sans objet ne doit pas exister ; on
+                # l'ignore alors plutot que de l'accrocher au mauvais objet.
+                # Ce test passe AVANT celui de l'espace : un chemin peut
+                # lui-meme contenir un espace (`path=modele accentue.ipynb`).
+                if entries:
+                    oid, _ = entries[-1]
+                    entries[-1] = (oid, line[len("path="):])
+                continue
+            if " " in line:
+                oid, _, path = line.partition(" ")
+                entries.append((oid, path))
+                continue
+            entries.append((line, ""))
     return entries
 
 
@@ -281,7 +294,8 @@ def growth(since: str, head: str, repository: str = ".", top: int = 20,
     `depth` regle le regroupement par racine : 2 donne
     `MyIA.AI.Notebooks/GenAI`, 1 donne `MyIA.AI.Notebooks`.
     """
-    raw = git_bytes(["rev-list", "--objects", "-z", f"{since}..{head}"],
+    raw = git_bytes(["-c", "core.quotePath=false", "rev-list", "--objects", "-z",
+                     f"{since}..{head}"],
                     cwd=repository).decode("utf-8", "replace")
     entries = _parse_rev_list_objects(raw)
     sizes = _blob_sizes([oid for oid, _ in entries], repository)

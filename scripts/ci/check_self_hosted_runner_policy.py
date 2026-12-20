@@ -826,6 +826,17 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "pr-path-collision-advisory.yml",
     "repeated-prose-advisory.yml",
     "repo-size-advisory.yml",
+    # 2026-12-20 (#33009, lane myia-ai-01:CoursIA-2) : `repo-growth-cron.yml`
+    #   releve HEBDOMADAIRE de la CROISSANCE de l'historique (octets de blobs
+    #   ajoutes sur sept jours). Meme runner que `repo-size-advisory.yml` : le
+    #   clone de l'historique complet (`fetch-depth: 0`) est trop lourd pour un
+    #   runner public. Job unique, lecture seule (`contents: read`), meme
+    #   depot, declencheurs `schedule` + `workflow_dispatch`.
+    #   Entree ajoutee par le repair du rouge WORKFLOW_NOT_ALLOWED (job
+    #   `Scripts Tests (CPU) (3)` du 20/12, PR #33078) : la PR routait le job
+    #   self-hosted sans toucher cette allowlist fail-closed. Rollback =
+    #   revert de la PR (l'entree disparait de l'allowlist).
+    "repo-growth-cron.yml",
     "testpaths-coverage-guard.yml",
     "notebook-outputs-required.yml",
     # 2026-10-27 (#22461, lane myia-ai-01:CoursIA-2) : les 26 workflows

@@ -387,19 +387,109 @@ def test_rev_list_objects_parsing_pairs_names_with_their_object() -> None:
 
 
 def test_le_parseur_lit_la_forme_ancienne_des_runners_ci() -> None:
-    """git 2.43.0 (runner CI) ecrit `<oid> SP <chemin>` dans un seul
-    enregistrement ; git recent ecrit `<oid>` puis `path=<chemin>`.
+    """git 2.43.0 (runner CI) ecrit `<oid>` ESPACE `<chemin>` dans un seul
+    enregistrement, suivi d'un retour ligne ; git recent ecrit `<oid>` puis
+    `path=<chemin>`.
 
     Mesure 2026-12-20 : le parseur ne lisait que la forme recente. Sur le
     runner, il rendait 0 blob et 0 chemin -- les trois tests de croissance
     de #33078 y echouaient alors qu'ils passaient en local. L'instrument
     doit etre independant de la version de git du runner.
     """
-    ancien = "aaaa SP sub/fichier accentue.ipynb\0bbbb\0"
+    ancien = "aaaa sub/fichier accentue.ipynb\nbbbb\n"
     moderne = "aaaa\0path=sub/fichier accentue.ipynb\0bbbb\0"
 
     attendu = [("aaaa", "sub/fichier accentue.ipynb"), ("bbbb", "")]
 
     assert parse_rev_list_objects(ancien) == attendu
     assert parse_rev_list_objects(moderne) == attendu
+
+
+# Sorties REELLES mesurees le 2026-12-20, octet pour octet.
+#
+# 1. WSL de ce siege, git 2.43.0 -- la version exacte des runners CI :
+#    `git rev-list --objects -z` y rend la forme CLASSIQUE, `<oid> SP <chemin>`
+#    suivi d'un RETOUR LIGNE. L'option `-z` n'a aucun effet sur la liste des
+#    objets dans cette version. Le parseur d'avant coupait sur `\0`, lisait
+#    donc UN SEUL enregistrement, et prenait tout ce qui precedait le
+#    premier espace pour un oid -- un oid inexistant. `cat-file
+#    --batch-check` repondait `missing`, et la mesure rendait 0 blob.
+SORTIE_MESUREE_GIT_243 = (
+    "af1c308557bdef2887f5244e0568e73800f73b50\n"
+    "71fc63c504024ff4da9c7ea26a4253609f1186c1\n"
+    "0b0753c620a5359734285583c9661ecf18942505 a.txt\n"
+    "77f9cc109c350c65d7e356820367ce939d6d6f9f sub\n"
+    "62f4de6fdc2de52b877b9da20428f9f656a803ef sub/b.txt\n"
+)
+# 2. Poste de dev, git 2.50.1 : la forme moderne, un enregistrement par
+#    champ, le chemin dans l'enregistrement qui suit l'oid.
+SORTIE_MESUREE_GIT_250 = (
+    "5e20a4c09b6df6f0e6cf710f02d06c8d36cc897b\0"
+    "71fc63c504024ff4da9c7ea26a4253609f1186c1\0"
+    "0b0753c620a5359734285583c9661ecf18942505\0path=a.txt\0"
+    "77f9cc109c350c65d7e356820367ce939d6d6f9f\0path=sub\0"
+    "62f4de6fdc2de52b877b9da20428f9f656a803ef\0path=sub/b.txt\0"
+)
+ATTENDU_MESURE = [
+    ("af1c308557bdef2887f5244e0568e73800f73b50", ""),
+    ("71fc63c504024ff4da9c7ea26a4253609f1186c1", ""),
+    ("0b0753c620a5359734285583c9661ecf18942505", "a.txt"),
+    ("77f9cc109c350c65d7e356820367ce939d6d6f9f", "sub"),
+    ("62f4de6fdc2de52b877b9da20428f9f656a803ef", "sub/b.txt"),
+]
+
+
+def test_le_parseur_lit_la_sortie_reelle_du_runner_ci() -> None:
+    """Le parseur lit la sortie REELLE de git 2.43.0, mesuree le 2026-12-20.
+
+    Cette sortie est la cause du rouge de #33078 : lue comme un seul
+    enregistrement, elle rendait 0 blob et 0 chemin sur le runner, et les
+    trois tests de croissance y echouaient.
+    """
+    assert parse_rev_list_objects(SORTIE_MESUREE_GIT_243) == ATTENDU_MESURE
+
+
+def test_le_parseur_lit_la_sortie_reelle_du_poste_de_dev() -> None:
+    """La forme moderne donne exactement les memes couples (oid, chemin)."""
+    assert parse_rev_list_objects(SORTIE_MESUREE_GIT_250) == [
+        ("5e20a4c09b6df6f0e6cf710f02d06c8d36cc897b", ""),
+        *ATTENDU_MESURE[1:],
+    ]
+
+
+def test_la_croissance_ne_dépend_pas_de_la_version_de_git(tmp_path: Path) -> None:
+    """Le meme depot, mesure par deux lectures de `rev-list` differentes.
+
+    La mesure de la croissance doit etre la MEME quel que soit le git du
+    poste qui la lit : c'est le contrat de l'instrument, verifie ici sans
+    dependre du runner.
+    """
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    first = _commit(repo)
+    (repo / "a.txt").write_text("a" * 30, encoding="utf-8")
+    (repo / "sub").mkdir()
+    (repo / "sub" / "b.txt").write_text("b" * 20, encoding="utf-8")
+    awkward = repo / "notebooks" / "modele accentue.ipynb"
+    awkward.parent.mkdir()
+    awkward.write_text("z" * 12, encoding="utf-8")
+    second = _commit(repo)
+
+    brut = subprocess.check_output(
+        ["git", "-C", str(repo), "-c", "core.quotePath=false", "rev-list",
+         "--objects", "-z", f"{first}..{second}"],
+    ).decode("utf-8", "replace")
+
+    report = growth(first, second, str(repo))
+
+    assert report["total_bytes"] == 30 + 20 + 12
+    assert report["blob_count"] == 3
+    assert {entry["path"] for entry in report["top_paths"]} == {
+        "a.txt", "sub/b.txt", "notebooks/modele accentue.ipynb",
+    }
+    # La sortie brute, lue par le parseur, doit nommer les memes chemins.
+    lus = {path for _, path in parse_rev_list_objects(brut) if path}
+    assert "notebooks/modele accentue.ipynb" in lus
+    assert "sub/b.txt" in lus
 
