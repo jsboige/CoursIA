@@ -1,212 +1,89 @@
-# Notebooks Interactifs Claude CLI
+# Claude Code en ligne de commande — de la première réponse à la revue de code
 
-Cette série de notebooks Jupyter permet d'apprendre et d'expérimenter avec Claude Code en ligne de commande (`claude -p "..."`).
+[← Claude Code](../README.md) · [Vibe-Coding](../../README.md) · [Projet d'exemple](examples/sample_project/)
 
-## Comment lire ce README (Découverte)
+Peut-on calculer l'écart-type plus vite en ne parcourant les données qu'une fois ? La suggestion paraît raisonnable. Dans le projet que vous allez examiner, une formule proposée pour gagner une passe donne pourtant un écart-type nul à trois nombres différents. Avant de modifier le code, il a suffi de trouver les trois bons nombres.
 
-- **Vous n'avez jamais lancé la CLI** : commencez par le carnet des bases — il vérifie l'installation, lance une première commande et montre les deux formats de sortie.
-- **Vous voulez de la mémoire entre deux appels** : le carnet sur les sessions explique pourquoi `claude -p` est sans état et comment reprendre une conversation par son identifiant.
-- **Vous voulez brancher votre contexte** : le carnet sur les références montre les `@-mentions`, les plages de lignes et le rôle de `CLAUDE.md`.
-- **Vous industrialisez** : les deux derniers carnets couvrent les agents intégrés et les sous-agents, puis l'automatisation par scripts, commandes slash et hooks.
-- **Vous n'avez pas de clé API** : le mode simulation décrit plus bas permet de rédiger et de relire les carnets sans consommer de quota.
+Une revue assistée se prépare dès la première question. Quelle réponse le programme appelant attend-il ? De quels fichiers dispose l'assistant ? De quelle conversation se souvient-il ? Et quel test pourrait démentir sa recommandation ? Les carnets reprennent ces questions dans un petit projet de statistiques que l'on peut lire en entier.
 
-## Prérequis
+Il suffit de connaître les fonctions Python, de savoir lancer une commande dans un terminal et de pouvoir lire un objet JSON. Les sorties enregistrées permettent de commencer sans service externe. Les appels réels demandent une installation de la CLI et un accès configuré au modèle choisi.
 
-Avant d'exécuter ces notebooks, assurez-vous d'avoir :
+## Comment lire ce README — Découverte
 
-1. **Claude Code CLI installé** :
-   ```bash
-   claude --version
-   ```
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les numéros suivent la construction d'une revue. Pour en examiner seulement le résultat, ouvrez le témoin numérique du rang 04.
 
-2. **OpenRouter configuré** (ou Anthropic directement) :
-   ```bash
-   claude /status
-   ```
+- **Découvrir** — demandez une réponse courte, puis contrôlez sa forme.
+- **Approfondir** — faites varier la conversation et les fichiers disponibles en gardant la question fixe.
+- **Chercher** — éprouvez une recommandation et décidez à quelles conditions vous automatiseriez son contrôle.
 
-3. **Python 3.9+** avec les dépendances :
-   ```bash
-   pip install jupyter ipykernel
-   ```
+## Parcours principal — Licence
 
-## Parcours principal (Découverte)
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Premiers appels](Vibe-01-Claude-CLI-Bases-Python.ipynb) | Distinguer une commande qui aboutit d'une réponse que Python peut exploiter. | Prise en main | [Le format attendu](#autour-de-01) |
+| 02 | [Sessions](Vibe-02-Claude-CLI-Sessions-Python.ipynb) | Reprendre le fil d'une discussion et reconnaître une reprise incertaine. | Prise en main | [La mémoire](#autour-de-02) |
+| 03 | [Fichiers et contexte](Vibe-03-Claude-CLI-References-Python.ipynb) | Choisir entre quelques lignes, un fichier et le projet complet. | Développement | [Les pièces à fournir](#autour-de-03) |
+| 04 | [Agents et rôles](Vibe-04-Claude-CLI-Agents-Python.ipynb) | Faire relire une optimisation et construire un cas qui la met à l'épreuve. | Revue de code | [Le contre-exemple](#autour-de-04) |
+| 05 | [Automatisation](Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | Enchaîner les demandes et réserver à chaque contrôle une décision précise. | Intégration continue | [Les tests](#autour-de-05) |
 
-| # | Notebook | Ce qu'on y apprend | Public | Durée | Pour approfondir |
-|---|---|---|---|---|---|
-| 01 | [Claude CLI — Les Bases](Vibe-01-Claude-CLI-Bases-Python.ipynb) | Vérifier que la CLI est bien installée et présente dans le `PATH`, lancer une première commande `claude -p`, lire les deux formats de sortie (texte et JSON), choisir un modèle, faire analyser du code, valider une réponse JSON et relancer le modèle quand elle est mal formée, composer un prompt paramétré. | Découverte | 20 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
-| 02 | [Claude CLI — Gestion des Sessions](Vibe-02-Claude-CLI-Sessions-Python.ipynb) | Pourquoi `claude -p` est sans état, comment continuer une conversation avec `-c`, comment reprendre une session précise par son identifiant, et comment le contexte conversationnel s'accumule. | Découverte | 25 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
-| 03 | [Claude CLI — Références et Contexte](Vibe-03-Claude-CLI-References-Python.ipynb) | Référencer un fichier par `@-mention`, borner une plage de lignes (`@fichier:10-20`), viser un répertoire entier, et comprendre ce que change un `CLAUDE.md` dans le contexte injecté — sur un mini-projet complet. | Licence | 25 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
-| 04 | [Claude CLI — Agents et Sous-agents](Vibe-04-Claude-CLI-Agents-Python.ipynb) | Les agents intégrés : `Explore` pour la recherche de code, `Plan` pour la planification, la création de sous-agents personnalisés et la parallélisation de tâches — et ce que le mode `-p` refuse d'approuver, donc quels outils leur donner. | Licence | 30 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
-| 05 | [Claude CLI — Automatisation avancée](Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | Construire un pipeline d'automatisation : `subprocess` vers la CLI, intégration dans des scripts Bash ou PowerShell, commandes slash (`/commit`, `/review`), hooks `PreToolUse`/`PostToolUse`, et une revue de code automatisée. | Recherche | 30 min | [Documentation officielle](https://docs.claude.com/code) |
+## Approfondissements — Licence avancée
 
-Les durées sont indicatives et valent pour une lecture active ; le mode simulation décrit plus bas permet de parcourir les carnets sans clé API.
+### Autour de 01
 
-## Approfondissements (Découverte)
+« La capitale australienne est Canberra. » Cinq mots si on les sépare par les espaces. La première consigne de longueur se vérifie en une ligne de Python. Pour une réponse structurée, le carnet distingue le format dans lequel la CLI rend le résultat et le document demandé au modèle. On peut parfaitement décoder le premier et trouver un objet incomplet dans le second.
 
-Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal. Les prolongements sont dans les documents voisins :
+Pour éprouver la relance, le carnet fournit délibérément un objet JSON tronqué. Le décodage échoue et le programme transmet le diagnostic au modèle. Cette fois, la réponse livre un objet avec une clé `frameworks`. Que devrait-il contenir pour que le programme puisse en faire un tableau ? Le contrôle du schéma fait partie des exercices. Conservez l'erreur initiale pour distinguer, au moment du bilan, une réussite immédiate d'une réussite après correction.
 
-- **le guide d'installation** de la CLI et les modèles alternatifs : [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md) ;
-- **la cheat sheet** des commandes et raccourcis : [CHEAT-SHEET.md](../docs/CHEAT-SHEET.md) ;
-- **l'index de la série Claude Code**, qui liste les autres livrables du module : [../../README.md](../../README.md) ;
-- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+### Autour de 02
 
-## Structure du Répertoire
+La commande `claude -p` permet de poser une question sans rester dans une interface interactive. Le carnet poursuit une discussion sur trois tours avec l'option de continuation `-c`. Relisez la deuxième question seule. Plus elle dépend d'un choix fait au premier tour, plus sa réponse vous renseigne sur le contexte effectivement repris.
 
-```
-notebooks/
-├── README.md                    # Ce fichier
-├── Vibe-01-Claude-CLI-Bases-Python.ipynb
-├── Vibe-02-Claude-CLI-Sessions-Python.ipynb
-├── Vibe-03-Claude-CLI-References-Python.ipynb
-├── Vibe-04-Claude-CLI-Agents-Python.ipynb
-├── Vibe-05-Claude-CLI-Automatisation-Python.ipynb
-├── helpers/
-│   ├── __init__.py
-│   └── claude_cli.py            # Fonctions utilitaires
-└── examples/
-    ├── sample_project/          # Mini-projet pour demos
-    │   ├── main.py
-    │   ├── utils.py
-    │   └── tests/
-    │       └── test_utils.py
-    └── CLAUDE.md                # Exemple de fichier CLAUDE.md
-```
+La trace montre aussi les limites de cette démonstration. La commande de liste des sessions est déclarée inconnue. La tentative de bifurcation atteint son délai de 60 secondes. Pour reproduire une expérience sur deux variantes, consignez le point de départ commun et vérifiez chaque reprise avant d'interpréter les différences de réponse.
 
-## Utilisation
+### Autour de 03
 
-### Execution Standard
+Commencez par [le programme principal](examples/sample_project/main.py). Que promet-il à la personne qui lit le rapport ? Le calcul lui-même se trouve dans [les utilitaires](examples/sample_project/utils.py). Enfin, [les tests du projet](examples/sample_project/tests/test_utils.py) précisent comment traiter une liste vide, un élément isolé ou une médiane entre deux observations.
 
-Ouvrez les notebooks dans VS Code ou Jupyter Lab :
+Le carnet introduit les références avec `@` et les plages de lignes. Observez aussi les cellules Python qui ouvrent directement les fichiers et composent le texte envoyé. Vous pouvez ainsi retrouver ce que la demande contient déjà. Comparez la proposition de consignes obtenue à [l'exemple de fichier de projet](examples/CLAUDE.md) avant de décider quelles règles conserver d'une session à l'autre.
+
+### Autour de 04
+
+Une lecture consacrée aux performances suggère de remplacer le calcul en deux passes par la différence entre la moyenne des carrés et le carré de la moyenne. Sur papier, l'identité est exacte. Prenez maintenant un milliard, un milliard plus un et un milliard plus deux. Les écarts à la moyenne valent −1, 0 et 1. L'écart-type de population vaut donc la racine de deux tiers, soit environ 0,8165.
+
+Dans la trace, la soustraction des deux grands nombres arrondis donne zéro. Le calcul centré en deux passes et la mise à jour progressive de Welford retrouvent 0,8165. Une seule passe reste possible. C'est le choix de la formule qui décide ici de la précision. Le projet arrondit ensuite le résultat à deux décimales pour le rapport.
+
+Le carnet distingue aussi exploration, planification et rédaction de tests. Comparez les consignes spécialisées aux traces d'exécution disponibles. Un avis rédigé depuis un rôle particulier ne suffit pas à établir qu'un sous-agent distinct l'a produit. L'exemple parallèle reste désactivé. Dans la copie temporaire, une exécution indépendante rapporte 19 tests réussis. Le code prévoit un fichier de repli, d'où l'intérêt de vérifier quel fichier a été exécuté.
+
+### Autour de 05
+
+La revue automatisée recense les fichiers, prépare une demande et recueille un avis. Les exemples de fonctions déclenchées autour d'une action, appelées *hooks*, se lisent séparément. L'une contrôle la forme d'un message, une autre cherche le fichier de test associé au module. Dans le petit répertoire temporaire du carnet, un fichier de test vide suffit à obtenir un avis favorable sur la présence des tests. Pour vérifier le calcul d'écart-type, il faut encore exécuter une assertion sur une valeur attendue.
+
+## Installation — tous niveaux
+
+Ouvrez Jupyter dans ce répertoire avec un noyau Python 3, `ipykernel` et, pour les tests locaux, `pytest`. Les chemins relatifs supposent que le noyau voit les répertoires `helpers` et `examples`. Vous pouvez commencer par le mini-projet seul.
 
 ```bash
-# VS Code
-code Vibe-01-Claude-CLI-Bases-Python.ipynb
-
-# Jupyter Lab
-jupyter lab
+python -m pytest -q examples/sample_project/tests
 ```
 
-### Mode Simulation (Sans API)
+Pour une simulation, les rangs 01 et 02 transmettent leur variable `SIMULATION_MODE` au [module de commande](helpers/claude_cli.py). Choisissez `True` avant de lancer leur configuration. Les carnets suivants importent les fonctions du module sans reprendre ce réglage. Dans un noyau neuf, le module démarre en mode réel. Pour une lecture sans appel externe, limitez-vous aux sorties enregistrées ou aux calculs locaux.
 
-Si vous n'avez pas de clé API configurée, les notebooks peuvent fonctionner en mode simulation. Definissez la variable dans la première cellule :
+Pour les appels réels, suivez le [guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md). Vérifiez `claude --version` dans l'environnement du noyau, puis l'état de la connexion. Gardez les valeurs d'accès hors des sorties. Un appel qui dépasse son délai, une commande inconnue et une autorisation manquante demandent des diagnostics différents. Les relances consomment aussi du temps et du quota.
 
-```python
-SIMULATION_MODE = True
-```
-
-Les appels a Claude seront simules avec des réponses d'exemple.
-
-## Coûts API
-
-Chaque exécution de cellule consomme des tokens. Estimation par notebook :
-
-| Notebook | Tokens estimés | Coût approximatif* |
-|----------|---------------|-------------------|
-| 01-Bases | ~2,000 | ~$0.01 |
-| 02-Sessions | ~3,000 | ~$0.02 |
-| 03-References | ~5,000 | ~$0.03 |
-| 04-Agents | ~8,000 | ~$0.05 |
-| 05-Automatisation | ~10,000 | ~$0.06 |
-
-*Basé sur les tarifs OpenRouter avec GLM-4.7-Flash. Les coûts varient selon le modèle utilise.
-
-## Module Helpers
-
-Le module `helpers/claude_cli.py` fournit des fonctions utilitaires :
-
-```python
-from helpers.claude_cli import (
-    run_claude,           # Execute claude -p et retourne stdout/stderr
-    run_claude_json,      # Execute et parse la reponse JSON
-    run_claude_continue,  # Continue une session avec -c
-    run_claude_command,   # Execute une commande slash (/sessions, /status)
-    get_claude_version,   # Retourne la version de Claude CLI
-    check_claude_status,  # Verifie la connexion
-    verify_installation   # Verifie l'installation
-)
-
-# Exemple
-stdout, stderr, code = run_claude("Bonjour", model="haiku")
-print(stdout)
-
-# Continuer une conversation
-stdout, stderr, code = run_claude_continue("Et pour les tuples ?")
-
-# Commande slash
-stdout, stderr, code = run_claude_command("/sessions")
-```
-
-## Fichiers Exemples
-
-Le répertoire `examples/` contient des fichiers pour les exercices des notebooks 03-05 :
-
-- **sample_project/** : Mini-projet Python avec structure standard
-- **CLAUDE.md** : Exemple de fichier de contexte projet
-
-## Résolution de Problèmes
-
-### "claude: command not found"
-
-1. Vérifiez l'installation : `where.exe claude` (Windows) ou `which claude` (macOS/Linux)
-2. Ajoutez Claude au PATH si nécessaire
-3. Redémarrez votre terminal/VS Code
-
-### "Authentication failed"
-
-1. Vérifiez les variables d'environnement :
-   ```bash
-   echo $ANTHROPIC_BASE_URL
-   echo $ANTHROPIC_AUTH_TOKEN
-   ```
-2. Consultez [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md)
-
-### Timeout lors de l'exécution
-
-Certaines commandes peuvent prendre du temps. Augmentez le timeout :
-
-```python
-stdout, stderr, code = run_claude("Question complexe", timeout=120)
-```
+Réservez les écritures à une copie du mini-projet. En mode non interactif, une action qui attend une approbation peut rester inexécutée. Vérifiez les fichiers produits et le résultat des tests. Avant de comparer deux essais, relevez aussi les consignes de projet et les extensions actives dans chaque session.
 
 ### Réponses qui décrivent votre propre configuration Claude Code
 
-Lancés depuis une session Claude Code (terminal intégré de l'extension, ou agent qui exécute les carnets avec papermill), les appels `claude -p` des cellules héritent de cette session :
+Si l'assistant commence à décrire des outils ou un espace de travail absents du mini-projet, fermez le noyau et lancez Jupyter depuis un terminal extérieur à la session de l'assistant. Travaillez dans un répertoire dédié, avec un environnement limité aux réglages nécessaires. Vérifiez le répertoire courant et les chemins des exemples.
 
-- ses variables d'environnement (`CLAUDECODE`, `CLAUDE_CODE_*`, `MCP_*`) ;
-- votre `CLAUDE.md` global, vos serveurs MCP, vos hooks et vos skills.
+Pour établir un point de comparaison, utilisez le mode sûr de la CLI si votre version le propose. Il écarte aussi le contexte de projet que le rang 03 invite à étudier. Reprenez donc la même question en réintroduisant uniquement les consignes prévues pour cet exercice. Examinez les sorties avant de les enregistrer ou de partager le carnet.
 
-Les réponses décrivent alors votre propre configuration (outils MCP bloqués, fichier écrit « dans le scratchpad », permissions refusées « ce cycle ») au lieu de ce qu'obtient une personne qui vient de cloner le dépôt. Certaines cellules dépassent aussi leur délai.
+## Pour aller plus loin — Recherche
 
-Pour une exécution propre, retirez ces variables et activez le mode sûr de la CLI. `CLAUDE_CODE_SAFE_MODE=1` équivaut à l'option `--safe-mode` : `CLAUDE.md`, serveurs MCP, hooks, skills et plugins sont désactivés, et l'authentification par les variables `ANTHROPIC_*` est conservée. Depuis un terminal bash (Git Bash sous Windows) :
+Une revue spécialisée trouve-t-elle davantage d'erreurs qu'une demande unique ? Gardez la même version du projet, le même modèle et un budget comparable. Préparez des cas de référence avec des défauts connus et des fonctions correctes. Comptez à part les défauts retrouvés, les alertes injustifiées et les modifications qui font échouer un test jusque-là réussi. Le contre-exemple numérique du rang 04 donne un premier cas où la qualité du conseil se mesure indépendamment de la fluidité de l'explication.
 
-```bash
-cd MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks
-U=$(env | grep -E '^(CLAUDECODE|CLAUDE_[A-Z_]*|MCP_[A-Z_]*)=' | cut -d= -f1 | sed 's/^/-u /' | tr '\n' ' ')
-env $U CLAUDE_CODE_SAFE_MODE=1 python -m papermill Vibe-04-Claude-CLI-Agents-Python.ipynb Vibe-04-Claude-CLI-Agents-Python.ipynb -k python3 --cwd .
-```
+## Ressources — tous niveaux
 
-Un dossier de configuration vide (`CLAUDE_CONFIG_DIR` pointé vers un répertoire neuf) ne convient pas : la CLI s'y considère comme non connectée.
-
-Après l'exécution, cherchez dans les sorties les mots `scratchpad`, `MCP`, `cycle`, `permission` et `session` : chacun peut signaler une fuite de la configuration locale.
-
-### « Les permissions bloquent l'écriture / l'exécution »
-
-Ce message ne vient pas de votre configuration, et tout lecteur le verrait. En mode `-p`, personne ne peut approuver une action : tout outil qui demanderait une autorisation (écrire un fichier, lancer une commande) est refusé automatiquement. L'agent avait pris l'initiative de vérifier son travail, et il l'annonce non vérifié.
-
-La parade est de donner à chaque agent les outils de son rôle, et eux seuls :
-
-- un agent d'analyse reçoit les seuls outils de lecture : `--tools "Read,Glob,Grep"` ;
-- un agent qui écrit et exécute travaille dans une copie temporaire du projet, avec des droits précis : `--allowedTools Write "Bash(python -m pytest *)"`.
-
-Le carnet [Vibe-04-Claude-CLI-Agents-Python](Vibe-04-Claude-CLI-Agents-Python.ipynb) applique ces deux voies (section « Les permissions en mode `claude -p` ») ; le helper les transmet par `run_claude(..., extra_args=[...])`.
-
-## Ressources
-
-- [Guide Installation](../docs/INSTALLATION-CLAUDE-CODE.md)
-- [Modèles Alternatifs OpenRouter](../docs/INSTALLATION-CLAUDE-CODE.md#modeles-alternatifs-via-openrouter)
-- [Cheat Sheet](../docs/CHEAT-SHEET.md)
-- [Documentation Officielle Claude Code](https://docs.claude.com/code)
-
----
-
-*Ces notebooks font partie de la série Vibe-Coding du cours GenAI.*
+- [Aide-mémoire](../docs/CHEAT-SHEET.md) et [documentation de Claude Code](https://code.claude.com/docs/) — retrouver les options proposées par la version utilisée.
+- [Tests du module de commande](helpers/test_claude_cli.py) — examiner les réponses simulées et la gestion des erreurs.
+- [Claudish](../../Claudish/README.md) — suivre la demande une fois qu'elle quitte le client.
