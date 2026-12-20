@@ -49906,7 +49906,7 @@ print(json.dumps(feature_config, indent=2))",,,,,,,,25e9d4b0f8e8e3aa,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-ea56b8e6,markdown,fr,f6270cc598a59b93,"### Comment Charger le Modèle dans un Algorithme
 
 Voici le code a utiliser dans votre `main.py` (algorithme de production) pour charger le modèle :",,,,,,,,f6270cc598a59b93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f745b507,code,fr,ade7634cf8a606f9,"# CODE A COPIER DANS main.py
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f745b507,code,fr,4911ac0838545b6c,"# CODE A COPIER DANS main.py
 
 from AlgorithmImports import *
 import joblib
@@ -49916,7 +49916,7 @@ class MLClassificationStrategy(QCAlgorithm):
     """"""
     Strategie ML utilisant un modele de classification pre-entraine.
     
-    Le modele est entraine dans research_classification.ipynb et
+    Le modele est entraine dans QC-Py-Research-01-Classification-Python.ipynb et
     sauvegarde via ObjectStore.
     """"""
     
@@ -49975,7 +49975,7 @@ class MLClassificationStrategy(QCAlgorithm):
         # en utilisant self.History() pour les returns et volatilite
         return None  # Placeholder
 
-print(""\nCode pret a etre copie dans main.py"")",,,,,,,,ade7634cf8a606f9,,,,,,,,,,,,,,,
+print(""\nCode pret a etre copie dans main.py"")",,,,,,,,4911ac0838545b6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e69091f3,markdown,fr,100f03f564a0534b,"### Workflow ObjectStore Resume
 
 ```
