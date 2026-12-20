@@ -105,7 +105,7 @@ FAUX_AMIS: dict[str, tuple[str, ...]] = {
         "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python_en.ipynb",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb",
-        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-Synthese-CrossSubstrat-Python.ipynb",
         "docs/ledgers/11690-ict-consolidation.md",
     ),
 }
