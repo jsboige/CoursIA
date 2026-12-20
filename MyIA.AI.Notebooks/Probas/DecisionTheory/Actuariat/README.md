@@ -1,66 +1,97 @@
-# Actuariat — tarifer, mutualiser, capitaliser, souscrire
+# Actuariat — fixer un prix, tenir une réserve, choisir ce qu’il faut savoir
 
 [↑ Théorie de la décision](../README.md)
 
-En assurance, une loi a posteriori n'est pas un aboutissement : elle devient une prime, un capital immobilisé, une décision d'accepter ou de refuser un candidat. Cette sous-série applique la théorie de la décision bayésienne à ce métier. Elle suit les questions d'un assureur dans l'ordre où elles se posent : à quel prix couvrir un risque, comment tarifer des segments dont les historiques sont inégaux, quel poids donner à l'expérience propre d'un groupe, combien de capital immobiliser pour traverser les mauvaises années, et quand payer pour mieux connaître un candidat.
+Un questionnaire à 15 € aide à distinguer les candidats les plus exposés au risque. Dans le scénario de départ, l’assureur pourrait pourtant le supprimer sans changer une seule décision de souscription. À l’inverse, un examen à 90 € mérite qu’on le paie. Comment donner un prix à ce que l’on apprend ?
 
-Les données sont simulées, à vérité connue : c'est ce qui permet de mesurer l'erreur d'un tarif. Deux portefeuilles reviennent d'un carnet à l'autre, une assurance automobile aux sinistres fréquents et légers et une responsabilité civile médicale aux sinistres rares et lourds, avec un jeune cabinet dont l'historique tient en trois années. La sous-série s'adresse à des étudiants de master à l'aise avec l'inférence bayésienne. Aucune connaissance actuarielle n'est supposée : chaque terme du métier est défini à sa première apparition. Elle prolonge la progression [DecPyMC](../DecPyMC/README.md), dont le dernier carnet, [DecPyMC-08](../DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb), sert de porte d'entrée.
+La réponse dépend du tarif que l’on s’engage à proposer. Pour le construire, on suit deux portefeuilles. En automobile, les sinistres sont fréquents et relativement légers. En responsabilité civile médicale, une année calme peut précéder une indemnisation très lourde. Un jeune cabinet médical pose une difficulté supplémentaire. Avec trois ans d’historique, quelle part de son expérience faut-il retenir et quelle part emprunter au reste de la profession ?
+
+Les données sont simulées. On connaît donc le coût moyen que le tarif cherche à retrouver et on peut mesurer l’erreur commise. Ce parcours de master suppose l’utilité espérée et l’inférence bayésienne. Il introduit le vocabulaire de l’assurance à mesure des décisions. [L’étude de cas de DecPyMC](../DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) en donne une première vue d’ensemble.
 
 ## Comment lire ce README — Découverte
 
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Le tableau suit les décisions de l’assureur. Les approfondissements expliquent d’où viennent les chiffres.
 
-- **Vous découvrez** : suivez le parcours principal dans l'ordre des numéros. Actuariat-01 pose le vocabulaire et les deux portefeuilles que les carnets suivants réutilisent.
-- **Vous creusez un palier** : la section « Approfondissements » explique l'ordre des carnets, relie chaque question à son pendant en théorie des jeux et liste les exercices.
-- **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que les modèles laissent de côté et où se trouve la formalisation Lean de la prime.
+- **Vous découvrez** le métier en suivant le [parcours principal](#parcours-principal--master). Après 01, vous pouvez aussi passer directement à la question du capital en 04.
+- **Vous creusez un palier** en ouvrant les [expériences détaillées](#approfondissements--master). Pour 01 à 03, comparez les sorties Python et C# en tenant compte des différences entre échantillons.
+- **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), du diagnostic d’inférence aux réactions du marché.
 
 ## Parcours principal — Master
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Actuariat-01 — Du risque à la prime](Actuariat-01-Prime-Pure-Chargement-Python.ipynb) · [C#](Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb) | Trois primes que le vocabulaire confond : la prime de risque d'un décideur averse, la prime pure $\pi = \lambda\,\mathbb{E}[S]$ et la prime commerciale $P = \pi/(1-c)$. Les deux portefeuilles donnent des primes pures de `1439` et `8241` euros par an, avec des formes de risque opposées. Le régime bayésien montre que la prime est elle-même incertaine, et bien plus dispersée avec trois ans d'historique qu'avec trente. Le chargement de sécurité se calibre alors sur un quantile de la prime. Une simulation d'antisélection montre un portefeuille tarifé au prix moyen perdre ses bons risques : leur part tombe de `0.500` à `0.025` pendant que la prime moyenne monte. | Master : utilité espérée, inférence bayésienne. Mesures du carnet Python. Le C# rejoue le protocole avec son propre générateur. Outils C# : Infer.NET, MathNet et PyMC via Python.NET. | Exercices : portefeuille habitation, chargement au quantile 80, décision sur trois profils. |
-| 02 | [Actuariat-02 — Fréquence × sévérité hiérarchique](Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) · [C#](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb) | Un portefeuille automobile découpé en segments d'expositions très inégales, et trois façons de les tarifer : chaque segment seul, tout le monde au tarif moyen, ou un modèle hiérarchique qui mutualise partiellement. L'erreur quadratique relative sur la prime pure vaut `0.3058`, `0.5276` puis `0.2493`. Le lissage suit la taille : la part de signal propre va de `0.493` pour un petit segment à `0.839` pour un grand, corrélée à `0.903` avec l'exposition. Le tarif unique sous-tarife précisément les segments les plus chers. Quand l'hétérogénéité réelle grandit, il se dégrade vite alors que le modèle hiérarchique apprend lui-même combien lisser. | Master : modèles hiérarchiques, MCMC. Mesures du carnet Python. Le C# conserve les budgets et utilise son propre générateur. Outils C# : MathNet, PyMC et ArviZ via Python.NET. | Exercices : le petit segment, coût d'une mutualisation aveugle, hausse de la fréquence collective. |
-| 03 | [Actuariat-03 — Crédibilité de Bühlmann–Straub](Actuariat-03-Actuarial-Credibility-Python.ipynb) · [C#](Actuariat-03-Actuarial-Credibility-CSharp.ipynb) | La réponse classique au même problème, sur la fréquence seule. Le facteur de crédibilité $Z_i = w_i/(w_i + K)$ pondère l'expérience du groupe par celle du portefeuille. Sur cinq groupes d'exposition 50 à 5000, la constante vaut `250.69` et $Z_i$ va de `0.166` à `0.952`. Le carnet compare quatre estimateurs : par groupe, collectif, crédibilité classique et modèle hiérarchique PyMC. Les deux derniers divergent sur le plus petit groupe (`0.098701` contre `0.083332`) et se rejoignent sur les grands. Le modèle bayésien apporte en plus un intervalle. | Master : estimation bayésienne. Mesures du carnet Python. Le C# rejoue le protocole avec son propre générateur : estimateurs fermés en C# natif, modèles hiérarchiques via Python.NET. Outils C# : MathNet, PyMC et ArviZ via Python.NET. | Exercices : calcul direct de $Z$ et de la prime, sensibilité à l'exposition, groupe tenu à part. |
-| 04 | [Actuariat-04 — Ruine et capital](Actuariat-04-Ruine-Lundberg-Python.ipynb) | Le processus de surplus de Cramér–Lundberg, simulé sur dix ans. À chargement et capital relatif égaux, la probabilité de ruine vaut `0.0000` pour l'automobile et `0.0442` pour la responsabilité civile : la forme du risque décide, pas son espérance. L'inégalité de Lundberg est confrontée à la simulation. Sur une sévérité exponentielle elle tient ; sur une sévérité lognormale son hypothèse manque et la borne ne s'applique plus. Enfin l'incertitude sur la fréquence est propagée vers la ruine : pour le jeune cabinet, la probabilité de ruine à cinq ans devient une loi, de quantiles `0.255`, `0.500` et `0.833`. Le carnet compare alors capital immobilisé et réassurance en quote-part. | Master : processus de Poisson composé, simulation Monte Carlo. Outils : PyMC, ArviZ, numpy, scipy. | Exercices : capital doublé, capital au quantile 95, choix du levier pour un objectif de ruine. |
-| 05 | [Actuariat-05 — Valeur de l'information en souscription](Actuariat-05-Valeur-Info-Souscription-Python.ipynb) | Faut-il payer pour mieux connaître un candidat ? L'information parfaite vaudrait `558` euros par candidat : c'est le plafond de toute dépense. Trois signaux imparfaits sont évalués contre leur coût. Le questionnaire, pourtant corrélé au risque, vaut `0.0` parce qu'il ne change aucune décision. L'examen médical vaut `310.8` pour un coût de `90.0`. La télématique vaut `478.3` pour un coût de `500.0`. La calibration des signaux est ensuite propagée avec PyMC : la valeur d'un signal devient une loi, et l'achat une décision robuste ou incertaine. Le carnet retourne enfin la situation : quand l'assuré paie lui-même le signal, les types se séparent sans que l'assureur décide. | Master : valeur de l'information, règle de Bayes. Outils : PyMC, ArviZ, numpy, pandas. | Exercices : plafond selon la part de mauvais risques, nouveau signal, coût séparateur maximal. |
+| 01 | Prime pure et chargement · [Python](Actuariat-01-Prime-Pure-Chargement-Python.ipynb) · [C#](Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb) | Passer du coût attendu au prix proposé et observer qui reste assuré à ce prix. | Master | [Le risque et le tarif](#autour-de-01--de-la-perte-au-prix) |
+| 02 | Fréquence et sévérité · [Python](Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) · [C#](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb) | Estimer séparément le nombre de sinistres et leur montant lorsque les historiques sont inégaux. | Master, modèles hiérarchiques | [Les effets de la mutualisation](#autour-de-02--emprunter-de-linformation) |
+| 03 | Crédibilité actuarielle · [Python](Actuariat-03-Actuarial-Credibility-Python.ipynb) · [C#](Actuariat-03-Actuarial-Credibility-CSharp.ipynb) | Calculer le poids accordé à l’expérience d’un groupe et repérer les cas où le rapprochement de la moyenne lui nuit. | Master, après 02 | [Le groupe atypique](#autour-de-03--pondérer-lexpérience) |
+| 04 | [Ruine et capital](Actuariat-04-Ruine-Lundberg-Python.ipynb) | Suivre les réserves au fil des mois et choisir un capital selon l’horizon à couvrir. | Master, processus de Poisson composé | [Le premier passage sous zéro](#autour-de-04--traverser-les-mauvaises-années) |
+| 05 | [Information et souscription](Actuariat-05-Valeur-Info-Souscription-Python.ipynb) | Comparer ce qu’un signal rapporte en modifiant la décision à ce qu’il coûte par candidat. | Master, règle de Bayes | [Le seuil de refus](#autour-de-05--payer-pour-changer-de-décision) |
 
 ## Approfondissements — Master
 
-### Pourquoi cet ordre
+### Autour de 01 — De la perte au prix
 
-L'ordre des carnets est celui du métier, et chaque palier répond à une limite du précédent.
+Un assuré hésite entre un gain aléatoire de 1 300 € en moyenne et un gain certain de 1 289,10 €. Dans l’exemple, les deux perspectives lui procurent la même utilité. Les 10,90 € d’écart mesurent sa **prime de risque**. Pour chiffrer le contrat, l’assureur pose une autre question. Combien devra-t-il verser en moyenne ?
 
-- **Tarifer (01).** La prime pure est une espérance. Elle ne dit rien de la dispersion, que le chargement doit couvrir.
-- **Modéliser le portefeuille (02).** Une prime par portefeuille ne suffit pas quand les segments diffèrent. Le modèle hiérarchique rend le tarif estimable segment par segment.
-- **Mélanger l'individuel et le collectif (03).** La crédibilité donne la version déterministe du même compromis : un poids fixé par l'exposition, là où le modèle hiérarchique l'apprend.
-- **Capitaliser (04).** Un chargement calibré sur un quantile laisse des années en perte. Le capital les absorbe, et la probabilité de ruine dit combien en immobiliser.
-- **Acquérir de l'information (05).** Provisionner pour une incertitude que l'on pourrait acheter coûte deux fois. La valeur de l'information dit quand le test vaut son prix.
+La **prime pure** annuelle par assuré vaut ici $\pi=\lambda\,\mathbb{E}[S]$, où $\lambda$ est la fréquence annuelle et $S$ le montant d’un sinistre. L’automobile donne environ 1 439 € et la responsabilité médicale 8 241 €. Pour obtenir la prime commerciale, précisez sur quelle base s’applique le chargement. Si les frais, les provisions et la marge représentent une fraction $c$ du prix de vente, il faut demander $\pi/(1-c)$. Une majoration calculée sur la prime pure donne $\pi(1+c)$. À 10 %, l’écart atteint environ 91,6 € sur le second portefeuille.
 
-Les carnets 01, 02 et 03 se lisent à la suite. Le carnet 04 ne demande que le 01. Le carnet 05 reprend l'antisélection du 01 et l'incertitude d'estimation du 04, avec le cadre de [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb).
+Il reste à estimer la prime pure à partir de l’historique disponible. Dans la simulation Python, l’incertitude relative sur cette prime, mesurée par le rapport de l’écart-type à la moyenne, atteint 90 % pour le jeune cabinet contre 17 % avec trente ans d’historique. Le jumeau C# observe onze sinistres chez le jeune cabinet, contre neuf en Python. Il obtient un rapport de 49,9 %. Pour comparer les deux expériences, commencez donc par les observations dont dispose chaque modèle.
 
-### La même assurance vue des deux côtés du marché
+Augmenter le prix pour absorber cette incertitude peut à son tour changer le portefeuille. Dans le scénario d’antisélection, les assurés les moins exposés se retirent progressivement. Leur part tombe de 50 % à 2,5 %. Le coût moyen du groupe restant augmente. Pour l’exercice sur le chargement de sécurité, divisez le quantile à 80 % de la prime pure estimée par sa moyenne, puis retranchez un. Quelle majoration faudrait-il retenir pour atteindre ce quantile ? Reprenez ensuite le calcul sur le portefeuille habitation.
 
-La sous-série regarde l'assurance du côté de l'assureur. La série [Théorie des jeux](../../../GameTheory/README.md) regarde le même marché du côté de l'équilibre entre assurés et assureurs.
+### Autour de 02 — Emprunter de l’information
 
-| Question | Côté assureur, dans cette sous-série | Côté marché, en théorie des jeux |
-|---|---|---|
-| Antisélection | La spirale du carnet 01, puis la valeur d'un signal de souscription (05) | Les modèles d'information asymétrique, dont le screening de Rothschild–Stiglitz : [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) |
-| Tarif | Prime pure et chargement (01) | L'équilibre de marché lu comme un bilan d'espérances : [MultiAgentRL-05](../../../GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb) |
-| Mutualisation | Modèle hiérarchique et crédibilité (02, 03) | Les jeux coopératifs et la valeur de Shapley : [GameTheory-15](../../../GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) |
+Faut-il appliquer la même prime à un segment automobile peu observé et à un segment très documenté ? Le modèle hiérarchique laisse chaque segment avoir sa propre fréquence de sinistres et son propre niveau de sévérité. Les données de l’ensemble du portefeuille renseignent la distribution de ces paramètres. Un petit segment peut ainsi bénéficier de l’expérience de ses voisins.
 
-### Exercices des carnets
+![Primes des segments B1 à B20 selon trois modes de tarification et évolution de l’indice de lissage avec la taille du segment.](assets/readme/segments.png)
 
-- **Actuariat-01** : tarifer un portefeuille habitation, calibrer le chargement sur le quantile 80, décider pour trois profils de risque.
-- **Actuariat-02** : mesurer l'effet du modèle hiérarchique sur le plus petit segment, trouver l'hétérogénéité à partir de laquelle le tarif unique devient le pire choix, étudier une hausse de la fréquence collective.
-- **Actuariat-03** : calculer à la main le facteur de crédibilité d'un nouveau segment, tracer $Z$ en fonction de l'exposition, réestimer le modèle en tenant un groupe à part.
-- **Actuariat-04** : estimer la ruine quand le capital double, dimensionner le capital du jeune cabinet sur le quantile 95, choisir entre capital et réassurance pour un objectif de ruine donné.
-- **Actuariat-05** : tracer le plafond de valeur selon la part de mauvais risques, évaluer un score fondé sur des données ouvertes, comparer trois formules de boîtier télématique.
+À gauche, la simulation Python permet de comparer chaque estimation au coût moyen connu du segment. À droite, un indice construit à partir des variances montre comment la place du signal propre évolue avec l’effectif. Le carnet suivant donnera une autre façon de définir ce poids.
 
-Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas complétées.
+Pour lire le tableau ci-dessous, prenez pour chaque segment l’erreur de prime divisée par sa vraie prime, élevez ces écarts au carré, puis prenez la racine de leur moyenne. Une valeur plus faible indique un meilleur ajustement au portefeuille simulé.
 
-## Installation — pratique, tous niveaux
+| Échantillon du carnet | Segments séparés | Tarif commun | Mutualisation partielle |
+|---|---:|---:|---:|
+| Python | 0,3058 | 0,5276 | 0,2493 |
+| C# | 0,2067 | 0,3575 | 0,2659 |
 
-Les carnets tournent sur le noyau `python3`, sans GPU. Ils utilisent PyMC et ArviZ, avec numpy, scipy, pandas et matplotlib.
+Le classement change. Les générateurs produisent des échantillons différents et l’estimation par segment bénéficie de la dispersion réelle des montants dans le calcul de référence. Examinez aussi les diagnostics. En Python, la taille effective de l’échantillon pour le centre de la distribution du paramètre de dispersion tombe à 56. Dans la sortie C#, l’échantillonneur signale 178 divergences. Avant de généraliser ce classement, il faudrait améliorer l’exploration de la loi a posteriori et répéter la comparaison sur des données communes.
+
+Pour reprendre l’exercice sur les petits segments, ouvrez d’abord la table des effectifs. B5 compte 25 polices et B15 en compte 15. Comparez les deux avant de faire varier l’hétérogénéité du portefeuille.
+
+### Autour de 03 — Pondérer l’expérience
+
+La crédibilité de Bühlmann–Straub ramène le problème à la fréquence. Pour une exposition $w_i$ mesurée en contrats-années, le poids de l’expérience du groupe est $Z_i=w_i/(w_i+K)$. La moyenne collective reçoit le poids complémentaire. Quand l’exposition atteint $K$, les deux sources d’information pèsent autant.
+
+Dans l’exemple Python, $K$ vaut environ 250,69. Le poids passe de 0,166 pour 50 contrats-années à 0,952 pour 5 000. Sur le tirage C#, $K$ vaut 153,02. Le premier groupe n’y a enregistré aucun sinistre. Même dans ce cas, le tarif peut s’appuyer sur l’expérience collective.
+
+Qui gagne à cette mise en commun ? Pour une exposition de 200 contrats-années, l’erreur quadratique moyenne théorique passe de 0,000552 à 0,000245 sous l’hypothèse que les groupes sont échangeables. Fixez maintenant la fréquence du groupe à 0,18, loin de la moyenne du portefeuille. L’erreur passe de 0,000900 à 0,001676. Le rapprochement de la moyenne introduit alors un biais trop coûteux. L’exercice qui tient un groupe à l’écart permet d’examiner cette tension sur une prévision.
+
+### Autour de 04 — Traverser les mauvaises années
+
+Le surplus initial augmente avec les primes encaissées et diminue à chaque indemnisation. Dans le modèle de Cramér–Lundberg simulé ici, on observe ce surplus chaque mois. Une trajectoire est comptée en ruine dès qu’une observation passe sous zéro. Un incident entièrement compris entre deux observations peut échapper à la mesure.
+
+Avec un chargement de 10 % sur la prime pure et un capital initial égal à la moitié des primes annuelles, aucune des 4 000 trajectoires automobiles ne passe sous zéro en dix ans. La fréquence observée atteint 4,42 % en responsabilité médicale. Un échantillon sans franchissement laisse subsister la possibilité d’un événement rare.
+
+![Risque de ruine simulé en fonction du capital à un, cinq et dix ans pour les deux portefeuilles.](assets/readme/ruine.png)
+
+Pour viser un risque d’au plus 1 %, le carnet retient le premier capital de la grille qui satisfait la condition. En responsabilité médicale, il faut la moitié des primes annuelles à un an et les trois quarts à cinq et à dix ans. Le tableau arrondit cette dernière fraction à 0,8. Les montants en euros permettent de retrouver les points de grille.
+
+Le déficit à la date finale répond à une autre question. Dans la simulation médicale à cinq ans, 32 trajectoires sur 4 000 finissent avec un surplus négatif. Une trajectoire peut passer sous zéro puis terminer avec un surplus positif. Une décision de capitalisation dépend donc aussi du moment auquel la solvabilité est exigée.
+
+Chez le jeune cabinet, on propage l’incertitude sur la fréquence en gardant la loi des montants fixée. Les quantiles à 5 %, 50 % et 95 % du risque de ruine à cinq ans valent environ 0,255, 0,500 et 0,833. Pour comparer capital supplémentaire et réassurance en quote-part, précisez si le capital initial reste fixe en euros ou en proportion des primes conservées.
+
+### Autour de 05 — Payer pour changer de décision
+
+L’assureur propose ici un tarif de 2 640 €. Accepter tous les candidats rapporte en espérance 240 € par personne. Si la probabilité d’appartenir au groupe le plus coûteux dépasse 38 %, le profit attendu sur le contrat devient négatif. Le questionnaire ramène cette probabilité à 28,3 % ou la porte à 32,9 % selon la réponse. Dans les deux cas, l’assureur accepte. Voilà pourquoi ce signal a une valeur brute nulle pour cette décision.
+
+![Le gain attendu de l’examen dépasse son coût. Le questionnaire et la télématique coûtent plus que leur gain attendu.](assets/readme/information.png)
+
+Une information parfaite porterait le profit espéré à 798 €, soit un gain maximal de 558 € par candidat. L’examen apporte 310,80 € avant son coût de 90 €. Il reste 220,80 €. La télématique apporte davantage, 478,30 €, mais coûte 500 €. Son bilan est négatif de 21,70 €.
+
+Ces calculs supposent les qualités des signaux connues. Une fois l’incertitude de leur calibration prise en compte, la valeur brute médiane de l’examen est de 296,90 € et les quantiles à 5 % et 95 % sont de 235,20 € et 350,90 €. Pour le questionnaire, la valeur dépasse le coût dans 8 % des tirages de calibration. Le dernier exercice inverse le point de vue. Si l’assuré finance le boîtier lui-même, quelle économie de prime peut le convaincre de révéler son risque ?
+
+## Installation — tous niveaux
+
+Depuis la racine du dépôt, dans un environnement Python 3.12 ou plus récent, installez les [dépendances de Probas](../../requirements.txt). Les calculs utilisent le processeur. Le noyau `python3` doit pouvoir importer PyMC, ArviZ, NumPy, SciPy, pandas et Matplotlib.
 
 ```bash
 python -m pip install -r MyIA.AI.Notebooks/Probas/requirements.txt
@@ -68,20 +99,24 @@ python -m pip install jupyterlab ipykernel
 jupyter lab MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb
 ```
 
-PyMC 6 et ArviZ 1 demandent Python 3.12 ou plus récent : le fichier [requirements.txt](../../requirements.txt) explique pourquoi. Les tirages sont semés et l'échantillonnage reste court, de quelques secondes à quelques dizaines de secondes par modèle.
+Pour les jumeaux de 01 à 03, choisissez le noyau C# de .NET Interactive. Les premières cellules chargent MathNet et Python.NET par NuGet, ainsi qu’Infer.NET en 01. Conservez l’arborescence du dépôt pour que [le chargeur Python.NET](../../../Config/PythonNetLoader.cs) puisse retrouver un interpréteur doté de PyMC et d’ArviZ. Les versions des bibliothèques et les générateurs aléatoires influent sur les sorties.
 
 ## Pour aller plus loin — Recherche
 
-**Ce que les modèles laissent de côté.** Les carnets le disent eux-mêmes. La crédibilité du carnet 03 ignore les covariables et n'est pas validée hors échantillon. Le carnet 02 signale un paramètre de sévérité mal mélangé par l'échantillonneur. Le carnet 04 rappelle qu'une borne dont l'hypothèse échoue n'est pas fausse mais inapplicable, et que la simulation reste l'outil qui dimensionne le capital.
+**Que couvre un intervalle ?** Dans l’expérience de 03 avec un groupe tenu à part, les bornes calculées directement pour la région de plus haute densité à 94 % diffèrent des quantiles à 3 % et 97 %. La synthèse enregistrée sous ArviZ 1.1.0 renvoie pourtant le même tableau pour les deux options. Comparez les calculs explicites avant d’interpréter les étiquettes. Les diagnostics de divergence changent aussi avec la paramétrisation du modèle.
 
-**De la décision ponctuelle à la décision répétée.** Le choix entre capital et réassurance du carnet 04 et l'achat d'un signal du carnet 05 se révisent à mesure que l'expérience s'accumule. La structure de ces politiques est traitée dans [DecPyMC-07](../DecPyMC/DecPyMC-07-Sequential-Python.ipynb).
+**Quand la borne de Lundberg s’applique-t-elle ?** Le contrôle de 04 avec une sévérité exponentielle donne une fréquence de ruine simulée de 0,0060 pour une borne de 0,0067 en responsabilité médicale. Avec une loi lognormale, l’espérance de l’exponentielle du montant est infinie pour tout coefficient strictement positif. Une intégrale numérique tronquée peut donner un nombre fini sans satisfaire l’hypothèse du théorème.
 
-**Formalisations Lean.** Le lake [`decision_theory_lean/`](../decision_theory_lean/) contient un module `Coherence/Premium` qui relie la cohérence des croyances à la prime. Le carnet [DecInfer-01c](../DecInfer/DecInfer-01c-Coherence-Lean.ipynb) en lit les énoncés et les rattache à cette sous-série.
+**Comment le marché réagit-il ?** Reliez la spirale de 01 à [l’information asymétrique](../../../GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb), puis le prix proposé au [bilan de l’assureur](../../../GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb). Les [jeux coopératifs](../../../GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) ouvrent la question de la répartition des gains de mutualisation. [La décision séquentielle](../DecPyMC/DecPyMC-07-Sequential-Python.ipynb) permet de réviser la politique à mesure que les observations arrivent.
+
+### Formalisations Lean
+
+Le [module sur la prime](../decision_theory_lean/Coherence/Premium.lean) relie la cohérence des croyances à la tarification. [DecInfer-01c](../DecInfer/DecInfer-01c-Coherence-Lean.ipynb) guide la lecture des énoncés. La validation statistique d’un portefeuille réel demanderait des données et des contrôles hors échantillon.
 
 ## Ressources — tous niveaux
 
-- [DecPyMC-02](../DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) pour l'aversion au risque et la prime de risque, [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) pour la valeur de l'information : les deux prérequis de théorie.
-- [La série PyMC](../../PyMC/README.md) pour les fondations d'inférence bayésienne.
-- Chaque carnet se termine par sa bibliographie : théorie du risque et de la ruine, théorie de la crédibilité, modèles de sinistres, économie de l'information.
+- [Utilité de l’argent](../DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) et [valeur de l’information](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) pour les deux extrémités du parcours.
+- [DecPyMC](../DecPyMC/README.md) et [PyMC](../../PyMC/README.md) pour l’inférence et les diagnostics.
+- [Provenance des figures](assets/readme/MANIFEST.md) pour retrouver chaque graphique dans sa simulation.
 
 [↑ Théorie de la décision](../README.md) · [Série Probas](../../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
