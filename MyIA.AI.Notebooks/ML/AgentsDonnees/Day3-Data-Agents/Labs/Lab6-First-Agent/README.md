@@ -1,36 +1,48 @@
-# Lab 6 : Construire son premier Agent
+# Atelier 6 — L'agent a-t-il vraiment calculé la racine de 256 ?
 
-**Objectif :** Comprendre et construire les 4 composants fondamentaux d'un agent d'IA avec LangChain : le **LLM**, les **Outils**, le **Prompt**, et l'**Exécuteur**.
+[← Atelier 5 — La classification](../Lab5-Viz-ML/README.md) · [↑ Agents de données](../../../README.md) · [Atelier 7 — L'analyse de données →](../Lab7-Data-Analysis-Agent/README.md)
 
-Après avoir utilisé des chaînes LangChain "fil tendu" dans les Labs 2 et 3, ce laboratoire passe à l'**agent** au sens strict : un programme qui utilise un LLM pour **raisonner**, **choisir** des actions parmi un ensemble d'outils, et **itérer** jusqu'à atteindre un objectif. C'est le pivot conceptuel de la Journée 3.
+La réponse est 16. Un modèle de langage peut la donner de mémoire. Une fonction Python peut aussi la calculer. À la lecture de la dernière phrase du carnet, sauriez-vous dire lequel des deux a fait le travail ?
 
-Le carnet le dit en ouvrant : au Lab 5, vous avez écrit l'analyse à la main ; ici, vous vous placez du côté de l'orchestrateur. Pour que les composants restent lisibles, l'outil de départ est volontairement minimal — une racine carrée décorée par `@tool` — et l'analyse de données par agent n'arrive qu'au [Lab 7](../Lab7-Data-Analysis-Agent/README.md). L'exécuteur est le graphe ReAct que construit `create_react_agent` de LangGraph, à partir d'un prompt de messages (`ChatPromptTemplate` et `MessagesPlaceholder`).
+Dans les ateliers [2](../../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) et [3](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md), vous décidiez à l'avance de la suite des opérations. Ici, vous écrivez une fonction et vous laissez au modèle le choix de l'appeler. Une opération familière permet de prêter attention à ce choix.
 
-## Objectifs d'apprentissage
+## Comment lire ce README — Découverte
 
-À la fin de ce lab, vous saurez :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Partez de la fonction de calcul. Si vous connaissez déjà les outils de LangChain, passez à [la trace de l'appel](#de-la-question-au-dernier-message). Pour explorer le rôle de la consigne, essayez de faire varier les appels sans changer le résultat.
 
-1. Assembler les 4 piliers d'un agent LangChain / LangGraph (LLM, Tools, Prompt, Executor)
-2. Créer un outil personnalisé avec le décorateur `@tool`, dont la docstring est ce que le LLM lit pour choisir l'outil
-3. Configurer un prompt template pour agent REACT
-4. Orchestrer l'exécution avec `create_react_agent` de LangGraph
+## Parcours principal — Licence
 
-Les exercices ajoutent un outil de conversion de température, un outil de statistiques descriptives à combiner avec les précédents, un prompt système pédagogique et un outil de puissance.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 06 | [Construire un premier agent](AgD-06-First-Agent-Python.ipynb) | Décrire un outil, assembler une boucle ReAct avec LangGraph et reconnaître une preuve d'exécution. | Fonctions Python et chaînes LangChain | [Inspecter les messages](#de-la-question-au-dernier-message) |
 
-## Prérequis
+`calculer_racine_carree` reçoit un nombre et renvoie le résultat de `math.sqrt`. Le décorateur `@tool` expose au modèle le nom de la fonction, la description tirée de sa documentation et l'argument attendu. Une description assez précise pour permettre un choix devient une partie de l'interface.
 
-- [Lab 5 (Viz + ML)](../Lab5-Viz-ML/README.md) : bases de Machine Learning (scikit-learn)
-- [Lab 2 / 3](../../../Day2-Document-Agents/Labs/) : LangChain de base
-- Clé API OpenAI dans la variable d'environnement `OPENAI_API_KEY`
+## Approfondissements — Licence avancée
 
-## Notebook
+### De la question au dernier message
 
-- [AgD-06-First-Agent-Python.ipynb](AgD-06-First-Agent-Python.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+Le message système invite le modèle à utiliser les outils disponibles. `MessagesPlaceholder` insère la conversation dans la consigne. À partir du modèle, de cette consigne et de la liste des outils, `create_react_agent` construit un graphe d'exécution. Si le modèle demande un calcul, le graphe appelle la fonction et rend son résultat au modèle, qui peut poursuivre ou conclure.
 
-## Suite
+La cellule de démonstration affiche uniquement `result["messages"][-1].content`. Pour savoir ce qui a précédé la réponse, examinez la suite complète après l'appel.
 
-[Lab 7](../Lab7-Data-Analysis-Agent/README.md) réutilise ce pattern et l'applique à un agent **spécialisé data science** capable de manipuler un DataFrame Pandas en langage naturel.
+```python
+for message in result["messages"]:
+    print(message.type, getattr(message, "tool_calls", []), message.content)
+```
 
-## Navigation
+Cherchez une demande qui nomme l'outil et porte son argument, puis un message de type `tool` qui rapporte la valeur obtenue. La sortie publiée permet de vérifier la réponse finale. Elle laisse ouverte la question de l'appel.
 
-[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 5 <<](../Lab5-Viz-ML/README.md) | [>> Lab 7](../Lab7-Data-Analysis-Agent/README.md)
+## Installation — tous niveaux
+
+Avec Python 3.10 ou plus récent, installez les [dépendances de la série](../../../requirements.txt). Les appels à `gpt-5-mini` utilisent `OPENAI_API_KEY` dans l'environnement du noyau. La lecture des sorties reste possible sans clé.
+
+Le carnet emploie `langgraph.prebuilt.create_react_agent` et masque les avertissements de dépréciation. Pour adapter l'exemple à LangChain 1, consultez la note de migration vers `langchain.agents.create_agent` qui suit la construction du graphe.
+
+## Pour aller plus loin — Recherche
+
+Les exercices à compléter ajoutent une conversion de température, des statistiques descriptives et une fonction de puissance. L'un d'eux modifie aussi le message système. Gardez la question fixe et comparez deux consignes. Observez séparément l'exactitude de la réponse et les appels effectués.
+
+## Ressources — tous niveaux
+
+[La boucle ReAct](https://arxiv.org/abs/2210.03629) · [L'apprentissage du recours aux outils](https://arxiv.org/abs/2302.04761) · [Lire les appels d'un agent analyste](../Lab7-Data-Analysis-Agent/README.md)
