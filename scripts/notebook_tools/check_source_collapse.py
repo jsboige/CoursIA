@@ -177,6 +177,13 @@ Base ref is resolved to merge-base(base-ref, HEAD), same as the siblings.
 Exit 1 iff at least one changed notebook carries a non-exempt finding. With
 ``--json`` the full row structure (including exempted findings and their
 reasons) is emitted for calibration.
+
+Since #26364 (tranche T7) the DECISION layer lives in
+``scripts/notebook_tools/source_collapse_analyse.py``, a new PURE module:
+this organ reads (git, notebooks) and speaks to the CLI, the module decides.
+The names it moved stay reachable from the organ, so the scripts that import
+it (``test_check_source_collapse.py``, ``test_rename_resolution.py``) are
+unaffected.
 """
 
 import argparse
