@@ -390,6 +390,13 @@ Doc (lecture), écrit le HTML fusionné et n'écrit rien dans le Doc. Aucun id
 de Doc ni compte ne vit dans le dépôt : le Doc cible vient de la
 configuration locale ou de `--doc-id`.
 
+**La même garde s'y applique.** La republication réécrit le Doc comme la
+publication de la feuille : l'insertion exige donc elle aussi une récolte
+postérieure au dernier écritage, et sort en `2` sans rien appeler sinon.
+« Dernier écritage » couvre les deux voies (publication et insertion) ;
+`--force` passe outre, explicitement, et l'événement porte
+`forced: true`.
+
 **Configuration locale, hors dépôt.** Le compte Google, l'id du Doc et l'id
 du dossier Drive ne vivent ni dans le code ni dans le dépôt :
 `COURSIA_MAINTAINER_DOC_ACCOUNT`, `COURSIA_MAINTAINER_DOC_ID`,

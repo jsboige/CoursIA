@@ -265,9 +265,12 @@ def test_en_tete_publie_n_invite_qu_a_ce_que_la_recolte_lit():
         ({"last_export_at": "2026-12-15T18:00:00Z", "last_harvest_at": "2026-12-15T17:00:00Z"},
          "antérieure au dernier export"),
         ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_publish_at": "2026-12-15T18:00:00Z"},
-         "depuis la dernière publication"),
+         "depuis le dernier écritage"),
         ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_publish_at": "2026-12-15T19:00:00Z"},
-         "depuis la dernière publication"),
+         "depuis le dernier écritage"),
+        # Une insertion de section est un écritage du Doc : la garde s'y applique.
+        ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_insert_section_at": "2026-12-15T19:00:00Z"},
+         "depuis le dernier écritage"),
         ({"last_harvest_at": "2026-12-15T18:00:00"}, "illisible"),
         ({"last_harvest_at": "hier"}, "illisible"),
         ({"last_harvest_at": ["2026-12-15T18:00:00Z"]}, "illisible"),
@@ -842,6 +845,7 @@ def test_insert_section_dry_run_lit_le_doc_ecrit_le_html_et_n_ecrit_pas(cfg, env
 
 
 def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, env, tmp_path, capsys):
+    _etat_recolte_fraiche(cfg, env)  # la garde autorise : l'insertion s'écrit
     docx = answered_docx(tmp_path / "source.docx")
     fake = DriveAvecDocx(docx, tmp_path)
     argv = ["insert-section", "--section", _section_file(tmp_path),
@@ -849,6 +853,7 @@ def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, en
     assert mod.main(argv, call_tool=fake, environ=env) == 0
     rapport = json.loads(capsys.readouterr().out)
     assert rapport["called"] is True and rapport["verified"] is True
+    assert rapport["guard"]["allowed"] is True
     outils = [outil for outil, _ in fake.calls]
     assert outils == [mod.TOOL_EXPORT, mod.TOOL_PUBLISH, mod.TOOL_EXPORT]
     _, arguments = fake.calls[1]
@@ -869,6 +874,26 @@ def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, en
     assert state["last_insert_section_sections_before"] == 5
     assert state["last_insert_section_sections_after"] == 6
     assert state["last_insert_section_verified_at"]
+
+
+def test_insert_section_refuse_tant_qu_une_recolte_ne_pas_suivre(cfg, env, tmp_path, capsys):
+    """La republication écrase le Doc : la garde « récolter avant écrire » s'y applique."""
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_REFUSED
+    assert fake.calls == []
+    assert "récolte" in capsys.readouterr().err
+    assert not _state(cfg, env).exists()
+
+
+def test_insert_section_force_passe_outre_la_garde_et_le_dit(cfg, env, tmp_path):
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--force", "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_OK
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state["last_insert_section_forced"] is True
 
 
 def test_insert_section_refuse_un_doc_cible_avec_un_espace(cfg, env, tmp_path, capsys):
@@ -894,6 +919,7 @@ def test_insert_section_refuse_une_section_illisible_ou_vide(cfg, env, tmp_path,
 
 def test_insert_section_echoue_sans_ecrire_si_le_doc_ne_se_verifie_pas(cfg, env, tmp_path, capsys):
     """Un export qui ne porte pas la section après écriture : rien n'est déclaré fait."""
+    _etat_recolte_fraiche(cfg, env)
     docx = answered_docx(tmp_path / "source.docx")
     vide = tmp_path / "vide.docx"
     make_docx(vide, [(None, "Sans rapport")])
@@ -924,6 +950,7 @@ def test_insert_section_echoue_sans_ecrire_si_le_doc_ne_se_verifie_pas(cfg, env,
 
 def test_insert_section_inscrit_l_echec_du_transport(cfg, env, tmp_path):
     """La publication refusée est inscrite : la tentative est tracée."""
+    _etat_recolte_fraiche(cfg, env)
     docx = answered_docx(tmp_path / "source.docx")
 
     class Refus(DriveAvecDocx):
@@ -943,16 +970,20 @@ def test_insert_section_inscrit_l_echec_du_transport(cfg, env, tmp_path):
 
 
 def test_insert_section_refuse_l_export_si_le_transport_echoue(cfg, env, tmp_path):
-    """Un export en échec : rien n'est écrit, rien n'est inscrit."""
+    """Un export en échec : rien n'est écrit dans le Doc, rien n'est inscrit."""
+    _etat_recolte_fraiche(cfg, env)
     fake = FakeDrive(text="**ACTION REQUIRED: Google Authentication Needed**",
                      is_error=True)
     argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
     assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
     assert [outil for outil, _ in fake.calls] == [mod.TOOL_EXPORT]
-    assert not _state(cfg, env).exists()
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    # L'export ayant échoué, aucun événement d'écriture n'est inscrit.
+    assert "history" not in state and "last_insert_section_at" not in state
 
 
 def test_insert_section_utilise_le_doc_id_de_la_configuration_sans_le_leaker(cfg, env, tmp_path, capsys):
+    _etat_recolte_fraiche(cfg, env)
     docx = answered_docx(tmp_path / "source.docx")
     fake = DriveAvecDocx(docx, tmp_path)
     argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]

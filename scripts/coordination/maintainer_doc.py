@@ -107,6 +107,11 @@ PREVIEW_FILENAME = "preview.html"
 STATE_SCHEMA = "maintainer-doc-state/v1"
 HISTORY_MAX = 50
 
+# Actions qui écrivent le Doc. La garde « récolter avant écrire » se compare au
+# dernier écritage, quelle que soit la voie : publication de la feuille ou
+# insertion d'une section.
+WRITE_ACTIONS = ("last_publish_at", "last_insert_section_at")
+
 SAVED_TO_RE = re.compile(r"Saved to:\s*(.+?)\s*$")
 AUTH_NEEDED_MARKERS = ("authentication needed", "action required")
 
@@ -331,6 +336,19 @@ def publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
         return False, f"état local illisible ({exc}) : publier serait agir à l'aveugle"
 
 
+def last_write_at(state: Mapping[str, Any]) -> str | None:
+    """L'instant du dernier écritage du Doc : publication ou insertion de section.
+
+    Les deux voies écrivent le Doc. Prendre seulement `last_publish_at` laisserait
+    une écriture par `insert-section` hors de la garde : la récolte suivante
+    semblerait fraîche alors que le Doc a été réécrit depuis.
+    """
+    stamps = [str(state[key]) for key in WRITE_ACTIONS if state.get(key)]
+    if not stamps:
+        return None
+    return max(stamps, key=parse_utc)
+
+
 def _publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
     harvest_at = state.get("last_harvest_at")
     if not harvest_at:
@@ -342,13 +360,13 @@ def _publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
             f"la dernière récolte ({harvest_at}) est antérieure au dernier export "
             f"({export_at}) : cet export n'a pas été récolté"
         )
-    publish_at = state.get("last_publish_at")
-    if publish_at and harvest <= parse_utc(str(publish_at)):
+    write_at = last_write_at(state)
+    if write_at and harvest <= parse_utc(write_at):
         return False, (
-            f"aucune récolte depuis la dernière publication ({publish_at}) : "
+            f"aucune récolte depuis le dernier écritage du Doc ({write_at}) : "
             "exporter puis récolter avant de publier à nouveau"
         )
-    return True, "récolte postérieure au dernier export et à la dernière publication"
+    return True, "récolte postérieure au dernier export et au dernier écritage"
 
 
 def load_docx(path: Path) -> list[dict[str, str]]:
@@ -694,6 +712,7 @@ def run_insert_section(
     *,
     doc_id: str | None,
     dry_run: bool,
+    force: bool,
     html_out: Path | None,
     title: str | None,
     call_tool: CallTool,
@@ -708,7 +727,9 @@ def run_insert_section(
     préservé et réécrit à l'identique, plus la section).
 
     Trois gardes, dans cet ordre :
-    1. l'export avant écriture est vérifié (le DOCX est un zip valide) ;
+    1. la garde « récolter avant écrire » : la republication écrase le Doc, donc
+       elle exige une récolte postérieure à son dernier écritage, comme
+       `publish` ;
     2. le corps exporté est comparé au corps réécrit : le document d'origine
        doit être retrouvé intact, bloc inséré retiré (comparaison de sections
        avant/après) ;
@@ -732,6 +753,12 @@ def run_insert_section(
         raise OrganError("aucun Doc cible : `--doc-id` ou la configuration")
     if any(ch.isspace() for ch in target_doc_id):
         raise OrganError("l'id du Doc cible contient un espace")
+
+    allowed, reason = publish_verdict(read_state(config.state_file))
+    if not dry_run and not allowed and not force:
+        print(f"insertion refusée : {reason}", file=sys.stderr)
+        return EXIT_REFUSED
+    forced = force and not allowed
 
     arguments = {
         "file_id": target_doc_id,
@@ -761,6 +788,7 @@ def run_insert_section(
         "sections_before": len(outline_before),
         "sections_after": len(outline_after),
         "inserted": True,
+        "guard": {"allowed": allowed, "reason": reason},
     }
     if dry_run:
         summary["called"] = False
@@ -785,7 +813,7 @@ def run_insert_section(
         record_event(
             config, "insert_section", clock(), html=str(preview),
             sections_before=len(outline_before), sections_after=len(outline_after),
-            ok=ok, error=error,
+            forced=forced, ok=ok, error=error,
         )
     if not ok:
         raise _drive_failure(published)
@@ -887,6 +915,9 @@ def build_parser() -> argparse.ArgumentParser:
     insert.add_argument(
         "--dry-run", action="store_true", help="écrire le HTML fusionné, n'appeler rien"
     )
+    insert.add_argument(
+        "--force", action="store_true", help="passer outre la garde, explicitement"
+    )
     insert.add_argument("--html-out", help="chemin du HTML écrit")
 
     sub.add_parser("status", parents=[shared], help="dernier export, récolte, publication")
@@ -926,7 +957,7 @@ def main(
             return run_insert_section(
                 config, Path(args.section),
                 doc_id=getattr(args, "doc_id", None),
-                dry_run=args.dry_run,
+                dry_run=args.dry_run, force=args.force,
                 html_out=Path(args.html_out) if args.html_out else None,
                 title=getattr(args, "title", None),
                 call_tool=caller, now=now,
