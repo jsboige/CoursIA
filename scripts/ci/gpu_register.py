@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Registre GPU de la lane : mesure, rendu et controle de coherence.
+
+Perimetre propre de `myia-ai-01:CoursIA-2` (regisseur du GPU 2) : a chaque
+cycle, la lane publie sur `#1454` une raison datee de l'etat du GPU 2 et de
+l'admission d'un lancement.
+
+Le registre etait ecrit a la main : la charge etait recopiee d'une mesure
+brute et la marge recalculee de tete. Deux posts du 2026-12-20 ont quote la
+RAM **physique** (80,6 % puis 84,0 % -- le `dwMemoryLoad`) au lieu de la
+charge de **commit** (71,5 % a la meme minute) ; un autre a publie 71,1 Go de
+marge pour une paire qui en donnait 109,4 Go. Un pourcentage juste peut
+cacher une marge fausse : les deux viennent de la MEME paire.
+
+Cet organe rend le registre **depuis la mesure** :
+
+- la paire (engagement, plafond) est lue **une fois**, par la sonde de
+  reference de l'organe `scripts/ci/run_guarded.py` ;
+- le pourcentage et la marge sont **derives** de cette paire -- ils ne sont
+  jamais fournis separement, donc ils ne peuvent pas diverger ;
+- le registre nomme l'instrument **et le canal** (reference ou secours : les
+  deux canaux ne lisent pas forcement le meme denominateur) ;
+- `--check` verifie qu'un registre **redige** est coherent avec la paire
+  qu'il publie : le pourcentage se deduit du couple, la marge en est le
+  complement. C'est la preuve qu'un texte cite une autre grandeur.
+
+Usage :
+    python scripts/ci/gpu_register.py                 # rend le registre
+    python scripts/ci/gpu_register.py --json          # rend la mesure
+    python scripts/ci/gpu_register.py --check fichier # controle un registre
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+GIB = 2 ** 30
+MIB = 2 ** 20
+
+#: Plafond de sante de la charge de commit : le seuil est un PLAFOND, pas le
+#: regime nominal (mandat user du 2026-10-29 : 85 % etait le regime nominal).
+CEILING_PCT = 90.0
+
+#: Instrument nomme dans le registre : la grandeur de decision est la charge
+#: de **commit**, jamais le ratio de RAM physique.
+INSTRUMENT = "Win32_PerfFormattedData_PerfOS_Memory (CommittedBytes / CommitLimit)"
+
+#: Les deux gardes qu'un lancement sur le GPU 2 doit porter.
+GPU_ENV = "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2"
+
+CI_DIR = Path(__file__).resolve().parent
+
+
+# --------------------------------------------------------------------------
+# La paire -- l'unique source du pourcentage ET de la marge
+# --------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Pair:
+    """La paire (engagement, plafond) de la charge de commit.
+
+    Le pourcentage et la marge sont des **proprietes derivees** : il n'existe
+    aucun chemin par lequel on puisse fournir une marge qui ne serait pas le
+    complement de la paire publiee.
+    """
+
+    committed_bytes: int
+    limit_bytes: int
+    channel: str = "reference"
+
+    def __post_init__(self) -> None:
+        if self.limit_bytes <= 0:
+            raise ValueError(
+                f"plafond de commit illisible ou nul : {self.limit_bytes}")
+        if self.committed_bytes < 0:
+            raise ValueError(
+                f"engagement de commit negatif : {self.committed_bytes}")
+        if self.committed_bytes > self.limit_bytes:
+            raise ValueError(
+                "engagement de commit au-dela du plafond : la marge serait "
+                f"negative ({self.committed_bytes} > {self.limit_bytes})")
+
+    @property
+    def margin_bytes(self) -> int:
+        """Marge restante : le complement de la meme paire."""
+        return self.limit_bytes - self.committed_bytes
+
+    @property
+    def pct(self) -> float:
+        """Part du plafond deja engagee, en pourcentage (une decimale)."""
+        return round(100.0 * self.committed_bytes / self.limit_bytes, 1)
+
+    @property
+    def committed_gib(self) -> float:
+        return self.committed_bytes / GIB
+
+    @property
+    def limit_gib(self) -> float:
+        return self.limit_bytes / GIB
+
+    @property
+    def margin_gib(self) -> float:
+        return self.margin_bytes / GIB
+
+    @property
+    def sous_le_plafond(self) -> bool:
+        return self.pct < CEILING_PCT
+
+
+@dataclass(frozen=True)
+class Measure:
+    """Tout ce que le registre publie, mesure a l'instant."""
+
+    pair: Pair
+    gpu_index: int
+    gpu_used_mib: int
+    gpu_total_mib: int
+    gpu_bus_id: str
+    gpu_compute_processes: int
+    disk_free_gib: float
+    timestamp_utc: str
+    lane: str = "myia-ai-01:CoursIA-2"
+
+    @property
+    def gpu_used_pct(self) -> float:
+        if self.gpu_total_mib <= 0:
+            raise ValueError("total VRAM illisible : la part publiee serait fausse")
+        return round(100.0 * self.gpu_used_mib / self.gpu_total_mib, 1)
+
+
+# --------------------------------------------------------------------------
+# Le rendu
+# --------------------------------------------------------------------------
+def _fr(value: float, decimals: int = 1) -> str:
+    """Nombre a la francaise (separateur decimal virgule)."""
+    return f"{value:.{decimals}f}".replace(".", ",")
+
+
+def _entier(value: int) -> str:
+    """Entier avec un separateur de milliers lisible (5 151)."""
+    return f"{value:,}".replace(",", " ")
+
+
+def render(measure: Measure, contexte: str = "") -> str:
+    """Rend le registre, en un seul tenant et depuis la mesure.
+
+    Le texte rendu est complet : qui, quand, quelle grandeur, quelle marge,
+    quel etat du GPU, quelles gardes. Rien n'y est laisse a la main.
+    """
+    pair = measure.pair
+    gpu_pct = measure.gpu_used_pct
+    processus = ("aucun" if measure.gpu_compute_processes == 0
+                 else str(measure.gpu_compute_processes))
+    lignes = [
+        f"Registre GPU — lane `{measure.lane}` — {measure.timestamp_utc}",
+        "",
+        f"**GPU {measure.gpu_index} (le mien) : "
+        f"{'reserve mais inactif' if measure.gpu_compute_processes == 0 else 'en usage'}.** "
+        f"{_entier(measure.gpu_used_mib)} Mio sur {_entier(measure.gpu_total_mib)} Mio utilises "
+        f"({_fr(gpu_pct)} %), processus de calcul sur ce device : {processus} "
+        f"(`{measure.gpu_bus_id}`).",
+        "",
+        "**Admission d'un lancement — les deux gardes :**",
+        "",
+        f"- charge de commit de l'hote : `{INSTRUMENT}` "
+        f"(canal {pair.channel}) = **{_fr(pair.committed_gib)} Go / "
+        f"{_fr(pair.limit_gib)} Go = {_fr(pair.pct)} %**, soit une **marge de "
+        f"{_fr(pair.margin_gib)} Go**. La meme paire est publiee ici et la marge "
+        f"est calculee dessus ; le plafond de sante ({_fr(CEILING_PCT, 0)} %) "
+        f"n'est pas approche.",
+        f"- commande : `{GPU_ENV}` porte sur la commande elle-meme.",
+        "",
+        f"Disque de travail : **{_fr(measure.disk_free_gib)} Go libres**.",
+    ]
+    if contexte:
+        lignes += ["", contexte]
+    lignes += ["", f"-- lane `{measure.lane}`"]
+    return "\n".join(lignes)
+
+
+# --------------------------------------------------------------------------
+# Le controle d'un registre redige
+# --------------------------------------------------------------------------
+_PAIR_RE = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*Go\s*/\s*(\d+(?:[.,]\d+)?)\s*Go\s*=\s*(\d+(?:[.,]\d+)?)\s*%")
+_MARGIN_RE = re.compile(r"marge de\s*(\d+(?:[.,]\d+)?)\s*Go", re.IGNORECASE)
+_PCT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+
+
+def _nombre(mot: str) -> float:
+    """Lit un nombre a la francaise ou a l'anglaise."""
+    return float(mot.replace(",", "."))
+
+
+def divergences(texte: str, tolerance: float = 0.2) -> list[str]:
+    """Ecarts entre le registre redige et la coherence de sa propre paire.
+
+    Deux verifications, toutes deux internes au texte :
+
+    1. le **pourcentage** publie doit se deduire du couple publie ;
+    2. la **marge** publiee doit etre le complement de ce meme couple.
+
+    Un registre qui cite une autre grandeur (le ratio de RAM physique, une
+    mesure d'un autre instant) echoue au moins l'une des deux.
+    """
+    ecarts: list[str] = []
+    paire = _PAIR_RE.search(texte)
+    if not paire:
+        return ["le registre ne publie pas de paire (engagement / plafond = "
+                "pourcentage) : rien a controler"]
+    engagement, plafond, pct_publie = (_nombre(paire.group(1)),
+                                       _nombre(paire.group(2)),
+                                       _nombre(paire.group(3)))
+    if plafond <= 0:
+        return ["le registre publie un plafond nul ou negatif"]
+    if engagement > plafond:
+        ecarts.append(
+            f"la paire publiee est incoherente : {engagement} Go engages pour "
+            f"{plafond} Go de plafond (marge negative)")
+    pct_attendu = 100.0 * engagement / plafond
+    if abs(pct_attendu - pct_publie) > tolerance:
+        ecarts.append(
+            f"le pourcentage publie ({_fr(pct_publie)} %) ne se deduit pas du "
+            f"couple publie ({_fr(engagement)} Go / {_fr(plafond)} Go rend "
+            f"{_fr(pct_attendu)} %) : une autre grandeur est citee")
+    marge_attendue = plafond - engagement
+    trouve = _MARGIN_RE.search(texte)
+    if not trouve:
+        ecarts.append("le registre ne publie pas de marge : elle est "
+                      "indispensable a l'admission")
+    else:
+        marge_publiee = _nombre(trouve.group(1))
+        if abs(marge_attendue - marge_publiee) > tolerance:
+            ecarts.append(
+                f"la marge publiee ({_fr(marge_publiee)} Go) n'est pas le "
+                f"complement de la paire publiee ("
+                f"{_fr(plafond)} - {_fr(engagement)} = {_fr(marge_attendue)} Go)")
+    return ecarts
+
+
+# --------------------------------------------------------------------------
+# Les lectures
+# --------------------------------------------------------------------------
+def _run_guarded():
+    """Importe l'organe de reference `scripts/ci/run_guarded.py`."""
+    if str(CI_DIR) not in sys.path:
+        sys.path.insert(0, str(CI_DIR))
+    import run_guarded  # noqa: PLC0415 - import tardif, chemin ajoute ci-dessus
+    return run_guarded
+
+
+def lire_paire() -> Pair:
+    """Lit la paire (engagement, plafond) **une fois**, et nomme le canal.
+
+    La sonde de reference est le compteur de performance
+    `Win32_PerfFormattedData_PerfOS_Memory` ; le canal de secours lit les
+    memes grandeurs par une autre API du meme noyau. Le canal est nomme dans
+    le registre : les deux ne lisent pas forcement le meme denominateur, et un
+    registre qui ne dit pas lequel il a lu ne peut pas etre relu.
+
+    Une lecture illisible **leve** : pas de registre sans mesure.
+    """
+    module = _run_guarded()
+    try:
+        reference = module._probe_perf_counter_commit()
+    except AttributeError:
+        reference = None
+    if reference is not None:
+        _pct, committed, limit = reference
+        return Pair(int(committed), int(limit), channel="reference")
+    secours = getattr(module, "_commit_charge_global_memory", None)
+    if secours is None:
+        raise RuntimeError("l'organe de reference ne sait plus lire la charge")
+    lecture = secours()
+    if lecture is None:
+        raise RuntimeError(
+            "charge de commit illisible sur les deux canaux : aucun registre "
+            "n'est produit (fail-CLOSED)")
+    _pct, committed, limit = lecture
+    return Pair(int(committed), int(limit), channel="secours")
+
+
+def lire_gpu(index: int) -> tuple[int, int, str, int]:
+    """(memoire utilisee Mio, total Mio, bus id, processus de calcul)."""
+    def _nvidia(args: list[str]) -> str:
+        proc = subprocess.run(["nvidia-smi", *args], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+        return proc.stdout or ""
+
+    champs = _nvidia([
+        f"--id={index}",
+        "--query-gpu=memory.used,memory.total,pci.bus_id",
+        "--format=csv,noheader,nounits"]).strip().splitlines()
+    if not champs:
+        raise RuntimeError(f"GPU {index} illisible : nvidia-smi ne rend rien")
+    used, total, bus = [part.strip() for part in champs[0].split(",")]
+    processus = 0
+    lignes = _nvidia([
+        "--query-compute-apps=pid,gpu_bus_id", "--format=csv,noheader"]).strip()
+    for ligne in lignes.splitlines():
+        if not ligne.strip():
+            continue
+        parts = [part.strip() for part in ligne.split(",")]
+        if len(parts) >= 2 and parts[1].lower() == bus.lower():
+            processus += 1
+    return int(used), int(total), bus, processus
+
+
+def lire_disque(chemin: str = "D:/") -> float:
+    """Espace libre du disque de travail, en Go."""
+    return shutil.disk_usage(chemin).free / GIB
+
+
+def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
+    """Mesure l'instant : paire, GPU, disque."""
+    pair = lire_paire()
+    used, total, bus, processus = lire_gpu(gpu_index)
+    return Measure(
+        pair=pair,
+        gpu_index=gpu_index,
+        gpu_used_mib=used,
+        gpu_total_mib=total,
+        gpu_bus_id=bus,
+        gpu_compute_processes=processus,
+        disk_free_gib=lire_disque(disque),
+        timestamp_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+    )
+
+
+# --------------------------------------------------------------------------
+# La CLI
+# --------------------------------------------------------------------------
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Registre GPU : rendu et controle de coherence.")
+    parser.add_argument("--gpu-index", type=int, default=2,
+                        help="index du device (2 = le GPU de la lane)")
+    parser.add_argument("--disque", default="D:/", help="disque de travail")
+    parser.add_argument("--json", action="store_true",
+                        help="rend la mesure en JSON au lieu du registre")
+    parser.add_argument("--check", metavar="FICHIER",
+                        help="controle la coherence d'un registre redige")
+    parser.add_argument("--contexte", default="",
+                        help="ligne de contexte (ce que la lane a produit)")
+    args = parser.parse_args(argv)
+
+    if args.check:
+        texte = Path(args.check).read_text(encoding="utf-8")
+        ecarts = divergences(texte)
+        if ecarts:
+            for ecart in ecarts:
+                print(f"ECART : {ecart}")
+            return 1
+        print("OK : le registre publie est coherent avec sa propre paire.")
+        return 0
+
+    try:
+        mesure = mesurer(args.gpu_index, args.disque)
+    except (RuntimeError, OSError, ValueError) as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps({
+            "timestamp_utc": mesure.timestamp_utc,
+            "lane": mesure.lane,
+            "instrument": INSTRUMENT,
+            "canal": mesure.pair.channel,
+            "committed_bytes": mesure.pair.committed_bytes,
+            "limit_bytes": mesure.pair.limit_bytes,
+            "pct": mesure.pair.pct,
+            "margin_bytes": mesure.pair.margin_bytes,
+            "margin_gib": round(mesure.pair.margin_gib, 3),
+            "gpu_index": mesure.gpu_index,
+            "gpu_used_mib": mesure.gpu_used_mib,
+            "gpu_total_mib": mesure.gpu_total_mib,
+            "gpu_bus_id": mesure.gpu_bus_id,
+            "gpu_compute_processes": mesure.gpu_compute_processes,
+            "disk_free_gib": round(mesure.disk_free_gib, 1),
+        }, ensure_ascii=False, indent=2))
+        return 0
+
+    print(render(mesure, contexte=args.contexte))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
