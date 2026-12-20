@@ -241,7 +241,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 05b | [Minimax en Lean](GameTheory-05b-Lean-Minimax-Lean.ipynb) | Le théorème de von Neumann prouvé sans `sorry` dans le lake `minimax_lean` (via Sion), vérifié dans le noyau Lean | Lean | Licence |
-| 05c | [Conditions KKT : la dualité lagrangienne](GameTheory-05c-KKT-Dualite-Lagrangienne-Python.ipynb) · [Rust](GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb) | Le lagrangien et les quatre conditions de Karush-Kuhn-Tucker : marginales d'un LP relues comme stratégie adverse, prix d'ombre d'une allocation convexe, nécessaire contre suffisante (ancrage `assignment_lean/Duality.lean`, sources Kuhn-Tucker 1951 et Slater 1950 archivées) | Python | Licence |
+| 05c | [Conditions KKT : la dualité lagrangienne](GameTheory-05c-KKT-Dualite-Lagrangienne-Python.ipynb) · [Rust](GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb) | Le lagrangien et les quatre conditions de Karush-Kuhn-Tucker : marginales d'un LP relues comme stratégie adverse, prix d'ombre d'une allocation convexe, nécessaire contre suffisante (ancrage `assignment_lean/Duality.lean`, sources Kuhn-Tucker 1951 et Slater 1950 archivées) | Python · Rust | Licence |
 
 ### Autour de 06 — jeux répétés, agents transparents et bornés
 
