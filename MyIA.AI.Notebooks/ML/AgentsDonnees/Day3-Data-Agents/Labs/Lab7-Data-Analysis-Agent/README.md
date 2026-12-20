@@ -1,38 +1,50 @@
-# Lab 7 : L'Agent d'Analyse de Données
+# Atelier 7 — Vérifier le chiffre d'affaires annoncé par un agent
 
-**Objectif :** Construire un agent d'IA capable de comprendre et de répondre à des questions en langage naturel sur un DataFrame Pandas.
+[← Atelier 6 — Le premier outil](../Lab6-First-Agent/README.md) · [↑ Agents de données](../../../README.md) · [Orchestration d'agents →](../../../../OrchestrationAgents/README.md)
 
-Ce laboratoire **fusionne les deux mondes** explorés précédemment : la **Data Science** (Pandas, Labs 1 / 4 / 5) et l'**IA Agentique** (LangChain, Labs 2 / 3 / 6). On obtient un agent spécialisé capable d'exécuter du code Pandas à la volée pour répondre à une question métier formulée en français.
+« Quel est le chiffre d'affaires total réalisé ? » L'agent répond 1 839,80. La somme des montants représentés dans le graphique de [l'atelier 5](../Lab5-Viz-ML/README.md) donne 1 707,50. L'agent s'est-il trompé ?
 
-Le carnet recharge les transactions du [Lab 4](../Lab4-DataWrangling/README.md) et les nettoie de nouveau, en imputant cette fois le prix manquant par la moyenne du même produit. L'agent reçoit ce DataFrame et un seul outil, `python_repl_ast`, qui exécute le code Pandas qu'il écrit lui-même : c'est le motif dit **CodeAct**, où l'action de l'agent est du code. Chaque question laisse une trace lisible (outil invoqué, requête exacte, valeur renvoyée), ce qui permet de vérifier que la réponse finale habille une valeur calculée par l'outil, et non un chiffre deviné par le modèle.
+Vous savez déjà nettoyer un tableau et suivre un appel d'outil. Cet atelier réunit les deux gestes. Pour juger la réponse, vous allez remonter de la phrase au calcul, puis du calcul aux décisions prises avant même de poser la question.
 
-## Objectifs d'apprentissage
+## Comment lire ce README — Découverte
 
-À la fin de ce lab, vous saurez :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par lire les sorties enregistrées, accessibles sans clé. Reconstituez [l'écart de 132,30](#avant-la-première-question) avec le fichier brut. Pour aller plus loin, comparez les opérations que deux agents sont autorisés à effectuer.
 
-1. Créer un agent spécialisé avec `create_pandas_dataframe_agent` de LangChain
-2. Exposer un DataFrame en entrée d'un agent et contrôler son périmètre
-3. Dialoguer en langage naturel avec un agent pour obtenir des insights
-4. Comprendre comment un LLM raisonne pour utiliser des outils (code Python/Pandas), et lire sa trace pour le vérifier
+## Parcours principal — Licence
 
-Les exercices font formuler ses propres questions (filtrage, analyse temporelle, question complexe), comparer les réponses de deux modèles OpenAI sur la même question, puis confier à l'agent un nouveau DataFrame synthétique.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 07 | [Interroger un tableau en français](AgD-07-Data-Analysis-Agent-Python.ipynb) | Identifier l'action demandée par le modèle, vérifier le résultat de pandas et retrouver la règle qui a déterminé la valeur d'une ligne. | Après les ateliers [4](../Lab4-DataWrangling/README.md) et [6](../Lab6-First-Agent/README.md) | [Revenir au fichier](#avant-la-première-question) |
 
-> **Note :** le carnet crée l'agent avec `allow_dangerous_code=True`. Selon le commentaire de la cellule de création, ce paramètre est requis pour autoriser l'exécution du code Python que l'agent génère.
+Dans la trace de la première question, l'outil `python_repl_ast` exécute `len(df)` et renvoie 6. Pour la deuxième, le modèle propose `df['chiffre_affaires'].sum()`. L'outil renvoie `1839.8`. On peut cette fois vérifier les trois étapes, de l'expression proposée à la réponse rédigée en passant par la valeur calculée.
 
-## Prérequis
+## Approfondissements — Licence avancée
 
-- [Lab 4 (Data Wrangling)](../Lab4-DataWrangling/README.md) : Pandas manipulation
-- [Lab 6 (First Agent)](../Lab6-First-Agent/README.md) : pattern LLM + Tools + Executor
-- Clé API OpenAI dans la variable d'environnement `OPENAI_API_KEY`
+### Avant la première question
 
-## Notebook
+Ouvrez [les transactions](../Lab4-DataWrangling/transactions.csv). Le carnet retire la ligne qui n'indique aucune quantité. Il reste à fixer le prix des trois A101 du 2 octobre. La somme calculée par l'agent dépend entièrement du tableau qu'on lui a confié.
 
-- [AgD-07-Data-Analysis-Agent-Python.ipynb](AgD-07-Data-Analysis-Agent-Python.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+| Préparation | Prix retenu | Montant de la ligne | Total du tableau |
+|---|---:|---:|---:|
+| Moyenne des prix connus de A101, ateliers 4 et 7 | 120,00 | 360,00 | 1 839,80 |
+| Médiane de tous les prix connus après filtrage, atelier 5 | 75,90 | 227,70 | 1 707,50 |
 
-## Suite et transition
+L'écart de 132,30 est déjà présent quand l'agent reçoit les données. La réponse à la dernière question offre un second contrôle. Les montants par catégorie, 1 440 en électronique, 248 en livres et 151,80 pour la maison, redonnent le premier total.
 
-Le Lab 7 termine la sous-série [AgentsDonnees (06)](../../../README.md). La suite logique est la sous-série [OrchestrationAgents (07)](../../../../OrchestrationAgents/README.md), qui passe à **Google ADK** (Agent Development Kit). Son Lab 9 confie une analyse de ventes à un agent ADK muni de fonctions Pandas typées, plutôt que d'un exécuteur de code libre, et compare explicitement les deux surfaces d'action : bornée aux outils déclarés d'un côté, exécution Python à encadrer de l'autre.
+Une autre trace dénombre quatre dates distinctes. Cette fois, le carnet reprend le format de lecture `mixed` de l'atelier 5. Vérifiez le sort de la date entourée d'apostrophes. Une somme par catégorie peut tomber juste même lorsqu'une date manque.
 
-## Navigation
+## Installation et précautions — tous niveaux
 
-[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 6 <<](../Lab6-First-Agent/README.md) | [>> OrchestrationAgents (07)](../../../../OrchestrationAgents/README.md)
+Le contrôle des calculs se fait avec pandas, sans lancer l'agent. Pour reprendre la préparation, gardez le dossier de l'atelier 4 à côté de celui-ci et démarrez le noyau dans le dossier du carnet. Sous Python 3.10 ou plus récent, installez les [dépendances communes](../../../requirements.txt) pour disposer de pandas et des bibliothèques de l'agent. Le modèle utilisé est `gpt-5-mini`, avec une clé fournie par la variable d'environnement `OPENAI_API_KEY`.
+
+**Le carnet autorise l'exécution de code Python généré.** Avec `allow_dangerous_code=True`, l'interpréteur dispose des droits du processus. Le tableau fourni ne limite pas ces droits. Pour toute exécution, isolez le noyau des fichiers personnels, des secrets et des services internes. Utilisez des données fictives et un accès au modèle limité à l'exercice.
+
+## Pour aller plus loin — Recherche
+
+Les exercices proposent de formuler trois questions, de comparer deux modèles sur la même demande et de changer de tableau. Pour chaque réponse, conservez la question, le calcul et la valeur observée.
+
+Dans [l'atelier 9](../../../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), l'agent dispose de fonctions déjà écrites, comme `revenu_par_region`. Quelle demande exige d'en écrire une nouvelle ? C'est une manière de mesurer la liberté que donne ici l'exécution de code et le travail de vérification qu'elle impose.
+
+## Ressources — tous niveaux
+
+[CodeAct et les actions en Python](https://arxiv.org/abs/2402.01030) · [La boucle ReAct](https://arxiv.org/abs/2210.03629) · [Suite du parcours](../../../../OrchestrationAgents/README.md)
