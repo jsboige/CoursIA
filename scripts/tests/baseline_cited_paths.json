@@ -386,12 +386,12 @@
       "target": "scripts/training/train.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/check_trl_ppo_surface.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/rl04_bandits.py",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/rl04_bandits.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/check_rl04_socle_parity.py"
     },
@@ -1821,19 +1821,9 @@
       "target": "scripts/notebook_tools/json_source_render.py"
     },
     {
-      "source": "scripts/notebook_tools/extract_readme_figures.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
-    },
-    {
       "source": "scripts/notebook_tools/inventory_names_classify.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/x.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/notebook_tools.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
     },
     {
       "source": "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",

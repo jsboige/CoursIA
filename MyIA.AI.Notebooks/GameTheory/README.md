@@ -2,7 +2,7 @@
 pagetitle: "Théorie des Jeux - Game Theory"
 ---
 
-[← Notebooks](../README.md) | [↑ ..](../README.md) | [→ RL](../RL/README.md)
+[← Notebooks](../README.md) | [↑ ..](../README.md) | [→ RL](../ML/ApprentissageParRenforcement/README.md)
 
 <!-- CATALOG-STATUS
 series: GameTheory
@@ -608,7 +608,7 @@ Vérifiez que `lean --version` correspond à la toolchain du lake ; si les dépe
 ## Après la série
 
 - **Approfondir la formalisation** : la série [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) prolonge les approfondissements Lean. Elle développe les compétences de preuve (tactiques, types inductifs, Mathlib) qui sous-tendent `Arrow.lean`, `Shapley.lean` et les preuves d'existence d'équilibres.
-- **Apprendre plutôt que calculer** : la série [RL](../RL/README.md) reprend la théorie des jeux sous l'angle de l'apprentissage, où les stratégies d'équilibre ne sont plus calculées mais apprises par interaction. La série [Search](../Search/README.md) partage les arbres de jeu, le minimax et l'induction arrière.
+- **Apprendre plutôt que calculer** : la série [RL](../ML/ApprentissageParRenforcement/README.md) reprend la théorie des jeux sous l'angle de l'apprentissage, où les stratégies d'équilibre ne sont plus calculées mais apprises par interaction. La série [Search](../Search/README.md) partage les arbres de jeu, le minimax et l'induction arrière.
 - **Concevoir des règles** : la [sous-série SocialChoice](SocialChoice/README.md) et le palier 16 ouvrent sur la conception de mécanismes, c'est-à-dire concevoir des règles qui poussent des agents égoïstes vers un résultat collectivement souhaitable. La série [SmartContracts](../SymbolicAI/SmartContracts/README.md) prolonge ces mécanismes en gouvernance on-chain.
 - **Une tension à méditer** : reprenez le notebook 06 et le tournoi d'Axelrod, où la coopération *émerge* de l'égoïsme ; puis confrontez-le au théorème d'Arrow, qui montre que certaines agrégations parfaites sont *impossibles*. L'émergence optimiste face à l'impossibilité démontrée : c'est la tension vivante de la série.
 
@@ -685,7 +685,7 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 | Cette série | Série liée | Pont |
 |-------------|------------|------|
 | Lakes Lean (Arrow, Sen, Shapley, Vickrey) | [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) | Même toolchain WSL, Mathlib partagée |
-| Apprentissage multi-agent (NFSP, PSRO) | [RL](../RL/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
+| Apprentissage multi-agent (NFSP, PSRO) | [RL](../ML/ApprentissageParRenforcement/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
 | Arbres de jeu, induction arrière, minimax | [Search](../Search/README.md) | Même structure d'arbre, du minimax à MCTS |
 | Mécanismes VCG, appariement de Gale-Shapley | [SymbolicAI/SmartContracts](../SymbolicAI/SmartContracts/README.md) | La conception de mécanismes se prolonge en gouvernance on-chain |
 | Encodage SAT/Z3 d'Arrow | [SymbolicAI/SMT](../SymbolicAI/SMT/README.md) | Même solveur Z3 |

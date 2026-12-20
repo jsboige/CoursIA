@@ -126,7 +126,7 @@ def test_eligibility_separe_dette_reelle_des_familles_de_non_dette(tmp_path):
            kernel="python3", version="3.11.14")
     _write(tmp_path / "scripts/notebook_tools/probe.ipynb",
            kernel="python3", version="3.11.9")
-    _write(tmp_path / "MyIA.AI.Notebooks/RL/r.ipynb", kernel="python3", version="3.14.3")
+    _write(tmp_path / "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/r.ipynb", kernel="python3", version="3.14.3")
     familles = _familles(tmp_path)
     assert len(familles["plateforme"]) == 1
     assert len(familles["outillage"]) == 1
