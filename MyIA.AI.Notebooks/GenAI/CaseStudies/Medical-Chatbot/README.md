@@ -27,7 +27,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|--------------------|
-| 1 | [medical_chatbot](medical_chatbot.ipynb) | Faire travailler ensemble un médecin généraliste, une IA d'analyse et un pharmacien — prompts système par rôle, plugins `@kernel_function` (questions de suivi, gravité, recommandation), auto function calling et terminaison métier dans un `AgentGroupChat` |
+| 1 | [CaseStudy-medical_chatbot-Python](CaseStudy-medical_chatbot-Python.ipynb) | Faire travailler ensemble un médecin généraliste, une IA d'analyse et un pharmacien — prompts système par rôle, plugins `@kernel_function` (questions de suivi, gravité, recommandation), auto function calling et terminaison métier dans un `AgentGroupChat` |
 
 ## Approfondissements
 
@@ -35,7 +35,7 @@ Aucun carnet de cette série ne porte de palier lettré : le parcours principal 
 
 - l'**exemple guidé** sur le plugin de vérification des allergies montre le chemin complet d'une compétence ajoutée à un agent ;
 - les **exercices non résolus** — vérifier une ordonnance face au dossier d'allergies, adapter les prompts à un scénario pédiatrique, terminer sur détection du diagnostic — reprennent chacun une brique de la consultation ;
-- le carnet jumeau [medical_chatbot_en](medical_chatbot_en.ipynb) en donne la version anglaise.
+- le carnet jumeau [CaseStudy-medical_chatbot-Python_en](CaseStudy-medical_chatbot-Python_en.ipynb) en donne la version anglaise.
 
 La série qui possède l'organe de l'orchestration d'agents est [SemanticKernel](../../SemanticKernel/README.md) : ce cas d'usage en est une application, pas le cours. Pour un second duel d'agents complet (sélection du locuteur, score, historique), voir [Fort-Boyard](../Fort-Boyard/README.md).
 

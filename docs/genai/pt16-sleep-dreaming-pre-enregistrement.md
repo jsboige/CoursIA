@@ -25,7 +25,7 @@ Ali Behrouz, Farnoosh Hashemi, Adel Javanmard, Vahab Mirrokni, « Language Model
 | Modèle | `Qwen/Qwen3-1.7B-Base`, sha `ea980cb0` | config mesurée : d_model 2048, 28 couches, bf16, 1 720 574 976 paramètres |
 | SAE | `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, sha `ce1a79d9` | config mesurée : topk_sae, d_sae 32 768, k=50, layers 0–27, `resid_post`, float32 |
 | Appariement | **par repo-id exact** — la garde `check_sae_model_match` est dimensionnelle (le SAE du 2B, d_model 2048 aussi, passerait) : le scellé interdit tout SAE autre que celui ci-dessus sur ce modèle | angle mort mesuré tranche 2a |
-| Encodage | convention app.py officielle via le harnais : `pre = h @ W_enc.T + b_enc ; relu ; top-k(50)`, sans soustraction b_dec ni normalisation du hidden | `scripts/extract_sae_traces.py:574-604` |
+| Encodage | convention app.py officielle via le harnais : `pre = h @ W_enc.T + b_enc ; relu ; top-k(50)`, sans soustraction b_dec ni normalisation du hidden | `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py:574-604` |
 | Profondeurs de capture | `--layer-frac 0.5` (couche 14) **principale** ; `--layer-frac 0.25` (couche 7) **robustesse** | `resolve_capture_layer(28, frac)` — couches distinctes, jamais `--layer` brut |
 | Régime de précision | dissocié : QLoRA (base gelée 4-bit + adapters bf16) pour **toutes** les boucles d'entraînement ; rechargement **bf16 base+adapters fusionnés** pour **chaque** capture SAE — garde `assert_bf16_readout` | garde-fou n°3 du harnais |
 | Variantes de trace | chaque capture existe en `trained` et `control` (SAE non entraîné / permutation seedée, convention harnais) | série ict21 existante |

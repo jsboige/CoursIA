@@ -154,19 +154,26 @@ SOL = None  # cache du source du contrat (relu depuis le notebook du bac a sable
 
 def lancer_anvil():
     import web3
+    ip_resultat = subprocess.run(
+        ["wsl", "-d", "Ubuntu", "--", "sh", "-lc", "hostname -I"],
+        capture_output=True, check=True, text=True,
+    )
+    wsl_ip = ip_resultat.stdout.split()[0]
     subprocess.run(["wsl", "-d", "Ubuntu", "--", "sh", "-c",
                     f'pkill -f "anvil --port {PORT}" 2>/dev/null; sleep 1; true'],
                    capture_output=True)
     subprocess.Popen(["wsl", "-d", "Ubuntu", "--", "sh", "-c",
-                      f"~/.foundry/bin/anvil --port {PORT} --chain-id {CHAIN_ID} -m \"{MNEMONIC}\" "
+                      f"~/.foundry/bin/anvil --port {PORT} --host {wsl_ip} "
+                      f'--chain-id {CHAIN_ID} -m "{MNEMONIC}" '
                       "> /tmp/anvil_sandbox.log 2>&1"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = f"http://{wsl_ip}:{PORT}"
     for _ in range(40):
         time.sleep(0.5)
-        w3 = web3.Web3(web3.Web3.HTTPProvider(URL))
+        w3 = web3.Web3(web3.Web3.HTTPProvider(url))
         if w3.is_connected():
             return w3
-    raise RuntimeError("anvil n'a pas demarre (verifier WSL/foundry)")
+    raise RuntimeError(f"anvil n'a pas demarre sur {url} (verifier WSL/foundry)")
 
 
 def acteurs():
@@ -209,8 +216,8 @@ def load_sol():
     return SOL
 
 
-def deployer(w3, fondateur):
-    """Compile et deploie un Contrat Deliberation FRAIS (quorum 2)."""
+def deployer(w3, fondateur, quorum=QUORUM):
+    """Compile et deploie le meme Deliberation avec le quorum demande."""
     import solcx
     sol = load_sol()
     if SOLC_VERSION not in [str(v) for v in solcx.get_installed_solc_versions()]:
@@ -223,7 +230,7 @@ def deployer(w3, fondateur):
     abi, bytecode = ctr["abi"], "0x" + ctr["evm"]["bytecode"]["object"]
     Deliberation = w3.eth.contract(abi=abi, bytecode=bytecode)
     recu = envoyer(w3, fondateur,
-                   Deliberation.constructor(QUORUM).build_transaction({'from': fondateur.address}))
+                   Deliberation.constructor(quorum).build_transaction({'from': fondateur.address}))
     return w3.eth.contract(address=recu.contractAddress, abi=abi)
 
 
@@ -553,6 +560,151 @@ def mecanique():
     print("electeurs ayant vote :", len(electeurs_ayant_vote(w3, contrat)))
 
 
+def _journal_nomme(w3, contrat, act):
+    """Retourne les evenements du contrat avec les noms des trois electeurs."""
+    noms = {acteur.address: nom for nom, acteur in act.items()}
+    return [
+        {**ligne, "acteur": noms.get(ligne["acteur"], ligne["acteur"])}
+        for ligne in journal(w3, contrat)
+    ]
+
+
+def _decision_branche(w3, act, quorum):
+    """Rejoue la meme P1 et les memes trois votes avec un quorum donne."""
+    contrat = deployer(w3, act["Alice"], quorum=quorum)
+    quorum_deploye = contrat.functions.quorum().call()
+    if quorum_deploye != quorum:
+        raise AssertionError(f"quorum deploye {quorum_deploye}, attendu {quorum}")
+
+    envoyer(w3, act["Alice"],
+            contrat.functions.soumettre(INTITULE_FACTION)
+            .build_transaction({"from": act["Alice"].address}))
+    votes = {"Alice": True, "Bob": True, "Carole": False}
+    for nom, pour in votes.items():
+        envoyer(w3, act[nom],
+                contrat.functions.voter(0, pour)
+                .build_transaction({"from": act[nom].address}))
+    avancer_blocs(w3, act["Alice"], act["Bob"])
+    envoyer(w3, act["Carole"],
+            contrat.functions.cloturer(0)
+            .build_transaction({"from": act["Carole"].address}))
+
+    issue = lire_issue(contrat, 1)[0]
+    return {
+        "quorum": quorum_deploye,
+        "issue": issue,
+        "votes": votes,
+        "journal": _journal_nomme(w3, contrat, act),
+    }
+
+
+def trajectoire_regle_modifiee(w3):
+    """Coalition, amendement adopte, puis decision sous les deux regles.
+
+    Le champ ``quorum`` de Deliberation est immutable. L'amendement adopte
+    est donc applique a la seance suivante par redeploiement du meme bytecode.
+    Les branches Q=2 et Q=3 partent du meme snapshot et rejouent les memes votes.
+    """
+    act = acteurs()
+    institution = deployer(w3, act["Alice"], quorum=QUORUM)
+    quorum_initial = institution.functions.quorum().call()
+    if quorum_initial != QUORUM:
+        raise AssertionError(f"quorum initial {quorum_initial}, attendu {QUORUM}")
+
+    amendement = "Porter le quorum de 2 a 3 pour la prochaine seance"
+    envoyer(w3, act["Alice"],
+            institution.functions.soumettre(amendement)
+            .build_transaction({"from": act["Alice"].address}))
+    votes_amendement = {"Alice": True, "Bob": True, "Carole": False}
+    for nom, pour in votes_amendement.items():
+        envoyer(w3, act[nom],
+                institution.functions.voter(0, pour)
+                .build_transaction({"from": act[nom].address}))
+    avancer_blocs(w3, act["Alice"], act["Bob"])
+    envoyer(w3, act["Carole"],
+            institution.functions.cloturer(0)
+            .build_transaction({"from": act["Carole"].address}))
+    issue_amendement = lire_issue(institution, 1)[0]
+    if issue_amendement["etat"] != "Adoptee":
+        raise AssertionError(f"l'amendement n'a pas ete adopte: {issue_amendement}")
+    journal_amendement = _journal_nomme(w3, institution, act)
+
+    snapshot = w3.provider.make_request("evm_snapshot", []).get("result")
+    if snapshot is None:
+        raise RuntimeError("Anvil n'a pas fourni de snapshot pour les branches")
+    controle = _decision_branche(w3, act, quorum=QUORUM)
+    reversion = w3.provider.make_request("evm_revert", [snapshot]).get("result")
+    if reversion is not True:
+        raise RuntimeError("Anvil n'a pas restaure le snapshot de reference")
+    modifiee = _decision_branche(w3, act, quorum=QUORUM + 1)
+
+    if (controle["issue"]["pour"], controle["issue"]["contre"],
+            controle["issue"]["etat"]) != (2, 1, "Adoptee"):
+        raise AssertionError(f"temoin Q=2 inattendu: {controle['issue']}")
+    if (modifiee["issue"]["pour"], modifiee["issue"]["contre"],
+            modifiee["issue"]["etat"]) != (2, 1, "Rejetee"):
+        raise AssertionError(f"temoin Q=3 inattendu: {modifiee['issue']}")
+
+    trace = [
+        {"phase": phase, **ligne}
+        for phase, lignes in (
+            ("coalition_et_amendement", journal_amendement),
+            ("decision_controle_quorum_2", controle["journal"]),
+            ("decision_regle_modifiee_quorum_3", modifiee["journal"]),
+        )
+        for ligne in lignes
+    ]
+    return {
+        "quorum_initial": quorum_initial,
+        "amendement": {
+            "intitule": amendement,
+            "votes": votes_amendement,
+            "issue": issue_amendement,
+        },
+        "decision_ulterieure": {
+            "intitule": INTITULE_FACTION,
+            "votes_identiques_dans_les_deux_branches": True,
+            "controle": {k: v for k, v in controle.items() if k != "journal"},
+            "regle_modifiee": {k: v for k, v in modifiee.items() if k != "journal"},
+        },
+        "empreinte_controle": empreinte(controle["journal"]),
+        "empreinte_regle_modifiee": empreinte(modifiee["journal"]),
+        "empreinte_trajectoire": empreinte(trace),
+        "trace": trace,
+    }
+
+
+def rejouer_trajectoire_regle_modifiee(w3, passes=2):
+    """Rejoue la trajectoire depuis genesis et exige des empreintes identiques."""
+    if passes < 2:
+        raise ValueError("au moins deux passes sont requises pour comparer les empreintes")
+    resultats = []
+    for numero in range(1, passes + 1):
+        if numero > 1:
+            reset = w3.provider.make_request("anvil_reset", [])
+            if (
+                "error" in reset
+                or "result" not in reset
+                or reset["result"] not in (None, True)
+                or w3.eth.block_number != 0
+            ):
+                raise RuntimeError("Anvil n'a pas reinitialise la chaine entre deux passes")
+        resultats.append({
+            "passe": numero,
+            **trajectoire_regle_modifiee(w3),
+        })
+    empreintes = [resultat["empreinte_trajectoire"] for resultat in resultats]
+    if len(set(empreintes)) != 1:
+        raise AssertionError(f"rejeu non deterministe: empreintes {empreintes}")
+    return {
+        "schema_version": 1,
+        "methode": "Deliberation immuable; redeploiement du bytecode avec quorum modifie",
+        "passes": resultats,
+        "rejouable": True,
+        "empreinte_identique": empreintes[0],
+    }
+
+
 # =============================================================================
 # CLI
 # =============================================================================
@@ -560,6 +712,8 @@ def mecanique():
 async def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mecanique", action="store_true")
+    p.add_argument("--trajectoire-regle-modifiee", action="store_true",
+                   help="rejoue deux fois la migration de quorum et ecrit son journal JSON")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--bras", type=int, choices=(1, 2))
     p.add_argument("--condition", choices=("homogene", "heterogene", "c4", "c5"))
@@ -575,6 +729,22 @@ async def main():
 
     if args.mecanique:
         mecanique()
+        return
+
+    if args.trajectoire_regle_modifiee:
+        w3 = lancer_anvil()
+        resultat = rejouer_trajectoire_regle_modifiee(w3)
+        DOSSIER.mkdir(exist_ok=True)
+        chemin = DOSSIER / "trajectoire_regle_modifiee.json"
+        chemin.write_text(
+            json.dumps(resultat, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            f"TRAJECTOIRE REJOUABLE : {resultat['empreinte_identique']} "
+            f"({len(resultat['passes'])} passes) -> {chemin}",
+            flush=True,
+        )
         return
 
     w3 = lancer_anvil()

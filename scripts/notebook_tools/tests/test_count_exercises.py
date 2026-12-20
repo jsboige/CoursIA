@@ -1305,6 +1305,9 @@ class TestCorpusScope:
             "m12_har_rv_j_research",
             "sector_momentum_research_v2",
             "CrossSubmissionCaptureRepro",
+            # Canon #31806 : the generated artifact carries its series prefix;
+            # the exact-stem form `^notebook-generated$` no longer matches it.
+            "SemanticKernel-99-Notebook-Generated-Python",
         ],
     )
     def test_execution_artifacts_are_out_of_corpus(self, tmp_path, stem):
@@ -1316,10 +1319,24 @@ class TestCorpusScope:
         for stem, expect in [
             ("Workbook-Template", "template"),
             ("Notebook-Template", "template"),
+            # Canon #31806 : gabarits portes par la serie (prefixe + ordinal).
+            ("SemanticKernel-90-Notebook-Template-Python", "template"),
+            ("SemanticKernel-91-Workbook-Template-CSharp", "template"),
+            ("SemanticKernel-91-Workbook-Template-Python", "template"),
             ("_e2e_quant_validation", "tooling"),
         ]:
             kind, threshold = _classify(tmp_path / f"{stem}.ipynb", standard_threshold=3, root=tmp_path)
             assert (kind, threshold) == (expect, None), stem
+
+    def test_generated_as_subject_word_stays_in_corpus(self, tmp_path):
+        # `22_Evaluating_Generated_Text.ipynb` (GenAI/Texte) : "Generated" is
+        # the subject of a taught notebook, not the two-word artifact phrase
+        # `notebook-generated` (the token-bounded form must not widen to it).
+        kind, threshold = _classify(
+            tmp_path / "Course" / "22_Evaluating_Generated_Text.ipynb",
+            standard_threshold=3, root=tmp_path)
+        assert threshold == 3
+        assert kind not in OUT_OF_CORPUS_KINDS
 
     def test_underscore_directory_is_out_of_corpus(self, tmp_path):
         for parent in ("_archives", "_probes", "_docs"):
@@ -1360,14 +1377,14 @@ class TestCorpusScope:
             ("Argument_Analysis_Agentic-0-init_agent", "setup"),
             ("Lean-03-Propositions-Proofs-Lean", "lean"),
             ("GameTheory-11b-Lean-BayesianGamesExt-Lean", "lean"),
-            ("DecInfer-07b-Lean-Gittins", "lean"),
+            ("DecInfer-07b-Gittins-Lean", "lean"),
         ]:
             kind, threshold = _classify(tmp_path / "Course" / f"{stem}.ipynb", standard_threshold=3, root=tmp_path)
             assert kind == expect, stem
             assert threshold == 0, f"{stem}: rule exempts this kind, floor must be 0"
 
     def test_environment_directory_scopes_its_notebooks_as_setup(self, tmp_path):
-        """`GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb`
+        """`GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb`
         carries no setup marker in its own stem -- the directory supplies it."""
         nb = tmp_path / "00-GenAI-Environment" / "00-2-Docker-Services-Management.ipynb"
         assert _classify(nb, standard_threshold=3, root=tmp_path) == ("setup", 0)
@@ -2893,14 +2910,14 @@ class TestDeclaredStatuses:
 
     def test_declared_mono_exercise_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb")
         )
         assert kind == "declared-mono-exercise"
         assert threshold == 0
 
     def test_declared_ablation_companion_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-18-laya_ablation_distillation-Python.ipynb")
         )
         assert kind == "declared-ablation-companion"
         assert threshold == 0
@@ -2918,7 +2935,7 @@ class TestDeclaredStatuses:
 
     def test_generated_artifact_notebook_is_out_of_corpus(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb")
         )
         assert kind == "artifact"
         assert threshold is None

@@ -101,9 +101,9 @@ AttributeError: Can only use .str accessor with Index, not MultiIndex
 **Root cause**: Notebooks reference local dataset files (`../datasets/`, `/Lean/Launcher/bin/Data/`) not present in Docker container.
 
 **Affected notebooks**:
-- `Python/QC-Py-Dataset-Workflow.ipynb` (cells 4, 8: FileNotFoundError for CSV files)
-- `Python/research/research_classification.ipynb` (cell 5: market-hours-database.json)
-- `Python/research/research_lstm.ipynb` (cell 6: market-hours-database.json)
+- `Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb` (cells 4, 8: FileNotFoundError for CSV files)
+- `Python/research/QC-Py-Research-01-Classification-Python.ipynb` (cell 5: market-hours-database.json)
+- `Python/research/QC-Py-Research-02-LSTM-Python.ipynb` (cell 6: market-hours-database.json)
 
 **Example error**:
 ```
@@ -138,7 +138,7 @@ ModuleNotFoundError: No module named 'train_classification'
 | Error | Notebook | Detail |
 |-------|----------|--------|
 | SyntaxError | `Research-Executor/runner.ipynb` cell 0 | f-string unmatched `(` (generated code) |
-| NotFittedError | `research/research_classification.ipynb` cell 32 | RandomForest not fitted (empty data cascade) |
+| NotFittedError | `research/QC-Py-Research-01-Classification-Python.ipynb` cell 32 | RandomForest not fitted (empty data cascade) |
 | TypeError | `Research-Executor/research_defensive_etf_rotation.ipynb` cell 4 | `MemoizingEnumerable` not subscriptable |
 | TypeError | `03-Framework-Composite/research.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
 
@@ -150,9 +150,9 @@ ModuleNotFoundError: No module named 'train_classification'
 | Notebook | Errors | Root cause category |
 |----------|--------|-------------------|
 | `partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb` | 33 | Column naming + empty data |
-| `Python/QC-Py-04-Research-Workflow.ipynb` | 25 | Column naming + cascade |
-| `Python/research/research_classification.ipynb` | 17 | Column naming + cascade |
-| `Python/research/research_lstm.ipynb` | 17 | Column naming + cascade |
+| `Python/QC-Py-04-Research-Workflow-Python.ipynb` | 25 | Column naming + cascade |
+| `Python/research/QC-Py-Research-01-Classification-Python.ipynb` | 17 | Column naming + cascade |
+| `Python/research/QC-Py-Research-02-LSTM-Python.ipynb` | 17 | Column naming + cascade |
 | `projects/BTC-ML/quantbook.ipynb` | 11 | Data structure |
 | `projects/BTC-ML/research.ipynb` | 11 | Empty data |
 
@@ -160,8 +160,8 @@ ModuleNotFoundError: No module named 'train_classification'
 | Notebook | Cells |
 |----------|-------|
 | `projects/Option-Wheel/research.ipynb` | 5/5 |
-| `Python/QC-Py-01-Setup.ipynb` | 7/7 |
-| `Python/QC-Py-19-ML-Supervised-Classification.ipynb` | 24/24 |
+| `Python/QC-Py-01-Setup-Python.ipynb` | 7/7 |
+| `Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb` | 24/24 |
 | `Research-Executor/research_commodity_term_structure.ipynb` | 3/3 |
 | `Research-Executor/research_asset_class_momentum.ipynb` | 5/5 |
 

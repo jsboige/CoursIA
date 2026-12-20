@@ -161,6 +161,12 @@ FULL_RENDER_SUFFIXES = (".scss", ".css", "_metadata.yml")
 CI_MACHINERY = (
     ".github/workflows/quarto-pages-deploy.yml",
     "scripts/ci/quarto_render_scope.py",
+    # Deployment selector and site comparator change scope/verification only;
+    # a smoke render exercises their workflow without paying for the full site.
+    "scripts/ci/quarto_incremental_render.py",
+    "scripts/ci/compare_quarto_sites.py",
+    "scripts/tests/test_quarto_incremental_render.py",
+    "scripts/tests/test_compare_quarto_sites.py",
     # The list generator is the same paradox one file over (#14431): it decides
     # WHICH documents render, never HOW one renders, and the job runs it one
     # step BEFORE this script -- so a scoped render exercises the new generator

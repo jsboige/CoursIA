@@ -1,0 +1,18 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-3
+python_sha: 79a9ceb7933e278138c1e57bee18e3ac3b21c4d4
+csharp_sha: ba42352dc5358b8109751ccc2d07305176afd413
+content_python_sha: 667c1cacb348664bebff6ffbdb7053956165917aa0365066b599a3190dacb76d
+content_csharp_sha: 0059ea1808fd3d17dc7eafa08430ca9476d12ba2ba73c5f01deeb526e8fb2194
+reason: 'Read both notebooks firsthand at the current worktree: 28 cells each, identical
+  stable cell IDs and type sequence, and 9 executable cells per side with the same
+  decision contract, controls, and corresponding assertions. Python 9/9 and C# 9/9
+  cells were freshly executed; all analytical values and negative/positive controls
+  agree. Both notebooks now read the tracked comparison.json values at cell 15 (PyMC
+  EVSI 252796 versus Infer.NET 253000); Python''s isolated fresh comparator run at
+  cell 18 produced 253847, still within the declared 20000 utility tolerance, while
+  leaving the tracked comparison.json unchanged. The ICT-08 renumbering and cross-engine
+  prose are aligned by role; the only computational distinction remains the documented
+  one: Python reruns the process pipeline, C# replays the JSON contract. .NET probe
+  banners and absolute Papermill paths were normalized after execution.'
+audit_kind: manual

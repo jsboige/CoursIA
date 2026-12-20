@@ -3,6 +3,8 @@
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb
   parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le jumeau .NET démarre réellement Lean via Process.Start → WSL ; la sonde minimale compile, et le C# invoque puis recoupe l’organe canonique count_code_sorry.py (198 fichiers, 162 mentions, 0 sorry de code). Les snippets Mathlib restent explicitement en attente faute de dépendances locales et ne sont pas présentés comme exécutés : le verdict atteste le pont réel .NET → Lean, pas ces compilations Mathlib."
   known_differences:
     - "Portage C# du carnet GROTH-03-Atelier-Python (issue #30815). Les deux cotes ont 41 cellules (23 markdown, 18 code) et les cellules code occupent les memes index (1, 3, 6, 8, 10, 12, 14, 16, 18, 21, 24, 26, 29, 31, 33, 35, 37, 39) : la correspondance est cellule a cellule."
     - "Le jumeau Python lit les sources via `pathlib` et pilote le compilateur Lean par `subprocess` ; le jumeau C# lit les sources par `File.ReadAllText` et pilote le compilateur Lean par `Process.Start` -> `wsl -d Ubuntu --exec bash -lc` -> `lean` (version resolue par `elan` depuis `lean-toolchain` : Lean 4.33.0). La chaine .NET -> WSL -> compilateur est mesuree dans la cellule de mise en place : la sonde compile reussie d'un exemple minimal sans Mathlib."

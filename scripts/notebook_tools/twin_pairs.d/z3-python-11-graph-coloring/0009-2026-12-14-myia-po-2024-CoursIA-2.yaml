@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-2
+python_sha: 5902d9da88216e2f30f33ae21b7f3ee0ba8ec4b8
+csharp_sha: 68e71c8f25a8028968163ca1a68ab286f962f2ee
+content_python_sha: 1be326b55b06f42ef024897aa5de30feecff8f9035adb2731b38121c1dacb57d
+content_csharp_sha: bc797c406a5e4629e39d9b895a1a0244b8fd6969397c857875f833c7e66ec2ee
+reason: 'Re-attestation apres fusion d''origin/main : les deux cotes ont recu la section
+  Source du credit Yurichev (#19278, PR #31779, cellules markdown seules) ; le cote
+  Python porte en plus le realignement de sa prose sur les sorties produites (#31761).
+  Lecture firsthand des deux cotes : aucune cellule de code ni sortie modifiee par
+  la fusion (cellules de code et sorties identiques a main).'
+audit_kind: manual

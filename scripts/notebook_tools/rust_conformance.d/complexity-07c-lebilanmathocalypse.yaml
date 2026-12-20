@@ -19,10 +19,10 @@
 # d'autres libellés : chaque côté est déclaré ABSENT avec la raison mesurée,
 # et la comparaison stricte porte sur Python et Rust.
 - name: "Complexity-07c-LeBilanMathocalypse"
-  family: "InformationCalcul/Complexity"
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2 -- taux de resolution, compute et ordre de grandeur, texte identique au jumeau Python"

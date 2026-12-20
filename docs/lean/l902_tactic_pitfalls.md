@@ -1,5 +1,7 @@
 # Lean 4 — Pièges de tactic : `rfl`, `rw`, `subst` sur constructors polymorphes d'univers
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Date :** 2026-08-12
 **Auteur :** myia-po-2025 (PR #10638 v1→v4, itération documentée #10638)
 **Portée :** cross-lake — tout lemme « trivial » sur les fields d'une structure

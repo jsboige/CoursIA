@@ -62,7 +62,7 @@ GATE_SELF_COVER = [
 
 
 # --------------------------------------------------------------------------
-# Suspension d'une jambe CI (#28095, tracker #29362)
+# Suspension d'une jambe CI (#28095, tracker #29465)
 # --------------------------------------------------------------------------
 #
 # Un lac dont la construction depend d'une dependance amont plus lourde

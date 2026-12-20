@@ -5,11 +5,18 @@
 # tuples d'entiers (arithmétique exacte, aucune dépendance), et seul le spectre
 # des matrices de transition passe par l'algèbre linéaire numérique.
 #
-# Borne alignée sur l'image d'apprentissage (#29054) : numpy>=1.24,<2.0. Le
+# Borne : numpy>=1.24. La borne haute `<2.0` a été levée lors de la convergence
+# du carnet vers l'environnement canon (numpy 2.5.2, Python 3.13.16) : le
 # carnet n'emploie de numpy que des API présentes en 1.x et inchangées en 2.x
-# (tableaux, valeurs propres d'une matrice, fonctions trigonométriques).
+# (tableaux, valeurs propres d'une matrice, fonctions trigonométriques), et la
+# mesure de la convergence a donné zéro écart de sortie de calcul entre numpy
+# 1.26.4 et numpy 2.5.2 — la borne limitait l'environnement sans changer le
+# résultat. L'image d'apprentissage (#29054) reste conforme : elle installe
+# numpy 1.26.4, qui satisfait la borne.
 #
-# Versions de l'exécution enregistrée dans le carnet : numpy 1.26.4
-# (image d'apprentissage, Python 3.12.3).
+# Versions de l'exécution enregistrée dans le carnet : numpy 2.5.2
+# (environnement canon, Python 3.13.16). Sous l'image d'apprentissage
+# (numpy 1.26.4, Python 3.12.3), les sorties de calcul sont identiques ; seule
+# la ligne de témoin qui affiche les versions diffère.
 
-numpy>=1.24,<2.0
+numpy>=1.24

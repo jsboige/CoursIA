@@ -49,7 +49,7 @@ class CoveredCallStrikeAvailStrategy(QCAlgorithm):
     v18124, fenetre 2015-01-01 -> 2024-12-31, 546,8 M de points de donnees) et
     le couple mesure contre la baseline v7.0 et la variante v7.1 (#15801) est
     publie dans le body de la PR et le notebook de recherche
-    (research/research_iv_rank_strike_clusters.ipynb). Verdict mesure : NO BEATS
+    (research/QCResearch-13-IV-Rank-Strike-Clusters-Python.ipynb). Verdict mesure : NO BEATS
     (Sharpe 0.264 vs 0.281 baseline ; CAGR 5.400 % vs 5.536 % ; MaxDD 17.9 %
     vs 17.4 %). Aucune sortie n'est affirmee qui n'ait ete mesuree.
     """

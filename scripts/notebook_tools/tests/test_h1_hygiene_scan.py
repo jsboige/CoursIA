@@ -15,6 +15,7 @@ sont ecrits dans `tmp_path`.
 """
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -172,3 +173,22 @@ def test_un_json_casse_rend_none(tmp_path):
 def test_un_chemin_absent_rend_none(tmp_path):
     """Un carnet absent rend `None` : aucune erreur sur une cible manquante."""
     assert h1_hygiene_scan.first_heading(tmp_path / "absent.ipynb") is None
+
+
+# ---------------------------------------------------------------------------
+# --self-test (#32037 P3, jambe PR de tranche50)
+# ---------------------------------------------------------------------------
+
+def test_le_self_test_de_l_organe_passe_en_ligne_de_commande():
+    """`--self-test` execute l'organe complet sur des cas synthetiques sans
+    lire le depot : il doit rendre 0 et imprimer son compteur. Cable en
+    `pre_argv` du garde de `tranche50.yaml` (un detecteur qui ne peut pas
+    prouver qu'il tire est indiscernable d'un detecteur debranche, #11685).
+    """
+    proc = subprocess.run(
+        [sys.executable, str(Path(h1_hygiene_scan.__file__).resolve()), "--self-test"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        check=False)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "self-test" in proc.stdout
+    assert "ECHEC" not in proc.stdout

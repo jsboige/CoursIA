@@ -1006,7 +1006,7 @@ def _run_avec_divergence(divergents):
 def test_le_garde_refuse_un_arbre_local_divergent(monkeypatch):
     monkeypatch.setattr(aer, "_run", _run_avec_divergence(
         ["MyIA.AI.Notebooks/ML/DataScienceWithAgents/04b-Wavelet-Scattering/"
-         "WS-00a-Ondelettes-1D-from-scratch.ipynb"]))
+         "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"]))
     aligne, motif = aer.arbre_aligne(
         ("python", "scripts/notebook_tools/inventory_notebook_names.py",
          "--json", "--base", "origin/main"),
@@ -1015,7 +1015,7 @@ def test_le_garde_refuse_un_arbre_local_divergent(monkeypatch):
     # Le motif nomme les deux arbres et le fichier divergent : un refus
     # sans motif se lit comme une panne.
     assert "origin/main" in motif
-    assert "WS-00a-Ondelettes-1D-from-scratch.ipynb" in motif
+    assert "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb" in motif
 
 
 def test_le_garde_accepte_un_arbre_local_aligne(monkeypatch):
@@ -1093,7 +1093,7 @@ def test_la_mesure_est_refusee_quand_l_arbre_local_divergente(monkeypatch):
     monkeypatch.setattr(aer, "lire_reference",
                         lambda issue, cle, now=None: None)
     monkeypatch.setattr(aer, "_run", _run_avec_divergence(
-        ["MyIA.AI.Notebooks/ML/WS-00a-Ondelettes-1D-from-scratch.ipynb"]))
+        ["MyIA.AI.Notebooks/ML/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"]))
     monkeypatch.setattr(aer, "points_publies", lambda *a, **k: [])
     out = aer.mesurer_tout(registre=(e,))[0]
     assert out["verdict"] == "INSTRUMENT ILLEGIBLE"

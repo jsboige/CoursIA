@@ -14,7 +14,7 @@ Le second carnet change de registre : il prend une formule publiée par Ramanuja
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
 
-- **Vous découvrez** : le carnet [Résidu fractionnaire](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) se lit de bout en bout. Il part du théorème des résidus classique, construit la dérivée de Riemann–Liouville dont l'outil a besoin, énonce le théorème 3.2, et l'applique à l'intégrale de l'exemple 1 de l'article. Le carnet [série de Ramanujan](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) se lit ensuite, sans dépendre du premier : il part de la formule, la mesure, puis remonte à la constante $9801$.
+- **Vous découvrez** : le carnet [Résidu fractionnaire](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) se lit de bout en bout. Il part du théorème des résidus classique, construit la dérivée de Riemann–Liouville dont l'outil a besoin, énonce le théorème 3.2, et l'applique à l'intégrale de l'exemple 1 de l'article. Le carnet [série de Ramanujan](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) · [jumeau C#](Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb) se lit ensuite, sans dépendre du premier : il part de la formule, la mesure, puis remonte à la constante $9801$.
 - **Vous creusez** : chaque section d'un carnet sépare ce qui est **mesuré** dans une cellule, ce qui est **cité** d'une source, et ce qui reste **ouvert**. Les carnets ne séparent jamais ces trois catégories.
 - **Vous cherchez la recherche** : la section « Pour aller plus loin » dit ce que chaque carnet a établi, ce qu'il a seulement cité, et ce qu'il laisse ouvert.
 

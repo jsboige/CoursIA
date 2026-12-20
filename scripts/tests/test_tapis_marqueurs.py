@@ -301,3 +301,108 @@ def test_un_signal_automatique_n_est_pas_une_visite():
 def test_un_autre_double_tag_n_est_pas_une_visite():
     """L'ensemble des tags de lane est ferme : un tag inconnu ne vaut pas visite."""
     assert _visites("[INFO][RIPE-SIGNAL] mesure sur la base non mergée") == []
+
+
+# --------------------------------------------------------------------------
+# La lane peut preceder le mot « visite » (#31613)
+# --------------------------------------------------------------------------
+
+#: Les deux formes du tableau de l'issue : le mot apres le tag, ou apres la lane.
+LANE_AVANT = "[INFO] lane myia-ai-01:CoursIA — visite de coordination."
+MOT_AVANT = "[INFO] Visite de coordination — lane myia-ai-01:CoursIA."
+
+
+def test_la_lane_peut_preceder_le_mot_visite():
+    """`[INFO] lane <machine:workspace> — visite ...` vaut une visite.
+
+    Mesure du 11/12 sur 7 jours (6 908 commentaires, 889 lignes `[INFO]`) : 9
+    visites de cette forme, de trois lanes, aucune lue, contre 591 de la forme
+    `[INFO] Visite ...`. Decision du 03/12 (#30204) : l'organe lit ce que les
+    lanes ecrivent.
+    """
+    evts = _visites(LANE_AVANT)
+    assert [e.marque for e in evts] == ["VISITE-INFO"]
+    assert evts[0].lane == "myia-ai-01:CoursIA"
+
+
+def test_les_deux_ordres_du_mot_rendent_la_meme_visite():
+    """Le tableau de l'issue : la place du mot ne change ni la marque ni la lane."""
+    rendus = []
+    for corps in (LANE_AVANT, MOT_AVANT):
+        evts = _visites(corps)
+        assert len(evts) == 1, corps
+        rendus.append((evts[0].marque, evts[0].lane))
+    assert rendus == [("VISITE-INFO", "myia-ai-01:CoursIA")] * 2
+
+
+def test_le_double_tiret_separe_aussi_la_lane_du_mot():
+    """Forme mesuree sur #14446 (po-2023, 04/12) : le separateur `--`."""
+    evts = _visites("[INFO] lane myia-po-2023:CoursIA -- visite tapis du "
+                    "2026-12-04T20:45Z : relance de la Phase 3 (du neuf).")
+    assert [(e.marque, e.lane) for e in evts] == [
+        ("VISITE-INFO", "myia-po-2023:CoursIA")]
+
+
+def test_la_lane_de_la_visite_est_celle_du_mot_cle():
+    """Une lane citee plus loin sur la ligne n'est pas la lane visitante.
+
+    Forme reelle du coordinateur (cycle c0326) : l'Epic entre dans la file
+    d'une AUTRE lane, citee apres la visite.
+    """
+    evts = _visites("[INFO] lane myia-ai-01:CoursIA — visite de coordination "
+                    "(cycle c0326). Cet Epic entre dans la file de "
+                    "myia-po-2023:CoursIA, qui en decoupe une issue fille.")
+    assert [e.lane for e in evts] == ["myia-ai-01:CoursIA"]
+
+
+def test_une_visite_annulee_apres_la_lane_ne_compte_pas():
+    """L'annulation l'emporte dans l'ordre lane puis visite aussi."""
+    for corps in ("[INFO] lane myia-ai-01:CoursIA — visite annulee -- la "
+                  "lecture n'a pas eu lieu",
+                  "[INFO] lane myia-ai-01:CoursIA -- visite annulée : la "
+                  "lecture n'a pas eu lieu"):
+        assert _visites(corps) == [], corps
+
+
+def test_une_ligne_lane_qui_parle_d_une_visite_n_en_est_pas_une():
+    """Controle negatif de l'elargissement : « visite » suit le tiret, seul.
+
+    Le compte rendu d'une lane qui parle d'une visite n'est pas la visite --
+    le controle negatif du 21/11, dans l'ordre lane d'abord.
+    """
+    assert _visites("[INFO] lane myia-ai-01:CoursIA — renvoi : la visite du "
+                    "dossier 12/11 reste ouverte") == []
+    assert _visites("[INFO] lane myia-ai-01:CoursIA — pas de visite cette "
+                    "semaine") == []
+
+
+def test_une_lane_nue_avant_le_mot_n_est_pas_lue():
+    """Controle negatif : sans le mot `lane`, la forme n'est pas lue.
+
+    Non mesuree sur la fenetre (0 ligne de visite a lane nue sur 7 jours) : les
+    5 lignes `[INFO] <machine:workspace> — ...` de la fenetre ne sont pas des
+    visites. L'elargissement lit la forme ecrite, pas toute ligne.
+    """
+    assert _visites("[INFO] myia-ai-01:CoursIA — visite de coordination.") == []
+
+
+#: Les faux positifs ecartes avant l'elargissement, avec leur provenance (le
+#: signal automatique `## SIGNAL` garde son propre test, qui rend son corps).
+FAUX_POSITIFS = (
+    ("21/11, ligne `[INFO] lane ...` sans le mot",
+     "[INFO] lane myia-ai-01:CoursIA-2 — bloc de synthese, 12 issues relevees"),
+    ("21/11, renvoi qui parle d'une visite",
+     "[INFO] renvoi — la visite du dossier 12/11 reste ouverte"),
+    ("03/12, mention en prose du dossier de cloture",
+     "Le dossier [CLOSURE PREFLIGHT] qui suit nomme ce qui manque pour une "
+     "cloture reelle : un critere de retraite du garde."),
+    ("03/12, marqueur de fin du dossier", "[/CLOSURE PREFLIGHT]\n"),
+    ("03/12, double tag inconnu",
+     "[INFO][RIPE-SIGNAL] mesure sur la base non mergée"),
+)
+
+
+def test_les_faux_positifs_ecartes_avant_l_elargissement_le_restent():
+    """Critere d'acceptation : aucune forme ecartee ne se met a compter."""
+    for provenance, corps in FAUX_POSITIFS:
+        assert _visites(corps) == [], provenance

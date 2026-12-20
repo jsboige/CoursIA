@@ -1697,16 +1697,23 @@ def test_paths_glob_match(capsys):
     assert rc == 2
 
 
-def test_paths_basename_match(capsys):
-    # Caller-supplied pattern `Reidemeister.lean` should match the basename
-    # of any PR file, regardless of its directory. The fnmatch helper
-    # checks both full path AND basename (same as `gh pr view --files`
-    # filtering by filename).
+def test_paths_literal_is_root_anchored(capsys):
+    # #32290 -- a LITERAL pattern designates the ROOT file of that name:
+    # `Reidemeister.lean` is the root file, NOT every file carrying that
+    # basename (the old basename fallback caught nested READMEs and blocked
+    # a legitimate root claim). The universal basename form is explicit:
+    # `*Reidemeister.lean`.
     prs = [
         _pr(8003, ["knot_lean/Knots/Reidemeister.lean"]),
     ]
     rc = clc._run_check_paths(
         paths=["Reidemeister.lean"],
+        my_lane="myia-po-2024:CoursIA-2",
+        prs=prs,
+    )
+    assert rc == 0
+    rc = clc._run_check_paths(
+        paths=["*Reidemeister.lean"],
         my_lane="myia-po-2024:CoursIA-2",
         prs=prs,
     )
@@ -3888,11 +3895,11 @@ def test_13129_suggest_path_correction_unique_basename():
     tracked = [
         "scripts/check_lane_claim.py",
         "scripts/check_unaddressed_nits.py",
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb",
     ]
-    dead = "MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb"
+    dead = "MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     assert clc._suggest_path_correction(dead, tracked) == (
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb"
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     )
 
 
@@ -3963,7 +3970,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
-            "paths: MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb",
+            "paths: MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb",
             "2026-08-27T10:00:00Z",
         ),
     )
@@ -3972,7 +3979,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     clc._run_check(p, "myia-po-2024:CoursIA-2")
     captured = capsys.readouterr()
     assert "did you mean" in captured.err
-    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb" in captured.err
+    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb" in captured.err
 
 
 def test_13129_lint_emits_missing_comma_hint(capsys):
@@ -6501,7 +6508,7 @@ def test_parse_claimed_amend_open_with_single_line_paths_clause():
     ev = clc.parse_claim_event(comment(
         "[CLAIMED-AMEND] lane myia-po-2027:CoursIA-2 -- paths: "
         "MyIA.AI.Notebooks/ML/learning_theory_lean/**, "
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-1b-*.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-1b-*.ipynb",
         "2026-08-25T23:28:41Z",
     ))
     assert ev is not None

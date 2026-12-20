@@ -1,0 +1,15 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 5104cc0ab0a75ed8be2960f37475c29584033380
+csharp_sha: 07f04a937c8002368e7934851fcf503f7cf80aa8
+content_python_sha: 74c9411c9ab5fe446cba518af4c9373d7fb581cbad72f6b1fa4286874523e9aa
+content_csharp_sha: 61cc6a891d9af0df50384e5c2623e977d98ec4be176c906988114bfc5ad1d408
+reason: 'divergence nominale relue cote par cote : cote python, 3 cellules markdown
+  modifiees (badge Colab, table de navigation, renvoi prose vers DecPyMC-05) ; cote
+  csharp, 1 cellule markdown modifiee, dont le titre H1 qui porte le nom du carnet
+  (DecInfer-06-Expert-Systems devient DecInfer-06-Expert-Systems-CSharp) et la table
+  de navigation. Aucun compteur structurel ne bouge d aucun cote ; aucune cellule
+  ajoutee ni retiree ; le seul ajout et retrait de titre vient du nom de fichier renomme.
+  Reecritures de chemins en markdown seul : aucune cellule de code, aucune sortie,
+  aucun execution_count touche, donc aucune re-execution due.'
+audit_kind: manual

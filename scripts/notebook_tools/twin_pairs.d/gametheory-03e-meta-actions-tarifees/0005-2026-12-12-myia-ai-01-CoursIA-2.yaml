@@ -1,0 +1,10 @@
+date: '2026-12-12'
+by: myia-ai-01:CoursIA-2
+python_sha: 004dbe191026d63ac0d98b8134f6e078bfe761dd
+csharp_sha: b1ca4b88024c5cd25ad9fe00f9f0d7eb0068b905
+content_python_sha: 0fcf909c9a35544f089892b1d874b7d4f19d14e5d8daf4a92ec042cca3048da9
+content_csharp_sha: a824547085765e35cbbb5b89d54b60e126f08ffb3780f0154dca5a3b98f7960e
+reason: 'Lecture des deux cotes : le jumeau Python pointe ses liens de navigation
+  vers les jumeaux Python, le jumeau C# pointe desormais vers les jumeaux C# -- le
+  lien suit le lecteur. Ecart semantique declare en known_differences.'
+audit_kind: manual

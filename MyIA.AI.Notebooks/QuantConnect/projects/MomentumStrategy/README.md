@@ -17,7 +17,7 @@
 
 ## Historique d'itérations mesuré (2015-2024)
 
-Toutes les valeurs ci-dessous proviennent de l'historique d'itérations mesuré dans `main.py` (docstring) et `ARCHIVE.md` (exécutions Lean locales, IBKR margin). **Aucun run cloud n'est enregistré au status doc pour cette stratégie.** Les fourchettes « Sharpe ~0.8-1.0, CAGR ~11-14 % (2018-2023), univers US Large Caps Top-20 » citées par une version antérieure de ce README décrivaient une **autre stratégie** (sélection d'univers actions, cf `QC-Py-05-Universe-Selection`) : **aucun paramètre ni exécution de ce projet** ne les porte — le filtrage `num_coarse=500` / `num_fine=20` cité alors n'existe pas dans ce code.
+Toutes les valeurs ci-dessous proviennent de l'historique d'itérations mesuré dans `main.py` (docstring) et `ARCHIVE.md` (exécutions Lean locales, IBKR margin). **Aucun run cloud n'est enregistré au status doc pour cette stratégie.** Les fourchettes « Sharpe ~0.8-1.0, CAGR ~11-14 % (2018-2023), univers US Large Caps Top-20 » citées par une version antérieure de ce README décrivaient une **autre stratégie** (sélection d'univers actions, cf `QC-Py-05-Universe-Selection-Python`) : **aucun paramètre ni exécution de ce projet** ne les porte — le filtrage `num_coarse=500` / `num_fine=20` cité alors n'existe pas dans ce code.
 
 | Version | Sharpe | CAGR | MaxDD | Changement | Verdict |
 |---------|--------|------|-------|------------|---------|

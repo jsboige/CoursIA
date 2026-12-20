@@ -8,9 +8,9 @@
         "Probas/PyMC/PyMC-01-Setup.ipynb",
         "Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
         "Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb"
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb"
       ]
     },
     {
@@ -20,13 +20,13 @@
         "fondations-probabilistes"
       ],
       "notebooks": [
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
-        "Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb"
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb",
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb"
       ]
     },
     {
@@ -36,11 +36,11 @@
         "decision-sous-incertitude"
       ],
       "notebooks": [
-        "Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb",
-        "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
-        "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
-        "Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb",
-        "Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb"
+        "Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb",
+        "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb",
+        "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb",
+        "Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb",
+        "Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb"
       ]
     },
     {
@@ -74,7 +74,7 @@
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
-        "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
+        "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb"
       ]
     }
   ]

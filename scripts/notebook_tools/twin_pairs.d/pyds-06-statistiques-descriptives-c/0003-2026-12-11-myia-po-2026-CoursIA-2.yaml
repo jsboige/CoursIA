@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 578c71f8406f11a5ed440a92507993b853839a9e
+csharp_sha: 4b014436e57f0da44897081e726bb5e480080dbf
+content_python_sha: de2a7e722f55d32d94f6c11658fd9bca7b28746ff86ac75527384aaf41e51aee
+content_csharp_sha: 96906dd833b508e44f16598a977765a3b42c417c7bb5939c5651c853a623afaf
+reason: Reverified the PyDS-06 Python/C# semantic pairing, current code and output
+  coverage, exercises, and stable ID. Refresh the audit after the commit so the recorded
+  C# blob SHA exactly matches the committed notebook on the branch and merge tree.
+audit_kind: manual

@@ -1,0 +1,17 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA-2
+python_sha: 303e71ea5a8ad555f51bada4f62947e0819ad580
+csharp_sha: 16227ae18d9a0fea6f0f6c578f6590df854ca92b
+content_python_sha: ae44b31d0b2b1349c2ce83294c15a856540718a1af6f5bef145ae46edc112cf1
+content_csharp_sha: 2ec0413e249d700a04a49bf748be6d5dea0f05f77fd4e965322cde72aee82ede
+reason: 'python : bouge en contenu, pas en structure (aucun compteur bouge, 24 cellules
+  de code) -- parse_llm_rules durci (tete « [NOT] » normalisee en « NOT », valeur
+  « Attr>60 » sans « = » reintroduite ; mesures du run qwen3.6-35b-a3b du 13/12) et
+  carnet reexecute avec un vrai LLM (0 repli, 0 erreur, 24/24 cellules executees)
+  ; csharp : inchange -- le jumeau n''appelle aucun LLM et ne consomme donc jamais
+  de texte LLM, son ParseLlmRules n''est exerce que par sa chaine de test fixe (texte
+  sans « [NOT] » ni « Attr>60 ») : le delta de grammaire est inobservable d''aucun
+  cote du jumeau, la correction portant sur le generateur neuronal, hors du perimetre
+  declare du jumeau. Ecart de grammaire assume et nomme dans known_differences ; parite
+  semantique preservee.'
+audit_kind: manual

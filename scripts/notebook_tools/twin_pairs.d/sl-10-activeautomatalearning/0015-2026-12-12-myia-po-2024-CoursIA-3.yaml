@@ -1,0 +1,15 @@
+date: '2026-12-12'
+by: myia-po-2024:CoursIA-3
+python_sha: fb9185180ab40ac15cd44a4448d395f2d160239e
+csharp_sha: b1558d21521cc90bcaf4ec5d12e9e300a852b671
+content_python_sha: cf887ef44404c409df0f0b49b7e1174270c9b8cc1c2cdab0b6a27a197532dd94
+content_csharp_sha: 165846366b5ef85a3035e5f4b7fc9509e533a855c3b55500c176825bae56b33c
+reason: 'Relu le 2026-12-12 (PR #31786, #20844) : chaque cellule modifiee du cote
+  C# en entier, avant et apres, contre github/main (cellule 0) ; toutes markdown,
+  aucune cellule de code, sortie ou metadonnee changee (mesure cellule par cellule).
+  L edition retire la reference de livraison #4956 ; titres, objectifs, arc, exercices,
+  resultats cites et liens vers le jumeau restent coherents avec lui. Le cote Python
+  est inchange depuis l attestation precedente (meme blob) et n a pas ete re-relu
+  en entier : la parite attestee alors porte sur un code, des sorties et des exercices
+  identiques.'
+audit_kind: manual

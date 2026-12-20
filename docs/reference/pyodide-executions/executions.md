@@ -1,6 +1,6 @@
 # Executions reelles sous JupyterLite (Pyodide)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 <!-- Genere par scripts/notebook_tools/pyodide_browser_run.py -- ne pas editer a la main. -->
 
@@ -12,13 +12,13 @@ de `[ ]:` a `[n]:`.
 
 | Carnet | Cellules code | Cellules executees | Cellules avec sortie | Erreurs | Duree (s) | Premier resultat (s) | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
-| `10-SIG-3D-Tiles-Python.ipynb` | 6 | 6 | 6 | 0 | 26.9 | 7.2 | **succes** |
+| `Gen3D-10-SIG-3D-Tiles-Python.ipynb` | 6 | 6 | 6 | 0 | 26.9 | 7.2 | **succes** |
 | `AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb` | 6 | 6 | 3 | 0 | 16.0 | 7.0 | **succes** |
 | `Quotients-Fibres-Recollement-Python.ipynb` | 9 | 9 | 9 | 0 | 23.7 | 7.0 | **succes** |
 | `Argumentation-01-Toulmin-Model-Python.ipynb` | 7 | 7 | 7 | 0 | 22.1 | 7.0 | **succes** |
 | `Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` | 1 | 1 | 1 | 0 | 17.6 | 7.0 | **succes** |
 
-## `10-SIG-3D-Tiles-Python.ipynb`
+## `Gen3D-10-SIG-3D-Tiles-Python.ipynb`
 
 Verdict : **succes** · cellules executees 6/6 · duree 26.9 s · declenchement : `menu Run > Run All Cells`
 

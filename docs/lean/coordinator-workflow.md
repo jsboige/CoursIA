@@ -1,5 +1,7 @@
 # Lean coordinator workflow (ai-01)
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Detail des deux disciplines coordinateur sur le projet Lean : Lake build pre-merge + BG iter prover systematique. Les regles HARD correspondantes sont dans [.claude/rules/lean-merge-discipline.md](../../.claude/rules/lean-merge-discipline.md).
 
 ## 1. Lake build SUCCESS local avant merge

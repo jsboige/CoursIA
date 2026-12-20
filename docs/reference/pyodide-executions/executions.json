@@ -1,8 +1,8 @@
 {
  "carnets": [
   {
-   "capture": "10-SIG-3D-Tiles-Python.png",
-   "carnet": "10-SIG-3D-Tiles-Python.ipynb",
+   "capture": "Gen3D-10-SIG-3D-Tiles-Python.png",
+   "carnet": "Gen3D-10-SIG-3D-Tiles-Python.ipynb",
    "cellules": [
     {
      "erreur": false,
@@ -114,7 +114,7 @@
    "erreurs": [],
    "succes": true,
    "temps_premier_resultat_s": 7.2,
-   "url": "/lab/index.html?path=10-SIG-3D-Tiles-Python.ipynb"
+   "url": "/lab/index.html?path=Gen3D-10-SIG-3D-Tiles-Python.ipynb"
   },
   {
    "capture": "AgentSystems-02-Perception-Active-Valeur-Information-Python.png",

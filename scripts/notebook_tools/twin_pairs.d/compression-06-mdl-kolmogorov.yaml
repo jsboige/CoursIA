@@ -1,7 +1,7 @@
 - name: "Compression-06 MDL-Kolmogorov"
   family: Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
   parity_level: native-both
   known_differences:
     - "Edition du 09/12 (myia-po-2028:CoursIA, PR #31395, tranche #28195) : renommage des carnets ICT-17/17b/17c en ICT-13/13b/13c. Le lien vers ces carnets est retargete dans la cellule markdown d'indice 18 (compte depuis 0) des deux jumeaux, en lockstep (meme substitution des deux cotes) ; aucune cellule code, sortie ou metadonnee modifiee. Le content_sha des deux cotes bouge (python 9fbb2b4f -> a7fc7cc7, csharp 474223dc -> 58f7d26e)."

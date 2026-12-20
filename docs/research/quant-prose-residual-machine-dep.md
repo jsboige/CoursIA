@@ -40,13 +40,13 @@
 | `Sudoku-18-Comparison-CSharp.ipynb` | 2 | 0 | 3 | 0 |
 | `Sudoku-18-Comparison-Python.ipynb` | 1 | 2 | 2 | 0 |
 | `Infer-01b-Premiers-Modeles.ipynb` | 0 | 0 | 4 | 10 |
-| `QC-Py-26-LLM-Trading-Signals.ipynb` | 0 | 0 | 4 | 0 |
+| `QC-Py-26-LLM-Trading-Signals-Python.ipynb` | 0 | 0 | 4 | 0 |
 | `Sudoku-10-ORTools-CSharp.ipynb` | 0 | 0 | 4 | 0 |
 | `App-02-GraphColoring-CSharp.ipynb` | 0 | 0 | 3 | 0 |
 | `Sudoku-18b-Statistical-Comparison-Python.ipynb` | 0 | 0 | 3 | 0 |
 | `Lean-07b-Examples-Python.ipynb` | 3 | 0 | 0 | 0 |
 | `Planners-08-Temporal-Python.ipynb` | 0 | 0 | 3 | 0 |
-| `00-3-API-Endpoints-Configuration.ipynb` | 0 | 2 | 0 | 0 |
+| `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb` | 0 | 2 | 0 | 0 |
 | `Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb` | 0 | 0 | 2 | 1 |
 | `Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 1 | 1 | 0 | 4 |
 | `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb` | 2 | 0 | 0 | 0 |

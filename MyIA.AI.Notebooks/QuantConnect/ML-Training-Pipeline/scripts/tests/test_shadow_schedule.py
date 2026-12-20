@@ -2,8 +2,11 @@
 
 Etape 3 : le plan ne decide que du QUAND. Les tests epinglent la date de premiere seance,
 l'ordre de la marche (locales gratuites, puis QC espacees), le determinisme, la due-mensuelle
-deja portee par ``shadow_replay.due``, le caractere lecture-seule du planificateur, et les
-deux refus (etat invalide, espacement hors budget MCP).
+deja portee par ``shadow_replay.due``, le caractere lecture-seule du planificateur, les deux
+refus (etat invalide, espacement hors budget MCP), et l'exclusion des candidates retirees
+(liste en ajout seul a cote du registre, #32179) : la retiree disparait du plan mais reste
+nommee a part avec son motif, une candidate absente du registre y est refusee, et ni le
+registre, ni le CSV, ni la liste ne sont ecrits par le plan.
 """
 
 from __future__ import annotations
@@ -16,7 +19,8 @@ from zoneinfo import ZoneInfo
 import pytest
 
 import shadow_schedule as ss
-from shadow_replay import append_row, freeze, load_registry, save_registry
+from shadow_replay import (append_row, due, freeze, load_registry, load_retired, load_rows,
+                           save_registry, save_retired, validate_retired)
 
 START = dt.datetime(2026, 11, 2, 9, 17, tzinfo=ZoneInfo("Europe/Paris"))
 
@@ -141,3 +145,69 @@ def test_main_end_to_end_json(tmp_path, capsys):
     assert plan["pass_date"] == "2026-11-02"
     assert plan["n_due"] == 2 and plan["n_local"] == 1 and plan["n_qc"] == 1
     assert plan["steps"][0]["command"][0:2] == ["python", "scripts/shadow_replay.py"]
+
+
+# ---------------------------------------------------------------- candidates retirees
+
+def _retired(tmp_path: Path, entries: list[dict]) -> Path:
+    """Liste des candidates retirees, ecrite dans le format canonique du module."""
+    path = tmp_path / "retired.json"
+    save_retired(path, entries)
+    return path
+
+
+def _retired_entry(cid: str, **overrides) -> dict:
+    entry = {"id": cid, "reason": "projet QC dans l'espace sponsorise", "issue": "#28997",
+             "date": "2026-12-15"}
+    entry.update(overrides)
+    return entry
+
+
+def test_une_candidate_retiree_n_apparait_plus_dans_le_plan(tmp_path):
+    reg = _registry(tmp_path, [("qcA", "qc", "2026-10-05"), ("qcB", "qc", "2026-10-06"),
+                               ("loc", "local", "2026-10-07")])
+    _retired(tmp_path, [_retired_entry("qcA")])
+    plan = ss.plan_pass(reg, _csv(tmp_path), "2026-11-02", START)
+    assert plan["n_due"] == 2 and plan["n_local"] == 1 and plan["n_qc"] == 1
+    assert [s["candidate"] for s in plan["steps"] if s["kind"] == "qc-passage"] == ["qcB"]
+    # La retiree reste nommee a part, avec son motif : l'exclusion reste visible.
+    assert plan["n_retired"] == 1
+    assert plan["retired"][0]["id"] == "qcA"
+    assert plan["retired"][0]["reason"] == "projet QC dans l'espace sponsorise"
+    assert plan["retired"][0]["issue"] == "#28997"
+    assert plan["retired"][0]["date"] == "2026-12-15"
+
+
+def test_une_candidate_absente_du_registre_est_refusee_dans_la_liste(tmp_path):
+    reg = _registry(tmp_path, [("qcA", "qc", "2026-10-05")])
+    _retired(tmp_path, [_retired_entry("faute-de-frappe")])
+    with pytest.raises(ValueError, match="absente du registre"):
+        ss.plan_pass(reg, _csv(tmp_path), "2026-11-02", START)
+
+
+def test_le_plan_n_ecrit_ni_le_registre_ni_le_csv_ni_la_liste_des_retirees(tmp_path):
+    reg = _registry(tmp_path, [("qcA", "qc", "2026-10-05")])
+    csv = _csv(tmp_path)
+    retired = _retired(tmp_path, [_retired_entry("qcA")])
+    before_reg = reg.read_bytes()
+    before_retired = retired.read_bytes()
+    ss.plan_pass(reg, csv, "2026-11-02", START)
+    assert reg.read_bytes() == before_reg
+    assert retired.read_bytes() == before_retired
+    assert not csv.exists()
+
+
+def test_le_plan_du_depot_exclut_exactement_les_candidates_retirees():
+    """Le depot : la liste ne porte que des candidates du registre, et le plan les exclut."""
+    root = Path(__file__).resolve().parents[2]
+    reg = root / "shadow" / "registry.json"
+    csv = root / "shadow" / "passes.csv"
+    candidates = load_registry(reg)
+    retired = load_retired(root / "shadow" / "retired.json")
+    assert retired, "the retired list must not be empty"
+    assert validate_retired(retired, candidates) == []
+    plan = ss.plan_pass(reg, csv, "2027-01-04", START)
+    planned = {s["candidate"] for s in plan["steps"] if s["kind"] == "qc-passage"}
+    due_qc = {c["id"] for c in due(candidates, load_rows(csv), "2027-01-04") if c["kind"] == "qc"}
+    assert planned == due_qc - {e["id"] for e in retired}
+    assert {e["id"] for e in plan["retired"]} == {e["id"] for e in retired}

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-26
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Matrice coût/ressource par notebook
 
@@ -338,7 +338,7 @@ cost:
 ### Probas / Infer.NET (CPU only)
 
 ```yaml
-# DecInfer-01-Utility-Foundations.ipynb (Probas/DecisionTheory/DecInfer)
+# DecInfer-01-Utility-Foundations-CSharp.ipynb (Probas/DecisionTheory/DecInfer)
 cost:
   api_usd_est: 0.0             # Microsoft.ML.Probabilistic NuGet, pas d'API externe
   api_provider: none
@@ -356,7 +356,7 @@ cost:
 ```
 
 ```yaml
-# DecInfer-01b-Lean-ExpectedUtility.ipynb (Probas/DecisionTheory/DecInfer)
+# DecInfer-01b-ExpectedUtility-Lean.ipynb (Probas/DecisionTheory/DecInfer)
 cost:
   api_usd_est: 0.0
   api_provider: none
@@ -396,7 +396,7 @@ cost:
 ### ML / ML.NET (CPU)
 
 ```yaml
-# 2.1-Workflow-ML.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
+# MLC-01-Workflow-ML-Python.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
 cost:
   api_usd_est: 0.0
   api_provider: none

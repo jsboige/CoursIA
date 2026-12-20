@@ -140,7 +140,7 @@ Concepts clés et architecture des pipelines : [03-Orchestration/README.md](03-O
 | [Audio-03-2-Audio-Pipeline-Orchestration-Python](03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | Pipelines STT->LLM->TTS, podcast | Mixed | ~14 GB |
 | [Audio-03-3-Realtime-Voice-API-Python](03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb) | OpenAI Realtime API, WebSocket | OpenAI API | 0 |
 | [Audio-03-4-TTS-Streaming-Local-Pipecat-Python](03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) | TTS streaming local Kokoro via pipecat, RTF et TTFA | Local (Kokoro ONNX) | 0 |
-| [03-5-MCP-Audio](03-Orchestration/03-5-MCP-Audio.ipynb) | Serveur MCP audio (transcription, synthèse, analyse) et choix d'outils par un agent | Local (CPU) | 0 |
+| [Audio-03-05-MCP-Audio-Python](03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb) | Serveur MCP audio (transcription, synthèse, analyse) et choix d'outils par un agent | Local (CPU) | 0 |
 
 ### 04-Applications - Cas d'usage production
 
@@ -257,6 +257,25 @@ OPENAI_API_KEY=sk-...
 pip install -r requirements.txt
 pip install -r requirements-audio.txt
 ```
+
+`audiocraft` (MusicGen, AudioGen, EnCodec) s'installe à part, sans ses
+dépendances : son pin `torch==2.1.0` n'a pas de roue pour Python 3.13, le kernel
+canon de la série. Sous 3.13, les fichiers `requirements.txt` et
+`requirements-audio.txt` le **sautent** (marqueur `python_version < "3.13"`) ;
+sous 3.12 ou moins, il s'installe normalement avec ses dépendances.
+
+```bash
+pip install --no-deps -r requirements-audio-audiocraft.txt
+pip install av einops flashy hydra-core hydra_colorlog julius num2words \
+            sentencepiece "spacy>=3.6.1" "transformers>=4.31.0" encodec \
+            torchmetrics gradio protobuf tqdm huggingface_hub xformers
+```
+
+`xformers` n'est pas optionnel : `audiocraft.modules.transformer` fait
+`from xformers import ops` au moment de l'import. La version installable sur
+le kernel canon est `xformers 0.0.36` (roue `py3-none-any`, `torch>=2.10`).
+Après cette installation, `from audiocraft.models import AudioGen, MusicGen`
+réussit.
 
 ### GPU (pour notebooks locaux)
 

@@ -1564,7 +1564,7 @@ def test_carveout_titre_de_section_n_est_pas_une_lecture_deja_presente():
     n'a pas encore de lecture -- en ajouter une est le geste prescrit par le
     mandat, pas un doublonnage.
 
-    Forme mesuree : Oversight-Scaling-Laws-Statistics, cellules 7 et 13 de la
+    Forme mesuree : Oversight-Scaling-Laws-Statistics-Python, cellules 7 et 13 de la
     tete de #17777. Le discriminant est le TITRE, pas la longueur du corps :
     la cellule de base de la 13 porte trois paragraphes de prose, et un
     discriminant par la longueur la laissait passer pour une lecture.

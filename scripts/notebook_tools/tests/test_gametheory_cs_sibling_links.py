@@ -16,7 +16,8 @@ CIBLE = "GameTheory-02-Mesure-Python.ipynb"
 
 def _git(depot, *args):
     return subprocess.run(
-        ["git", *args], cwd=depot, text=True, capture_output=True, check=True,
+        ["git", *args], cwd=depot, text=True, encoding="utf-8", errors="replace",
+        capture_output=True, check=True,
     ).stdout.strip()
 
 
@@ -41,6 +42,7 @@ def _cli(depot, *args, code=0):
     commande = depot / "scripts/notebook_tools" / SCRIPT.name
     resultat = subprocess.run(
         [sys.executable, str(commande), *args], cwd=depot, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
     )
     assert resultat.returncode == code, (resultat.stdout, resultat.stderr)
     return resultat.stdout
@@ -116,3 +118,46 @@ def test_liens_hors_perimetre_et_metadonnees_sont_exclus(depot):
     assert rapport["stats"]["dropped"] == {
         "version_label": 1, "own_twin": 1, "no_csharp_twin": 1, "target_not_same_folder": 1,
     }
+
+
+def test_le_perimetre_est_mesure_sur_la_ref_mesuree_pas_sur_le_head_du_checkout(depot):
+    """Le checkout de CI materialise le commit de MERGE : le diff du perimetre
+    doit venir de la ref mesuree (tete de la PR), jamais du HEAD du checkout.
+
+    Scenario (#32095) : la PR ne touche pas le carnet du finding ; c'est
+    `main` qui l'a change depuis la base. Le diff du commit de merge inclut
+    ce changement de `main` et impute a la PR un finding qu'elle ne porte pas.
+    """
+    # 1. Le carnet existe, sans lien : la baseline ne contient aucun finding.
+    _ecrire(depot, CARNET, "mesure")
+    amorce = _commit(depot, "carnet sans lien")
+    _cli(depot, "--ref", amorce, "--baseline")
+
+    # 2. Le lien entre dans l'etat de la base : le finding existe des la base.
+    _ecrire(depot, CARNET, f"[regle]({CIBLE})")
+    base = _commit(depot, "lien")
+
+    # 3. La PR ne touche pas le carnet du finding ; elle change un autre carnet.
+    _git(depot, "checkout", "-b", "pr", base)
+    autre = "GameTheory-16-Autre-CSharp.ipynb"
+    _ecrire(depot, autre, "autre")
+    tete_pr = _commit(depot, "PR : autre carnet")
+
+    # 4. `main` avance en parallele : le carnet du finding change hors PR.
+    _git(depot, "checkout", "-b", "avance-main", base)
+    _ecrire(depot, CARNET, f"[regle]({CIBLE})\n[autre regle]({CIBLE})")
+    _commit(depot, "main avance")
+
+    # 5. Le checkout de CI : la PR est fusionnee, HEAD est le commit de merge.
+    _git(depot, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+         "-c", "commit.gpgsign=false", "merge", "--no-ff", "-m", "merge PR", "pr")
+
+    # Le finding est NEW (absent de la baseline) mais HORS perimetre de la PR :
+    # il ne doit pas bloquer. Avant le correctif, le diff du commit de merge
+    # l'impliquait et la porte rendait un rouge sur un contenu non porte.
+    diagnostic = _cli(depot, "--ref", tete_pr, "--check", "--diff-base", base)
+    assert "1 NEW finding(s) hors diff (non bloquants)" in diagnostic
+    assert "0 NEW finding" in diagnostic
+
+    # Non-regression : quand la PR touche bien le carnet, le finding bloque.
+    _cli(depot, "--ref", tete_pr, "--check", "--diff-base", amorce, code=1)

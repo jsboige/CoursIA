@@ -24,7 +24,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | 2 | [Audio-03-2-Audio-Pipeline-Orchestration-Python](Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | Enchaîner transcription, modèle de langage et synthèse en étapes chronométrées et interchangeables, avec nouvelle tentative et repli local en cas d'échec | GPU NVIDIA, clé OpenAI | Orchestrer un pipeline |
 | 3 | [Audio-03-3-Realtime-Voice-API-Python](Audio-03-3-Realtime-Voice-API-Python.ipynb) | Dialoguer en audio avec un modèle par une session WebSocket temps réel, et lire honnêtement une exécution dont la session n'a pas pu démarrer | Clé OpenAI, CPU | Parler en temps réel |
 | 4 | [Audio-03-4-TTS-Streaming-Local-Pipecat-Python](Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) | Mesurer, sur un moteur de synthèse local piloté par pipecat, le facteur temps réel et le temps avant le premier son, en une passe puis en streaming | CPU seul | Synthétiser en streaming |
-| 5 | [03-5-MCP-Audio](03-5-MCP-Audio.ipynb) | Exposer transcription, synthèse et analyse audio comme outils du protocole MCP, puis mesurer quel outil un modèle de langage choisit sur une consigne en français | CPU seul, moteur de chat local | Exposer des outils d'agent |
+| 5 | [Audio-03-05-MCP-Audio-Python](Audio-03-05-MCP-Audio-Python.ipynb) | Exposer transcription, synthèse et analyse audio comme outils du protocole MCP, puis mesurer quel outil un modèle de langage choisit sur une consigne en français | CPU seul, moteur de chat local | Exposer des outils d'agent |
 
 Les carnets se lisent dans l'ordre : le carnet 2 annonce le carnet 1 comme prérequis, et le carnet 4 reprend Kokoro-82M, l'un des moteurs que le carnet 1 évalue. Les carnets 3 et 5 sont autonomes.
 

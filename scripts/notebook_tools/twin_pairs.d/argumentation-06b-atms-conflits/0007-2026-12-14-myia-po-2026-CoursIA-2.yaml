@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: 174aee9abb2bf628f89acd44525b58ce5a0fad08
+csharp_sha: d9ce73758dd1049d50eb82c04c4d49fcb4cdd9d4
+content_python_sha: 9d3ecd2a22326e5fa6e33baae96585e1f7492ef139bbe237f6cdaa42102c8f24
+content_csharp_sha: b48f46b37e9963adc5a9126cbc935706c3f11deef6ad1255c7085f8fa5ee6d45
+reason: Re-exécution complète firsthand du carnet C# sur un kernel .NET neuf; 15 cellules
+  séquentielles, aucune erreur; bannières bootstrap générées retirées. Aucun claim
+  d’équivalence générale.
+audit_kind: manual

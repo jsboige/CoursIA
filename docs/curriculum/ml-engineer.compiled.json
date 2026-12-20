@@ -41,7 +41,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
           "title": "2.1 — Le workflow d'apprentissage automatique",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -54,7 +54,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
           "title": "2.2 — La descente de gradient : comment un modèle apprend",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -76,7 +76,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
           "title": "2.3 — Régression linéaire et régression logistique",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -89,7 +89,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
           "title": "Naive Bayes génératif vs régression logistique discriminative",
           "duration_minutes": 30,
           "kernel": "Python 3",

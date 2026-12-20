@@ -10,6 +10,10 @@ rend ``tapis_simple.tirer`` -- etat, ordre, historique, couverture,
 monoculture, journal du tampon, grains, conteneurs -- sans lecture ni horloge :
 au meme rapport correspond le meme texte.
 """
+try:
+    import tapis_couverture
+except ImportError:  # importe en paquet : coordination.tapis_simple_texte
+    from coordination import tapis_couverture
 
 
 def texte(r: dict) -> str:
@@ -43,6 +47,17 @@ def texte(r: dict) -> str:
               (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
                f"en tete : {top}."),
               ""]
+    # La ligne de couverture D.7 (#29540, T5) : metriques et seuils, apres la
+    # ligne de couverture historique, avant la monoculture.
+    if c.get("d7"):
+        lignes.insert(4, tapis_couverture.ligne(c["d7"]))
+    # L'alarme de monoculture (#29540, T3-b) : ses motifs et ses exclusions ne
+    # sont jamais silencieux, comme un tampon ecarte.
+    al = r.get("alarme")
+    if al and al.get("active"):
+        excl = ", ".join(f"#{n}" for n in al.get("exclues") or []) or "aucune"
+        lignes.append(f"Alarme monoculture {al['heures']} h : "
+                      f"{' ; '.join(al['motifs'])} ; exclues au tirage : {excl}.")
     # Le journal du tampon public : un tampon ecarte n'est jamais silencieux.
     for j in (r.get("tampons") or {}).get("journal") or ():
         lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "

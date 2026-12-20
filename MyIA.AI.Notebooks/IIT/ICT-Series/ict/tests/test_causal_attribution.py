@@ -147,7 +147,7 @@ def test_iv_estimate_raises_when_instrument_irrelevant():
 def test_control_intervention_without_effect_returns_zero_ate():
     """Vrai ATE = 0 ; backdoor adjustment doit retourner ~0 ; naive peut biaiser.
 
-    Ce controle est la **negation du pattern ICT-12e** (le EVSI non-informatif
+    Ce controle est la **negation du pattern ICT-08e** (le EVSI non-informatif
     doit valoir 0). Si l'attribution causale ne sait pas dire 'cette
     intervention n'a pas cause ce changement', elle ne sait rien dire.
     """
@@ -164,7 +164,7 @@ def test_control_intervention_without_effect_returns_zero_ate():
 
 
 # --------------------------------------------------------------------------- #
-#  Gate 7 : verdict tri-etat (protocole ICT-12e)                            #
+#  Gate 7 : verdict tri-etat (protocole ICT-08e)                            #
 # --------------------------------------------------------------------------- #
 def test_compare_estimators_agreement_within_tolerance():
     """Deux estimateurs dans la fenetre de tolerance -> AGREEMENT."""

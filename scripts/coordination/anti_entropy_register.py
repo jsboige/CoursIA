@@ -383,7 +383,7 @@ REGISTRE: tuple[Entree, ...] = (
         # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
         # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
         # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
-        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # l'instrument corrige 1 : DecPyMC-07-Sequential-Python, au nom canonique
         # sans index, y etait `ambigu` pour un noyau mesure et publie mais
         # absent de la table ; le dernier qui reste nomme sa raison
         # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans
@@ -416,11 +416,118 @@ REGISTRE: tuple[Entree, ...] = (
                             "kernels-runtime.md, entre dans la table ; les 21 "
                             "carnets de SymbolicAI/ArgumentAnalysis, au nom "
                             "canonique, repassent en conforme",
+                            # Rebasage du 2026-12-12 (tranche T7 de #26364, lane
+                            # mcode-cloud-74) : la couche de CLASSIFICATION sort de
+                            # l'instrument dans un module pur voisin. Le code de
+                            # l'instrument change, donc son identite et son empreinte
+                            # changent ; la GRANDEUR ne change pas -- le harnais
+                            # d'equivalence rejoue l'instrument d'avant et d'apres
+                            # sur le corpus reel (2 582 carnets) et rend les memes
+                            # octets. La valeur de reference est donc conservee.
+                            #
+                            # Rebasage du 2026-12-13 (PR #31851, lane
+                            # myia-po-2027:CoursIA-2) : le MODE STRICT du canon se
+                            # branche sur l'instrument (option `--strict`, lecture
+                            # du registre d'exemptions declarees, rendu des ecarts
+                            # par serie). Le code de l'instrument change encore
+                            # (identite et empreinte), meme raison que le rebasage
+                            # du 12/12 : sans ce rebasage, la comparaison tombe
+                            # sur « reference transverse refusee » et le verdict
+                            # DISPARAIT.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- mesure sur
+                            # l'arbre aligne d'aujourd'hui (origin/main a
+                            # 9e752eac3bf), l'instrument d'AVANT (#31851 touche
+                            # le mode strict, pas la classification) et celui
+                            # d'apres rendent le MEME inventaire : 2 596 entrees,
+                            # `ambigu` = 3, et les 2 596 entrees sont
+                            # identiques octet pour octet. La valeur de reference
+                            # est donc conservee (0.0, point du 2026-12-08) :
+                            # l'ecart 0 -> 3 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas documente
+                            # au huitieme rebasage.
+                            #
+                            # Treizieme rebasage (2026-12-15, PR #32263, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SIXIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et
+                            # le verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : une couche
+                            # de RAPATRIEMENT (le prefetch groupe des blobs
+                            # d'un clone PARTIEL, `git fetch --stdin`), qui
+                            # porte sur l'ACCES aux contenus, pas sur leur
+                            # lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a eb26ebad1158, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 624 entrees, `ambigu` = 4, `conforme` = 2 498,
+                            # `exception` = 122 -- et les 2 624 entrees sont
+                            # identiques octet pour octet ; le SEUL bloc qui
+                            # differe est `instrument` (commit, identite,
+                            # blob), qui nomme precisement l'instrument
+                            # employe. La valeur de reference est donc
+                            # conservee (0.0, point du 2026-12-08) : l'ecart
+                            # 0 -> 4 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage.
+                            #
+                            # Quatorzieme rebasage (2026-12-18, PR #32853, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la SEPTIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : une LECTURE
+                            # CIBLEE du kernelspec (le seul
+                            # `metadata.kernelspec` est lu dans la revision
+                            # mesuree, par `git grep` sur cette revision ou
+                            # par blob, au lieu de transiter chaque carnet
+                            # complet), la lecture exhaustive restant le
+                            # repli. Elle porte sur l'ACCES aux contenus, pas
+                            # sur leur lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a 94d4535976d4, la meme commande,
+                            # `--base origin/main`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 674 entrees, `ambigu` = 4, `conforme` = 2 548,
+                            # `exception` = 122, `rename_proposed` = 0,
+                            # denominateur 2 674 -- et les 2 674 entrees sont
+                            # identiques octet pour octet (empreinte SHA-256 de
+                            # la liste des entrees : 92611ed6cce8cb6d dans les
+                            # DEUX sorties) ; le SEUL bloc qui differe est
+                            # `instrument` (chemin, blob, commit, identite),
+                            # qui nomme precisement l'instrument employe. Le
+                            # reste du JSON -- `baseline`, `denominator`,
+                            # `ref`, `entries` -- est identique cle par cle.
+                            #
+                            # La valeur de reference est donc CONSERVEE
+                            # (0.0, point du 2026-12-08) : l'ecart 0 -> 4
+                            # vient de l'ARBRE (des carnets ont ete ajoutes ou
+                            # renommes sur `main` depuis le 08/12), pas de
+                            # l'instrument -- exactement le cas documente au
+                            # huitieme rebasage. L'empreinte remplace
+                            # l'identite comme voie qui tient apres le squash
+                            # : c'est le CODE de l'instrument qui sera pose
+                            # sur `main`, pas le sha de sa branche.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@a0870aff474d2e2ad883b3dd822560b52d08b61e"),
-                            empreinte=("f0258a1a1c4c5c852ff02a4b07eeeef1cfcdf24ba"
-                                       "68164b3240974327f20a60a")),
+                                        "@9c9d90172d0d529b53373a346b9d3ce57e47bd4b"),
+                            empreinte=("f0ca0e6f008ecfab9d5eb323fc82b6d3"
+                                       "f1443d88b8189cce8997b28932d6de30")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le

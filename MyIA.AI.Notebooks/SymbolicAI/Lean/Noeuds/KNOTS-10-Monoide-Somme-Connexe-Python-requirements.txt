@@ -1,0 +1,15 @@
+# KNOTS-10 — le monoide de la somme connexe des spheres d'homotopie lisses — dependances Python
+# Install: pip install -r KNOTS-10-Monoide-Somme-Connexe-Python-requirements.txt
+#
+# Tout le calcul est fait par sympy : les modeles jouet du monoide (puissances,
+# familles a supports disjoints, dependance lineaire) sont des vecteurs de Z ou
+# de Q ; l'argument de degre des puissances est un polynome ; les valeurs de
+# trace cyclotomiques sont les polynomes minimaux de 2 + zeta_p + zeta_p^-1 ;
+# les multiplicites du lemme 5.1 sont calculees sur des points de C, et les
+# inverses modulaires des anneaux Z/mod sont reduits par un algoritme ecrit
+# dans la cellule (pow(a, -1, m) echoue quand a n'est pas inversible).
+#
+# Versions de l'execution enregistree dans le carnet : sympy 1.14.0.
+
+# sympy — polynomes et polynomes minimaux, racines, anneaux modulaires, nullspaces
+sympy>=1.14
