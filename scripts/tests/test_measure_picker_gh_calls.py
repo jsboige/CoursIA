@@ -11,7 +11,12 @@ reseau :
    enveloppe (la valeur de retour passe inchangee) ;
 4. qu'un appel emis par un THREAD pendant que la boucle tourne n'est pas
    classe `amont` par defaut (fail-OPEN de la revue du 11/12) mais
-   `indetermine` (fail-CLOSED).
+   `indetermine` (fail-CLOSED) ;
+5. que le critere 1 n'est declare TENU que si la boucle de tirage a
+   ATTEINTE et les grains ont ete servis -- une boucle jamais atteinte
+   (arret fail-CLOSED en amont) ne certifie rien (defaut mesure le
+   20/12 : `criterion_1_held = true` sans qu'aucun tirage n'ait eu
+   lieu).
 """
 
 from __future__ import annotations
@@ -244,5 +249,90 @@ def test_appel_du_thread_de_la_boucle_hors_pile_de_boucle_reste_amont(
 
     assert len(enregistrements) == 1
     assert enregistrements[0]["phase"] == "amont"
+    # La boucle n'a pas ete ATTEINTE ici (le marqueur a ete pose a la
+    # main) : le critere 1 n'est pas mesure, il ne peut pas etre declare
+    # tenu (fail-CLOSED).
     resume = organ.summarise(enregistrements)
+    assert resume["criterion_1_state"] == "non_measure"
+    assert resume["criterion_1_held"] is False
+    # La MEME mesure, une fois la boucle atteinte : le critere tient.
+    resume = organ.summarise(enregistrements, loop_entries=1)
+    assert resume["criterion_1_state"] == "tenu"
     assert resume["criterion_1_held"] is True
+
+
+# --- Le critere 1 ne peut pas etre certifie sans avoir ete mesure ------
+#
+# Defaut mesure le 20/12 : le picker s'etait arrete en amont (fail-CLOSED,
+# plafond de phase depasse) et l'instrument declarait quand meme
+# `criterion_1_held = true` -- la boucle n'avait jamais tourne. Le
+# compteur d'entrees (`_LOOP["entries"]`) est l'instrument de cette
+# distinction : il compte les ENTREES reelles dans la boucle de tirage.
+
+
+def test_le_compteur_dentrees_compte_les_entrees_de_boucle():
+    class _FauxPicker:
+        def belt_pick_with_replacements(self, *args, **kwargs):
+            return "ok"
+
+    picker = _FauxPicker()
+    organ.install_loop_marker(picker)
+    avant = organ.loop_state()["entries"]
+    picker.belt_pick_with_replacements()
+    picker.belt_pick_with_replacements()
+    assert organ.loop_state()["entries"] == avant + 2
+
+
+def test_le_critere_1_tombe_si_la_boucle_n_a_pas_ete_atteinte():
+    """Le cas reel du 20/12 : aucun tirage, donc rien a certifier."""
+    resume = organ.summarise([], loop_entries=0)
+    assert resume["criterion_1_state"] == "non_measure"
+    assert resume["criterion_1_held"] is False
+    assert resume["loop_entries"] == 0
+
+
+def test_le_critere_1_tient_si_la_boucle_a_tourne_sans_appel_gh():
+    resume = organ.summarise([], loop_entries=1, grains_servis=3)
+    assert resume["criterion_1_state"] == "tenu"
+    assert resume["criterion_1_held"] is True
+    assert resume["grains_servis"] == 3
+
+
+def test_le_critere_1_distingue_la_boucle_qui_na_pas_emis_de_grain():
+    resume = organ.summarise([], loop_entries=1, grains_servis=0)
+    assert resume["criterion_1_state"] == "tenu_sans_grain"
+    assert resume["criterion_1_held"] is True
+
+
+def test_un_appel_de_boucle_refuse_le_critere_meme_si_la_boucle_a_tourne():
+    enregistrements = [
+        {"phase": "boucle_tirage", "subphase": "autre_amont",
+         "probe": "merged_pr_signal", "issue": 9, "shape": "gh pr list",
+         "stack": ["merged_pr_signal", "belt_pick_with_replacements"]},
+    ]
+    resume = organ.summarise(enregistrements, loop_entries=1, grains_servis=2)
+    assert resume["criterion_1_state"] == "non_tenu"
+    assert resume["criterion_1_held"] is False
+
+
+def test_la_sortie_picker_en_erreur_est_lue():
+    sortie = {"mode": "belt", "picks": [],
+              "error": {"phase": "claims faits: 150 verdicts",
+                         "message": "plafond de la phase d'amont depasse"}}
+    fichier = pathlib.Path(str(REPO_ROOT / ".tmp" / "test_pick_err.json"))
+    fichier.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fichier.write_text(json.dumps(sortie), encoding="utf-8")
+        lu = organ.read_picker_output(str(fichier))
+        assert lu["lisible"] is True
+        assert lu["picks"] == 0
+        assert "plafond" in lu["erreur"]
+    finally:
+        if fichier.exists():
+            fichier.unlink()
+
+
+def test_une_sortie_picker_absente_nest_pas_un_zero():
+    lu = organ.read_picker_output(str(REPO_ROOT / ".tmp" / "absent.json"))
+    assert lu["lisible"] is False
+    assert lu["picks"] is None
