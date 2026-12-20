@@ -1,78 +1,47 @@
-# Module 03 - Tests de Chat & Streaming LLM
+# Playwright 03 — À quel moment le chat a-t-il répondu ?
 
-> **Format** : deux artefacts. Le fichier TypeScript `03-chat-streaming.spec.ts` (tests commentés) est le **moteur de test** ; le notebook `03-Chat-Streaming-QA-OWUI.ipynb` (section ci-dessous) en est la **couche pédagogique**. Ouvrez le `.spec.ts` dans VS Code. C'est le module le plus riche — il couvre les defis uniques du test d'applications d'IA générative.
+[← 02 — Navigation](../02-navigation-authentification/README.md) · [↑ Playwright et Open WebUI](../README.md) · [04 — Documents et outils →](../04-rag-tools-avances/README.md)
 
-## Objectifs pédagogiques
+La réponse commence par « Hel ». Une pause. Puis viennent « lo » et le reste de la phrase. Si le test lit la bulle pendant la pause, il a bien vu du texte et il peut pourtant échouer en cherchant « hello ».
 
-A la fin de ce module, vous serez capable de :
+Ce module prolonge le travail sur les attentes de Playwright. Pour tester une interface qui affiche la réponse au fil de sa production, il faut décider si l'on veut constater l'apparition d'un message, observer sa progression ou lire le résultat complet.
 
-- Tester une interface de chat avec un éditeur rich text (TipTap)
-- Gérer le streaming de réponses LLM (tokens progressifs)
-- Implementer des patterns d'attente adaptes aux IA génératives
-- Écrire des assertions sur du contenu généré par IA (non deterministe)
-- Utiliser `test.skip()` pour gérer les services indisponibles
+## Comment lire ce README — Découverte
 
-## Durée estimée
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Essayez d'abord les assertions du carnet sur quelques réponses inventées. Ouvrez ensuite [la fonction d'attente](#trois-caractères-et-une-pause). Terminez en imaginant une expérience qui sépare la vitesse de réponse de sa qualité.
 
-**3 heures**
+## Parcours principal — Licence
 
-## Contenu du module
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 03 | [Observer un chat en cours de génération](03-Chat-Streaming-QA-OWUI.ipynb) | Choisir le moment de la lecture, formuler une assertion tolérante et limiter un sélecteur au bon message. | Après les premiers tests d'interface | [Examiner le délai](#trois-caractères-et-une-pause) |
 
-### Partie théorique
+Dans le [premier scénario](03-chat-streaming.spec.ts), le modèle reçoit une phrase à répéter exactement. Le test convertit la réponse en minuscules et y cherche le fragment `hello`. « HELLO ! » convient. « I didn't say hello » aussi. Quelle propriété de la réponse voudriez-vous conserver en acceptant plusieurs formulations ?
 
-**Le defi du test E2E avec des LLMs :**
-Tester une application d'IA générative pose des defis uniques :
+## Approfondissements — Licence avancée
 
-1. **Non-determinisme** : Le même prompt peut donner des réponses differentes
-2. **Latence variable** : De 2s (GPT-4.1-mini) a 2min (modèle local en reflexion)
-3. **Streaming** : Les tokens arrivent progressivement, le DOM change en continu
-4. **Disponibilite** : Les services LLM peuvent être temporairement indisponibles
+### Trois caractères et une pause
 
-**Solutions implementees :**
-- Assertions souples : `toContain('hello')` au lieu de `toBe('Hello from GPT')`
-- Timeouts généreux : 120s par test, polling toutes les secondes
-- Skip gracieux : `test.skip(!response, 'Service indisponible')`
-- Helper `waitForResponse()` : Attend que le contenu soit stable
+La [fonction de dialogue](../helpers/chat.ts) donne le focus à l'éditeur TipTap, simule la frappe au clavier et valide avec Entrée. `waitForResponse` attend la visibilité de la dernière bulle, puis interroge le contenu toutes les secondes. Dès que le texte débarrassé de ses espaces extérieurs dépasse deux caractères, elle attend encore 500 ms avant de le lire.
 
-**L'éditeur TipTap :**
-Open WebUI utilise TipTap (un éditeur ProseMirror) au lieu d'un `<textarea>`.
-Consequence : `fill()` ne fonctionne pas ! Il faut utiliser `keyboard.type()`.
+Un seul relevé positif suffit. Le scénario consacré à la diffusion progressive peut donc réussir avec une réponse arrivée d'un seul bloc. À l'inverse, une pause assez longue peut laisser lire une phrase inachevée. Dans le scénario du modèle local, le mode facultatif tolère l'expiration de l'attente de texte et permet d'inspecter ce qui est déjà affiché.
 
-```typescript
-// FAUX — ne declenche pas les evenements TipTap
-await page.locator('#chat-input').fill('Bonjour');
+### Une action, deux messages
 
-// CORRECT — simule une vraie saisie clavier
-await page.locator('#chat-input').click();
-await page.keyboard.type('Bonjour', { delay: 10 });
-await page.keyboard.press('Enter');
-```
+Le test d'édition cherche « Modifier » dans le dernier message **de l'utilisateur**. Chercher le dernier bouton de la page risquerait de sélectionner la réponse de l'assistant. Le contrôle s'arrête aux commandes « Enregistrer » et « Envoyer ». L'exercice consiste à les utiliser et à observer laquelle relance la génération.
 
-### Partie pratique
+Ailleurs, le fichier vérifie la visibilité d'un bloc de code, la présence de texte après régénération et, pour le modèle doté d'un rôle, une longueur minimale. Pour évaluer le respect du rôle, il resterait à définir un critère sur le contenu.
 
-| Test | Description | Concepts |
-|------|-------------|----------|
-| Chat cloud | Envoyer un message a un modèle cloud | `keyboard.type()`, TipTap |
-| Chat local | Tester un modèle local (vLLM) | `test.skip()`, resilience |
-| Streaming | Vérifier que le texte apparait progressivement | `waitForFunction()`, polling |
-| Markdown | Vérifier le rendu des blocs de code | Sélecteurs CSS imbriques |
-| Régénérer | Tester le bouton "Régénérer la réponse" | Boutons localises, regex |
-| Éditer | Modifier un message envoyé | Workflow multi-étapes |
+## Installation — tous niveaux
 
-## Couche pédagogique (notebook)
+Prévoyez trois heures. Le carnet Python propose des exercices de comparaison, de classement et de reconnaissance des libellés de régénération. La sortie publiée s'appuie sur le fichier TypeScript, les dépendances Node étant absentes. Après [installation](../01-decouverte/README.md), utilisez `npx playwright test 03-chat-streaming --list` depuis le dossier de la série.
 
-Le notebook [`03-Chat-Streaming-QA-OWUI.ipynb`](03-Chat-Streaming-QA-OWUI.ipynb) est la troisième étape de la mission (voir le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb)). C'est le cœur métier de la série : le chat avec un modèle d'IA générative. Il traite les difficultés propres au test d'un chat IA : le non-déterminisme des réponses (assertions souples), l'éditeur TipTap (saisie au clavier avec `keyboard.type()`, et non `fill()`) et le streaming (attendre une réponse stable par polling). Il lit `03-chat-streaming.spec.ts`, en dresse l'inventaire (`npx playwright test --list`, sans exécution) et propose des exercices en Python : assertion souple, relation test/concept, regex du bouton « Régénérer » multilingue. Ses cellules tournent sans navigateur, sans instance Open WebUI et sans appel à un modèle : leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 (les appels de sous-processus y précisent l'encodage des sorties, pour rester lisibles d'une machine à l'autre). Sa note de reproductibilité rappelle que la suite a été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
+`npm run test:module3` envoie de vrais messages aux modèles configurés sur l'instance de test. Vérifiez les [options du projet](../.env.example). L'absence de modèle local ou de modèle doté d'un rôle peut laisser des scénarios de côté.
 
-## Commandes
+## Pour aller plus loin — Recherche
 
-```bash
-npm run test:module3
-npx playwright test --grep "03" --headed
-```
+Le rapport simulé contient un cas instable qui réussit après une nouvelle tentative. Sur un exemple contrôlé, relevez le premier texte visible, la première modification ultérieure et la fin annoncée par l'interface. Quel relevé permet de départager une réponse lente et une réponse tronquée ?
 
-## Points cles a retenir
+## Ressources — tous niveaux
 
-- TipTap = `keyboard.type()`, JAMAIS `fill()` pour le chat input
-- Les réponses LLM sont non-deterministes → assertions souples
-- `test.skip()` est votre ami pour gérer les services down
-- Le polling (`waitForFunction()`) est préférable a `waitForTimeout()`
+[Parcours](../00-Parcours-QA-OWUI.ipynb) · [Diagnostic des attentes](../TRIAGE-INFRA-VS-TEST.md) · [Changements en v0.11](../WHATS-NEW-v0.11.md)
