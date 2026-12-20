@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 07 à 10 restent à construire.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 08 à 10 restent à construire.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -40,6 +40,8 @@ Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets di
 [Échelles-05 — Nombres sans dimension](Echelles-05-Nombres-Sans-Dimension-Python.ipynb) prend le rapport de deux effets de même nature — nombre de Mach, nombre de Reynolds, constante de structure fine — et le contrôle par deux voies : l'algèbre des dimensions, qui doit refuser un rapport mal construit, et le changement d'unités, qui doit signaler une grandeur dimensionnée. Il distingue trois natures de nombre sans dimension — une constante publiée, un nombre qui dépend des conditions, un nombre qui dépend d'un choix — et dit ce que prouve, et ne prouve pas, l'accord de deux calculs. Il comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
 [Échelles-06 — Analyse dimensionnelle](Echelles-06-Analyse-Dimensionnelle-Python.ipynb) construit une matrice d'exposants pour retrouver une échelle de temps et des groupes sans dimension. Un changement d'unités et deux lois jouets de traînée distinguent l'homogénéité d'une prédiction physique : les dimensions ne fixent ni le facteur numérique ni la fonction du nombre de Reynolds. Le carnet comporte trois exercices non résolus ; ses sorties correspondent à une exécution réelle.
+
+[Échelles-07 — Lois d'échelle et exposants](Echelles-07-Lois-Echelle-Exposants-Python.ipynb) compare une puissance globale à deux ajustements de régime sur des données synthétiques réservées. Les résidus et un contrôle par différences finies distinguent l'exposant ajusté de la pente locale de la loi jouet. Le carnet comporte trois exercices non résolus ; il utilise NumPy et Matplotlib.
 
 ## Approfondissements
 
