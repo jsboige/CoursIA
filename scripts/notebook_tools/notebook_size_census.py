@@ -23,7 +23,7 @@ EXCLUSION_RULES = (
     "Notebook twins ending -CSharp, -Rust, or _en",
     "QuantConnect/{projects,research,ML-Training-Pipeline,kelly_lean}",
     "QuantConnect/partner-course-quant-trading (vendored course tree)",
-    "Template directories and canonical Template/Notebook-Template/Workbook-Template names with optional Python/CSharp/Rust suffixes, gateway, _probes, archives, and _output.ipynb",
+    "Template directories and canonical Template/Notebook-Template/Workbook-Template names, bare or series-prefixed (Series-NN-), with optional Python/CSharp/Rust suffixes, gateway, _probes, archives, and _output.ipynb",
     "All other repository paths are excluded unless listed by --include-path.",
     "Behemoth, large, and small criteria are independent and may overlap.",
     "A notebook belongs to at most one primary class, by priority behemoth > large > small.",
@@ -43,7 +43,13 @@ def included(path: str, root: str, extra_paths: tuple[str, ...]) -> bool:
         if normalized.endswith("_output.ipynb"):
             return False
         stem = PurePosixPath(normalized).stem
-        if re.fullmatch(r"(?:Template|Notebook-Template|Workbook-Template)(?:-(?:Python|CSharp|Rust))?",
+        # Canon #31806 : les gabarits portes par une serie portent son nom
+        # (`SemanticKernel-90-Notebook-Template-Python`). Le prefixe optionnel
+        # est borne a `Serie-NN[a]?-` : un titre de cours finissant par le mot
+        # Template (ex. `How-To-Use-A-Template`, test L92) reste INCLUS.
+        if re.fullmatch(r"(?:[A-Za-z][A-Za-z0-9]*-\d{1,3}[a-z]?-)?"
+                        r"(?:Template|Notebook-Template|Workbook-Template)"
+                        r"(?:-(?:Python|CSharp|Rust))?",
                         stem, flags=re.IGNORECASE):
             return False
         if (len(parts) > 2 and tuple(part.lower() for part in parts[:2])

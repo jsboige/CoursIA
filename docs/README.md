@@ -69,6 +69,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/audit-reassessment-findings.md](reference/audit-reassessment-findings.md) | Items d'audit automatisé déjà reclassés (protocole reassessment) — reclassé pérenne (tranche 2/2 #14623) |
 | [reference/student-pr-template.md](reference/student-pr-template.md) | Template PR étudiante |
 | [reference/readme-series-gabarit.md](reference/readme-series-gabarit.md) | Gabarit de référence des READMEs de séries (#2651) |
+| [reference/contrat-readme-projet.md](reference/contrat-readme-projet.md) | Contrat de forme des README de projet QuantConnect (issue #3973) : périmètre étroit `projects/<dossier>` et `examples/<dossier>`, règles P1 (marqueurs de section FR/EN) et P2 (couverture des carnets du dossier), commandes de mesure ; organe `scripts/notebook_tools/check_readme_project_form.py`, prédicat partagé `readme_project_scope.py` |
 | [reference/finition-de-serie.md](reference/finition-de-serie.md) | Critères de sortie du régime de finition de série (#19297) |
 | [reference/iit-ict-transition.md](reference/iit-ict-transition.md) | Transition IIT → ICT — état narratif et architectural de la série ICT-Series (#4588, plan de partition #5081), tenue à jour au fil des livraisons ; reclassée pérenne depuis `suivis/` (tranche 2 #19283) |
 | [reference/ict-mcp-frontier-criterion.md](reference/ict-mcp-frontier-criterion.md) | Critère de frontière utilitaire-de-série / exposition MCP (#19379) — deux barreaux, conditions tranchées par contre-exemples mesurés, contrôles vivants sur les serveurs du dépôt |
@@ -158,6 +159,8 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/cited-paths-scanner.md](reference/cited-paths-scanner.md) | Scanner des **jetons de chemin cités** hors lien markdown (tranche T3 de #26793) : cellules de carnet, commentaires, prose — l'ancrage (chemin explicite vs échelle des ancêtres), les six familles d'exclusion nommées, le reliquat mesuré (451 jetons) que T4 traitera en lots, la baseline et le contrôle positif qui mord ; organe : `scripts/ci/check_cited_paths.py` |
 | [reference/pr_gate_wait_decision.md](reference/pr_gate_wait_decision.md) | Porte de fusion — la couche de décision de l'attente (`wait_and_decide` de `scripts/pr_gate.py`, tranche T7 de #26364) : le module pur `scripts/ci/pr_gate_wait.py`, ses verdicts épinglés sur fixtures enregistrées, et ce que l'organe garde (réseau, horloge, journal, codes de sortie) |
 
+| [reference/openai-math-formalisations-catalogue.md](reference/openai-math-formalisations-catalogue.md) | Catalogue des configurations de formalisation d'openai/math (grain 3 de #32105, issue #32477) : 458 configurations, `challenge_module` et `solution_module` de chacune, part citée par `status.main_results`, et méthode rejouable |
+| [reference/ci-main-jamais-mesure-sous-fusions-rapprochees.md](reference/ci-main-jamais-mesure-sous-fusions-rapprochees.md) | Le trou « `main` jamais mesuré sous fusions rapprochées » (slice de #22937) — mesure par `scripts/ci/main_red_sentinel.py` (18/12 : 8,3 % des commits de `main` avec un verdict, 84,7 % de runs annulés, **zéro job** sur un run annulé contre 5 sur un run vert), mécanisme (groupe de concurrence + file saturée : 396 runs en file pour 33 runners), garde proposée en trois options (run périodique à groupe distinct — recommandé —, concurrence par groupe, absence assumée) et collision de claim qui empêche d'appliquer le diff ici |
 | [reference/prune_worktree_decision.md](reference/prune_worktree_decision.md) | Carte des décisions de la purge des worktrees (tranche T7 de #26364) : les dix phases de `main()` et ce que chacune rend, les décisions extraites dans `scripts/ci/prune_worktree_decision.py` (ordre de traitement, borne `--max-removals`, motifs de refus, frontière refus/panne, compte des événements, forme du rapport), et ce qui n'a pas bougé -- le contrat de la CLI de `scripts/ci/prune_merged_worktrees.py` est inchangé |
 ## GenAI (docs/genai/)
 
@@ -179,6 +182,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/audio-fading-remediation.md](genai/audio-fading-remediation.md) | Remédiation FADING audio et verdicts SOTA associés (#11719) — référence opérationnelle ; le détecteur vit dans les scripts, ce document porte le raisonnement |
 | [genai/audio-onset-chunk-detection.md](genai/audio-onset-chunk-detection.md) | Détection onset/mid/end/spread des spans d'omission audio (classifier déterministe CPU, #19739) — convention de hiérarchie et tests verts |
 | [genai/audio-attack-guard.md](genai/audio-attack-guard.md) | Garde d'attaque par chunk — détection positionnelle de l'onset-drop et re-roll ciblé (#19739) — l'organe, son plan de re-roll et leur mesure sur corpus réel |
+| [genai/securite-double-usage-inventaire.md](genai/securite-double-usage-inventaire.md) | Sécurité en double usage — inventaire des techniques offensives et de leurs sources publiques archivées, carnet par carnet, avec verdicts ; organe `check_double_use_biochem.py` et son rappel indépendant (tranche T7 de #26945, critère de #21703) |
 | [genai/audio-bakeoff-bank.md](genai/audio-bakeoff-bank.md) | Format de banc bakeoff audio (schema v1 : `bank_schema_v1.json`, `bake_append.py`, `bake_report.py`, `test_bake_bank.py`) — référence pour les comparaisons inter-modèles ASR/TTS/prosodie (#19695) |
 | [genai/audio-kernel-census.md](genai/audio-kernel-census.md) | Census du kernel d'exécution de la série GenAI/Audio — 52 carnets mesurés, 5 hors 3.13.x, 1 poche restante (ACE-Step) et la barrière de pins `ace_step 0.2.0` documentée (#23930) |
 | [genai/decision-models.md](genai/decision-models.md) | Modèles de décision — relevé et shortlist |
@@ -196,6 +200,7 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/pt16-sleep-poids-protocole.md](genai/pt16-sleep-poids-protocole.md) | Pré-enregistrement PT-16 volet A — consolidation des poids à l'échelle jouet : onze bras, six gabarits, portes G0/G1/G2, huit hypothèses, protocole scellé avant l'instrument (#27376) |
 | [genai/pt16-sleep-poids-resultats.md](genai/pt16-sleep-poids-resultats.md) | Pilote volet A — calibrage de la graine 1000 : porte de pré-entraînement échouée, pilote non interprétable publié tel quel, diagnostic par quatre sondes et proposition de v1.3 (#27376) |
 | [genai/3d-enveloppe-vram-8go.md](genai/3d-enveloppe-vram-8go.md) | Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go — pic VRAM et débit mesurés |
+| [genai/securite-double-usage-questions-nuisibles.md](genai/securite-double-usage-questions-nuisibles.md) | Inventaire dédié des emplacements de questions nuisibles hors périmètre nommé (écart 6 de #26945) : chemins, structure, rôle pédagogique et précautions de publication, sans recopier aucune question — issue #32152 |
 
 ## QuantConnect (docs/qc/)
 
@@ -349,6 +354,7 @@ Guides pédagogiques et parcours d'apprentissage.
 | [curriculum/decideur.md](curriculum/decideur.md) | Le décideur face à un système d'IA — parcours en 16 étapes et 4 actes, du prix de l'information au coût de l'erreur, à la représentation et à la responsabilité du déploiement (pli P1 de l'EPIC #28136) |
 | [curriculum/qualification/README.md](curriculum/qualification/README.md) | Qualification des carnets — échelle de difficulté et dimension recherche, séries pilotes qualifiées valeur par valeur (#24996) |
 | [curriculum/manifeste-dependances.md](curriculum/manifeste-dependances.md) | Manifeste des dépendances du cursus par famille de noyau — verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé (généré par `scripts/notebook_tools/dependency_manifest.py`, #27544) |
+| [curriculum/metriques-pre-enregistrees.md](curriculum/metriques-pre-enregistrees.md) | Métriques pré-enregistrées — compréhension des apprenants : définitions (rendu d'exercice, décrochage, avant/après), seuil d'effectif, format du rapport agrégé et contraintes mécaniques mesurées ; écrit avant la première cohorte mesurée (fille 2 de l'EPIC #31411, v1.0 datée du 17/12/2026) |
 
 ## Métadonnées notebooks (docs/notebook-metadata/)
 
@@ -575,15 +581,6 @@ Lane des comptes rendus et audits **datés** : un transient y naît, s'y conserv
 | Fichier | Description |
 |---------|-------------|
 | [transients/README.md](transients/README.md) | Convention de la lane : nom daté `<YYYY-MM-DD>-<slug>.md`, en-tête gelé `> RAPPORT — <date> — <périmètre> — figé`, règle « née ici, sort par distillation », **critère de sortie de `docs/archive/`** (trois voies + interdiction d'entrée des rapports datés neufs, organe `--base`), périmètre et hors-périmètre. Lane **vide à dessein** à l'ouverture : la re-vérification des fichiers listés par #14623 a mesuré que la majorité n'est pas transiente |
-| [transients/2026-12-07-18220-couverture-independante.md](transients/2026-12-07-18220-couverture-independante.md) | Comparaison bornée des catalogues externes avec des preuves de couverture CoursIA relues; segmentation confirmée comme pli dans 04-Vision seulement; inventaires de profondeur variable, aucune absence globale déclarée (#18220) |
-| [transients/2026-12-07-18220-zero-to-ai.md](transients/2026-12-07-18220-zero-to-ai.md) | Inventaire du dépôt `zero-to-ai` : progression, modules, exercices et écarts de structure; contenus individuels non tous lus |
-| [transients/2026-12-07-18220-ai-agent-guidebook.md](transients/2026-12-07-18220-ai-agent-guidebook.md) | Inventaire des contenus Markdown du `ai-agent-guidebook` : titres et sections; artefacts non-Markdown hors périmètre |
-| [transients/2026-12-07-18220-generative-ai.md](transients/2026-12-07-18220-generative-ai.md) | Inventaire `Generative-AI-` : README, carnets et roadmaps; livres, médias et liens externes non lus |
-| [transients/2026-12-07-18220-ml-ai-engineering-cookbook.md](transients/2026-12-07-18220-ml-ai-engineering-cookbook.md) | Inventaire des carnets du ML & AI Engineering Cookbook; lecture détaillée des modules avancés, modules introductifs décrits depuis leurs guides |
-| [transients/2026-12-07-18220-100-days-ai-engineer.md](transients/2026-12-07-18220-100-days-ai-engineer.md) | Analyse du parcours 100 Days of AI Engineer, ses checklists, projets et divergences documentaires; contenus non tous lus intégralement |
-| [transients/2026-12-07-18220-robot-learning-from-scratch.md](transients/2026-12-07-18220-robot-learning-from-scratch.md) | Inventaire Robot Learning from Scratch : programme, exercices et livrables détaillés sur les fichiers inspectés; branche `solutions` et leçons non toutes ouvertes |
-| [transients/2026-12-07-18220-self-improving-agent-notebook.md](transients/2026-12-07-18220-self-improving-agent-notebook.md) | Analyse cellule par cellule des notebooks anglais Self-Improving Agent; carnets chinois, notes de lecture et application web hors périmètre |
-| [transients/2026-12-07-18220-start-ai-engineering.md](transients/2026-12-07-18220-start-ai-engineering.md) | Inventaire du README Start AI Engineering épinglé à une révision vérifiée; liens externes et autres fichiers du dépôt non audités |
 
 ## Archive (docs/archive/)
 

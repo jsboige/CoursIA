@@ -1697,16 +1697,23 @@ def test_paths_glob_match(capsys):
     assert rc == 2
 
 
-def test_paths_basename_match(capsys):
-    # Caller-supplied pattern `Reidemeister.lean` should match the basename
-    # of any PR file, regardless of its directory. The fnmatch helper
-    # checks both full path AND basename (same as `gh pr view --files`
-    # filtering by filename).
+def test_paths_literal_is_root_anchored(capsys):
+    # #32290 -- a LITERAL pattern designates the ROOT file of that name:
+    # `Reidemeister.lean` is the root file, NOT every file carrying that
+    # basename (the old basename fallback caught nested READMEs and blocked
+    # a legitimate root claim). The universal basename form is explicit:
+    # `*Reidemeister.lean`.
     prs = [
         _pr(8003, ["knot_lean/Knots/Reidemeister.lean"]),
     ]
     rc = clc._run_check_paths(
         paths=["Reidemeister.lean"],
+        my_lane="myia-po-2024:CoursIA-2",
+        prs=prs,
+    )
+    assert rc == 0
+    rc = clc._run_check_paths(
+        paths=["*Reidemeister.lean"],
         my_lane="myia-po-2024:CoursIA-2",
         prs=prs,
     )
@@ -6501,7 +6508,7 @@ def test_parse_claimed_amend_open_with_single_line_paths_clause():
     ev = clc.parse_claim_event(comment(
         "[CLAIMED-AMEND] lane myia-po-2027:CoursIA-2 -- paths: "
         "MyIA.AI.Notebooks/ML/learning_theory_lean/**, "
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-1b-*.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-1b-*.ipynb",
         "2026-08-25T23:28:41Z",
     ))
     assert ev is not None

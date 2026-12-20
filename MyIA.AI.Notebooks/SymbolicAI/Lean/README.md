@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 213
-breakdown: Lean=213
-maturity: BETA=198, DRAFT=9, ALPHA=6
+pedagogical_count: 226
+breakdown: Lean=226
+maturity: BETA=211, DRAFT=9, ALPHA=6
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)
@@ -108,7 +108,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 11c | [Lean-11c-Escalier-Algebre-Lineaire](Lean-11c-Escalier-Algebre-Lineaire.ipynb) | Capstone escalier vers la sous-série [LINEAR](../../SciencesCalcul/Mathematiques/AlgebreLineaire/README.md) : le socle d'algèbre linéaire d'Axler interrogé en kernel natif (dépendance 2.19, Grassmann 2.43, théorème du rang 3.21), empreinte `#print axioms` honnête — théorèmes du texte vs 4 sorry-cibles de la baseline CI du lac `linear_lean` | 25 min |
 | 12 | [Lean-12-Sensitivity-Theorem](Lean-12-Sensitivity-Theorem.ipynb) | théorème de sensibilité (Huang 2019), hypercube, signing matrix, port Lean 4 | 60 min |
 | 12b | [Lean-12b-Lean-Sensitivity-Theorem](Lean-12b-Lean-Sensitivity-Theorem.ipynb) | Companion **natif** (kernel Lean) : preuve formelle 0-sorry de Huang dans le lake `sensitivity_lean`, `#check` + `#print axioms` rendus in-kernel (UNLOCK c.127, jonction Mathlib #2611) | 45 min |
-| 12c | [Lean-12c-Tensor-Product-Representations-Lean](Lean-12c-Tensor-Product-Representations-Lean.ipynb) | Companion **natif** (kernel Lean) : l'algèbre TPR du lake `sensitivity_lean` exécutée in-kernel — quatre théorèmes de `Sensitivity.TPR` (unbinding exact `tprUnbind_bind`, chirurgie de constituant `tprSurgery`, lecture par le décodeur `tprSurgery_readout`, stabilité sous approximation `tprUnbind_approx`), `#print axioms` sans `sorryAx`, frontière épistémique prouvé/hypothèse, jumeau empirique [SL-13 — DISCOVER/TPR](../SymbolicLearning/SL-13-Discover-TPR-Python.ipynb) et 3 exercices (certificats entiers) | 35 min |
+| 12c | [Lean-12c-Tensor-Product-Representations-Lean](Lean-12c-Tensor-Product-Representations-Lean.ipynb) | Companion **natif** (kernel Lean) : l'algèbre TPR du lake `sensitivity_lean` exécutée in-kernel — quatre théorèmes de `Sensitivity.TPR` (unbinding exact `tprUnbind_bind`, chirurgie de constituant `tprSurgery`, lecture par le décodeur `tprSurgery_readout`, stabilité sous approximation `tprUnbind_approx`), `#print axioms` sans `sorryAx`, frontière épistémique prouvé/hypothèse, jumeau empirique [SL-13 — DISCOVER/TPR](../../ML/ApprentissageSymbolique/SL-13-Discover-TPR-Python.ipynb) et 3 exercices (certificats entiers) | 35 min |
 
 ### Partie 3 : théorèmes phares (ports complets)
 
@@ -214,6 +214,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 44 | [Lean-44-Trace-Frobenius-1728-Lean](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | **Premier consommateur d'un module du lake [`mathlib_examples/`](mathlib_examples/README.md)** — `import MathLibExamples.CartierMillerTrace` : la trace de Frobenius de `y² = x³ + x`, construite sur `WeierstrassCurve.Affine.Point` de Mathlib (point à l'infini compris), `Δ = -64` établi puis audité sans `sorryAx`, comptage par le noyau (79 points affines, 80 avec l'infini, `a_97 = 18`), identité `a_p = -∑ x, χ (x³ + x)` évaluée (`-18`) et cas supersingulier `p ≡ 3 (mod 4)` illustré avec témoin négatif `p = 13` (`-6`), exemple `p = 97` du manuscrit tranché sur le jumeau calculable `oracle97` (`a_24 ≡ 79`, `C(48,24) ≡ 18`), et frontière nommée (multiplication complexe absente de Mathlib) — kernel `lean4-wsl`, exécuté sans erreur, 2 exercices | 45 min |
 | 45 | [Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python](Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | La spécification exécutable d'un sous-ensemble de Python et sa copie **générée** : `PySem.Stmt.exec` (interpréteur à carburant sur `skip`/`assign`/`seq`/`ite`/`loop`) et `PLV.Stmt.exec`, copie obtenue par substitution de nom, **égales par preuve** — `PLV_eq_PySem` par induction sur le carburant (`rfl` refusé, `Type mismatch`), un témoin `by decide` certifiant la divergence d'une optimisation fautive (`PLVBad`, condition du `ite` ignorée) que le noyau refuse de certifier (`Not a definitional equality`), et un test différentiel contre CPython (24 programmes, 0 écart) qui **borne** l'hypothèse A-Py — périmètre écrit noir sur blanc (pas de fonctions, pas de flottants, `Nat` saturant, `while` borné par le carburant) ; kernel `python3-lean`, exécuté sans erreur, 3 exercices | 30 min |
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | La conjecture de Vaught (1961) et ses deux formulations — ensemble parfait contre cardinal, distinguées avant tout résultat : le contre-exemple de la chaîne AFK (`L_{ω₁,ω}`) et son transfert au premier ordre par la note Hexagon, la phrase du README de MatthewHT sur l'absence d'hypothèse sur le continu, le théorème de Morley (exactement ℵ₁ modèles pour tout contre-exemple) et son rôle, le statut de chaque maillon (préprint, dépôts Lean, note, page OLP qualifiée d'annuaire) et les limites déclarées par les dépôts (Comparator, licences) — kernel `python3`, exécuté sans erreur, 3 exercices | 45 min |
+| 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | Les ultrafiltres lus dans deux exposés archivés — le billet de T. Tao (2007) et la page de S. Sheydvasser (2026) — puis confrontés à l'API de Mathlib. Ce qui se **calcule** : les filtres d'un poset fini énumérés (12 sur les diviseurs de 60, dont 3 ultrafiltres, tous principaux), l'emboîtement des filtres `2^n Z` de la topologie 2-adique, la chaîne des extensions du filtre cofini sur des ensembles périodiques (ce que chaque filtre décide, ce qu'il laisse indécis), la suite alternée et ses `q`-limites, la dictature sur un électoral de trois votants ; ce qui se **lit** dans les sources : les quatre lois de la p-limite et l'invariance par translation que Tao abandonne, le prolongement non constructif de tout filtre en un ultrafiltre et ce que ZF laisse ouvert, les noms réels de Mathlib (`Ultrafilter.exists_le`, `Ultrafilter.of`, `Filter.cofinite`, théorème de Łoś), la faisabilité d'un carnet compagnon et la cartographie du dépôt ; kernel `python3`, exécuté sans erreur, 3 exercices | 90 min |
 
 La sous-série **[Riemann 200](Riemann200/README.md)** (bicentenaire de Bernhard Riemann) s'ouvre par cette marche, sans escalier dédié pour l'instant : chaque texte fondateur y devient une **distillation calculée** — l'énoncé mesuré dans une sortie, démontrable en Lean quand Mathlib le permet, exerçable. Le versant preuves vit dans le lake compagnon [`riemann200_lean/`](Riemann200/riemann200_lean/) — le pôle en s = 1 et la divergence des inverses des premiers dans [`Memoire1859.lean`](Riemann200/riemann200_lean/Riemann200/Memoire1859.lean), la forme ε du liminf dans [`LiminfForme.lean`](Riemann200/riemann200_lean/Riemann200/LiminfForme.lean) — même maison que [`serre100_lean/`](Serre100/serre100_lean/). Le carnet capstone citant la sous-série depuis la racine reste à poser.
 
@@ -358,7 +359,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 28 | [Lean-28-Complex-Structure-S6](Lean-28-Complex-Structure-S6.ipynb) | 12 | 3 | **NOUVEAU** (kernel python3, reproduction du dépôt piné) |
 | LANG-06 | [06-operateurs-de-hecke-natif](Langlands/06-operateurs-de-hecke-natif.ipynb) | 19 | 6 | **NOUVEAU** (kernel `lean4-wsl`) |
 | GROTH-06 | [Grothendieck/GROTH-06-FormalGroups-Lean](Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | 11 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
-| 31 | [ANALYSE-14-Euler-Navier-Stokes-Python](Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | 3 | 3 | **NOUVEAU** (kernel `python3`, reproduction pinée et double noyau) |
+| 31 | [ANALYSE-14-Euler-Navier-Stokes-Python](Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | 4 | 3 | **NOUVEAU** (kernel `python3`, reproduction pinée et double noyau) |
 | 33 | [Lean-33-Distribution-Spaces](Lean-33-Distribution-Spaces.ipynb) | 8 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
 | 34 | [VERIF-06-Calculabilite-et-Limites-Lean-Python](VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | 12 | 0 | **NOUVEAU** (kernel `python3` + lake `formal_logic_lean`) |
 | 34b | [VERIF-07-FairBot-Loeb-Lean-Python](VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | 14 | 3 | **NOUVEAU** (kernel `python3`) |
@@ -372,6 +373,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 44 | [Lean-44-Trace-Frobenius-1728-Lean](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | 8 | 2 | **NOUVEAU** (kernel `lean4-wsl`, premier consommateur du lake `mathlib_examples`) |
 | 45 | [Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python](Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
+| 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 
@@ -601,6 +603,7 @@ Lean/
 ├── Lean-44-Trace-Frobenius-1728-Lean.ipynb # Lean4 (WSL) kernel - premier consommateur du lake mathlib_examples : trace de Frobenius de y² = x³ + x sur WeierstrassCurve.Affine.Point, identité ∑ x χ(x³ + x) et cas supersingulier, exemple p = 97 du manuscrit tranché (oracle97)
 ├── Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb # Python+Lean kernel - spécification exécutable d'un sous-ensemble de Python, copie générée PLV égale à PySem par preuve, refus du noyau sur optimisation fautive, test différentiel contre CPython
 ├── Lean-46-Conjecture-De-Vaught-Python.ipynb # Python kernel - conjecture de Vaught : ensemble parfait contre cardinal, contre-exemple AFK (L_{ω₁,ω}) et transfert au premier ordre (Hexagon), théorème de Morley, statut de chaque maillon
+├── Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb # Python kernel - ultrafiltres : filtres d'un poset fini énumérés, topologie 2-adique, chaîne des extensions du filtre cofini, p-limite de Tao (2007) et dictature du vote, boîte noire et limites de ZF (Sheydvasser 2026), API Mathlib lue, faisabilité d'un carnet compagnon
 ├── _run_lean_snippet.sh            # Helper WSL : run Lean snippet avec cache Mathlib
 ├── lean_runner.py                  # Module Python multi-backend
 ├── README.md

@@ -6,7 +6,7 @@ sorties verbatim d'un run gauntlet contre un validator **REEL du depot**
 (= pas un mini-validator dedie, conformement au REPAIR po-2025 #15073
 item 1), en guise de preuve NO_FAULT + HELD + ESCAPED.
 
-Validator cible : ``scripts/check_subprocess_encoding.py`` (gate #12811,
+Validator cible : ``scripts/ci/check_subprocess_encoding.py`` (gate #12811,
 mitigation cp1252 / UnicodeDecodeError des subprocess cp1252).
 
 Cibles :
@@ -38,7 +38,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 RUNNER = REPO_ROOT / "scripts" / "ci" / "guard_gauntlet.py"
-VALIDATOR = REPO_ROOT / "scripts" / "check_subprocess_encoding.py"
+VALIDATOR = REPO_ROOT / "scripts" / "ci" / "check_subprocess_encoding.py"
 
 
 def _run(target: Path, fault: str, replace_content: str) -> dict:
@@ -152,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     out = {
         "issue": "#15067",
         "validator": str(VALIDATOR.relative_to(REPO_ROOT)),
-        "validator_strategy": "scripts/check_subprocess_encoding.py -- refuse subprocess.run(..., text=True) sans encoding=",
+        "validator_strategy": "scripts/ci/check_subprocess_encoding.py -- refuse subprocess.run(..., text=True) sans encoding=",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "results": [
             {"label": label, **result} for label, result in results
