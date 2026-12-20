@@ -2,7 +2,9 @@
 import asyncio
 import importlib.util
 import json
+import sys
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 
 RACINE = Path(__file__).resolve().parents[3]
@@ -21,7 +23,21 @@ analyse = charger("sc2b_analyse_agentique", DOSSIER / "sc2b_analyse.py")
 experience = charger("sc2b_experience_agentique", DOSSIER / "sc2b_experience.py")
 
 
+def stub_config_providers(monkeypatch):
+    """Isolate this test from other suites' top-level ``config`` modules."""
+    providers = ModuleType("config.providers")
+    providers.ProviderType = SimpleNamespace(VLLM="vllm")
+    providers.ProviderConfig = lambda **kwargs: SimpleNamespace(**kwargs)
+
+    config = ModuleType("config")
+    config.__path__ = []
+    config.providers = providers
+    monkeypatch.setitem(sys.modules, "config", config)
+    monkeypatch.setitem(sys.modules, "config.providers", providers)
+
+
 def test_facade_route_l_alias_servi_par_le_moteur_qwen4(monkeypatch):
+    stub_config_providers(monkeypatch)
     monkeypatch.setenv("CLAUDISH_BASE_URL", "https://models.example.invalid/v1")
     monkeypatch.setenv("CLAUDISH_PROXY_KEY", "test-key-not-a-secret")
 
@@ -33,6 +49,7 @@ def test_facade_route_l_alias_servi_par_le_moteur_qwen4(monkeypatch):
 
 
 def test_facade_refuse_configuration_incomplete(monkeypatch):
+    stub_config_providers(monkeypatch)
     monkeypatch.setenv("CLAUDISH_BASE_URL", "https://models.example.invalid/v1")
     monkeypatch.delenv("CLAUDISH_PROXY_KEY", raising=False)
 
