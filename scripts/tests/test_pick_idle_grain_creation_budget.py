@@ -42,7 +42,7 @@ import creation_budget as cb  # noqa: E402
 CATALOG_PATHS = [
     "MyIA.AI.Notebooks/NLP/01-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/02-Ngrammes-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-mobius-inversion.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/28-mobius-inversion.ipynb",
 ]
 
 

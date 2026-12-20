@@ -22347,7 +22347,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [
@@ -26218,7 +26218,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -26796,7 +26796,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -26906,7 +26906,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -27017,7 +27017,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
@@ -27536,7 +27536,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
@@ -27778,7 +27778,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests",
         "MyIA.AI.Notebooks/cross-series/matching-cv"

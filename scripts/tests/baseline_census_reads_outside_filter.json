@@ -688,7 +688,7 @@
     },
     {
       "test": "scripts/tests/test_axiom_matrix_wiring.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
@@ -963,7 +963,7 @@
     },
     {
       "test": "scripts/tests/test_chemins_series_perimes.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/04-lemme-yoneda-categories-finies.ipynb",
       "resolution": "racine"
     },
     {

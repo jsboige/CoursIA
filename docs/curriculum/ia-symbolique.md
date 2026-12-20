@@ -283,39 +283,39 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 173 | [L'espace tangent par les courbes — les vecteurs que le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/15-espace-tangent-par-les-courbes.ipynb) | BETA | Non |
 | 174 | [Ce que Lean énonce vraiment — l'entretien Buzzard et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb) | BETA | Non |
 | 175 | [L'autre hypothèse de Riemann — celle qui est un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/17-l-autre-hypothese-de-riemann.ipynb) | BETA | Non |
-| 176 | [Corps finis et la borne de Hasse — distiller un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb) | BETA | Non |
-| 177 | [01b - Chevalley-Warning : quand le nombre de solutions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) | BETA | Non |
-| 178 | [2. Valeurs zêta multiples finies — l'anneau des adèles…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/02-valeurs-zeta-multiples-finies.ipynb) | BETA | Non |
-| 179 | [Cohomologie de Čech calculée — espaces topologiques…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/03-cohomologie-cech-espaces-finis.ipynb) | BETA | Non |
-| 180 | [Lemme de Yoneda calculé — catégories finies](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb) | BETA | Non |
-| 181 | [5. Tables de caractères — le squelette combinatoire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/05-table-de-caracteres.ipynb) | BETA | Non |
-| 182 | [Les bulles diaboliques de Minkowski — géométrie des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/06-bulles-minkowski.ipynb) | BETA | Non |
-| 183 | [Zéros de fonctions L, gaps et statistique GUE](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) | BETA | Non |
-| 184 | [Serre dans Mathlib — tour guidé des cinq monuments](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb) | BETA | Non |
-| 185 | [τ de Ramanujan — congruences, borne de Deligne, et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb) | BETA | Non |
-| 186 | [10 — Empilements de sphères : la borne linéaire de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb) | BETA | Non |
-| 187 | [11 — Corps quadratiques imaginaires, caractères de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) | BETA | Non |
-| 188 | [12 - Formes quadratiques binaires et nombre de classes](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/12-formes-quadratiques-binaires-nombre-classes.ipynb) | BETA | Non |
-| 189 | [13 - Loi de reciprocité quadratique II : symbole de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb) | BETA | Non |
-| 190 | [14 - Composition des formes quadratiques binaires et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb) | BETA | Non |
-| 191 | [15 - Théorème de Lagrange : tout entier est somme de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb) | BETA | Non |
-| 192 | [16 - Fonctions L de Dirichlet et théorème des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/16-fonctions-l-dirichlet-progression-premiers.ipynb) | BETA | Non |
-| 193 | [17 - Chebotarev : le Frobenius, ses cycles et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb) | BETA | Non |
-| 194 | [18 - Discriminant et ramification : le critère de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb) | BETA | Non |
-| 195 | [19 — Arbres et ping-pong : sous-groupes libres de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/19-arbres-ping-pong-sl2.ipynb) | BETA | Non |
-| 196 | [20 - Les théorèmes de Sylow, calculés : combien de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20-sylow-p-sous-groupes.ipynb) | BETA | Non |
-| 197 | [20b — Les groupes abéliens finis : forme canonique,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20b-groupes-abeliens-finis.ipynb) | BETA | Non |
-| 198 | [Cohomologie de groupe calculée — H¹, H² et extensions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20c-cohomologie-groupe-calculee.ipynb) | BETA | Non |
-| 199 | [Serre 100 — 21 · Les opérateurs de Hecke, calculés](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/21-operateurs-hecke-formes-modulaires.ipynb) | BETA | Non |
-| 200 | [22 - Vecteurs de Witt : l'arithmétique qui relève…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/22-vecteurs-witt-frobenius.ipynb) | BETA | Non |
-| 201 | [23 - E8 et Viazovska : ce que la machine peut vérifier…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/23-e8-viazovska.ipynb) | BETA | Non |
-| 202 | [25 - Le groupe de Galois calculé : l'étau des types de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb) | BETA | Non |
-| 203 | [26 - Le théorème des trois carrés de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb) | BETA | Non |
-| 204 | [27 - Pell-Fermat : l'équation $x^2 - d\,y^2 = 1$, ses…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb) | BETA | Non |
-| 205 | [28 - Inversion de Möbius et fonction phi d'Euler](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) | BETA | Non |
-| 206 | [29 - Réciprocité quadratique et symbole de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb) | BETA | Non |
-| 207 | [Serre 100 — Carnet 30 : la fonction de partition p(n)…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb) | BETA | Non |
-| 208 | [31 — Le squelette de Soulé : de l'arbre de Farey à…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb) | BETA | Non |
+| 176 | [Corps finis et la borne de Hasse — distiller un…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/01-corps-finis-borne-hasse.ipynb) | BETA | Non |
+| 177 | [01b - Chevalley-Warning : quand le nombre de solutions…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) | BETA | Non |
+| 178 | [2. Valeurs zêta multiples finies — l'anneau des adèles…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/02-valeurs-zeta-multiples-finies.ipynb) | BETA | Non |
+| 179 | [Cohomologie de Čech calculée — espaces topologiques…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/03-cohomologie-cech-espaces-finis.ipynb) | BETA | Non |
+| 180 | [Lemme de Yoneda calculé — catégories finies](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/04-lemme-yoneda-categories-finies.ipynb) | BETA | Non |
+| 181 | [5. Tables de caractères — le squelette combinatoire…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/05-table-de-caracteres.ipynb) | BETA | Non |
+| 182 | [Les bulles diaboliques de Minkowski — géométrie des…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/06-bulles-minkowski.ipynb) | BETA | Non |
+| 183 | [Zéros de fonctions L, gaps et statistique GUE](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) | BETA | Non |
+| 184 | [Serre dans Mathlib — tour guidé des cinq monuments](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/08-serre-dans-mathlib-Lean.ipynb) | BETA | Non |
+| 185 | [τ de Ramanujan — congruences, borne de Deligne, et la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) | BETA | Non |
+| 186 | [10 — Empilements de sphères : la borne linéaire de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb) | BETA | Non |
+| 187 | [11 — Corps quadratiques imaginaires, caractères de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) | BETA | Non |
+| 188 | [12 - Formes quadratiques binaires et nombre de classes](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/12-formes-quadratiques-binaires-nombre-classes.ipynb) | BETA | Non |
+| 189 | [13 - Loi de reciprocité quadratique II : symbole de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb) | BETA | Non |
+| 190 | [14 - Composition des formes quadratiques binaires et…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/14-formes-quadratiques-composition-gauss.ipynb) | BETA | Non |
+| 191 | [15 - Théorème de Lagrange : tout entier est somme de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/15-quatre-carres-lagrange.ipynb) | BETA | Non |
+| 192 | [16 - Fonctions L de Dirichlet et théorème des…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/16-fonctions-l-dirichlet-progression-premiers.ipynb) | BETA | Non |
+| 193 | [17 - Chebotarev : le Frobenius, ses cycles et la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/17-chebotarev-frobenius-types-cycles.ipynb) | BETA | Non |
+| 194 | [18 - Discriminant et ramification : le critère de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/18-discriminant-ramification-critere-dedekind.ipynb) | BETA | Non |
+| 195 | [19 — Arbres et ping-pong : sous-groupes libres de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/19-arbres-ping-pong-sl2.ipynb) | BETA | Non |
+| 196 | [20 - Les théorèmes de Sylow, calculés : combien de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20-sylow-p-sous-groupes.ipynb) | BETA | Non |
+| 197 | [20b — Les groupes abéliens finis : forme canonique,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20b-groupes-abeliens-finis.ipynb) | BETA | Non |
+| 198 | [Cohomologie de groupe calculée — H¹, H² et extensions…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20c-cohomologie-groupe-calculee.ipynb) | BETA | Non |
+| 199 | [Serre 100 — 21 · Les opérateurs de Hecke, calculés](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/21-operateurs-hecke-formes-modulaires.ipynb) | BETA | Non |
+| 200 | [22 - Vecteurs de Witt : l'arithmétique qui relève…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/22-vecteurs-witt-frobenius.ipynb) | BETA | Non |
+| 201 | [23 - E8 et Viazovska : ce que la machine peut vérifier…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/23-e8-viazovska.ipynb) | BETA | Non |
+| 202 | [25 - Le groupe de Galois calculé : l'étau des types de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/25-groupe-galois-calcule.ipynb) | BETA | Non |
+| 203 | [26 - Le théorème des trois carrés de Legendre](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/26-trois-carres-legendre.ipynb) | BETA | Non |
+| 204 | [27 - Pell-Fermat : l'équation $x^2 - d\,y^2 = 1$, ses…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/27-pell-fermat.ipynb) | BETA | Non |
+| 205 | [28 - Inversion de Möbius et fonction phi d'Euler](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/28-inversion-mobius-phi-euler.ipynb) | BETA | Non |
+| 206 | [29 - Réciprocité quadratique et symbole de Legendre](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/29-reciprocite-quadratique-legendre.ipynb) | BETA | Non |
+| 207 | [Serre 100 — Carnet 30 : la fonction de partition p(n)…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb) | BETA | Non |
+| 208 | [31 — Le squelette de Soulé : de l'arbre de Farey à…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/31-squelette-soule-sl3.ipynb) | BETA | Non |
 | 209 | [VERIF-01 : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
 | 210 | [VERIF-01b : Vero — un banc où l'agent écrit le code et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) | BETA | Non |
 | 211 | [VERIF-01c : VeriSoftBench — ce que le noyau accepte, ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb) | BETA | Non |
