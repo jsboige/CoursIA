@@ -523,11 +523,53 @@ REGISTRE: tuple[Entree, ...] = (
                             # l'identite comme voie qui tient apres le squash
                             # : c'est le CODE de l'instrument qui sera pose
                             # sur `main`, pas le sha de sa branche.
+                            #
+                            # Quinzieme rebasage (2026-12-20, PR #33210, lane
+                            # myia-ai-01:CoursIA-2) : l'instrument change de
+                            # code pour la HUITIEME fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la PR ajoute a l'instrument : la LECTURE
+                            # du kernelspec par `git grep` se consomme FLUIDE
+                            # (ligne par ligne) au lieu de capturer la sortie
+                            # d'un bloc. La sortie brute fait 262 Mio (1 451
+                            # 235 lignes) sur `origin/main` (mesure du
+                            # 2026-12-20) et le pic du processus montait a
+                            # 2 373,40 Mio -- au-dela du cgroup de 4 Gio du
+                            # runner, qui tuait le job en SIGKILL (#33210).
+                            # Cela porte sur l'ACCES aux contenus, pas sur
+                            # leur lecture ni sur la classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main`, la meme commande, `--base
+                            # origin/main --json`), l'instrument d'AVANT et
+                            # celui d'APRES rendent le MEME inventaire --
+                            # 2 731 entrees -- et les 2 731 entrees sont
+                            # identiques octet pour octet (empreinte SHA-256
+                            # de la liste des entrees : fd8629a78349e639 dans
+                            # les DEUX sorties) ; le SEUL bloc qui differe est
+                            # `instrument` (chemin, blob, commit, identite),
+                            # qui nomme precisement l'instrument employe. Le
+                            # reste du JSON -- `baseline`, `denominator`,
+                            # `ref`, `by_classification`, `entries` -- est
+                            # identique cle par cle. La valeur de reference est
+                            # donc CONSERVEE (0.0, point du 2026-12-08) :
+                            # l'ecart 0 -> 4 vient de l'ARBRE (des carnets ont
+                            # ete ajoutes ou renommes sur `main` depuis le
+                            # 08/12), pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage. Le PIC DE MEMOIRE,
+                            # lui, est mesure et change : 2 373,40 Mio ->
+                            # 43,49 Mio sur la meme commande.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@9c9d90172d0d529b53373a346b9d3ce57e47bd4b"),
-                            empreinte=("f0ca0e6f008ecfab9d5eb323fc82b6d3"
-                                       "f1443d88b8189cce8997b28932d6de30")),
+                                        "@f7eda461ffef523bbc6cb159d7bd0b2e25e43779"),
+                            empreinte=("7e1ca8adc16dd7dbe6236dfdc10b8481"
+                                       "b0c026325a39facd97be0584e02ebb08")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
