@@ -41,7 +41,7 @@ is proved below is proved in full (zero sorry).
 
 **Bridges to the notebooks**: the mechanics of choosing `D` and the proxy
 `log|Δ| / log rad(|Δ|)` live in `App-32` (python3 kernel); modular forms
-and Hecke operators in `SymbolicAI/Lean/Langlands/` (01, 02) and notebook 06 (formerly `Lean-29`).
+and Hecke operators in `SciencesCalcul/Mathematiques/Langlands/` (01, 02) and notebook 06 (formerly `Lean-29`).
 This module is their formal counterpart: same definitions, kernel-proved.
 -/
 
