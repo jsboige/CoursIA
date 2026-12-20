@@ -1,64 +1,47 @@
-# Module 02 - Navigation & Authentification
+# Playwright 02 — Quand la bonne adresse mène au mauvais diagnostic
 
-> **Format** : deux artefacts. Le fichier TypeScript `02-navigation-auth.spec.ts` (tests commentés) est le **moteur de test**, lancé avec `npm run test:module2`. Le notebook `02-Navigation-Auth-QA-OWUI.ipynb` (section ci-dessous) en est la **couche pédagogique**. Ouvrez le `.spec.ts` dans VS Code et lisez ses commentaires pédagogiques.
+[← 01 — Découverte](../01-decouverte/README.md) · [↑ Playwright et Open WebUI](../README.md) · [03 — Chat et réponses progressives →](../03-chat-streaming/README.md)
 
-## Objectifs pédagogiques
+Le lien « Réglages » apparaît. Le test le voit et réussit. Trois secondes plus tard, une redirection ramène le navigateur à l'accueil et le lien disparaît. Sur une machine un peu plus lente, le même test échoue. Lequel des deux résultats décrit les réglages que l'utilisateur peut ouvrir ?
 
-A la fin de ce module, vous serez capable de :
+Après les premiers sélecteurs, ce module invite à suivre une session d'une page à l'autre. On y apprend à séparer trois questions. Le navigateur a-t-il retrouvé la session ? Quel espace le compte peut-il ouvrir ? Quelle partie de cet espace le test vérifie-t-il vraiment ?
 
-- Comprendre le mecanisme d'authentification par storageState
-- Tester un formulaire de login complet (email + mot de passe)
-- Naviguer entre les differentes sections d'Open WebUI
-- Écrire un setup fixture réutilisable
-- Gérer les redirections et les états de chargement
+## Comment lire ce README — Découverte
 
-## Durée estimée
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Partez de la carte des routes dans le carnet. Pour suivre une redirection, ouvrez [les deux onglets Général](#deux-onglets-général). Pour analyser un échec, comparez le dernier écran à l'adresse demandée.
 
-**2 a 3 heures**
+## Parcours principal — Licence
 
-## Contenu du module
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 02 | [Navigation et authentification](02-Navigation-Auth-QA-OWUI.ipynb) | Distinguer une session restaurée, une route demandée et une fonction disponible à l'écran. | Après le module 01 | [Choisir un repère durable](#deux-onglets-général) |
 
-### Partie théorique
+La [préparation commune](../fixtures/auth.setup.ts) remplit le formulaire, attend la redirection et enregistre l'état du navigateur. Les [scénarios de navigation](02-navigation-auth.spec.ts) repartent de cet état. `storageState` permet notamment de retrouver les cookies et le stockage local. Les données de `sessionStorage` ne sont pas restaurées par ce mécanisme.
 
-**Authentification dans Playwright :**
-Le pattern standard est de s'authentifier UNE SEULE FOIS, puis de sauvegarder
-l'état du navigateur (cookies, localStorage, sessionStorage) dans un fichier JSON.
-Tous les tests suivants chargent cet état — pas besoin de se re-connecter.
+Le premier scénario attend le sélecteur de modèles et vérifie que la page de connexion n'est plus visible. Les suivants explorent l'administration, les bases de connaissances, les modèles personnalisés, les consignes, les fonctions et les canaux. Pour les bases de connaissances, l'assertion porte seulement sur la visibilité du corps de page. Une liste vide pourrait donc passer inaperçue.
 
-```
-1. auth.setup.ts  →  Login via formulaire  →  Sauvegarde .auth/owui.json
-2. *.spec.ts      →  Charge .auth/owui.json →  Deja connecte !
-```
+## Approfondissements — Licence avancée
 
-**Navigation dans Open WebUI :**
-```
-/               → Page de chat (nouvelle conversation)
-/c/{id}         → Conversation existante
-/admin          → Panneau d'administration (admin only)
-/admin/settings → Reglages (v0.11 : redirige vers /, les reglages
-                  vivent dans une fenetre a onglets — page distincte
-                  jusqu'a la v0.10)
-/workspace/*    → Knowledge bases, modeles, prompts, fonctions
-/channels       → Canaux de discussion
-```
+### Deux onglets Général
 
-### Partie pratique
+Depuis la [version 0.11](../WHATS-NEW-v0.11.md), l'adresse des réglages peut rediriger vers l'accueil et ouvrir une fenêtre à onglets. Le fichier de tests rapporte une observation précise. Le lien apparaît à 7,5 s et disparaît à 10,7 s. Le test actuel attend jusqu'à trente secondes que l'adresse change et tolère l'expiration de ce délai pour les anciennes versions. La condition décisive vient ensuite.
 
-| Test | Description | Concepts |
-|------|-------------|----------|
-| Login UI complet | Remplir le formulaire et vérifier la redirection | `fill()`, `waitForURL()` |
-| Session persistante | Vérifier que le storageState fonctionne | storageState, cookies |
-| Navigation admin | Acceder au panneau admin | `goto()`, assertions localisees |
-| Navigation workspace | Parcourir les sections workspace | Routes SvelteKit |
-| Page de settings | Acceder aux reglages | `getByRole('link')` |
+« Général » peut désigner les préférences personnelles ou les réglages d'administration. L'onglet « Authentification » distingue ces deux espaces. Essayez de justifier le choix de ce repère avant de lire son [sélecteur](../helpers/selectors.ts).
 
-## Couche pédagogique (notebook)
+## Installation — tous niveaux
 
-Le notebook [`02-Navigation-Auth-QA-OWUI.ipynb`](02-Navigation-Auth-QA-OWUI.ipynb) est la deuxième étape de la mission (voir le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb)). Il suit la prise en main de l'outillage du module 01 et précède le module 03. Il explique le pattern `storageState` (s'authentifier une seule fois, car l'endpoint de connexion limite le nombre d'appels), le contrôle d'accès par rôle et les routes SvelteKit d'Open WebUI — dont le changement v0.11 : `/admin/settings` redirige vers `/`, les réglages vivent désormais dans une fenêtre à onglets — ainsi que la différence entre un `429` (rate-limiting) et une régression réelle. Il lit `02-navigation-auth.spec.ts` et en dresse l'inventaire (`npx playwright test --list`, sans lancer les tests, et seulement si les dépendances Node sont installées) : la sortie d'inventaire committée, ré-exécutée sur le noyau Python 3.13 en novembre 2026, énumère les tests du spec et ses exercices embarqués. Ses exercices en Python (zone d'accès d'une route, relier un test à son concept, assertion d'URL) tournent sans navigateur. Sa note de reproductibilité rappelle que la suite a été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés pour ce module — la redirection `/admin/settings`, le payload de chat — sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
-
-## Commandes
+Prévoyez deux à trois heures. Le carnet Python lit les huit scénarios sur disque. La sortie enregistrée signale l'absence de `node_modules`. Pour obtenir aussi l'inventaire Playwright, suivez [l'installation du module 01](../01-decouverte/README.md), puis lancez cette commande depuis le dossier de la série.
 
 ```bash
-npm run test:module2
-npx playwright test --grep "02" --headed
+npx playwright test 02-navigation-authentification --list
 ```
+
+Sur une instance de cours, `npm run test:module2` suppose un compte de test ayant les droits nécessaires aux contrôles d'administration. Gardez `.auth/owui.json` privé. Si la préparation rencontre un statut HTTP 429, examinez d'abord la fréquence des connexions avant d'interpréter les résultats de navigation.
+
+## Pour aller plus loin — Recherche
+
+Le bilan simulé du carnet attribue un échec à un changement de libellé. Après les exercices sur les routes et l'assertion d'URL, imaginez deux captures prises de part et d'autre de la redirection. Quel élément permettrait de conclure que la bonne fenêtre est ouverte, même si les deux adresses diffèrent ?
+
+## Ressources — tous niveaux
+
+[Parcours de contrôle qualité](../00-Parcours-QA-OWUI.ipynb) · [Distinguer une panne de service d'un défaut du test](../TRIAGE-INFRA-VS-TEST.md)
