@@ -14,6 +14,19 @@ Un README de série se lit à plusieurs vitesses : le parcours par les numéros 
 - **Vous creusez un palier** : les jumeaux partagent la ligne de leur numéro (même arc, deux langages) ; les extensions lettrées vivent en [Approfondissements](#approfondissements).
 - **Vous cherchez la recherche en cours** : les carnets de niveau Recherche (App-21, App-22, App-23, App-24) et la section [Références](#références).
 
+## Choisir un projet par son livrable
+
+Un tableau d’affectations, un trajet et une stratégie de jeu ne se vérifient pas de la même façon. Pour préparer un projet, donnez à un autre groupe de quoi contrôler la réponse sans lui transmettre votre solveur.
+
+| Livrable | Cas à confronter | Ce qu’on doit pouvoir refaire |
+|---|---|---|
+| Un planning nominatif | [Gardes](App-03-NurseScheduling-Python.ipynb) et [atelier](App-04-JobShopScheduling-Python.ipynb) | Recompter les besoins couverts, repérer deux affectations incompatibles et retrouver la date de fin. |
+| Une tournée | [Voyageur de commerce](App-13-TSP-Metaheuristics-Python.ipynb) et [livraisons avec plusieurs véhicules](App-17-VRP-Logistics-Python.ipynb) | Recalculer le trajet dans l’ordre annoncé, retrouver les visites et vérifier les capacités à chaque étape. |
+| Une décision dans une partie | [Puissance 4](App-12-ConnectFour-Python.ipynb) | Rejouer le coup, donner à l’adversaire une réponse dangereuse, puis expliquer comment elle a été prise en compte. |
+| Une suite de mouvements | [Embouteillage](App-25-RushHour-Admissible-Astar-Python.ipynb) et [taquin à quinze pièces](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | Rejouer les déplacements depuis le départ, puis chercher ce qui exclurait un chemin plus court. |
+
+Le [calendrier sportif](App-15-SportsScheduling-Python.ipynb) mérite une séance commune. Si chaque paire se rencontre une fois et contribue toujours de la même distance, chaque calendrier additionne les mêmes termes. Une règle de repos entre deux grands déplacements, elle, dépend de l’ordre des journées. Faites permuter deux journées et constatez quelles colonnes du bilan changent. C’est souvent le moyen le plus rapide de découvrir que l’on optimise une constante.
+
 ## Pourquoi cette sous-série
 
 Un algorithme compris sur un exemple jouet n'est pas encore un algorithme maîtrisé. Les applications servent trois apprentissages que les parties théoriques ne peuvent pas donner. D'abord la confrontation des méthodes : le même problème y est régulièrement résolu plusieurs fois — N-Queens en backtracking, en Min-Conflicts et en OR-Tools ; le TSP en recuit simulé, en génétique, en colonies de fourmis et en solveur de routage — et la comparaison chiffrée vaut tous les discours. Ensuite l'ordre de grandeur : voir un solveur de Picross gagner un facteur de plusieurs millions en passant au CP-SAT imprime durablement ce que « propagation » veut dire. Enfin la modélisation, qui est souvent toute la difficulté : le démineur devient un CSP doublé de probabilités, Wordle un problème de théorie de l'information, la génération procédurale de niveaux un Wave Function Collapse encodé en contraintes — autant de cas où trouver la bonne formulation est l'essentiel du travail.
@@ -152,6 +165,12 @@ Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/RE
 | 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | — |
 | 2 | [App-26-15Puzzle-Admissible-Astar-Python](App-26-15Puzzle-Admissible-Astar-Python.ipynb) — jumeau [C#](App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan contre linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal. Le jumeau C# refait l'espace d'états en .NET avec l'état encodé dans un `ulong` (4 bits par case, parité #4956) | Licence | — |
 | 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) |
+
+### Comparer deux programmes de résolution du taquin
+
+Dans [le taquin à huit pièces](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb), les deux programmes savent résoudre la position de départ. Le premier piège est la position finale. Avec la convention du dépôt, le trajet étudié prend 20 coups. Avec celle de PBeFS, il en prend 26. Les deux valeurs peuvent être exactes.
+
+Dessinez les deux buts, y compris la place de la case vide. Donnez ensuite le même but à chaque programme et rejouez les chemins avec le contrôleur du carnet. Vous pouvez désormais comparer les longueurs. Pour comparer le travail d’exploration, il reste à établir comment chacun compte une position découverte, extraite ou revisitée. Le même contrôle s’applique à une comparaison entre Python, C# et Rust, même lorsque les fichiers portent le même numéro.
 
 ## Approfondissements
 
