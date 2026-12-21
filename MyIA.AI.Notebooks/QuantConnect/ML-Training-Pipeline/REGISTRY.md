@@ -368,7 +368,7 @@ horizons longs (+23,6 %/+36,7 % → +3,4 %/+5,1 %), mais le signal ne disparaît
 1/3 INCONCLUSIVE, 0/3 NO BEATS**. M16 BTC reste un keeper moyen/long horizon ; h=1 est retiré du claim.
 
 - **Run** : `python scripts/har_asymmetric.py --coins BTC-USD --horizons 1 5 10 --seeds 0 7 42 99 --n-splits 5 --skip-remote --debias --calibration-size 60 --out-json scripts/results/m16_har_asymmetric_btc_debiased.json`
-- **Notebook** : `m3_har_asymmetric_semivariance.ipynb`, 8/8 cellules code exécutées, recalcul indépendant depuis les séries persistées
+- **Notebook** : `QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb`, 8/8 cellules code exécutées, recalcul indépendant depuis les séries persistées
 - **Coûts** : non applicables au verdict de forecast pur ; aucun claim Sharpe/P&L
 
 ## M16 HAR asymétrique — revalidation débiaisée sept actifs (2026-09-13) — issue #15861
@@ -394,7 +394,7 @@ Revalidation de la décomposition de sauts (Andersen-Bollerslev-Diebold 2007, J_
 - **Biais signés OOS** (moyennes h=1/5/10) : HAR brut −0,049/−0,074/−0,091 ; HAR calibré −0,013/−0,018/−0,023 ; **HAR-RV-J calibré +0,103/+0,095/+0,017** — après calibration identique, le candidat reste plus biaisé que la baseline ; les écarts les plus amples apparaissent sur les fenêtres ~724 j (médiannes par actif : XRP +1,95, SOL −1,02, LTC +0,48, DOT −0,48, ADA −0,26, contre BTC −0,002 et ETH −0,012), constat descriptif sans attribution causale.
 - **Fenêtres** : BTC 2018-05-15→2024-08-09 (2 278 jours RV), ETH 2019-10-21→2023-12-15 (1 495), cinq actifs yfinance 2024-09-14→2026-09-13 (724 chacun).
 - **Lecture vs Cycle 31** : le `BEATS` historique (p=7,9e-7, 64/84, calibration asymétrique de la seule baseline et pseudo-réplication par 4 seeds d'un OLS déterministe) **n'est pas confirmé** sous ce protocole — sans être définitivement réfuté (protocoles et fenêtres diffèrent ; cinq actifs ne portent que ~724 jours). Que l'asymétrie de calibration du Cycle 31 portait une part de son avantage, et que la calibration du biais soit instable sur fenêtres courtes, sont des **interprétations** cohérentes avec les biais signés ci-dessus, pas des démonstrations. Cohérent avec M16 cluster (#15861) : NO BEATS.
-- **Artefacts** : `scripts/results/m12_har_rv_j/results.json` (93 727 octets dans le blob Git — biais signés, p-values DM, preuves de folds 5/5/5 sur les trois côtés HAR/HAR-calibré/HRJ, manifeste données par actif) et `m12_har_rv_j_results.csv` (43 026 octets). Sweep réel 21/21, 0 échec, 220 s. Fiche technique : `docs/M12_HAR_RV_J.md` (historique Cycle 31 préservé) ; notebook réexécuté : `m12_har_rv_j_research.ipynb`.
+- **Artefacts** : `scripts/results/m12_har_rv_j/results.json` (93 727 octets dans le blob Git — biais signés, p-values DM, preuves de folds 5/5/5 sur les trois côtés HAR/HAR-calibré/HRJ, manifeste données par actif) et `m12_har_rv_j_results.csv` (43 026 octets). Sweep réel 21/21, 0 échec, 220 s. Fiche technique : `docs/M12_HAR_RV_J.md` (historique Cycle 31 préservé) ; notebook réexécuté : `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`.
 
 ## M11 HAR-Kelly — rejeu débiaisé trois bras (2026-09-24) — Epic #1454
 
@@ -492,7 +492,7 @@ calibré-vs-historique aurait été trompeuse (le bras calibré hérite d'un fit
 Première entrée du registre conforme **intégralement** au barème `pr-review-discipline.md` §C :
 walk-forward ≥ 5 folds, ≥ 4 seeds, Diebold-Mariano `loss_fn="linear"` (perte signée), conjonction
 edge ≥ 2σ **et** `dm_p_median < 0,05` (reportés séparément), baselines + coûts documentés, verdict
-honnête. Notebook : `m4_dlinear_vol_sc_validation.ipynb` (outputs C.2, 0 erreur).
+honnête. Notebook : `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (outputs C.2, 0 erreur).
 
 **Modèle** : DLinear (Zeng et al. AAAI 2023) — `y_hat = Linear(seq_len=22 -> horizon)`, ~22 params.
 **Univers** : BTC-USD (Bitstamp hourly 2014→2024, 2278 jours de RV). Coin le plus riche du panel
@@ -551,7 +551,7 @@ au 1/1000ᵉ) ; dé-biaiser HAR ramènerait son MSE de ~0,888 à ~0,836 (h=1) et
 ~10 %. L'hypothèse « retirer le biais² → edge ~21/52/74 % » est **réfutée** par la mesure.
 
 - **Run** : `python dlinear_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --loss-fn linear --skip-remote --coins BTC-USD --debias --out-json results/m4_dlinear_vol_btc_sc_debiased.json` (3963,8 s)
-- **Notebook** : section 7 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction + décomposition, outputs C.2)
+- **Notebook** : section 7 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction + décomposition, outputs C.2)
 - **Verdict §C dé-biaisé** : **3/3 NO BEATS** — identique au brut (la dominance seed-BEATEN est une propriété du MSE, pas du biais).
 
 ### M4 DLinear-vol — re-run §C perte de précision (2026-08-15, issue #11011)
@@ -578,7 +578,7 @@ modèle. Rapport de biais séparé (mesuré #10938, inchangé) : `har_bias_oos` 
 non biaisé.
 
 - **Run** : `python dlinear_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --loss-fn mse --skip-remote --coins BTC-USD --out-json scripts/results/m4_dlinear_vol_btc_sc_mse.json` (2341,4 s)
-- **Notebook** : section 8 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
+- **Notebook** : section 8 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
 - **Verdict §C (jambe de précision)** : **3/3 BEATS** (contre 3/3 NO BEATS sous linear — changement de jambe, pas de modèle)
 
 ### M4 DLinear-vol — re-run §C dé-biaisé + DM recentré (2026-08-24, issue #12734)
@@ -619,7 +619,7 @@ que les 3/3 BEATS de la mse asymétrique. M4 BTC keeper reste défendable : 2 ho
 passent la conjonction, le 3ᵉ est statistiquement insuffisant (pas un échec).
 
 - **Run** : `python scripts/btc_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --epochs 50 --out-json scripts/results/m4_dlinear_vol_btc_sc_debiased_recentered.json` (1776,4 s ≈ 30 min CPU, 12 combos — artefact régénéré par #14362, cf. correction ci-dessous ; le run initial #12734 mesurait 1786,9 s)
-- **Notebook** : section 9 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction recentrée, décomposition biais²+variance, outputs C.2)
+- **Notebook** : section 9 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction recentrée, décomposition biais²+variance, outputs C.2)
 - **Verdict §C recentré** : **2/3 BEATS, 0/3 NO BEATS, 1/3 INCONCLUSIVE** (vs 3/3 BEATS mse asymétrique #11011 — la symétrie du dé-biaisage **réduit** l'edge sur h longs, ne le fabrique pas)
 
 **Correction #14362 (2026-09-02) — la jambe de sanité était silencieusement recentrée.** L'entrée
@@ -702,7 +702,7 @@ baseline » n'existe pas hors BTC, et DLinear surestime les six autres actifs (+
 2e entrée du registre conforme au barème `pr-review-discipline.md` §C (suite #10908/#10930) :
 walk-forward ≥ 5 folds, ≥ 4 seeds, Diebold-Mariano `loss_fn="linear"` (perte signée), conjonction
 edge ≥ 2σ **et** `dm_p_median < 0,05` (reportés séparément), baselines + coûts documentés, verdict
-honnête. Notebook : `m15_lstm_rv_sc_validation.ipynb` (outputs C.2, 0 erreur).
+honnête. Notebook : `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (outputs C.2, 0 erreur).
 
 **Modèle** : LSTM (Hochreiter & Schmidhuber 1997) — `LSTM(hidden=64, layers=1, window=22) -> horizon`,
 ~17 729 params, Adam lr=1e-3, 100 epochs max (patience 10).
@@ -767,7 +767,7 @@ dans le run M15 (`har_bias_oos` non persisté ici) — sur la même cible, #1093
 que HAR porte l'essentiel (`har_bias_oos` −0,23/−0,34/−0,45).
 
 - **Run** : `python m15_lstm_rv.py --coins BTC-USD --seeds 0,1,7,42 --horizons 1,5,10 --loss-fn mse --refit-every 110 --output results/m15_lstm_rv_btc_sc_mse` (1563 s, resume depuis checkpoint 9/12)
-- **Notebook** : section 7 de `m15_lstm_rv_sc_validation.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
+- **Notebook** : section 7 de `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
 - **Verdict §C (jambe de précision)** : **2/3 BEATS, 1/3 INCONCLUSIVE, 0/3 NO BEATS** (contre 3/3 NO BEATS sous linear — changement de jambe, pas de modèle)
 
 ### M15 LSTM-vol — re-validation hors-biais (2026-08-24, issues #11041/#11034) — `refuted-de-biased` 3/3
@@ -883,7 +883,7 @@ le « BEATS » était porté par la convention mixte, pas par le modèle ; (3) M
   verdicts + diagnostics d'alignement par cellule + ancres SHA-256 par coin, aucune série).
 - **Séries complètes** : `G:\Mon Drive\MyIA\Dev\Trading\ML-Training-Pipeline\m15_lstm_rv_cluster_full.json`
   (12,3 Mo ; sha256 LF `909244cb…d67d818`, octets bruts `4e7167e5…d79abd`).
-- **Notebook §8.5** : `m15_lstm_rv_sc_validation.ipynb` cellule de lecture du manifeste, exécutée
+- **Notebook §8.5** : `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` cellule de lecture du manifeste, exécutée
   (0 erreur) — la fermeture #12734 « keeper vérifiable post-hoc » est effective : verdicts,
   décompositions et erreurs par combo rejouables sans ré-entraînement.
 - **Détail** : `docs/M15_LSTM_RV.md` section « Revalidation cluster appariée par origine ».
@@ -1139,7 +1139,7 @@ Slice 2/2 du ticket #12734 (slice 1/2 = M4 DLinear-vol, livré via PR #12742). L
 
 **Wrapper `scripts/btc_m15.py`** : pendant BTC-only de `scripts/btc_vol.py`. Orchestre le run M15 BTC + applique la décomposition `MSE = biais² + variance` et le DM recentré (`loss_fn="mse"` sur erreurs centrees). Helpers `_mse_decomposition` et `_dm_centered_mse` dans le module partage `scripts/bias_metrics.py`, extrait de `btc_vol.py` (issue #14363).
 
-**Section notebook** : section 8 ajoutée à `m15_lstm_rv_sc_validation.ipynb` (méthodologie + commande de run complet + verdict attendu). Markdown-only — la cellule code de lecture du JSON viendra au prochain cycle avec le rerun.
+**Section notebook** : section 8 ajoutée à `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (méthodologie + commande de run complet + verdict attendu). Markdown-only — la cellule code de lecture du JSON viendra au prochain cycle avec le rerun.
 
 **Run complet** : 3 horizons × 4 seeds = 12 combos, ~50 min/combo (~10h CPU/GPU) — **hors budget cycle worker**. Acceptance #4 du ticket #12734 autorise explicitement ce defer. Commande :
 

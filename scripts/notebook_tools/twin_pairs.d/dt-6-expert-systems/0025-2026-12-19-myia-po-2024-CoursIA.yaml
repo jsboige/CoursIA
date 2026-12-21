@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: 0ec314fcf64ae05857fb4992bdfe9fcefb0d4815
+csharp_sha: 66ed5fbfbf623674af7ca97231796ad102675f7c
+content_python_sha: 9375e4c431bcb9d03b1de285d41de2cd1a770746bb32a8f1c0b8e1941dd89531
+content_csharp_sha: 424fa16f854ff1bbfd831c2c0ed3ef6a30da1f55155b7b9f2069653501009f08
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Seul le jumeau C# change, par
+  un chemin de prose (cellule md 42 : `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`)
+  ; le jumeau Python, les cellules de code et les sorties sont inchangés. Les écarts
+  de la paire listés ci-dessous sont inchangés.'
+audit_kind: manual

@@ -38,9 +38,9 @@ Architecture :
   classique. Ce n'est **pas** un réseau de neurones — c'est un
   lookup table. Le scaffolding est un **proxy pédagogique** du RL
   moderne (DQN, PPO).
-- **quantbook.ipynb** : 7/10 cellules non-exécutées — substance
-  pédagogique préservée dans `main.py` (217 lignes,
-  `RLPortfolioAlgorithm`) + `README.md`.
+- **quantbook.ipynb** : certaines cellules non-exécutées — substance
+  pédagogique préservée dans `main.py` (`RLPortfolioAlgorithm`)
+  + `README.md`.
 
 ## Verdict
 
@@ -88,8 +88,8 @@ l'allocation d'actifs — **pas comme source d'alpha live**.
 
 ## Fichiers
 
-- `main.py` (8.2 KB) — `RLPortfolioAlgorithm` (217 lignes)
-- `quantbook.ipynb` (41 KB) — exploration QuantBook (7/10 cells unexec)
+- `main.py` (8.2 KB) — `RLPortfolioAlgorithm`
+- `quantbook.ipynb` (41 KB) — exploration QuantBook (unexecuted cells)
 - `README.md` — Description + avertissement "Template/skeleton
   project"
 
