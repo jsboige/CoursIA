@@ -4491,6 +4491,10 @@ def test_passe_compose_subordonne_ne_leve_pas():
     assert not mod.has_live_lift("Si j'ai levé ma réserve, le merge peut partir.")
     assert not mod.has_live_lift("Avant que j'ai levé ma réserve, rien ne part.")
     assert not mod.has_live_lift("Quand j'ai levé ma réserve, prévenez-moi.")
+    # seconde revue soeur (issuecomment-7899429096) : hypothetique et temporelle
+    assert not mod.has_live_lift("Au cas où j'ai levé ma réserve, on merge.")
+    assert not mod.has_live_lift("Au cas ou j'ai leve ma reserve, on merge.")
+    assert not mod.has_live_lift("Depuis que j'ai levé ma réserve, la PR est verte.")
     # la completive seule reste une levee (forme fondatrice, PR #32649)
     assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
     assert mod.has_live_lift("Ainsi j'ai levé ma réserve.")

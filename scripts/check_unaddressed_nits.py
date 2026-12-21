@@ -3044,13 +3044,13 @@ def _closes_another_subject(scanned: str, i: int) -> bool:
 # Revue soeur de #33258 — « j'ai levé » (passe compose, 1re personne) vaut
 # levee en proposition principale (« Je confirme que j'ai levé ma réserve »),
 # jamais en subordonnee conditionnelle ou temporelle (« Si j'ai levé ma
-# réserve, ... », « Avant que j'ai levé ma réserve, ... ») ni cite comme
-# exemple entre guillemets ASCII ou typographiques anglais. « que » seul
+# réserve, ... », « Au cas où ... », « Depuis que ... » : fail-closed) ni cite
+# comme exemple entre guillemets ASCII ou typographiques anglais. « que » seul
 # (complétive) n'exclut rien : c'est la forme de la levee fondatrice.
 _PASSE_COMPOSE_LIFTS = frozenset({"j'ai leve", "j\u2019ai leve"})
 _PASSE_COMPOSE_SUBORDINATE_RE = re.compile(
-    r"\b(?:si|quand|lorsque|des\s+que|avant\s+que|apres\s+que"
-    r"|une\s+fois\s+que|pour\s+que|sans\s+que|a\s+moins\s+que"
+    r"\b(?:si|quand|lorsque|des\s+que|avant\s+que|apres\s+que|depuis\s+que"
+    r"|une\s+fois\s+que|pour\s+que|sans\s+que|a\s+moins\s+que|au\s+cas\s+o[u\u00f9]"
     r"|jusqu['\u2019]a\s+ce\s+que)\s*$",
     re.IGNORECASE,
 )
