@@ -124,6 +124,16 @@ bornes phares **0-sorry** : `PacFiniteBound` (Valiant classe finie,
 `m ≥ (1/ε)(ln|H| + ln(1/δ))`) et `Agnostic` (généralisation agnostic itération 2,
 argument ERM dans `ERM`).
 
+## Comment lire ce README — trois questions derrière une courbe d’apprentissage
+
+| Observation dans le carnet | Ce qu’on y apprend | Hypothèse à retrouver dans la preuve |
+|---|---|---|
+| Le [perceptron](../DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) cesse de se tromper sur les exemples présentés. | Borner le nombre de corrections avant stabilisation. | Un séparateur de marge strictement positive et un rayon borné. |
+| Une [hypothèse compatible](../ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb) explique les exemples reçus. | Distinguer erreur observée et erreur sous la loi des exemples à venir. | Le cadre fini et le mécanisme de tirage retenus dans le modèle PAC. |
+| Le gradient traverse plusieurs couches. | Comparer ce qui se compose dans une chaîne de transformations et dans une architecture résiduelle. | Les bornes imposées aux opérateurs de chaque couche. |
+
+La première ligne concerne ce qui se passe **pendant l’apprentissage**. La seconde porte sur la probabilité d’une erreur hors de l’échantillon. Utiliser une borne sur le nombre de corrections comme taux d’erreur sur de nouvelles données ferait passer silencieusement d’un énoncé à l’autre.
+
 ## Statut
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` + Mathlib4 (`db584cd6`)
@@ -220,6 +230,12 @@ d'espace préhilbertien réel (`InnerProductSpace ℝ V`), de la commutativité 
 produit scalaire réel, de Cauchy–Schwarz (`real_inner_le_norm`) et du développement
 du carré de la norme d'une somme (`real_inner_add_add_self`), tous fournis par
 Mathlib.
+
+## Approfondissements — faire varier une hypothèse
+
+Reprenez la borne de Novikoff. Diviser par deux la marge garantie à rayon fixe multiplie par quatre le plafond du nombre de corrections. Cela laisse ouverte la durée de l’apprentissage sur une présentation particulière. Cherchez ensuite le témoin qui atteint la borne dans le module de précision du résultat.
+
+Dans [la chaîne classique](GradientFlow/Plain.lean) et [la version résiduelle](GradientFlow/Residual.lean), écrivez la dérivée d’un seul bloc. Le chemin identité ajoute un terme qui se retrouve au moment de composer les dérivées. Suivez ce terme jusqu’à l’inégalité finale avant d’interpréter les expériences du cours de réseaux profonds.
 
 ## Modules
 
