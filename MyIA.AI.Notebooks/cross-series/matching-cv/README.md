@@ -1,112 +1,62 @@
-# Solution de Matching CV - Fiches de Poste
+# Rapprocher des profils et des postes — qui reste sans affectation ?
 
-Ce projet est une application web conçue pour comparer et évaluer différents algorithmes de matching entre des CV de consultants et des fiches de poste. Il sert de plateforme d'expérimentation pour des approches allant de la simple recherche par mots-clés à des techniques sémantiques avancées basées sur des modèles de langage.
+[↑ Ateliers transversaux](../README.md) · [Exercice initial](../../GenAI/Vibe-Coding/Roo-Code/ateliers-avances/01-matching-cv/README.md) · [Théorie des jeux](../../GameTheory/README.md)
 
-L'objectif principal est de fournir un outil robuste, testable et performant pour identifier les meilleurs profils pour un poste donné.
+Deux postes, deux profils. Le poste X demande SQL, Python et Linux. Le poste Y demande R et Git. A maîtrise les cinq compétences, B connaît SQL et Python. Pour X, le premier choix semble évident. **Si A prend X, qui peut encore occuper Y ?**
 
-## Structure du Projet
+L’application permet de séparer trois questions. Comment mesure-t-on la proximité entre un profil et un poste ? Comment décide-t-on des affectations quand plusieurs postes convoitent la même personne ? Comment décrire les écarts entre les groupes que cette règle retient ?
 
--   `/app` : Contient le cœur de l'application Flask et la logique métier.
--   `/scripts` : Scripts d'automatisation pour lancer l'application, les tests, etc.
--   `/data` : Données brutes (CV, fiches de poste).
--   `/tests` : Tests unitaires et end-to-end.
--   `/docs` : Documentation complète du projet.
+## Comment lire ce README — Découverte
 
-## Navigation
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par [calculer les quatre scores](#compter-les-compétences-communes). Pour essayer le jeu du cours sans clé, [lancez le rapport local](#mesurer-qui-est-retenu). Pour étudier l’effet de la règle de décision, [comparez les deux affectations sémantiques](#changer-de-règle-à-proximités-fixées).
 
--   **Pour une vue d'ensemble complète, commencez par le [document d'introduction](docs/INTRODUCTION.md).**
--   Pour comprendre le fonctionnement interne, consultez l'[**architecture technique**](docs/ARCHITECTURE.md).
--   Pour lancer l'application, suivez le [**guide de démarrage**](docs/GETTING_STARTED.md).
--   Pour mesurer ce que le matcher retient **par sous-groupe** (séniorité, localisation), lisez l'[**audit d'équité**](docs/FAIRNESS.md) et lancez son rapport exécutable : `python scripts/fairness_report.py`.
--   Pour travailler l'audit pas à pas, avec intervalles de confiance et trois exercices, ouvrez le carnet [Matching-CV-01-Équité-Sous-Groupes-Python](Matching-CV-01-Equite-Sous-Groupes-Python.ipynb) ; le parcours métier qui l'encadre est [Matching RH équitable](../../../docs/curriculum/matching-rh.md).
+## Compter les compétences communes
 
-## Lancement Rapide
+| Couple | Compétences communes | Score | Ce qu'on y apprend |
+|---|---|---|---|
+| A et X | SQL, Python, Linux | 3 | Ce couple arrive en tête et mobilise les deux partenaires. |
+| A et Y | R, Git | 2 | Y perd son seul profil compatible dès le premier choix. |
+| B et X | SQL, Python | 2 | B aurait pu occuper X si A avait pris Y. |
+| B et Y | Aucune | 0 | Le programme écarte ce couple. |
 
-Tous les scripts principaux sont situés dans le dossier `/scripts`. Ils sont fournis en version PowerShell (`.ps1`) pour Windows et Bash (`.sh`) pour macOS/Linux.
+Le [calcul simple](app/simple_matching.py) sépare les compétences sur les virgules, retire les espaces aux extrémités et passe en minuscules. Il compte les éléments communs aux deux ensembles. Il n’apprend aucun poids et ne reconnaît aucun synonyme.
 
--   **Installer les dépendances :**
-    -   *Windows :*
-        ```powershell
-        ./scripts/install_deps.ps1
-        ```
-    -   *macOS/Linux :*
-        ```bash
-        ./scripts/install_deps.sh
-        ```
+Le programme parcourt les scores positifs par ordre décroissant. À égalité, il trie par identifiant de poste puis de profil. Il accepte un couple si les deux partenaires sont encore libres. Ce choix **glouton** donne ici une seule affectation de score 3. En réservant A pour Y, on obtiendrait deux affectations et un total de 4. Quelle grandeur voudriez-vous maximiser avant de choisir une méthode ?
 
--   **Lancer l'application web :**
-    -   *Windows :*
-        ```powershell
-        ./scripts/run_app.ps1
-        ```
-    -   *macOS/Linux :*
-        ```bash
-        ./scripts/run_app.sh
-        ```
+## Mesurer qui est retenu
 
--   **Lancer les tests unitaires :**
-    -   *Windows :*
-        ```powershell
-        ./scripts/run_unit_tests.ps1
-        ```
-    -   *macOS/Linux :*
-        ```bash
-        ./scripts/run_unit_tests.sh
-        ```
-
--   **Lancer les tests End-to-End :**
-    -   *Windows :*
-        ```powershell
-        ./scripts/run_e2e_tests.ps1
-        ```
-    -   *macOS/Linux :*
-        ```bash
-        ./scripts/run_e2e_tests.sh
-        ```
-
--   **Mettre à jour les dépendances du venv :**
-    -   *Windows :*
-        ```powershell
-        ./scripts/update_venv.ps1
-        ```
-    -   *macOS/Linux :*
-        ```bash
-        ./scripts/update_venv.sh
-        ```
-
-## Fonctionnalités
-
--   **Interface Web Simple :** Une application Flask légère pour lancer les comparaisons.
--   **Trois Algorithmes de Matching :**
-    1.  **Simple :** Basé sur le comptage de mots-clés.
-    2.  **Sémantique (Meilleur Score) :** Utilise des embeddings pour trouver le meilleur score de similarité.
-    3.  **Sémantique (Stable) :** Applique l'algorithme de Gale-Shapley pour un appariement optimal et stable.
--   **Cache de Performance :** Utilise ChromaDB pour stocker les embeddings et éviter les recalculs coûteux.
--   **Suite de Tests Complète :** Inclut des tests unitaires et des tests de bout en bout (E2E) pour garantir la fiabilité.
-
-## Documentation Complète
-
-Toute la documentation du projet est centralisée dans le répertoire `/docs`. Nous vous invitons à commencer par le [document d'introduction](docs/INTRODUCTION.md) pour une exploration guidée.
-
-## Connexions cross-series
-
-Cette application illustre des concepts abordés dans plusieurs séries du cursus :
-
-| Série | Concept | Connexion |
-|-------|---------|------------|
-| **GameTheory** | Gale-Shapley / Hospital-Resident | L'algorithme Stable utilise la variante Hospital-Resident de Gale-Shapley pour un appariement stable. Cf. `GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/` et les notebooks GameTheory-15x. |
-| **GenAI** | Embeddings sémantiques + RAG | Les algorithmes sémantiques utilisent OpenAI `text-embedding-3-small` via Semantic Kernel, avec persistance ChromaDB (vector store). |
-| **ML** | Classification / Matching | Le matching par mots-clés est une baseline de classification supervisée. |
-
-## Origine
-
-Cette application a été développée sous orchestration Roo comme extension avancée de l'atelier élémentaire `01-matching-cv` dans [`ateliers-avances/01-matching-cv`](../../GenAI/Vibe-Coding/Roo-Code/ateliers-avances/01-matching-cv/). La trace d'orchestration n'a pas été conservée, donc la valeur pédagogique est limitée à l'illustration de ce qui est possible avec davantage de sessions d'orchestration.
-
-## Configuration
-
-Copier `.env.example` en `.env` et renseigner votre clé API OpenAI :
+Depuis ce dossier, avec Python et `pandas`, lancez le [rapport d’équité](scripts/fairness_report.py) sur les [profils](data/consultants.csv) et les [postes](data/fiches_de_poste.csv) du cours.
 
 ```bash
-cp .env.example .env
-# Éditer .env : OPENAI_API_KEY=sk-your-key-here
+python scripts/fairness_report.py
 ```
+
+La [mesure du 3 décembre 2026](docs/FAIRNESS.md) retient 27 profils sur 55 pour 40 postes avec la seule règle simple. Le rapport divise le plus faible taux de sélection par le plus élevé parmi les groupes d’au moins cinq personnes. Par ancienneté, on passe de 14 sur 33 à 6 sur 9, soit un rapport de **0,636**. Par localisation, il vaut **0,865**. Seul le premier passe sous le seuil d’alerte de 0,8.
+
+Regardez les intervalles de confiance à 95 % et les effectifs avant d’interpréter l’écart. Deux graphies d’un même niveau d’expérience séparent artificiellement deux profils des onze autres. Le [module de calcul](app/fairness.py) montre l’effet du regroupement. Des compétences déclarées peuvent être corrélées à l’expérience ou à la localisation même si ces deux attributs sont absents du score. Les ratios seuls ne suffisent à établir ni l’équité ni une discrimination.
+
+## Approfondissements — Licence et Master
+
+### Changer de règle à proximités fixées
+
+Dans les deux modes sémantiques, le [moteur de recherche](app/matching.py) représente les descriptions par des vecteurs et demande jusqu’à cinq profils voisins par poste. Le mode « meilleur score » applique ensuite le choix glouton. Le mode « stable » ordonne les préférences des deux côtés d’après les scores et donne à chaque poste une place. Essayez de changer le côté qui propose.
+
+Dans une affectation stable, aucun couple admissible ne préférerait se former au détriment de ses affectations actuelles. La propriété porte sur les préférences reconstruites et les couples que la recherche a conservés. Une paire écartée en amont échappe à cette vérification. Revenez au petit exemple et demandez-vous si le couple A et X pourrait remettre en cause la solution de total 4.
+
+### Lancer et diagnostiquer l’application
+
+Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de démarrage](docs/GETTING_STARTED.md) pour créer un environnement virtuel. Copiez [le modèle de configuration](.env.example) dans `.env` et **ajoutez `VENV_PYTHON_PATH`** avec le chemin absolu de son interpréteur. Les lanceurs attendent cette variable. Les [dépendances de l’application](requirements.txt) incluent les bibliothèques sémantiques même pour ouvrir l’interface en mode simple.
+
+| Étape | Bash | PowerShell |
+|---|---|---|
+| Installer | [install_deps.sh](scripts/install_deps.sh) | [install_deps.ps1](scripts/install_deps.ps1) |
+| Ouvrir le serveur local | [run_app.sh](scripts/run_app.sh) | [run_app.ps1](scripts/run_app.ps1) |
+| Tester les calculs | [run_unit_tests.sh](scripts/run_unit_tests.sh) | [run_unit_tests.ps1](scripts/run_unit_tests.ps1) |
+| Tester le parcours dans le navigateur | [run_e2e_tests.sh](scripts/run_e2e_tests.sh) | [run_e2e_tests.ps1](scripts/run_e2e_tests.ps1) |
+| Actualiser l’environnement | [update_venv.sh](scripts/update_venv.sh) | [update_venv.ps1](scripts/update_venv.ps1) |
+
+Dans [l’interface locale](http://127.0.0.1:5000/), utilisez les données proposées ou fournissez les deux CSV ensemble. Travaillez sur des exemples fictifs. La [voie sémantique](main.py) exige une clé de service même si le cache existe déjà. Les nouvelles descriptions peuvent quitter votre machine et le stockage local persiste sous `data/chroma_memory`. Gardez les clés hors du dépôt.
+
+Si le tableau est vide, consultez le journal. Une erreur de lecture peut produire le même écran qu’une absence de correspondance. Si les scores apparaissent sans les libellés, comparez les textes utilisés pour construire les identifiants. Chaque identifiant dépend du texte entier encodé en UTF-8. L’indexation écrit « Compétences » et la restitution « Competences » pour les profils comme pour les postes. Pour les profils, « Expérience » perd aussi son accent. Sur deux couples fictifs, on peut ainsi perdre les quatre libellés, même avec des scores fournis à l’avance.
+
+Pour prolonger l’exercice, reliez [l’architecture](docs/ARCHITECTURE.md) aux [algorithmes](docs/ALGORITHMS.md) et au [protocole de test](docs/TESTING.md). Les [tests de l’audit](tests/unit/test_fairness.py) permettent de faire varier les effectifs sans interroger un service.
