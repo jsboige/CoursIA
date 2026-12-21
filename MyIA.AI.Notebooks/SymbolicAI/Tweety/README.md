@@ -204,6 +204,8 @@ Dans l’exécution conservée du 01, la machine virtuelle démarre sans SPASS c
 <details>
 <summary>Diagnostiquer une installation ou un rapport vide</summary>
 
+**La machine virtuelle démarre, mais la preuve modale échoue.** Vérifiez séparément que le solveur SPASS est installé. Le [programme de téléchargement](scripts/download_tweety_tools.py) prévoit une récupération automatique pour Linux. Sous Windows, si le solveur manque, utilisez l’installateur proposé par [SPASS](https://www.spass-prover.org/download/binaries/). Le script attend dans `ext_tools/spass/` à la fois `SPASS.exe` et le dossier `SPASS-3.0/` issu de l’installation. Relancez le contrôle de l’environnement avant de reprendre le carnet.
+
 Depuis ce même dossier, inspectez d’abord les options du programme de téléchargement et la sélection du vérificateur.
 
 ```bash
