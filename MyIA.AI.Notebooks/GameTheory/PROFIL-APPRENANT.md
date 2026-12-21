@@ -6,7 +6,7 @@ pagetitle: "Profil d'apprenant - Theorie des Jeux"
 
 Ce fichier est le **profil d'apprenant pré-enregistré** de la série, au sens de l'EPIC [#31402](https://github.com/jsboige/CoursIA/issues/31402) (fille 2). Il est écrit **avant** la relecture des carnets et **ne bouge plus** après la lecture d'un carnet : c'est la règle qui rend la relecture honnête. Un relecteur qui ajuste son apprenant à ce qu'il lit laisse tout passer.
 
-Version 1 — écrite le 2026-12-21, avant toute relecture de la série par cette lane. Mesures : `main` au commit `80167384e2`, 295 carnets, via `scripts/notebook_tools/measure_apprenant_profile.py`.
+Version 2 — écrite le 2026-12-21, avant toute relecture de la série par cette lane. La version 1 (même date) est corrigée sur les points factuels relevés par la revue du 21/12 : **aucun plafond, aucune mesure et aucune déclaration pédagogique ne change** — seules des formulations qui n'étaient pas exactes sont reprises. Mesures : `main` au commit `80167384e2`, 295 carnets, via `scripts/notebook_tools/measure_apprenant_profile.py`.
 
 ## Ce que ce fichier est, et ce qu'il n'est pas
 
@@ -58,12 +58,12 @@ Hors périmètre de ce profil : Lean 4, C#, Rust et l'environnement OpenSpiel (�
 
 ### A.4 Le socle par étape (déclaré par les carnets)
 
-Lecture des blocs « Prérequis » de la première cellule des carnets Python du parcours principal :
+Lecture des blocs « Prérequis » de la première cellule des carnets Python du parcours principal (le carnet source est nommé quand une étape en compte plusieurs) :
 
 | Étape | Socle exigé en entrée (verbatim du carnet) |
 |---|---|
 | 01 Setup | point d'entrée — aucun prérequis déclaré |
-| 02 Forme normale | « Tranche 1 (forme normale, Nash pur, principe d'indifférence) » ; « Algèbre linéaire (système linéaire, élimination de Gauss) » |
+| 02 Forme normale | `GameTheory-02-NormalForm-Python` : « Notebook 1 (Setup) complete » ; « Notions de base en algebre lineaire (matrices) » — `GameTheory-02-NormalForm-Part2-Python` : « Tranche 1 (forme normale, Nash pur, principe d'indifférence) » ; « Algèbre linéaire (système linéaire, élimination de Gauss) » |
 | 03 Topologie 2×2 | « Notebooks 1-2 : Fondations et jeux en forme normale » ; « Notion de gain ordinal et de matrice de gains » |
 | 04 Nash | « Notebooks 1-3 : Fondations, jeux en forme normale, topologie des jeux 2x2 » ; « Notion de best response et de stratégie dominante » |
 | 05 Zero-sum / minimax | « Notebooks 1-4 : Fondations, jeux en forme normale, topologie, equilibres de Nash » ; « Notion de stratégie mixte et d'equilibre en stratégies mixtes » |
@@ -113,7 +113,7 @@ Les valeurs en gras marquent une étape dont **un jumeau ne déclare pas son soc
 
 Deux corrections possibles, à trancher par la relecture : déclarer le socle manquant dans la première cellule du carnet, ou signaler l'étape comme « hors parcours, à lire après l'étape N ». Ce profil n'arbitre pas : il **nomme** le trou.
 
-**Les jumeaux ne répètent pas le socle.** Les carnets **C#** de `GameTheory-06`, `07`, `10`, `14`, `15`, `16`, `17` ne déclarent **ni prérequis ni durée**, là où leur jumeau Python le fait. Un apprenant qui choisit le portage C# entre sans socle ; l'apprenant qui suit le parcours Python l'a. Le profil atteste un apprenant unique : **le parcours Python fait foi**, et un jumeau qui ne reprend pas le socle n'est pas un parcours équivalent.
+**Les jumeaux ne répètent pas le socle.** Les sept carnets **C#** de `GameTheory-06`, `07`, `10`, `14`, `15`, `16`, `17` ne déclarent **aucun prérequis**, là où leur jumeau Python le fait ; six sur sept ne déclarent pas non plus de durée — `GameTheory-14-DifferentialGames-CSharp` déclare 60 minutes. Un apprenant qui choisit le portage C# entre sans socle ; l'apprenant qui suit le parcours Python l'a. Le profil atteste un apprenant unique : **le parcours Python fait foi**, et un jumeau qui ne reprend pas le socle n'est pas un parcours équivalent.
 
 ---
 
@@ -164,7 +164,7 @@ Mesures brutes, 295 carnets :
 | Déclarant des objectifs | 125 / 295 |
 | Portant une navigation | 38 / 295 |
 
-La couverture des déclarations est elle-même un résultat : **les deux tiers** de la série ne disent pas ce qu'elle exige en entrée. C'est le principal obstacle à une relecture « comme un apprenant », et il se corrige en déclarant (ou en、高校ant), pas en relisant plus longtemps.
+La couverture des déclarations est elle-même un résultat : **182 des 295 carnets (62 %) ne déclarent pas à la fois leur socle et leur durée**, **116 (39 %) ne déclarent aucun prérequis**, et **101 (34 %) ne déclarent ni prérequis, ni durée, ni objectifs**. C'est le principal obstacle à une relecture « comme un apprenant », et il se corrige en déclarant (ou en remplaçant) le socle manquant, pas en relisant plus longtemps.
 
 ---
 
@@ -172,7 +172,7 @@ La couverture des déclarations est elle-même un résultat : **les deux tiers**
 
 ```
 serie = GameTheory
-version = 1
+version = 2
 date = 2026-12-21
 statut = fige
 cellules_code_par_carnet = 40
@@ -208,6 +208,7 @@ Sortie non nulle si un plafond mesurable est dépassé, avec le carnet fautif et
 | Version | Date | Auteur | Motif | Mesure |
 |---|---|---|---|---|
 | 1 | 2026-12-21 | `myia-po-2023:CoursIA` | version initiale, écrite avant toute relecture de la série | `main` @ `80167384e2` — 295 carnets, 122 étapes |
+| 2 | 2026-12-21 | `myia-po-2023:CoursIA` | corrections factuelles pointées par la revue du 21/12 : citation de l'étape 02 (§A.4, carnet source nommé), durée du jumeau C# de l'étape 14 (§A.6), chiffres de couverture remplacés par les valeurs mesurées (§C) | mesures **inchangées** — 295 carnets, 179/122/125/38 ; `max_duree_declaree` 120 ; dépassements `[]` |
 
 ---
 
