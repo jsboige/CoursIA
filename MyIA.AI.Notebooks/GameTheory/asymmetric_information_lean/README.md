@@ -4,6 +4,16 @@ Formalisation des **modèles fondateurs** de l'asymétrie d'information en
 théorie des jeux, dans le prolongement du **GT-17** (Game Theory) de la série
 notebook `CoursIA`.
 
+## Comment lire ce README — trois manières d’apprendre le type de son partenaire
+
+| Modèle | Ce qu’on y apprend | Inégalité à reconstruire |
+|---|---|---|
+| Akerlof | La qualité moyenne des biens proposés dépend du prix. | Pour quels vendeurs vendre reste-t-il préférable à garder le bien ? |
+| Spence | Un signal observable peut distinguer des types cachés. | Quel coût dissuade un type d’imiter l’autre tout en laissant au second intérêt à se signaler ? |
+| Rothschild et Stiglitz | Chaque assuré choisit dans un menu et révèle ainsi une partie de son risque. | Un concurrent peut-il attirer les seuls clients rentables avec un autre contrat ? |
+
+Commencez par [le marché simulé](../GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb). Pour chaque prix, inscrivez la population encore présente avant de calculer la valeur attendue par l’acheteur. La mise à jour de cette population est le mécanisme même de la sélection adverse.
+
 ## Portée
 
 | Modèle | Module | Référence |
@@ -39,6 +49,10 @@ notebook `CoursIA`.
   du cadre anticipatoire MWS 1977-1978.
 - **Pas** d'`os` sur Mathlib : toutes les preuves reposent sur Lean 4 core +
   `lean_game_defs_ext.Bayesian` (Int, `decide`, `omega`).
+
+## Approfondissements — de l’exemple au domaine de validité
+
+Le [certificat sur les voitures d’occasion](../GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) permet de lire ce qui change de part et d’autre d’un seuil. Dans [les modèles de signal et de sélection](../GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb), identifiez la famille de déviations autorisées. Si les concurrents peuvent retirer un contrat après une entrée, les déviations rentables ne s’évaluent plus avec les mêmes réactions. C’est une raison d’examiner les hypothèses du modèle de Wilson avant de rapprocher ses conclusions de celles du marché concurrentiel initial.
 
 ## Pont Bayésien non-trivial
 
