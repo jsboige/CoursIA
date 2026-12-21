@@ -90,7 +90,7 @@ theorem abs_deriv_residualStack_ge (hc1 : c ≤ 1)
   rw [hA.deriv]
   exact hB
 
-/-- **Ancre numérique jumelle** (notebook `4.2-ConvNet-Profonde-Residuelles`,
+/-- **Ancre numérique jumelle** (notebook `CV-02-ConvNet-Profonde-Residuelles-Python`,
 §6) : à contraction de branche égale `c = 0,4`, la pile résiduelle laisse
 passer au moins `0,6 ^ 20 ≈ 3,7e-5` — trois ordres de grandeur au-dessus de la
 pile plain (`0,4 ^ 20 ≈ 1,1e-8`, voir `GradientFlow.two_fifths_pow_twenty_lt`). -/
