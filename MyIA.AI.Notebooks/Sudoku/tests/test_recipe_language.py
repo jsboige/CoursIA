@@ -53,13 +53,12 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_28_rules() -> None:
-    # Ancre l'inventaire mesure : une regle ajoutee a l'organe sans recette fait
-    # echouer le test de completude, et ce compte dit laquelle manquait.
-    # 25 au langage v2, plus les deux fish a ailerons du lot 10 (#27533) et le
-    # rectangle vide du lot 11.
-    assert len(_RULES) == 28
-    assert len(set(_RULES)) == 28
+def test_the_organ_declares_29_rules() -> None:
+    # Les 28 regles precedentes et BUG+1 sous hypothese d'unicite.
+    assert len(_RULES) == 29
+    assert len(set(_RULES)) == 29
+    assert "bug_plus_one" in _RULES
+    assert "HYP_UNIQUE" in rl.RECIPES["bug_plus_one"].motif
 
 
 # --- 2. Langage ferme --------------------------------------------------------

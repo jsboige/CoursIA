@@ -1,3 +1,4 @@
+import importlib.util
 import json
 from datetime import date, datetime, timezone
 
@@ -117,8 +118,21 @@ def test_status_after_clear_exits_zero(tmp_path, capsys):
     assert "no peak yet" in capsys.readouterr().out
 
 
+def _require_ib_insync() -> None:
+    """Saute le test si ib_insync est absent, sans l'importer (#33360).
+
+    pytest.importorskip("ib_insync") importe le paquet ; sa dependance eventkit
+    appelle asyncio.get_event_loop() a l'import et leve RuntimeError dans un
+    worker pytest ayant deja execute asyncio.run() (boucle courante None,
+    Python 3.11+). ibkr_cycle._parse et CycleConfig n'exigent pas ib_insync
+    (import paresseux dans main()), donc une sonde de presence suffit.
+    """
+    if importlib.util.find_spec("ib_insync") is None:
+        pytest.skip("ib_insync non installe")
+
+
 def test_cycle_cli_passes_the_cash_reserve():
-    pytest.importorskip("ib_insync")
+    _require_ib_insync()
     from paper_harness import ibkr_cycle
     from paper_harness.orchestrator import CycleConfig
 
@@ -129,7 +143,7 @@ def test_cycle_cli_passes_the_cash_reserve():
 
 
 def test_cycle_cli_relative_band_is_off_by_default():
-    pytest.importorskip("ib_insync")
+    _require_ib_insync()
     from paper_harness import ibkr_cycle
     from paper_harness.orchestrator import CycleConfig
 
