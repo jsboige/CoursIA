@@ -2,13 +2,13 @@
 
 **Date** : 2026-02-09
 **Validateur** : Claude Code (Sonnet 4.5) + scripts automatisés
-**Scope** : 28 notebooks Python (QC-Py-01 à QC-Py-28)
+**Scope** : notebooks Python (QC-Py-01 à QC-Py-28)
 
 ---
 
 ## Résumé Exécutif
 
-✅ **Validation structurelle : 100% (28/28 notebooks)**
+✅ **Validation structurelle : 100% (tous les notebooks)**
 - Tous les notebooks ont une structure JSON valide
 - Tous respectent le format de nommage `QC-Py-XX-Description.ipynb`
 - Tous contiennent les métadonnées attendues (kernel, cells, etc.)
@@ -24,7 +24,7 @@
 
 ## Détails par Notebook
 
-### Phase 1 : Fondations LEAN (4 notebooks)
+### Phase 1 : Fondations LEAN
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -37,7 +37,7 @@
 - QC-Py-01 : Vérifier manuellement que les screenshots/références UI sont à jour (last check: Jan 2025)
 - QC-Py-04 : Tester QuantBook en local via lean CLI si l'environnement est configuré
 
-### Phase 2 : Universe et Asset Classes (4 notebooks)
+### Phase 2 : Universe et Asset Classes
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -49,7 +49,7 @@
 **Recommandations** :
 - QC-Py-06/07 : Vérifier la compatibilité free tier pour Options/Futures (README indique Equity/Crypto/Forex free)
 
-### Phase 3 : Trading Avancé et Risk Management (4 notebooks)
+### Phase 3 : Trading Avancé et Risk Management
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -60,7 +60,7 @@
 
 **Recommandations** : Aucune, phase solide.
 
-### Phase 4 : Algorithm Framework (3 notebooks)
+### Phase 4 : Algorithm Framework
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -70,7 +70,7 @@
 
 **Recommandations** : Vérifier que l'API Optimization n'a pas changé (API v2).
 
-### Phase 5 : Alternative Data et Préparation ML (3 notebooks)
+### Phase 5 : Alternative Data et Préparation ML
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -82,7 +82,7 @@
 - QC-Py-16 : Vérifier que NewsAPI gratuit (100 req/jour) est toujours disponible
 - QC-Py-17 : Tester les libs NLP (TextBlob, VADER) dans l'environnement QC Lab
 
-### Phase 6 : Machine Learning Traditionnel (3 notebooks)
+### Phase 6 : Machine Learning Traditionnel
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -93,7 +93,7 @@
 **Recommandations** :
 - Tester ObjectStore API (persistence modèles) pour vérifier compatibilité free tier
 
-### Phase 7 : Deep Learning (3 notebooks)
+### Phase 7 : Deep Learning
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -105,7 +105,7 @@
 - QC-Py-22/23/24 : Notebooks conçus pour CPU (free tier), GPU optionnel (paid tier)
 - Vérifier la disponibilité de TensorFlow/PyTorch dans l'environnement QC Lab 2026
 
-### Phase 8 : IA Avancée et Production (3 notebooks)
+### Phase 8 : IA Avancée et Production
 
 | # | Notebook | Statut | Notes |
 |---|----------|--------|-------|
@@ -234,7 +234,7 @@ Les notebooks suivent la structure du livre (Jared Broad et al., 2025) :
 ### Statut Global : ✅ VALIDE (avec réserves mineures)
 
 **Points forts** :
-- Structure cohérente et progressive (8 phases, 28 notebooks)
+- Structure cohérente et progressive (8 phases)
 - Documentation pédagogique riche (markdown, exemples, explications)
 - Design cloud-first adapté au free tier
 - Workarounds pour fonctionnalités payantes
@@ -249,7 +249,7 @@ Les notebooks suivent la structure du livre (Jared Broad et al., 2025) :
 ### Actions Recommandées
 
 **Court terme (avant déploiement ESGF 2026)** :
-1. ✅ **FAIT** : Validation structurelle (28/28 notebooks)
+1. ✅ **FAIT** : Validation structurelle (tous les notebooks)
 2. ⏳ **TODO** : Test manuel QC-Py-01 (premier backtest)
 3. ⏳ **TODO** : Vérifier API NewsAPI (QC-Py-16)
 4. ⏳ **TODO** : Test ObjectStore (QC-Py-19)
@@ -261,7 +261,7 @@ Les notebooks suivent la structure du livre (Jared Broad et al., 2025) :
 - Tester notebooks avec comptes étudiants free tier
 
 **Long terme** :
-- Créer notebooks C# (27 notebooks prévus mais pas encore créés)
+- Créer les notebooks C# prévus mais pas encore créés
 - Ajouter kernel QuantConnect au MCP Jupyter pour exécution locale
 - Intégrer avec GradeBookApp pour évaluation automatique
 

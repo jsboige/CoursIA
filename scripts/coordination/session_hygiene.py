@@ -181,7 +181,7 @@ def git_rc(*args: str, cwd: Path | None = None) -> tuple[int, str, str]:
     """
     try:
         out = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             cwd=cwd,
             capture_output=True,
             text=True,

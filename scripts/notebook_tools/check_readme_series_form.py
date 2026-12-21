@@ -215,7 +215,7 @@ def inspect_text(path: str, text: str) -> dict:
 
 
 def _git(*args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=ROOT, text=True,
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, text=True,
                           encoding="utf-8", errors="replace", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip() or f"git {' '.join(args)} a échoué")

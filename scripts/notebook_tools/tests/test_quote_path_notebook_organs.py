@@ -20,6 +20,7 @@ Le correctif est deja dans le depot (`check_notebook_navlinks.py`,
 Ces tests pient le contrat sur un vrai depot git miniature (nom accentue
 reel) et verifient l'invariant mecanique sur toute la famille d'organes.
 """
+import ast
 import json
 import subprocess
 import sys
@@ -146,7 +147,12 @@ class TestAccentedPathIsReadForReal:
 # Le classificateur vit dans `quote_path_lint.py`, partage avec le reparateur
 # (`fix_quote_path_calls.py`) : la definition d'un appel fautif ne peut pas
 # diverger entre le producteur de la correction et l'organe qui la verifie.
-from quote_path_lint import INJECTING_RUNNERS, audit_source
+from quote_path_lint import (
+    INJECTING_RUNNERS,
+    WITNESS_FILES,
+    audit_source,
+    has_citation_assertion,
+)
 
 
 def _offenders_of(path):
@@ -332,3 +338,70 @@ def test_witness_le_runner_declare_est_le_seul_exempte():
         assert [o.kind for o in offenders] == [], (
             f"{filename} : exemption de `{runner}` perimee, "
             f"{[o.message for o in offenders]}")
+
+
+# --------------------------------------------------------------------------
+# Temoins : le predicat ne doit pas dependre du NOM du helper.
+# Un wrapper `_git` emet exactement les memes chemins que `git` ; un predicat
+# qui ne lisait que le nom litteral `git` le laissait VERT (angle mort mesure
+# sur #32632, ou le fichier `check_rule_inventory.py` etait vert alors que son
+# `_git` emettait des chemins cites).
+# --------------------------------------------------------------------------
+
+MUTANT_HELPER_RENOMME = (
+    'import subprocess\n'
+    'def _git(*args):\n'
+    '    return subprocess.run(["git", *args])\n'
+    '_git("ls-files")\n')
+
+
+def test_witness_un_helper_renomme_rougit(tmp_path):
+    """Un wrapper `_git` doit rougir comme un helper `git`."""
+    offenders = _probe(tmp_path, MUTANT_HELPER_RENOMME)
+    assert [o.kind for o in offenders] == ["helper"]
+    assert "helper _git()" in offenders[0].message
+
+
+def test_witness_un_helper_renomme_avec_le_drapeau_reste_vert(tmp_path):
+    """Temoin negatif : le drapeau dans le litteral du helper le rend sur."""
+    source = MUTANT_HELPER_RENOMME.replace(
+        '"git", *args', '"git", "-c", "core.quotePath=false", *args')
+    assert _probe(tmp_path, source) == []
+
+
+def test_witness_le_reparateur_repare_un_helper_renomme(tmp_path):
+    """Le reparateur doit corriger le wrapper renomme comme le helper `git`."""
+    path = tmp_path / "audit.py"
+    path.write_text(MUTANT_HELPER_RENOMME, encoding="utf-8")
+    offenses, insertions, manual = plan_for(path)
+    assert [o.kind for o in offenses] == ["helper"]
+    assert len(insertions) == 1
+    assert manual == []
+    path.write_text(
+        apply_insertions(MUTANT_HELPER_RENOMME, insertions), encoding="utf-8")
+    assert plan_for(path) == ([], [], [])
+
+
+def test_witness_le_runner_n_est_pas_signale_deux_fois(tmp_path):
+    """Le runner declare est juge par SA regle : un seul signalement."""
+    source = (
+        'import subprocess\n'
+        'def _run(argv):\n'
+        '    return subprocess.run(["git", *argv])\n'
+        '_run(["ls-files"])\n')
+    assert [o.kind for o in _probe(tmp_path, source, runner="_run")] == ["runner"]
+
+
+def test_witness_l_exemption_de_temoin_est_mesuree():
+    """L'exemption d'un fichier de temoin tient a son assertion de citation.
+
+    Un fichier de temoin DOUT reproduire la sortie citee ; s'il cesse de
+    l'exiger, l'exemption est revoquee et l'invariant reclaimera ses
+    helpers nus.
+    """
+    for filename in WITNESS_FILES:
+        path = next(p for p in invariant_files() if p.name == filename)
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        assert has_citation_assertion(tree), (
+            f"{filename} : n'asserte plus la sortie citee, "
+            "l'exemption de temoin est perimee")
