@@ -984,6 +984,16 @@ LIFT_MARKERS = (
     # l'aval (« corrige X et je leve » → la levee est conditionnelle, pas
     # acquise), comme deja pour « et je merge ».
     "je lève", "je leve",
+    # #33414 : PASSE COMPOSE a la premiere personne — « j'ai levé ma réserve »
+    # (cas fondateur #32649 : commentaire jsboige du 2026-12-20T22:54:22Z,
+    # « Je confirme que j'ai levé ma réserve. », classe AUCUNE-LEVEE car le
+    # registre ne connaissait que le present « je lève » et le passif « est
+    # levée »). Apostrophe droite ET typographique listees : `_unaccent` ne
+    # normalise ni l'apostrophe ni la casse. La negation « je n'ai pas levé »
+    # ne contient pas « j'ai levé » (le « n' » remplace le « j' ») — aucun
+    # hit ; tout hit reste soumis a `_lift_is_negated` / `_SCOPE_NEGATION_RE`.
+    "j'ai levé", "j'ai leve", "J'ai levé", "J'ai leve",
+    "j’ai levé", "j’ai leve", "J’ai levé", "J’ai leve",
     # #11542 : forme francaise SANS pronom en tete de phrase, avec un
     # verdict NON backquote — « Leve la CHANGES_REQUESTED de <auteur> ».
     # Le strip des verdicts cites (ci-dessus) couvre deja la variante
@@ -1126,6 +1136,11 @@ EXPLICIT_LIFT_MARKERS = (
     "Je lève", "Je leve", "je lève", "je leve",
     "Levée de", "Levee de", "levée de", "levee de",
     "Lève la", "Leve la", "lève la", "leve la",
+    # #33414 : miroir de l'entree « j'ai levé » de LIFT_MARKERS (cas fondateur
+    # #32649) — sans lui, « j'ai levé ma réserve et je merge » s'annulerait
+    # (#12074).
+    "j'ai levé", "j'ai leve", "J'ai levé", "J'ai leve",
+    "j’ai levé", "j’ai leve", "J’ai levé", "J’ai leve",
 )
 
 # #11246 — use vs mention : CONDITIONAL_LIFT lisait les exemples CITES du motif
