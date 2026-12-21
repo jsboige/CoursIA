@@ -29,11 +29,12 @@ de 400 issues ouvertes n'est pas repassé (veto notebooks du 2026-11-03).
 | `Linear/Polynomes.lean` | facteur linéaire et zéro ; exemple exact évalué | 4.5-4.8 (sens direct de 4.6 illustré) |
 | `Linear.lean` | agrégateur racine | — |
 
-Le compagnon `LINEAR-01` porte les chapitres 1-2, `LINEAR-02` les applications
-linéaires et `LINEAR-03` les polynômes. Les chapitres 5-9 (valeurs propres,
-produits scalaires, opérateurs, formes bilinéaires et déterminants) restent des
-marches à écrire ; aucun contenu préparatoire de ces chapitres n'est déclaré
-livré par cette tranche.
+Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
+linéaires) existent. Cette tranche ajoute le module Lean `Linear.Polynomes` ; le
+compagnon `LINEAR-03` sur les polynômes reste à écrire et à exécuter. Les
+chapitres 5-9 (valeurs propres, produits scalaires, opérateurs, formes
+bilinéaires et déterminants) restent des marches à écrire ; aucun contenu
+préparatoire de ces chapitres n'est déclaré livré par cette tranche.
 
 ## Correspondance Axler → Mathlib
 
