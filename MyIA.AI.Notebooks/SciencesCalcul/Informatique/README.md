@@ -29,6 +29,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Aucune séquence n'est imposée entre les séries : les numéros décrivent une progression à l'intérieur de chacune, et « Les liens qui relient les séries » dit où elles se répondent.
 
+### Suivre un enregistrement de sa mesure à sa lecture
+
+Pour envoyer un son à distance, vous devez d’abord transformer le signal en données. Dans [le domaine fréquentiel](SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-Python.ipynb), observez deux fréquences qui deviennent indiscernables après échantillonnage. Leur confusion intervient au moment de la mesure. Même une restitution parfaite des données transmises ne saurait les départager.
+
+Vient alors une autre question. Combien de bits faut-il pour représenter les données déjà acquises ? [L’entropie](InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb) se calcule à partir des probabilités d’une source. Un [code préfixe](Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb) attribue des mots concrets aux symboles. Pour chaque feuille de l’arbre, multipliez la profondeur par la fréquence du symbole. La somme donne le coût moyen que vous pouvez confronter à la limite théorique. Le parcours de compression poursuit la comparaison jusqu’aux dictionnaires et aux modèles qui exploitent les dépendances entre symboles.
+
+Un fichier reçu doit encore être lu par un programme. [Les automates finis](Automata/Automata-01-AutomatesFinis-Python.ipynb) montrent quelles décisions de reconnaissance peuvent se prendre en gardant pour seul souvenir un état parmi un nombre fini. [La complexité](Complexity/Complexity-01-StepCounting-Python.ipynb) introduit une mesure du travail accompli lorsque la longueur de l’entrée augmente. Vérifier la provenance des données et organiser leur accès relèvent d’autres exigences, abordées dans le [parcours de cryptographie](Cryptography/README.md).
+
 ## Parcours principal — une question par série, de la Découverte à la Licence
 
 | Question | Série et premier carnet | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
@@ -119,6 +127,17 @@ Un carnet repéré par une lettre se greffe sur la position dont il porte le num
 ### Les autres séries
 
 InformationTheory, SignalProcessing, Cryptography et Automata n'ont pas encore de carnets à lettre : leurs approfondissements vivent dans les exercices de fin de carnet, que leurs README présentent un par un.
+
+### Quel contrôle associer à chaque transformation ?
+
+| Objet | Essai sur un exemple | Ce qui permet d’étendre la conclusion |
+|---|---|---|
+| Signal échantillonné | Comparer le spectre avant et après acquisition. | Les hypothèses sur la bande du signal et la fréquence d’échantillonnage. |
+| Code sans perte | Décoder un texte après l’avoir compressé. | Un argument d’unicité du décodage pour tous les messages admis. |
+| Automate minimisé | Passer les mêmes mots dans les deux machines. | Une comparaison des langages qui couvre aussi les mots jamais essayés. |
+| Procédure de décision | Compter les étapes sur des entrées de tailles croissantes. | Un modèle de coût et une borne qui quantifie sur les entrées de chaque taille. |
+
+Ce tableau relie le cours d’informatique aux [preuves mécanisées](../../SymbolicAI/Lean/README.md). Lorsque vous quittez le programme pour l’énoncé formel, repérez quelle partie de la représentation concrète est conservée. Une preuve portant sur les longueurs de code laisse par exemple à vérifier la manière dont un fichier sérialise son arbre.
 
 ## Les liens qui relient les séries
 
