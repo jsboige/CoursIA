@@ -56,6 +56,14 @@ Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://githu
 - **Vous creusez un palier** : ouvrez l'approfondissement correspondant — 5b et 5c autour de 05, 10b autour de 10. Chacun dit ce qu'il ajoute et le prérequis qu'il suppose en plus.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » porte les formalisations Lean, les mesures qui restent ouvertes et les ponts avec les autres séries.
 
+### Comment un plan devient-il une suite d’actions réalisables ?
+
+Décrivez deux blocs posés sur une table et demandez que l’un soit posé sur l’autre. Avant d’ajouter un planificateur, écrivez ce qui doit être vrai pour prendre le premier bloc, ce que l’action rend vrai et ce qu’elle fait cesser d’être vrai. Une main occupée ne peut plus saisir un deuxième objet. Oublier cet effet autorise des plans très courts que personne ne pourra rejouer.
+
+Dans [la description PDDL](01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb), distinguez les actions réutilisables du domaine et les objets propres à l’instance. Le [moteur de recherche](01-Foundation/Planners-03-State-Space-Python.ipynb) rend ensuite visibles les états ouverts, les coûts et les visites déjà enregistrées. Pour préparer [les heuristiques](02-Classical/Planners-05-Heuristics-Python.ipynb), résolvez une version plus facile du problème en relâchant certaines conditions. [Le compagnon Lean](02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) précise ce qui justifie la comparaison des coûts.
+
+Le modèle de plan change encore avec le temps et la hiérarchie. Dans [la planification temporelle](03-Advanced/Planners-08-Temporal-Python.ipynb), deux actions dont les effets finaux sont compatibles peuvent se disputer la même ressource pendant leur exécution. Dans les [réseaux hiérarchiques de tâches](03-Advanced/Planners-09-HTN-Python.ipynb), il faut aussi justifier comment la mission a été décomposée.
+
 ## Parcours principal — lecture guidée et prérequis
 
 Chaque numéro introduit un concept et ne suppose que ce qui le précède ; lu de haut en bas, il donne le parcours complet de la série. Un jumeau C# se lit seul : sa première tranche est écrite en C# pur, sans service ni Python.
@@ -111,6 +119,10 @@ La série est découpée en quatre parties, chacune dans son dossier et chacune 
 | [02-Classical](02-Classical/) | Résoudre : Fast Downward et la théorie des heuristiques | [Planners-04-Fast-Downward](02-Classical/Planners-04-Fast-Downward-Python.ipynb) | [README](02-Classical/README.md) |
 | [03-Advanced](03-Advanced/) | Contourner l'explosion : contraintes, temps, hiérarchie | [Planners-07-OR-Tools](03-Advanced/Planners-07-OR-Tools-Python.ipynb) | [README](03-Advanced/README.md) |
 | [04-NeuroSymbolic](04-NeuroSymbolic/) | Apprendre à chercher : modèle de langage, interface unifiée, *Learning to Plan* | [Planners-10-LLM-Planning](04-NeuroSymbolic/Planners-10-LLM-Planning-Python.ipynb) | [README](04-NeuroSymbolic/README.md) |
+
+### Le générateur et le juge du plan
+
+Faites proposer des actions par [un modèle de langage](04-NeuroSymbolic/Planners-10-LLM-Planning-Python.ipynb), par [des moteurs qui partagent la description](04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb) ou par [une politique apprise](04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb). Rejouez dans tous les cas les actions dans le même état initial. Consignez la première précondition manquante, le but encore faux ou le coût final si le plan réussit. La [mesure de qualité](03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) ne devient interprétable qu’une fois ces conventions partagées. Un plan plus long peut utiliser moins de ressources et deux séquences distinctes peuvent avoir exactement le même coût.
 
 ## Installation — pratique, tous niveaux
 
