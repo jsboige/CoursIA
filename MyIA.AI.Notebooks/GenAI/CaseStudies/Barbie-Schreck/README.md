@@ -1,62 +1,77 @@
-# Barbie-Schreck - Duel verbal multi-agents
+# Barbie-Schreck — qui donne le signal de fin du duel ?
 
-[← CaseStudies](../README.md) | [↑ GenAI](../../README.md)
+[↑ Études de cas](../README.md) · [La cuisine en équipe →](../Recipe-Maker/README.md) · [↑ GenAI](../../README.md)
 
-Ce cas d'usage fait tenir un débat entre deux agents : Barbie défend des positions optimistes avec élégance, l'Âne de Shrek riposte avec un humour absurde et décalé. Un style linguistique — rime, théâtre shakespearien, chanson — est tiré au sort au lancement et imposé aux deux agents par leurs instructions système. Chaque réplique de l'Âne est en outre illustrée par une image générée sur l'instance ComfyUI de la série.
+Le sort a choisi « Chanson ». Barbie et l’Âne de Shrek doivent défendre deux façons de voir le monde sur le même air. Au bout de quatre répliques, le rideau tombe. L’Arbitre, pourtant prêt à distribuer les notes, n’a pas prononcé un mot.
 
-Le carnet s'adresse à un lecteur déjà à l'aise en Python : il ne demande que les notions de base en Python et en algorithmique, et il suppose un service de conversation configuré ainsi que l'instance ComfyUI de la série, dont il consomme le workflow versionné.
+Pour expliquer cette fin, il faut lire le programme qui donne la parole. Les instructions fixent le ton de chaque personnage. La composition du groupe détermine qui peut répondre. Une règle de quelques lignes suffit ensuite à couper court au débat, quelle que soit la qualité des vers.
 
-## Comment lire ce README
+## Comment lire ce README — Découverte
 
-Ce cas d'usage se lit à plusieurs vitesses, et le choix vous appartient.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous voulez voir le duel tourner** : exécutez le carnet en lecture suivie — chaque brique (contraintes, kernels, plugin d'images, agents, terminaison) s'ouvre sur sa lecture de résultat.
-- **Vous voulez comprendre comment un plugin s'attache à un seul agent** : entrez par le plugin d'images, branché sur le kernel de l'Âne seulement — Barbie parle, l'Âne parle *et* illustre.
-- **Vous cherchez un point précis** (terminaison sur contenu, agent arbitre, séparation entre texte et image) : chaque section est autonome et se referme sur le résultat qu'elle produit.
+Pour suivre le dialogue, retrouvez [les places dans le groupe](#une-consigne-commune-deux-voix). Pour comprendre ce que voit le générateur d’images, suivez [une réplique jusqu’au rideau](#de-la-réplique-au-rideau). Pour évaluer le duel, commencez par [une fausse capitulation](#je-ne-capitule-pas).
 
-Le principe général — les vitesses de lecture et comment les reconnaître dans un README de série — est exposé dans [Choisir sa vitesse de lecture](../../../../README.md#choisir-sa-vitesse-de-lecture).
-
-## Parcours principal
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
-|---|----------|--------------------|--------|------------------|
-| 1 | [CaseStudy-01-barbie-schreck-Python](CaseStudy-01-barbie-schreck-Python.ipynb) | Un débat multi-agents contraint : deux agents sur un kernel chacun, une contrainte de style tirée au sort et interpolée dans leurs instructions, un plugin d'images qui illustre les répliques de l'Âne via l'instance ComfyUI, et une stratégie de terminaison qui arrête le duel | Découverte | [Approfondissements](#approfondissements) |
+|---|---|---|---|---|
+| 01 | [Duel verbal sous contrainte](CaseStudy-01-barbie-schreck-Python.ipynb) | Distinguer les instructions des agents, les outils dont chacun dispose et les décisions que prend la boucle de dialogue. | Licence | [La règle d’arrêt](#quatre-répliques-pour-cinq-messages) |
 
-## Approfondissements
+La [version anglaise](CaseStudy-01-barbie-schreck-Python_en.ipynb) explique les mêmes étapes. Elle conserve le code, les répliques en français et les illustrations de la même exécution.
 
-Aucun carnet de ce dossier ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
+### Une consigne commune, deux voix
 
-- les **exemples guidés** — ajouter des contraintes de style, créer un troisième agent (l'Arbitre), arrêter le débat sur une capitulation — donnent des variantes directement réutilisables ; chacun est suivi de la lecture de son résultat et de sa limite ;
-- les **exercices non résolus** — rendre une contrainte vérifiable par le code et mesurer son taux de respect, faire entrer l'Arbitre dans le duel et lire ses notes, détecter une capitulation sans se tromper de cible — reprennent chacun une brique du duel ;
-- le carnet jumeau [CaseStudy-01-barbie-schreck-Python_en](CaseStudy-01-barbie-schreck-Python_en.ipynb) en donne la version anglaise.
+La première décision précède toute prise de parole. `random.choice` sélectionne la rime, le théâtre ou la chanson. Le carnet insère ensuite la même consigne dans les instructions de deux `ChatCompletionAgent`. À l’optimisme élégant de Barbie répond l’humour absurde de l’Âne.
 
-## Technologies
+L’exemple guidé enrichit le choix des styles. Pourquoi le duel conserve-t-il sa chanson ? La première contrainte est déjà tirée et l’exemple range les nouvelles propositions dans une liste distincte. Pour comparer deux styles, fixez le choix avant de construire les agents, puis gardez la même amorce.
 
-- **Semantic Kernel** : orchestration multi-agents (`ChatCompletionAgent`, `AgentGroupChat`, stratégie de terminaison)
-- **ComfyUI (Qwen-Image 2.1)** : génération des illustrations de l'Âne, via le client partagé `shared/helpers/comfyui_client.py` et le workflow versionné de la série
-- **Python** : orchestration du notebook
+### Quatre répliques pour cinq messages
 
-## Prérequis
+Repérez la création de `AgentGroupChat` dans `run_debate`. Seuls Barbie et l’Âne figurent dans `agents`. Pour entendre l’Arbitre créé plus haut, il faudrait l’inviter ici.
+
+| Moment | Historique du groupe | Répliques conservées dans `repliques_du_duel` |
+|---|---|---|
+| Le lecteur donne le départ | L’amorce seule | Aucune |
+| Chaque personnage a répondu une fois | Trois messages | Deux |
+| Chacun a répondu une seconde fois | Cinq messages | Quatre |
+
+`DebateTerminationStrategy` compare la longueur de l’historique à cinq. Le dernier échange atteint ce seuil. Les exercices disposent des quatre répliques recueillies par la boucle. Cette différence compte dès qu’on cherche à calculer la proportion des réponses qui respectent une règle.
+
+### De la réplique au rideau
+
+Chaque personnage possède son propre noyau Semantic Kernel. Seul celui de l’Âne reçoit le plugin `image_gen`. C’est la boucle qui décide de s’en servir. Quand elle reconnaît le nom `Ane_Shrek`, elle appelle `decrire_scene_visuelle` puis transmet la description à `generate_image`.
+
+Dans le journal, la première description place l’Âne dans une flaque, la tête tournée vers les coulisses. Dans la seconde, il trottine devant un rideau sombre. Cette étape traduit une intention en gestes et en décor pour éviter que le générateur inscrive la réplique dans l’image. Les deux illustrations enregistrées permettent de comparer le résultat à la description. Le carnet ne mesure ni la fidélité de la scène ni la musicalité du texte.
+
+## Approfondissements — Pratique
+
+### Je ne capitule pas
+
+La variante `SurrenderTerminationStrategy` cherche notamment le fragment `capitul` dans le dernier message. Essayez de prédire sa réponse avant le plafond de dix messages.
+
+| Dernière réplique | Arrêt | Ce que dit le personnage |
+|---|---|---|
+| « Je continue. » | Non | Il poursuit le duel. |
+| « Je ne capitule pas. » | Oui | Il refuse de céder. |
+| « Tu capitules ? » | Oui | Il interroge son adversaire. |
+
+La variante redéfinit `should_terminate` directement et ne filtre pas le locuteur. Pour reconnaître un abandon, il faudrait attribuer la décision à son auteur et tenir compte de la négation. Dans le dialogue enregistré, la neuvième réplique ne contient aucun déclencheur. Avec l’amorce, le groupe vient d’atteindre son plafond.
+
+### Que vaut la note de l’Arbitre ?
+
+Les exercices restent à compléter. Commencez par une propriété que le code peut vérifier, comme la présence d’un mot, et prévoyez le cas d’une liste vide. Faites ensuite entrer l’Arbitre et extrayez ses notes sur dix. Si le plafond reste inchangé, chacune de ses interventions prend une place dans l’historique. Décidez quelles voix entrent dans le calcul avant de comparer les résultats.
+
+Le dernier exercice revient sur les capitulations ambiguës. Dans [Fort Boyard](../Fort-Boyard/README.md), une question qui contient le bon mot peut suffire à gagner. Le même test de présence prend ainsi deux sens très différents selon la règle du jeu.
+
+## Prérequis et installation
+
+Pour relancer le duel, prévoyez un environnement Python avec prise en charge de `await` dans les cellules. Le [cours sur Semantic Kernel](../../SemanticKernel/README.md) présente les stratégies de groupe.
 
 ```bash
-pip install semantic-kernel python-dotenv ipython jupyter
+python -m pip install jupyter semantic-kernel python-dotenv ipython
 ```
 
-Les clés sont lues dans le `.env` de la série `GenAI/` : l'endpoint du modèle de conversation et l'accès à l'instance ComfyUI. La mise en place de l'environnement et le diagnostic de l'instance sont décrits dans [00-GenAI-Environment](../../00-GenAI-Environment/README.md).
+Suivez le [guide de configuration](../../00-GenAI-Environment/README.md) pour renseigner `OPENAI_API_KEY`, `OPENAI_CHAT_MODEL_ID` et l’accès à ComfyUI dans `GenAI/.env`. Le [client partagé](../../shared/helpers/comfyui_client.py) charge le [workflow Qwen-Image 2.1](../../../../scripts/genai-stack/workflows/qwen_image_2_1/qwen_image_2_1_text2image.json) avant le duel. Une erreur à cette étape peut interrompre la préparation. Une fois la partie lancée, la boucle intercepte une erreur d’illustration et rend la parole aux agents.
 
-Si l'instance ComfyUI est injoignable, le plugin journalise l'erreur et rend la main : le débat se poursuit sans illustration. Le carnet perd alors sa dimension visuelle, mais rien ne s'arrête.
-
-## Pour aller plus loin
-
-- [SemanticKernel](../../SemanticKernel/README.md) : la série qui possède l'organe de l'orchestration d'agents — ce cas en est une application, pas le cours.
-- [Fort-Boyard](../Fort-Boyard/README.md) : un second duel d'agents complet (sélection du locuteur, score, historique), sans génération d'images.
-- [CaseStudies](../README.md) : les autres cas de la famille et leur provenance.
-
-## Ressources
-
-- [CaseStudy-01-barbie-schreck-Python_en](CaseStudy-01-barbie-schreck-Python_en.ipynb) : la version anglaise du carnet.
-- Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décomptes — ce README présente le carnet, il ne le compte pas.
-
----
-
-*Adapté d'une production étudiante EPF (Carole & Cléo) — voir [Généalogie et provenance](../README.md#généalogie-et-provenance).*
+L’étude est adaptée d’une [production étudiante](../README.md#généalogie-et-provenance).
