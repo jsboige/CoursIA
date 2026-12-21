@@ -6,6 +6,12 @@ uniquement — évite la mutualisation des checkouts Mathlib, cf #2611).
 Compagnon formel de `GameTheory-11-BayesianGames-Python.ipynb`. Phases 1-7 de
 l'Epic #2610 livrées (cf [Lien avec `lean_game_defs/`](#lien-avec-lean_game_defs)).
 
+## Comment lire ce README — ce qu’une stratégie peut observer
+
+Un enchérisseur connaît la valeur qu’il attribue à l’objet et ignore celle de son concurrent. Dans une matrice ordinaire, il choisit une action. Ici, sa stratégie précise quelle enchère annoncer **pour chacune de ses valeurs possibles**. Écrivez cette petite table de décisions avant de calculer les gains dans [le carnet bayésien](../GameTheory-11-BayesianGames-Python.ipynb).
+
+Dans la représentation discrète du projet, les poids naturels peuvent rester non normalisés. Pour comparer deux sommes pondérées portant sur la même information, un dénominateur commun strictement positif s’élimine. Si vous changez le type sur lequel vous conditionnez, vérifiez de nouveau le dénominateur.
+
 ## Contenu
 
 | Module | Contenu |
@@ -46,6 +52,10 @@ lake build   # Build completed successfully — 0 sorry
 CI : `.github/workflows/lean-game-defs-ext.yml`, caller du workflow
 réutilisable `lean-build.yml` (lake build et sorry baseline 0, mode
 standalone-tactic).
+
+## Approfondissements — pourquoi une dominance peut être faible
+
+Fixez l’offre rivale dans une enchère au second prix. Plusieurs annonces strictement supérieures à cette offre gagnent au même prix. Plusieurs annonces inférieures perdent sans paiement. Comparez alors deux annonces de part et d’autre du seuil, selon que ce prix dépasse ou non votre valeur. Le [compagnon Lean](../GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb) permet de vérifier la règle de départage à égalité et le quantificateur qui porte sur les offres adverses.
 
 ## Lien avec `lean_game_defs/`
 
