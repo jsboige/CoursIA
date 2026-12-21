@@ -36,6 +36,12 @@ Ce premier livrable établit le **cœur formel** documenté de la preuve — la
 **bilinéarité du payoff** `xᵀ A y`, qui porte les quatre hypothèses de Sion. Il est
 **entièrement 0-sorry**.
 
+## Comment lire ce README — deux garanties qui se rejoignent
+
+Dans un jeu à somme nulle, fixez le mélange du joueur en ligne et laissez son adversaire choisir la réponse la plus défavorable. Vous obtenez un plancher. Faites le calcul symétrique en fixant le mélange des colonnes. Vous obtenez un plafond. Le premier ne peut dépasser le second. Le contenu du théorème est que les deux joueurs disposent de mélanges optimaux qui ferment cet écart.
+
+Sur la matrice de [Pierre, Feuille, Ciseaux et les jeux à somme nulle](../GameTheory-05-ZeroSum-Minimax-Python.ipynb), comparez d’abord les garanties disponibles en stratégies pures. Autorisez ensuite le mélange uniforme et calculez le gain contre chaque colonne. Vous disposez alors d’un exemple où l’espace des stratégies est décisif.
+
 ## Statut
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` + Mathlib4 (commit `db584cd6d46c`, le pin effectif du `lake-manifest.json`)
@@ -95,6 +101,10 @@ flowchart TD
     SionH --> SP
     SP --> VN
 ```
+
+## Approfondissements — pourquoi les simplexes interviennent
+
+Dans [le carnet Lean](../GameTheory-05b-Lean-Minimax-Lean.ipynb), suivez le passage d’une matrice finie au gain espéré. Si l’un des joueurs conserve sa stratégie, le gain de l’autre dépend linéairement de ses probabilités. La [forme bilinéaire](Minimax/ZeroSum.lean) donne ainsi les propriétés de [convexité et de concavité](Minimax/Concavity.lean) nécessaires à [l’application du théorème de Sion](Minimax/SionApplication.lean). La preuve établit l’existence d’un point-selle sur deux simplexes de stratégies finies non vides. Attention à la convention de signe. Dans `exists_saddle_point_payoff`, la ligne minimise et la colonne maximise. Pour retrouver le plancher garanti à la ligne dans notre exemple, appliquez l’énoncé à la matrice opposée. Pour en produire les coordonnées sur une matrice précise, revenez au calcul numérique.
 
 ## Ce qui est formalisé (`Minimax/ZeroSum.lean`, 0 sorry)
 
