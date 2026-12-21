@@ -27,6 +27,17 @@ Quatre projets complets, bout en bout, illustrent la diversité des applications
 
 Ces notebooks sont le point d'entrée idéal pour découvrir les capacités de l'IA générative avant d'approfondir dans les séries thématiques ([Texte](../Texte/README.md), [SemanticKernel](../SemanticKernel/README.md), [Image](../Image/README.md)).
 
+## Comment lire ce README — qu’est-ce qui permet d’arrêter le dialogue ?
+
+Dans ces projets étudiants, plusieurs agents produisent ensemble un résultat. Le choix du projet dépend de ce que vous voulez observer quand l’échange s’achève. Conservez la dernière réponse et la trace des décisions qui l’ont rendue possible.
+
+| Projet | Ce qu’on y apprend | Où regarder dans la sortie |
+|---|---|---|
+| [Dialogue entre personnages](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) | Faire tenir un rôle sur plusieurs tours et définir une condition de capitulation. | Distinguez le critère annoncé de l’arrêt observé. La limite de tours est atteinte sans détection du mot de capitulation. |
+| [Livre de recettes](Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) | Passer d’une conversation à un document que l’on peut relire hors du système. | Comparez le texte demandé à celui que l’on extrait du PDF enregistré. |
+| [Consultation fictive](Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb) | Examiner la cohérence d’une décision déléguée à une fonction. | Comparez les réponses obtenues lorsque seule la graphie d’une même information varie. |
+| [Fort Boyard](Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb) | Définir les issues d’une partie et garder un état au fil des tentatives. | Reconstituez le score de 70 sur 100 à partir des trois essais de la partie conservée. |
+
 ## Généalogie et provenance
 
 Les quatre cas de cette série sont **adaptés de productions étudiantes de l'EPF**
@@ -70,7 +81,7 @@ Les séries thématiques de GenAI démontent chaque composant ; ces quatre proje
 À l'issue de ces projets, vous serez capable de :
 
 1. **Orchestrer** des agents conversationnels multi-rôle avec Semantic Kernel ou l'API OpenAI
-2. **Intégrer** la génération d'images (DALL-E) dans un dialogue automatisé
+2. **Intégrer** la génération d’images (ComfyUI) dans un dialogue automatisé
 3. **Concevoir** des stratégies de terminaison et des plugins spécialisés pour des agents
 4. **Étendre** un projet existant en ajoutant des contraintes, des agents ou des fonctionnalités (exercices inclus)
 
@@ -78,12 +89,18 @@ Les séries thématiques de GenAI démontent chaque composant ; ces quatre proje
 
 | # | Projet | Notebook | Technologies | Contenu |
 |---|--------|----------|-------------|---------|
-| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [CaseStudy-01-barbie-schreck-Python.ipynb](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
+| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [CaseStudy-01-barbie-schreck-Python.ipynb](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) | Semantic Kernel, OpenAI pour le dialogue, ComfyUI (Qwen-Image 2.1) pour les illustrations | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
 | 2 | [Recipe-Maker](Recipe-Maker/README.md) | [CaseStudy-02-receipe_maker-Python.ipynb](Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
 | 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [CaseStudy-03-medical_chatbot-Python.ipynb](Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
 | 4 | [Fort-Boyard](Fort-Boyard/README.md) | [CaseStudy-04-fort-boyard-Python.ipynb](Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
 
 Chaque projet contient 3 exercices permettant d'étendre le système (ajout de contraintes, nouveaux agents, stratégies de terminaison personnalisées).
+
+## Approfondissements — quelle partie du projet faut-il tester séparément ?
+
+Le PDF de recettes peut s’ouvrir et contenir le texte prévu sans que la composition du repas ait été validée. Dans la consultation fictive, deux graphies d’une même allergie conduisent à des décisions contradictoires. C’est précisément le genre de divergence qu’un échange fluide peut masquer. Cet exemple sert à étudier les limites de la validation des entrées, sans usage clinique.
+
+Pour votre projet, isolez une fonction qui peut être appelée avec des données fictives et une sortie attendue. Testez-la seule. Dans la trace de l’agent, recherchez ensuite si elle a été appelée avec les bons arguments et si son résultat est restitué fidèlement. Le [cours Semantic Kernel](../SemanticKernel/README.md) permet d’instrumenter ces trois étapes.
 
 ## Prérequis & environnement
 
