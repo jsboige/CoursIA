@@ -1,212 +1,210 @@
-# EMA-Cross-Crypto
+# EMA-Cross-Crypto — que se passe-t-il le lendemain d’une vente ?
 
-**Classe d'actifs :** Crypto (BTC, ETH)
-**ID projet Cloud :** 37570206 (mesure #20054, aucun déploiement)
+[↑ Projets QuantConnect](../README.md) · [Programme BTCUSDT](main.py) · [Recherche BTC-USD](research.ipynb) · [Expérience sur SPY](quantbook.ipynb)
 
-## Description
+Le bitcoin monte de 100 à 120, puis revient à 108. Il a perdu exactement 10 % depuis son sommet. La stratégie vend. Le lendemain, le prix remonte à 109. La moyenne rapide dépasse toujours la lente et le cours reste au-dessus de sa moyenne sur 200 jours. Faut-il attendre un nouveau croisement pour racheter ?
 
-Croisement dual EMA sur crypto. Prend position long quand EMA(20) > EMA(50) sur BTC/ETH, à 80% du capital disponible (réduit de 95% pour limiter l'exposition), avec un **filtre SMA200** (n'entre que si BTC > SMA200 = bull market structurel) et un **trailing stop 10%** intra-position (sortie si BTC recule de 10% depuis le peak depuis l'entrée).
+Le programme peut revenir sur le marché dès cette nouvelle clôture. Sur les 40 sorties provoquées par le stop suiveur dans la simulation QC, **33 sont suivies d’un rachat dans les deux jours**. Pour mesurer la protection du stop, il faut donc suivre aussi ce qui se passe après la vente.
 
-> **Note introductive** : la description précédente indiquait EMA 20/60 — la **stratégie implémentée est EMA 20/50** (cf `fast_period` / `slow_period` dans `main.py` et `research.ipynb` cell[7] BASELINE). Le sweet spot validé sur la fenêtre 2020-2026 reste EMA 20/50 ; aucune valeur de slow_period > 50 ne bat la baseline sur le critère MaxDD (cf H1 ci-dessous).
+## Comment lire ce README — Découverte
 
-## Mesure QC Cloud (#20054) — 2026-10-09, verdict NO BEATS
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). [Reconstituez la chronologie des ordres](#objectif--suivre-le-sommet-depuis-lachat), puis [retirez une règle à la fois](#résultats--que-coûtent-les-allers-retours). Les [deux carnets](#fichiers--trois-séries-de-prix-trois-calculs) éclairent des questions différentes. Les [figures de recherche](#choisir-les-périodes-et-la-taille) permettent de retrouver les variantes que le programme laisse de côté.
 
-Cette mesure exécute `main.py` dans le moteur Lean de QC Cloud. Elle suit le protocole commun de la ligue de stratégies (#19821), avec une règle inscrite dans le corps de #20054 avant le premier backtest. La logique de trading n'est pas modifiée. `main.py` reçoit des paramètres optionnels : dates, interrupteurs des contrôles et multiplicateur de frais. Il publie aussi des compteurs et un graphique `shadow`, avec une valeur par jour. Sans paramètre, il garde sa forme d'origine.
+## Objectif — suivre le sommet depuis l’achat
 
-**Données.** QC fournit les barres journalières BTCUSDT Binance à partir du 2018-05-01. Les trois indicateurs (EMA 20, EMA 50, SMA200) sont prêts le 2018-11-16. Un écart à la règle a été déclaré sur #20054 avant le lancement des runs : la fenêtre de mesure commence à cette date. La candidate et sa référence sont donc comparées du 2018-11-17 au 2026-06-30, soit 2783 jours.
+[`main.py`](main.py) suit uniquement BTCUSDT au comptant. La moyenne mobile exponentielle de période 20 doit dépasser celle de période 50. Avec le filtre activé, le cours doit atteindre ou dépasser la moyenne mobile simple sur 200 jours (SMA200). À égalité avec cette dernière, l’entrée reste possible.
 
-**Protocole.**
-- Référence : BTC détenu, même série BTCUSDT, sans frais.
-- Statistique : différence de Sharpe à taux sans risque nul, annualisée sur 365 jours.
-- Test : bootstrap circulaire par blocs de 21 jours (10 000 tirages, graine 18921). Une seule comparaison : la correction de Holm est l'identité.
-- Frais : ceux du modèle de courtier Binance.
+Supposons que les deux moyennes exponentielles soient déjà dans le bon ordre et que la SMA200 vaille 100. Avec 1 000 USDT libres et un cours de 100, le programme demande huit unités. Il engage 80 % des **liquidités disponibles**, arrondit la quantité à cinq décimales et exige plus de 10 USDT disponibles.
 
-| Run | Sharpe | CAGR | Pire baisse | Ordres | Jours investis |
+Le sommet de suivi commence au prix observé à l’achat. À 120, le seuil de sortie vaut 108. Une clôture à ce niveau déclenche la vente et termine le traitement de la barre. Si ce seuil n’est pas atteint, la stratégie vérifie si la moyenne rapide est strictement sous la lente. À égalité, cette règle ne vend pas. La SMA200 filtre uniquement les achats. La franchir à la baisse ne commande aucune vente.
+
+## Résultats — que coûtent les allers-retours
+
+Les simulations QC du 9 octobre 2026 disposent de cours journaliers à partir du 1ᵉʳ mai 2018. Les trois indicateurs sont prêts le 16 novembre. La comparaison porte sur les 2 783 jours du 17 novembre 2018 au 30 juin 2026. La stratégie paie les frais de son modèle de courtage. Le témoin détient BTC sans frais sur les mêmes cours.
+
+| Variante | Sharpe | CAGR | Pire baisse | Ordres | Jours investis |
 |---|---|---|---|---|---|
 | `base` (candidate) | 1,05 | 34,6 % | −45,4 % | 98 | 48 % |
 | BTC détenu | 0,81 | 35,9 % | −76,6 % | — | 100 % |
 
 | Différence de Sharpe | Écart | IC 95 % | p | 2018-11 → 2020 | 2021-2023 | 2024 → 2026-06 |
 |---|---|---|---|---|---|---|
-| `base` − BTC détenu | +0,24 | [−0,33 ; 0,81] | 0,21 | +0,01 | +0,48 | +0,15 |
+| `base` − BTC détenu | +0,24 | [−0,33 à 0,81] | 0,21 | +0,01 | +0,48 | +0,15 |
 
-**Verdict : NO BEATS.** L'écart est positif dans les trois sous-périodes, mais il n'est pas significatif (p = 0,21). La règle exclut alors la grille de paramètres et le run à frais doublés. La stratégie croît presque aussi vite que le BTC détenu (34,6 % contre 35,9 % par an), avec une pire baisse bien moindre (−45,4 % contre −76,6 %). Elle n'est investie qu'un jour sur deux. QC affiche un Sharpe de 1,07, calculé avec un taux sans risque, et un PSR de 38,2 %. Corrélation hebdomadaire avec BTC : 0,71.
+**`NO BEATS`.** Le Sharpe à taux nul, annualisé sur 365 jours, dépasse celui du témoin dans les trois sous-périodes. L’intervalle de confiance de l’écart contient cependant zéro. Le test par blocs circulaires de 21 jours utilise 10 000 tirages et la graine 18921. La comparaison étant unique, la correction de Holm laisse la probabilité inchangée. Le protocole réservait la grille de paramètres et les frais doublés à un résultat significatif.
 
-**Le stop suiveur rachète aussitôt.** Sur 40 sorties sur stop, 33 sont suivies d'un rachat dans les deux jours. Le croisement est resté haussier et le prix au-dessus de la SMA200 : la règle d'entrée se redéclenche. On compte ainsi 49 entrées pour 9 sorties sur croisement.
+La stratégie est investie près d’un jour sur deux, avec une corrélation hebdomadaire de 0,71 à BTC. QC affiche de son côté un Sharpe de 1,07 après déduction d’un taux sans risque et un ratio de Sharpe probabiliste de 38,2 %.
 
-**Contrôles descriptifs, hors verdict** (même fenêtre) :
+### Que change la suppression du stop ?
 
-| Run | Sharpe | CAGR | Pire baisse | Ordres | Entrées | Sorties sur stop |
+Les 49 entrées de la version de référence se répartissent entre 40 sorties sur stop et 9 sorties sur croisement. Désactiver le stop réduit le nombre d’ordres de 98 à 32. Sur cette période, même le recul maximal est plus faible sans stop.
+
+| Variante | Sharpe | CAGR | Pire baisse | Ordres | Entrées | Sorties sur stop |
 |---|---|---|---|---|---|---|
 | `base` | 1,05 | 34,6 % | −45,4 % | 98 | 49 | 40 |
 | `notrail` (stop suiveur coupé) | 1,16 | 43,2 % | −37,4 % | 32 | 16 | 0 |
 | `nofilter` (filtre SMA200 coupé) | 1,04 | 36,1 % | −39,6 % | 116 | 58 | 44 |
 
+<details>
+<summary>Comparer les écarts de Sharpe par sous-période</summary>
+
 | Différence de Sharpe | Écart | IC 95 % | 2018-11 → 2020 | 2021-2023 | 2024 → 2026-06 |
 |---|---|---|---|---|---|
-| `base` − `notrail` | −0,12 | [−0,25 ; 0,02] | −0,27 | −0,05 | −0,04 |
-| `base` − `nofilter` | +0,01 | [−0,22 ; 0,24] | −0,32 | +0,17 | +0,19 |
+| `base` − `notrail` | −0,12 | [−0,25 à 0,02] | −0,27 | −0,05 | −0,04 |
+| `base` − `nofilter` | +0,01 | [−0,22 à 0,24] | −0,32 | +0,17 | +0,19 |
 
-Sans le stop suiveur, la stratégie fait mieux dans les trois sous-périodes, avec trois fois moins d'ordres. Sa pire baisse est aussi plus faible (−37,4 % contre −45,4 %). Sur cette fenêtre, le stop de 10 % multiplie les allers-retours sans réduire la pire baisse. Le notebook de recherche concluait l'inverse sur 2020-2025, avec une simulation yfinance hors Lean (tableau « Synthèse » plus bas). L'écart entre les deux mesures n'est pas analysé ici. Le filtre SMA200 ne change presque rien au Sharpe sur l'ensemble de la fenêtre. Il évite en revanche toute position en 2022, comme l'annonçait le notebook : `base` n'y trade pas, `nofilter` y clôt 9 positions. Ces écarts sont observés après coup, sur la fenêtre même de la mesure : ils ne valent pas règle.
+Retirer la SMA200 change peu le Sharpe sur l’ensemble de la période. Pourtant, en 2022, la stratégie de référence ne négocie pas et la variante sans filtre clôt neuf positions. Ces comparaisons descriptives utilisent les mêmes données que le test principal. Elles ne constituent pas une validation indépendante d’une nouvelle règle.
 
-Les traces des runs (plans, empreintes, graphiques, statistiques, positions fermées, `results.json`) sont conservées hors dépôt, sous `QC-traces/20054-ema-cross-crypto/`.
+</details>
 
-## Mesures vérifiées (multi-source)
+## Fichiers — trois séries de prix, trois calculs
 
-> **Note honnête (#1621, drainage #9434)** : le dossier EMA-Cross-Crypto contient **deux notebooks qui étudient deux univers différents** — `research.ipynb` travaille sur **BTC-USD** (la stratégie telle qu'implémentée dans `main.py`), tandis que `quantbook.ipynb` travaille sur **SPY/QQQ/IWM comme substitut** (cell[3] ligne 2 explicite : « Equity universe (substitute for crypto in Docker research environment) ») parce que l'environnement Docker local ne charge pas les données crypto Binance. Les chiffres produits par les deux notebooks sont **fondamentalement divergents** et **NE PEUVENT PAS être combinés en une seule mesure canonique** : période différente (2020-2025 vs 2010-2025), univers différent (BTC vs actions US), mécanisme différent. Les tableaux H1-H5 ci-dessous citent **uniquement `research.ipynb` (BTC)** ; le tableau ci-dessous cite les **deux implémentations distinctes** pour la transparence.
+| Source | Série et période observées | Calcul à reconnaître |
+|---|---|---|
+| [Programme LEAN](main.py) | BTCUSDT, novembre 2018 à juin 2026 pour la mesure | Valeur quotidienne avant décision dans `shadow`, Sharpe à taux nul annualisé sur 365 jours |
+| [Recherche locale](research.ipynb) | BTC-USD, du 1ᵉʳ janvier 2020 au 31 décembre 2025, 2 192 jours | Simulation avec `yfinance`, frais de 0,1 % à l’achat et à la vente, ratio moyenne sur écart type annualisé avec √252 |
+| [QuantBook](quantbook.ipynb) | SPY parmi les trois fonds chargés, du 4 janvier 2010 au 31 décembre 2025, 4 024 séances | Croissance annualisée moins 3 %, divisée par la volatilité, avec une année de 365 jours |
 
-| Source | Sharpe | CAGR | Max DD | Période | Univers |
-|--------|--------|------|--------|---------|---------|
-| [`research.ipynb`](research.ipynb) cell[7] (exec=3) — BASELINE EMA 20/50, 95% position | **0.939** | **30.5 %** | **-47.3 %** | 2020-2025 (2192 j) | **BTC-USD** (yfinance) |
-| [`research.ipynb`](research.ipynb) cell[22] (exec=9) — + filtre SMA200 (lévrier principal MaxDD) | **1.016** | **31.7 %** | **-41.7 %** | 2020-2025 (2192 j) | **BTC-USD** (yfinance) |
-| [`research.ipynb`](research.ipynb) cell[34] (exec=14) — config recommandée SMA200+Cap80+Trail10% | **0.983** | **25.6 %** | **-34.1 %** | 2020-2025 (2192 j) | **BTC-USD** (yfinance) |
-| [`quantbook.ipynb`](quantbook.ipynb) cell[12] (exec=6) — meilleure période EMA 25/55 (substitute environment) | **0.436** | **8.4 %** | **-19.0 %** | 2010-2025 (4024 j) | **SPY/QQQ/IWM** (Docker substitute) |
-| [`quantbook.ipynb`](quantbook.ipynb) cell[20] (exec=10) — config optimale vs Buy & Hold | **0.377** | **7.6 %** | **-22.1 %** | 2010-2025 (4024 j) | **SPY/QQQ/IWM** (Docker substitute) |
-| [`main.py`](main.py) docstring — synthèse recherche | n/a | n/a | n/a | 2015-2024 (start/end code) | BTCUSDT (Binance Cash) |
+Le premier carnet mesure l’effet de modifications successives sur BTC-USD. Dans le second, les fonds SPY, QQQ et IWM remplacent les cryptomonnaies indisponibles dans l’environnement de recherche local. La série `closes` retient uniquement le premier fonds, SPY. Les résultats des trois calculs ne se combinent donc pas en une performance unique.
 
-**Lecture honnête** : la divergence entre les deux notebooks **n'est pas un bug** — ce sont **deux implémentations sur deux univers distincts** :
+<details>
+<summary>Pourquoi les tailles de 60 %, 80 % et 100 % donnent-elles le même résultat dans QuantBook ?</summary>
 
-- `research.ipynb` utilise `yfinance` pour charger **BTC-USD réel**, c'est la **référence pédagogique** pour la stratégie crypto telle que codée dans `main.py` (BTCUSDT sur Binance Cash).
-- `quantbook.ipynb` charge **SPY/QQQ/IWM comme substitut** parce que l'environnement Docker de recherche Lean Engine ne fournit pas les données crypto Binance — les chiffres Sharpe 0.377 / CAGR 7.6 % qu'il produit **NE SONT PAS** une mesure de la stratégie EMA-Cross-Crypto, mais une mesure d'une stratégie EMA analogue appliquée à un univers actions US 15 ans.
+La fonction `backtest_ema_cross_crypto` accepte `position_size` mais n’en tient pas compte dans le rendement. Pour chaque taille, la sortie donne un Sharpe de 0,377, une croissance de 7,6 % et une pire baisse de −22,1 %. Le premier rang affiché pour 60 % correspond à une égalité.
 
-**Pour la stratégie crypto elle-même** (telle que déployable sur QC Cloud avec BTCUSDT Binance) : **`research.ipynb`** est la référence. **`quantbook.ipynb`** sert uniquement de banc d'essai méthodologique (test de la mécanique EMA sur un univers liquide chargé en Docker), pas d'évaluation de performance de la stratégie EMA-Cross-Crypto.
+Un second contrôle consiste à imposer une entrée à 100, une clôture à 110 et une sortie sur croisement à 108. La valeur du carnet suit 1, puis 1,10, puis encore 1,10 avec les trois tailles. Le prix d’entrée est effacé avant le calcul du gain de sortie, qui vaut alors zéro. Sur stop, la fonction applique le recul depuis le sommet comme rendement du jour.
 
-Provenance détaillée : [`MANIFEST.md`](assets/readme/MANIFEST.md).
+Pour 25/55, le carnet donne 0,436 de Sharpe, 8,4 % de croissance et −19,0 % de pire baisse. Le comparatif final reprend le 20/50, avec 18 entrées, deux sorties sur stop et quinze sur croisement. Le témoin détenu affiche 0,453 de Sharpe, 9,4 % de croissance et −33,7 % de baisse. Vérifier la comptabilité de cette simulation avant d’en tirer un classement.
 
-## Figures du notebook de recherche
+</details>
 
-Le notebook [`research.ipynb`](research.ipynb) explore 5 hypothèses de réduction du MaxDD sur BTC-USD 2020-2026 : périodes EMA alternatives (H1), position sizing dynamique par volatilité (H2), trailing stop (H3), filtre SMA200 (H4), scale-out progressif (H5), puis une combinaison optimale. Provenance détaillée : [`MANIFEST.md`](assets/readme/MANIFEST.md).
+## Choisir les périodes et la taille
 
-**Avertissement data** : le notebook comporte un marqueur `[DATA-ONLY]` (cell[2]) signalant que le moteur de backtest présentait historiquement des erreurs d'accès aux données (`KeyError close`) sur certains régimes — les chiffres ci-dessous sont ceux du run yfinance 2020-2026 rejoué pour cette PR.
+La recherche sur BTC-USD commence avec 95 % du capital et les moyennes 20/50. Lire les figures comme des comparaisons sur un seul historique. Les dates effectivement chargées se terminent en décembre 2025, même lorsque le titre du graphique indique 2026.
 
-### H1 — périodes EMA alternatives
+![Valeur des six portefeuilles sur BTC-USD en USDT, avec le couple 20/50 en rouge tireté](assets/readme/emacrypto-btc-emas.png)
 
-**Verdict — INFIRMÉE (EMA 20/50 reste optimal)**. Six combinaisons testées (10/30, 12/26, 15/40, 20/50, 20/100, 30/70) sur BTC 2020-2026 :
+Les paliers horizontaux permettent de repérer les périodes en liquidités. Le couple lent 30/70 donne un recul de 42,2 % contre 47,3 % pour 20/50, en neuf entrées contre dix-sept. Le réglage du programme ne minimise donc pas à lui seul la baisse dans ce tableau.
 
-| Config | Sharpe | CAGR | MaxDD | Trades |
+<details>
+<summary>H1 et H2 — changer les moyennes puis le montant investi</summary>
+
+Le CAGR mesure la croissance annualisée et le MaxDD la plus forte perte depuis un sommet.
+
+| Variante | Sharpe | CAGR | MaxDD | Entrées |
 |--------|--------|------|-------|--------|
 | EMA 10/30 (plus réactif) | 0.998 | 32.6 % | -56.0 % | 29 |
 | EMA 12/26 (MACD-like) | 0.951 | 30.5 % | -56.4 % | 31 |
 | EMA 15/40 (intermédiaire) | 0.959 | 30.5 % | -47.1 % | 22 |
-| **EMA 20/50 (BASELINE)** | **0.939** | **30.5 %** | **-47.3 %** | **17** |
+| **EMA 20/50 (référence)** | **0.939** | **30.5 %** | **-47.3 %** | **17** |
 | EMA 20/100 (plus lent) | 0.941 | 30.9 % | -48.1 % | 9 |
 | EMA 30/70 (lent) | 0.983 | 32.4 % | -42.2 % | 9 |
 
-**Lecture** : les EMA courtes (10/30, 12/26) réagissent plus vite aux retournements mais génèrent du whipsaw en marché latéral (29-31 trades vs 17 baseline). La **réduction du MaxDD par les périodes seules est limitée (< 5 points)**. Le **main.py garde EMA 20/50** — sweet spot entre réactivité et stabilité.
-
-<p align="center"><img src="assets/readme/emacrypto-btc-emas.png" alt="BTC et moyennes mobiles" width="900"/><br/><em>H1 — BTC-USD (échelle log) avec EMA 20 et EMA 50 superposées. Les croisements génèrent les 17 entrées/sorties de la baseline sur la fenêtre 2020-2026.</em></p>
-
-### H2 — position sizing dynamique par volatilité
-
-**Verdict — PARTIELLE** (vol-scaling prometteur mais cap fixe plus simple). Cinq configurations comparées :
-
-| Config | Sharpe | CAGR | MaxDD |
+| Variante | Sharpe | CAGR | MaxDD |
 |--------|--------|------|-------|
-| Baseline 95 % fixe | 0.939 | 30.5 % | -47.3 % |
-| Vol-scaling 40-95 % | 0.995 | 31.5 % | -43.7 % |
-| Vol-scaling 30-80 % (cible 60%) | 0.985 | 28.2 % | -39.9 % |
-| Cap fixe 70 % | 0.930 | 25.2 % | -37.5 % |
-| Cap fixe 80 % | 0.935 | 27.5 % | -41.6 % |
+| Référence 95 % fixe | 0.939 | 30.5 % | -47.3 % |
+| Taille variable 40–95 % (cible 70 %) | 0.995 | 31.5 % | -43.7 % |
+| Taille variable 30–90 % (cible 70 %) | 0.990 | 30.6 % | -42.5 % |
+| Taille variable 30–80 % (cible 60 %) | 0.985 | 28.2 % | -39.9 % |
+| Plafond fixe 70 % | 0.930 | 25.2 % | -37.5 % |
+| Plafond fixe 80 % | 0.935 | 27.5 % | -41.6 % |
 
-**Lecture** : le position sizing dynamique réduit proportionnellement CAGR **et** MaxDD — le ratio Sharpe reste similaire. **Un cap fixe à 80% est retenu** : -2-3 % MaxDD pour -5-8 % CAGR, ratio risque/récompense équitable et **implémentation triviale** vs vol-scaling qui exige un rolling vol 30j. C'est la modification effective du `main.py`.
+Passer de 95 % à 80 % de taille fixe conserve les 17 entrées. Le recul diminue de 5,7 points, tandis que la croissance annualisée perd trois points.
 
-<p align="center"><img src="assets/readme/emacrypto-cagr.png" alt="CAGR par configuration" width="900"/><br/><em>H2 — CAGR par configuration de position sizing. Baseline 95% (30.5%) vs cap fixe 80% (27.5%). Trade-off : -3% CAGR pour -5.7% MaxDD.</em></p>
+</details>
 
-### H3 — trailing stop
+### Choisir une règle de sortie
 
-**Verdict — CONFIRMÉE (trail 10%)**. Six niveaux testés + 2 hard stops :
+![À gauche, valeur des portefeuilles selon neuf règles de stop. À droite, croissance annualisée en fonction du recul maximal](assets/readme/emacrypto-cagr.png)
 
-| Config | Sharpe | CAGR | MaxDD | Trades |
+Le point rouge représente la version sans stop. Le stop fixe à 8 % et le stop suiveur à 10 % utilisent deux repères différents, le prix d’entrée et le plus haut atteint. Dans le carnet, le second ramène le recul de 47,3 % à 44,8 % mais porte le nombre d’entrées de 17 à 42. Sur la fenêtre QC plus longue, la comparaison avec et sans stop donne l’ordre inverse pour le recul. Les prix, les règles associées et les dates diffèrent.
+
+<details>
+<summary>H3 et H5 — comparer les stops et les ventes partielles</summary>
+
+| Variante | Sharpe | CAGR | MaxDD | Entrées |
 |--------|--------|------|-------|--------|
-| Pas de stop (BASELINE) | 0.939 | 30.5 % | -47.3 % | 17 |
-| Trailing stop 6 % | 0.827 | 24.5 % | -45.5 % | **79** |
-| Trailing stop 8 % | 0.876 | 26.7 % | -47.8 % | 60 |
-| **Trailing stop 10 %** | **0.933** | **29.5 %** | **-44.8 %** | **42** |
-| Trailing stop 12 % | 0.915 | 28.5 % | -46.5 % | 35 |
-| Hard stop-loss 8 % | 0.982 | 32.3 % | -40.6 % | 20 |
+| Pas de stop (référence) | 0.939 | 30.5 % | -47.3 % | 17 |
+| Stop suiveur 6 % | 0.827 | 24.5 % | -45.5 % | **79** |
+| Stop suiveur 8 % | 0.876 | 26.7 % | -47.8 % | 60 |
+| **Stop suiveur 10 %** | **0.933** | **29.5 %** | **-44.8 %** | **42** |
+| Stop suiveur 12 % | 0.915 | 28.5 % | -46.5 % | 35 |
+| Stop suiveur 15 % | 0.852 | 26.1 % | -49.2 % | 29 |
+| Stop fixe 8 % | 0.982 | 32.3 % | -40.6 % | 20 |
+| Stop fixe 10 % | 0.947 | 30.9 % | -48.1 % | 19 |
+| Suiveur 10 % et fixe 8 % | 0.863 | 26.3 % | -49.5 % | 45 |
 
-**Lecture** : les trailing stops courts (6-8 %) sont **trop serrés** — ils coupent des bons trades en plein bear dip avant rebond (BTC daily vol 3-5%, un stop 6% sort après 1-2 jours rouges). Le **trailing 10%** offre le meilleur compromis : ~5 points de MaxDD en moins avec seulement -1 point de CAGR. Trail 12-15 % a peu d'impact sur les grands crashes (> 30% intra-semaine).
+Le carnet teste aussi la vente de la moitié de la position. Le programme LEAN liquide la ligne entière.
 
-<p align="center"><img src="assets/readme/emacrypto-metrics.png" alt="Métriques Sharpe/CAGR/drawdown" width="900"/><br/><em>H3 — Sharpe / CAGR / drawdown des 9 configurations de stop. Le Hard SL 8% a le meilleur Sharpe (0.982) mais coupe trop tôt sur les rebonds. Trail 10% = sweet spot.</em></p>
-
-### H4 — filtre SMA200 (bull market filter)
-
-**Verdict — CONFIRMÉ (levier principal MaxDD)**. Deux configs comparées + analyse du % temps BTC > SMA200 :
-
-| Config | Sharpe | CAGR | MaxDD | Trades |
+| Variante | Sharpe | CAGR | MaxDD | Entrées |
 |--------|--------|------|-------|--------|
-| Pas de filtre SMA200 (BASELINE) | 0.939 | 30.5 % | -47.3 % | 17 |
+| Sortie 100 % sur croisement (référence) | 0.939 | 30.5 % | -47.3 % | 17 |
+| Vente de 50 % + stop suiveur 10 % sur reste | 0.892 | 27.2 % | -46.5 % | 38 |
+| Vente de 50 % + stop suiveur 8 % sur reste | 0.797 | 23.2 % | -50.6 % | 57 |
+| Vente de 50 % + stop suiveur 12 % sur reste | 0.829 | 23.8 % | -52.6 % | 31 |
+| Vente de 50 % + sortie EMA sur reste | 0.939 | 30.5 % | -47.3 % | 17 |
+
+</details>
+
+### Filtrer les achats
+
+![En haut, BTC en échelle logarithmique et SMA200 en pointillé bleu, les jours sous la moyenne en rouge. En bas, capital avec le filtre en orange et sans filtre en bleu](assets/readme/emacrypto-metrics.png)
+
+Dans l’expérience H4, BTC passe 58,3 % du temps au-dessus de sa SMA200. Suivre la zone rouge de 2022 jusqu’au panneau inférieur. Une longue période sans nouvel achat peut modifier le trajet du portefeuille même lorsque la moyenne ne déclenche jamais directement de vente.
+
+| Variante | Sharpe | CAGR | MaxDD | Entrées |
+|--------|--------|------|-------|--------|
+| Pas de filtre SMA200 (référence) | 0.939 | 30.5 % | -47.3 % | 17 |
 | **Avec filtre SMA200** | **1.016** | **31.7 %** | **-41.7 %** | 13 |
 
-**Analyse** : BTC passe **58.3 %** du temps au-dessus de sa SMA200 (sur 2192 jours 2020-2026). Le filtre **évite les entrées en bear market structurel** : bull markets 2020-2021, recovery 2023, bull 2024-2025, mais bloque les faux rebonds en bear 2022 (LUNA, FTX). Le filtre **améliore le Sharpe** (0.939 → 1.016) tout en réduisant le MaxDD de 5.6 points — c'est le **levier le plus puissant** identifié sur cette fenêtre.
+### Combiner les règles
 
-<p align="center"><img src="assets/readme/emacrypto-sharpe.png" alt="Sharpe par configuration" width="900"/><br/><em>H4 — Sharpe des configurations testées. Le filtre SMA200 fait passer le Sharpe au-dessus de 1.0 (zone cible). Combiné à cap 80% + trail 10%, il atteint 0.983 (proche cible).</em></p>
+![Valeurs des portefeuilles puis nuage des couples recul maximal et Sharpe. La zone verte marque les reculs inférieurs à 35 % avec un Sharpe supérieur à 1](assets/readme/emacrypto-sharpe.png)
 
-### H5 — scale-out progressif
+Un point entre dans la zone verte. Les moyennes **10/30 avec SMA200 et plafond de 80 %**, sans stop suiveur, donnent 1,063 de Sharpe et −31,8 % de pire baisse. Cette variante figure dans la sortie de comparaison des combinaisons. La combinaison dont le programme reprend les paramètres, 20/50 avec filtre, plafond et stop à 10 %, respecte la limite de baisse mais reste sous la cible de Sharpe à 0,983. Le choix après observation de cette grille demande de nouvelles données pour être évalué.
 
-**Verdict — INFIRMÉE** (complexité sans bénéfice). Cinq configurations comparées :
+<details>
+<summary>Retrouver les neuf combinaisons et les quatre sous-périodes</summary>
 
-| Config | Sharpe | CAGR | MaxDD | Trades |
+| Variante | Sharpe | CAGR | MaxDD | Entrées |
 |--------|--------|------|-------|--------|
-| Sortie 100% sur EMA cross (BASELINE) | 0.939 | 30.5 % | -47.3 % | 17 |
-| Scale-out 50% + trail 10% sur reste | 0.892 | 27.2 % | -46.5 % | 38 |
-| Scale-out 50% + trail 8% sur reste | 0.797 | 23.2 % | -50.6 % | 57 |
-| Scale-out 50% + trail 12% sur reste | 0.829 | 23.8 % | -52.6 % | 31 |
-| Scale-out 50% + sortie EMA sur reste | 0.939 | 30.5 % | -47.3 % | 17 |
-
-**Lecture** : le scale-out **complexifie la gestion sans amélioration significative** — la moitié restante avec trailing sort souvent au même moment que la sortie complète. Le main.py **ne l'implémente pas**.
-
-### Synthèse — combinaison optimale et analyse de robustesse
-
-**Combinaison retenue pour main.py** : EMA 20/50 + position 80 % + trailing 10 % + filtre SMA200.
-
-| Config | Sharpe | CAGR | MaxDD | Trades |
-|--------|--------|------|-------|--------|
-| Baseline EMA 20/50, 95% | 0.939 | 30.5 % | -47.3 % | 17 |
+| Référence EMA 20/50, 95 % | 0.939 | 30.5 % | -47.3 % | 17 |
 | + Filtre SMA200 | 1.016 | 31.7 % | -41.7 % | 13 |
-| + SMA200 + Cap 80% | 1.005 | 28.2 % | -37.4 % | 13 |
-| **+ SMA200 + Cap 80% + Trail 10% (RECOMMANDÉ)** | **0.983** | **25.6 %** | **-34.1 %** | **33** |
-| + SMA200 + Vol-scaling (cap 80%) | 1.027 | 28.7 % | -35.5 % | 13 |
-| + SMA200 + Vol-scaling + Trail 10% | 0.950 | 22.4 % | -30.5 % | 33 |
+| + SMA200 + Plafond 80 % | 1.005 | 28.2 % | -37.4 % | 13 |
+| **+ SMA200 + Plafond 80 % + Stop suiveur 10 % (paramètres du programme)** | **0.983** | **25.6 %** | **-34.1 %** | **33** |
+| + SMA200 + Plafond 80 % + suiveur 10 % + fixe 8 % | 0.924 | 23.4 % | -38.9 % | 35 |
+| + SMA200 + Taille variable (cap 80 %) | 1.027 | 28.7 % | -35.5 % | 13 |
+| + SMA200 + Taille variable + Stop suiveur 10 % | 0.950 | 22.4 % | -30.5 % | 33 |
+| EMA 10/30 + SMA200 + plafond 80 % | 1.063 | 28.4 % | -31.8 % | 20 |
+| EMA 15/40 + SMA200 + plafond 80 % | 1.002 | 26.7 % | -36.5 % | 16 |
 
-**Verdict honnête** : **aucune configuration n'atteint simultanément les deux cibles** (MaxDD < 35 % ET Sharpe > 1.0) **strictement**. La config recommandée atteint **MaxDD = -34.1 %** (cible OK) avec **Sharpe = 0.983** (à 1.7 % sous la cible 1.0). L'edge reste l'EMA crossover : on ne change pas la logique de signal, juste le risk management (cap + trail + filtre SMA200).
+Pour la configuration 20/50 avec filtre, plafond et stop, le carnet décompose ensuite les mêmes données.
 
-<p align="center"><img src="assets/readme/emacrypto-drawdowns.png" alt="Drawdowns par période" width="900"/><br/><em>Synthèse — BTC-USD (log) en haut, drawdowns en bas : baseline (rouge, -47.3%) vs SMA200+Cap80%+Trail10% (bleu, -34.1%). Réduction de 13.2 points, principalement sur le bear 2022 (LUNA/FTX) et le bear 2023.</em></p>
+| Période | Sharpe | Croissance annualisée | Pire baisse |
+|---|---:|---:|---:|
+| 2020–2021 | 1,335 | 49,2 % | −23,4 % |
+| 2022 | Indéfini, aucune opération | 0 % | 0 % |
+| 2023 | 1,183 | 18,8 % | −9,0 % |
+| 2024–2025 | 0,382 | 5,4 % | −25,0 % |
 
-### Analyse par régime (robustesse)
+</details>
 
-Sur la fenêtre 2020-2026, performance de la config recommandée par sous-période :
+![Cours logarithmique de BTC-USD puis baisses du portefeuille initial en rouge et de la combinaison 20/50 filtrée en bleu, avec un seuil vert à −35 %](assets/readme/emacrypto-drawdowns.png)
 
-| Période | Sharpe | CAGR | MaxDD |
-|---------|--------|------|-------|
-| Bull 2020-2021 (halving, institutionnel) | 1.335 | 49.2 % | -23.4 % |
-| Bear 2022 (Luna, FTX crash) | n/a (0 trade — SMA200 filter bloque) | 0 % | 0 % |
-| Recovery 2023 (ETF anticipation) | 1.183 | 18.8 % | -9.0 % |
-| Bull 2024-2025 (ETF spot, halving) | 0.382 | 5.4 % | -25.0 % |
+Le creux de 2022 sépare nettement les deux portefeuilles. En 2024, leurs replis se rapprochent. Le carnet affiche une réduction de 13,1 points sur les valeurs non arrondies. La soustraction des reculs affichés à une décimale, 47,3 % et 34,1 %, donne 13,2 points.
 
-**Lecture** : la **protection bear est totale** (0 trade en 2022 — c'est l'apport du filtre SMA200). Les bulls performants (2020-2021, recovery 2023) sont capturés. Le bull 2024-2025 déçoit (Sharpe 0.382) à cause de la combinaison cap 80% + trail 10% qui coupe trop tôt sur les corrections intra-tendance (été 2024). Trade-off assumé.
+## Exécution
 
-## Comment exécuter
+Après [configuration de LEAN](../../GETTING-STARTED.md) et des données BTCUSDT, lancer depuis la racine du dépôt.
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Crypto"`
-**QC Cloud :** mesurée sur le projet 37570206 (#20054), sans déploiement. Copier les fichiers dans un projet QC Cloud pour l'exécuter ; les paramètres `start`, `end`, `fast`, `slow`, `trail`, `filter` et `fee_mult` sont optionnels.
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Crypto"
+```
 
-## Métriques de backtest (2020-2026)
+Le compte démarre à 10 000 USDT. Par défaut, `start` et `end` couvrent 2015–2024. Pour reproduire la comparaison, étendre la fin et contrôler les dates de la première cotation et des premiers indicateurs prêts. Le programme prévoit 210 jours d’initialisation. Même avec `filter=0`, il attend que la SMA200 soit prête.
 
-Chiffres de `research.ipynb` (simulation yfinance, hors Lean). La mesure QC Cloud de `main.py` est en tête de ce README (#20054).
+Garder `fast=20`, `slow=50` et `fee_mult=1`. Désactiver seulement le stop avec `trail=0` ou seulement le filtre avec `filter=0`. Rapprocher les entrées, sorties et rachats des valeurs du graphique `shadow`. Le projet `37570206` a servi à la mesure. Aucun déploiement permanent n’est documenté. Les traces `QC-traces/20054-ema-cross-crypto/` sont conservées hors dépôt.
 
-| Configuration | Sharpe | CAGR | MaxDD | Verdict |
-|---------------|--------|------|-------|---------|
-| EMA 20/50, 95 % (legacy v1) | 0.939 | 30.5 % | -47.3 % | LIVE (legacy) |
-| **EMA 20/50 + Cap 80% + Trail 10% + SMA200 (v2)** | **0.983** | **25.6 %** | **-34.1 %** | **RECOMMANDÉ** |
-| SMA200 seul (filter only) | 1.016 | 31.7 % | -41.7 % | Live candidate alternatif |
+## Références
 
-## Fichiers
-
-- `main.py` - Stratégie v2 (EMA 20/50, cap 80%, trail 10%, filtre SMA200)
-- `research.ipynb` - 5 hypothèses H1-H5 + combinaison optimale + analyse par régime
-
-## References
-
-- Brock et al. (1992), "Simple Technical Trading Rules and the Stochastic Properties of Stock Returns"
-- research.ipynb: BTC-USD yfinance 2020-2026, 2192 jours, EMA 20/50 baseline + 5 hypothèses risk management
+Consulter le [manifeste des figures](assets/readme/MANIFEST.md) pour leur provenance. Pour suivre l’effet d’un filtre qui peut également suspendre les ventes, poursuivre avec [Multi-Layer-EMA](../Multi-Layer-EMA/README.md). La règle des moyennes mobiles est étudiée dans *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns* (1992).
