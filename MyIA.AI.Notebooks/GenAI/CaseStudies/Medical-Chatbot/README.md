@@ -1,58 +1,80 @@
-# Medical-Chatbot - Chatbot médical
+# Consultation simulée — suivre un appel d’outil dans un dialogue
 
-[← CaseStudies](../README.md) | [↑ GenAI](../../README.md)
+[↑ Études de cas](../README.md) · [← Une recette à plusieurs voix](../Recipe-Maker/README.md) · [Fort Boyard →](../Fort-Boyard/README.md)
 
-Chatbot médical intelligent utilisant des agents IA pour l'assistance aux patients.
+Une question apparaît dans la réponse du premier agent. Qui l’a formulée ? Le modèle sait poser une question de suivi. Une fonction Python peut aussi la choisir dans un dictionnaire. À la seule lecture du dialogue, il est difficile de savoir quel chemin a été pris. Le journal de cette consultation permet de le retracer.
 
-## Vue d'ensemble
+**La consultation est fictive.** Les trois rôles sont joués par des modèles, y compris celui qui porte le nom `Docteur_Humain`. Aucun professionnel ne valide les échanges. Utilisez uniquement des cas inventés, sans données personnelles ou médicales réelles. Les réponses et les tables d’exemple n’ont aucune valeur clinique.
 
-| Statistique | Valeur |
-|-------------|--------|
-| Notebooks | 1 |
-| Difficulté | Avancé |
-| Durée | ~30 min |
-| Thème | Santé et assistance médicale |
+## Comment lire ce README — Découverte
 
-## Comment lire ce README
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Ce cas d'usage se lit à plusieurs vitesses, et le choix vous appartient.
+Pour découvrir l’orchestration, suivez [le premier tour de parole](#une-question-deux-requêtes). Pour comprendre la durée du dialogue, [reconstituez la rotation](#quand-la-consultation-prend-fin). Pour travailler sur les erreurs, examinez [l’alerte qui disparaît](#un-accent-suffit).
 
-- **Vous voulez voir la consultation simulée tourner** : exécutez le carnet en lecture suivie — chaque étape (kernel, plugins, prompts, agents, groupe, dialogue) s'ouvre sur sa « Lecture du résultat ».
-- **Vous voulez comprendre l'auto function calling** : entrez par les plugins médicaux — `DoctorPlugin`, le plugin d'allergies de l'exemple guidé, et le réglage `FunctionChoiceBehavior.Auto()` qui laisse l'agent appeler ces fonctions de lui-même.
-- **Vous cherchez un point précis** (terminaison métier, logging, orchestration du dialogue) : chaque section est autonome et se referme sur le résultat qu'elle produit.
+## Parcours principal — Licence
 
-Le principe général — les vitesses de lecture et comment les reconnaître dans un README de série — est exposé dans [Choisir sa vitesse de lecture](../../../../README.md#choisir-sa-vitesse-de-lecture).
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 03 | [Trois rôles autour d’un cas fictif](CaseStudy-03-medical_chatbot-Python.ipynb) | Relier la configuration de Semantic Kernel aux sélections d’agents, aux appels de fonctions et à la fin de la conversation. | Licence | [Contrôler les entrées](#un-accent-suffit) |
 
-## Parcours principal
+La [version anglaise](CaseStudy-03-medical_chatbot-Python_en.ipynb) reprend le même code et le même journal. Les instructions adressées aux agents et les réponses enregistrées restent en français.
 
-| # | Notebook | Ce qu'on y apprend |
-|---|----------|--------------------|
-| 1 | [CaseStudy-03-medical_chatbot-Python](CaseStudy-03-medical_chatbot-Python.ipynb) | Faire travailler ensemble un médecin généraliste, une IA d'analyse et un pharmacien — prompts système par rôle, plugins `@kernel_function` (questions de suivi, gravité, recommandation), auto function calling et terminaison métier dans un `AgentGroupChat` |
+### Des rôles distincts sur un noyau commun
 
-## Approfondissements
+La fonction `create_kernel` prépare le service de conversation. Une fois le noyau créé, le carnet y enregistre des fonctions Python décorées par `@kernel_function`. Chacune consulte une petite table et prévoit une réponse de repli quand la clé manque.
 
-Aucun carnet de cette série ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
+| Nom enregistré | Classe | Opération illustrée |
+|---|---|---|
+| `doctor` | `DoctorPlugin` | Choisir une question de suivi |
+| `medical` | `MedicalAIPlugin` | Chercher une catégorie dans une table |
+| `pharmacist` | `PharmacistPlugin` | Restituer un texte associé à une entrée |
 
-- l'**exemple guidé** sur le plugin de vérification des allergies montre le chemin complet d'une compétence ajoutée à un agent ;
-- les **exercices non résolus** — vérifier une ordonnance face au dossier d'allergies, adapter les prompts à un scénario pédiatrique, terminer sur détection du diagnostic — reprennent chacun une brique de la consultation ;
-- le carnet jumeau [CaseStudy-03-medical_chatbot-Python_en](CaseStudy-03-medical_chatbot-Python_en.ipynb) en donne la version anglaise.
+Les agents partagent ce noyau. Leurs consignes répartissent les rôles, tandis que le registre rend les fonctions disponibles. Pour savoir si l’une d’elles a servi, cherchez maintenant son nom dans le journal d’exécution.
 
-La série qui possède l'organe de l'orchestration d'agents est [SemanticKernel](../../SemanticKernel/README.md) : ce cas d'usage en est une application, pas le cours. Pour un second duel d'agents complet (sélection du locuteur, score, historique), voir [Fort-Boyard](../Fort-Boyard/README.md).
+### Une question, deux requêtes
 
-## Technologies
+Le carnet affecte explicitement `FunctionChoiceBehavior.Auto()` aux paramètres de `ai_medical_agent`. Pourtant, l’appel que l’on peut suivre dans la sortie intervient dès le premier tour de `Docteur_Humain`. C’est une bonne raison de lire la configuration et la trace côte à côte.
 
-- **Python** : Interface de development
-- **Semantic Kernel** : Orchestration d'agents
-- **OpenAI** : Modèles de langage
+1. Repérez la sélection du premier agent puis la première requête au service de conversation.
+2. Cherchez `doctor-ask_followup_questions`. Les mentions `invoking` puis `succeeded` attestent que la fonction demandée a bien été exécutée.
+3. Relevez la seconde requête avant la réponse de cet agent. Le modèle a pu reprendre la parole après l’appel de la fonction.
 
-## Prérequis
+Sur l’ensemble du dialogue conservé, on peut compter **six requêtes HTTP et un appel d’outil réussi**. Le commentaire qui suit la sortie en annonce sept et deux. Pour reproduire le décompte, relevez les mentions `HTTP Request` et associez chaque début d’appel à sa fin. Le seul nom d’une fonction dans une explication ne permet pas de lui attribuer une exécution.
+
+### Quand la consultation prend fin
+
+Le message initial, saisi au clavier ou fourni par `SYMPTOMES_DEMO` en mode automatisé, entre dans l’historique avant le premier appel au groupe. Le médecin simulé ouvre le dialogue, l’agent d’analyse répond et le pharmacien intervient. La rotation reprend avec le médecin puis l’agent d’analyse.
+
+Pourquoi s’arrêter à cet endroit, en pleine rotation ? `MedicalTerminationStrategy` vérifie que l’historique atteint six messages. L’amorce et les cinq réponses suffisent. Le volume des requêtes n’intervient pas dans ce calcul, et la stratégie ne cherche aucune conclusion dans le texte.
+
+## Approfondissements — Pratique
+
+### Un accent suffit
+
+Dans un exemple guidé, le carnet appelle `AllergyPlugin` directement, en dehors du groupe. Gardez la première chaîne, `amoxicilline`, et changez seulement l’écriture de la seconde.
+
+| Texte reçu | Clé après `strip().lower()` | Début de la sortie |
+|---|---|---|
+| `penicilline` | `penicilline` | `ALERTE` |
+| `Pénicilline` | `pénicilline` | `OK` |
+
+La majuscule disparaît, l’accent reste. La seconde clé manque dans le dictionnaire. Le programme utilise alors la liste vide fournie par défaut et finit par afficher `OK`. **Une entrée inconnue passe pour une vérification réussie.** Le même défaut peut se produire dans tout contrôle qui assimile une donnée manquante à une réponse négative.
+
+### Trois exercices à compléter
+
+Commencez par normaliser les entrées du `PrescriptionPlugin` et agréger les résultats de plusieurs recherches sur des chaînes fictives. Conservez un état distinct pour les clés inconnues. Le tableau précédent donne un premier test de régression.
+
+Reprenez ensuite les consignes des trois rôles pour le scénario pédiatrique fictif. Suivez les questions et les appels obtenus après le changement de vocabulaire. Enfin, écrivez `DiagnosticTerminationStrategy` et confrontez une conclusion à une phrase qui la cite pour la contester. Dans [Fort Boyard](../Fort-Boyard/README.md), cette distinction entre mention et affirmation décide du score.
+
+## Prérequis et installation
+
+Le parcours suppose une pratique de Python, des décorateurs et des boucles asynchrones. Le [cours sur Semantic Kernel](../../SemanticKernel/README.md) détaille les appels de fonctions et les stratégies du groupe.
 
 ```bash
-pip install semantic-kernel python-dotenv
+python -m pip install jupyter semantic-kernel python-dotenv
 ```
 
-**Important** : Ce chatbot est un outil d'assistance et ne remplace pas un professionnel de santé.
+Pour une nouvelle exécution, suivez le [guide de configuration](../../00-GenAI-Environment/README.md). `load_dotenv()` charge la clé `OPENAI_API_KEY`. Vérifiez aussi l’accès au modèle indiqué dans `create_kernel`. Le service distant peut choisir d’autres outils ou produire un dialogue différent.
 
----
-
-*Projet étudiant - Janvier 2026*
+Ce cas reprend une [production étudiante](../README.md#généalogie-et-provenance) de janvier 2026.
