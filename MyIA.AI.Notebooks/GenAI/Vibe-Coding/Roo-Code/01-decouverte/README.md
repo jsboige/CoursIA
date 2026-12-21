@@ -1,6 +1,8 @@
-# Découvrir Roo Code — La question qui manque
+# Découverte de Roo Code — Conversation et analyse d’images
 
 [↑ Roo Code](../README.md) · [Orchestrer des tâches →](../02-orchestration-taches/README.md)
+
+Ce dossier présente les premières utilisations de Roo Code, un assistant intégré à VS Code. La démonstration de conversation apprend à formuler une demande et à la préciser pour une tâche personnelle ou professionnelle. Celle de vision montre comment interroger une image, décrire ses éléments et vérifier une interprétation sur un diagramme.
 
 Vous avez dix jours, 1 500 € et trois villes italiennes en tête. L’assistant vous propose de dépenser 150 € par jour. Vous êtes sur le point de lui demander le nom d’un hôtel quand une question vous vient. D’où part le train ?
 
@@ -14,18 +16,20 @@ Ces deux séances apprennent à **relancer une conversation à l’endroit préc
 
 - **Pour essayer Roo**, ouvrez les [premiers pas](premiers-pas.md) et choisissez dans la vie quotidienne une question dont vous connaissez bien les contraintes.
 - **Pour travailler sans extension**, prenez une feuille et lisez les [questions du voyage](../Corrections/01-decouverte/demo-1-conversation/mes_questions.md). Soulignez ce que vous pourriez déjà chiffrer. Entourez ce que vous demanderiez au voyageur.
-- **Pour travailler à deux**, ouvrez le [dessin de la bibliothèque](#un-trait-entre-deux-cases). Comparez d’abord vos conclusions, puis les indices qui vous y ont conduits.
+- **Pour travailler à deux**, ouvrez le [dessin de la bibliothèque](#démo-2--lire-les-relations-dans-un-diagramme-de-classes). Comparez d’abord vos conclusions, puis les indices qui vous y ont conduits.
 
-## Parcours principal — De la découverte à l’expérimentation
+## Parcours principal — Présentation des démos disponibles
 
-| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+### Liste des démos
+
+| # | Démonstration ou atelier | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Conversation](demo-1-conversation/README.md) | Comparer deux formulations d’une demande, reconnaître une hypothèse et observer ce qui change quand on la précise. | Découverte | [Le billet de train](#le-billet-de-train) |
-| 02 | [Vision](demo-2-vision/README.md) | Lire un diagramme avec un assistant, retrouver la source d’une affirmation et repérer une règle absente du dessin. | Découverte | [Un trait entre deux cases](#un-trait-entre-deux-cases) |
+| 01 | [Conversation](demo-1-conversation/README.md) | Comparer deux formulations d’une demande, reconnaître une hypothèse et observer ce qui change quand on la précise. | Découverte | [Le billet de train](#démo-1--préciser-une-demande-de-voyage) |
+| 02 | [Vision](demo-2-vision/README.md) | Lire un diagramme avec un assistant, retrouver la source d’une affirmation et repérer une règle absente du dessin. | Découverte | [Un trait entre deux cases](#démo-2--lire-les-relations-dans-un-diagramme-de-classes) |
 
 ## Approfondissements — Du conseil à la vérification
 
-### Le billet de train
+### Démo 1 — Préciser une demande de voyage
 
 Commencez par « Aide-moi à préparer mes vacances ». Dans une autre conversation, précisez la durée du séjour, les villes, la saison et le budget, trajets compris. Demandez un tableau des étapes. Avant de comparer la qualité des suggestions, cherchez dans chaque échange le moment où la ville de départ devient nécessaire.
 
@@ -35,7 +39,7 @@ Supposons pour l’exercice que l’aller-retour depuis votre domicile coûte 30
 
 La réponse peut faire apparaître un oubli, un double compte ou un choix de présentation parfaitement défendable. Gardez dans `mes_questions.md` la ligne qui vous a fait hésiter et le calcul qui permet de trancher. Pour transposer l’exercice au travail, demandez un brouillon de report de réunion. Quelle formulation transformerait un créneau proposé en rendez-vous confirmé ?
 
-### Un trait entre deux cases
+### Démo 2 — Lire les relations dans un diagramme de classes
 
 ![Diagramme de la bibliothèque. À gauche, Book et Book Item. À droite, Account et ses états possibles.](demo-2-vision/ressources/uml-class-diagram.webp)
 
@@ -51,9 +55,11 @@ Pour dialoguer avec l’assistant, utilisez VS Code avec Roo Code configuré et 
 
 En atelier collectif, le [script PowerShell de préparation](../Scripts/prepare-workspaces.ps1) crée les copies sous `Roo-Code/workspaces/<identifiant>/`. Le paramètre `-UserName` désigne cet espace. **Sauvegardez vos travaux ailleurs avant toute nouvelle préparation avec le même identifiant.** Le script peut supprimer ou remplacer des dossiers existants. Les [exercices](taches-demo.md) peuvent aussi se faire dans un dossier neuf préparé à la main.
 
-### Retrouver les consignes et les copies
+### Structure des démos
 
 Ouvrez d’abord le README de la démonstration choisie. Le dossier `ressources/` contient les entrées de l’exercice. Dans `docs/`, les guides pour [la conversation](demo-1-conversation/docs/guide-agent.md) et [l’analyse d’image](demo-2-vision/docs/guide-agent.md) précisent le rôle de l’assistant. Gardez les originaux à leur place pour pouvoir refaire l’essai.
+
+### Comment utiliser ces démos
 
 Pour préparer les copies sous Windows, ouvrez PowerShell à la racine de `Roo-Code/`. Remplacez `VotreNom` par un identifiant réservé à cet essai. Vérifiez que vous avez sauvegardé ce que vous voulez conserver si vous réutilisez un identifiant.
 
@@ -69,4 +75,8 @@ Le [corrigé d’analyse visuelle](../Corrections/01-decouverte/demo-2-vision/an
 
 ## Ressources — Tous niveaux
 
-Les [commandes de conversation](commandes-basiques.md) et les [exemples de questions](exemples-questions.md) permettent de varier les relances. L’[orchestration](../02-orchestration-taches/README.md) reprend cette habitude pour préparer une décision à plusieurs étapes. Vous la retrouverez ensuite dans [les travaux professionnels](../03-assistant-pro/README.md), [la création de contenu](../04-creation-contenu/README.md) et [les projets avancés](../05-projets-avances/README.md).
+Les [commandes de conversation](commandes-basiques.md) et les [exemples de questions](exemples-questions.md) permettent de varier les relances.
+
+### Prochaines étapes
+
+L’[orchestration](../02-orchestration-taches/README.md) reprend cette habitude pour préparer une décision à plusieurs étapes. Vous la retrouverez ensuite dans [les travaux professionnels](../03-assistant-pro/README.md), [la création de contenu](../04-creation-contenu/README.md) et [les projets avancés](../05-projets-avances/README.md).
