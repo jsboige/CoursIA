@@ -12,6 +12,12 @@ Voir `See #4055` (roadmap Lean `See #4038`). Coordination `See #2978` vérifiée
 l'angle Lean de #2978 est la terminaison de reconnaisseur regex (`finiteness-derivatives`),
 sans chevauchement avec la propagation/exact-cover formalisés ici.
 
+## Comment lire ce README — que préserve une élimination ?
+
+Partez d’une solution complète compatible avec les indices, puis masquez les chiffres que le joueur ignore. Une règle de propagation retire un candidat. La preuve doit permettre d’affirmer que le chiffre masqué de **toute** solution compatible reste dans le domaine. Gardez cette formulation en tête en passant du [solveur de Norvig](../Sudoku-07-Norvig-Python.ipynb) aux [stratégies humaines](../Sudoku-08-HumanStrategies-Python.ipynb).
+
+Un chiffre imposé dans une case exclut sa présence chez les voisines. Un chiffre qui ne peut apparaître qu’à un endroit d’une ligne impose à son tour la valeur de cette case. Dans le [module des singles](Sudoku/Singles.lean), cherchez à quel endroit de la seconde justification intervient l’obligation de placer le chiffre quelque part. L’absence de répétition prend ici toute sa force parce que la portée doit être complète.
+
 ## À qui
 
 Ce lake s'adresse à trois publics, par ordre de dépendance :
@@ -179,6 +185,12 @@ flowchart TD
     KEY -->|"absurde : candidat exclu apparaîtrait sur une paire"| NAKED
     KEY -->|"absurde : idem sur la cellule restante"| HIDDEN
 ```
+
+## Approfondissements — passer d’une case à un ensemble
+
+Deux cases d’une ligne n’admettent toutes deux que 3 et 7. On ignore laquelle vaut 3, mais ces deux chiffres sont réservés et disparaissent des autres domaines de la ligne. Renversez maintenant le point de vue. Si 3 et 7 n’ont de place que dans ces deux cases, on peut en retirer les autres chiffres. La paire nue et la paire cachée partent de deux informations différentes pour exploiter la même obligation de placement.
+
+Les [candidats verrouillés](Sudoku/LockedCandidates.lean) font intervenir deux portées. Si, dans un bloc, toutes les places possibles du 7 tombent sur une même ligne, le reste de la ligne peut perdre ce candidat. Dans le [carnet Lean](../Sudoku-19-Lean-Propagation-Lean.ipynb), identifiez les hypothèses sur les domaines et sur le recouvrement des portées. Revenez ensuite au tableau de couverture des règles. Chaque résultat autorise une transformation locale. La terminaison d’une stratégie qui les enchaîne et l’unicité de la solution initiale demandent chacune leur propre argument.
 
 ## Portée
 
