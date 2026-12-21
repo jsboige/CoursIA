@@ -1,6 +1,6 @@
 # Notebook: Stable Diffusion Forge - SD XL Turbo
 
-**Fichier**: [`Image-01-4-Generation-Image-Locale-Forge-Python.ipynb`](Image-01-4-Generation-Image-Locale-Forge-Python.ipynb)  
+**Fichier**: [`Image-01-4-Generation-Image-Locale-Forge-Python.ipynb`](Image-01-4-Generation-Image-Locale-Forge-Python.ipynb)<br>
 **Niveau**: Intermédiaire  
 **Durée estimée**: 45-60 minutes  
 **Prérequis**: Python 3.x, connaissances API REST basiques

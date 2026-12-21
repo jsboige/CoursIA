@@ -789,6 +789,39 @@ layout: default
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb">CSP-01-Fundamentals-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb">CSP-02-Consistency-Python.ipynb</a>.</p>
 ---
+layout: default
+---
+
+
+
+# CSP sur le réseau français
+
+<div class="grid grid-cols-2 gap-6 items-start">
+<div>
+
+**Coloration à trois couleurs**
+
+- 20 villes, 26 routes : deux villes reliées, deux couleurs
+- Le cycle impair Paris → Reims → Lille interdit 2 couleurs
+- 3 couleurs suffisent : 0 arête mal colorée sur 26
+
+**Heuristiques du solveur**
+
+- **MRV** : la ville la plus contrainte d'abord (Paris 1, Clermont-Ferrand 2, Lyon 3…)
+- **LCV** : la couleur qui prune le moins les voisines
+- **AC3 / forward checking** : 22 filtrages de domaines — **0 backtrack**
+
+</div>
+<div>
+
+<figure class="m-0">
+<img src="./images/france_csp_ours.png" class="w-full max-h-[350px] object-contain" alt="Coloration à trois couleurs du graphe français : 20 villes colorées en rouge, vert ou bleu, avec le numéro d'ordre MRV de chaque ville (1 Paris, 2 Clermont-Ferrand, 3 Lyon) ; aucun disque adjacent ne porte la même couleur" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Graphe de <code>gen_france_csp.py</code> : mêmes villes et routes que la carte Dijkstra ; badges = ordre MRV, couleurs = coloration propre vérifiée.</figcaption>
+</figure>
+
+</div>
+</div>
+---
 layout: section
 ---
 
@@ -1704,7 +1737,7 @@ layout: section
 <img src="./images/img_088.png" class="max-h-[190px] w-full object-contain" alt="Forêt aléatoire : nœud X, arbres tree1-treeB, vote (classification) ou moyenne (régression)" />
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
 ---
 
 
@@ -2010,7 +2043,7 @@ layout: section
 
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, TD, Q-learning).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, TD, Q-learning).</p>
 ---
 layout: section
 ---
@@ -2919,7 +2952,7 @@ au vert. Le sauvetage ne pouvait qu'ajouter une façon d'échouer.
 
 
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-Roslyn-Code-Guardrails-CSharp.ipynb">Vibe-Roslyn-Code-Guardrails-CSharp.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb">Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb</a>.</p>
 ---
 
 

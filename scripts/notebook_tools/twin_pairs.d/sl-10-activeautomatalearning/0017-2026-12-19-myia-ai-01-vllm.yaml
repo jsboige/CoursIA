@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: a937222b0fdd8257ffd5f9f75f5965e711b9cc9d
+csharp_sha: b1558d21521cc90bcaf4ec5d12e9e300a852b671
+content_python_sha: 2269819d4ae7c992dfe5e2ebf15d58ba8c112e3fac664433ec8dd715dd1f1953
+content_csharp_sha: 165846366b5ef85a3035e5f4b7fc9509e533a855c3b55500c176825bae56b33c
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SL-10-ActiveAutomataLearning-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb
+  (libellé « Version Rust », cellules 0,46) ; comparée exactement au blob attesté
+  fb9185180ab4 / contenu cf887ef44404 (attestation scripts/notebook_tools/twin_pairs.d/sl-10-activeautomatalearning/0015-2026-12-12-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

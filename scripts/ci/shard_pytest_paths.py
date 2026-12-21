@@ -56,6 +56,10 @@ from pathlib import Path
 ENV_INDEX = "SHARD_INDEX"
 ENV_TOTAL = "SHARD_TOTAL"
 
+#: Opt-in de la partition PONDÉRÉE par le coût (#29389). Absente ou vide ->
+#: la partition reste celle par hachage (comportement inchangé).
+ENV_BY_COST = "SHARD_BY_COST"
+
 #: Nombre de jambes par defaut du rapport CLI. Doit refléter la declaration
 #: de la CI (matrice `shard:` et `SHARD_TOTAL` du workflow) : le test
 #: `scripts/ci/tests/test_shard_pytest_paths.py` verrouille cette coherence.
@@ -188,6 +192,75 @@ def partition(files: list[str], total: int) -> list[list[str]]:
 
 
 # --------------------------------------------------------------------------
+# Partition ponderee par le COUT (#29389)
+# --------------------------------------------------------------------------
+
+
+def estimate_cost(rel_path: str, repo_root: Path = REPO_ROOT) -> int:
+    """Cout estime d'un fichier de test : sa TAILLE en octets.
+
+    Le proxy est la taille du fichier : elle borne le nombre d'items
+    collectes (un fichier de 200 Ko porte plus de tests qu'un fichier de
+    2 Ko) sans jamais collecter la suite -- la collecte complete fait
+    OOMer le runner gw2 (#27215, `oom_kill` mesure). Le cout REEL n'est pas
+    connu avant l'execution : le proxy sert a REPARTIR, jamais a predire un
+    mur.
+
+    Un fichier absent ou illisible pese 0 : il est reparti comme les autres,
+    il ne fait pas tomber la mesure.
+    """
+    try:
+        return (Path(repo_root) / rel_path).stat().st_size
+    except OSError:
+        return 0
+
+
+def partition_by_cost(
+    files: list[str], total: int, weights: dict[str, int]
+) -> list[list[str]]:
+    """Repartit les fichiers par COUT decroissant (plus long d'abord).
+
+    Le hachage repartit les FICHIERS, pas les ITEMS : quelques fichiers
+    portent l'essentiel des tests, et une jambe peut alors recevoir
+    l'essentiel du temps. La mesure du 2026-12-20 (run 50608688518,
+    `Scripts Tests (CPU) (2)` coupee a 44,85 min pour 14,8 et 15,0 min
+    sur les deux autres jambes) le montre sur une portee restreinte a 10
+    suites.
+
+    L'affectation est gloutonne (le plus lourd d'abord, vers la jambe la
+    moins chargee) et deterministe : le tri porte sur `(-cout, chemin)`,
+    et l'egalite est tranchee par le numero de jambe. Le meme corpus donne
+    donc la meme repartition sur tous les runners et tous les OS.
+    """
+    legs: list[list[str]] = [[] for _ in range(total)]
+    charges = [0] * total
+    for rel in sorted(files, key=lambda r: (-weights.get(r, 0), r)):
+        index = min(range(total), key=lambda i: (charges[i], i))
+        legs[index].append(rel)
+        charges[index] += weights.get(rel, 0)
+    return legs
+
+
+def shard_map(
+    files: list[str], total: int, weights: dict[str, int] | None = None
+) -> dict[str, int]:
+    """Clef de jambe de chaque fichier (0-based).
+
+    Sans `weights` : la repartition par hachage (identique a `shard_of`).
+    Avec `weights` : la repartition ponderee par le cout. Dans les deux cas
+    chaque fichier appartient a exactement UNE jambe.
+    """
+    if weights is None:
+        return {rel: shard_of(rel, total) for rel in files}
+    legs = partition_by_cost(files, total, weights)
+    mapping: dict[str, int] = {}
+    for index, leg in enumerate(legs):
+        for rel in leg:
+            mapping[rel] = index
+    return mapping
+
+
+# --------------------------------------------------------------------------
 # Role 1 : plugin pytest
 # --------------------------------------------------------------------------
 
@@ -195,10 +268,19 @@ def partition(files: list[str], total: int) -> list[list[str]]:
 class _ShardFilter:
     """Filtre de collecte : ne garde que les fichiers de la jambe courante."""
 
-    def __init__(self, root: Path, index: int, total: int) -> None:
+    def __init__(
+        self,
+        root: Path,
+        index: int,
+        total: int,
+        mapping: dict[str, int] | None = None,
+    ) -> None:
         self.root = root
         self.index = index
         self.total = total
+        #: Clef de jambe par chemin relatif, quand la partition est ponderee
+        #: par le cout (#29389). Vide -> le hachage decide.
+        self.mapping = mapping or {}
 
     def relativize(self, path: Path) -> str | None:
         """Chemin relatif du depot, en separateurs `/` (None si hors depot)."""
@@ -210,6 +292,10 @@ class _ShardFilter:
 
     def owns(self, rel_path: str) -> bool:
         """Le fichier appartient-il a la jambe courante ?"""
+        if self.mapping:
+            index = self.mapping.get(rel_path)
+            if index is not None:
+                return index == self.index
         return shard_of(rel_path, self.total) == self.index
 
 
@@ -229,13 +315,41 @@ def _shard_settings() -> tuple[int, int] | None:
     return index, total
 
 
+def _cost_mapping(config, total: int, root: Path) -> dict[str, int]:
+    """Clef de jambe ponderee par le cout, sur les racines reellement collectees.
+
+    Les racines sont celles de la session pytest (`config.args`) : sur une
+    portee RESTREINTE, la repartition doit porter sur les suites
+    reellement collectees. Repartir sur l'ensemble complet laisse la
+    concentration qui a coupe la jambe `Scripts Tests (CPU) (2)` du run
+    50608688518 (44,85 min contre 14,8 et 15,0 min) intacte.
+
+    Toute erreur de lecture -> table vide -> le hachage decide : l'organe
+    ne peut jamais rendre la collecte aveugle.
+    """
+    roots = [str(arg) for arg in (getattr(config, "args", None) or [])]
+    if not roots:
+        roots = _default_roots(root)
+    files = enumerate_test_files(roots, root)
+    if not files:
+        return {}
+    weights = {rel: estimate_cost(rel, root) for rel in files}
+    return shard_map(files, total, weights)
+
+
 def pytest_configure(config) -> None:  # noqa: D103 - hook pytest
     settings = _shard_settings()
     if settings is None:
         return
     index, total = settings
     root = Path(getattr(config, "rootpath", None) or config.rootdir)
-    config._coursia_shard = _ShardFilter(root, index, total)  # noqa: SLF001
+    mapping: dict[str, int] | None = None
+    if os.environ.get(ENV_BY_COST, "").strip().lower() not in ("", "0", "false"):
+        try:
+            mapping = _cost_mapping(config, total, root) or None
+        except (OSError, ValueError, subprocess.SubprocessError):
+            mapping = None
+    config._coursia_shard = _ShardFilter(root, index, total, mapping)  # noqa: SLF001
 
 
 def pytest_ignore_collect(collection_path, config):  # noqa: D103, ANN001 - hook pytest
@@ -309,6 +423,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out-dir", default="", help="Repertoire de sortie des listes de fichiers")
     parser.add_argument("--json", action="store_true", help="Sortie JSON")
+    parser.add_argument(
+        "--by-cost",
+        action="store_true",
+        help="Repartir par COUT (taille des fichiers) au lieu du hachage (#29389)",
+    )
     args = parser.parse_args(argv)
 
     if args.total < 1:
@@ -329,7 +448,12 @@ def main(argv: list[str] | None = None) -> int:
         print("aucun fichier de test trouve sous les racines declarees", file=sys.stderr)
         return 2
 
-    legs = partition(files, args.total)
+    weights = {rel: estimate_cost(rel, REPO_ROOT) for rel in files}
+    legs = (
+        partition_by_cost(files, args.total, weights)
+        if args.by_cost
+        else partition(files, args.total)
+    )
     if args.out_dir:
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -337,20 +461,33 @@ def main(argv: list[str] | None = None) -> int:
             target = out_dir / f"shard-{number}.txt"
             target.write_text("\n".join(leg) + "\n", encoding="utf-8", newline="\n")
 
+    charges = [sum(weights.get(rel, 0) for rel in leg) for leg in legs]
+    mean = sum(charges) / len(charges) if charges else 0
     report = {
         "total": args.total,
         "files": len(files),
+        "by_cost": bool(args.by_cost),
         "legs": [
-            {"shard": number, "files": len(leg)}
+            {
+                "shard": number,
+                "files": len(leg),
+                "estimated_bytes": charges[number - 1],
+            }
             for number, leg in enumerate(legs, start=1)
         ],
+        "imbalance": (max(charges) / mean) if mean else None,
     }
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(f"{len(files)} fichiers de test repartis en {args.total} jambes :")
         for number, leg in enumerate(legs, start=1):
-            print(f"  jambe {number} : {len(leg)} fichiers")
+            print(
+                f"  jambe {number} : {len(leg)} fichiers, "
+                f"cout estime {charges[number - 1]} octets"
+            )
+        if mean:
+            print(f"  desequilibre du cout estime : {report['imbalance']:.3f}")
     return 0
 
 

@@ -59,7 +59,7 @@ lean_lib «PacLearning» where
 /-- Module `GradientFlow` — digestion #13106 (forme formalisation) :
 évanouissement du gradient `c ^ n` dans une pile plain vs survie `(1-c) ^ n`
 dans une pile résiduelle (raccourci identité, He et al. 2016), ancres
-numériques du notebook 4.2-ConvNet-Profonde-Residuelles (facteur 0,4/bloc).
+numériques du notebook CV-02-ConvNet-Profonde-Residuelles-Python (facteur 0,4/bloc).
 Frère de `Perceptron` et `PacLearning`. -/
 @[default_target]
 lean_lib «GradientFlow» where

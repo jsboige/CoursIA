@@ -1,0 +1,18 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 9f47e483224f93da3c756090a2024c6da23dfb9d
+csharp_sha: 498c34682c0357b6dccbcde4a9fee41e185a2675
+content_python_sha: c550c31f9b7e3170b78a645654bfd5dcedb6a329b687d5c02e874c6f28e56a76
+content_csharp_sha: 66f11ee5e66b0aebaf220091f9465c93e594ef31a02e184412a4c46b1e1641fe
+rust_sha: 3971c35d1fc35dc9dffcfa415f3de55ac9180fca
+content_rust_sha: 6f85e21914899416bd5b00d7485bcec878d3ff3c07695d397fad38ae3bf0d19f
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-17e-Bayesian-Persuasion-Rust.ipynb,
+  kernel evcxr, 37 cellules, 14 de code, execute de bout en bout (0 erreur). Référence
+  Python exécutée ; même moteur HiGHS (scipy.optimize.linprog côté Python, crate highs
+  côté Rust), aucun aléa. Valeurs optimales, posteriors, masses et tables identiques
+  ; diffèrent un bruit de virgule flottante à la 16e décimale, le sommet dégénéré
+  du programme linéaire à trois états, l''espacement d''un vecteur numpy et le rendu
+  (PNG matplotlib contre SVG plotters). Cote Python : seul le lien `jumeau Rust` de
+  la navigation est ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count).
+  Cote C# inchange.'
+audit_kind: measured

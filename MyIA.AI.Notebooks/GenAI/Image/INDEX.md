@@ -143,7 +143,7 @@ MyIA.AI.Notebooks/GenAI/
     │   ├── Image-04-2-Creative-Workflows-Python.ipynb
     │   ├── Image-04-3-Production-Integration-Python.ipynb
     │   ├── Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb
-    │   └── Image-04-5-MiniMax-Cloud-Image-Python.ipynb
+    │   └── Image-04-5-Generation-Image-Cloud-Python.ipynb
     │
     ├── 05-History/                   # Racines pré-Stable-Diffusion
     │   └── README.md                 # Parcours principal et approfondissements
@@ -253,7 +253,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 | **Image-04-2-Creative-Workflows-Python** | Workflows créatifs | 3h | ⭐⭐⭐ | ✅ Production |
 | **Image-04-3-Production-Integration-Python** | Intégration systèmes | 2h30 | ⭐⭐⭐ | ✅ Production |
 | **Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python** | Patron de point de croix | — | ⭐⭐⭐ | ✅ Production (legacy) |
-| **Image-04-5-MiniMax-Cloud-Image-Python** | Images par API cloud Hailuo | — | ⭐⭐⭐ | ✅ Production |
+| **Image-04-5-Generation-Image-Cloud-Python** | Images par API cloud Hailuo | — | ⭐⭐⭐ | ✅ Production |
 
 **Status APIs Externes** : ✅ 100% Opérationnel
 

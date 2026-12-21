@@ -156,8 +156,9 @@ jobs:
       # Organe absent de la tete de la PR = branche nee AVANT l'organe, pas un
       # organe deplace. Mesure du 16/12 : apres le merge de #32369 (09:01Z),
       # chaque PR basee plus tot rendait 404 ici, et le job rougissait sur
-      # #32448, #32450... alors que ce pas ne doit jamais rougir. Repli sur
-      # `main`, ou l'organe vit ; introuvable des deux cotes = avertissement.
+      # #32448, #32450... alors que ce pas ne doit jamais rougir. Repli sur la
+      # base de la PR, puis sur `main`, ou l'organe vit ; introuvable des
+      # trois cotes = avertissement et resume, jamais rouge (#32529).
       - name: Scripts du slot face a main
         if: always()
         timeout-minutes: 2
@@ -167,16 +168,23 @@ jobs:
           chemin="scripts/ci/check_runner_image_drift.py"
           dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
           organe=""
-          # 2 x 15 s pour les telechargements + 2 x 30 s pour la sonde :
-          # il reste 30 s sur les 120 s du pas pour produire le diagnostic.
-          for ref in "${{ github.event.pull_request.head.sha }}" main; do
+          # 3 x 15 s pour les telechargements (tete, base, main) + 2 x 30 s
+          # pour la sonde : 120 - 45 - 60 = 15 s sur les 120 s du pas pour
+          # produire le diagnostic.
+          for ref in "${{ github.event.pull_request.head.sha }}" "${{ github.event.pull_request.base.sha }}" main; do
             if curl -fsSL --max-time 15 "$base/$ref/$chemin" -o "$dest"; then
               organe="$ref"
               break
             fi
           done
           if [ -z "$organe" ]; then
-            echo "::warning title=Scripts du slot non mesures::organe introuvable a la tete de la PR comme sur main ($chemin). Contrat : l'organe doit rester a ce chemin."
+            note="organe introuvable a la tete de la PR, a sa base ni sur main ($chemin). Contrat : l'organe doit rester a ce chemin."
+            echo "::warning title=Scripts du slot non mesures::$note"
+            {
+              echo "### Scripts du runner en retard sur main (#31373)"
+              echo
+              echo "- $note"
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo "organe recupere depuis la ref $organe"
