@@ -141,7 +141,7 @@ Suivez ensuite deux tentatives. Dans [GodementResolution](grothendieck_lean/Grot
 
 ### Mesurer la structure de dépendance de nos propres lacs
 
-[11 — Métamathématique empirique](GROTH-11-Metamathematique-Empirique-Python.ipynb) suit une longue chaîne d’imports depuis l’index du projet jusqu’au foncteur de Godement. Parcourez-la en remontant, de [GodementFunctor](grothendieck_lean/Grothendieck/GodementFunctor.lean) vers la cohomologie. L’ordre dans lequel un auteur doit disposer les définitions se distingue alors de celui dans lequel un lecteur motivé par un résultat voudra les ouvrir.
+[11 — Métamathématique empirique](GROTH-11-Metamathematique-Empirique-Python.ipynb) suit la chaîne d’imports qui part de l’index du projet, passe par `SheafCohomology.Godement` et se termine au module `Grothendieck.Godement`. Parcourez-la en sens inverse. Partez du produit des tiges, regardez [GodementFunctor](grothendieck_lean/Grothendieck/GodementFunctor.lean) le faire agir sur les morphismes, puis remontez vers la cohomologie. L’ordre dans lequel un auteur doit disposer les définitions se distingue alors de celui dans lequel un lecteur motivé par un résultat voudra les ouvrir.
 
 Dans la sortie enregistrée du 11, la plus longue chaîne du premier projet traverse neuf modules, donc huit arêtes. On peut vérifier cette différence d’une unité en suivant la chaîne imprimée par le carnet. Voici les mesures de cette exécution pour comparer les projets à méthode égale.
 
