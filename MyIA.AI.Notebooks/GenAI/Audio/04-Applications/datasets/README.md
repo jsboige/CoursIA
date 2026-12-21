@@ -1,61 +1,66 @@
-# Datasets du pipeline audiobook (EPIC #1028, passe P7)
+# Du texte au livre audio — Où commence la voix du personnage ?
 
-Livrables de la passe P7 : des textes sources **arbitraires** pour valider le
-contrat « livre arbitraire » du pipeline (P6, `scripts/genai/audiobook_pipeline.py --book`)
-sans dépendre du seul texte de développement (Boule de Suif).
+[↑ Applications audio](../README.md) · [Lecture analytique](../04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb)
 
-## Contenu
+« Personne n’a vu Évariste ? » La question tient sur une ligne. Pour choisir une voix, il faut encore lire l’incise qui suit et remonter au paragraphe précédent pour savoir à qui renvoie « elle ». Une coupure au mauvais endroit suffit à séparer une réplique de l’indice qui permet de l’attribuer.
 
-| Fichier | Nature | Provenance |
+Le conte fictif de ce dossier donne un corrigé possible pour cette première scène. Les deux recueils permettent ensuite d’éprouver la même méthode sur des dialogues dont la typographie change d’une page à l’autre.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Pour entrer dans la scène**, lisez le début du conte avant d’ouvrir les fiches des voix.
+- **Pour préparer un livre**, reproduisez le découpage et examinez la frontière entre deux fenêtres.
+- **Pour évaluer les attributions**, comparez les indices laissés par la ponctuation avec ceux que fournit le récit.
+
+## Parcours principal — Découverte
+
+| Étape | Source | Ce qu'on y apprend |
 |---|---|---|
-| `le_horla_1887.txt` | Livre réel #2 — recueil complet *Le Horla* (1887), 251 Ko | [Project Gutenberg #10775](https://www.gutenberg.org/ebooks/10775), domaine public |
-| `mlle_fifi_nouveaux_contes.txt` | Livre réel #3 — recueil *Mlle Fifi: Nouveaux Contes* (18 contes), 215 Ko | [Project Gutenberg #11597](https://www.gutenberg.org/ebooks/11597) (édition du 28/10/2024), domaine public |
-| `synthetic/persona_test_book.txt` | Mini-livre **100 % synthétique** (conte court, 4 locuteurs, dialogues français standard `--`) | Écrit pour ce dataset — aucun personnage réel |
-| `synthetic/persona_catalog.json` | Catalogue de personas synthétiques, validé contre le schéma Pydantic `v4.schemas.SpeakerCatalog` | Écrit pour ce dataset |
+| Distinguer récit et parole | [La Veilleuse de Bréhal](synthetic/persona_test_book.txt) | Séparer la question de l’incise, même quand les deux occupent le même paragraphe. |
+| Distribuer les voix | [Catalogue des personnages](synthetic/persona_catalog.json) | Reconnaître le rôle du narrateur et associer à chaque personnage ses noms alternatifs et ses intentions de jeu. |
+| Éprouver le repérage des répliques | [Le Horla, recueil de 1887](le_horla_1887.txt) | Chercher les changements de locuteur que suggèrent les doubles tirets en début de ligne. |
+| Changer de convention | [Mlle Fifi, nouveaux contes](mlle_fifi_nouveaux_contes.txt) | Repérer le discours rapporté entre guillemets, y compris au milieu d’un récit. |
 
-## Statut de droits
+Le catalogue suit quatre voix fictives, dont celle du narrateur. Dans `canonical_speakers`, comparez le registre vocal (`voice_register`), les consignes habituelles de diction (`prosody_defaults`) et l’évolution des émotions (`emotional_arc`). Une même personne peut changer de ton en cours de scène sans changer de voix.
 
-- **Guy de Maupassant est mort en 1893** : les deux recueils sont dans le
-  domaine public en France et dans l'Union européenne (vie + 70 ans), et les
-  éditions Project Gutenberg citées sont déclarées libres aux États-Unis. Les
-  textes committés sont le corps littéraire seul, **boilerplate Project
-  Gutenberg retiré** — *Le Horla* : en-tête `*** START ***` et back-matter
-  `TABLE` + licence supprimés ; *Mlle Fifi* : en-tête `*** START ***` et table
-  des matières de l'édition (18 titres nus) supprimés (cette édition ne porte
-  pas de back-matter `TABLE`).
-- Les personnages du mini-livre synthétique (`Mahaut Reverdy`, `Évariste
-  Bonneau`, `Léonie Charpentre`, village de `Bréhal-sous-les-Saules`) sont
-  entièrement fictifs et inventés pour ce dataset.
+Le [carnet de distribution des voix](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) montre comment transmettre les personnages et les répliques d’une étape à la suivante. Ses données proviennent de *Boule de Suif*. C’est aussi sur ce texte que la lecture analytique a produit les 342 segments, dont 39 de dialogue, repris pour la [synthèse](../04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) puis la [compilation](../04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb).
 
-## Utilisation
+## Approfondissements — Du paragraphe à la fenêtre de lecture
 
-```bash
-# Segmentation déterministe réelle (aucun service appelé)
-python scripts/genai/audiobook_pipeline.py --dry-run \
-    --book MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt
+Le [découpage](../v4/p2_segmentation.py) sépare les paragraphes sur deux sauts de ligne consécutifs et écarte les blocs vides. Chaque fenêtre accueille jusqu’à huit paragraphes. La suivante reprend les deux derniers pour conserver le contexte. Dans le conte, les fenêtres couvrent ainsi les paragraphes 1 à 8, 7 à 14, 13 à 20, puis 19 à 21. Le découpage s’arrête dès que la fin du texte est couverte.
 
-# Mesuré au 2026-08-22 : le_horla_1887 -> 1503 paragraphes, 251 chunks
-#                      persona_test_book -> 21 paragraphes, 4 chunks
-# Mesuré au 2026-08-29 : mlle_fifi_nouveaux_contes -> 1090 paragraphes, 182 chunks
+| Texte | Paragraphes | Fenêtres | Lignes commençant par `--` | Guillemets ouvrants `«` |
+|---|---:|---:|---:|---:|
+| La Veilleuse de Bréhal | 21 | 4 | 12 | 0 |
+| Le Horla | 1 503 | 251 | 452 | 350 |
+| Mlle Fifi | 1 090 | 182 | 47 | 483 |
+
+Une fenêtre est une unité de travail pour l’analyse. Elle peut contenir plusieurs répliques. Au raccord, un même paragraphe apparaît deux fois. Vérifiez que le livre audio final ne le fait entendre qu’une fois.
+
+## Installation — Découper les textes hors ligne
+
+Depuis la racine du dépôt, dans l’environnement Python de la série audio, cette boucle appelle directement la fonction de simulation du [pilote du livre audio](../../../../../scripts/genai/audiobook_pipeline.py). Elle ne sollicite aucun service de synthèse.
+
+```python
+from scripts.genai.audiobook_pipeline import V4_DIR, dry_run_p2
+
+for path in sorted((V4_DIR / "datasets").rglob("*.txt")):
+    stats = dry_run_p2(path)
+    text = path.read_text(encoding="utf-8")
+    print(path.name, stats["paragraphs"], stats["chunks"],
+          sum(line.startswith("--") for line in text.splitlines()), text.count("«"))
 ```
 
-## Mesures comparées (p2 dry-run, 2026-08-29)
+Pour passer par la commande `--dry-run --book`, préparez d’abord le contexte narratif du livre. Le pilote vérifie la présence de `v4/outputs/narrative_context.json` avant d’entrer dans la segmentation, même en simulation. Un calcul de fenêtres laisse encore à faire l’attribution des répliques et la génération sonore.
 
-| Texte | Paragraphes | Chunks | Taille | Lignes `--` | Occ. `--` | `«` |
-|---|---|---|---|---|---|---|
-| `boule_de_suif_full.txt` (texte de développement, défaut) | 385 | 64 | 109 Ko | 54 | 128 | 198 |
-| `le_horla_1887.txt` | 1503 | 251 | 251 Ko | 452 | 596 | 350 |
-| `mlle_fifi_nouveaux_contes.txt` | 1090 | 182 | 215 Ko | 47 | 101 | 483 |
-| `synthetic/persona_test_book.txt` | 21 | 4 | — | — | — | — |
+## Pour aller plus loin — Recherche
 
-Tailles en octets du fichier ; `--` = marqueur de dialogue tiré en tête de
-ligne ; `«` = guillemet ouvrant (discours rapporté). *Mlle Fifi* apporte un
-profil distinct du *Horla* : narration dominante avec un fort discours
-rapporté (le plus élevé du dataset) mais peu de dialogues tirés,
-là où le *Horla* (forme journal) en est riche. Deux
-mix dialogue/narration différents pour exercer la segmentation p2 — et 18
-contes indépendants pour des reprises partielles (`--from-pass`).
+Essayez de retrouver les paroles avec le seul critère du double tiret. Dans *Mlle Fifi*, les guillemets ouvrants sont bien plus fréquents que les lignes ainsi marquées. Annotez à la main une page de chaque recueil. Combien de répliques échappent à la règle ? Parmi les guillemets, lesquels introduisent une citation que la voix narrative devrait conserver ?
 
-Le catalogue `persona_catalog.json` est consommable par la passe P3 (contexte
-dramatique) et la passe de casting : champs `voice_register`, `prosody_defaults`,
-`emotional_arc` alignés sur `CharacterProfile` du schéma v4.
+## Ressources — Tous niveaux
+
+- Les textes littéraires de Guy de Maupassant (1850–1893) proviennent des éditions numériques [Le Horla, nº 10775](https://www.gutenberg.org/ebooks/10775) et [Mlle Fifi, nº 11597](https://www.gutenberg.org/ebooks/11597) du Projet Gutenberg. Les fichiers locaux conservent le corps des œuvres, sans les en-têtes ni les tables éditoriales. Conservez ces références avec les textes.
+- Ces œuvres relèvent du domaine public en France et dans l’Union européenne. Les notices indiquent leur statut aux États-Unis. Vérifiez les règles du territoire de diffusion. Le conte et son catalogue ont été créés pour cet exercice.
+- Le [schéma des voix](../v4/schemas.py) précise les champs de `SpeakerCatalog` et de `CharacterProfile`.
