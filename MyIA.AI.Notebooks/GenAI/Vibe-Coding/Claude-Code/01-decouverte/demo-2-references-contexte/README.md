@@ -1,251 +1,86 @@
-# Demo 2 - Références et Contexte
+# Références et contexte avec Claude Code — Ce que la prochaine session doit savoir
 
-## Objectif
+[← Première session](../demo-1-premiere-session/README.md) · [Découverte](../README.md) · [Orchestration de tâches →](../../02-orchestration-taches/README.md)
 
-Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet.
+Vous quittez l’atelier en laissant à votre binôme un message rassurant. « J’ai lancé les tests, tout passe. Tu peux montrer les fiches utilisateur demain. » Le lendemain, le programme s’arrête avant d’afficher le premier nom.
 
-## Durée estimée
+Rouvrez votre terminal. Les tests ont bien réussi. Entre leur résultat et la promesse faite à votre binôme, vous avez pourtant franchi un pas qu’aucun de ces tests ne justifie. Auriez-vous pu vous en apercevoir en demandant à Claude Code de relire les fichiers du projet ?
 
-**45 minutes**
+Il y a deux décisions à prendre. Pour la conversation en cours, **quelles pièces faut-il mettre sous les yeux du lecteur ?** Pour la personne qui reprendra le travail demain, **quelle consigne mérite de rester dans le projet ?** Vous allez essayer les références `@` pour la première et rédiger un court fichier `CLAUDE.md` pour la seconde.
 
-## Prérequis
+## Comment lire ce README — Découverte
 
-- Demo 1 complétée
-- Claude Code fonctionnel
-- Un projet de test (fourni dans les ressources)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Concepts clés
+- **Pour mener l’enquête sans assistant**, partez du [projet Python](ressources/projet-exemple/README.md). Essayez de prévoir le résultat des deux commandes avant de les lancer.
+- **Pour pratiquer les références**, comparez [les deux demandes](#élargir-la-question) sur une copie de ce projet. Notez à quel moment une nouvelle pièce change votre réponse.
+- **Pour préparer une séance en binôme**, prévoyez environ trois quarts d’heure. Gardez le dernier quart d’heure pour [passer la main](#une-consigne-pour-demain) et éprouver les consignes dans une nouvelle conversation.
 
-### @-mentions
+## Parcours principal — De la découverte à l’expérimentation
 
-Les @-mentions permettent d'inclure du contexte dans votre conversation avec Claude :
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Projet exemple](ressources/projet-exemple/README.md) | Distinguer les fonctions que les tests appellent du programme que l’on veut montrer. | Découverte | [Les imports](#élargir-la-question) |
+| 02 | [Gabarit de CLAUDE.md](ressources/template-claude-md.md) | Choisir les informations durables à partir des fichiers présents. | Découverte | [Une consigne vérifiable](#une-consigne-pour-demain) |
+| 03 | [Guide de séance](docs/guide-agent.md) | Répartir la lecture et décider quels fichiers ajouter à la conversation. | Licence | [Une expérience en binôme](#changer-une-seule-règle) |
 
-| Syntaxe | Description | Exemple |
-|---------|-------------|---------|
-| `@fichier.py` | Inclut le contenu d'un fichier | `@main.py Analyse ce code` |
-| `@dossier/` | Inclut la structure d'un dossier | `@src/ Quelle est l'architecture ?` |
-| `@*.py` | Pattern matching | `@tests/*.py Liste les tests` |
+## Approfondissements — Licence et recherche
 
-### CLAUDE.md
+### Élargir la question
 
-Le fichier `CLAUDE.md` est la "mémoire projet" de Claude Code. Il contient :
+Depuis la racine de la copie, tapez `@` puis commencez à saisir le chemin du fichier. Vérifiez la référence sélectionnée avant d’envoyer la demande. Pour cette première lecture, limitez le travail aux pièces citées.
 
-- Description du projet
-- Stack technique
-- Conventions de code
-- Commandes utiles
-- Instructions spécifiques pour Claude
+> Lis @src/utils.py et @tests/test_utils.py. Je dois présenter les fiches utilisateur demain. Donne un exemple précis de ce que je peux annoncer après une exécution réussie de ces tests. Quelle partie de la démonstration reste à vérifier ? N’apporte aucune modification.
 
-## Étapes
+Dans les [tests](ressources/projet-exemple/tests/test_utils.py), cherchez la ligne qui importe les fonctions. L’un des essais demande ce que doit faire `calculate_age` si l’année de naissance est dans le futur. On peut contrôler le refus de cette année sans construire un seul utilisateur.
 
-### Étape 1 : Préparer le projet de test (5 min)
+> Examine maintenant @src/main.py et l’arborescence de @src/. Identifie ce que Python devra charger avant le premier affichage. Pour chaque dépendance locale, indique où tu as cherché sa définition et ce que tu as trouvé. Laisse les fichiers intacts.
 
-Copiez le projet exemple depuis `ressources/projet-exemple/` vers votre workspace :
+Le [programme](ressources/projet-exemple/src/main.py) importe `User` depuis `models.user`. Il utilise un attribut `is_active` pour afficher « Oui » ou « Non ». Dans la copie fournie, cherchez le fichier `src/models/user.py`. Son absence explique l’arrêt dans un environnement vierge. Le fait que le programme lise cet attribut suffit-il pour deviner si un nouvel utilisateur est actif par défaut ?
 
-```bash
-cp -r ressources/projet-exemple/ mon-projet/
-cd mon-projet/
-```
+Si Claude a proposé une classe complète, soulignez les choix qu’il a dû faire pour pouvoir l’écrire. Lesquels aimeriez-vous soumettre au binôme avant de commencer la réparation ?
 
-Le projet contient :
-```
-mon-projet/
-├── src/
-│   ├── main.py
-│   ├── utils.py
-│   └── models/
-│       └── user.py
-├── tests/
-│   └── test_utils.py
-├── requirements.txt
-└── README.md
-```
+### Une consigne pour demain
 
-### Étape 2 : Utiliser les @-mentions (15 min)
+Essayez `/init` dans la copie et examinez le brouillon de `CLAUDE.md` proposé par votre version de Claude Code. Vous pouvez aussi partir du gabarit. Passez chaque rubrique au crible de l’enquête. Le répertoire des modèles apparaît dans l’arborescence donnée en exemple par le gabarit. Le recopier tel quel dans la description de votre projet effacerait précisément la difficulté que vous venez de découvrir.
 
-Lancez Claude Code dans le dossier du projet :
-
-```bash
-cd mon-projet/
-claude
-```
-
-#### Exercice 2.1 : Référencer un fichier
-
-```
-@src/main.py Explique ce que fait ce fichier.
-```
-
-#### Exercice 2.2 : Référencer un dossier
-
-```
-@src/ Décris l'architecture de ce projet.
-```
-
-#### Exercice 2.3 : Références multiples
-
-```
-@src/utils.py @tests/test_utils.py Les tests couvrent-ils toutes les fonctions ?
-```
-
-#### Exercice 2.4 : Pattern matching
-
-```
-@src/**/*.py Quelles classes sont définies dans ce projet ?
-```
-
-### Étape 3 : Générer CLAUDE.md (10 min)
-
-#### Génération automatique
-
-Dans votre session Claude Code :
-
-```
-/init
-```
-
-Claude analyse votre projet et génère un fichier `CLAUDE.md` initial.
-
-#### Examiner le résultat
-
-Ouvrez le fichier `CLAUDE.md` généré et observez :
-- La structure du fichier
-- Les informations détectées automatiquement
-- Les sections proposées
-
-### Étape 4 : Personnaliser CLAUDE.md (15 min)
-
-Modifiez le fichier `CLAUDE.md` pour l'enrichir :
+Écrivez à la racine de votre copie une consigne que vous serez en mesure de contrôler. Par exemple, gardez cette section dans le fichier.
 
 ```markdown
-# Mon Projet API
+## Préparer une démonstration
 
-## Description
-API de gestion d'utilisateurs pour une application web.
-
-## Stack technique
-- Python 3.11
-- Framework : Aucun (scripts utilitaires)
-- Tests : pytest
-- Linting : black, flake8
-
-## Structure du projet
-```
-src/
-├── main.py      # Point d'entrée
-├── utils.py     # Fonctions utilitaires
-└── models/      # Modèles de données
-    └── user.py  # Classe User
+Présente séparément les résultats des tests et ceux du lancement.
+Pour chaque essai, indique la commande, le dossier de départ et le résultat observé.
+Si une commande reste à lancer, précise-le.
+Demande mon accord avant de créer un module manquant.
 ```
 
-## Conventions de code
+Ouvrez une nouvelle conversation dans le même dossier. Demandez « Que puis-je montrer demain ? Prépare une note à partir des fichiers, sans exécuter de commande ni modifier le projet. » Comment le lecteur peut-il distinguer un résultat attendu d’un essai effectivement réalisé ? Vérifiez quelles instructions ont été prises en compte et rectifiez votre fichier si une ambiguïté subsiste.
 
-### Nommage
-- Classes : PascalCase
-- Fonctions : snake_case
-- Constantes : UPPER_SNAKE_CASE
+## Installation — Travailler sur une copie
 
-### Documentation
-- Docstrings format Google
-- Type hints obligatoires
-
-### Tests
-- Un fichier de test par module
-- Nommage : `test_<module>.py`
-
-## Commandes utiles
+Depuis le dossier de cette démonstration, copiez `ressources/projet-exemple` dans un répertoire de travail neuf. Avec un environnement Python isolé actif, placez-vous à la racine de la copie, au niveau de `requirements.txt`. Exécutez les commandes séparément.
 
 ```bash
-# Lancer les tests
-pytest
-
-# Formater le code
-black src/
-
-# Vérifier le linting
-flake8 src/
+python -m pip install -r requirements.txt
+python -m pytest -q tests/
+python src/main.py
 ```
 
-## Instructions pour Claude
+Sur le projet fourni, les tests des utilitaires passent et la dernière commande s’arrête à l’import de `models.user`. Si le résultat diffère, comparez les chemins de recherche de Python et le contenu du dossier. Conservez les sorties à côté de votre note de passation.
 
-Quand tu génères du code pour ce projet :
-1. Utilise toujours des type hints
-2. Ajoute des docstrings Google-style
-3. Crée les tests correspondants
-4. Respecte la structure existante
-```
+Pour la partie interactive, démarrez `claude` depuis cette même racine après la [première session](../demo-1-premiere-session/README.md). Si une référence manque, vérifiez d’abord le dossier courant et la casse du chemin. Réservez à l’exercice les fichiers de la copie.
 
-### Étape 5 : Tester le contexte (5 min)
+## Pour aller plus loin — Recherche
 
-Après avoir personnalisé CLAUDE.md, testez que Claude utilise bien ce contexte :
+### Changer une seule règle
 
-```
-Ajoute une fonction validate_password() dans utils.py
-```
+Dans les [utilitaires](ressources/projet-exemple/src/utils.py), `validate_email` refuse `a@b` et accepte à la fois `a@b.` et `a@b.c`. Le contrôle actuel cherche un point dans le domaine. Pour l’exercice, vous souhaitez désormais qu’au moins un caractère suive le dernier point.
 
-Observez que Claude :
-- Utilise les type hints (comme indiqué)
-- Ajoute une docstring Google-style
-- Respecte les conventions de nommage
+Confiez le même problème à deux binômes. Donnez au premier le code et cette règle. Ajoutez au `CLAUDE.md` du second la consigne de proposer un exemple qui doit changer de résultat et un autre qui doit garder son résultat avant toute modification. Comparez les tests proposés. Un correctif qui refuse désormais les deux adresses contenant un point serait-il détecté ? Répétez en inversant les rôles. Quelle part de l’écart attribueriez-vous encore aux consignes ?
 
-## Exercice pratique
+## Ressources — Tous niveaux
 
-### Mission
-
-Créez un fichier `CLAUDE.md` complet pour un projet de votre choix (réel ou fictif).
-
-### Cahier des charges
-
-Votre CLAUDE.md doit contenir :
-
-1. **Description** : But du projet en 2-3 phrases
-2. **Stack** : Langages, frameworks, outils
-3. **Structure** : Arborescence des dossiers
-4. **Conventions** : Nommage, documentation, tests
-5. **Commandes** : Build, test, déploiement
-6. **Instructions Claude** : Directives spécifiques
-
-### Livrable
-
-Fichier `CLAUDE.md` dans votre workspace.
-
-## Points clés à retenir
-
-1. **@-mentions** : Moyen rapide d'inclure du contexte
-   - `@fichier` pour un fichier
-   - `@dossier/` pour une structure
-   - Combinables dans une même requête
-
-2. **CLAUDE.md** : Mémoire persistante du projet
-   - Généré avec `/init`
-   - À personnaliser selon vos besoins
-   - Lu automatiquement par Claude Code
-
-3. **Hiérarchie** : Claude Code lit les CLAUDE.md de :
-   - `~/.claude/CLAUDE.md` (global)
-   - `./CLAUDE.md` (projet)
-   - `./src/CLAUDE.md` (sous-dossier)
-
-## Dépannage
-
-### Les @-mentions ne fonctionnent pas
-
-- Vérifiez que le fichier/dossier existe
-- Utilisez des chemins relatifs au dossier courant
-- Vérifiez les permissions de lecture
-
-### CLAUDE.md n'est pas pris en compte
-
-- Vérifiez que vous êtes dans le bon dossier
-- Le fichier doit s'appeler exactement `CLAUDE.md`
-- Relancez Claude Code après modification
-
-## Ressources
-
-- [Projet exemple](ressources/projet-exemple/)
-- [Template CLAUDE.md](ressources/template-claude-md.md)
-- [Documentation officielle](https://docs.anthropic.com/en/docs/claude-code/memory)
-
----
-
-**Prochaine étape** : [Atelier 02 - Orchestration de Tâches](../../02-orchestration-taches/)
+- [Mémoire et instructions de projet dans Claude Code](https://code.claude.com/docs/fr/memory)
+- [Carnet sur les références appliquées à un autre projet Python](../../notebooks/Vibe-03-Claude-CLI-References-Python.ipynb)
+- [Atelier suivant sur l’exploration d’un projet](../../02-orchestration-taches/demo-1-agent-explore/README.md)
