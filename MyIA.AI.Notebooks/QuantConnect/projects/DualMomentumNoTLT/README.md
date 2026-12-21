@@ -1,142 +1,98 @@
-# DualMomentumNoTLT — Momentum dual sans TLT (variante Antonacci)
+# Dual Momentum sans TLT — combien coûte la concentration ?
 
-**Classe d'actifs :** Multi-actifs (SPY, QQQ, IEF, GLD, XLP)
-**Cloud project ID :** 31244186 (variante Framework)
-**Projets de la mesure #21669 :** `38183910` (code actuel, avec les modes de référence) · `38183905` (contrôle, code d'origine)
-**Période backtestée :** 2015-01-01 → 2024-12-31
+Que gagne-t-on à ne posséder que deux fonds parmi cinq ? Sur la décennie 2015–2024, la sélection mensuelle rapporte 10,05 % par an, contre 9,85 % en détenant les cinq à parts égales. La différence la plus visible apparaît ailleurs. La volatilité annuelle passe de 8,7 % à 12,2 % quand on concentre le portefeuille. Pour juger la sélection, il faut comparer les risques supportés pour obtenir ces deux rendements voisins.
 
-## Description
+## Comment lire ce README — Découverte
 
-Stratégie de **rotation momentum dual multi-actifs** (Gary Antonacci, *Dual Momentum Investing*, 2014) **excluant les obligations long terme (TLT)**. Le momentum **absolu** (rendement 12 mois > 0) filtre les actifs en tendance négative ; le momentum **relatif** sélectionne les 2 meilleurs rendements 12 mois parmi les survivants, en pondération égale (50 % chacun). Si aucun actif ne passe le filtre absolu, le portefeuille bascule entièrement en cash.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-**Pourquoi « No TLT » ?** TLT (obligations US long terme, ~20+ ans) a perdu ~40 % durant le cycle de hausses de taux 2020-2023. Cette variante remplace la duration longue par IEF (obligations intermédiaires 7-10 ans), GLD (or) et XLP (consumer staples) comme diversifiants. Le **trade-off pédagogique** : retirer TLT évite la perte de duration quand les taux montent, **mais** retire aussi un refuge *flight-to-quality* lors des crashes actions (TLT grimpe en mars 2020). Ce compromis est lisible dans le drawdown (cf. lecture honnête ci-dessous).
+[Construisez la sélection](#objectif--deux-places-un-seuil) puis regardez les colonnes réellement chargées dans le [carnet](quantbook.ipynb). Pour comprendre pourquoi une règle mensuelle peut produire 1 410 ordres en dix ans, suivez [les deux programmes](#fichiers--du-signal-à-la-vente). Les [mesures](#mesures--que-vaut-la-sélection-) séparent l’effet du choix des titres de celui de l’exécution.
 
-**Version anglaise préservée** : [README.en.md](README.en.md).
+## Objectif — deux places, un seuil
 
-## Logique de la stratégie
+Le premier jour de cotation du mois, [main.py](main.py) compare SPY, QQQ, IEF, GLD et XLP. Il écarte les titres dont la variation est nulle ou négative entre les clôtures de rangs `-252` et `-1`. C’est le filtre absolu. Le classement relatif départage ensuite les candidats sur cette même variation à douze mois.
 
-| Composant | Paramètre | Rôle |
-|-----------|-----------|------|
-| Univers | SPY, QQQ, IEF, GLD, XLP | 5 actifs diversifiés |
-| Lookback | 252 jours (12 mois) | Mesure du momentum |
-| Filtre absolu | rendement 12M > 0 | Écarter le momentum négatif |
-| Sélection | Top 2 par rendement 12M | Momentum relatif |
-| Pondération | Égale | 50 % par position |
-| Rebalancement | Mensuel | Calendaire |
+- **Deux candidats ou davantage** donnent deux lignes de 50 % pour les premiers.
+- **Un seul candidat** reçoit la totalité du capital.
+- **Des scores disponibles, tous nuls ou négatifs**, conduisent à vendre les lignes détenues et à conserver les liquidités.
+- **Aucun score calculable** laisse les positions en place. La décision du mois a déjà été consommée.
 
-## Backtest réel (QC Cloud, variante Framework, frais IBKR margin inclus)
+Écarter TLT supprime l’exposition directe de ce portefeuille aux obligations du Trésor de plus de vingt ans. IEF, de maturité intermédiaire (sept à dix ans), reste sensible aux variations de taux. La rotation renonce aussi aux hausses éventuelles des obligations longues quand les actions baissent. Dans [DualMomentum](../DualMomentum/README.md), un candidat unique reçoit 25 % et BND absorbe le solde. Les deux programmes diffèrent donc bien au-delà de la présence de TLT.
 
-Ce README a longtemps affiché pour cette variante un Sharpe de 0.633, un CAGR de 16.91 % et un drawdown de 34.50 % (projet QC 31244186, 2238 ordres, 2026-08-06). Ces chiffres venaient d'un défaut du code, corrigé dans [#20388](https://github.com/jsboige/CoursIA/issues/20388) :
+## Fichiers — du signal à la vente
 
-- `InsightWeightingPortfolioConstructionModel` ignore les insights qui ne portent pas de poids. Les insights `FLAT` de `DualMomentumAlpha` n'en portaient pas : la cible `UP` précédente restait en place, et une ligne sortie du top-2 n'était jamais vendue.
-- Le compte est sur marge par défaut. Les lignes s'accumulaient donc à crédit : avant 104 émissions sur 120, le portefeuille portait les 5 titres, et son exposition brute atteignait 1.71 fois la valeur nette en fin de période. Une partie des achats dépassait même la marge disponible : 282 ordres d'achat refusés pour pouvoir d'achat insuffisant.
-- Correctif : les insights `FLAT` portent `weight=0`. Le même correctif reprend la garde de barres (#20264) et la demande d'historique doublée (#20286) de la variante standalone, décrites plus bas.
+La version autonome ajuste directement les quantités. Dans la variante [Framework](main_framework.py), [DualMomentumAlpha](alpha_model.py) émet chaque mois des signaux d’une durée de 30 jours. Le constructeur `InsightWeightingPortfolioConstructionModel` en déduit des cibles et `ImmediateExecutionModel` transmet les ordres. Pour vérifier ce mécanisme, suivez une ligne qui passe du deuxième au troisième rang.
 
-Mesure sur les nœuds QC, frais de courtage inclus, sept prédictions fixées avant les backtests ([#20388, c.6200954314](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6200954314)), toutes tenues ([résultat, c.6201190294](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6201190294)) :
+Un signal `FLAT` dépourvu de poids est ignoré par le constructeur. L’ancienne cible d’achat demeure alors active. Avant correction, les cinq titres étaient encore présents juste avant 104 émissions sur 120. Le compte sur marge permettait cette accumulation jusqu’à 1,71 fois les fonds propres, avec 282 achats refusés. Désormais, **`FLAT` porte un poids explicite de zéro** pour les sortants.
 
-| Fenêtre | Variante | Sharpe | CAGR | Drawdown max | Ordres | Refusés | Lignes détenues | Exposition brute | Backtest |
+Les deux versions corrigées aboutissent à des Sharpe QC proches, 0,442 pour le Framework et 0,446 en direct. En revanche, le constructeur ramène chaque jour les lignes vers leurs poids cibles. Dans la simulation sur dix ans, environ 90 % de ses ordres tombent en dehors des jours d’émission. Il passe 1 410 ordres pour 1 606 dollars de frais, contre 239 ordres et 434 dollars en direct.
+
+<details>
+<summary>Comparer les positions avant et après correction du Framework</summary>
+
+Les [mesures du Framework](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6201190294) incluent les frais et le taux sans risque du moteur. Les positions sont reconstituées à partir des ordres exécutés juste avant chaque émission. La trésorerie reconstituée omet les dividendes, ce qui donne une borne haute de l’exposition.
+
+| Fenêtre | Variante | Sharpe | CAGR | Recul maximal | Ordres | Refusés | Lignes détenues | Exposition brute | Backtest |
 |---|---|---|---|---|---|---|---|---|---|
-| 2015-01-01 → 2024-12-31 (codée) | avant | 0.633 | 16.89 % | 34.4 % | 2225 | 282 | 5 avant 104 émissions sur 120 | 1.71 en fin de période | `0f8e0f58df1b2dc01eeb20d35cde65f9` |
-| | après | 0.442 | 10.00 % | 21.5 % | 1410 | 0 | 2 au plus | 0.998 au plus | `02551c21423f1aa958678303eca6ec2b` |
-| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 1.17 | 35.03 % | 16.0 % | 396 | 0 | 4 dans 16 émissions sur 19 | 1.68 au plus | `36c1d64eef77b6a5552ae4616d56e240` |
-| | après | 1.20 | 29.94 % | 13.9 % | 374 | 0 | 2 | 0.998 au plus | `c0081f5801967cd1880997c1c67f5b1e` |
+| 2015-01-01 → 2024-12-31 (codée) | avant | 0,633 | 16,89 % | 34,4 % | 2225 | 282 | 5 avant 104 émissions sur 120 | 1,71 en fin de période | `0f8e0f58df1b2dc01eeb20d35cde65f9` |
+| | après | 0,442 | 10,00 % | 21,5 % | 1410 | 0 | 2 au plus | 0,998 au plus | `02551c21423f1aa958678303eca6ec2b` |
+| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 1,17 | 35,03 % | 16,0 % | 396 | 0 | 4 dans 16 émissions sur 19 | 1,68 au plus | `36c1d64eef77b6a5552ae4616d56e240` |
+| | après | 1,20 | 29,94 % | 13,9 % | 374 | 0 | 2 | 0,998 au plus | `c0081f5801967cd1880997c1c67f5b1e` |
 
-Sharpe calculé par QC, taux sans risque inclus. La ligne « avant » de la fenêtre codée est le backtest de référence de #20264, qui tourne le code du projet 31244186 (2225 ordres contre 2238 dans le tableau historique du 6 août ; ces deux exécutions distinctes ne sont pas confondues, et la cause de cet écart n'est pas établie ici). Lignes détenues et exposition brute sont reconstruites à partir des remplissages, juste avant chaque émission ; la trésorerie n'y compte pas les dividendes, si bien que l'exposition est une borne haute.
+La croissance de 16,89 % incorporait un emprunt involontaire. La correction ramène le recul maximal de 34,4 % à 21,5 %. Le PSR rapporté de 1,4 % ne permet pas à lui seul d’établir une capacité prédictive. Un ancien relevé distinct du 6 août 2026 comptait 2 238 ordres, 16,91 % de croissance et 34,50 % de recul au lieu des 2 225 ordres de la première ligne. L’origine de cet écart reste indéterminée.
 
-### Lecture honnête — le CAGR de 16,9 % venait du levier, pas du signal
+</details>
 
-Une fois le défaut corrigé, la variante Framework rejoint la variante standalone corrigée : Sharpe 0.442 contre 0.446, CAGR 10.00 % contre 10.05 %, drawdown 21.5 % contre 21.4 %. La stratégie **ne bat plus SPY** en rendement absolu sur 2015-2024 : SPY détenu dans le même algorithme fait 12,97 % par an, et la stratégie ne le bat pas non plus en Sharpe (mesure #21669, section « Verdict contre références détenues »). Hors échantillon, le CAGR baisse de 35.0 % à 29.9 % pour la même raison, et le Sharpe ne baisse pas.
+### Quand commence réellement le mois ?
 
-- **Drawdown de 21.5 %**, contre 34.4 % avant correction : l'écart vient surtout du levier. Il reste au-dessus de celui du Trend-Following AQR (MaxDD 15 %), qui bascule vers un safe-haven explicite en régime baissier. Sans la duration longue comme refuge *flight-to-quality*, le momentum dual **tourne** dans les actifs qui tombent ; il ne **fuit** pas. La date du drawdown n'est pas mesurée ici.
-- **PSR à 1.4 %** sur la fenêtre codée : la probabilité que le vrai ratio de Sharpe dépasse **1 annualisé** est faible ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Ce chiffre ne teste pas un Sharpe nul. Le rendement observé n'est **pas** pour autant une preuve de compétence prédictive ; il s'explique en grande partie par l'exposition au momentum tech (QQQ) durant une décennie haussière atypique.
-- **Frais** : 1 606 $ sur dix ans pour la variante Framework, contre 434 $ pour la variante standalone (`a32a1a24f317c96e5d0fe2bbb00ca583`). Sans fonction de rééquilibrage, le modèle de construction de portefeuille re-cible chaque jour les lignes actives et envoie de petits ajustements : 1410 ordres contre 239, dont 90 % hors des jours d'émission.
+Une annonce de dividende, par exemple sur IEF, peut arriver seule à minuit. Il suffit que le programme y enregistre le changement de mois pour que la première clôture soit ignorée. Dans les deux versions, au moins une barre de l’univers doit désormais accompagner la décision. Le programme autonome envoie ses ordres à la première clôture mensuelle, en général à 16 h à New York, pour l’ouverture suivante.
 
-**Conclusion honnête** : ne PAS présenter cette stratégie comme génératrice d'alpha statistiquement significatif. C'est un **beta de momentum géré**, avec un drawdown supérieur à celui d'une stratégie à bascule défensive — l'exemple pédagogique de la limite du momentum dual « rotation pure » sans overlay de protection. Le défaut corrigé ci-dessus donne une seconde leçon : un CAGR qui bat le marché se vérifie d'abord sur les positions détenues, avant d'être attribué au signal. Le companion naturel est la DualMomentum (avec TLT) — un contre-exemple documenté (TLT a saboté 2020-2023) — cf. [DualMomentum/README](../DualMomentum/README.md). Les deux illustrent le **même compromis** : un diversifiant qui aide dans un régime nuit dans l'autre.
+Les 3 juillet 2017 et 2023, cette clôture tombait à 13 h. L’historique demandé à cette heure revenait amputé d’environ 21 barres. Les cinq titres étaient alors écartés. Le programme demande désormais le double de l’historique et garde les cours récents. En 2017, seules les quantités de QQQ et SPY changent. En 2023, l’or est vendu un mois plus tôt au profit de ces deux fonds.
 
-## Variante standalone (`main.py`) : rééquilibrage déplacé hors de la tranche de minuit (#20264)
+<details>
+<summary>Retrouver les mesures des tranches de minuit et des demi-séances</summary>
 
-En données journalières, Lean livre les avis de dividende dans une tranche datée de minuit, qui ne porte aucune barre de cotation. IEF verse un dividende chaque mois, et son avis tombe souvent le premier jour de cotation. La garde de mois de `main.py` était alors consommée sur cette tranche : le rééquilibrage décidait sur les cours de la veille, et ses ordres partaient à minuit pour être exécutés à l'ouverture. Sur la fenêtre codée, 109 rééquilibrages sur 120 tombaient à minuit.
+Avant la [garde de présence d’une barre](https://github.com/jsboige/CoursIA/issues/20264#issuecomment-6115262186), 109 des 120 décisions mensuelles tombaient à minuit. Plusieurs ordres peuvent provenir d’une même décision.
 
-Correctif dans `main.py` : le mois n'est consommé que sur une tranche qui porte une barre d'un titre de l'univers. Mesure sur les nœuds QC, frais de courtage inclus, protocole fixé avant les backtests ([#20264, c.6115262186](https://github.com/jsboige/CoursIA/issues/20264#issuecomment-6115262186)) :
-
-| Fenêtre | Variante | Ordres de minuit | Sharpe | CAGR | Drawdown max | Ordres | Backtest |
+| Fenêtre | Variante | Ordres de minuit | Sharpe | CAGR | Recul maximal | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
-| 2015-01-01 → 2024-12-31 (codée) | avant | 210 (101 jours) | 0.339 | 8.08 % | 23.6 % | 233 | `a09a48809bcb4dc878e84f511dc00d65` |
-| | après | 0 | 0.441 | 9.96 % | 21.4 % | 234 | `b2ff070974e440f64029c69473bb7af7` |
-| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 38 (17 jours) | 1.094 | 28.02 % | 14.1 % | 42 | `a5a68f401f9cca13dda2a39dfd02d416` |
-| | après | 0 | 1.203 | 30.23 % | 14.0 % | 42 | `bbf5126ce1eac446800cedc56c04f546` |
+| 2015-01-01 → 2024-12-31 (codée) | avant | 210 (101 jours) | 0,339 | 8,08 % | 23,6 % | 233 | `a09a48809bcb4dc878e84f511dc00d65` |
+| | après | 0 | 0,441 | 9,96 % | 21,4 % | 234 | `b2ff070974e440f64029c69473bb7af7` |
+| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 38 (17 jours) | 1,094 | 28,02 % | 14,1 % | 42 | `a5a68f401f9cca13dda2a39dfd02d416` |
+| | après | 0 | 1,203 | 30,23 % | 14,0 % | 42 | `bbf5126ce1eac446800cedc56c04f546` |
 
-Sharpe calculé par QC, taux sans risque inclus. Hors échantillon, la règle fixée d'avance donne **pas de dégradation**.
+La [demande d’historique doublée](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6131650205) reprend la configuration corrigée du tableau précédent. Les ordres restent identiques jusqu’au 30 juin 2017. Le gain de 0,005 de Sharpe QC reste sous le seuil de 0,05 prévu pour le contrôle. Aucun premier jour de mois écourté ne figure dans les 19 mois suivants.
 
-### Demi-séances : les deux mois manquants (#20286)
-
-Le correctif ci-dessus fait décider le rééquilibrage sur la première barre du mois. En juillet 2017 et en juillet 2023, cette barre est celle du lundi 3 juillet, une demi-séance qui ferme à 13:00. Sur cette tranche, une demande d'historique journalier par nombre de barres rend environ 21 barres de moins que demandé. La garde de longueur écartait alors les cinq titres, et ces deux mois passaient sans rééquilibrage.
-
-`main.py` demande désormais deux fois plus de barres et garde les plus récentes. Sur une séance pleine, ce sont les mêmes barres qu'avant. Mesure sur les nœuds QC, protocole et prédictions fixés avant les backtests ([#20286, c.6131650205](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6131650205)). La ligne « avant » est la ligne « après » du tableau précédent :
-
-| Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Drawdown max | Ordres | Backtest |
+| Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Recul maximal | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
-| 2015-01-01 → 2024-12-31 (codée) | avant | 118 / 120 | 0.441 | 9.96 % | 21.4 % | 234 | `b2ff070974e440f64029c69473bb7af7` |
-| | après | 120 / 120 | 0.446 | 10.05 % | 21.4 % | 239 | `a32a1a24f317c96e5d0fe2bbb00ca583` |
-| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 19 / 19 | 1.203 | 30.23 % | 14.0 % | 42 | `bbf5126ce1eac446800cedc56c04f546` |
-| | après | 19 / 19 | 1.203 | 30.23 % | 14.0 % | 42 | `91eae7e7741ff46af96b5cd83dbccc5a` |
+| 2015-01-01 → 2024-12-31 (codée) | avant | 118 / 120 | 0,441 | 9,96 % | 21,4 % | 234 | `b2ff070974e440f64029c69473bb7af7` |
+| | après | 120 / 120 | 0,446 | 10,05 % | 21,4 % | 239 | `a32a1a24f317c96e5d0fe2bbb00ca583` |
+| 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 19 / 19 | 1,203 | 30,23 % | 14,0 % | 42 | `bbf5126ce1eac446800cedc56c04f546` |
+| | après | 19 / 19 | 1,203 | 30,23 % | 14,0 % | 42 | `91eae7e7741ff46af96b5cd83dbccc5a` |
 
-Les quatre prédictions tiennent :
+</details>
 
-- les deux lundis de juillet ont désormais leur ligne `REBAL`, et ce sont les seules dates ajoutées ;
-- jusqu'au 30 juin 2017, les ordres sont identiques à ceux d'avant ;
-- hors échantillon, aucune première barre de mois n'est une demi-séance, et le résultat est identique au centime (mêmes ordres, mêmes statistiques).
+## Mesures — que vaut la sélection ?
 
-Le 3 juillet 2017, la sélection ne change pas (QQQ et SPY) : le rééquilibrage ne fait qu'ajuster les quantités. Le 3 juillet 2023, il vend l'or et passe sur QQQ et SPY un mois plus tôt que la variante avant. L'écart de Sharpe (+0,005) reste sous le seuil de 0,05 fixé d'avance.
+Le protocole compare le programme autonome à SPY et à un portefeuille de 60 % SPY et 40 % BND. La trace `shadow` enregistre à chaque ouverture de SPY la valeur du compte, répartie sur `e0` à `e4`. Les Sharpe sont recalculés à taux nul sur ces séries.
 
-Ces chiffres portent sur la variante standalone. Ils ne sont pas un verdict de stratégie : il s'agit de la correction de deux défauts, mesurée sur des fenêtres déjà vues. La variante Framework (`alpha_model.py`) a reçu les deux mêmes correctifs dans #20388, mesurés avec celui des insights `FLAT` dans le tableau du haut.
-
-## Paramètres de la variante standalone
-
-| Paramètre | Valeurs | Défaut | Rôle |
-|---|---|---|---|
-| `mode` | `strategy`, `spy`, `6040`, `ew5` | `strategy` | `strategy` garde la décision du code ; `spy` détient SPY à 100 % ; `6040` détient SPY à 60 % et BND à 40 % ; `ew5` détient les cinq titres de l'univers à poids égal. Les références sont rééquilibrées au début de chaque mois, une minute après l'ouverture |
-| `start_date` | date `%Y%m%d` | 2015-01-01 | début de la fenêtre |
-| `end_date` | date `%Y%m%d` | 2024-12-31 | fin de la fenêtre |
-
-Les quatre modes tracent chaque jour la valeur du portefeuille à l'ouverture de SPY (graphique `shadow`, séries `e0` à `e4`). En mode référence, `on_data` sort aussitôt : la stratégie ne décide rien. BND n'est abonné qu'en mode `6040`. Sans paramètre, la décision de la stratégie ne change pas : le contrôle ci-dessous le vérifie ordre par ordre.
-
-## Verdict contre références détenues (#21669)
-
-Le protocole a été écrit dans #21669 avant le premier backtest, sur le modèle de #21329 et #21594. Les deux références du verdict, SPY détenu et le 60/40, tournent dans le même algorithme que la stratégie, sous le même modèle de courtage. Une troisième référence, les cinq titres de l'univers à poids égal (`ew5`), sert de diagnostic et ne compte pas dans le verdict : elle demande si la règle de momentum ajoute quelque chose à la simple détention des mêmes titres.
-
-Quatre propriétés du code sont gardées telles quelles :
-
-- la stratégie détient au plus deux titres : deux à 50 % chacun, ou un seul à 100 % quand un seul rendement sur 12 mois est positif. Son risque est concentré, celui de `ew5` est réparti sur cinq titres ;
-- elle n'est pas toujours investie. Sur la fenêtre codée, l'exposition est nulle du 2023-03-02 au 2023-04-04 : un mois entier en liquidités, le seul cas où le code passe en liquidités étant qu'aucun rendement sur 12 mois ne soit positif. Après la fenêtre codée, elle ne l'est que les tout premiers jours, avant le premier remplissage ;
-- le compte est déclaré sur marge. Les poids visés somment au plus à 100 %, et l'exposition observée dépasse à peine 1 : au plus 1,0089 sur la fenêtre codée (janvier 2019), au-dessus de 1 sur 182 des 3 654 points quotidiens du graphique d'exposition de QC. Après la fenêtre codée, le maximum est de 1,0006 (avril 2025), sur 30 points de 569 ;
-- les ordres de la stratégie sont soumis à la clôture de la première séance du mois : 16 h, heure de New York, et 13 h les deux jours de demi-séance (3 juillet 2017 et 3 juillet 2023, cf. #20286). Lean les passe en ordres au marché à l'ouverture, remplis à la séance suivante. Aucun n'est passé à minuit.
-
-Les séries comparées sont la valeur du portefeuille à chaque ouverture de SPY. Les tests passent par `Paradox46Benchmarks/significance.py`, avec un taux sans risque nul :
-
-- écart de Sharpe de Ledoit-Wolf ;
-- bootstrap stationnaire ;
-- écart de moyennes de Newey-West.
-
-Sur chaque fenêtre, la correction de Holm porte sur les six p-valeurs du verdict. Le diagnostic est une exécution séparée, avec sa propre correction de Holm sur trois p-valeurs.
-
-Règle de verdict, écrite avant la mesure :
-
-- `BEATS` : écart de Sharpe positif et significatif (Holm < 0,05, Ledoit-Wolf) contre les deux références ;
-- `NO BEATS` : Sharpe de la stratégie inférieur à celui de SPY détenu ;
-- `INCONCLUSIVE` : tous les autres cas.
-
-**Contrôle d'innocuité : tenu.** En mode `strategy`, sur la fenêtre codée, le code instrumenté reproduit le backtest du code d'origine (`b91de30a86a6396f2782b7e56a86a0ea`, projet 38183905) :
-
-- 239 ordres sur 239, sans écart de date, de symbole ni de quantité ;
-- 27 statistiques QC sur 27. Ce sont aussi celles publiées plus haut pour la variante standalone après #20286 (Sharpe QC 0,446, CAGR 10,05 %, 239 ordres).
-
-| Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
+| Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (LW, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
 | Codée, 2015-01-02 → 2024-12-31 | 2516 | 0,730 | 0,786 | 0,802 | 1,0 / 1,0 | **NO BEATS** |
 | Hors échantillon, 2025-01-02 → 2026-07-22 | 388 | 1,558 | 1,063 | 1,180 | 1,0 / 1,0 | **INCONCLUSIVE** |
 
-Statistiques QC (calculées par QC avec son propre taux sans risque). Leurs Sharpe ne se comparent pas à ceux de la table du dessus : QC retranche un taux sans risque non nul et part de ses propres séries quotidiennes, alors que le protocole prend un taux nul sur la valeur du portefeuille à l'ouverture. Le verdict se lit sur la table du dessus.
+Le premier verdict découle du seul classement sous SPY. La deuxième période renverse cet ordre, mais ses 388 séances ne suffisent pas à établir l’avantage. Demandée jusqu’au 20 octobre 2026, la simulation s’arrête le 22 juillet. Les comparaisons mécaniques précédentes s’arrêtent, elles, le 10 juillet.
+
+Le portefeuille `ew5` sert à isoler l’intérêt de la sélection dans le même univers. Sur la décennie, son Sharpe à taux nul atteint 0,957 contre 0,730 pour la rotation. Ensuite, les deux résultats sont presque confondus (1,550 et 1,558). L’apport de la concentration reste indémontré.
+
+<details>
+<summary>Examiner les incertitudes, les expositions et les séries du moteur</summary>
+
+Les [tests](../Paradox46Benchmarks/significance.py) portent sur l’écart de Sharpe (LW), un rééchantillonnage stationnaire et l’écart de moyennes corrigé de la dépendance temporelle. La correction de Holm regroupe six tests par fenêtre et trois autres séparément pour `ew5`. `BEATS` demande deux écarts positifs avec p corrigée LW inférieure à 0,05. Le protocole réserve `NO BEATS` au passage sous SPY et classe les autres situations `INCONCLUSIVE`.
+
+Sur 2015–2024, les probabilités brutes face à SPY et au 60/40 valent 0,77 et 0,72. Les intervalles à 95 % vont de −0,45 à +0,28 et de −0,48 à +0,28. Ensuite, ces probabilités valent 0,49 et 0,60, avec un intervalle de −1,05 à +1,88 face à SPY. Contre `ew5`, l’écart de −0,227 donne un intervalle de −0,60 à +0,11 et une p corrigée de 0,631. Sur la seconde fenêtre, l’écart de +0,008 donne 1,0.
+
+Le moteur calcule pour sa part les statistiques suivantes avec son taux sans risque et ses propres observations.
 
 | Fenêtre | Mode | Sharpe QC (taux de QC, autre échelle) | CAGR | Pire baisse | Écart-type annuel | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -149,39 +105,28 @@ Statistiques QC (calculées par QC avec son propre taux sans risque). Leurs Shar
 | Hors échantillon | 60/40 | 0,546 | 12,68 % | 11,2 % | 0,089 | 30 | `5976aca33047764d68a33189a99e2538` |
 | Hors échantillon | cinq titres à poids égal | 0,899 | 17,47 % | 8,8 % | 0,090 | 70 | `b167db74c6736815fbcf55c6b44ff73d` |
 
-Le backtest hors échantillon a été demandé jusqu'au 2026-10-20, mais il s'arrête le 2026-07-22 : les nœuds QC utilisés coupent les backtests environ 90 jours avant la date du jour. Sur ses 388 séances, la fenêtre a peu de puissance. Aucun paramètre n'a été réglé sur cette période.
+La stratégie reste liquide du 2 mars au 4 avril 2023. Son exposition brute culmine à 1,0089 en janvier 2019 et dépasse un sur 182 des 3 654 points du graphique. Dans la fenêtre suivante, le maximum atteint 1,0006 en avril 2025, avec 30 dépassements sur 569 points. L’ajout des témoins au projet 38183910 reproduit les 239 ordres et 27 statistiques du contrôle 38183905 (`b91de30a86a6396f2782b7e56a86a0ea`).
 
-**Lecture.** Sur la fenêtre codée, la stratégie a le Sharpe ponctuel le plus bas des trois portefeuilles du verdict : 0,730 contre 0,786 pour SPY détenu et 0,802 pour le 60/40. Aucun écart n'est significatif (p brutes de Ledoit-Wolf 0,77 et 0,72, intervalles bootstrap à 95 % de −0,45 à +0,28 contre SPY et de −0,48 à +0,28 contre le 60/40), mais la règle ne demande pas de test pour ce cas : le Sharpe est sous celui de SPY détenu, le verdict est `NO BEATS`. Hors échantillon, la stratégie a le Sharpe ponctuel le plus élevé (1,558 contre 1,063 et 1,180). L'écart n'est significatif contre aucune référence (p brutes 0,49 et 0,60, intervalle bootstrap contre SPY de −1,05 à +1,88) : `INCONCLUSIVE`, comme annoncé dans le protocole pour une fenêtre aussi courte.
+</details>
 
-**Diagnostic : la règle de momentum n'ajoute rien de mesurable à la détention des cinq titres.** Sur la fenêtre codée, les cinq titres détenus à poids égal ont un Sharpe à taux nul de 0,957, contre 0,730 pour la stratégie. L'écart (−0,227) n'est pas significatif (p de Holm 0,631 pour Ledoit-Wolf, intervalle bootstrap de −0,60 à +0,11) ; selon la règle écrite avant la mesure, un Sharpe inférieur à celui de `ew5` suffit à conclure que la règle n'ajoute rien de mesurable. L'écart vient du risque, pas du rendement : les deux portefeuilles ont un CAGR voisin (10,05 % et 9,85 %), mais la stratégie, concentrée sur deux titres, a un écart-type annuel de 0,122 contre 0,087. Hors échantillon, les deux Sharpe sont presque égaux (1,558 et 1,550, écart +0,008, p de Holm 1,0). Le momentum choisit quels titres détenir ; sur ces deux fenêtres, ce choix ne fait pas mieux que de les détenir tous.
+## Exécution et portée du carnet
 
-## Comment exécuter
+Après la [configuration de LEAN](../../GETTING-STARTED.md), lancez la version autonome depuis la racine du dépôt.
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT"` (variante standalone, `main.py`).
-**QC Cloud :** pour la variante Framework, déployer `main_framework.py` sous le nom `main.py`, avec `alpha_model.py`. Le projet QC 31244186 porte cette variante dans sa version d'avant #20388.
-**Mesure du 2026-10-20 (#21669) :** voir la section « Verdict contre références détenues ». Les paramètres `mode`, `start_date` et `end_date` se passent au backtest de la variante standalone.
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT"
+```
 
-## Architecture
+| Paramètre | Valeurs | Défaut | Rôle |
+|---|---|---|---|
+| `mode` | `strategy`, `spy`, `6040`, `ew5` | `strategy` | `strategy` garde la décision du code · `spy` détient SPY à 100 % · `6040` détient SPY à 60 % et BND à 40 % · `ew5` détient les cinq titres de l'univers à poids égal. Les références sont rééquilibrées au début de chaque mois, une minute après l'ouverture |
+| `start_date` | date `%Y%m%d` | 20150101 | début de la fenêtre |
+| `end_date` | date `%Y%m%d` | 20241231 | fin de la fenêtre |
 
-Le projet embarque **deux implémentations** de la même stratégie :
+Pour le Framework, copiez `main_framework.py` sous le nom `main.py` à côté de `alpha_model.py` dans un projet distinct. Vérifiez la [configuration](config_framework.json) et le contenu du projet avant de comparer les résultats. Le projet historique `31244186` désignait une version antérieure à la correction.
 
-- **`main_framework.py` + `alpha_model.py` (Framework)** — version AlphaModel QC : `DualMomentumAlpha` (émission mensuelle d'insights prix 30 jours) + `InsightWeightingPortfolioConstructionModel` + `ImmediateExecutionModel`. C'est la variante mesurée dans le tableau du haut. Son docstring vise un « Sharpe within ±15 % du standalone » ; après #20388, l'écart mesuré est de 1 %.
-- **`main.py` (standalone)** — version `QCAlgorithm` directe qui rééquilibre les positions une fois par mois, sans passer par des insights. C'est elle que lance `lean backtest`.
-- `config_framework.json` — configuration QC Framework.
-- `quantbook.ipynb` — recherche (analyse des signaux momentum).
-- `dual_momentum_notl_analysis.png` — figure d'analyse.
-
-**Ce qui distingue encore les deux variantes** : le nombre d'ordres. Sans fonction de rééquilibrage, `InsightWeightingPortfolioConstructionModel` recalcule ses cibles chaque jour tant que les insights sont actifs, et envoie un petit ajustement dès que les prix ont fait dériver les poids : 1410 ordres en dix ans contre 239 pour la variante standalone, et 1 606 $ de frais contre 434 $. Passer une fonction de rééquilibrage mensuelle au modèle de construction de portefeuille est un exercice pédagogique pertinent ; il n'est pas mesuré ici.
-
-## Concepts enseignés
-
-- **Momentum dual** (Antonacci 2014) : combinaison d'un filtre **absolu** (rendement > 0) et d'un classement **relatif** (top-N).
-- **Trade-off de diversification** : un même actif (TLT) peut être nuisance dans un régime (hausses de taux) et refuge dans un autre (flight-to-quality) — retirer un diversifiant est un pari sur le régime futur.
-- **Momentum rotation vs safe-haven switch** : comparer le drawdown de cette stratégie (21.5 %, rotation pure) à celui du Trend-Following (15 %, avec bascule safe-haven) isole la valeur de l'overlay défensif.
-- **Probabilistic Sharpe Ratio (PSR)** : la probabilité que le vrai Sharpe dépasse 1, et non zéro (1.4 % ici). Un Sharpe positif ne prouve pas à lui seul une compétence.
-- **Variante Framework vs standalone** : un même énoncé de stratégie peut donner des métriques différentes selon le harnais QC. Ici, un insight `FLAT` sans poids, ignoré par le modèle de construction de portefeuille, faisait porter au compte jusqu'à 1.7 fois sa valeur nette ; une fois corrigé, il reste l'écart de turnover dû au re-ciblage quotidien.
+Dans [quantbook.ipynb](quantbook.ipynb), les 7 741 observations chargées donnent 3 717 dates communes du 23 mars 2011 au 31 décembre 2025 pour **QQQ et SPY seulement**. Les cinq derniers scores affichés sont tous nuls. Le carnet rapporte un Sharpe de 0,499, une croissance de 10,2 % et un recul de 30,9 %. La sélection y utilise la clôture du jour et reçoit immédiatement le rendement de ce jour. Il faut donc décaler les poids avant d’évaluer la règle à l’ouverture suivante et vérifier la présence des trois fonds absents avant toute comparaison avec le portefeuille complet.
 
 ## Références
 
-- Antonacci (2014), *Dual Momentum Investing* — le cadre du momentum dual (filtre absolu + classement relatif) porté par ce projet, déjà cité dans la Description et « Concepts enseignés ».
-- Miroir anglais : [README.en.md](README.en.md), dont cette section reprend l'entrée References.
+*Dual Momentum Investing* (2014) expose le principe des deux filtres. [La figure d’analyse](dual_momentum_notl_analysis.png), [la version anglaise](README.en.md) et [l’index des projets](../README.md) complètent la lecture.
