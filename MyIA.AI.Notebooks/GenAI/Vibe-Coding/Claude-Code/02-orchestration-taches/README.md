@@ -186,4 +186,5 @@ Les [tâches de démonstration](taches-demo.md) étendent l’enquête à une ap
 Le [carnet Vibe-04](../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) illustre la recherche de symboles dans un autre programme. Comparez sa simulation aux appels visibles dans votre session et à la [documentation des sous-agents](https://code.claude.com/docs/en/sub-agents). Dans [l’atelier suivant](../03-assistant-developpeur/README.md), c’est une modification réelle que votre collègue devra pouvoir relire.
 
 - [Guide des sous-agents](../docs/CONCEPTS-AVANCES.md#subagents-sous-agents)
+- [Exécuter des agents en parallèle](https://code.claude.com/docs/en/agents) pour comparer les travaux que vous pouvez lancer simultanément et ceux qui dépendent d’un résultat précédent.
 - [Bonnes pratiques de Claude Code](https://www.anthropic.com/engineering/claude-code-best-practices)
