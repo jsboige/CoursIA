@@ -14,6 +14,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous approfondissez** : utilisez les exercices et les liens associés à chaque palier. Ce dossier ne comporte pas de carnet à numéro lettré.
 - **Vous cherchez des prolongements** : consultez « Pour aller plus loin » pour les relations avec le choix social, les formalisations et les limites des bancs.
 
+### Que peut promettre une coalition à chacun de ses membres ?
+
+Dans une assemblée, une voix peut transformer une défaite en victoire. Dans une négociation, une voix décisive ne fixe pas à elle seule la part que le groupe lui accordera. C’est la distance entre ces deux questions qui organise le parcours.
+
+Commencez par [le pouvoir de vote](Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb). Choisissez un membre et énumérez les coalitions perdantes qui gagneraient s’il les rejoignait. Modifiez le seuil à poids inchangés. Le pouvoir du membre peut varier alors que son poids est resté fixe. [La topologie des jeux simples](Coalitions-06-Topologie-Jeux-Simples-Python.ipynb) donne une autre lecture de cette énumération. Si une coalition perd, tous ses sous-ensembles perdent aussi dans un jeu monotone. Les coalitions perdantes se prêtent donc à une description géométrique qui garde leurs relations d’inclusion.
+
+Avec [les jeux d’assistance](Coalitions-02-Assistance-Games-Python.ipynb), les joueurs ne connaissent pas toujours la valeur qu’il conviendrait de créer ensemble. Avec [les échanges de reins](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb), ils sont limités par les compatibilités. Dessinez un cycle possible puis deux cycles qui réclament la même participation. La valeur de chacun pris séparément ne vous dit plus lesquels peuvent être retenus ensemble.
+
 ## Parcours principal — lecture guidée et prérequis
 
 Le fil commun consiste à choisir **ce que l'on évalue**. Dans un vote, le poids nominal peut différer du pouvoir de faire basculer la décision. Dans un jeu d'assistance, la réussite dépend de ce que l'assistant apprend de l'objectif humain. Dans un appariement, maximiser le nombre de bénéficiaires, respecter une équité et empêcher des défections sont des objectifs distincts. Le certificat primal-dual de 04–05 permet enfin de justifier un optimum pour un problème d'affectation donné.
@@ -47,6 +55,12 @@ Travailler dans un clone du dépôt pour rendre accessibles les modules locaux [
 Le carnet 02 construit son chemin d’import local depuis le répertoire de travail : lancer Jupyter depuis la racine du dépôt ou rendre `MyIA.AI.Notebooks/GameTheory` accessible dans `PYTHONPATH`. Son jumeau C# s’exécute de son côté avec le noyau `.net-csharp` (.NET Interactive), installé comme décrit dans les [instructions de la famille](../README.md#installation) ; il n’utilise que la BCL .NET, sans paquet NuGet.
 
 L’expérience d’optimisation du carnet 03 utilise aussi PuLP et son solveur CBC, absents du fichier de dépendances commun ; sans eux, la cellule saute cette expérience. Le carnet 03 lit également des sources formelles : leur lecture ne constitue pas une construction du projet Lean. Le carnet 05 utilise, lui, un noyau Lean natif et exige la préparation du projet [assignment_lean](../assignment_lean/README.md) avec sa toolchain.
+
+### Du meilleur total à la stabilité du partage
+
+Dans [l’affectation](Coalitions-04-Munkres-Affectation-Python.ipynb), les prix duaux permettent de certifier la valeur du meilleur couplage. [Le compagnon Lean](Coalitions-05-Lean-Affectation-Lean.ipynb) isole ce qui rend ce certificat suffisant. Pour discuter du partage, changez de tableau. Écrivez sur chaque ligne un groupe, ce qu’il peut produire seul et ce qu’il reçoit selon la proposition.
+
+Le [carnet sur le cœur et le nucléole](Coalitions-07-Core-LP-Nucleole-Python.ipynb) examine ces écarts par programmation linéaire. Si chaque groupe reçoit au moins ce qu’il pourrait obtenir en se retirant, aucune de ces objections ne tient. Si le cœur est vide, on peut d’abord réduire la plus forte revendication insatisfaite, puis comparer les suivantes. Le premier compromis ainsi obtenu et la sélection lexicographique du nucléole correspondent à des étapes distinctes.
 
 ## Pour aller plus loin — recherche
 
