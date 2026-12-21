@@ -191,8 +191,11 @@ def is_small_by_cells(row: dict[str, Any], small_cells: int) -> bool:
 # l'historique, et c'est precisement ce qu'on veut nommer -- la
 # re-execution d'un carnet a sorties lourdes se voit ici.
 #
-# La TAILLE HEBERSEE (le champ `size` de l'API GitHub) n'est PAS lue ici :
-# elle se mesure chez GitHub, pas dans le depot. L'organe reste hors reseau.
+# La TAILLE HEBERGEE (le champ `size` de l'API GitHub) n'est PAS lue ici :
+# elle se mesure chez GitHub, pas dans le depot. Le code Python n'ouvre aucun
+# acces reseau : sur un clone partiel (`--filter=blob:none`), c'est GIT qui va
+# chercher un blob absent, par un fetch paresseux -- UN PAR OBJET. C'est ce
+# cout que `preload_missing_objects` (facultatif) borne en une seule requete.
 
 
 def _blob_sizes(oids: list[str], repository: str = ".") -> dict[str, int]:
@@ -250,30 +253,44 @@ def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
     * une ligne qui porte un ESPACE donne l'oid et le chemin dans le meme
       enregistrement (l'oid est hex, il ne contient jamais d'espace : le
       premier espace est donc le separateur) ;
-    * une ligne `path=...` est le chemin de l'objet qui la precede -- dans
-      la forme moderne, l'enregistrement de l'oid vient juste avant ;
+    * un champ `path=...` delimite par NUL est le chemin de l'objet qui le
+      precede -- dans la forme moderne, l'enregistrement de l'oid vient juste
+      avant -- et il est pris VERBATIM jusqu'au NUL. Un chemin peut porter un
+      saut de ligne (mesure 2026-12-21, git 2.50.1 :
+      `path=notebooks/saut\\na\\nb.ipynb\\0`) : le decouper sur `\\n` tronquait
+      le nom a `notebooks/saut` et fabriquait un faux oid par ligne restante
+      (`a`, `b.ipynb`) ;
     * une ligne qui n'est ni l'un ni l'autre est un oid sans chemin (un
       commit, ou la racine de l'arbre).
 
     Le chemin reste verbatim : `core.quotePath=false` est passe a git pour
     qu'un accent ne soit pas echappe en octal, et le format NUL de la forme
-    moderne garantit qu'un espace ne separe jamais deux champs.
+    moderne garantit qu'aucun espace ni saut de ligne ne separe jamais deux
+    champs. Dans la forme ancienne, c'est GIT lui-meme qui coupe le nom au
+    premier saut de ligne (mesure 2026-12-21, git 2.43.0 : le chemin sort
+    `notebooks/saut`, et rien apres) : le parseur rend ce que git ecrit, sans
+    rien fabriquer a sa place.
     """
     entries: list[tuple[str, str]] = []
     for chunk in raw.split("\0"):
+        if chunk.startswith("path="):
+            # La forme moderne : le champ NUL ENTIER est le chemin, verbatim.
+            # Ce test passe AVANT tout decoupage : un chemin peut contenir un
+            # espace (`path=modele accentue.ipynb`) ou un saut de ligne. La
+            # forme ancienne n'a pas de NUL : son bloc unique commence par un
+            # oid, jamais par `path=`. Un chemin sans objet ne doit pas
+            # exister ; on l'ignore alors plutot que de l'accrocher au mauvais
+            # objet.
+            if entries:
+                oid, _ = entries[-1]
+                entries[-1] = (oid, chunk[len("path="):])
+            continue
         for line in chunk.split("\n"):
+            # `rstrip("\r")` ne porte que sur les LIGNES de la forme ancienne
+            # (une fin de ligne CRLF ne fait pas partie du chemin) ; un champ
+            # NUL peut finir par un `\r` qui, lui, en fait partie.
             line = line.rstrip("\r")
             if not line:
-                continue
-            if line.startswith("path="):
-                # La forme moderne : le chemin suit l'oid dans l'enregistrement
-                # precedent. Un chemin sans objet ne doit pas exister ; on
-                # l'ignore alors plutot que de l'accrocher au mauvais objet.
-                # Ce test passe AVANT celui de l'espace : un chemin peut
-                # lui-meme contenir un espace (`path=modele accentue.ipynb`).
-                if entries:
-                    oid, _ = entries[-1]
-                    entries[-1] = (oid, line[len("path="):])
                 continue
             if " " in line:
                 oid, _, path = line.partition(" ")
@@ -350,7 +367,7 @@ def growth(since: str, head: str, repository: str = ".", top: int = 20,
         ],
         "measure": (
             "Octets de blobs AJOUTES entre les deux refs : `git rev-list --objects "
-            "since..head` puis `git cat-file --batch-check`. La taille HEBERgee "
+            "since..head` puis `git cat-file --batch-check`. La taille HEBERGEE "
             "(`size` de l'API GitHub) ne se mesure pas dans le depot."
         ),
     }
@@ -366,6 +383,81 @@ def growth_line(report: dict[str, Any]) -> str:
         f"({report['blob_count']} objets, {report['path_count']} chemins) · "
         f"carnets {report['notebook_share'] * 100:.0f} % · {detail}"
     )
+
+
+def growth_text(report: dict[str, Any]) -> str:
+    """Le releve texte du mode croissance : la ligne courte, puis le compte des chemins.
+
+    C'est la sortie de `--growth-since` sans `--json` ni `--dashboard-line`,
+    et celle que `--growth-from-json` rejoue depuis un rapport deja mesure :
+    une seule forme d'ecriture, pour que le texte derive du JSON sans que
+    le format soit recopie ailleurs.
+    """
+    return f"{growth_line(report)}\nChemins distincts : {report['path_count']}"
+
+
+_OID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def _missing_oids(listing: str) -> list[str]:
+    """Les oids que `git rev-list --missing=print` a signales absents (`?<oid>`).
+
+    Seul un oid hexa de 40 (SHA-1) ou 64 (SHA-256) caracteres est garde : rien
+    d'autre ne part vers `git fetch --stdin`, ou une ligne qui porterait un
+    chemin y serait lue comme une refspec.
+    """
+    oids: list[str] = []
+    for line in listing.splitlines():
+        token = line[1:].strip() if line.startswith("?") else ""
+        if token and _OID.fullmatch(token):
+            oids.append(token)
+    return oids
+
+
+def preload_missing_objects(since: str, head: str, repository: str = ".",
+                            remote: str = "origin") -> dict[str, Any]:
+    """Charge en UNE requete les blobs de la fenetre absents d'un clone partiel.
+
+    Sur un clone `--filter=blob:none` (celui que laisse `actions/checkout`
+    avec `filter: blob:none`), la mesure demande chaque blob absent a la
+    demande, par un fetch paresseux PAR blob : le listing `git rev-list
+    --objects` sans `--missing=print` (mesure 2026-12-21 : 2 blobs absents
+    -> 2 packs de plus, git 2.43.0 du runner comme git 2.50.1) et `git
+    cat-file --batch-check` (un pack par blob, les deux gits). Les absents
+    sont ici demandes en bloc, avec les options que git passe lui-meme a
+    son fetch paresseux (promisor-remote.c) :
+
+        git rev-list --objects --missing=print --filter=object:type=blob SINCE..HEAD \\
+          | sed -n 's/^?//p' \\
+          | git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags \\
+                --no-write-fetch-head --recurse-submodules=no \\
+                --filter=blob:none --stdin
+
+    * `--missing=print` signale un absent en `?<oid>`, sans le demander ;
+    * `--filter=object:type=blob` borne la liste aux BLOBS -- les seuls
+      objets qu'un clone `blob:none` n'a pas : jamais un oid de commit ou
+      d'arbre ne part vers le fetch ;
+    * des oids sans refspec de destination, `--no-write-fetch-head` et
+      `--no-tags` : aucune ref n'est modifiee, aucun FETCH_HEAD n'est ecrit.
+
+    Mesure 2026-12-21 (meme depot-labo, les deux gits) : 2 blobs absents
+    font 2 packs sans prechargement, 1 pack avec ; les blobs absents HORS
+    fenetre restent absents. Sans aucun absent -- fenetre vide, clone
+    complet -- aucun fetch n'est lance. Renvoie
+    `{"missing": <nombre>, "fetched": <un fetch a eu lieu>}`.
+    """
+    listing = git_bytes(["rev-list", "--objects", "--missing=print",
+                         "--filter=object:type=blob", f"{since}..{head}"],
+                        cwd=repository).decode("utf-8", "replace")
+    oids = _missing_oids(listing)
+    if not oids:
+        return {"missing": 0, "fetched": False}
+    git_bytes(["-c", "fetch.negotiationAlgorithm=noop", "fetch", remote,
+               "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+               "--filter=blob:none", "--stdin"],
+              input_bytes=b"".join(oid.encode("ascii") + b"\n" for oid in oids),
+              cwd=repository)
+    return {"missing": len(oids), "fetched": True}
 
 
 def census(ref: str, root: str, verdict_path: str | None,
@@ -537,22 +629,52 @@ def main(argv: list[str] | None = None) -> int:
                              "cette ref et --ref. Active le mode croissance.")
     parser.add_argument("--growth-depth", type=int, default=2,
                         help="Profondeur de regroupement par racine dans le mode croissance")
+    parser.add_argument("--preload-missing", action="store_true",
+                        help="Mode croissance : demander en UNE requete les blobs de la "
+                             "fenetre absents d'un clone partiel (`--filter=blob:none`), "
+                             "avant la mesure ; sans ce drapeau, git les demande un par un")
+    parser.add_argument("--preload-remote", default="origin", metavar="NOM",
+                        help="Remote promisor du prechargement (defaut : origin)")
+    parser.add_argument("--growth-from-json", default=None, metavar="FICHIER",
+                        help="Rejouer le releve texte depuis un rapport JSON deja mesure "
+                             "(la sortie de --json), sans relancer la mesure")
     args = parser.parse_args(argv)
+
+    if args.growth_from_json is not None:
+        try:
+            with open(args.growth_from_json, encoding="utf-8") as handle:
+                report = json.load(handle)
+            text = growth_text(report)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(text)
+        return 0
 
     if args.growth_since is not None:
         try:
+            preload = None
+            if args.preload_missing:
+                preload = preload_missing_objects(args.growth_since, args.ref,
+                                                  args.repository, args.preload_remote)
             report = growth(args.growth_since, args.ref, args.repository,
                             depth=args.growth_depth)
         except (RuntimeError, OSError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
+        if preload is not None:
+            # La cle n'existe que quand le prechargement a ete demande : le
+            # rapport par defaut reste byte a byte ce qu'il etait.
+            report["preload"] = preload
+            print("Prechargement : {} objet(s) absent(s) dans la fenetre, {}.".format(
+                preload["missing"],
+                "1 requete" if preload["fetched"] else "aucune requete"), file=sys.stderr)
         if args.dashboard_line:
             print(growth_line(report))
         if args.json:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         if not args.dashboard_line and not args.json:
-            print(growth_line(report))
-            print(f"Chemins distincts : {report['path_count']}")
+            print(growth_text(report))
         return 0
 
     if not 0 < args.large_percentile <= 1 or args.behemoth_ratio <= 0 or args.small_ratio <= 0:

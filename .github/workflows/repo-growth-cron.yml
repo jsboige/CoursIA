@@ -3,13 +3,21 @@
 # Ce que mesure cet organe : les octets de BLOBS AJOUTES a l'historique
 # pendant la semaine (fenetre `since..head`), regroupes par chemin et par
 # repertoire. C'est la mesure qui nomme ce qui fait grossir le depot --
-# l'historique heberge fait 5,41 Go au 19/12 (champ `size` de l'API
-# GitHub) alors que l'arbre courant de `main` fait 1,85 Go.
+# l'historique heberge depassait 5 Go au 21/12 (champ `size` de l'API
+# GitHub : 5 507 657 Ko) alors que l'arbre courant de `main` fait
+# 1 779 Mio (1,74 Gio, somme des tailles de blobs).
 #
 # Pourquoi un clone `blob:none` : la mesure porte sur la TAILLE des blobs,
-# pas sur leur contenu. `git cat-file --batch-check` sur un clone promisor
-# recupere a la demande le blob dont il veut la taille ; la fenetre
-# hebdomadaire borne ce traffic.
+# pas sur leur contenu. Sur un clone promisor, `git rev-list --objects` puis
+# `git cat-file --batch-check` demandent chaque blob a la demande -- UN fetch
+# paresseux par blob absent. L'option `--preload-missing` demande d'abord, en
+# UNE seule requete, les blobs de la fenetre qui manquent (`git rev-list
+# --objects --missing=print`, puis un `git fetch --stdin` des seuls oids
+# absents, avec les options que git passe lui-meme a son fetch paresseux) :
+# aucune ref n'est modifiee et aucun objet hors fenetre n'est rapatrie.
+#
+# Le releve est mesure UNE fois (growth.json) ; growth.txt en derive, pour que
+# les deux artefacts portent le meme etat du depot.
 #
 # Cadence : hebdomadaire, le lundi. Le releve est un ETAT, pas une garde :
 # la decision sur une garde eventuelle est prise sur la serie des releves
@@ -59,11 +67,16 @@ jobs:
           fi
           echo "Fenetre : ${SINCE:0:12}..HEAD"
           python scripts/notebook_tools/notebook_size_census.py \
-            --growth-since "$SINCE" --ref HEAD --json > growth.json
+            --growth-since "$SINCE" --ref HEAD \
+            --preload-missing --preload-remote origin --json > growth.json
+          if [ ! -s growth.json ]; then
+            echo "::error:: le releve de croissance a echoue (detail dans le journal, lignes ERROR:)"
+            exit 1
+          fi
           python scripts/notebook_tools/notebook_size_census.py \
-            --growth-since "$SINCE" --ref HEAD | tee growth.txt
+            --growth-from-json growth.json > growth.txt
           {
-            echo '## Croissance hebdomadaire de l\'historique'
+            echo "## Croissance hebdomadaire de l'historique"
             echo
             echo '```'
             cat growth.txt

@@ -207,15 +207,15 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 
 ### Clone léger — ne garder que la série de votre cours
 
-Le dépôt est volumineux : l'arbre complet de `main` pèse **1,85 Go** (mesure du 19/12, `git ls-tree -r -l origin/main`) et l'historique hébergé **5,41 Go**. Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
+Le dépôt est volumineux : l'arbre complet de `main` pèse **1 779 Mio, soit 1,74 Gio** (mesure du 21/12 : somme des tailles de blobs de `main` au commit `53998a9` ; 1 Mio = 1 048 576 octets) et l'historique hébergé plus de **5 Go** (champ `size` de l'API GitHub : 5 507 657 Ko le 21/12). Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
 
 1. **Clone superficiel, sans les blobs** — on récupère l'état courant de `main` sans l'historique, et le contenu des fichiers est téléchargé au moment où on en a besoin :
 
    ```bash
-   git clone --depth 1 --filter=blob:none https://github.com/votre-compte/CoursIA.git coursia
+   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/votre-compte/CoursIA.git coursia
    ```
 
-   Mesure du 20/12 sur ce dépôt : **1,0 Mo** téléchargés. En contrepartie, `git log` ne remonte qu'un commit et l'historique n'est pas là.
+   Mesure du 21/12 sur ce dépôt, sous Windows : **0,9 Mio** transférés, dossier `.git` **1,0 Mio**. L'option `--no-checkout` est essentielle : sans elle, le clone écrit aussitôt tout l'arbre et télécharge tous les fichiers, ce qui annule le filtre `blob:none`. En contrepartie, `git log` ne remonte qu'un commit et l'historique n'est pas là.
 
 2. **Une seule série sur le disque** (`sparse-checkout`) — on ne garde que le répertoire de votre cours :
 
@@ -225,9 +225,17 @@ Le dépôt est volumineux : l'arbre complet de `main` pèse **1,85 Go** (mesure 
    git checkout
    ```
 
-   Mesure du 20/12 avec la série `GameTheory` : **69 Mo** sur le disque au total (dossier `.git` 21 Mo, série 40 Mo), contre 1,85 Go pour l'arbre complet — soit environ **27 fois moins**.
+   Mesure du 21/12 avec la série `GameTheory` : **71,41 Mio** sur le disque au total, contre 1 779 Mio pour l'arbre complet — soit environ **25 fois moins**. Le total surprend : même avec une seule série, `sparse-checkout` garde aussi les fichiers placés à la racine du dépôt et ceux placés directement dans les répertoires parents de la série. Le détail, qui additionne exactement :
 
-L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série (la colonne de gauche de la page d'accueil du dépôt affiche les séries disponibles).
+   | Partie | Taille sur le disque |
+   |---|---|
+   | dossier `.git` (historique superficiel et contenu compressé des fichiers retenus) | 20,51 Mio |
+   | série `MyIA.AI.Notebooks/GameTheory` | 40,04 Mio |
+   | fichiers à la racine du dépôt (surtout le catalogue des cours généré) | 10,73 Mio |
+   | fichiers directement dans `MyIA.AI.Notebooks/` | 0,13 Mio |
+   | **Total** | **71,41 Mio** |
+
+L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait — avec `--no-checkout`, c'est l'étape 2 qui écrit les fichiers sur le disque. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série (la colonne de gauche de la page d'accueil du dépôt affiche les séries disponibles).
 
 Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique, il faut recloner sans `--depth` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
 

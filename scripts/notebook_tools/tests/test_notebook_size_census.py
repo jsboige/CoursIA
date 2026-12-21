@@ -19,6 +19,9 @@ read_notebooks = MODULE.read_notebooks
 growth = MODULE.growth
 growth_line = MODULE.growth_line
 parse_rev_list_objects = MODULE._parse_rev_list_objects
+preload_missing_objects = MODULE.preload_missing_objects
+missing_oids = MODULE._missing_oids
+growth_text = MODULE.growth_text
 
 
 def _write_notebook(path: Path, cells: list[dict[str, object]]) -> None:
@@ -307,6 +310,8 @@ def test_growth_counts_only_the_blobs_added_by_the_window(tmp_path: Path) -> Non
     top = {entry["path"]: entry["bytes"] for entry in report["top_paths"]}
     assert top["a.txt"] == 30
     assert top["sub/b.txt"] == 20
+    # Revue de #33078 : la coquille « HEBERgee » du champ `measure`.
+    assert "HEBERGEE" in report["measure"]
 
 
 def test_growth_over_an_empty_window_is_zero(tmp_path: Path) -> None:
@@ -492,4 +497,307 @@ def test_la_croissance_ne_dépend_pas_de_la_version_de_git(tmp_path: Path) -> No
     lus = {path for _, path in parse_rev_list_objects(brut) if path}
     assert "notebooks/modele accentue.ipynb" in lus
     assert "sub/b.txt" in lus
+
+
+# ---------------------------------------------------------------------------
+# Revue de la PR #33078 : bords du parseur, prechargement, texte derive du JSON
+# ---------------------------------------------------------------------------
+
+
+def test_le_parseur_garde_entier_un_chemin_portant_un_saut_de_ligne() -> None:
+    """Forme moderne : un champ NUL `path=...` est verbatim, saut de ligne compris.
+
+    Mesure 2026-12-21, git 2.50.1 : `git rev-list --objects -z` ecrit
+    `path=notebooks/saut\\na\\nb.ipynb\\0`. Un decoupage sur `\\n` tronquait le
+    chemin a `notebooks/saut` et fabriquait deux faux objets (`a`, `b.ipynb`).
+    Un `\\r` final d'un champ NUL fait partie du nom : il n'est pas retire.
+    """
+    brut = "aaaa\0path=notebooks/saut\na\nb.ipynb\0bbbb\0path=x\r\0"
+
+    entries = parse_rev_list_objects(brut)
+
+    assert entries == [("aaaa", "notebooks/saut\na\nb.ipynb"), ("bbbb", "x\r")]
+
+
+def test_le_parseur_retire_le_retour_chariot_des_lignes_de_la_forme_ancienne() -> None:
+    """Forme ancienne : une fin de ligne CRLF ne laisse pas de `\\r` dans le chemin.
+
+    Ce retrait n'etait tenu par aucun test (revue de #33078) : le mutant qui
+    le supprime survivait.
+    """
+    brut = "aaaa sub/fichier accentue.ipynb\r\nbbbb\r\n"
+
+    assert parse_rev_list_objects(brut) == [
+        ("aaaa", "sub/fichier accentue.ipynb"),
+        ("bbbb", ""),
+    ]
+
+
+def _commit_a_newline_named_notebook(repo: Path) -> str:
+    """Un commit dont l'arbre porte `notebooks/saut\\na\\nb.ipynb` (12 o) et `k.txt` (1 o).
+
+    L'arbre est fabrique par les commandes de plomberie : Windows refuse un
+    tel nom dans l'index (`update-index --cacheinfo` : Invalid path), et le
+    fsck a l'ecriture le refuse aussi (`--literally` passe).
+    """
+    def oid(args: list[str], data: bytes = b"") -> str:
+        return subprocess.run(["git", "-C", str(repo), *args], input=data, check=True,
+                              capture_output=True).stdout.decode("utf-8").strip()
+
+    blob = oid(["hash-object", "-w", "--stdin"], b"z" * 12)
+    keep = oid(["hash-object", "-w", "--stdin"], b"k")
+    # Entrees triees comme git les trie : k.txt avant notebooks/...
+    tree_bytes = (b"100644 k.txt\0" + bytes.fromhex(keep)
+                  + b"100644 notebooks/saut\na\nb.ipynb\0" + bytes.fromhex(blob))
+    tree = oid(["hash-object", "-t", "tree", "-w", "--literally", "--stdin"], tree_bytes)
+    commit = oid(["commit-tree", tree, "-p", "HEAD", "-m", "saut de ligne"])
+    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/heads/saut-de-ligne", commit],
+                   check=True)
+    return commit
+
+
+def test_la_croissance_rend_le_chemin_que_git_ecrit_meme_avec_un_saut_de_ligne(
+        tmp_path: Path) -> None:
+    """Un nom de fichier portant un saut de ligne ne fabrique aucun objet faux.
+
+    Le parseur rend exactement ce que git ecrit : le chemin ENTIER dans la
+    forme moderne (git >= 2.50, `-z` delimite par NUL) ; le chemin coupe au
+    saut de ligne dans la forme ancienne (git 2.43 des runners, qui ignore
+    `-z`) -- la coupe est alors celle de git (mesuree 2026-12-21), pas celle
+    du parseur, et les 12 octets restent comptes sous ce nom tronque.
+    """
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("base", encoding="utf-8")
+    base = _commit(repo)
+    tip = _commit_a_newline_named_notebook(repo)
+    brut = subprocess.check_output(
+        ["git", "-C", str(repo), "-c", "core.quotePath=false", "rev-list",
+         "--objects", "-z", f"{base}..{tip}"],
+    ).decode("utf-8", "replace")
+
+    report = growth(base, tip, str(repo))
+
+    paths = {entry["path"]: entry["bytes"] for entry in report["top_paths"]}
+    assert report["total_bytes"] == 12 + 1
+    assert report["blob_count"] == 2
+    assert report["path_count"] == 2          # k.txt et le carnet : rien d'autre
+    assert paths["k.txt"] == 1
+    if "\0path=notebooks/saut\na\nb.ipynb\0" in brut:
+        assert paths["notebooks/saut\na\nb.ipynb"] == 12
+        assert report["notebook_bytes"] == 12
+    else:
+        assert brut.rstrip("\0").endswith(" notebooks/saut\n")
+        assert paths == {"k.txt": 1, "notebooks/saut": 12}
+        assert report["notebook_bytes"] == 0    # git a coupe le nom avant le `.ipynb`
+
+
+def test_la_croissance_ne_compte_comme_carnet_que_ce_qui_finit_par_ipynb(
+        tmp_path: Path) -> None:
+    """Seul un chemin qui FINIT par `.ipynb` est un carnet (revue de #33078).
+
+    `notebooks/.ipynb_checkpoints/keep.txt` contient `.ipynb` et
+    `notebooks/x.ipynb.md` le porte avant son extension : ni l'un ni l'autre
+    n'est un carnet, tous deux restent comptes dans le total. Le mutant
+    `".ipynb" in path` survivait : il tombe ici.
+    """
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("base", encoding="utf-8")
+    first = _commit(repo)
+    checkpoints = repo / "notebooks" / ".ipynb_checkpoints" / "keep.txt"
+    checkpoints.parent.mkdir(parents=True)
+    checkpoints.write_text("x" * 10, encoding="utf-8")
+    (repo / "notebooks" / "x.ipynb.md").write_text("y" * 7, encoding="utf-8")
+    (repo / "notebooks" / "real.ipynb").write_text("z" * 12, encoding="utf-8")
+    second = _commit(repo)
+
+    report = growth(first, second, str(repo))
+
+    assert report["total_bytes"] == 10 + 7 + 12
+    assert report["notebook_bytes"] == 12
+    assert report["notebook_share"] == round(12 / 29, 4)
+    assert {entry["path"] for entry in report["top_paths"]} == {
+        "notebooks/.ipynb_checkpoints/keep.txt", "notebooks/x.ipynb.md", "notebooks/real.ipynb",
+    }
+
+
+def _partial_clone(tmp_path: Path) -> tuple[Path, str, str, dict[str, str]]:
+    """Un clone `blob:none` d'historique complet, puis checkout de HEAD : ce que
+    `actions/checkout` laisse sur le runner du workflow repo-growth-cron.
+
+    origin : base <- since <- mid <- head. Apres le checkout de HEAD, les
+    versions intermediaires de la fenetre `since..head` (a.txt et N.ipynb de
+    `mid`) sont absentes, et aussi tout ce qui n'est plus a HEAD (old.txt).
+    Aucun reseau : origin est servi en file://.
+    """
+    src = tmp_path / "src"
+    _repo(src)
+    (src / "notebooks").mkdir()
+    (src / "old.txt").write_text("old-zero", encoding="utf-8")
+    (src / "notebooks" / "N.ipynb").write_text("n-zero", encoding="utf-8")
+    _commit(src)
+    (src / "old.txt").write_text("old-one", encoding="utf-8")
+    since = _commit(src)
+    (src / "a.txt").write_text("a-one", encoding="utf-8")
+    (src / "notebooks" / "N.ipynb").write_text("n-one", encoding="utf-8")
+    mid = _commit(src)
+    (src / "a.txt").write_text("a-two", encoding="utf-8")
+    (src / "notebooks" / "N.ipynb").write_text("n-two", encoding="utf-8")
+    (src / "old.txt").unlink()
+    head = _commit(src)
+
+    def blob(commit: str, path: str) -> str:
+        return subprocess.check_output(["git", "-C", str(src), "rev-parse", f"{commit}:{path}"],
+                                       text=True, encoding="utf-8").strip()
+
+    oids = {"old_zero": blob(f"{since}~1", "old.txt"),
+            "n_zero": blob(f"{since}~1", "notebooks/N.ipynb"),
+            "old_one": blob(since, "old.txt"),
+            "a_one": blob(mid, "a.txt"), "n_one": blob(mid, "notebooks/N.ipynb")}
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(src), str(origin)], check=True)
+    # Ce que GitHub accepte pour un clone partiel et pour un fetch paresseux.
+    for key in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
+        subprocess.run(["git", "-C", str(origin), "config", key, "true"], check=True)
+    work = tmp_path / "work"
+    subprocess.run(["git", "clone", "-q", "--filter=blob:none", "--no-checkout",
+                    origin.as_uri(), str(work)], check=True)
+    subprocess.run(["git", "-C", str(work), "checkout", "-q"], check=True)
+    return work, since, head, oids
+
+
+def _packs(work: Path) -> int:
+    return len(list((work / ".git" / "objects" / "pack").glob("*.pack")))
+
+
+def _refs(work: Path) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(work), "for-each-ref", "--format=%(refname) %(objectname)"],
+        text=True, encoding="utf-8")
+
+
+def _missing(work: Path, *revs: str) -> list[str]:
+    """Les oids absents du clone, atteignables depuis `revs` (lecture, sans fetch)."""
+    listing = subprocess.check_output(
+        ["git", "-C", str(work), "rev-list", "--objects", "--missing=print", *revs],
+        text=True, encoding="utf-8", errors="replace")
+    return sorted(line[1:] for line in listing.splitlines() if line.startswith("?"))
+
+
+def test_le_prechargement_demande_les_blobs_absents_en_une_seule_requete(tmp_path: Path) -> None:
+    """Sur un clone `blob:none`, la mesure demande chaque blob absent un par un
+    -- `rev-list --objects` sans `--missing=print` comme `cat-file --batch-check`
+    lancent un fetch paresseux PAR blob (mesure 2026-12-21, git 2.43.0 du
+    runner et 2.50.1 : un pack de plus par blob). Le prechargement les demande
+    en UNE requete, et ne touche a rien d'autre : ni ref, ni FETCH_HEAD, ni
+    blob hors fenetre.
+    """
+    work, since, head, oids = _partial_clone(tmp_path)
+    assert _missing(work, f"{since}..{head}") == sorted([oids["a_one"], oids["n_one"]])
+
+    refs_before = _refs(work)
+    packs_before = _packs(work)
+    result = preload_missing_objects(since, head, str(work))
+
+    assert result == {"missing": 2, "fetched": True}
+    assert _packs(work) == packs_before + 1              # une requete, un pack
+    assert _refs(work) == refs_before                    # aucune ref modifiee
+    assert not (work / ".git" / "FETCH_HEAD").exists()
+    assert _missing(work, f"{since}..{head}") == []      # la fenetre est complete
+    # Les blobs absents HORS fenetre restent absents : rien d'etranger n'est demande.
+    assert _missing(work, head) == sorted(
+        [oids["old_zero"], oids["old_one"], oids["n_zero"]])
+    report = growth(since, head, str(work))
+    assert _packs(work) == packs_before + 1              # la mesure ne fetch plus
+    assert report["blob_count"] == 4
+    assert report["total_bytes"] == 4 * 5
+
+
+def test_le_prechargement_ne_demande_rien_quand_la_fenetre_est_complete(
+        tmp_path: Path, monkeypatch) -> None:
+    """Fenetre vide ou clone complet : aucun absent, donc aucun fetch du tout.
+
+    Un fetch `--stdin` a l'entree vide ne change rien (mesure 2026-12-21 sur
+    les deux gits) ; il n'est pourtant pas lance -- le mutant qui le lance
+    quand meme tombe ici.
+    """
+    work, since, head, _ = _partial_clone(tmp_path)
+    calls: list[list[str]] = []
+    real = MODULE.git_bytes
+
+    def spy(args: list[str], **kwargs: object) -> bytes:
+        calls.append(args)
+        return real(args, **kwargs)
+
+    monkeypatch.setattr(MODULE, "git_bytes", spy)
+    packs_before = _packs(work)
+
+    assert preload_missing_objects(head, head, str(work)) == {"missing": 0, "fetched": False}
+    assert _packs(work) == packs_before
+    assert not any("fetch" in args for args in calls)
+
+
+def test_seuls_des_oids_hexa_nus_partent_vers_le_fetch() -> None:
+    """`git fetch --stdin` lirait un chemin comme une refspec : seul un oid hexa
+    de 40 (SHA-1) ou 64 (SHA-256) caracteres, seul sur sa ligne `?`, est garde."""
+    sha1, sha256, court = "b" * 40, "c" * 64, "d" * 39
+
+    assert missing_oids("\n".join([
+        "aaaa sub/f.ipynb", f"?{sha1}", f"?{sha256}", f"?{court}",
+        f"?{sha1} notebooks/N.ipynb", "?not-hex",
+    ])) == [sha1, sha256]
+
+
+def test_le_cli_derive_le_releve_texte_du_json_sans_remesurer(tmp_path: Path) -> None:
+    """`--growth-from-json` rejoue exactement la sortie texte de `--growth-since`
+    depuis le rapport `--json` : le workflow ne mesure plus qu'une fois."""
+    repo = tmp_path / "repo"
+    _repo(repo)
+    (repo / "a.txt").write_text("a" * 10, encoding="utf-8")
+    first = _commit(repo)
+    (repo / "a.txt").write_text("a" * 30, encoding="utf-8")
+    second = _commit(repo)
+
+    def run(*extra: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(MODULE_PATH), "--repository", str(repo), "--ref", second,
+             *extra], check=True, capture_output=True, text=True, encoding="utf-8")
+
+    direct = run("--growth-since", first).stdout
+    report_path = tmp_path / "growth.json"
+    report_path.write_text(run("--growth-since", first, "--json").stdout, encoding="utf-8")
+    from_json = run("--growth-from-json", str(report_path)).stdout
+
+    assert from_json == direct
+    assert from_json.count("\n") == 2
+    assert "Chemins distincts : 1" in from_json
+    assert growth_text(json.loads(report_path.read_text(encoding="utf-8"))) == from_json.rstrip("\n")
+
+
+def test_le_cli_precharge_avant_de_mesurer_et_le_dit_dans_le_rapport(tmp_path: Path) -> None:
+    """Avec `--preload-missing`, le rapport JSON porte une cle `preload` et la
+    mesure ne decline plus aucun fetch ; sans le drapeau, le rapport n'a pas
+    cette cle (la sortie par defaut est inchangee)."""
+    work, since, head, _ = _partial_clone(tmp_path)
+    packs_before = _packs(work)
+    command = [sys.executable, str(MODULE_PATH), "--repository", str(work), "--ref", head,
+               "--growth-since", since]
+
+    preloaded = subprocess.run([*command, "--preload-missing", "--preload-remote", "origin",
+                                "--json"], check=True, capture_output=True, text=True,
+                               encoding="utf-8")
+
+    report = json.loads(preloaded.stdout)
+    assert report["preload"] == {"missing": 2, "fetched": True}
+    assert report["total_bytes"] == 20
+    assert _packs(work) == packs_before + 1
+    assert "Prechargement : 2 objet(s) absent(s) dans la fenetre, 1 requete." in preloaded.stderr
+
+    plain = subprocess.run([*command, "--json"], check=True, capture_output=True, text=True,
+                           encoding="utf-8")
+
+    assert "preload" not in json.loads(plain.stdout)
+    assert _packs(work) == packs_before + 1
+    assert plain.stderr == ""
 
