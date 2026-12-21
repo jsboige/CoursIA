@@ -33,6 +33,12 @@ Choisissez votre vitesse de lecture : suivez les numéros nus dans le parcours p
 - Vous creusez un palier : ouvrez les approfondissements associés à son numéro.
 - Vous cherchez la recherche en cours : consultez les sous-séries et « Pour aller plus loin ».
 
+### Une réponse bien formée peut-elle être utilisée automatiquement ?
+
+Pour trier des demandes, un extrait de texte libre peut suffire à la personne chargée du dossier. Un programme qui doit choisir la prochaine étape a besoin d’une réponse parmi les décisions autorisées et d’une manière de traiter le doute. Les [sorties structurées](03_Structured_Outputs.ipynb) fixent la forme. Avec [les décisions typées](03b_Typed_Decisions_System1.ipynb), les têtes de classification donnent toujours une classe autorisée. Comptez les décisions correctes et les cas transmis à un lecteur. Pour le témoin génératif, comptez aussi les réponses hors vocabulaire.
+
+Sur le [banc des moteurs de décision](03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb), classez les exemples par confiance annoncée. Si vous transférez la moitié la moins sûre, le programme a-t-il gardé les cas qu’il sait vraiment résoudre ? À cette couverture, l’exactitude sur les dossiers conservés atteint 0,667 pour le modèle de langage gelé et 0,333 pour `jevlike`, malgré une exactitude brute de 0,583 pour ce dernier. Le banc est petit. Relisez les cas qui ont changé de groupe et la sortie associée à chaque moteur avant de tirer une conclusion sur le routage.
+
 ## Parcours principal (Découverte → Avancé)
 
 | # | Notebook | Ce qu’on y apprend | Public | Durée | Pour approfondir |
@@ -104,6 +110,12 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 - **22c — [Texte-22c-DSPy_Prompt_Compile-Python.ipynb](Texte-22c-DSPy_Prompt_Compile-Python.ipynb)** : **Du prompt écrit au prompt compilé** : le pipeline RAG de `Texte-05-RAG_Modern-Python` (même document, même chunking) passe du prompt f-string fixe à un **programme DSPy** compilé contre une métrique. Organe natif branché bout en bout (`dspy.Signature`, `dspy.ChainOfThought`, `BootstrapFewShot`) — pas de réimplémentation. Mesure honnête sur un **jeu de test séparé** du jeu d'optimisation : fidélité moyenne 0.95 (manuel) → 1.00 (compilé), coût de compilation compté en appels au modèle ; limites montrées par la mesure (saturation de la métrique sur un jeu réduit, longueurs de réponse qui doublent selon la métrique choisie). Endpoint **Ollama local** par défaut (reproductible sans clé API), 3 exercices C.1
 
 
+### Quand une décision devient une chaîne d’actions
+
+[L’orchestration](13_Agentic_Orchestration.ipynb) fait dépendre la dernière réponse de plusieurs résultats intermédiaires. Dans [l’évaluation d’agent](13b_Agent_Evaluation.ipynb), le vérificateur juge la tâche terminée. La trace indique les outils employés et leur coût. Pour repérer une divergence étape par étape, il faudrait définir en plus un chemin de référence. Le [carnet de gouvernance](13c_Agent_Gouvernance-Python.ipynb) et sa [version C#](13c_Agent_Gouvernance-CSharp.ipynb) donnent un ordre de grandeur. Si les appels réussissent indépendamment avec une probabilité de 99 % et qu’il faut vingt-cinq succès successifs, la probabilité d’achever la chaîne descend à 77,78 %.
+
+Fixer un plafond de tours borne le travail autorisé. Pour savoir si l’agent peut reprendre après une erreur, conservez aussi les actions déjà réalisées, les sorties des outils et le coût des tentatives. Une réponse finale correcte peut cacher deux exécutions d’une action qui ne devait avoir lieu qu’une fois.
+
 ## Sous-séries
 
 ### TransformerVariants — variantes modernes du Transformer
@@ -119,6 +131,14 @@ La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVarian
 | TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-03 | [Internalisation du CoT](TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb) | Comparaison multi-seed entre CoT supervisé et entraînement answer-only | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 | TV-04 | [DiscoLoop](TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | Boucles et canaux mixtes sur une tâche d’indirection double | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+| TV-05 | [Modèles bouclés](TransformerVariants/TV-05-ModelesBoucles-Python.ipynb) | À nombre de paramètres fixé, que gagne-t-on à répéter le calcul ? | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+| TV-06 | [White Matter](TransformerVariants/TV-06-WhiteMatter-Python.ipynb) | Ordre d’itération du cache clés-valeurs et recherche d’un point fixe sur un mini-décodeur | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+
+### Réutiliser les poids, augmenter le calcul
+
+Dans [les modèles bouclés](TransformerVariants/TV-05-ModelesBoucles-Python.ipynb), un même bloc reçoit plusieurs fois le résultat de son propre calcul. Pour 52 928 paramètres et quatre graines, le score mesuré passe de 0,505 à une passe à 0,608 à quatre, puis à 0,551 à huit. Dessinez séparément la taille des paramètres et le nombre d’applications du bloc. Le premier reste fixe, le second modifie le calcul et son coût.
+
+[White Matter](TransformerVariants/TV-06-WhiteMatter-Python.ipynb) prolonge l’expérience en faisant porter l’attention sur les échanges entre étapes. Qu’est-ce qui a déjà été mis à jour au moment où une autre partie du réseau lit l’information ? Ce retour vers l’architecture complète le travail sur les appels d’agents. La répétition intervient ici à l’intérieur même du modèle.
 
 ### Résultats mesurés de l’arc Test-Time Scaling approfondi (ICR)
 
