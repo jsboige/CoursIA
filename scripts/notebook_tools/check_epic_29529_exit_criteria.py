@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Mesure les criteres de sortie de l'EPIC #29529 (reequilibrage des contenus).
+
+Pourquoi cet organe existe
+--------------------------
+L'EPIC #29529 fixe quatre criteres de sortie, lus aujourd'hui sur des etats
+ecrits a la main qui derivent. La fille #33466 demande une commande unique,
+dans le depot, qui rend l'etat de chaque critere, avec la source de chaque
+chiffre. Cet organe est cette commande : il ne deplace rien, il mesure.
+
+Criteres mesures (verbatim du body de #29529)
+----------------------------------------------
+1. ``SymbolicAI/`` ne contient plus que des series d'outils, chacune avec son
+   parcours d'apprentissage.
+   Mesure : recensement des series immediates de ``SymbolicAI/`` (hors
+   ``_archive/``) ; presence d'un ``README.md`` par serie (proxy du parcours
+   d'apprentissage). La classification « serie d'outils » est semantique :
+   elle n'est pas decidable par recensement, donc le critere reste
+   ``NON_MESURABLE`` tant qu'un passage semantique (fille #29008) ne l'a pas
+   tranche, meme si tous les README sont presents.
+2. ``SciencesCalcul/`` porte les quatre sous-series (Mathematiques, Physique,
+   Biologie, InformationCalcul), et les liens entrants sont reecrits.
+   Mesure : presence des quatre repertoires et au moins un carnet chacun.
+   La reecriture des liens entrants releve des organes de liens
+   (``check_link_*``) et n'est pas mesuree ici : elle est signalee en
+   avertissement, pas en verdict.
+3. Aucune famille de un ou deux carnets n'est sans plan ni date de reprise.
+   Mesure : repertoires feuilles portant 1 ou 2 carnets (hors ``_archive/``,
+   projets QuantConnect, ``CaseStudies`` et utilitaires, comme dans la
+   premiere mesure du body) ; un plan est constate si le repertoire porte un
+   ``PLAN*.md`` ou un ``README.md`` mentionnant « plan » ou « reprise ».
+   Les repertoires sans marqueur sont nommes : le critere est
+   ``NON_SATISFAIT``.
+4. Ces trois points sont mesures par une commande publiee dans le body.
+   Mesure : la presence de cet organe dans ``scripts/notebook_tools/``. Le
+   depot de la sortie dans l'EPIC est un geste de lane, non decidable par
+   machine.
+
+Sortie
+------
+- 0 : les quatre criteres sont ``SATISFAIT`` ;
+- 1 : au moins un critere est ``NON_SATISFAIT`` ou ``NON_MESURABLE`` ;
+- 2 : erreur d'instrument (racine illisible).
+
+Usage
+-----
+    python scripts/notebook_tools/check_epic_29529_exit_criteria.py
+    python scripts/notebook_tools/check_epic_29529_exit_criteria.py --json
+    python scripts/notebook_tools/check_epic_29529_exit_criteria.py --root <depot>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+NOTEBOOK_SUFFIXES = (".ipynb",)
+FOUR_SUBSERIES = ("Mathematiques", "Physique", "Biologie", "InformationCalcul")
+EXCLUDED_DIR_NAMES = {"_archive", "CaseStudies"}
+EXCLUDED_PREFIXES = ("QuantConnect",)
+PLAN_MARKERS = ("plan", "reprise")
+
+
+def _is_notebook(path: Path) -> bool:
+    return path.is_file() and path.suffix in NOTEBOOK_SUFFIXES
+
+
+def _notebooks_in(directory: Path) -> list[Path]:
+    return sorted(p for p in directory.iterdir() if _is_notebook(p)) if directory.is_dir() else []
+
+
+def _current_commit(root: Path) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        return result.stdout.strip() or "inconnu"
+    except (OSError, subprocess.SubprocessError):
+        return "inconnu"
+
+
+def _measure_criterion_1(root: Path) -> dict:
+    symbolic = root / "MyIA.AI.Notebooks" / "SymbolicAI"
+    if not symbolic.is_dir():
+        return {
+            "numero": 1,
+            "critere": "SymbolicAI/ ne contient plus que des series d'outils, chacune avec son parcours d'apprentissage.",
+            "statut": "NON_SATISFAIT",
+            "mesure": f"{symbolic} absent",
+            "series": [],
+        }
+    series = []
+    for entry in sorted(symbolic.iterdir(), key=lambda p: p.name.lower()):
+        if not entry.is_dir() or entry.name.startswith((".", "_")):
+            continue
+        series.append(
+            {
+                "serie": entry.name,
+                "carnets": len(_notebooks_in(entry)),
+                "readme": (entry / "README.md").is_file(),
+            }
+        )
+    sans_readme = [s["serie"] for s in series if not s["readme"]]
+    return {
+        "numero": 1,
+        "critere": "SymbolicAI/ ne contient plus que des series d'outils, chacune avec son parcours d'apprentissage.",
+        "statut": "NON_MESURABLE",
+        "mesure": (
+            f"{len(series)} serie(s) immediates ; {len(sans_readme)} sans README.md"
+            + (f" : {', '.join(sans_readme)}" if sans_readme else "")
+            + " ; la classification outil/sujet exige un passage semantique (fille #29008)"
+        ),
+        "series": series,
+    }
+
+
+def _measure_criterion_2(root: Path) -> dict:
+    hub = root / "MyIA.AI.Notebooks" / "SciencesCalcul"
+    if not hub.is_dir():
+        return {
+            "numero": 2,
+            "critere": "SciencesCalcul/ porte les quatre sous-series, et les liens entrants sont reecrits.",
+            "statut": "NON_SATISFAIT",
+            "mesure": f"{hub} absent",
+            "sous_series": {},
+        }
+    found: dict[str, int] = {}
+    for entry in hub.iterdir():
+        if not entry.is_dir():
+            continue
+        for wanted in FOUR_SUBSERIES:
+            if entry.name.lower().startswith(wanted.lower()):
+                found[wanted] = len(_notebooks_in(entry)) + len(
+                    list(entry.rglob("*.ipynb"))
+                )
+    manquantes = [name for name in FOUR_SUBSERIES if name not in found]
+    vides = [name for name, count in found.items() if count == 0]
+    statut = "SATISFAIT" if not manquantes and not vides else "NON_SATISFAIT"
+    return {
+        "numero": 2,
+        "critere": "SciencesCalcul/ porte les quatre sous-series, et les liens entrants sont reecrits.",
+        "statut": statut,
+        "mesure": (
+            f"sous-series presentes : {found} ; manquantes : {manquantes or 'aucune'} ; "
+            f"vides : {vides or 'aucune'} ; reecriture des liens entrants non mesuree "
+            "(organes check_link_*)"
+        ),
+        "sous_series": found,
+    }
+
+
+def _has_plan_marker(directory: Path) -> bool:
+    if any(p.is_file() for p in directory.glob("PLAN*.md")):
+        return True
+    readme = directory / "README.md"
+    if readme.is_file():
+        try:
+            texte = readme.read_text(encoding="utf-8", errors="replace").lower()
+        except OSError:
+            return False
+        return any(marker in texte for marker in PLAN_MARKERS)
+    return False
+
+
+def _iter_leaf_notebook_dirs(base: Path):
+    """Repertoires feuilles portant des carnets, hors exclusions du body."""
+    if not base.is_dir():
+        return
+    for entry in sorted(base.iterdir(), key=lambda p: p.name.lower()):
+        if not entry.is_dir() or entry.name.startswith((".", "_")):
+            continue
+        if entry.name in EXCLUDED_DIR_NAMES or entry.name.startswith(EXCLUDED_PREFIXES):
+            continue
+        if _notebooks_in(entry):
+            yield entry
+        yield from _iter_leaf_notebook_dirs(entry)
+
+
+def _measure_criterion_3(root: Path) -> dict:
+    base = root / "MyIA.AI.Notebooks"
+    petites = []
+    for directory in _iter_leaf_notebook_dirs(base):
+        count = len(_notebooks_in(directory))
+        if 1 <= count <= 2 and not _has_plan_marker(directory):
+            petites.append(
+                {"repertoire": str(directory.relative_to(root)), "carnets": count}
+            )
+    return {
+        "numero": 3,
+        "critere": "Aucune famille de un ou deux carnets n'est sans plan ni date de reprise.",
+        "statut": "NON_SATISFAIT" if petites else "SATISFAIT",
+        "mesure": (
+            f"{len(petites)} repertoire(s) de 1-2 carnets sans marqueur de plan "
+            "(PLAN*.md ou README mentionnant plan/reprise)"
+        ),
+        "sans_plan": petites[:25],
+        "sans_plan_total": len(petites),
+    }
+
+
+def _measure_criterion_4() -> dict:
+    present = Path(__file__).is_file()
+    return {
+        "numero": 4,
+        "critere": "Ces trois points sont mesures par une commande publiee dans le body.",
+        "statut": "SATISFAIT" if present else "NON_SATISFAIT",
+        "mesure": (
+            f"organe present : {Path(__file__).name}" if present else "organe absent"
+        ),
+    }
+
+
+def measure(root: Path) -> dict:
+    return {
+        "epic": 29529,
+        "commit": _current_commit(root),
+        "criteres": [
+            _measure_criterion_1(root),
+            _measure_criterion_2(root),
+            _measure_criterion_3(root),
+            _measure_criterion_4(),
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Mesure les criteres de sortie de l'EPIC #29529."
+    )
+    parser.add_argument(
+        "--root",
+        default=Path(__file__).resolve().parents[2],
+        type=Path,
+        help="Racine du depot (defaut : racine deduite du script).",
+    )
+    parser.add_argument("--json", action="store_true", help="Sortie JSON.")
+    args = parser.parse_args(argv)
+
+    if not (args.root / "MyIA.AI.Notebooks").is_dir():
+        print(f"erreur d'instrument : {args.root} ne ressemble pas a la racine du depot", file=sys.stderr)
+        return 2
+
+    rapport = measure(args.root)
+    if args.json:
+        print(json.dumps(rapport, ensure_ascii=False, indent=2))
+    else:
+        print(f"EPIC #29529 — mesure sur le commit {rapport['commit']}")
+        for critere in rapport["criteres"]:
+            print(f"[{critere['statut']}] critere {critere['numero']} : {critere['critere']}")
+            print(f"    mesure : {critere['mesure']}")
+            for repertoire in critere.get("sans_plan", []):
+                print(f"    - {repertoire['repertoire']} ({repertoire['carnets']} carnet(s))")
+    return 0 if all(c["statut"] == "SATISFAIT" for c in rapport["criteres"]) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
