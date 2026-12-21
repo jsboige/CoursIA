@@ -45,7 +45,7 @@ langchain-core>=0.3.0
 langchain-experimental>=0.3.0
 langchain-openai>=0.2.0
 langgraph>=0.2.0
-litellm==1.100.4
+litellm==1.109.0
 matching
 matplotlib>=3.8,<3.11
 mealpy>=3.0
