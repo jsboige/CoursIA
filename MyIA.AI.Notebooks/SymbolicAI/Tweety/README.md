@@ -41,6 +41,14 @@ Pour comprendre où se positionne cette série, voici une comparaison entre les 
 
 Cette série ne propose pas de choisir l'un ou l'autre, mais de **comprendre les deux**. L'intersection est d'ailleurs le front actif de la recherche : argumentation pour contrôler les LLMs, logiques neuronales, vérification formelle de modèles génératifs.
 
+### Qu’arrive-t-il à une conclusion lorsqu’une information la contredit ?
+
+Un témoin affirme qu’un train est arrivé. Un second signale que le témoin a confondu deux quais. Vous pouvez écrire une négation de la conclusion, contester la source ou mettre en cause le passage de l’observation à la conclusion. Ces trois choix ne produisent pas le même objet logique.
+
+Dans [les logiques de base](Tweety-02-Basic-Logics-Python.ipynb), précisez les propositions que vous tenez pour vraies et recherchez les interprétations qui les satisfont. Passez ensuite à [l’argumentation abstraite](Tweety-05-Abstract-Argumentation-Python.ipynb). Le nœud représente désormais un argument et la flèche une attaque. Un argument qui attaque l’objection peut défendre l’affirmation de départ sans prouver directement l’arrivée du train.
+
+Gardez le même exemple pour les étapes consacrées aux croyances et au dialogue. Que retirez-vous lorsque vous apprenez que le témoin s’est trompé ? Dans quel ordre les participants ont-ils le droit d’introduire les objections ? Une base révisée décrit ce qu’un agent tient désormais pour acquis. Une trace de dialogue indique comment il a été conduit à le défendre.
+
 ## Comment lire ce README
 
 **Tous niveaux.** Le dépôt se lit à trois vitesses ([choisir sa vitesse de lecture](../../../README.md#choisir-sa-vitesse-de-lecture)) ; la série Tweety aussi :
@@ -345,6 +353,12 @@ flowchart TD
 ```
 
 La signature du do-calculus — **P(rain | drops) ≠ P(rain | do(drops))** — est exactement ce que la logique classique (notebooks 1-4) et les MLN (notebook 10) restent **incapables d'exprimer** : ils ne connaissent que l'association.
+
+### Construire une réponse, puis confier sa vérification à un autre outil
+
+Dans [la synthèse d’extensions stables](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb), Z3 fournit l’ensemble de sommets {1, 2, 5}. Reprenez le graphe du carnet. Aucune attaque ne doit rester entre les membres choisis et tout sommet extérieur doit recevoir une attaque d’au moins un membre. [Le module Lean](argumentation_lean/Argumentation/Synthesis.lean) vérifie le témoin sur ce cadre fini.
+
+Pour un cycle orienté à trois sommets, essayez les mêmes conditions à la main. Choisir un sommet laisse un voisin extérieur sans attaquant, en choisir deux introduit une attaque interne. Cette fois, la réponse d’impossibilité demande une justification qui couvre toutes les sélections. Le contrôle porte sur l’instance encodée. Il reste à examiner comment le texte a été traduit en graphe, travail poursuivi dans [l’analyse d’arguments](../ArgumentAnalysis/README.md).
 
 ## Sous-séries
 
