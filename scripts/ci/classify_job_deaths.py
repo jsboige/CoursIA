@@ -73,6 +73,10 @@ heures) : c'est celle que porte le census planifie
 (``.github/workflows/job-deaths-census-advisory.yml``). Elle est exclusive de
 ``--created``, dont elle est le raccourci calcule.
 
+Une fenetre parcourt les echecs, les annulations puis les succes obtenus
+apres plusieurs tentatives. Seuls les runs retenus comptent dans le plafond
+``--max-runs``. La recherche par SHA inclut aussi ces succes rejoues.
+
 Note : ``actions/runs?head_sha=`` exige le SHA complet -- un prefixe de 12
 caracteres rend 0 run, zero propre indiscernable d'une absence reelle
 (mesure #15055). L'argument --sha valide donc la longueur.
@@ -80,6 +84,7 @@ caracteres rend 0 run, zero propre indiscernable d'une absence reelle
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import json
 import re
 import subprocess
@@ -340,7 +345,7 @@ def fetch_run_jobs(run_id: int, all_attempts: bool = True) -> list[dict]:
 
 
 def attempt_of(job: dict) -> int:
-    """Le numero de tentative d'un job (1 quand l'API ne le dit pas)."""
+    """Numero de tentative du run ou du job (1 si absent)."""
     try:
         return int(job.get("run_attempt") or 1)
     except (TypeError, ValueError):
@@ -474,10 +479,25 @@ def window_from_hours(hours: int, now: datetime | None = None) -> str:
     return f"{start.strftime(fmt)}..{end.strftime(fmt)}"
 
 
+def iter_api_runs(params: str) -> Iterator[dict]:
+    """Pagine les resultats bruts, limites par l'API a 1000 runs filtres."""
+    for page in range(1, 11):
+        data = gh_api("actions/runs", f"?{params}&per_page=100&page={page}")
+        batch = data.get("workflow_runs", [])
+        yield from batch
+        if len(batch) < 100:
+            break
+        if page == 10:
+            print(
+                "limite API de 1000 runs atteinte, resultats possiblement tronques",
+                file=sys.stderr,
+            )
+
+
 def iter_red_runs(
     branch: str, event: str, created: str, max_runs: int
 ) -> list[dict]:
-    """Runs non-verts de la fenetre, en deux passes (failure puis cancelled).
+    """Runs rouges puis succes rejoues de la fenetre, sous un plafond commun.
 
     ``branch`` vide omet le filtre : sur l'evenement ``pull_request`` le
     parametre API ``branch`` designe la branche HEAD de la PR, pas sa base
@@ -487,26 +507,23 @@ def iter_red_runs(
     mesure fondatrice des 414 runs du 28/09.
     """
     runs: list[dict] = []
+    seen: set[int] = set()
     branch_param = f"branch={branch}&" if branch else ""
-    for status in ("failure", "cancelled"):
-        page = 1
-        while True:
-            params = (
-                f"?{branch_param}event={event}&status={status}"
-                f"&created={created}&per_page=100&page={page}"
-            )
-            data = gh_api("actions/runs", params)
-            batch = data.get("workflow_runs", [])
-            runs.extend(batch)
-            if len(batch) < 100:
-                break
-            page += 1
-        if len(runs) >= max_runs:
-            print(
-                f"cap --max-runs={max_runs} atteint, fenetre tronquee",
-                file=sys.stderr,
-            )
-            return runs[:max_runs]
+    for status in ("failure", "cancelled", "success"):
+        params = f"{branch_param}event={event}&status={status}&created={created}"
+        for run in iter_api_runs(params):
+            if status == "success" and attempt_of(run) <= 1:
+                continue
+            if run["id"] in seen:
+                continue
+            seen.add(run["id"])
+            runs.append(run)
+            if len(runs) >= max_runs:
+                print(
+                    f"cap --max-runs={max_runs} atteint, fenetre tronquee",
+                    file=sys.stderr,
+                )
+                return runs[:max_runs]
     return runs
 
 
@@ -555,6 +572,8 @@ def analyse_runs(runs: list[dict]) -> dict:
             continue
         latest = latest_attempts_by_name(jobs)
         for job in jobs:
+            if job.get("conclusion") in ("success", "skipped"):
+                continue
             name = job.get("name", "?")
             attempt = attempt_of(job)
             current = attempt >= latest.get(name, (0, None))[0]
@@ -566,8 +585,6 @@ def analyse_runs(runs: list[dict]) -> dict:
                 # n'est ni infra ni contenu : la cause est celle de la
                 # tentative courante. `resolved` dit si la reprise a
                 # reussi (verdict vert) ou non (echec repete).
-                if job.get("conclusion") in ("success", "skipped"):
-                    continue
                 klass = "SUPERSEDED_DEATH"
                 resolved = latest.get(name, (0, None))[1] == "success"
                 # La CAUSE de la mort est celle de la tentative anterieure :
@@ -714,7 +731,7 @@ def main() -> int:
         "--max-runs",
         type=int,
         default=200,
-        help="cap de runs rouges analyses (defaut 200)",
+        help="cap de runs rouges et succes rejoues analyses (defaut 200)",
     )
     parser.add_argument("--json", action="store_true", help="JSON sur stdout")
     parser.add_argument(
@@ -738,14 +755,17 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        data = gh_api(
-            "actions/runs", f"?head_sha={args.sha}&per_page=100"
-        )
-        runs = [
-            r
-            for r in data.get("workflow_runs", [])
-            if r.get("conclusion") not in ("success", "skipped")
-        ]
+        runs = []
+        seen: set[int] = set()
+        for run in iter_api_runs(f"head_sha={args.sha}"):
+            conclusion = run.get("conclusion")
+            if conclusion == "skipped" or (
+                conclusion == "success" and attempt_of(run) <= 1
+            ):
+                continue
+            if run["id"] not in seen:
+                seen.add(run["id"])
+                runs.append(run)
     elif args.created or args.hours:
         created = args.created or window_from_hours(args.hours)
         runs = iter_red_runs(args.branch, args.event, created, args.max_runs)
