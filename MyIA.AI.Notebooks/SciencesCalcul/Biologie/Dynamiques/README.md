@@ -1,6 +1,10 @@
-# Dynamiques — comment reconnaître une trajectoire fausse ?
+# Dynamiques — modèles du vivant et contrôles indépendants
 
 [↑ Biologie](../README.md) · [Évolution](../Evolution/README.md) · [Neurones](../Neurones/README.md)
+
+Cette sous-série de trois carnets étudie les populations et épidémies, les épidémies sur réseau et la transmission génétique. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Les deux premiers carnets existent en Python et en C# ; le troisième est en Python.
+
+## Comment reconnaître une trajectoire fausse ?
 
 Sur le graphique, les proies se multiplient, les prédateurs suivent, puis les deux populations déclinent. La courbe recommence à tourner. Tout semble en ordre. Pourtant, dans l'un des essais du premier carnet, le programme finit par annoncer un effectif négatif. Avec un pas un peu plus fin, ce symptôme disparaît. **Comment savoir si le calcul est devenu fiable ?**
 
@@ -74,6 +78,18 @@ Dans le troisième carnet, le temps avance par générations. Le produit de deux
 Pour six positions, le carnet confronte les distributions successives à l'équilibre de Robbins-Geiringer. Dans un exemple, la distance à la distribution produit descend de 0,96875 à 0,064366 en douze générations. Dans un autre, deux positions ne sont jamais séparées. La distance au produit complet reste alors à 0,5. En regroupant les positions inséparables, on retrouve une convergence vers un produit **par blocs**. Au quarantième tour, le calcul en fractions exactes donne une distance d'environ $3{,}2\times10^{-7}$ à cette nouvelle limite.
 
 La question de la carte génétique de Sturtevant se lit avec le même souci des hypothèses. Pour trois positions ordonnées, les deux petites distances doivent s'additionner pour donner la grande. Sur la carte synthétique du carnet, le résidu d'additivité d'une fréquence de séparation vaut zéro dans le modèle à coupure unique et environ −0,20 dans le modèle de Poisson. Retrouver l'ordre global devient plus facile que départager les trois positions très rapprochées. Les taux de réussite des méthodes comparées décrivent cette disposition particulière.
+
+### Résultats complémentaires des carnets
+
+- **01 — seuil SIR** : pour les paramètres illustratifs, $R_0=2{,}5$ ; sous le seuil, les exemples à $R_0=0{,}6$ et $0{,}9$ donnent malgré tout des tailles finales de 25 et 98,6 personnes. Le carnet compare ces valeurs à l'approximation $I_0/(1-R_0)$.
+- **02 — anneau et taille finie** : le contre-témoin examine les points de coupure et l'effet de la taille du réseau ; à transmissibilité élevée, un grand amas peut réapparaître dans le réseau fini sans établir une transition dans la limite de taille infinie.
+- **03 — recombinaison et carte** : dans l'exemple à six locus, l'entropie passe de 0,693147 à 4,147054 en douze tours, pour un maximum de 4,158883. La distance au produit par blocs après quarante tours vaut environ $3{,}2\times10^{-7}$ en fractions exactes, contre $2{,}44\times10^{-6}$ en flottants. Les taux de reconstruction des ordres sont mesurés sur une seule disposition synthétique ; ils ne caractérisent pas les méthodes en général.
+
+### Limites des modèles et exercices
+
+- **Dynamiques-01** : les modèles sont déterministes, à population homogène et mélange parfait ; les paramètres sont illustratifs, pas des estimations biologiques. Les exercices comparent le point milieu à Euler, examinent la conservation de l'invariant et situent le pic infectieux.
+- **Dynamiques-02** : le graphe simulé n'intègre ni communautés ni distances géographiques ; la comparaison ne tranche pas quelle horloge décrit une infection réelle. Les exercices portent sur la distribution des tailles, la recherche d'un seuil et l'ajout d'arêtes à l'anneau.
+- **Dynamiques-03** : les distributions sont synthétiques ; sélection, mutation et dérive ne sont pas simulées. Les taux de reconstruction décrivent la disposition de six gènes étudiée, non les performances générales des critères. Les exercices explorent une génération suivante, une recombinaison à un locus et la relation d'entre sur un chromosome.
 
 ## Installation — Pratique
 
