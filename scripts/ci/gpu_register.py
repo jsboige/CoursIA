@@ -70,6 +70,14 @@ INSTRUMENT = "Win32_PerfFormattedData_PerfOS_Memory (CommittedBytes / CommitLimi
 #: Les deux gardes qu'un lancement sur le GPU 2 doit porter.
 GPU_ENV = "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2"
 
+#: Seuil de memoire **tenue** par un tiers, au-dela duquel le device n'est pas
+#: disponible meme si aucun calcul n'y tourne a l'instant. Mesure sur cette
+#: machine : un GPU 2 au repos rend 25 et 40 Mio (deux lectures) ; un modele
+#: resident (test Muse Glimmer 30B) en rend 16 578 Mio. Le seuil est donc
+#: pose 25 fois au-dessus du repos mesure, et tres en dessous de toute
+#: occupation reelle.
+MEMOIRE_REPOSEE_MIN_MIB = 1024
+
 CI_DIR = Path(__file__).resolve().parent
 
 
@@ -162,6 +170,18 @@ class Measure:
         """
         return self.gpu_util_pct > 0 or self.gpu_compute_processes > 0
 
+    @property
+    def memoire_tenue(self) -> bool:
+        """Une memoire est-elle tenue par un tiers sur ce device ?
+
+        L'**utilisation** est un instant : un modele resident mais au repos
+        (chargement, attente) rend 0 % d'utilisation tout en tenant sa
+        memoire. Publier "inactif" dans ce cas inviterait a lancer un job sur
+        un device dont la memoire est deja prise. La memoire tenue est donc
+        une occupation a part entiere.
+        """
+        return self.gpu_used_mib >= MEMOIRE_REPOSEE_MIN_MIB
+
 
 # --------------------------------------------------------------------------
 # Le rendu
@@ -189,7 +209,14 @@ def render(measure: Measure, contexte: str = "") -> str:
     # L'etat du device est derive de l'UTILISATION (attribuable par device),
     # pas du seul compte de processus : sur un hote dont la liste de processus
     # n'est pas attribuable, ce compte vaut zero pour un device charge.
-    etat = "en usage" if measure.device_occupe else "reserve mais inactif"
+    # La MEMOIRE tenue compte aussi : un modele resident mais au repos rend
+    # 0 % d'utilisation tout en occupant le device.
+    if measure.device_occupe:
+        etat = "en usage"
+    elif measure.memoire_tenue:
+        etat = "memoire tenue par un tiers, aucun calcul a l instant"
+    else:
+        etat = "reserve mais inactif"
     # Le plafond de sante est un PLAFOND : la phrase dit lequel des deux cotes
     # la paire occupe, depuis la propriete de la paire. Le meme texte pour les
     # deux cotes publiait "n'est pas approche" pour une charge qui le
@@ -231,6 +258,8 @@ _PAIR_RE = re.compile(
     r"(\d+(?:[.,]\d+)?)\s*Go\s*/\s*(\d+(?:[.,]\d+)?)\s*Go\s*=\s*(\d+(?:[.,]\d+)?)\s*%")
 _MARGIN_RE = re.compile(r"marge de\s*(\d+(?:[.,]\d+)?)\s*Go", re.IGNORECASE)
 _PCT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+_VRAM_RE = re.compile(r"([\d\s]+?)\s*Mio sur\s*([\d\s]+?)\s*Mio utilises")
+_UTIL_RE = re.compile(r"utilisation du device\s*:\s*\*\*(\d+)\s*%\*\*")
 
 
 def _nombre(mot: str) -> float:
@@ -239,15 +268,19 @@ def _nombre(mot: str) -> float:
 
 
 def divergences(texte: str, tolerance: float = 0.2) -> list[str]:
-    """Ecarts entre le registre redige et la coherence de sa propre paire.
+    """Ecarts entre le registre redige et la coherence de ses propres grandeurs.
 
-    Deux verifications, toutes deux internes au texte :
+    Trois verifications, toutes deux internes au texte :
 
     1. le **pourcentage** publie doit se deduire du couple publie ;
-    2. la **marge** publiee doit etre le complement de ce meme couple.
+    2. la **marge** publiee doit etre le complement de ce meme couple ;
+    3. l'**etat du device** publie doit etre coherent avec l'utilisation et
+       la memoire tenue qu'il publie lui-meme.
 
     Un registre qui cite une autre grandeur (le ratio de RAM physique, une
-    mesure d'un autre instant) echoue au moins l'une des deux.
+    mesure d'un autre instant) echoue au moins l'une des deux premieres ; un
+    registre qui se dit inactif en publient une occupation echoue la
+    troisieme.
     """
     ecarts: list[str] = []
     paire = _PAIR_RE.search(texte)
@@ -281,6 +314,35 @@ def divergences(texte: str, tolerance: float = 0.2) -> list[str]:
                 f"la marge publiee ({_fr(marge_publiee)} Go) n'est pas le "
                 f"complement de la paire publiee ("
                 f"{_fr(plafond)} - {_fr(engagement)} = {_fr(marge_attendue)} Go)")
+    ecarts.extend(_ecarts_etat_gpu(texte))
+    return ecarts
+
+
+def _ecarts_etat_gpu(texte: str) -> list[str]:
+    """L'etat du device publie est-il coherent avec les grandeurs publiees ?
+
+    Un registre qui se dit "reserve mais inactif" alors qu'il publie une
+    utilisation non nulle, ou une memoire tenue au-dela du seuil, se
+    contredit : il invite a lancer un job sur un device occupe. C'est le meme
+    defaut que la paire -- le controle compare le texte a lui-meme.
+    """
+    ecarts: list[str] = []
+    if "reserve mais inactif" not in texte:
+        return ecarts
+    util = _UTIL_RE.search(texte)
+    if util is not None and int(util.group(1)) > 0:
+        ecarts.append(
+            f"le registre se dit 'reserve mais inactif' alors qu'il publie "
+            f"une utilisation de {util.group(1)} % : les deux se contredisent")
+    vram = _VRAM_RE.search(texte)
+    if vram is not None:
+        used = float(vram.group(1).replace(" ", "").replace(",", "."))
+        if used >= MEMOIRE_REPOSEE_MIN_MIB:
+            ecarts.append(
+                f"le registre se dit 'reserve mais inactif' alors qu'il "
+                f"publie {_entier(int(used))} Mio de memoire tenue "
+                f"(seuil : {_entier(MEMOIRE_REPOSEE_MIN_MIB)} Mio) : un "
+                f"modele resident sans calcul occupe deja le device")
     return ecarts
 
 

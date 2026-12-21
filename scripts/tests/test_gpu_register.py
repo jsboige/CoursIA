@@ -81,20 +81,28 @@ def marge_publiee(texte: str) -> float:
 
 
 def mesure_fictive(**kwargs) -> object:
-    """Une mesure complete, sans lecture reelle."""
+    """Une mesure complete, sans lecture reelle.
+
+    Le champ `gpu_util_pct` n'est fourni que si l'organe le declare : le
+    temoin doit alors s'exercer sur les DEUX versions de l'organe (avant /
+    apres le correctif), et un champ inconnu ferait tomber en cascade des
+    temoins qui ne concernent pas le defaut vise.
+    """
     defauts = dict(
         pair=mod.Pair(280 * GIB, 383 * GIB, channel="reference"),
         gpu_index=2,
-        gpu_used_mib=5151,
+        gpu_used_mib=40,
         gpu_total_mib=24564,
         gpu_bus_id="00000000:72:00.0",
         gpu_compute_processes=0,
-        gpu_util_pct=0,
         disk_free_gib=101.2,
         timestamp_utc="2026-12-20T10:43Z",
         lane="myia-ai-01:CoursIA-2",
     )
     defauts.update(kwargs)
+    if "gpu_util_pct" not in defauts:
+        if any(f.name == "gpu_util_pct" for f in dataclasses.fields(mod.Measure)):
+            defauts["gpu_util_pct"] = 0
     return mod.Measure(**defauts)
 
 
@@ -196,7 +204,7 @@ def test_le_registre_porte_l_etat_du_gpu_et_le_disque():
     texte = mod.render(mesure_fictive())
     trouve = GPU_RE.search(texte)
     assert trouve is not None
-    assert nombre(trouve.group(1)) == 5151
+    assert nombre(trouve.group(1)) == 40
     assert nombre(trouve.group(2)) == 24564
     assert "101,2 Go libres" in texte
 
@@ -327,7 +335,7 @@ PANNE = "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA d
 #: en recoit plus. C'est ce qui rend le temoin discriminant sur les DEUX
 #: versions de l'organe (avant / apres le correctif).
 CHAMPS_GPU = {
-    "memory.used": "5151",
+    "memory.used": "40",
     "memory.total": "24564",
     "pci.bus_id": "00000000:72:00.0",
     "utilization.gpu": "0",
@@ -394,7 +402,7 @@ def test_une_liste_de_processus_vide_reussie_donne_zero_processus(monkeypatch):
     for sortie in ("", "\r\n"):
         appels = simuler_nvidia(monkeypatch,
                                 processus=(0, sortie, ""))
-        assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 0, 0)
+        assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 0, 0)
         # Le zero vient d'une lecture EMISE, pas d'un chemin qui la saute.
         assert "--query-compute-apps=pid,gpu_bus_id" in appels[-1]
 
@@ -405,7 +413,7 @@ def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch):
         "5678, 00000000:72:00.0\n"
         "\n"
         "9101, 00000000:72:00.0\n"), ""))
-    assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 2, 0)
+    assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 2, 0)
 
 
 def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatch):
@@ -563,6 +571,61 @@ def test_une_utilisation_non_numerique_leve_au_lieu_d_etre_publiee(monkeypatch):
     with pytest.raises(RuntimeError) as echec:
         mod.lire_gpu(2)
     assert "utilisation" in str(echec.value)
+
+
+def test_une_memoire_tenue_sans_calcul_n_est_pas_publiee_inactive(
+        monkeypatch, capsys):
+    """Cas mesure sur cette machine le 2026-12-21.
+
+    Un modele resident mais au repos (chargement, attente) rend 0 %
+    d'utilisation TOUT EN tenant sa memoire : le conteneur
+    `vllm-muse15-test` rendait 16 578 Mio pour 0 % d'utilisation, a
+    l'instant exact de la mesure.
+
+    Publier "reserve mais inactif" dans ce cas inviterait a lancer un job
+    sur un device dont la memoire est deja prise -- l'admission se juge sur
+    la marge restante, et la marge ici est nulle.
+    """
+    _mesure_simulee(monkeypatch, processus=(0, "", ""),
+                    champs={**CHAMPS_GPU, "utilization.gpu": "0",
+                            "memory.used": "16578"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "reserve mais inactif" not in capture.out
+    assert "memoire tenue par un tiers" in capture.out
+
+
+def test_un_device_au_repos_est_publie_inactif(monkeypatch, capsys):
+    """Le repos mesure (25 et 40 Mio sur deux lectures) reste "inactif"."""
+    _mesure_simulee(monkeypatch, processus=(0, "", ""),
+                    champs={**CHAMPS_GPU, "utilization.gpu": "0",
+                            "memory.used": "40"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "reserve mais inactif" in capture.out
+    assert "memoire tenue par un tiers" not in capture.out
+
+
+def test_un_registre_redige_qui_se_contredit_est_refuse():
+    """Le controle du texte : un registre qui se dit inactif en publiant une
+    occupation est refuse. C'est le meme defaut que la paire -- le controle
+    compare le texte a lui-meme."""
+    texte = mod.render(mesure_fictive(gpu_util_pct=92))
+    # Le registre coherent est accepte.
+    assert mod.divergences(texte) == []
+    # Un registre qui se dit inactif en publiant 92 % est refuse.
+    trompeur = texte.replace("en usage", "reserve mais inactif")
+    ecarts = mod.divergences(trompeur)
+    assert ecarts and "utilisation" in " ".join(ecarts)
+
+
+def test_un_registre_redige_qui_dit_inactif_avec_de_la_memoire_tenue_est_refuse():
+    texte = mod.render(mesure_fictive(gpu_used_mib=16578))
+    assert "memoire tenue par un tiers" in texte
+    trompeur = texte.replace("memoire tenue par un tiers, aucun calcul a l instant",
+                             "reserve mais inactif")
+    ecarts = mod.divergences(trompeur)
+    assert ecarts and "memoire tenue" in " ".join(ecarts)
 
 
 def test_une_lecture_sans_le_champ_d_utilisation_leve(monkeypatch):
