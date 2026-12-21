@@ -347,3 +347,100 @@ def test_l_attribution_globale_nomme_la_lane_a_amender():
     note = next(n for n in e.notes if "attribution globale" in n)
     assert "myia-po-2024:CoursIA" in note, note
     assert "amender" in note, note
+
+
+# ======================================================================
+# #32138 -- un reste nomme par le MARQUEUR DE LIVRAISON ne livre pas
+# l'issue : l'ecart LIVREE degrade en tranche, l'issue reste en rotation.
+# ======================================================================
+
+#: Le marqueur mesure sur #32029 (livraison de myia-po-2025) : la correction
+#: est **partielle** et la formulation C# **reste** signalee dans le fil.
+MARQUEUR_AVEC_RESTE = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "correction Python partielle ; formulation C# reste signalee dans le fil.")
+
+#: La negation : la livraison est complete, et le marqueur le dit.
+MARQUEUR_NEGATION = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "livraison complete de la tranche ; il ne reste rien a faire.")
+
+#: La formule de fin de tranche : « pas de tranche suivante » nie le reste.
+MARQUEUR_TRANCHES_FERMES = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "livraison complete de la tranche ; pas de tranche suivante.")
+
+
+def test_un_marqueur_qui_nomme_un_reste_ne_livrait_pas_l_issue():
+    """TEMOIN (#32138) : le marqueur de livraison LUI-MEME nomme un reste.
+
+    Le diff couvre le perimetre declare, mais la livraison est une **tranche**
+    (« correction Python partielle ; formulation C# reste signalee dans le
+    fil ») : l'ecart `LIVREE` degrade, l'issue reste dans la rotation.
+    """
+    comments = _issue(MARQUEUR_AVEC_RESTE, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert e.ecart is None, "l'ecart LIVREE est retire"
+    note = " ".join(e.notes)
+    assert "reste" in note, note
+    assert "formulation C# reste signalee dans le fil" in note, note
+    assert "l'issue reste dans la rotation" in note, note
+
+
+def test_une_livraison_complete_qui_nie_le_reste_livrait_l_issue():
+    """NEGATIF (#32138) : le garde-fou de negation.
+
+    « il ne reste rien a faire » ne degrade pas une livraison complete : le
+    mot « reste » y est, mais il est nie.
+    """
+    comments = _issue(MARQUEUR_NEGATION, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+    assert e.ecart == "LIVREE"
+    assert "couvre" in e.motif
+
+
+def test_une_livraison_qui_dit_pas_de_tranche_suivante_livrait_l_issue():
+    """NEGATIF 2 (#32138) : « pas de tranche suivante » nie le reste.
+
+    La formule est frequente dans un marqueur de fin de tranche : le mot
+    « tranche suivante » y est, mais il est nie. Le garde-fou de negation
+    l'ecarte, la livraison reste une livraison.
+    """
+    comments = _issue(MARQUEUR_TRANCHES_FERMES, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+    assert e.ecart == "LIVREE"
+
+
+def test_le_reste_est_detecte_par_le_detecteur_de_la_famille():
+    """Le detecteur du reste est celui de la famille, APPele (#32138).
+
+    `tapis_livree.reste_annonce` rend la meme phrase que
+    `requalify_merged_exclusions.preuve_reste` : la famille n'est ni reecrite
+    ni dupliquee, seul le garde-fou de negation est local.
+    """
+    from coordination import requalify_merged_exclusions as rme
+    from coordination import tapis_livree as tv
+
+    attendu = rme.preuve_reste(MARQUEUR_AVEC_RESTE)
+    assert attendu, "la famille voit le reste"
+    assert tv.reste_annonce(MARQUEUR_AVEC_RESTE) == attendu
+    assert tv.reste_annonce(MARQUEUR_NEGATION) is None
+    assert tv.reste_annonce(MARQUEUR_TRANCHES_FERMES) is None
+
+
+def test_un_marqueur_qui_nomme_un_reste_laisse_l_issue_dans_la_rotation(monkeypatch):
+    """Le meme cas, vu par la qualification : l'issue reste servable."""
+    _faux_lecture(monkeypatch,
+                   _issue(MARQUEUR_AVEC_RESTE, autres=[ATTRIBUTION_EGALE]))
+    servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
+        [7], LANE, NOW, 45, [], _run, preuve=lambda pr: _preuve(COMPLET))
+    assert [e.numero for e in servis] == [7], "l'issue reste dans la rotation"
+    assert 7 not in ecartees
+    assert any("reste" in n for n in servis[0].notes), servis[0].notes
+

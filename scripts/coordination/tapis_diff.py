@@ -9,18 +9,20 @@ preuve de livraison : il **designe** la PR a verifier. La preuve, c'est le
 Trois verdicts -- `couvre` (le diff couvre le perimetre, l'attribution est
 connue et couverte, la PR est integree), `tranche` (diff partiel, ou
 attribution inconnue ou globale) et `a_verifier` (preuve absente, perimetre
-non declare, etat inconnu, PR fermee sans fusion). Les deux derniers
-laissent l'issue **dans la rotation** : une tranche livree ne livre pas
-l'issue.
-
+non declare, etat inconnu, PR fermee sans fusion). Les deux derniers laissent
+l'issue **dans la rotation** : une tranche livree ne livre pas l'issue.
 **fail-CLOSED vers l'exclusion** : une preuve absente ne vaut jamais
 exclusion ; elle vaut le maintien dans la rotation.
 
+**Un reste nomme par le marqueur de livraison ne livre pas l'issue (#32138)** :
+l'ecart `LIVREE` degrade en tranche quand le marqueur **lui-meme** nomme un
+reste ; la lecture est portee par `coordination.tapis_livree` (`reste_annonce`).
+
 **Une livraison complete exige DEUX choses** (revue du 19/11, DM
 `night-27242-unknown-scope-stays-in-rotation`) : un perimetre
-**independant du marqueur de livraison** (l'attribution portee par
-l'issue) et **l'etat de la PR**. Le diff seul n'atteste qu'une tranche ;
-une PR **fermee sans fusion** n'atteste rien.
+**independant du marqueur de livraison** (l'attribution portee par l'issue)
+et **l'etat de la PR**. Le diff seul n'atteste qu'une tranche ; une PR
+**fermee sans fusion** n'atteste rien.
 
 Le **perimetre** lui-meme -- ce qu'un glob certifie, la separation entre
 visite, attribution et livraison complete -- vit dans
@@ -33,13 +35,9 @@ module pour tenir le plafond de lignes (19/11).
 aucun diff ; il ne leve donc pas la preuve de la livraison verifiable qui le
 precede, et une **revocation** desarme les livraisons qui la precedent.
 
-Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et le
-matcher de chemins sont ceux de `scripts/check_lane_claim.py`, l'organe qui
-fait autorite sur les claims.
+Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et le matcher de chemins sont ceux de `scripts/check_lane_claim.py`, l'organe qui fait autorite sur les claims.
 
-Usage :
-    python scripts/coordination/tapis_diff.py --marqueur "[DELIVERED] ..." \
-        [--diff a.py,b.py] [--attribution c.py] [--etat OPEN]
+Usage : `python scripts/coordination/tapis_diff.py --marqueur "[DELIVERED] ..."` (`--diff`, `--attribution`, `--etat`).
 """
 from __future__ import annotations
 
@@ -69,11 +67,10 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
 
     `preuve` porte les fichiers modifies de la PR **et l'etat de la PR**
     (`Preuve`) ; une liste de fichiers seule est une preuve **incomplete**
-    (etat inconnu), fail-CLOSED.
-
-    `attribution` est le perimetre porte par l'issue : la livraison doit le
-    couvrir. Inconnu (`None`) ou global (`[]`), le diff n'atteste qu'une
-    **tranche** : l'issue reste dans la rotation.
+    (etat inconnu), fail-CLOSED. `attribution` est le perimetre porte par
+    l'issue : la livraison doit le couvrir ; inconnu (`None`) ou global
+    (`[]`), le diff n'atteste qu'une **tranche**, l'issue reste dans la
+    rotation.
     """
     pr = pr_designee(ligne)
     per = perimetre(ligne)
@@ -148,8 +145,14 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     marque, num = ligne(ev), pr_designee(ligne(ev))
     etat, detail = verdict(marque, preuve(num), attribution(evts))
     if etat == COUVRE:
-        e.motif = detail
-        return "LIVREE"
+        reste = tapis_livree.reste_annonce(marque)
+        if reste is None:
+            e.motif = detail
+            return "LIVREE"
+        # Le marqueur de livraison LUI-MEME nomme un reste : la livraison
+        # est une tranche, l'issue reste dans la rotation (#32138).
+        detail = (f"{detail} -- le marqueur de livraison nomme un reste : "
+                  f"« {reste} » -- la livraison est une tranche")
     if code == "LIVREE":
         e.ecart, e.motif = None, ""
     if "attribution globale" in detail and lanes_sans_perimetre(evts):
@@ -180,13 +183,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Verifie la couverture du diff d'une PR.")
     p.add_argument("--marqueur", required=True, help="la ligne du marqueur")
     p.add_argument("--diff", default="", help="fichiers modifies, separes par des virgules")
-    p.add_argument("--attribution", default="",
-                   help="perimetre attribue a l'issue (marqueurs d'attribution), "
-                        "separe par des virgules")
-    p.add_argument("--etat", default="", choices=("", "OPEN", "CLOSED", "MERGED"),
-                   help="etat de la PR ; vide = inconnu (preuve incomplete)")
-    p.add_argument("--fusionne", action="store_true",
-                   help="la PR a ete fusionnee")
+    p.add_argument("--attribution", default="", help="perimetre attribue a l'issue, separe par des virgules")
+    p.add_argument("--etat", default="", choices=("", "OPEN", "CLOSED", "MERGED"), help="etat de la PR ; vide = inconnu")
+    p.add_argument("--fusionne", action="store_true", help="la PR a ete fusionnee")
     args = p.parse_args(argv)
     diff = [f for f in args.diff.split(",") if f]
     attr = [f.strip() for f in args.attribution.split(",") if f.strip()] or None

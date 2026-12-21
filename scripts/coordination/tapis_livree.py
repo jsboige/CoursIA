@@ -17,16 +17,20 @@ Trois lectures, et le sens de chacune est dit :
 - `motif` : l'ecart LIVREE du fil, ou None ;
 - `atteste_sans_pr` : le fil atteste-t-il une livraison **sans designer de
   PR** ? alors le diff n'a rien a verifier, et rien a contredire ;
-- `forme` : la FORME du dernier evenement de livraison du fil.
+- `forme` : la FORME du dernier evenement de livraison du fil ;
+- `reste_annonce` : le marqueur de livraison **lui-meme** nomme-t-il un reste
+  ? alors la livraison est une **tranche** (#32138).
 
 Le module est un SEAM : `tapis_rapide.py` et `tapis_diff.py` l'importent, il
 ne les importe pas (pas de cycle).
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 
 from coordination import delivery_grammar
+from coordination import requalify_merged_exclusions
 from coordination import tapis_lisibles
 from coordination.tapis_marqueurs import _JAMAIS, Evt, _dt, _rouverte
 
@@ -183,3 +187,39 @@ def note_preuve_pendante(comments: list[dict]) -> str | None:
             "le diff de la PR, pas le fil -- la verifier "
             "(scripts/coordination/tapis_prise_en_charge.py) avant de servir ; "
             "la tranche livree ne se re-sert pas")
+
+
+#: La NEGATION qui neutralise un reste annonce (#32138) : « il ne reste
+#: rien », « aucun reste », « plus rien a faire », « pas de tranche
+#: suivante ». Une phrase de negation ne degrade pas une livraison complete.
+NEGATION = re.compile(
+    r"(aucun(?:e)?\s+(?:reste|travail|tranche|t[âa]che|point|mesure)\b"
+    r"|\bpas\s+de\s+(?:reste|travail|tranche|t[âa]che)\b"
+    r"|\bplus\s+(?:rien|de\s+(?:reste|travail|tranche|t[âa]che))\b"
+    r"|\bne\s+rest(?:e|ent)\s+(?:rien|aucun|pas)\b"
+    r"|\brien\s+a\s+\w+\b"
+    r"|\bsans\s+(?:reste|travail|tranche|t[âa]che)\b)",
+    re.IGNORECASE)
+
+
+def reste_annonce(marqueur: str) -> str | None:
+    """La phrase du marqueur de livraison qui annonce un reste, ou None (#32138).
+
+    Le detecteur est celui de la **famille**, appele et non reecrit :
+    `coordination.requalify_merged_exclusions.preuves_reste_fenetre` -- la
+    conjonction `REQUI` (le mot du reste) + `CONTEXTE` (le reste **de
+    quoi**). Seul le **garde-fou de negation** est local : une phrase de
+    negation (« aucun reste », « il ne reste rien », « plus rien a faire »,
+    « pas de tranche suivante ») ne degrade pas une livraison complete.
+
+    Le texte lu est le **marqueur de livraison lui-meme** -- la declaration
+    de la lane, ecrite au moment de la livraison. Les garde-fous de la
+    famille sur les phrases *posterieures au merge* ne sont pas concernes :
+    ils gardent la surface « PR MERGEE cite l'issue », pas la preuve par le
+    diff.
+    """
+    for phrase, _fenetre in requalify_merged_exclusions.preuves_reste_fenetre(
+            marqueur or ""):
+        if not NEGATION.search(phrase):
+            return phrase
+    return None
