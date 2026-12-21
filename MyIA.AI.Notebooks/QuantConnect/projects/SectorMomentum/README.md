@@ -1,33 +1,51 @@
-# SectorMomentum
+# SectorMomentum — quand faut-il quitter SPY ?
 
-**Classe d'actifs :** Actions US + Bonds + Or (SPY, TLT, GLD)
-**ID projet Cloud :** Aucun (local uniquement)
-**Statut :** ARCHIVÉE (plafond de Sharpe ~0,56)
+[↑ Projets QuantConnect](../README.md) · [Recherche locale](research.ipynb) · [Carnet QuantBook](quantbook.ipynb) · [Historique des variantes](ARCHIVE.md)
 
-## Description
+Lundi, le portefeuille choisit les actions. Une semaine plus tard, le cours de SPY redescend jusqu’à sa moyenne mobile sur 200 séances. Faut-il attendre le mois suivant pour sortir ? Et si les cours remontent dès demain, peut-on revenir aussi vite ?
 
-Stratégie de dual momentum avec score composite multi-lookback (1, 3, 6, 12 mois, poids 0,4/0,2/0,2/0,2) sur 3 actifs : SPY (risk-on), TLT (bonds), GLD (or).
+Le programme autorise une sortie quotidienne mais réserve l’entrée à la décision mensuelle. Cette asymétrie rend le calendrier aussi important que la formule du signal. L’étude, [archivée en avril 2026](ARCHIVE.md), permet de suivre le chemin d’une décision jusqu’à l’ordre exécuté et de repérer les mois où ce chemin s’est interrompu.
 
-Quand SPY a un momentum absolu positif ET se situe au-dessus de sa SMA200 ET surperforme TLT/GLD : position SPY, à 98 % du portefeuille (voir « Achats refusés » plus bas).
-Sinon : rotation vers l'actif défensif le plus performant (TLT ou GLD).
-Protection de sortie SMA200 quotidienne (stops intra-mensuels si SPY passe sous la SMA200).
+## Comment lire ce README — Découverte
 
-**Archivée car :** plafond de Sharpe ~0,56 pour le dual momentum sur 3-5 actifs. La cible de 0,8 exige une approche fondamentalement différente. Voir ARCHIVE.md pour le détail complet.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Reconstituez [la décision de rotation](#objectif--passer-des-rendements-à-un-seul-fonds), puis [essayez un mois qui commence un samedi](#fichiers--deux-carnets-et-deux-calendriers). Les [résultats du programme](#résultats-du-programme-actuel) se lisent avec les contrôles du calendrier et des achats en fin de page.
 
-## Comment exécuter
+## Objectif — passer des rendements à un seul fonds
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum"`
-```bash
-lean backtest --project .
-```
+[`main.py`](main.py) compare SPY pour les actions américaines, TLT pour les emprunts d’État à long terme et GLD pour l’or. Les rendements mesurés aux horizons de 21, 63, 126 et 252 séances comptent respectivement pour 40 %, 20 %, 20 % et 20 % du score. Les mouvements récents ont ainsi deux fois le poids de chacun des trois horizons plus lointains.
 
-**QC Cloud :** Pas encore déployée. Copier les fichiers dans un nouveau projet QC Cloud pour l'exécuter.
+Pour entrer sur SPY, il faut un score positif, un cours strictement supérieur à la moyenne mobile simple sur 200 séances (SMA200) et un score supérieur à ceux de TLT et GLD. Si une seule condition manque, le programme choisit le mieux classé des deux autres fonds. TLT l’emporte en cas d’égalité, y compris si les deux scores sont négatifs.
 
-## Métriques de backtest
+Prenons des scores de 0,10 pour SPY et 0,05 pour chacun des autres fonds. À 101 pour une SMA200 de 100, SPY est admissible. Si son prix revient à 100 en cours de mois et que les deux scores défensifs sont toujours disponibles et égaux, le programme demande une rotation vers TLT. Une remontée à 101 le lendemain ne suffit pas pour revenir sur SPY si la décision mensuelle a déjà eu lieu.
 
-### Code actuel
+### Du choix à l’ordre
 
-Mesure sur les nœuds de backtest QC, frais de courtage inclus, après les correctifs #20264, #20286 et #20388. Sharpe calculé par QC, taux sans risque inclus :
+`_rotate_to` calcule la quantité nécessaire pour atteindre 98 % du portefeuille, demande la liquidation des autres lignes, puis soumet l’ajustement si la quantité est non nulle. L’ordre des opérations compte sur un compte sur marge. Quand les ordres sont exécutés à l’ouverture suivante, la vente qui doit financer le nouvel achat peut encore être en attente.
+
+Le drapeau `in_spy` traduit la décision du programme. Pour savoir si l’achat a abouti, rapprocher les messages `[RISK ON]`, `[RISK OFF]` et `[SMA200 EXIT]` des exécutions, des lignes `REFUSED` et du bilan `done refused=N`.
+
+## Fichiers — deux carnets et deux calendriers
+
+[`research.ipynb`](research.ipynb) utilise les cours ajustés de `yfinance`. Il compare les horizons, les replis sur TLT et GLD, l’ajout d’un quatrième actif et un filtre fondé sur la volatilité implicite (VIX). [`quantbook.ipynb`](quantbook.ipynb) reprend les comparaisons d’horizons et de replis sur les données QuantConnect. Les deux sorties enregistrées donnent les valeurs suivantes.
+
+| Calcul de recherche | Données locales | QuantBook |
+|---|---:|---:|
+| Période chargée | 3 janvier 2005 au 30 décembre 2025 | 30 mai 2007 au 31 décembre 2025 |
+| Séances dans la table de prix | 5 282 | 4 679 |
+| Sharpe du signal sur douze mois | 0,301 | 0,334 |
+| Sharpe du signal à quatre horizons | 0,409 | 0,338 |
+| Pire baisse du signal à quatre horizons | −30,2 % | −30,4 % |
+| Sharpe avec GLD pour seul repli | 0,434 | 0,515 |
+
+Les deux fonctions divisent la croissance annuelle composée diminuée d’un taux fixe par la volatilité annualisée. Le carnet local retire quatre points, QuantBook trois. Même à données identiques, ce choix modifierait les chiffres.
+
+Les deux carnets utilisent `resample('MS').first().index`. Le prix retenu vient bien de la première observation du mois, mais son étiquette est le **premier jour civil**. En juin 2024, le 1er tombe un samedi. La boucle ignore cette date absente des cotations et ne reporte aucune décision au lundi 3. QuantBook ramène les heures à minuit pour faire correspondre les dates, sans résoudre le cas des jours fermés.
+
+Dans le programme LEAN, la décision mensuelle attend au contraire une barre de prix de SPY, TLT ou GLD. Le programme vérifie également chaque jour si SPY doit être vendu. Pour comparer une nouvelle courbe aux sorties du carnet, commencer par dresser la liste des jours où les poids ont réellement changé.
+
+## Résultats du programme actuel
+
+Les simulations QuantConnect ci-dessous tiennent compte des frais de courtage. Le ratio de Sharpe du rapport QC utilise son propre taux sans risque. Le CAGR est la croissance annuelle composée.
 
 | Fenêtre | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|
@@ -35,20 +53,28 @@ Mesure sur les nœuds de backtest QC, frais de courtage inclus, après les corre
 | 2025-01-01 → 2026-07-10 (hors échantillon) | 1,397 | 44,62 % | 18,8 % | 10 | `f20b86164adec7106643bc01483166d2` |
 | 2015-01-01 → 2026-07-10 | 0,240 | 6,85 % | 31,7 % | 128 | `98cf0d0fb42825ff9885c93f56647ed8` |
 
-Les sections suivantes retracent, dans l'ordre, ce que chaque correctif a changé.
+Sur dix ans, le Sharpe est voisin de zéro. Sur la période suivante, dix ordres suffisent à produire un résultat très différent. La fenêtre longue qui recouvre les deux périodes ne fournit pas une troisième observation indépendante.
 
-### Tableau historique : non reproduit
+Le commentaire de la version 3.2 annonçait 0,555 de Sharpe, 13,0 % de croissance et 22,8 % de pire baisse pour 2015–2026. La révision `0d7487cec6` a donné 0,480, 11,48 % et 22,8 % jusqu’au 10 juillet 2026, puis 0,275, 6,85 % et 22,8 % sur 2015–2024. L’ancienne estimation d’un plafond autour de 0,56 pour une cible de 0,8 décrit les essais de l’époque. Ces rejeux ne permettent pas d’en faire une borne.
 
-Ce README annonçait, pour « 2015-2026 », un Sharpe de 0,555, un CAGR de 13,0 % et une pire baisse de 22,8 % (rééquilibrage mensuel des entrées, sortie SMA200 quotidienne). Ces valeurs ne se reproduisent pas (#20264). Le code de `main` à `0d7487cec6`, exécuté sur les nœuds QC, donne :
+## Exécution
 
-- sur la fenêtre 2015-01-01 → 2026-07-10 : Sharpe 0,480, CAGR 11,48 %, pire baisse 22,8 % ;
-- sur la fenêtre codée dans `main.py` (2015-01-01 → 2024-12-31) : Sharpe 0,275, CAGR 6,85 %, pire baisse 22,8 %.
+Après [configuration de LEAN](../../GETTING-STARTED.md), lancer depuis la racine du dépôt la commande suivante.
 
-### Garde de mois et tranche de minuit (#20264)
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum"
+```
 
-En résolution journalière, Lean livre l'avis de dividende mensuel de TLT seul, dans une tranche datée de minuit, sans barre. Le garde `rebalance_month` consommait le mois sur cette tranche : l'ordre partait à minuit et s'exécutait à l'ouverture du jour même, avec les clôtures de la veille. Les autres mois, il partait à la clôture de la première séance et s'exécutait à l'ouverture suivante. Le correctif ne consomme le mois que sur une tranche qui porte une barre de SPY, TLT ou GLD. La sortie quotidienne SMA200 n'est pas touchée.
+Le programme fixe les dates du 1er janvier 2015 au 31 décembre 2024, le capital initial à 100 000 et le modèle de courtage à IBKR sur marge. Il demande 282 jours calendaires de préparation. [La configuration locale](config.json) ne fournit pas d’identifiant de projet Cloud. Les autres fenêtres des tableaux ont été mesurées en adaptant les dates du programme.
 
-Mesure pré-enregistrée sur #20264 avant tout backtest. Avant = `main` à `0d7487cec6`, après = ce correctif ; hors fenêtre codée, seules les deux lignes de date changent. Six backtests sur les nœuds QC, chacun lu à `completed: true`, ordres relus à la source jusqu'à retrouver le nombre des statistiques.
+## Mesures de contrôle
+
+Chaque comparaison ci-dessous reprend l’état précédent puis change un point précis du calcul. Les tableaux permettent de repérer le moment où les ordres divergent.
+
+<details>
+<summary>1. Attendre la première cotation au lieu de traiter un dividende à minuit</summary>
+
+Dans la [comparaison de calendrier](https://github.com/jsboige/CoursIA/issues/20264), un avis de dividende de TLT pouvait arriver seul à minuit. Il consommait la décision du mois sur les cours de la veille. L’ordre s’exécutait à l’ouverture du jour même. En attendant une barre de marché, la décision passe à la clôture de la première séance, pour l’ouverture suivante.
 
 | Fenêtre | Dates | Ordres de minuit avant → après | Ordres | Sharpe QC | CAGR | Pire baisse |
 |---|---|---|---|---|---|---|
@@ -56,26 +82,22 @@ Mesure pré-enregistrée sur #20264 avant tout backtest. Avant = `main` à `0d74
 | hors échantillon | 2025-01-01 → 2026-07-10 | 4 (3 mois) → 0 | 5 → 6 | 1,419 → 1,261 | 45,96 → 40,83 % | 19,2 → 19,2 % |
 | du tableau historique | 2015-01-01 → 2026-07-10 | 75 (47 mois) → 0 | 100 → 118 | 0,480 → 0,157 | 11,48 → 5,26 % | 22,8 → 38,2 % |
 
-Hors échantillon, le verdict fixé d'avance est **`DEGRADATION`** : l'écart de Sharpe (−0,158) et celui de CAGR (−5,13 pt) dépassent les seuils (−0,10 et −0,5 pt).
+Sur la fenêtre suivante, l’écart de Sharpe de −0,158 et la perte de 5,13 points de CAGR dépassent les seuils prédéfinis de −0,10 et −0,5 point. Le verdict de calendrier est `DEGRADATION`. Une difficulté d’exécution touche encore les deux versions. Les achats refusés passent de 8 à 10 sur 2015–2024, de 0 à 1 sur la période suivante et de 8 à 11 sur la période entière.
 
-**Un second défaut pèse sur les deux colonnes.** `set_holdings(..., 1.0)` est envoyé alors que la position précédente n'est pas encore vendue : les ventes partent en `MarketOnOpen` et ne sont pas exécutées au moment de l'achat. Le compte sur marge refuse alors l'achat (« Insufficient buying power »), et le livre reste en liquidités jusqu'au rééquilibrage suivant, alors que `in_spy` le croit investi. Achats refusés, avant → après : 8 → 10 sur la fenêtre codée, 0 → 1 hors échantillon, 8 → 11 sur la fenêtre du tableau historique. Ce ne sont pas les mêmes mois.
+Une estimation sur clôtures ajustées attribue aux périodes involontairement en espèces 5,2 % de perte évitée avant correction et 14,8 % de gain manqué après correction sur 2015–2024, soit environ un tiers de l’écart de richesse finale. Sur la période suivante, un achat de SPY refusé le 1er mai 2026 suffit à manquer une progression estimée à 5,4 %.
 
-Une estimation hors QC (clôtures ajustées, rendement de l'actif visé pendant chaque période en liquidités) chiffre ces refus. Sur la fenêtre codée, ils ont épargné 5,2 % à la variante avant et coûté 14,8 % à la variante après. Ils expliquent environ un tiers de l'écart de richesse finale. Le reste vient de décisions prises un jour plus tard, sur des clôtures différentes. Hors échantillon, l'écart tient presque entièrement à un seul achat de SPY refusé le 2026-05-01 dans la variante après (rendement de SPY manqué : 5,4 %).
+| Fenêtre | Avant | Après |
+|---|---|---|
+| 2015–2024 | `f324e3f5b1ad19720069b8619e4c41f6` | `d1169673f6ec0f798cb1cd644de0993b` |
+| 2025 au 10 juillet 2026 | `5df75d4a31c556aeca917cc0b0d2540e` | `db52460299013407854f1a83940d37fa` |
+| Ensemble | `c696e01af0a4feb63ea32fac06fa8507` | `b307b836ccde0930031371b122fc3af8` |
 
-Un Sharpe qui bouge de 0,37 pour un décalage d'un jour du calendrier ne décrit pas une stratégie robuste. Ces chiffres mesurent les défauts, pas la stratégie, qui reste archivée. Le défaut de pouvoir d'achat est suivi en #20388.
+</details>
 
-Identifiants de backtest QC, avant / après :
-- codée : `f324e3f5b1ad19720069b8619e4c41f6` / `d1169673f6ec0f798cb1cd644de0993b`
-- hors échantillon : `5df75d4a31c556aeca917cc0b0d2540e` / `db52460299013407854f1a83940d37fa`
-- tableau historique : `c696e01af0a4feb63ea32fac06fa8507` / `b307b836ccde0930031371b122fc3af8`
+<details>
+<summary>2. Retrouver les lundis 3 juillet 2017 et 2023</summary>
 
-### Demi-séances (#20286)
-
-Quand le 3 juillet tombe un lundi, c'est à la fois le premier jour de cotation du mois et une demi-séance qui ferme à 13:00, heure de New York : en 2017 et en 2023 sur les fenêtres ci-dessus. Sur la tranche de clôture d'une demi-séance, `history()` rend environ 21 barres journalières de moins que demandé (mesuré dans #20286 sur un autre projet). `_composite_momentum` demandait `max_lookback` barres (252) et rendait `None` en dessous. Le mois était déjà marqué comme traité, et `on_data` sortait sans rien écrire dans le journal : juillet 2017 et juillet 2023 passaient sans rééquilibrage. La sortie quotidienne SMA200 appelle la même fonction pour TLT et GLD : sur une demi-séance, elle était reportée à la séance suivante.
-
-Correctif dans `main.py` : `_composite_momentum` demande le double de barres et garde les 252 dernières. Sur une séance pleine, ce sont les mêmes barres qu'avant. Aucune ligne du journal ne montre l'historique court : la cause se déduit du code, et le retour des mois manquants avec ce seul changement la confirme.
-
-Mesure sur les nœuds QC, frais de courtage inclus, protocole fixé avant les backtests ([#20286, c.6117521094](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6117521094)). La variante avant reprend les backtests « après » de la section précédente, dont le code est celui de `main` (empreintes comparées) :
+Ces deux premières séances du mois se sont terminées à 13 h, heure de New York. Une demande à la clôture pouvait fournir environ 21 barres journalières de moins que prévu. Or le mois était déjà marqué comme traité quand le calcul abandonnait faute de 252 observations. La [comparaison des historiques](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6117521094) demande 504 barres et conserve les 252 dernières.
 
 | Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -86,22 +108,16 @@ Mesure sur les nœuds QC, frais de courtage inclus, protocole fixé avant les ba
 | 2015-01-01 → 2026-07-10 (tableau historique) | avant | 137 / 139 | 0,157 | 5,26 % | 38,2 % | 118 | `b307b836ccde0930031371b122fc3af8` |
 | | après | 139 / 139 | 0,169 | 5,49 % | 38,2 % | 119 | `c62cedc7e6b7a29582d9a3c6bb2fb933` |
 
-Sharpe calculé par QC, taux sans risque inclus. Les quatre prédictions fixées d'avance ont tenu :
+Les deux lundis reviennent sur les calendriers concernés. En 2017, SPY est déjà en portefeuille. En 2023, un achat de SPY refusé le 1er juin avait laissé le portefeuille en espèces. Le rééquilibrage récupéré avance au 3 juillet le rachat qui attendait le 1er août.
 
-- les rééquilibrages des lundis 3 juillet 2017 et 2023 reviennent sur les deux fenêtres qui les contiennent, en `[RISK ON]` les deux fois ;
-- avant le 2017-07-03, les ordres sont identiques (date, titre, quantité : 38 sur 38) ; l'exception admise pour une sortie SMA200 sur une demi-séance n'a pas servi, les 11 sorties SMA200 ont les mêmes dates avant et après ;
-- les dates de rééquilibrage sont celles d'avant, plus les deux lundis ;
-- hors échantillon, aucun mois ne commence par une demi-séance, et les deux variantes sont identiques au centime.
+Les 38 ordres antérieurs au 3 juillet 2017 concordent et les onze dates de sortie sur SMA200 restent identiques. Les écarts de Sharpe de +0,015 sur la période codée et de +0,012 sur la période entière restent sous le seuil de 0,05. Les refus d’achat restent au nombre de 10, 1 et 11. Sur la période suivante, aucun mois ne commence par une demi-séance et les valeurs concordent au centime.
 
-Le rééquilibrage du 2017-07-03 n'envoie aucun ordre : le livre est déjà investi en SPY. Celui du 2023-07-03 achète du SPY. Avant le correctif, le livre restait en liquidités depuis l'achat refusé du 2023-06-01 (#20388) et ne rachetait du SPY que le 2023-08-01 : le défaut de demi-séance prolongeait d'un mois une période en liquidités ouverte par le défaut de pouvoir d'achat. Les ordres ne diffèrent qu'à partir de ce lundi. Le nombre d'achats refusés ne change pas (10, 1 et 11). L'écart de Sharpe (+0,015 sur la fenêtre codée, +0,012 sur celle du tableau historique) reste sous le seuil de 0,05 fixé d'avance : les chiffres de la section précédente ne sont pas réécrits. Ce n'est pas un verdict de stratégie : il s'agit de la correction d'un défaut, mesurée sur des fenêtres déjà vues.
+</details>
 
-### Achats refusés (#20388)
+<details>
+<summary>3. Soumettre les ventes avant l’achat et laisser une marge de 2 %</summary>
 
-Le compte de backtest est un compte sur marge, à levier 2. En résolution journalière, chaque ordre devient un `MarketOnOpen`, et un achat est contrôlé deux fois : à l'envoi, puis à l'ouverture suivante, dans l'ordre d'envoi. `set_holdings(cible, 1.0)` partait avant les `liquidate` : à l'ouverture, l'achat était contrôlé contre l'ancienne ligne, pas encore vendue, et refusé (« Insufficient buying power »). Le livre restait en liquidités jusqu'au rééquilibrage suivant, alors que `in_spy` le croyait investi.
-
-Correctif dans `main.py` : une fonction `_rotate_to` remplace les trois rotations. Elle calcule la quantité de la cible avant toute vente, comme le faisait `set_holdings`, envoie les ventes, puis l'achat, à 98 % du portefeuille au lieu de 100 %. Un compteur écrit chaque ordre refusé au journal (`REFUSED`), et la ligne de fin porte `done refused=N`.
-
-Mesure fixée avant les backtests ([#20388, c.6145097278](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6145097278)), avec les règles de décision de #20264. La variante avant reprend les backtests « après » de la section précédente. Le premier bras (ventes d'abord, cible 1,0) laissait 4 achats refusés sur chacune des deux longues fenêtres. Ce sont quatre sorties de GLD, refusées dès l'envoi alors que la ligne GLD était encore détenue : la marge libre manquait de moins de 1 % de la marge demandée. Le second bras, prévu par le protocole (cible 0,98), n'en laisse aucun. C'est lui qui est retenu.
+Sur le compte à levier 2 de la [comparaison des ordres](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6145097278), un ordre à l’ouverture (`MarketOnOpen`) est contrôlé à l’envoi puis à l’exécution. Vendre d’abord tout en visant 100 % laissait quatre achats refusés lors de sorties de GLD sur chacune des fenêtres longues. À l’envoi, il manquait moins de 1 % de la marge demandée. La cible de 98 % supprime les refus observés.
 
 | Fenêtre | Variante | Achats refusés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -115,18 +131,12 @@ Mesure fixée avant les backtests ([#20388, c.6145097278](https://github.com/jsb
 | | ventes d'abord, 1,0 | 4 | 0,186 | 5,83 % | 40,0 % | 117 | `7467a7cf8f77510757fe72be1c35d815` |
 | | ventes d'abord, 0,98 | 0 | 0,240 | 6,85 % | 31,7 % | 128 | `98cf0d0fb42825ff9885c93f56647ed8` |
 
-Le calendrier de rééquilibrage ne change pas (120, 19 et 139 mois), et tous les ordres restent des `MarketOnOpen`. Les ordres en plus du bras 0,98 sont surtout de petits ajustements de la ligne détenue, de 10 parts au plus : sur la fenêtre codée, 19 ordres remplis de cette taille, contre 10 dans la variante avant.
+Les trois calendriers conservent 120, 19 et 139 rendez-vous. Sur la fenêtre codée, 19 ordres exécutés portent sur dix parts au plus, contre dix auparavant. Le gain de 0,067 de Sharpe dépasse le seuil de 0,05. Sur la période suivante, le verdict `NO DEGRADATION` correspond à +0,136 de Sharpe, +3,79 points de croissance et 0,4 point de baisse maximale en moins. Ce contrôle porte sur l’exécution des ordres. La stratégie reste archivée.
 
-Sur la fenêtre codée, l'écart de Sharpe (+0,067) dépasse le seuil de 0,05 : les chiffres du code actuel, en tête de cette partie, sont réécrits. Hors échantillon, le verdict fixé d'avance est **`NO DEGRADATION`** : Sharpe +0,136, CAGR +3,79 pt, pire baisse −0,4 pt. Ce n'est pas un verdict de stratégie, qui reste archivée : ces chiffres mesurent le code corrigé sur des fenêtres déjà vues.
-
-## Fichiers
-
-- `main.py` - Stratégie (v3.2, confirmée comme la meilleure)
-- `research.ipynb` - Optimisation multi-lookback et tests d'univers étendu
-- `quantbook.ipynb` - Reprise de l'analyse de `research.ipynb` sur les données natives QuantConnect (lookback simple ou composite, actif risk-off, quatrième actif, filtre VIX)
+</details>
 
 ## Références
 
-- Antonacci (2014), « Dual Momentum Investing »
-- Faber (2007), « A Quantitative Approach to Tactical Asset Allocation »
-- ARCHIVE.md - Historique complet des itérations et analyse du plafond
+- *Dual Momentum Investing* (2014), pour l’articulation des signaux absolu et relatif.
+- *A Quantitative Approach to Tactical Asset Allocation* (2007), pour la place du filtre de tendance.
+- [Historique des essais](ARCHIVE.md), pour relire les variantes dans leur contexte.
