@@ -22,6 +22,7 @@ from generate_parcours import (
     check_coverage,
     filter_for_parcours,
     generate_parcours_page,
+    sub_series_key,
 )
 
 
@@ -108,6 +109,101 @@ class TestFilterForParcours:
     def test_empty_entries(self):
         result = filter_for_parcours([], "ia-classique")
         assert result == []
+
+    def test_moved_rl_sub_series_follows_recherche_not_trading(self):
+        # #17417 geste A : RL/ vit desormais sous ML/ApprentissageParRenforcement/,
+        # sa serie racine devient "ML" (celle du parcours trading).
+        entries = [
+            {"path": "ML/ApprentissageParRenforcement/"
+                     "RL-06-DQN-Policy-Gradient-Python.ipynb",
+             "title": "DQN", "serie": "ML",
+             "sous_serie": "ApprentissageParRenforcement", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "ML/ApprentissageParRenforcement/PostTraining/"
+                     "RLPT-00-Reward-Model-Python.ipynb",
+             "title": "Reward Model", "serie": "ML",
+             "sous_serie": "ApprentissageParRenforcement", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        paths = {e["path"] for e in entries}
+        assert {e["path"] for e in filter_for_parcours(entries, "recherche")} == paths
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_trading_keeps_the_other_ml_sub_series(self):
+        entries = [
+            {"path": "ML/ML.Net/ML-01-Introduction-Python.ipynb", "title": "ML.Net",
+             "serie": "ML", "sous_serie": "ML.Net", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "ML/ML-1.ipynb", "title": "ML racine", "serie": "ML",
+             "maturity": "PRODUCTION", "status": "READY",
+             "executable_locally": True},
+        ]
+        assert {e["path"] for e in filter_for_parcours(entries, "trading")} == {
+            e["path"] for e in entries}
+
+    def test_moved_symbolic_learning_follows_ia_symbolique_not_trading(self):
+        # #17417 geste B : SymbolicAI/SymbolicLearning vit sous
+        # ML/ApprentissageSymbolique/, donc de serie racine "ML".
+        entries = [
+            {"path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+             "title": "SL-01", "serie": "ML",
+             "sous_serie": "ApprentissageSymbolique", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "ia-symbolique")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_stale_rl_entry_stays_in_recherche_before_catalog_regen(self):
+        # Catalogue en retard : l'entree porte encore "RL/", serie "RL"
+        # (chemin fictif : un chemin deplace serait un consommateur orphelin).
+        entries = [
+            {"path": "RL/RL-1.ipynb", "title": "DQN",
+             "serie": "RL", "maturity": "BETA", "status": "READY",
+             "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_sub_series_key_is_read_from_the_path_not_the_serie_field(self):
+        # resolve_moved_entries repointe le path sans retoucher serie/sous_serie ;
+        # le chemin imbrique de la sous-serie garde la meme cle.
+        entries = [
+            {"path": "ML/ApprentissageParRenforcement/gateway/"
+                     "mdp-policy-iteration-service.ipynb",
+             "title": "gateway", "serie": "RL", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_excluded_sub_series_wins_over_series_match(self):
+        entries = [
+            {"path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+             "title": "SL-01", "serie": "ML", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert filter_for_parcours(entries, "trading") == []
+
+
+class TestSubSeriesKey:
+    def test_series_root_notebook(self):
+        assert sub_series_key("RL/RL-1.ipynb") == "RL"
+
+    def test_sub_series_notebook(self):
+        assert sub_series_key(
+            "ML/ApprentissageParRenforcement/RL-1.ipynb"
+        ) == "ML/ApprentissageParRenforcement"
+
+    def test_nested_sub_series_keeps_first_level_key(self):
+        assert sub_series_key(
+            "ML/ApprentissageParRenforcement/PostTraining/RLPT-1.ipynb"
+        ) == "ML/ApprentissageParRenforcement"
+
+    def test_empty_path(self):
+        assert sub_series_key("") == ""
 
 
 # ---------------------------------------------------------------------------
@@ -234,6 +330,15 @@ class TestParcoursConstants:
         assert "Search" in all_series
         assert "GenAI" in all_series
         assert "QuantConnect" in all_series
+
+    def test_sub_series_keys_are_series_slash_sub_series(self):
+        for pid, config in PARCOURS.items():
+            keys = [*config.get("sub_series", []),
+                    *config.get("excluded_sub_series", [])]
+            for key in keys:
+                parts = key.split("/")
+                assert len(parts) == 2 and all(parts), (
+                    f"{pid}: cle de sous-serie mal formee: {key!r}")
 
 
 # ---------------------------------------------------------------------------

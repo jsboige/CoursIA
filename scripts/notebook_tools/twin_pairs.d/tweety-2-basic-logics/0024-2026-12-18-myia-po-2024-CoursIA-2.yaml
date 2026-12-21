@@ -1,0 +1,16 @@
+date: '2026-12-18'
+by: myia-po-2024:CoursIA-2
+python_sha: 487568c6cc5a8b2e555e0235e9fa6823e8460409
+csharp_sha: 83ae06aad60f2a58f5190b54b46f476283e7b289
+content_python_sha: fe76e0d491b70d064ca487146ab79b882e936d35d1c762c7867c845cce3467e0
+content_csharp_sha: 8e155e658f51c2747e533134b9366729b0f4db89c2640b2c9bd6c842ef227e19
+reason: 'Suite de la revue c0372 #32549 : la revue identifie le commit ddaafa9 (suppression
+  des affirmations contradictoires et des causes heuristiques) comme ayant retire
+  les 8 sauts de ligne finaux de la cellule 23 (markdown) -- le titre colle a la table,
+  rendu casse. Ce commit les retablit. Mesure firsthand sur le head livre : cote Python
+  blob 01c86a53 -> 487568c6, diff 10+/10- confine a la cellule markdown 23 (id pj537rrj8y),
+  0 cellule de code, 0 sortie, 0 execution_count touche ; cote C# inchange (blob 83ae06aa
+  == attestation precedente == origin/main, diff vide). Variation asymetrique : seul
+  le cote Python bouge (markdown seul), le jumeau C# ne porte aucune section benchmark
+  -- axe de parite inchange. Re-execution non due (C.2/C.3 : markdown seul).'
+audit_kind: manual

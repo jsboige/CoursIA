@@ -2733,3 +2733,46 @@ def test_lot11_pilot_grids_oracle_and_coverage() -> None:
     hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
     assert sum(row.solved_by_inference for row in hard) >= 9, (
         "couverture difficile : >= 9/10 (garde du lot 6 preservee)")
+
+
+def _bug_witness_state() -> InferenceSolver:
+    """Grille generee sous unicite : etat avant le 39e pas historique."""
+    puzzle = "058060200000021000030070500941000000000002000500010609600300000010000807400000030"
+    solver = InferenceSolver(puzzle)
+    assert len(solver.solve(max_steps=38).steps) == 38
+    return solver
+
+
+def test_bug_plus_one_generated_unique_witness() -> None:
+    solver = _bug_witness_state()
+    step = solver._bug_plus_one()
+    assert step is not None
+    assert step.placements == [(6, 8, 2)]
+    trace = InferenceSolver(solver.puzzle).solve(max_steps=38)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_bug_plus_one_rejects_two_triples_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col].add(next(v for v in range(1, 10)
+                                   if v not in solver.cands[row][col]))
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_bug_plus_one_rejects_wrong_unit_counts_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col] = {8, 9} if solver.cands[row][col] != {8, 9} else {1, 2}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before

@@ -23,7 +23,7 @@ S'applique à **tous les workers du cluster CoursIA** (po-2023/2024/2025/2026) e
    python scripts/coordination/tapis_rapide.py --lane <machine:workspace>
    ```
 
-   **Tapis rapide** (#22983) : **une fois par session**, liste de grains de familles distinctes servie en entier avant tout nouveau tirage ; le tapis lourd est un **diagnostic** (#26926). **Urnes = filtre** : *grain* (livrer) · *umbrella* (**piocher un sous-grain ouvert ou en créer un seul par visite, jamais claimer l'EPIC entier**) · *delivered* (**réservée au coordinateur et à l'adjoint** #15069 → `[INFO] candidate-delivered` avec preuve, puis rendre la main).
+   **Tapis rapide** (#22983) : liste de grains de familles distinctes servie en entier, puis re-tirée aussitôt, plus large (`--grains 30`), quand chaque candidat est servi ou écarté pour une barrière réelle ; le tapis lourd est un **diagnostic** (#26926). **Urnes = filtre** : *grain* (livrer) · *umbrella* (**piocher un sous-grain ouvert ou en créer un seul par visite, jamais claimer l'EPIC entier**) · *delivered* (**réservée au coordinateur et à l'adjoint** #15069 → `[INFO] candidate-delivered` avec preuve, puis rendre la main).
    **Le tapis ordonne, l'agent ne re-trie pas** : prendre les candidats dans l'ordre, `[CLAIMED]` après `check_lane_claim.py` (avant d'**éditer**) ; un candidat sauté l'est pour une **barrière réelle** (GPU-only, vision-only, second LIGHT du même genre d'affilée — G-VAR-3), dite dans le rapport de cycle. **Aucun résultat vide filtré ne justifie un `[ASK coordinator]` ni un statut idle.**
    **Urne `umbrella` : confronter le body au réel AVANT de juger l'actionnabilité (HARD, #11900)** — geste et trois organes : [verify-before-claiming.md](../../rules/verify-before-claiming.md) règle 5.
 

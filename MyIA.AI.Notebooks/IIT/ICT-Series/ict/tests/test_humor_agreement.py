@@ -9,6 +9,7 @@ de base du hasard (temoin negatif) et la lecture/ecriture JSONL.
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,7 @@ from ict.humor_agreement import (
     cohen_kappa,
     group_by_annotator,
     interpret_kappa,
+    ordinal_cohen_kappa,
     pairwise_agreement,
     read_annotations_jsonl,
     token_cost,
@@ -106,6 +108,61 @@ class TestCohenKappa(unittest.TestCase):
         self.assertEqual(summary["categories"], ["pun", "sociale", "topical"])
         self.assertAlmostEqual(summary["observed_agreement"], 5 / 6, places=12)
         self.assertGreater(summary["kappa"], 0.0)
+
+
+class TestOrdinalKappa(unittest.TestCase):
+    def test_pilote_20301(self):
+        root = Path(__file__).resolve().parents[5]
+        path = root / "scripts/results/humor-20301-pilot-500.json"
+        pilot = json.loads(path.read_text(encoding="utf-8"))
+        matrix = pilot["intensite"]["pairwise"]["claudish vs qwen"]["confusion"]
+        cats = ["0", "1", "2", "3"]
+        a, b = [], []
+        for i in cats:
+            for j in cats:
+                count = matrix[i][j]
+                a.extend([i] * count)
+                b.extend([j] * count)
+        linear = ordinal_cohen_kappa(a, b, categories=cats)
+        quadratic = ordinal_cohen_kappa(a, b, categories=cats, weights="quadratic")
+        self.assertEqual(linear["n"], 495)
+        self.assertAlmostEqual(linear["kappa"], 0.6097139417008137, places=12)
+        self.assertAlmostEqual(quadratic["kappa"], 0.665989847715736, places=12)
+        self.assertAlmostEqual(cohen_kappa(a, b)["kappa"], 0.5244011529669019, places=12)
+
+    def test_ordre_et_niveaux_non_observes_comptent(self):
+        a, b = [0, 0, 2, 2], [0, 2, 2, 2]
+        distant = ordinal_cohen_kappa(a, b, categories=[0, 1, 2])
+        reordered = ordinal_cohen_kappa(a, b, categories=[0, 2, 1])
+        self.assertNotEqual(
+            distant["observed_disagreement"], reordered["observed_disagreement"]
+        )
+        self.assertEqual(distant["categories"], [0, 1, 2])
+
+    def test_marges_et_cas_degeneres(self):
+        for weight in ("linear", "quadratic"):
+            def kappa(a, b):
+                return ordinal_cohen_kappa(
+                    a, b, categories=[0, 1], weights=weight
+                )["kappa"]
+
+            self.assertEqual(kappa([0, 1], [0, 1]), 1)
+            self.assertAlmostEqual(kappa([0, 1], [1, 0]), -1)
+            self.assertIsNone(kappa([0, 0], [0, 0]))
+            self.assertAlmostEqual(kappa([0, 0], [0, 1]), 0)
+
+    def test_parametres_invalides(self):
+        for cats in ([0], [0, 0]):
+            with self.assertRaises(ValueError):
+                ordinal_cohen_kappa([0], [0], categories=cats)
+        with self.assertRaises(ValueError):
+            ordinal_cohen_kappa([0], [0], categories=[0, 1], weights="other")
+        with self.assertRaises(ValueError):
+            ordinal_cohen_kappa([0], [2], categories=[0, 1])
+        with self.assertRaises(ValueError):
+            ordinal_cohen_kappa([], [], categories=[0, 1])
+        with self.assertRaises(ValueError):
+            ordinal_cohen_kappa([0], [0, 1], categories=[0, 1])
 
 
 class TestInterpretation(unittest.TestCase):
