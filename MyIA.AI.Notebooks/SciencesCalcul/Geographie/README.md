@@ -4,6 +4,8 @@ pagetitle: "Géographie — la carte comme calcul contrôlé"
 
 [↑ Parcours de notebooks](../../README.md) · [↑ Sciences et calcul](../README.md)
 
+# Géographie — cartographier des données et mesurer l’accès aux services
+
 Que fait une carte au calcul ? Un système d'information géographique (SIG) ne « dessine » pas la Terre : il la **projette** — il choisit une manière de poser une surface courbe sur un plan, et chaque choix déforme quelque chose (des angles, des surfaces, des distances) pour en préserver un autre. Cette série apprend à **mesurer** ces déformations plutôt qu'à les subir : on projette les mêmes coordonnées dans plusieurs systèmes, on compare ce que chaque projection dit de la superficie et de l'écart d'une ligne, et on contrôle le résultat par une voie indépendante. Là où [Physique](../Physique/README.md) contrôle un modèle du monde, la géographie contrôle un modèle d'une **carte** : la question n'est pas « le territoire est-il bien là ? » mais « le chiffre que la carte affiche est-il honnête à son échelle ? ».
 
 ## Comment lire ce README — Découverte
@@ -21,6 +23,16 @@ Chaque carnet suit le même contrat que les autres séries du hub :
 3. **Contrôle indépendant** — il compare le résultat à une voie qui ne partage pas son code : une mesure géodésique face à une mesure planaire, une superficie calculée sur la surface de la Terre face à une aire sur la projection.
 4. **Contre-témoin** — il construit une variante volontairement défaillante (mauvais code EPSG, projection ignorée) et montre qu'elle est réfutée.
 5. **Statut** — il sépare par écrit ce qui est **mesuré** dans le carnet, ce qui est **cité** d'une source (ODbL, documentation EPSG), et ce qui reste **ouvert** — au premier chef, les choix de projection que la carte n'impose pas.
+
+### Comment construit-on une carte de l’accès aux soins ?
+
+Pour savoir combien d’habitants vivent près d’une maternité, il faut rapprocher trois objets qui ne se présentent pas sous la même forme. Les établissements ont des coordonnées, les limites administratives délimitent des territoires, les habitants sont répartis entre des carreaux de population. Chaque carnet prépare une opération dont le suivant aura besoin.
+
+Dans [les systèmes de référence](SIG-01-Projections-Systemes-Reference-Python.ipynb), transformez un point de WGS 84 vers Lambert-93, puis revenez au point de départ. Un retour précis contrôle la transformation. Pour justifier une mesure d’aire, il faut aussi connaître les unités et la déformation de la projection. Une aire en degrés carrés peut être calculée sans erreur arithmétique et rester inutilisable pour le problème posé.
+
+[La jointure cartographique](SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb) relie la statistique à son territoire. Sortez les identifiants sans correspondance avant de colorier la carte. Pour une commune laissée blanche, le lecteur doit pouvoir distinguer un effectif nul d’une valeur que la jointure n’a pas retrouvée.
+
+Enfin, [l’accessibilité](SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb) demande comment rejoindre l’établissement. En Corse, au seuil de 30 km, les courbes calculées sur les carreaux habités donnent 76,98 % de la population à vol d’oiseau et 67,71 % par la route pour l’établissement retenu selon la durée d’accès. Les 9,27 points d’écart mesurent l’effet du choix de distance. En regroupant les données par commune pour le problème de localisation, on obtient deux autres valeurs de départ, 77,37 % et 67,79 %. Le seuil est le même, l’unité de calcul a changé.
 
 ## Parcours principal — cinq carnets
 
@@ -41,6 +53,10 @@ Le jumeau C# (NetTopologySuite, issue [#27240](https://github.com/jsboige/CoursI
 - **Le solveur de SIG-03.** Le p-médian et la couverture maximale sont des programmes linéaires en nombres entiers. [Search-09 — Programmation linéaire](../../Search/Part1-Foundations/Search-09-LinearProgramming.ipynb) en pose le cadre (simplexe, problème du transport, PLNE ; son jumeau C# passe par OR-Tools), et [Search-12 — Branch-and-bound et qualité de borne](../../Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb) compare trois méthodes exactes (programmation dynamique, branch-and-bound avec borne LP, MILP) sur le sac à dos 0-1 et mesure quand la borne LP cesse de discriminer : c'est ce mécanisme qui permet à un solveur exact de certifier l'optimum que SIG-03 oppose au glouton. Le parcours complet est dans [Search — Fondations](../../Search/Part1-Foundations/README.md).
 - **Le relief avant SIG-04.** La série [GenAI/3D](../../GenAI/3D/README.md) traite déjà des produits altimétriques : distinguer MNS et MNT et mesurer l'effet d'une interpolation (Gen3D-09), superposer raster, image et emprises dans un repère commun (Gen3D-10), qualifier un MNT réel en séparant le géoréférencement horizontal démontré de la précision altimétrique non certifiée (Gen3D-11).
 - **Le même contrat ailleurs.** [Physique](../Physique/README.md) applique le contrat des cinq points à des modèles du monde plutôt qu'à des modèles de carte ; [Échelles](../Physique/Echelles/README.md) y pratique la même discipline des unités que SIG-01 sur les degrés et les mètres.
+
+### Déplacer un établissement ou déplacer le seuil ?
+
+Refaites une carte en conservant les maternités et en faisant varier le seuil. Faites-en une autre en gardant le seuil et en modifiant les sites retenus. La première mesure la sensibilité d’un indicateur. La seconde compare des décisions de localisation. Pour préparer le passage à [l’optimisation sous contraintes](../../Search/Part2-CSP/README.md), identifiez la population qui changerait de catégorie dans chaque scénario et les trajets dont vous ne connaissez pas la distance.
 
 ## Sources et licences
 
