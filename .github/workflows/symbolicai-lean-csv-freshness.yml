@@ -1,0 +1,83 @@
+name: symbolicai-lean-csv-freshness
+
+# Detecteur de derive du CSV de synchro traduction SymbolicAI/Lean (#30822).
+#
+# `translations/symbolicai-lean/symbolicai-lean.csv` est un artefact derive :
+# `scripts/translation/extract_cells_to_csv.py` le regenere de facon
+# deterministe byte-identique depuis les carnets de la serie (cf
+# `translations/symbolicai-lean/README.md`). Tant que chaque PR de
+# reorganisation le regenere sur sa propre base, deux PR qui deplacent des
+# carnets produisent deux versions du meme fichier : la seconde a fusionner
+# est en conflit textuel avec `main` (mesure du 2026-12-21 :
+# `scan_derived_page_conflicts.py`, 143 PR ouvertes, 1 conflit sur ce fichier).
+#
+# **Ce que ce job fait, et ne fait pas.** Il *detecte* la derive et la
+# **nomme** sur les PR qui touchent l'artefact derive lui-meme (ou son
+# generateur, ou son organe de verification) : l'organe est appele en mode
+# `--check`, qui sort **toujours 0** — ce job ne peut pas rougir la PR. Il ne
+# regenere rien et n'ecrit rien.
+#
+# **Pourquoi les carnets ne declenchent pas ce job.** Sur `main` au
+# 2026-12-21, l'organe signale deja 567 anomalies hereditees (300 SRC_DRIFT,
+# 267 ORPHAN_ROW) : le CSV de `main` est perime par les reorganisations
+# passees, pas par la PR en cours. Declencher sur les carnets ferait porter
+# cette dette a chaque PR de la serie sans rien mesurer sur elle. La voie 2
+# de l'arbitrage c0274 (branches gardent la version de `main`, regeneration
+# par organe sur `main`) reste a poser : elle suppose un mode `--base`
+# d'attribution dans l'organe, comme `freshness_attribution.py` pour le
+# census Pyodide, et une jambe de regeneration dans `derived-pages-cron.yml`.
+# Ce job est la tranche 1 : il empeche qu'une PR qui touche le CSV ne le
+# fasse en silence.
+#
+# Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
+# `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6) et ne lit PAS
+# `fast_lane_registry.py`. Sans ce mot, la promesse « non-bloquant » de
+# l'en-tete resterait sans effet sur le gate.
+
+on:
+  pull_request:
+    paths:
+      # L'artefact derive et son outillage : c'est la PR qui les touche qui
+      # doit etre prevenuee.
+      - 'translations/symbolicai-lean/**'
+      - 'scripts/translation/extract_cells_to_csv.py'
+      - 'scripts/translation/check_translation_sync.py'
+      - 'scripts/tests/test_symbolicai_lean_csv_freshness_workflow.py'
+      - '.github/workflows/symbolicai-lean-csv-freshness.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: symbolicai-lean-csv-freshness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freshness:
+    # Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
+    # pr_gate.py classe par nom (`ADVISORY_MARKER`, regle 6). Sans ce mot, un
+    # echec d'infrastructure (runner, pip) compterait comme un check bloquant
+    # et la PR serait rouge pour une panne du runner.
+    name: "SymbolicAI/Lean CSV freshness (read-only, advisory)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # ref: la TETE de la branche PR (jamais le merge ref) -- le CSV
+          # compare est celui de la PR, pas celui d'un commit de fusion.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Derive du CSV SymbolicAI/Lean (detection, advisory)
+        # `--check` : mode CI non-bloquant de l'organe -- exit 0 meme si un
+        # drift est detecte ; le rapport va sur stderr. `--no-json` : le JSON
+        # occuperait la place entiere du resume de check-run ; le signal
+        # stderr reste integral.
+        run: |
+          python scripts/translation/check_translation_sync.py \
+              --check --no-json translations/symbolicai-lean/
