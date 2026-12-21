@@ -14,7 +14,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: 'Chemin\s*:\s*([A-Za-z]+(?: -> [A-Za-z]+)*)'
           transform: text
         rust:
@@ -27,7 +27,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
         rust:
@@ -40,7 +40,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
@@ -53,7 +53,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
         rust:
@@ -66,7 +66,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 27
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
         rust:
@@ -79,7 +79,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 27
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
@@ -92,7 +92,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 41
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
@@ -105,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 41
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
         rust:
@@ -118,7 +118,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 43
           pattern: 'BFS\s+Paris -> Lille -> Rennes\s+(\d+)'
           transform: int
         rust:
@@ -131,7 +131,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 43
           pattern: 'UCS\s+Paris -> Nantes -> Rennes\s+(\d+)'
           transform: int
         rust:
@@ -144,7 +144,7 @@
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 47
           pattern: '(\d+)\s+trajets \(sur'
           transform: int
         rust:
@@ -157,7 +157,7 @@
       reference: python
       sides:
         python:
-          cell: 49
+          cell: 53
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
@@ -170,7 +170,7 @@
       reference: python
       sides:
         python:
-          cell: 70
+          cell: 74
           pattern: 'BFS : (\d+) noeuds'
           transform: int
         rust:
@@ -183,7 +183,7 @@
       reference: python
       sides:
         python:
-          cell: 70
+          cell: 74
           pattern: 'DFS : (\d+) noeuds'
           transform: int
         rust:
@@ -196,7 +196,7 @@
       reference: python
       sides:
         python:
-          cell: 72
+          cell: 76
           pattern: 'noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
@@ -209,7 +209,7 @@
       reference: python
       sides:
         python:
-          cell: 76
+          cell: 80
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
