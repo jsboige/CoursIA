@@ -1,283 +1,171 @@
-# Grothendieck dans Lean — catégories, sites, faisceaux et séries formelles
+# Grothendieck dans Lean — comment recoller des données locales ?
 
-[↑ Série Lean](../README.md) · [Parcours de notebooks](../../../README.md)
+[↑ Série Lean](../README.md) · [Parcours de notebooks](../../../README.md) · [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb)
 
-Que peut-on lire directement dans un noyau de preuve ? Cette sous-série de la série
-[Lean](../README.md) prend l'appareil catégorique que Mathlib met à disposition et le
-parcourt par la source : catégories, foncteurs, transformations naturelles et adjonctions,
-puis cribles, topologies, faisceaux et schémas, enfin séries formelles et groupes formels.
-Les carnets natifs importent les modules de Mathlib et les lacs du dossier — ils ne les
-réimplémentent pas — et livrent leurs résultats sous forme de sorties committées :
-`#check`, `#print axioms`, `#eval`. Les carnets Python calculent ce qui se compte et lisent
-les sources Lean depuis le disque.
+Deux points isolés, une lampe sur chacun. Depuis le premier point, vous voyez une lampe éteinte. Depuis le second, une lampe allumée. Les observations sont compatibles, puisque les deux observateurs n’ont aucun point en commun. Pourtant, si votre seul moyen de décrire la scène entière consiste à dire « tout est allumé » ou « tout est éteint », vous ne pourrez jamais raconter ce qu’ils ont vu.
 
-Le parcours ne demande aucune connaissance préalable de géométrie algébrique. GROTH-02
-suppose une familiarité avec Lean 4 et Mathlib et les notions de base de la théorie des
-catégories (objet, morphisme, foncteur, transformation naturelle) ; GROTH-07 (Python),
-seulement l'algèbre linéaire sur le corps à deux éléments et la notion d'anneau commutatif.
-Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 dans WSL) et supposent
-leur lac déjà construit ; GROTH-02 et GROTH-03 (Python), sous noyau Python 3, lisent les sources du
-lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Le jumeau C# de
-GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes choses **depuis .NET** : lecture des
-sources par `File.ReadAllText`, compilation des extraits par `Process.Start` vers WSL, et
-recoupement du compte des `sorry` avec l'organe canonique du dépôt. Une entrée sans
-prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
+**Que faut-il changer pour que les observations locales déterminent une description globale unique ?** On peut enrichir le langage des descriptions, examiner les conditions dans lesquelles deux observations se recoupent, puis se demander ce qui tient lieu de recouvrement quand on ne dispose même plus de points. C’est une manière d’entrer dans la géométrie de Grothendieck. La série fait le trajet dans les deux sens, d’un exemple que l’on peut épuiser sur papier jusqu’à une déclaration de Mathlib, puis de ses hypothèses jusqu’au petit exemple qui les rend nécessaires.
 
 ## Comment lire ce README — Découverte
 
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de choisir sa profondeur de lecture.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez** : suivez le parcours principal. GROTH-01 lit les structures de
-  Mathlib et construit à la main une catégorie à deux objets, GROTH-02 donne le langage
-  grothendieckien, GROTH-03 fait manipuler ce langage sur les sources du lac, GROTH-04 en
-  fait lire les énoncés dans le noyau.
-- **Vous creusez un palier** : reprenez les exercices et les audits d'axiomes des carnets
-  natifs. Les approfondissements leur ajoutent les séries formelles, les groupes formels et
-  la dimension de Gelfand–Kirillov.
-- **Vous cherchez des prolongements** : « Pour aller plus loin » décrit les trois lacs du
-  dossier, ce que chacun formalise et ce qu'il ne formalise pas.
-
-À l'issue du parcours, vous pourrez lire un énoncé catégorique dans Mathlib, distinguer une
-construction vérifiée par le noyau d'une affirmation seulement commentée, et lire un
-certificat `#print axioms` pour dire de quels axiomes un énoncé dépend.
+- **Pour partir du dessin**, essayez [le problème des deux lampes](#le-problème-des-deux-lampes). Les tables du 09 et du 10 se lisent sans connaître Lean. Une première visite en images est aussi disponible en [Python](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) et en [C#](../Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb).
+- **Pour apprendre à lire une preuve formelle**, suivez le [parcours principal](#parcours-principal--master). Une première pratique de Lean et les notions d’objet, de flèche et de fonction suffisent pour commencer. On introduit les schémas à partir des constructions rencontrées.
+- **Pour expérimenter en algèbre**, rejoignez [les séries formelles](#des-coefficients-à-une-loi-de-groupe) ou [la croissance des espaces de polynômes](#deux-manières-de-compter). Le calcul de capacité demande de l’algèbre linéaire sur le corps à deux éléments.
+- **Pour prolonger une enquête**, suivez [les germes jusqu’au complexe de Godement](#des-germes-au-complexe-de-godement), puis remontez les imports. Vous pourrez comparer le chemin d’une preuve et celui qu’emprunte le lecteur.
 
 ## Parcours principal — Master
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Catégories en Mathlib](GROTH-01-Categories-Mathlib-Lean.ipynb) | Lire les signatures de `Category`, `Functor` et `NatTrans`, puis construire une catégorie à deux objets, un foncteur et une transformation naturelle, et vérifier leurs lois plutôt que les décréter ; lire une adjonction et les trois axiomes d'une topologie dans le lac | Master | [GROTH-05](GROTH-05-MvPowerSeries-Lean.ipynb) |
-| 02 | [Hommage à Grothendieck : le langage grothendieckien](GROTH-02-Tribut-Python.ipynb) | La méthode de la « mer qui monte » et ses limites ; catégories et foncteurs, cribles et topologies, faisceaux et site de Zariski ; distinguer ce que Mathlib donne déjà, ce qu'il ne donne qu'en partie et ce qui lui manque | Master | [GROTH-03](GROTH-03-Atelier-Python.ipynb) |
-| 03 | [Atelier pratique](GROTH-03-Atelier-Python.ipynb) · [jumeau C#](GROTH-03-Atelier-CSharp.ipynb) | Manipuler les modules du lac `grothendieck_lean` : `CategoryAndSites`, `SchemesTour`, `ZariskiSite` ; lire les trois axiomes d'une topologie en Lean et passer du concret à l'abstrait ; se calibrer sur des micro-preuves ; côté C#, piloter le compilateur Lean depuis .NET et recouper le compte des `sorry` avec l'organe canonique du dépôt | Master ; après 02 | [GROTH-04](GROTH-04-Companion-Lean.ipynb) |
-| 04 | [Le lac Grothendieck par ses énoncés](GROTH-04-Companion-Lean.ipynb) | Les modules du lac lus par leurs énoncés : catégories comma, monades, cribles et génération, faisceaux et faisceautisation, points et cohomologie, schémas et topologie de Zariski ; le certificat d'axiomes de chaque lemme lu dans le noyau | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
+| 01 | [Catégories en Mathlib](GROTH-01-Categories-Mathlib-Lean.ipynb) | Construire une catégorie à deux objets. Faire agir sa flèche sur des nombres et vérifier les lois d’un foncteur. | Master | [Lire les axiomes](#le-fil-du-parcours--master) |
+| 02 | [Hommage à Grothendieck](GROTH-02-Tribut-Python.ipynb) | Reconnaître la même idée de restriction dans les cribles, les faisceaux et la topologie de Zariski. | Master | [Le problème des deux lampes](#le-problème-des-deux-lampes) |
+| 03 | [Atelier sur les sources](GROTH-03-Atelier-Python.ipynb) · [C#](GROTH-03-Atelier-CSharp.ipynb) | Retrouver la déclaration qui justifie un passage du cours, l’interroger depuis un autre langage et interpréter la réponse du compilateur. | Master | [Conditions de rejeu](#installation--pratique-tous-niveaux) |
+| 04 | [Les énoncés dans Lean](GROTH-04-Companion-Lean.ipynb) | Passer du recollement à un égaliseur, puis des sections globales à la cohomologie de degré zéro. | Master | [Guide du projet Lean](grothendieck_lean/README.md) |
 
 ### Le fil du parcours — Master
 
-Le premier mouvement est le **vocabulaire**. GROTH-01 lit d'abord les signatures de
-`Category`, `Functor` et `NatTrans`, puis construit à la main une catégorie à deux objets,
-`catFleche`, un foncteur `P : Ob ⥤ Type` et une transformation naturelle `idNatP : P ⟶ P`.
-Le noyau répond à l'audit : `'catFleche' does not depend on any axioms`, `'P' depends on
-axioms: [propext, Quot.sound]`, `'idNatP' depends on axioms: [propext, Classical.choice,
-Quot.sound]`. Les trois lois sont vérifiées, pas décrétées — et le certificat dit
-précisément ce que chaque définition emprunte.
+Le 01 donne une signification très simple à une flèche. À sa source, placez les entiers naturels. À son but, les deux valeurs de vérité. À la flèche, associez la question « ce nombre est-il pair ? ». Le foncteur `P` répond `false` pour cinq et `true` pour huit. Pour mériter son nom de foncteur, il doit aussi respecter les identités et la composition. Cherchez les preuves de `map_id` et `map_comp` juste sous la définition.
 
-Le second mouvement est le **langage**. GROTH-02 raconte la méthode de Grothendieck —
-dissoudre un problème dans une structure assez générale pour que sa solution devienne
-canonique — et ses fragilités, puis parcourt ce langage dans Mathlib : catégories,
-foncteurs, cribles, topologies, faisceaux, site de Zariski. GROTH-03 en fait l'atelier : les
-modules `CategoryAndSites`, `SchemesTour` et `ZariskiSite` du lac `grothendieck_lean` sont
-lus, exécutés et corrigés à la main.
+Le carnet interroge ensuite Lean de trois façons. `#eval` calcule sur une entrée, `#check` donne le type d’une expression et `#print axioms` indique de quels axiomes dépend une déclaration. Dans la sortie du 01, la définition de la catégorie `catFleche` n’en demande aucun. Le foncteur `P` utilise `propext` et `Quot.sound`. La transformation naturelle identité `idNatP` fait aussi intervenir `Classical.choice`. Le changement de réponse invite à relire les constructions, y compris celles que l’on croyait immédiates.
 
-Le troisième mouvement est la **lecture dans le noyau**. GROTH-04 importe le lac et
-interroge ses modules par `#check` et `#print axioms`. Les faisceaux y reçoivent trois
-caractérisations — `Grothendieck.sheaf_iff_equalizer_sieve`,
-`sheaf_iff_equalizer_arrows` et `sheaf_pretopology_iff` — et le lemme qui relie le `H^0`
-d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
-`F.H 0 ≃+ ↑(F.obj.obj (Opposite.op T))`. Le carnet audite aussi trois énoncés du lac :
-`trivial_le_discrete`, `Adjunction.adj_toEquivalence` et
-`SheafCohomology.H0_equiv_global_sections` ne dépendent que de
-`[propext, Classical.choice, Quot.sound]`.
+La direction de la flèche prend tout son sens au 02. À une inclusion d’un petit ouvert dans un grand, on associe la **restriction** des données du grand ouvert vers le petit. Les flèches ont changé de sens. Cette manière d’attacher des données et des restrictions aux ouverts définit un *préfaisceau*. Aux étapes 03 et 04, gardez côte à côte [CategoryAndSites](grothendieck_lean/Grothendieck/CategoryAndSites.lean), [SchemesTour](grothendieck_lean/Grothendieck/SchemesTour.lean) et [ZariskiSite](grothendieck_lean/Grothendieck/ZariskiSite.lean). La notion abstraite de couverture y retrouve son origine géométrique.
 
-## Approfondissements — Master et Recherche
+## Approfondissements — Master et recherche
 
-| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
-|---|---|---|---|---|
-| 05 | [Séries formelles multivariées en Mathlib](GROTH-05-MvPowerSeries-Lean.ipynb) | Lire une série multivariée comme sa fonction-coefficients ; construire avec `C`, `X` et `monomial` ; le produit de Cauchy, l'idéal d'augmentation, la substitution, l'inversion par `invOfUnit` ; le lemme `subst_zero_eq_C_constantCoeff`, qui prépare l'axiome d'identité d'une loi de groupe formel | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
-| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) · [jumeau C#](GROTH-05b-GelfandKirillov-CSharp.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) · [jumeau C#](GROTH-07-Capacity-CSharp.ipynb) |
-| 06 | [Groupes formels multivariés](GROTH-06-FormalGroups-Lean.ipynb) | Lire `MvFormalGroup` comme un uplet de séries formelles ; morphismes et composition, changement d'anneau, loi additive `addMv`, itérés et hauteur | Master | [GROTH-07](GROTH-07-Capacity-Lean.ipynb) |
-| 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
-| 07b | [La capacité en relief : Python](GROTH-07b-Capacity-Relief-Python.ipynb) · [jumeau C#](GROTH-07b-Capacity-Relief-CSharp.ipynb) | Passer à deux variables et voir la capacité séparer des sous-espaces de même dimension ; réduire le calcul à l'ombre d'un ensemble de monômes ; vérifier la sous-modularité et le plateau ; lire la capacité comme un nombre de chemins disjoints (Menger) ; voir la pyramide graduée absorber tout un étage ; lire l'éventail des pentes que le théorème du trou interdit | Master ; algèbre linéaire sur F₂, flot maximal | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
-| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
-| 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
-| 10 | [Tiges, faisceaux constants, gratte-ciel : du tag Stacks à la déclaration du lac](GROTH-10-SheavesOnSpaces-Python.ipynb) | Lire les tags du chapitre 6 du Stacks Project et calculer sur un espace fini à trois points la condition de faisceau, les tiges et la séparation ; distinguer l'échec d'existence du préfaisceau constant de l'échec d'unicité du préfaisceau fantôme ; vérifier la dichotomie des tiges du gratte-ciel sur la clôture de son point d'attache ; appliquer la faisceautisation au préfaisceau constant ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-09](GROTH-09-Sites-Topologies-Python.ipynb) |
-| 11 | [Métamathématique empirique : le graphe de dépendances de nos propres lacs](GROTH-11-Metamathematique-Empirique-Python.ipynb) | Mesurer sur les trois lacs de la série le graphe de dépendances des modules — nœuds, arêtes d'import, profondeurs, composantes connexes, frontière Mathlib — puis lire la chaîne la plus longue, de la cohomologie des faisceaux au foncteur de Godement ; dire ce que la mesure ne dit pas : le graphe des modules est une sur-approximation des dépendances possibles entre modules, par accessibilité | Master ; Python seul, aucun paquet | [GROTH-10](GROTH-10-SheavesOnSpaces-Python.ipynb) |
+### Le problème des deux lampes
 
-**Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
-des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
-carnet rend
-`dim A_n = [3, 6, 10, 15, 21, 28, 36, 45, 55, 66]` ; pour `k[x_1..x_3]`,
-`dim A_n = [4, 10, 20, 35, 56, 84, 120, 165, 220, 286]`. L'algèbre libre sur deux générateurs
-croît en `2^(n+1)-1` : croissance exponentielle, donc dimension de Gelfand–Kirillov infinie.
-L'algèbre de Weyl `A_1` et le plan quantique `k_q` comptent `(n+1)(n+2)/2` monômes de poids
-au plus `n`, à croissance polynomiale de degré deux. Les pentes mesurées s'en approchent
-lentement : pour une cible de deux, la pente vaut `1.950` à `n = 10^6` ; pour une cible de
-trois, `2.870` — un tiers de la distance à la cible reste à combler.
+[09 — Sites et topologies](GROTH-09-Sites-Topologies-Python.ipynb) reprend l’espace discret formé par $a$ et $b$. Sur chaque singleton, on peut lire zéro ou un. Sur l’ouvert vide, il n’y a qu’une observation possible. Toute paire de lectures coïncide donc sur l’intersection. Dressez la table en réservant la dernière colonne pour une autre règle de description.
 
-Le théorème que le carnet énonce dit qu'une algèbre de type fini sur un corps, graduée par
-`N`, sans diviseurs de zéro et dont la composante de degré zéro est de dimension finie, a
-une dimension de Gelfand–Kirillov **soit au plus deux, soit au moins trois** : aucune
-valeur strictement comprise entre les deux n'est possible. GROTH-05b confronte ensuite
-chaque famille calculée aux hypothèses. L'algèbre de Weyl a la bonne dimension mais n'est
-pas graduée : le théorème ne s'y applique pas, elle n'est donc pas un contre-exemple. Le plan
-quantique, lui, est le seul témoin non commutatif du carnet qui réunit les hypothèses et
-atteint la valeur deux — le bord exact de la zone permise. Le carnet précise enfin ce qu'il
-calcule et ce qu'il ne calcule pas : il démontre des instances, pas le théorème, dont la
-démonstration est ailleurs.
+| En $a$ | En $b$ | Une valeur constante sur tout l’espace | Une fonction localement constante |
+|---|---|---|---|
+| 0 | 0 | 0 | $(0,0)$ |
+| 0 | 1 | Impossible | $(0,1)$ |
+| 1 | 0 | Impossible | $(1,0)$ |
+| 1 | 1 | 1 | $(1,1)$ |
 
-**Le mécanisme de la preuve, sur un cas fini.** GROTH-07 part du même théorème, le situe
-parmi les exclusions qui l'ont précédé — `]1, 2[` d'abord, puis `]2, 11/5[` — et modélise
-l'idée nouvelle de la preuve formelle, la **capacité**. Sur une pièce `A_N` d'un anneau
-gradué `A` sur le corps à deux éléments, on fixe la pièce finie `S = span(1, X)` par
-laquelle on fait croître les sous-espaces ; pour un sous-espace `U`, on mesure son défaut de
-croissance `dim(S·U) - dim(U)`, et la capacité de `U` est le plus petit de ces défauts parmi
-les sous-espaces `W` qui le contiennent. Le carnet rend « pièce A_N sur F_2[X] (N = 3) : dimension
-4, 67 sous-espaces », puis « capacité 0 : 1 sous-espaces », « capacité 1 : 66 sous-espaces »
-et « monotonie vérifiée sur toutes les paires de sous-espaces : True » : sur cette pièce, la
-capacité est calculable et monotone. Le carnet dit aussi ce que le modèle n'établit pas —
-que les éléments préservant la capacité forment un corps de division.
+Le préfaisceau constant du carnet perd les deux scènes mixtes. Le faisceau constant les admet toutes, chacune d’une seule manière. Sur cet espace discret, toute fonction est localement constante. Dans cet exemple, la construction $F^+$ suffit déjà à obtenir le faisceau recherché. Pour comprendre pourquoi la construction générale peut exiger deux passages, ouvrez [PlusConstruction](grothendieck_lean/Grothendieck/PlusConstruction.lean) et [Sheafification](grothendieck_lean/Grothendieck/Sheafification.lean).
 
-Son compagnon natif, dans le lac `gkdim_lean`, ne formalise pas le théorème du trou : il
-vérifie le cas de référence, la croissance exactement linéaire de l'anneau de polynômes à
-une variable — donc une dimension de Gelfand–Kirillov égale à `1` — par les deux bornes qui
-caractérisent un exposant : `growthAtMost hilbert_poly1 1` et `growthAtLeast hilbert_poly1
-1`, avec pour seuls axiomes `[propext, Quot.sound]`. `#eval GKdim.hilbert_poly1` rend `1`,
-`4` et `11` en `0`, `3` et `10`.
+Le 09 permet aussi de quitter le langage des points. Dessinez une flèche $u\colon a\to b$ et les deux identités. Un *crible* sur $b$ est une famille de flèches d’arrivée $b$ stable par précomposition. Si elle contient l’identité de $b$, elle doit donc contenir $u$. Sur les quatre sous-ensembles possibles, trois seulement survivent. Pour décider ensuite quels cribles couvrent, on exige notamment que la couverture se conserve par image inverse. Le carnet affiche la flèche qui fait échouer une proposition de couverture.
 
-**Des séries formelles aux groupes formels.** GROTH-05 referme, sur `MvPowerSeries`, le
-vocabulaire que consomme GROTH-06 : lecture par coefficients, produit de Cauchy,
-substitution, inversion. GROTH-06 le met en œuvre dans le lac `formal_groups_lean` :
-`addMv`, `Hom.id`, `Hom.comp`, `map`, `subst_X_add_X` et `nthSeries` portent tous le
-certificat `[propext, Classical.choice, Quot.sound]`.
+Revenez maintenant à [SheafCondition](grothendieck_lean/Grothendieck/SheafCondition.lean). Dans `sheaf_iff_equalizer_arrows`, les deux flèches parallèles du diagramme indiquent les deux manières de restreindre les observations à un recoupement. L’égaliseur retient les familles pour lesquelles les deux résultats coïncident. Dire que les sections globales s’identifient à cet égaliseur, c’est demander exactement un recollement pour chaque famille compatible.
 
-**Un énoncé faux, rejoué à petite échelle.** GROTH-08 prend un lemme du Stacks Project
-(tag `09CF`) : dans un anneau de polynômes, des valeurs prescrites sur les variables
-déterminent une unique biderivation à valeurs dans un bimodule quelconque. Le carnet pose le
-cas le plus simple où le bimodule n'est pas symétrique, `k` avec évaluation à gauche en un
-point et à droite en un autre. La formule de la preuve, exécutée telle quelle, donne `1` au
-mot `x y` et `0` au mot `y x`, qui sont le même monôme ; le système de Leibniz est
-`incompatible` dès le degré deux pour les valeurs `λ(x) = 0`, `λ(y) = 1`. La condition que la
-formalisation Lean ajoute — les deux lectures de Leibniz sur `X_s X_t = X_t X_s` coïncident —
-concorde avec le solveur sur le balayage fini du carnet. Pour les familles et degrés testés,
-les systèmes tronqués compatibles ont un noyau nul ; le résultat général est cité de la
-formalisation Lean, non démontré par ce calcul. Le carnet lit enfin le lemme suivant du
-Stacks Project, qui invoque deux applications nommées, sans établir ici la compatibilité
-nécessaire dans ce cas particulier.
+### Quand les observations ne séparent plus les sections
 
-**Du chapitre du Stacks Project à la déclaration qui l'implémente.** GROTH-09 prend le
-chapitre 7 (topologies de Grothendieck, des tags `00V2` à `00ZA`) et le lit sur trois faces :
-le tag cité dans l'archive `.tex`, l'énoncé verbatim, et la déclaration du lac
-`grothendieck_lean` qui le porte — `CategoryAndSites.lean` pour `top_covers`,
-`pullback_cover` et `transitivity`, `SheafCondition.lean` pour l'égaliseur,
-`Sheafification.lean` pour l'universalité du faisceau associé, `Subcanonical.lean` pour `00ZA`.
-Le pont n'est pas affirmé, il est résolu sur le disque à l'exécution : `10/10` ponts résolus,
-chaque ligne d'où vient la déclaration étant affichée. Côté calcul, un site fini à deux points
-montre la mécanique : sur `b`, les quatre sous-ensembles de flèches ne donnent que trois
-cribles — `{id_b}` n'en est pas un, `id_b ∘ u = u` y manque — et l'image inverse le long de
-`u` écarte cette candidate par un second chemin. Le préfaisceau constant rend `H⁰ = 4` faces
-que `F(U) = 2` sections ne recollent pas, là où le faisceau constant recolle ; sur `F⁺`,
-`|F(U)| = 2` devient `|F⁺(U)| = 4`, et la construction est vérifiée faisceau. Ce que le carnet
-ne fait pas est écrit dans le carnet : il ne démontre aucun théorème du texte et ne recompile
-pas le lac — le pont vaut vérification de correspondance, pas preuve.
+[10 — Tiges et faisceaux sur les espaces](GROTH-10-SheavesOnSpaces-Python.ipynb) ajoute un point $c$ dont le seul voisinage ouvert est l’espace entier. Un *germe* retient ce qui se passe au voisinage d’un point. La *tige* rassemble les germes en ce point. Le « préfaisceau fantôme » du carnet possède sur $\{a,b\}$ deux sections distinctes qui donnent les mêmes germes. Cette fois, le recollement existe et c’est l’unicité qui manque.
 
-**Des tiges aux faisceaux constants sur un espace fini.** GROTH-10 prend le chapitre 6
-(des tags `006A` à `0H7I`) et calcule sur l'espace fini `X = {a,b,c}` : le préfaisceau
-constant échoue à recoller sur `{a,b}`, le préfaisceau fantôme échoue à séparer deux sections
-qui ont les mêmes germes, le gratte-ciel en `a` vérifie la dichotomie `009B` sur la clôture
-`{a,c}`, et la faisceautisation du préfaisceau constant donne le faisceau constant section
-par section. Le pont lit les déclarations du lac `grothendieck_lean` sur le disque à
-l'exécution ; ce que le carnet ne démontre pas est écrit dans le carnet.
+Suivez [la séparation](grothendieck_lean/Grothendieck/StalkSeparated.lean), puis [le recollement des germes](grothendieck_lean/Grothendieck/StalkGluing.lean). Dans [StalkCharacterization](grothendieck_lean/Grothendieck/StalkCharacterization.lean), `isSheaf_iff_germSeparated_and_germGluing` réunit les deux propriétés. Il faut prendre garde aux familles de germes que l’on demande de recoller. Elles doivent pouvoir se représenter localement par des sections.
 
-**De la cascade au graphe.** GROTH-11 ne lit plus un texte : il mesure le lac. L'organe
-`scripts/lean/lemma_dependency_graph.py` donne le graphe des modules des trois lacs de la
-série — `grothendieck_lean` (le plus vaste, profondeur maximale 8),
-`formal_groups_lean` (profondeur 2) et `gkdim_lean` (profondeur 1) —
-et la frontière que chaque lac partage avec Mathlib. La chaîne la plus longue du premier lac
-descend de la cohomologie des faisceaux au foncteur de Godement, en neuf modules. Ce que la
-mesure ne dit pas est écrit dans le carnet : un module n'est pas un théorème, et le graphe
-des modules est une **sur-approximation** des dépendances possibles entre modules — par
-accessibilité, deux modules peuvent se trouver liés sans qu'aucune citation ne soit visible
-au niveau des fichiers. Ce n'est pas une borne sur le graphe nu des théorèmes.
+Le [faisceau gratte-ciel](grothendieck_lean/Grothendieck/Skyscraper.lean) du 10 concentre ses valeurs en $a$. Pourquoi trouve-t-on aussi deux germes en $c$ ? Tout voisinage de $c$ contient $a$. En revanche, $b$ possède un voisinage qui évite $a$, et sa tige ne garde qu’une valeur. On vient de retrouver la clôture de $\{a\}$ en interrogeant les tiges.
+
+### Des coefficients à une loi de groupe
+
+[05 — Séries formelles multivariées](GROTH-05-MvPowerSeries-Lean.ipynb) propose un autre moyen de comprendre un objet par ses données élémentaires. Une série formelle est déterminée par ses coefficients. Pour calculer celui d’un monôme dans un produit, on somme les contributions des décompositions de son exposant. C’est le produit de Cauchy. Aucune valeur numérique des variables n’est nécessaire.
+
+Dans $3+X_0X_1$, repérez le coefficient constant et celui du terme mixte. Substituez ensuite zéro aux variables. Le lemme `subst_zero_eq_C_constantCoeff` explique pourquoi il reste la constante. [06 — Groupes formels](GROTH-06-FormalGroups-Lean.ipynb) reprend la substitution pour écrire les lois de composition et l’identité. Commencez par [la loi additive](formal_groups_lean/FormalGroups/Additive.lean), puis cherchez dans [les morphismes](formal_groups_lean/FormalGroups/Hom.lean) les hypothèses qui rendent la composition licite. [Les itérés](formal_groups_lean/FormalGroups/Iterates.lean) conduisent à la question de la hauteur.
+
+### Deux manières de compter
+
+[05b — Croissance des algèbres](GROTH-05b-GelfandKirillov-Python.ipynb) · [C#](GROTH-05b-GelfandKirillov-CSharp.ipynb)
+
+Combien d’expressions distinctes peut-on former avec $x$ et $y$ en autorisant les produits de longueur au plus deux, unité comprise ? Dans l’algèbre libre, on obtient sept mots. Dans l’anneau de polynômes, $xy$ et $yx$ se confondent et il reste six monômes. Les deux comptes coïncidaient encore au degré un. [Growth.lean](formal_groups_lean/FormalGroups/Growth.lean) démontre qu’ils restent strictement ordonnés dès le degré deux.
+
+L’écart s’amplifie avec le degré $n$. Les nombres deviennent respectivement $2^{n+1}-1$ et $(n+1)(n+2)/2$. Le second a une croissance quadratique. Pourtant, si l’on estime l’exposant par le quotient des logarithmes de la dimension cumulée et de $n$, on lit encore 1,950 pour un million. La dimension de Gelfand–Kirillov porte sur le régime asymptotique. Cette lente convergence explique le danger d’interpréter une mesure finie comme une valeur interdite par un théorème.
+
+### De la dimension à la capacité
+
+[07 — La capacité](GROTH-07-Capacity-Python.ipynb) · [C#](GROTH-07-Capacity-CSharp.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb)
+
+Fixons un sous-espace $S$ contenant l’unité. On mesure ce que le produit par $S$ ajoute à un sous-espace $W$. Dans la pièce finie étudiée, on peut aussi chercher le plus petit défaut obtenu en agrandissant $U$ à l’intérieur de cette pièce.
+
+$$
+d_S(W)=\dim(SW)-\dim W,\qquad
+\operatorname{cap}_S(U)=\min_{W\supseteq U} d_S(W).
+$$
+
+En une variable sur le corps à deux éléments, avec $S$ engendré par $1$ et $x$, tous les sous-espaces non nuls de la pièce de degré au plus trois donnent la même capacité. [07b — La capacité en relief](GROTH-07b-Capacity-Relief-Python.ipynb) et son [jumeau C#](GROTH-07b-Capacity-Relief-CSharp.ipynb) ajoutent une seconde variable. Pour $S$ engendré par $1,x,y$, comparez les espaces engendrés par $1,x,y$ et par $1,x,x^2$ dans la pièce de degré au plus deux. Ils ont même dimension, mais leurs capacités valent respectivement trois et quatre. Les figures permettent de suivre le bord des ensembles de monômes, puis de lire une coupe minimale dans un réseau de chemins.
+
+Le 07b teste la sous-modularité du défaut et de la capacité sur 200 000 paires. Pour le **défaut**, le compagnon Lean du 07 mène à une preuve générale dans [Defect.lean](gkdim_lean/GKdim/Defect.lean). Dans une algèbre commutative sur un corps, pour les sous-espaces de dimension finie considérés et $1\in S$, elle donne
+
+$$
+d_S(U\cap V)+d_S(U+V)\leq d_S(U)+d_S(V).
+$$
+
+Lisez `defect_inter_add_defect_union_le` en cherchant les deux applications de la formule de Grassmann. Le produit par $S$ d’une intersection est inclus dans l’intersection des produits. C’est là que s’introduit l’inégalité.
+
+### Un produit, deux réponses
+
+[08 — Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb)
+
+L’égalité $xy=yx$ revient avec une conséquence plus sévère. Le 08 reprend la version du lemme [09CF](https://stacks.math.columbia.edu/tag/09CF) étudiée dans le carnet. On prescrit les valeurs zéro sur $x$ et un sur $y$ pour une application soumise à la règle de Leibniz. Dans le bimodule choisi, les actions à gauche et à droite évaluent les polynômes en des points différents. La formule proposée donne alors un pour le mot $xy$ et zéro pour le mot $yx$.
+
+Le système linéaire est compatible au degré un et devient incompatible au degré deux. Cette contradiction isole l’hypothèse à vérifier quand on prescrit les valeurs sur les générateurs. Pour juger une application ultérieure du lemme, il faut encore examiner si ses données particulières satisfont cette compatibilité.
 
 ## Installation — pratique, tous niveaux
 
-Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
-`lean4-wsl`. Les besoins dépendent du carnet :
+Les sorties enregistrées permettent de commencer par la lecture. Pour exécuter les calculs, ouvrez les carnets depuis ce répertoire dans une copie du dépôt qui conserve les sous-dossiers Lean.
 
-| Usage | Dépendances |
+| Expérience | Environnement et portée |
 |---|---|
-| GROTH-05b, GROTH-07 (Python), GROTH-08, GROTH-09 et GROTH-10 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 et GROTH-10 lisent en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signalent quand elle ne l'est pas |
-| GROTH-11 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. Le carnet appelle l'organe `scripts/lean/lemma_dependency_graph.py` sur les trois lacs de la série ; il lit les copies archivées des trois sources citées quand le gisement partagé est monté, et le signale quand il ne l'est pas |
-| GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
-| GROTH-07b (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; les trois figures sont dessinées en SVG par le carnet lui-même |
-| GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
-| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; WSL avec `lean` pour la compilation des extraits ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
-| GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
-| GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
-| GROTH-06 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`formal_groups_lean`](formal_groups_lean/README.md) construit |
-| GROTH-07 (Lean) | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`gkdim_lean`](gkdim_lean/README.md) construit |
+| 05b, 07, 08, 09, 10 et 11 en Python | Python 3 et sa bibliothèque standard. Le 07 lit une source du projet, les 09 et 10 retrouvent les déclarations sur disque et le 11 appelle [l’analyseur des imports](../../../../scripts/lean/lemma_dependency_graph.py). |
+| 07b en Python | NumPy et Matplotlib pour les calculs et les figures. |
+| Variantes C# | Noyau `.net-csharp` de .NET Interactive. Le 03 demande en plus l’environnement Lean sous WSL. |
+| 02 et 03 en Python | Python appelle Lean par sous-processus. Le 02 prévoit aussi une installation native. Le 03 utilise WSL et la distribution Ubuntu. |
+| 01, 04, 05, 06 et 07 en Lean | Noyau Lean, ici `lean4-wsl`. Construisez le projet correspondant avec Lake. Le 05 utilise directement Mathlib. |
 
-Commencer par [GROTH-01](GROTH-01-Categories-Mathlib-Lean.ipynb) : il ne demande que le lac
-`grothendieck_lean` construit, et ses sorties committées se lisent sans exécuter.
+Les archives locales du Stacks Project peuvent être indiquées par `STACKS_CH7_TEX` et `STACKS_CH6_TEX`. Le 11 cherche aussi les textes de Stephen Wolfram via `WOLFRAM_GISTEMENT`. Les carnets signalent les copies absentes et poursuivent les calculs disponibles.
+
+Choisissez [grothendieck_lean](grothendieck_lean/README.md) pour le début du parcours, [formal_groups_lean](formal_groups_lean/README.md) pour les groupes formels ou [gkdim_lean](gkdim_lean/README.md) pour le 07. Depuis le répertoire du projet choisi, avec Elan installé, récupérez les dépendances compilées de Mathlib puis lancez la construction. Le premier passage demande du réseau et de l’espace disque. Les projets indiquent Lean 4.33.0 dans leurs fichiers `lean-toolchain`.
+
+```bash
+lake exe cache get
+lake build
+```
+
+**Pour comparer les deux versions de l’atelier 03**, regardez le code de retour avant de lire les signatures. Les sorties Python montrent les réponses de Lean. Dans le carnet C# enregistré, Mathlib manque à l’environnement de compilation. Les extraits concernés renvoient le code 1 et les signatures présentées sont celles que l’on attendait. Les exercices laissés à compléter dans les carnets demandent eux aussi une vérification après modification.
 
 ## Pour aller plus loin — Recherche
 
-### Visiter Mathlib sans la réécrire
+### Des germes au complexe de Godement
 
-Le lac [`grothendieck_lean`](grothendieck_lean/README.md) accompagne GROTH-01, GROTH-02,
-GROTH-03 et GROTH-04. C'est une visite guidée : il nomme, dans Mathlib, les organes de la
-théorie des catégories, des sites et des faisceaux, et il énonce à leur contact des lemmes
-qui compilent. Il ne formalise ni EGA ni SGA — il montre où leur langage vit déjà.
+Une section de faisceau détermine un germe en chaque point. Que gagne-t-on à autoriser **toutes** les familles de germes, y compris celles qui ne proviennent d’aucune section ? Pour un préfaisceau de groupes abéliens, [Godement.lean](grothendieck_lean/Grothendieck/Godement.lean) forme le produit des tiges sur chaque ouvert. Prolonger une telle famille à un ouvert plus grand devient facile. On attribue zéro aux nouveaux points. C’est la flasquité du faisceau obtenu.
 
-### Un port assumé
+Suivez ensuite deux tentatives. Dans [GodementResolution](grothendieck_lean/Grothendieck/GodementResolution.lean), répéter simplement l’application qui prend les germes donne sur les faisceaux un composé injectif. Pour construire un complexe, il faudrait que deux flèches successives aient un composé nul. [GodementCanonicalDiff](grothendieck_lean/Grothendieck/GodementCanonicalDiff.lean) fait donc passer la flèche suivante par le conoyau de la précédente. Cette opération envoie précisément à zéro ce qui venait d’être produit.
 
-Le lac [`formal_groups_lean`](formal_groups_lean/README.md), consommé par GROTH-06, est un
-port de `Definitions/Def_MvFormalGroup_BasicV2.lean` depuis le dépôt
-`anthropics/fermats-last-theorem` (Apache-2.0, licence et provenance jointes au lac dans
-`LICENSE-Apache-2.0.txt` et `NOTICE.md`). GROTH-06 lit ce port par ses énoncés :
-`MvFormalGroup`, ses morphismes, le changement d'anneau et la loi additive.
-
-### Un premier jalon, et ce qu'il ne dit pas
-
-Le lac [`gkdim_lean`](gkdim_lean/README.md), consommé par GROTH-07 (Lean), tient le premier
-jalon formel de la dimension de Gelfand–Kirillov : les deux bornes de croissance et la
-croissance exactement linéaire de l'anneau de polynômes à une variable. Il ne formalise pas
-le théorème du trou, et la bibliothèque de Lean ne sait pas encore définir la dimension de
-Gelfand–Kirillov elle-même. GROTH-05b, section « Ce que ce carnet calcule, ce qu'il ne
-calcule pas », et GROTH-07, section « La frontière de ce que sait faire Lean », nomment
-cette limite.
+[GodementComplex](grothendieck_lean/Grothendieck/GodementComplex.lean) assemble les degrés et établit l’annulation de l’homologie en chaque tige en degré strictement positif. Prendre les sections sur un ouvert est une autre opération. Dans [SheafCohomology/Godement](grothendieck_lean/Grothendieck/SheafCohomology/Godement.lean), `godementZerothCohomologyIso` identifie la cohomologie de degré zéro sur un ouvert aux sections du faisceau sur cet ouvert. L’exactitude en chaque tige ne permet pas de déduire que toute cohomologie supérieure des sections disparaît. On retrouve ici, sous une forme plus riche, la question des deux lampes.
 
 ### Mesurer la structure de dépendance de nos propres lacs
 
-La métamathématique empirique — « la structure de dépendance des théorèmes » — se mesure
-sur un lac Lean comme sur les *Éléments* d'Euclide. GROTH-11 fait cette mesure sur les
-trois lacs de la série, avec l'organe `scripts/lean/lemma_dependency_graph.py` : nœuds,
-arêtes d'import internes, profondeurs, composantes connexes, frontière externe. La
-frontière est Mathlib, citée 370 fois par le lac `grothendieck_lean` ; la chaîne la plus
-longue descend de la cohomologie des faisceaux au foncteur de Godement. La limite est
-assumée et écrite dans le carnet : le graphe des modules est une sur-approximation des
-dépendances possibles entre modules (par accessibilité), et le raffinement par théorème
-n'est pas fait.
+[11 — Métamathématique empirique](GROTH-11-Metamathematique-Empirique-Python.ipynb) suit une longue chaîne d’imports depuis l’index du projet jusqu’au foncteur de Godement. Parcourez-la en remontant, de [GodementFunctor](grothendieck_lean/Grothendieck/GodementFunctor.lean) vers la cohomologie. L’ordre dans lequel un auteur doit disposer les définitions se distingue alors de celui dans lequel un lecteur motivé par un résultat voudra les ouvrir.
+
+Une arête du graphe désigne l’import d’un module. Pour savoir si un théorème précis dépend d’un autre, il reste à examiner sa preuve. Comparez par exemple les hypothèses de `shortExact_godementCanonicalObj` au résultat d’annulation dans les tiges, défini dans le même module. Le premier part d’une suite exacte courte et suppose que l’application vers les familles de germes est un monomorphisme pour son terme de droite.
+
+### Visiter Mathlib sans la réécrire
+
+Le [guide du projet Grothendieck](grothendieck_lean/README.md) ouvre d’autres itinéraires parmi les déclarations de Mathlib et les résultats développés ici. La [correspondance entre topologies](grothendieck_lean/Grothendieck/TopologyDictionary.lean) permet de retrouver les cribles couvrants à partir d’un opérateur de clôture. Sur un autre terrain, [Monodromie](grothendieck_lean/Grothendieck/Monodromie.lean) suit une racine carrée le long d’un tour de l’origine. En partant de $1$, on revient en $-1$. L’exemple donne à voir un obstacle à un choix global continu de la racine.
+
+### Un port assumé
+
+Le [projet des groupes formels](formal_groups_lean/README.md) adapte les énoncés et les preuves de `Def_MvFormalGroup_BasicV2.lean` du dépôt [anthropics/fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/Definitions/Def_MvFormalGroup_BasicV2.lean). Le découpage progressif et les commentaires bilingues accompagnent le portage. La [notice](formal_groups_lean/NOTICE.md) et la [licence Apache-2.0](formal_groups_lean/LICENSE-Apache-2.0.txt) en précisent la provenance. Le module de comptage `Growth.lean` est un ajout de CoursIA.
+
+### Un premier jalon, et ce qu’il ne dit pas
+
+Dans [Core.lean](gkdim_lean/GKdim/Core.lean), les polynômes en une variable de degré au plus $n$ ont dimension $n+1$. Deux bornes établissent la croissance linéaire de cette fonction. Le [projet gkdim_lean](gkdim_lean/README.md) et la preuve sur le défaut donnent ainsi des points d’appui pour comprendre le théorème du trou de Smoktunowicz. Sous les hypothèses du 05b, pour une algèbre graduée de type fini sur un corps, sans diviseurs de zéro et de composante de degré zéro de dimension finie, la dimension de Gelfand–Kirillov ne peut être strictement comprise entre deux et trois. La preuve de ce théorème dépasse les résultats formalisés ici.
 
 ### Deux repères de provenance Stacks
 
-Ces lignes relient deux tags présents dans le code Axiom à des déclarations déjà
-présentes dans le module GROTH sur les adjonctions. Elles documentent une
-provenance déclarative ; elles ne prétendent pas établir une égalité formelle
-entre les énoncés. La source Axiom est épinglée au commit
-`5ed82d14634e8d9576bb844c7bd4e3da66d450e7` (lecture du 2026-11-08), fichier
-[`StacksCore/CategoryTheory/AdjointFunctors.lean`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L16).
-Un extrait partiel, limité aux lignes utiles à ces deux repères, est conservé dans
-[`scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt`](../../../../scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt) ;
-il provient du dépôt sous licence Apache-2.0
-([texte de licence](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/LICENSE)).
+On peut retrouver un énoncé sous deux noms sans que les déclarations aient la même portée. La source Axiom est épinglée au commit `5ed82d14634e8d9576bb844c7bd4e3da66d450e7`. Comparez [l’extrait conservé](../../../../scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt) et la [source sous licence Apache-2.0](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/LICENSE).
 
-| Tag Stacks | Déclaration taguée chez Axiom | Déclaration GROTH existante | Portée du rapprochement |
+| Tag Stacks | Déclaration chez Axiom | Déclaration dans le projet | Ce que l’on compare |
 |---|---|---|---|
-| 0037 | [`Adjunction.mkOfHomEquiv`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L16) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) : `homEquiv_family` | Le commentaire Axiom décrit le constructeur à partir de l'isomorphisme Hom ; GROTH expose la famille des équivalences Hom portée par `Adjunction`. |
-| 0039 | [`Adjunction.leftAdjoint_preservesColimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L51) et [`Adjunction.rightAdjoint_preservesLimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L53) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) : `leftAdjoint_preserves_colimits` et `rightAdjoint_preserves_limits` | Axiom rattache ces déclarations au tag 0039 et précise les cas de préservation finie ; GROTH expose les formes générales de préservation. |
+| 0037 | [`Adjunction.mkOfHomEquiv`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L16) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) · `homEquiv_family` | Construire l’adjonction depuis les équivalences entre ensembles de morphismes, ou extraire cette famille d’une adjonction donnée. |
+| 0039 | [`Adjunction.leftAdjoint_preservesColimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L51) et [`Adjunction.rightAdjoint_preservesLimits`](https://github.com/AxiomMath/Stacks/blob/5ed82d14634e8d9576bb844c7bd4e3da66d450e7/StacksCore/CategoryTheory/AdjointFunctors.lean#L53) | [`Grothendieck/Adjunction.lean`](grothendieck_lean/Grothendieck/Adjunction.lean) · `leftAdjoint_preserves_colimits` et `rightAdjoint_preserves_limits` | Relier la conservation des colimites par un adjoint à gauche et des limites par un adjoint à droite aux cas finis cités par Axiom. |
 
-Le contrôle réutilise le parseur de déclarations Lean de
-`scripts/lean/lean_material_map.py` et vérifie les deux témoins depuis ce README,
-l'extrait amont et les fichiers réellement suivis dans le lake. Il ne lance aucun
-build d'AxiomMath/Stacks et ne change pas le périmètre du lake GROTH.
+Le [contrôle de provenance](../../../../scripts/lean/check_stacks_tag_provenance.py) vérifie la révision, les noms et les chemins. La comparaison mathématique des énoncés reste le travail du lecteur.
 
-## Ressources — tous niveaux
+## Ressources — Tous niveaux
 
-- [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) : visite
-  visuelle des abstractions grothendieckiennes, sans prérequis.
-- [Série Lean](../README.md) : le parcours complet de la série et la place de cette
-  sous-série dans son fil rouge.
-- Les README des lacs : [`grothendieck_lean`](grothendieck_lean/README.md),
-  [`formal_groups_lean`](formal_groups_lean/README.md) et [`gkdim_lean`](gkdim_lean/README.md)
-  décrivent chacun leur module et sa provenance.
-
-[Retour aux notebooks](../../../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
+- Mac Lane et Moerdijk, *Sheaves in Geometry and Logic*, pour reprendre la construction d’un site et la condition de faisceau.
+- [The Stacks Project](https://stacks.math.columbia.edu/), chapitres sur les faisceaux et les sites, et [documentation de Mathlib](https://leanprover-community.github.io/mathlib4_docs/) pour confronter le texte aux signatures.
+- [Série Lean](../README.md) · [Retour aux notebooks](../../../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md).
