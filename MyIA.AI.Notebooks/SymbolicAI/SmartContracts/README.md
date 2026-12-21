@@ -69,6 +69,14 @@ flowchart LR
 
 Si vous venez pour un objectif précis : la **sécurité** suit les fondations (00 à 02), les bases de Solidity (03 à 06) puis tests et vérification (12 à 14) ; la **cryptographie** se lit dans l'ordre 15, 16, 17 sans passer par Solidity, les primitives y étant introduites ; les **chaînes alternatives** (18 à 22) sont autonomes et leur ordre n'est pas critique. DeFi et gouvernance se lisent dans l'ordre 07, 08, 09.
 
+### Suivre un jeton pendant toute la durée du contrat
+
+Avant de déployer le moindre programme, écrivez un petit livre de comptes. Une colonne par détenteur, une ligne par opération, puis deux colonnes finales pour la somme des soldes et l’offre totale annoncée. Quelle égalité voulez-vous retrouver après chaque opération acceptée ?
+
+Dans [les standards de jetons](02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb), un transfert modifie deux soldes, la création augmente la quantité en circulation et la destruction la réduit. Une autorisation de dépense permet à un tiers de réaliser certaines opérations. Accorder l’autorisation n’a pourtant déplacé aucun jeton. Gardez donc les autorisations dans un tableau distinct. Avec [les erreurs et événements](01-Solidity-Foundation/SC-06-Errors-Events-Python.ipynb), vérifiez aussi ce que l’appelant voit lorsqu’une opération est refusée.
+
+[Le compagnon expérimental](02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) enregistre deux cents traces de cinquante opérations sans violation de l’égalité. [Le compagnon Lean](02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) change de question. Si l’état initial vérifie l’égalité et qu’une transition satisfait les conditions du modèle, l’état suivant la vérifie-t-il encore ? Dans [la preuve de l’invariant](erc20_lean/ERC20/Invariant.lean), retrouvez la contribution de chaque opération aux deux dernières colonnes. Pour appliquer ce raisonnement au programme déployé, il reste à établir la correspondance entre le modèle et les transitions effectivement réalisées.
+
 ## Parcours principal
 
 **Pratique.** Le tableau présente le fil principal ; les prérequis propres à chaque carnet restent indiqués dans son introduction. Un jumeau se lit seul : les versions C# de 03 et 04 utilisent Nethereum avec .NET Interactive, tandis que les versions Rust de 21 à 23 explorent les mêmes paliers dans un noyau Rust. Les durées associées aux entrées Python sont des estimations pédagogiques, non des mesures d'exécution.
@@ -281,6 +289,12 @@ SmartContracts/
 ```
 
 Les projets auxiliaires complètent ces dossiers : [foundry-lib](foundry-lib/) regroupe les dépendances Foundry, [erc20_lean](erc20_lean/README.md) formalise la conservation du jeton, [greffe4-vote](greffe4-vote/) accompagne le vote sur chaîne, et [mon-premier-projet](mon-premier-projet/) fournit un squelette de démarrage. Les [scripts](scripts/README.md), `setup_env.py`, `web3_tx.py` et `forge_helper.py` facilitent l'installation et les expériences.
+
+### Ce qu’une conservation des soldes ne vous dit pas
+
+Deux transactions peuvent respecter toutes les règles comptables et conduire à des résultats différents selon leur ordre. Les [exemples de marché](02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb) font apparaître les prix et les intérêts des participants à côté des invariants du contrat. Pour une même suite d’opérations, séparez la validité technique de chaque transition et la répartition des gains.
+
+En passant à [Move sur Sui](05-Alternative-Chains/SC-21-Move-Sui-Python.ipynb) puis à [Solana avec Anchor](05-Alternative-Chains/SC-22-Solana-Anchor-Python.ipynb), reprenez le livre de comptes de départ. Où l’état réside-t-il ? Qui peut le modifier ? Quelle condition est imposée par le langage et laquelle doit être vérifiée par le programme ? Les versions C# et Rust permettent de reconstruire les contrôles du modèle indépendamment de l’interface de déploiement.
 
 ## Installation
 
