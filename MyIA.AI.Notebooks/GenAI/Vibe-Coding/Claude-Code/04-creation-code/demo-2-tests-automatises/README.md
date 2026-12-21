@@ -1,345 +1,171 @@
-# Demo 2 - Tests Automatisés
+# Tests automatisés — Que manque-t-il à une suite verte ?
 
-## Objectif
+[← Génération de projet](../demo-1-generation-projet/README.md) · [Création de code](../README.md) · [Documentation →](../demo-3-documentation/README.md)
 
-Apprendre à générer des tests complets et efficaces pour du code existant ou nouvellement créé.
+Une adresse comporte deux arobas. Une autre se termine par un point. Laquelle a le plus de chances de révéler un défaut dans une fonction de validation ? Si vous consultez le rapport de couverture du projet d’exemple, il vous conduira tout droit vers la première. Gardez la seconde en réserve.
 
-## Durée estimée
+Pendant **45 minutes**, vous allez confier à Claude Code une partie du travail de conception des tests. Vous pourrez contrôler chaque proposition en regardant le chemin que prend le programme et la réponse que vous attendez de lui. Ces deux lectures vont bientôt diverger.
 
-**45 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Types de tests
+- **Pour une première expérience**, préparez [la copie de travail](#installation--une-copie-du-projet) et suivez le [parcours](#parcours-principal--découverte) jusqu’au premier échec.
+- **Pour tester un service**, partez de [la base temporaire](#approfondissements--isoler-les-effets) et comparez ce qu’une base réelle et un objet simulé permettent d’affirmer.
+- **Pour évaluer des tests générés**, inversez la démarche et [introduisez un défaut connu](#pour-aller-plus-loin--recherche).
 
-| Type | Description | Scope |
-|------|-------------|-------|
-| Unitaire | Teste une fonction/méthode isolée | Fonction |
-| Intégration | Teste plusieurs composants ensemble | Module |
-| End-to-End | Teste le système complet | Application |
+## Parcours principal — Découverte
 
-### Structure des tests avec pytest
+| Étape | Observation à produire | Ce qu'on y apprend |
+|---|---|---|
+| Lire le code · 5 min | Une règle et un exemple qui la met à l’épreuve | Distinguer une exigence d’un détail d’implémentation |
+| Écrire des tests unitaires · 15 min | Deux adresses refusées pour des raisons différentes | Choisir une assertion capable de révéler un défaut |
+| Installer une fixture · 10 min | Une bibliothèque vide au début de chaque test | Isoler les données malgré les écritures sur disque |
+| Simuler un envoi · 10 min | Une tentative dont le destinataire et le contenu sont connus | Tester aussi la panne d’une dépendance |
+| Lire le rapport · 5 min | Un résultat de test et un périmètre de mesure | Interpréter une couverture élevée |
 
-```python
-# test_module.py
+### Suivre la ligne qui manque
 
-import pytest
-from src.module import fonction
-
-class TestFonction:
-    """Tests pour la fonction."""
-
-    def test_cas_normal(self):
-        """Test du comportement normal."""
-        result = fonction(input_valide)
-        assert result == expected
-
-    def test_cas_limite(self):
-        """Test des cas limites."""
-        result = fonction(input_limite)
-        assert result == expected
-
-    def test_erreur(self):
-        """Test de la gestion d'erreur."""
-        with pytest.raises(ValueError):
-            fonction(input_invalide)
-```
-
-## Étapes
-
-### Étape 1 : Analyser le code à tester (5 min)
-
-Avant de générer des tests, analysez le code :
-
-```
-@src/services.py Analyse ce code et liste :
-1. Toutes les fonctions publiques à tester
-2. Les dépendances externes à mocker
-3. Les cas limites à couvrir
-4. Les branches conditionnelles
-```
-
-### Étape 2 : Générer des tests unitaires (15 min)
-
-#### Demande de génération
-
-```
-@src/services.py Génère des tests unitaires complets avec pytest.
-
-Pour chaque fonction, couvre :
-- Cas normal (happy path)
-- Cas limites (valeurs extrêmes, listes vides)
-- Cas d'erreur (exceptions attendues)
-- Différentes branches du code
-
-Structure :
-- Un fichier test par module source
-- Classes de test groupées par fonctionnalité
-- Nommage descriptif : test_<fonction>_<scenario>
-
-Inclus :
-- Fixtures pour les données de test
-- Commentaires explicatifs
-- Type hints
-```
-
-#### Exemple de résultat
-
-```python
-# tests/test_book_service.py
-
-import pytest
-from datetime import date
-from src.services import BookService
-from src.models import Book
-from src.exceptions import BookNotFound, InvalidRating
-
-
-@pytest.fixture
-def service(db_session):
-    """Service avec base de données de test."""
-    return BookService(db_session)
-
-
-@pytest.fixture
-def sample_book(service):
-    """Livre de test."""
-    return service.add_book(
-        title="1984",
-        author="George Orwell",
-        pages=328,
-        genre="Dystopia"
-    )
-
-
-class TestAddBook:
-    """Tests pour BookService.add_book"""
-
-    def test_add_book_success(self, service):
-        """Ajouter un livre avec des données valides."""
-        book = service.add_book(
-            title="Le Petit Prince",
-            author="Saint-Exupéry",
-            pages=96
-        )
-
-        assert book.id is not None
-        assert book.title == "Le Petit Prince"
-        assert book.is_read is False
-
-    def test_add_book_with_genre(self, service):
-        """Ajouter un livre avec genre optionnel."""
-        book = service.add_book(
-            title="Dune",
-            author="Frank Herbert",
-            pages=412,
-            genre="Science-Fiction"
-        )
-
-        assert book.genre == "Science-Fiction"
-
-    def test_add_book_empty_title_fails(self, service):
-        """Titre vide doit lever une erreur."""
-        with pytest.raises(ValueError, match="titre"):
-            service.add_book(title="", author="Test", pages=100)
-
-
-class TestMarkAsRead:
-    """Tests pour BookService.mark_as_read"""
-
-    def test_mark_as_read_success(self, service, sample_book):
-        """Marquer un livre comme lu."""
-        updated = service.mark_as_read(sample_book.id, rating=4)
-
-        assert updated.is_read is True
-        assert updated.rating == 4
-        assert updated.read_date == date.today()
-
-    def test_mark_as_read_invalid_rating(self, service, sample_book):
-        """Note invalide (hors 1-5) doit lever une erreur."""
-        with pytest.raises(InvalidRating):
-            service.mark_as_read(sample_book.id, rating=6)
-
-    def test_mark_as_read_book_not_found(self, service):
-        """Livre inexistant doit lever une erreur."""
-        with pytest.raises(BookNotFound):
-            service.mark_as_read(book_id=99999, rating=3)
-```
-
-### Étape 3 : Ajouter des fixtures (10 min)
-
-#### Fichier conftest.py
-
-```
-Génère un fichier conftest.py avec :
-
-Fixtures de base :
-- db_session : Session SQLAlchemy de test (rollback après chaque test)
-- client : TestClient pour API (si applicable)
-- sample_data : Données de test réutilisables
-
-Fixtures spécifiques :
-- Utilisateurs de test avec différents rôles
-- Données représentatives du domaine
-
-Configuration :
-- Markers personnalisés (slow, integration)
-- Hooks de setup/teardown
-```
-
-### Étape 4 : Tests avec mocking (10 min)
-
-#### Mocker des dépendances
-
-```
-@src/services/email.py Cette fonction envoie des emails.
-Génère des tests qui mockent l'envoi réel.
-
-Le mock doit :
-- Vérifier que send_email est appelé avec les bons arguments
-- Simuler les cas de succès et d'échec
-- Ne pas envoyer de vrais emails
-```
-
-#### Exemple avec mock
-
-```python
-from unittest.mock import Mock, patch
-
-class TestEmailService:
-
-    @patch('src.services.email.smtp_client')
-    def test_send_welcome_email(self, mock_smtp):
-        """Test d'envoi d'email de bienvenue."""
-        mock_smtp.send.return_value = True
-
-        service = EmailService()
-        result = service.send_welcome("user@test.com", "John")
-
-        assert result is True
-        mock_smtp.send.assert_called_once_with(
-            to="user@test.com",
-            subject="Bienvenue John !",
-            body=pytest.any(str)
-        )
-
-    @patch('src.services.email.smtp_client')
-    def test_send_email_failure(self, mock_smtp):
-        """Test de gestion d'erreur d'envoi."""
-        mock_smtp.send.side_effect = ConnectionError("SMTP down")
-
-        service = EmailService()
-
-        with pytest.raises(EmailSendError):
-            service.send_welcome("user@test.com", "John")
-```
-
-### Étape 5 : Vérifier la couverture (5 min)
+Depuis la copie du projet, lancez la commande suivante. Répétez-la **après chaque ajout**.
 
 ```bash
-# Installer pytest-cov
-pip install pytest-cov
-
-# Lancer les tests avec couverture
-pytest --cov=src --cov-report=html --cov-report=term
-
-# Ouvrir le rapport HTML
-open htmlcov/index.html
+python -m pytest -q tests/ --cov=src.utils --cov-report=term-missing --cov-report=html --cov-fail-under=80
 ```
 
-Si la couverture est insuffisante :
+Sur le [module fourni](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py), les 13 tests réussissent. La mesure porte sur 20 instructions de `src.utils`. Une seule n’a pas été exécutée, le `return False` qui suit le découpage de l’adresse lorsque le nombre de morceaux diffère de deux. Une chaîne sans arobas est rejetée plus tôt. Comment franchir ce premier filtre et obtenir trois morceaux ?
 
-```
-La couverture de @src/services.py est de 65%.
-Génère des tests supplémentaires pour atteindre 80%.
-Focus sur les lignes non couvertes.
-```
-
-## Exercice pratique
-
-### Mission
-
-Atteignez 80% de couverture sur un module existant.
-
-### Étapes
-
-1. **Mesurer la couverture actuelle**
-   ```bash
-   pytest --cov=src --cov-report=term-missing
-   ```
-
-2. **Identifier les lacunes**
-   ```
-   Quelles lignes ne sont pas couvertes dans @src/services.py ?
-   ```
-
-3. **Générer les tests manquants**
-   ```
-   Génère des tests pour couvrir les lignes [X, Y, Z] de @src/services.py
-   ```
-
-4. **Valider**
-   ```bash
-   pytest --cov=src --cov-fail-under=80
-   ```
-
-### Livrable
-
-- Suite de tests complète
-- Couverture > 80%
-- Rapport de couverture HTML
-
-## Bonnes pratiques
-
-### Nommage des tests
+Créez `tests/test_adresses.py` dans votre copie.
 
 ```python
-# Pattern : test_<fonction>_<scenario>_<resultat_attendu>
+from src.utils import validate_email
 
-def test_add_book_with_valid_data_returns_book():
-def test_add_book_with_empty_title_raises_error():
-def test_list_books_when_empty_returns_empty_list():
+
+def test_deux_arobases():
+    assert validate_email("a@b@c.d") is False
 ```
 
-### Organisation des tests
+Relancez la commande. Vous devriez lire 14 réussites et voir la couverture passer de 95 % à 100 %. Ouvrez `htmlcov/index.html` dans un navigateur. À quel endroit du rapport iriez-vous maintenant chercher une raison de poursuivre ?
 
-```
-tests/
-├── conftest.py           # Fixtures globales
-├── factories.py          # Factories de données
-├── unit/
-│   ├── test_models.py
-│   └── test_services.py
-├── integration/
-│   └── test_api.py
-└── e2e/
-    └── test_workflows.py
-```
+### Écrire une exigence que le code ignore
 
-### AAA Pattern
+Décidons pour cet exercice qu’une adresse dont le domaine se termine par un point doit être refusée. Ajoutez au même fichier cette seule fonction.
 
 ```python
-def test_example():
-    # Arrange - Préparer les données
-    input_data = {"key": "value"}
-
-    # Act - Exécuter l'action
-    result = function(input_data)
-
-    # Assert - Vérifier le résultat
-    assert result == expected
+def test_suffixe_absent():
+    assert validate_email("a@b.") is False
 ```
 
-## Points clés à retenir
+Cette fois, **un test échoue, quatorze réussissent et la couverture reste à 100 %**. Le domaine contient bien un point, ce qui suffit à la fonction actuelle. Elle n’examine jamais ce qui suit. Aucune ligne manquante ne pouvait vous indiquer où trouver une condition qui n’avait jamais été écrite.
 
-1. **Couverture ≠ Qualité** : 100% de couverture ne garantit pas des bons tests
+Demandez une proposition à Claude Code en précisant la règle que vous venez d’ajouter.
 
-2. **Testez les comportements** : Pas l'implémentation
+> Lis `src/utils.py` et les tests. Explique pourquoi les deux adresses suivent des chemins différents. Propose un cas voisin qui doit rester accepté et une correction limitée à la règle du point final. Conserve les assertions existantes et montre-moi le changement avant application.
 
-3. **Isolez les tests** : Chaque test doit être indépendant
+Vérifiez par exemple que `a@b.c` reste accepté. L’exercice porte sur un format simplifié. Une adresse qui le respecte peut encore désigner une boîte inexistante.
 
-4. **Nommez clairement** : Le nom doit décrire le scénario
+## Installation — Une copie du projet
 
----
+Utilisez une copie du [projet d’exemple de la découverte](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md). Placez-vous au niveau de `src/` et `tests/` dans cette copie, avec un environnement virtuel Python activé. Installez les outils de mesure.
 
-**Prochaine étape** : [Demo 3 - Documentation](../demo-3-documentation/)
+```bash
+python -m pip install pytest pytest-cov
+```
+
+Le sujet de la [tâche 4](../taches-demo.md) appelle son support `projet-a-tester`. Ce dossier manque dans l’atelier. Ici, `src.utils` désigne le module importé par [les tests disponibles](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py). Pour évaluer tout le paquet, élargissez la mesure à `--cov=src` et indiquez cette portée dans votre compte rendu.
+
+## Approfondissements — Isoler les effets
+
+### Une vraie base pour le service de lecture
+
+Revenez dans votre projet [BookTracker](../demo-1-generation-projet/README.md) si vous l’avez construit. Voici une fixture à placer dans `tests/conftest.py` si `Base` regroupe les modèles SQLAlchemy et si `BookService` reçoit une session. Adaptez les imports aux noms retenus.
+
+```python
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from booktracker.models import Base
+
+
+@pytest.fixture
+def db_session(tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'essai.sqlite'}")
+    try:
+        Base.metadata.create_all(engine)
+        with Session(engine) as session:
+            yield session
+    finally:
+        engine.dispose()
+```
+
+Chaque invocation du test reçoit son propre répertoire, y compris si le service valide ses écritures avec `commit()`. Dans `tests/test_services.py`, préparez un livre, tentez la lecture et vérifiez ce qu’il reste après le refus.
+
+```python
+import pytest
+
+from sqlalchemy.orm import Session
+
+from booktracker.models import Book
+from booktracker.services import BookService, InvalidRating
+
+
+def etat(livre):
+    return livre.is_read, livre.rating, livre.read_date, livre.notes, livre.updated_at
+
+
+@pytest.mark.parametrize("note", [0, 6])
+def test_refus_conserve_le_livre_a_lire(db_session, note):
+    service = BookService(db_session)
+    livre = service.add_book("Le Phare", "Collectif", 120)
+    identifiant = livre.id
+    avant = etat(livre)
+
+    with pytest.raises(InvalidRating):
+        service.mark_as_read(identifiant, note)
+
+    assert etat(livre) == avant
+    with Session(db_session.get_bind()) as autre_session:
+        copie = autre_session.get(Book, identifiant)
+        assert copie is not None
+        assert etat(copie) == avant
+```
+
+Ce test d’intégration compare d’abord les champs de l’objet en mémoire, puis relit la fiche enregistrée depuis une autre session. Un service qui aurait inscrit la date avant de vérifier la note pourrait laisser le livre parmi les titres à lire et échouer tout de même à ce test. Ajoutez les deux bornes acceptées, 1 et 5. Pour aller de bout en bout, faites aussi démarrer la commande installée, puis relisez le livre depuis un second processus dans le même dossier d’essai.
+
+### Une fausse messagerie pour vérifier un appel
+
+Voici un exercice autonome. Placez-le dans un fichier de test séparé. Le programme transmet un titre à une dépendance que vous lui fournissez.
+
+```python
+from unittest.mock import Mock
+
+import pytest
+
+
+def notifier(envoyer, titre):
+    envoyer("lecture@example.org", f"Livre terminé — {titre}")
+
+
+def test_notification():
+    envoyer = Mock()
+    notifier(envoyer, "Le Phare")
+    envoyer.assert_called_once_with("lecture@example.org", "Livre terminé — Le Phare")
+
+
+def test_panne_visible():
+    envoyer = Mock(side_effect=TimeoutError)
+    with pytest.raises(TimeoutError):
+        notifier(envoyer, "Le Phare")
+```
+
+Aucun message ne part. Le premier test établit les arguments de l’appel. Le second précise que l’appelant est informé d’un délai dépassé. Si vous choisissez une nouvelle tentative automatique, il faudra préciser combien d’envois sont permis.
+
+## Pour aller plus loin — Recherche
+
+Dans une copie, remplacez une borne inclusive par une borne stricte. Quel test le signale ? Rétablissez le code, puis comparez votre suite à celle que propose l’assistant. Pour les [tâches 4 et 5](../taches-demo.md), livrez les tests, le rapport HTML et une explication des cas encore fragiles. Le seuil `--cov-fail-under=80` accepte exactement 80 %. Visez plus de 80 % pour le livrable et exigez aussi que chaque test réussisse.
+
+## Ressources — Tous niveaux
+
+- [Vibe-04, agents](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) montre une autre expérience sur `normalize_data`. La relance indépendante des tests générés affiche 19 réussites et un code de retour nul.
+- [Tâches du module](../taches-demo.md) pour appliquer la même démarche aux routes de l’API de recettes une fois celle-ci construite.
+- [Documentation](../demo-3-documentation/README.md) pour rendre un exemple vérifiable directement depuis la docstring.
