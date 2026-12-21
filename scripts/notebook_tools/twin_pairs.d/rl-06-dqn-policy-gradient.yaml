@@ -1,7 +1,7 @@
 - name: "RL-06 DQN Policy Gradient"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes implementent a la main DQN (replay buffer + target network) et REINFORCE (politique softmax + gradient de politique) sur le MEME reseau 4-128-128-2 de 17410 parametres et le MEME plateau CartPole : l'ALGORITHME est l'objet pedagogique, aucun moteur de production (Stable-Baselines3, PyTorch-RLLib) n'est invoque du cote C#. Cote Python, torch.nn/torch.optim fournissent le reseau, l'autograd et Adam, et gymnasium fournit CartPole. Cote C#, le BCL seul (aucun NuGet, aucune directive #r) reconstruit a la main le reseau (forward + backward `Bwd`), l'optimiseur Adam, le replay buffer, le target network, le CartPole et les figures SVG inline. La reconstruction BCL n'est pas l'omission d'un outil meilleur : c'est la demonstration pedagogique (reconstituer l'autograd en BCL pur), verifiee contre les valeurs de reference seedees. parity_level semantic : meme contenu algorithmique et meme protocole, API idiomatiques differentes (PyTorch d'un cote, BCL de l'autre)."

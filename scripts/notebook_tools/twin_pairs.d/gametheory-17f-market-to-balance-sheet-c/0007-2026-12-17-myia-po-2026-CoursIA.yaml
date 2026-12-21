@@ -1,0 +1,17 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 8d5fe8f9bd1bad35d4e83fd6cba5b40b03e61883
+csharp_sha: b4a4a764c429c7b5bf067fd5f33629b94e429861
+content_python_sha: 5a65cb54baa711bc11c2851e0ef1ef927c965f191a011f40052992ee190e5d45
+content_csharp_sha: c54d5b10b47ee82d3396d93a172837c81ec0fb02d830612eed30d6bc0770412c
+rust_sha: 2d94db01749c25866b4b7612d0c8ac9b7876fbb9
+content_rust_sha: 82ec933644719b0c256e1c23ac888d65c884a6dd8a52036d266dcf1db3ddf3b3
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-17f-Market-to-Balance-Sheet-Rust.ipynb,
+  kernel evcxr, 27 cellules, 10 de code, execute de bout en bout (0 erreur). Le Python
+  est la référence : les valeurs déterministes sont comparées à égalité stricte. Les
+  tirages de la cellule 12 (fréquences de ruine, surplus final de B) utilisent des
+  générateurs distincts et sont comparés à tolérance déclarée ; les figures remplacées
+  et les messages d''exercice sont des écarts déclarés. Cote Python : seul le lien
+  `jumeau Rust` de la navigation est ajoute (markdown seul, 0 cellule de code, 0 sortie,
+  0 execution_count). Cote C# inchange.'
+audit_kind: measured

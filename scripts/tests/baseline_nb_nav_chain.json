@@ -22,8 +22,8 @@
     },
     {
       "kind": "independent_chain",
-      "notebook": "MyIA.AI.Notebooks/RL",
-      "series": "MyIA.AI.Notebooks/RL"
+      "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement"
     },
     {
       "kind": "independent_chain",
@@ -466,7 +466,7 @@
       "notebooks": 18
     },
     {
-      "series": "MyIA.AI.Notebooks/RL/PostTraining",
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining",
       "notebooks": 12
     },
     {
