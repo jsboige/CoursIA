@@ -40,7 +40,7 @@ Dans `OrleansAspireLab/`, le fichier `apphost.cs` déclare un AppHost Aspire qui
 
 ### 03 — OrleansPersistenceLab
 
-Dans `OrleansPersistenceLab/`, le carnet étudie un grain `PersistentSessionGrain` dont l'état est un `IPersistentState<SessionState>`, et un silo qui choisit son fournisseur au démarrage (Redis ou mémoire). Chaque scénario s’exécute dans un processus distinct (`write`, `read`, `conflict`, `ex1`–`ex3`), pour que la survie de l'état se mesure d'un processus à l'autre. Redis tourne dans un conteneur `redis:7-alpine` que le carnet démarre et arrête. L’adresse passe par la variable `ORLEANS_REDIS`. Les silos du laboratoire écoutent sur 11131/30031 et 11132/30032, pour ne pas entrer en collision avec les laboratoires 01 et 02.
+Orleans fournit l’interface `IPersistentState<T>` pour lire et écrire un état de type `T`. Dans `OrleansPersistenceLab/`, le grain `PersistentSessionGrain` reçoit un `IPersistentState<SessionState>`. Au démarrage, le silo choisit le fournisseur de stockage, Redis ou la mémoire du processus. Chaque scénario s’exécute dans un processus distinct (`write`, `read`, `conflict`, `ex1`–`ex3`), pour que la survie de l'état se mesure d'un processus à l'autre. Redis tourne dans un conteneur `redis:7-alpine` que le carnet démarre et arrête. L’adresse passe par la variable `ORLEANS_REDIS`. Les silos du laboratoire écoutent sur 11131/30031 et 11132/30032, pour ne pas entrer en collision avec les laboratoires 01 et 02.
 
 ### 04 — OrleansClusterLab
 
