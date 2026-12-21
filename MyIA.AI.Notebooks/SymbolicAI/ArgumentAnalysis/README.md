@@ -113,7 +113,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | Actes et dialogues du 04 ; le module `knowledge_base.py` | Approfondissement |
+| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) · [Rust](Argumentation-04b-Knowledge-Base-Rust.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | Actes et dialogues du 04 ; le module `knowledge_base.py` | Approfondissement |
 
 ### Autour de 05 — choisir et évaluer un solveur
 
@@ -127,15 +127,16 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 06b | ATMS et conflits : [Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) | Représenter une croyance par les environnements d'hypothèses qui la dérivent, observer une invalidation qui retranche sans recalcul, bloquer une justification par sous-ensemble, puis comparer les stratégies de résolution de conflits entre agents | Justifications et cascade de rétractation du 06 ; bibliothèque standard, ni modèle ni JVM ; le jumeau C# appelle les modules Python via Python.NET | Approfondissement |
+| 06b | ATMS et conflits : [Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) · [Rust](Argumentation-06b-ATMS-Conflits-Rust.ipynb) | Représenter une croyance par les environnements d'hypothèses qui la dérivent, observer une invalidation qui retranche sans recalcul, bloquer une justification par sous-ensemble, puis comparer les stratégies de résolution de conflits entre agents | Justifications et cascade de rétractation du 06 ; bibliothèque standard, ni modèle ni JVM ; le jumeau C# appelle les modules Python via Python.NET | Approfondissement |
 | 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Appliquer la contraction de noyau (ce que « cesser de croire » emporte) et la révision de Levi (contracter la négation, puis expandre) sur l'organe Tweety de la série ; examiner les écarts réels du portage — comportements convergents d'une part, limites du parseur propositionnel de l'autre (frontière syntaxique réellement acceptée, deux noms de méthode pour un seul chemin de code) | 05 pour Tweety, 06 pour le raisonnement non monotone ; runtime Tweety et JPype, ni clé ni modèle | Approfondissement |
 | 06d | [Complaisance auditée](Argumentation-06d-Complaisance-Auditee-Python.ipynb) | Encoder des cas de décision bornés dans un JTMS, qui donne la réponse attendue par construction, puis mesurer si un modèle servi change de réponse pour une bonne raison (fait nouveau, pression sans contenu, affirmation fausse) et s'il abandonne son raisonnement quand la pression s'installe | Étiquetage IN/OUT du 06 ; un modèle servi accessible en HTTP ; une exécution qui appelle le modèle de nombreuses fois | Recherche |
+| 06f | [Révision propagée](Argumentation-06f-Revision-Propagated-Python.ipynb) | Suivre une révision de croyances réelle du moteur Tweety jusque dans ses effets : rejouer les littéraux révisés dans un JTMS, distinguer une prémisse invalidée d'une prémisse inconnue, puis reconstruire un plan avec Fast Downward à partir des seules machines encore disponibles | 05 pour Tweety, 06 et 06c pour le JTMS et la révision AGM ; runtime Tweety et JPype, moteur `up-fast-downward` local, ni clé ni modèle | Approfondissement |
 
 ### Autour de 07 — communication et orchestration
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 07b | Canaux de communication : [Python](Argumentation-07b-Communication-Channels-Python.ipynb) · [C#](Argumentation-07b-Communication-Channels-CSharp.ipynb) | Construire un bus multi-agents : format de message, contrat de canal avec filtres fail-loud, routage par middleware sans route morte, canal local et corrélation requête-réponse, sans threads ni réseau | Notions d'agents du 07 ; le module `communication_channels.py` ; collections et classes C# pour le jumeau | Approfondissement |
+| 07b | Canaux de communication : [Python](Argumentation-07b-Communication-Channels-Python.ipynb) · [C#](Argumentation-07b-Communication-Channels-CSharp.ipynb) · [Rust](Argumentation-07b-Communication-Channels-Rust.ipynb) | Construire un bus multi-agents : format de message, contrat de canal avec filtres fail-loud, routage par middleware sans route morte, canal local et corrélation requête-réponse, sans threads ni réseau | Notions d'agents du 07 ; le module `communication_channels.py` ; collections et classes C# pour le jumeau | Approfondissement |
 | 07c | Modes d'orchestration : [Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | Comparer plusieurs architectures qui « font la même chose » par leur budget de temps : un classement sous-budget qui a l'air juste, la preuve que ses colonnes ne mesurent pas la même chose, le run calibré qui le renverse, et la règle qui dérive un budget d'une mesure. Trois registres d'arrêt s'y distinguent : ce que le mode déclare, ce que le harnais a réellement interrompu, et la réalité des phases exécutées — un mode peut se déclarer satisfait d'un travail partiel. Les observations sont embarquées, aucun fournisseur n'est exécuté | Orchestration du 07 ; bibliothèque standard ; LINQ pour le jumeau C# | Approfondissement |
 
 ### Autour de 08 — exécution et restitution
@@ -267,6 +268,7 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 | `06` | `05` pour la logique propositionnelle, `08` pour le pipeline | Bibliothèque standard Python |
 | `06b` | `06` : justifications, étiquettes et cascade de rétractation | Bibliothèque standard Python, ni LLM ni JVM |
 | `06c` | `05` pour Tweety, `06` pour le raisonnement non monotone | JVM Tweety et JPype, ni clé ni LLM |
+| `06f` | `05` pour Tweety, `06` et `06c` pour le JTMS et la révision AGM | JVM Tweety et JPype, moteur `up-fast-downward` local, ni clé ni LLM |
 | `09` | Aucun | Bibliothèque standard Python, aucun appel réseau ni clé d'API |
 | `10` | Aucun ; la navigation le présente après `08f` | Bibliothèque standard Python, aucun réseau, clé ou JVM |
 | `11` | Aucun ; la navigation le présente après `10` | `torch` (CPU) et MNIST local, ni réseau ni clé ni JVM |
