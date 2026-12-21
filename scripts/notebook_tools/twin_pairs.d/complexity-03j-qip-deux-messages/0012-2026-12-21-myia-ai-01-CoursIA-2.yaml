@@ -1,0 +1,18 @@
+date: '2026-12-21'
+by: myia-ai-01:CoursIA-2
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: 5db15f188e9275ff7d2ab0438aca5bc6ee60c2ed
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: e29f8df920217f4ad96aeffd58257e5fb8ecdf39a52bac69efc07918a24004c1
+reason: 'Figure 3g : les marges de lisibilite sont desormais mesurees par la cellule
+  elle-meme (#32318). Re-execution complete du jumeau C# (noyau .net-csharp, 23 cellules
+  de code, 0 erreur) apres la correction des deux recouvrements de libelles mesures
+  hors flotte le 20/12 21:35Z : ligne de base du titre d''axe a y = 452 (contre 438
+  pour les graduations, 14 px d''ecart) et colonne des copies deplacee a x = 831 (la
+  colonne des familles finit a x = 778,6, dans un cadre de 1180 px). L''invariant
+  est dans la cellule : elle mesure l''emprise de ses propres libelles et leve si
+  deux d''entre eux se recouvrent ou sortent du cadre. Les neuf nombres de la section
+  3g sont inchanges (la 3g relit balayage3f, elle ne recalcule rien) ; seules les
+  durees ont bouge, et la prose qui les citait a ete recallee sur les sorties (10,6
+  s pour la route de bibliotheque, 125,3 s pour la route from scratch).'
+audit_kind: manual
