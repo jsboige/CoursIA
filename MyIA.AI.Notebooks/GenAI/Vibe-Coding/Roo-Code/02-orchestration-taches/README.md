@@ -1,6 +1,8 @@
-# Orchestrer des tâches avec Roo — De la salle de conférence à la page d’inscription
+# Orchestration de tâches avec Roo
 
 [← Découverte](../01-decouverte/README.md) · [Roo Code](../README.md) · [Assistant professionnel →](../03-assistant-pro/README.md)
+
+Ce dossier montre comment planifier, organiser et exécuter des tâches complexes avec Roo Code. Les deux démonstrations portent sur la préparation d’un événement et la recherche d’informations en vue d’un rapport. Les ateliers complémentaires approfondissent la recherche web, la gestion des fichiers et l’automatisation avec Bash et PowerShell.
 
 La salle que vous aviez retenue pour une conférence vient de changer. Vous confiez à un assistant la mise à jour des documents. Il retrouve le nom de l’ancienne salle dans le programme, l’invitation et le compte rendu de l’an dernier. Quel résultat attendez-vous de sa prochaine recherche ?
 
@@ -13,22 +15,29 @@ Vous voudrez encore retrouver l’ancienne salle dans les archives. Cette préci
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Pour préparer une première décision**, ouvrez le [plan de conférence](../Corrections/02-orchestration-taches/demo-1-planification/plan.md) à la section du budget. Cherchez une recette dont le montant est affiché avant d’être acquis.
-- **Pour travailler sur les sources**, examinez [le gris de la page d’inscription](#la-décimale-perdue). Un navigateur et une calculatrice suffisent.
-- **Pour organiser un atelier technique**, faites prédire [les fichiers à retrouver](#le-document-qui-doit-rester-intact) avant de montrer les requêtes ou les scripts.
+- **Pour travailler sur les sources**, examinez [le gris de la page d’inscription](#démo-2--recherche-web-et-calcul-du-contraste-wcag). Un navigateur et une calculatrice suffisent.
+- **Pour organiser un atelier technique**, faites prédire [les fichiers à retrouver](#gestion-des-fichiers-et-préservation-des-archives) avant de montrer les requêtes ou les scripts.
 
-## Parcours principal — De la découverte à l’expérimentation
+## Parcours principal — Démos disponibles et ateliers
 
-| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+| # | Démonstration ou atelier | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Planification d’un événement](demo-1-planification/README.md) | Remonter de la journée prévue aux décisions, aux responsables et aux recettes qui rendent une réservation possible. | Découverte | [Les recettes attendues](#la-salle-et-les-engagements) |
-| 02 | [Recherche et synthèse](demo-2-recherche/README.md) | Formuler une question assez précise pour que la réponse guide la mise en page. | Découverte | [Le seuil applicable](#la-décimale-perdue) |
+| 01 | [Planification d’un événement](demo-1-planification/README.md) | Produire un plan, des listes de tâches, un budget et un calendrier, puis vérifier les recettes qui conditionnent une réservation. | Découverte | [Les recettes attendues](#démo-1--planification-et-budget-de-la-conférence) |
+| 02 | [Recherche et synthèse](demo-2-recherche/README.md) | Rechercher des informations sur le web et les synthétiser dans un rapport qui justifie un choix de mise en page. | Découverte | [Le seuil applicable](#démo-2--recherche-web-et-calcul-du-contraste-wcag) |
 | 03 | [Recherche web](recherche-web/README.md) | Retrouver la version et le passage d’origine, puis confronter le texte à un calcul. | Licence | [La méthode de recherche](demo-2-recherche/ressources/methodologie-recherche.md) |
-| 04 | [Gestion de fichiers](gestion-fichiers/README.md) | Lire chaque occurrence en contexte et délimiter une modification. | Découverte | [Le document à garder](#le-document-qui-doit-rester-intact) |
-| 05 | [Scripts multiplateformes](scripts-multiplateforme/README.md) | Comparer ce que le journal annonce à ce que Bash et PowerShell laissent sur le disque. | Licence | [Les deux emplacements](#où-retrouver-les-notes) |
+| 04 | [Gestion de fichiers](gestion-fichiers/README.md) | Lire chaque occurrence en contexte et délimiter une modification. | Découverte | [Le document à garder](#gestion-des-fichiers-et-préservation-des-archives) |
+| 05 | [Scripts multiplateformes](scripts-multiplateforme/README.md) | Comparer ce que le journal annonce à ce que Bash et PowerShell laissent sur le disque. | Licence | [Les deux emplacements](#classement-des-fichiers-avec-bash-et-powershell) |
+
+## Fonctionnalités mises en avant
+
+- **Planification structurée.** Décomposer la préparation d’un événement en tâches, fixer les responsabilités et relier le calendrier au budget.
+- **Recherche d’informations.** Définir les critères de recherche, retrouver la publication de référence et vérifier la date et la version de la source. La recherche web déléguée dépend des services configurés.
+- **Organisation de l’information.** Rassembler les extraits dans un rapport structuré et distinguer, parmi les fichiers retrouvés, les documents à actualiser des archives à conserver.
+- **Automatisation des tâches répétitives.** Comparer les scripts de classement Bash et PowerShell en simulation, puis vérifier les copies réellement produites sur des fichiers d’exercice.
 
 ## Approfondissements — Licence et recherche
 
-### La salle et les engagements
+### Démo 1 — Planification et budget de la conférence
 
 Partez des [modèles d’événements](demo-1-planification/ressources/modeles-evenements.md). Imaginons que les participants doivent repartir avec un plan de projet relu par un autre groupe. Avant de proposer une salle, combien de temps réservez-vous à la relecture ? Dix restitutions de six minutes prennent déjà une heure. Une lecture en binômes modifie à la fois le temps disponible et la disposition des tables.
 
@@ -41,13 +50,13 @@ Dans le [budget du corrigé](../Corrections/02-orchestration-taches/demo-1-plani
 
 Dans la première ligne, l’excédent représente 36 % des dépenses et environ 26,5 % des recettes. Faites préciser le dénominateur sur la note remise à l’équipe. Dans la seconde ligne, à quelle date faudrait-il connaître les conditions d’annulation de la salle ? Inscrivez la personne chargée de les obtenir et la pièce attendue dans votre calendrier.
 
-### La décimale perdue
+### Démo 2 — Recherche web et calcul du contraste WCAG
 
 La date limite d’inscription doit apparaître en caractères ordinaires de 12 points sur fond blanc. Pour le niveau AA, le [critère 1.4.3 des WCAG 2.2](https://www.w3.org/TR/2024/REC-WCAG22-20241212/#contrast-minimum) fixe ici un contraste minimal de 4,5 pour 1. Le seuil de 3 pour 1 concerne le texte de grande taille. Si une extraction de la page garde les deux nombres et perd les intertitres, que saura en faire la personne chargée des couleurs ?
 
 Pour deux gris opaques sur blanc, le calcul donne environ 4,4781 avec `#777777` et 4,5422 avec `#767676`. À une décimale, chacun s’affiche à 4,5. Seul le second franchit le seuil. La [fiche explicative](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) permet de retrouver la règle sur l’arrondi. Conservez le titre, la version, l’adresse, la date de consultation et le passage décisif avec votre recommandation. Il restera à vérifier les couleurs effectivement appliquées dans le navigateur.
 
-### Le document qui doit rester intact
+### Gestion des fichiers et préservation des archives
 
 Préparez sur des copies les documents de l’ouverture. Demandez un relevé avant toute écriture.
 
@@ -55,7 +64,7 @@ Préparez sur des copies les documents de l’ouverture. Demandez un relevé ava
 
 Prévoyez le résultat par chemin. Le programme et l’invitation doivent mentionner la salle B, le compte rendu doit conserver la salle A. Une erreur qui échange les destinations de l’invitation et de l’archive donnerait les mêmes totaux. Comparez les phrases et leurs emplacements avec les [exemples Quickfiles](gestion-fichiers/exemples-quickfiles.md).
 
-### Où retrouver les notes
+### Classement des fichiers avec Bash et PowerShell
 
 Pour classer un compte rendu fictif, comparez le [programme Bash](scripts-multiplateforme/exemple-script.sh) et le [programme PowerShell](scripts-multiplateforme/exemple-script.ps1). Tous deux annoncent un déplacement dans le journal. Cherchez `cp` et `Copy-Item`, puis la condition qui précède ces appels. En simulation, le message peut apparaître sans que le fichier classé existe. Après une copie réussie, l’original reste lisible. Quel inventaire distinguerait ces deux situations si vous aviez perdu le journal ?
 
