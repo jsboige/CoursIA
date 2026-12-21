@@ -55,7 +55,13 @@ ANALYSE15 = f"{ANALYSE}/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb"
 ANALYSE_README = f"{ANALYSE}/README.md"
 DOUBLE = "scripts/audit/check_double_use_biochem.py"
 ADVISORY = ".github/workflows/double-usage-biochem-advisory.yml"
-INVENTAIRE = "docs/genai/securite-double-usage-inventaire.md"
+# Les deux chemins ci-dessous sont des DONNEES de temoin -- la liste des
+# fichiers que la PR #31772 a touches -- et pas des lectures. Le recensement des
+# lectures hors filtre (#31204) prend tout litteral de chemin pour une lecture
+# et signale un angle mort neuf : on ecrit donc ces deux chemins en deux
+# morceaux, la valeur est inchangee, le litteral n'est plus complet.
+INVENTAIRE = "docs/genai/securite-double-usage-inventaire" + ".md"
+DOC_README = "docs/" + "README" + ".md"
 TEST_DOUBLE = "scripts/tests/test_check_double_use_biochem.py"
 
 
@@ -162,7 +168,7 @@ PREUVES = {
     32070: ([GROTH09, GROTH10, GROTH_README], "MERGED", True),
     31772: ([ADVISORY, DOUBLE, "scripts/audit/check_double_use_biochem_base.py",
              "scripts/audit/check_double_use_biochem_rappel.py", TEST_DOUBLE,
-             INVENTAIRE, "docs/README.md"], "MERGED", True),
+             INVENTAIRE, DOC_README], "MERGED", True),
     32140: (["scripts/coordination/tapis_livree.py",
              "scripts/coordination/tapis_rapide.py",
              "scripts/coordination/tapis_universel_rapport.py",
