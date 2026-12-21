@@ -89,6 +89,7 @@ def mesure_fictive(**kwargs) -> object:
         gpu_total_mib=24564,
         gpu_bus_id="00000000:72:00.0",
         gpu_compute_processes=0,
+        gpu_util_pct=0,
         disk_free_gib=101.2,
         timestamp_utc="2026-12-20T10:43Z",
         lane="myia-ai-01:CoursIA-2",
@@ -316,18 +317,44 @@ def test_le_registre_reel_du_20_12_aurait_ete_refuse():
 # --------------------------------------------------------------------------
 # La lecture du GPU : un echec de la liste des processus n'est pas une liste vide
 # --------------------------------------------------------------------------
-#: Reponse saine de la premiere lecture nvidia-smi (code, stdout, stderr).
-GPU_OK = (0, "5151, 24564, 00000000:72:00.0\n", "")
+#: Panne type de nvidia-smi : elle l'annonce sur stderr ou sur stdout selon la
+#: plate-forme.
 PANNE = "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver\n"
 
+#: Les grandeurs lues sur le device, par nom de champ nvidia-smi. La maquette
+#: repond **dans l'ordre demande** : une version de l'organe qui demande
+#: moins de champs recoit moins de colonnes, une version qui en demande plus
+#: en recoit plus. C'est ce qui rend le temoin discriminant sur les DEUX
+#: versions de l'organe (avant / apres le correctif).
+CHAMPS_GPU = {
+    "memory.used": "5151",
+    "memory.total": "24564",
+    "pci.bus_id": "00000000:72:00.0",
+    "utilization.gpu": "0",
+}
 
-def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str],
-                   processus: tuple[int, str, str]) -> list[list[str]]:
+
+def _ligne_gpu(champs: dict[str, str], demande: str) -> str:
+    """La ligne CSV du device, dans l'ordre exact des champs demandes."""
+    noms = demande.split("=", 1)[1].split(",")
+    manquants = [nom for nom in noms if nom not in champs]
+    assert not manquants, f"champ nvidia-smi non simule : {manquants}"
+    return ", ".join(champs[nom] for nom in noms) + "\n"
+
+
+def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
+                   processus: tuple[int, str, str] = (0, "", ""),
+                   champs: dict[str, str] | None = None) -> list[list[str]]:
     """Remplace `subprocess` de l'organe par une maquette a deux reponses.
 
-    `gpu` et `processus` sont les (code de sortie, stdout, stderr) des deux
-    lectures nvidia-smi de `lire_gpu`. Rend la liste des commandes emises ; une
-    commande non simulee echoue le test au lieu de sortir.
+    `processus` est le (code de sortie, stdout, stderr) de la lecture de la
+    liste des processus de calcul. `gpu` force une reponse brute (code,
+    stdout, stderr) -- c'est la voie des pannes simulees. Sans `gpu`, la
+    reponse du device est **derivee des champs demandes** : la maquette ne
+    peut pas servie une grandeur que l'organe n'a pas demandee.
+
+    Rend la liste des commandes emises ; une commande non simulee echoue le
+    test au lieu de sortir.
     """
     appels: list[list[str]] = []
 
@@ -337,7 +364,13 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str],
         if "--query-compute-apps=pid,gpu_bus_id" in argv:
             code, sortie, erreurs = processus
         elif any(arg.startswith("--query-gpu=") for arg in argv):
-            code, sortie, erreurs = gpu
+            if gpu is not None:
+                code, sortie, erreurs = gpu
+            else:
+                demande = next(arg for arg in argv
+                                if arg.startswith("--query-gpu="))
+                code, sortie, erreurs = 0, _ligne_gpu(champs or CHAMPS_GPU,
+                                                       demande), ""
         else:
             raise AssertionError(f"lecture nvidia-smi non simulee : {argv}")
         return subprocess.CompletedProcess(argv, code, sortie, erreurs)
@@ -346,32 +379,33 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str],
     return appels
 
 
-def _mesure_simulee(monkeypatch, processus: tuple[int, str, str]) -> None:
+def _mesure_simulee(monkeypatch, processus: tuple[int, str, str] = (0, "", ""),
+                    champs: dict[str, str] | None = None) -> None:
     """Toutes les lectures simulees ; `processus` est la seconde lecture."""
     monkeypatch.setattr(mod, "lire_paire",
                         lambda: mod.Pair(280 * GIB, 383 * GIB))
     monkeypatch.setattr(mod, "lire_disque", lambda chemin="D:/": 101.2)
-    simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=processus)
+    simuler_nvidia(monkeypatch, processus=processus, champs=champs)
 
 
 def test_une_liste_de_processus_vide_reussie_donne_zero_processus(monkeypatch):
     """Code de sortie nul et rien sur la sortie standard (ou une ligne vide,
     la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif."""
     for sortie in ("", "\r\n"):
-        appels = simuler_nvidia(monkeypatch, gpu=GPU_OK,
+        appels = simuler_nvidia(monkeypatch,
                                 processus=(0, sortie, ""))
-        assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 0)
+        assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 0, 0)
         # Le zero vient d'une lecture EMISE, pas d'un chemin qui la saute.
         assert "--query-compute-apps=pid,gpu_bus_id" in appels[-1]
 
 
 def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch):
-    simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=(0, (
+    simuler_nvidia(monkeypatch, processus=(0, (
         "1234, 00000000:01:00.0\n"
         "5678, 00000000:72:00.0\n"
         "\n"
         "9101, 00000000:72:00.0\n"), ""))
-    assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 2)
+    assert mod.lire_gpu(2) == (5151, 24564, "00000000:72:00.0", 2, 0)
 
 
 def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatch):
@@ -383,7 +417,7 @@ def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatc
     les deux formes doivent lever, et nommer le code de sortie.
     """
     for sortie, erreurs in (("", PANNE), (PANNE, "")):
-        simuler_nvidia(monkeypatch, gpu=GPU_OK, processus=(9, sortie, erreurs))
+        simuler_nvidia(monkeypatch, processus=(9, sortie, erreurs))
         with pytest.raises(RuntimeError) as echec:
             mod.lire_gpu(2)
         message = str(echec.value)
@@ -429,4 +463,113 @@ def test_la_cli_rend_reserve_mais_inactif_pour_une_liste_vide_reussie(
     capture = capsys.readouterr()
     assert capture.err == ""
     assert "reserve mais inactif" in capture.out
-    assert "processus de calcul sur ce device : aucun" in capture.out
+    assert "processus de calcul attribues a ce bus : aucun" in capture.out
+
+
+# --------------------------------------------------------------------------
+# L'etat du device : fonde sur une grandeur ATTRIBUABLE par device
+# --------------------------------------------------------------------------
+def test_un_device_sans_processus_mais_occupe_n_est_pas_publie_inactif(
+        monkeypatch, capsys):
+    """Defaut releve sur la machine le 2026-12-21.
+
+    `nvidia-smi --query-compute-apps` n'est PAS attribuable par device sur
+    cet hote : il liste des processus **Windows** avec `used_memory=[N/A]`,
+    tous portes par le bus du GPU 0, et le vrai occupant du GPU 2 y est
+    invisible. Le compte de processus vaut donc ZERO pour un device charge.
+
+    L'ancien organe concluait de ce compte "reserve mais inactif" -- soit
+    une invitation a lancer un job sur un GPU occupe a 92 %.
+
+    Le temoin passe par la CLI : il s'exerce a l'identique sur les DEUX
+    versions de l'organe. Il n'appelle pas la propriete interne : il lit ce
+    que le registre PUBLIE.
+    """
+    _mesure_simulee(monkeypatch, processus=(0, "", ""),
+                    champs={**CHAMPS_GPU, "utilization.gpu": "92"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert capture.err == ""
+    assert "reserve mais inactif" not in capture.out
+    assert "en usage" in capture.out
+    # L'utilisation publiee est la PREUVE de l'etat : elle doit etre presente.
+    assert "utilisation du device : **92 %**" in capture.out
+
+
+def test_un_device_vraiment_inactif_est_publie_inactif(monkeypatch, capsys):
+    """Le controle de la phrase : un device a 0 % d'utilisation et sans
+    processus attribue reste "reserve mais inactif"."""
+    _mesure_simulee(monkeypatch, processus=(0, "", ""),
+                    champs={**CHAMPS_GPU, "utilization.gpu": "0"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "reserve mais inactif" in capture.out
+    assert "en usage" not in capture.out
+
+
+def test_un_device_avec_des_processus_attribues_est_en_usage_meme_sans_utilisation(
+        monkeypatch, capsys):
+    """Le complement aussi : un processus attribue au bus du device est une
+    occupation, meme si l'utilisation instantanee vaut 0 %."""
+    _mesure_simulee(monkeypatch, processus=(0, (
+        "1234, 00000000:72:00.0\n"), ""),
+        champs={**CHAMPS_GPU, "utilization.gpu": "0"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "en usage" in capture.out
+    assert "reserve mais inactif" not in capture.out
+
+
+def test_le_registre_ne_se_contredit_pas(monkeypatch, capsys):
+    """L'etat et le compte de processus ne peuvent pas se contredire.
+
+    Le registre ne doit pas dire "en usage" ET "aucun processus" : la
+    premiere phrase est fondee sur l'utilisation, la seconde sur une
+    attribution par bus qui n'est pas fiable partout. La seconde est donc
+    etiquetee par ce qu'elle mesure REELLEMENT (attribues a ce bus), et la
+    premiere porte la preuve (l'utilisation).
+    """
+    _mesure_simulee(monkeypatch, processus=(0, "", ""),
+                    champs={**CHAMPS_GPU, "utilization.gpu": "92"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "en usage" in capture.out
+    # L'etiquette dit ce qui est mesure : des processus ATTRIBUES a ce bus.
+    assert "processus de calcul attribues a ce bus : aucun" in capture.out
+    # Et elle ne pretend pas que le device n'a aucun processus de calcul.
+    assert "processus de calcul sur ce device" not in capture.out
+    # La preuve de l'etat est presente.
+    assert "utilisation du device : **92 %**" in capture.out
+
+
+def test_l_utilisation_est_lue_sur_le_device_demande(monkeypatch):
+    """La lecture porte `--id=` : l'occupation est lue PAR device.
+
+    Le temoin verifie la commande emise, pas la valeur rendue : il prouve
+    que la grandeur est lue sur le device demande.
+    """
+    appels = simuler_nvidia(monkeypatch, processus=(0, "", ""))
+    mod.lire_gpu(2)
+    requete = next(arg for arg in appels[0] if arg.startswith("--query-gpu="))
+    assert "--id=2" in appels[0]
+    assert "utilization.gpu" in requete
+
+
+def test_une_utilisation_non_numerique_leve_au_lieu_d_etre_publiee(monkeypatch):
+    """Fail-CLOSED : une occupation illisible ne doit pas produire un
+    registre qui dirait "inactif"."""
+    simuler_nvidia(monkeypatch, gpu=(0, "5151, 24564, 00000000:72:00.0, N/A\n", ""),
+                   processus=(0, "", ""))
+    with pytest.raises(RuntimeError) as echec:
+        mod.lire_gpu(2)
+    assert "utilisation" in str(echec.value)
+
+
+def test_une_lecture_sans_le_champ_d_utilisation_leve(monkeypatch):
+    """Un nvidia-smi qui ne rend pas le champ d'occupation ne permet pas de
+    conclure : l'organe leve au lieu de publier un etat invente."""
+    simuler_nvidia(monkeypatch, gpu=(0, "5151, 24564, 00000000:72:00.0\n", ""),
+                   processus=(0, "", ""))
+    with pytest.raises(RuntimeError) as echec:
+        mod.lire_gpu(2)
+    assert "occupation" in str(echec.value)

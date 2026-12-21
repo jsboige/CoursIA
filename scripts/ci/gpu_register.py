@@ -20,9 +20,24 @@ Cet organe rend le registre **depuis la mesure** :
   jamais fournis separement, donc ils ne peuvent pas diverger ;
 - le registre nomme l'instrument **et le canal** (reference ou secours : les
   deux canaux ne lisent pas forcement le meme denominateur) ;
+- l'**etat du device** est derive de l'**utilisation** du device
+  (`utilization.gpu`, mesure PAR device) -- pas du compte de processus de
+  calcul ;
 - `--check` verifie qu'un registre **redige** est coherent avec la paire
   qu'il publie : le pourcentage se deduit du couple, la marge en est le
   complement. C'est la preuve qu'un texte cite une autre grandeur.
+
+Le defaut de l'etat du device, releve sur cette machine le 2026-12-21 :
+`nvidia-smi --query-compute-apps` n'y est **pas attribuable par device**. Il
+liste des processus **Windows** (`explorer.exe`, `CrossDeviceResume.exe`) avec
+`used_memory=[N/A]`, tous portes par le bus `00000000:01:00.0` -- le GPU 0 --
+alors que le vrai occupant du GPU 2 (bus `00000000:72:00.0`) y est
+**invisible**. Compter les processus attribues a un bus ne prouve donc rien :
+sur ce GPU 2 a 92 % d'utilisation, la liste renvoyait "0 processus", et le
+registre concluait "reserve mais inactif" -- soit une invitation a lancer un
+job sur un device occupe. L'**utilisation** est lue sur le device demande
+(`--id=`) : elle est attribuable par construction, et c'est elle qui fonde
+l'etat publie.
 
 Usage :
     python scripts/ci/gpu_register.py                 # rend le registre
@@ -123,6 +138,7 @@ class Measure:
     gpu_total_mib: int
     gpu_bus_id: str
     gpu_compute_processes: int
+    gpu_util_pct: int
     disk_free_gib: float
     timestamp_utc: str
     lane: str = "myia-ai-01:CoursIA-2"
@@ -132,6 +148,19 @@ class Measure:
         if self.gpu_total_mib <= 0:
             raise ValueError("total VRAM illisible : la part publiee serait fausse")
         return round(100.0 * self.gpu_used_mib / self.gpu_total_mib, 1)
+
+    @property
+    def device_occupe(self) -> bool:
+        """Le device est-il en usage ?
+
+        L'etat est fonde sur l'**utilisation**, qui est lue PAR device :
+        c'est la seule des deux grandeurs que nvidia-smi attribue au device
+        demande sur toutes les plateformes. Le compte de processus n'est qu'un
+        complement : sur un hote dont la liste de processus n'est pas
+        attribuable par device (processus du systeme listes avec
+        `used_memory=[N/A]`), il vaut zero pour un device charge.
+        """
+        return self.gpu_util_pct > 0 or self.gpu_compute_processes > 0
 
 
 # --------------------------------------------------------------------------
@@ -157,6 +186,10 @@ def render(measure: Measure, contexte: str = "") -> str:
     gpu_pct = measure.gpu_used_pct
     processus = ("aucun" if measure.gpu_compute_processes == 0
                  else str(measure.gpu_compute_processes))
+    # L'etat du device est derive de l'UTILISATION (attribuable par device),
+    # pas du seul compte de processus : sur un hote dont la liste de processus
+    # n'est pas attribuable, ce compte vaut zero pour un device charge.
+    etat = "en usage" if measure.device_occupe else "reserve mais inactif"
     # Le plafond de sante est un PLAFOND : la phrase dit lequel des deux cotes
     # la paire occupe, depuis la propriete de la paire. Le meme texte pour les
     # deux cotes publiait "n'est pas approche" pour une charge qui le
@@ -167,10 +200,10 @@ def render(measure: Measure, contexte: str = "") -> str:
     lignes = [
         f"Registre GPU — lane `{measure.lane}` — {measure.timestamp_utc}",
         "",
-        f"**GPU {measure.gpu_index} (le mien) : "
-        f"{'reserve mais inactif' if measure.gpu_compute_processes == 0 else 'en usage'}.** "
+        f"**GPU {measure.gpu_index} (le mien) : {etat}.** "
         f"{_entier(measure.gpu_used_mib)} Mio sur {_entier(measure.gpu_total_mib)} Mio utilises "
-        f"({_fr(gpu_pct)} %), processus de calcul sur ce device : {processus} "
+        f"({_fr(gpu_pct)} %), utilisation du device : **{measure.gpu_util_pct} %**, "
+        f"processus de calcul attribues a ce bus : {processus} "
         f"(`{measure.gpu_bus_id}`).",
         "",
         "**Admission d'un lancement — les deux gardes :**",
@@ -293,14 +326,25 @@ def lire_paire() -> Pair:
     return Pair(int(committed), int(limit), channel="secours")
 
 
-def lire_gpu(index: int) -> tuple[int, int, str, int]:
-    """(memoire utilisee Mio, total Mio, bus id, processus de calcul).
+def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
+    """(memoire utilisee Mio, total Mio, bus id, processus de calcul, util %).
 
     Chaque lecture nvidia-smi porte sur son **code de sortie** : un echec
     leve. La seule sortie standard ne distingue pas une liste de processus
-    VIDE (zero processus de calcul : le GPU est "reserve mais inactif") d'une
-    lecture qui a echoue sans rien ecrire -- la seconde publiait "0 processus"
-    pour un GPU que personne n'avait mesure.
+    VIDE (zero processus de calcul) d'une lecture qui a echoue sans rien
+    ecrire -- la seconde publiait "0 processus" pour un GPU que personne
+    n'avait mesure.
+
+    L'**utilisation** est lue sur le device demande (`--id=`), dans la meme
+    lecture que la memoire : c'est la grandeur **attribuable par device**.
+    Elle est lue AVEC le code de sortie : un champ illisible fait echouer la
+    commande, donc un device dont l'occupation est inconnue **leve** au lieu
+    d'etre publie "inactif".
+
+    La liste des processus reste lue, en **complement** : elle compte les
+    processus que nvidia-smi rattache au bus du device. Elle ne peut pas
+    conclure seule a l'inactivite (voir le module : sur certains hotes, elle
+    vaut zero pour un device charge).
     """
     def _nvidia(args: list[str], lecture: str) -> str:
         proc = subprocess.run(["nvidia-smi", *args], capture_output=True,
@@ -316,12 +360,23 @@ def lire_gpu(index: int) -> tuple[int, int, str, int]:
 
     champs = _nvidia([
         f"--id={index}",
-        "--query-gpu=memory.used,memory.total,pci.bus_id",
+        "--query-gpu=memory.used,memory.total,pci.bus_id,utilization.gpu",
         "--format=csv,noheader,nounits"],
         f"GPU {index} illisible").strip().splitlines()
     if not champs:
         raise RuntimeError(f"GPU {index} illisible : nvidia-smi ne rend rien")
-    used, total, bus = [part.strip() for part in champs[0].split(",")]
+    colonnes = [part.strip() for part in champs[0].split(",")]
+    if len(colonnes) < 4:
+        raise RuntimeError(
+            f"GPU {index} illisible : l'occupation du device n'est pas lue "
+            "(nvidia-smi n'a pas rendu le champ d'utilisation)")
+    used, total, bus, util = colonnes[:4]
+    try:
+        util_pct = int(float(util))
+    except ValueError as exc:
+        raise RuntimeError(
+            f"GPU {index} illisible : utilisation non numerique ({util!r})"
+        ) from exc
     processus = 0
     # Code de sortie nul et sortie vide = liste vide : zero processus de calcul.
     # Une lecture echouee a leve dans `_nvidia` et n'arrive jamais ici.
@@ -334,7 +389,7 @@ def lire_gpu(index: int) -> tuple[int, int, str, int]:
         parts = [part.strip() for part in ligne.split(",")]
         if len(parts) >= 2 and parts[1].lower() == bus.lower():
             processus += 1
-    return int(used), int(total), bus, processus
+    return int(used), int(total), bus, processus, util_pct
 
 
 def lire_disque(chemin: str = "D:/") -> float:
@@ -345,7 +400,7 @@ def lire_disque(chemin: str = "D:/") -> float:
 def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
     """Mesure l'instant : paire, GPU, disque."""
     pair = lire_paire()
-    used, total, bus, processus = lire_gpu(gpu_index)
+    used, total, bus, processus, util = lire_gpu(gpu_index)
     return Measure(
         pair=pair,
         gpu_index=gpu_index,
@@ -353,6 +408,7 @@ def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
         gpu_total_mib=total,
         gpu_bus_id=bus,
         gpu_compute_processes=processus,
+        gpu_util_pct=util,
         disk_free_gib=lire_disque(disque),
         timestamp_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
     )
@@ -407,6 +463,7 @@ def main(argv: list[str] | None = None) -> int:
             "gpu_total_mib": mesure.gpu_total_mib,
             "gpu_bus_id": mesure.gpu_bus_id,
             "gpu_compute_processes": mesure.gpu_compute_processes,
+            "gpu_util_pct": mesure.gpu_util_pct,
             "disk_free_gib": round(mesure.disk_free_gib, 1),
         }, ensure_ascii=False, indent=2))
         return 0
