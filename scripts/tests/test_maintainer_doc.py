@@ -713,6 +713,25 @@ def test_publish_refuse_un_registre_vide_sans_preuve_de_recolte(cfg, env, tmp_pa
     assert "registre vide" in capsys.readouterr().err
 
 
+def test_publish_refuse_une_feuille_sans_section_meme_avec_une_preuve(cfg, env, tmp_path, capsys):
+    """Zéro section = feuille mal lue : le refus ne dépend pas de la preuve.
+
+    La preuve de récolte autorise un registre légitimement vide ; elle ne
+    rend pas publiable une feuille dont les titres `## ` n'ont pas été lus.
+    """
+    _etat_avec_preuve(cfg, env, {"fiches": 2, "reponses": 2, "fiches_sans_reponse": 0,
+                                 "reponses_non_recoltees": 0})
+    path = tmp_path / "feuille-sans-section.md"
+    path.write_text("# Feuille vide\n\nAucune section, aucune fiche.\n", encoding="utf-8")
+    fake = FakeDrive(text="Successfully updated file: registre")
+    argv = ["publish", "--sheet", str(path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    err = capsys.readouterr().err
+    assert "0 section(s)" in err
+    assert "publier remplacerait le Doc par un registre vide" in err
+
+
 def test_publish_lit_une_feuille_avec_bom_comme_sans_bom(cfg, env, tmp_path, capsys):
     # La feuille commence par `## ` : un BOM non retiré masquerait la première section.
     contenu = "## " + SHEET.partition("## ")[2]
