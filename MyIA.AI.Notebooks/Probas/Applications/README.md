@@ -14,6 +14,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous creusez** : « Approfondissements » décrit la méthode que ces carnets partagent et leurs exercices ; « Sous-séries » présente Marches et Percolation.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que chaque carnet laisse ouvert et où se prolonge sa question.
 
+### Que signifie une expérience qui ne s’est pas terminée ?
+
+Une particule quitte l’origine. Vous la suivez pendant mille pas et ne la voyez pas revenir. Ce relevé suffit pour répondre à la question « est-elle revenue avant le millième pas ? ». Il laisse ouverte celle de son retour futur. Les [marches aléatoires](Marches/README.md) donnent deux raisons très différentes d’observer une attente aussi longue.
+
+Le [premier carnet](Marches/Marches-01-Retour-Polya-Watson-Python.ipynb) demande si le retour aura lieu un jour. Le [second](Marches/Marches-02-TempsRetour-PremierRetour-Python.ipynb) étudie le temps du premier retour. Sur la droite, le retour est presque sûr alors que son temps moyen est infini. La part des trajectoires encore absentes décroît lentement, comme l’inverse de la racine du temps. En dimension trois, une partie des trajectoires ne revient jamais. Une courbe qui devrait garder un plancher ne peut donc pas être ajustée par la même loi décroissant vers zéro.
+
+Relisez la simulation en séparant les chemins déjà revenus de tous ceux qui attendent encore. Calculer une moyenne sur les seuls retours observés favorise les retours rapides. L’identité de renouvellement fournit ici une référence indépendante pour examiner ce biais.
+
 ## Parcours principal — Licence avancée et Master
 
 | Question | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -54,6 +62,14 @@ Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas compl
 [Percolation](Percolation/README.md) garde chaque arête d'un réseau avec une probabilité $p$ et suit la transition qui en résulte : sous un seuil le réseau reste en morceaux, au-dessus une composante géante absorbe l'essentiel des sommets. La sous-série mesure cette transition sur des tores finis, en Python. Elle part du régime supercritique, s'installe au point critique pour en mesurer les exposants, reprend ces mesures à plus grande taille, confronte une loi d'échelle au théorème de *supercritical sharpness*, puis mesure la dimension fractale de l'amas critique. Des carnets Lean 4 l'accompagnent : ils lisent le lake `percolation_lean`, qui prouve sans `sorry` un noyau fini, de la corrélation positive des événements croissants à une inégalité de sharpness finie.
 
 Sa règle est celle du dossier : un tore fini n'est pas le réseau infini de la théorie, chaque mesure est rapportée avec son écart à la valeur de la littérature, et le palier consacré à la sharpness conclut que sa fenêtre de mesure ne retrouve pas la loi visée. L'entrée est [Percolation-01](Percolation/Percolation-01-Supercritique-Python.ipynb), qui se lit sans prérequis de physique statistique. [Marches](Marches/README.md) pose la question voisine par l'autre bout : le retour à l'origine plutôt que la connectivité.
+
+### Choisir le sens de la simulation
+
+Dans [le modèle de Drake](Drake-01-Propagation-Incertitude-Python.ipynb), vous partez des distributions attribuées aux facteurs pour suivre l’incertitude jusqu’au résultat. Deux scénarios peuvent différer par une convention sur une seule entrée. Identifiez-la avant d’interpréter l’écart final.
+
+En [optimisation bayésienne](BoTorch-01-Optimisation-Bayesienne-Python.ipynb), vous choisissez au contraire la prochaine mesure en fonction des précédentes. Avec cinq mesures disponibles, consacrer un essai à une région mal connue coûte une exploitation du meilleur point actuel. Comparez au tirage aléatoire sur les différentes graines et regardez la dispersion avant de conclure.
+
+La [percolation bayésienne](../Probas-Capstone-Percolation-Bayesienne-Python.ipynb) fait travailler ces deux sens ensemble. On peut produire des observations à probabilité fixée, puis masquer ce paramètre et examiner ce que les observations permettent d’en retrouver.
 
 ## Installation — pratique, tous niveaux
 
