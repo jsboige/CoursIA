@@ -128,7 +128,7 @@ def main():
             'Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb',
             'Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb',
             'Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb',
-            'Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb',
+            'Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb',
             'Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb',
             'Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb',
             'Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb',

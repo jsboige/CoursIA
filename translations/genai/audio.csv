@@ -43660,7 +43660,7 @@ entre, une partition editable sort, et cette partition est une commande sur l'au
 - Notebook **04-15** (MERT2) : les représentations du même backbone, pour la similarite et le retrieval.
 - Notebook **02-7** (YuE2) : le cover zero-shot, qui consomme la partition produite ici.
 - `benchmark_results.json` du dépôt : les scores complets, tâche par tâche, avec les protocoles d'évaluation.",,,,,,,,fb5df8b3bb801d75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,68c62fca,markdown,fr,0380c755759d1dbd,"# Analyse musicale classique (MIR) : beat, tempo, tonalité, accords
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,68c62fca,markdown,fr,e2375e495d284860,"# Analyse musicale classique (MIR) : beat, tempo, tonalité, accords
 
 Les carnets [04-15-MERT2](Audio-04-15-MERT2-Music-Understanding-Python.ipynb) et [04-16-SheetSage2](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) couvrent le MIR *neuronal* : des modèles entraînés sur de grandes collections. Ce carnet couvre le socle **classique** (signal + statistiques), celui qui a précédé et qui accompagne encore le deep learning en production : on estime le **tempo** et les **beats**, la **tonalité** et la **grille d'accords** d'un extrait à partir de descripteurs DSP — enveloppe d'onsets, chromagramme — et d'un peu de statistique.
 
@@ -43672,7 +43672,7 @@ La démarche est volontairement inversée par rapport aux carnets neuronaux :
 
 **Outils** : `librosa` 0.11 (librairie MIR de référence en Python), `numpy`, `matplotlib`. Aucune clé API, aucun modèle téléchargé : tout le calcul est local et déterministe.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) | [Suivant >>](Audio-04-18-Basic-Pitch-Transcription-Python.ipynb)",,,,,,,,0380c755759d1dbd,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) | [Suivant >>](Audio-04-18-Transcription-Pitch-Python.ipynb)",,,,,,,,e2375e495d284860,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb,6970e160,markdown,fr,fc3298c11c807f29,"## Plan
 
 1. [Signal test synthétique à vérité terrain](#section-1)
@@ -44112,7 +44112,7 @@ Le classique reste le bon outil pour l'analyse rapide, interprétable et sans en
 **Références** : C. L. Krumhansl, *Cognitive Foundations of Musical Pitch*, Oxford University Press, 1990 (profils de saillance des degrés). B. McFee et al., *librosa: Audio and Music Signal Analysis in Python*, SciPy 2015.
 
 Ce tableau se lit comme une carte des conditions d'emploi, et il vaut la peine d'y ajouter ce que le carnet a reellement **mesure**, distinctement de ce qu'il a illustre. Mesure contre verite terrain : l'erreur de tempo (0,6 %, et son explication par la grille d'analyse), la couverture des beats (14 sur 16), la tonalite sur le signal synthetique (juste, avec 0,113 de marge sur la relative mineure) et la grille d'accords (4 mesures sur 4). Illustre sans mesure : les deux extraits reels, ou la tonalite n'a de verite terrain que celle annoncee dans le titre et ou **aucun** tempo de reference n'est fourni. Cette distinction n'est pas une coquetterie : elle separe ce qu'un lecteur peut citer d'un carnet de ce qu'il doit vérifier ailleurs.",,,,,,,,02b900bdb1ee6d62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-titre,markdown,fr,cbb644902e1ec8bb,"# Transcription Note a Note : basic-pitch
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-titre,markdown,fr,cbb644902e1ec8bb,"# Transcription Note a Note : basic-pitch
 
 | | |
 |---|---|
@@ -44136,7 +44136,7 @@ L'EPIC Origami (#20568) constate que la série Audio couvrait le MIR neuronal (0
 5. **Trois exercices** pour manipuler vous-même la chaîne complete.
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-17-MIR-Classique-Python.ipynb) | [Suivant >>](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb)",,,,,,,,cbb644902e1ec8bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-params,code,fr,071ce18cd80288a4,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-params,code,fr,071ce18cd80288a4,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""batch""          # ""batch"" | ""interactive""
@@ -44149,7 +44149,7 @@ minimum_frequency = 32.7         # la plus basse frequence transcrite (Hz, Do1)
 maximum_frequency = 2093.0       # la plus haute frequence transcrite (Hz, Do7)
 output_dir = ""output/basic_pitch""  # artefacts regenerables (non commites)
 ",,,,,,,,071ce18cd80288a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-params-interp,markdown,fr,fe3024cd05fc5642,"Les paramètres Papermill fixent l'audio de travail (`sampling_rate`), les
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-params-interp,markdown,fr,fe3024cd05fc5642,"Les paramètres Papermill fixent l'audio de travail (`sampling_rate`), les
 **seuils du decodeur** de basic-pitch (`onset_threshold`, `frame_threshold`,
 `minimum_note_length_ms`) et la bande de frequences transcrite. Les seuils ne sont pas
 cosmetiques : le modèle produit une carte d'activite (onset / pitch / frame) a chaque
@@ -44161,7 +44161,7 @@ son mot a dire sur celui des deux seuils qui porte reellement l'effet.
 `output_dir` n'est pas commite : les artefacts (wav, midi, csv) sont regenerables par
 re-exécution du carnet — la sortie commitee du carnet, elle, est la preuve.
 ",,,,,,,,fe3024cd05fc5642,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-setup,code,fr,2e09ad557a36244d,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-setup,code,fr,2e09ad557a36244d,"# Setup environnement et imports
 import os
 import sys
 import logging
@@ -44199,7 +44199,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 print(f""Artefacts     {OUTPUT_DIR}"")
 
 ",,,,,,,,2e09ad557a36244d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-setup-interp,markdown,fr,9d26f20bc2ef4012,"### Interprétation : environnement
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-setup-interp,markdown,fr,9d26f20bc2ef4012,"### Interprétation : environnement
 
 Le carnet tourne dans un **kernel dedie** (`basicpitch-t4`) — un environnement conda
 `python=3.11` créé pour cette famille, installe avec `basic-pitch[onnx]`. Cette variante
@@ -44213,7 +44213,7 @@ La cellule imprime les versions **reellement** importees : c'est la première pr
 d'exécution reelle du carnet, et elle sert a diagnostiquer une derive d'environnement si
 l'un des composants change de version majeure.
 ",,,,,,,,9d26f20bc2ef4012,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-verite,code,fr,1e0eafb512569f72,"# Section 1 - Verite terrain : une melodie dont on connait TOUTES les notes
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-verite,code,fr,1e0eafb512569f72,"# Section 1 - Verite terrain : une melodie dont on connait TOUTES les notes
 fr_vers_midi = {""Do"": 0, ""Re"": 2, ""Mi"": 4, ""Fa"": 5, ""Sol"": 7, ""La"": 9, ""Si"": 11}
 
 # Melodie de reference : gamme ascendante puis petit motif (nombre de hauteur MIDI, duree en secondes)
@@ -44274,7 +44274,7 @@ print()
 for onset, midi, offset in verite:
     print(f""  t={onset:5.2f}s  MIDI {midi:3d}  duree {offset - onset:.2f}s"")
 ",,,,,,,,1e0eafb512569f72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-verite-interp,markdown,fr,8fdad588027bbb9b,"### Interprétation : pourquoi une verite terrain fabriquee
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-verite-interp,markdown,fr,8fdad588027bbb9b,"### Interprétation : pourquoi une verite terrain fabriquee
 
 L'exactitude d'une transcription ne se mesure que contre une reference connue. Sur de la
 vraie musique, la « verite » (les annotations) est un travail humain couteux et souvent
@@ -44286,7 +44286,7 @@ fades — pour rester dans le domaine ou basic-pitch est cense exceller : une me
 monophonique, timbre riche mais stable. La sortie imprimee liste les onze notes avec
 leurs onsets : c'est la table contre laquelle la section 3 confrontera la detection.
 ",,,,,,,,8fdad588027bbb9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-waveform,code,fr,be846e600a1b415b,"# Visualisation du signal de verite terrain (enveloppe RMS + onsets attendus)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-waveform,code,fr,be846e600a1b415b,"# Visualisation du signal de verite terrain (enveloppe RMS + onsets attendus)
 fig, ax = plt.subplots(figsize=(11, 2.6))
 t = np.arange(len(audio_verite)) / sampling_rate
 ax.plot(t, audio_verite, linewidth=0.4, color=""#4a6fa5"")
@@ -44302,7 +44302,7 @@ plt.show()
 print(f""Pic d'amplitude : {np.max(np.abs(audio_verite)):.3f}"")
 print(f""RMS moyen       : {np.sqrt(np.mean(audio_verite ** 2)):.4f}"")
 ",,,,,,,,be846e600a1b415b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-waveform-interp,markdown,fr,37e820622d7f6371,"### Lecture du résultat : le signal et ses frontières
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-waveform-interp,markdown,fr,37e820622d7f6371,"### Lecture du résultat : le signal et ses frontières
 
 La figure superpose la forme d'onde et les onze onsets de la verite terrain (traits
 rouges). On y lit la structure temporelle que basic-pitch devra retrouver : des segments
@@ -44311,7 +44311,7 @@ fades de 10 ms. L'amplitude du signal et son RMS sont imprimes : ce sont les ord
 grandeur du signal d'entree, pas encore des mesures de transcription.
 
 Ce que l'enveloppe etablit avant toute transcription : le signal synthetise n'est ni sature ni inaudible. Un pic a **0.486** laisse environ 6 dB de marge avant 1.0, et un RMS moyen de **0.2775** (soit a peu pres -11 dBFS) place la melodie dans la zone ou un detecteur d'onset travaille normalement. C'est une précondition, pas un résultat : si le pic touchait 1.0, les harmoniques seraient ecretees et le modèle entendrait un timbre différent de celui qu'on croit lui donner -- la mesure d'exactitude porterait alors sur un autre signal que celui de la table de verite. Les onze onsets traces sont ceux de cette table : la figure superpose signal et annotation, ce qui rend une desynchronisation visible a l'oeil avant même la première mesure.",,,,,,,,37e820622d7f6371,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-transcription,code,fr,ca6bef2d8b19f628,"# Section 2 - Transcription avec basic-pitch (modele ICASSP 2022)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-transcription,code,fr,ca6bef2d8b19f628,"# Section 2 - Transcription avec basic-pitch (modele ICASSP 2022)
 # Premier appel : le modele se telecharge dans le cache local (~ quelques Mo), puis vit hors ligne.
 import time
 
@@ -44340,7 +44340,7 @@ for ev in note_events:
     (start, end, pitch, amplitude, *_rest) = ev
     print(f""  t={start:5.2f}s -> {end:5.2f}s  MIDI {int(pitch):3d}  amplitude {amplitude:.2f}"")
 ",,,,,,,,ca6bef2d8b19f628,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-transcription-interp,markdown,fr,059bd5485f59a83f,"### Interprétation : ce que le modèle a produit
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-transcription-interp,markdown,fr,059bd5485f59a83f,"### Interprétation : ce que le modèle a produit
 
 `predict()` enchaine trois étapes : le modèle ICASSP 2022 emet, pour chaque trame de
 11,6 ms, une probabilité d'onset, une distribution de hauteur et une activite de note ;
@@ -44354,7 +44354,7 @@ Le temps de transcription imprime est une mesure CPU reelle : le modèle ONNX es
 runner — c'est une propriete voulue du choix ICASSP/ONNX.
 
 Le rapport entre les deux durées est le chiffre a retenir : **4.50 s de calcul pour 5.85 s d'audio**, soit environ 0.77 fois le temps réel sur CPU. Cette propriete n'est pas un detail de performance, c'est ce qui rend la mesure possible : la section 5 enchaine neuf transcriptions successives, et un modèle au moins deux fois plus lent aurait double la durée du carnet ; dix fois plus lent, il l'aurait rendu impraticable. Le choix d'un modèle « nano » se paie en qualité de detection -- c'est précisément ce que la section 3 chiffre.",,,,,,,,059bd5485f59a83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-dataframe,code,fr,2ff9a6902f3764d0,"# Les evenements notes en table : c'est le materiau des mesures d'exactitude
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-dataframe,code,fr,2ff9a6902f3764d0,"# Les evenements notes en table : c'est le materiau des mesures d'exactitude
 df_notes = pd.DataFrame(
     [(float(s), float(e), int(p), float(a)) for (s, e, p, a, *_r) in note_events],
     columns=[""onset_s"", ""offset_s"", ""midi"", ""amplitude""],
@@ -44367,7 +44367,7 @@ if len(df_notes):
     print()
     print(df_notes.head(12).to_string(index=False))
 ",,,,,,,,2ff9a6902f3764d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-dataframe-interp,markdown,fr,655177ac5da0a43c,"### Lecture du résultat : la table des événements detectes
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-dataframe-interp,markdown,fr,655177ac5da0a43c,"### Lecture du résultat : la table des événements detectes
 
 Chaque ligne est une note discrete : onset (s), offset (s), hauteur MIDI, amplitude
 (probabilité maximale du modèle pour cette note), durée. Le `describe` resume la
@@ -44378,7 +44378,7 @@ indicateur brut : deux erreurs opposees (note manquee + note fantome) s'y compen
 section suivante mesure proprement, appariement par appariement.
 
 La moyenne d'amplitude (**0.662**) est un resume trompeur, et c'est le piège de lecture principal de cette table. La distribution est bimodale : les onze notes composees sortent entre **0.73 et 0.78**, les trois fantomes entre **0.30 et 0.33**. Il n'y a pratiquement aucune valeur entre les deux. Un seuil place a 0.5 separe donc parfaitement les deux populations sur ce signal -- et c'est exactement ce que la section 5 verifiera sur le seuil de trame, au lieu de le supposer. Une moyenne, elle, ne dit rien d'une distribution a deux bosses : elle tombe dans le trou.",,,,,,,,655177ac5da0a43c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exactitude,code,fr,1c05dbd3f9785ab7,"# Section 3 - Exactitude : appariement detection <-> verite terrain
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exactitude,code,fr,1c05dbd3f9785ab7,"# Section 3 - Exactitude : appariement detection <-> verite terrain
 def apparier(verite, detectees, tolerance_onset_s=0.05):
     """"""Apparie verite et detection par hauteur exacte + proximite d'onset.
 
@@ -44420,7 +44420,7 @@ if manquees:
 if fantomes:
     print(f""Fantomes (onset,off,midi) : {[(round(s,2), round(e,2), p) for s,e,p in fantomes]}"")
 ",,,,,,,,1c05dbd3f9785ab7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exactitude-interp,markdown,fr,eb8dc744a6456465,"### Lecture du résultat : rappel, precision, écart d'onset
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exactitude-interp,markdown,fr,eb8dc744a6456465,"### Lecture du résultat : rappel, precision, écart d'onset
 
 Trois nombres, trois questions différentes. Le **rappel** repond « ai-je retrouve les
 notes composees ? » ; la **precision** repond « ce que j'ai annonce existe-t-il ? » ; et
@@ -44436,7 +44436,7 @@ harmoniques des notes jouees, detectees comme notes a part entiere. La section 5
 quelle porte du decodeur les elimine.
 
 Un detail arithmetique change la lecture des trois nombres : 11 notes appariees sur 14 detectees donnent 78.6 %, et la precision affichée est 79 %. Autrement dit, la precision ne mesure pas ici la capacité du modèle a trouver des notes -- le rappel dit qu'elle est parfaite sur ce signal -- mais **uniquement sa propension a en inventer**. Les trois fantomes s'expliquent sans ambiguite par l'arithmetique des hauteurs : **88 = 76 + 12** (une octave au-dessus de la note composee a 3.50 s), **93 = 69 + 24** et **95 = 71 + 24** (deux octaves au-dessus). Ce ne sont pas des notes voisines confondues : ce sont les harmoniques 2 et 4 du timbre, promues au rang de notes. Le modèle entend le signal periodique, pas l'intention du compositeur.",,,,,,,,eb8dc744a6456465,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-pianoroll,code,fr,30fb76cfabc20b71,"# Piano-roll : verite terrain contre detection
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-pianoroll,code,fr,30fb76cfabc20b71,"# Piano-roll : verite terrain contre detection
 fig, ax = plt.subplots(figsize=(11, 3.4))
 for onset, midi, offset in verite:
     ax.barh(midi, offset - onset, left=onset, height=0.65, color=""#c0392b"", alpha=0.55, label=""Verite"")
@@ -44453,7 +44453,7 @@ plt.show()
 
 print(f""Amplitude moyenne des notes detectees : {df_notes['amplitude'].mean():.3f}"")
 ",,,,,,,,30fb76cfabc20b71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-pianoroll-interp,markdown,fr,cab589b13faa95b1,"### Lecture du résultat : ce que montre le piano-roll
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-pianoroll-interp,markdown,fr,cab589b13faa95b1,"### Lecture du résultat : ce que montre le piano-roll
 
 Le piano-roll superpose les deux lectures de la même phrase musicale : en rouge large la
 verite composee, en vert fin la detection. Un appariement reussi se lit comme un
@@ -44465,7 +44465,7 @@ erreurs se concentrent (souvent les transitions rapides, les fins de phrase, les
 aigus du petit motif).
 
 Le piano-roll rend visible ce que la table cachait : les fantomes sont des barres posees **au-dessus** des notes reelles, et leur longueur se lit directement. Une harmonique promue en note ne dure pas -- elle s'eteint avec l'enveloppe de la note qui la porte. Les durées le confirment : **0.08 s**, **0.41 s** et **0.45 s** pour les trois fantomes, contre 0.49 a 0.79 s pour les notes vraies. C'est un motif de diagnostic reutilisable sur n'importe quelle transcription : une note courte, aigue et d'amplitude moyenne, posee juste au-dessus d'une note tenue, est plus probablement une harmonique qu'une note jouee.",,,,,,,,cab589b13faa95b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-polyphonie,code,fr,f7e2474f3abd7811,"# Section 4 - Monter en difficulte : accords (polyphonie)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-polyphonie,code,fr,f7e2474f3abd7811,"# Section 4 - Monter en difficulte : accords (polyphonie)
 def synthetiser_accords(progression, sr=sampling_rate, harmoniques=(1.0, 0.5, 0.25), fade_ms=10):
     """"""Accords joues en bloc : Do majeur, Fa majeur, Sol majeur (triades).""""""
     audio = np.zeros(int(sum(d for _, d in progression) * sr) + sr // 10)
@@ -44520,7 +44520,7 @@ if manq_acc:
 if fant_acc:
     print(f""Fantomes          : {[(round(s,2), p) for s, _e, p in fant_acc]}"")
 ",,,,,,,,f7e2474f3abd7811,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-polyphonie-interp,markdown,fr,84249fb062121d9a,"### Lecture du résultat : la polyphonie change la nature du problème
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-polyphonie-interp,markdown,fr,84249fb062121d9a,"### Lecture du résultat : la polyphonie change la nature du problème
 
 Une melodie monophonique pose une question de *segmentation* (ou commence la note
 suivante ?) ; trois accords poses simultanément posent une question de *superposition* :
@@ -44530,7 +44530,7 @@ neuf notes ecrites mesure les deux regimes a la fois — si le modèle annonce t
 par accord avec les bonnes hauteurs, la polyphonie simple est acquise ; les manquees et
 fantomes listes disent lesquels des neuf accords ont resiste.
 ",,,,,,,,84249fb062121d9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-seuils,code,fr,e22768343197cee6,"# Section 5 - L'effet des seuils du decodeur (mesure, pas affirmation)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-seuils,code,fr,e22768343197cee6,"# Section 5 - L'effet des seuils du decodeur (mesure, pas affirmation)
 def transcrire_et_scorer(chemin, verite_c, onset_thr, frame_thr, min_len_ms=None):
     """"""Transcrit avec un jeu de seuils donne et retourne (rappel, precision, n_detectees).""""""
     _mo, _mid, evs = predict(
@@ -44562,7 +44562,7 @@ for seuil in (0.1, 0.3, 0.5, 0.9):
 
 df_seuils = pd.DataFrame(resultats_seuils, columns=[""seuil_frame"", ""rappel"", ""precision"", ""n_notes""])
 ",,,,,,,,e22768343197cee6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-seuils-interp,markdown,fr,f0284bf4c7a4b879,"### Lecture du résultat : quel seuil porte reellement l'effet
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-seuils-interp,markdown,fr,f0284bf4c7a4b879,"### Lecture du résultat : quel seuil porte reellement l'effet
 
 Le carnet balaie les deux portes du decodeur sur le même signal. Le **seuil d'onset**
 d'abord, a frame constant : a 0,2 comme a 0,5, la table est identique — 14 detections,
@@ -44585,7 +44585,7 @@ ce signal ; sur de la vraie musique, la fenêtre de stabilite est bien plus étr
 c'est pourquoi basic-pitch expose ces deux seuils plutot que de fixer un compromis.
 
 Le résultat du balayage est asymetrique, et c'est lui qui tranche la question posee a la section 1. Du cote de l'**onset**, rien ne bouge jusqu'a ce que le seuil morde dans les vraies notes : 0.20 et 0.50 rendent exactement le même résultat (14 notes, rappel 100 %, precision 79 %), et il faut monter a 0.95 pour que le rappel tombe a 91 % et la precision a 71 % -- les deux se degradent ensemble, signe qu'on coupe des notes reelles et pas des fantomes. Du cote de la **trame**, l'effet est total : 0.10 laisse passer **203 notes** pour une precision de **5 %**, 0.50 rend **11 notes, 100 % / 100 %**, et 0.90 n'en rend plus aucune. Le levier est donc la porte de trame, et il agit exactement la ou la bimodalite d'amplitude le predisait, entre 0.30 et 0.50. Une reserve neanmoins : ce 0.50 optimal est mesure sur un signal synthetique propre, ou toutes les notes ont la même energie ; sur un enregistrement réel, le même seuil couperait les notes faibles. Le balayage donne une direction et un diagnostic, pas une valeur universelle.",,,,,,,,f0284bf4c7a4b879,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-midi,code,fr,b46b351f6d00817a,"# Section 6 - Relecture du MIDI ecrit (l'artefact de sortie)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-midi,code,fr,b46b351f6d00817a,"# Section 6 - Relecture du MIDI ecrit (l'artefact de sortie)
 import pretty_midi
 
 pm = pretty_midi.PrettyMIDI(str(chemin_midi))
@@ -44604,7 +44604,7 @@ if len(onsets) > 1:
     ecarts = np.diff(onsets)
     print(f""Ecart median inter-onsets : {np.median(ecarts) * 1000:.0f} ms (compose : 500 ms)"")
 ",,,,,,,,b46b351f6d00817a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-midi-interp,markdown,fr,3b1188441d18994d,"### Lecture du résultat : le MIDI comme livrable
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-midi-interp,markdown,fr,3b1188441d18994d,"### Lecture du résultat : le MIDI comme livrable
 
 Le fichier MIDI est l'artefact que ce carnet produit pour la suite de la chaîne : il
 s'ouvre dans n'importe quel sequenceur, se rejoue sur un piano virtuel, et se compare
@@ -44616,13 +44616,13 @@ les 500 ms). Un écart median proche de 500 ms confirme que la segmentation temp
 survecu au voyage audio -> MIDI.
 
 Deux estimateurs du tempo sont imprimes, et leur accord est l'information. L'écart median inter-onsets vaut **498 ms** pour une grille composee de **500 ms** (0.4 % d'erreur), tandis que le tempo estime par pretty_midi vaut **120.9 BPM** la ou le tempo nominal vaut 120 (0.75 % d'erreur). Les deux mesurent la même regularite par des chemins différents -- l'un par la mediane des intervalles detectes, l'autre par l'ajustement d'une grille sur ces intervalles -- et un desaccord franc entre eux signalerait une segmentation localement perturbee que la mediane seule masquerait. La durée du fichier (**5.80 s**) est par ailleurs inferieure de 50 ms a celle de l'audio (5.85 s) : la dernière note s'arrete a son offset, pas a la fin du signal.",,,,,,,,3b1188441d18994d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exos-titre,markdown,fr,9248512b2d7fd81d,"## Exercices
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exos-titre,markdown,fr,9248512b2d7fd81d,"## Exercices
 
 Les trois exercices suivants manipulent la chaîne complete : fabriquer la verite,
 transcrire, mesurer. Chaque cellule porte un squelette a completer — les fonctions des
 sections précédentes sont toutes reutilisables.
 ",,,,,,,,9248512b2d7fd81d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo1-md,markdown,fr,7a32c9154fe67d96,"### Exercice 1
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo1-md,markdown,fr,7a32c9154fe67d96,"### Exercice 1
 
 Composez une **nouvelle melodie** de huit notes avec un ambitus plus large (par exemple
 de Do3 a Do6), synthetisez-la, transcrivez-la et calculez le rappel et la precision.
@@ -44630,7 +44630,7 @@ L'hypothèse a tester : la transcription reste-t-elle aussi precise dans le grav
 l'aigu — la bande de frequences autorisee (`minimum_frequency`, `maximum_frequency`)
 jouait-elle un rôle ?
 ",,,,,,,,7a32c9154fe67d96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo1,code,fr,584e42983be92d8b,"# Exercice 1 - Votre melodie, votre mesure
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo1,code,fr,584e42983be92d8b,"# Exercice 1 - Votre melodie, votre mesure
 # TODO etudiant : definir une liste (nom, duree) de 8 notes, reutiliser
 # synthetiser_melodie -> predict -> apparier -> imprimer rappel / precision / ecart onset.
 
@@ -44640,14 +44640,14 @@ def experience_exercice_1():
 
 experience_exercice_1()
 ",,,,,,,,584e42983be92d8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo2-md,markdown,fr,b51a63107c284a83,"### Exercice 2
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo2-md,markdown,fr,b51a63107c284a83,"### Exercice 2
 
 En reprenant la fonction `transcrire_et_scorer` de la section 5, balayez cette fois
 `minimum_note_length_ms` (de 20 a 200 ms) sur la melodie de reference. Tracez les courbes
 rappel/precision en fonction du seuil. Question : pour quelle valeur les notes très
 courtes du petit motif (la croche de 250 ms) commencent-elles a disparaitre ?
 ",,,,,,,,b51a63107c284a83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo2,code,fr,6f979736dbc94cb8,"# Exercice 2 - Le seuil de duree minimale
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo2,code,fr,6f979736dbc94cb8,"# Exercice 2 - Le seuil de duree minimale
 # Indice : reutilisez transcrire_et_scorer en variant minimum_note_length_ms,
 # collectez (seuil_ms, rappel, precision) et tracez deux courbes.
 
@@ -44657,7 +44657,7 @@ def experience_exercice_2():
 
 experience_exercice_2()
 ",,,,,,,,6f979736dbc94cb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo3-md,markdown,fr,20dedd5d76e5b520,"### Exercice 3
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo3-md,markdown,fr,20dedd5d76e5b520,"### Exercice 3
 
 Implementez une **quantification rythmique** : ramenez chaque onset detecte a la grille
 de temps la plus proche (la melodie composee a des notes de 250, 500 et 750 ms, soit une
@@ -44665,7 +44665,7 @@ grille de 250 ms). Mesurez l'écart d'onset moyen avant et après quantification
 discutez : la quantification ameliore-t-elle la mesure, ou efface-t-elle l'erreur que
 l'on cherchait justement a mesurer ?
 ",,,,,,,,20dedd5d76e5b520,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-exo3,code,fr,07421d7203b463e5,"# Exercice 3 - Quantification rythmique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-exo3,code,fr,07421d7203b463e5,"# Exercice 3 - Quantification rythmique
 # Indice : np.round(onset / grille) * grille avec grille = 0.25 s.
 # TODO etudiant : comparer ecart_onset moyen avant/apres, commenter le resultat.
 
@@ -44675,7 +44675,7 @@ def experience_exercice_3():
 
 experience_exercice_3()
 ",,,,,,,,07421d7203b463e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb,bp-synthese,markdown,fr,f8ff03b7d2654634,"## Synthèse
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb,bp-synthese,markdown,fr,f8ff03b7d2654634,"## Synthèse
 
 | Étape | Outil | Mesure obtenue |
 |---|---|---|
@@ -45614,9 +45614,9 @@ La règle de lecture qui en découle : toujours mesurer le **lot de contrôle** 
 - [02-4 — Demucs, le geste de base](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) : séparer, écouter, remixer.
 
 **Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)",,,,,,,,924784453bfbcd3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,c00-intro,markdown,fr,d3284b06bf3a4130,"# Évaluation subjective (MOS) : protocole d'écoute et agrégateur
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,c00-intro,markdown,fr,c8d1896517c74ae7,"# Évaluation subjective (MOS) : protocole d'écoute et agrégateur
 
-**Navigation** : [Index](../README.md) | [<< Précédent](../04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) | [Suivant](../04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sous-série Voix : 04-7](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [04-9](Audio-04-09-Voice-Casting-Python.ipynb)
+**Navigation** : [Index](../README.md) | [<< Précédent](../04-Musique/Audio-04-18-Transcription-Pitch-Python.ipynb) | [Suivant](../04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sous-série Voix : 04-7](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [04-9](Audio-04-09-Voice-Casting-Python.ipynb)
 
 Ce carnet fournit un protocole d’écoute subjective et un agrégateur de notes MOS. Il construit des essais randomisés, calcule un intervalle de confiance à 95 %, applique la règle de rejet explicite de son agrégateur et compare les jugements à des proxies automatiques.
 
@@ -45626,7 +45626,7 @@ Ce carnet fournit un protocole d’écoute subjective et un agrégateur de notes
 2. Construire une liste d'essais randomisée et une fiche de notation pré-remplie
 3. Agréger des notes en MOS avec un intervalle de confiance à 95 % et le rejet des auditeurs aberrants (ITU-R P.808)
 4. Mesurer des proxies automatiques (SNR, SI-SDR, distance log-spectrale, STOI) sur un signal de laboratoire dégradé de façon maîtrisée
-5. Délimiter ce qu'un proxy classe et ce qu'une oreille note",,,,,,,,d3284b06bf3a4130,,,,,,,,,,,,,,,
+5. Délimiter ce qu'un proxy classe et ce qu'une oreille note",,,,,,,,c8d1896517c74ae7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,c01-existing,markdown,fr,c221de9ab9af8eeb,"## 1. Ce qui existe déjà, et ce qui manquait
 
 Le carnet `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb` (section 10) pose la **rubrique** : 5 critères, une échelle 1-5, la référence ITU-T P.800, et une grille **vide**, livrée telle quelle — un état valide du carnet, puisque les notes sont celles de l'auditeur.

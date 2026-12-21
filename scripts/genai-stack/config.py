@@ -274,7 +274,7 @@ NOTEBOOK_SERVICE_MAP = {
     ],
     "video_diffusion_light": [
         "Video-02-2-Generation-Video-Legere-Python.ipynb",
-        "Video-02-3-Wan-Video-Generation-Python.ipynb",
+        "Video-02-3-Text-to-Video-Diffusion-Python.ipynb",
         "Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
     ],
     "video_diffusion_heavy": [

@@ -5105,8 +5105,8 @@ save_results = True
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb,lo8o3p2kbq,markdown,fr,a68452c0f9881c03,"**Note — paramètres de session.** Les paramètres Papermill figent le run : `notebook_mode = ""batch""`, `skip_widgets = True`, 25 frames, 20 steps, résolution 896x512 — les valeurs reprises telles quelles par les sorties des cellules de génération et de statistiques. `use_api = True` (cellule `parameters` précédente) oriente tout le notebook vers l'API ComfyUI, sans GPU local.
 
 Les paramètres Papermill configures, on importe maintenant le client ComfyUI qui permettra de communiquer avec le serveur HunyuanVideo. Un fallback est prevu si le helper n'est pas disponible dans l'environnement courant.",,,,,,,,a68452c0f9881c03,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb,cell-2,code,fr,e71d91fe23742d20,"# Import helpers GenAI (setup du path shared/helpers)
-# Miroir du pattern canonique de Video-02-3-Wan-Video-Generation-Python.ipynb
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb,cell-2,code,fr,dd517b05d8f77df0,"# Import helpers GenAI (setup du path shared/helpers)
+# Miroir du pattern canonique de Video-02-3-Text-to-Video-Diffusion-Python.ipynb
 import sys
 from pathlib import Path
 
@@ -5125,7 +5125,7 @@ if HELPERS_PATH.exists():
         comfyui_client = None
 else:
     print(""[WARN] Repertoire helpers non trouve, comfyui_client sera None"")
-    comfyui_client = None",,,,,,,,e71d91fe23742d20,,,,,,,,,,,,,,,
+    comfyui_client = None",,,,,,,,dd517b05d8f77df0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb,f9kpp71jplr,markdown,fr,64b28a66dcff6b4a,"L'import du client ComfyUI etablit le canal de communication avec le serveur de generation. La cellule suivante charge la configuration depuis le fichier `.env` et verifie que les variables d'environnement necessaires sont disponibles.
 
 Le client est construit avec l'URL du service (`comfyui_url`) et le token (`comfyui_token`) : c'est lui qui soumettra les requêtes de génération des cellules suivantes.",,,,,,,,64b28a66dcff6b4a,,,,,,,,,,,,,,,
@@ -6206,7 +6206,7 @@ Trois points à retenir :
 - `num_frames` doit valoir 4k+1 : selon la mesure datée de la section « Note sur les frames », les valeurs 16, 24 et 32 sont rejetées par le serveur.
 
 Les exercices 1 à 4 restent à faire. Le mode local (`diffusers`) n'a pas été exécuté dans ce run : il n'y a pas de mesure locale à comparer.",,,,,,,,b72506681217f05d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb,cell-0,markdown,fr,4b85682a15d745c7,"# LTX-Video - Generation Video Rapide et Legere
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb,cell-0,markdown,fr,f454adbcdec3c713,"# LTX-Video - Generation Video Rapide et Legere
 
 **Module :** 02-Video-Advanced  
 **Niveau :** Intermediaire  
@@ -6247,7 +6247,7 @@ Ce carnet n'exerce donc que la **video seule** : la generation audio conjointe n
 aucun equivalent, et elle ne s'exerce que dans [02-5](Video-02-5-Video-Audio-Conjoint-Python.ipynb).
 
 La regle de la serie n'est pas « une generation par carnet » :
-[02-3 Wan](Video-02-3-Wan-Video-Generation-Python.ipynb) traite Wan 2.1 **et** Wan 2.2 dans un seul
+[02-3 Wan](Video-02-3-Text-to-Video-Diffusion-Python.ipynb) traite Wan 2.1 **et** Wan 2.2 dans un seul
 carnet. La lecture retenue ici est « une generation **successivement observable** » —
 deux carnets quand la fonctionnalite change, un carnet quand elle ne change pas.
 C'est une lecture propre a ce carnet : le README de `02-Advanced` decoupe les
@@ -6259,7 +6259,7 @@ carnets sans regle de decoupage explicite, cette lecture n'y est pas posee.
 - Notebook 02-1 (HunyuanVideo) complete pour comparaison
 - Packages : `diffusers>=0.32`, `transformers`, `torch`, `accelerate`, `imageio`, `imageio-ffmpeg`
 
-**Navigation :** [<< 02-1](Video-02-1-Generation-Video-Locale-Python.ipynb) | [Index](../README.md) | [Suivant >>](Video-02-3-Wan-Video-Generation-Python.ipynb)",,,,,,,,4b85682a15d745c7,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-1](Video-02-1-Generation-Video-Locale-Python.ipynb) | [Index](../README.md) | [Suivant >>](Video-02-3-Text-to-Video-Diffusion-Python.ipynb)",,,,,,,,f454adbcdec3c713,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb,cell-1,code,fr,aa62658284702950,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -7378,7 +7378,7 @@ print(f""3. Module 03-1 : Comparaison benchmark de tous les modeles video"")
 print(f""4. Combiner LTX image-to-video avec 01-4 (Real-ESRGAN) pour upscaling"")
 
 print(f""\nNotebook 02-2 LTX-Video Lightweight termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,74c4462b92cdbd39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb,cell-fd7fad1e,markdown,fr,750acdd028316e74,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb,cell-fd7fad1e,markdown,fr,2df933f444ef2dfd,"## Conclusion
 
 Ce notebook a mesuré LTX-Video sur une RTX 4090 (24 GB) : une génération text-to-video de 25 frames en 704x480, 20 steps, prend 3.8 s avec un pic de 14.1 GB de VRAM (cellule de génération). Les sorties de ce carnet ont été produites en mode batch : le mode interactif n'a donc pas été exécuté.
 
@@ -7388,9 +7388,9 @@ Trois points à retenir :
 - **L'image-to-video réutilise les composants du text-to-video** : un seul jeu de poids reste en mémoire (cellule image-to-video et sa lecture).
 - **Les quatre exercices restent à compléter** : l'estimateur de VRAM, le générateur de prompts, l'analyseur de cohérence temporelle et le benchmark de configurations.
 
-**Pour aller plus loin** : le notebook [02-3 Wan](Video-02-3-Wan-Video-Generation-Python.ipynb) présente un autre modèle vidéo, le notebook [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) traite l'animation d'images fixes, et le notebook [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) est la **génération suivante** de la même famille Lightricks — même lignée, mais **avec génération audio conjointe**, que ce carnet n'exerce pas.
-",,,,,,,,750acdd028316e74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,b254bf28,markdown,fr,e07204175c59f41e,"# Wan 2.1/2.2 - Generation Video Multilingue
+**Pour aller plus loin** : le notebook [02-3 Wan](Video-02-3-Text-to-Video-Diffusion-Python.ipynb) présente un autre modèle vidéo, le notebook [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) traite l'animation d'images fixes, et le notebook [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) est la **génération suivante** de la même famille Lightricks — même lignée, mais **avec génération audio conjointe**, que ce carnet n'exerce pas.
+",,,,,,,,2df933f444ef2dfd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,b254bf28,markdown,fr,e07204175c59f41e,"# Wan 2.1/2.2 - Generation Video Multilingue
 
 **Module :** 02-Video-Advanced  
 **Niveau :** Intermediaire  
@@ -7419,7 +7419,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python
 - Packages : `diffusers>=0.32`, `transformers`, `torch`, `accelerate`, `imageio`
 
 **Navigation :** [<< 02-2](Video-02-2-Generation-Video-Legere-Python.ipynb) | [Index](../README.md) | [Suivant >>](Video-02-4-Image-to-Video-Diffusion-Python.ipynb)",,,,,,,,e07204175c59f41e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,e77ed8a5,code,fr,74f737469f92738c,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,e77ed8a5,code,fr,74f737469f92738c,"# Parametres Papermill - JAMAIS modifier ce commentaire
 import os
 
 # Configuration notebook
@@ -7453,8 +7453,8 @@ fps_output = 16                    # FPS de la video de sortie
 run_generation = True              # Executer la generation
 save_results = True
 ",,,,,,,,74f737469f92738c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,n5z05qy88ao,markdown,fr,80ef1e09c3856227,"Les paramètres Papermill sont initialisés. La cellule suivante importe les bibliothèques de base (numpy, PIL, matplotlib, dotenv) et le helper `comfyui_client`, sans installer aucun paquet. `diffusers` et `torch` ne sont importés que dans la branche de mode local, plus bas (cellule de vérification de l'environnement).",,,,,,,,80ef1e09c3856227,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,8f09a5ea,code,fr,8f4d58f9acc3ca2a,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,n5z05qy88ao,markdown,fr,80ef1e09c3856227,"Les paramètres Papermill sont initialisés. La cellule suivante importe les bibliothèques de base (numpy, PIL, matplotlib, dotenv) et le helper `comfyui_client`, sans installer aucun paquet. `diffusers` et `torch` ne sont importés que dans la branche de mode local, plus bas (cellule de vérification de l'environnement).",,,,,,,,80ef1e09c3856227,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,8f09a5ea,code,fr,8f4d58f9acc3ca2a,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -7506,8 +7506,8 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Frames : {num_frames}, Steps : {num_inference_steps}, CFG : {guidance_scale}"")
 print(f""Resolution : {width}x{height}"")
 ",,,,,,,,8f4d58f9acc3ca2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,o6xpelwpvjk,markdown,fr,87a605c1fa6b7578,"**Lecture** — la sortie ci-dessus confirme l'import du helper `comfyui_client` et affiche la bannière du run committé : le mode d'exécution retenu est l'API ComfyUI (la date, la résolution et les paramètres affichés sont ceux de ce run précis). La cellule suivante lit `.env`, puis contrôle le backend choisi par `use_api` (fixé dans la cellule des paramètres) : en mode API, elle interroge le service ComfyUI-Video ; en mode local, elle vérifie le GPU CUDA et les dépendances `diffusers` et `transformers`. Si le backend ne répond pas ou manque, `run_generation` passe à `False` et les cellules de génération sont sautées. Le run committé est en mode API : la sortie affiche « ComfyUI-Video accessible » et « Backend pret : True ».",,,,,,,,87a605c1fa6b7578,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,2d24084b,code,fr,f329d66d3c6214de,"# Chargement .env et verification de l'environnement
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,o6xpelwpvjk,markdown,fr,87a605c1fa6b7578,"**Lecture** — la sortie ci-dessus confirme l'import du helper `comfyui_client` et affiche la bannière du run committé : le mode d'exécution retenu est l'API ComfyUI (la date, la résolution et les paramètres affichés sont ceux de ce run précis). La cellule suivante lit `.env`, puis contrôle le backend choisi par `use_api` (fixé dans la cellule des paramètres) : en mode API, elle interroge le service ComfyUI-Video ; en mode local, elle vérifie le GPU CUDA et les dépendances `diffusers` et `transformers`. Si le backend ne répond pas ou manque, `run_generation` passe à `False` et les cellules de génération sont sautées. Le run committé est en mode API : la sortie affiche « ComfyUI-Video accessible » et « Backend pret : True ».",,,,,,,,87a605c1fa6b7578,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,2d24084b,code,fr,f329d66d3c6214de,"# Chargement .env et verification de l'environnement
 # Chargement robuste de la configuration .env
 from dotenv import load_dotenv
 import os
@@ -7662,7 +7662,7 @@ print(f""\n{'='*50}"")
 print(f""Generation activee : {run_generation}"")
 print(f""Backend pret : {generation_ready}"")
 print(f""{'='*50}"")",,,,,,,,f329d66d3c6214de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,735a80be,markdown,fr,e91d88edae9dfd77,"## Section 1 : Architecture Wan 2.1/2.2
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,735a80be,markdown,fr,e91d88edae9dfd77,"## Section 1 : Architecture Wan 2.1/2.2
 
 Wan est une famille de modèles de generation video developpes par Alibaba. La serie 2.1/2.2
 se distingue par sa comprehension multilingue et son contrôle fin du mouvement.
@@ -7700,7 +7700,7 @@ se distingue par sa comprehension multilingue et son contrôle fin du mouvement.
 
 Le VAE temporel de Wan compresse l'axe du temps par un facteur 4 : seuls les nombres de frames de la forme **4k+1** (1, 5, 9, 13, 17, …) sont réalisables. Un nombre demandé hors de cette série (ici 16) est arrondi par le bas à la plus grande valeur légale inférieure ou égale — d'où 13 images pour une demande de 16 (mécanisme détaillé dans l'interprétation de la section 2).
 ",,,,,,,,e91d88edae9dfd77,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,cb5c8f19,code,fr,430e2c4f86a9772c,"# Fonction de generation unifiee (API ou Local)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,cb5c8f19,code,fr,430e2c4f86a9772c,"# Fonction de generation unifiee (API ou Local)
 import imageio
 
 
@@ -7827,11 +7827,11 @@ def generate_wan_video(prompt: str, negative_prompt: str = """", seed: int = 42,
             return {""success"": False, ""error"": f""{type(e).__name__}: {str(e)[:200]}""}
 
 print(""[OK] Fonction de generation unifiee chargee"")",,,,,,,,430e2c4f86a9772c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,10930f16,markdown,fr,b37059ee89b49a3d,"## Section 2 : Generation avec prompts multilingues
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,10930f16,markdown,fr,b37059ee89b49a3d,"## Section 2 : Generation avec prompts multilingues
 
 L'un des avantages distinctifs de Wan est sa comprehension multilingue.
 Nous allons tester des prompts en francais et en anglais pour comparer les résultats.",,,,,,,,b37059ee89b49a3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,80d3d0f0,code,fr,0ad5f6864582653a,"# Generation avec prompts multilingues
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,80d3d0f0,code,fr,0ad5f6864582653a,"# Generation avec prompts multilingues
 print(""\n--- PROMPTS MULTILINGUES ---"")
 print(""="" * 40)
 
@@ -7896,7 +7896,7 @@ if run_generation:
 else:
     print(""Generation desactivee"")
     print(""\n💡 Pour activer la generation, set run_generation=True"")",,,,,,,,0ad5f6864582653a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,a5cee4b4,markdown,fr,2145f45d827bcdaf,"### Exercice 1 : Analyseur de structure de prompt multilingue
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,a5cee4b4,markdown,fr,2145f45d827bcdaf,"### Exercice 1 : Analyseur de structure de prompt multilingue
 
 **Objectif** : Implementer une fonction qui analyse un prompt video, identifie ses composants (sujet, action, style, eclairage, camera) et le enrichit automatiquement pour Wan.
 
@@ -7907,7 +7907,7 @@ Un prompt efficace pour Wan contient généralement 5 éléments : sujet, action
 - `# Étape 2` : Implementer `parse_prompt_components()` qui detecte la presence de chaque catégorie dans le texte
 - `# Étape 3` : Implementer `enrich_prompt()` qui ajoute les composants manquants avec des valeurs par defaut pertinentes
 - `# Indice` : Wan comprend le francais, mais les mots-cles techniques en anglais (cinematic, golden hour) sont souvent plus efficaces",,,,,,,,2145f45d827bcdaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,1c2a9698,code,fr,4f558d980cdae88b,"def parse_prompt_components(prompt: str) -> dict:
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,1c2a9698,code,fr,4f558d980cdae88b,"def parse_prompt_components(prompt: str) -> dict:
     """"""
     Analyse un prompt video et identifie ses composants structurels.
     
@@ -7952,7 +7952,7 @@ def enrich_prompt(prompt: str) -> str:
 test_prompt = ""a cat on a sofa""
 print(f""Prompt original : {test_prompt}"")
 print(""Exercice a completer"")",,,,,,,,4f558d980cdae88b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,a0045a37,markdown,fr,53e0ae5f992aa093,"### Interpretation : Prompts multilingues
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,a0045a37,markdown,fr,53e0ae5f992aa093,"### Interpretation : Prompts multilingues
 
 Wan 2.1 utilise le text encoder UMT5-XXL (une variante de T5) qui a ete entraine sur de multiples langues.
 Le carnet ne teste que le français et l'anglais, sur un seul couple de prompts.
@@ -7974,10 +7974,10 @@ Le carnet ne teste que le français et l'anglais, sur un seul couple de prompts.
 **Comparaison des modes** :
 - **API ComfyUI** : pas de gestion GPU côté client ; c'est le mode du run committé. Les temps de ce carnet ont été produits sur l'instance **locale** du service (`comfyui-video`, GPU 0, port 8189) : l'adresse interne que la cellule d'environnement affiche désigne cette instance, et rejouer le carnet depuis une autre machine demande de la résoudre ou de la redéfinir. La comparaison de vitesse avec le mode local n'est pas mesurée dans ce carnet.
 - **Local diffusers** : Plus de contrôle (debug, personnalisation), necessite GPU",,,,,,,,53e0ae5f992aa093,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,55fb18ee,markdown,fr,ad1dac2b956e68cd,"## Section 3 : Contrôle de mouvement et camera
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,55fb18ee,markdown,fr,ad1dac2b956e68cd,"## Section 3 : Contrôle de mouvement et camera
 
 Wan permet de contrôler le mouvement de la camera a travers des mots-cles spécifiques dans le prompt.",,,,,,,,ad1dac2b956e68cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,da611d80,code,fr,715f78f3bc451137,"# Controle de mouvement et camera
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,da611d80,code,fr,715f78f3bc451137,"# Controle de mouvement et camera
 if run_generation:
     print(""\n--- CONTROLE DE MOUVEMENT ---"")
     print(""="" * 40)
@@ -8047,7 +8047,7 @@ else:
     print(""  - 'zoom in/out' : rapprochement/eloignement"")
     print(""  - 'aerial drone shot' : vue aerienne"")
     print(""  - 'tracking shot' : suivi de sujet"")",,,,,,,,715f78f3bc451137,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,6c117532,markdown,fr,0692c67fffcf4812,"### Exercice 2 : Analyseur de mouvements de camera
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,6c117532,markdown,fr,0692c67fffcf4812,"### Exercice 2 : Analyseur de mouvements de camera
 
 **Objectif** : Implementer une fonction qui genere un catalogue systématique de mouvements de camera et analyse l'efficacite de chaque mot-cle de mouvement dans un prompt.
 
@@ -8058,7 +8058,7 @@ Wan repond differemment aux mots-cles de mouvement (pan, zoom, drone, tracking).
 - `# Étape 2` : Pour chaque mouvement, construire le prompt complet en combinant le template avec la scene decrite
 - `# Étape 3` : Mesurer la variabilite inter-frames comme indicateur de la qualite du mouvement (différence moyenne entre frames consecutives)
 - `# Indice` : utiliser `np.mean(np.abs(frame1.astype(float) - frame2.astype(float)))` pour mesurer la différence entre deux frames",,,,,,,,0692c67fffcf4812,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,4c4ff03e,code,fr,8b62488fb27d94d5,"def analyze_motion_keywords(scene_description: str) -> dict:
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,4c4ff03e,code,fr,8b62488fb27d94d5,"def analyze_motion_keywords(scene_description: str) -> dict:
     """"""
     Analyse l'efficacite des mots-cles de mouvement sur une scene donnee.
     
@@ -8088,7 +8088,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python
 
 # Test avec une scene
 print(""Exercice a completer"")",,,,,,,,8b62488fb27d94d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,0c4fb1cd,markdown,fr,f206a7363c8b3fbb,"### Interprétation : Contrôle de mouvement
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,0c4fb1cd,markdown,fr,f206a7363c8b3fbb,"### Interprétation : Contrôle de mouvement
 
 Les mots-clés de mouvement du prompt visent à guider la trajectoire de la caméra virtuelle. Le tableau relie chaque mot-clé au temps de génération mesuré dans la cellule des mouvements :
 
@@ -8106,10 +8106,10 @@ Le temps ne varie pas visiblement avec le mot-clé (32,3 s dans les trois cas) :
 
 Le carnet n'affiche que quatre images par clip. Le mouvement se juge sur le MP4 complet, enregistré dans `outputs/wan_video/`.
 ",,,,,,,,f206a7363c8b3fbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,7f01e810,markdown,fr,fa6a0644a4f15515,"## Section 4 : Ratios d'aspect
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,7f01e810,markdown,fr,fa6a0644a4f15515,"## Section 4 : Ratios d'aspect
 
 Wan supporte différents ratios d'aspect pour s'adapter aux différentes plateformes.",,,,,,,,fa6a0644a4f15515,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,cfa445be,code,fr,c0d99e09d43117e3,"# Test de differents ratios d'aspect
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,cfa445be,code,fr,c0d99e09d43117e3,"# Test de differents ratios d'aspect
 if run_generation:
     print(""\n--- RATIOS D'ASPECT ---"")
     print(""="" * 40)
@@ -8174,7 +8174,7 @@ else:
     print(""  1:1  (480x480) : Reseaux sociaux carre"")
     print(""  16:9 (832x480) : YouTube, cinema"")
     print(""  9:16 (480x832) : TikTok, Reels, Stories"")",,,,,,,,c0d99e09d43117e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,6d18a248,markdown,fr,1f38452a415c787f,"### Exercice 3 : Selecteur de configuration par plateforme
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,6d18a248,markdown,fr,1f38452a415c787f,"### Exercice 3 : Selecteur de configuration par plateforme
 
 **Objectif** : Créer une fonction qui recommande automatiquement les paramètres optimaux (resolution, ratio, fps, duree) en fonction de la plateforme cible (YouTube, TikTok, Instagram, cinema).
 
@@ -8185,7 +8185,7 @@ Chaque plateforme impose des contraintes spécifiques que le générateur video 
 - `# Étape 2` : Implementer la logique de filtrage : si la duree demandee depasse la duree max, la reduire
 - `# Étape 3` : Ajuster la resolution pour respecter le ratio impose par la plateforme
 - `# Indice` : YouTube = 16:9, 1080p, 60fps max ; TikTok = 9:16, 1080p, 30fps ; Instagram = 1:1 ou 9:16, 1080p, 30fps",,,,,,,,1f38452a415c787f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,c5293bf4,code,fr,f2a382db718dcfb7,"def recommend_platform_config(platform: str, desired_duration: float = 3.0) -> dict:
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,c5293bf4,code,fr,f2a382db718dcfb7,"def recommend_platform_config(platform: str, desired_duration: float = 3.0) -> dict:
     """"""
     Recommande les parametres optimaux pour une plateforme donnee.
     
@@ -8210,7 +8210,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python
 
 # Test de la fonction
 print(""Exercice a completer"")",,,,,,,,f2a382db718dcfb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,f0e0b7a7,markdown,fr,af58c33afed7b3bc,"### Interpretation : Ratios d'aspect
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,f0e0b7a7,markdown,fr,af58c33afed7b3bc,"### Interpretation : Ratios d'aspect
 
 | Ratio | Usage | Particularite |
 |-------|-------|---------------|
@@ -8242,7 +8242,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python
 | Tout FR | Naturel pour le redacteur | Moins de nuances captees |
 | Tout EN | Meilleure comprehension | Moins intuitif |
 | Mixte | Compromis optimal | Necessite expertise bilingue |",,,,,,,,af58c33afed7b3bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,iqfm3mqol3,markdown,fr,97821247393c5782,"## Exercice de synthèse : Création de vidéo multilingue avec Wan
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,iqfm3mqol3,markdown,fr,97821247393c5782,"## Exercice de synthèse : Création de vidéo multilingue avec Wan
 
 **Durée estimée :** 20-25 minutes
 
@@ -8263,7 +8263,7 @@ Maîtriser la génération de vidéos avec Wan en utilisant des prompts dans dif
 - Les mots-clés de mouvement : ""slow pan"", ""zoom in/out"", ""aerial drone shot"", ""tracking shot""
 - Utilisez le même seed pour comparer équitablement les langues
 - Le ratio d'aspect influence la composition (16:9 paysage, 9:16 portrait)",,,,,,,,97821247393c5782,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,dvsmu6kywm,markdown,fr,9832f116a8e39867,"### Critères de succès
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,dvsmu6kywm,markdown,fr,9832f116a8e39867,"### Critères de succès
 
 - [ ] `generate_multilingual_comparison()` génère des vidéos dans 3+ langues
 - [ ] Les prompts sont correctement traduits et documentés
@@ -8272,7 +8272,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python
 - [ ] Documentation des meilleurs mouvements selon le type de scène
 
 ***",,,,,,,,9832f116a8e39867,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,ecbbpohlb5,code,fr,c5800f7d484103c1,"# Test multilingue
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,ecbbpohlb5,code,fr,c5800f7d484103c1,"# Test multilingue
 if run_generation:
     # Exercice: Tester avec 3 langues minimum
     base_concept = ""a cat sleeping on a sofa""
@@ -8291,8 +8291,8 @@ if run_generation:
     # Quel mouvement est le plus naturel ?
 else:
     print(""Test multilingue désactivé (génération non disponible)"")",,,,,,,,c5800f7d484103c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,ydwmvjegcc,markdown,fr,1b9a28cf54fcfc8d,"Ce test multilingue reprend le concept « a cat sleeping on a sofa » (`base_concept`). Ses appels de génération sont commentés : la cellule ne produit aucune vidéo dans ce run (sortie vide). La cellule suivante est un exercice : `test_camera_movements()` doit générer une vidéo par mouvement en appelant `generate_wan_video()`, puis renvoyer les résultats.",,,,,,,,1b9a28cf54fcfc8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,lasl0pmo12b,code,fr,d314316451d83eea,"# Exercice: Fonction de test de mouvement
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,ydwmvjegcc,markdown,fr,1b9a28cf54fcfc8d,"Ce test multilingue reprend le concept « a cat sleeping on a sofa » (`base_concept`). Ses appels de génération sont commentés : la cellule ne produit aucune vidéo dans ce run (sortie vide). La cellule suivante est un exercice : `test_camera_movements()` doit générer une vidéo par mouvement en appelant `generate_wan_video()`, puis renvoyer les résultats.",,,,,,,,1b9a28cf54fcfc8d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,lasl0pmo12b,code,fr,d314316451d83eea,"# Exercice: Fonction de test de mouvement
 def test_camera_movements(base_scene: str, movements: List[str]) -> Dict[str, Any]:
     """"""
     Teste différents mouvements de caméra sur la même scène.
@@ -8326,8 +8326,8 @@ def test_camera_movements(base_scene: str, movements: List[str]) -> Dict[str, An
         }
     
     return results",,,,,,,,d314316451d83eea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,we9zpvztota,markdown,fr,3c75680c0f17891d,"Le test multilingue de la cellule précédente ne génère rien dans ce run : la comparaison multilingue réelle est dans la section 2 (prompts FR et EN). La cellule suivante est un exercice : `generate_multilingual_comparison()` doit générer la même scène dans plusieurs langues, avec le même seed, puis renvoyer un dictionnaire par langue.",,,,,,,,3c75680c0f17891d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,aiuwhy4i85k,code,fr,9f7d66dc46433884,"# Exercice: Fonction de génération multilingue
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,we9zpvztota,markdown,fr,3c75680c0f17891d,"Le test multilingue de la cellule précédente ne génère rien dans ce run : la comparaison multilingue réelle est dans la section 2 (prompts FR et EN). La cellule suivante est un exercice : `generate_multilingual_comparison()` doit générer la même scène dans plusieurs langues, avec le même seed, puis renvoyer un dictionnaire par langue.",,,,,,,,3c75680c0f17891d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,aiuwhy4i85k,code,fr,9f7d66dc46433884,"# Exercice: Fonction de génération multilingue
 def generate_multilingual_comparison(base_prompt: str, languages: List[str]) -> Dict[str, Any]:
     """"""
     Génère la même vidéo dans plusieurs langues.
@@ -8363,8 +8363,8 @@ def generate_multilingual_comparison(base_prompt: str, languages: List[str]) -> 
         }
     
     return results",,,,,,,,9f7d66dc46433884,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,xfpzc9x806,markdown,fr,335d13aa8fa887b4,"Les fonctions multilingue et de mouvement restent à compléter (exercices ci-dessus). La cellule suivante récapitule la session : mode d'exécution, paramètres et liste des fichiers MP4 produits. Elle n'affiche pas de temps : les temps de génération figurent dans les sorties des sections 2, 3 et 4.",,,,,,,,335d13aa8fa887b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,e135f376,code,fr,f512ccb0a05d29ac,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,xfpzc9x806,markdown,fr,335d13aa8fa887b4,"Les fonctions multilingue et de mouvement restent à compléter (exercices ci-dessus). La cellule suivante récapitule la session : mode d'exécution, paramètres et liste des fichiers MP4 produits. Elle n'affiche pas de temps : les temps de génération figurent dans les sorties des sections 2, 3 et 4.",,,,,,,,335d13aa8fa887b4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,e135f376,code,fr,f512ccb0a05d29ac,"# Statistiques de session et prochaines etapes
 print(""\n--- STATISTIQUES DE SESSION ---"")
 print(""="" * 50)
 
@@ -8390,7 +8390,7 @@ print(f""3. Module 03-2 : Orchestration de pipelines text -> image -> video"")
 print(f""4. Tester Wan 2.2 quand disponible pour les ameliorations de qualite"")
 
 print(f""\nNotebook 02-3 Wan Video Generation termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,f512ccb0a05d29ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,cell-cf17aeaa,markdown,fr,192c1ae55629dece,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,cell-cf17aeaa,markdown,fr,192c1ae55629dece,"## Conclusion
 
 Ce run a produit huit clips Wan 2.1 (1.3B) via l'API ComfyUI : deux prompts FR/EN, trois mouvements de caméra et trois ratios (liste des fichiers dans les statistiques de session). Ce qu'il montre :
 
@@ -8399,7 +8399,7 @@ Ce run a produit huit clips Wan 2.1 (1.3B) via l'API ComfyUI : deux prompts FR/E
 - Les trois exercices et l'exercice de synthèse sont à compléter par l'apprenant : leurs cellules sont des squelettes qui s'exécutent sans erreur.
 
 **Pour aller plus loin** : compléter `test_camera_movements()` et `generate_multilingual_comparison()`, puis ouvrir les clips MP4 de `outputs/wan_video/` pour juger le mouvement sur la vidéo entière. Le notebook suivant, [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb), passe de la génération à partir d'un texte à la génération à partir d'une image.",,,,,,,,192c1ae55629dece,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb,cell-0,markdown,fr,14ed3c009d517c92,"# SVD - Stable Video Diffusion (Image-to-Video)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb,cell-0,markdown,fr,4d8bf7f2568fa883,"# SVD - Stable Video Diffusion (Image-to-Video)
 
 **Module :** 02-Video-Advanced  
 **Niveau :** Intermediaire  
@@ -8423,7 +8423,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Py
 - Notebooks 02-1 a 02-3 completes pour comparaison
 - Packages : `diffusers>=0.30`, `transformers`, `torch`, `accelerate`, `imageio`, `imageio-ffmpeg`, `Pillow`
 
-**Navigation :** [<< 02-3](Video-02-3-Wan-Video-Generation-Python.ipynb) | [Index](../README.md) | [02-5 LTX-2 >>](Video-02-5-Video-Audio-Conjoint-Python.ipynb)",,,,,,,,14ed3c009d517c92,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-3](Video-02-3-Text-to-Video-Diffusion-Python.ipynb) | [Index](../README.md) | [02-5 LTX-2 >>](Video-02-5-Video-Audio-Conjoint-Python.ipynb)",,,,,,,,4d8bf7f2568fa883,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb,cell-1,code,fr,744bc8d40dd6ca41,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -20385,14 +20385,14 @@ Cette execution a ete realisee sur :
 
 Ces informations sont reportees dans `metadata.cost` du notebook, qui decrit **ce meme run** : 49 frames, 4 generations, la duree de generation, la duree du carnet complet et 9.6 GB de VRAM pic. Le run n'a pas ete produit par Papermill mais par un **kernel** : ses blocs `metadata.papermill` (carnet et cellules) dataient de la passe Papermill anterieure -- 2026-11-04T05:27Z --, une execution **anterieure** aux sorties commitees, dont la duree est inferieure a celle du run commite : les deux ne peuvent pas designer la meme execution. Ils ont donc ete retires plutot que laisses pointer sur un autre run. La datation du run commite se lit dans les horodatages `iopub` de ses cellules (`iopub.execute_input` / `iopub.status.idle`), conserves : 2026-11-04T16:38:44Z -> 17:02:24Z. Chaque nombre ci-dessus est donc retrouvable dans un bloc lisible par machine.
 ",,,,,,,,df70465d5a695948,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb,417b8527,markdown,fr,763ba973ab6913e8,"## References
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb,417b8527,markdown,fr,cd2d72ac5a8c9682,"## References
 
 - **Modele** : <https://huggingface.co/THUDM/CogVideoX-2b> (Apache-2.0)
 - **Pipeline diffusers** : <https://huggingface.co/docs/diffusers/api/pipelines/cogvideox>
 - **Couplage pedagogique** : [02-6 MiniMax H3 (descriptif INTRINSIC)](Video-02-6-Video-Architecture-Licensing-Python.ipynb) — le contraste entre ce notebook et 02-6 illustre la grille de decision licence-vs-capacite.
 
-**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Wan-Video-Generation-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · **02-7 CogVideoX (ce notebook)** · [02-8 PAN2 / GLP](Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb)
-",,,,,,,,763ba973ab6913e8,,,,,,,,,,,,,,,
+**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Text-to-Video-Diffusion-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · **02-7 CogVideoX (ce notebook)** · [02-8 PAN2 / GLP](Video-02-8-Modele-du-Monde-GLP-Python.ipynb)
+",,,,,,,,cd2d72ac5a8c9682,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb,daa7eca4,code,fr,44a05400b4a4b962,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True
@@ -22272,7 +22272,7 @@ La figure montre 8 frames prises parmi les 25 générées (1, 4, 7, 11, 14, 18, 
 
 Le texte imprimé par la même cellule donne les chiffres de cette génération : 3.8 s pour 25 frames en 704x480, 20 steps (mesure runtime pipeline, dépendante de la machine d'exécution), pic de VRAM de 14.1 GB. La figure ne mesure pas la fidélité au prompt : pour juger le mouvement, ouvrez le fichier `ltx_demo.mp4` produit par la cellule.
 ",,,,,,,,ae5db779ca1cab80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,d2790ac1,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,d2790ac1,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb,fb9ed064,code,fr,3e4ebee39c2b49ed,"# Parameters
@@ -23049,7 +23049,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Pyt
 notebook_mode = ""batch""
 skip_widgets = True
 ",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,2031fe4e,markdown,fr,dc1247af8f91b434,"### Lecture de l'environnement
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,2031fe4e,markdown,fr,dc1247af8f91b434,"### Lecture de l'environnement
 
 La sortie confirme le run committé : le service ComfyUI-Video répond, le backend est marqué prêt et la génération reste activée pour la suite du carnet. L'avertissement sur le fichier `.env` manquant signifie que le jeton d'API est cherché dans les variables d'environnement du processus plutôt que dans un fichier.",,,,,,,,dc1247af8f91b434,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb,43f4956c,markdown,fr,3c2fc43dada0edc9,"## Section 4 : Animation de différents types d'images
@@ -23089,7 +23089,7 @@ détail (feuillage, textures, mouvement naturel potentiel). Une image trop lisse
 simple reste statique. C'est ce que l'**Exercice 1** (`compare_image_categories`)
 explore : comparer l'amplitude de mouvement générée sur des catégories d'images de
 textures croissantes.",,,,,,,,3c2fc43dada0edc9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,61a1b79b,markdown,fr,57b57d5fc6b626ef,"# PAN 2 — Modèle du monde et raisonnement simulatif (GLP)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,61a1b79b,markdown,fr,57b57d5fc6b626ef,"# PAN 2 — Modèle du monde et raisonnement simulatif (GLP)
 
 PAN 2 (Institute of Foundation Models — IFM, MBZUAI) est un **modèle du monde
 généraliste** : il simule comment le monde change en réponse à des actions. Entrée = une
@@ -23112,7 +23112,7 @@ contrôles** sont rejoués dans la section 4.
 | Recette vLLM officielle `recipes.vllm.ai/IFM/PAN2` | la commande de service |
 
 Le fil rouge du carnet : **simuler** → **formaliser** → **exercer**.",,,,,,,,57b57d5fc6b626ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,ccc9462a,markdown,fr,69bf88fc2606a0d1,"## Section 1 — La thèse : un modèle du monde est un simulateur de possibilités actionnables
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,ccc9462a,markdown,fr,69bf88fc2606a0d1,"## Section 1 — La thèse : un modèle du monde est un simulateur de possibilités actionnables
 
 Le papier ouvre sur *Dune* et sur le **Kwisatz Haderach**, qui « simule les issues de
 tous les plans possibles pour tracer la meilleure voie ». Sa thèse tient en une phrase
@@ -23133,7 +23133,7 @@ hypothétiques au service d'une décision finalisée.
 La première cellule charge l'outil de la formalisation et affiche la factorisation de
 PAN 2 telle que l'outil l'encode ; la lecture qui suit reprend la thèse et l'équation
 avec leurs références dans le papier.",,,,,,,,69bf88fc2606a0d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,e7da0ef0,code,fr,5fbb2aaf023d4403,"""""""PAN 2 / GLP — la thèse, et l'outil qui rend la technique rejouable sur CPU.
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e7da0ef0,code,fr,5fbb2aaf023d4403,"""""""PAN 2 / GLP — la thèse, et l'outil qui rend la technique rejouable sur CPU.
 
 Ce carnet n'exécute PAS le modèle PAN 2 (29 B paramètres, servi sur 4xB300 / 8xH200,
 recette rappelée dans la dernière section) : il exécute la FORMALISATION de la technique,
@@ -23170,7 +23170,7 @@ spec.loader.exec_module(formalism)
 # markdown, apres cette cellule. Ici, seule la factorisation est affichee, telle que
 # l'outil l'encode.
 print(""Factorisation PAN 2 (p. 22-23) : p_PAN(o' | o, a) ="", "" . "".join(formalism.GLP.factors()))",,,,,,,,5fbb2aaf023d4403,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,6c4e2640,markdown,fr,6716237071f741c4,"### Lecture 1 — trois choses que la cellule établit
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,6c4e2640,markdown,fr,6716237071f741c4,"### Lecture 1 — trois choses que la cellule établit
 
 La cellule affiche l'environnement d'exécution et la factorisation telle que l'outil
 l'encode. Deux citations du papier, posées en tête de cette section, servent de fil à la
@@ -23199,7 +23199,7 @@ section 3, et c'est elle qui permet de situer *où* une information peut se perd
 la série Video de porter la technique sans dépendre d'un GPU à 8×H200 : la formalisation
 est encodée, donc vérifiable, donc rejouable par le lecteur. Les poids du modèle ne sont
 pas dans le dépôt — ils restent un paramètre d'exécution.",,,,,,,,6716237071f741c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,6244fd26,markdown,fr,5a736f64b7ff050c,"## Section 2 — Les cinq dimensions de design, et la position GLP
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,6244fd26,markdown,fr,5a736f64b7ff050c,"## Section 2 — Les cinq dimensions de design, et la position GLP
 
 Le papier n'examine pas les modèles du monde un par un : il les range sur **cinq
 dimensions de design** (§4, p. 2–3), et y situe la position de GLP. Les cinq dimensions
@@ -23215,7 +23215,7 @@ sont :
 
 La même formalisation encode aussi les **trois niveaux de prédiction latente** du GLP
 (§4.3.3, p. 14–15), que la cellule affiche avec les dimensions.",,,,,,,,5a736f64b7ff050c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,bcc64164,code,fr,7490e02672216162,"# Les dimensions et les niveaux sont lus dans la bibliotheque du formalisme :
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,bcc64164,code,fr,7490e02672216162,"# Les dimensions et les niveaux sont lus dans la bibliotheque du formalisme :
 # ce carnet n'en redéfinit aucun, il affiche ce que le module formalise.
 print(""Cinq dimensions de design (papier §4, p. 2-3) et position GLP :\n"")
 for dimension in formalism.DIMENSIONS:
@@ -23230,7 +23230,7 @@ for niveau in formalism.GLP_LEVELS:
 # des agents par reinforcement learning, pas a produire de la video.
 print(""\nLa dimension 'usage' ferme le cadre : la simulation sert a entrainement"")
 print(""des agents par reinforcement learning, pas a produire de la video."")",,,,,,,,7490e02672216162,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,94492065,markdown,fr,c36871bf410eb9f8,"### Lecture 2 — cinq dimensions, une seule décision à chaque fois
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,94492065,markdown,fr,c36871bf410eb9f8,"### Lecture 2 — cinq dimensions, une seule décision à chaque fois
 
 **Chaque dimension est une question, pas un adjectif.** « Data » ne veut pas dire
 « beaucoup de données » : le papier précise **densité d'information**, pas volume
@@ -23255,7 +23255,7 @@ architecture unique mais une **hiérarchie de prédictions**.
 rappelle : l'agent simule pour **apprendre**, pas pour regarder une vidéo. C'est ce qui
 distingue un modèle du monde d'un générateur vidéo, et c'est ce que la section 6 met en
 scène.",,,,,,,,c36871bf410eb9f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,12b0843a,markdown,fr,b89f05d01f378174,"## Section 3 — Deux boucles : l'encodeur-encodeur (JEPA) et l'encodeur-décodeur (GLP)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,12b0843a,markdown,fr,b89f05d01f378174,"## Section 3 — Deux boucles : l'encodeur-encodeur (JEPA) et l'encodeur-décodeur (GLP)
 
 Deux approches se disputent le terrain du modèle du monde (§4.3.1) :
 
@@ -23286,7 +23286,7 @@ l'encodeur était trop perdant*.
 
 La cellule lit ces deux points dans le formalisme : les facteurs de chaque modèle, avec
 l'état de sa boucle, puis la nature de la distribution de l'état suivant.",,,,,,,,b89f05d01f378174,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,e24cd787,code,fr,f1e03f4fa60b40ba,"# Les deux boucles sont lues dans le formalisme : JEPA sans decodeur (boucle
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e24cd787,code,fr,f1e03f4fa60b40ba,"# Les deux boucles sont lues dans le formalisme : JEPA sans decodeur (boucle
 # ouverte), GLP avec decodeur (boucle fermee).
 for nom, modele in ((""JEPA"", formalism.JEPA), (""GLP"", formalism.GLP)):
     etat = ""boucle FERMEE (decodeur present)"" if modele.is_closed_loop() else ""boucle OUVERTE (decodeur absent)""
@@ -23301,7 +23301,7 @@ jepa = formalism.DiracDelta(center=0.0)
 glp = formalism.GenerativeDistribution()
 print(f""  JEPA  (masse de Dirac)   : support = {jepa.support_size()} point  | probabiliste = {jepa.is_probabilistic()}"")
 print(f""  GLP   (generative propre): support = {glp.support_size()} points | probabiliste = {glp.is_probabilistic()}"")",,,,,,,,f1e03f4fa60b40ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,251f55a9,markdown,fr,93777d62354486b2,"### Lecture 3 — le décodeur, pièce à conviction
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,251f55a9,markdown,fr,93777d62354486b2,"### Lecture 3 — le décodeur, pièce à conviction
 
 **Le décodeur est un diagnostic, pas un gadget de rendu.** C'est la thèse la plus
 contre-intuitive de l'article, et la cellule la met en forme : `is_closed_loop()` est
@@ -23344,7 +23344,7 @@ de la dynamique. Ajoute-t-on un meilleur prédicteur ? L'information n'est plus 
 perception **nécessaire** à la boucle. Un modèle du monde qui ne rejoue jamais son
 observation ne peut pas être corrigé par l'observation — il peut être *agrégé* par elle,
 ce qui est une autre chose, et ce que la section 5 héritera de GLP.",,,,,,,,93777d62354486b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,1a26aeeb,markdown,fr,72a2d374b52ac5ef,"## Section 4 — La factorisation PAN 2 et ses sept contrôles
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,1a26aeeb,markdown,fr,72a2d374b52ac5ef,"## Section 4 — La factorisation PAN 2 et ses sept contrôles
 
 PAN (Physical, Agentic, Nested) instancie le GLP dans un monde à **représentation
 mixte** et à **raisonnement multi-échelle** (§4 de l'analyse) :
@@ -23366,11 +23366,11 @@ $$p_{PAN}(o' \mid o, a) = \sum_{\hat s, \hat s'} \underbrace{p_h(\hat s \mid o)}
 
 C'est ce décodeur $g$, absent de JEPA, qui ferme la boucle et distingue le GLP d'un JEPA.
 L'outil encode ces faits et les soumet à **sept contrôles** — la cellule les rejoue.",,,,,,,,72a2d374b52ac5ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,4e4ca8a0,code,fr,992f1d3c709040db,"code = formalism.run_checks()
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,4e4ca8a0,code,fr,992f1d3c709040db,"code = formalism.run_checks()
 print()
 print(f""Code de sortie de run_checks() : {code}  (0 = tous les controles PASS)"")
 assert code == 0, ""un controle a echoue : la formalisation n'est plus celle du papier""",,,,,,,,992f1d3c709040db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,fc739344,markdown,fr,86ff5a7c535e85a2,"### Lecture 4 — sept contrôles, et ce qu'ils prouvent
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,fc739344,markdown,fr,86ff5a7c535e85a2,"### Lecture 4 — sept contrôles, et ce qu'ils prouvent
 
 **Un contrôle qui passe ne prouve pas que le modèle marche.** Il prouve que la
 *formulation* tient : que les sept affirmations qu'on peut dériver du papier sont
@@ -23404,7 +23404,7 @@ serre un contrôle qui ne contrôle plus rien. L'`assert` de la cellule est l'in
 cette factorisation est meilleur qu'un autre. Aucune cellule de ce carnet ne compare
 PAN 2 à un JEPA de même taille — ce serait une mesure, et une mesure demande la machine
 (les 29 B), pas un carnet CPU.",,,,,,,,86ff5a7c535e85a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,17918efd,markdown,fr,74f8ba2b93eb9fba,"## Section 5 — La description structurée : ce que l'agent lit
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,17918efd,markdown,fr,74f8ba2b93eb9fba,"## Section 5 — La description structurée : ce que l'agent lit
 
 Tout le raisonnement du monde tient dans une **interface** : ce que l'agent sait de l'état
 courant, et ce qu'il peut décider. Le GLP rend cette interface **explicite et
@@ -23433,7 +23433,7 @@ décodeur** que l'ensemble reste informatif.
 La cellule suivante pose un **schéma didactique** de cette description — il illustre la
 forme (une description qui porte des événements, des variables, et se valide), il
 n'est **pas** une sortie de PAN 2 et ne prétend pas reproduire l'encodeur réel.",,,,,,,,74f8ba2b93eb9fba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,86e6e8c3,code,fr,2ce05315f7726ca1,"from dataclasses import dataclass, field
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,86e6e8c3,code,fr,2ce05315f7726ca1,"from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -23489,7 +23489,7 @@ etat_bidon = DescriptionEtat(variables={""vitesse"": 1.0})
 etat_bidon.ajouter(Evenement(t=2.0, kind=""observation"", content=""b""))
 etat_bidon.ajouter(Evenement(t=1.0, kind=""observation"", content=""a""))
 print(""description retrograde valide :"", etat_bidon.valider())",,,,,,,,2ce05315f7726ca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,fdc32c8f,markdown,fr,737c9ebac75c3f33,"### Lecture 5 — une description se valide, ou n'est pas une description
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,fdc32c8f,markdown,fr,737c9ebac75c3f33,"### Lecture 5 — une description se valide, ou n'est pas une description
 
 **La forme est l'essentiel.** Une description d'état n'est pas un texte libre : c'est une
 structure qui se **valide**. Le schéma pose deux contrôles qui suffisent à rendre la
@@ -23516,7 +23516,7 @@ prédit rien, il n'est pas entraîné. Il montre la *forme* qu'une description d
 pour être planifiable — et il le déclare dans sa docstring. Un schéma qui se prend pour
 l'encodeur de PAN serait un faux ; un schéma qui montre la forme, et le dit, est un
 outil pédagogique.",,,,,,,,737c9ebac75c3f33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,3f7e7b6f,markdown,fr,d57ce8a7d6ca2c83,"## Section 6 — Le raisonnement simulé : comparer des plans sans les vivre
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,3f7e7b6f,markdown,fr,d57ce8a7d6ca2c83,"## Section 6 — Le raisonnement simulé : comparer des plans sans les vivre
 
 La position GLP sur la dimension *usage* est explicite : « simuler l'expérience pour
 entraîner des agents par RL ». Le modèle du monde n'est donc pas un prédicteur décoratif :
@@ -23535,7 +23535,7 @@ séquences d'actions, une simulation déterministe, une récompense inventée po
 l'exercice. Ce n'est pas une simulation de PAN 2 — c'est la **forme** de l'exercice
 « comparer deux plans par simulation », avec le contre-exemple qui rend la comparaison
 intéressante.",,,,,,,,d57ce8a7d6ca2c83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,cd62eaa9,code,fr,300a31c8c3a2d421,"# Schema DIDACTIQUE du carnet : une cible, une transition deterministe, une
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,cd62eaa9,code,fr,300a31c8c3a2d421,"# Schema DIDACTIQUE du carnet : une cible, une transition deterministe, une
 # recompense fabriquee pour l'exercice, et trois plans a comparer.
 CIBLE = 10
 
@@ -23578,7 +23578,7 @@ for nom, plan in plans.items():
     ecart = abs(etat - CIBLE)
     print(f""{nom:32s} final {etat:3d} | trace {', '.join(trace):28s} | ""
           f""recompense {total:6.2f} | ecart {ecart}"")",,,,,,,,300a31c8c3a2d421,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,f0e2147c,markdown,fr,8a5ff18b2a7a1b60,"### Lecture 6 — comparer deux plans, c'est déjà raisonner
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,f0e2147c,markdown,fr,8a5ff18b2a7a1b60,"### Lecture 6 — comparer deux plans, c'est déjà raisonner
 
 **La simulation ne remplace pas l'expérience : elle la précède.** Les trois plans de la
 cellule n'aboutissent pas au même état : le plan long finit à 7 (écart 3), le plan court
@@ -23607,17 +23607,17 @@ distribution. Or c'est précisément l'incertitude que GLP modélise et que JEPA
 pas. Un schéma qui figerait l'incertitude demanderait le *prédicteur de next-embedding
 par diffusion* — c'est-à-dire, pour de vrai, le modèle. La cellule déclare donc son
 statut : elle illustre la **forme** de la comparaison, elle ne la mesure pas.",,,,,,,,8a5ff18b2a7a1b60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,f7126e86,markdown,fr,ff6c370909699b42,"## Exercices
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,f7126e86,markdown,fr,ff6c370909699b42,"## Exercices
 
 Trois exercices, du schéma à la formule. Les énoncés sont sous chaque stub ; le code
 est à compléter dans les cellules de code qui suivent.",,,,,,,,ff6c370909699b42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,15bc25da,markdown,fr,fb02d4129cf3cd12,"### Exercice 1 — décrire un état
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,15bc25da,markdown,fr,fb02d4129cf3cd12,"### Exercice 1 — décrire un état
 
 Écrivez `decrire_etat(evenements, variables)` qui renvoie une `DescriptionEtat`
  contenant les événements (dans l'ordre reçu) et les variables.
 
 **Indice :** `DescriptionEtat(variables=variables)` puis `ajouter()` chaque événement.",,,,,,,,fb02d4129cf3cd12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,1b06f247,code,fr,4dfe2f8970d6fa1f,"def decrire_etat(evenements, variables):
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,1b06f247,code,fr,4dfe2f8970d6fa1f,"def decrire_etat(evenements, variables):
     """"""TODO etudiant : construire la DescriptionEtat a partir des evenements et des variables.
 
     Indice : DescriptionEtat(variables=variables), puis ajouter() chaque evenement,
@@ -23631,14 +23631,14 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Py
 # etat = decrire_etat([Evenement(t=0.0, kind=""action"", content=""avancer"")], {""vitesse"": 2.0})
 # print(etat.rendre())
 print(""Exercice 1 - decrire_etat a completer (stub)."")",,,,,,,,4dfe2f8970d6fa1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,3f559ba4,markdown,fr,ee45350aaa2a4fea,"### Exercice 2 — vérifier une description
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,3f559ba4,markdown,fr,ee45350aaa2a4fea,"### Exercice 2 — vérifier une description
 
 Écrivez `valider_description(evenements, variables)` qui renvoie `True` si la description
 est valide : temps monotone, variables finies.
 
 **Indice :** construisez d'abord la description (exercice 1), puis renvoyez
 `description.valider()`.",,,,,,,,ee45350aaa2a4fea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,048fa5e5,code,fr,868302ebc24c8bc7,"def valider_description(evenements, variables):
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,048fa5e5,code,fr,868302ebc24c8bc7,"def valider_description(evenements, variables):
     """"""TODO etudiant : renvoyer True si la description est valide.
 
     Indice : construire la description avec decrire_etat(...), puis renvoyer
@@ -23651,13 +23651,13 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Py
 # Pattern d'appel (decommentez apres avoir complete la fonction) :
 # print(valider_description([Evenement(t=0.0, kind=""action"", content=""avancer"")], {""vitesse"": 2.0}))
 print(""Exercice 2 - valider_description a completer (stub)."")",,,,,,,,868302ebc24c8bc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,02166222,markdown,fr,8ad93ad8560cfc2e,"### Exercice 3 — factoriser
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,02166222,markdown,fr,8ad93ad8560cfc2e,"### Exercice 3 — factoriser
 
 Écrivez `factoriser_pan()` qui renvoie la liste des trois facteurs de la factorisation
 $p_{PAN}(o' \mid o, a) = p_h \cdot p_f \cdot p_g$, dans l'ordre.
 
 **Indice :** le module `formalism` expose `GLP.factors()`.",,,,,,,,8ad93ad8560cfc2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,adabd3f4,code,fr,1679c69da526cf15,"def factoriser_pan():
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,adabd3f4,code,fr,1679c69da526cf15,"def factoriser_pan():
     """"""TODO etudiant : renvoyer la liste des trois facteurs de p_PAN(o'|o,a).
 
     Indice : formalism.GLP.factors() renvoie deja la liste, dans l'ordre
@@ -23670,7 +23670,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Py
 # Pattern d'appel (decommentez apres avoir complete la fonction) :
 # print(factoriser_pan())
 print(""Exercice 3 - factoriser_pan a completer (stub)."")",,,,,,,,1679c69da526cf15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,8a12ad97,markdown,fr,0fe313d6babe7576,"## À retenir
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,8a12ad97,markdown,fr,0fe313d6babe7576,"## À retenir
 
 - **Un modèle du monde est un simulateur**, pas un prédicteur de vidéo : sa valeur est
   dans ce qu'il permet d'*essayer* avant de le vivre.
@@ -23688,7 +23688,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Py
   *haut* (thought space du LLM).
 - **Un carnet de technique ne mesure pas le modèle** : les sept contrôles vérifient la
   *formulation*, pas les 29 milliards de paramètres.",,,,,,,,0fe313d6babe7576,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb,e4eb20c2,markdown,fr,962db26f1a30b215,"## Pour aller plus loin
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e4eb20c2,markdown,fr,fe099a3a9b8d390c,"## Pour aller plus loin
 
 - **L'article** — Xing, Deng, Hou, *Critique of World Model*, arXiv 2507.05169 : la thèse,
   les cinq dimensions (§4), la critique de JEPA (§3.2), la factorisation (§4.3, p. 22-23).
@@ -23702,7 +23702,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Py
 - **Le gymnase** : `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/` — les carnets voisins
   de la même série (MiniMax-H3, Wan, Hunyuan) pour la comparaison d'architecture.
 
-**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Wan-Video-Generation-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · [02-7 CogVideoX](Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) · **02-8 PAN 2 / GLP (ce notebook)**
-",,,,,,,,962db26f1a30b215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,c9a41e07,markdown,fr,19c8049d373101cb,"**Lecture** — la sortie se réduit à une confirmation de chargement : `generate_wan_video` est définie et prête à l'emploi, avec un aiguillage selon `use_api` vers l'API ComfyUI ou vers diffusers en local. Aucune vidéo n'est encore générée à ce stade ; cette cellule ne pose que le point d'entrée unique des générations des sections suivantes.",,,,,,,,19c8049d373101cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb,d7b28f04,markdown,fr,d3436c801b693839,"**Lecture** — la sortie ci-dessus dresse le bilan du run committé : le mode d'exécution retenu, les paramètres de génération et la liste des fichiers écrits dans le dossier de sortie, chaque fichier correspondant à l'une des générations lancées plus haut dans le carnet. La date affichée est celle de ce run précis.",,,,,,,,d3436c801b693839,,,,,,,,,,,,,,,
+**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Text-to-Video-Diffusion-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · [02-7 CogVideoX](Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) · **02-8 PAN 2 / GLP (ce notebook)**
+",,,,,,,,fe099a3a9b8d390c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,c9a41e07,markdown,fr,19c8049d373101cb,"**Lecture** — la sortie se réduit à une confirmation de chargement : `generate_wan_video` est définie et prête à l'emploi, avec un aiguillage selon `use_api` vers l'API ComfyUI ou vers diffusers en local. Aucune vidéo n'est encore générée à ce stade ; cette cellule ne pose que le point d'entrée unique des générations des sections suivantes.",,,,,,,,19c8049d373101cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Text-to-Video-Diffusion-Python.ipynb,d7b28f04,markdown,fr,d3436c801b693839,"**Lecture** — la sortie ci-dessus dresse le bilan du run committé : le mode d'exécution retenu, les paramètres de génération et la liste des fichiers écrits dans le dossier de sortie, chaque fichier correspondant à l'une des générations lancées plus haut dans le carnet. La date affichée est celle de ce run précis.",,,,,,,,d3436c801b693839,,,,,,,,,,,,,,,
