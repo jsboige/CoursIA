@@ -560,7 +560,7 @@
       ],
       "notebooks": [
         {
-          "path": "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
           "title": "PPO (Proximal Policy Optimization) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -573,7 +573,7 @@
           }
         },
         {
-          "path": "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
           "title": "SAC (Soft Actor-Critic) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -586,7 +586,7 @@
           }
         },
         {
-          "path": "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
           "title": "GRPO (Group Relative Policy Optimization) depuis zero",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -599,7 +599,7 @@
           }
         },
         {
-          "path": "RL/RL-04-Bandits-Manchots-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
           "title": "RL-04 : Bandits Manchots et le Compromis Exploration-Exploitation",
           "duration_minutes": 60,
           "kernel": "Python 3",

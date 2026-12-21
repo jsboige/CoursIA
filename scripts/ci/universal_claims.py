@@ -26,11 +26,21 @@ Perimetre de la tranche 1 (calibrage #32488) :
   « Vainqueur » / « Winner » / « Gagnant ») ;
 * les preuves dans les sorties des cellules de code voisines : lignes de
   vainqueur explicites (« X le plus rapide ») et lignes de metrique par
-  entite groupees par instance (« cadical195 : UNSAT 425.60ms ») ;
-* NON couvre (tranche 2) : les quantificateurs universels de prose
-  (« toujours », « jamais »), les contradictions markdown-contre-markdown
-  (SL-01 59 contre 60), les nombres annonceis en lettres contre le
-  nombre de lignes d'une table.
+  entite groupees par instance (« cadical195 : UNSAT 425.60ms »).
+
+Perimetre de la tranche 2 (calibrage #32488) :
+* les quantificateurs de prose (« tous », « aucune », « jamais »,
+  « toujours », « chaque », « le seul », « aucun cas ») : une cellule
+  markdown affirme l'absence ou la presence universelle d'une issue
+  observable (erreur, echec, exception) que la sortie committée d'une
+  cellule de code voisine contredit ;
+* les contradictions markdown-contre-markdown (cas SL-01, cellules 59 et
+  60) : une table de comparaison oppose deux entites sur un critere et une
+  autre cellule markdown affirme que les deux partagent la limite negative
+  sur ce meme critere, sans sortie de code impliquee.
+
+Aucun carnet n'est re-execute : seules les sorties deja commitees sont lues.
+La precision prime sur le rappel -- une preuve absente ou ambigue = silence.
 """
 from __future__ import annotations
 
@@ -41,6 +51,11 @@ from markdown_claims_quantitative import _output_text
 
 # Nombre de cellules de code precedentes a Considerer comme « voisines ».
 WINDOW = 3
+
+# Nature d'un constat (relue par l'organe, jamais redefinie ailleurs).
+KIND_WINNER = "winner"
+KIND_QUANTIFIER = "quantifier"
+KIND_MARKDOWN = "markdown_markdown"
 
 # Unites de temps : une metrique en ms/s/sec se lit a la MINIMALE
 # (le plus rapide gagne). Toute autre unite (ou unite inconnue) n'est
@@ -392,6 +407,7 @@ def compare_claims(claims: list[dict], evidence: list[dict]) -> list[dict]:
         if normalize_entity(actual) == claim["declared_norm"]:
             continue
         findings.append({
+            "kind": KIND_WINNER,
             "cell_idx": claim["cell_idx"],
             "instance": claim["instance"],
             "declared": claim["declared"],
@@ -401,26 +417,344 @@ def compare_claims(claims: list[dict], evidence: list[dict]) -> list[dict]:
     return findings
 
 
+# --- Tranche 2, classe 1 : QUANTIFICATEURS DE PROSE ------------------------
+# La prose affirme un quantificateur sur une issue observable (« aucune
+# erreur », « tous les tests passent », « le seul echec ») ; la sortie
+# committée d'une cellule de code voisine montre le contraire. Le
+# quantificateur et l'issue doivent etre dans la meme proposition bornee.
+# Une table markdown est ignoree : elle porte d'autres classes d'affirmations.
+
+# Quantificateurs negatifs : la prose nie l'issue (« aucune erreur »).
+_NEG_QUANTIFIERS = frozenset(
+    {"aucun", "aucune", "aucuns", "aucunes", "jamais", "sans", "zero"}
+)
+# Quantificateurs universels positifs.
+_POS_QUANTIFIERS = frozenset(
+    {"tous", "toutes", "chaque", "chacun", "chacune", "toujours"}
+)
+# Quantificateurs de cardinalite (« le seul echec ») : traites a part.
+_SINGLETON_RE = re.compile(r"^(?:le seul|la seule|l'unique)\b")
+
+# Issues d'echec observables ; toute autre issue reconnue est un succes.
+_FAILURE_OUTCOMES = frozenset({
+    "erreur", "erreurs", "echec", "echecs", "exception", "exceptions",
+    "timeout", "timeouts", "crash", "crashs", "plantage", "plantages",
+    "traceback", "tracebacks",
+})
+
+# Quantificateur suivi, dans la meme proposition, d'une issue observable.
+# Le texte analyse est prealablement desaccentue et mis en minuscules ; la
+# fenetre est bornee a 40 caracteres et coupee aux separateurs de proposition.
+_QUANTIFIER_CLAIM_RE = re.compile(
+    r"(?P<q>aucunes?|aucuns?|jamais|sans|zero|le\s+seul|la\s+seule|l'unique"
+    r"|tous|toutes|chaque|chacun(?:e)?|toujours)\b"
+    r"[^.;:!?|]{0,40}?"
+    r"(?P<out>erreurs?|echecs?|exceptions?|timeouts?|crashs?|plantages?"
+    r"|tracebacks?|valides?|reussis?(?:e|es|s)?|reussit|reussissent"
+    r"|passent?|corrects?|correctes?|conformes?|vrais?|vraies?"
+    r"|consistants?|consistantes?)\b"
+)
+
+# Marqueur d'echec explicite dans une sortie committée. Le prefixe
+# alphanumerique interdit de confondre un identifiant (« trueError ») avec
+# un nom d'exception.
+_FAILURE_MARKER_RE = re.compile(
+    r"(?:Traceback \(most recent call last\)"
+    r"|(?<![A-Za-z])[A-Z][A-Za-z0-9_]*(?:Error|Exception)\s*:"
+    r"|^\s*(?:FAILED|FAIL\s*[:!]|ERROR\b|ECHEC\b|ÉCHEC\b))",
+    re.MULTILINE,
+)
+
+# Comptage explicite d'issues imprime par la sortie : « 2 erreurs », « 0 echec ».
+_OUTCOME_COUNT_RE = re.compile(
+    r"(?<![\w.])(?P<count>\d+)\s+(?:erreurs?|echecs?|exceptions?|timeouts?)\b",
+    re.IGNORECASE,
+)
+
+
+def _deaccent_lower(s: str) -> str:
+    """Forme de travail d'un texte : sans diacritiques, en minuscules."""
+    return _deaccent(s).lower()
+
+
+def _md_sentences(src: str) -> list[str]:
+    """Phrases de prose : blocs clotures et lignes de table retires, puis
+    decoupage par phrase (une issue d'une autre phrase n'est pas appariee)."""
+    sentences: list[str] = []
+    for line in _strip_fenced_blocks(src).splitlines():
+        if line.lstrip().startswith("|"):
+            continue
+        parts = re.split(r"(?<=[.!?])\s+", line.strip())
+        sentences.extend(p.strip() for p in parts if p.strip())
+    return sentences
+
+
+def _quantifier_claim_type(quantifier: str, outcome: str) -> str | None:
+    """absence_failure (pas d'issue attendue), failure_expected (issue
+    attendue), single_failure (cardinalite exacte), ou None si non
+    confrontable (par exemple « le seul valide »)."""
+    failure = outcome in _FAILURE_OUTCOMES
+    if _SINGLETON_RE.match(quantifier):
+        return "single_failure" if failure else None
+    if quantifier in _NEG_QUANTIFIERS:
+        return "absence_failure" if failure else "failure_expected"
+    if quantifier in _POS_QUANTIFIERS:
+        return "absence_failure" if not failure else "failure_expected"
+    return None
+
+
+def extract_quantifier_claims(src: str, cell_idx: int) -> list[dict]:
+    """Affirmations quantifiees confrontables a une sortie de code."""
+    claims: list[dict] = []
+    for sentence in _md_sentences(src):
+        low = _deaccent_lower(sentence)
+        for clause in re.split(r"[;:!?]", low):
+            for match in _QUANTIFIER_CLAIM_RE.finditer(clause):
+                quantifier = re.sub(r"\s+", " ", match.group("q")).strip()
+                outcome = match.group("out")
+                claim_type = _quantifier_claim_type(quantifier, outcome)
+                if claim_type is not None:
+                    claims.append({
+                        "kind": KIND_QUANTIFIER, "cell_idx": cell_idx,
+                        "quantifier": quantifier, "outcome": outcome,
+                        "claim_type": claim_type, "sentence": sentence})
+    return claims
+
+
+def extract_outcome_evidence(output: str, cell_idx: int) -> list[dict]:
+    """Preuves d'issues : marqueurs d'echec explicites et comptages imprimes."""
+    evidence: list[dict] = []
+    if not isinstance(output, str) or not output:
+        return evidence
+    for line in output.splitlines():
+        excerpt = line.strip()[:160]
+        if _FAILURE_MARKER_RE.search(line):
+            evidence.append({"kind": "failure_marker",
+                             "cell_idx": cell_idx, "line": excerpt})
+        for match in _OUTCOME_COUNT_RE.finditer(_deaccent(line)):
+            evidence.append({"kind": "count", "cell_idx": cell_idx,
+                             "count": int(match.group("count")),
+                             "line": excerpt})
+    return evidence
+
+
+def compare_quantifier_claims(claims: list[dict], evidence: list[dict]) -> list[dict]:
+    """Confronte les affirmations quantifiees aux issues de la sortie voisine.
+
+    Abstention : une sortie sans marqueur n'est pas une preuve d'absence ;
+    seule une preuve positive (marqueur d'echec, comptage imprime different
+    de l'attente) produit un constat.
+    """
+    def contradicts(claim_type: str, ev: dict) -> bool:
+        if claim_type == "absence_failure":
+            return ev["kind"] == "failure_marker" or (ev["kind"] == "count" and ev["count"] > 0)
+        if claim_type == "failure_expected":
+            return ev["kind"] == "count" and ev["count"] == 0
+        if claim_type == "single_failure":
+            return ev["kind"] == "count" and ev["count"] != 1
+        return False
+
+    findings: list[dict] = []
+    for claim in claims:
+        claim_type = claim["claim_type"]
+        contradicted = next(
+            (ev for ev in evidence if contradicts(claim_type, ev)), None
+        )
+        if contradicted is None:
+            continue
+        findings.append({
+            "kind": KIND_QUANTIFIER, "cell_idx": claim["cell_idx"],
+            "quantifier": claim["quantifier"], "outcome": claim["outcome"],
+            "claim_type": claim_type, "declared": claim["sentence"][:160],
+            "actual": contradicted["line"], "source": "output",
+            "evidence_cell_idx": contradicted["cell_idx"],
+        })
+    return findings
+
+
+# --- Tranche 2, classe 2 : MARKDOWN CONTRE MARKDOWN (cas SL-01) ------------
+# SL-01 cellules 59 et 60 : la table « Comparaison CBH vs Version Space »
+# declare « Bruit | Robuste (peut revenir) | Fragile (VS vide) » et la prose
+# affirme que « les deux approches partagent des limites fondamentales : la
+# fragilite face au bruit ». Le controle est etroit : table a trois colonnes
+# aux poles opposes (listes fermees) + phrase d'une AUTRE cellule attribuant
+# la limite aux deux entites, mot du critere et mot negatif a portee bornee.
+
+# Poles de la table de comparaison : listes fermees, choisies sur le corpus.
+_POLARITY_POSITIVE = frozenset({
+    "robuste", "fiable", "toujours", "oui", "possible", "vrai", "vraie",
+    "vrais", "vraies", "converge", "convergent", "termine", "exact",
+    "complet", "complete", "garanti", "stable", "conserve", "supporte",
+    "admissible",
+})
+_POLARITY_NEGATIVE_PREFIXES = (
+    "fragil", "instab", "jamais", "impossib", "non", "faux", "fausse",
+    "diverg", "boucl", "inexact", "incomplet", "incomplete", "echou",
+    "echec", "perdu", "perdue", "vide", "effondr", "limit", "incapac",
+    "contredit", "refut",
+)
+# Marqueur collectif : « les deux approches ... » ou « toutes deux ». « les
+# deux frontieres » ne designe pas les deux entites et ne declenche rien.
+_COLLECTIVE_STATEMENT_RE = re.compile(
+    r"\b(?:les deux (?:approches|methodes|algorithmes|modeles|familles"
+    r"|techniques|strategies|systemes|processus|classifieurs|heuristiques)"
+    r"|toutes? deux|tous deux)\b"
+)
+# Fenetre maximale (caracteres) entre le mot negatif et le mot du critere.
+_SHARED_NEGATIVE_WINDOW = 40
+
+
+def _has_negative_word(low: str) -> bool:
+    """La phrase porte-t-elle un mot de polarite negative ?"""
+    words = re.findall(r"[a-z]+", low)
+    return any(w.startswith(p) for w in words for p in _POLARITY_NEGATIVE_PREFIXES)
+
+
+def _row_polarity(text: str) -> str | None:
+    """Pole positif ou negatif d'une cellule de table, ou None si ambigu."""
+    low = _deaccent_lower(text)
+    positive = any(w in _POLARITY_POSITIVE for w in re.findall(r"[a-z]+", low))
+    negative = _has_negative_word(low)
+    if positive == negative:
+        return None
+    return "POS" if positive else "NEG"
+
+
+def extract_comparison_rows(src: str, cell_idx: int) -> list[dict]:
+    """Lignes d'une table a trois colonnes (critere, entite A, entite B) ou
+    les deux entites portent des poles opposes."""
+    rows: list[dict] = []
+    for block in _table_blocks(_strip_fenced_blocks(src)):
+        header = _split_row(block[0]) if block else []
+        if len(block) < 3 or len(header) != 3:
+            continue
+        if not all(_label_like(_clean_label(h)) for h in header):
+            continue
+        for line in block[1:]:
+            cells = _split_row(line)
+            if len(cells) != 3 or _is_separator_row(cells):
+                continue
+            if not all(_label_like(_clean_label(c)) for c in cells):
+                continue
+            criterion, value_a, value_b = [_clean_label(c) for c in cells]
+            polarity_a = _row_polarity(value_a)
+            polarity_b = _row_polarity(value_b)
+            if polarity_a is None or polarity_b is None or polarity_a == polarity_b:
+                continue
+            rows.append({
+                "cell_idx": cell_idx, "criterion": criterion,
+                "entity_a": _clean_label(header[1]),
+                "entity_b": _clean_label(header[2]),
+                "value_a": value_a, "value_b": value_b,
+                "polarity_a": polarity_a, "polarity_b": polarity_b,
+            })
+    return rows
+
+
+def extract_shared_statements(src: str, cell_idx: int) -> list[dict]:
+    """Phrases qui attribuent une limite aux DEUX entites comparees."""
+    statements: list[dict] = []
+    for sentence in _md_sentences(src):
+        low = _deaccent_lower(sentence)
+        if _COLLECTIVE_STATEMENT_RE.search(low):
+            statements.append({"cell_idx": cell_idx, "sentence": sentence,
+                               "low": low})
+    return statements
+
+
+def _negative_word_positions(low: str) -> list[int]:
+    """Positions des mots de polarite negative d'une phrase deja normalisee."""
+    return [
+        m.start() for m in re.finditer(r"\b[a-z]+\b", low)
+        if any(m.group(0).startswith(p) for p in _POLARITY_NEGATIVE_PREFIXES)
+    ]
+
+
+def compare_markdown_cells(rows: list[dict], statements: list[dict]) -> list[dict]:
+    """Si une autre cellule affirme que les deux entites partagent la limite
+    negative sur ce critere, l'entite que la table declarait positive est
+    contredite."""
+    findings: list[dict] = []
+    for row in rows:
+        words = re.findall(r"[a-z]+", _deaccent_lower(row["criterion"]))
+        criterion_tokens = [w for w in words if len(w) >= 4]
+        if not criterion_tokens:
+            continue
+        for statement in statements:
+            if statement["cell_idx"] == row["cell_idx"]:
+                continue
+            low = statement["low"]
+            criterion_hits = [
+                m.start() for token in criterion_tokens
+                for m in re.finditer(r"\b" + re.escape(token), low)
+            ]
+            if not criterion_hits:
+                continue
+            negative_hits = _negative_word_positions(low)
+            if not negative_hits:
+                continue
+            distance = min(
+                abs(c - n) for c in criterion_hits for n in negative_hits
+            )
+            if distance > _SHARED_NEGATIVE_WINDOW:
+                continue
+            side = ("entity_a", "value_a") if row["polarity_a"] == "POS" else (
+                "entity_b", "value_b")
+            entity, value = row[side[0]], row[side[1]]
+            findings.append({
+                "kind": KIND_MARKDOWN, "cell_idx": row["cell_idx"],
+                "other_cell_idx": statement["cell_idx"],
+                "criterion": row["criterion"], "entity": entity,
+                "declared": value, "actual": statement["sentence"][:160],
+                "source": "markdown",
+            })
+    return findings
+
+
+def _neighbour_outputs(cells: list, idx: int, window: int) -> list[tuple[int, str]]:
+    """Sorties des cellules de code voisines : au plus window avant ET apres."""
+    neighbours: list[tuple[int, str]] = []
+    for direction in (-1, 1):
+        found = 0
+        j = idx + direction
+        while 0 <= j < len(cells) and found < window:
+            cell = cells[j]
+            if isinstance(cell, dict) and cell.get("cell_type") == "code":
+                text = _output_text(cell.get("outputs") or [])
+                if text:
+                    neighbours.append((j, text))
+                found += 1
+            j += direction
+    return neighbours
+
+
+def _error_result(message: str) -> dict:
+    """Resultat d'erreur commun aux entrees invalides (jamais un constat)."""
+    return {
+        "verdict": "ERROR", "errors": [message], "claims_scanned": 0,
+        "quantifier_claims_scanned": 0, "markdown_rows_scanned": 0,
+        "findings": [],
+    }
+
+
 def check_notebook(nb: dict, window: int = WINDOW) -> dict:
     """Scanne un carnet (structure deja lue). Rend un dict serialisable :
-    verdict, affirmations parcourues, constats de contradiction."""
+    verdict, affirmations parcourues, constats de contradiction.
+
+    Trois classes de constats : etiquettes de vainqueur (tranche 1),
+    quantificateurs de prose (tranche 2) et contradictions
+    markdown-contre-markdown (tranche 2, cas SL-01).
+    """
     if window < 1:
-        return {
-            "verdict": "ERROR",
-            "errors": ["window must be a positive integer"],
-            "claims_scanned": 0,
-            "findings": [],
-        }
+        return _error_result("window must be a positive integer")
     cells = nb.get("cells") or []
     if not isinstance(cells, list):
-        return {
-            "verdict": "ERROR",
-            "errors": ["cells must be a list"],
-            "claims_scanned": 0,
-            "findings": [],
-        }
+        return _error_result("cells must be a list")
     findings: list[dict] = []
     claims_scanned = 0
+    quantifier_claims_scanned = 0
+    comparison_rows: list[dict] = []
+    shared_statements: list[dict] = []
     for idx, cell in enumerate(cells):
         if not isinstance(cell, dict) or cell.get("cell_type") != "markdown":
             continue
@@ -430,26 +764,35 @@ def check_notebook(nb: dict, window: int = WINDOW) -> dict:
         if not isinstance(src, str) or not src.strip():
             continue
         claims = extract_winner_claims(src, idx)
-        if not claims:
-            continue
-        claims_scanned += len(claims)
-        prev_code_idxs: list[int] = []
-        for j in range(idx - 1, -1, -1):
-            if (
-                isinstance(cells[j], dict)
-                and cells[j].get("cell_type") == "code"
-            ):
-                prev_code_idxs.append(j)
-                if len(prev_code_idxs) >= window:
-                    break
-        evidence: list[dict] = []
-        for j in prev_code_idxs:
-            text = _output_text(cells[j].get("outputs") or [])
-            if text:
-                evidence.extend(extract_evidence(text, j))
-        findings.extend(compare_claims(claims, evidence))
+        if claims:
+            claims_scanned += len(claims)
+            prev_code_idxs: list[int] = []
+            for j in range(idx - 1, -1, -1):
+                cell_j = cells[j]
+                if isinstance(cell_j, dict) and cell_j.get("cell_type") == "code":
+                    prev_code_idxs.append(j)
+                    if len(prev_code_idxs) >= window:
+                        break
+            evidence: list[dict] = []
+            for j in prev_code_idxs:
+                text = _output_text(cells[j].get("outputs") or [])
+                if text:
+                    evidence.extend(extract_evidence(text, j))
+            findings.extend(compare_claims(claims, evidence))
+        qclaims = extract_quantifier_claims(src, idx)
+        if qclaims:
+            quantifier_claims_scanned += len(qclaims)
+            evidence = []
+            for j, text in _neighbour_outputs(cells, idx, window):
+                evidence.extend(extract_outcome_evidence(text, j))
+            findings.extend(compare_quantifier_claims(qclaims, evidence))
+        comparison_rows.extend(extract_comparison_rows(src, idx))
+        shared_statements.extend(extract_shared_statements(src, idx))
+    findings.extend(compare_markdown_cells(comparison_rows, shared_statements))
     return {
         "verdict": "CONTRADICTION_DETECTED" if findings else "CLEAN",
-        "claims_scanned": claims_scanned,
+        "claims_scanned": claims_scanned + quantifier_claims_scanned,
+        "quantifier_claims_scanned": quantifier_claims_scanned,
+        "markdown_rows_scanned": len(comparison_rows),
         "findings": findings,
     }
