@@ -1580,7 +1580,7 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
-          "cell_id": "e06read5"
+          "cell_id": "f126ded1"
         }
       ],
       "prerequisites": [
@@ -1641,7 +1641,7 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
-          "cell_id": "e06end"
+          "cell_id": "0c779121"
         }
       ],
       "prerequisites": [
