@@ -1,242 +1,130 @@
-# Service Kernel Gateway — MDP (iteration de la valeur et de la politique)
+# Décider dans une grille incertaine — deux chemins vers la même politique
 
-Exposition REST de l'**iteration de la valeur** et de l'**iteration de la politique**
-du carnet phare [RL-05 — MDP, programmation dynamique et Q-learning](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb)
-— programmation dynamique sur MDP.
+[↑ Apprentissage par renforcement](../README.md) · [Programmation dynamique en Python](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [Version C#](../RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb)
 
-Feuille de service de l'Epic AIMA-Gateway [#19571](https://github.com/jsboige/CoursIA/issues/19571).
-Le carnet pedagogique n'est **pas modifie** : ce dossier `gateway/` ajoute deux carnets
-de service a cote, sur le meme motif que les pilotes `GameTheory/gateway/`,
-`Probas/Infer/gateway/`, `Z3-API/gateway/` et `NLP/gateway/`.
+Dans la case en haut à gauche, il faut partir vers l'est. En bas à droite, mieux vaut repartir vers l'ouest. Ces deux décisions se lisent dans la sortie du premier carnet. Mais que signifie « partir vers l'est » si le déplacement demandé n'a que huit chances sur dix de réussir ?
 
-Deux services, un meme contrat de MDP, un meme gridworld de demonstration :
+Les deux carnets disposent du plan de la grille, des probabilités de déplacement et du coût de chaque pas. Le premier estime ce que vaut chaque position avant de choisir une direction. Le second commence par choisir une direction partout, puis cherche où il gagnerait à changer d'avis. **Ils finissent par donner les mêmes consignes**. Le premier compteur affiche 19, le second 4. Que vient-on de compter ?
 
-| Service | Algorithme | `POST` | Mesure sur le gridworld 4x3 |
-|---|---|---|---|
-| Iteration de la valeur | backups de Bellman | `/rl/mdp-value-iteration` | **19** backups |
-| Iteration de la politique | evaluation + amelioration gloutonne | `/rl/mdp-policy-iteration` | **4** cycles d'amelioration |
+## Comment lire ce README — Découverte
 
-Sur ce MDP, les deux méthodes donnent la même politique et des valeurs proches à la
-tolérance numérique près. Les cycles de politique et les itérations de valeur sont des
-unités différentes : chaque cycle comprend une évaluation itérative de la politique.
-Leurs nombres ne permettent donc pas de comparer directement le coût de calcul.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez un déplacement sur la grille, puis comparez les compteurs. Si vous connaissez l'espérance et les boucles Python, [un exemple à deux états](#deux-états-pour-vérifier-le-calcul-à-la-main) permet de retrouver les valeurs sur papier. La dernière expérience sépare le calcul local du transport HTTP.
 
-## Comment lire ce README
+## Parcours principal — Licence
 
-Ce dossier est une feuille de service : il n'enseigne pas la programmation dynamique, il l'expose. Les algorithmes sont ceux du carnet [RL-05 — MDP, programmation dynamique et Q-learning](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) ; chaque service les rejoue dans un cœur Python testable hors kernel, derrière un point d'entrée `POST`.
-
-- **Vous voulez appeler le service** : lisez « Contrat », puis « Demarrage ». « Exemples mesures » donne le schéma d'un appel et la réponse du service à une entrée refusée.
-- **Vous voulez lire l'algorithme** : les deux cœurs, `mdp_value_iteration_core.py` et `mdp_policy_iteration_core.py`, portent le calcul ; leurs tests les contrôlent hors gateway.
-- **Vous voulez comparer les méthodes** : le carnet d'itération de la politique charge les deux cœurs sur le même MDP, imprime leurs deux compteurs et vérifie que les politiques coïncident ; « Notes » dit pourquoi ces compteurs ne mesurent pas le même travail.
-
-## Parcours principal — le dossier, dans l'ordre de lecture
-
-| # | Carnet de service | Ce qu'on y apprend | Public | Pour approfondir |
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [mdp-value-iteration-service.ipynb](mdp-value-iteration-service.ipynb) | Ce que rend le service d'itération de la valeur, lu sur un extrait d'états : politique gloutonne, valeur optimale approchée, nombre de backups et indicateur de convergence — et la réponse `status: invalid` à une entrée hors contrat, sans exception levée. | Étudiant qui connaît la programmation dynamique. Outils : noyau `python3`, cœur en bibliothèque standard seule. | « Contrat » pour le corps de la requête. |
-| 2 | [mdp-policy-iteration-service.ipynb](mdp-policy-iteration-service.ipynb) | Ce que montre le carnet d'itération de la politique : son nombre de cycles d'amélioration et son indicateur de convergence, la comparaison de sa politique à celle de l'itération de la valeur sur le même MDP (identiques), et la réponse `status: invalid` à une entrée hors contrat, sans exception levée. | Étudiant qui connaît la programmation dynamique. Outils : noyau `python3`, cœur en bibliothèque standard seule. | « Notes » sur les compteurs. |
+| 01 | [Itération de la valeur](mdp-value-iteration-service.ipynb) | Évaluer les conséquences de chaque direction, puis déterminer une action pour chaque case. | Licence, probabilités | [Lire la grille](#valeur-dun-pas-vers-lest) |
+| 02 | [Itération de la politique](mdp-policy-iteration-service.ipynb) | Évaluer une politique fixée, l'améliorer et comparer les décisions aux résultats du premier calcul. | Licence, programmation dynamique | [Interpréter les compteurs](#deux-critères-darrêt) |
 
-Les cœurs, les tests et `requirements.txt` sont décrits dans « Fichiers ».
+### Valeur d'un pas vers l'est
 
-## Approfondissements — contrat, exécution et verdicts
+Sur les douze cases de la grille, deux sont des obstacles. Depuis `0,0`, une commande vers l'est conduit à la case voisine avec une probabilité de 0,8. Une déviation vers le sud fait descendre d'une ligne avec une probabilité de 0,1. La déviation vers le nord rencontre un mur et laisse l'agent sur place avec la même probabilité.
 
-### Contrat
+Pour évaluer ce choix, on ajoute à la récompense immédiate moyenne la valeur attendue des destinations, multipliée par 0,9 pour tenir compte du délai. Répétez ce raisonnement pour les autres directions et gardez le meilleur résultat. C'est l'opération de Bellman que le premier carnet applique à tous les états à chaque balayage.
 
-Les deux endpoints partagent le **meme corps** — un MDP complet :
+Dans la grille du carnet, un déplacement ordinaire coûte 0,04. Entrer dans une case terminale rapporte +1 ou −1. Une fois arrivé, on y reste sans nouvelle récompense. C'est pourquoi la valeur affichée **dans** la case gagnante `0,3` est nulle. L'action `N` qui y figure est le premier choix parmi des actions équivalentes. À la position de départ `0,0`, la valeur atteint environ 0,6726. En `2,3`, elle vaut environ 0,5547.
+
+## Approfondissements — Licence avancée
+
+### Deux critères d'arrêt
+
+L'[itération de la valeur](mdp_value_iteration_core.py) mesure après chaque balayage la plus grande variation absolue d'une valeur. Elle s'arrête lorsque cette variation passe sous `theta`. La sortie de la grille indique `iterations = 19`.
+
+L'[itération de la politique](mdp_policy_iteration_core.py) commence avec la première action de la liste dans chaque état. Pendant l'évaluation, elle garde ces choix fixes et peut balayer la grille plusieurs fois. Pendant l'amélioration, elle retient partout une action qui maximise le gain attendu. Le second carnet affiche `improvement_steps = 4`. Un cycle contient donc un travail variable. Pour comparer les coûts, il faudrait compter aussi les balayages internes.
+
+Lisez toujours `converged`. Pour la politique, il faut que les actions soient stables **et** que l'évaluation ait atteint sa tolérance. Une réponse `"status":"ok"` peut contenir des valeurs encore provisoires.
+
+## Installation — Pratique
+
+### Deux états pour vérifier le calcul à la main
+
+Depuis `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway`, enregistrez ce modèle dans `mdp.json`. Les deux modules utilisent la bibliothèque standard de Python.
 
 ```json
 {
-  "states":  ["0,0", "0,3", "2,0", "2,3", "..."],
-  "actions": ["N", "S", "E", "W"],
-  "T":  {"0,0": {"N": {"0,0": 0.9, "0,1": 0.1}, "E": {"0,1": 1.0}, "...": {}}, "...": {}},
-  "R":  {"0,0": {"N": -0.04, "E": -0.04, "...": 0.0}, "0,3": {"N": 0.0, "...": 0.0}},
+  "states": ["A", "B"],
+  "actions": ["goA", "goB"],
+  "T": {
+    "A": {"goA": {"A": 1.0}, "goB": {"B": 1.0}},
+    "B": {"goA": {"A": 1.0}, "goB": {"B": 1.0}}
+  },
+  "R": {
+    "A": {"goA": 0.0, "goB": 0.0},
+    "B": {"goA": 0.0, "goB": 10.0}
+  },
   "gamma": 0.9,
-  "theta": 1e-6,
   "max_iterations": 1000
 }
 ```
 
-- `states` : liste de noms d'etats (non vide, sans doublon).
-- `actions` : liste de noms d'actions (non vide, sans doublon).
-- `T` : `T[s][a][s'] = probabilite` de passer de `s` a `s'` en jouant `a`. Chaque
-  `T[s][a]` est une distribution (entrees ≥ 0, somme ≈ 1) ; toute paire `(s, a)` est
-  presente (MDP complet).
-- `R` : `R[s][a] = recompense immediate` (reel quelconque), presente pour toute paire `(s, a)`.
-- `gamma` : facteur d'escompte, `0 <= gamma < 1` (garantit la convergence).
-- `theta` : seuil de convergence, > 0 (defaut `1e-6`).
-- `max_iterations` : plafond de securite (defaut `1000` pour l'iteration de la valeur,
-  `100` pour l'iteration de la politique).
+Rester en B rapporte 10 à chaque pas. La valeur de B vérifie donc `V(B) = 10 + 0,9 × V(B)`, soit 100. Depuis A, rejoindre B prend un pas sans récompense. On s'attend à obtenir 90.
 
-Reponse `POST /rl/mdp-value-iteration` (JSON, HTTP 200) :
+```python
+import json
+from pathlib import Path
+from mdp_value_iteration_core import run as par_valeur
+from mdp_policy_iteration_core import run as par_politique
 
-```json
-{
-  "status": "ok",
-  "policy":  {"0,0": "E", "0,3": "N", "2,0": "N", "2,3": "W", "...": "..."},
-  "value":   {"0,0": 0.6726, "0,3": 0.0, "2,0": 0.0, "2,3": 0.5547, "...": 0.0},
-  "iterations": 19,
-  "converged": true,
-  "n_states": 10
-}
+mdp = json.loads(Path("mdp.json").read_text(encoding="utf-8"))
+for calcul in (par_valeur, par_politique):
+    print(calcul(mdp))
+    print(calcul({**mdp, "max_iterations": 1}))
 ```
 
-- `policy` : action gloutonne par état pour la valeur calculée.
-- `value` : approximation de la fonction de valeur optimale `V*(s)`.
-- `iterations` : nombre d'itérations de Bellman effectuées.
-- `converged` : `true` si le seuil `theta` est atteint, y compris à la dernière itération autorisée. Si `false`, le plafond a été atteint sans satisfaire ce critère.
+Avec le premier budget, les deux appels renvoient `goB` dans les deux états, des valeurs proches de 90 et 100 et `converged: true`. Avec un seul passage autorisé, l'itération de la valeur recommande déjà `goB` partout, alors que ses valeurs ne sont encore que 0 et 10. Le témoin `converged: false` prend ici tout son sens.
 
-Reponse `POST /rl/mdp-policy-iteration` (JSON, HTTP 200) :
+### Fournir un processus de décision markovien complet
 
-```json
-{
-  "status": "ok",
-  "policy":  {"0,0": "E", "0,3": "N", "2,0": "N", "2,3": "W", "...": "..."},
-  "value":   {"0,0": 0.6726, "0,3": 0.0, "2,0": 0.0, "2,3": 0.5547, "...": 0.0},
-  "improvement_steps": 4,
-  "converged": true,
-  "n_states": 10
-}
-```
-
-- `improvement_steps` : nombre de cycles effectués (évaluation de politique et amélioration gloutonne).
-- `converged` : `true` lorsque la politique est stable et que son évaluation a atteint le seuil `theta`. Si le plafond est atteint, les valeurs et la politique retournées ne sont pas garanties optimales. Si la dernière amélioration change la politique, une évaluation supplémentaire bornée produit une approximation pour la politique retournée ; elle peut elle aussi rester non convergée.
-- Sur ce MDP, la `policy` est identique et la `value` est proche de celle obtenue par
-  iteration de la valeur (tolérance absolue de `1e-3` dans le test dédié).
-
-Entree hors contrat (cles manquantes, `T` non normalise, probabilite negative, `gamma`
-hors bornes) : `{"status": "invalid", "error": ...}` pour les erreurs de validation traitées.
-
-### Fichiers
-
-| Fichier | Role |
+| Champ | Convention commune aux deux calculs |
 |---|---|
-| `mdp_value_iteration_core.py` | Cœur du service **iteration de la valeur** : backups de Bellman + politique gloutonne, validation du MDP, `run()`. Testable hors kernel. |
-| `mdp-value-iteration-service.ipynb` | Carnet de service : cellule d'entree `# POST /rl/mdp-value-iteration`, demarrage dans le kernel du gateway. |
-| `test_mdp_value_iteration_core.py` | **26** tests du coeur (contrat ok / invalid, determinisme, politique gloutonne = argmax, gridworld 4x3). |
-| `mdp_policy_iteration_core.py` | Cœur du service **iteration de la politique** : evaluation (rechauffee) + amelioration gloutonne, validation du MDP, `run()`. Testable hors kernel. |
-| `mdp-policy-iteration-service.ipynb` | Carnet de service : cellule d'entrée `# POST /rl/mdp-policy-iteration` et comparaison des politiques obtenues. |
-| `test_mdp_policy_iteration_core.py` | **26** tests du coeur, dont les croisements avec l'iteration de la valeur sur les exemples testés. |
-| `requirements.txt` | `jupyter_kernel_gateway`. |
+| `states`, `actions` | Listes non vides de noms distincts. En cas d'égalité, l'ordre des actions départage les choix. |
+| `T[s][a]` | Pour chaque état et chaque action, probabilités non négatives sur les destinations connues. Leur somme doit valoir 1 à 10⁻⁶ près. |
+| `R[s][a]` | Récompense immédiate moyenne finie, déjà pondérée si elle dépend de la destination. |
+| `gamma`, `theta` | Facteur d'actualisation entre 0 inclus et 1 exclu, par défaut 0,9. Seuil strictement positif, par défaut 10⁻⁶. |
+| `max_iterations` | Donner un entier positif. Le plafond par défaut est de 1 000 balayages pour la valeur. Pour la politique, il est de 100 cycles et s'applique aussi aux balayages de chaque évaluation. |
 
-### Demarrage
+Le résultat contient `n_states`, les choix dans `policy`, les estimations dans `value`, le compteur propre à la méthode et `converged`. Dans les deux carnets, la modification d'une ligne de transition dont la somme tombe à 0,6 produit `status: invalid` et un champ `error` qui désigne l'état `0,0` et l'action `N`.
 
-Un serveur par service (mono-kernel : une feuille = un kernel) :
+### Vérifier les calculs et les deux routes
+
+Les [tests de la valeur](test_mdp_value_iteration_core.py) et les [tests de la politique](test_mdp_policy_iteration_core.py) exercent les modules directement. Pour tester aussi le serveur, installez les [dépendances](requirements.txt) et un noyau `python3`.
 
 ```bash
-# Iteration de la valeur, sur le port 8993
-python -m kernel_gateway \
-  --KernelGatewayApp.api=kernel_gateway.notebook_http \
+python -m pip install pytest ipykernel -r requirements.txt
+python -m pytest -q test_mdp_value_iteration_core.py test_mdp_policy_iteration_core.py
+```
+
+Lancez chaque commande dans son propre terminal, depuis le dossier contenant les deux carnets.
+
+```bash
+python -m kernel_gateway --KernelGatewayApp.api=kernel_gateway.notebook_http \
   --KernelGatewayApp.seed_uri=mdp-value-iteration-service.ipynb \
-  --KernelGatewayApp.port=8993 \
-  --JupyterWebsocketPersonality.list_kernels=True
+  --KernelGatewayApp.ip=127.0.0.1 --KernelGatewayApp.port=8993
 ```
 
 ```bash
-# Iteration de la politique, sur le port 8994
-python -m kernel_gateway \
-  --KernelGatewayApp.api=kernel_gateway.notebook_http \
+python -m kernel_gateway --KernelGatewayApp.api=kernel_gateway.notebook_http \
   --KernelGatewayApp.seed_uri=mdp-policy-iteration-service.ipynb \
-  --KernelGatewayApp.port=8994 \
-  --JupyterWebsocketPersonality.list_kernels=True
+  --KernelGatewayApp.ip=127.0.0.1 --KernelGatewayApp.port=8994
 ```
 
-Le kernel demarre **dans ce dossier** : la cellule de preparation charge le coeur par
-chemin relatif (`mdp_value_iteration_core.py` / `mdp_policy_iteration_core.py`). Les
-carnets s'executent aussi **hors gateway** (`papermill` / `jupyter nbconvert --execute`)
-: `kernel_gateway` n'est alors pas importe et la cellule d'entree degrade proprement en
-mode demo.
-
-### Exemples mesures
-
-Exécutés le 2026-11-27 via Papermill (kernel `python3`), hors gateway : les exemples
-ci-dessous présentent des extraits arrondis des résultats des démonstrations, et non une
-preuve d'exécution HTTP. Le MDP est une **variante du gridworld 4x3 d'AIMA** (ch. 17,
-§ 17.1 ; 2 obstacles, soit 10 états, 2 terminaux `+1` / `-1`, cout par pas `-0.04`,
-bruit 0.8/0.2). La récompense
-terminale est versée à l'entrée ; les terminaux sont ensuite absorbants, avec
-récompense nulle. Les actions affichées sur ces états sont arbitraires.
-
-Schéma indicatif d'appel (les points de suspension doivent être remplacés par le MDP complet) :
+Dans un troisième terminal, envoyez le même fichier aux deux routes.
 
 ```bash
-curl -s -X POST http://localhost:8993/rl/mdp-value-iteration \
-  -H "Content-Type: application/json" \
-  -d '{ "states": [...], "actions": ["N","S","E","W"], "T": {...}, "R": {...}, "gamma": 0.9 }'
+curl -i -H 'Content-Type: application/json' --data-binary @mdp.json \
+  http://127.0.0.1:8993/rl/mdp-value-iteration
+curl -i -H 'Content-Type: application/json' --data-binary @mdp.json \
+  http://127.0.0.1:8994/rl/mdp-policy-iteration
 ```
 
-Résultat de la démonstration (extrait arrondi, hors HTTP) :
+**Limite observée sous Kernel Gateway 3.0.1.** Les deux routes répondent HTTP 200 avec le texte `Mode gateway : non (demo hors gateway)`. Chaque cellule annotée définit `http_server` puis imprime le mode, sans appeler le calcul sur le corps reçu. Pour comparer les politiques, utilisez les appels Python ci-dessus.
 
-```json
-{
-  "status": "ok",
-  "policy":  {"0,0": "E", "0,3": "N", "2,0": "N", "2,3": "W"},
-  "value":   {"0,0": 0.6726, "0,3": 0.0, "2,0": 0.0, "2,3": 0.5547},
-  "iterations": 19,
-  "converged": true,
-  "n_states": 10
-}
-```
+## Pour aller plus loin — Recherche
 
-L'iteration de la politique, sur le **meme** MDP, retourne la **meme** politique et la
-**meme** valeur à la tolérance numérique près, en **4** cycles d'amelioration :
+Dans le code qui construit la grille, augmentez le coût d'un déplacement ordinaire puis recalculez les récompenses moyennes. Quelle est la première case où la direction change ? Examinez les destinations possibles de l'ancienne et de la nouvelle action pour expliquer le compromis entre durée du trajet et risque d'atteindre la mauvaise sortie.
 
-```json
-{
-  "status": "ok",
-  "policy":  {"0,0": "E", "0,3": "N", "2,0": "N", "2,3": "W"},
-  "value":   {"0,0": 0.6726, "0,3": 0.0, "2,0": 0.0, "2,3": 0.5547},
-  "improvement_steps": 4,
-  "converged": true,
-  "n_states": 10
-}
-```
+## Ressources
 
-Entrée hors contrat (distribution de transition non normalisee) — reponse reelle :
-
-```json
-{"status": "invalid", "error": "T['0,0']['N']: somme = 0.600000, distribution normalisee (somme ~ 1) attendue"}
-```
-
-### Tests
-
-52 tests (26 pour la valeur et 26 pour la politique), tous verts. Chaque test charge son coeur **par chemin de fichier**
-(`importlib` + `Path(__file__)`) : la suite partagee `scripts-tests.yml` tourne en
-`--import-mode importlib` (`pytest.ini`) et le dossier du test n'est pas ajoute a
-`sys.path`, un import par nom echouerait. Les tests de l'iteration de la politique
-croisent aussi l'iteration de la valeur : sur les exemples testés, les politiques
-coïncident et les valeurs sont proches à la tolérance précisée plus haut.
-
-```bash
-pytest MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
-       MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py -v
-```
-
-### Verdict SOTA
-
-**SOTA-OK.** Les deux services exposent l'iteration de la valeur et de la politique du
-carnet phare RL-05 — l'**organe natif** de la serie RL pour ces algorithmes
-(programmation dynamique sur MDP). Les reprises sont **auto-contenues et
-fideles** aux algorithmes du carnet ; la démonstration utilise une variante du gridworld, sans import du carnet.
-
-Copie pedagogique declaree : le carnet **enseigne precisement** les algorithmes que les
-services exposent, il n'y a pas d'outil externe que le service pretendrait utiliser sans
-le faire. Des solveurs RL externes existent, mais le point d'un service de cette serie
-pedagogique est d'exposer l'**implementation de reference du carnet**, pas de la deleger
-a une bibliotheque.
-
-Le probleme de demonstration est **non degenere** : cette variante du gridworld 4x3, avec
-obstacles, terminals competiteurs (`+1` / `-1`) et bruit 0.8/0.2 — la capacite annoncee
-(calcul d'une politique sur un MDP stochastique) est visible dans les sorties.
-Les compteurs affichés ne constituent toutefois pas une comparaison de performance.
-
-### Notes
-
-- **Compteurs** : sur cet exemple, le nombre de cycles d'amélioration et le nombre
-  d'itérations de valeur diffèrent. Un cycle comprend plusieurs étapes d'évaluation :
-  ces compteurs ne mesurent pas le même travail et ne démontrent pas une performance
-  supérieure.
-- **MDP complet** : le contrat exige que toute paire `(etat, action)` porte une
-  distribution de transition normalisee et une recompense — c'est la forme dans laquelle
-  cette variante du gridworld est encodée (un heurt de mur ou un obstacle ramène à l'état courant).
-- **Mono-kernel** : une feuille = un kernel ; chaque serveur `kernel_gateway` sert un
-  endpoint MDP a la fois.
+- [Le carnet RL-05](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) prolonge la programmation dynamique par le Q-learning, qui permet d’apprendre des valeurs d’action à partir de transitions observées.
+- [Mode HTTP de Kernel Gateway](https://jupyter-kernel-gateway.readthedocs.io/en/latest/http-mode.html) pour le traitement des cellules annotées.
