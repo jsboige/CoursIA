@@ -11,11 +11,13 @@ breakdown: root=150, SocialChoice=39, Dynamics=29, Metajeux=17, Coalitions=11, G
 maturity: BETA=246, ALPHA=7, DRAFT=3
 -->
 
+# Théorie des jeux — stratégies, équilibres et coopération
+
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
 
 La série se lit sur deux axes complémentaires. Le premier est **pratique** : simuler des jeux avec Nashpy et OpenSpiel, calculer des équilibres, organiser des tournois itérés, explorer les algorithmes modernes (CFR). Le second est **formel** : prouver des résultats en Lean 4, de l'existence d'équilibres au théorème d'Arrow et à la valeur de Shapley. Le parcours principal couvre les jeux non coopératifs (Nash, minimax, équilibre parfait en sous-jeux) comme les jeux coopératifs (Shapley, Core).
 
-**À qui s'adresse cette série** : étudiants en économie, informatique et mathématiques appliquées. Aucun prérequis en théorie des jeux : les concepts sont introduits depuis les matrices de gains. Une familiarité avec l'algèbre linéaire et les probabilités de base est utile. Le parcours principal s'exécute en Python natif, à l'exception des notebooks 13 et 17 qui demandent l'environnement OpenSpiel sous WSL.
+**À qui s'adresse cette série** : étudiants en économie, informatique et mathématiques appliquées. Aucun prérequis en théorie des jeux : les concepts sont introduits depuis les matrices de gains. Une familiarité avec l'algèbre linéaire et les probabilités de base est utile. Le parcours Python s’exécute en environnement natif, à l’exception des volets OpenSpiel des carnets 13 et 17 qui utilisent l’environnement WSL sous Windows. Pour commencer sur une matrice de gains, choisissez Python, C# ou Rust. Vous apprendrez à calculer une meilleure réponse, à tester la stabilité d’un profil et à interpréter une simulation face à un résultat exact.
 
 ## Comment lire ce README
 
@@ -50,7 +52,17 @@ Un lac nouveau dans cette série est légitime si (1) sa toolchain diverge de ce
 
 Statuts tranchés par la mesure (T2 #23097) : `assignment_lean` — légitime, cas (3), compagnon de l'arc 16f ([`Coalitions-05-Lean-Affectation-Lean`](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb), ex-`GameTheory-16f-Lean-Assignment-Lean`, importe `Assignment.KuhnMunkres`) ; `asymmetric_information_lean` — légitime, cas (3), compagnon des arcs 17b-17e (17c importe `AsymmetricInformation.Lemons`, 17d en importe quatre modules) avec path dep non négociable vers `lean_game_defs_ext` (#12848) que la fusion imposerait à l'ensemble des modules du lac de la série. La carte complète et rejouable : [docs/reference/lean-material-map.md](../../docs/reference/lean-material-map.md).
 
+### Calculer une meilleure réponse sur une ligne de la matrice
+
+Le [dilemme du voyageur](GameTheory-02c-Travelers-Dilemma-Python.ipynb) donne un premier calcul à faire avant d’installer un moteur de jeu. Deux voyageurs déclarent séparément la valeur de bagages identiques. Les déclarations sont des entiers de 2 à 100. À égalité chacun reçoit le montant déclaré. Sinon, le montant le plus faible sert de base, avec un bonus de 2 pour la déclaration basse et une pénalité de 2 pour la haute.
+
+Si l’autre déclare 100, demander 99 rapporte **101**. Si les deux voyageurs demandent 99, chacun reçoit **99** et peut à son tour gagner une unité en demandant 98. Au plancher de 2, ce déplacement devient impossible. On comprend ainsi pourquoi aucun accord sur un montant supérieur ne résiste à une déviation unilatérale, alors que les deux voyageurs préféreraient recevoir 100.
+
+Retrouvez la meilleure réponse dans les versions [C#](GameTheory-02c-Travelers-Dilemma-CSharp.ipynb) et [Rust](GameTheory-02c-Travelers-Dilemma-Rust.ipynb). Que devient le raisonnement si le bonus vaut exactement une unité ? Cette variation sépare une amélioration stricte d’une simple indifférence.
+
 ## Pourquoi cette série
+
+# Théorie des jeux — stratégies, équilibres et coopération
 
 La théorie des jeux est le **point de rencontre** entre l'optimisation (maximiser son gain), la logique (raisonner sur les croyances d'autrui) et l'informatique (algorithmes de résolution, formalisation en assistant de preuve).
 
@@ -88,6 +100,20 @@ Les approfondissements et la sous-série SocialChoice ajoutent deux compétences
 6. **Formaliser** ces résultats en Lean 4 et saisir ce que « prouver » veut dire dans un assistant de preuve.
 
 Chaque notebook suit la même trame : introduction motivée, plan ancré, exemples exécutés, exercices corrigés, pensée pour un travail en autonomie.
+
+### Qu’est-ce qu’un joueur peut changer seul ?
+
+Sur une matrice de gains, garder la colonne fixe et descendre le long des lignes suffit à examiner les déviations du premier joueur. Une grande partie du cours consiste à refaire cette opération quand une ligne devient un objet plus riche.
+
+| Situation | Ce que le joueur peut changer | Ce qui doit rester fixe pour interpréter le résultat |
+|---|---|---|
+| Jeu simultané | Son action ou la probabilité de ses actions | Les stratégies des autres joueurs |
+| Poker | Une décision pour chaque ensemble de situations qu’il peut distinguer | Les cartes qu’il est autorisé à voir et la stratégie adverse |
+| Enchère | L’annonce correspondant à sa valeur privée | La règle d’attribution et de paiement, les annonces des autres |
+| Affectation | La liste de préférences qu’il déclare | Les capacités, les autres listes et le côté qui propose |
+| Jeu répété | Sa réaction à chaque histoire observable | La fréquence des rencontres, le poids du futur et la façon dont les autres réagissent |
+
+Deux déplacements deviennent alors possibles. Avec les [coalitions](Coalitions/README.md), on autorise plusieurs participants à partir ensemble. Avec le [choix social](SocialChoice/README.md), on conçoit la règle à laquelle tous vont répondre. Le même groupe d’étudiants peut ainsi étudier successivement un partage, sa stabilité et les incitations que crée la procédure de partage.
 
 ## Parcours principal
 
@@ -137,9 +163,11 @@ Le modèle s'enrichit du temps et de l'incertitude : arbres de jeu et ensembles 
 
 *`GameTheory-10-ForwardInduction-SPE-Python` — l'induction avant sur la forme extensive. L'ensemble d'information de J2 (ellipse pointillée) l'empêche de distinguer les deux nœuds ; mais en jouant « In » plutôt que l'option extérieure « Out » (garantie de 2), J1 révèle son intention de jouer Stag. Ce raisonnement « brûle » l'équilibre (Hare, Hare) et sélectionne le sous-jeu parfait (In, Stag, Stag) de valeur (4, 4).*
 
-### Phase 3 : algorithmes, coopération, mécanismes, apprentissage (13 à 17, et les capstones 03c, 15f et 16l)
+<a id="phase-3--algorithmes-coopération-mécanismes-apprentissage-13-à-17-et-les-capstones-03c-15f-et-16l"></a>
 
-La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15f (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [jumeau Rust](GameTheory-03c-Capstone-Metajeux-Rust.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
+### Phase 3 — algorithmes, coopération, mécanismes et apprentissage (13 à 17)
+
+La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15g (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [jumeau Rust](GameTheory-03c-Capstone-Metajeux-Rust.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
@@ -148,9 +176,8 @@ La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à
 | 15 | Jeux coopératifs — [Python](GameTheory-15-CooperativeGames-Python.ipynb) · [C#](GameTheory-15-CooperativeGames-CSharp.ipynb) | Valeur de Shapley, Core, condition de Bondareva-Shapley | Licence | [15b](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) · [Coalitions-07](Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb) · [15d](GameTheory-15d-Shapley-Groupes-Python.ipynb) · [15d Rust](GameTheory-15d-Shapley-Groupes-Rust.ipynb) · [15f](GameTheory-15f-CoalitionGauche2024-Python.ipynb) · [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) · [capstone 15g](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) |
 | 16 | Conception de mécanismes — [Python](GameTheory-16-MechanismDesign-Python.ipynb) · [C#](GameTheory-16-MechanismDesign-CSharp.ipynb) | Principe de révélation, VCG et la non-monotonie de son revenu, appariement stable de Gale-Shapley | Licence | [16b](GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) · [16b C#](GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb) · [16b Rust](GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb) · [16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) · [16c C#](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb) · [16c Rust](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb) · [16d](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) · [16h](GameTheory-16h-Cooperation-LLM-Python.ipynb) · [16h C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) · [16h Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb) · [16j](GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [16j C#](GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb) · [16j Rust](GameTheory-16j-Screening-Loyer-Information-Rust.ipynb) · [capstone 16l](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [SocialChoice](SocialChoice/README.md) · sous-série [Coalitions](Coalitions/README.md) |
 | 17 | Apprentissage multi-agent — [Python (WSL)](GameTheory-17-MultiAgent-RL-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | Self-play, fictitious play, NFSP, PSRO, introduction à AlphaZero | Licence | sous-série [17](GameTheory-17-MultiAgent-RL/README.md) — [17b](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [jumeau C#](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-CSharp.ipynb) · [17c](GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) · [17d](GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) · [17e](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [17f](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb) · [jumeau C#](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-CSharp.ipynb) · [17g](GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) |
-| 03c | Capstone métajeux — [Python](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [C#](GameTheory-03c-Capstone-Metajeux-CSharp.ipynb) | Ce qui survit au changement de représentation : composer, abstraire, témoigner — les six protocoles mesurés de la sous-série Metajeux, rejoués devant le lecteur | Licence | sous-série [Metajeux](Metajeux/README.md) · [18c](GameTheory-18c-Humour-Banc-Python.ipynb) |
-| 15g | Capstone coalitions — [Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · [C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | La sous-série Coalitions depuis la série mère : l'échelle des garanties du pouvoir calculé (Banzhaf) à la preuve formelle (lake `assignment_lean`, 0 sorry), en passant par l'institution réelle de l'échange de reins et l'optimum dual certifié de Munkres | Licence | sous-série [Coalitions](Coalitions/README.md) |
-| 16l | Capstone choix social — [Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · [C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) · [Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | La sous-série SocialChoice depuis la série mère : témoins d'Arrow et cycle de Condorcet par le code, Gale-Shapley vérifié, lecture mesurée du lake | Licence | sous-série [SocialChoice](SocialChoice/README.md) |
+
+Les [travaux de synthèse](#approfondissements) permettent de poursuivre par les métajeux, les coalitions ou le choix social. Chacun reprend le jeu étudié au palier correspondant et fait varier une hypothèse sur sa représentation ou sur les règles de décision.
 
 Le palier 16 est l'un des cas réels mesurés par le [critère de frontière utilitaire-de-série / exposition MCP](../../docs/reference/ict-mcp-frontier-criterion.md) — verdict : rien dû, le palier reste notebook.
 
@@ -190,7 +217,23 @@ Les trois figures suivantes échantillonnent cette phase : l'apprentissage d'un 
 
 ## Approfondissements
 
-Une lettre creuse le palier dont elle porte le numéro. On l'ouvre pour aller plus loin sur ce palier, pas pour avancer dans la série : chaque table ci-dessous suppose le notebook du palier déjà lu, et signale les prérequis en plus quand il y en a. Les paliers 01, 07, 10, 12 et 14 n'en portent pas.
+Une lettre creuse le palier dont elle porte le numéro. On l'ouvre pour aller plus loin sur ce palier, pas pour avancer dans la série : chaque table ci-dessous suppose le notebook du palier déjà lu, et signale les prérequis en plus quand il y en a. Les paliers 01, 07, 10 et 12 n’en portent pas.
+
+**Trois travaux de synthèse.** Pour les métajeux, comparez deux représentations d’un jeu. Pour les coalitions, distinguez ce qu’un groupe peut obtenir de ce que chacun de ses membres peut imposer. En choix social, partez de préférences individuelles cohérentes et cherchez comment le vote peut produire un cycle.
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|----------|--------------------|--------|------------------|
+| 03c | Capstone métajeux — [Python](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [C#](GameTheory-03c-Capstone-Metajeux-CSharp.ipynb) | Ce qui survit au changement de représentation : composer, abstraire, témoigner — les six protocoles mesurés de la sous-série Metajeux, rejoués devant le lecteur | Licence | sous-série [Metajeux](Metajeux/README.md) · [18c](GameTheory-18c-Humour-Banc-Python.ipynb) |
+| 15g | Capstone coalitions — [Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · [C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | La sous-série Coalitions depuis la série mère : l'échelle des garanties du pouvoir calculé (Banzhaf) à la preuve formelle (lake `assignment_lean`, 0 sorry), en passant par l'institution réelle de l'échange de reins et l'optimum dual certifié de Munkres | Licence | sous-série [Coalitions](Coalitions/README.md) |
+| 16l | Capstone choix social — [Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · [C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) · [Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | La sous-série SocialChoice depuis la série mère : témoins d'Arrow et cycle de Condorcet par le code, Gale-Shapley vérifié, lecture mesurée du lake | Licence | sous-série [SocialChoice](SocialChoice/README.md) |
+
+### Passer de la matrice à la preuve
+
+Dans le [socle des définitions](lean_game_defs/README.md), une stratégie par joueur donne un profil. Modifier une seule coordonnée permet d’écrire le test de Nash. Pour une matrice donnée, un seul écart profitable réfute la candidature. Prouver l’existence d’au moins un équilibre requiert un argument qui porte sur l’espace entier des stratégies. Le [parcours de formalisation](game_theory_lean/README.md) apprend à repérer cette différence dans l’énoncé même.
+
+Le [minimax](minimax_lean/README.md) illustre ce changement d’échelle dans les jeux à somme nulle. Le calcul numérique produit des mélanges, le théorème relie la meilleure garantie de chaque camp à une valeur commune. En passant aux [jeux combinatoires](conway_cgt_lean/README.md), on décrit une position par les options laissées à chaque joueur. Essayez d’ajouter une même position à deux jeux que vous pensiez équivalents. Le critère de comparaison doit survivre à cette opération.
+
+Les [métajeux](Metajeux/README.md) reprennent la question pour des transformations de jeux entiers. Après une réduction, ramenez la stratégie au jeu d’origine. Une déviation rentable peut se trouver précisément parmi les actions que la réduction avait écartées.
 
 ### Autour de 02 — forme normale
 
@@ -304,6 +347,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 14b | Jeux répétés : le tournoi — [Python](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Python.ipynb) · [C#](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb) · [Rust](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb) | Le mécanisme d'équilibre isolé et mesuré : récursion arrière qui dénoue la coopération sur horizon fini, seuil de patience δ* = (T−R)/(T−P) calculé puis vérifié numériquement, tournoi round-robin autonome NumPy / BCL .NET (huit stratégies), et l'effondrement mesuré de Tit-for-Tat sous bruit d'exécution multi-graine — le versant évolutionnaire vit au palier 06 | Python · C# | Licence |
+| 14c | Jeux spatiaux — [Python](GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb) · [C#](GameTheory-14c-Jeux-Spatiaux-Cooperation-CSharp.ipynb) | Reprendre le dilemme du prisonnier du palier 06 et étudier comment le voisinage modifie les chances de coopération. | Python, C# | Licence |
 
 ### Autour de 15 — coalitions et pouvoir
 
@@ -311,9 +355,10 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 |--------|----------|-----------------|-------|--------|
 | 15b | [Jeux coopératifs en Lean](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | Axiomes de Shapley, Core et Bondareva-Shapley formels (lake `game_theory_lean/CooperativeGames`) | Lean | Licence |
 | 15d | Shapley de groupe — [Python](GameTheory-15d-Shapley-Groupes-Python.ipynb) · [C#](GameTheory-15d-Shapley-Groupes-CSharp.ipynb) · [Rust](GameTheory-15d-Shapley-Groupes-Rust.ipynb) | Évaluer une équipe comme une unité : le meilleur binôme n'est pas celui des deux meilleurs individus | Python · C# · Rust | Recherche |
+| 15f | Coalition de gauche aux législatives de 2024 — [Python](GameTheory-15f-CoalitionGauche2024-Python.ipynb) · [C#](GameTheory-15f-CoalitionGauche2024-CSharp.ipynb) | Construire la fonction caractéristique d’une coalition et comparer les hypothèses du modèle aux résultats électoraux publiés. | Python, C# | Licence |
 
-15c, 15e et 15g ont rejoint la [sous-série Coalitions](Coalitions/README.md), où ils sont les carnets 07, 01 et 02 : le core et le nucleole par LP, le pouvoir coalitionnel borné SMT et les jeux d'assistance s'y lisent après GT-15.
-15d a rejoint la [sous-série SocialChoice](SocialChoice/README.md) comme carnet SC-06b : la décomposition de Möbius sur le treillis des coalitions, volet Lean.
+Les anciens 15c, 15e et 15g ont rejoint la [sous-série Coalitions](Coalitions/README.md), où ils sont les carnets 07, 01 et 02 : le core et le nucleole par LP, le pouvoir coalitionnel borné SMT et les jeux d'assistance s'y lisent après GT-15.
+L’ancien 15d consacré à Möbius a rejoint la [sous-série SocialChoice](SocialChoice/README.md) comme carnet SC-06b : la décomposition de Möbius sur le treillis des coalitions, volet Lean.
 
 ### Autour de 16 — mécanismes
 
@@ -330,7 +375,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 
 16d a rejoint la [sous-série Coalitions](Coalitions/README.md) (carnet 03) : l'échange de reins est un mécanisme d'appariement — de la famille de Kuhn-Munkres, carnets 04 et 05 — et non un mécanisme de révélation.
 
-16m a rejoint la [sous-série SocialChoice](SocialChoice/README.md) (carnet ChoixSocial-13) : l'acceptation différée **avec quotas** de Gale-Shapley est de la famille de l'appariement stable (carnet ChoixSocial-02), c'est la sous-série qui en porte le capstone 21 qui l'accueille.
+16m a rejoint la [sous-série SocialChoice](SocialChoice/README.md) (carnet ChoixSocial-13) : l'acceptation différée **avec quotas** de Gale-Shapley est de la famille de l'appariement stable (carnet ChoixSocial-02), c'est la sous-série qui en porte le capstone 16l qui l'accueille.
 
 16i a rejoint la [sous-série SocialChoice](SocialChoice/README.md) (carnet ChoixSocial-14) : la manipulation stratégique de l'appariement stable est de la famille de l'appariement (carnet ChoixSocial-02) — l'appariement stable y est enseigné avant la question du mensonge.
 
@@ -348,14 +393,16 @@ L'agrégation des préférences (Arrow, vote, manipulation) se poursuit dans la 
 
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
-| 17b | [Information asymétrique](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild-Stiglitz (screening), Wilson-Miyazaki | Python | Licence |
+| 17b | [Information asymétrique](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [Rust](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-CSharp.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild-Stiglitz (screening), Wilson-Miyazaki | Python · C# · Rust | Licence |
 | 17c | [Certificat d'Akerlof en Lean](GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) | Le certificat du lake `asymmetric_information_lean` exécuté : seuil de pooling exact, monotonie, spirale de prix | Lean | Recherche |
 | 17d | [Screening et signaling en Lean](GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) | Les autres modules du même lake : non-existence de Rothschild-Stiglitz, intervalle séparateur de Spence et minimalité de Riley, Wilson-Miyazaki, pont bayésien | Lean | Recherche |
-| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
-| 17f | [Du marché au bilan](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb) | L'équilibre de marché lu comme un bilan d'espérances : le pont vers la théorie de la décision | Python | Licence |
+| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [Rust](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Rust.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# · Rust | Recherche |
+| 17f | [Du marché au bilan](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb) · [Rust](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Rust.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-CSharp.ipynb) | L'équilibre de marché lu comme un bilan d'espérances : le pont vers la théorie de la décision | Python · C# · Rust | Licence |
 | 17g | [Self-play vers PettingZoo](GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) | Le self-play tabulaire du dilemme du prisonnier (convergence vers Nash (D,D), falsifiable) porté sur PettingZoo (`ParallelEnv`), l'organe multi-agent de la série RL (#27119) | Python | Recherche |
 
 **17f est le capstone de l'arc information asymétrique de la chaîne 17** : il relit l'équilibre de marché comme un bilan d'espérances et ouvre sur la théorie de la décision. La chaîne porte six lettres (b à g), dérogation documentée à la norme de quatre — 17f clôt l'arc information asymétrique (5ᵉ), 17g prolonge l'arc self-play du capstone 17 (6ᵉ).
+
+Le [guide du palier 17](GameTheory-17-MultiAgent-RL/README.md) offre deux chemins. Pour comprendre un marché, suivez le type privé jusqu’au prix ou au signal observé. La [formalisation de l’information asymétrique](asymmetric_information_lean/README.md) permet de rejouer le calcul de sélection des vendeurs, le coût d’imitation d’un signal et le choix d’un contrat dans un menu. Pour étudier l’apprentissage, suivez plutôt les observations disponibles à chaque agent. Le passage du jeu contre soi-même à PettingZoo oblige à préciser quand chaque action devient visible.
 
 ### Escalier Dynamics — biens publics et dilemmes N-personnes
 
@@ -365,6 +412,15 @@ Palier extrait de la série 3 (accretion `03e-Plan-de-deformation` d'avant la re
 |--------|----------|-----------------|-------|--------|
 | Dynamics-09 | [Biens publics non-linéaires](Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) | Archetti-Scheuring 2012 (JTB 299 : 9-20) : sans assortiment, un équilibre polymorphe stable coexiste ; les 78 profils 2×2 de Rapoport-Guyer servent de carte d'entrée, le plan `(k, s)` de déformation porte la dynamique N-personnes. | Python | Licence |
 | Dynamics-10 | [Le joueur LLM](Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb) | Un modèle de langage placé dans la table périodique et confronté à ses transformations ordinales | Python | Licence |
+
+### De l’information privée aux gains observés
+
+Au [poker de Kuhn](GameTheory-13-ImperfectInfo-CFR-Python.ipynb), deux histoires de jeu que le joueur ne peut distinguer doivent conduire à la même distribution d’actions. C’est à l’échelle de cet ensemble d’information que CFR compare ce qu’une autre action aurait rapporté. La sortie Python affiche une utilité finale de **−0,0334** pour le premier joueur. Le calcul exact donne **−1/18**. La dernière itération est bruitée. Pour étudier la convergence, suivez la stratégie moyenne et ce qu’un adversaire pourrait encore gagner à s’y adapter.
+
+Le jeu possède une valeur unique et une famille de stratégies d’équilibre. Dans les versions [C#](GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb) et [Rust](GameTheory-13-ImperfectInfo-CFR-Rust.ipynb), commencez donc par identifier le joueur, le signe du gain et la stratégie évaluée avant de rapprocher deux fréquences de bluff.
+
+Dans [Du marché au bilan](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb), c’est l’assuré qui connaît mieux son risque. Modifier la prime change les personnes qui souscrivent et donc le coût moyen des sinistres à venir. Comparez les versions [C#](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-CSharp.ipynb) et [Rust](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Rust.ipynb), puis reprenez [la valeur d’un examen en assurance](../Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb). À portefeuille fixé, le test améliore éventuellement une décision. Si les assurés peuvent choisir le contrat, la décision de participer change aussi le portefeuille.
+
 ## Parcours transverses
 
 Quatre itinéraires qui traversent paliers et lettres pour un public précis.
@@ -402,6 +458,12 @@ Quatre itinéraires qui traversent paliers et lettres pour un public précis.
 4. **13** : regret contrefactuel, convergence
 5. **SocialChoice 04** : théorèmes encodés en SAT, preuves d'insatisfiabilité
 
+### Du classement à la place obtenue
+
+Pour organiser des ateliers, on peut vouloir élire les thèmes, répartir les places puis affecter chaque personne. Un classement collectif sert au premier choix. Un comité doit aussi tenir compte des groupes qu’il représente. L’affectation oblige enfin à prendre en considération les préférences et les capacités de chaque côté.
+
+Dans l’[expérience inspirée de Parcoursup](SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb), les agrégats publics calibrent les volumes et les capacités. Les listes de préférences individuelles sont simulées. Les [petits marchés du carnet suivant](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) permettent d’énumérer des déclarations et d’examiner si un participant gagnerait à modifier la sienne. L’absence de paire bloquante pour les listes reçues laisse cette seconde question entière.
+
 ## Sous-série SocialChoice
 
 Le dossier [SocialChoice/](SocialChoice/README.md) traite l'agrégation des préférences : Arrow, Sen, méthodes de vote, encodage SAT/Z3, manipulation, comités. Son README porte son propre parcours et ses propres approfondissements.
@@ -411,11 +473,19 @@ Depuis le parcours principal, on y entre après le palier 16 : le [capstone 16l]
 | # | Notebook | Ce qu'on y apprend | Noyau | Public |
 |---|----------|--------------------|-------|--------|
 | 01 | Théorème d'Arrow — [Python](SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) · [C#](SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb) | L'impossibilité d'Arrow, par la preuve et par la simulation | Python · C# | Licence |
+| 02 | [Mariage stable : algorithme de Gale-Shapley](SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb) | Tester la stabilité d’un appariement. | Python · C# · Rust | Master |
 | 03 | Méthodes de vote — [Python](SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) · [C#](SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb) | Condorcet, Borda, Copeland, modèle de Downs, paradoxes électoraux | Python · C# | Découverte |
 | 04 | Agrégation par SAT et Z3 — [Python (WSL)](SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) · [C#](SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb) | Arrow encodé en SAT, preuve d'insatisfiabilité, relaxations | Python · C# | Licence |
 | 05 | [Gibbard-Satterthwaite](SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb) | La manipulation comme témoin : la manipulabilité exhibée par le code, pas postulée | Python | Licence |
 | 06 | [Möbius, pouvoir et manipulation](SocialChoice/ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-Python.ipynb) | Dividendes de Harsanyi, poids contre pouvoir, manipulation pondérée | Python | Recherche |
 | 07 | [Comités et Core](SocialChoice/ChoixSocial-07-Committees-Core-Python.ipynb) | Élections de comité par approbation : core, quotas, certificats de paiement | Python | Recherche |
+| 08 | [Kemeny, Ranked Pairs et Dodgson](SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb) | Comparer trois règles sur un classement disputé. | Python · C# · Rust | Master |
+| 09 | [Comités multi-vainqueurs : STV, Monroe, Chamberlin-Courant](SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Rust.ipynb) | Former un comité représentatif. | Python · C# · Rust | Master |
+| 10 | [Manipulation stratégique sous règles à comité](SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Rust.ipynb) | Mesurer les possibilités de déclaration stratégique. | Python · C# · Rust | Master |
+| 11 | [Vote par approbation : un bulletin qui n'est pas un classement](SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb) | Exprimer une approbation sans ordre complet. | Python · Rust | Master |
+| 12 | [Répartition des sièges : D'Hondt, Sainte-Laguë et les paradoxes de l'apportionnement](SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Rust.ipynb) | Répartir des sièges entre plusieurs listes. | Python · C# · Rust | Master |
+| 13 | [Appariement avec quotas : acceptation différée calibrée sur Parcoursup](SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb) | Apparier sous contraintes de capacité avec préférences simulées. | Python | Master |
+| 14 | [Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) · [jumeau C#](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb) · [jumeau Rust](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb) | Distinguer stabilité et sincérité. | Python · C# · Rust | Master |
 
 L'approfondissement [01b — choix social formel en Lean](SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb) (Arrow, Sen, électeur médian, visite du lake de référence de D. Peters, niveau Recherche) creuse le palier 01 ; il ne fait pas avancer le parcours.
 
@@ -442,6 +512,8 @@ change de substrat en lisant le lake [`assignment_lean/`](assignment_lean/).
 | 05 | [Affectation en Lean](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) | Lean | Recherche |
 | 07 | [Core et nucleole par LP](Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb) · [C#](Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb) | Python · C# | Recherche |
 
+Le [certificat d’affectation](assignment_lean/README.md) apporte un repère pour ces comparaisons. En associant une valeur à chaque personne et à chaque tâche, on peut borner le coût de toutes les affectations complètes, puis montrer que celle choisie atteint la borne. Pour juger la stabilité du partage entre partenaires, il faut encore calculer ce qu’un sous-groupe pourrait obtenir seul. C’est cette possibilité de sortie qui donne son sens au cœur.
+
 ## Escaliers
 
 Les extensions autonomes de la série vivent dans des **escaliers** : des sous-dossiers à parcours propre, dont le README porte l'ordre de lecture, les anciennes lettres et les compagnons formels. On y entre par les paliers du parcours principal, jamais à leur place.
@@ -467,7 +539,7 @@ Leur numéro nu reste un héritage de leur livraison, pas une étape du parcours
 | 23 | [Failles légales](GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) | Les règles fiscales comme jeu formel (distillation de l'article Lexifina, 11/2026) : un BFS borné retrouve le backdoor Roth sans qu'on le lui décrive, et le compagnon Lean `LegalLoophole/Toy` du lake de la série prouve le plafond à toute profondeur et l'optimalité du témoin sans taxe — chaque coup du plan est légal, la faille est dans les règles (#25686) | Python | Recherche |
 | 06i | [Ensembles limites](GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · [jumeau C#](GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-CSharp.ipynb) | Poincaré-Bendixson en dimension 2 : point fixe, orbite périodique ou cycle hétérocline, classés mécaniquement, et l'échec du théorème au-delà du plan | Python | Recherche |
 | 18c | [Banc humour](GameTheory-18c-Humour-Banc-Python.ipynb) | Banc de calibration (forme partagée contre stimulus, matrice de confusion) puis passage à l'échelle consolidé : corpus Argumentum 120 instances, comparaison LLM, circularité, paires minimales (#14032) | Python | Recherche |
-| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
+| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [Rust](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Rust.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# · Rust | Recherche |
 
 ## Installation
 
@@ -614,6 +686,8 @@ Vérifiez que `lean --version` correspond à la toolchain du lake ; si les dépe
 
 La théorie des jeux déplace la question de la décision : non plus « quelle est la meilleure action ? », mais **« quelle est la meilleure action, sachant que les autres, aussi rationnels que moi, raisonnent de même ? »**. La série donne le formalisme (formes normale et extensive, Nash, SPE, minimax, Shapley), la double validation (simulation numérique et preuve formelle) et le sens des applications (enchères, appariement, poker, vote).
 
+Dans les jeux à information imparfaite, le [service de calcul OpenSpiel](gateway/README.md) permet de reprendre les stratégies obtenues par minimisation du regret contrefactuel. Commencez par une matrice dont vous connaissez le mélange, puis passez au poker de Kuhn. Vérifiez la distribution sur les actions légales dans chaque ensemble d’information. La valeur obtenue contre un adversaire fixé et celle qu’obtiendrait un adversaire qui s’adapte à toute la stratégie répondent à deux questions différentes.
+
 ## Pour aller plus loin
 
 Cette partie réunit la matière de niveau **Recherche** : notes techniques sur des résultats précis du parcours, formalisations Lean, liens avec les autres séries, organisation du dossier.
@@ -696,6 +770,11 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 GameTheory/
 ├── GameTheory-*.ipynb             # parcours principal, approfondissements, extensions
 ├── SocialChoice/                  # sous-série Choix social (son propre README ; lakes social_choice_core_lean/ et social_choice_lean_peters/)
+├── Dynamics/                      # jeux répétés, coopération et institutions
+├── Coalitions/                    # pouvoir, assistance et affectation
+├── Metajeux/                      # composition et transformation des jeux
+├── GameTheory-17-MultiAgent-RL/   # information asymétrique et self-play
+├── gateway/                       # service CFR OpenSpiel
 ├── assets/readme/                 # figures du README et leur MANIFEST
 ├── game_theory_utils.py           # utilitaires partagés
 ├── limit_sets.py                  # détecteur d'ensembles limites (extension 22)
