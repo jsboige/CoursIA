@@ -61,6 +61,23 @@ def test_echantillon_aligne_sans_anticipation() -> None:
     assert last + 5 == len(prices) - 1
 
 
+def test_pas_garde_la_seance_la_plus_recente() -> None:
+    rng = np.random.default_rng(1)
+    index = pd.date_range("2020-01-01", periods=80, freq="B")
+    prices = pd.DataFrame(
+        np.exp(rng.normal(0, 0.01, (80, 3)).cumsum(axis=0)) * 100,
+        index=index, columns=list("ABC"),
+    )
+    full_windows, full_targets = training_panel(prices, prices, lookback=10, horizon=5)
+    windows, targets = training_panel(prices, prices, lookback=10, horizon=5, stride=4)
+    kept = np.arange(64, -1, -4)[::-1]
+    assert len(windows) == len(kept) == 17
+    np.testing.assert_array_equal(windows, full_windows[kept])
+    np.testing.assert_array_equal(targets[-1], full_targets[-1])
+    with pytest.raises(ValueError):
+        training_panel(prices, prices, stride=0)
+
+
 def test_echantillon_ecarte_les_titres_incomplets() -> None:
     index = pd.date_range("2020-01-01", periods=60, freq="B")
     prices = pd.DataFrame(100.0, index=index, columns=list("ABC"))

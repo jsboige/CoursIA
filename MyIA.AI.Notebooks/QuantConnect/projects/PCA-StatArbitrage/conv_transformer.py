@@ -25,8 +25,13 @@ Ecarts au papier, ecrits ici pour ne pas etre masques :
   sont centres en coupe (neutres en dollars) puis normes en L1, et l'objectif
   porte sur les rendements centres en coupe, pour que le reseau ne puisse pas
   apprendre une simple exposition au marche ;
-- l'entrainement couvre 500 seances, contre 1 000 dans le papier, pour tenir
-  le temps de calcul d'un noeud de backtest ; les residus d'entrainement
+- l'entrainement couvre 500 seances, contre 1 000 dans le papier, et ne garde
+  qu'une seance d'echantillon sur 5 (parametre ``stride``), pour tenir le
+  temps de calcul d'un noeud de backtest : mesure du 21/12/2026 sur 2 coeurs,
+  1,7 s par pas pour 100 titres et 125 seances, dont 95 % dans le
+  transformer ; un entrainement complet prend 536 s si l'on garde toutes les
+  seances (pres de la limite de 10 minutes par boucle de LEAN, et 18
+  entrainements par backtest), 120 s au pas de 5 ; les residus d'entrainement
   viennent d'une seule ACP sur cette fenetre (les facteurs voient toute la
   fenetre d'entrainement, jamais la seance de decision).
 
@@ -146,6 +151,7 @@ def training_panel(
     prices: pd.DataFrame,
     lookback: int = LOOKBACK,
     horizon: int = 21,
+    stride: int = 1,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Echantillon d'entrainement : fenetres d'entree et rendements a venir, centres en coupe.
 
@@ -161,12 +167,18 @@ def training_panel(
             ``series`` sont lues.
         lookback: longueur des fenetres.
         horizon: seances de detention.
+        stride: une seance d'echantillon toutes les ``stride`` seances, en
+            partant de la plus recente (toujours gardee). Deux cibles voisines
+            partagent ``horizon - 1`` seances sur ``horizon`` : espacer les
+            echantillons perd peu d'information et divise d'autant le calcul.
 
     Returns:
         ``(fenetres, cibles)``, de formes ``(S, N, lookback)`` et ``(S, N)``,
         en ``float32`` ; ``S`` vaut zero si l'historique est trop court. Les
         titres dont une valeur manque sont ecartes.
     """
+    if stride < 1:
+        raise ValueError("stride doit valoir au moins 1")
     columns = [
         column for column in series.columns
         if column in prices.columns
@@ -185,7 +197,8 @@ def training_panel(
     forward = closes[horizon:] / closes[:-horizon] - 1.0
     targets = forward[lookback:lookback + samples]
     targets = targets - targets.mean(axis=1, keepdims=True)
-    return windows.astype(np.float32), targets.astype(np.float32)
+    kept = np.arange(samples - 1, -1, -stride)[::-1]
+    return windows[kept].astype(np.float32), targets[kept].astype(np.float32)
 
 
 def neutral_l1(raw: torch.Tensor) -> torch.Tensor:

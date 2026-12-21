@@ -74,6 +74,8 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
     - ct_train_days: sessions of each training window (default 500)
     - ct_retrain_months: months between two trainings (default 6)
     - ct_horizon: holding sessions of the training objective (default 21)
+    - ct_stride: one training session every ct_stride sessions (default 5,
+      to keep each training within the time limit of a backtest)
     """
 
     def initialize(self):
@@ -110,6 +112,7 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
             self._ct_train_days = self.get_parameter("ct_train_days", 500)
             self._ct_retrain_months = self.get_parameter("ct_retrain_months", 6)
             self._ct_horizon = self.get_parameter("ct_horizon", 21)
+            self._ct_stride = self.get_parameter("ct_stride", 5)
             self._ct_model = None
             self._ct_trained_at = None
         if self._signal_input not in ("residuals", "raw"):
@@ -271,7 +274,8 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         )
         if retrain:
             windows, targets = ct.training_panel(
-                series, history[series.columns], horizon=self._ct_horizon
+                series, history[series.columns], horizon=self._ct_horizon,
+                stride=self._ct_stride,
             )
             if windows.shape[0] < 2 or windows.shape[1] < 2:
                 if self._ct_model is None:
