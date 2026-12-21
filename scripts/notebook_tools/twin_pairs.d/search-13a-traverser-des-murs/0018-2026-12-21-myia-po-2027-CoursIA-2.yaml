@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2027:CoursIA-2
+python_sha: a65dfc081c2b717cc39dc24fffdb3555151dca19
+csharp_sha: db4bae28e659da2cce3bb551acaa069a90618c50
+content_python_sha: f1b1e9212e464f6052d95f0bff8d27e87ff5a125f962dbbe3237337eeb9c1fd2
+content_csharp_sha: 8c337f283d58dc550a397f51468b53ef59955b1ff2aa65170b42a1536c460e10
+reason: 'Credits etudiant #31621 : nom de personne remplace par le login GitHub @TristanBrouille
+  (PR #25535) dans 7 cellules markdown des deux carnets ; aucune cellule de code ni
+  aucun output touche.'
+audit_kind: manual
