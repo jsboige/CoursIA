@@ -26,6 +26,12 @@ Le fil est une question unique, posée par le carnet d'entrée du dossier (ICT-0
 - **Vous creusez un palier** : la table des [Approfondissements](#approfondissements) dit ce que chaque lettre ajoute et ce qu'elle mesure.
 - **Vous cherchez le contexte scientifique** : la matrice des dissociations et la strate 3 du README de la série.
 
+### Une cible qui attire l’agent est-elle une cible qu’il sait rejoindre ?
+
+Un *animat* est ici un agent simulé qui reçoit des indications sur son milieu et choisit un déplacement. Dans [le premier modèle](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), fixez la position de la cible et faites varier sa vitesse, puis la régularité de sa trajectoire. Intercepter la cible à l’endroit où elle devrait se trouver aide lorsque sa direction se maintient. Sur le régime balistique rapide, la proportion de captures passe de 0,018 à 0,072. Sur le régime erratique, les valeurs sont respectivement 0,350 et 0,332. L’utilité de l’anticipation dépend du mouvement à prédire.
+
+[Le conditionnement](ICT-08b-LearnedValence-Python.ipynb) déplace l’expérience vers l’origine du signal. Une indication d’abord indifférente peut acquérir de la valeur parce qu’elle accompagne régulièrement une conséquence. Pour mesurer le transfert, présentez l’indication seule et comparez la réaction à celle du témoin non conditionné. Répétez ensuite la présentation sans association pour observer l’extinction.
+
 ## Parcours principal
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -51,6 +57,12 @@ Le fil est une question unique, posée par le carnet d'entrée du dossier (ICT-0
 ## Sous-séries
 
 Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de la [série ICT](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les strates.
+
+### Séparer ce qui compte, ce qui se voit et ce qui peut se faire
+
+Dans [le modèle de prégnance](ICT-08c-PregnanceAnimat-Python.ipynb), suivez la préférence de l’agent lorsque la cible change de régime. En régime erratique, l’erreur de prédiction augmente mais reste inférieure à celle obtenue en prolongeant le dernier état observé. Le transfert, l’engagement et la réversibilité de la valence restent observables. Dans [l’expérience d’inhibition](ICT-08d-InhibitedActionAnimat-Python.ipynb), empêchez l’action tout en conservant le signal. Le coût mesuré sur l’anneau simulé renseigne sur cette boucle de contrôle.
+
+Avec [l’observation payante](ICT-08e-Value-of-Information-Animat-Python.ipynb), il reste enfin à décider s’il vaut la peine d’acquérir l’information. Comme en [théorie de la décision](../../../Probas/DecisionTheory/README.md), comparez les gains des actions choisies avec et sans observation, puis retranchez son prix. L’analyse peut ainsi porter séparément sur l’apprentissage d’une préférence, la capacité de la suivre et la valeur d’un renseignement supplémentaire.
 
 ## Installation
 
