@@ -155,6 +155,96 @@ def test_every_exclusion_carries_a_motif_and_a_source() -> None:
         assert item["source"], f"exclusion sans source : {item['package']}"
 
 
+def test_a_declared_bound_overrides_the_manifest_bound() -> None:
+    """Une borne declaree par la politique remplace celle du manifeste (#32215)."""
+    manifest = _manifest(
+        [{"package": "numpy", "specs": [">=1.24,<2.0"], "version": ""}]
+    )
+    policy = {
+        "target": {"interpreter": "python3", "version": "3.12"},
+        "bounds": [
+            {
+                "package": "numpy",
+                "spec": ">=1.24,<2.5",
+                "motif": "mapclassify exige numpy>=2.0",
+                "source": "decision (a) du coordinateur sur #32215",
+            }
+        ],
+    }
+    plan = emitter.build_plan(manifest, policy)
+    installs = {item["package"]: item for item in plan["installs"]}
+    assert installs["numpy"]["spec"] == ">=1.24,<2.5"
+    assert installs["numpy"]["origin"] == "politique:borne"
+    assert plan["bounds_applied"] == [
+        {
+            "package": "numpy",
+            "from": ">=1.24,<2.0",
+            "to": ">=1.24,<2.5",
+            "motif": "mapclassify exige numpy>=2.0",
+            "source": "decision (a) du coordinateur sur #32215",
+        }
+    ]
+    rendered = emitter.render_requirements(plan, "manifeste-dependances.json")
+    assert "numpy>=1.24,<2.5" in rendered
+    assert "# Bornes declarees par la politique : 1" in rendered
+
+
+def test_a_bound_naming_a_package_absent_from_the_manifest_is_an_error(
+    tmp_path: Path,
+) -> None:
+    """Une declaration muette n'est pas une declaration : elle sort en erreur."""
+    manifest_path = tmp_path / "manifeste-dependances.json"
+    manifest_path.write_text(
+        json.dumps(_manifest([{"package": "numpy", "specs": [">=1.24"], "version": ""}])),
+        encoding="utf-8",
+    )
+    policy_path = tmp_path / "learning_image_policy.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "target": {"interpreter": "python3", "version": "3.12"},
+                "bounds": [
+                    {
+                        "package": "paquet-inexistant",
+                        "spec": ">=1.0",
+                        "motif": "essai",
+                        "source": "essai",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        emitter.main(
+            [
+                "--manifest",
+                str(manifest_path),
+                "--policy",
+                str(policy_path),
+                "--out",
+                str(tmp_path / "requirements-learning.txt"),
+                "--write",
+            ]
+        )
+        == 2
+    )
+    assert not (tmp_path / "requirements-learning.txt").exists()
+
+
+def test_every_declared_bound_carries_a_motif_and_a_source() -> None:
+    """Meme contrat que pour les exclusions : motif et source obligatoires."""
+    policy = json.loads(
+        emitter.DEFAULT_POLICY.read_text(encoding="utf-8")
+    )
+    bounds = policy.get("bounds") or []
+    assert bounds, "la politique doit porter au moins une borne declaree"
+    for bound in bounds:
+        assert bound.get("motif"), f"borne sans motif : {bound.get('package')}"
+        assert bound.get("source"), f"borne sans source : {bound.get('package')}"
+        assert str(bound.get("spec") or "").strip(), f"borne sans spec : {bound.get('package')}"
+
+
 def test_check_lock_detects_a_stale_lock(tmp_path: Path) -> None:
     manifest_path = tmp_path / "manifeste-dependances.json"
     manifest_path.write_text(json.dumps(_manifest([])), encoding="utf-8")

@@ -1,12 +1,12 @@
 {
-  "_role": "Politique DECLAREE de l'image d'apprentissage (pli 1.2, #27545). Ce fichier est la partie DECLAREE du dossier : il ne remplace pas la mesure. La partie MESUREE est le manifeste `docs/curriculum/manifeste-dependances.json` (pli 1.1, #27544), dont ce fichier ne fait que trancher les exclusions et les extras que le manifeste ne peut pas porter.",
-  "_rule": "Toute exclusion porte un motif ET une source. Une exclusion sans motif n'est pas une exclusion, c'est une omission. Un motif mesure par un outil (pip, un build) vaut mieux qu'un motif declare ici : la source designe la mesure qui le confirme.",
+  "_role": "Politique DECLAREE de l'image d'apprentissage (pli 1.2, #27545). Ce fichier est la partie DECLAREE du dossier : il ne remplace pas la mesure. La partie MESUREE est le manifeste `docs/curriculum/manifeste-dependences.json` (pli 1.1, #27544), dont ce fichier ne fait que trancher les exclusions, les extras et les bornes que le manifeste ne peut pas porter.",
+  "_rule": "Toute exclusion ET toute borne declaree portent un motif ET une source. Une exclusion sans motif n'est pas une exclusion, c'est une omission. Un motif mesure par un outil (pip, un build) vaut mieux qu'un motif declare ici : la source designe la mesure qui le confirme.",
   "_source": "docker-configurations/notebook-runner/learning_image_policy.json",
   "target": {
     "interpreter": "python3 (interpreteur systeme de l'image, /usr/bin/python3)",
     "version": "3.12.3",
     "source": "MESURE dans l'image construite (2026-11-20) : `cat /etc/os-release` -> Ubuntu 24.04.5 LTS ; `python3 --version` -> Python 3.12.3 ; `which python3` -> /usr/bin/python3. Le tag `dotnet/sdk:10.0` est base sur Ubuntu 24.04, PAS sur Debian bookworm -- le commentaire anterieur du Dockerfile annoncait bookworm/3.11, c'etait faux.",
-    "_why_not_313": "Le manifeste declare `numpy>=1.24,<2.0` et le canon `canonical_python_by_kernelspec` du pli 1.1 associe `python3` a 3.13. Les deux sont incompatibles : numpy 1.26.x (la derniere serie <2) ne publie pas de roue cp313 et ne se compile pas sous 3.13. L'image installe donc les paquets du manifeste sous 3.12, le dernier interpreteur ou la borne numpy tient (numpy 1.26.4 y publie une roue cp312). Constat transmis au pli 1.1 : le canon 3.13 et la borne numpy<2 ne peuvent pas tenir ensemble. Consequence a assumer : le noyau `global-3.13` (Python 3.13.18, mesure) est le interpreteur canonique 3.13, mais il ne porte PAS les paquets du manifeste ; ceux-ci vivent sous `python3` (3.12.3)."
+    "_why_not_313": "Motif reecrit le 2026-12-21 (#32215, decision (a) du coordinateur, commentaire 7919897720). Le motif precedent etait : « le manifeste declare `numpy>=1.24,<2.0`, la derniere serie numpy <2 (1.26.x) ne publie pas de roue cp313, donc l'image reste sous 3.12 ». Ce motif n'est plus valable : la borne `numpy<2` de l'image est levee (section `bounds`), et l'image n'a donc plus de version 1.x de numpy a epingler. Le choix de 3.12 repose donc desormais sur la MESURE de l'image (`python3` systeme 3.12.3, `/usr/bin/python3`, mesure du 2026-11-20), pas sur une contrainte de paquet. Le passage a 3.13 n'est PAS mesure pour cette image : le canon `canonical_python_by_kernelspec` du pli 1.1 associe `python3` a 3.13, mais l'image n'a pas ete construite sous 3.13 -- le motif honnete est « version mesuree », pas « derniere version ou numpy tient ». Consequence a assumer : le noyau `global-3.13` (Python 3.13.18, mesure) est l'interpreteur canonique 3.13, mais il ne porte PAS les paquets du manifeste ; ceux-ci vivent sous `python3` (3.12.3)."
   },
   "exclude": [
     {
@@ -20,6 +20,15 @@
       "source": "docs/reference/kernels-runtime.md, section « Serie IIT/ICT -- env canonique `pyphi` » (pyemd 0.5.1 = wheel cp39 known-good avec numpy 1.26)"
     }
   ],
+  "bounds": [
+    {
+      "package": "numpy",
+      "spec": ">=1.24,<2.5",
+      "motif": "Le manifeste consolide porte `numpy>=1.24,<2.0` : c'est l'intersection des bornes de trois series, et la borne superieure `<2.0` ne vient que de la serie IIT (`MyIA.AI.Notebooks/IIT/requirements.txt`, `numpy>=1.21,<2.0`). Le motif declare de cette borne est la compatibilite de `pyemd` et `pyphi` -- deux paquets que l'image ECARTE par conception (section `exclude`), qui vivent dans l'env dedie `ict-py39` et n'ont pas de roue utilisable par l'image. L'image n'a donc aucun motif d'heriter de cette borne. La borne declaree ici est l'intersection des sources que l'image sert encore : `MyIA.AI.Notebooks/CaseStudies/requirements.txt` (`numpy>=1.24`) et `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt` (`numpy>=1.24,<2.5`) -> `numpy>=1.24,<2.5`. Effet mesure sur le verrou regenere : `pyarrow` (dont l'import exige `numpy>=2.0`, defaut 2 de #32215) devient importable, et `geopandas`, `pyproj` et `shapely` (exiges depuis #31940, absents du verrou perime) entrent dans le verrou.",
+      "source": "docs/curriculum/manifeste-dependances.json (conflicts[] : paquet `numpy`, classe `specifier_divergent`, resolution `>=1.24,<2.0`) ; series sources : MyIA.AI.Notebooks/IIT/requirements.txt:38 (`numpy>=1.21,<2.0`), MyIA.AI.Notebooks/CaseStudies/requirements.txt (`numpy>=1.24`), MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt (`numpy>=1.24,<2.5`) ; decision (a) du coordinateur sur #32215 (commentaire 7919897720, DM c0394)"
+    }
+  ],
+  "_bounds_rule": "Une borne declaree ici remplace, POUR L'IMAGE SEULEMENT, la borne que le manifeste consolide porte pour ce paquet. Elle ne modifie ni le manifeste ni les fichiers d'exigences des series : la serie IIT garde `numpy<2` pour `pyemd`/`pyphi`, dont l'env dedie a besoin. L'emetteur (`scripts/notebook_tools/emit_learning_requirements.py`) applique ces bornes en marquant l'origine `politique:borne` ; une borne qui nomme un paquet absent du manifeste est une ERREUR, pas une declaration ignoree.",
   "extras": {
     "eth-tester": [
       "py-evm"

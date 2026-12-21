@@ -126,15 +126,32 @@ flipper, folium, geopandas, pyproj, rasterio, realalg, shapely, xgboost
 
 `geopandas`, `pyproj` et `shapely` sont importes par les carnets SIG de #32215, qui s'arretent a la cellule 1 dans l'image construite le 2026-12-15. Le garde rendait `VERDICT : OK` sur ce verrou : il etait aveugle a la derive, parce qu'il ne la regardait pas.
 
-**Le verdict sur le verrou commite reste le meme** : `KO`, avec R5 ×2 (les deux empreintes perimees) et R6 ×1 (les huit paquets). Les corrections ci-dessus n'ajoutent **aucune** erreur nouvelle sur les fichiers du depot : mesure independante (PEP 440, 90 epinglages compares) — **0** epinglage hors des bornes de son exigence ; les lignes d'exigences non lues sont **comptees et nommees** par le garde (regle R6), leur nombre n'est pas reecrit ici.
+**Le verdict sur le verrou commite reste le meme** : `KO`, avec R5 ×2 (les deux empreintes perimees) et R6 ×1 (les huit paquets) — etat **mesure le 2026-12-16**, clos depuis par la regenereation du 2026-12-21 (§6.2). Les corrections ci-dessus n'ajoutent **aucune** erreur nouvelle sur les fichiers du depot : mesure independante (PEP 440, 90 epinglages compares) — **0** epinglage hors des bornes de son exigence ; les lignes d'exigences non lues sont **comptees et nommees** par le garde (regle R6), leur nombre n'est pas reecrit ici.
 
 **Ce que la correction ne fait pas.** Elle ne regenere pas le verrou : la regenereation (recipe du §7) est lourde (`uv pip compile`) et son resultat depend de decisions de contenu qui ne sont pas de la regie d'un garde-fou — notamment l'arbitrage `pyarrow>=26` / `numpy<2`, invisible a tout resolveur (`importlib.metadata.requires('pyarrow')` vaut `None` dans l'image). La regenereation et cet arbitrage appartiennent au coordinateur et a l'owner de l'image.
 
 **Consequence de cablage.** Le garde ne s'execute que dans le workflow de l'image, dont les declencheurs sont limites aux chemins du Dockerfile, de la policy, du `.txt`, du `.lock`, des temoins et du manifeste. Une PR qui ne touche que les scripts (comme celle-ci) ne le declenche pas ; en revanche, la prochaine modification du `.txt` ou du `.lock` **fera** echouer le garde tant que le verrou n'est pas regenere — avec la cause nommee, ce qui est l'effet cherche.
 
+### 6.2 L'arbitrage de la derive, tranche le 2026-12-21 (#32215)
+
+Le garde-fou **constate** la derive ; il ne decide pas de la correction. La decision de contenu — lever ou non la borne `numpy<2` de l'image — a ete tranchee par le coordinateur (option (a) de la decision du 2026-12-21, commentaire `7919897720` sur #32215). Ce que la decision change dans le depot :
+
+- **La borne est levee par la politique declaree**, pas a la main dans le fichier d'exigences : `learning_image_policy.json` porte une section `bounds` (`numpy>=1.24,<2.5`) avec **motif et source**, comme une exclusion. L'emetteur (`emit_learning_requirements.py`) l'applique et marque l'origine `politique:borne` ; une borne qui nomme un paquet absent du manifeste est une **erreur** (exit 2), pas une declaration ignoree. La serie IIT garde `numpy<2` pour son env dedie `ict-py39` (`pyemd`, `pyphi`) : c'est elle qui portait la borne, et elle n'est pas servie par l'image.
+- **Le verrou est regenere par l'outil** (recipe du §7), et son en-tete porte les empreintes courantes : R5 et R6 sont levees, `VERDICT : OK`.
+- **Les empreintes de l'en-tete sont mesurees sur la forme versionnee (LF)** des sources, et `.gitattributes` epingle le manifeste et les deux fichiers de l'image en `text eol=lf`. Sans cette regle, un checkout Windows (`core.autocrlf=true`) rend les fichiers CRLF : l'empreinte mesuree sur le disque differe de celle du blob, et le garde-fou (R5) verrait une **derive de forme** sur chaque poste Windows — une derive qui n'existe pas dans le depot. C'est la regle, pas une tolerance de l'organe.
+- **Le temoin Python importe les paquets que le manifeste exige pour un carnet** (`pyarrow`, `geopandas`, `pyproj`, `shapely`) : l'image ne peut plus passer pour verte si l'un d'eux manque ou s'importe mal.
+
+**La mesure qui rendait la decision inevitable** (`uv pip compile` du 2026-12-21, meme index, meme jour) : avec la borne `numpy<2`, la resolution **echoue** — `mapclassify==2.11.0 depends on numpy>=2.0`, donc `mapclassify>=2.11` et `numpy>=1.24,<2.0` sont insatisfaisables. `mapclassify` est exige par la serie SIG elle-meme (`MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt:16`) : l'image ne pouvait pas servir la serie qu'elle est censee servir sans lever la borne.
+
+**Effet de la levee, mesure** (deux resolutions uv du meme jour, meme index ; A = `numpy>=1.24,<2.5`, B = `numpy>=1.24,<2.0` sans `mapclassify`, seule variante resolvable) : **sept** epinglages changent de version — `numpy` 1.26.4 → 2.4.6, `pandas` 3.0.6 → 3.1.2, `scipy` 1.17.1 → 1.18.1, `cvxpy` 1.7.5 → 1.10.0, `geopandas` 1.1.4 → 1.2.1, `rasterio` 1.4.4 → 1.5.2, `contourpy` 1.3.3 → 1.4.0. Deux paquets disparaissent de l'arbre (`click-plugins`, `cligj`), quatre n'apparaissent que sous numpy 2 (`mapclassify` et ses dependances `highspy`, `qdldl`, `sparsediffpy`). Les carnets concernes sont mesures : `geopandas` (3 carnets SIG), `rasterio` (2 carnets `GenAI/3D`), `pyproj` (2 carnets SIG), `mapclassify` (1 carnet SIG), `pyarrow` (4 carnets), `cvxpy` (7 carnets) ; `numpy`, `pandas` et `scipy` sont importes par 1195, 454 et 189 carnets respectivement (recensement sur 2979 carnets).
+
+**Ce que la regeneration change par rapport au verrou du 2026-11-30** (comparaison des epinglages, 476 → 507) : **34 epinglages ajoutes**, **3 retires** (`sql-metadata`, `sqlglot`, `tinycss2`), **116 versions changees** sur les 443 paquets communs. Ces 116 ne sont pas toutes imputables a la levee : le verrou precedent datait du 2026-11-30 et l'amont a publie depuis ; **sept** d'entre elles sont l'effet de la levee (liste ci-dessus, mesure isolee A/B). Les 34 ajouts sont les huit exigences que le fichier d'exigences portait sans epinglage (`geopandas`, `pyproj`, `shapely`, `rasterio`, `flipper`, `folium`, `realalg`, `xgboost`), les deux exigences entrees dans le fichier depuis le 2026-11-30 (`mapclassify`, `pysui`) et leurs dependances.
+
 ## 7. Regenerer le verrou (quand la voie est ouverte)
 
 La regenereation ne se fait **jamais** a la main (recipe du manifeste consolide, #28878 / #29501) :
+
+Depuis la **racine du depot** (les chemins de l'emetteur sont absolus, seul `--uv-input` depend du repertoire courant) :
 
 ```bash
 python scripts/notebook_tools/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
@@ -145,6 +162,8 @@ uv pip compile .tmp/req-uv.txt \
 ```
 
 Les quatre options `uv` (`linux`, `3.12`, `--prerelease=allow`, index CPU torch + `unsafe-best-match`) ne sont pas negociables : elles sont celles du verrou versionne.
+
+L'en-tete du **verrou** versionne cite la meme commande vue de son propre dossier (`docker-configurations/notebook-runner/`) : la y nommer est `../../scripts/notebook_tools/emit_learning_requirements.py` (et non `../../../`, qui resoudrait hors du depot). Ce chemin n'est pas verifie par l'organe (R5 compare les **empreintes**, pas la ligne de commande) : c'est une regle de lisibilite, a tenir a la main.
 
 ## 8. Comment re-mesurer la matrice
 
