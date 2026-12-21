@@ -1,426 +1,108 @@
-# 07-Orchestration-d-Agents - Agents IA pour Data Science avec Google ADK
+# Orchestration d’agents — qui peut garantir le chiffre du rapport ?
 
-[← DataScienceWithAgents (parent)](../README.md) | [ML.NET (C#) →](../../ML.Net/README.md)
+[↑ DataScienceWithAgents](../README.md) · [Jours 1 à 3 · Agents de données](../06-Agents-de-Donnees/README.md) · [Poursuivre en C# avec ML.NET →](../../ML.Net/README.md)
 
-Formation avancée sur les agents IA pour la Data Science, intégrant les frameworks Google ADK (DS-STAR, MLE-STAR) avec support multi-provider.
+Le projet final livre un rapport. Quelques lignes plus haut, le planificateur annonce zéro étape, l’exécuteur répond `OK` et le vérificateur demande une révision. Si vous deviez transmettre ce rapport, quelle partie signeriez-vous ?
 
-## Pourquoi cette série
+Les premiers ateliers apprennent à poser une question à un agent qui sait consulter une table. Ici, le travail se répartit. Un agent propose une marche à suivre, un autre écrit un programme, un exécuteur en recueille la sortie et un vérificateur juge la réponse. Cette division rend visible le chemin d’un chiffre. Elle crée aussi plusieurs occasions de perdre en route la question initiale. **Gardez à côté de la conversation un calcul que vous savez refaire.** C’est lui qui permettra de départager deux réponses plausibles.
 
-Les frameworks d'agents IA (AutoGPT, CrewAI, ADK) promettent d'automatiser le travail du data scientist. Mais passer du demo au pipeline production-ready demande une compréhension approfondie des patterns d'orchestration. Cette série vous apprend à construire des systèmes multi-agents qui **fonctionnent réellement** sur des tâches de data science complexes.
+## Comment lire ce README — Découverte
 
-Les deux frameworks couverts (DS-STAR et MLE-STAR) représentent l'état de l'art en agents data science, publiés par Google Research. Ils résolvent des problèmes concrets :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour une première lecture, suivez une vente de [l’outil à la réponse](#du-fichier-à-la-question), puis ouvrez [le rapport final](#le-succès-du-projet-final). Pour construire votre propre chaîne, reprenez l’atelier 12 et changez une seule chose à la fois, l’ordre des rôles, la durée de la mémoire ou le budget. Pour évaluer une amélioration de modèle, allez directement à [l’expérience d’ablation](#mesurer-le-poids-dune-colonne).
 
-| Framework | Problème résolu | Pattern |
-|-----------|----------------|---------|
-| **DS-STAR** | Analyse de datasets hétérogènes | Boucle Planner-Coder-Verifier |
-| **MLE-STAR** | Compétitions Kaggle automatisées | Recherche SOTA + Ablation + Refinement |
+## Parcours principal — Licence avancée
 
-La particularité de cette série : le support **multi-provider** (Gemini, vLLM, OpenAI, OpenRouter) via LiteLLM. Vous n'êtes pas verrouillé à un fournisseur LLM et pouvez tester avec un modèle local gratuit.
+Les jours reprennent la numérotation des [ateliers de données](../06-Agents-de-Donnees/README.md). Il est utile de savoir écrire un regroupement avec pandas, lire une fonction Python et suivre un appel asynchrone. Les sorties enregistrées permettent de commencer sans service de modèle. Avant de relancer des cellules qui exécutent du code généré, lisez les [précautions d’exécution](#installation-et-exécution--pratique).
 
-## Vue d'ensemble
+### Du fichier à la question
 
-| Statistique | Valeur |
-|-------------|--------|
-| Kernel | Python 3.13 |
-| Durée totale | ~4 jours |
-| Prérequis | Days 1-3 ou équivalent |
-
-Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décomptes — ce README présente les carnets, il ne les compte pas.
-
-## Architecture Multi-Provider
-
-Ce track utilise une **couche d'abstraction provider** permettant de brancher n'importe quel LLM compatible OpenAI :
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    07-Orchestration-d-Agents                        │
-├─────────────────────────────────────────────────────────────┤
-│  Provider Abstraction Layer (LiteLLM)                        │
-├──────────────┬──────────────┬──────────────┬────────────────┤
-│   Gemini     │   OpenAI     │    vLLM      │   Autre        │
-│   3.1 API    │  Compatible  │   Reverse    │   OpenAI API   │
-└──────────────┴──────────────┴──────────────┴────────────────┘
-```
-
-### Providers Supportés
-
-| Provider | Endpoint | Use Case |
-|----------|----------|----------|
-| **Google Gemini 3.1** | API Google | Production, meilleure performance |
-| **vLLM via reverse proxy** | Votre endpoint | Modèles locaux hébergés |
-| **OpenAI** | api.openai.com | Alternative cloud |
-| **OpenRouter** | openrouter.ai | Accès multi-modèles |
-
-## Structure
-
-```
-07-Orchestration-d-Agents/
-├── config/                    # Configuration multi-provider
-│   ├── providers.py           # Abstraction layer
-│   └── .env.example           # Template configuration
-│
-├── utils/                     # Utilitaires partagés
-│   └── llm_client.py          # Client LLM unifié
-│
-├── Day4-Foundations/          # Introduction à l'agentique
-│   ├── OA-08-ADK-Introduction-Python.ipynb
-│   └── OA-09-First-ADK-Agent-Python.ipynb
-│
-├── Day5-DS-Star/              # DS-STAR (Data Science autonome)
-│   ├── OA-10-File-Analyzer-Python.ipynb
-│   ├── OA-11-Planner-Coder-Loop-Python.ipynb
-│   ├── OA-12-DS-Star-Workshop-Python.ipynb
-│   ├── OA-12b-Sequential-Orchestration-Python.ipynb
-│   ├── OA-12c-Agent-Handoff-Python.ipynb
-│   ├── OA-12d-Token-Usage-Python.ipynb
-│   └── OA-12e-Session-Persistence-Python.ipynb
-│
-├── Day6-MLE-Star/             # MLE-STAR (ML Engineering)
-│   ├── OA-13-Web-Search-SOTA-Python.ipynb
-│   ├── OA-14-Ablation-Refinement-Python.ipynb
-│   └── OA-15-Kaggle-Challenge-Python.ipynb
-│
-└── Day7-Production/           # Intégration GCP
-    ├── OA-16-Data-Science-Agent-Python.ipynb
-    └── OA-17-Final-Project-Python.ipynb
-```
-
-## Comment lire ce README
-
-La série propose un parcours principal par numéros nus et des approfondissements à ouvrir selon votre objectif ; [la racine du dépôt explique ce choix de vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
-
-- Vous découvrez les agents de data science : suivez le parcours principal dans l'ordre.
-- Vous creusez l'orchestration DS-STAR : ouvrez les approfondissements autour du Lab 12.
-- Vous cherchez les sujets de recherche et les suites : consultez les parcours thématiques et les ressources.
-
-## Parcours principal
-
-### Day 4 - Foundations (Labs 8-9)
-
-Introduction au framework ADK et configuration multi-provider.
-
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 8 | [ADK-Introduction](Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb) | Architecture ADK, configuration providers |
-| 9 | [First-ADK-Agent](Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb) | Premier agent pour Data Science |
-
-### Day 5 - DS-STAR (Labs 10-12)
-
-Data Science autonome avec l'architecture Planner-Coder-Verifier. Le parcours principal assemble les fondations (10), la boucle Planner-Coder (11), puis l'atelier complet (12) ; les contrats d'orchestration associés au Lab 12 sont présentés séparément ci-dessous.
-
-| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+| # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 10 | [File-Analyzer](Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb) | Analyse de fichiers hétérogènes | Data Scientists connaissant Python | — |
-| 11 | [Planner-Coder-Loop](Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb) | Boucle itérative multi-agents | Data Scientists connaissant Python | — |
-| 12 | [DS-Star-Workshop](Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb) | Application complète | Data Scientists connaissant Python | [12b](#autour-du-lab-12-désignation-et-handoff) · [12c](#autour-du-lab-12-désignation-et-handoff) · [12e](#autour-du-lab-12-persistance-et-usage) · [12d](#autour-du-lab-12-persistance-et-usage) |
+| 08 | [Découvrir ADK](Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb) | Repérer l’agent, le modèle, la session et les événements qui composent un tour. | Jour 4, Python | [Mémoire](#la-mémoire-du-fichier) |
+| 09 | [Construire un agent outillé](Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb) | Suivre une question sur les ventes jusqu’au calcul demandé à l’outil. | Jour 4, fonctions pandas | [Ordre des appels](#choisir-le-prochain-intervenant) |
+| 10 | [Examiner un fichier](Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb) | Contrôler le profil d’un CSV avant de lui demander un classement. | Jour 5, données manquantes | [Budget](#le-coût-dune-question) |
 
-## Approfondissements
+Dans l’atelier 09, la région Est arrive en tête avec un revenu de 44 451,45. Relevez le nom de la colonne, l’opération d’agrégation et la trace d’appel. Pouvez-vous retrouver le chiffre si vous masquez la réponse rédigée par le modèle ?
 
-### Autour du Lab 12: désignation et handoff
+L’atelier 10 permet de poser la question un peu plus tôt. Le fichier contient 100 enregistrements et cinq colonnes, avec 6 % de valeurs absentes dans `price`. Six ventes sont donc privées de prix. Pour les classer selon le produit du prix par la quantité, faudrait-il les exclure, rechercher les prix ou les estimer ? Le profil indique combien de ventes dépendent de ce choix. La formule laisse la décision ouverte.
 
-Ces labs séparent deux façons de choisir le prochain agent : l'orchestrateur fixe un plan avant l'exécution (C4), tandis que l'agent peut transférer la main pendant un tour (C5). Le Lab 12c compare explicitement ces deux contrats.
+### Du plan au contrôle indépendant
 
-| Lab | Notebook | Ce qu'il ajoute | Prérequis conseillé | Contrat et provenance |
+| # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 12b | [Sequential-Orchestration](Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb) | Contrat C4 : désignation séquentielle, orchestrateur explicite (#14058) | Labs 10-12 pour les rôles du pipeline DS-STAR | Registre EPITA #14058 |
-| 12c | [Agent-Handoff](Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb) | Contrat C5 : handoff entre agents câblé et observable (#14058) | Lab 12b pour comparer le handoff à la désignation C4 | Registre EPITA #14058 |
+| 11 | [Boucler entre plan et code](Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb) | Suivre le passage d’un plan à un programme et comparer le verdict à une agrégation déterministe. | Jour 5, Python asynchrone | [Choix du rôle suivant](#choisir-le-prochain-intervenant) |
+| 12 | [Atelier DS-STAR](Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb) | Faire travailler ensemble l’analyseur, le planificateur, le programmeur, l’exécuteur et le vérificateur. | Jour 5, atelier 11 | [Portée du verdict](#le-succès-du-projet-final) |
 
-### Autour du Lab 12: persistance et usage
+Cette fois c’est l’Ouest qui arrive en tête, avec environ 2 800,62. Avant d’accuser l’agent de se contredire, comparez les énoncés. L’atelier 11 demande le revenu **moyen** sur un nouvel échantillon de 200 ventes. L’atelier 09 portait sur un total régional. Le changement de grandeur suffirait à rendre les classements incomparables.
 
-La persistance C1b donne à une conversation un historique durable entre ses tours ; le Lab 12d s'appuie sur ce comportement pour rendre mesurable la croissance de l'usage LLM.
+Dans l’atelier 12, sur 150 ventes synthétiques, le calcul indépendant avec pandas attribue un revenu total de 59 242,44 à Gadget X. Reprenez ensuite la question mensuelle. Comparez les périodes retenues et les montants mois par mois. Deux séries qui donnent le même total annuel peuvent répartir les ventes différemment.
 
-| Lab | Notebook | Ce qu'il ajoute | Prérequis conseillé | Contrat et provenance |
+## Approfondissements — Master
+
+### Choisir le prochain intervenant
+
+Dans [12b · Orchestration séquentielle](Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb), l’appelant décide de l’ordre avant de lancer la chaîne. Le passage de quatre rôles à deux modifie le plan déclaré à [l’orchestrateur](utils/adk_orchestrator.py). On peut vérifier la suite des intervenants sans comparer un mot des réponses. Le dernier intervenant reste un modèle. Son approbation a donc besoin du contrôle numérique de l’atelier 12.
+
+Dans [12c · Transfert en cours de tour](Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb), un agent peut céder la main avec `transfer_to_agent`. La trace conserve des allers-retours entre programmeur et vérificateur. Essayez de déduire du seul dernier message le nombre de passages nécessaires. Les événements donnent une réponse bien plus précise. Le [pilote de comparaison](eval-pilots/adk_handoff_pilot.py) rejoue des entrées pour examiner la stabilité du destinataire final et l’ordre imposé dans la variante séquentielle. Il sollicite un service réel.
+
+### La mémoire du fichier
+
+Dans [12e · Persistance des sessions](Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb), confiez le nom et les dimensions d’un jeu de données à une première conversation. La trace contient 14 événements après trois tours. Dans la seconde conversation, le marqueur de la première est absent. Le [gestionnaire de conversation](utils/adk_conversation.py) conserve l’historique en mémoire pendant la session. Pour reprendre après l’arrêt du processus, il faudrait organiser un stockage durable et en vérifier la restauration.
+
+### Le coût d’une question
+
+[12d · Suivi des jetons](Day5-DS-Star/OA-12d-Token-Usage-Python.ipynb) compte trois appels au modèle au cours d’un même tour. Les entrées consomment 154, 234 et 295 jetons, les réponses 22, 52 et 63. On retrouve les 683 jetons d’entrée et les 137 de sortie, soit 820 pour ce tour. Pour passer à un prix, il faut appliquer le tarif propre à chaque catégorie.
+
+Dans une autre expérience, on fixe après le premier tour un plafond de 448 jetons, avec une marge de 30. Au deuxième tour, le cumul atteint 710. Comment est-ce possible ? Avant un tour, `ConversationRunner` refuse de démarrer si le budget est déjà atteint. Pendant le tour, il additionne la consommation signalée par chaque appel. Dès que la somme dépasse le plafond, il interrompt la suite et lève `AdkBudgetExceeded`. Les jetons de l’appel qui vient de franchir la limite sont déjà consommés. Si la somme tombe exactement sur le plafond, le tour peut se terminer et le suivant sera refusé.
+
+### Mesurer le poids d’une colonne
+
+| # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 12e | [Session-Persistence](Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb) | Contrat C1b : conversation multi-tours persistante (#14058), avec isolation C1 entre conversations | Lab 12 pour le runtime ADK et les tours d'agent | Corpus EPITA #14058 ; le notebook vérifie aussi les tests `test_c1b_history_reaches_next_turn` et `test_c1b_conversations_still_isolate` |
-| 12d | [Token-Usage](Day5-DS-Star/OA-12d-Token-Usage-Python.ipynb) | Contrat C6 : traçabilité de la consommation LLM (#14058) | Lab 12e pour la relation entre historique persistant et coût en jetons | Grain #14687 ; registre EPITA #14058 ; `See #14687, #14058` |
+| 13 | [Rechercher une méthode](Day6-MLE-Star/OA-13-Web-Search-SOTA-Python.ipynb) | Remonter d’un programme proposé à la source qui justifie son choix. | Jour 6, lecture d’articles | [Ablation](Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb) |
+| 14 | [Proposer un raffinement](Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb) | Distinguer une importance estimée par le modèle d’une variation de score mesurée. | Jour 6, étapes d’entraînement | [Mise à l’épreuve](Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb) |
+| 15 | [Simuler une compétition](Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb) | Retirer une variable et réévaluer le classifieur selon le même protocole. | Jour 6, classification et courbe ROC | [Projet final](#le-succès-du-projet-final) |
 
-### Day 6 - MLE-STAR (Labs 13-15)
+La démarche MLE-STAR donne au modèle l’initiative de la recherche. Dans l’atelier 13, dix résultats conduisent à trois modèles proposés puis à une ébauche de programme pour ImageNet. Retrouvez dans une source le jeu de données et la métrique qui permettraient de comparer ces candidats. Dans l’atelier 14, le modèle attribue la note maximale de 1,00 au bloc d’entraînement et d’évaluation. Cette estimation donne une piste pour choisir une expérience.
 
-ML Engineering automatisé style Kaggle.
+L’atelier 15 la réalise à l’échelle d’une variable. La démonstration déterministe entraîne XGBoost sur des données synthétiques dont la table affichée a 300 observations et huit colonnes. L’aire sous la courbe ROC descend de 0,9624 à 0,7989 quand on retire `contract_type`. L’écart de 0,1635 décrit ce découpage précis. En cherchant la ligne `eval_set`, vous verrez que le jeu de test a aussi servi à choisir quand arrêter l’entraînement. Réservez une validation à l’arrêt anticipé, puis mesurez les deux modèles sur un jeu de test resté à l’écart. Quelle part de l’écart subsiste ?
 
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 13 | [Web-Search-SOTA](Day6-MLE-Star/OA-13-Web-Search-SOTA-Python.ipynb) | Recherche de modèles SOTA |
-| 14 | [Ablation-Refinement](Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb) | Optimisation ciblée |
-| 15 | [Kaggle-Challenge](Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb) | Compétition Kaggle |
+### Le succès du projet final
 
-### Day 7 - Production (Labs 16-17)
+| # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
+|---|---|---|---|---|
+| 16 | [Diriger une question vers SQL ou Python](Day7-Production/OA-16-Data-Science-Agent-Python.ipynb) | Distinguer la traduction d’une question, le choix du moteur et l’exécution de la requête. | Jour 7, schémas relationnels | [Transferts](#choisir-le-prochain-intervenant) |
+| 17 | [Examiner le rapport final](Day7-Production/OA-17-Final-Project-Python.ipynb) | Confronter les étapes du plan, le programme, son résultat et l’avis du vérificateur. | Jour 7, atelier DS-STAR | [Refaire le calcul](#du-plan-au-contrôle-indépendant) |
 
-Intégration GCP et projet final.
+L’atelier 16 s’appuie sur un schéma fictif. On voit une traduction et un transfert vers l’agent Python. La cellule destinée à BigQuery s’arrête faute de configuration du projet distant. L’évaluation de la requête sur les données réelles reste donc à faire.
 
-| Lab | Notebook | Objectif |
-|-----|----------|----------|
-| 16 | [Data-Science-Agent](Day7-Production/OA-16-Data-Science-Agent-Python.ipynb) | Agent BigQuery/BQML |
-| 17 | [Final-Project](Day7-Production/OA-17-Final-Project-Python.ipynb) | Projet intégré |
+Dans l’atelier 17, la trace sur 200 observations synthétiques donne enfin la clé du paradoxe initial. Le champ `success` indique qu’au moins une exécution s’est achevée sans exception. L’unique itération enregistrée produit un rapport alors que le plan lu par le programme reste vide et que le vérificateur répond `needs_refinement`. Comparez le format demandé au planificateur et celui que son analyseur sait lire. Il faudrait la réponse brute pour attribuer avec certitude la perte des étapes à cette conversion.
 
-## Installation
+Avant de diffuser le rapport, reprenez chaque affirmation chiffrée, retrouvez les lignes qui la fondent et refaites l’agrégation. Si la limite d’itérations arrive avant cette vérification, indiquez ce qui reste à établir. La limite garantit que la boucle s’arrête. La décision de publier dépend de ce qui a été vérifié.
 
-### Environnement
+## Installation et exécution — Pratique
 
-```bash
-# Python 3.13
-python -m venv venv
-venv\Scripts\activate  # Windows
-source venv/bin/activate  # Linux/Mac
+**Les ateliers 11, 12, 15 et 17 utilisent `exec`.** Dans le 15, le mode déterministe fournit un programme prédéfini. En quittant ce mode, on peut y exécuter du Python écrit par un modèle, comme dans les trois autres ateliers. Inspectez le programme avant exécution. Utilisez un environnement isolé et jetable, avec des données d’essai, sans secrets ni accès aux fichiers personnels et avec des permissions limitées. Séparez l’appel au modèle de l’exécution du code proposé. Un environnement virtuel Python isole les bibliothèques. La capture de la sortie standard et la restriction du dictionnaire de variables laissent au programme des possibilités d’action sur la machine.
 
-# Toutes les dépendances (depuis la racine du repo)
-pip install -r MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt
-```
-
-### Exigence de runtime (Python 3.13)
-
-La série **exige Python 3.13 ou plus récent**. Cette exigence est déclarée de
-façon lisible par la machine dans `pyproject.toml` (`requires-python`), que le
-`Kernel drift guard` lit pour vérifier que l'environnement qui rejoue un
-carnet est bien capable d'héberger l'interpréteur attesté par les sorties
-commitées.
-
-Ce n'est pas une préférence de version. Les sorties commitées de la série ont
-été produites sous 3.13, et la cellule de budget du `Lab12d` échoue sous
-3.11 avec `Failed to detach context` (`GeneratorExit`) — la cause est la
-version de l'interpréteur, pas le modèle de raisonnement.
-
-Le nom de kernelspec committé reste `python3`, le nom canonique du dépôt : il
-ne doit jamais être remplacé par un nom de poste (`ml313-cuda` et consorts
-sont des ponts d'exécution locaux, jamais committés). Que `python3` désigne
-3.13 est un fait de poste, pas une propriété de la flotte : les sorties
-commitées de cette série l'attestent — elles ont été produites sur un poste
-dont `python3` désignait 3.13 (l'inventaire des postes vit dans
-`docs/reference/kernels-runtime.md`, il ne fait pas la garantie). Sur un
-poste dont `python3` désigne un interpréteur plus ancien, la réparation se
-fait **au niveau du kernelspec du poste**, pas dans le carnet :
-réenregistrer `python3` vers un interpréteur 3.13, puis rejouer.
-
-### Configuration
+Le [contrat d’environnement](pyproject.toml) demande Python 3.13 ou supérieur. Depuis ce dossier, sous Linux ou macOS, préparez un noyau dédié.
 
 ```bash
-# Depuis le dossier 07-Orchestration-d-Agents/
-cp .env.example .env  # Linux/Mac
-copy .env.example .env  # Windows
-
-# Puis éditer .env et renseigner les clés API du provider choisi
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest
+python -m pytest -q config utils
+python -m jupyter lab
 ```
 
-### Providers LLM supportés (Labs 8+)
+Pour solliciter un modèle, copiez le [modèle de configuration](.env.example) dans un fichier local `.env` si vous n’en avez pas encore. Le [module de configuration](config/providers.py) le cherche à la racine de cette série. Choisissez `ACTIVE_PROVIDER`, puis réglez le modèle et l’adresse du service correspondant. Le choix initial `vllm` suppose un serveur déjà accessible. Pour un service distant, renseignez uniquement les variables nécessaires et gardez les clés hors des sorties et du dépôt.
 
-| Provider | Variable clé | Notes |
-|----------|-------------|-------|
-| **Google Gemini** (recommandé) | `GEMINI_API_KEY` | Clé gratuite sur aistudio.google.com |
-| **OpenAI** | `OPENAI_API_KEY` | Direct ou via OpenRouter |
-| **OpenRouter** | `OPENROUTER_API_KEY` | Accès multi-modèles |
-| **vLLM local** | `VLLM_BASE_URL` | Via reverse proxy, pas de clé requise |
-| **LM Studio** | `LMSTUDIO_BASE_URL` | Local, http://localhost:1234/v1 |
+### Diagnostiquer une exécution
 
-Définir `ACTIVE_PROVIDER=gemini` (ou `vllm`, `openai`, `openrouter`, `lmstudio`) dans `.env`.
+- **Import impossible ou erreur de contexte dans 12d.** Vérifiez `sys.executable` et `sys.version` dans le noyau. Les [dépendances](requirements.txt) fixent ensemble `google-adk==2.8.0`, `litellm==1.100.4`, `openai==2.54.0` et `pydantic==2.12.5`. L’atelier 09 utilise aussi `nest-asyncio`.
+- **Service indisponible ou réponse 429.** Vérifiez l’adresse, le modèle et les quotas du service choisi sans afficher les clés. Respectez le délai indiqué avant une nouvelle tentative.
+- **Verdict absent.** Quand [le moteur de tour](utils/adk_runtime.py) détecte un préambule de raisonnement dans la réponse finale, `run_agent_turn` écarte la réponse et peut rejouer le tour deux fois par défaut. Si le défaut persiste, il lève `AdkReasoningLeak`. Vérifiez les appels déjà effectués avant de relancer une action qui modifie des données.
+- **Scores vides dans 15.** Vérifiez que le noyau importe `xgboost` et consultez les erreurs de l’évaluateur avant de comparer les scores.
 
-## Technologies
+## Ressources — Recherche
 
-| Catégorie | Technologies |
-|-----------|--------------|
-| **Abstraction** | LiteLLM |
-| **Google ADK** | google-adk, google-generativeai |
-| **Data Science** | Pandas, NumPy, Scikit-Learn |
-| **ML Engineering** | MLflow, Optuna |
-| **Cloud (Day 7)** | BigQuery, Vertex AI, BQML |
-
-## Concepts clés
-
-| Concept | Description |
-|---------|-------------|
-| **Provider Abstraction** | Couche unifiant tous les LLM via LiteLLM |
-| **ADK Agent** | Agent Google avec tools, sessions, mémoire |
-| **DS-STAR** | Architecture Planner-Coder-Verifier pour Data Science |
-| **MLE-STAR** | Agent ML Engineering avec recherche SOTA et ablation |
-| **Multi-provider** | Switch entre Gemini, vLLM, OpenAI sans changer le code |
-
-## Objectifs d'apprentissage
-
-À l'issue de cette série, vous serez capable de :
-
-1. **Configurer** un environnement multi-provider (Gemini, vLLM, OpenAI) via LiteLLM et l'abstraction ADK
-2. **Construire** un agent ADK avec des outils personnalisés (file analysis, web search, code execution)
-3. **Orchestrer** une boucle Planner-Coder-Verifier pour l'analyse autonome de datasets (DS-STAR)
-4. **Optimiser** un pipeline ML via recherche SOTA et ablation systématique (MLE-STAR)
-5. **Déployer** un agent data science en production avec BigQuery et Vertex AI
-
-## Public cible
-
-- Data Scientists maîtrisant Python
-- Ingénieurs ML intéressés par les agents
-- Étudiants ayant complété Days 1-3 (LangChain)
-
-## Prérequis
-
-### Technique
-
-- Python 3.13 et environnements virtuels
-- Connaissances Pandas/NumPy (niveau intermédiaire)
-- Notions de Machine Learning
-
-### API/Cloud
-
-| Mode | Prérequis | Labs Accessibles |
-|------|-----------|------------------|
-| **Local seul** | vLLM via reverse proxy | Days 4-6 |
-| **Gemini API** | Clé API gratuite | Days 4-6 |
-| **GCP complet** | Projet + Vertex AI | Days 4-7 |
-
-## Quel parcours choisir
-
-### Parcours agent data science (~2 jours)
-
-Labs 8-12 en séquence. Maîtriser DS-STAR pour automatiser l'analyse de datasets, puis choisir les approfondissements d'orchestration utiles.
-
-1. Labs 8-9 -> architecture ADK, premier agent avec outils
-2. Labs 10-12 -> DS-STAR (file analyzer, planner-coder, workshop)
-3. Labs 12b-12c -> désignation explicite (C4), puis handoff (C5)
-4. Labs 12e-12d -> persistance des sessions (C1b), puis mesure de l'usage (C6)
-
-### Parcours ML engineering (~2 jours)
-
-Labs 13-17 en séquence. MLE-STAR pour les compétitions et le déploiement.
-
-1. Labs 13-15 -> recherche SOTA, ablation, Kaggle
-2. Labs 16-17 -> BigQuery/BQML, projet final
-
-### Parcours complet (~4 jours)
-
-Tous les labs (8-17) en séquence, avec les approfondissements 12b, 12c, 12e et 12d après le Lab 12 selon l'ordre indiqué ci-dessus. Le parcours recommandé pour une formation complète.
-
-### Parcours rapide (~0.5 jour)
-
-Labs 8 + 11 + 15. Architecture ADK, boucle planner-coder, et Kaggle. Les trois labs les plus représentatifs.
-
-## FAQ / Troubleshooting
-
-### La réponse ADK commence par un titre en anglais et le verdict disparaît
-
-Provider `openrouter`, modèles de raisonnement : le provider peut renvoyer le
-**résumé de raisonnement** du modèle dans le champ `content` de la réponse.
-La réponse finale commence alors par un titre de raisonnement en anglais
-(`**Clarifying dataset execution**`) suivi du monologue, et le verdict
-pédagogique attendu (`VERDICT : ...`) est absent ou tronqué. Ce comportement
-est **intermittent** : il frappe certains tours et pas d'autres.
-
-Ce que la série fait de ce défaut :
-
-- **prévention** — `build_adk_model` porte, pour OpenRouter, le levier
-  provider documenté (`reasoning.enabled=false`, `include_reasoning=false`) ;
-- **refus** — `run_agent_turn` détecte un préambule de raisonnement en tête
-  de réponse, **rejoue** le tour sur une session fraîche et, si la
-  contamination survit aux rejeux, lève `AdkReasoningLeak` (verdict
-  `RECOVERABLE-LOCAL`).
-
-Une réponse contaminée n'est donc jamais publiée dans une sortie committée :
-elle est rejouée, ou le tour échoue visiblement. Si vous voyez ce message dans
-un carnet, relancez l'exécution — et ne modifiez jamais la sortie à la main.
-
-### Le provider Gemini renvoie une erreur 429 (rate limit)
-
-Gemini API free tier a un quota limité. Solutions :
-
-```bash
-# Option 1 : ajouter un délai entre les appels
-# Dans votre code : time.sleep(2) entre les appels API
-
-# Option 2 : basculer vers un autre provider
-ACTIVE_PROVIDER=openai  # ou openrouter
-
-# Option 3 : utiliser vLLM local (pas de rate limit)
-ACTIVE_PROVIDER=vllm
-VLLM_BASE_URL=http://localhost:8000/v1
-```
-
-### `ModuleNotFoundError: No module named 'google.adk'`
-
-Le package google-adk n'est pas encore sur PyPI stable. Installer depuis le dépôt :
-
-```bash
-pip install -r 07-Orchestration-d-Agents/requirements.txt
-# ou manuellement :
-pip install google-generativeai litellm
-```
-
-### LiteLLM ne parvient pas à se connecter au provider
-
-Vérifier la configuration `.env` :
-
-```bash
-# Debug : afficher la config chargée
-python -c "from litellm import completion; print('LiteLLM OK')"
-
-# Vérifier que le .env est bien chargé
-python -c "from dotenv import load_dotenv; import os; load_dotenv(); print(os.getenv('ACTIVE_PROVIDER'))"
-```
-
-Causes courantes : mauvais chemin `.env` (doit être dans `07-Orchestration-d-Agents/`), clé API invalide, ou URL base incorrecte pour vLLM.
-
-### Les agents bouclent sans converger (Planner-Coder)
-
-Le pattern Planner-Coder-Verifier peut entrer dans une boucle infinie si le prompt du verifier est trop laxiste. Ajuster :
-
-1. Ajouter un **critère d'arrêt** explicite dans le prompt verifier (ex: "si le résultat est cohérent avec les données, arrêter")
-2. Limiter le nombre d'itérations : `max_iterations = 5`
-3. Vérifier que le planner a accès aux **résultats** du coder (pas seulement au code)
-
-### Comment passer de LangChain (Days 1-3) à ADK ?
-
-Les concepts se correspondent directement :
-
-| Concept LangChain | Équivalent ADK |
-|-------------------|----------------|
-| `ChatOpenAI` | `LiteLLM` + provider config |
-| `Tool` decorator | `FunctionTool` |
-| `AgentExecutor` | `Runner` + `Session` |
-| `LLMChain` | Agent avec instruction |
-| `ConversationMemory` | Session state |
-
-Le Lab 8 (ADK Introduction) reprend les mêmes concepts avec la syntaxe ADK.
-
-### Quelle version de `google-adk` utiliser ?
-
-Le paquet PyPI `google-adk` et la documentation `adk.dev/2.0` sont la **même lignée 2.x** (GA `2.0.0` le 2026-05-19) : choisir une version revient à choisir un point de cette lignée, pas un fork. Le runtime de la série (`utils/adk_runtime.py`) ne consomme que des API publiques stables — `Agent`, `LiteLlm`, `Runner`, `InMemorySessionService`, `runner.run_async`, lecture des attributs d'`event` — et n'utilise **ni** callbacks (`before_tool_callback`…), **ni** Workflow Graph, **ni** artifacts : les breaking changes mineurs de la lignée 2.x ne l'atteignent pas. Le seul changement de la lignée qui touche `InMemorySessionService` — depuis `2.9.0`, la classe lève `SessionNotFoundError` sur une session inconnue — **n'atteint pas ce runtime** : `run_agent_turn` construit un `InMemorySessionService()` neuf et appelle `create_session` à chaque appel (`utils/adk_runtime.py`, l. 213 et 219), donc aucune session ne survit d'un appel à l'autre et une purge inter-appels y est structurellement impossible. Le point redeviendrait une veille le jour où un service de session **partagé** serait introduit entre deux appels.
-
-Ce que la série installe réellement aujourd'hui : `google-adk==2.8.0`, épinglé dans `requirements.txt` (l. 33). `2.9.0` n'apporte rien que ce runtime consomme, donc aucun bump n'est justifié à ce stade.
-
-L'audit complet de la lignée 2.0.0 → 2.9.0 (changelog analysé motif par motif, **daté du 2026-09-10**) vit dans la lane transiente : [`docs/transients/2026-09-13-adk-migration-2-eval.md`](../../../../docs/transients/2026-09-13-adk-migration-2-eval.md) (audit #14498, verdict « pas de migration immédiate », historique). C'est une **photo datée** : ses entrées décrivent le changelog tel qu'il se lisait ce jour-là et ne sont pas re-vérifiées à chaque lecture. La décision de ne pas bumper ne s'appuie pas sur ce tableau mais sur la construction du service de session dans `utils/adk_runtime.py` (l. 213 et 219), lue à la source.
-
-### Les Labs 16-17 (GCP) échouent sans projet Google Cloud
-
-Les Labs 16-17 nécessitent un projet GCP avec Vertex AI et BigQuery activés. Si vous n'avez pas accès GCP :
-
-- Les Labs 8-15 sont **entièrement autonomes** et ne nécessitent que Gemini ou vLLM
-- Le Lab 17 (Final Project) peut être adapté avec un dataset local au lieu de BigQuery
-
-## Conclusion
-
-Vous avez parcouru l'intégralité du track agentique avancé : du premier agent ADK configurable à un pipeline de data science autonome déployable en production. L'enjeu n'était pas d'empiler des frameworks, mais de comprendre les **patterns d'orchestration** qui rendent un système multi-agents fiable au-delà de la démonstration.
-
-### Ce que vous avez appris
-
-- **Isoler le provider avant de choisir le modèle.** La couche LiteLLM a traité Gemini, vLLM, OpenAI et OpenRouter comme des backend interchangeables. La leçon durable : verrouiller une application sur un LLM unique est un risque architectural ; isoler le fournisseur derrière une interface est un investissement qui se rentabilise dès la première migration ou coupure de quota.
-- **Le pattern Planner-Coder-Verifier (DS-STAR).** Un agent data science crédible n'est pas un prompt unique, mais une boucle où un *planner* décompose, un *coder* exécute, et un *verifier* confronte le résultat aux données avant d'itérer. La FAQ l'a montré concrètement : un verifier trop laxiste fait boucler le système, et c'est la rigueur du critère d'arrêt qui garantit la convergence.
-- **La recherche SOTA comme point de départ (MLE-STAR).** Avant d'optimiser, l'agent identifie l'état de l'art puis mène une ablation systématique. C'est la transcription agentique du bon réflexe de praticien : on ne tune pas à l'aveugle, on part de la baseline publiée et on isole les variables une à une.
-- **Du notebook au système déployé.** Les Labs 16-17 ont articulé l'agent avec BigQuery et Vertex AI, rappelant que la valeur d'un agent data science se mesure en production — coût, latence, volume de données — et non sur un notebook isolé.
-
-### Prochaines étapes
-
-- **Croiser l'agentique et le raisonnement formel** : la série [SymbolicAI](../../../SymbolicAI/) couple ces patterns d'orchestration avec des solveurs (CSP/SAT, planificateurs), et [GameTheory](../../../GameTheory/) introduit l'agent stratégique face à d'autres décideurs.
-- **Approfondir l'hebergement de LLM** : les notebooks [GenAI](../../../GenAI/) détaillent l'auto-hebergement de modèles (Qwen, ComfyUI, vLLM) et le routage multi-modèle — la suite naturelle de votre couche LiteLLM quand vous voudrez quitter les APIs commerciales.
-- **Décider sous incertitude** : la série [Probas/PyMC](../../../Probas/PyMC/) formalise la prise de décision bayésienne (théorie de l'utilité, valeur espérée de l'information) qu'un agent data science mature doit intégrer pour agir, pas seulement analyser.
-- **Vous exercer en autonomie** : reprenez un problème Kaggle récent (Lab 15), traitez-le de bout en bout avec votre provider local, puis confrontez votre démarche à celle qu'a suivie l'agent MLE-STAR.
-
-### Le fil rouge
-
-La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../06-Agents-de-Donnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
-
-## Ressources
-
-- [Google ADK Documentation](https://github.com/google/adk-samples)
-- [DS-STAR Paper](https://research.google/blog/ds-star-a-state-of-the-art-versatile-data-science-agent/)
-- [MLE-STAR Paper](https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/)
-- [LiteLLM Documentation](https://docs.litellm.ai/)
-
-## Licence
-
-Voir la licence du repository principal.
+Les présentations de [DS-STAR](https://research.google/blog/ds-star-a-state-of-the-art-versatile-data-science-agent/) et de [MLE-STAR](https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/) situent les deux démarches. Pour étudier les mécanismes des ateliers, rapprochez les [exemples ADK](https://github.com/google/adk-samples) de la [documentation LiteLLM](https://docs.litellm.ai/) et des [tests de session, d’outils et de budget](utils/test_adk_runtime_contracts.py).
