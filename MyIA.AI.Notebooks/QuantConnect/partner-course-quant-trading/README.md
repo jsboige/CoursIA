@@ -12,6 +12,12 @@ Sponsorisé par Jared Broad (CEO QuantConnect) via le tier « Trading Firm ».
 
 ---
 
+## Comment lire ce README — préparer une expérience de cours
+
+Avant la séance, partez des [modèles de projet](templates/) et convenez d’une règle, d’une période et d’un portefeuille témoin. En séance, séparez la personne qui implémente la stratégie de celle qui doit pouvoir la reconstituer. La première fournit le code et son hypothèse. La seconde retrouve les positions sur quelques dates choisies avant de consulter la courbe de performance.
+
+Le [travail sur la robustesse du momentum sectoriel](examples/Sector-Momentum/research_robustness.ipynb) sert de transition entre le premier backtest et le rapport. Conservez la date à laquelle chaque classement était disponible, puis changez une hypothèse à la fois. Si deux essais divergent, retrouvez le premier ordre qui les sépare.
+
 ## Inscription des Étudiants
 
 ### Procédure d'Inscription
@@ -265,6 +271,10 @@ Les exemples et templates couvrent **4 classes d'actifs** et **8+ concepts de tr
 | **3 - Avancé** | Momentum ranking, Risk Parity, ML | CSharp-CTG-Momentum, Sector-Momentum, ML-RandomForest |
 
 ---
+
+## Approfondissements — défendre une conclusion négative
+
+Pour la soutenance, demandez une expérience qui aurait pu faire abandonner la stratégie. Les [réévaluations du pipeline](../ML-Training-Pipeline/README.md) donnent deux exemples. Le retrait d’une information future change le verdict du Decision Transformer. Dans les prévisions de volatilité, gagner sur une partie des comparaisons ne suffit pas à franchir le critère statistique retenu. Un rapport utile précise le contrôle qui manquait, conserve la mesure initiale avec sa limite et explique ce que permet désormais de conclure l’expérience corrigée.
 
 ## Résultats de Backtest
 
