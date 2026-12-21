@@ -323,7 +323,7 @@ class TestUtf8Emission:
     Sous Windows, un stdout redirige encode en cp1252 : un accent du corpus
     (« la ou » avec accent grave) sort en octet 0xe0 et ``json.load`` leve
     ``UnicodeDecodeError`` au premier accent. Mesure du 2026-11-05 sur
-    ``MyIA.AI.Notebooks/RL`` : octet 0xe0 en position 241, rapport entier perdu.
+    ``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement`` : octet 0xe0 en position 241, rapport entier perdu.
     """
 
     @pytest.mark.parametrize("extra", [["--json"], []], ids=["json", "humain"])
