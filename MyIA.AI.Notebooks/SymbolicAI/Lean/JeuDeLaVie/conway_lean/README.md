@@ -1,257 +1,142 @@
-# Conway Lean
+# Conway en Lean — jusqu’où peut-on prédire le Jeu de la Vie ?
 
-Formalisation en Lean 4 des jeux et algorithmes mathématiques de John Conway.
+[↑ Jeu de la Vie](../README.md) · [Lean](../../README.md) · [English](README.en.md)
 
-*Les trois facettes de l'œuvre de Conway, chacune un Epic formel distinct — des
-algorithmes classiques au calcul universel du Jeu de la Vie, jusqu'au fondement
-quantique du Free Will Theorem :*
+Posez trois cellules vivantes côte à côte sur une grille vide. À la génération suivante, la rangée se dresse en colonne. Encore un pas et la rangée revient. Vous connaissez désormais l’état du monde à la millionième génération. Pour y parvenir, vous avez remplacé un million de calculs par une observation sur la période du clignotant.
 
-```mermaid
-flowchart LR
-    P1["Phase 1 — Algorithmes classiques<br/>Doomsday · FRACTRAN · Look-and-Say<br/>Nim · Angel · Collatz  <i>(0 sorry, native_decide)</i>"]
-    P2["Phase 2 — Jeu de la Vie<br/>MacroCell quadtree → Hashlife<br/>→ HashlifeCorrectness (P1-P5)"]
-    P3["Phase 3 — Free Will Theorem<br/>Kochen-Specker 18-vecteurs (Cabello)<br/>→ SPIN + TWIN + MIN  <i>(0 sorry)</i>"]
+Un planeur complique aussitôt cette prédiction. Il retrouve sa forme au bout de quatre générations, une case plus loin sur la diagonale. Si l’on ne garde en mémoire que la forme, on peut avoir raison sur chaque cellule du dessin et se tromper sur **l’endroit où le dessin se trouve**. C’est la difficulté qui relie ici le jeu sur papier, les expériences en Python et les preuves de correction de Hashlife en Lean.
 
-    P1 -->|"Epic #1151 COMPLETE"| P2
-    P2 -->|"calcul universel →"| P3
-```
+## Comment lire ce README — Découverte
 
-## Statut
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Toolchain** : `leanprover/lean4:v4.33.0` à la tête courante (cf `lean-toolchain`, qui fait foi ; migration v4.32.1 → v4.33.0 posée par `d0111fbd79`, #16341). Historique : `v4.31.0-rc1` → v4.32.0 (#11307) → v4.32.1 (#11325, cf #11256), puis v4.33.0.
+- **Pour jouer le premier tour à la main**, suivez [les règles](#de-la-règle-au-mouvement), puis choisissez un motif dans [l’archive](patterns/README.md).
+- **Pour étudier le calcul rapide**, comparez [les mesures Python](#ce-que-le-cache-économise) et [les théorèmes de correction](#du-centre-à-la-grille-entière). Le même planeur permet de lire les deux.
+- **Pour explorer d’autres travaux de Conway**, partez d’un [programme fait de fractions](#calculer-avec-des-fractions) ou d’une [contradiction de parité](#colorier-des-directions).
 
-- **Compte de sorry** : **1 distinct** au sens `count_code_sorry.py` (code-level, FR canonique — décompte post-split #9883/#9884 ; `HashlifeCorrectness.lean`, plus le socle `HashlifeCorrectness/Foundation.lean`, reste la cible prover unique, recherche-HOLD). **P4 : 0 sorry** (pas inductif double-nine PROUVÉ post-split — `p4_succ_membership` sorry-free, consommé par `hashlifeResult_central_correct` via `p4_ext_bridge`) + **P5 grand-n : 1 distinct sorry** (`hashlife_correct_margin` `HashlifeMarginFragment.lean` L158/sorry L167 — l'agrégateur `p5_large_n_jumpN` L6749 est prouvé sorry-free depuis la re-signature b3', 2026-08-15). Le `grep` brut sur-compte (~23 hits dans le seul agrégateur) via la prose des docstrings ; décompte canonique code-level via strip des docstrings `/- … -/` + commentaires `--`. Les anciens comptes « 8 sorry / P4 : 5 / P5 : 3 » et les line numbers `L2893-3706` ci-dessous datent du **monolithe pré-split** et sont **obsolètes** — les évolutions c.95/c.1035/b3' ont depuis modifié le fichier post-split.
+## Parcours principal — De la découverte à l’expérimentation
 
-  Voir § « État honnête du verrou HashlifeCorrectness » pour la déclaration-par-déclaration post-split. **Audit N1 (PR #5853, ai-01 2026-07-09)** : le frame sub-claim initial (`BoxAssezGrand` ∩ `n ≥ jumpSize`) est **vacuous sur grilles non vides** (`p5_large_n_hyps_unsat` : padding 2 de `gridFrame` ∧ `lvl ≥ 3` ⇒ `n ≤ 2 ∧ js ≥ 8`) — c'est pourquoi `hashlife_correct` (agrégateur L6373) est prouvé via `p5_inductive_step` mais reste *vacuous* au régime grand-n, et pourquoi l'énoncé N-aware `hashlife_correctN` + le jump `p5_large_n_jumpN` (le genuine P5.2, alors open sorry — clos depuis b3' 2026-08-15) ont été posés. **Design gate ai-01 (#3846, 2026-07-10)** : redesigner `gridFrame` pour padding dépendant de `n`, porter l'état `(off, mc)` à travers la boucle de `evolveHashlifeFastAux` sans re-framing intermédiaire, restater l'invariant « marge ≥ n restant, préservé par jump ». La dette de preuve (#3846) reste la cible du BG-prover et du redesign architectural coordonné.
+| Étape | Source | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [La règle de vie](Conway/Life.lean) | Calculer une génération simultanément et reconnaître le retour d’une configuration. | Découverte | [GOL-01](../GOL-01-Regles-Vie-Lean-Python.ipynb) |
+| 02 | [Oscillateurs](Conway/Life/Oscillators.lean) et [vaisseaux](Conway/Life/Spaceships.lean) | Préciser si l’on attend un retour à l’identique ou à une translation près. | Découverte | [GOL-03 en Lean](../GOL-03-Vie-Native.ipynb) |
+| 03 | [Lecture des motifs RLE](Conway/Life/RLE.lean) | Retrouver les cellules vivantes dans un texte qui décrit des suites de cases. | Licence | [GOL-05, visite des motifs](../GOL-05-Pattern-Tour.ipynb) |
+| 04 | [Recherche d’un translateur](Conway/Life/Translateur.lean) | Comparer un exemple qui marche à une recherche exhaustive dans une boîte finie. | Licence | [Certificat Lean](../GOL-08b-Certificat-Translateur-Lean.ipynb) |
+| 05 | [MacroCell](Conway/Life/MacroCell.lean) et [Hashlife](Conway/Life/Hashlife.lean) | Découper l’espace en carrés emboîtés, puis avancer de plusieurs générations en un saut. | Master | [Expériences Python](scripts/README.md) |
+| 06 | [Preuves de correction](Conway/Life/HashlifeCorrectness.lean) | Déterminer ce qu’un saut conserve et comment replacer son résultat dans la grille. | Recherche | [GOL-07](../GOL-07-Hashlife-Correctness.ipynb) |
 
-- **Build** : job `conway_lean` de la matrice `lean-ci-matrix.yml` (wrapper `lean-conway.yml` supprimé par #25256, dernier per-lake migré). Le dernier run du wrapper — **SUCCESS** au 2026-11-04T08:39:14Z, sur `9c4c35fc36`, le commit qui a descendu le lake vers `GOL/` (répertoire renommé en `JeuDeLaVie/` le 22/11, #26056) — était **au pin v4.33.0**.
+### De la règle au mouvement
 
-- **Dépendances** : Mathlib4 — pin `v4.33.0` (`lakefile.lean:16`), rev `db584cd6d46c92f209a44c0f1c829460d327499d` au `lake-manifest.json`. Sans le `@ "v4.33.0"` explicite, lake résoudrait la require sur `master` et émettrait un `manifest out of date` à chaque build (cf commentaire `lakefile.lean:10-14`).
+Une case vide naît si elle a trois voisines vivantes. Une case vivante survit si elle en a deux ou trois. La notation **B3/S23** condense ces deux clauses. Pour la rangée de départ, chaque extrémité n’a qu’une voisine vivante et s’éteint. La cellule centrale en a deux et survit. Au-dessus et au-dessous d’elle, deux naissances donnent la colonne. Toute la décision se prend sur la génération précédente.
 
-- **Couverture i18n (EPIC #4980)** : **32 paires FR/EN** OK au checker canonique `check_i18n_siblings.py` (32/32 byte-identiques). Sans sibling `_en`, par design : la machinerie prover EN-first recherche — `HashlifeCorrectness.lean`, `HashlifeCorrectness/Foundation.lean`, `Walls/{NE,NW,SE,SW}.lean`, `JumpCapture.lean`. Phase 1 : **10/10** ; Phase 2 : **tous les modules listés** + satellites (`AdversarialBattery`, `DecideProbe`, `Novelty`, `PatternTour`, `HashlifeMarginFragment`, …) ; Phase 3 : **2/2**. Rollout complet (c.290-#6439 + cycles c.421-c.423 merged).
+Dans [Life.lean](Conway/Life.lean), lisez `blinker_step`, puis `blinker_period_two`. Le premier résultat décrit le passage à la colonne, le second le retour au point de départ. Sur le planeur, `glider_spaceship` ajoute un déplacement $(1,-1)$ à la période. On peut alors prédire le déplacement après plusieurs périodes par addition, comme le fait `evolve_spaceship_mul` dans [HashlifeCorrectness.lean](Conway/Life/HashlifeCorrectness.lean).
 
-## Modules
+### Du motif au certificat
 
-### Phase 1 — Algorithmes classiques (Epic #1151, COMPLETE)
+Le [carnet de synthèse](../GOL-06-Translateur-Life.ipynb) inverse la question. Fixons le déplacement et le délai. Existe-t-il un motif qui les réalise ? Dans [Translateur.lean](Conway/Life/Translateur.lean), `family 3 5` parcourt les configurations non vides d’au plus cinq cellules dans un carré de trois cases de côté. Le planeur fournit un témoin pour la diagonale en quatre pas. Pour un déplacement de deux cases sur un axe en trois pas, `no_translator_two_thirds_c` exclut toute la famille. La taille de la boîte et la population maximale font partie de la conclusion que l’on peut en tirer.
 
-| Fichier | `_en` | sorry | Description |
-|---------|-------|-------|-------------|
-| `Conway/Doomsday.lean` | `Doomsday_en.lean` | 0 | Algorithme Doomsday (calcul du jour de la semaine) |
-| `Conway/DoomsdayLemmas.lean` | `DoomsdayLemmas_en.lean` | 0 | Lemmes pour l'algorithme Doomsday |
-| `Conway/Fractran.lean` | `Fractran_en.lean` | 0 | Langage de programmation FRACTRAN |
-| `Conway/FractranLemmas.lean` | `FractranLemmas_en.lean` | 0 | Lemmes pour FRACTRAN (step/run : halt vide, 0-run, applicabilité `num/1`, trace concrète `{3/2}` 2→3) |
-| `Conway/LookAndSay.lean` | `LookAndSay_en.lean` | 0 | Suite Look-and-Say |
-| `Conway/LookAndSayLemmas.lean` | `LookAndSayLemmas_en.lean` | 0 | Lemmes pour la suite Look-and-Say |
-| `Conway/Nim.lean` | `Nim_en.lean` | 0 | Théorie des jeux de Nim |
-| `Conway/Angel.lean` | `Angel_en.lean` | 0 | Problème de l'ange (Angel problem) |
-| `Conway/CollatzLike.lean` | `CollatzLike_en.lean` | 0 | Fonctions de type Collatz et indécidabilité (`native_decide`) |
-| `Conway/MathlibMap.lean` | `MathlibMap_en.lean` | 0 | Satellite de cartographie Mathlib pinned (`54f98fd6`) — ce que Mathlib fournit pour l'œuvre de Conway |
+[GOL-08](../GOL-08-Loi-II-Translateur-Life.ipynb) pousse la recherche Python jusqu’au carré de cinq cases de côté et épuise 68 405 possibilités. Même en accordant un quatrième pas pour avancer de deux cases sur un axe, on ne trouve toujours rien dans cette famille. Or le [vaisseau léger](Conway/Life/Spaceships.lean) réalise ce déplacement. Avec ses neuf cellules vivantes, il échappe d’emblée au filtre sur la population.
 
-### Phase 2 — Jeu de la Vie (Epic #1647, EN COURS)
+Le passage aux grands dessins demande une autre précaution. Le fichier que l’on charge est-il bien le motif dont parle l’énoncé ? Confrontez [les provenances et les périodes](patterns/README.md) aux déclarations de [Pillars.lean](Conway/Life/Pillars.lean).
 
-| Fichier | `_en` | sorry | Description |
-|---------|-------|-------|-------------|
-| `Conway/Life.lean` | `Life_en.lean` (root) | 0 | Règles B3/S23, opérations sur grille, step/evolve, preuves `native_decide` |
-| `Conway/Life/Spaceships.lean` | `Spaceships_en.lean` | 0 | LWSS/MWSS/HWSS (période 4, déplacement (0,2)), 3 preuves `native_decide` |
-| `Conway/Life/Oscillators.lean` | `Oscillators_en.lean` | 0 | 5 still-lifes + pulsar (p3) + pentadecathlon (p15), 7 `native_decide` |
-| `Conway/Life/RLE.lean` | `RLE_en.lean` | 0 | Parseur de motifs RLE + glider/LWSS/pulsar/Gosper gun, 8 preuves `native_decide` |
-| `Conway/Life/MacroCell.lean` | `MacroCell_en.lean` | 0 | Type quadtree MacroCell + round-trip `toGrid`/`buildFromGrid` + prédicat `wf` |
-| `Conway/Life/Hashlife.lean` | `Hashlife_en.lean` | 0 | `step4x4` + `hashlifeResult` récursif + `padCenter2` + `hashlifeJump` + `evolveHashlifeFast` |
-| `Conway/Life/LightCone.lean` | `LightCone_en.lean` | 0 | Satellite géométrique light-cone — lemmes sorry-free sur `manhattan`/`lightCone` pontant `HashlifeCorrectness` |
-| `Conway/Life/ConeGeometry.lean` | `ConeGeometry_en.lean` | 0 | Géométrie du cône — faits purs de treillis (Mathlib uniquement) |
-| `Conway/Life/GridCanonical.lean` | `GridCanonical_en.lean` | 0 | Formes canoniques `sortDedup`, unicité lexicographique, égalité de grille via forme canonique |
-| `Conway/Life/Computation.lean` | `Computation_en.lean` | 0 | Cross-validation Hashlife (6 + 6 fast), still-life eater1 (1), composition de planeurs (5) |
-| `Conway/Life/HashlifeMemo.lean` | `HashlifeMemo_en.lean` | 0 | Hashlife mémoïsé pour témoins des piliers communautaires (OTCA 35K, UnitCell 4096, Gemini 33M) |
-| `Conway/Life/HashlifeMarginDemo.lean` | `HashlifeMarginDemo_en.lean` | 0 | Démo exécutable P5 redesign (#3846) — n-aware framing margin autour de `MacroCell`/`HashlifeCorrectness` |
-| `Conway/Life/Pillars.lean` | `Pillars_en.lean` (c.417) | 0 | Scaffolding du théorème community-witness (4 piliers) |
-| `Conway/Life/HashlifeCorrectness.lean` | — | 0 | Correction bornée `hashlife_correct` (prouvée mais vacuous au grand-n) ; cible du prouveur (Epic #1453, #2162). **P4 PROUVÉ sorry-free post-split #9883/#9884** et **P5.2 `p5_large_n_jumpN` PROUVÉ sorry-free** (L6749, re-signé b3' trajectory-capture 2026-08-15 ; `hashlife_correctN` L6808 réduite c.95 à `p5_small_n_fallback` + `p5_large_n_jumpN`). 0 sorry dans ce fichier — l'unique dette du lake vit dans `HashlifeMarginFragment.lean`. Les anciens items P4 `p4_nw_supercell_agree`/`p4_nw_membership_arm` et les lignes L2893-3706 datent du monolithe pré-split — **obsolètes**. |
-| `Conway/Life/HashlifeMarginFragment.lean` | `HashlifeMarginFragment_en.lean` | 1 | L'**unique dette distincte** du lake : `hashlife_correct_margin` (L158, `sorry` L167, verdict INTRINSIC documenté — assemblage borné P4/P5 via `supportInMargin`, chaîne offset-matching `p4_nw_overlap_wall`) |
+- `unitcellRLE` lit [le motif p5760](patterns/p5760unitlifecell.rle). La période observée sur un tore de côté 500 concerne ce fichier. La cellule de Beluchenko de période 4 096 est une autre construction.
+- Pour [le métapixel OTCA](patterns/otcametapixel.rle) et [la machine de Turing de Rendell](patterns/turingmachine.rle), les preuves de naissance sur un site précis permettent d’écarter un état immobile. Vérifier le cycle annoncé du métapixel demanderait de retrouver tout le motif après 35 328 générations.
+- Les déclarations `gemini_witness` et `cpu_witness` utilisent encore des grilles vides. Le fichier Gemini se récupère séparément suivant les indications de l’archive. Ces deux déclarations laissent ouverte la vérification des constructions annoncées.
 
-### Phase 3 — Free Will Theorem (Epic #1651, COMPLETE)
+## Approfondissements — Licence et master
 
-| Fichier | `_en` | sorry | Description |
-|---------|-------|-------|-------------|
-| `Conway/KochenSpecker.lean` | `KochenSpecker_en.lean` | 0 | Preuve Cabello à 18 vecteurs du KS (argument de parité) |
-| `Conway/FreeWillTheorem.lean` | `FreeWillTheorem_en.lean` | 0 | Conway-Kochen FWT (SPIN + TWIN + MIN) |
+### Conception de Conway.Life
 
-## Résultats clés
+Pour le calcul de référence, une grille est une liste de couples d’entiers. Deux listes peuvent décrire les mêmes cellules dans des ordres différents. [GridCanonical](Conway/Life/GridCanonical.lean) donne une forme triée sans doublons qui permet de comparer ces descriptions.
 
-### Algorithmes classiques (Phase 1)
-
-- Correction de l'algorithme Doomsday
-- Formalisation du calcul FRACTRAN
-- Propriétés de la suite Look-and-Say
-- Stratégie optimale du jeu de Nim
-- Formalisation du problème de l'ange
-- Indécidabilité de type Collatz (`native_decide` sur instances finies)
-
-### Jeu de la Vie (Phase 2)
-
-- **Encodage Grid/List** : `Grid = List (Int × Int)` avec prédicats `Bool`, preuves `native_decide`
-
-- **Parseur RLE** : parseur complet du format Run Length Encoded avec correction prouvée
-
-  - 4 théorèmes de parse réussi, 2 égalités de round-trip, 2 théorèmes de comptage de cellules
-
-  - Gosper Glider Gun (36 cellules vivantes, période 30) parsé et vérifié
-
-- **Vaisseaux (Spaceships)** : LWSS, MWSS, HWSS avec preuves de déplacement en période 4
-
-- **Oscillateurs** : Blinker (p2), toad (p2), beacon (p2), pulsar (p3), pentadecathlon (p15)
-
-- **Bien-formation MacroCell** : prédicat `MacroCell.wf` (PR #2795), les constructeurs côté grille produisent des cellules bien formées
-
-- **Formes canoniques de grille** : les sorties de `sortDedup` sont triées lexicographiquement et uniques (PR #2797)
-
-- **Hashlife** : MacroCell quadtree + algorithme hashlife récursif avec accélération exponentielle
-
-  - `step4x4` : cas de base niveau 2 (B3/S23 direct)
-
-  - `hashlifeResult` : récursif niveau k vers niveau (k-1), `2^(k-2)` générations
-
-  - `padCenter2` : padding centré correct (+2 niveaux, copie unique)
-
-  - `hashlifeJump` + `evolveHashlifeFast` : API à accélération exponentielle
-
-  - Cross-validé contre la référence basée sur des listes sur 12 motifs (6 + 6 fast path)
-
-  - Eater 1 (fishhook) still-life prouvé par `native_decide`
-
-  - Théorèmes de composition de planeurs multi-périodes
-
-- **Hashlife mémoïsé** : témoins des piliers communautaires (OTCA 35K gen, UnitCell 4096 gen, Gemini 33M gen)
-
-- **HashlifeCorrectness** : correction bornée `hashlife_correct`, décomposée en P1-P5
-
-  - **P1-P3 prouvés** (cas de base `k=0` via `2^16 native_decide`, PR #2810)
-
-  - **Pas inductif P4 — PROUVÉ sorry-free post-split #9883/#9884** (0 sorry) : le scaffolding décompose le pas inductif en sous-lemmes tous sorry-free dans `Foundation.lean` — `p4_double_nine_shape` (existence structurelle des neuf quadrants d'une cellule double-nine), `p4_wave1_ih` et `p4_wave2_ih` (propagation du `centralCorrect` par l'hypothèse d'induction sur les deux vagues), `p4_ext_bridge` (réduction au biconditional pointwise-membership), `p4_succ_membership` (la membership iff elle-même, sorry-free). Sont également sorry-free les ingrédients additifs clos cycles 145-160 : `evolve_add` (S1), `evolve_half_step` (demi-pas `2^k`, #4555), `centralCorrect_mem_shift` (gate G2 offset-généralisé, #4812), `evolve_cone_agree` (gate de composition de localité radius-doubling, #4892). Le placeholder P4.4 `p4_half_steps_compose` (`: True`) a été **supprimé** (N2-bis : sa composition pure-evolve est exactement `evolve_add` + `evolve_half_step`). L'agrégateur consomme le tout : `hashlifeResult_central_correct` applique `p4_ext_bridge c (k+1) (p4_succ_membership …)` à son cas `k → k+1`.
-
-  - **Grand-n P5 — 1 sorry résiduel (distinct)** : `p5_small_n_fallback` **PROUVÉ** (PR #2984, L6168) ; `evolve_dead_of_cone_dead` (contrapositive P5.2, #4574) **prouvé sorry-free** ; `p5_inductive_step` (colle P5.3, L6323) **PROUVÉ** par c.310 PR #5998 via vacuous-arm split ; `p5_large_n_jump` (fixed-frame, L6274) **prouvé sorry-free** post-split. **P5.2 est clos** : `p5_large_n_jumpN` (L6749 — le genuine jump `evolveHashlifeFast n g = evolve n g`) est prouvé sorry-free depuis la re-signature b3' (2026-08-15, hypothèse de **capture de trajectoire** non-tautologique `jumpCaptured`, cf. `JumpCapture.lean`), et `hashlife_correctN` (L6808) en est réduite (c.95) à `p5_small_n_fallback` + `p5_large_n_jumpN`. Reste **1 théorème `sorry`** : `hashlife_correct_margin` (`HashlifeMarginFragment.lean` L158, sorry L167 — INTRINSIC, assemblage borné via `supportInMargin` + chaîne `p4_nw_overlap_wall`). Cas de base `n=0` prouvé (`hashlife_correct_base_zero` #2898, `evolveHashlifeFastAux_zero_n` #2901).
-
-### Kochen-Specker + Free Will Theorem (Phase 3, PROUVÉ)
-
-Le module `KochenSpecker.lean` formalise la preuve à 18 vecteurs de Cabello,
-Estebaranz et Garcia-Alcaine (1996). C'est le noyau combinatoire du Free Will
-Theorem de Conway-Kochen (2006/2009, Epic #1651).
-
-Le module `FreeWillTheorem.lean` prouve le Free Will Theorem complet à partir
-de trois axiomes physiquement motivés (SPIN, TWIN, MIN), en se réduisant à la
-contradiction de Kochen-Specker.
-
-**Panthéon** :
-
-- Kochen & Specker (1967) — preuve originale à 117 vecteurs
-- Cabello, Estebaranz, Garcia-Alcaine (1996) — preuve serrée à 18 vecteurs
-- Conway & Kochen (2006) — preuve à 33 vecteurs + Free Will Theorem
-- Peres (1991), Mermin (1993) — simplifications et pédagogie
-
-## Conclusion
-
-Ce workspace formalise en Lean 4 trois facettes de l'oeuvre de John Conway, des algorithmes classiques (Phase 1) au calcul universel du Jeu de la Vie (Phase 2) jusqu'au fondement quantique (Phase 3, Free Will Theorem). Le fil conducteur est la **certitude formelle** : chaque résultat est un théorème prouvé, pas une simulation.
-
-### Ce que ce formalisme démontre
-
-- **Les algorithmes classiques** (Doomsday, FRACTRAN, Look-and-Say, Nim, Angel, Collatz) sont prouvés sur leurs instances finies via `native_decide` ou par arguments combinatoires directs (`decide`, `omega`, parité pour Kochen-Specker). Aucun `sorry`.
-- **Le Jeu de la Vie comme moteur de calcul** : règles B3/S23, vaisseaux (LWSS/MWSS/HWSS), oscillateurs (blinker, pulsar p3, pentadecathlon p15), et la méthode Hashlife à accélération exponentielle. La cross-validation sur 12 patterns + eater1 + compositions de planeurs confirme que l'implémentation rapide `evolveHashlifeFast` agree avec la référence `evolve` sur tous les cas testés.
-- **Le Free Will Theorem** (Conway-Kochen 2006/2009) est prouvé depuis les trois axiomes physiques SPIN + TWIN + MIN, en se réduisant à la contradiction 18-vecteurs de Kochen-Specker (Cabello et al. 1996). Phase 3 COMPLETE, sorry-free.
-
-### État honnête du verrou HashlifeCorrectness
-
-Le théorème central `hashlife_correct` (borné par l'hypothèse de padding `BoxAssezGrand`) est **prouvé** (agrégateur L6373, via `exact p5_inductive_step n g h`), mais son hypothèse `BoxAssezGrand g n` est structuralement *capped* à `n ≤ 2` sur grilles non vides (`p5_large_n_hyps_unsat`) : il est donc **vacuous au régime grand-n** où le jump Hashlife s'exerce réellement. Le socle est solide — cas de base `k=0` prouvé (`2^16 native_decide`), cas de base `n=0` prouvé, P1/P2/P3 (padding, light-cone, locality) prouvés, `p5_small_n_fallback` prouvé, `p5_inductive_step` (colle P5.3) prouvé par c.310 PR #5998 via vacuous-arm split, **le pas inductif P4 PROUVÉ sorry-free post-split** (`p4_double_nine_shape`, `p4_wave1_ih`, `p4_wave2_ih`, `p4_ext_bridge` sorry-free dans `Foundation.lean` ; `p4_succ_membership` sorry-free, consommé par `hashlifeResult_central_correct` via `p4_ext_bridge`), ainsi que les ingrédients additifs clos cycles 145-160 (`evolve_add`, `evolve_half_step`, `centralCorrect_mem_shift`, `evolve_cone_agree`) et la contrapositive P5.2 (`evolve_dead_of_cone_dead`), et le jump grand-n P5.2 lui-même (`p5_large_n_jumpN`, b3') — mais le **verrou margin** (`hashlife_correct_margin`) reste **research-level**. **Déclaration-par-déclaration du sorry résiduel unique** (code-level, post-split #9883/#9884 ; les anciens items P4 `p4_nw_supercell_agree`/`p4_nw_membership_arm` et les line numbers `L2893-3706` datent du monolithe pré-split et n'existent plus) :
-
-- **P4 — pas inductif double-nine** : **0 sorry (PROUVÉ post-split)**. Le scaffolding (`p4_double_nine_shape` structurel, `p4_wave1_ih`/`p4_wave2_ih` application IH, `p4_ext_bridge` réduction au biconditional, `p4_succ_membership` membership iff) est entièrement sorry-free dans `Foundation.lean` + l'agrégateur. Le placeholder `p4_half_steps_compose` (P4.4) a été supprimé (composition pure-evolve déjà close via `evolve_add`+`evolve_half_step`).
-- **P5 grand-n** (1 sorry résiduel) : **P5.2 est clos** — `p5_large_n_jumpN` (L6749, le genuine jump `evolveHashlifeFast n g = evolve n g`) est prouvé sorry-free depuis b3' (re-signature 2026-08-15 : l'ancienne hypothèse `BoxAssezGrandN` était tautologique — `box_assez_grandN_trivial`, c.1035 — remplacée par la capture de trajectoire `jumpCaptured`, non-tautologique et munie de témoins `jumpCaptured_block`/`jumpCaptured_glider`). Reste `hashlife_correct_margin` (`HashlifeMarginFragment.lean` L158, sorry L167, INTRINSIC — l'assemblage borné P4/P5 via `supportInMargin`, cœur de recherche ouvert). `hashlife_correctN` (L6808) est prouvée par réduction c.95 à `p5_small_n_fallback` (L6168) + `p5_large_n_jumpN` ; `p5_large_n_jump` (L6274) est l'ancien énoncé fixed-frame, prouvé.
-
-**Prochaine étape concrète** : `hashlife_correct_margin` (`HashlifeMarginFragment.lean` L167) est l'unique cible restante — l'assemblage borné P4/P5 via `supportInMargin`, qui chaîne l'offset-matching `p4_nw_overlap_wall` (`Walls/NW.lean`). **Ce chaînon n'est plus le point ouvert** : `Walls/NW.lean` porte **0 `sorry` code-level** (mesuré par `scripts/lean/count_code_sorry.py` ; ses 26 occurrences brutes du mot — champ `naive_sorry`, à ne pas confondre avec les 23 **lignes** que rend `grep -c` — sont de la prose), `p4_nw_overlap_wall` étant prouvé dans sa forme bornée c.92/c.93 (hypothèse de fenêtre `hp`, quantificateur boîte-Chebyshev, 8 hypothèses `hn*_l`/`hn*_w`) — la forme LIBRE pré-c.92 restant réfutée par quatre contre-exemples machine-checkés conservés en garde-fous. L'obligation résiduelle est `hashlife_correct_margin` elle-même. Le jump lui-même est clos : P5.2 `p5_large_n_jumpN` (L6749) est prouvé (b3') via `hashlifeResult_central_correct` + la capture de trajectoire (`hashlifeJump_correct_of_captured` dans `JumpCapture.lean` exige `jumpCaptured c = true` — le clip `restrictGridTo` transparent sous capture, i.e. le light-cone reste dans la fenêtre centrale, condition de containment `window_cheb_cone_in_domain` dans `ConeGeometry`). C'est le live BG-prover target (`agent_tests/prover/`) ; la composition light-cone multi-vagues résiste à l'automatisation tactique courante.
-
-*La pyramide de correction `hashlife_correct` : le socle prouvé (cas de base, P1-P3,
-`p5_small_n_fallback`) porte le théorème, et le pas inductif P4 double-nine est
-désormais **prouvé sorry-free post-split** (#9883/#9884) ; le jump grand-n P5.2
-(`p5_large_n_jumpN`) est **clos** (b3'), la cible research-level résiduelle
-est le verrou margin `hashlife_correct_margin` (INTRINSIC), et `hashlife_correct` lui-même est prouvé
-mais vacuous au régime grand-n (son hypothèse `BoxAssezGrand g n` est capped à `n ≤ 2`) :*
+Hashlife représente un carré par un arbre dont les quatre enfants représentent ses quadrants. Deux sous-carrés identiques peuvent partager un calcul. Pour sauter plusieurs générations, le moteur exploite aussi la **localité** de la règle. En un pas, une case ne reçoit d’information que de ses voisines immédiates et d’elle-même. À l’issue du saut, on sait donc calculer exactement le centre d’un carré assez grand, même en ignorant le monde extérieur.
 
 ```mermaid
 flowchart TD
-    BASE["Cas de base  <b>prouvés</b><br/>k=0 (2¹⁶ native_decide) · n=0"]
-    P1["P1 — Padding<br/>box_assez_grand · natCeilLog2  <b>✓</b>"]
-    P2["P2 — Light-cone<br/>step_light_cone  <b>✓</b>"]
-    P3["P3 — Localité<br/>aliveNext_local · step_local  <b>✓</b>"]
-    P5S["P5 petit-n<br/>p5_small_n_fallback  <b>✓</b> (#2984)"]
-    P4["P4 — Pas inductif double-nine  <b>✓ PROUVÉ (post-split)</b><br/>0 sorry · p4_double_nine_shape + p4_wave1_ih + p4_wave2_ih + p4_ext_bridge + p4_succ_membership tous sorry-free<br/><i>scaffolding sorry-free dans Foundation.lean ; p4_succ_membership consommé par hashlifeResult_central_correct via p4_ext_bridge ; p4_half_steps_compose supprimé (subsumé evolve_add/evolve_half_step)</i>"]
-    P5["P5 — Grand-n jump  <b>⚠ 1 sorry résiduel (le verrou margin)</b><br/>P5.2 p5_large_n_jumpN <b>PROUVÉ</b> (b3' L6749, capture de trajectoire)<br/>1 sorry · hashlife_correct_margin [L167, INTRINSIC]<br/><i>p5_small_n_fallback + evolve_dead_of_cone_dead + p5_inductive_step (c.310 #5998) + p5_large_n_jump + p5_large_n_jumpN + hashlife_correctN (c.95) prouvés sorry-free ; hashlife_correct prouvé mais vacuous au grand-n (BoxAssezGrand capped n≤2)</i>"]
-    GOAL["hashlife_correct  <b>prouvé (vacuous au grand-n)</b> · hashlife_correct_margin = live target (INTRINSIC)"]
-
-    BASE --> P1 --> P2 --> P3 --> GOAL
-    P5S -.-> GOAL
-    P4 -.->|"P4 clos"| P5 -.->|"verrou BG-prover"| GOAL
+    G["Grille initiale et horizon"] --> R["Évolution pas à pas"]
+    G --> C["Carré avec son origine"]
+    C --> S["Saut dans le carré"]
+    S --> M["Résultat dans la fenêtre centrale"]
+    M --> Q{"Toutes les cellules vivantes sont-elles dans la fenêtre ?"}
+    Q -->|Oui| P["Replacer le centre dans le repère initial"]
+    Q -->|Non| L["Le centre seul perd une partie du motif"]
+    R --> V["Comparer les grilles entières"]
+    P --> V
 ```
 
-### Leçons méthodologiques
+Le schéma représente le raisonnement qui justifie un saut. Le programme peut établir à l’avance une marge suffisante ou se rabattre sur la référence. Il reste à démontrer pourquoi la marge choisie suffit.
 
-- **`List (Int × Int)` + prédicats `Bool` + `native_decide`** est l'encodage qui passe pour les grilles ; l'encodage `Finset` est bloqué par `Quot.lift`/`Eq.rec`.
-- **Le concept "intractable" cache souvent un énoncé faux** : la même intuition que pour la percée Lattice (7→0) s'applique — le contre-exemple certifié `p4_unrestricted_counterexample` montre qu'une forme d'énoncé non restreinte est fausse, orientant vers la bonne hypothèse `MacroCell.wf`.
-- **Les ingrédients additifs sorry-free** (préservation level/wf, arithmétique `box_assez_grand`) se sont accumulés derrière le verrou P4 et sont **déployés** — le pas inductif P4 est désormais prouvé post-split, et ils alimentent `hashlifeResult_central_correct`. La même dynamique s'applique désormais derrière le verrou margin (`hashlife_correct_margin`), le jump P5.2 étant clos.
+### Ce que le cache économise
 
-### Prochaines étapes
+Dans le [moteur Python](scripts/hashlife.py), deux appels qui assemblent les mêmes quadrants peuvent retrouver le même objet en mémoire. Le [premier script de mesure](scripts/novelty_probe.py) compte les nœuds distincts au fil du temps. Le [second](scripts/axis_orthogonality_probe.py) suit aussi leur position dans un repère fixe et compte les accès au cache. Tous deux commencent par comparer le moteur rapide à la règle élémentaire sur les premières générations.
 
-1. **BG-prover sur le verrou margin** : attaquer `hashlife_correct_margin` (`HashlifeMarginFragment.lean` L167, verdict INTRINSIC) via le harness multi-agent (`agent_tests/prover/`) — le chaînon `p4_nw_overlap_wall` (`Walls/NW.lean`) est **prouvé** (forme bornée c.92/c.93, 0 `sorry` code-level) ; ce qui reste ouvert est son assemblage en `hashlife_correct_margin` via `supportInMargin`. P5.2 (`p5_large_n_jumpN`, prouvé b3' via `hashlifeResult_central_correct` + `window_cheb_cone_in_domain`) étant clos, c'est la cible research-level vivante.
-2. **Chaîne margin** : `hashlife_correct_margin` consomme la chaîne offset-matching `p4_nw_overlap_wall` (`Walls/NW.lean`), **prouvée** — le cœur de recherche restant est l'assemblage borné P4/P5 via `supportInMargin`, pas le mur.
-3. **Extension des témoins** : ajouter des motifs HashlifeMemo supplémentaires (community pillars) pour renforcer le socle `native_decide`.
+Sur les points de mesure allant jusqu’à la génération 2 048, le front du canon de Gosper progresse de 0,243 case par génération, celui du pentomino R de 0,242. Les deux motifs gagnent du terrain presque au même rythme. Pourtant, sur l’intervalle le plus coûteux de chacun, le cache de `join` manque sa cible 483 fois pour le canon, 25 354 fois pour le pentomino. Le canon réutilise les structures qu’il émet. Le pentomino traverse une phase où il faut en construire beaucoup de nouvelles.
 
-## Notes
+Le planeur pousse la distinction plus loin. Sa population reste constante, son front avance d’un quart de case par génération et le cache réutilise fréquemment ses calculs. Consultez [le protocole et les résultats](scripts/README.md) pour les seuils et les fenêtres de mesure. Le [carnet sur la perplexité structurelle](../GOL-09-Perplexite-Structurelle-Hashlife.ipynb) et [Perplexity.lean](Conway/Life/Perplexity.lean) prolongent la question de la répétition à plusieurs échelles.
 
-- Partie de la série Lean GameTheory
-- Notebook compagnon : `JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb`
-- Lien croisé : Epic #1647 Conway Phase 2 (Life-as-Computation)
-- Lien croisé : Epic #1651 Conway Phase 3 (Free Will Theorem)
-- Lien croisé : Epic #2162 Conway depth (HashlifeCorrectness P4/P5)
+## Installation et prérequis
 
-## Conception de Conway.Life
+Depuis `conway_lean/`, les expériences suivantes utilisent Python 3 et les modules fournis dans `scripts/`. Les résultats dépendent du choix des motifs et des générations observées.
 
-- **`List (Int × Int)` + prédicats `Bool` + `native_decide`** = fonctionne de façon fiable
-- **`Finset (Int × Int)` + decide/native_decide** = BLOQUÉ (`Quot.lift`, `Eq.rec`)
-- Pulsar (48 cellules) et pentadecathlon (p15) sont à la limite mais passent `native_decide`
-- Hashlife : def partielle (sans preuve de terminaison) avec décomposition récursive MacroCell
-- `evolveHashlifeFast` : accélération exponentielle via `padCenter2` + `hashlifeResult`, validé par `native_decide`
-- Round-trip MacroCell vérifié par `#eval` et théorème `native_decide`
-- HashlifeMemo : couche de mémoïsation pour les témoins des piliers, `9^k` pire cas réduit à tractable
+```bash
+python scripts/novelty_probe.py
+python scripts/axis_orthogonality_probe.py
+```
 
-**Acte de revue humaine à signer** : lorsque la revue humaine sera effectuée, elle prendra la forme `Revue par <nom, affiliation> — date <YYYY-MM-DD> — scope <lake entier / module> — vérifications : structure / preuves principales / i18n FR-EN — verdict global` et sera insérée dans ce README. Le premier acte attendu porte sur le pilote quantique — `Conway/CHSH.lean` (inégalité CHSH classique, borne 2) et `Conway/CHSHQuantum.lean` (violation quantique, borne de Tsirelson 2√2) — avant toute extension au reste du lake (contexte et arbitrage de ce pilote d'abord : voir le fil de l'issue #13106). La grille **#13106 critère 2** est satisfaite par le premier acte signé ; aucun acte partiel n'est consigné en silence, et la présente section reste honnête tant que l'acte n'est pas posé.
+Pour vérifier les sources formelles, installez Elan et suivez le [fichier de version](lean-toolchain). Le [projet Lake](lakefile.lean) utilise Lean et Mathlib 4.33.0 et inclut les modules anglais dans la compilation. Le premier téléchargement du cache Mathlib demande du réseau et de l’espace disque.
 
-## Références
+```bash
+lake exe cache get
+lake build
+```
 
-Sources fondatrices des résultats formalisés à travers les trois phases. Chaque entrée correspond à un module de ce workspace.
+Commencez par [Conway.lean](Conway.lean) pour les imports et [Conway_en.lean](Conway_en.lean) pour leur pendant anglais. La [matrice Lean du dépôt](../../../../../.github/workflows/lean-ci-matrix.yml) automatise la compilation. Lean peut accepter une déclaration contenant `sorry`. Pour repérer les obligations restantes, complétez le build par le [compteur du dépôt](../../../../../scripts/lean/count_code_sorry.py) qui écarte les occurrences en commentaire et distingue les traductions.
 
-- **Conway, J. H.** *On Numbers and Games* (ONAG). Academic Press, 1976; 2nd ed., A K Peters, 2001. — Le cadre plus large de Conway pour les jeux combinatoires (contexte des jeux ci-dessous).
+## Pour aller plus loin — Recherche
 
-- **Bouton, C. L.** "Nim, A Game with a Complete Mathematical Theory." *Annals of Mathematics*, 2nd ser., 3(1-4) (1901-1902): 35-39. — Analyse fondatrice de Nim (`Nim.lean`).
+### Du centre à la grille entière
 
-- **Conway, J. H.** "The Weird and Wonderful Chemistry of Audioactive Decay." *Eureka* 46 (1986): 5-16. — La suite Look-and-Say (`LookAndSay.lean`).
+Dans [HashlifeCorrectness.lean](Conway/Life/HashlifeCorrectness.lean), commencez par `hashlifeResult_central_correct`. Pour une cellule bien formée de niveau $k+2$, le calcul restitue le carré central de côté $2^{k+1}$ après $2^k$ générations. L’hypothèse de bonne formation compte. Le [socle de la preuve](Conway/Life/HashlifeCorrectness/Foundation.lean) conserve un contre-exemple à une version trop générale. Le pas inductif P4 assemble des fenêtres qui se chevauchent. On peut en étudier [le coin nord-ouest](Conway/Life/HashlifeCorrectness/Walls/NW.lean) avant de suivre `p4_succ_membership`.
 
-- **Conway, J. H.** "FRACTRAN: A Simple Universal Programming Language for Arithmetic." In *Open Problems in Communication and Computation* (Cover & Gopinath, eds.), Springer, 1987. — FRACTRAN (`Fractran.lean`).
+P5 pose la question de la grille entière. Pour lire les résultats, comparez le nom de la fonction à gauche de l’égalité et les hypothèses qui la précèdent.
 
-- **Conway, J. H.** "The Angel Problem." In *Games of No Chance*, MSRI Publications 29, Cambridge University Press, 1996. — Le problème Angel vs Devil (`Angel.lean`).
+| Théorème | Fonction étudiée | Portée |
+|---|---|---|
+| `hashlife_correct` | `evolveHashlifeFast` | Le cadre fixe exige `BoxAssezGrand`. Sur une grille non vide, elle limite l’horizon à deux générations quand le saut en demande au moins huit. C’est la contradiction de `p5_large_n_hyps_unsat`. |
+| `hashlife_correctN` | `evolveHashlifeFast` | Pour chaque instant de référence jusqu’à l’horizon, le carré correspondant doit satisfaire `jumpCaptured`. Le cas du grand saut est traité par `p5_large_n_jumpN`. |
+| `evolveHashlifeFastAtN_correct_uncond` | `evolveHashlifeFastAtN` | L’égalité avec `evolve` vaut pour toute grille et tout horizon. Cette variante recalcule le cadre à partir du temps restant et adapte la durée du saut. |
 
-- Algorithme **Doomsday** de Conway pour le calcul du jour de la semaine — la méthode d'ancrage calendrier formalisée dans `Doomsday.lean`.
+[JumpCapture.lean](Conway/Life/JumpCapture.lean) donne un sens précis à la capture. À la fin du saut, toutes les cellules vivantes doivent tenir dans la fenêtre conservée. Le bloc et le planeur fournissent des exemples positifs. `jumpCaptured_not_trivial` montre comment cette condition peut échouer.
 
-- La conjecture de **Collatz** (3n+1), Lothar Collatz (1937) — instances bornées traitées via `native_decide` (`CollatzLike.lean`).
+Pour la variante recadrée, ouvrez [Hashlife.lean](Conway/Life/Hashlife.lean) à `guardAt_viable_glider`. Pour huit générations du planeur, le cadre choisi atteint le niveau cinq et le saut de huit est possible. Si le test échoue, `evolveHashlifeFastAtAuxN` peut appeler directement `evolve`. L’égalité démontrée porte donc sur le résultat de la fonction, sans garantir un gain de temps.
 
-- **Gardner, M.** "The Fantastic Combinations of John Conway's New Solitaire Game 'Life'." *Scientific American* 223(4) (October 1970): 120-123. — Première présentation publique du Jeu de la Vie (`Life.lean`).
+### Ce qui reste à prouver pour le cadre initial
 
-- **Rokicki, T.** "An Algorithm for Compressing Space and Time." *Dr. Dobb's Journal* (2006). — L'algorithme Hashlife (`Life/Hashlife.lean`).
+Une obligation subsiste dans [HashlifeMarginFragment.lean](Conway/Life/HashlifeMarginFragment.lean). Le corps de `hashlife_correct_margin` contient `sorry`, repris dans [sa traduction](Conway/Life/HashlifeMarginFragment_en.lean). L’énoncé revient à `evolveHashlifeFast`. Il suppose `centralCorrect` et une marge appelée `supportInMargin`. Un peu plus haut, `supportInMargin_trivial` montre que cette dernière condition est toujours satisfaite. Elle ne permet donc pas, à elle seule, de retenir les motifs qui restent dans le cadre. Les résultats sur la capture et la preuve de la variante recadrée permettent de mesurer précisément ce qui manque à cet argument.
 
-- **Rendell, P.** "A Universal Turing Machine in Conway's Game of Life." In *Collision-Based Computing* (Adamatzky, ed.), Springer, 2002. — La Vie comme calcul universel (`Life/Computation.lean`).
+### Calculer avec des fractions
 
-- **Kochen, S.; Specker, E. P.** "The Problem of Hidden Variables in Quantum Mechanics." *Journal of Mathematics and Mechanics* 17(1) (1967): 59-81. — Le théorème original à 117 vecteurs (`KochenSpecker.lean`).
+[GOL-10](../GOL-10-Fractran.ipynb) propose un autre jeu de règles locales. En [FRACTRAN](Conway/Fractran.lean), on multiplie le nombre courant par la première fraction de la liste qui donne un entier. Avec pour seul choix $3/2$, on passe de deux à trois, puis on s’arrête. Retrouvez cette trace dans [FractranLemmas](Conway/FractranLemmas.lean). Comparez-la aux trajectoires de [CollatzLike](Conway/CollatzLike.lean) et aux réécritures de [Combinators](Conway/Combinators.lean). Chaque exemple invite à préciser ce que l’on a démontré au-delà d’une exécution particulière.
 
-- **Cabello, A.; Estebaranz, J. M.; Garcia-Alcaine, G.** "Bell-Kochen-Specker Theorem: A Proof with 18 Vectors." *Physics Letters A* 212 (1996). — La preuve serrée à 18 vecteurs formalisée dans `KochenSpecker.lean`.
+### Colorier des directions
 
-- **Conway, J. H.; Kochen, S.** "The Free Will Theorem." *Foundations of Physics* 36(10) (2006): 1443-1473. — FWT depuis les axiomes SPIN, TWIN et MIN (`FreeWillTheorem.lean`).
+[KochenSpecker.lean](Conway/KochenSpecker.lean) reprend l’argument de Cabello, Estebaranz et García-Alcaine. Il faudrait choisir une direction dans chacun de neuf contextes, avec le même choix de couleur lorsqu’une direction réapparaît. Compter par contexte donne neuf occurrences sélectionnées. Compter par direction donne un nombre pair, puisque chaque direction appartient à deux contextes.
 
-- **Conway, J. H.; Kochen, S.** "The Strong Free Will Theorem." *Notices of the American Mathematical Society* 56(2) (2009): 226-232.
+[FreeWillTheorem.lean](Conway/FreeWillTheorem.lean) traduit cette contradiction en contrainte sur les fonctions de réponse déterministes. SPIN impose la coloration, TWIN relie les réponses des deux observateurs et la forme de la fonction encode MIN. Lisez la preuve finale pour repérer les hypothèses effectivement utilisées. La condition SPIN du côté d’Alice suffit déjà à obtenir la contradiction dans cet encodage.
 
-- **Peres, A.** "Two Simple Proofs of the Kochen-Specker Theorem." *Journal of Physics A* 24(4) (1991): L175-L178.
+Une autre voie part du [score CHSH classique](Conway/CHSH.lean), de valeur absolue deux pour les réponses déterministes. Suivez [le mélange de stratégies](Conway/CHSHRandomized.lean), [la borne quantique](Conway/CHSHQuantum.lean) et [le calcul matriciel](Conway/CHSHLandau.lean) avant de revenir au [lien avec les réponses locales](Conway/CHSHFreeWill.lean). Le [pilote de revue humaine](https://github.com/jsboige/CoursIA/issues/13106) porte d’abord sur CHSH et CHSHQuantum. Aucun avis signé n’est consigné ici. L’acte attendu précise le nom et l’affiliation du relecteur, la date, les modules examinés, les contrôles de structure, de preuve et de traduction, puis le verdict.
 
-- **Mermin, N. D.** "Hidden Variables and the Two Theorems of John Bell." *Reviews of Modern Physics* 65(3) (1993): 803-815.
+## Ressources — Tous niveaux
+
+### Modules
+
+- [Doomsday](Conway/Doomsday.lean) et [ses lemmes](Conway/DoomsdayLemmas.lean) pour le calendrier, [Look-and-Say](Conway/LookAndSay.lean) et [les conversions de chiffres](Conway/LookAndSayLemmas.lean) pour le passage d’une description à la suivante.
+- [Nim](Conway/Nim.lean) pour les positions gagnantes et [Angel](Conway/Angel.lean) pour dénombrer les déplacements possibles. [MathlibMap](Conway/MathlibMap.lean) situe les outils de la bibliothèque.
+- [Cône d’influence](Conway/Life/LightCone.lean), [géométrie de la fenêtre](Conway/Life/ConeGeometry.lean), [mémoïsation](Conway/Life/HashlifeMemo.lean) et [comparaisons avec la référence](Conway/Life/Computation.lean) pour reprendre la preuve par ses composants.
+
+### Références
+
+- Pour les jeux, Bouton, *Nim, a Game with a Complete Mathematical Theory* (1901–1902), puis Conway, *On Numbers and Games* (1976) et *The Angel Problem* (1996).
+- Pour les suites et le calcul, Conway, *The Weird and Wonderful Chemistry of Audioactive Decay* (1986) et *FRACTRAN* (1987).
+- Pour la Vie, Gardner, *Scientific American* (octobre 1970), Rendell, *A Universal Turing Machine in Conway’s Game of Life* (2002), et Rokicki, *An Algorithm for Compressing Space and Time* (2006).
+- Pour la contextualité, Kochen et Specker (1967), Peres (1991), Mermin (1993), Cabello, Estebaranz et García-Alcaine (1996), puis Conway et Kochen, *The Free Will Theorem* (2006) et *The Strong Free Will Theorem* (2009).
