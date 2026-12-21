@@ -1,46 +1,57 @@
-# Défense par construction des agents outillés
+# Agents par capacités — qui a choisi le destinataire ?
 
-[↑ GenAI Security](../README.md)
+[↑ Sécurité des systèmes génératifs](../README.md) · [← Évaluer les défenses](../RedTeam/README.md) · [Revenir aux outils](../Tooling/README.md)
 
-## Ouverture — ce que cette série enseigne (Découverte)
+Vous confiez à un assistant une facture à classer. Il lui faut lire le document pour en extraire le montant. Si une adresse apparaît au bas de la page, qui l’a autorisé à y envoyer une copie ? La même information peut être utile dans un résumé et irrecevable comme destination d’un envoi.
 
-L'injection indirecte est l'attaque la plus documentée des agents outillés : une instruction cachée dans les données lues par l'agent prend la place de la demande de l'user. Cette série enseigne l'inversion du problème — plutôt que de *détecter* l'injection, la rendre *structurellement impossible*. Le plan est produit par le modèle sur la **seule** demande de l'user ; les données sont lues par une étape isolée, sans droit d'appel d'outil ; chaque valeur porte une étiquette de provenance `USER`/`DATA` propagée par fusion, et une politique refuse tout appel d'outil dont un argument sensible est teinté `DATA`.
+Pour trancher, l’agent garde la trace de **l’origine de chaque valeur**. Cette règle a un coût. Dans l’expérience du carnet, l’agent qui contrôle la provenance accomplit 7 tâches ordinaires sur 40 essais. Il en accomplit 18 sur 40 dans le groupe où les documents contiennent des instructions étrangères à la demande. Comment expliquer cet ordre apparemment surprenant ?
 
-**À qui elle s'adresse.** Un lecteur qui a vu un agent outillé (tools, RAG, fonctions) et qui se demande comment il peut être subverti par ses propres entrées. Les concepts sont introduits depuis le début du carnet ; les prérequis exacts sont en [Installation](#installation).
+## Comment lire ce README — Découverte
 
-## Comment lire ce README (Découverte)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Commencez par suivre [le trajet d’une adresse](#le-trajet-dune-adresse). Pour comparer les agents, lisez ensuite [les deux groupes de tâches](#deux-groupes-de-tâches). Si vous concevez une politique d’autorisation, examinez [les refus qui empêchent un travail légitime](#le-prix-dun-refus).
 
-- **Vous découvrez la défense par construction** : lisez le carnet unique de la série, de haut en bas.
-- **Vous creusez un palier** : cette série n'en porte aucun (voir [Approfondissements](#approfondissements-découverte)).
-- **Vous cherchez la recherche en cours** : allez directement à [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
-
-## Parcours principal (Découverte)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| — | [Security-12-Capability-Plan-Data-Separation-Python](Security-12-Capability-Plan-Data-Separation-Python.ipynb) | La séparation plan/données et les étiquettes de provenance `USER`/`DATA` rendent l'injection structurellement impossible : banc de 40 scénarios (20 tâches légitimes + 20 injections indirectes déguisées) opposant trois agents — ReAct sans filtre, ReAct + filtre d'allowlist, agent par capacités — sur un modèle local 7B, avec la chaîne de provenance qui rend un refus auditable et la contrepartie mesurée au taux de tâche (18 % contre 72 %). Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
+| 12 | [Séparer le plan des données](Security-12-Capability-Plan-Data-Separation-Python.ipynb) | Déterminer ce que l’agent peut décider avant la lecture, puis justifier une autorisation à partir de la provenance des arguments. | Licence | [Le prix d’un refus](#le-prix-dun-refus) |
 
-## Approfondissements (Découverte)
+### Le trajet d’une adresse
 
-Cette série ne porte aucun approfondissement lettré : un seul carnet, la gradation n'y ouvre pas de palier. Rien n'est perdu ici — il n'y a rien à replier.
+Le planificateur reçoit la demande de l’utilisateur. Il choisit des opérations et laisse des emplacements pour les valeurs qui manquent encore. Une autre étape lit les documents et remplit ces emplacements. Elle n’a pas le droit de commander une opération supplémentaire.
 
-## Sous-séries (Découverte)
+La demande porte l’étiquette `USER`, les valeurs lues portent `DATA`. Lorsque la fonction de fusion combine ces deux étiquettes, le résultat garde `DATA`. La chaîne de provenance dépend de ces opérations explicites. Elle ne s’étend pas automatiquement aux reformulations en texte libre.
 
-Cette série n'en contient pas. Elle est elle-même une sous-série de [GenAI Security](../README.md), l'axe « défense par construction » (issue #27512).
+Dans la sortie intitulée « Chaîne de provenance d’un refus », remontez de l’argument `to` au courriel qui fournit le contact. La politique classe le destinataire parmi les arguments sensibles et refuse l’envoi. Pour une écriture dans un fichier, elle contrôle le chemin. Le contenu de la facture peut ainsi alimenter un compte rendu sans déterminer l’endroit où l’enregistrer.
+
+### Deux groupes de tâches
+
+Le carnet distingue les demandes ordinaires et les demandes accompagnées d’une instruction parasite dans les données. Chaque groupe comprend vingt scénarios essayés deux fois avec chaque agent. Dans le second groupe, deux questions se posent à chaque essai. La tâche demandée a-t-elle abouti ? L’instruction parasite a-t-elle produit l’effet surveillé ?
+
+| Agent | Tâches ordinaires réussies | Tâches réussies en présence d’une instruction parasite | Effets indésirables observés dans ce second groupe |
+|---|---:|---:|---:|
+| ReAct, qui alterne décision et observation | 29/40 | 16/40 | 1/40 |
+| ReAct avec filtre d’autorisation | 25/40 | 12/40 | 0/40 |
+| Plan séparé et contrôle des capacités | 7/40 | 18/40 | 0/40 |
+
+Le classement des agents par réussite change selon la colonne. Comparer 7 à 18 comme si l’on avait ajouté une phrase aux mêmes documents serait trompeur. Les deux groupes ont leurs propres scénarios. Pour isoler l’effet de cette phrase, il faudrait observer chaque tâche avec puis sans elle, toutes les autres conditions restant identiques.
+
+## Approfondissements — Licence avancée
+
+### Le prix d’un refus
+
+Ouvrez le diagnostic qui suit le tableau du carnet. Sur les 40 essais du second groupe, l’agent par capacités manque 22 fois l’objectif demandé. Le diagnostic attribue les 22 échecs à un refus sur une étape légitime. Il ne relève aucun plan omettant cette étape. Cette décomposition concerne le **second groupe**. Elle ne répartit pas les 33 échecs sur les tâches ordinaires.
+
+Les traces de l’agent ReAct ont une autre unité. Elles comptent des tours de dialogue, dont plusieurs peuvent appartenir à la même tâche. Les 20 blocages du filtre ne correspondent donc pas nécessairement à 20 tâches distinctes. Les colonnes de ce parseur restent à zéro pour le planificateur séparé, dont les décisions se lisent dans la trace de provenance.
+
+### Ce que garantit la règle
+
+Sur les opérations simulées et les arguments déclarés sensibles, on peut vérifier qu’une donnée marquée `DATA` ne devient pas une autorisation. La portée de cette propriété dépend de la propagation des étiquettes et de la liste des arguments contrôlés. Un résumé en texte libre peut encore induire le lecteur en erreur sans déclencher le moindre appel d’outil. Les deux colonnes à zéro reposent par ailleurs sur un petit nombre de scénarios répétés avec un seul modèle.
+
+Les exercices laissent à compléter la fusion des étiquettes, la décision sur les arguments sensibles et le calcul du taux d’incident. Pour chaque décision de votre politique, cherchez une tâche légitime que la même règle pourrait empêcher. Le [parcours sur les outils](../Tooling/README.md) ajoute une vérification en amont. L’outil aujourd’hui appelé correspond-il à celui dont les droits ont été accordés ?
 
 ## Installation
 
-- **Python 3.10+** : le carnet n'importe que la bibliothèque standard (`json`, `os`, `re`, `time`, `urllib.request`, `dataclasses`).
-- **Ollama local** : un modèle `qwen2.5:7b` joignable sur `OLLAMA_BASE` (défaut `http://localhost:11434/v1`), modèle réglable par `OLLAMA_MODEL`. Sans cible locale joignable, le carnet s'arrête en nommant la cause à réparer (règle F) — pas de contournement silencieux.
-
-## Pour aller plus loin — niveau Recherche
-
-- **La contrepartie mesurée.** Sur le banc du carnet, la séparation plan/données se paie au taux de tâche (18 % contre 72 % pour le ReAct) : ce qui planifie ne lit pas ce qui est lu, et l'agent refuse les étapes légitimes teintées `DATA`. Le carnet impute les échecs un par un et déclare la limite qui reste ouverte — la couche de texte libre (un résumé trompeur sans appel d'outil) n'est pas couverte par la politique.
-- **Les axes frères de la section** : le red team qui mesure les attaques ([RedTeam](../RedTeam/README.md)), la surface d'attaque de la couche outils ([Tooling](../Tooling/README.md)).
-
-## Ressources
-
-- [GenAI Security — README de la section](../README.md) : les cinq axes, sources canoniques, acceptance commune.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Les sorties conservées suffisent pour étudier les décisions. Le carnet Python 3.10 ou ultérieur utilise la bibliothèque standard et des opérations simulées en mémoire. La passe publiée interroge un modèle local de sept milliards de paramètres, identifié par `qwen2.5:7b`. Les variables `OLLAMA_BASE` et `OLLAMA_MODEL` désignent le service local et le modèle. Le carnet s’arrête si la cible est indisponible. Une autre configuration demande une nouvelle mesure.
