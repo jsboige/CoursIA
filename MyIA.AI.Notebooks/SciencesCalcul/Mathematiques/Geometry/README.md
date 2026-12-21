@@ -1,81 +1,100 @@
-# Série Geometry — la preuve automatique en géométrie, de la figure à la preuve
+# Géométrie — du milieu de l’hypoténuse à la preuve automatique
 
-La série **Geometry** applique le raisonnement symbolique aux théorèmes de géométrie élémentaire : elle ouvre la question — centrale pour l'IA — de **démontrer automatiquement** un énoncé géométrique, et de savoir *exactement* ce que la démonstration garantit. Là où SMT/Z3 **décide** sous contraintes et Lean **vérifie** des preuves formelles, cette série **traduit la géométrie en algèbre** (hypothèses et conclusion deviennent des polynômes) puis fait parler cette algèbre : test probabiliste, bases de Gröbner, méthode de Wu, et enfin pont vers la preuve formelle.
+[↑ Mathématiques](../README.md) · [Sciences du calcul](../../README.md) · [Lean](../../../SymbolicAI/Lean/README.md)
 
-Le programme est **gradué** : chaque notebook principal ne suppose que ce qui le précède, un même théorème fil rouge (le milieu de l'hypoténuse équidistant des trois sommets) est traversé par les méthodes successives, et les résultats de recherche restent dans les accrétions `b` — le chemin principal se lit sans ouvrir de lettre. Cadre complet : Epic #17544.
+Sur une feuille quadrillée, placez $A$ à l’origine, $B$ six carreaux à droite et $C$ huit carreaux plus haut que $A$. Le milieu $M$ de $BC$ se trouve à cinq carreaux de chacun des trois sommets. On comprend tout de suite pourquoi pour $B$ et $C$. **Comment faire apparaître le troisième rayon du cercle dans le calcul d’une machine ?**
 
-**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/).
+Déplacez $C$ d’un carreau vers la droite et replacez le milieu. Les distances $MB$ et $MC$ restent égales. Cette fois, $MA$ est plus longue et l’écart entre les carrés des distances vaut exactement six. Ce petit entier va servir à reconnaître l’hypothèse dont la preuve a besoin. Il nous donnera aussi un moyen de prendre en défaut un programme qui conclurait à l’équidistance sur toutes les figures.
 
-## Le programme
+## Comment lire ce README — Découverte
 
-| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Pour voir naître la conjecture**, ouvrez Lean-38, puis essayez le déplacement avant de lire [le fil rouge](#le-fil-rouge). La géométrie du lycée suffit.
+- **Pour programmer une démonstration**, suivez les numéros de 01 à 05 dans [le programme](#le-programme). En 03 et 04, comparez les traces des calculs en Python et en C# sur les mêmes figures.
+- **Pour éprouver la portée d’une méthode**, revenez aux étapes marquées d’une lettre. Le [papillon](#autour-de-03) pose la question des figures limites. Le [problème olympique](#autour-de-04) oblige à choisir les points à construire.
+
+## Parcours principal — De la découverte à l’expérimentation
+
+### Le programme
+
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
-| 01 | [Geometry-01-From-Figure-To-Equation-Python.ipynb](Geometry-01-From-Figure-To-Equation-Python.ipynb) | Coordonnées, hypothèses et conclusion en polynômes ; vérification numérique sur des figures aléatoires, ses limites comme preuve, Schwartz–Zippel et la preuve probabiliste. Livré. | Découverte | — |
-| 02 | [Geometry-02-From-Equation-To-Proof-Python.ipynb](Geometry-02-From-Equation-To-Proof-Python.ipynb) | Idéal engendré par les hypothèses, appartenance, bases de Gröbner (`sympy.groebner`) et conditions de non-dégénérescence. Livré (#17588). | Licence | [02b](#autour-de-02) |
-| 03 | [Geometry-03-Wu-Method-Python.ipynb](Geometry-03-Wu-Method-Python.ipynb) · [jumeau C# BCL-only](Geometry-03-Wu-Method-CSharp.ipynb) | Pseudo-division, ensemble caractéristique (basic-set de Chou), test de Wu, non-dégénérescences auto-générées ; vérification croisée Gröbner (Rabinowitsch), fil rouge (milieu de l'hypoténuse), Ceva et témoin négatif (un énoncé faux rejeté). Le jumeau C# réimplémente ces calculs avec rationnels exacts et polynômes creux BCL, puis exécute les mêmes assertions géométriques. Python livré (#17511) ; jumeau C# ajouté par #30817. | Licence | [03b](#autour-de-03) |
-| 04 | [Geometry-04-DD-AR-Python.ipynb](Geometry-04-DD-AR-Python.ipynb) · [jumeau C#](Geometry-04-DD-AR-CSharp.ipynb) | Base de déduction à règles (DD) et raisonnement algébrique (AR), moitié symbolique d'AlphaGeometry : fermeture à point fixe, trace de preuve lisible, limite combinatoire sans construction et AR (`sympy.groebner`) en oracle ; fil rouge et témoin négatif réfuté deux fois. Livré. | Licence | [04b](#autour-de-04) |
-| 05 | [Geometry-05-Pont-Formel-Python.ipynb](Geometry-05-Pont-Formel-Python.ipynb) · [jumeau C# (.NET Interactive)](Geometry-05-Pont-Formel-CSharp.ipynb) | Le fil rouge est énoncé et **prouvé au noyau** dans le lac companion [`geometry_lean`](geometry_lean/), puis confronté au même théorème décidé par Gröbner : reste nul et certificat de cofacteurs d'un côté, terme de preuve de l'autre, et ce que chacun garantit. Livré. | Recherche | — |
+| 00 | [Lean-38, trois rayons](Lean-38-Capstone-Geometry-Lean-Python.ipynb) · [C#](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) | Faire varier les côtés du triangle, remplacer les longueurs par des lettres et retrouver l’énoncé dans le texte Lean. | Découverte | [Le fil rouge](#le-fil-rouge) |
+| 01 | [De la figure aux équations](Geometry-01-From-Figure-To-Equation-Python.ipynb) | Écrire l’angle droit et le milieu en coordonnées. Comparer un tirage de figures à un test d’identité polynomiale. | Découverte | [Le protocole de tirage](#le-protocole-de-tirage) |
+| 02 | [De l’équation à la preuve](Geometry-02-From-Equation-To-Proof-Python.ipynb) | Diviser la conclusion par les hypothèses, former une base de Gröbner et chercher un contre-exemple réel. | Licence | [02b](#autour-de-02) |
+| 03 | [Méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) · [C#](Geometry-03-Wu-Method-CSharp.ipynb) | Éliminer les variables par pseudo-division et repérer les conditions introduites en chemin, du milieu au théorème de Ceva. | Licence | [03b](#autour-de-03) |
+| 04 | [Déduction et algèbre](Geometry-04-DD-AR-Python.ipynb) · [C#](Geometry-04-DD-AR-CSharp.ipynb) | Suivre les conséquences des règles jusqu’à épuisement, puis confier les égalités restantes au calcul algébrique. | Licence | [04b](#autour-de-04) |
+| 05 | [Du certificat à Lean](Geometry-05-Pont-Formel-Python.ipynb) · [C#](Geometry-05-Pont-Formel-CSharp.ipynb) | Recomposer un polynôme à partir de ses cofacteurs et confronter le résultat à une preuve formelle du théorème. | Recherche | [Projet Lean](geometry_lean/README.md) |
 
-## Comment lire ce README
+### Le fil rouge
 
-- Vous découvrez la preuve automatique en géométrie : suivez le parcours principal dans l'ordre.
-- Vous voulez approfondir une méthode : ouvrez l'accrétion indiquée sous le numéro correspondant.
-- Vous creusez les pistes de recherche : consultez l'accrétion autour de 04, puis le pont formel du parcours principal ; les références sont dans « Pourquoi une série de plus ».
+Écrivez $M=(B+C)/2$. L’égalité $MB=MC$ est acquise, quelle que soit la position de $A$. Pour le rayon qui manque, développez les deux carrés avant de donner des valeurs aux coordonnées. Les termes qui restent se reconnaissent à vue.
 
-Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+$$
+MA^2-MB^2=(B-A)\cdot(C-A).
+$$
 
-## Approfondissements
+Le membre de gauche mesure l’écart que nous cherchions à annuler. Celui de droite est le produit scalaire qui exprime l’orthogonalité. Sur le quadrillage, le déplacement de $C$ donne bien $6\times 1+0\times 8=6$. L’identité vaut pour tous les points. L’angle droit intervient au moment de conclure que l’écart vaut zéro.
+
+Voilà pourquoi, en 02, la division de la conclusion par l’hypothèse donne pour quotient un et pour reste zéro. La difficulté du 04 est tout autre. Les règles de déduction disponibles retrouvent bien $MB=MC$. Quand elles cessent de produire des faits, il manque encore les égalités avec $MA$. Vous venez d’écrire le calcul qui permet au moteur algébrique de les établir. La trace d’une recherche révèle ainsi à quel endroit précis il a fallu changer de langage.
+
+## Approfondissements — Licence et master
+
+### Le protocole de tirage
+
+Le 01 confronte une conjecture et une variante fausse à 10 000 figures. Pour comprendre la force d’un tel test, essayez de le tromper. Un polynôme non nul peut s’annuler à chaque essai si le générateur choisit ses points sur sa courbe de zéros. Le lemme de Schwartz–Zippel borne le risque de manquer une non-identité pour des coordonnées tirées indépendamment et uniformément dans un ensemble fini. Il faut donc savoir **quelles variables sont libres** après avoir imposé l’angle droit. [FromFigureToEquation.lean](geometry_lean/Geometry/FromFigureToEquation.lean) formalise le tirage biaisé et un exemple de dénombrement des zéros.
 
 ### Autour de 02
 
-[Geometry-02b-Saturation-Nullstellensatz-Python.ipynb](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) nomme l'astuce de Ritt–Rabinowitsch : saturation $I : g^\infty$ calculée comme idéal du plan par élimination (générateurs exhibés, chaîne $I{:}g^n$ stabilisée), Nullstellensatz faible→fort dérivé avec cofacteurs vérifiés, témoin négatif **non dégénéré** trouvé par l'organe Z3 de la série. Accrétion de 02, public Licence, livrée (#24400).
+Deux droites perpendiculaires à une même droite sont parallèles. Que devient l’hypothèse quand les points $A$ et $B$ qui définissaient la droite commune se confondent ? Le vecteur nul est orthogonal à tout vecteur. L’encodage admet soudain des figures que le dessin écartait d’emblée.
+
+[02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) reprend ce défaut de traduction. Avec $g=AB^2$, adjoindre l’équation $zg=1$ impose que $g$ soit inversible. En éliminant $z$, on obtient l’idéal saturé. Le carnet montre les générateurs obtenus et fait distinguer deux opérations sur un exemple minuscule. Dans l’idéal engendré par $x^2$, il faut élever $x$ au carré pour obtenir l’appartenance, alors que $x$ s’annule déjà sur tous les zéros de l’idéal.
+
+Un reste non nul après réduction par une base de Gröbner tranche l’appartenance à l’idéal. L’existence d’une figure réelle qui réfute l’énoncé demande encore un examen. Le [module de décision réelle](real_geometry_bridge.py) interroge Z3 sur les hypothèses jointes à la négation de la conclusion. À la lecture de `invalid`, examinez le champ `exact` du verdict. Pour un témoin rationnel exact, `verify_witness` vérifie la substitution indépendamment du solveur. Une coordonnée irrationnelle est fournie sous forme d’un encadrement rationnel à 30 chiffres. Le contrôle peut alors rejeter cette approximation, car elle laisse un résidu là où l’égalité exige zéro. Les deux autres réponses distinguent la validité établie (`valid`) du cas où le solveur laisse la question ouverte (`unknown`).
 
 ### Autour de 03
 
-[Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511).
+Dans le calcul de Wu, multiplier par une puissance du coefficient dominant permet de poursuivre la division. Pour remonter du pseudo-reste nul à la conclusion, il faut savoir où ces coefficients, les *initiales*, sont non nuls. Comparez les constantes du premier exemple aux conditions obtenues pour Ceva. Le jumeau C# expose la mécanique des rationnels exacts et des polynômes creux avec la bibliothèque standard de .NET.
+
+[03b — Ritt et le théorème du papillon](Geometry-03b-Ritt-Decomposition-Python.ipynb) commence où le test global laisse la question ouverte. En séparant les cas, on découvre qu’une intersection peut partir à l’infini et qu’un zéro obtenu après élimination des dénominateurs peut devenir trivial. Sur quelle partie du dessin le quotient de départ a-t-il encore un sens ? Comparez les essais sur 400 figures aux cas de bord de [Ritt.lean](geometry_lean/Geometry/Ritt.lean).
 
 ### Autour de 04
 
-[Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
+Dans [04b — IMO-AG-30](Geometry-04b-IMO-AG-30-Python.ipynb), changer le cercle de la construction suffit à rendre faux un énoncé voisin du premier problème des Olympiades de 2008. Cherchez d’abord la figure exacte qui le réfute. Revenez ensuite à l’énoncé original et comparez la réduction par Wu, le contrôle par Gröbner et la traduction de la cocyclicité en déterminant. Les règles du 04 se heurtent ici à une difficulté en amont du calcul. Comment utiliser des intersections que le moteur ne sait pas encore construire ?
 
-Les notebooks 01, 02 et 03 forment la **première volée** : ils se lisent dans l'ordre — le premier état public de la série est déjà une progression complète.
-
-## Le fil rouge
-
-Le **théorème du milieu de l'hypoténuse** traverse 01, 02 et 03 :
-
-- en 01, on le **vérifie numériquement** sur 10 000 figures, et on mesure ce que cette vérification prouve (preuve probabiliste Schwartz–Zippel) et ne prouve pas ;
-- en 02, on le **démontre** : la conclusion appartient à l'idéal des hypothèses, décidée exactement par Gröbner ;
-- en 03, on le **redémontre** par la méthode de Wu, avec les conditions de non-dégénérescence explicites ;
-- en 02b, l'astuce qui sauve le théorème est **nommée** : l'appartenance du 02 et le test radical du 03 deviennent deux lectures de la saturation $I : g^\infty$, calculée pour de bon comme un idéal du plan — et le Nullstellensatz dit ce que le contrat garantit ;
-- en 04, on le regarde par **DD + AR** : la fermeture de règles démontre le combinatoire, s'arrête devant le métrique — et l'algèbre prouve le reste, avec un énoncé faux réfuté deux fois ;
-- dans le lac companion [`geometry_lean`](geometry_lean/), il est **prouvé formellement** en Lean/Mathlib — la position 05 du programme ouvre le pont entre « prouvé par Gröbner » et « prouvé au noyau ».
-
-Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
+C’est la place qu’occupe le choix d’une construction auxiliaire dans un système comme AlphaGeometry. Le petit modèle entraîné sur des triangles à la fin du carnet permet de mesurer la réussite d’une proposition. Pour en faire une preuve, il reste à déduire la conclusion sur la figure ainsi enrichie.
 
 ## Prérequis et coût
 
-- **Environnement** : Python 3.10+, `sympy` + `numpy` + `matplotlib` (déjà présents dans le venv projet), kernel `python3`. Aucune API payante, aucun GPU, aucun réseau.
-- **00** (escalier [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb), série parente) : ~15 s de bout en bout (numpy + sympy exact + lecture du lac), aucune dépendance réseau — reproductibilité HIGH, sorties committées.
-- **01** : ~5 s de bout en bout (10 000 tirages vectorisés), générateur semé — reproductibilité HIGH.
-- **02b** : ~3 s de bout en bout (élimination 7 variables pour l'idéal saturé, Nullstellensatz à cofacteurs, deux appels Z3 via l'organe `real_geometry_bridge`) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
-- **03** : ~3 s de bout en bout (chaînes caractéristiques déterministes, tie-break par expression) — reproductibilité HIGH, sorties committées sur `main`. Détail coût : bloc `metadata.cost` du notebook.
-- **03b** : ~4 s de bout en bout (sympy exact + 400 figures évaluées, graine fixe) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
-- **04** : ~3 s de bout en bout (fermeture DD déterministe + une base de Gröbner à 5 inconnues) — reproductibilité HIGH, sorties committées.
-- **04b** : ~15 s de bout en bout (chaîne Wu 0,08 s, preuve six points 0,31 s, déterminant P1B 2,39 s, proposeur jouet numpy semé) — reproductibilité HIGH, sorties committées ; détail coût : bloc `metadata.cost` du notebook.
-- **05** : ~6 s de bout en bout (deux bases de Gröbner à 6 inconnues, plus la lecture du lac) — reproductibilité HIGH, sorties committées. **Aucun `lake build`** : le carnet lit le module Lean comme un **texte** (énoncés, tactiques, comptage des axiomes interdits), il ne le compile pas — c'est ce qui le rend exécutable sur CPU en quelques secondes, et c'est aussi la limite de ce qu'il établit.
-- **Publics** : Découverte (01) suppose la géométrie du lycée ; Licence (02–04) suppose 01 et une première familiarité avec l'algèbre linéaire ; Recherche (04b, 05) suppose la série ou une maturité en vérification formelle.
+Depuis ce dossier, utilisez un noyau Python 3.10 ou plus récent avec NumPy, SymPy et Matplotlib. Ajoutez `z3-solver` pour la décision réelle et `pytest` pour en [tester les témoins](tests/test_real_geometry_bridge.py). Les expériences Python s’exécutent sur processeur, sans service de modèle. Les versions C# demandent un noyau .NET Interactive. Les sorties enregistrées permettent de comparer les méthodes avant de compléter les exercices.
 
-## Pourquoi une série de plus
+```bash
+python -m pytest -q tests/test_real_geometry_bridge.py
+```
 
-Les systèmes de preuve géométriques automatisés connaissent un regain avec les LLM géométriques : l'étude *Wu's Method can Boost Symbolic AI to Rival Silver Medalists...* (Sinha et al., 2024, arXiv:2404.06405 — PDF archivé dans le gisement commun) montre qu'une méthode symbolique **classique** de 1977 résout encore des problèmes IMO que les moteurs neuronaux seuls ne résolvent pas. Comprendre Gröbner et Wu, c'est comprendre où le symbolique reste indispensable face au neuronal — et le notebook 05 posera la question de ce que ces preuves *garantissent* formellement. Ces résultats vivent dans les accrétions `b` (03b, 04b) : le chemin principal reste un cours progressif.
+Lean-38 et 05 lisent le fichier Lean comme du texte. Pour vérifier les preuves avec le noyau, utilisez le [projet geometry_lean](geometry_lean/README.md) avec Elan et la [version de Lean du projet](geometry_lean/lean-toolchain). Le premier téléchargement du cache Mathlib demande du réseau et de l’espace disque.
 
-## Références
+```bash
+cd geometry_lean
+lake exe cache get
+lake build
+```
 
-- Wu Wen-tsün, *On the decision problem and the mechanization of theorem proving in elementary geometry* (1978) — l'algorithme des ensembles caractéristiques.
-- Shang-Ching Chou, *Mechanical Geometry Theorem Proving* (1988) — recueil des encodages classiques, repris par la basic-set du notebook 03.
-- J. F. Ritt, *Differential Algebra* (1950) — théorie des ensembles caractéristiques, base de la décomposition (accrétion 03b).
-- Sinha et al., *Wu's Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry* (2024), arXiv:2404.06405 — cité en « Pourquoi une série de plus ».
+## Pour aller plus loin — Recherche
 
-Série parente : [Lean](../../../SymbolicAI/Lean/README.md) — solveur mathématique et vérification formelle (grand-parente : [SciencesCalcul](../../README.md), le cycle complet du raisonnement vérifiable).
+### Pourquoi une série de plus
+
+Reprenez le triangle de départ à l’échelle moitié. Le 05 y éprouve la fausse égalité $MA^2=MB^2/4$. Le rayon vaut désormais $5/2$, et l’écart $75/16$ suffit à régler la question. Pour l’égalité vraie, la démarche est plus exigeante. Il faut pouvoir reconstruire la conclusion à partir des hypothèses et justifier que ces hypothèses décrivent la figure annoncée.
+
+Lisez en regard [MidpointHypotenuse.lean](geometry_lean/Geometry/MidpointHypotenuse.lean) pour les distances, [GroebnerBridge.lean](geometry_lean/Geometry/GroebnerBridge.lean) pour l’appartenance à l’idéal et [WuMethod.lean](geometry_lean/Geometry/WuMethod.lean) pour l’identité utilisée dans Ceva. Ces preuves donnent un sens mathématique à des certificats précis. La correction générale des programmes Python et C# serait elle-même un autre théorème à démontrer.
+
+## Ressources — Tous niveaux
+
+### Références
+
+- Wu Wen-tsün, *On the Decision Problem and the Mechanization of Theorem Proving in Elementary Geometry* (1978), pour les ensembles caractéristiques.
+- Shang-Ching Chou, *Mechanical Geometry Theorem Proving* (1988), pour les encodages classiques du 03.
+- J. F. Ritt, *Differential Algebra* (1950), pour le fondement de la décomposition du 03b.
+- Sinha et al., [Wu’s Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry](https://arxiv.org/abs/2404.06405) (2024), pour situer l’expérience du 04b.
+- [Programme de la série](https://github.com/jsboige/CoursIA/issues/17544) et [formalisation en Lean](https://github.com/jsboige/CoursIA/issues/18601).
