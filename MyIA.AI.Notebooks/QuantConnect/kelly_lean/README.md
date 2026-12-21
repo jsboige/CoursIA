@@ -18,7 +18,7 @@ qui **maximise de façon unique** le taux de croissance espéré du capital comp
 
 > g(f) = p·log(1 + b·f) + q·log(1 − f).
 
-Tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) est **strictement sous-optimal**.
+Pour `0 < p < 1` et `b > 0`, tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) dans le domaine admissible `−1/b < f < 1` est **strictement sous-optimal**.
 
 Ce résultat fonde le **position sizing** au cœur de la série trading QuantConnect, et
 relie cette série à un théorème propre et entièrement démontré. Référence : J. L.
@@ -42,6 +42,12 @@ flowchart TD
     G -->|"condition du 1er ordre g'(f*) = 0"| STAR
     STAR --> OPT -.-> UNIQ
 ```
+
+### Quel capital reste-t-il pour le pari suivant ?
+
+Sur un capital initial de 100, gagner 50 % puis perdre 50 % laisse 75. La moyenne arithmétique des deux taux est pourtant nulle. C’est la multiplication des facteurs de richesse qui impose de changer de critère quand on réinvestit une fraction du capital à chaque tour. Le logarithme transforme ce produit en somme.
+
+Le [compagnon Lean](Kelly-00-Companion-Python.ipynb) donne un point de départ pour ouvrir successivement [le pari](Kelly/Bet.lean), [la croissance](Kelly/Growth.lean) et [l’optimum](Kelly/Kelly.lean). Pour une cote nette positive `b` et une fraction `f`, écrivez les deux multiplicateurs, `1 + bf` et `1 − f`. Exiger qu’ils soient strictement positifs donne l’intervalle ouvert du modèle. Il faut connaître ce domaine avant de chercher où la dérivée s’annule.
 
 ## Comment lire ce README
 
@@ -132,10 +138,10 @@ CI `lean-kelly.yml` (`sorry-baseline: "0"`, `sorry-filter-mode: standalone-tacti
 
 La **concavité stricte abstraite** de `g` via `StrictConcaveOn` (vue calcul
 `g''(f) < 0`) puis application du théorème du maximiseur unique de Mathlib est un
-jalonn alternatif **non livré ici** : la preuve directe via la tangente `log t ≤ t − 1`
+jalon alternatif **non livré ici** : la preuve directe via la tangente `log t ≤ t − 1`
 atteint le même résultat de façon plus élémentaire et 0 sorry. Généralisation aux
 **distributions non-Bernoulli** (gain/perte continus, multi-issues) : ouvert, hors
-périmètre du cadre canonique de Kelly (pari de Bernoulli).
+périmètre du cadre canonique de Kelly (pari de Bernoulli). Le [cas de deux paris indépendants](Kelly/MultiIssue.lean) est traité séparément. La dépendance entre paris demanderait une autre analyse.
 
 ## Notebooks compagnons
 
@@ -158,6 +164,10 @@ quatre etapes du plan de croissance trace dans l'issue
 [#16231](https://github.com/jsboige/CoursIA/issues/16231)). Les modules Lean
 `Fractional` et `MultiIssue` accompagnent les carnets 1 et 3 ; les carnets 2 et 4
 sont purement numeriques.
+
+### Revenir de la fraction optimale à l’estimation de ses paramètres
+
+Le théorème fixe les paramètres du pari. Le [compagnon sur le biais d’optimisme](Kelly-02-Companion-Optimist-Bias-Python.ipynb) demande ce qui arrive si la probabilité utilisée pour choisir la fraction diffère de celle qui gouverne les gains. Calculez la fraction avec la première, puis la croissance attendue avec la seconde. La [variante fractionnaire](Kelly-01-Companion-Fractional-Python.ipynb) permet de suivre le coût d’une exposition réduite et sa sensibilité à l’erreur. Le passage à plusieurs actifs corrélés exigerait un autre modèle de la richesse et de ses risques.
 
 ## Approfondissements
 
