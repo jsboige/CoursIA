@@ -55,7 +55,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.parser import BytesParser
 from email.policy import default as email_policy
-from email.utils import parsedate_to_datetime
+from email.utils import parseaddr, parsedate_to_datetime
 from typing import Protocol, Sequence
 
 # En-tetes lus uniquement ; le corps n'est jamais demande au serveur.
@@ -78,11 +78,11 @@ class Message:
         """Cle de fil : premier Reference, sinon In-Reply-To, sinon Message-ID
         (racine du fil), sinon sujet normalise."""
         if self.references:
-            return self.references[0]
+            return self.references[0].strip().lower()
         if self.in_reply_to:
-            return self.in_reply_to
+            return self.in_reply_to.strip().lower()
         if self.message_id:
-            return self.message_id
+            return self.message_id.strip().lower()
         return "subject:" + " ".join(self.subject.strip().lower().split())
 
 
@@ -106,6 +106,16 @@ class MailboxClient(Protocol):
         ...
 
 
+def _sender_address(from_addr: str) -> str:
+    """Adresse seule d'un en-tete `From` (nom affiche compris), en minuscules.
+
+    Un `From: "Dupont, Jean" <jean.dupont@example.org>` doit etre reconnu
+    comme la flotte quand `jean.dupont@example.org` figure dans la liste :
+    comparer le header brut ne reconnait que le litteral complet.
+    """
+    return parseaddr(from_addr)[1].strip().lower()
+
+
 def _opaque_ref(thread_key: str) -> str:
     """Reference opaque d'un fil : aucun contenu lisible du message."""
     return hashlib.sha256(thread_key.encode("utf-8")).hexdigest()[:12]
@@ -120,7 +130,7 @@ def evaluate(messages: Sequence[Message], fleet_addresses: set[str]) -> MailboxR
     dont tous les messages viennent de la flotte n'est jamais un message
     entrant.
     """
-    fleet = {a.strip().lower() for a in fleet_addresses if a.strip()}
+    fleet = {_sender_address(a) for a in fleet_addresses if a.strip()}
     threads: dict[str, list[Message]] = {}
     for msg in messages:
         threads.setdefault(msg.thread_key, []).append(msg)
@@ -128,10 +138,10 @@ def evaluate(messages: Sequence[Message], fleet_addresses: set[str]) -> MailboxR
     report = MailboxReport(total=len(messages), threads=len(threads))
     for thread in threads.values():
         ordered = sorted(thread, key=lambda m: (m.date or datetime.min.replace(tzinfo=timezone.utc)))
-        if all(m.from_addr.strip().lower() in fleet for m in ordered):
+        if all(_sender_address(m.from_addr) in fleet for m in ordered):
             report.fleet_only += 1
             continue
-        if ordered[-1].from_addr.strip().lower() not in fleet:
+        if _sender_address(ordered[-1].from_addr) not in fleet:
             report.unanswered += 1
             report.unanswered_refs.append(_opaque_ref(ordered[0].thread_key))
     report.unanswered_refs.sort()

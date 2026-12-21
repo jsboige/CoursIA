@@ -88,7 +88,7 @@ def test_json_ne_rend_ni_corps_ni_sujet_ni_adresse(patch_client, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["state"] == "REPONSE-DUE" and payload["unanswered"] == 1
     assert len(payload["unanswered_refs"][0]) == 12
-    assert "Sujet prive secret" not in capsys.readouterr().out
+    assert "Sujet prive secret" not in json.dumps(payload)
     assert "ext@example.org" not in json.dumps(payload)
 
 
@@ -101,6 +101,31 @@ def test_evaluate_dernier_message_decide():
         fleet_addresses=set(),
     )
     assert report.unanswered == 1 and report.threads == 1
+
+
+def test_from_avec_nom_affiche_reconnu_comme_flotte():
+    # P2 Hermes : un From nomme ("Dupont, Jean" <...>) doit compter comme
+    # flotte quand l'adresse seule est dans la liste.
+    report = rm.evaluate(
+        [
+            _msg("<1@x>", "ext@example.org", 1),
+            _msg("<2@x>", '"Dupont, Jean" <jean.dupont@example.org>', 2, refs=("<1@x>",)),
+        ],
+        fleet_addresses={"jean.dupont@example.org"},
+    )
+    assert report.unanswered == 0 and report.threads == 1
+
+
+def test_thread_key_normalise_casse_et_espaces():
+    # P3 Hermes : References/Message-ID differing only by case must be one thread.
+    report = rm.evaluate(
+        [
+            _msg("<A@X>", "ext@example.org", 1),
+            _msg("<2@x>", "lane@example.org", 2, refs=(" <a@x> ",)),
+        ],
+        fleet_addresses={"lane@example.org"},
+    )
+    assert report.threads == 1 and report.unanswered == 0
 
 
 def test_from_env_sans_secret_leve_unreadable(monkeypatch):
