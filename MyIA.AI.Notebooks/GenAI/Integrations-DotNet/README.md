@@ -1,12 +1,14 @@
-# Intégrations .NET — Du premier mot à la reprise d’une conversation
+# Intégrations .NET — Développer et tester des applications d’IA générative en C#
 
 [↑ IA générative](../README.md) · [Les carnets du cours](../../README.md)
 
-Sur votre écran, la réponse de l’agent se compose mot à mot. Vous en faites un service web. Un collègue l’essaie depuis son navigateur et vous dit qu’il attend longtemps, puis reçoit tout le paragraphe d’un coup. Vous retrouvez pourtant dans le journal du serveur les mêmes fragments que sur votre écran. Où les mots ont-ils attendu ?
+Ce dossier rassemble les intégrations .NET de la série *The Unexpected AI Stack: C#/.NET* ([#10473](https://github.com/jsboige/CoursIA/issues/10473)) consacrées aux applications d’IA générative. Vous apprendrez à publier des routes HTTP en C#, à piloter un agent GitHub Copilot, à orchestrer des services avec Aspire et à conserver des sessions avec Orleans. Deux ateliers permettent d’examiner une application en cours d’exécution avec CSharpRepl et de mesurer le coût de ses requêtes avec Entity Framework Core.
 
-Pour le découvrir, il faut pouvoir suivre une phrase de part et d’autre d’une requête HTTP. La question se pose à nouveau lorsque votre collègue ferme son navigateur et revient le lendemain. Il retrouve la conversation. Qui s’en est souvenu ? Pour le savoir, il faudra cette fois choisir **ce que l’on arrête entre deux messages**.
+Chaque intégration qui n’a pas déjà sa propre série pédagogique ailleurs dans le cours trouve sa place ici. Le [registre des axes](Aspire/distilled-axes-registry.md) relie les expériences aux articles dont elles sont issues. Les ateliers s’adressent aux lecteurs qui savent lire une méthode C# et connaissent le principe d’une requête HTTP.
 
-Ces ateliers s’adressent à qui sait lire une méthode C# et connaît le principe d’une requête HTTP. Vous pouvez commencer par une expérience locale, puis suivre le trajet d’une réponse ou celui des données qui permettront de reprendre le dialogue.
+Dans la console, la réponse d’un agent se compose mot à mot. Dans le navigateur, le même texte arrive en un seul bloc. Pour situer le délai, vous pouvez suivre une phrase depuis le premier événement du SDK jusqu’au premier octet reçu par le client HTTP.
+
+La durée de vie des données se prête à une enquête semblable. Votre collègue ferme son navigateur et retrouve sa conversation le lendemain. Pour savoir où elle a été conservée, choisissez **ce que vous arrêtez entre deux messages**. Un autre client, un nouveau serveur et une nouvelle base de données mettent à l’épreuve trois propriétés différentes de l’application.
 
 ## Comment lire ce README — Découverte
 
@@ -16,30 +18,30 @@ Ces ateliers s’adressent à qui sait lire une méthode C# et connaît le princ
 - **Expérimenter.** Comparez les fragments recueillis dans CopilotSDK à ceux qu’un client reçoit dans Aspire. Si vous travaillez hors ligne avec les dépendances déjà installées, le producteur de mots d’Aspire fonctionne seul.
 - **Approfondir.** Faites varier la durée de vie du code, du processus et du stockage avec CSharpRepl et Orleans. Pour étudier ce que devient une requête C# avant son arrivée en base, entrez directement par EF Core.
 
-## Parcours principal — De la découverte à l’expérimentation
+## Parcours principal — Contenu des ateliers
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Scrutor](Scrutor/README.md) | Retrouver la convention qui rend une route accessible et le service qui mémorise un compteur. | Découverte | [La mémoire du compteur](Scrutor/README.md#la-mémoire-du-compteur) |
-| 02 | [CopilotSDK](CopilotSDK/README.md) | Suivre les événements d’une session et identifier le code qui autorise ou refuse une opération. | Licence | [Le premier octet côté client](CopilotSDK/README.md#le-premier-octet-côté-client) |
-| 03 | [Aspire](Aspire/README.md) | Décrire les dépendances d’une application, suivre une requête dans les traces et mesurer le délai perçu par le lecteur. | Licence et recherche | [Le trajet des mots](#le-trajet-des-mots) |
-| 04 | [CSharpRepl](CSharpRepl/README.md) | Changer un calcul en cours d’exécution et examiner ce qui subsiste une fois la modification retirée. | Licence | [Les effets de l’annulation](CSharpRepl/README.md#les-effets-de-lannulation) |
-| 05 | [Orleans](Orleans/README.md) | Retrouver une conversation par sa clé et éprouver sa persistance en arrêtant les processus qui la servent. | Licence et recherche | [La reprise du dialogue](#la-mémoire-du-dernier-tour) |
-| 06 | [EF Core et les requêtes compilées](01-EFCore-Requetes-Compilees.ipynb) | Lire le SQL issu d’une expression C# et mesurer le coût d’une requête répétée sur SQLite. | Licence avancée | [Du code à la mesure](#le-coût-dune-requête) |
+| 01 | [Scrutor](Scrutor/README.md) | Retrouver la convention qui rend une route accessible et le service qui mémorise un compteur. Suivre `Scan()` dans l’API minimale de `ScrutorLab/`. | Découverte | [La mémoire du compteur](Scrutor/README.md#la-mémoire-du-compteur) |
+| 02 | [CopilotSDK](CopilotSDK/README.md) | Suivre les événements d’une session et identifier le code qui autorise ou refuse une opération. Comparer les fragments du SDK et les routes typées de `CopilotAgent.App/`. | Licence | [Le premier octet côté client](CopilotSDK/README.md#le-premier-octet-côté-client) |
+| 03 | [Aspire](Aspire/README.md) | Décrire les dépendances d’une application, suivre une requête dans les traces et mesurer le délai perçu par le lecteur. Construire un AppHost typé. Poursuivre avec OpenTelemetry, le flux d’un agent, les tests d’intégration, les analyseurs Roslyn et le choix entre plusieurs connecteurs. | Licence et recherche | [Diffusion HTTP](#diffusion-de-la-réponse-du-sdk-au-navigateur) |
+| 04 | [CSharpRepl](CSharpRepl/README.md) | Changer un calcul en cours d’exécution et examiner ce qui subsiste une fois la modification retirée. Comparer `#replace` et `#wrap` dans `csharprepl-demo/`. | Licence | [Les effets de l’annulation](CSharpRepl/README.md#les-effets-de-lannulation) |
+| 05 | [Orleans](Orleans/README.md) | Retrouver une conversation par sa clé et éprouver sa persistance en arrêtant les processus qui la servent. Passer d’un acteur en mémoire au silo piloté par Aspire, puis à la persistance Redis et au cluster. | Licence et recherche | [La reprise du dialogue](#persistance-de-la-session-après-un-redémarrage) |
+| 06 | [EF Core et les requêtes compilées](01-EFCore-Requetes-Compilees.ipynb) | Lire le SQL issu d’une expression C# et mesurer le coût d’une requête répétée sur SQLite. Comparer `EF.CompileQuery`, l’inspection par `ToQueryString()` et le paramétrage de `FromSqlInterpolated`. | Licence avancée | [Du code à la mesure](#le-coût-dune-requête) |
 
 ## Approfondissements — Licence et recherche
 
-### Le trajet des mots
+### Diffusion de la réponse du SDK au navigateur
 
 Dans [le laboratoire Scrutor](Scrutor/ScrutorLab/Endpoints.cs), la route `/echo` renvoie le mot `scrutor` et sa longueur. Dans [le service Copilot](CopilotSDK/CopilotAgent.App/Program.cs), le même mécanisme de découverte installe les routes `/health` et `/prompt`. La première répond dans le carnet. Pour comprendre ce que recevra le lecteur sur la seconde, cherchez l’endroit où le programme rend la main au serveur HTTP.
 
-Le SDK émet des fragments. Le service les dispose au format SSE (*Server-Sent Events*) dans un `StringBuilder` et attend la fin de la lecture du canal pour renvoyer le contenu accumulé. Le découpage est encore visible dans le texte livré au client. Les pauses entre les mots, elles, ont disparu. C’est ce que permet de prévoir la lecture du code. L’appel HTTP à `/prompt` reste à essayer.
+Le SDK émet des fragments. Le service les dispose au format SSE (*Server-Sent Events*) dans un `StringBuilder` et attend la fin de la lecture du canal pour renvoyer le contenu accumulé. À la lecture du code, on peut donc prévoir que le client recevra les lignes au format SSE une fois la génération terminée. L’appel HTTP à `/prompt` reste à essayer.
 
 Pour préparer la mesure, ouvrez [l’expérience de diffusion d’Aspire](Aspire/04-Aspire-Streaming-Agent.ipynb). Un programme local émet des mots à intervalles réguliers. Dans la capture, la réponse JSON arrive au bout de 378 ms. Sur la route SSE, on peut lire « un » dès 18 ms, alors que le récapitulatif arrive à 394 ms. **Quelle route choisiriez-vous si vous deviez lire la réponse à voix haute ?** Le classement s’inverse selon que vous chronométrez le début de la lecture ou la fin de l’échange.
 
 Le [banc d’essai Copilot en console](Aspire/09-Aspire-Harness-CopilotSdk.ipynb) et [son hébergement sous Aspire](Aspire/11-Aspire-Copilot-Harness-AppHost.ipynb) forment une autre paire d’expériences. L’*AppHost* est le programme qui décrit les ressources à lancer et leurs relations. Ici, on retrouve la configuration du service et son catalogue de modèles. Il reste à envoyer une question à [la route `/ask`](Aspire/CopilotHarness.App/Program.cs) pour vérifier le dialogue de bout en bout. Cette route attend que `SendAndWaitAsync` lui rende la réponse avant de la renvoyer en JSON. Pour connaître l’instant où le SDK a reçu le premier fragment, il faudrait aussi horodater ses événements.
 
-### La mémoire du dernier tour
+### Persistance de la session après un redémarrage
 
 Commencez par un cas où l’on sait que le processus reste vivant. Dans [l’application de commandes](CSharpRepl/csharprepl-demo/Program.cs), une remise fait passer le prix de 30 à 24 euros. Retirer la remise rétablit le calcul initial. Le journal, lui, continue à numéroter les opérations. À quel moment faudrait-il relever le compteur pour savoir combien d’appels votre propre expérience a ajoutés ?
 
@@ -53,7 +55,9 @@ Le carnet EF Core part de travaux de transcription fictifs dans une base SQLite 
 
 Lisez ensuite le SQL produit par `ToQueryString()`. Pourquoi le tri est-il descendant ? Vous avez changé de question en changeant de cellule. Cette fois, le programme cherche les travaux en échec. Il affiche la requête sans la lancer. Le compilateur C# vérifie les noms des propriétés du modèle. La traduction par le fournisseur de base de données et la lecture du résultat demandent chacune leur propre contrôle.
 
-Le chronométrage simplifie encore la question. Il ne garde que le seuil de durée. Chaque variante matérialise les résultats avec `ToList()`. L’une construit la requête dans la boucle, l’autre appelle un délégué préparé par `EF.CompileQuery`. Sur trois séries de 200 appels par variante, le rapport des temps médians vaut **2,93** en faveur du délégué. Le chronomètre inclut la récupération des résultats sur cette petite base locale. Quelle part du temps gagneriez-vous encore si chaque appel devait traverser le réseau ?
+Le carnet examine aussi la séparation entre le texte de la requête et la valeur recherchée. Avec `FromSqlInterpolated`, EF Core transforme le nom de fichier fourni dans l’exemple en paramètre lié. On peut ainsi vérifier comment le fournisseur traite une valeur qui contient elle-même des caractères de syntaxe SQL.
+
+Le chronométrage simplifie encore la question. Il ne garde que le seuil de durée. Chaque variante matérialise les résultats avec `ToList()`. L’une construit la requête dans la boucle, l’autre appelle un délégué préparé par `EF.CompileQuery`. Sur trois séries de 200 appels par variante, la médiane passe de 303 994 à 103 664 ticks, soit un rapport de **2,93** en faveur du délégué sur les trente lignes de cet exemple. Le chronomètre inclut la récupération des résultats sur cette petite base locale. Quelle part du temps gagneriez-vous encore si chaque appel devait traverser le réseau ?
 
 ## Installation — Choisir un premier essai
 
@@ -68,6 +72,16 @@ Ouvrez le carnet choisi depuis son répertoire avec le noyau C# de .NET Interact
 Le lecteur envoie son message. Le serveur enregistre le tour, puis la connexion se coupe avant le premier mot de la réponse. Le lecteur recommence. Au retour du service, comment déterminer si sa question a été comptée deux fois ?
 
 Rapprochez [les traces d’Aspire](Aspire/03-Aspire-Observabilite.ipynb) et [l’exercice de reprise d’Orleans](Orleans/README.md#pour-aller-plus-loin--recherche). Proposez un identifiant à conserver pour les deux tentatives et un autre à renouveler pour chaque envoi. Décrivez le journal et l’historique que vous vous attendriez à lire si le même utilisateur posait ensuite, volontairement, la même question. C’est en distinguant ces deux histoires que vous pourrez juger la reprise du point de vue du lecteur.
+
+## Rangement
+
+Un carnet autonome se place à la racine de cette section. Lorsqu’un carnet exécute un projet .NET réel, le carnet et son projet restent ensemble dans un sous-répertoire. Cette organisation conserve les chemins relatifs qu’utilisent les cellules de compilation et de lancement.
+
+- **EF Core** utilise SQLite en mémoire sans projet compagnon. Le [carnet](01-EFCore-Requetes-Compilees.ipynb) a donc rejoint la racine de la section, conformément à la [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) et au point T2 de [#13581](https://github.com/jsboige/CoursIA/issues/13581).
+- **Copilot SDK** exécute `CopilotAgent.App/` dans [CopilotSDK](CopilotSDK/README.md).
+- **Scrutor** construit et lance `ScrutorLab/` dans [Scrutor](Scrutor/README.md).
+- **CSharpRepl** utilise `csharprepl-demo/` dans [CSharpRepl](CSharpRepl/README.md). L’ensemble a été déplacé depuis `Vibe-Coding/docs/` ([#27237](https://github.com/jsboige/CoursIA/issues/27237)).
+- **Aspire** et **Orleans** réunissent plusieurs projets. Les tableaux des [projets Aspire](Aspire/README.md) et des [laboratoires Orleans](Orleans/README.md) permettent de retrouver les dépendances de chaque carnet.
 
 ## Ressources — Tous niveaux
 
