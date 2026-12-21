@@ -125,7 +125,7 @@ flowchart LR
 
 La qualité d'un assistant RAG dépend de chaque maillon : extraction fidèle,
 découpage pertinent, bon modèle d'embedding, et récupération qui ramène les *bons*
-passages. C'est l'objet de l'[exercice 2](README.md#exercice-2--créer-un-assistant-rag)
+passages. Testez la récupération avec les [fiches de la sortie en mer](README.md#une-question-dont-vous-connaissez-la-source)
 du tour.
 
 ---
