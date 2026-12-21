@@ -1,0 +1,10 @@
+{
+  "_comment": "Fragment #31888 - re-mesure fraiche des 5 carnets SymbolicAI renommes par le renommage canonique. Le gele porte le move pur (cles anciennes -> nouvelles, valeurs d'origine) ; ce fragment porte les valeurs fraiches mesurees sur le contenu courant. L'union lit ceci (fragments gagnent). Les valeurs gelee d'origine etaient perimees : les carnets ont ete enrichis apres le gel #30822 sans re-mesure.",
+  "notebooks": {
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb": 1912.875,
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb": 1544.25,
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb": 2309.333,
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb": 2552.5,
+    "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb": 2811.667
+  }
+}
