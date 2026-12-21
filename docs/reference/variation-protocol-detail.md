@@ -138,6 +138,7 @@ Deux entrées étaient au contraire de **vraies lacunes** de l'énumération, et
 
 - **`tooling`** (5 usages) — script ou helper qui n'est **pas** une porte : ni `guard` (rien ne peut rougir), ni `refactor` (ne restructure pas de l'existant).
 - **`research-code`** — module/bibliothèque de recherche produisant un résultat falsifiable ; `notebook-python` est faux dès que le livrable n'est pas un notebook.
+- **`notebook-rust`** (décision mainteneur Q46, Doc du 21/12) — carnet à noyau Rust (evcxr), sur le modèle de `notebook-dotnet` et `notebook-lean`. Avant l'entrée, le composé se réduisait à sa queue `rust`, hors énumération : l'organe de variation comptait ces grains LIGHT (GENRE-UNKNOWN, fail-CLOSED) et le tag guard les étiquetait `variation-tag-genre-offlist` (mesure Q46, 25/11 : 14 PR `notebook-rust` sur 400 PR mergées).
 
 **Critère d'entrée dans la liste LIGHT de G-VAR-3** (celle qui porte le ban des deux-consécutifs, sauf exception mécanique #14357) : un genre y entre dès **≥ 2 grains LIGHT mergés**, jamais sur intuition — l'y ajouter à l'aveugle bloquerait du travail substantiel. Au 2026-07-30, `tooling` était à **5 MED sur 5** et `research-code` à **1 DEEP sur 1** : aucun ne qualifiait. Ils y entreront d'eux-mêmes si la mesure change.
 
@@ -183,6 +184,7 @@ Le GENRE est le **type de travail**, jamais la famille où vivent les fichiers. 
 | `content` | `docs` ou `notebook-python` selon le travail réel | genre **hors énumération** — six grains consécutifs de `po-2023:CoursIA` l'ont porté (#10745, #10742, #10733, #10727, #10712, #10711), rendant l'adjacence G-VAR-3 inatteignable : un genre hors liste ne collisionne avec rien |
 | `slidev` | `slides` | outil → type de travail — `slides` est CONTENU quand le grain écrit/enrichit le contenu du deck, sinon le grain garde son genre de type de travail (`guard`/`refactor`/`tooling`) |
 | `Lean` | `lean` | genres en minuscules |
+| `notebook-rust` | `notebook-rust` | **entrée de l'énumération** (décision mainteneur Q46, Doc du 21/12) : carnet à noyau Rust (evcxr). Avant l'entrée, le composé se réduisait à sa queue `rust`, hors énumération. `rust` nu reste hors table : il ne dit pas carnet ou outil |
 
 **Entrer dans la liste LIGHT de G-VAR-3 se mesure, jamais s'intuitionne** : un genre y entre dès **≥ 2 grains LIGHT mergés**. Au 2026-07-30, `tooling` était à 5 MED sur 5 et `research-code` à 1 DEEP sur 1 — aucun ne qualifiait.
 
