@@ -4,23 +4,35 @@ pagetitle: "IIT - Integrated Information Theory"
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ Probas](../Probas/README.md)
 
-## Hook — pourquoi cette série
+<a id="hook--pourquoi-cette-série"></a>
 
-La conscience est-elle mesurable ? La Théorie de l'Information Intégrée (IIT), proposée par Giulio Tononi, répond oui : un système est conscient dans la mesure où il intègre de l'information de manière non réductible. Plus formellement, la quantité de conscience d'un système correspond à la valeur **Phi** (big Phi), qui mesure le degré d'intégration causale irréductible. Cette série vous apprend à calculer cette mesure avec **PyPhi**, la bibliothèque de référence du laboratoire Tononi, et à explorer la géométrie informationnelle des systèmes complexes.
+# Théorie de l’information intégrée — calculer Φ et examiner ses hypothèses
+
+La théorie de l’information intégrée (IIT) de Giulio Tononi propose de relier la conscience d’un système à la part irréductible de son organisation causale. Dans la formulation étudiée ici, la grandeur Φ (*big phi*) mesure cette intégration. Avec **PyPhi**, la bibliothèque de référence du laboratoire Tononi, vous apprendrez à la calculer sur des réseaux binaires, à explorer la géométrie de leurs structures de cause à effet et à tester l’influence de la frontière et de l’échelle choisies. L’interprétation de Φ comme quantité de conscience est une hypothèse de la théorie.
 
 Le premier notebook couvre le spectre fondamental : construction de graphes causaux binaires, calcul des Transition Probability Matrices (TPM), définition des sous-systèmes, extraction des Cause-Effect Structures (CES), et exploration des macro-sous-systèmes. Le second approfondit les aspects avancés : partitionnement MIP, répertoires cause-effet, MICE, comparaison big Phi vs small phi, réseaux élargis à 4+ nœuds, coarse-graining et aperçu IIT 4.0. Le troisième est consacré au **coarse-graining et à la question de l'échelle du $\Phi$** : il opérationnalise le module `pyphi.macro` (information efficace de Hoel, énumération des regroupements, comparaison micro/macro) et examine honnêtement la prédiction de *causal emergence*.
 
 ## À qui s'adresse cette série
 
-Étudiants en sciences cognitives, neuroscience computationnelle, et philosophie de l'esprit. Les notebooks (~60-90 min chacun) nécessitent Python 3.9 avec `pyphi` (installé via conda env dédié). Une familiarité avec les graphes et la logique booléenne suffit. Il constitue un complément théorique aux séries [Probas](../Probas/README.md) (modèles probabilistes) et [GameTheory](../GameTheory/README.md) (systèmes multi-agents), avec lesquelles il partage les concepts de causalité et d'interaction.
+Étudiants en sciences cognitives, neuroscience computationnelle, et philosophie de l'esprit. Les carnets PyPhi demandent environ 60 à 90 minutes chacun et utilisent Python 3.9 dans un environnement conda dédié. Les versions C# et les preuves Lean ont leurs propres prérequis. Une familiarité avec les graphes et la logique booléenne suffit. Ce cours constitue un complément théorique aux séries [Probas](../Probas/README.md) (modèles probabilistes) et [GameTheory](../GameTheory/README.md) (systèmes multi-agents), avec lesquelles il partage les concepts de causalité et d'interaction.
 
 ## Comment lire ce README — découverte
 
 Trois vitesses, selon d'où vous arrivez :
 
-- **En découverte** (la conscience comme quantité calculable, sans prérequis au-delà de Python) : commencez par [IIT-01](IIT-01-IntroToPyPhi-Python.ipynb) — le réseau XOR à 3 nœuds, le premier Φ et la Cause-Effect Structure, construits à la main — ou par son [jumeau C#](IIT-01-IntroToPyPhi-CSharp.ipynb) (le même parcours, moteur PyPhi porté en C# pur, sans NuGet) — puis, si le formalisme vous a pris, [IIT-02](IIT-02-AdvancedTopics-Python.ipynb) démonte la machine (bipartitions MIP, MICE, big Φ).
+- **En découverte** (le calcul de l’intégration sur un petit réseau, sans prérequis au-delà de Python) : commencez par [IIT-01](IIT-01-IntroToPyPhi-Python.ipynb) — le réseau XOR à 3 nœuds, le premier Φ et la Cause-Effect Structure, construits à la main — ou par son [jumeau C#](IIT-01-IntroToPyPhi-CSharp.ipynb) (le même parcours, moteur PyPhi porté en C# pur, sans NuGet) — puis, si le formalisme vous a pris, [IIT-02](IIT-02-AdvancedTopics-Python.ipynb) démonte la machine (bipartitions MIP, MICE, big Φ).
 - **En licence / master** (un cours à suivre) : le parcours linéaire du notebook 1 au notebook 9 — les fondements PyPhi (1 à 3), la frontière et les théories rivales (4 à 6), puis l'escalier Lean (7 à 9) qui réénonce la controverse en théorèmes. La table [Objectifs → Parcours](#parcours-recommandés) décline ce fil par envie.
 - **En recherche** (une question précise) : entrez par la porte qui la porte — la frontière du système ([IIT-04](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb)), la comparaison exécutable des théories ([IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) · [jumeau C#](IIT-05-Lentilles-et-Dissociations-CSharp.ipynb)), l'objection Aaronson ([IIT-06](IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb)) ou sa moitié formelle ([IIT-09](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb)) — la table [Notebooks](#notebooks) relie chacun à sa position.
+
+### Quel système mesure-t-on quand on calcule Φ ?
+
+Dans [IIT-01](IIT-01-IntroToPyPhi-Python.ipynb), une matrice indique comment le réseau passe d’un état au suivant. Pour calculer Φ, il faut encore choisir un état et les nœuds dont on étudie ensemble les relations de cause à effet. Le [problème de frontière](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) montre ce que ce choix engage sur un réseau de quatre éléments.
+
+Le réseau entier ABCD a un Φ nul dans l’état étudié. Les paires AC et BD atteignent chacune **Φ = 1**. PyPhi renvoie BD comme complexe majeur. Les deux paires sont à égalité et l’ordre d’énumération les départage. Si l’on conservait uniquement le nom fourni par le logiciel, on perdrait cette symétrie du résultat.
+
+- **Changer d’échelle** dans [IIT-03](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) revient à regrouper des éléments pour décrire le système. Notez les états que le regroupement rend indiscernables.
+- **Changer de mesure** dans [IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) demande de préciser les systèmes auxquels chaque mesure s’applique. Dans l’exemple de frontière, l’information effective induite privilégie ABCD sur son domaine de frontières autonomes. AC et BD ne font pas partie de ce domaine.
+- **Changer d’instant** conduit aux [trajectoires causales d’ICT](ICT-Series/README.md). On peut garder le réseau et sa frontière fixes, faire évoluer son état, puis examiner l’effet d’une perturbation. Les expériences de tri abordent ensuite le cas où il faut estimer les transitions elles-mêmes.
 
 ## Objectifs d'apprentissage
 
@@ -33,6 +45,14 @@ Trois vitesses, selon d'où vous arrivez :
 5. **Différencier big Phi et small phi** et comprendre leur rôles respectifs dans la théorie
 6. **Évaluer les limites computationnelles** de l'IIT et les stratégies de coarse-graining
 7. **Discuter les implications philosophiques** de l'IIT pour la conscience artificielle
+
+### Une expérience commune aux différents parcours
+
+Partez du réseau XOR de [la première séance](IIT-01-IntroToPyPhi-Python.ipynb). Choisissez une configuration de ses trois nœuds. Pour retrouver le prochain état, il suffit d’appliquer la règle de chacun. Pour décrire ce que la configuration actuelle impose au passé, il faut examiner toutes les configurations qui auraient pu la produire. Certaines sorties peuvent n’avoir aucun antécédent. La table complète des transitions permet de le voir avant tout appel à PyPhi.
+
+Recommencez en ne gardant qu’une partie des nœuds comme mécanisme observé. Sur quelles parties du passé et du futur leur état apporte-t-il de l’information ? Séparez maintenant le mécanisme en morceaux et cherchez quelles contraintes se perdent. [La deuxième séance](IIT-02-AdvancedTopics-Python.ipynb) fournit le vocabulaire pour comparer les répertoires ainsi obtenus. Le petit φ intervient à l’échelle du mécanisme. Pour passer au grand Φ, le calcul porte sur la structure des relations de cause à effet du système.
+
+Gardez le réseau, sa table et son état avec chaque résultat. Ils serviront pour choisir entre les expériences suivantes. On peut changer le regroupement des états, déplacer la frontière du système ou remplacer la grandeur calculée. Un changement de valeur prend un sens différent dans chacun de ces cas.
 
 ## Notebooks
 
@@ -123,6 +143,16 @@ Le cinquième notebook quitte la mesure de $\Phi$ pour la **comparaison des thé
 
 Le sixième notebook exécute l'échange Aaronson/Tononi de mai 2014 des deux côtés de la frontière entre formalisations. En jambe $\Phi_{DM}$ (l'implémentation NumPy de la définition visée par l'objection, sur corps finis $\mathbb{F}_p$) : la matrice de Vandermonde rend $\Phi$ **indéfini** (égalité normalisée maximale sur toutes les bipartitions), le « hack » W obtient son minimum unique et un $\Phi = (n/2)\log_2 p$ — la moitié du contenu informationnel total —, l'identité mesure 0, la croissance est linéaire. En jambe PyPhi ($\Phi$ d'IIT 3.0) : la grille de Tononi à portes majorité mesure positivement à l'état tout éteint (le scénario assumé existe), la tendance ligne < anneau < grille soutient l'argument du mur et de la corde à petite échelle, et la grille **XOR** porte le $\Phi$ maximal de la table pendant que le réseau « riche » hétérogène mesure zéro — la dissociation intégration/richesse comportementale, mesurée dans IIT 3.0 lui-même. Les deux positions sont citées avec leurs grades (l'essai firsthand de Tononi, archivé au gisement, y corrige même le souvenir de Porto Rico rapporté par Aaronson) ; les 4 exercices font varier corps, permutations, fermeture de boucle et bruit.
 
+**Phases 7 à 9 — Construire et prouver un exemple**
+
+Le [parcours Lean](iit_lean/README.md) isole une question que l’on peut traiter sans calculer de distance entre distributions. Après avoir coupé les variables en deux groupes non vides, prenez deux sorties possibles. Peut-on recombiner la première moitié de l’une avec la seconde moitié de l’autre et obtenir encore une sortie possible ?
+
+Dans l’exemple de diffusion de la parité, les nœuds reçoivent tous le même bit. On peut obtenir une sortie entièrement vraie ou entièrement fausse. Leur recombinaison contient les deux valeurs et ne peut donc pas avoir été produite par cette règle. L’image du système ne se factorise pas suivant cette coupe. Pourtant, la dynamique atteint très vite un point fixe. Les [coupes](IIT-07-Integration-Par-Coupes-Lean.ipynb), [la parité](IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb) et [la synthèse](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) construisent ainsi un exemple où l’intégration au sens relationnel coexiste avec une évolution très simple.
+
+**Phase 10 — Revenir à la mesure**
+
+Dans le [modèle bouclé](IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb), un même calcul peut être décrit par des nœuds réutilisés au fil du temps ou en donnant à chaque étape sa propre couche. Le réseau booléen étudié a un Φ positif dans la première description et nul dans la seconde. Avant d’étendre cette conclusion, demandez si les deux objets ont la même organisation causale et ce qui, dans une expérience réelle, permettrait de choisir entre eux.
+
 ## Approfondissements — au-delà du parcours principal
 
 ### Autour de 08
@@ -185,8 +215,8 @@ python -m ipykernel install --user --name pyphi --display-name "Python 3 (PyPhi/
 | **Phi (Big Phi)** | Niveau d'intégration du système | Force d'un nœud de corde |
 | **Small phi** | Intégration d'un mécanisme individuel | Tension d'un fil du nœud |
 | **MIP** | Point faible du système (Minimum Information Partition) | Maillon le plus faible |
-| **CES** | Géométrie informationnelle (Cause-Effect Structure) | Forme d'une pensée |
-| **MICE** | Mécanisme maximalement irréductible | Brique élémentaire de conscience |
+| **CES** | Géométrie informationnelle (Cause-Effect Structure) | Organisation des relations de cause à effet |
+| **MICE** | Cause ou effet maximalement irréductible pour un mécanisme | Partie du passé ou du futur sur laquelle le mécanisme impose ses contraintes les plus irréductibles |
 | **Purview** | Ensemble de nœuds sur lesquels un mécanisme spécifie de l'information | Champ d'influence |
 
 *Comment ces concepts s'enchaînent pour produire Φ — la chaîne de calcul de l'IIT 3.0
@@ -202,7 +232,7 @@ flowchart TD
     CONCEPT["Concept<br/><i>si small φ &gt; 0</i>"]
     CES["CES — Cause-Effect Structure<br/>ensemble des concepts de S"]
     BIGMIP["MIP du sous-système S<br/>partition minimisant l'intégration"]
-    PHI["Big Phi Φ<br/>quantité de conscience du système"]
+    PHI["Big Phi Φ<br/>intégration du système"]
 
     NET --> SUB
     SUB --> MEC
@@ -368,6 +398,12 @@ Le modèle bouclé en miniature (issue #29816) : un seul bloc jouet de 4 nœuds 
 | Limites | `sia` = proxy IIT 3.x ; Φ=0 du DAG structurel ; Φ>0 du substrat lié aux portes non-linéaires ; jouet ≠ LLM (pas d'extrapolation des nombres) |
 | Exercices | stabilité du Φ du substrat sur l'état ; détecter un cycle orienté dans `cm` (la *cause* du Φ=0) ; le témoin négatif A→B→C (Φ=0) |
 
+### Confronter les définitions sur un cas commun
+
+Pour un exposé sur la controverse d’[IIT-06](IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb), donnez à chaque groupe la définition exacte qu’il utilise et demandez-lui de décrire un système pour lequel le résultat semble surprenant. Quelle structure le programme reçoit-il ? Que coupe-t-il ? Quelles grandeurs compare-t-il après la coupure ? Faites échanger les descriptions avant les scores. Un contre-exemple à une définition peut perdre sa portée quand on modifie l’objet ou l’opération de séparation.
+
+Le [comparatif des théories](IIT-05-Lentilles-et-Dissociations-Python.ipynb) offre l’expérience réciproque. On maintient le substrat et l’on cherche les cas où deux indicateurs se séparent. Une telle dissociation précise quelle expérience pourrait les départager. Pour juger la théorie qui a inspiré un indicateur, il faudrait encore montrer que l’implémentation a retenu la propriété décisive.
+
 ## Théorie IIT
 
 La Théorie de l'Information Intégrée (IIT) propose une approche mathématique de la conscience :
@@ -376,7 +412,7 @@ La Théorie de l'Information Intégrée (IIT) propose une approche mathématique
 2. **Intégration** : L'information doit être intégrée (non décomposable)
 3. **Exclusion** : Un seul niveau de Phi domine à tout moment
 
-**Phi** mesure le degré d'intégration informationnelle d'un système. Un Phi > 0 indique une intégration irréductible, suggérant une forme de conscience.
+Un **Φ positif** indique une intégration irréductible selon le formalisme et le découpage choisis. L’IIT propose d’y voir une propriété de l’expérience consciente. Cette interprétation reste débattue.
 
 *Les deux niveaux d'analyse de l'IIT — small phi (un mécanisme) remonte vers big Phi
 (le système), et l'axiome d'exclusion ne retient qu'un seul maximum à la fois :*
@@ -390,7 +426,7 @@ flowchart TD
     CES2["CES = concepts de small φ > 0"]
     MIPSYS["MIP du système<br/>partition la moins intégrée"]
     EXCL["Axiome d'exclusion<br/>un seul maximum domine"]
-    ONE["Un seul Φ retenu<br/>= la conscience du système"]
+    ONE["Un seul Φ retenu<br/>selon le postulat d’exclusion"]
 
     SYS --> MIPSYS
     MECA1 --> CES2
@@ -405,9 +441,9 @@ flowchart TD
 
 L'IIT n'est pas qu'une spéculation philosophique : elle a engendré des outils utilisés en clinique et alimente l'un des débats les plus vifs des neurosciences.
 
-- **Mesure clinique de la conscience.** Le *Perturbational Complexity Index* (PCI), inspiré des principes de l'IIT, est utilisé pour évaluer la conscience chez des patients non communicants (coma, état végétatif, anesthésie). Le protocole "zap-and-zip" (stimulation TMS + EEG, compression de la réponse) distingue empiriquement les états conscients des états inconscients — une retombée concrète et reproductible d'une théorie de la conscience.
+- **Évaluation clinique.** Le *Perturbational Complexity Index* (PCI) combine une stimulation magnétique transcrânienne et l’analyse de la réponse EEG par compression (« zap-and-zip »). Cet indice contribue à l’évaluation de patients non communicants. Son inspiration théorique ne démontre ni l’identité du PCI et de Φ ni la validité générale de l’IIT.
 - **Une théorie concurrente.** L'IIT s'oppose frontalement aux théories de type *Global Workspace* (Dehaene, Baars), qui font de la conscience une diffusion globale de l'information plutôt qu'une intégration causale locale. Des programmes de tests adversariaux (collaboration Templeton) confrontent leurs prédictions sur des données réelles. La série [ICT](ICT-Series/README.md) (strate 5) opérationnalise ce débat dans le dépôt : un pont **IIT ↔ GWT falsifiable** testé sur traces d'activations réelles de LLM (module `ict/workspace.py`, mesures d'espace de travail global sur trajectoires SAE) — [ICT-24](ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (Gates 22-23, #5875) conclut à une **dissociation** : les pics d'intégration créditée et les événements d'ignition workspace ne co-localisent pas sur S4, les deux théories capturant des choses différentes (négatif honnête tout aussi informatif qu'une co-localisation).
-- **Enjeu pour l'IA.** L'IIT prédit qu'un réseau purement *feed-forward* (comme l'inférence d'un LLM classique) a un Phi nul : il calcule sans "être" conscient, faute de boucles causales intégrées. Cette thèse est centrale dans les discussions sur la conscience artificielle.
+- **Enjeu pour l’IA.** Sur le [réseau booléen d’IIT-10](IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb), le substrat récurrent a un Φ positif et son dépliage en couches successives donne zéro. Pour un modèle de langage, il reste à définir les unités et les dépendances causales à retenir, puis à justifier que la mesure choisie s’y applique.
 - **Controverse.** Le calcul exact de Phi est computationnellement intractable au-delà de petits réseaux (d'où le coarse-graining du notebook), et la théorie a fait l'objet d'une critique publique retentissante (lettre ouverte de 2023 la qualifiant de "pseudoscience") — un cas d'école pour discuter des critères de scientificité d'une théorie de l'esprit.
 
 Ces tensions font de l'IIT un excellent terrain pour exercer l'esprit critique : on y manipule un formalisme précis (calculable avec PyPhi) tout en gardant à l'esprit les limites de son interprétation.
@@ -420,7 +456,7 @@ PyPhi 1.2.0 utilise `collections.Iterable`, qui a été supprimé dans Python 3.
 
 ### L'IIT est-elle acceptée par la communauté scientifique ?
 
-L'IIT est une théorie **controversée**. Elle a des retombées cliniques réelles (PCI pour mesurer la conscience chez les patients comateux) mais reste débattue : certains chercheurs la considèrent comme le meilleur cadre théorique existant, d'autres la critiquent comme pseudoscience. Les notebooks présentent le formalisme et ses outils sans prendre position — c'est un excellent terrain pour exercer l'esprit critique.
+L’IIT est **controversée**. Ses partisans soulignent la précision de ses prédictions. Ses critiques contestent notamment le passage du calcul à une affirmation sur l’expérience subjective. Les observations cliniques qui motivent le PCI ne suffisent pas à départager ces positions. Les carnets donnent accès au formalisme et aux contre-exemples pour examiner les arguments.
 
 ### Quelle est la différence entre big Phi et small phi ?
 
@@ -428,7 +464,7 @@ L'IIT est une théorie **controversée**. Elle a des retombées cliniques réell
 
 ### Un réseau feed-forward peut-il être conscient selon l'IIT ?
 
-Non. L'IIT prédit qu'un réseau purement feed-forward (A -> B -> C, sans boucle de rétroaction) a un Phi de zéro. L'information transite mais n'est pas "intégrée" — il n'y a pas de causalité bidirectionnelle. C'est un résultat fondamental pour le débat sur la conscience des LLMs, dont l'inférence est essentiellement feed-forward.
+Sur une chaîne A → B → C sans rétroaction, une coupure dans le sens du retour peut laisser intactes toutes les dépendances. L’IIT en tire une prédiction sur l’intégration du système. Le passage de cette prédiction à une affirmation sur la conscience dépend de l’interprétation de la théorie. Le petit réseau étudié ici ne mesure aucun modèle de langage réel.
 
 ### Le calcul de Phi est-il tractable en pratique ?
 
@@ -442,13 +478,13 @@ Oui, mais avec caveats. PyPhi est la référence pour IIT 3.0, mais IIT 4.0 (202
 
 ### Ce que vous avez appris
 
-Cette série vous a fait traverser la proposition la plus quantitative de la neuroscience théorique contemporaine : **traiter la conscience comme une propriété mesurable** d'un système, plutôt que comme un épiphénomène mystérieux. L'arc pédagogique :
+Vous avez étudié une hypothèse quantitative sur la conscience et appris à reproduire le calcul auquel elle fait appel.
 
-- **Le geste fondateur** — poser qu'un système est conscient dans la mesure exacte où il intègre de l'information de manière **irréductible** : ni plus ni moins que ce que ses parties prises isolément ne peuvent expliquer. Cette irréductibilité, c'est **Phi**.
+- **L’hypothèse** relie l’expérience à ce qui demeure irréductible dans les relations de cause à effet d’un système.
 - **L'instrument** — PyPhi, la bibliothèque de référence du laboratoire Tononi, qui opérationnalise la théorie : graphes causaux binaires, Transition Probability Matrices, sous-systèmes, extraction des Cause-Effect Structures, et tout le calcul combinatoire que l'intégration exige.
-- **La finesse** — distinguer **big Phi** (la conscience du système entier) et **small phi** (l'irréductibilité d'un concept local), comprendre le partitionnement MIP qui localise le « maillon faible » d'un système, et saisir pourquoi le coarse-graining devient indispensable dès que le réseau grandit.
+- **La finesse** — distinguer **big Phi** (l’intégration du système entier) et **small phi** (l'irréductibilité d'un concept local), comprendre le partitionnement MIP qui localise le « maillon faible » d'un système, et saisir pourquoi le coarse-graining devient indispensable dès que le réseau grandit.
 
-La thèse est vertigineuse et honnêtement présentée : si IIT a raison, la conscience n'est pas un mystère à élucider mais une **quantité à calculer** — et un système artificiel suffisamment intégré pourrait, en principe, l'incarner.
+Deux lecteurs peuvent être d’accord sur la valeur calculée et en tirer des conclusions différentes quant à la conscience artificielle. Pour situer leur désaccord, distinguez le choix du système, la définition de l’intégration et l’interprétation du résultat.
 
 ### Prochaines étapes
 
@@ -459,7 +495,7 @@ La thèse est vertigineuse et honnêtement présentée : si IIT a raison, la con
 
 ### Le fil rouge
 
-IIT propose un changement de regard radical : ne plus demander « qu'est-ce que la conscience ? » mais **« combien de conscience ce système intègre-t-il ? »**. La série vous a donné l'outil (PyPhi) et le formalisme (Phi, CES, MIP) pour transformer une question philosophique en un calcul — en gardant à l'esprit qu'aucune mesure, aussi élégante soit-elle, ne clôt à elle seule le débat sur ce que c'est que d'être un système qui ressent quelque chose.
+Dans PyPhi, on part de la loi de transition, on construit la structure de cause à effet (CES) et on repère la partition qui la modifie le moins (MIP). Le calcul de Φ donne alors une réponse sur le réseau choisi. L’étude des trajectoires dans ICT permet de suivre ce qui change lorsque ce réseau évolue ou que l’on modifie sa description.
 
 ---
 
@@ -513,6 +549,8 @@ IIT/
 
 - Tononi, G. (2008) - *Consciousness as Integrated Information*
 - Oizumi, M., Albantakis, L., Tononi, G. (2014) - *From the Phenomenology to the Mechanisms of Consciousness*
+
+Après ces expériences, on peut fixer le réseau et suivre une question nouvelle. Combien de temps passe-t-il dans les états que le calcul a distingués ? Un état fortement intégré peut être inaccessible depuis le départ choisi ou n’être traversé qu’une fois. Pour décrire ce que fait le système au cours du temps, il faut associer le paysage des valeurs aux trajectoires qui le parcourent. C’est le point de départ d’[ICT](ICT-Series/README.md).
 
 ### Extension : la série ICT (Integrated Causal Trajectories)
 
