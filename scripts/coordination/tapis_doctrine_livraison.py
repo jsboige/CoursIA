@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -78,6 +79,36 @@ def _reste(marqueur: str) -> str | None:
     return requalify_merged_exclusions.preuve_reste(marqueur)
 
 
+#: La reference de PR, sous la forme canonique `PR #N`.
+_PR_REF_RE = re.compile(r"(?im)\bPR\s*#(\d+)\b")
+
+
+def _pr_designee(ev, ligne: str) -> int | None:
+    """La PR designee par la livraison : la ligne du marqueur, puis le corps.
+
+    La forme canonique est `[DELIVERED] lane X -- PR #N` : la reference est
+    sur la LIGNE DU MARQUEUR, et c'est la que les lecteurs du depot la
+    cherchent (`scripts/check_lane_claim.py::_collect_delivered_pr_refs` ne lit
+    que les lignes portant le marqueur).
+
+    Un fil ecrit sous l'autre forme -- la reference citee **en prose**, dans
+    le corps qui suit le marqueur -- n'est pas invisible pour autant : le
+    corps porte alors UN SEUL numero de PR, et la livraison est verifiable.
+    Mesure : #33193, servie par le tapis le 21/12 12:16Z alors que sa
+    livraison etait fusionnee (PR #33194, 01:45:35Z) -- le ref etait en
+    prose, la doctrine ne voyait donc aucune livraison.
+
+    Fail-CLOSED : deux numeros distincts dans le corps sont AMBIGUS -- la
+    livraison n'est pas verifiable (on ne devine pas laquelle des deux est
+    la bonne).
+    """
+    pr = pr_designee(ligne)
+    if pr:
+        return pr
+    refs = {int(m) for m in _PR_REF_RE.findall(getattr(ev, "corps", "") or "")}
+    return next(iter(refs)) if len(refs) == 1 else None
+
+
 def _livraisons(comments: list[dict]) -> list[tuple[int, object, list[str]]]:
     """Les livraisons du fil, UNE PAR PR : (numero, evenement, perimetre).
 
@@ -91,7 +122,7 @@ def _livraisons(comments: list[dict]) -> list[tuple[int, object, list[str]]]:
         if e.marque != "DELIVERED" or e.quand <= borne:
             continue
         ligne = f"[{e.marque}] {e.reste}"
-        pr, per = pr_designee(ligne), perimetre(ligne)
+        pr, per = _pr_designee(e, ligne), perimetre(ligne)
         if not pr or not per:
             continue
         if pr in uniques:

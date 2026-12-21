@@ -161,6 +161,39 @@ T32103 = [
        "[INFO] candidate-delivered lane myia-ai-01:CoursIA-2 -- #32103"),
 ]
 
+#: #33193 -- la livraison cite sa PR **en prose** : la reference n'est pas sur
+#: la ligne du marqueur (`[DELIVERED] lane X -- paths: ...` puis, dans le corps
+#: qui suit, `**PR #33194**`). Les lecteurs du depot lisent la LIGNE DU
+#: MARQUEUR : la livraison paraissait donc inexistante, et l'issue servie
+#: encore le 21/12 12:16Z alors que sa livraison etait fusionnee depuis le
+#: 21/12 01:45:35Z (PR #33194).
+RV_DECISION = "scripts/ci/runner_variance_decision.py"
+RV_CHECK = "scripts/ci/check_runner_variance.py"
+RV_EQUIV = "scripts/tests/test_runner_variance_equivalence.py"
+RV_MEME_JOB = "scripts/tests/test_runner_variance_meme_job.py"
+RV_CHEMINS = f"{RV_DECISION}, {RV_CHECK}, {RV_EQUIV}, {RV_MEME_JOB}"
+
+T33193 = [
+    _c("2026-12-20T14:25:29Z",
+       f"[CLAIMED] lane myia-ai-01:CoursIA-2 -- paths: {RV_DECISION}, "
+       f"{RV_EQUIV}, {RV_MEME_JOB} (tranche unique : le calcul de la garde)"),
+    _c("2026-12-20T14:29:17Z",
+       f"[CLAIMED-AMEND] lane myia-ai-01:CoursIA-2 -- paths: {RV_CHEMINS} "
+       f"(tranche unique : le calcul de la garde)"),
+    _c("2026-12-20T14:37:34Z",
+       f"[DELIVERED] lane myia-ai-01:CoursIA-2 -- paths: {RV_CHEMINS}\n\n"
+       "**PR #33194** — `fix(ci,#33193): la garde de variance compte les "
+       "instances lentes par cle de job, comme l'arbitrage l'ecrit`. Tete "
+       "`71bbe2a2fdeae4`.\n\n**Preuve :** temoin neuf "
+       "`scripts/tests/test_runner_variance_meme_job.py` — 6 echecs sur "
+       "`origin/main`, 71 tests verts apres."),
+    _c("2026-12-20T14:51:24Z",
+       f"[RELEASED] lane myia-ai-01:CoursIA-2 -- paths: {RV_CHEMINS}\n\n"
+       "**Correction de tete :** la branche a ete rebassee sur `origin/main` — "
+       "tete `5c8fab2b96a933` au lieu de `71bbe2a2fdeae4` cite dans le message "
+       "de livraison."),
+]
+
 #: Les preuves mesurees sur GitHub (fichiers de la PR, etat, fusion).
 PREUVES = {
     33082: ([TEST_QUOTIENT], "MERGED", True),
@@ -177,6 +210,7 @@ PREUVES = {
              "scripts/coordination/tapis_livree.py",
              "scripts/tests/test_tapis_diff.py"], "OPEN", False),
     32471: ([ANALYSE15, ANALYSE16, ANALYSE_README], "MERGED", True),
+    33194: ([RV_DECISION, RV_CHECK, RV_EQUIV, RV_MEME_JOB], "MERGED", True),
 }
 
 TEMOINS = {
@@ -185,6 +219,7 @@ TEMOINS = {
     "#32153": T32153,
     "#32138": T32138,
     "#32103": T32103,
+    "#33193": T33193,
 }
 
 
@@ -316,6 +351,31 @@ def test_un_claim_plus_large_que_la_livraison_de_la_meme_lane_ne_prove_pas():
                             f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}, "
                             f"{FREE_COORD}")])
     assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is None
+
+
+# --- 2 bis : la reference de PR, lue la ou elle est --------------------------
+
+
+def test_une_reference_ambiguë_ne_prouve_pas():
+    """Deux numeros de PR dans le corps : la livraison n'est pas lisible.
+
+    Fail-CLOSED : on ne devine pas laquelle des deux est la bonne.
+    """
+    fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}\n\n"
+                  "**PR #33082** — et, pour le contexte, la PR #33117.")
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True),
+                          33117: ([TEST_QUOTIENT], "MERGED", True)}) is None
+
+
+def test_la_ligne_du_marqueur_prime():
+    """La forme canonique (`PR #N` sur la ligne du marqueur) reste la reference.
+
+    Le corps peut citer une autre PR -- c'est la ligne du marqueur qui fait
+    foi.
+    """
+    fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: "
+                  f"{TEST_QUOTIENT}\n\nSuite de la PR #33117.")
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is not None
 
 
 # --- 3 : la doctrine ne parle que d'un ecart LIVREE ---------------------------
