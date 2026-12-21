@@ -104,6 +104,30 @@ export COURSIA_RUNNER_DEVICE_READ_BPS=83886080
 # GitHub installe par apt vit sous /usr/bin.
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
+# --- POWERSHELL 5.1 POUR LA PORTE ET LA VEILLE (#33203) -- DEBUT ---
+# La porte de lien (plus bas) et la veille qu'elle lance appellent la sonde
+# Windows par `command -v powershell.exe`. Un PATH qui exclut son dossier les
+# rend UNKNOWN reason=powershell-5.1-missing : refus ferme (aucune fuite), mais
+# aucun runner ne redemarre, meme sur lien libre. Mesure po-2027 du
+# 2026-12-21 (#33203) : une tentative refusee toutes les 5 minutes, de 01:06Z
+# a 03:46Z au moins, pendant que le contrat rendait UNBILLED. Le PATH reste
+# EXPLICITE et restreint : on y ajoute le seul dossier requis, a son emplacement standard ;
+# jamais le PATH herite. Le lecteur corrige par #33224 le cherche aussi de
+# lui-meme, mais il n'est lu qu'apres une mise a jour du checkout -- ce bloc,
+# lui, vit dans le wrapper installe.
+COURSIA_POWERSHELL_DIR=""
+for candidat in /mnt/[a-zA-Z]/[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/[Ss]ystem32/WindowsPowerShell/v1.0/powershell.exe; do
+  if [ -f "$candidat" ]; then
+    COURSIA_POWERSHELL_DIR="$(dirname "$candidat")"
+    break
+  fi
+done
+if [ -n "$COURSIA_POWERSHELL_DIR" ]; then
+  PATH="$PATH:$COURSIA_POWERSHELL_DIR"
+  export PATH
+fi
+# --- POWERSHELL 5.1 POUR LA PORTE ET LA VEILLE (#33203) -- FIN ---
+
 # #15095 : echec immediat si le demon du socket epingle ne repond pas --
 # AVANT tout demarrage de slot et tout fetch de registration token (gh).
 # Sans cette garde, un daemon arrete + Restart=always = le superviseur
