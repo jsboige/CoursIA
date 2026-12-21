@@ -14,14 +14,24 @@ Il formalise la **charpente de correction** de la méthode hongroise (Kuhn 1955,
 
 Chaque module a son sibling `_en` (docstrings anglaises, namespace `Assignment_en`) — convention i18n EPIC #4980.
 
+## Comment lire ce README — qui peut vérifier le coût annoncé ?
+
+Deux équipes doivent affecter les mêmes personnes aux mêmes tâches. L’une fournit la permutation qu’elle a trouvée, l’autre un nombre par personne et un nombre par tâche. Pour chaque couple possible, additionnez les deux nombres et vérifiez que la somme ne dépasse pas le coût de ce couple.
+
+Toute affectation complète utilise chaque personne et chaque tâche une fois. En additionnant les inégalités choisies, vous obtenez donc toujours la même borne inférieure. Si toutes les affectations élémentaires retenues par la première équipe réalisent l’égalité, personne ne peut produire une permutation moins chère. Recherchez les deux témoins dans [le calcul de Munkres](../Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb).
+
 ## Théorèmes
 
 - `weak_duality` — toute affectation est au-dessus de la valeur duale (reindexation le long de la permutation + monotonie terme à terme).
 - `dualValue_eq_of_edges` — toutes les arêtes du matching d'égalité ⇒ valeurs primale et duale coïncident.
-- `optimality_of_zero_gap` — dual réalisable + gap nul ⇒ optimal. C'est le triple test du notebook GT-27 (section 3) devenu preuve noyau.
+- `optimality_of_zero_gap` — dual réalisable + gap nul ⇒ optimal. C'est le triple test du notebook Coalitions-04 (ancien GT-27) (section 3) devenu preuve noyau.
 - `kuhn_munkres_correct` — assemblage : dual réalisable + arêtes toutes d'égalité ⇒ optimal (invariant de sortie de l'algorithme).
 - `card_eq_permanent` — le permanent (Mathlib) de la matrice d'adjacence 0/1 égale le cardinal des couplages parfaits du graphe biparti. Point d'entrée local des familles openai/math 113 (comptage #P) et 126 (clôture SDP), Pli 6 de #19898.
 - `dualFeasible_tighten` — le resserrement `u += δ` / `v -= δ` (δ = min marge sur les arêtes sortantes) préserve la réalisabilité duale. C'est l'étape qui, répétée, fait croître le graphe d'égalité jusqu'à l'augmentation.
+
+## Approfondissements — lire la preuve à l’envers
+
+Partez de `kuhn_munkres_correct` dans [le carnet Lean](../Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb). Retrouvez l’égalité des valeurs, puis la dualité faible. La permutation intervient pour faire apparaître chaque terme une seule fois. Remplacez-la par une fonction qui affecte deux personnes à la même tâche. Où le raisonnement s’arrête-t-il ? Cet exercice explique le rôle exact de l’hypothèse de bijection et la différence entre la vérification d’une sortie et celle du programme qui la calcule.
 
 ## Hors scope (délibéré)
 
