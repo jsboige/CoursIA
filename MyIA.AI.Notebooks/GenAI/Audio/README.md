@@ -23,6 +23,14 @@ Spécificité technique : l'audio est un signal continu — échantillonnage, sp
 
 Là où les séries Texte et Image traitent des signaux discrets (tokens, pixels), l'audio impose une contrainte de flux et de temps : il faut produire des dizaines de milliers d'échantillons par seconde, synchronisables avec une piste vidéo. C'est cette contrainte temporelle qui justifie l'accent sur l'orchestration et les pipelines dans les niveaux 3 et 4, ainsi que le pont naturel avec la série Video (synchronisation audio-vidéo, [04-4](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb)).
 
+## Comment lire ce README — enregistrer, transcrire et mettre en scène une voix
+
+Pour commencer, prenez deux phrases que vous connaissez, dont une avec un nom propre ou un nombre. Synthétisez la parole et faites-la [retranscrire par Whisper](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb). Vous disposez alors de trois objets à comparer. Si le texte d’arrivée diffère, écoutez le mot dans le fichier intermédiaire. A-t-il été mal prononcé, mal découpé ou mal reconnu ? Un sous-titre lisible peut encore arriver trop tôt. Le [calage de la voix sur la vidéo](04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) donne un contrôle temporel indépendant de l’exactitude des mots.
+
+Le passage d’un extrait à un chapitre de livre ajoute une contrainte de continuité. Qui parle ? À qui se rapporte le pronom de l’incise ? Quelle émotion se poursuit après la coupure du dialogue ? Dans [l’annotation prosodique](04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb), suivez le chemin du texte à la partition destinée aux voix. En remontant du fichier compilé à une réplique mal placée, vous pourrez distinguer une erreur de distribution des rôles d’une erreur de synthèse.
+
+Pour la musique, changez de point de départ. Conservez une voix et son accompagnement avant de les mélanger. Ces pistes séparées vous donnent une référence pour juger ensuite ce que le système de séparation parvient à retrouver.
+
 ## Fil rouge : construire un podcast automatisé
 
 L'objectif fil rouge de cette série est de construire un podcast entièrement généré par IA. Chaque niveau apporte une brique supplémentaire : TTS pour donner une voix au contenu (niveau 1), clonage vocal et musique pour l'identité sonore (niveau 2), pipelines STT vers LLM vers TTS pour l'assemblage (niveau 3), et workflows de production pour le déploiement (niveau 4).
@@ -87,7 +95,7 @@ Une fois le signal compris, les deux briques opérationnelles sont la transcript
 
 <p align="center">
   <a href="01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb"><img src="assets/readme/audio3-stt-tts.png" width="340" alt="Grille 2×2 « Latence STT par modele / Analyse des couts » — panneau haut-gauche barplot validé Whisper large-v3-turbo à 0,47 s (barre d'erreur), panneau haut-droite blanc avec texte « Pas de resultats TTS », panneau bas-gauche barplot ne portant que les libellés « large-v3-turbo » et « Gratuit » sans barres visibles (axe X Coût par heure -0,04 à 0,04 USD), panneau bas-droite radar 0–360° vide « Pas de resultats TTS » — seuls les volets STT et coûts-libellés ont produit des données."></a><br>
-  <em>Sortie du notebook <a href="01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> (ré-audit vision c.673 2026-07-19 par <code>myia-po-2023</code> MiniMax-M3, doctrine #5780) : grille 2×2 de 4 panneaux — panneau haut-gauche « Latence STT par modèle » validé (Whisper <code>large-v3-turbo</code> à 0,47 s), panneau haut-droite « Pas de résultats TTS » vide, panneau bas-gauche « Analyse des coûts (USD/heure) » ne portant que les libellés <code>large-v3-turbo</code> et <code>Gratuit</code> sans barres, panneau bas-droite radar « Pas de résultats TTS » vide. Seuls les volets STT (haut-gauche) et coûts (bas-gauche, sans valeurs) ont produit des données ; les deux volets TTS restent à re-exécuter.</em>
+  <em>Figure STT/TTS dont la cellule source n’est pas identifiée dans les carnets versionnés (<a href="assets/readme/MANIFEST.md">provenance</a>). Pour les opérations audio de base, voir <a href="01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb">01-3</a> : grille 2×2 de 4 panneaux — panneau haut-gauche « Latence STT par modèle » validé (Whisper <code>large-v3-turbo</code> à 0,47 s), panneau haut-droite « Pas de résultats TTS » vide, panneau bas-gauche « Analyse des coûts (USD/heure) » ne portant que les libellés <code>large-v3-turbo</code> et <code>Gratuit</code> sans barres, panneau bas-droite radar « Pas de résultats TTS » vide. Seul le volet STT (haut-gauche) présente une mesure chiffrée. Les libellés de coûts sont visibles et les deux volets TTS restent à mesurer.</em>
 </p>
 
 Au-delà du spectrogramme et des MFCC, le notebook [01-3](01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb) extrait quatre caractéristiques audio agrégées par fenêtre — centroïde spectral (position du « centre de masse » du spectre), largeur spectrale (étalement autour de ce centre), énergie RMS (puissance du signal) et taux de passage par zéro (proxy de la brillance / du contenu haute fréquence) — qui résument le signal sur l'axe temps sans reconstruire la phase :
@@ -205,6 +213,12 @@ Parcours de lecture de ce bloc, qui fait suite aux implémentations du bloc 05 :
 | [Audio-06-3-Diffusion-Comparison-A-vs-B-Python](06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) | Le tableau croisé Bloc A (from scratch) contre Bloc B (SOTA) : qualité, latence, paramètres, lignes de code, dépendances — ce que le from scratch explique, et ce que le SOTA achète en production | — |
 
 Le carnet [06-3](06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) est la sortie du bloc : il ne réexécute rien, il rassemble les mesures des quatre carnets précédents et tranche le *pourquoi* du from scratch contre le *quand* du SOTA.
+
+## Approfondissements — entendre ce que mesure le score
+
+Dans [la contre-épreuve de séparation](04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb), on présente le mélange intact comme s’il s’agissait de chacune des deux pistes estimées. Le score SI-SDR donne environ +1,14 dB pour la voix et −1,13 dB pour l’accompagnement. La moyenne voisine de zéro masque que l’on écoute deux fois exactement le même fichier. Commencez toute comparaison par ce témoin, puis écoutez ce qu’il reste de l’autre source dans chacune des sorties.
+
+Dans le laboratoire de prosodie, le [relevé de VoxCPM2](04-Applications/v4/prosody_lab/bakeoff_large/results/voxcpm2/bake_results.json) donne des taux d’erreur de mots de 0,358 et 0,211 sur deux extraits. Les appréciations d’expressivité coexistent avec un avertissement sur les deux essais. Pour confronter les traces de [CosyVoice3](04-Applications/v4/prosody_lab/bakeoff_large/results/cosyvoice3/bake_results.json) et de [Qwen3 CustomVoice](04-Applications/v4/prosody_lab/bakeoff_large/results/qwen3_tts_customvoice/bake_results.json), commencez par relever les conditions de synthèse, le texte de référence et le protocole de transcription. Une préférence d’écoute, une omission de mots et un temps de calcul décrivent trois dimensions de la décision.
 
 ## Technologies
 
