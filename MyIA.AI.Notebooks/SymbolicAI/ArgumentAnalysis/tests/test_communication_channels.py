@@ -5,10 +5,18 @@ Fige les comportements mesures du carnet source : priorite inversee,
 filtres fail-loud, routage sans routes mortes, correlation requete-reponse.
 """
 
+import sys
 import unittest
 from datetime import datetime, timedelta
+from pathlib import Path
 
-from communication_channels import (
+# Ajoute ArgumentAnalysis/ au path pour importer le module communication_channels.
+# Meme convention que les tests voisins (test_argumentation_state.py,
+# test_knowledge_base.py) : pytest collecte en mode `importlib`, qui ne touche
+# pas a sys.path, donc l'import plat du module voisin echoue sans cette ligne.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from communication_channels import (  # noqa: E402
     AgentLevel,
     Channel,
     ChannelType,
