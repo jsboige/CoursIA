@@ -1,6 +1,10 @@
-# Planification classique — deux pinces, trois balles et un trajet de trop
+# Partie 2 — Planification classique
 
 [← Fondations](../01-Foundation/README.md) · [↑ Planification](../README.md) · [Contraintes, temps et hiérarchie →](../03-Advanced/README.md)
+
+Cette partie résout des problèmes de planification décrits en PDDL, après leur modélisation dans les fondations. Les carnets présentent Fast Downward, les heuristiques et plusieurs domaines classiques, en Python et en C# ; les approfondissements ajoutent une formalisation Lean et une expérience d'atteignabilité en Python, C# et Rust. Le choix de la recherche et de son heuristique distingue le coût du plan de l'effort nécessaire pour le trouver.
+
+## Deux pinces, trois balles et un trajet de trop
 
 Le robot du [carnet 06](Planners-06-Domains-Python.ipynb) a livré toutes les balles. Pourtant, à la lecture des onze actions du plan, un détail surprend. Il n'a utilisé que sa pince gauche. À quel moment aurait-il fallu lui faire prendre la deuxième balle ?
 
@@ -57,10 +61,15 @@ Ajoutez la possibilité de franchir la rivière en consommant une planche. Les v
 
 **Exercice.** La version C# de **06** fait passer deux balles en cinq actions. La version Python en transporte trois. Ramenez les deux modèles au même nombre de balles et vérifiez que les mêmes actions sont permises. Interdisez ensuite la pince droite. Quel terme de la borne calculée en ouverture faut-il modifier ?
 
+## Sous-séries et progression
+
+Cette partie ne contient pas de sous-série : elle est elle-même une étape de la [série Planification](../README.md). Après la modélisation PDDL et les espaces d'états des [fondations](../01-Foundation/README.md), elle étudie les recherches classiques ; la [partie avancée](../03-Advanced/README.md) introduit notamment contraintes, temps et hiérarchie. Les versions C# du parcours principal sont des jumeaux des mêmes numéros, et non des paliers supplémentaires.
+
 ## Installation
 
 - **Python.** Partez du [carnet de configuration](../00-Environment/Planners-00-Setup-Python.ipynb) et des [dépendances de la série](../requirements.txt). Les exemples de 05 et 06 utilisent notamment `pyperplan`. Pour 04, le [module Python](../fast_downward_backend.py) cherche le service Fast Downward sur le port 8200 puis le pilote local fourni par `up-fast-downward`.
-- **C#.** Les premières implémentations fonctionnent dans .NET Interactive avec .NET 9. Les comparaisons avec le moteur passent par [le composant C# partagé](../FastDownwardBackend.cs). Sans service ni pilote, elles ne peuvent pas aboutir.
+- **Service et Docker.** Fast Downward peut être appelé par le service HTTP `jsboige/coursia-fast-downward`, sur le port 8200, ou par le pilote local `up-fast-downward` : Docker n'est donc pas requis si le pilote local est installé. Sans service ni pilote, le carnet Python 04 saute ses exécutions de planification et la seconde tranche des jumeaux C# signale l'installation requise.
+- **C#.** Les premières implémentations fonctionnent dans .NET Interactive avec .NET 9, sans service ni Python. Les comparaisons avec le moteur passent par [le composant C# partagé](../FastDownwardBackend.cs). Sans service ni pilote, elles ne peuvent pas aboutir.
 - **05b et 05c.** Prévoyez le noyau Lean 4 et le [projet de formalisation](../planning_lean/) pour 05b. Les implémentations de 05c utilisent les bibliothèques standard de leurs langages et se lisent sans lancer Lean. Pour Rust, utilisez le noyau `evcxr`.
 
 ## Pour aller plus loin — niveau Recherche
