@@ -16,6 +16,12 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 - Vous **creusez un palier** : la section « Approfondissements » ajoute le comparatif des deux plateformes et le détail des deux questions de conception.
 - Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » rassemble ce que la famille mesure sans le trancher.
 
+### Deux manières de rendre un assistant accessible
+
+[Open WebUI](Open-WebUI/README.md) est une application web libre et autonome. Elle gère ses comptes, ses rôles et ses groupes, relie des modèles locaux ou distants à des bases de connaissances et à des outils, affiche les réponses en flux et permet de partager des conversations. Le [tour de la plateforme](Open-WebUI/00-Tour-Plateforme/README.md) s’adresse aux utilisateurs et aux administrateurs qui veulent comprendre ce qu’un élève peut consulter et ce que son enseignant peut préparer.
+
+[AI Engine dans WordPress](AI-Engine-WordPress/README.md) part d’un site déjà doté d’articles, de lecteurs et de règles de publication. La personne qui rédige une page peut se faire assister dans l’éditeur. Un visiteur peut ensuite interroger une sélection de contenus. Pour comparer les deux architectures, préparez deux fiches portant le même titre, l’une publique et l’autre réservée à un groupe. Demandez une réponse citée et essayez d’ouvrir la pièce avec le compte qui reçoit le lien.
+
 ## Parcours principal
 
 *Niveau Découverte pour les étapes 1 et 2, par leurs tours ; Approfondissement pour les étapes 3 et 4.* Les deux premières étapes sont des dossiers, avec leur propre README.
@@ -67,6 +73,12 @@ Prérequis en plus : un point d'accès compatible OpenAI servant un modèle de c
 **[Open WebUI](Open-WebUI/README.md).** Une application web libre qui porte ses propres comptes et ses propres rôles, affiche les réponses en flux, interroge des bases de connaissances, donne des outils aux modèles par le protocole MCP et s'administre pour plusieurs organisations. Le dossier l'aborde par un tour de la plateforme, côté utilisateur, puis par une série de tests où chaque module réunit un fichier de tests et un carnet qui en est la couche pédagogique ; la série suit une mission d'ingénieur qualité et se termine par le verdict d'une montée de version. La règle « pas de secret dans les supports » y est posée pour tout le dossier.
 
 **[AI Engine (WordPress)](AI-Engine-WordPress/README.md).** Plutôt que de poser une plateforme de chat à côté d'un site, on ajoute la couche conversationnelle dans le site lui-même. Le dossier enseigne à quoi ressemble le plugin, comment il est découpé, ce que son API répond réellement, ce qu'un navigateur constate et que l'API ne voit pas, et ce qu'une installation en service en fait. Ses carnets partagent un terrain commun, une instance jetable au contenu entièrement synthétique ; aucun ne s'adresse à un site en service.
+
+### Qu’est-ce que les tests ont effectivement contrôlé ?
+
+Dans [les tests de bout en bout d’Open WebUI](Open-WebUI/Playwright-OWUI/00-Parcours-QA-OWUI.ipynb), distinguez l’apparition du premier texte, la fin du flux et la disponibilité d’un document. Le [carnet sur les organisations](Open-WebUI/Playwright-OWUI/05-multi-tenant-ci/05-Multi-Tenant-CI-QA-OWUI.ipynb) lit le scénario Playwright. Lors de son exécution, ce scénario vérifie que les deux catalogues ont du contenu et journalise une tentative d’accès croisé. Pour que l’essai garantisse le refus attendu, il faudrait qu’un accès indu fasse échouer le test.
+
+Du côté WordPress, [l’ingestion d’un corpus long](AI-Engine-WordPress/03-Functional/03-3-RAG-et-Embeddings/ingestion-corpus-long-rag.ipynb) produit vingt fragments à taille fixe, dont deux mélangent des contenus, contre dix-huit avec le découpage structuré sur les trois ouvrages synthétiques. [La séparation des environnements de vecteurs](AI-Engine-WordPress/03-Functional/03-3-RAG-et-Embeddings/separer-les-environnements-de-vecteurs.ipynb) montre le rôle du filtre sur une simulation. La vérification des permissions d’un site déployé exige de refaire la lecture avec les comptes et les données de test de ce site.
 
 ## Installation et prérequis
 
