@@ -10,8 +10,10 @@ compression. Il donne un environnement Lake au carnet compagnon
 **vrai codec** `kim-em/lean-zip` : un encodeur et un décodeur DEFLATE écrits en
 Lean 4 pur, dont l'aller-retour est prouvé et vérifié par le noyau de Lean
 (pli 03c de l'EPIC Origami #18706, issue #32465). Aucun code de `lean-zip` n'est
-recopié dans le dépôt : Lake le tire à la révision épinglée ci-dessous, et le
-seul module du lake (`CompressionDeflate`) se contente de l'importer.
+recopié dans le dépôt : Lake le tire à la révision épinglée ci-dessous. Le lake
+porte deux modules : `CompressionDeflate`, qui importe le codec, et
+`DeflateCLI`, un programme compilé qui appelle ses fonctions publiques et
+imprime tailles, temps et messages d'erreur (voir l'en-tête du fichier).
 
 ## Attribution et licence
 
@@ -48,8 +50,19 @@ require «lean-zip» from git
 package «compression_deflate_lean» where
   leanOptions := #[⟨`autoImplicit, false⟩]
 
-/-- Module racine du lake : il importe le codec et ne déclare rien. C'est la
-cible par défaut de `lake build` ; construire le lake construit donc `Zip`,
-la bibliothèque de `lean-zip`, à la révision épinglée. -/
+/-- Module racine du lake : il importe le codec et ne déclare rien. Construire
+le lake construit donc `Zip`, la bibliothèque de `lean-zip`, à la révision
+épinglée. -/
 @[default_target]
 lean_lib «CompressionDeflate»
+
+/-- Moteur compilé du carnet. Les primitives rapides de `lean-zip` sont
+`@[extern]` : leur corps Lean est la spécification, et l'interpréteur du noyau
+Jupyter ne les évalue pas. Le carnet appelle donc ce programme par
+`IO.Process` (`./.lake/build/bin/deflate_cli <commande>`) et garde dans ses
+cellules ce que le noyau fait seul — `#check`, `#print axioms`, `example`.
+Même motif que `torchlean_lean` (carnet `Lean-11-TorchLean`). Le programme
+n'ajoute aucun algorithme : il prépare les échantillons, appelle les fonctions
+publiques de `Zip.Native`, et met en forme leurs résultats. -/
+@[default_target]
+lean_exe «deflate_cli» where root := `DeflateCLI
