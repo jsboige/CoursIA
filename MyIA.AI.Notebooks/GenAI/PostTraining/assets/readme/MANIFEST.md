@@ -30,4 +30,4 @@ Provenance de la figure de référence à la racine de `PostTraining/` (EPIC #17
 - La figure est conservée **telle quelle** sur disque ; cette PR ne supprime AUCUN fichier PNG et ne touche à AUCUNE cellule notebook (C.3 strict).
 - **0 secret inline** : aucun path, token ou credential n'apparaît dans la figure ou dans le code qui l'a produite.
 
-Audit vision M3 po-2023 c.658 (2026-07-19, doctrine #5780) — choix éditorial = byte-safe MANIFEST-add, 0 PNG régénéré, aucun notebook ré-exécuté (C.3 strict). PR meraillage parent = #1772 (« feat(post-training): add PT-06 eval comparative (Epic #1742 COMPLETE) »).
+Audit vision M3 po-2023 c.658 (2026-07-19, doctrine #5780) — choix éditorial = byte-safe MANIFEST-add, 0 PNG régénéré, 0 notebook ré-exécuté (C.3 strict). PR meraillage parent = #1772 (« feat(post-training): add PT-06 eval comparative (Epic #1742 COMPLETE) »).

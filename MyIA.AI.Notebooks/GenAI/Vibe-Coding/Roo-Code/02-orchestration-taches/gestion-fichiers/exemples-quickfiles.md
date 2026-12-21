@@ -128,7 +128,7 @@ Cette commande liste les fichiers dans deux répertoires différents avec des op
 </use_mcp_tool>
 ```
 
-Cette commande recherche toutes les fonctions `handleError` dans les fichiers JavaScript du répertoire `src`, affichant les lignes de contexte avant et après chaque correspondance (paramètre `context_lines` de la requête).
+Cette commande recherche toutes les fonctions `handleError` dans les fichiers JavaScript du répertoire `src`, affichant 3 lignes de contexte avant et après chaque correspondance.
 
 ### Exemple 2 : Recherche de TODO dans plusieurs répertoires
 
