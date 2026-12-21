@@ -34,7 +34,7 @@ Ce guide est destiné aux formateurs et agents IA pour accompagner les apprenant
    - Dans les sous-dossiers pour du contexte spécifique
 
 3. **Taille recommandée**
-   - Garder le fichier concis, idéalement
+   - Garder sous 1000 lignes idéalement
    - Trop d'informations peut noyer les instructions importantes
 
 ## Déroulé suggéré
