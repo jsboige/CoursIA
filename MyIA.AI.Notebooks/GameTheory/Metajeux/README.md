@@ -24,6 +24,12 @@ lit en numéros nus `01 → 06` ; les paliers lettrés (comme `03b`) vivent en
 pour les renvois antérieurs à la réorganisation. Le compagnon formel Lean et les départs vers
 d'autres séries suivent le parcours.
 
+### Quand deux descriptions conduisent-elles à la même décision ?
+
+Commencez par [composer deux interactions](Metajeux-01-Open-Games-Lentilles-Python.ipynb). Nommez le résultat transmis de la première vers la seconde et l’évaluation qui remonte en sens inverse. Si le premier joueur doit anticiper la suite, conserver uniquement le résultat transmis peut lui faire perdre la raison de son choix. Les [contre-exemples de composition](Metajeux-02-Casser-la-Composition-Python.ipynb) proposent une méthode de lecture. Revenez au niveau où l’on a oublié une dépendance et cherchez quelle meilleure réponse a changé.
+
+[Réduire un jeu](Metajeux-03-Abstraction-a-Dette-Python.ipynb) pose la même question à plus grande échelle. Jouez la stratégie réduite dans le jeu initial. Cherchez une déviation que l’abstraction a rendue invisible, puis mesurez le gain qu’elle procure. Le [prolongement sur l’apprentissage à deux niveaux](Metajeux-03b-Bilevel-PPO-Python.ipynb) introduit une difficulté supplémentaire. Le joueur qui s’engage doit anticiper une réponse que son partenaire apprend progressivement.
+
 ## Parcours principal — composer, casser, abstraire, témoigner
 
 | # | Carnet | Ce qu'on y apprend | Ex-racine |
@@ -44,6 +50,10 @@ marche 03 qu'il étend, sans s'insérer dans ce chemin : c'est une bifurcation, 
 | Palier | Carnet | Ce qu'on y apprend | Ex-racine |
 |--------|--------|--------------------|-----------|
 | 03b | [Co-design bilevel](Metajeux-03b-Bilevel-PPO-Python.ipynb) | **Co-concevoir** : la morphologie du jeu et la politique du joueur s'optimisent l'une l'autre par Stackelberg PPO — extension de la marche 03, hors du chemin linéaire | 19b |
+
+### Prouver qu’une transformation est possible
+
+Pour passer d’un jeu ordinal à un autre, précisez quelles modifications élémentaires sont permises. Un [chemin explicite](Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) permet de vérifier la possibilité en rejouant chaque étape. Pour le dire minimal, il faut encore exclure les chemins plus courts. Pour déclarer la destination inaccessible, cherchez un [invariant ou un témoin d’impossibilité](Metajeux-05-Temoins-Impossibilite-Python.ipynb). Le [passage aux jeux à trois lignes et deux colonnes](Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) met à l’épreuve les raisonnements qui dépendaient silencieusement de la petite taille de la matrice initiale.
 
 ## Compagnon formel (lake)
 
