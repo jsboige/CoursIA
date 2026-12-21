@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Signaler en advisory les carnets modifies sans introduction pedagogique."""
+"""Signaler en advisory les carnets modifies sans introduction pedagogique.
+
+La reconnaissance repose sur une liste fermee de motifs ; des introductions
+valides peuvent donc etre signalees a tort.
+"""
 
 from __future__ import annotations
 
