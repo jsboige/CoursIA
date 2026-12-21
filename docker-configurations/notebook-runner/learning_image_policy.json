@@ -1,5 +1,5 @@
 {
-  "_role": "Politique DECLAREE de l'image d'apprentissage (pli 1.2, #27545). Ce fichier est la partie DECLAREE du dossier : il ne remplace pas la mesure. La partie MESUREE est le manifeste `docs/curriculum/manifeste-dependences.json` (pli 1.1, #27544), dont ce fichier ne fait que trancher les exclusions, les extras et les bornes que le manifeste ne peut pas porter.",
+  "_role": "Politique DECLAREE de l'image d'apprentissage (pli 1.2, #27545). Ce fichier est la partie DECLAREE du dossier : il ne remplace pas la mesure. La partie MESUREE est le manifeste `docs/curriculum/manifeste-dependances.json` (pli 1.1, #27544), dont ce fichier ne fait que trancher les exclusions, les extras et les bornes que le manifeste ne peut pas porter.",
   "_rule": "Toute exclusion ET toute borne declaree portent un motif ET une source. Une exclusion sans motif n'est pas une exclusion, c'est une omission. Un motif mesure par un outil (pip, un build) vaut mieux qu'un motif declare ici : la source designe la mesure qui le confirme.",
   "_source": "docker-configurations/notebook-runner/learning_image_policy.json",
   "target": {
@@ -13,6 +13,11 @@
       "package": "pyphi",
       "motif": "pyphi 1.2.0 declare `requires-python >=3.9,<3.10` (il utilise `collections.Iterable`, retire en 3.10) : pip refuse l'installation sur l'interpreteur 3.12 de l'image. Le paquet est installe par l'env dedie `pyphi` / `ict-py39` (Python 3.9), pas par l'image.",
       "source": "docs/reference/kernels-runtime.md, section « Serie IIT/ICT -- env canonique `pyphi` » ; contrainte declaree dans MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml (requires-python = \">=3.9,<3.10\")"
+    },
+    {
+      "package": "semantic-kernel",
+      "motif": "La chaine `semantic-kernel -> openapi-core -> werkzeug` bloque la correction de `CVE-2025-66221` (corrigee dans `werkzeug 3.1.4`) : la derniere version publiee de `semantic-kernel` (`1.48.0`, mesure PyPI le 2026-12-21) exige encore `openapi_core<0.20,>=0.18`, et `openapi-core 0.19.5` exige `werkzeug<3.1.2`. La voie 'tout passer a la derniere version' est donc fermee : le verrou mesure avec `semantic-kernel` porte `werkzeug==3.1.1`, expose. En retirant `semantic-kernel` de l'image, la resolution donne `werkzeug==3.1.9` (>= 3.1.4), `openapi-core` disparait, et 35 paquets de la chaine sont retires ; `numpy`, `pandas`, `pyarrow`, `flask` et `jupyter-server` ne bougent pas (mesure : resolution uv du 2026-12-21). Cout assume : 39 carnets du depot importent `semantic_kernel` (14 dans la serie `GenAI/SemanticKernel`, 9 dans `SymbolicAI/ArgumentAnalysis` dont 4 archivees, 8 dans les `CaseStudies`, 2 `Texte`, 2 `Compression`, 2 `AgentSystems`, 1 `Lean`, 1 `QuantConnect/Python` ; recensement sur les 2731 carnets versionnes, 2026-12-21) ; ces carnets gardent leur propre declaration de dependance (leur `requirements.txt` de serie) et ne s'executent plus dans l'image d'apprentissage.",
+      "source": "Reponse du mainteneur relayee par le coordinateur (DM `ai01-c0394-ans-z13-po2023c2`, 2026-12-21) : « Les deux carnets en question ne sont pas tres important. Quid des autres carnets SK ? S'il s'agit d'une histoire de version, on passe tout sur la derniere pour l'enlever par le haut. » ; mesure : PyPI `semantic-kernel` 1.48.0 -> `openapi_core<0.20,>=0.18` (2026-12-21) ; regles R3/R4 de `scripts/ci/check_learning_lock_constraints.py` ; resolution uv du 2026-12-21 (voir `docs/reference/verrou-learning-contraintes.md` §6.3)"
     },
     {
       "package": "pyemd",
