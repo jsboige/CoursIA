@@ -67,7 +67,7 @@ def included(path: str, root: str, extra_paths: tuple[str, ...]) -> bool:
 
 def git_bytes(args: list[str], *, input_bytes: bytes | None = None,
               cwd: str | None = None) -> bytes:
-    result = subprocess.run(["git", *args], input=input_bytes, stdout=subprocess.PIPE,
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], input=input_bytes, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, check=False, cwd=cwd)
     if result.returncode:
         raise RuntimeError(result.stderr.decode("utf-8", "replace").strip())
