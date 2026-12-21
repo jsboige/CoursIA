@@ -41,7 +41,7 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 
 ### Progression, prérequis et exercices
 
-Le carnet 01 pose la boucle et ses interfaces ; le 02 y ajoute le choix des observations. Le 03 reprend l'interface `Cerveau` et le catalogue du 01 pour comparer trois décideurs ; le 04 reprend la boucle du 01 pour comparer des harnais. Les versions d'un même carnet 01 ou 02 portent chacune le parcours complet et ses exercices.
+Le carnet 01 pose la boucle, ses interfaces et la *safety bound* qui arrête une découverte divergente. Le 02 y ajoute le choix des observations : leur valeur attendue d'information (EVOI) est la baisse moyenne du risque bayésien ; l'agent observe si l'EVOI dépasse le coût. Le 03 reprend l'interface `Cerveau` et le catalogue du 01 pour comparer trois décideurs, dont une cascade hybride, et produire un verdict qui nomme le gagnant et son coût. Le 04 reprend la boucle du 01 pour comparer des harnais, dont un harnais minimal Semantic Kernel. Les versions d'un même carnet 01 ou 02 portent chacune le parcours complet et ses exercices.
 
 - **01** : environ 1 h 30 ; connaissance des classes et du polymorphisme. Les exercices proposent notamment d'étendre la perception, d'écrire une opération inversible et de brancher un autre décideur.
 - **02** : après le 01 ; les exercices et la bibliographie du carnet approfondissent la valeur de l'information.
@@ -49,6 +49,8 @@ Le carnet 01 pose la boucle et ses interfaces ; le 02 y ajoute le choix des obse
 - **04** : après le 01 ; environ 1 h 30. Les exercices invitent à lire les divergences entre harnais, ajouter une calculatrice et mesurer la stabilité d'un verdict sur plusieurs graines.
 
 ## Approfondissements — Licence et recherche
+
+La série n'a pas encore de carnets d'approfondissement repérés par une lettre ; les prolongements passent par les exercices et par le projet d'extraction des primitives.
 
 ### Autour de 01 — Le plan incomplet
 
@@ -81,7 +83,7 @@ Le banc d'essai fournit les mêmes données synthétiques à une règle détermi
 | Stratégie hybride | 85 449 octets | 6 | 47,4 % |
 | Modèle de langue | 65 199 octets | 8 | 50,0 % |
 
-Les trois passages restituent les fichiers à l'identique. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
+Le banc suit aussi, pour chaque décideur, l'issue de l'invariant de couverture : chaque segment original doit recevoir un traitement final. Cette quatrième mesure est distincte de la restitution à l'identique, que réussissent les trois passages. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
 
 Le modèle de langue économise 807 octets par rapport aux règles. Pour décider si ces octets valent huit appels, il faudrait chiffrer le calcul lui-même. Le compteur suit les consultations de haut niveau pendant le banc. La sonde de démarrage et les éventuels échanges internes du connecteur restent hors de ce total.
 
@@ -122,7 +124,7 @@ Vous pouvez aussi extraire les primitives de 01 dans un module et les réutilise
 
 ## Position dans les séries
 
-Ce projet présente une méthode transversale : il assemble perception, raisonnement symbolique, recherche et rejeu d'une politique, plutôt que de traiter un seul domaine métier. Il s'appuie notamment sur les primitives de Compression-07b et se distingue des études de cas centrées sur un domaine et des autres projets transversaux.
+Ce projet présente une méthode transversale : il assemble perception, raisonnement symbolique, recherche et rejeu d'une politique, plutôt que de traiter un seul domaine métier. La [page des projets transversaux](../README.md) le rattache aux séries Search, SymbolicAI, GenAI, ML et Compression. Il s'appuie notamment sur les primitives de Compression-07b et se distingue des études de cas centrées sur un domaine et des autres projets transversaux.
 
 ## Ressources
 
