@@ -144,6 +144,8 @@ Avec la symétrie du modèle et une fiabilité de 90 %, choisir la seule boîte 
 
 Retrouvez le seuil d’indifférence de la première ligne en égalant `1 000 000 p` et `1 000 000 (1 − p) + 1 000`. Il vaut 0,5005. Dans la seconde ligne, faites varier la probabilité que la boîte soit pleine. Que devient l’écart ?
 
+Pour comprendre pourquoi la probabilité de remplissage change de rôle entre les deux lignes, reprenez [l’échelle de Pearl](../Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb), puis [le calcul des interventions](../Causalite/Causalite-01-Calcul-Do-Python.ipynb). Dessinez le graphe où la prévision a déjà déterminé le contenu de la boîte. Quelles flèches entrantes vers le choix faut-il supprimer pour modéliser une intervention ? Quelle information perd-on alors sur la prévision ?
+
 Le premier carnet examine aussi une règle causale conditionnelle (CCDT). Elle retrouve les scores évidentiels sur une famille de mondes où la description fine des conséquences permet de retrouver l’acte choisi. Le plaisir associé à l’acte est par exemple codé par `J = S` dans le monde de Fisher. Le 01b permet de retirer cette composante et de regarder ce que deviennent les poids attribués aux conséquences. Avant de conclure à l’équivalence de deux règles, il faut ainsi préciser ce que chacune compte comme une conséquence.
 
 La démarche UDT déplace le choix vers la politique adoptée avant l’observation. Si deux agents suivent des versions d’une même procédure, changer la procédure commune et changer le dernier geste de l’un des agents sont deux expériences différentes. Dans le dilemme du prisonnier du premier carnet, retrouvez les variables que l’on modifie dans chaque expérience.
