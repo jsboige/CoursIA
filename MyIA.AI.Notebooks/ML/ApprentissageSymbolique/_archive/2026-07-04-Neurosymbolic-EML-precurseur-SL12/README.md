@@ -1,64 +1,49 @@
-# Archives — Neurosymbolic-EML (précurseur SL-12, archivé 2026-07-04)
+# Archives EML — quand peut-on lire une porte logique dans un neurone ?
 
-## Contexte de l'archivage
+[↑ Apprentissage symbolique](../../README.md) · [SL-12 · Réseaux de portes logiques différentiables](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb)
 
-Ces deux notebooks constituaient la **veille #4653** sur l'article *EML Trees Are Universal Approximators*
-(Germany, Abdo & Bakarji, arXiv 2606.23179, 22 juin 2026) qui présentait l'Exp-Minus-Log comme
-un « continuous analogue of NAND gates ». La conjecture était qu'un substrat continu
-*discret-par-construction* servirait de base à un modèle neuro-symbolique interprétable
-**par construction** (inverse de la stratégie SAE).
+Une porte NAND renvoie 1 sauf lorsque ses deux entrées valent 1. Sur le carré unité, la surface `1 − x·y` passe par les quatre valeurs de cette table de vérité. Si un neurone épouse presque toute la surface, peut-on déjà le lire comme une porte NAND, puis assembler plusieurs neurones pour calculer la parité de trois bits ?
 
-## Statut de la veille #4653 : CLOSE
+Les deux expériences conservées ici séparent ces questions. La première ajuste une fonction continue et mesure son erreur. La seconde change la façon de combiner les fonctions. Le cours actuel aborde le même désir d’interprétation par un autre chemin. Dans SL-12, on connaît d’avance les portes parmi lesquelles l’apprentissage devra choisir.
 
-| Étape | Question | Verdict |
-|-------|----------|---------|
-| Note-1 (`EML-NAND-Explore.ipynb`) | Un atome EML approxime-t-il NAND sur [0,1]² ? | **INCONCLUSIF** — MSE intégré 0.010 (forme globale OK) mais erreur max 0.253 sur coins booléens (transition continue, pas lecture-unité = booléen strict) |
-| Note-1 suite | Arbre EML feed-forward apprend-il parité-3 (XOR 3 bits) ? | **NON-CONFIRMÉ** — exactitude 0.250 (= constant 0.5, minimum trivial) vs MLP équivalent 0.750 |
-| Note-2 (`EML-NAND-Compose.ipynb`) | La discipline de composition Table 3 (mélange +, −, ×, /, exp, ln, tanh) franchit-elle la barrière parité-3 ? | **PARTIELLEMENT CONFIRMÉ** (verdict imprimé par la cellule de synthèse, cell[12]) — Architecture A témoin : une exécution, exactitude 0.250 (cell[6]) ; B mixte aléatoire : 10 essais, exactitude max **0.625** (un seul essai à 0.625, les neuf autres à 0.500 ; cell[8]) ; C mixte 2-flux : 10 essais, exactitude max **0.500** (cell[10]). |
+## Comment lire ce README — Découverte
 
-**Conclusion Note-2 (verbatim)** : « clore la veille #4653 après cette Note-2 avec verdict documenté ».
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour comprendre le changement d’approche, lisez [les résultats sur huit entrées](#les-huit-entrées-de-la-parité) puis la note historique de SL-12. Pour retrouver les paramètres ou une perte d’entraînement, utilisez les sorties originales du registre. Ces expériences sont retirées du parcours d’exécution.
 
-## Pourquoi archiver (vs supprimer)
+## Registre
 
-`Consolider != Archiver` (mandat user 2026-04-24, 3-step protocol) : on archive avec **preuve de préservation**, pas de suppression destructive.
+| Fichier archivé | Verdict daté | Suite de la question | Décision |
+|---|---|---|---|
+| [EML-NAND-Explore](EML-NAND-Explore.ipynb) | INCONCLUSIF sur NAND, parité non confirmée. Archivé le 2026-07-04 | [Motivation de SL-12](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb), choix explicite de la porte | [Expérience initiale](https://github.com/jsboige/CoursIA/pull/4903) et [archivage](https://github.com/jsboige/CoursIA/pull/5304) |
+| [EML-NAND-Compose](EML-NAND-Compose.ipynb) | PARTIELLEMENT CONFIRMÉ selon la synthèse du carnet. Archivé le 2026-07-04 | [SL-12](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb) reprend l’objectif de lisibilité. La comparaison des compositions EML s’arrête ici. | [Archivage des deux expériences](https://github.com/jsboige/CoursIA/pull/5304) |
 
-### Preuve de conservation de la substance
+## Approfondissements — Master
 
-| Information | Lieu de préservation après archivage |
-|-------------|--------------------------------------|
-| **Verdict empirique Note-1** (MSE 0.010, exactitude 0.250, θ* retenu) | Cellules code de `EML-NAND-Explore.ipynb` (champs `outputs`) — préservées telles quelles |
-| **Verdict empirique Note-2** (architecture A témoin, B et C à 10 essais, table de mixité) | Cellules code de `EML-NAND-Compose.ipynb` (champs `outputs`) — préservées telles quelles |
-| **Raison du pivot vers difflogic** | [SL-12-DifferentiableLogicGateNetworks-Python.ipynb](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb) **cell[1]** (markdown, section « Motivation et contexte historique ») et **cell[19]** (markdown, « Note historique : EML/NAND --> difflogic », id `cell-17`) — cite explicitement la préquelle archivée et la remplace. Les `cell[N]` sont des indices 0-based de `cells` |
-| **Référence arXiv** | `EML-NAND-Explore.ipynb` cell[0] — lien `arXiv 2606.23179` préservé |
-| **Issue de suivi** | #4653, fermée le 2026-07-02 (`completed`), avant cet archivage |
+### Une surface et une table de vérité
 
-## Pourquoi la suite logique est SL-12 (difflogic)
+Le premier carnet examine la proposition de [*EML Trees Are Universal Approximators*](https://arxiv.org/abs/2606.23179). Il ajuste un atome paramétré à la cible `1 − x·y` sur une grille de 11 × 11 points. Après 30 départs de l’optimisation, la cellule 7 conserve le meilleur vecteur de paramètres et une erreur quadratique moyenne de 0,010016. La cellule 8 donne une erreur absolue maximale de 0,253346.
 
-`difflogic` (Petersen et al., NeurIPS 2022, [arXiv 2210.08277](https://arxiv.org/abs/2210.08277)) réalise **nativement** ce que la conjecture EML cherchait à atteindre par composition :
+La moyenne décrit l’ensemble de la grille. Le maximum suffit à écarter la tolérance de 0,01 exigée sur toute la grille, mais sa valeur seule ne dit pas où il se produit. Pour conclure sur les quatre entrées booléennes, il faudrait examiner ces quatre sorties et préciser la règle qui transforme une valeur continue en bit.
 
-- **Chaque neurone = 1 des 16 portes logiques** (AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, ...) apprise par descente de gradient avec relaxation différentiable
-- **Discrétisation automatique** : après `eval()`, les poids sont seuillés à 0/1 et la porte est figée — lecture-unité = booléen strict (le contraire exact du verdict EML Note-1)
-- **Accuracy MNIST 20×20 de 0,826** mesurée par SL-12 (2000 itérations, CPU, cellule[10] ; le carnet cite environ 90 % pour le papier, avec 5000 itérations et GPU)
-- **Inférence rapide, selon la publication** : de l'ordre de 1M images/s sur 1 coeur CPU (valeur citée de Petersen 2022, non mesurée dans SL-12) — versus arbre EML qui ne franchit pas 0.250 sur parité-3
+### Les huit entrées de la parité
 
-`SL-12` est donc le **successeur mature** de la préquelle `EML-NAND` : la question posée par la veille
-est traitée autrement — non pas par composition de primitives `exp − ln` mais
-par **apprentissage direct d'une porte logique parmi 16**.
+Pour trois bits, on peut écrire en entier la table attendue. La sortie vaut 1 quand le nombre de bits à 1 est impair. Chaque réponse correcte représente donc un huitième de la note. Le meilleur score de l’architecture B, 0,625, correspond à **cinq réponses justes sur huit**.
 
-## Restauration (à n'utiliser que si la préquelle redevient utile)
+| Expérience | Sortie conservée | Ce qu'on y apprend |
+|---|---|---|
+| Explore, chaîne de sept atomes et perceptron témoin | Exactitudes respectives de 0,250 et 0,750 | Le premier assemblage reste en retrait sur cette tâche. La perte quadratique de 0,250 et l’exactitude de 0,250 sont deux mesures distinctes. |
+| Compose, architecture A, cellule 6 | Un essai à 0,250 | Le témoin retrouve le résultat de la première expérience. |
+| Compose, architecture B, cellule 8 | Un essai à 0,625 et neuf à 0,500 | Le mélange aléatoire des opérations franchit une fois le seuil de quatre bonnes réponses. Trois pertes affichent `NaN`. |
+| Compose, architecture C, cellule 10 | Dix essais à 0,500 | La variante à deux flux reste à quatre bonnes réponses dans cette série d’essais. |
 
-```bash
-# Depuis la racine du dépôt :
-git mv MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Explore.ipynb MyIA.AI.Notebooks/SymbolicAI/Neurosymbolic-EML/
-git mv MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Compose.ipynb MyIA.AI.Notebooks/SymbolicAI/Neurosymbolic-EML/
-# Référencer cette archive comme superseded-by dans la PR de restauration
-```
+La cellule 12 de Compose qualifie le résultat de « partiellement confirmé ». Le meilleur essai de B reste isolé et les pertes indéfinies invitent à vérifier la stabilité numérique des compositions. On ne peut déduire de ce maximum ni la fréquence de réussite sur de nouveaux essais ni la capacité à traiter davantage de bits.
 
-## Métadonnées d'archivage
+### La piste reprise dans SL-12
 
-- **Date d'archivage** : 2026-07-04
-- **Superseded-by** : `SL-12-DifferentiableLogicGateNetworks.ipynb` (difflogic)
-- **Issue fermée** : #4653
-- **PR d'archivage** : (à compléter lors du push)
-- **Cycle de l'agent** : C196 (po-2024, partition SymbolicAI/.NET)
-- **3-step Consolider** : ANALYZE ✓ → MERGE (référence historique dans `SL-12` cell[19]) → ARCHIVE (ce dossier)
+Dans [le carnet actuel](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb), une unité apprend une distribution sur les seize tables de vérité possibles pour deux entrées. À l’évaluation, le choix d’une porte permet d’inspecter ses quatre sorties. La section consacrée aux prédictions explique comment retrouver cette table à partir de l’indice retenu.
+
+L’exécution sur processeur rapporte 8 261 bonnes réponses sur 10 000 images MNIST réduites à 20 × 20 pixels, après 2 000 itérations. On a changé de données et de tâche. Cette exactitude décrit un classifieur d’images. La question de la parité par composition EML garde les résultats du registre. Pour retrouver les conditions de l’étude de référence, consultez la [publication sur les réseaux de portes différentiables](https://arxiv.org/abs/2210.08277).
+
+## Provenance
+
+La [veille expérimentale](https://github.com/jsboige/CoursIA/issues/4653) s’est achevée le 2 juillet 2026. Le [dépôt des carnets en archive](https://github.com/jsboige/CoursIA/pull/5304) a suivi le 4 juillet. Le [réalignement des résultats de Compose](https://github.com/jsboige/CoursIA/pull/20611) explique la distinction entre le témoin et les deux séries d’essais. Le [déplacement vers ApprentissageSymbolique](https://github.com/jsboige/CoursIA/pull/32518) explique les anciens chemins mentionnés dans SL-12. Pour reprendre l’expérience, conservez la référence à ces sorties et décrivez séparément tout nouveau protocole.
