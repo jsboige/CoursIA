@@ -1,101 +1,96 @@
-# Paradox46Benchmarks
+# Paradox46Benchmarks — comparer deux rendements le même jour
 
-**ID projet Cloud :** 37331102 (créé 2026-10-04)
+[↑ Projets QuantConnect](../README.md) · [La stratégie de momentum](../Paradox46VolScaledMomentum/README.md) · [Deux autres témoins SPY et IEF](../ThreeZone781Benchmarks/README.md)
 
-## Description
+La stratégie démarre le lundi à 100 et atteint 102 le mercredi. Son témoin vaut 100 le lundi, 101 le mardi et 102 le mercredi. Les valeurs finales coïncident. Peut-on comparer les risques quotidiens ? Il manque la valeur du mardi pour la première série. Entre 100 et 102, elle a pu suivre le même chemin que le témoin ou traverser une chute brutale.
 
-Benchmarks de comparaison pour l'évaluation de la stratégie 46 (issue #18906,
-point 4) : **SPY détenu** (buy & hold) et **60/40** (SPY 60 % / IEF 40 %,
-rebalancé mensuellement), même fenêtre 2018-01-01 → 2026-09-25, même modèle de
-frais IBKR que la stratégie évaluée (`InteractiveBrokersFeeModel`, identité à
-`fee_mult = 1`).
+C’est la première question que pose [`significance.py`](significance.py) aux simulations de la stratégie 46. Il vérifie l’égalité des calendriers avant de mesurer l’écart de Sharpe. L’exemple conduit à un refus explicite.
 
-Un seul projet, mode par paramètre de backtest : `mode = "spy"` (défaut) ou
-`mode = "6040"`.
+## Comment lire ce README — Découverte
 
-## Résultats
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Identifiez [les deux témoins](#objectif--mesurer-la-valeur-du-choix-quotidien). Pour refaire le contrôle, consultez [les fichiers](#fichiers-et-traces) et [les commandes](#exécution). Pour interpréter une avance de 0,152 en Sharpe, allez à [la comparaison appariée](#résultats--les-séances-communes).
 
-> Runs QC Cloud du 2026-10-04, frais IBKR identiques à la stratégie évaluée
-> (`fee_mult = 1`), fenêtre 2018-01-01 → 2026-09-25 (2 195 dates).
+## Objectif — mesurer la valeur du choix quotidien
 
-| Benchmark | Sharpe | CAGR | Pire baisse | Profit net | Orders | ID run |
+La [stratégie 46](../Paradox46VolScaledMomentum/README.md) peut changer de fonds chaque jour. Les deux témoins commencent avec les mêmes 100 000 dollars et appliquent le même barème de frais IBKR (`fee_mult=1`). Ils demandent leurs cibles trente minutes après la première ouverture mensuelle de SPY.
+
+| Mode | Position demandée | Ce qu'on y apprend |
+|---|---|---|
+| `spy`, par défaut | 100 % de SPY | Comparer la sélection quotidienne à la simple détention du marché américain. |
+| `6040` | 60 % de SPY et 40 % d’IEF | Comparer la sélection à une règle qui rétablit une part obligataire chaque mois. |
+
+Sur la fenêtre par défaut, du 1er janvier 2018 au 25 septembre 2026, les simulations du 4 octobre 2026 couvrent 2 195 dates. Les valeurs suivantes utilisent les conventions de la plateforme. Le CAGR est le rendement annuel composé.
+
+| Témoin | Sharpe | CAGR | Pire baisse | Profit net | Ordres | Simulation |
 |---|---:|---:|---:|---:|---:|---|
-| SPY détenu (buy & hold) | 0,499 | 13,907 % | 33,600 % | 212,007 % | 1 | `3f8ffd4c12fb0e621eb29feac8dd194a` |
+| SPY détenu | 0,499 | 13,907 % | 33,600 % | 212,007 % | 1 | `3f8ffd4c12fb0e621eb29feac8dd194a` |
 | 60/40 (SPY 60 % / IEF 40 %, mensuel) | 0,383 | 8,858 % | 21,200 % | 109,950 % | 173 | `54418ac625203c9cad5f7e8afade7578` |
 
-## Significativité de l'écart (#20388)
+L’étude appariée s’arrête le **30 juin 2026**. Il faut prendre les témoins mesurés jusqu’à cette date pour interpréter ses résultats.
 
-Question : l'avance de la stratégie 46 sans levier (`universe_mode = "unlevered"`) sur ces deux benchmarks se distingue-t-elle du hasard ?
+## Fichiers et traces
 
-### Trace d'équité journalière
+- [`main.py`](main.py) enregistre dans `on_data` une valeur du compte lorsqu’une barre de SPY est disponible. La séance de rang `k` alimente la série `e{k % 5}` du graphique `shadow`. Le compteur commence à zéro.
+- Le graphique consigne aussi les frais cumulés rapportés au capital initial (`fees`) et la somme des montants exécutés rapportés à la valeur du compte au moment de chaque exécution (`turnover`).
+- [`significance.py`](significance.py) reconstitue les séries avec [`qc_daily_equity`](../../ML-Training-Pipeline/scripts/shadow_replay.py). Les [tests locaux](tests/test_significance.py) fabriquent leurs propres graphiques. [La configuration](config.json) désigne le projet 37331102.
 
-Les benchmarks (`main.py`) et la stratégie tracent, à chaque séance de SPY, la valeur du portefeuille dans le graphique `shadow`. La séance k va dans la série `e{k % 5}` ; les séries `fees` et `turnover` complètent la trace. C'est le contrat de rejeu en ombre de #18923, lu par `shadow_replay.qc_daily_equity`. La sonde ne prend aucune décision : les profits nets et les nombres d'ordres restent ceux des runs sans sonde (contrôle ci-dessous).
+Dans la campagne publiée, la v3 sans levier de la stratégie a reçu une sonde supplémentaire. Le programme de la stratégie livré dans le dépôt ne contient pas cette greffe. Les graphiques, les identifiants, les empreintes des sources, les ordres et les journaux de l’expérience sont conservés séparément sous `QC-traces/18906-p46-significance/`.
 
-Côté stratégie, la sonde est greffée sur le `main.py` de la v3 de `Paradox46VolScaledMomentum/` par un script rangé avec les traces. Le fichier de la stratégie n'est pas modifié dans le dépôt.
+## Exécution
 
-### Tests
+Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "Paradox46Benchmarks"` depuis le dossier des projets. Pour la comparaison appariée, passez `start_date=2018-01-01` et `end_date=2026-06-30` et exécutez séparément `mode=spy` et `mode=6040`. Vérifiez la présence d’IEF dans le second cas. Le code retient SPY seul pour toute chaîne différente de `6040`.
 
-`significance.py` lit les trois graphiques et apparie les rendements journaliers ; il refuse le calcul si une séance manque d'un côté. Pour chaque benchmark, il applique trois tests, tous calculés par des organes de `ML-Training-Pipeline/scripts` :
+Depuis ce projet, les tests se lancent sans LEAN ni accès réseau, dans un environnement Python avec NumPy, SciPy, pandas et pytest.
 
-1. écart de Sharpe, avec l'erreur type HAC de Ledoit et Wolf (2008) ;
-2. écart de Sharpe par bootstrap stationnaire (bloc moyen de 10 séances, 2 000 tirages, graine 0), avec un intervalle percentile à 95 % ;
-3. écart de rendement moyen journalier, avec un t de Newey-West.
+```bash
+python -m pytest tests/test_significance.py -q
+```
 
-Le retard HAC vaut floor(T^0,25), soit 6 ici. Le Sharpe est calculé à taux sans risque nul et annualisé par racine de 252 : il ne recopie donc pas le Sharpe de QC, qui retire le taux sans risque. Les six p-valeurs sont rapportées brutes, puis après correction de Holm. Le bootstrap rend une p unilatérale ; elle est doublée pour être bilatérale comme les deux autres. Ce choix a été fixé après les prédictions, et il ne change pas le verdict : la plus petite p unilatérale vaut 0,28.
+Pour une comparaison sur vos propres traces, exportez les trois graphiques `shadow`. La commande suivante suppose que vous les avez nommés `strategie.json`, `spy.json` et `6040.json`.
 
-`tests/test_significance.py` contient 8 tests CPU, sans Lean ni réseau. Commande, depuis ce dossier : `python -m pytest tests/test_significance.py -q`.
+```bash
+python significance.py --strategy strategie.json --bench spy=spy.json --bench 6040=6040.json --out significance_results.json
+```
 
-### Résultats
+## Résultats — les séances communes
 
-> Runs du 2026-10-16 sur nœuds QC, fenêtre 2018-01-02 → 2026-06-30 (2 134 séances), modèle de frais de la stratégie. Prédictions enregistrées avant les runs : [#20388](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6210870458).
+La campagne du 16 octobre 2026 couvre 2 134 séances du 2 janvier 2018 au 30 juin 2026. La première vérification porte sur les simulations avec et sans sonde. Le profit net et le nombre d’ordres coïncident dans les trois cas.
 
-Contrôle de neutralité de la sonde :
-
-| Run | Profit net | Ordres | Identique au run sans sonde |
+| Portefeuille | Profit net | Ordres | Identique à la simulation sans sonde |
 |---|---:|---:|---|
 | Stratégie 46 sans levier | 277,238 % | 858 | oui |
 | SPY détenu | 201,329 % | 1 | oui |
 | 60/40 | 108,816 % | 168 | oui |
 
-Tests sur les rendements journaliers appariés :
+Sur ces dates, le Sharpe recalculé à taux sans risque nul vaut **0,930** pour la stratégie sans levier, contre **0,778** pour SPY et **0,826** pour le 60/40. Le calcul annualise le Sharpe quotidien en le multipliant par la racine de 252. Les statistiques natives du premier tableau utilisent un taux sans risque et une autre date de fin.
 
 | | contre SPY | contre 60/40 |
 |---|---:|---:|
 | Sharpe de la stratégie (taux nul) | 0,930 | 0,930 |
-| Sharpe du benchmark (taux nul) | 0,778 | 0,826 |
+| Sharpe du témoin (taux nul) | 0,778 | 0,826 |
 | Écart de Sharpe | +0,152 | +0,104 |
 | Corrélation des rendements | 0,503 | 0,499 |
 | Erreur type de l'écart (Ledoit-Wolf) | 0,309 | 0,321 |
 | p Ledoit-Wolf | 0,623 | 0,745 |
-| IC 95 % bootstrap de l'écart | [−0,464 ; +0,748] | [−0,501 ; +0,702] |
+| IC 95 % bootstrap de l'écart | [−0,464 à +0,748] | [−0,501 à +0,702] |
 | p bootstrap (bilatérale) | 0,557 | 0,687 |
 | Écart de rendement moyen | +1,03 pb/jour | +3,22 pb/jour |
-| t et p de l'écart moyen | t = 0,47 ; p = 0,639 | t = 1,64 ; p = 0,100 |
+| t et p de l'écart moyen | t = 0,47, p = 0,639 | t = 1,64, p = 0,100 |
 
-Après correction de Holm, la plus petite p vaut 0,601 (écart moyen contre le 60/40). Aucun test ne rejette à 5 %, ni avant ni après correction.
+L’avance de 0,152 sur SPY est inférieure à son erreur type de 0,309. Les deux intervalles à 95 % incluent zéro. Après correction de Holm, la plus petite p-valeur est de 0,601 et concerne le rendement moyen face au 60/40. Les six comparaisons restent au-dessus de 0,05, même avant correction. **La mesure est indécise** (`INCONCLUSIVE`). L’incertitude reste compatible avec une avance ou un retard de la stratégie.
 
-**Verdict : INCONCLUSIVE, maintenu.** Les prédictions enregistrées avant les runs tiennent toutes. Sur 8,5 ans, l'avance de la stratégie sur SPY et sur le 60/40 reste compatible avec le hasard. Le test le plus proche d'un rejet est l'écart de rendement moyen contre le 60/40 : la stratégie gagne davantage en moyenne, mais elle porte aussi plus de risque, et l'écart de Sharpe correspondant n'est pas significatif.
+## Approfondissements — Licence et Master
 
-**Puissance.** Avec une erreur type de 0,31, le plus petit écart de Sharpe détectable (test bilatéral à 5 %, puissance de 80 %) vaut environ 0,87, soit 2,80 × 0,31. C'est plus de cinq fois l'écart observé. À dynamique inchangée, il faudrait un échantillon environ 30 fois plus long pour rendre significatif un écart de 0,15 contre SPY, et environ 75 fois plus long pour un écart de 0,10 contre le 60/40. Ces ordres de grandeur supposent des rendements stationnaires.
+### Trois tests par témoin
 
-Les traces des quatre runs (sources, empreintes, identifiants de backtest, graphiques `shadow`, ordres, journaux, `significance_results.json`) sont conservées hors dépôt, sous `QC-traces/18906-p46-significance/`.
+Le programme calcule les rendements simples entre valeurs successives. Le [module de comparaison des Sharpe](../../ML-Training-Pipeline/scripts/m11c_sharpe_test.py) fournit l’erreur type de Ledoit-Wolf, robuste à l’hétéroscédasticité et à l’autocorrélation, puis un bootstrap stationnaire avec 2 000 tirages, des blocs de longueur moyenne 10 et la graine 0. Le retard retenu pour les corrections de dépendance vaut la partie entière de la racine quatrième du nombre de rendements, soit six ici.
 
-## Comment exécuter
+L’écart de rendement moyen fait appel à la [variance de Newey-West](../../ML-Training-Pipeline/scripts/dm_test.py). Pour comparer les six p-valeurs sur une même convention bilatérale, le code double la plus petite des deux probabilités de queue du bootstrap avant d’appliquer Holm. Cette convention a été choisie après les [prédictions consignées avant la simulation](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6210870458). La plus petite p-valeur unilatérale rapportée atteignait déjà 0,28.
 
-**QC Cloud :** projet 37331102, lancer un backtest avec `mode` = `spy` ou
-`6040` (fenêtre par paramètres `start_date` / `end_date`).
+### Quelle avance pouvait-on détecter ?
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Benchmarks"`
-(mode SPY par défaut).
+À une erreur type proche de 0,31, un test bilatéral à 5 % et de puissance 80 % demanderait un écart d’environ 2,80 × 0,31, soit 0,87. Pour rendre détectables des écarts de l’ordre de 0,15 face à SPY et 0,10 face au 60/40, l’étude donne des ordres de grandeur de 30 et 75 fois la durée observée. Ces extrapolations supposent une dynamique stationnaire. Elles expliquent les limites d’une fenêtre de 8,5 ans.
 
-## Fichiers
+## Sources et prolongement
 
-- `main.py` — les deux benchmarks (mode par paramètre), avec la trace d'équité `shadow`
-- `significance.py` — les trois tests de significativité de l'écart
-- `tests/test_significance.py` — tests CPU de `significance.py`
-- `config.json` — identifiants Cloud
-
-## Voir aussi
-
-- `Paradox46VolScaledMomentum/` — la stratégie évaluée
-- Issue #18906
+[Protocole de la stratégie 46](https://github.com/jsboige/CoursIA/issues/18906) · [Construction du score et choix du fonds](../Paradox46VolScaledMomentum/main.py) · [Comparaison avec un multiplicateur de risque variable](../VolTarget-Momentum/README.md)
