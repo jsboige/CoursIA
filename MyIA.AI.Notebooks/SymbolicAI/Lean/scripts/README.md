@@ -1,283 +1,122 @@
-# Scripts Lean
+# Scripts Lean — du diagnostic à la première cellule exécutée
 
-Ce répertoire contient les scripts de configuration, validation et maintenance pour les notebooks Lean.
+[↑ Série Lean](../README.md) · [Installation](../Lean-01-Setup-Lean-Python.ipynb) · [Démonstrations multi-agents](../Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 
-## Structure
+Une cellule affiche le résultat d’une démonstration. Que se passera-t-il si on la relance ? Dans Lean-09, on peut lire le nom du modèle utilisé lors d’un essai précédent, retrouver le commutateur qui autorise les appels réels et vérifier quel noyau demande le carnet. **Ces trois renseignements sont accessibles avant de démarrer Jupyter.** Ils permettent de choisir la prochaine opération en connaissance de cause.
 
-```
-scripts/
-├── validate_lean_setup.py   # Validation environnement (Windows/WSL)
-├── verify_lean.py           # Verification complete des notebooks
-├── notebook_utils.py        # Utilitaires notebooks (list, format, info)
-├── demo_manager.py          # Gestion des DEMOs Lean-9
-├── lean4-kernel-wrapper.py  # Wrapper kernel Lean4 WSL
-├── setup_wsl_python.sh      # Setup Python WSL
-├── tests/                   # Tests unitaires
-│   ├── test_leandojo_basic.py
-│   ├── test_leandojo_repos.py
-│   └── test_wsl_lean4_jupyter.py
-└── archive/                 # Scripts temporaires archives (32 scripts)
-```
+## Comment lire ce README — Découverte
 
-## Scripts Principaux
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### validate_lean_setup.py
+- **Pour explorer un carnet**, commencez par [lire Lean-09](#lire-lean-09). Il suffit de Python et du fichier enregistré.
+- **Pour préparer un cours**, vérifiez [le poste et le noyau](#le-poste-et-le-noyau), puis [le périmètre de l’exécution](#du-contrôle-à-lexécution).
+- **Pour modifier une démonstration**, comparez [les indices du gestionnaire](#les-indices-du-gestionnaire) à la structure du carnet ouvert. Le décalage actuel rend l’écriture automatique dangereuse.
 
-Validation rapide de l'environnement Lean.
+## Parcours principal — De la découverte à l’expérimentation
+
+| Étape | Outil | Ce qu'on y apprend | Effet |
+|---|---|---|---|
+| 01 | [notebook_utils.py](notebook_utils.py) | Distinguer une source, une sortie enregistrée et les métadonnées du noyau. | Lecture, sauf formatage demandé. |
+| 02 | [validate_lean_setup.py](validate_lean_setup.py) | Localiser un défaut d’installation côté Windows ou WSL. | Lance des commandes et importe des modules. |
+| 03 | [verify_lean.py](verify_lean.py) | Séparer la validation de la structure du rejeu des cellules. | Peut lancer des noyaux et produire des fichiers. |
+| 04 | [setup_wsl_python.sh](setup_wsl_python.sh) | Identifier l’interpréteur Python et les dépendances disponibles sous WSL. | Installe ou met à jour des paquets. |
+| 05 | [lean4-kernel-wrapper.py](lean4-kernel-wrapper.py) | Relier la version de Lean du projet au processus interactif qui sert Jupyter. | Démarre le noyau, écrit un journal et peut créer un lien de compatibilité. |
+| 06 | [demo_manager.py](demo_manager.py) | Comparer les démonstrations prévues par le script à celles du carnet. | La commande `update` remplace des sources à des positions fixes. |
+
+### Lire Lean-09
+
+Placez-vous dans [le répertoire Lean](../README.md), un niveau au-dessus de `scripts/`. Dans les exemples Bash, la variable `nb` désigne le fichier situé dans ce même répertoire.
 
 ```bash
-# Validation Windows
+nb=Lean-09-SK-Multi-Agents-Lean-Python.ipynb
+python scripts/notebook_utils.py info "$nb"
+python scripts/notebook_utils.py list "$nb"
+python scripts/notebook_utils.py get-source "$nb" 39
+python scripts/notebook_utils.py get-output "$nb" 39
+```
+
+Les indices commencent à zéro. Repérez la cellule de configuration dans la liste avant de reprendre l’indice 39. Sa source contient `USE_LLM_MODE`. Sa sortie donne le mode annoncé lors d’une exécution antérieure. Le noyau indiqué par `info`, ici `python3-lean`, est celui que le fichier demande. Sa présence sur votre poste reste à vérifier.
+
+Une sortie vide mérite un coup d’œil au carnet lui-même. `get-output` extrait les flux de texte et le texte brut des résultats d’évaluation. Une image affichée par la cellule peut donc lui échapper.
+
+## Installation et prérequis
+
+### Le poste et le noyau
+
+Après le [carnet de configuration](../Lean-01-Setup-Lean-Python.ipynb), lancez le diagnostic dans l’environnement que vous souhaitez examiner. Sous Windows, commencez par les commandes suivantes.
+
+```powershell
 python scripts/validate_lean_setup.py
-
-# Validation WSL
-python scripts/validate_lean_setup.py --wsl
+jupyter kernelspec list
 ```
 
-**Vérifie** : Python, elan, Lean 4, Lake, packages (lean4-jupyter, openai, anthropic), kernels Jupyter, .env, lean_runner.py
+Le validateur interroge notamment Elan, Lean, Lake, les paquets Python, les noyaux, la configuration locale et [lean_runner.py](../lean_runner.py). Lisez les avertissements au-dessus du bilan. Quand le noyau `lean4-wsl` délègue à WSL, la chaîne Lean se vérifie côté Linux. Si le [contrôle commun du noyau](../../../../scripts/lean/lean_kernel_check.py) est introuvable, le validateur peut aussi sauter ce contrôle en le signalant.
 
-### verify_lean.py
-
-Vérification complète avec exécution de notebooks.
+Dans un terminal WSL, depuis le même dossier du dépôt, commencez par le diagnostic. Si les dépendances Python manquent, le script d’installation crée ou réutilise `~/.python3-wsl-venv` et télécharge les paquets, dont `ipykernel` et Semantic Kernel.
 
 ```bash
-# Verification rapide (structure uniquement)
-python scripts/verify_lean.py --quick
+python3 scripts/validate_lean_setup.py --wsl
+# Si le diagnostic signale un environnement Python à préparer
+bash scripts/setup_wsl_python.sh
+python3 scripts/validate_lean_setup.py --wsl
+```
 
-# Verification environnement
+L’enregistrement du noyau auprès du Jupyter qui ouvrira le carnet reste une étape distincte. Si le noyau **Lean** échoue au démarrage, cherchez dans `~/.lean4-wrapper.log` le répertoire retenu, le fichier `lean-toolchain` et la version du REPL, le processus qui reçoit les commandes Lean. Un même poste peut héberger plusieurs projets qui demandent des versions différentes.
+
+## Approfondissements — Licence et master
+
+### Du contrôle à l’exécution
+
+```bash
+python scripts/verify_lean.py --quick
 python scripts/verify_lean.py --check-env
-
-# Execution via Papermill
-python scripts/verify_lean.py --execute
-
-# Execution cellule par cellule
-python scripts/verify_lean.py --cell-by-cell
-
-# Notebooks Python uniquement
-python scripts/verify_lean.py --python-only
-
-# Notebook specifique
-python scripts/verify_lean.py --notebook Lean-7
 ```
 
-### notebook_utils.py
+Le premier passage examine les carnets attendus et les fichiers d’appui. Le second interroge aussi l’environnement. Ouvrez la liste `LEAN_NOTEBOOKS` du [vérificateur](verify_lean.py) avant d’interpréter son rapport. Elle va de Lean-01 à Lean-08. **Un rapport entièrement vert laisse donc la question de Lean-09 ouverte.**
 
-Utilitaires pour manipuler les notebooks Jupyter.
+Pour exécuter un carnet de cette liste, choisissez une des deux méthodes après lecture de ses cellules. Les filtres `--notebook` et `--python-only` sélectionnent ce qui s’exécute. Le contrôle structurel conserve son périmètre initial.
 
 ```bash
-# Lister les cellules
-python scripts/notebook_utils.py list ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-
-# Formater le markdown (ajoute lignes vides)
-python scripts/notebook_utils.py format ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-
-# Apercu sans modification
-python scripts/notebook_utils.py format ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb --dry-run
-
-# Informations notebook
-python scripts/notebook_utils.py info ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-
-# Obtenir le source d'une cellule
-python scripts/notebook_utils.py get-source ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb 39
-
-# Obtenir l'output d'une cellule
-python scripts/notebook_utils.py get-output ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb 39
+python scripts/verify_lean.py --cell-by-cell --notebook Lean-02 --verbose
+python scripts/verify_lean.py --execute --notebook Lean-02
 ```
 
-### demo_manager.py
+La première commande passe par `jupyter_client` et plafonne l’attente par cellule à 60 secondes. La seconde appelle Papermill et vise `output/executed_Lean-02-Dependent-Types-Lean.ipynb`. Dans les deux cas, le code lancé garde ses effets habituels. En élargissant la sélection aux carnets d’agents, examinez les appels réseau, les identifiants nécessaires et le coût éventuel du modèle.
 
-Gestion centralisée des démonstrations Lean-9.
+### Les indices du gestionnaire
 
 ```bash
-# Afficher la configuration actuelle
 python scripts/demo_manager.py show
-
-# Mettre a jour le notebook avec les DEMOs
-python scripts/demo_manager.py update
-
-# Apercu sans modification
 python scripts/demo_manager.py update --dry-run
-
-# Echanger deux demos (ex: DEMO_2 <-> DEMO_3)
-python scripts/demo_manager.py reorder 2 3
+python scripts/notebook_utils.py format "$nb" --dry-run
 ```
 
-**Pour modifier les DEMOs** : Éditer `DEFAULT_DEMOS` dans `demo_manager.py`, puis exécuter `update`.
+Le premier aperçu décrit `DEFAULT_DEMOS`. Le suivant énumère les positions que le gestionnaire compte remplacer. Confrontez ces annonces à la liste obtenue plus haut.
 
-### setup_wsl_python.sh
+| Indice | Contenu de Lean-09 | Source prévue par le gestionnaire |
+|---|---|---|
+| 35 | Cellule de code d’orchestration | Introduction en Markdown |
+| 39 | Choix du mode d’exécution | Code de la première démonstration |
+| 47 | Code de la troisième démonstration | Comparaison des résultats |
 
-Configure l'environnement Python dans WSL pour les notebooks 7-9.
+**Conservez `--dry-run` sur ce carnet.** Le gestionnaire écrit aux indices prévus sans réconcilier les titres ni les types de cellules. Un essai sur copie laisse notamment du Markdown dans une cellule de code. Quant à `reorder 2 3`, il échange les démonstrations en mémoire pour l’affichage. Un nouvel appel du programme recharge les valeurs de `DEFAULT_DEMOS`.
+
+Le dernier aperçu concerne un autre type d’écriture. `format` ajuste les blancs du Markdown et réenregistre le fichier quand on retire `--dry-run`. Essayez-le sur une copie et comparez les sources avant de reporter les changements.
+
+## Pour aller plus loin — Recherche
+
+### Reproduire un échec
+
+Pour rendre un diagnostic utile à un autre poste, relevez le nom du noyau demandé, celui du noyau réellement lancé, la version de Lean et la première cellule en échec. Confrontez sa source à la dernière sortie enregistrée. Un changement de version et un déplacement de cellule peuvent laisser exactement la même ancienne sortie à l’écran.
+
+Deux suites ciblées permettent d’examiner la sélection des carnets et la découverte du projet sans démarrer Lean. Elles demandent `pytest`.
 
 ```bash
-bash scripts/setup_wsl_python.sh
+python -m pytest -q scripts/tests/test_verify_lean.py scripts/tests/test_lean_notebook_utils.py
 ```
 
-**Installe** : venv Python, ipykernel, python-dotenv, openai, anthropic, semantic-kernel
+## Ressources — Tous niveaux
 
-### lean4-kernel-wrapper.py
-
-Wrapper pour le kernel Lean4 via WSL. Utilisé automatiquement par Jupyter.
-
-## Utilisation Typique
-
-### Première Installation
-
-```bash
-# 1. Ouvrir et executer Lean-01-Setup-Lean-Python.ipynb (toutes les cellules)
-
-# 2. Valider l'installation Windows
-python scripts/validate_lean_setup.py
-
-# 3. Si notebooks 7-9 necessaires, configurer WSL
-bash scripts/setup_wsl_python.sh
-
-# 4. Valider l'installation WSL
-python scripts/validate_lean_setup.py --wsl
-```
-
-### Vérification Quotidienne
-
-```bash
-# Verifier que tout est OK avant de lancer les notebooks
-python scripts/validate_lean_setup.py
-```
-
-### Modification des DEMOs
-
-```bash
-# 1. Editer DEFAULT_DEMOS dans demo_manager.py
-# 2. Verifier les changements
-python scripts/demo_manager.py show
-
-# 3. Appliquer au notebook
-python scripts/demo_manager.py update
-```
-
-### Formatage Markdown
-
-```bash
-# Corriger le formatage (lignes vides manquantes)
-python scripts/notebook_utils.py format ../Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-```
-
-## Tests Unitaires
-
-```bash
-# Executer tous les tests
-python -m pytest scripts/tests/
-
-# Test specifique
-python -m pytest scripts/tests/test_leandojo_basic.py
-```
-
-## Archive
-
-Le dossier `archive/` contient 32 scripts temporaires utilisés pendant le développement :
-
-- `fix_*.py` - Corrections ponctuelles
-- `update_demos_*.py` - Anciennes versions de demo_manager
-- `test_*.py` - Tests ponctuels
-- Autres scripts one-shot
-
-Ces scripts sont conservés pour référence mais ne sont plus nécessaires.
-
-## Structure du Projet
-
-```
-MyIA.AI.Notebooks/SymbolicAI/Lean/
-├── Lean-01-Setup-Lean-Python.ipynb              # Installation
-├── Lean-02-Dependent-Types-Lean.ipynb    # Types dependants
-├── Lean-03-Propositions-Proofs-Lean.ipynb # Logique propositionnelle
-├── Lean-04-Quantifiers-Lean.ipynb        # Quantificateurs
-├── Lean-05-Tactics-Lean.ipynb            # Tactiques
-├── Lean-06-Mathlib-Essentials-Lean.ipynb # Mathlib4
-├── Lean-07-LLM-Integration-Lean-Python.ipynb    # Python WSL requis
-├── Lean-08-Agentic-Proving-Python.ipynb    # Python WSL requis
-├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python WSL requis
-├── lean_runner.py                  # Backend Python pour Lean
-├── .env                            # Configuration API
-└── scripts/                        # CE RÉPERTOIRE
-```
-
-## Dépendances Python
-
-### Windows (kernel Python standard)
-
-- `lean4-jupyter` - Kernel Jupyter pour Lean
-- `python-dotenv` - Chargement .env
-- `openai` - API OpenAI (notebooks 7-9)
-- `anthropic` - API Claude (notebooks 7-9, optionnel)
-
-### WSL (kernel Python 3 WSL)
-
-- Installées dans `~/.python3-wsl-venv/`
-- `ipykernel` - Kernel Jupyter
-- `python-dotenv` - Chargement .env
-- `openai` - API OpenAI
-- `anthropic` - API Claude
-
-## Validation Attendue
-
-Sortie normale de `validate_lean_setup.py` :
-
-```text
-OK Python 3.13
-OK elan: elan 4.1.2
-OK Lean 4: Lean (version 4.27.0, ...)
-OK Lake: lake 4.27.0
-OK lean4-jupyter: 0.0.2
-OK python-dotenv: 1.0.0
-OK openai: 1.109.1
-OK anthropic: 0.x.x
-OK Kernel Jupyter: lean4
-OK Kernel Jupyter: python3-wsl
-OK .env: Present avec 3/3 cles
-OK lean_runner.py: OK (51186 bytes)
-
-Tous les composants OK (12/12)
-```
-
-## Troubleshooting
-
-### anthropic non installé
-
-```bash
-pip install anthropic
-```
-
-### Venv WSL corrompu
-
-```bash
-rm -rf ~/.python3-wsl-venv
-bash scripts/setup_wsl_python.sh
-```
-
-### Kernel Python 3 (WSL) ne démarre pas
-
-```bash
-# Verifier les logs wrapper
-wsl cat ~/.python3-wrapper.log
-
-# Reinstaller le kernel
-python scripts/validate_lean_setup.py
-```
-
-### .env non chargé dans notebooks 7-9
-
-```bash
-wsl ~/.python3-wsl-venv/bin/python3 -c "import dotenv; print(dotenv.__version__)"
-```
-
-## Maintenance
-
-Avant chaque commit :
-
-```bash
-# 1. Valider l'environnement
-python scripts/validate_lean_setup.py
-
-# 2. Verifier la structure des notebooks
-python scripts/verify_lean.py --quick
-
-# 3. Executer les tests
-python -m pytest scripts/tests/
-```
+- [Tests du vérificateur](tests/test_verify_lean.py) et [tests des utilitaires multiplateformes](tests/test_lean_notebook_utils.py), ces derniers consacrés au module [lean_notebook_utils.py](../lean_notebook_utils.py).
+- [Tests d’intégration](tests/), notamment pour LeanDojo et Jupyter sous WSL, à choisir selon le poste disponible.
+- [Archive des interventions sur Lean-08 et Lean-09](_archive/README.md). Les anciens correctifs documentent une structure passée des carnets. Les rejouer risquerait de réintroduire les décalages que l’on vient de mesurer.
