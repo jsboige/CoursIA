@@ -84,7 +84,7 @@ SERIE_README = {
     "ML": "MyIA.AI.Notebooks/ML/README.md",
     "Probas": "MyIA.AI.Notebooks/Probas/README.md",
     "QuantConnect": "MyIA.AI.Notebooks/QuantConnect/README.md",
-    "RL": "MyIA.AI.Notebooks/RL/README.md",
+    "RL": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md",
     "Search": "MyIA.AI.Notebooks/Search/README.md",
     "Sudoku": "MyIA.AI.Notebooks/Sudoku/README.md",
     "SymbolicAI": "MyIA.AI.Notebooks/SymbolicAI/README.md",
