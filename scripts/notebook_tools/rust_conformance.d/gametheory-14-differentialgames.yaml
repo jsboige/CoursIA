@@ -333,13 +333,13 @@
       sides:
         python:
           cell: 21
-          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+:\s+11/12)'
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+11/12)'
         rust:
           cell: 21
           absent: >-
-            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 sorties du voisinage 0.3 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c21_l03_ref
-      description: "Cellule 21, ligne 3 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      description: "Cellule 21, ligne 4 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
       tolerance: 0
       reference: python
       sides:
@@ -349,15 +349,38 @@
         rust:
           cell: 21
           absent: >-
-            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 sorties du voisinage 0.3 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c21_l04
+      description: "Cellule 21, ligne 3 : sorties du voisinage au moins une fois, egales des deux cotes (12/12)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+        rust:
+          cell: 21
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+    - id: c21_l05_ref
+      description: "Cellule 21, ligne 5 : retours sous 0.3 apres une sortie, divergents par le tirage, temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+8/12)'
+        rust:
+          cell: 21
+          absent: >-
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les retours sous 0.3 dependent du tirage (12/12 retours ici contre 8/12 cote Python). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c21_r01
-      description: "Cellule 21 : sorties du voisinage propres au generateur StdRng du portage"
+      description: "Cellule 21 : sorties du voisinage (distance finale) propres au generateur StdRng du portage"
       tolerance: 0
       reference: rust
       sides:
         rust:
           cell: 21
-          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+:\s+12/12)'
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+12/12)'
     - id: c21_r02
       description: "Cellule 21 : distances finales propres au generateur StdRng du portage"
       tolerance: 0
@@ -366,6 +389,14 @@
         rust:
           cell: 21
           pattern: '(distances\s+finales\s+:\s+\[0\.439\s+0\.435\s+0\.441\s+0\.437\s+0\.431\s+0\.435\s+0\.434\s+0\.438\s+0\.43\s+0\.434\s+0\.437\s+0\.433\])'
+    - id: c21_r03
+      description: "Cellule 21 : retours sous 0.3 apres une sortie, propres au generateur StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 21
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+12/12)'
     - id: c23_l01
       tolerance: 0
       reference: python
@@ -707,15 +738,27 @@
           cell: 34
           pattern: '(Gauche\s+:\s+le\s+ramp\-up\s+est\s+NON\-constant\s+\(preuve\s+que\s+le\s+dynamique\s+n''est\s+plus\s+decoratif\)\.)'
     - id: c34_l02
+      description: "Cellule 34 : t90 croit avec delta jusqu'a 0.30 ; a delta=0.50 le seuil de 90% n'est pas atteint (les deux cotes)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 34
-          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+10\.0\)\s+\-\-\s+theorie\s+du\s+capital\.)'
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
         rust:
           cell: 34
-          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+10\.0\)\s+\-\-\s+theorie\s+du\s+capital\.)'
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
+    - id: c34_l03
+      description: "Cellule 34 : a delta=0.50 le seuil de 90% depasse le maximum de la trajectoire (les deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'
+        rust:
+          cell: 34
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'
     - id: c37_l01
       tolerance: 0
       reference: python
