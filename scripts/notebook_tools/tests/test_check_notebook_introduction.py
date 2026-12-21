@@ -127,6 +127,43 @@ def test_load_cells_converts_invalid_utf8_to_measurement_error(
         checker.load_cells(ref, "Invalid.ipynb")
 
 
+def test_load_cells_rejects_non_list_cells(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(
+            args=["git", "show", "HEAD:Malformed.ipynb"],
+            returncode=0,
+            stdout=b'{"cells": {}}',
+            stderr=b"",
+        )
+
+    monkeypatch.setattr(checker.subprocess, "run", run)
+
+    with pytest.raises(TypeError, match="liste de cellules invalide"):
+        checker.load_cells("HEAD", "Malformed.ipynb")
+
+
+def test_main_reports_non_list_cells_as_measurement_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(
+        checker, "changed_notebooks", lambda _base, _head: [("bad.ipynb", None)]
+    )
+
+    def load_cells(
+        _ref: str, _path: str, *, allow_missing: bool = False
+    ) -> list[dict] | None:
+        if allow_missing:
+            return None
+        raise TypeError("liste de cellules invalide: bad.ipynb")
+
+    monkeypatch.setattr(checker, "load_cells", load_cells)
+
+    assert checker.main(["--base", "BASE", "--head", "HEAD"]) == 2
+    assert "Erreur de mesure : liste de cellules invalide" in capsys.readouterr().err
+
+
 def test_git_loading_and_changed_notebook_detection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -216,3 +253,71 @@ def test_rename_uses_the_old_path_for_base_comparison(
     assert base_cells is not None
     assert head_cells is not None
     assert checker.analyze(head_cells, base_cells) == []
+
+
+def test_deleted_notebooks_are_not_returned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    notebook = tmp_path / "Supprime.ipynb"
+    notebook.write_text('{"cells": []}', encoding="utf-8")
+    git("add", "Supprime.ipynb")
+    git("commit", "-m", "test: create notebook")
+    base = git("rev-parse", "HEAD")
+    git("rm", "Supprime.ipynb")
+    git("commit", "-m", "test: delete notebook")
+    head = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    assert checker.changed_notebooks(base, head) == []
+
+
+def test_changed_notebooks_uses_three_dot_diff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    shared_notebook = tmp_path / "Partage.ipynb"
+    shared_notebook.write_text('{"cells": []}', encoding="utf-8")
+    git("add", "Partage.ipynb")
+    git("commit", "-m", "test: create common base")
+    git("branch", "pr-base")
+    common = git("rev-parse", "HEAD")
+
+    shared_notebook.write_text('{"cells": [], "main": true}', encoding="utf-8")
+    git("commit", "-am", "test: change notebook on base")
+    base = git("rev-parse", "HEAD")
+    git("checkout", "-b", "pr-head", common)
+    feature_notebook = tmp_path / "Ajoute.ipynb"
+    feature_notebook.write_text('{"cells": []}', encoding="utf-8")
+    git("add", "Ajoute.ipynb")
+    git("commit", "-m", "test: add PR notebook")
+    head = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    assert checker.changed_notebooks(base, head) == [("Ajoute.ipynb", None)]

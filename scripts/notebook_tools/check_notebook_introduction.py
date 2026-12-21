@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
             if head_cells is None:
                 raise RuntimeError(f"carnet absent de la tête {args.head}: {path}")
             findings[path] = analyze(head_cells, base_cells)
-    except RuntimeError as exc:
+    except (RuntimeError, TypeError) as exc:
         print(f"Erreur de mesure : {exc}", file=sys.stderr)
         return 2
     findings = {path: items for path, items in findings.items() if items}
