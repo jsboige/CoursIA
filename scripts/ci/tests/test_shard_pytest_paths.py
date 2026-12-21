@@ -208,3 +208,96 @@ def test_le_total_par_defaut_du_cli_suit_la_declaration_de_la_ci():
     legs, total = _ci_shard_declaration()
     assert mod.DEFAULT_TOTAL == total
     assert mod.DEFAULT_TOTAL == len(legs)
+
+
+# --------------------------------------------------------------------------
+# Partition ponderee par le COUT (#29389)
+# --------------------------------------------------------------------------
+
+
+def test_estimate_cost_reads_the_file_size(tmp_path):
+    rel = "scripts/tests/test_cost.py"
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x" * 123, encoding="utf-8")
+    assert mod.estimate_cost(rel, tmp_path) == 123
+
+
+def test_estimate_cost_of_a_missing_file_is_zero(tmp_path):
+    assert mod.estimate_cost("scripts/tests/absent.py", tmp_path) == 0
+
+
+def test_partition_by_cost_covers_every_file_exactly_once():
+    files = [f"scripts/tests/test_{index}.py" for index in range(97)]
+    weights = {rel: len(rel) for rel in files}
+    legs = mod.partition_by_cost(files, 3, weights)
+    flat = [name for leg in legs for name in leg]
+    assert sorted(flat) == sorted(files)
+    assert len(flat) == len(set(flat))
+
+
+def test_partition_by_cost_balances_the_cost_not_the_file_count():
+    """Trois fichiers lourds, beaucoup de fichiers legers.
+
+    Le hachage repartit les FICHIERS : il peut laisser les trois fichiers
+    lourds dans une meme jambe. La partition ponderee les etale.
+    """
+    files = [f"scripts/tests/test_heavy_{index}.py" for index in range(3)]
+    files += [f"scripts/tests/test_light_{index}.py" for index in range(60)]
+    weights = {rel: (10_000 if "heavy" in rel else 10) for rel in files}
+    legs = mod.partition_by_cost(files, 3, weights)
+    charges = [sum(weights[rel] for rel in leg) for leg in legs]
+    mean = sum(charges) / len(charges)
+    assert max(charges) <= mean * 1.05 + 1, charges
+
+
+def test_partition_by_cost_is_deterministic():
+    files = [f"scripts/tests/test_{index}.py" for index in range(50)]
+    weights = {rel: index for index, rel in enumerate(files)}
+    first = mod.partition_by_cost(files, 3, weights)
+    second = mod.partition_by_cost(list(reversed(files)), 3, weights)
+    assert first == second
+
+
+def test_shard_map_without_weights_is_the_hash_partition():
+    files = [f"scripts/tests/test_{index}.py" for index in range(40)]
+    assert mod.shard_map(files, 3) == {
+        rel: mod.shard_of(rel, 3) for rel in files
+    }
+
+
+def test_shard_filter_falls_back_to_the_hash_without_a_mapping():
+    filt = mod._ShardFilter(Path("/tmp"), 0, 3)
+    rel = "scripts/tests/test_a.py"
+    assert filt.owns(rel) == (mod.shard_of(rel, 3) == 0)
+
+
+def test_shard_filter_uses_the_cost_mapping_when_there_is_one():
+    rel = "scripts/tests/test_a.py"
+    owner = mod._ShardFilter(Path("/tmp"), 1, 3, {rel: 1})
+    other = mod._ShardFilter(Path("/tmp"), 0, 3, {rel: 1})
+    assert owner.owns(rel)
+    assert not other.owns(rel)
+
+
+def test_cost_partition_is_at_least_as_balanced_as_the_hash_partition():
+    """Temoin sur le corpus REEL du depot (#29389).
+
+    Le desequilibre mesure est le cout estime par jambe (octets de test
+    collects) : max / moyenne. La partition ponderee le ramene a une
+    valeur proche de 1 ; la partition par hachage n'a aucune garantie.
+    """
+    roots = mod._default_roots(REPO_ROOT)
+    files = mod.enumerate_test_files(roots, REPO_ROOT)
+    assert files, "aucun fichier de test trouve sous les racines declarees"
+    weights = {rel: mod.estimate_cost(rel, REPO_ROOT) for rel in files}
+
+    def imbalance(legs: list[list[str]]) -> float:
+        charges = [sum(weights.get(rel, 0) for rel in leg) for leg in legs]
+        mean = sum(charges) / len(charges)
+        return max(charges) / mean
+
+    hashed = mod.partition(files, 3)
+    weighted = mod.partition_by_cost(files, 3, weights)
+    assert imbalance(weighted) <= imbalance(hashed)
+    assert imbalance(weighted) <= 1.15, imbalance(weighted)

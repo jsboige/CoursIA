@@ -1,10 +1,11 @@
 # Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
 
-> REFERENCE — vivante — dernière révision 2026-12-11
+> REFERENCE — vivante — dernière révision 2026-12-18
 
 **Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
-**Mesure** : 2026-12-11, bornes amont lues dans le `requires_dist` publie sur PyPI.
-**Garde-fou** : [`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py).
+**Second axe** : [#32215](https://github.com/jsboige/CoursIA/issues/32215) (derive du verrou par rapport a ses sources).
+**Mesure** : 2026-12-11, bornes amont lues dans le `requires_dist` publie sur PyPI ; derive des sources re-mesuree le 2026-12-16.
+**Garde-fou** : [`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py) — les **decisions** dans [`scripts/ci/learning_lock_constraints_decide.py`](../../scripts/ci/learning_lock_constraints_decide.py) (module pur, cible T7 de #26364).
 
 Ce document etablit **ce qui bloque**, avec les sources, et **ce qui serait un contournement** plutot qu'une resolution. Il ne decide pas : le retrait de `semantic-kernel` du projet de l'image est une decision de contenu, elle appartient au coordinateur et a l'user.
 
@@ -76,6 +77,8 @@ C'est la raison pour laquelle le garde-fou classe cet etat en **avertissement** 
 
 [`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py) lit le verrou et nomme la contrainte qui le tient. Il ne re-resout rien et ne modifie rien.
 
+Les **decisions** vivent dans un module pur, [`scripts/ci/learning_lock_constraints_decide.py`](../../scripts/ci/learning_lock_constraints_decide.py) : il ne parle ni au disque, ni a l'horloge, ni au reseau, ni a la politique — les lectures lui sont injectees. L'organe garde les **effets** (lecture du verrou, de ses sources, de la politique, ligne de commande). La dependance va dans un seul sens : le module n'importe jamais l'organe. C'est l'architecture de la cible T7 de #26364, celle que la serie de PRs en cours porte sur les autres organes.
+
 ```bash
 python scripts/ci/check_learning_lock_constraints.py          # verdict humain
 python scripts/ci/check_learning_lock_constraints.py --json   # verdict machine
@@ -89,7 +92,45 @@ python scripts/ci/check_learning_lock_constraints.py --matrix  # la matrice mesu
 | R3 | erreur | `semantic-kernel` avec `openapi-core>=0.20` — aucune version publiee de `semantic-kernel` ne l'admet |
 | R4 | avertissement | `werkzeug<3.1.4` — exposition `CVE-2025-66221`, avec sa portee reelle |
 
-Le garde est cable dans le workflow de l'image (`Construire et executer les 7 temoins`), **avant** la construction : une hausse proposee qui viole R1/R2/R3 echoue immediatement, avec la cause nommee, au lieu d'echouer plus tard dans la resolution. Ses tests sont dans [`scripts/tests/test_check_learning_lock_constraints.py`](../../scripts/tests/test_check_learning_lock_constraints.py).
+Le garde est cable dans le workflow de l'image (`Construire et executer les 7 temoins`), **avant** la construction : une hausse proposee qui viole R1/R2/R3 echoue immediatement, avec la cause nommee, au lieu d'echouer plus tard dans la resolution. Ses tests sont dans [`scripts/tests/test_check_learning_lock_constraints.py`](../../scripts/tests/test_check_learning_lock_constraints.py) — dont le **câblage de la ligne de commande** (un verrou qui derive sort 1 et nomme la regle ; un verrou sans empreinte sort 1 ; un verrou coherent sort 0 ; un avertissement de derive atteint la sortie) — et le contrat du module pur dans [`scripts/ci/tests/test_learning_lock_constraints_decide.py`](../../scripts/ci/tests/test_learning_lock_constraints_decide.py).
+
+### 6.1 Le second axe : la derive du verrou par rapport a ses sources (#32215)
+
+R1 a R4 portent sur un **triplet** de paquets. Elles ne disent rien de la **fidelite du verrou a ses sources**, alors que le verrou declare lui-meme ce contrat dans son en-tete :
+
+```text
+# manifeste-dependances.json sha256 : 83a68b8c...
+# requirements-learning.txt   sha256 : 0fa2aafd...
+```
+
+Le garde lit ces empreintes, les recalcule sur les fichiers courants, et en compare trois choses :
+
+| Regle | Classe | Ce qu'elle attrape |
+|---|---|---|
+| R5 | erreur | l'empreinte d'une source enregistree ne correspond plus au fichier courant : le verrou n'est plus la projection de ses sources. Une source **declaree introuvable** est aussi une erreur : la derive n'est pas mesurable |
+| R6 | erreur | une exigence du fichier d'exigences n'a aucun epinglage dans le verrou : l'image ne l'installera pas. Une **ligne d'exigences non lue** est aussi une erreur : R6 n'est pas mesuree sur elle |
+| R7 | erreur | le verrou epingle une version que le fichier d'exigences fixe autrement : les deux ne decrivent pas le meme etat. La comparaison porte sur **toutes** les formes de specificateur (`==`, mais aussi les bornes `>=1.24,<2.0`), pas sur les seules `==` |
+| N3 | erreur | le verrou n'enregistre **aucune** empreinte de ses sources : son etat n'est pas verifie. Le generateur du depot (`emit_learning_requirements.py`, `check_lock`) tranche deja dans ce sens : « une empreinte absente = une verification absente, pas une verification reussie » |
+
+**Ce que le garde ne lit plus en silence.** Trois formes etaient muettes, elles sont desormais rendues :
+
+- les **extras** (`eth-tester[py-evm]>=0.13.0b1`) sont un decor du nom : le paquet reste `eth-tester`, l'exigence est lue ;
+- une ligne d'exigences que le parseur ne comprend pas est **comptee et nommee** (regle R6), pas ignoree ;
+- une **politique** de l'image illisible est nommee (regle R6) : les exemptions sont alors inconnues, et R6 n'a plus de base pour conclure.
+
+**Mesure du 2026-12-16 sur les fichiers de `main` (`bf83e7170a1a`)** : les deux empreintes enregistrees sont perimees (`83a68b8c…` et `0fa2aafd…` contre `c2965d64…` et `b507df86…` pour les fichiers courants), et **huit** exigences du fichier d'exigences n'ont aucun epinglage dans le verrou :
+
+```text
+flipper, folium, geopandas, pyproj, rasterio, realalg, shapely, xgboost
+```
+
+`geopandas`, `pyproj` et `shapely` sont importes par les carnets SIG de #32215, qui s'arretent a la cellule 1 dans l'image construite le 2026-12-15. Le garde rendait `VERDICT : OK` sur ce verrou : il etait aveugle a la derive, parce qu'il ne la regardait pas.
+
+**Le verdict sur le verrou commite reste le meme** : `KO`, avec R5 ×2 (les deux empreintes perimees) et R6 ×1 (les huit paquets). Les corrections ci-dessus n'ajoutent **aucune** erreur nouvelle sur les fichiers du depot : mesure independante (PEP 440, 90 epinglages compares) — **0** epinglage hors des bornes de son exigence ; les lignes d'exigences non lues sont **comptees et nommees** par le garde (regle R6), leur nombre n'est pas reecrit ici.
+
+**Ce que la correction ne fait pas.** Elle ne regenere pas le verrou : la regenereation (recipe du §7) est lourde (`uv pip compile`) et son resultat depend de decisions de contenu qui ne sont pas de la regie d'un garde-fou — notamment l'arbitrage `pyarrow>=26` / `numpy<2`, invisible a tout resolveur (`importlib.metadata.requires('pyarrow')` vaut `None` dans l'image). La regenereation et cet arbitrage appartiennent au coordinateur et a l'owner de l'image.
+
+**Consequence de cablage.** Le garde ne s'execute que dans le workflow de l'image, dont les declencheurs sont limites aux chemins du Dockerfile, de la policy, du `.txt`, du `.lock`, des temoins et du manifeste. Une PR qui ne touche que les scripts (comme celle-ci) ne le declenche pas ; en revanche, la prochaine modification du `.txt` ou du `.lock` **fera** echouer le garde tant que le verrou n'est pas regenere — avec la cause nommee, ce qui est l'effet cherche.
 
 ## 7. Regenerer le verrou (quand la voie est ouverte)
 
