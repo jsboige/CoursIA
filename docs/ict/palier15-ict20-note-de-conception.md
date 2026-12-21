@@ -76,7 +76,7 @@ sous-série avait une seule entrée de chaîne.
   (`SMOKE OK`, pipeline Qwen3.5-9B + SAE sur RTX 3090) au lieu du message
   de repli.
 - **Liens croisés hors série réparés** : `2.9-Grokking` et
-  `3.5-Phenomenes-de-Generalisation` (ML) pointaient vers ICT-21 à plat ;
+  `DL-05-Phenomenes-de-Generalisation-Python` (ML) pointaient vers ICT-21 à plat ;
   `docs/ict/cadrage-trajectoires-representations.md` et
   `docs/ict/dissolution-scalaires.md` aussi. Les mentions en prose sans lien
   (barest noms de fichiers) restent, conformément au précédent du palier 14.

@@ -116,7 +116,7 @@ from quant_value_classify import (
 #   - masquer les blocs ``` fermes : 183 aussi, exactement +0 finding.
 #   - masquer les spans de code inline : descend a 157, mais masque de VRAIES mesures
 #     que le scanner existe pour trouver -- p.ex. la divergence numpy/torch de
-#     3.3-Regularisation, "fraction de zeros : 0.4014 (numpy) et 0.4007 (torch)", ou
+#     DL-03-Regularisation-Python, "fraction de zeros : 0.4014 (numpy) et 0.4007 (torch)", ou
 #     les backticks sont de la TYPOGRAPHIE, pas du code.
 #
 # On masque AVANT la classification, sans toucher a la classification elle-meme.
