@@ -1,187 +1,74 @@
-# Demo 1 - Première Session avec Claude Code
+# Première session avec Claude Code — Reprendre le fil
 
-## Objectif
+[← Découverte](../README.md) · [Ateliers Claude Code](../../README.md) · [Références et contexte →](../demo-2-references-contexte/README.md)
 
-Installer Claude Code, configurer l'accès via OpenRouter, et réaliser votre première interaction avec l'assistant.
+« Comment choisir entre une liste et un tuple en Python ? » La réponse arrive. Vous fermez le terminal en vous promettant de continuer demain. Le lendemain, vous tapez « Et si je veux éliminer les doublons ? ». À quoi renvoie ce « et » ?
 
-## Durée estimée
+Pour votre première séance, gardez la même question et changez la manière d’ouvrir la conversation. Vous allez apprendre à distinguer trois réussites assez différentes. Le terminal trouve le programme, un modèle répond à une demande et une nouvelle réponse tient compte d’un échange antérieur. Prévoyez environ 45 minutes, installation comprise.
 
-**45 minutes**
+## Comment lire ce README — Découverte
 
-## Prérequis
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- VS Code installé
-- Node.js 18+ installé (`node --version`) — requis uniquement pour le proxy OpenRouter (brique d'accès aux modèles), pas pour l'installation native de Claude Code
-- Compte OpenRouter avec clé API
+- **Vous souhaitez voir un exemple.** Suivez les [trois essais](#parcours-principal--découverte) dans les sorties des carnets.
+- **Vous avez déjà accès à un modèle.** Passez à [la comparaison des réponses](#approfondissements--retrouver-la-part-du-contexte) et préparez votre compte rendu.
+- **Vous partez d’un poste neuf.** Commencez par [l’installation](#installation--du-terminal-au-premier-échange). Gardez le [diagnostic](#pour-aller-plus-loin--recherche) à portée de main.
 
-## Étapes
+## Parcours principal — Découverte
 
-### Étape 1 : Installation de Claude Code CLI (10 min)
+Dans un dossier de travail vide, ouvrez un terminal, par exemple celui de VS Code. Les commandes ci-dessous se tapent dans le terminal. Une fois la session ouverte, écrivez vos questions directement dans Claude Code. Les appels au modèle peuvent être facturés.
 
-#### Chemin canonique : installation native
+| Essai | Geste | Ce qu'on y apprend |
+|---|---|---|
+| Une question isolée | `claude -p "Quand choisir une liste ou un tuple en Python ?"` | Le programme affiche la réponse puis rend la main au terminal. Vous disposez d’un premier texte à comparer. |
+| Un dialogue | Lancez `claude`. Reposez la question, puis demandez un exemple qui conserve l’ordre et les doublons. | Le second message peut s’appuyer sur une contrainte énoncée dans la session. Notez le petit jeu de données proposé. |
+| Une reprise | Quittez la session avec `/exit` si cette commande figure dans `/help`. Dans le même dossier, lancez `claude -c` puis demandez « Et si je veux éliminer les doublons ? Reprends le même exemple. » | Vérifiez si les données et la contrainte d’ordre réapparaissent. La simple mention d’un ensemble Python ne suffit pas à reconnaître la conversation. |
 
-C'est la méthode par défaut de la documentation officielle Anthropic — Node.js n'est pas requis pour cette étape :
+Le [carnet Vibe-02](../../notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb) conserve deux reprises de conversation sur les collections Python. Dans le même carnet, l’appel `claude /sessions` effectué par le [module Python](../../notebooks/helpers/claude_cli.py) reçoit `Unknown skill: sessions`. Cette observation ne tranche pas ce que propose le menu interactif. Un essai de bifurcation dépasse le délai de 60 secondes. Si une commande manque, consultez l’aide de la version installée avant de la reprendre dans un exercice.
 
-- **Windows** : installateur depuis [claude.com/code](https://claude.com/code)
-- **macOS** : `brew install --cask claude-code`
-- **Linux / WSL** : `curl -fsSL https://claude.ai/install.sh | bash` (le domaine `install.claude.com` que cette ligne portait n'existe pas : la commande échouait avant d'installer quoi que ce soit)
+## Approfondissements — Retrouver la part du contexte
 
-Alternative npm (uniquement si votre poste interdit les binaires hors gestionnaire de paquets) : voir le [guide d'installation canonique](../../docs/INSTALLATION-CLAUDE-CODE.md).
+Ouvrez une nouvelle conversation avec `/clear` et posez seulement la dernière question. Quelles données faudrait-il redonner pour obtenir une réponse comparable ? Cette commande ouvre un nouveau contexte. Ne comptez pas sur elle pour supprimer les conversations conservées sur le poste.
 
-#### Vérification
+Variez maintenant le format de sortie.
+
+```bash
+claude -p "Donne une boucle Python qui double les nombres de 1 à 3." --output-format json
+```
+
+Le [carnet Vibe-01](../../notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb) montre la différence entre le texte de la réponse et l’objet JSON qui l’accompagne de métadonnées. Retrouvez le résultat dans cet objet. Avant de partager un extrait, retirez les identifiants de session et toute information propre à votre poste.
+
+### Cinq questions pour un carnet de bord
+
+Créez `mes-premieres-questions.md` dans votre espace de travail. Pour chaque échange, conservez la question, l’extrait utile, une vérification personnelle et la relance qui vous a fait progresser.
+
+1. Demandez une définition du modèle MVC. Associez chaque responsabilité à un écran que vous connaissez.
+2. Comparez REST et GraphQL pour afficher une fiche utilisateur. Demandez quel besoin justifierait de changer d’approche.
+3. Demandez quelle bibliothèque Python apprendre en premier, puis précisez le projet envisagé. La recommandation change-t-elle ?
+4. Faites proposer une classe d’utilisateur avec un nom et une adresse fictive. Cherchez une entrée que sa validation accepterait à tort.
+5. Faites traduire `[1, 2, 3].map(x => x * 2)` en Python. Vérifiez que vous retrouvez `[2, 4, 6]` et faites préciser le type du résultat.
+
+## Installation — Du terminal au premier échange
+
+Suivez le [guide d’installation](../../docs/INSTALLATION-CLAUDE-CODE.md) pour votre système. L’installation native se fait sans Node.js. L’alternative npm demande Node.js. Après l’installation, ouvrez un nouveau terminal et vérifiez que le programme est accessible.
 
 ```bash
 claude --version
+claude --help
 ```
 
-Vous devriez voir quelque chose comme : `claude-code v1.x.x`
+Si la commande est introuvable sous Linux ou WSL, vérifiez que le dossier d’installation, souvent `~/.local/bin`, figure dans le `PATH`.
 
-### Étape 2 : Configuration OpenRouter (10 min)
+Pour le parcours avec OpenRouter, suivez la [configuration de l’accès direct](../../docs/OPENROUTER_SETUP.md). La valeur de `ANTHROPIC_BASE_URL` est `https://openrouter.ai/api`. Ce parcours se passe de proxy local. Gardez le jeton privé, y compris pendant le dépannage. Si vous obtenez une erreur d’authentification, vérifiez la destination et la présence du paramètre attendu sans en afficher la valeur.
 
-OpenRouter permet d'accéder à plusieurs modèles avec une clé unique. **Suivez le guide canonique** [Quickstart : Claude Code + OpenRouter](../../docs/OPENROUTER_SETUP.md) : il définit les variables d'environnement et mappe les modèles, étape par étape avec checkpoints.
+Dans une session, `/help` liste les commandes et `/status` renseigne sur la configuration. Testez ensuite une question courte. Le choix du modèle par `--model` dépend des modèles accessibles avec votre configuration. Vérifiez le nom disponible et le coût avant de multiplier les essais.
 
-En résumé : la configuration pointe `ANTHROPIC_BASE_URL` **directement** vers `https://openrouter.ai/api`. OpenRouter sert nativement le protocole Anthropic : **aucun proxy local n'est à lancer**. Le montage par `openrouter-proxy` que ce README décrivait auparavant est obsolète.
+## Pour aller plus loin — Recherche
 
-### Étape 3 : Première session interactive (15 min)
+Pour mesurer l’effet d’une reprise, choisissez trois nombres peu usuels dont un doublon. Posez votre question de suivi dans une conversation neuve et dans la conversation reprise, avec le même modèle. Comparez séparément le rappel des nombres, la conservation de leur ordre et la justesse du code. Que concluriez-vous si la réponse rappelait parfaitement la liste tout en produisant un résultat faux ?
 
-#### Lancer Claude Code
+## Ressources — Tous niveaux
 
-```bash
-claude
-```
-
-Vous entrez dans une session interactive. Le prompt change pour indiquer que vous parlez à Claude.
-
-#### Commandes de base
-
-| Commande | Description |
-|----------|-------------|
-| `/help` | Affiche l'aide |
-| `/status` | Vérifie la connexion |
-| `/clear` | Efface l'historique |
-| `/exit` ou `Ctrl+C` | Quitte la session |
-
-#### Première question
-
-Posez une question simple pour vérifier que tout fonctionne :
-
-```
-Bonjour Claude ! Peux-tu te présenter brièvement ?
-```
-
-### Étape 4 : Explorer les modes d'interaction (10 min)
-
-#### Mode interactif (conversation)
-
-```bash
-claude
-```
-
-Permet une conversation continue avec historique.
-
-#### Mode query (question unique)
-
-```bash
-claude -p "Quelle est la syntaxe d'une boucle for en Python ?"
-```
-
-Exécute une seule question et retourne au terminal.
-
-#### Continuer une session
-
-```bash
-claude -c
-```
-
-Reprend la dernière conversation où vous l'aviez laissée.
-
-#### Changer de modèle
-
-```bash
-# Modèle par défaut (sonnet)
-claude
-
-# Modèle plus puissant
-claude --model opus
-
-# Modèle rapide et économique
-claude --model haiku
-```
-
-## Exercice pratique
-
-### Questions progressives
-
-Créez un fichier `mes-premieres-questions.md` et documentez vos échanges avec Claude en posant ces 5 questions :
-
-1. **Question factuelle** : "Qu'est-ce que le pattern MVC en développement web ?"
-
-2. **Question de comparaison** : "Quelles sont les différences entre REST et GraphQL ?"
-
-3. **Question de recommandation** : "Je débute en Python, quelles bibliothèques dois-je apprendre en priorité ?"
-
-4. **Question de génération** : "Génère un exemple de classe Python représentant un utilisateur avec nom, email et méthodes de validation."
-
-5. **Question d'analyse** : "Voici du code : `[1,2,3].map(x => x*2)`. Explique ce qu'il fait et traduis-le en Python."
-
-### Format du livrable
-
-```markdown
-# Mes Premières Questions - Claude Code
-
-## Question 1 : Pattern MVC
-**Ma question** : Qu'est-ce que le pattern MVC en développement web ?
-
-**Réponse de Claude** :
-[Copiez la réponse ici]
-
-**Mon analyse** : [Votre ressenti sur la réponse]
-
----
-
-## Question 2 : REST vs GraphQL
-...
-```
-
-## Points clés à retenir
-
-1. **Installation** : chemin canonique = installation native (défaut officiel, Node.js non requis) ; npm reste une alternative conditionnelle
-
-2. **Configuration OpenRouter** : 3 variables d'environnement à définir
-
-3. **Modes d'interaction** :
-   - `claude` : session interactive
-   - `claude -p "..."` : question unique
-   - `claude -c` : continuer session
-
-4. **Modèles disponibles** :
-   - `sonnet` : équilibré (défaut)
-   - `opus` : puissant
-   - `haiku` : rapide
-
-## Dépannage
-
-### "command not found: claude"
-
-- Installation native : le binaire vit sous `~/.local/bin` — vérifiez que ce répertoire est dans votre PATH, puis redémarrez votre terminal
-- Alternative npm (si c'est le chemin que vous avez choisi) : vérifiez Node.js (`node --version`), réinstallez avec `npm install -g @anthropic-ai/claude-code`, vérifiez le PATH avec `npm bin -g`
-
-### "Authentication failed"
-
-- Vérifiez votre clé OpenRouter
-- Assurez-vous que les variables d'environnement sont définies
-- Testez avec : `echo $ANTHROPIC_AUTH_TOKEN` (Linux/Mac) ou `$env:ANTHROPIC_AUTH_TOKEN` (PowerShell)
-
-### Réponse très lente
-
-- Vérifiez votre connexion internet
-- Essayez le modèle haiku : `claude --model haiku`
-
-## Ressources
-
-- [Guide d'installation détaillé](../../docs/INSTALLATION-CLAUDE-CODE.md)
-- [Documentation officielle](https://docs.anthropic.com/en/docs/claude-code)
-
----
-
-**Prochaine étape** : [Demo 2 - Références et Contexte](../demo-2-references-contexte/)
+- Les [exemples de questions](ressources/exemples-questions.md) et les [conseils de formulation](ressources/conseils-prompts-efficaces.md) permettent d’adapter l’exercice à votre niveau.
+- La [référence de la CLI](https://code.claude.com/docs/en/cli-reference) détaille les options de sortie et de reprise.
+- L’[atelier suivant](../demo-2-references-contexte/README.md) remplace le souvenir de la conversation par une source que vous pouvez rouvrir, un fichier du projet.
