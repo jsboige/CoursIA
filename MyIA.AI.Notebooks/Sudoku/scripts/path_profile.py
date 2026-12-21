@@ -229,6 +229,8 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
     sont plus au format attendu, ou quand le recomptage trouve zero case --
     jamais ``0``, qui se confondrait avec une mesure.
     """
+    if rule == "bug_plus_one":
+        return _measured(sum(bool(candidates) for candidates in before))
     if rule in _PREMISE_CELLS:
         return _measured(len(set(_CELL_RE.findall(premises))))
 

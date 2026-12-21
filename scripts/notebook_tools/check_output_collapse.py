@@ -178,7 +178,7 @@ def _git(*args, cwd=None):
     touch the siblings' public surface.
     """
     try:
-        out = subprocess.run(["git", *args], cwd=cwd, capture_output=True,
+        out = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=cwd, capture_output=True,
                               encoding="utf-8", errors="replace", check=False)
     except OSError:
         return None
