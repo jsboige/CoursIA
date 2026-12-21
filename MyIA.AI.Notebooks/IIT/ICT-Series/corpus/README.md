@@ -84,6 +84,21 @@ print([fiche["reference_id"] for fiche in temoins])
 
 Le premier appel sélectionne les sources publiques, vérifie le schéma et les préfixes des identifiants, puis retire les champs `host_parts`. Le résumé donne `n_sources` et `n_extracts_total` égaux à 2. Il conserve les noms de source tels que `fable_loup_et_l_agneau`. Vérifiez donc ce que ces noms révèlent avant de diffuser un résultat. Le second appel lit les fiches du film. Il refuse une entrée portant un champ `text` ou `full_text`, même si ce champ est vide.
 
+### Consulter les cas historiques
+
+Depuis le même répertoire, [la notice des cas historiques](encrypted/README.md) indique comment préparer la variable `ICT_S6B_PASSPHRASE`. Le lecteur `load_encrypted_definitions(blob_path, passphrase=None)` consulte cette variable si l’argument est omis. En l’absence des deux, il lève une erreur. Pour contrôler le chargement, limitez la sortie au résumé prévu pour la diffusion.
+
+```python
+cas = extracts_tiers.load_encrypted_definitions(
+    "corpus/encrypted/historical_cases.json.gz.enc"
+)
+print(extracts_tiers.opaque_summary(cas))
+```
+
+Gardez les transcriptions en clair hors du dépôt et des sorties de carnet. Lors de la construction de l’archive, `build_encrypted_tier` vérifie que chaque chemin fourni dans `plaintext_sources` est absent des fichiers suivis par Git.
+
+### Rejouer les échanges de la fable
+
 Voici comment rejouer le premier graphe avec le [moteur d’argumentation](../ict/argumentation.py). Les numéros pairs de 0 à 4 désignent les accusations, les impairs les réponses et le numéro 6 la clause finale.
 
 ```python
